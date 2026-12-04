@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint'
 const TS_FILES = '**/*.{ts,tsx,mts}'
 const TEST_FILES = '**/*.test.{ts,tsx}'
 const API_FILES = 'apps/api/**/*.ts'
-const WEB_FILES = 'apps/web/**/*.{js,ts,tsx}'
+const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 
 export default defineConfig([
   globalIgnores([

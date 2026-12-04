@@ -18,6 +18,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   build: {
+    cssTarget: 'esnext',
     lib: {
       entry: 'src/index.ts',
       formats: ['es'],

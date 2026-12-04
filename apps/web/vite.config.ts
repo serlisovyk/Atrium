@@ -7,6 +7,9 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  build: {
+    cssTarget: 'esnext',
+  },
   server: {
     port: 5173,
     proxy: {

@@ -8,7 +8,8 @@
       "@/*": ["../../packages/shared/src/*"],
       "@app/*": ["./src/app/*"],
       "@features/*": ["./src/features/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": ["src", "vite.config.ts", "vitest.config.ts"]
