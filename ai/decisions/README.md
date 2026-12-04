@@ -48,6 +48,7 @@ with the record that replaced it.
 - [pnpm workspaces, no task runner](2026-12-04-pnpm-workspaces-without-task-runner.md)
 - [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
+- [No email, links instead of letters](2026-12-04-no-email-links-instead.md) (not implemented)
 
 ### API and data
 
@@ -58,6 +59,7 @@ with the record that replaced it.
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
 - [The health check queries the database](2026-12-04-health-checks-database.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md) (not implemented)
+- [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md) (not implemented)
 
 ### Web app
 
@@ -65,6 +67,8 @@ with the record that replaced it.
 - [Own components and CSS Modules](2026-12-04-own-components-and-css-modules.md)
 - [TanStack Query owns server state](2026-12-04-tanstack-query-for-server-state.md)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md) (not implemented)
+- [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md) (not implemented)
+- [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md) (not implemented)
 
 ### Product modules
 

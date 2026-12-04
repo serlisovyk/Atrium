@@ -9,3 +9,5 @@ only the plan of the feature you change.
 
 - [Repo foundation](2026-12-04-repo-foundation.md): root tooling, agent docs, the shared package, the
   API and web skeletons with a health check, the dev database and CI.
+- [UI base and app shell](2026-12-04-ui-base-and-shell.md): `packages/ui`, the router, i18n and the
+  shell, with the decision records they need.

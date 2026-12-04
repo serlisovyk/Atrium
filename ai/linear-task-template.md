@@ -10,8 +10,8 @@ there is something to say.
 
 Issue metadata: project **Atrium**, team `MY`, the area label (`Frontend` / `Backend`, both when the
 issue crosses the boundary) plus the type (`Feature` / `Improvement` / `Bug` / `Infra` / `AI` / `UI`,
-and `Auth` for auth work), the milestone matching the phase of work (`1. Фундамент`, `2. Задачи`,
-`3. Планировщик`, `4. Документы`, `5. Чат`, `6. Расширения`), state `Todo`. Use a "blocked by"
+and `Auth` for auth work), the milestone matching the phase of work (`1. Фундамент`, `2. Аккаунт и пространства`,
+`3. Задачи`, `4. Планировщик`, `5. Документы`, `6. Чат`, `7. Расширения`), state `Todo`. Use a "blocked by"
 relation only for a real technical dependency; otherwise "related".
 
 The title stays short; specifics go into the body. An API issue names the module or the endpoints; a

@@ -11,3 +11,5 @@ of the feature you change.
 - [Atrium: project design](2026-12-04-atrium-design.md): the intent, goals and non-goals, the
   architecture and stack, security, the phases and what is left to the builder. The source of every
   decision record dated 2026-12-04.
+- [Account and workspaces](2026-12-04-account-and-workspaces-design.md): auth, workspaces with roles,
+  invite links, the account page, the server admin, the audit log and the app shell.

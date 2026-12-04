@@ -43,9 +43,9 @@ The layer rules are in `ai/rules/architecture.md`.
 | `packages/shared`                  | `@atrium/shared` | zod schemas, their types, constants: the contract |
 | `apps/api`                         | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  |
 | `apps/web`                         | `@atrium/web`    | the Vite + React SPA                              |
-| `packages/ui` _(planned, phase 0)_ | —                | own components with CSS Modules, tokens, themes   |
+| `packages/ui` _(planned, MY-396)_  | —                | own components with CSS Modules, tokens, themes   |
 | `packages/planner` _(proposed)_    | —                | the scheduling algorithm as a pure function       |
-| `apps/collab` _(planned, phase 3)_ | —                | the Hocuspocus server for collaborative documents |
+| `apps/collab` _(planned, phase 5)_ | —                | the Hocuspocus server for collaborative documents |
 
 ## Shared package (`packages/shared`)
 

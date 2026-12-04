@@ -25,7 +25,7 @@ cover about 80% of what a separate pet project would.
 ## Goals
 
 - A product that can be shown after every phase.
-- Phases 0–3 done by the end of March 2027, phase 4 by the end of April.
+- Phases 1–5 done by the end of May 2027, phase 6 by the end of June.
 - Two mathematical parts for section 2.2 of the thesis guidelines: the auto-scheduling algorithm
   (primary, hand-written) and the force-directed layout of the note graph (secondary).
 - Real-time wherever it is natural: board, documents, chat, presence.
@@ -35,7 +35,7 @@ cover about 80% of what a separate pet project would.
 
 - Offline mode and local-first storage **[author]**.
 - A mobile app (responsive web only).
-- Own WebRTC. Calls are phase 5 through LiveKit.
+- Own WebRTC. Calls are phase 7 through LiveKit.
 - External calendar sync, AI features, billing, SSO.
 - A WYSIWYG editor in the Notion style: the editor is markdown-first **[author]**.
 - A public demo deployment: postponed by the author, local Docker Compose only for now **[author]**.
@@ -152,22 +152,28 @@ classes. The `api` tsconfig and lint config need an explicit, documented excepti
   `collab`.
 - Rate limiting on auth endpoints, an audit log of key actions, scheduled `pg_dump` backups
   **[proposed]**.
-- The detailed access model for documents and chat channels is deferred to phases 3 and 4
+- The detailed access model for documents and chat channels is deferred to phases 5 and 6
   **[author]**.
 
 ## Phases
 
 A phase closes only when it can be shown. Hour estimates are rough.
 
-### Phase 0. Foundation (about 45 h, December to mid-January)
+### Phase 1. Foundation (done)
 
-- Monorepo, root tooling, `ai/` scaffolding, `AGENTS.md`, Docker Compose, CI.
-- `packages/ui` base: tokens, themes (light and dark), the first components.
-- Registration, login, logout, refresh, profile.
-- Workspaces: create, switch, invite by link, roles.
-- App shell: sidebar, header, workspace switcher, language switcher.
+- Monorepo, root tooling, `ai/` scaffolding, `AGENTS.md`, CI.
+- The shared package, the API and web skeletons, the dev database.
 
-### Phase 1. Tasks (about 50 h, mid-January to February)
+### Phase 2. Account and workspaces (about 100 h, December to January)
+
+- `packages/ui` base: tokens, themes (light and dark), the components.
+- Registration, login, logout, refresh, the account page.
+- Workspaces with roles, invite links, a server admin, an audit log.
+- App shell: sidebar, header, workspace switcher, language and theme.
+
+Details: `2026-12-04-account-and-workspaces-design.md`.
+
+### Phase 3. Tasks (about 50 h, mid-February to March)
 
 - Projects inside a workspace.
 - Kanban: configurable columns, drag-and-drop of cards and columns, order by fractional indexes.
@@ -175,7 +181,7 @@ A phase closes only when it can be shown. Hour estimates are rough.
 - Board changes reach everyone in real time; optimistic updates.
 - A list view with filters.
 
-### Phase 2. Personal planner (about 55 h, February to mid-March)
+### Phase 4. Personal planner (about 55 h, March to mid-April)
 
 - A personal calendar with day and week views.
 - Working hours and fixed events, created by hand in the app.
@@ -198,7 +204,7 @@ The algorithm, hand-written without solver libraries **[author]**; its shape is 
    splitting, a penalty for context switches.
 4. For the thesis: a comparison with the greedy-only baseline on test sets.
 
-### Phase 3. Documents (about 60 h, mid-March to April)
+### Phase 5. Documents (about 60 h, mid-April to May)
 
 - A document tree in a workspace.
 - CodeMirror 6 editor: markdown as text, live preview, code highlighting.
@@ -207,16 +213,16 @@ The algorithm, hand-written without solver libraries **[author]**; its shape is 
 - A backlinks panel.
 - A note graph: global for the workspace and local around the current note.
 
-**Checkpoint: phases 0–3 are the minimum for the defense.**
+**Checkpoint: phases 1–5 are the minimum for the defense.**
 
-### Phase 4. Chat (about 40 h, April)
+### Phase 6. Chat (about 40 h, May)
 
 - Channels per workspace and per project, direct messages.
 - Threads, mentions, unread counters.
 - Messages in markdown, rendered by the same renderer as documents.
 - In-app notifications: mentions, task assignments, thread replies.
 
-### Phase 5. Extensions (after the defense, or if time remains)
+### Phase 7. Extensions (after the defense, or if time remains)
 
 Calls through LiveKit, global search, file attachments, Google Calendar sync, a project analytics
 dashboard, GitHub OAuth, a public demo deployment, showing availability to teammates.
