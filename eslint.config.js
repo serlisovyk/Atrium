@@ -4,8 +4,9 @@ import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-const TS_FILES = '**/*.{ts,tsx}'
+const TS_FILES = '**/*.{ts,tsx,mts}'
 const TEST_FILES = '**/*.test.{ts,tsx}'
+const API_FILES = 'apps/api/**/*.ts'
 const WEB_FILES = 'apps/web/**/*.{js,ts,tsx}'
 
 export default defineConfig([
@@ -15,9 +16,10 @@ export default defineConfig([
     'node_modules',
     '**/dist',
     '**/coverage',
+    '**/generated',
   ]),
   {
-    files: ['**/*.{js,ts,tsx}'],
+    files: ['**/*.{js,ts,tsx,mts}'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },
@@ -40,6 +42,15 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
+    },
+  },
+  {
+    files: [API_FILES],
+    rules: {
+      '@typescript-eslint/no-extraneous-class': [
+        'error',
+        { allowWithDecorator: true },
+      ],
     },
   },
   {

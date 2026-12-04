@@ -2,6 +2,12 @@ packages:
   - packages/*
   - apps/*
 
+allowBuilds:
+  '@prisma/engines': false
+  '@scarf/scarf': false
+  '@swc/core': false
+  prisma: false
+
 catalog:
   vite: ^8.4.1
   vitest: ^5.1.2

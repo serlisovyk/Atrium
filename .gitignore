@@ -9,4 +9,6 @@ dist
 
 coverage
 
+generated
+
 .claude/worktrees/
