@@ -1,4 +1,5 @@
 import {
+  BadGatewayException,
   BadRequestException,
   ConflictException,
   ImATeapotException,
@@ -47,15 +48,40 @@ describe('AllExceptionsFilter', () => {
     expect(logError).not.toHaveBeenCalled()
   })
 
-  test('answers a NestJS error without a code of its own as INTERNAL', () => {
+  test('answers a client error without a code of its own with its status', () => {
     const reply = answerTo(new ImATeapotException('short and stout'))
+
+    expect(reply).toHaveBeenCalledWith(
+      {},
+      { error: { code: 'BAD_REQUEST', message: 'short and stout' } },
+      418,
+    )
+    expect(logError).not.toHaveBeenCalled()
+  })
+
+  test('answers an exposed client error of the body parser with its status', () => {
+    const exception = Object.assign(new Error('request entity too large'), {
+      status: 413,
+      expose: true,
+    })
+
+    expect(answerTo(exception)).toHaveBeenCalledWith(
+      {},
+      { error: { code: 'BAD_REQUEST', message: 'request entity too large' } },
+      413,
+    )
+    expect(logError).not.toHaveBeenCalled()
+  })
+
+  test('answers a server error without a code of its own as INTERNAL', () => {
+    const reply = answerTo(new BadGatewayException('upstream at s3cret-host'))
 
     expect(reply).toHaveBeenCalledWith(
       {},
       { error: { code: 'INTERNAL', message: expect.any(String) } },
       500,
     )
-    expect(JSON.stringify(reply.mock.calls)).not.toContain('short and stout')
+    expect(JSON.stringify(reply.mock.calls)).not.toContain('s3cret-host')
   })
 
   test('answers a thrown value that is not an error as INTERNAL', () => {

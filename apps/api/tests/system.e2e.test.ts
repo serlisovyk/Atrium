@@ -12,6 +12,8 @@ vi.hoisted(() => {
   vi.stubEnv('DATABASE_URL', 'postgresql://stub:stub@localhost:5432/stub')
 })
 
+const OVERSIZED_BODY_LENGTH = 200_000
+
 let app: INestApplication
 let server: App
 
@@ -108,6 +110,16 @@ describe('the error envelope', () => {
     expect(response.status).toBe(400)
     expect(response.body.error.code).toBe('VALIDATION_FAILED')
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
+  })
+
+  test('answers a body over the size limit with 413', async () => {
+    const response = await request(server)
+      .post('/api/v1/health')
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ text: 'x'.repeat(OVERSIZED_BODY_LENGTH) }))
+
+    expect(response.status).toBe(413)
+    expect(response.body.error.code).toBe('BAD_REQUEST')
   })
 })
 
