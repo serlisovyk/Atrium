@@ -63,7 +63,8 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - A `describe` label names the unit (`validateEnv`, `HealthStatus`); a `test` label says the behavior
   (`names every invalid variable`).
 - Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
-  `fetch` stub.
+  `fetch` stub. A helper that needs the app's router (`renderRoute`) lives in `src/app/testing/`,
+  because `shared` must not import from `app`.
 - Query the page as a user does: `getByRole` with a name, then `getByLabelText`, then `getByText`;
   a test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
   timeout.

@@ -15,9 +15,9 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
   framework: no React, no NestJS, no Prisma, nothing that needs a browser or a server.
 - Inside `packages/shared` a topic is a folder, plural where the word has a plural (`errors`,
   `health`), and its files sit in role folders ("Folders and indexes" below).
-- A package is imported by its name (`@atrium/shared`) and only through its entry. No deep imports
-  into another package's folders: what an app needs is exported from `src/index.ts` or does not exist
-  yet.
+- A package is imported by its name (`@atrium/shared`) and only through its declared entries: `.`, and
+  for `@atrium/ui` also `./styles.css` and the test-only `./testing`. No deep imports into another
+  package's folders: what an app needs is exported from `src/index.ts` or does not exist yet.
 - A schema, a type or a constant both apps need belongs in `packages/shared`; code only one app uses
   stays in that app.
 - Tooling configs live once in the repo root. A package adds only what differs: its `tsconfig.json`
@@ -33,9 +33,9 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
 - **Units.** A unit is a file together with the files that exist only for it: its test, its styles,
   its stories. A unit of one file lies directly in its parent folder (`types/health.types.ts`). A
   unit of two or more files gets a folder of its own, named after the file with the dot replaced by
-  a hyphen: `error.schema.ts` and its test live in `error-schema/`, `health.service.ts` and its test
-  in `health-service/`, `health-status.tsx` with its styles and test in `health-status/`. This holds
-  in `packages/shared` and `apps/web`, not only inside role folders.
+  a hyphen: `error.schema.ts` and its test live in `error-schema/`, `sidebar.tsx` with its styles
+  and test in `sidebar/`. This holds in `packages/shared`, `packages/ui` and `apps/web`, not only
+  inside role folders.
 - **The API is flat** (decision `api-layout-after-swoosh`). In `apps/api` the files of a folder lie
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
   `all-exceptions.filter.ts` with `all-exceptions.filter.test.ts` next to it. No role folders and no
@@ -109,12 +109,12 @@ Each part has one job:
 
 The web app is feature-first. Imports point one way: `app` → `features` → `shared`.
 
-| Layer                  | Owns                                                           | Must not                           |
-| ---------------------- | -------------------------------------------------------------- | ---------------------------------- |
-| `src/main.tsx`         | mounting the app                                               | hold components or logic           |
-| `src/app/`             | the app composition: root component, providers, later routes   | hold a feature's logic             |
-| `src/features/<name>/` | one feature: its service, queries, components, styles, tests   | reach into another feature's files |
-| `src/shared/`          | what several features use: styles, tokens, test helpers, utils | import from `features/` or `app/`  |
+| Layer                  | Owns                                                                 | Must not                           |
+| ---------------------- | -------------------------------------------------------------------- | ---------------------------------- |
+| `src/main.tsx`         | mounting the app                                                     | hold components or logic           |
+| `src/app/`             | the app composition: root component, providers, routes, router tests | hold a feature's logic             |
+| `src/features/<name>/` | one feature: its service, queries, components, styles, tests         | reach into another feature's files |
+| `src/shared/`          | what several features use: i18n, test helpers, utils                 | import from `features/` or `app/`  |
 
 - A feature's public entry is its `index.ts`: `app` and other features import only from it.
 - Inside a feature, data flows one way: service → query → component. The service makes the request

@@ -1,6 +1,6 @@
 # `packages/ui` is built by Vite like `shared`
 
-Date: 2026-12-04 · Status: accepted (not implemented)
+Date: 2026-12-04 · Status: accepted
 
 ## Context
 

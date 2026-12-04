@@ -26,10 +26,10 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - Prefer no state: derive values during render.
 - Local interactive state stays in the component (`useState`, `useReducer`).
 - State of the interface that several distant components share (a collapsed sidebar, an open panel)
-  goes into a small Zustand store, one store per concern _(proposed)_. A store never holds server
+  goes into a small Zustand store, one store per concern. A store never holds server
   data and never calls the API.
 - What a link should restore (the open task, a filter, the active view) belongs in the URL through
-  the router, once the router lands (decision `tanstack-router`).
+  the router (decision `tanstack-router`).
 
 ## Components
 
@@ -43,10 +43,10 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   and destructures it in the first statement of its body, followed by a blank line.
 - List keys are stable ids, never an array index.
 - The React Compiler memoizes: no manual `useMemo`, `useCallback` or `memo`.
-- An overlay is a native `<dialog>` or the Popover API; a positioning library only places it
-  _(proposed)_.
-- The interface must be available in Ukrainian; the translation setup is planned. One action has
-  one name wherever it shows.
+- An overlay is a native `<dialog>` or the Popover API; a positioning library only places it.
+- Every visible string goes through the i18n `t` (`react-i18next`, setup in `src/shared/i18n/`),
+  with a key in both locales; a component holds no literal copy. One action has one name wherever
+  it shows.
 
 ## Effects
 

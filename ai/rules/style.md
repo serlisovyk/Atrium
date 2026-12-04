@@ -16,7 +16,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   `nest-decorator-metadata`).
 - Types are inferred where they can be: from a zod schema (`z.infer`), from the Prisma client, from a
   function's return. A hand-written type does not repeat one.
-- `type` for shapes; `interface` only when declaration merging is the point.
+- `interface` for object shapes such as props (ESLint enforces `consistent-type-definitions`); `type`
+  for unions, mapped and inferred types. `interface` is also how declaration merging is done
+  (i18next resources, the router `Register`).
 - An unused parameter starts with `_`.
 
 ## General
@@ -68,12 +70,15 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 
 ## Imports and exports
 
-- Named exports only. The exception is a config file whose tool requires a default export.
+- Named exports only. The exception is a config file whose tool requires a default export. A route
+  file of `apps/web/src/app/routes/` follows the router plugin: `__root.tsx`, `_shell.tsx` and
+  `export const Route` are its names; the file holds only its `Route`, the page is a component of
+  a feature.
 - Code outside the importer's folder is imported through an alias or a package name, never through
   `../`: `@common/*`, `@modules/*`, `@shared/*` and, for the tests, `@app/module` in the API;
-  `@app/*`, `@features/*`, `@shared/*` in the web app; `@/*` inside `packages/shared`, `@atrium/shared` everywhere. A sibling in
+  `@app/*`, `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside `packages/shared`, `@atrium/shared` everywhere. A sibling in
   the same folder is `./name`; a folder below is imported through its index (`./constants`,
-  `./health-service`), never through a file inside it. No file extensions in imports.
+  `./sidebar`), never through a file inside it. No file extensions in imports.
 - `@/*` is the alias of `packages/shared` for its own `src` (`@/errors/constants`). An app
   typechecks the source of the package, so the `tsconfig.json` of each app repeats that one path,
   pointing at `packages/shared/src`; an app itself never imports through `@/`.
