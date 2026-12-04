@@ -25,22 +25,25 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
 
 ## Folders and indexes
 
-- **Role folders.** Constants, schemas and types never lie loose. A topic of `packages/shared`, a
-  feature of `apps/web`, a module of `apps/api`, and the `config/` and `lib/<name>/` folders of the
-  API keep them in `constants/`, `schemas/`, `types/`, each file with the matching suffix
-  (`error-code.constants.ts`, `error.schema.ts`, `error.types.ts`). A role folder appears only when
-  there is something to put in it. The other files (module, controller, service, query, component)
-  stay at the root of the feature or module.
+- **Role folders** (`packages/shared` and `apps/web`). Constants, schemas and types never lie loose.
+  A topic of `packages/shared` and a feature of `apps/web` keep them in `constants/`, `schemas/`,
+  `types/`, each file with the matching suffix (`error-code.constants.ts`, `error.schema.ts`,
+  `error.types.ts`). A role folder appears only when there is something to put in it. The other files
+  (query, component, service) stay at the root of the feature.
 - **Units.** A unit is a file together with the files that exist only for it: its test, its styles,
   its stories. A unit of one file lies directly in its parent folder (`types/health.types.ts`). A
   unit of two or more files gets a folder of its own, named after the file with the dot replaced by
   a hyphen: `error.schema.ts` and its test live in `error-schema/`, `health.service.ts` and its test
   in `health-service/`, `health-status.tsx` with its styles and test in `health-status/`. This holds
-  everywhere, not only inside role folders. A test in `apps/api/tests/` does not make its subject a
-  unit of two files.
-- **Indexes.** A topic, a feature, a role folder and a unit folder each have an `index.ts` with named
-  re-exports of what the folder offers. Code outside a folder imports the folder, never a file
-  inside it; an index re-exports from the indexes below it.
+  in `packages/shared` and `apps/web`, not only inside role folders.
+- **The API is flat** (decision `api-layout-after-swoosh`). In `apps/api` the files of a folder lie
+  side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
+  `all-exceptions.filter.ts` with `all-exceptions.filter.test.ts` next to it. No role folders and no
+  unit folders; a subfolder only groups many files of one kind (`common/config/env/`).
+- **Indexes.** A topic, a feature, a role folder, a unit folder, and a folder of `apps/api` that
+  other code imports each have an `index.ts` with named re-exports of what the folder offers. Code
+  outside a folder imports the folder, never a file inside it; an index re-exports from the indexes
+  below it.
 
 ```text
 errors/
@@ -57,20 +60,30 @@ Each part has one job:
 
 | Layer                                 | Owns                                                     | Must not                                            |
 | ------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
-| `main.ts`                             | starting the server: env, prefix, filter, pipes, OpenAPI | hold routes or logic                                |
-| `app.module.ts`                       | the list of imported modules                             | hold a feature's providers                          |
-| `config/`                             | reading and validating env variables                     | be bypassed by a direct `process.env`               |
-| `db/`                                 | `PrismaService` and its module                           | know about HTTP or a feature                        |
-| `lib/`                                | code without a feature: error classes, the error filter  | know about a feature                                |
+| `main.ts`                             | starting the server: `setupApp`, then the port           | hold routes or logic                                |
+| `app.module.ts`                       | `ConfigModule` and the list of imported modules          | hold a feature's providers                          |
+| `common/<name>/`                      | a NestJS module or filter and what only it uses          | know about a feature                                |
+| `shared/`                             | code without DI: `setup*`, constants, types, utils       | hold a module or a provider                         |
 | `modules/<name>/<name>.module.ts`     | wiring the feature's controller and providers            | hold logic                                          |
 | `modules/<name>/<name>.controller.ts` | routes: validated input in, the service's result out     | query the database; hold business logic             |
 | `modules/<name>/<name>.service.ts`    | the feature logic and its Prisma queries                 | know about HTTP: request, response, status, headers |
+| `modules/<name>/<name>.swagger.ts`    | the OpenAPI decorators of the routes (`<Name>HelloDocs`) | hold logic                                          |
 
+- `common/` or `shared/` is decided by DI: a NestJS module or the filter goes to `common/<name>/`
+  with everything that belongs to it, DI-free or not: `common/config` keeps the env schemas,
+  `validateEnv` and `getEnv` beside its `ConfigModule`, `common/prisma` keeps `getPrismaConfig`.
+  What several parts use without DI goes to `shared/`. `shared/` never imports `common/`, except
+  `shared/setup`, which wires the app: `setupApp` registers the global filter.
+- A module of `common/` that wraps a library's module takes its name and imports the library's under
+  a `Nest` prefix: `ConfigModule` of `common/config` holds `NestConfigModule.forRoot(...)`, so
+  `AppModule` lists modules and no options.
+- A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
+  changes the app and is the only kind that takes it.
 - One feature, one folder: `src/modules/<name>/`. A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
 - A service takes plain values (the user id, the validated body) and returns plain data. It signals a
-  failure by throwing an `AppError` class (`NotFoundError`, …); it never sets a status or builds a
-  response.
+  failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
+  sets a status or builds a response.
 - A module uses another module only through its exported service, never through its controller.
 - Modules are imported explicitly in `AppModule`; no auto-discovery.
 
@@ -84,8 +97,12 @@ Each part has one job:
 
 ## Configuration
 
-- Env variables are read only in `config/`, validated at startup; an invalid env stops the start with
-  a message that names every offending variable.
+- Env variables are validated at startup by `validateEnv` (`ConfigModule` of `common/config`); an
+  invalid env stops the start with a message that names every offending variable, never its value.
+- The env is grouped by domain (`app`, `database`): one zod schema per domain in
+  `common/config/env/<domain>.env.ts`, and the variable's line in `groupEnvByDomain`. Code reads it
+  only through `getEnv(configService, 'database.DATABASE_URL')`, never through `process.env`; the one
+  exception is `apps/api/prisma.config.ts`, which the Prisma CLI loads outside the app.
 - `.env.sample` lists every key with a description as its value; `.env*` stays out of git.
 
 ## Web layers (`apps/web`)

@@ -1,8 +1,7 @@
 # API Rules
 
 The contract every endpoint keeps: validation, errors and responses. Why: decisions
-`rest-and-openapi` and `zod-schemas-in-shared-package`. Layers: `ai/rules/architecture.md`. The API is
-still planned (`ai/map.md`); an endpoint written before a part lands still follows these rules.
+`rest-and-openapi` and `zod-schemas-in-shared-package`. Layers: `ai/rules/architecture.md`.
 
 ## Validation
 
@@ -22,8 +21,15 @@ still planned (`ai/map.md`); an endpoint written before a part lands still follo
 
 - Every endpoint declares a response schema per status code it answers, and a summary and a tag: the
   OpenAPI document is generated from them. Swagger UI is at `/docs`, the document at `/openapi.json`.
-- The public API lives under `/api/v1`, the health check included; `/docs` and `/openapi.json` stay
-  outside it.
+- The public API lives under `/api/v1`, the system endpoints included; `/docs` and `/openapi.json`
+  stay outside it.
+- `GET /api/v1/health` checks the database with `SELECT 1`: `200` when it answers, `503`
+  `SERVICE_UNAVAILABLE` when not (decision `health-checks-database`). An unauthenticated endpoint
+  tells nothing about the setup: no version, environment, host or connection details.
+- The OpenAPI decorators of a module's routes live in its `<name>.swagger.ts` as one decorator per
+  route (`SystemHealthDocs()`), built with `applyDecorators` from `ApiOperation` and `ZodResponse`.
+  An error status the route answers on purpose is documented too, with `ErrorResponseDto` from
+  `@common/errors` (`ApiServiceUnavailableResponse({ type: ErrorResponseDto })`).
 - Status codes: `200` read or update, `201` create, `204` delete with no body, `400` a malformed body
   or input that fails its schema, `401` no or bad token, `404` a missing record or one of another
   user or workspace, `409` conflict, `503` a dependency the API needs is down.
@@ -49,10 +55,10 @@ still planned (`ai/map.md`); an endpoint written before a part lands still follo
   is optional and only for field-level information.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `UNAUTHORIZED`,
   `NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE`, `INTERNAL`. A new code is added there first, with
-  the error class that carries it.
-- An operational error is an `AppError` class with its `code` and `status` (`NotFoundError`,
-  `ServiceUnavailableError`, …). A service throws it; a controller never builds an error response.
-- The filter maps NestJS's own errors into the envelope, so an unknown route or a malformed body
-  looks the same as any other error.
+  its status in `STATUS_TO_ERROR_CODE` (`common/errors/errors.constants.ts`).
+- A service throws NestJS's own HTTP exceptions (`NotFoundException`, `ConflictException`, …), never
+  a home-made error class; a controller never builds an error response.
+- `AllExceptionsFilter` (`common/errors`) maps the status of every HTTP exception to its code, so an
+  unknown route or a malformed body looks the same as any other error.
 - Anything else is answered as `500` `INTERNAL` with a fixed message: no stack and no original
   message reach the client.

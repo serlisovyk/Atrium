@@ -60,7 +60,7 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 
 - A test imports what it uses from `'vitest'` (`describe`, `test`, `expect`, `vi`, ...): there are no
   globals.
-- A `describe` label names the unit (`loadEnv`, `HealthStatus`); a `test` label says the behavior
+- A `describe` label names the unit (`validateEnv`, `HealthStatus`); a `test` label says the behavior
   (`names every invalid variable`).
 - Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
   `fetch` stub.

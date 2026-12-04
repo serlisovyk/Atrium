@@ -54,6 +54,9 @@ with the record that replaced it.
 - [REST with a generated OpenAPI document](2026-12-04-rest-and-openapi.md)
 - [zod schemas in the shared package](2026-12-04-zod-schemas-in-shared-package.md)
 - [Prisma as the ORM](2026-12-04-prisma-orm.md)
+- [Decorator metadata and CommonJS output in the API](2026-12-04-nest-decorator-metadata.md)
+- [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
+- [The health check queries the database](2026-12-04-health-checks-database.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md) (not implemented)
 
 ### Web app

@@ -19,7 +19,7 @@ approval.
 
 - Every endpoint validates its input with a zod schema from `@atrium/shared` and declares its
   response schemas for OpenAPI.
-- Errors are `AppError` classes answered in the error envelope; no secret, token or password in a
+- Errors are NestJS HTTP exceptions answered in the error envelope; no secret, token or password in a
   response or a log.
 - Every query on user or workspace data is filtered by the auth context; another user's record
   answers `404`.
