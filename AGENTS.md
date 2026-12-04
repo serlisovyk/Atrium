@@ -143,8 +143,7 @@ pnpm test            # Vitest once, in every package that has tests
 pnpm db:up           # the dev PostgreSQL in Docker (db:down stops it)
 ```
 
-One package: `pnpm --filter @atrium/<name> <script>`. `pnpm db:up` needs `docker-compose.dev.yml`,
-which is still planned (`ai/map.md`).
+One package: `pnpm --filter @atrium/<name> <script>`.
 
 ## Language
 

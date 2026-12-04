@@ -11,11 +11,12 @@ mark with what was built.
 - `package.json` also holds every tooling devDependency; `packageManager` pins pnpm, `engines` Node.
 - `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
   of a dependency several packages use (`vite`, `vitest`, `zod`), referenced as `catalog:`.
+- `pnpm-workspace.yaml` `allowBuilds` — the install scripts of dependencies; all are switched off.
 - `pnpm-lock.yaml` — the only lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: recommended rules, `typescript-eslint` strict and stylistic
   type-checked, `consistent-type-imports`, Node globals, browser globals for `apps/web`, the
-  `no-unsafe-*` rules off in test files, Prettier.
+  `no-unsafe-*` rules off in test files, decorated classes allowed in `apps/api`, Prettier.
 - `stylelint.config.js` — `stylelint-config-standard`, camelCase class names for CSS Modules.
 - `.prettierrc`, `.prettierignore` — Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged runs ESLint, Stylelint
@@ -26,8 +27,9 @@ mark with what was built.
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
 - `.claude/worktrees/` — one git worktree per task; ignored by git.
 - `.superpowers/` — local scratch of the agent tooling; ignored by git, the linters and Prettier.
-- _Planned:_ `docker-compose.dev.yml` (the dev PostgreSQL behind `db:up` and `db:down`, MY-393),
-  `.github/workflows/ci.yml` (CI on every push, MY-395).
+- `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`: port 5432; the user,
+  the password and the database are all `atrium`.
+- _Planned:_ `.github/workflows/ci.yml` (CI on every push, MY-395).
 
 ## Packages
 
@@ -36,7 +38,7 @@ The layer rules are in `ai/rules/architecture.md`.
 | Package                            | Name             | Holds                                             |
 | ---------------------------------- | ---------------- | ------------------------------------------------- |
 | `packages/shared`                  | `@atrium/shared` | zod schemas, their types, constants: the contract |
-| `apps/api` _(planned, MY-393)_     | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  |
+| `apps/api`                         | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  |
 | `apps/web` _(planned, MY-394)_     | `@atrium/web`    | the Vite + React SPA                              |
 | `packages/ui` _(planned, phase 0)_ | —                | own components with CSS Modules, tokens, themes   |
 | `packages/planner` _(proposed)_    | —                | the scheduling algorithm as a pure function       |
@@ -58,21 +60,32 @@ The layer rules are in `ai/rules/architecture.md`.
   an app typechecks without a build, but runs and tests against the built file, so `pnpm build` goes
   before `pnpm test`.
 
-## API (`apps/api`, planned)
+## API (`apps/api`)
 
-| Folder / file         | Holds                                                               |
-| --------------------- | ------------------------------------------------------------------- |
-| `src/main.ts`         | the entry: env, global prefix `api/v1`, error filter, OpenAPI       |
-| `src/app.module.ts`   | the root module: the list of imported modules                       |
-| `src/config/`         | the one reader of env variables, validated at startup               |
-| `src/db/`             | `PrismaService` and its module                                      |
-| `src/lib/`            | code without a feature: `AppError` classes, the error filter        |
-| `src/modules/<name>/` | one folder per feature: module, controller, service                 |
-| `prisma/`             | the Prisma schema and migrations                                    |
-| `tests/`              | e2e tests over the assembled app, integration tests on the database |
+| Folder / file             | Holds                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `src/main.ts`             | the entry: the app, `setupApp`, the port from `getEnv`                                |
+| `src/app.module.ts`       | the root module: the list of modules, `ConfigModule` first                            |
+| `src/common/config/`      | `ConfigModule`, `validateEnv`, the env schemas by domain (`env/`), `AppEnv`, `getEnv` |
+| `src/common/errors/`      | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
+| `src/common/prisma/`      | `PrismaService` with `isDatabaseUp`, the global `PrismaModule`, the Prisma client     |
+| `src/shared/setup/`       | `setupApp` (prefix, filter, zod pipe and serializer) and `setupSwagger`               |
+| `src/shared/constants/`   | `API_PREFIX`, `API_NAME`, the env defaults, the Swagger paths                         |
+| `src/modules/system/`     | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
+| `prisma/`                 | the Prisma schema, no models yet; migrations come with the first                      |
+| `prisma.config.ts`        | the Prisma CLI config: the schema path and `DATABASE_URL`                             |
+| `tests/`                  | e2e tests over the assembled app, integration tests on the database                   |
+| `.swcrc`, `nest-cli.json` | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
+| `vitest.config.mts`       | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
 
 Request flow: global filter and pipes → controller → zod validation → service → Prisma → PostgreSQL;
 any error ends in the error filter.
+
+- Scripts: `dev` (watch), `build`, `start` (the built app), `typecheck`, `test` (unit and e2e, no
+  database), `test:watch`, `test:integration` (the database of `DATABASE_URL`).
+- `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
+- `postinstall` runs `prisma generate`, which needs no database, into the git-ignored
+  `src/common/prisma/generated`; after a schema change run `pnpm --filter @atrium/api exec prisma generate`.
 
 ## Web app (`apps/web`, planned)
 
@@ -87,27 +100,29 @@ any error ends in the error filter.
 
 The dev server runs on port 5173 and proxies `/api` to the API on port 3000.
 
-## Endpoints (planned)
+## Endpoints
 
-| Endpoint             | Answers                                                       |
-| -------------------- | ------------------------------------------------------------- |
-| `GET /api/v1/health` | `200` when the API and the database are up, `503` otherwise   |
-| `GET /docs`          | Swagger UI; the OpenAPI document itself is at `/openapi.json` |
+| Endpoint             | Answers                                                            |
+| -------------------- | ------------------------------------------------------------------ |
+| `GET /api/v1`        | `200` `{ message: 'Welcome to the Atrium API' }`                   |
+| `GET /api/v1/health` | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
+| `GET /docs`          | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
-## Path aliases (planned)
+## Path aliases
 
-Declared in each app's `tsconfig.json` (`paths`) and mirrored in its build and test configs. Rules in
-`ai/rules/style.md`.
+Declared in each app's `tsconfig.json` (`paths`); Vite and Vitest read them from there
+(`resolve.tsconfigPaths`), the API build repeats them in `.swcrc`. Rules in `ai/rules/style.md`.
 
-| App        | Aliases                                    |
-| ---------- | ------------------------------------------ |
-| `apps/api` | `@config`, `@db/*`, `@lib/*`, `@modules/*` |
-| `apps/web` | `@app/*`, `@features/*`, `@shared/*`       |
+| App                    | Aliases                                                             |
+| ---------------------- | ------------------------------------------------------------------- |
+| `apps/api`             | `@common/*`, `@modules/*`, `@shared/*`; `@app/module` for the tests |
+| `apps/web` _(planned)_ | `@app/*`, `@features/*`, `@shared/*`                                |
 
-## Environment (planned)
+## Environment
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
-Planned with the API skeleton: `NODE_ENV`, `PORT`, `DATABASE_URL`.
+Keys by domain: `app.NODE_ENV` (default `development`), `app.PORT` (default `3000`),
+`database.DATABASE_URL`; the code reads them with `getEnv(configService, 'app.PORT')`.
 
 ## Not in this project
 

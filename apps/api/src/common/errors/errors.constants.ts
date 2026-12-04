@@ -1,0 +1,14 @@
+import { HttpStatus } from '@nestjs/common'
+import { ERROR_CODE, type ErrorCode, type ErrorResponse } from '@atrium/shared'
+
+export const INTERNAL_ERROR_RESPONSE: ErrorResponse = {
+  error: { code: ERROR_CODE.INTERNAL, message: 'Internal server error' },
+}
+
+export const STATUS_TO_ERROR_CODE: Partial<Record<number, ErrorCode>> = {
+  [HttpStatus.BAD_REQUEST]: ERROR_CODE.VALIDATION_FAILED,
+  [HttpStatus.UNAUTHORIZED]: ERROR_CODE.UNAUTHORIZED,
+  [HttpStatus.NOT_FOUND]: ERROR_CODE.NOT_FOUND,
+  [HttpStatus.CONFLICT]: ERROR_CODE.CONFLICT,
+  [HttpStatus.SERVICE_UNAVAILABLE]: ERROR_CODE.SERVICE_UNAVAILABLE,
+}

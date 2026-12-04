@@ -1,0 +1,11 @@
+export const NODE_ENV = {
+  DEVELOPMENT: 'development',
+  TEST: 'test',
+  PRODUCTION: 'production',
+} as const
+
+export const DEFAULT_PORT = 3000
+
+export const MIN_PORT = 1
+
+export const MAX_PORT = 65535
