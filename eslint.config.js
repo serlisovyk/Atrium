@@ -18,6 +18,7 @@ export default defineConfig([
     '**/dist',
     '**/coverage',
     '**/generated',
+    '**/route-tree.gen.ts',
   ]),
   {
     files: ['**/*.{js,ts,tsx,mts}'],

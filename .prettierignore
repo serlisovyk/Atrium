@@ -11,3 +11,5 @@ generated
 .claude
 
 .superpowers
+
+route-tree.gen.ts

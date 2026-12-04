@@ -1,10 +1,6 @@
 .page {
   display: grid;
-  gap: var(--space-4);
-  place-content: center;
-  justify-items: center;
-  min-height: 100dvh;
-  padding: var(--space-6);
+  gap: var(--space-6);
 }
 
 .title {

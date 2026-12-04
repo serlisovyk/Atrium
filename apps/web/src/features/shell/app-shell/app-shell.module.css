@@ -1,0 +1,23 @@
+.shell {
+  display: grid;
+  grid-template-rows: var(--header-height) 1fr;
+  min-height: 100dvh;
+}
+
+.main {
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+@media (width >= 48rem) {
+  .shell {
+    grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-areas:
+      'header header'
+      'sidebar main';
+  }
+
+  .main {
+    grid-area: main;
+  }
+}

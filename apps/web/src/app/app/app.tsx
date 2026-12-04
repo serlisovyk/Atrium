@@ -1,11 +1,6 @@
-import { HealthStatus } from '@features/health'
-import styles from './app.module.css'
+import { RouterProvider } from '@tanstack/react-router'
+import { router } from '@app/router'
 
 export function App() {
-  return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>Atrium</h1>
-      <HealthStatus />
-    </main>
-  )
+  return <RouterProvider router={router} />
 }
