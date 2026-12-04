@@ -13,21 +13,22 @@
   },
   "dependencies": {
     "@atrium/shared": "workspace:*",
+    "@atrium/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.5",
-    "@rolldown/plugin-babel": "^0.3.2",
-    "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "babel-plugin-react-compiler": "^1.0.0",
-    "jsdom": "^31.0.1",
+    "@babel/core": "catalog:",
+    "@rolldown/plugin-babel": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "jsdom": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   }
