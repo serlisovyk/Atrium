@@ -176,8 +176,15 @@ git branch -d my-<n>-<slug>
 - Subagents that implement a task, or a task of a plan, run on Sonnet 5.5 (`claude-sonnet-5-5`) unless
   the author names another model. The orchestrator, plans and the final review of a branch stay on the
   session's model.
-- Inside one task, tasks of its plan that touch different files may run in parallel, each in its own
-  worktree branched from the task branch; their commits come back onto the task branch in plan order.
+- Each task of a plan gets its own branch and worktree, stacked so the author reviews one task at a
+  time: plan task k lives on `my-<n>-<k>-<slug>` in `.claude/worktrees/my-<n>-<k>-<slug>`, branched
+  from the branch of task k-1 (task 1 from `main`). Its own diff is
+  `git diff my-<n>-<k-1>-<slug> my-<n>-<k>-<slug>`.
+- Plan tasks that touch different files may run in parallel; the later one rebases onto the branch
+  below it before its review. A review fix goes into the branch of the task it belongs to, then every
+  branch above it is rebased onto the one below, in order.
+- A stack merges in order, each branch fast-forwarding `main` after the one below it; once the author
+  approves the whole stack, merging the top branch merges all of them.
 - Merge one branch at a time; every branch merged after the first rebases onto the updated `main`
   before its merge.
 - Repo-wide changes (Prettier, ESLint, Stylelint or TypeScript config, CI, the root `package.json`,
