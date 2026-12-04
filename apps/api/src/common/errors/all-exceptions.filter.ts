@@ -1,6 +1,5 @@
 import {
   Catch,
-  HttpException,
   HttpStatus,
   Logger,
   type ArgumentsHost,
@@ -8,7 +7,8 @@ import {
   type HttpServer,
 } from '@nestjs/common'
 import type { ErrorResponse } from '@atrium/shared'
-import { INTERNAL_ERROR_RESPONSE, STATUS_TO_ERROR_CODE } from './errors.constants'
+import { INTERNAL_ERROR_RESPONSE } from './errors.constants'
+import { toErrorCode, toHttpError } from './errors.utils'
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -18,18 +18,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<unknown>()
+    const httpError = toHttpError(exception)
+    const code = httpError && toErrorCode(httpError.status)
 
-    if (exception instanceof HttpException) {
-      const status = exception.getStatus()
-      const code = STATUS_TO_ERROR_CODE[status]
+    if (httpError && code) {
+      const body: ErrorResponse = { error: { code, message: httpError.message } }
 
-      if (code) {
-        const body: ErrorResponse = { error: { code, message: exception.message } }
+      this.httpAdapter.reply(response, body, httpError.status)
 
-        this.httpAdapter.reply(response, body, status)
-
-        return
-      }
+      return
     }
 
     this.reportUnexpected(exception)

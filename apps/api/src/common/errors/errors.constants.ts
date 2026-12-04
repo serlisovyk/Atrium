@@ -12,3 +12,7 @@ export const STATUS_TO_ERROR_CODE: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.CONFLICT]: ERROR_CODE.CONFLICT,
   [HttpStatus.SERVICE_UNAVAILABLE]: ERROR_CODE.SERVICE_UNAVAILABLE,
 }
+
+export const MIN_CLIENT_ERROR_STATUS = 400
+
+export const MIN_SERVER_ERROR_STATUS = 500

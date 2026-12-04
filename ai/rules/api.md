@@ -53,12 +53,14 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
 
 - `code` is `UPPER_SNAKE_CASE` and stable: the web app branches on it, never on `message`. `details`
   is optional and only for field-level information.
-- The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `UNAUTHORIZED`,
-  `NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE`, `INTERNAL`. A new code is added there first, with
-  its status in `STATUS_TO_ERROR_CODE` (`common/errors/errors.constants.ts`).
+- The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
+  `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE`, `INTERNAL`. A new code is added
+  there first, with its status in `STATUS_TO_ERROR_CODE` (`common/errors/errors.constants.ts`).
 - A service throws NestJS's own HTTP exceptions (`NotFoundException`, `ConflictException`, …), never
   a home-made error class; a controller never builds an error response.
-- `AllExceptionsFilter` (`common/errors`) maps the status of every HTTP exception to its code, so an
-  unknown route or a malformed body looks the same as any other error.
+- `AllExceptionsFilter` (`common/errors`) maps the status of every HTTP exception, and of every
+  client error the body parser exposes (`413`, `415`), to its code, so an unknown route or a
+  malformed body looks the same as any other error. A `4xx` without a code of its own keeps its
+  status and gets `BAD_REQUEST`: a client error is never a `500` and never logged as one.
 - Anything else is answered as `500` `INTERNAL` with a fixed message: no stack and no original
   message reach the client.
