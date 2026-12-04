@@ -13,6 +13,8 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
   of what they exchange lives in `@atrium/shared`: both sides import the same schema.
 - `packages/shared` holds zod schemas, the types inferred from them and constants. It imports no
   framework: no React, no NestJS, no Prisma, nothing that needs a browser or a server.
+- Inside `packages/shared` a topic is a folder, plural where the word has a plural (`errors`,
+  `health`), and its files sit in role folders ("Folders and indexes" below).
 - A package is imported by its name (`@atrium/shared`) and only through its entry. No deep imports
   into another package's folders: what an app needs is exported from `src/index.ts` or does not exist
   yet.
@@ -20,6 +22,33 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
   stays in that app.
 - Tooling configs live once in the repo root. A package adds only what differs: its `tsconfig.json`
   extends `tsconfig.base.json`.
+
+## Folders and indexes
+
+- **Role folders.** Constants, schemas and types never lie loose. A topic of `packages/shared`, a
+  feature of `apps/web`, a module of `apps/api`, and the `config/` and `lib/<name>/` folders of the
+  API keep them in `constants/`, `schemas/`, `types/`, each file with the matching suffix
+  (`error-code.constants.ts`, `error.schema.ts`, `error.types.ts`). A role folder appears only when
+  there is something to put in it. The other files (module, controller, service, query, component)
+  stay at the root of the feature or module.
+- **Units.** A unit is a file together with the files that exist only for it: its test, its styles,
+  its stories. A unit of one file lies directly in its parent folder (`types/health.types.ts`). A
+  unit of two or more files gets a folder of its own, named after the file with the dot replaced by
+  a hyphen: `error.schema.ts` and its test live in `error-schema/`, `health.service.ts` and its test
+  in `health-service/`, `health-status.tsx` with its styles and test in `health-status/`. This holds
+  everywhere, not only inside role folders. A test in `apps/api/tests/` does not make its subject a
+  unit of two files.
+- **Indexes.** A topic, a feature, a role folder and a unit folder each have an `index.ts` with named
+  re-exports of what the folder offers. Code outside a folder imports the folder, never a file
+  inside it; an index re-exports from the indexes below it.
+
+```text
+errors/
+  index.ts
+  constants/  error-code.constants.ts  index.ts
+  schemas/    error-schema/{error.schema.ts, error.schema.test.ts, index.ts}  index.ts
+  types/      error.types.ts  index.ts
+```
 
 ## API layers (`apps/api`)
 

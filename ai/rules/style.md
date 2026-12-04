@@ -47,9 +47,12 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 ## Files and names
 
 - Files and folders are kebab-case.
-- A file carries its role as a singular suffix: `task.service.ts`, `task.controller.ts`,
-  `task.module.ts`, `task.schema.ts`, `task.query.ts`, `error-code.constant.ts`, `env.config.ts`,
-  `app.error.ts`, `error.filter.ts`. Never a plural (`tasks.services.ts`).
+- A file carries its role as a suffix: `task.service.ts`, `task.controller.ts`, `task.module.ts`,
+  `task.schema.ts`, `task.query.ts`, `env.config.ts`, `app.error.ts`, `error.filter.ts`. The suffix
+  is singular (never `tasks.services.ts`), except the two roles that hold several things in one
+  file: `error-code.constants.ts` and `error.types.ts`, never `.constant.ts` or `.type.ts`.
+- A type has its own `<name>.types.ts`: it does not share a file with the schema or the constant it
+  is inferred from.
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
   sit next to it as `task-card.module.css`.
 - A test sits next to the file it covers and repeats its name: `task.service.test.ts`,
@@ -64,10 +67,15 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - Named exports only. The exception is a config file whose tool requires a default export.
 - Code outside the importer's folder is imported through an alias or a package name, never through
   `../`: `@config`, `@db/*`, `@lib/*`, `@modules/*` in the API, `@app/*`, `@features/*`, `@shared/*`
-  in the web app, `@atrium/shared` everywhere. A sibling in the same folder is `./name`. No file
-  extensions in imports.
+  in the web app, `@/*` inside `packages/shared`, `@atrium/shared` everywhere. A sibling in
+  the same folder is `./name`; a folder below is imported through its index (`./constants`,
+  `./health-service`), never through a file inside it. No file extensions in imports.
+- `@/*` is the alias of `packages/shared` for its own `src` (`@/errors/constants`). An app
+  typechecks the source of the package, so the `tsconfig.json` of each app repeats that one path,
+  pointing at `packages/shared/src`; an app itself never imports through `@/`.
 - An alias is declared in the app's `tsconfig.json` and mirrored in its build and test configs in the
   same change.
 - **Import order:** packages, then `@atrium/*`, then aliases, then `./` siblings, then styles.
-  Nothing enforces it, so a review checks it.
+  The imports are one block: no blank line between the groups, one blank line after the last
+  import. Nothing enforces it, so a review checks it.
 - A folder's `index.ts` exports only what its users need.
