@@ -1,5 +1,7 @@
 const POPOVER_OPEN_ATTRIBUTE = 'data-popover-open'
 const DIALOG_OPEN_ATTRIBUTE = 'open'
+const POPOVER_STYLE_ID = 'atrium-popover-stub-style'
+const POPOVER_OPEN_STYLE = `[popover][${POPOVER_OPEN_ATTRIBUTE}] { display: block; }`
 
 class StubToggleEvent extends Event {
   readonly newState: string
@@ -23,7 +25,19 @@ function setPopoverOpen(element: HTMLElement, isOpen: boolean) {
   )
 }
 
+function installPopoverOpenStyle() {
+  if (document.getElementById(POPOVER_STYLE_ID)) return
+
+  const style = document.createElement('style')
+
+  style.id = POPOVER_STYLE_ID
+  style.textContent = POPOVER_OPEN_STYLE
+  document.head.append(style)
+}
+
 export function installBrowserStubs(): void {
+  installPopoverOpenStyle()
+
   if (!Object.hasOwn(HTMLElement.prototype, 'showPopover')) {
     HTMLElement.prototype.showPopover = function showPopover(this: HTMLElement) {
       setPopoverOpen(this, true)
