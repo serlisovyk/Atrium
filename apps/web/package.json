@@ -18,7 +18,8 @@
     "i18next": "^27.2.10",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "^18.0.3"
+    "react-i18next": "^18.0.3",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@babel/core": "catalog:",
