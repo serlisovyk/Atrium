@@ -38,7 +38,8 @@ Before anything else, read `AGENTS.md`, `ai/workflow.md`, and `ai/map.md`.
 
 - One subagent per issue, each in its own git worktree under `.claude/worktrees/` (in Claude Code: the
   Agent tool with `isolation: "worktree"`, in the background).
-- The model of the subagents is the author's choice: ask it with the batch unless it is already named.
+- The subagents run on Sonnet 5.5 (`ai/workflow.md`, "Parallel work") unless the author names
+  another model for the batch.
   Every commit a subagent makes ends with a blank line and a `Co-Authored-By:` trailer naming that
   model, in the form `Co-Authored-By: Claude <model> <noreply@anthropic.com>`.
 - The subagent's prompt is `ai/prompts/task.md` with `{ISSUE}` filled in, the author's answers, the

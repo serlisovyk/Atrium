@@ -173,6 +173,11 @@ git branch -d my-<n>-<slug>
 - Each task that runs a server uses its own ports and its own throwaway Postgres container ("Manual
   API check" in `AGENTS.md`), never the author's, and stops them when done.
 - A batch is run by the orchestrator (`ai/prompts/orchestrator.md`).
+- Subagents that implement a task, or a task of a plan, run on Sonnet 5.5 (`claude-sonnet-5-5`) unless
+  the author names another model. The orchestrator, plans and the final review of a branch stay on the
+  session's model.
+- Inside one task, tasks of its plan that touch different files may run in parallel, each in its own
+  worktree branched from the task branch; their commits come back onto the task branch in plan order.
 - Merge one branch at a time; every branch merged after the first rebases onto the updated `main`
   before its merge.
 - Repo-wide changes (Prettier, ESLint, Stylelint or TypeScript config, CI, the root `package.json`,
