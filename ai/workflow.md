@@ -84,7 +84,7 @@ Only what the change made wrong, within the limits of `ai/rules/docs.md`:
 
 ## 8. Verify
 
-- The checks in `AGENTS.md` (Verification): format check, lint, CSS lint, typecheck, tests, build.
+- The checks in `AGENTS.md` (Verification): format check, lint, CSS lint, build, typecheck, tests.
 - A change to the API: call every affected endpoint against a running server, error cases included
   ("Manual API check" in `AGENTS.md`). Green tests do not prove an endpoint works.
 - A change to the web app is used in the browser: desktop width and 390 px wide, keyboard and mouse,
@@ -138,7 +138,7 @@ git rebase main            # re-run the checks if the rebase brought in new comm
 git switch main
 git merge --ff-only my-<n>-<slug>
 pnpm install --frozen-lockfile
-pnpm format:check && pnpm lint && pnpm lint:css && pnpm typecheck && pnpm test && pnpm build
+pnpm format:check && pnpm lint && pnpm lint:css && pnpm build && pnpm typecheck && pnpm test
 git push origin main
 git branch -d my-<n>-<slug>
 ```

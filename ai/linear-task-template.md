@@ -88,8 +88,8 @@ an API change and the one for a web change:
 - [ ] `pnpm format:check`
 - [ ] `pnpm lint`
 - [ ] `pnpm lint:css`
+- [ ] `pnpm build`
 - [ ] `pnpm typecheck`
 - [ ] `pnpm test`
-- [ ] `pnpm build`
 - [ ] Прогнано руками: запросы к каждому затронутому эндпоинту (curl) на своём сервере и своей БД, включая ошибки (валидация, 401, 404, чужая запись)
 - [ ] Прогнано руками в браузере: десктоп и 390px, клавиатура и мышь, светлая и тёмная тема

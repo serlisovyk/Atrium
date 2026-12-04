@@ -160,11 +160,12 @@ Run before handing over any change:
 pnpm format:check
 pnpm lint
 pnpm lint:css
+pnpm build
 pnpm typecheck
 pnpm test
-pnpm build
 ```
 
+- The build goes before the tests: an app runs and tests against the built `@atrium/shared`.
 - If formatting was changed, run `pnpm format`; `pnpm lint:fix` fixes the lint findings it can.
 - A change to an endpoint, a schema, a service or an error is also called by hand against a running
   server, the error cases included ("Manual API check" below): a green test run does not prove an
