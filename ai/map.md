@@ -15,8 +15,9 @@ mark with what was built.
 - `pnpm-lock.yaml` — the only lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: recommended rules, `typescript-eslint` strict and stylistic
-  type-checked, `consistent-type-imports`, Node globals, browser globals for `apps/web`, the
-  `no-unsafe-*` rules off in test files, decorated classes allowed in `apps/api`, Prettier.
+  type-checked, `consistent-type-imports`, Node globals, browser globals and the React hooks and
+  compiler rules for `apps/web`, the `no-unsafe-*` rules off in test files, decorated classes
+  allowed in `apps/api`, Prettier.
 - `stylelint.config.js` — `stylelint-config-standard`, camelCase class names for CSS Modules.
 - `.prettierrc`, `.prettierignore` — Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged runs ESLint, Stylelint
@@ -39,7 +40,7 @@ The layer rules are in `ai/rules/architecture.md`.
 | ---------------------------------- | ---------------- | ------------------------------------------------- |
 | `packages/shared`                  | `@atrium/shared` | zod schemas, their types, constants: the contract |
 | `apps/api`                         | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  |
-| `apps/web` _(planned, MY-394)_     | `@atrium/web`    | the Vite + React SPA                              |
+| `apps/web`                         | `@atrium/web`    | the Vite + React SPA                              |
 | `packages/ui` _(planned, phase 0)_ | —                | own components with CSS Modules, tokens, themes   |
 | `packages/planner` _(proposed)_    | —                | the scheduling algorithm as a pure function       |
 | `apps/collab` _(planned, phase 3)_ | —                | the Hocuspocus server for collaborative documents |
@@ -87,18 +88,23 @@ any error ends in the error filter.
 - `postinstall` runs `prisma generate`, which needs no database, into the git-ignored
   `src/common/prisma/generated`; after a schema change run `pnpm --filter @atrium/api exec prisma generate`.
 
-## Web app (`apps/web`, planned)
+## Web app (`apps/web`)
 
-| Folder / file          | Holds                                                       |
-| ---------------------- | ----------------------------------------------------------- |
-| `index.html`           | the page shell                                              |
-| `src/main.tsx`         | the entry: mounts the app                                   |
-| `src/app/`             | the root component and the providers; the routes come later |
-| `src/features/<name>/` | one folder per feature: service, query, components, styles  |
-| `src/shared/styles/`   | global CSS: reset and design tokens                         |
-| `src/shared/testing/`  | test helpers: rendering with providers, a `fetch` stub      |
+| Folder / file          | Holds                                                              |
+| ---------------------- | ------------------------------------------------------------------ |
+| `index.html`           | the page shell                                                     |
+| `src/main.tsx`         | the entry: mounts the app, loads the global styles                 |
+| `src/app/`             | `app/` (`App`) and `Providers`; routes later                       |
+| `src/features/<name>/` | a feature: an `index.ts`, queries, role folders, a folder per unit |
+| `src/shared/styles/`   | global CSS: the reset and the design tokens of both themes         |
+| `src/shared/testing/`  | test helpers: rendering with providers, a `fetch` stub, setup      |
+| `vite.config.ts`       | React with the React Compiler, the dev server and its proxy        |
+| `vitest.config.ts`     | the same plugins and aliases for the tests, in jsdom               |
 
-The dev server runs on port 5173 and proxies `/api` to the API on port 3000.
+- Features: `health` — `HealthStatus`, the API status read from `GET /api/v1/health`; `App` shows
+  it as a placeholder until the app shell lands.
+- Scripts: `dev`, `build`, `typecheck`, `test`, `test:watch`.
+- The dev server runs on port 5173 and proxies `/api` to the API on port 3000.
 
 ## Endpoints
 
@@ -113,10 +119,10 @@ The dev server runs on port 5173 and proxies `/api` to the API on port 3000.
 Declared in each app's `tsconfig.json` (`paths`); Vite and Vitest read them from there
 (`resolve.tsconfigPaths`), the API build repeats them in `.swcrc`. Rules in `ai/rules/style.md`.
 
-| App                    | Aliases                                                             |
-| ---------------------- | ------------------------------------------------------------------- |
-| `apps/api`             | `@common/*`, `@modules/*`, `@shared/*`; `@app/module` for the tests |
-| `apps/web` _(planned)_ | `@app/*`, `@features/*`, `@shared/*`                                |
+| App        | Aliases                                                             |
+| ---------- | ------------------------------------------------------------------- |
+| `apps/api` | `@common/*`, `@modules/*`, `@shared/*`; `@app/module` for the tests |
+| `apps/web` | `@app/*`, `@features/*`, `@shared/*`                                |
 
 ## Environment
 

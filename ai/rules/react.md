@@ -3,7 +3,7 @@
 The web app is a single-page app behind a login: everything renders in the browser and the data
 comes from the API. Why: decisions `vite-react-spa-over-nextjs`, `tanstack-query-for-server-state`
 and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code style:
-`ai/rules/style.md`; styles: `ai/rules/css.md`. The web app is still planned (`ai/map.md`).
+`ai/rules/style.md`; styles: `ai/rules/css.md`.
 
 ## Server state
 

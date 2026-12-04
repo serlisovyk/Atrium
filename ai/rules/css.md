@@ -2,7 +2,7 @@
 
 Plain CSS with CSS Modules, checked by Stylelint (`stylelint-config-standard`) and formatted by
 Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decision
-`own-components-and-css-modules`). The web app is still planned (`ai/map.md`).
+`own-components-and-css-modules`).
 
 ## Where styles live
 

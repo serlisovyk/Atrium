@@ -2,7 +2,7 @@
 
 The project keeps an automated suite on Vitest. `pnpm test` runs it once in every package that has
 tests; a package's own `test:watch` script watches. Work is test-driven. Why: decision
-`vitest-tdd-and-limited-e2e`. The packages are still planned (`ai/map.md`).
+`vitest-tdd-and-limited-e2e`.
 
 ## TDD
 
