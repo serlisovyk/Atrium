@@ -1,0 +1,78 @@
+# Testing Rules
+
+The project keeps an automated suite on Vitest. `pnpm test` runs it once in every package that has
+tests; a package's own `test:watch` script watches. Work is test-driven. Why: decision
+`vitest-tdd-and-limited-e2e`. The packages are still planned (`ai/map.md`).
+
+## TDD
+
+- **Red, green, refactor.** A failing test first, then the smallest code that passes it, then the
+  refactor with the test green. A test that was never seen failing proves nothing.
+- The failing test is committed on its own as `test:`, before the code that fixes it, so the history
+  shows the test failing for the right reason; the code follows in a `feat:` or `fix:` commit.
+- A bug starts with a test that reproduces it; the fix is done when that test passes.
+- A change of behavior updates the test that described it first, then the code.
+
+## Kinds of tests
+
+| Kind        | File                           | Runs in                   | Covers                                   |
+| ----------- | ------------------------------ | ------------------------- | ---------------------------------------- |
+| Unit        | `<file>.test.ts`, next to it   | `pnpm test`               | pure logic, schemas, services, utilities |
+| Component   | `<file>.test.tsx`, next to it  | `pnpm test` (jsdom)       | what the user sees and can do            |
+| API e2e     | `apps/api/tests/*.e2e.test.ts` | `pnpm test`               | the assembled app, in-process            |
+| Integration | `*.integration.test.ts`        | `test:integration` of api | the API against a real PostgreSQL        |
+| Browser     | Playwright scenarios           | their own script, planned | the few flows listed below               |
+
+- `pnpm test` needs no database and no Docker: integration tests are excluded from it.
+- An API e2e test builds the app from `AppModule` with the same prefix, filter and pipes as the real
+  entry, replaces what is outside the process (the database service) with a stub and calls it over
+  HTTP in-process. No listening port.
+- Playwright covers only the flows unit tests cannot: login, moving a card on the board,
+  auto-scheduling, collaborative editing in two tabs. Another scenario needs the author's explicit
+  yes; anything a unit or component test can prove stays out of the browser suite.
+
+## What to test
+
+- **Shared schemas**: what a schema accepts and what it rejects.
+- **Pure logic**: the scheduling algorithm, the link parser, fractional indexes, utilities, with the
+  empty and the edge cases.
+- **API services and endpoints**: status, body shape and every error case: a schema failure, a
+  missing record, no or bad token, a conflict; the error envelope for an unknown route, a malformed
+  body and an unexpected error.
+- **Isolation**: every module with user or workspace data has a test where a second user gets `404`
+  on the first user's records (`ai/rules/security.md`).
+- **Config**: a missing or malformed env variable stops the start and is named in the message.
+- **Web services**: the request, a non-2xx answer, a payload that fails its schema.
+- **Components**: every state that renders differently: pending, error, empty, filled, disabled.
+- **Hooks**: the logic moved out of a component, through `renderHook` or the component that uses it.
+
+## What not to test by default
+
+- Plain constants and configuration without behavior.
+- Styling classes, the browser's own behavior and a library's internals: test only how the project
+  uses a library.
+- Prisma itself or the generated migrations.
+
+## Structure
+
+- A test imports what it uses from `'vitest'` (`describe`, `test`, `expect`, `vi`, ...): there are no
+  globals.
+- A `describe` label names the unit (`loadEnv`, `HealthStatus`); a `test` label says the behavior
+  (`names every invalid variable`).
+- Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
+  `fetch` stub.
+- Query the page as a user does: `getByRole` with a name, then `getByLabelText`, then `getByText`;
+  a test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
+  timeout.
+
+## Mocking
+
+- Mock what is outside the unit: `fetch` in a web service test, the database service in an API e2e
+  test, timers and the clock (`vi.useFakeTimers`) for anything that depends on time. A unit test
+  never calls a real network or a real database.
+- A test never depends on `.env`: it passes the values it needs.
+- An integration test runs against the database it was pointed at through `DATABASE_URL`, never the
+  author's dev data by accident; data for a test is created by the test, not by a shared dump.
+- Keep a mock small and explicit.
+- A test is changed only when the behavior it describes changed on purpose; none is deleted or
+  skipped to make a change pass.

@@ -1,0 +1,73 @@
+# Style Rules
+
+Prettier decides the formatting (`pnpm format`) and ESLint the type-aware checks (`pnpm lint`); these
+are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `ai/rules/css.md`.
+
+## TypeScript
+
+- Strict mode stays on, with `noUncheckedIndexedAccess`: handle the `undefined`, do not assert it
+  away.
+- No `any`, no `as` cast to silence the compiler, no `@ts-ignore` or `@ts-expect-error`. An unknown
+  value is `unknown` and narrowed. `as const` is not a cast and is fine.
+- Type-only imports use `import type` (ESLint enforces it, `verbatimModuleSyntax` needs it). A class
+  that NestJS injects is the exception: it is imported as a value, because decorator metadata needs
+  it at runtime; the exception is set up with the API skeleton (`ai/map.md`).
+- Types are inferred where they can be: from a zod schema (`z.infer`), from the Prisma client, from a
+  function's return. A hand-written type does not repeat one.
+- `type` for shapes; `interface` only when declaration merging is the point.
+- An unused parameter starts with `_`.
+
+## General
+
+- **No comments in code**: TypeScript, TSX, CSS and the root configs. Names and small functions say
+  what the code does; a durable "why" goes to a rule, `ai/map.md` or a decision record.
+- Early `return` instead of nested `if` / `else`; no nested ternaries.
+- **A clean `return`:** a name, a literal, one call or a boolean of names. A `reduce`, a `map`, a
+  comparison or a ternary is computed into a `const` first:
+
+  ```ts
+  const taskIds = tasks.map(({ id }) => id)
+  const hasTasks = taskIds.length > 0
+
+  return { taskIds, hasTasks }
+  ```
+
+- **Named conditions:** a long condition becomes named `const`s or early returns, one idea per line.
+- Booleans start with `is`, `has`, `can` or `should` (`isPinned`, `hasDeadline`).
+- No magic numbers or strings: a value used in more than one place, or a limit, is a named constant
+  (`ACCESS_TOKEN_TTL`, `PLANNER_STEP_MINUTES`).
+- **Blank lines group steps** (read, compute, write). A multi-line statement is its own paragraph; a
+  guard is its own paragraph, together with a `const` made only for it. A block of one or two lines
+  has no blank line inside.
+- Destructure in callbacks (`({ id, title }) =>`), not a repeated `task.id`.
+- Parameter names say what they are (`userId`, `workspaceId`), not a bare `x` or `data`.
+- **Functions:** an exported top-level function, a component and a hook are function declarations;
+  an arrow function is for a callback, a handler inside a component or a small local helper.
+
+## Files and names
+
+- Files and folders are kebab-case.
+- A file carries its role as a singular suffix: `task.service.ts`, `task.controller.ts`,
+  `task.module.ts`, `task.schema.ts`, `task.query.ts`, `error-code.constant.ts`, `env.config.ts`,
+  `app.error.ts`, `error.filter.ts`. Never a plural (`tasks.services.ts`).
+- A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
+  sit next to it as `task-card.module.css`.
+- A test sits next to the file it covers and repeats its name: `task.service.test.ts`,
+  `task-card.test.tsx`. API tests over the assembled app are `<subject>.e2e.test.ts`, tests that need
+  the database `<subject>.integration.test.ts` (`ai/rules/testing.md`).
+- Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks
+  `use<Name>`, constants `UPPER_SNAKE_CASE`, zod schemas camelCase with a `Schema` ending
+  (`healthResponseSchema`) and their types without it (`HealthResponse`).
+
+## Imports and exports
+
+- Named exports only. The exception is a config file whose tool requires a default export.
+- Code outside the importer's folder is imported through an alias or a package name, never through
+  `../`: `@config`, `@db/*`, `@lib/*`, `@modules/*` in the API, `@app/*`, `@features/*`, `@shared/*`
+  in the web app, `@atrium/shared` everywhere. A sibling in the same folder is `./name`. No file
+  extensions in imports.
+- An alias is declared in the app's `tsconfig.json` and mirrored in its build and test configs in the
+  same change.
+- **Import order:** packages, then `@atrium/*`, then aliases, then `./` siblings, then styles.
+  Nothing enforces it, so a review checks it.
+- A folder's `index.ts` exports only what its users need.

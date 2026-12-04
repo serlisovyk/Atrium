@@ -1,0 +1,81 @@
+# React Rules
+
+The web app is a single-page app behind a login: everything renders in the browser and the data
+comes from the API. Why: decisions `vite-react-spa-over-nextjs`, `tanstack-query-for-server-state`
+and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code style:
+`ai/rules/style.md`; styles: `ai/rules/css.md`. The web app is still planned (`ai/map.md`).
+
+## Server state
+
+- TanStack Query owns everything that comes from the API. Server data is never copied into
+  `useState`, a context or a Zustand store.
+- A component never calls `fetch`. The request lives in the feature's service (`<name>.service.ts`):
+  it calls a relative URL (`/api/v1/...`), throws on a non-2xx status and validates the answer with
+  the schema from `@atrium/shared`. A payload that fails its schema is an error, not data.
+- The feature's query file (`<name>.query.ts`) wraps the service into hooks (`use<Name>Query`,
+  `use<Name>Mutation`) and holds the query keys. A component uses the hooks, never the service
+  directly.
+- A mutation invalidates or patches the queries it changes. An optimistic update restores the
+  previous cache on failure.
+- A real-time event patches the query cache; it does not create a second copy of the data.
+- A component that reads a query renders every state: pending, error, empty and filled. A failed
+  request shows an error state, never a blank screen.
+
+## UI state
+
+- Prefer no state: derive values during render.
+- Local interactive state stays in the component (`useState`, `useReducer`).
+- State of the interface that several distant components share (a collapsed sidebar, an open panel)
+  goes into a small Zustand store, one store per concern _(proposed)_. A store never holds server
+  data and never calls the API.
+- What a link should restore (the open task, a filter, the active view) belongs in the URL through
+  the router, once the router lands (decision `tanstack-router`).
+
+## Components
+
+- Function components, one per file, exported by name. A piece that renders markup is a component of
+  its own, in its own file, even when one component is its only user.
+- A component file holds only its imports and the component: constants, pure helpers and hooks live
+  in files of their own.
+- Shared building blocks (buttons, fields, dialogs) are our own components; no UI kit.
+- Props are plain data and callbacks named `on<Action>` (`onChange`, `onClose`).
+- Up to three props are destructured in the signature. A component with four or more takes `props`
+  and destructures it in the first statement of its body, followed by a blank line.
+- List keys are stable ids, never an array index.
+- The React Compiler memoizes: no manual `useMemo`, `useCallback` or `memo`.
+- An overlay is a native `<dialog>` or the Popover API; a positioning library only places it
+  _(proposed)_.
+- The interface must be available in Ukrainian; the translation setup is planned. One action has
+  one name wherever it shows.
+
+## Effects
+
+- An effect only synchronizes with something outside React (the document, a browser API, a socket)
+  and returns its cleanup when it subscribes. A browser value that only feeds the render is read
+  with `useSyncExternalStore`, not copied into state by an effect.
+- Fetching is never an effect: it is a query.
+- Work that follows a user action runs in the event handler, not in an effect that watches state. Do
+  not copy props into state with an effect.
+
+## Hooks
+
+- A component with real logic (a form's fields and submit, a drag, a menu's open state) moves it
+  into its own hook, `use<Name>` in `use-<name>.ts`, and keeps only the markup.
+- A hook is tested through `renderHook` or the component that uses it (`ai/rules/testing.md`).
+- Each kind of hook call is its own paragraph: context, refs and ids, router hooks, queries and
+  mutations, the `useState` block. Values derived from a hook's result form the next paragraph.
+
+## Accessibility in components
+
+- Real elements: `<button>` for actions, a link for navigation, `<form>`, `<label>`, `<input>`. A
+  `div` with `onClick` is a bug.
+- Every field has a visible `<label>` tied by `htmlFor` / `id`; every other control has an accessible
+  name from its text or an `aria-label`. A placeholder is only an example of the input, never the
+  label.
+- A field with an error is marked `aria-invalid` and linked to its message through
+  `aria-describedby`; an inline form error is announced (`role="alert"`).
+- A disclosure control exposes `aria-expanded` and `aria-controls`. A modal is opened with
+  `showModal()`: Escape, the inert page and the focus in and back come from the browser.
+- Everything a pointer can do works from the keyboard too.
+- Images have meaningful `alt` text, or an empty one when decorative.
+- One `h1` per screen, no skipped levels.

@@ -1,0 +1,59 @@
+# Scope Rules
+
+Atrium is one product built by one developer in phases. Grow it by what the current phase needs:
+four finished modules are better than six at 60%. The design spec in `ai/superpowers/specs/` lists
+the phases, the non-goals and the anti-goals.
+
+## Do Not Add Without Explicit Request
+
+- A server-rendering framework or server components (decision `vite-react-spa-over-nextjs`)
+- A backend-as-a-service for data, auth, real-time or collaboration (decision
+  `monorepo-with-backend-inside`)
+- GraphQL, tRPC or another API style next to REST (decision `rest-and-openapi`)
+- An auth library or an auth service; OAuth or SSO providers before their phase (decision
+  `own-jwt-auth`)
+- A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS (decision
+  `own-components-and-css-modules`)
+- A second validation library next to zod (`class-validator`, Yup); a second ORM or a query builder
+  next to Prisma; a repository layer
+- A global store for server data, or another server-state library next to TanStack Query
+- A WYSIWYG editor (decision `markdown-first-editor`); a solver library for the planner (decision
+  `hand-written-planner-algorithm`)
+- A task runner on top of pnpm (Nx, Turborepo, Lerna), a second package manager's lockfile
+- Offline mode or local-first storage, a mobile app, WebRTC of our own
+- External calendar sync, AI features, billing, a public demo deployment
+- A broad end-to-end suite beyond the listed flows (`ai/rules/testing.md`)
+- Microservices; a new app or package the design spec does not name
+
+## Phases
+
+- A task builds what its phase needs. A feature of a later phase is not started "while we are here":
+  it gets its own issue in its own milestone.
+- A phase closes only when it can be shown. Do not leave the product in a state where nothing works
+  because everything is in progress.
+- A module reuses the shared base (layout, auth, utilities, components). A second copy of something
+  that exists is a bug, not a shortcut.
+
+## Dependencies
+
+- Tooling lives in the root `package.json`; a package declares only what it imports itself.
+- The libraries of the stack table in `AGENTS.md` are in scope for the task that needs them. A row
+  marked _(proposed)_ there is confirmed with the author in that task's plan first.
+- Another dependency needs the author's explicit yes and, if it is a lasting choice, a decision
+  record. Prefer what the platform already has: `fetch`, `crypto`, `<dialog>`, the Popover API.
+
+## Prefer
+
+- Small incremental changes, one module or feature at a time
+- Clear boundaries and explicit wiring
+- The framework's own mechanisms (NestJS modules, guards, filters and pipes; TanStack Query's cache)
+  over hand-rolled ones
+- Direct, readable Prisma queries
+- Focused helpers with tests when behavior is non-trivial
+
+## Tradeoffs
+
+- If a feature is not in the current phase, do not implement it just in case.
+- If an abstraction hides more than it clarifies, do not add it.
+- If the result would look like a tutorial clone, the task is not done: the product has its own
+  design and its own components.

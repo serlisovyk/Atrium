@@ -1,0 +1,65 @@
+# Security Rules
+
+What every change keeps safe: the data of a user and of a workspace, the secrets and the logs. Why
+the auth works as it does: decision `own-jwt-auth`. Auth, roles and the real-time gateway are still
+planned (`ai/map.md`); code written before they land still follows these rules.
+
+## Isolation
+
+- Every query on user or workspace data is filtered by the user and the workspace of the auth
+  context, never by an id taken on trust from the path, the query or the body.
+- A record of another user or another workspace is answered as `404`, the same as a missing one,
+  never `403`: the API does not reveal that it exists.
+- An update or a delete filters by the record id **and** its owner or workspace in the same
+  statement; it never loads by id first and checks the owner afterwards.
+- Access is checked in three places: on every API request, on joining a WebSocket room and on
+  opening a document in the collaboration server.
+- An endpoint that touches user or workspace data sits behind the auth guard; an endpoint without it
+  is public on purpose, and says so in its OpenAPI summary.
+- The personal planner belongs to its user: no other member of a workspace reads it _(proposed)_.
+- Every module with user or workspace data has a test where a second user gets `404` on the first
+  user's records (`ai/rules/testing.md`).
+
+## Roles
+
+- A workspace has four roles: owner, admin, member, guest. A guest sees only the projects they were
+  added to _(proposed)_.
+- A role is read from the membership of the auth context on the server; the web app hides what a
+  role cannot do, but the API is what enforces it.
+- The detailed access model for documents and chat channels is decided with their phases; do not
+  invent it ahead of the plan.
+
+## Auth
+
+- Passwords are hashed with argon2; no crypto of our own.
+- The access token is short-lived and kept in the web app's memory, never in `localStorage`. The
+  refresh token lives in an `httpOnly` cookie and is stored only as a hash, with rotation and reuse
+  detection.
+- Login answers the same `401` for an unknown email and a wrong password.
+
+## Secrets
+
+- Secrets come from env variables through `config/` only. They are never committed, hard-coded,
+  returned in a response or written to a log; `.env.sample` names the key and describes it, without
+  a real value.
+- Nothing secret is built into the web bundle: whatever the browser receives is public.
+- Tests use their own throwaway values, never a real secret.
+
+## Logs
+
+- Never log a password, a token, a cookie, the `Authorization` header or the body of an auth request.
+- A `500` is logged with its stack on the server; the client gets only the error envelope
+  (`ai/rules/api.md`).
+
+## Input and origin
+
+- Input is bounded by its schema (lengths, ranges, page limits), so one request cannot ask for
+  unbounded work.
+- The browser talks to its own origin: the dev server proxies `/api`. If cross-origin access is ever
+  needed, CORS allows only the origins from env, never `*`.
+
+## Proposed, not built
+
+Rate limiting on auth endpoints, an audit log of key actions and scheduled `pg_dump` backups are
+proposed in the design spec. A line marked _(proposed)_ above has the same standing: the plan of the
+phase that builds it confirms it with the author first.

@@ -1,0 +1,76 @@
+# Definition of Done
+
+A change is done when all of the following hold. Use it as the gate before handing a change over for
+approval.
+
+## Code
+
+- New code follows `ai/rules/architecture.md`, `ai/rules/style.md` and the rules of its area
+  (`api.md`, `security.md`, `react.md`, `css.md`): the package and layer that own it, aliases and no
+  `../`, no `any`, no `as`, kebab-case files with a role suffix, named exports, one component per
+  file.
+- An app imports nothing from another app; a contract both sides use lives in `packages/shared`.
+- Env variables only through `config/`.
+- No comments in code; styles only through tokens and CSS Modules.
+- Stale code, schemas, classes, constants and messages left behind by the change are removed.
+- Nothing from `ai/rules/scope.md` slipped in.
+
+## API and database
+
+- Every endpoint validates its input with a zod schema from `@atrium/shared` and declares its
+  response schemas for OpenAPI.
+- Errors are `AppError` classes answered in the error envelope; no secret, token or password in a
+  response or a log.
+- Every query on user or workspace data is filtered by the auth context; another user's record
+  answers `404`.
+- A schema change comes with its Prisma migration, committed in the same change; the migration runs
+  on an empty database and on one with data.
+
+## Web
+
+- A component never calls `fetch`; server data lives in TanStack Query and is validated by the
+  feature's service.
+- Every screen that reads data renders its pending, error and empty states.
+- No manual `useMemo`, `useCallback` or `memo`.
+
+## Tests
+
+- The change was test-driven (`ai/rules/testing.md`): its failing test was committed first as its own
+  `test:` commit, and a bug fix started with a test that reproduces the bug.
+- New or changed behavior has a test that fails without the change; a module with user or workspace
+  data has its isolation test.
+- `pnpm test` is green without a database, and no test was changed, skipped or deleted only to make
+  it pass.
+
+## Accessibility (web)
+
+- Controls are real elements with an accessible name; one `h1` per screen, no skipped heading levels.
+- Everything works from the keyboard and the focus ring shows on `focus-visible` in both themes.
+- Text contrast is at least 4.5:1, controls and borders at least 3:1, in both themes.
+- The layout works from 320 px wide to desktop with no horizontal scroll and is checked at 390 px;
+  motion respects `prefers-reduced-motion`.
+
+## Docs (in the same change, within `ai/rules/docs.md`)
+
+- `README.md`: a short line, only if what a user sees, setup, scripts, env or the structure changed.
+- `ai/map.md`: only if a package, module, folder, endpoint, env variable, script or tooling file was
+  added, renamed or removed; a _planned_ mark is replaced by what was built.
+- `ai/rules/*`, `ai/skills/*`: only if the change reshaped a pattern.
+- `ai/decisions/`: a new dated record if the change meets the criteria in its `README.md`.
+- Every relative link in the docs still resolves.
+
+## Verification
+
+- Every check listed under "Verification" in `AGENTS.md` passes.
+- A change to an endpoint, a schema or an error was called by hand against a running server, error
+  cases included: green tests do not prove it works.
+- A change to the web app was used in the browser at desktop width and at 390 px, with keyboard and
+  mouse, in both themes, not just built.
+- Reported: what changed, which commands were run, whether they passed, and anything that could not
+  be verified. Never claim a check passed unless the command was run and passed.
+
+## Commits
+
+- Logical commits, Conventional Commits in English without a scope, specific (never `update` or
+  `changes`).
+- `git status` and `git diff` inspected before each commit; the pre-commit hook is never bypassed.

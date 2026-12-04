@@ -1,0 +1,37 @@
+# CSS Rules
+
+Plain CSS with CSS Modules, checked by Stylelint (`stylelint-config-standard`) and formatted by
+Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decision
+`own-components-and-css-modules`). The web app is still planned (`ai/map.md`).
+
+## Where styles live
+
+- A component's styles live in its own `*.module.css`, next to the component and named after it
+  (`task-card.tsx`, `task-card.module.css`). The component imports the module and uses its class
+  names; one module serves one component.
+- Global styles live only in `apps/web/src/shared/styles/`: the reset and the design tokens. Nothing
+  else is global.
+- Class names in a module are camelCase (`.card`, `.cardTitle`, `.isActive` for a state): Stylelint
+  enforces it, and the name is a property in TypeScript.
+- No ids and no element selectors inside a module except for its own markup. No `!important`.
+- No inline `style` for what a class can express.
+
+## Tokens and themes
+
+- Design tokens are custom properties in the tokens file: colours, spacing, radii, fonts. A module
+  never holds a raw hex value or a one-off size when a token fits.
+- Colour tokens are named by role (`--color-surface`, `--color-text-muted`), not by hue. A theme
+  redefines the role tokens; components never check the theme.
+- There are two themes, light and dark. A new colour gets a value in both and a contrast check:
+  4.5:1 for text, 3:1 for controls and borders.
+
+## Layout and states
+
+- Mobile first: base rules are the narrowest layout, `@media (width >= ...)` adds width. The layout
+  works from 320 px wide to desktop; check 390 px.
+- States use selectors and attributes (`:hover`, `:focus-visible`, `:disabled`,
+  `[aria-expanded="true"]`).
+- Never remove a focus indicator without a visible replacement.
+- A transition names its property, never `all`; motion is turned off under
+  `prefers-reduced-motion: reduce`.
+- Text for assistive technology only uses a visually-hidden class, not `display: none`.

@@ -1,0 +1,13 @@
+# Specs
+
+The archive of specs: how the product should behave, as seen from outside. For the API: the
+endpoints, their request and response shapes, status codes, error codes and access. For the web app:
+what a screen shows, its loading, empty and error states, keyboard and screen reader behavior. A file
+is `<YYYY-MM-DD>-<slug>.md`, with the slug of the branch `my-<n>-<slug>`; a spec that spans several
+issues is named after its topic. A spec is written when a task changes observable behavior and
+committed with the plan, in one commit, before any code (`ai/workflow.md`, step 5). Read only the spec
+of the feature you change.
+
+- [Atrium: project design](2026-12-04-atrium-design.md): the intent, goals and non-goals, the
+  architecture and stack, security, the phases and what is left to the builder. The source of every
+  decision record dated 2026-12-04.
