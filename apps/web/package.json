@@ -15,8 +15,10 @@
     "@atrium/shared": "workspace:*",
     "@atrium/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
+    "i18next": "^27.2.10",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-i18next": "^18.0.3"
   },
   "devDependencies": {
     "@babel/core": "catalog:",
