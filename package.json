@@ -2,7 +2,7 @@
   "name": "atrium",
   "version": "0.0.0",
   "private": true,
-  "description": "Atrium — a workspace for work and study: tasks, documents, chat and a personal planner",
+  "description": "A workspace for work and study: tasks, documents, chat and a personal planner, built with NestJS, React, TypeScript, PostgreSQL and Prisma.",
   "license": "MIT",
   "author": "Serhii Lisovyk",
   "type": "module",

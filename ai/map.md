@@ -22,7 +22,7 @@ mark with what was built.
 - `.prettierrc`, `.prettierignore` — Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged runs ESLint, Stylelint
   and Prettier on the staged files.
-- `README.md` — the title and one line; the full README is _planned_ (MY-395).
+- `README.md` — for people: features, stack, structure, env, scripts, CI, endpoints, error format.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
@@ -30,7 +30,9 @@ mark with what was built.
 - `.superpowers/` — local scratch of the agent tooling; ignored by git, the linters and Prettier.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`: port 5432; the user,
   the password and the database are all `atrium`.
-- _Planned:_ `.github/workflows/ci.yml` (CI on every push, MY-395).
+- `.github/workflows/ci.yml` — CI on every push: job `check` (install, `lint`, `lint:css`,
+  `format:check`, `build`, `typecheck`, `test`) and job `integration` (`test:integration` against a
+  `postgres:16-alpine` service); Node 24, pnpm from `packageManager`, `HUSKY=0`.
 
 ## Packages
 
@@ -83,7 +85,7 @@ Request flow: global filter and pipes → controller → zod validation → serv
 any error ends in the error filter.
 
 - Scripts: `dev` (watch), `build`, `start` (the built app), `typecheck`, `test` (unit and e2e, no
-  database), `test:watch`, `test:integration` (the database of `DATABASE_URL`).
+  database), `test:watch`, `test:integration` (the database of `DATABASE_URL`, taken from the shell: Vitest does not read `.env`).
 - `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
 - `postinstall` runs `prisma generate`, which needs no database, into the git-ignored
   `src/common/prisma/generated`; after a schema change run `pnpm --filter @atrium/api exec prisma generate`.
