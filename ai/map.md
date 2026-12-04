@@ -9,7 +9,9 @@ mark with what was built.
 - `package.json` — root scripts `dev`, `build`, `typecheck`, `test` (each runs `pnpm -r`), `lint`,
   `lint:fix`, `lint:css`, `format`, `format:check`, `prepare` (Husky), `db:up`, `db:down`.
 - `package.json` also holds every tooling devDependency; `packageManager` pins pnpm, `engines` Node.
-- `pnpm-workspace.yaml` — the workspace: `packages/*`, `apps/*`. `pnpm-lock.yaml` — the only lockfile.
+- `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
+  of a dependency several packages use (`vite`, `vitest`, `zod`), referenced as `catalog:`.
+- `pnpm-lock.yaml` — the only lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: recommended rules, `typescript-eslint` strict and stylistic
   type-checked, `consistent-type-imports`, Node globals, browser globals for `apps/web`, the
@@ -29,21 +31,32 @@ mark with what was built.
 
 ## Packages
 
-None exists yet. The layer rules are in `ai/rules/architecture.md`.
+The layer rules are in `ai/rules/architecture.md`.
 
-| Package                               | Name             | Holds                                             |
-| ------------------------------------- | ---------------- | ------------------------------------------------- |
-| `packages/shared` _(planned, MY-392)_ | `@atrium/shared` | zod schemas, their types, constants: the contract |
-| `apps/api` _(planned, MY-393)_        | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  |
-| `apps/web` _(planned, MY-394)_        | `@atrium/web`    | the Vite + React SPA                              |
-| `packages/ui` _(planned, phase 0)_    | —                | own components with CSS Modules, tokens, themes   |
-| `packages/planner` _(proposed)_       | —                | the scheduling algorithm as a pure function       |
-| `apps/collab` _(planned, phase 3)_    | —                | the Hocuspocus server for collaborative documents |
+| Package                            | Name             | Holds                                             |
+| ---------------------------------- | ---------------- | ------------------------------------------------- |
+| `packages/shared`                  | `@atrium/shared` | zod schemas, their types, constants: the contract |
+| `apps/api` _(planned, MY-393)_     | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  |
+| `apps/web` _(planned, MY-394)_     | `@atrium/web`    | the Vite + React SPA                              |
+| `packages/ui` _(planned, phase 0)_ | —                | own components with CSS Modules, tokens, themes   |
+| `packages/planner` _(proposed)_    | —                | the scheduling algorithm as a pure function       |
+| `apps/collab` _(planned, phase 3)_ | —                | the Hocuspocus server for collaborative documents |
 
-## Shared package (`packages/shared`, planned)
+## Shared package (`packages/shared`)
 
 - `src/index.ts` — the only public entry: everything an app may use is exported here.
-- `src/<topic>/` — one folder per topic: `error` (`ERROR_CODE`, the error envelope schema), `health`.
+- `src/<topic>/<role>/` — a folder per topic, inside it a folder per role (`constants`, `schemas`,
+  `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
+  (`schemas/error-schema/`):
+  - `errors` — `constants` (`ERROR_CODE`), `schemas` (`errorResponseSchema`, the error envelope),
+    `types` (`ErrorCode`, `ErrorResponse`).
+  - `health` — `schemas` (`healthResponseSchema`), `types` (`HealthResponse`).
+- `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
+  and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
+- `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
+- `package.json` `exports` — types come from `src/index.ts`, the running code from `dist/index.js`:
+  an app typechecks without a build, but runs and tests against the built file, so `pnpm build` goes
+  before `pnpm test`.
 
 ## API (`apps/api`, planned)
 
