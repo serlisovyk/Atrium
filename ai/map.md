@@ -12,7 +12,8 @@ mark with what was built.
 - `pnpm-workspace.yaml` — the workspace: `packages/*`, `apps/*`. `pnpm-lock.yaml` — the only lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: recommended rules, `typescript-eslint` strict and stylistic
-  type-checked, `consistent-type-imports`, Node globals, browser globals for `apps/web`, Prettier.
+  type-checked, `consistent-type-imports`, Node globals, browser globals for `apps/web`, the
+  `no-unsafe-*` rules off in test files, Prettier.
 - `stylelint.config.js` — `stylelint-config-standard`, camelCase class names for CSS Modules.
 - `.prettierrc`, `.prettierignore` — Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged runs ESLint, Stylelint

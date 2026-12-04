@@ -10,6 +10,9 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   refactor with the test green. A test that was never seen failing proves nothing.
 - The failing test is committed on its own as `test:`, before the code that fixes it, so the history
   shows the test failing for the right reason; the code follows in a `feat:` or `fix:` commit.
+- A red test may import a module that does not exist yet. The pre-commit hook still accepts it: the
+  `no-unsafe-*` lint rules are off in `*.test.ts` and `*.test.tsx`, the only files where they are.
+  `pnpm typecheck` stays red until the code lands, like the test itself.
 - A bug starts with a test that reproduces it; the fix is done when that test passes.
 - A change of behavior updates the test that described it first, then the code.
 
