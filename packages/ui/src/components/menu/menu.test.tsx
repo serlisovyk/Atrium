@@ -1,0 +1,109 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
+import { Menu } from './menu'
+import { MenuItem } from './menu-item'
+import { MenuItemRadio } from './menu-item-radio'
+
+function renderMenu(onSelect = vi.fn()) {
+  render(
+    <Menu label="Theme" trigger="Theme">
+      <MenuItem onSelect={onSelect}>First</MenuItem>
+      <MenuItem onSelect={onSelect}>Second</MenuItem>
+      <MenuItem onSelect={onSelect}>Third</MenuItem>
+    </Menu>,
+  )
+
+  return screen.getByRole('button', { name: 'Theme' })
+}
+
+function openMenu() {
+  const button = renderMenu()
+
+  fireEvent.click(button)
+
+  return button
+}
+
+describe('Menu', () => {
+  test('names its button with the label and marks it as a menu button', () => {
+    const button = renderMenu()
+
+    expect(button).toHaveAttribute('aria-haspopup', 'menu')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('opens on click and moves focus to the first item', () => {
+    const button = openMenu()
+
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getAllByRole('menuitem', { hidden: true })[0]).toHaveFocus()
+  })
+
+  test('moves focus with ArrowDown, ArrowUp, Home and End, wrapping at both ends', () => {
+    openMenu()
+    const menu = screen.getByRole('menu', { hidden: true })
+    const [first, second, third] = screen.getAllByRole('menuitem', {
+      hidden: true,
+    })
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' })
+    expect(second).toHaveFocus()
+
+    fireEvent.keyDown(menu, { key: 'End' })
+    expect(third).toHaveFocus()
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' })
+    expect(first).toHaveFocus()
+
+    fireEvent.keyDown(menu, { key: 'ArrowUp' })
+    expect(third).toHaveFocus()
+
+    fireEvent.keyDown(menu, { key: 'Home' })
+    expect(first).toHaveFocus()
+  })
+
+  test('calls onSelect and closes when an item is chosen by click', () => {
+    const onSelect = vi.fn()
+    const button = renderMenu(onSelect)
+
+    fireEvent.click(button)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Second', hidden: true }))
+
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('calls onSelect and closes when an item is chosen by Enter', () => {
+    const onSelect = vi.fn()
+    const button = renderMenu(onSelect)
+
+    fireEvent.click(button)
+    fireEvent.keyDown(
+      screen.getByRole('menuitem', { name: 'Third', hidden: true }),
+      { key: 'Enter' },
+    )
+
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('marks the checked radio item', () => {
+    render(
+      <Menu label="Theme" trigger="Theme">
+        <MenuItemRadio isChecked onSelect={vi.fn()}>
+          Light
+        </MenuItemRadio>
+        <MenuItemRadio isChecked={false} onSelect={vi.fn()}>
+          Dark
+        </MenuItemRadio>
+      </Menu>,
+    )
+
+    expect(
+      screen.getByRole('menuitemradio', { name: 'Light', hidden: true }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(
+      screen.getByRole('menuitemradio', { name: 'Dark', hidden: true }),
+    ).toHaveAttribute('aria-checked', 'false')
+  })
+})
