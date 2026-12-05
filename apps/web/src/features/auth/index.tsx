@@ -1,3 +1,4 @@
+export { AuthCard } from './auth-card'
 export { AuthProvider } from './auth-provider'
-export { LoginPage } from './login-page'
-export { RegisterPage } from './register-page'
+export { LoginForm } from './login-form'
+export { RegisterForm } from './register-form'

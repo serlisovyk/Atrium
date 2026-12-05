@@ -1,4 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { OverviewPage } from '@app/pages'
+import { OverviewPage } from '@pages/overview-page'
 
 export const Route = createFileRoute('/_shell/')({ component: OverviewPage })

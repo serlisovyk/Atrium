@@ -8,6 +8,7 @@
       "@/*": ["../../packages/shared/src/*"],
       "@app/*": ["./src/app/*"],
       "@features/*": ["./src/features/*"],
+      "@pages/*": ["./src/pages/*"],
       "@shared/*": ["./src/shared/*"],
       "@ui/*": ["../../packages/ui/src/*"]
     }

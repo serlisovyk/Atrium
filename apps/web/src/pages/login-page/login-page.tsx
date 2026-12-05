@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { AuthCard } from '../auth-card'
-import { LoginForm } from '../login-form'
+import { AuthCard, LoginForm } from '@features/auth'
 
 export function LoginPage() {
   const { t } = useTranslation()
