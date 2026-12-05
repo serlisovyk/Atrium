@@ -43,3 +43,5 @@ of the feature you change.
   create dialog, the header switcher.
 - [Account page](2026-12-05-account-page.md): the `/account` screen, the language and theme following the
   account from device to device.
+- [Account security sections](2026-12-05-account-security.md): the password form and "log out everywhere" on
+  `/account`.

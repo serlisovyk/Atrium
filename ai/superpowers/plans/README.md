@@ -65,3 +65,5 @@ only the plan of the feature you change.
   dialog, the header switcher.
 - [Account page](2026-12-05-account-page.md): MY-429, `/account` with the profile and "Language and theme", the
   language and theme of the account applied after login and saved on change.
+- [Account security sections](2026-12-05-account-security.md): MY-430, the "Пароль" and "Сеанси" sections of `/account`,
+  change the password and log out on every device.
