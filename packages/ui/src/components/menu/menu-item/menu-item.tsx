@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './menu.module.css'
+import styles from '../menu.module.css'
 
 interface MenuItemProps {
   onSelect: () => void

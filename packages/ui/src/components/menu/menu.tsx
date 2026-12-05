@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Button } from '@ui/components/button'
-import { useMenu } from './use-menu'
+import { Button } from '../button'
+import { useMenu } from './hooks'
 import styles from './menu.module.css'
 
 interface MenuProps {
