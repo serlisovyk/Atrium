@@ -41,6 +41,14 @@ describe('authService', () => {
     expect(countRequests(fetchMock, '/api/v1/auth/logout')).toBe(1)
   })
 
+  test('logoutAll posts to the account endpoint and accepts an empty answer', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await expect(authService.logoutAll()).resolves.toBe('')
+    expect(countRequests(fetchMock, '/api/v1/account/logout-all')).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('POST')
+  })
+
   test('me returns the user of the answer', async () => {
     stubFetchHandler(() => Response.json({ user: AUTH_RESPONSE.user }))
 

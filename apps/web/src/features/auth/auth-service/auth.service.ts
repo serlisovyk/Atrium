@@ -20,6 +20,10 @@ class AuthService extends BaseService {
     return refreshAccessToken()
   }
 
+  logoutAll() {
+    return this.post(API_ROUTES.LOGOUT_ALL, emptyResponseSchema)
+  }
+
   logout() {
     return this.post(API_ROUTES.LOGOUT, emptyResponseSchema)
   }

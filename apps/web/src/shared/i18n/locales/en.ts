@@ -73,6 +73,16 @@ export const en = {
       password: 'Password',
     },
     logout: 'Log out',
+    sessions: {
+      title: 'Sessions',
+      hint: 'End the sessions on all your devices, this one included.',
+      logoutAll: 'Log out on all devices',
+      dialogTitle: 'Log out on all devices?',
+      question:
+        'You will be logged out everywhere and will need to log in again on each device.',
+      confirm: 'Log out',
+      cancel: 'Cancel',
+    },
   },
   workspaces: {
     switcher: {

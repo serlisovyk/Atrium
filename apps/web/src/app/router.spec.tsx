@@ -245,6 +245,35 @@ describe('router', () => {
       expect(screen.getByRole('heading', { level: 2, name: 'Пароль' })).toBeVisible()
     })
 
+    test('logs out on every device after a confirmation and shows the login', async () => {
+      const fetchMock = stubFetchHandler((request) => {
+        const { pathname } = new URL(request.url)
+
+        if (pathname === '/api/v1/account/logout-all') {
+          return new Response(null, { status: 204 })
+        }
+
+        return pathname === '/api/v1/account'
+          ? Response.json({ user: AUTH_RESPONSE.user })
+          : Response.json({}, { status: 401 })
+      })
+
+      const { router } = await renderRoute('/account')
+
+      expect(screen.getByRole('heading', { level: 2, name: 'Сеанси' })).toBeVisible()
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Вийти на всіх пристроях' }),
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'Вийти' }))
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Вхід' }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/login')
+      expect(countRequests(fetchMock, '/api/v1/account/logout-all')).toBe(1)
+    })
+
     test('sends a visitor without a session to the login with the address', async () => {
       stubApi()
 
