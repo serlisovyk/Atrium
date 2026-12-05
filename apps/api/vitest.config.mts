@@ -7,6 +7,12 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      exclude: ['src/main.ts', 'src/common/prisma/generated/**'],
+      reporter: ['text-summary', 'html'],
+    },
     projects: [
       {
         extends: true,

@@ -8,6 +8,17 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      exclude: [
+        'src/**/*.spec.{ts,tsx}',
+        'src/**/testing/**',
+        'src/main.tsx',
+        'src/app/route-tree.gen.ts',
+      ],
+      reporter: ['text-summary', 'html'],
+    },
     environment: 'jsdom',
     include: ['src/**/*.spec.{ts,tsx}'],
     setupFiles: ['vitest.setup.ts'],

@@ -5,6 +5,12 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      exclude: ['src/**/*.spec.ts'],
+      reporter: ['text-summary', 'html'],
+    },
     include: ['src/**/*.spec.ts'],
   },
 })

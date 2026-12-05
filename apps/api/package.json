@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
+    "test:coverage": "vitest run --project unit --coverage",
     "test:watch": "vitest --project unit",
     "test:integration": "vitest run --project integration"
   },
@@ -40,6 +41,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "catalog:",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "catalog:",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "unplugin-swc": "^2.0.0",
