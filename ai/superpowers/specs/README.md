@@ -49,3 +49,5 @@ of the feature you change.
   owner only.
 - [Overview and members](2026-12-05-overview-members.md): what each role sees and can do on the overview,
   the members page and in the sidebar.
+- [Password reset links](2026-12-05-password-reset-links.md): the admin reset link, the public check and
+  reset, one answer for an invalid link.

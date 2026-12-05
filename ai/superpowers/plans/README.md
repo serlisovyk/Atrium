@@ -75,3 +75,5 @@ only the plan of the feature you change.
   `/api/v1/workspaces/:slug/invites`, the token stored as a hash.
 - [Coverage report](2026-12-05-coverage-tests.md): MY-447, `pnpm test:coverage` and tests for the uncovered
   branches of web, shared and ui.
+- [Password reset links](2026-12-05-password-reset-links.md): MY-432, the `PasswordResetLink` model, the admin route that makes a link
+  and the public routes that reset a password with it, the token stored as a hash.
