@@ -8,7 +8,7 @@ async function bootstrap(): Promise<void> {
 
   const configService = setupApp(app)
 
-  const port = getEnv(configService, 'app.PORT')
+  const port = getEnv(configService, 'app.port')
 
   await app.listen(port)
 }

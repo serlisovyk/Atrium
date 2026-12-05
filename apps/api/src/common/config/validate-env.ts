@@ -1,9 +1,8 @@
 import { envSchema } from './env.schema'
-import { groupEnvByDomain } from './env.utils'
 import type { AppEnv } from './env.types'
 
 export function validateEnv(source: Record<string, unknown>): AppEnv {
-  const result = envSchema.safeParse(groupEnvByDomain(source))
+  const result = envSchema.safeParse(source)
 
   if (!result.success) {
     const issues = result.error.issues.map(

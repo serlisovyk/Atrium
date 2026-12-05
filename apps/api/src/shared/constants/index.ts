@@ -5,4 +5,10 @@ export {
   OPENAPI_DOCUMENT_PATH,
   SWAGGER_DOCS_PATH,
 } from './api.constants'
-export { DEFAULT_PORT, MAX_PORT, MIN_PORT, NODE_ENV } from './env.constants'
+export {
+  DEFAULT_PORT,
+  MAX_PORT,
+  MIN_PORT,
+  NODE_ENV,
+  POSTGRES_PROTOCOL_PATTERN,
+} from './env.constants'

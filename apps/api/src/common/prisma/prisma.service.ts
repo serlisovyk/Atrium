@@ -12,7 +12,7 @@ import {
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(configService: ConfigService<AppEnv, true>) {
     const adapter = new PrismaPg({
-      connectionString: getEnv(configService, 'database.DATABASE_URL'),
+      connectionString: getEnv(configService, 'database.url'),
       connectionTimeoutMillis: DATABASE_CONNECTION_TIMEOUT_MS,
       query_timeout: DATABASE_QUERY_TIMEOUT_MS,
     })

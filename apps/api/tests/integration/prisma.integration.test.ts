@@ -23,7 +23,7 @@ async function withPrisma<T>(
 describe('PrismaService', () => {
   test('queries the database of DATABASE_URL', async () => {
     const { database } = validateEnv(process.env)
-    const databaseName = new URL(database.DATABASE_URL).pathname.slice(1)
+    const databaseName = new URL(database.url).pathname.slice(1)
 
     const [row] = await withPrisma(
       process.env,
