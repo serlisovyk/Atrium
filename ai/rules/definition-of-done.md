@@ -28,7 +28,7 @@ approval.
 
 ## Web
 
-- A component never calls `fetch`; server data lives in TanStack Query and is validated by the
+- A component never calls `fetch` or axios; server data lives in TanStack Query and is validated by the
   feature's service.
 - Every screen that reads data renders its pending, error and empty states.
 - No manual `useMemo`, `useCallback` or `memo`.

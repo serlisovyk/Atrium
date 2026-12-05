@@ -69,8 +69,10 @@ apps/
         layout/         App shell: header, sidebar
         pages/          Overview and not-found pages
       features/
+        auth/           Session: service, query, provider
         preferences/    Theme and language: store and menus
       shared/
+        api/            axios instance, BaseService, token refresh
         constants/      App name, modules, icon constants
         i18n/           i18next setup, the uk and en locales
         testing/        Test helpers

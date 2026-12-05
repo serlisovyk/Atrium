@@ -9,12 +9,14 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 
 - TanStack Query owns everything that comes from the API. Server data is never copied into
   `useState`, a context or a Zustand store.
-- A component never calls `fetch`. The request lives in the feature's service (`<name>.service.ts`):
-  it calls a relative URL (`/api/v1/...`), throws on a non-2xx status and validates the answer with
-  the schema from `@atrium/shared`. A payload that fails its schema is an error, not data.
-- The feature's query file (`<name>.query.ts`) wraps the service into hooks (`use<Name>Query`,
-  `use<Name>Mutation`) and holds the query keys. A component uses the hooks, never the service
-  directly.
+- A component never calls `fetch` or axios. The request lives in the feature's service
+  (`<name>.service.ts`), a class that extends `BaseService` of `shared/api`: its `get`, `post`, `patch`
+  and `delete` take the schema from `@atrium/shared`, throw on a non-2xx status and return the parsed
+  answer. A payload that fails its schema is an error, not data. The `Bearer` header and the refresh
+  on `401` belong to the axios instance (decision `axios-base-service`), never to a service.
+- The feature's query file (`<name>.query.ts`) holds the query options and their keys; the hooks
+  that wrap the service (`use<Name>`, `use<Name>Mutation`) sit in `hooks/`. A component uses the
+  hooks, never the service directly.
 - A mutation invalidates or patches the queries it changes. An optimistic update restores the
   previous cache on failure.
 - A real-time event patches the query cache; it does not create a second copy of the data.

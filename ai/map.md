@@ -18,8 +18,7 @@ mark with what was built.
   compiler rules for `apps/web` and `packages/ui`, the `no-unsafe-*` rules off in test files, decorated classes
   allowed in `apps/api`, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard config, camelCase class names for CSS Modules) and Prettier.
-- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged runs ESLint, Stylelint
-  and Prettier on the staged files.
+- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged on the staged files.
 - `README.md` — for people: features, stack, structure, env, scripts, CI, endpoints, error format.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
@@ -102,7 +101,8 @@ any error ends in the error filter.
 | `src/app/`                        | `app/`, `Providers`, `router.ts`, `register.d.ts`, `styles.css`, `routes/`     |
 | `src/app/layout/`                 | `Shell` (`hooks/use-shell`), `Header`, `Sidebar` (popover below `48rem`)       |
 | `src/app/pages/`, `types/`        | `OverviewPage`, `NotFoundPage`; the props of the header and the sidebar        |
-| `src/features/<name>/`            | a feature: an `index.ts`, role folders, a folder per unit; `preferences` today |
+| `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`)  |
+| `src/shared/api/`                 | the axios instance, `BaseService`, the access token, the refresh on `401`      |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`, `ICON_STROKE_WIDTH`; `local-storage` (read, write, zod) |
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, language detection                      |
 | `src/shared/testing/`             | test helpers: rendering with providers or a router, a `fetch` stub             |

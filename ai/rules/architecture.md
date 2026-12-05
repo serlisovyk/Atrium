@@ -131,7 +131,7 @@ The web app is feature-first. Imports point one way: `app` → `features` → `s
 | `src/app/layout/`      | the app shell: header, sidebar                                       | hold a feature's logic             |
 | `src/app/pages/`       | the pages the routes render                                          | hold a feature's logic             |
 | `src/features/<name>/` | one feature: its service, queries, components, styles, tests         | reach into another feature's files |
-| `src/shared/`          | what several features use: i18n, test helpers, utils                 | import from `features/` or `app/`  |
+| `src/shared/`          | what several features use: api, i18n, test helpers, utils            | import from `features/` or `app/`  |
 
 - `features/` holds features only: the app shell is `app/layout/`, pages are `app/pages/`. Folders of
   `app/layout/` carry no `app` prefix (`header/`, `shell/`, `sidebar/`); the root component stays
@@ -149,5 +149,6 @@ The web app is feature-first. Imports point one way: `app` → `features` → `s
 - The API can be assembled without listening on a port, so the tests drive it in-process.
 - Only the test helpers may wipe tables, and never against a database they were not pointed at
   explicitly.
-- No global mutable state on the web outside the query cache and the small UI stores.
+- No global mutable state on the web outside the query cache, the small UI stores and the access
+  token of `shared/api`.
 - No new layer, abstraction or pattern from `ai/rules/scope.md` without an explicit request.
