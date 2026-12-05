@@ -11,3 +11,5 @@ only the plan of the feature you change.
   API and web skeletons with a health check, the dev database and CI.
 - [UI base and app shell](2026-12-04-ui-base-and-shell.md): `packages/ui`, the router, i18n and the
   shell, with the decision records they need.
+- [Visual style "Clarity"](2026-12-05-visual-style.md): task 7 of MY-396, the tokens, font, icons and
+  shell look the author picked from three mockups.
