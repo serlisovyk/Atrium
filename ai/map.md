@@ -1,15 +1,14 @@
 # Repo map
 
-Navigation only: where things live and who owns what. How it works is in the code, why in
-`ai/decisions/`. A part marked _planned_ does not exist yet: the task that builds it replaces the
-mark with what was built.
+Navigation only: where things live. How it works is in the code, why in `ai/decisions/`. A part
+marked _planned_ does not exist yet: the task that builds it replaces the mark with what was built.
 
 ## Repo
 
 - `package.json` — root scripts (`dev`, `build`, `typecheck`, `test` run `pnpm -r`; `test:e2e`; `lint`, `format`, `db:up`, ...), tooling devDeps.
 - `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
   of a dependency several packages use (`vite`, `zod`, ...), referenced as `catalog:`.
-- `pnpm-workspace.yaml` `allowBuilds` — install scripts of dependencies: only `argon2` is on; one lockfile, `pnpm-lock.yaml`.
+- `pnpm-workspace.yaml` `allowBuilds` — install scripts: only `argon2`; one lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic type-checked, React hooks and compiler
   rules for `apps/web` and `packages/ui`, `no-unsafe-*` off in test files, Prettier.
@@ -19,9 +18,9 @@ mark with what was built.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
-- `.claude/worktrees/` (a worktree each) and `.superpowers/` (agent scratch): git-ignored (`.superpowers/` by linters too).
+- `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch): git-ignored.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`.
-- `.github/workflows/ci.yml` — CI on every push: `check` (lint, format, build, typecheck, test), `integration` (Postgres service).
+- `.github/workflows/ci.yml` — CI on every push: `check` (lint, format, build, typecheck, test), `integration`.
 
 ## Packages
 
@@ -41,7 +40,7 @@ mark with what was built.
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, auth response, me, change password), `users` (`userSchema`, `emailSchema`), `workspaces`, `slugs` (format, `toSlug`).
+  - `auth` (register, login, auth response, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `workspaces`, `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
@@ -71,7 +70,7 @@ mark with what was built.
 | `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
 | `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`             |
-| `src/modules/account/`          | `POST /api/v1/account/password` and `logout-all`; the account of the caller           |
+| `src/modules/account/`          | `GET`, `PATCH /api/v1/account`, `POST` `password` and `logout-all`: the caller        |
 | `src/modules/workspaces/`       | `POST` and `GET /api/v1/workspaces`: slug attempts and suffix, the owner membership   |
 | `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
@@ -83,7 +82,7 @@ Request flow: global filter and pipes → controller → zod validation → serv
 any error ends in the error filter.
 
 - Scripts: `dev` (watch), `build`, `start` (the built app), `typecheck`, `test` (unit and e2e, no
-  database), `test:watch`, `test:integration` (the database of `DATABASE_URL` from the shell, migrated; Vitest does not read `.env`).
+  database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated; Vitest ignores `.env`).
 - `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
 - `postinstall` runs `prisma generate` (no database) into the git-ignored `src/common/prisma/generated`;
   run it again after a schema change.
@@ -122,6 +121,7 @@ any error ends in the error filter.
 | `POST /api/v1/account/password`   | `204`, other sessions closed; `400` `WRONG_PASSWORD`; `401`; `429` |
 | `POST /api/v1/account/logout-all` | `204`, every session closed, cookie cleared; `401`                 |
 | `GET /api/v1/auth/me`             | `200` `{ user }` for a Bearer token; `401` without a valid one     |
+| `/api/v1/account`                 | `GET` `200` `{ user }`; `PATCH` `200`, `400`                       |
 | `/api/v1/workspaces`              | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
 | `GET /docs`                       | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 

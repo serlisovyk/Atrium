@@ -59,11 +59,11 @@ apps/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
       modules/
-        account/        Password change, log out everywhere
+        account/        Read and change the account, password change, log out everywhere
         auth/           Registration, login, refresh, logout, the auth guard
         sessions/       Refresh token sessions: open, rotate, close
         system/         Welcome and health endpoints
-        users/          User queries: create, find by email or id
+        users/          User queries: create, find, update
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
     tests/              API tests: e2e over the app, integration on the database, unit
@@ -262,9 +262,17 @@ endpoints, registration, login, refresh and logout are.
 ### Account
 
 ```text
-POST /api/v1/account/password
-POST /api/v1/account/logout-all
+GET   /api/v1/account
+PATCH /api/v1/account
+POST  /api/v1/account/password
+POST  /api/v1/account/logout-all
 ```
+
+`GET /api/v1/account` answers `200` with `{ "user" }`: `id`, `email`, `name`, `language` (`uk` or `en`, default `uk`) and
+`theme` (`system`, `light` or `dark`, default `system`), the same user as registration, login and `me` answer.
+`PATCH /api/v1/account` takes any of `{ "name", "language", "theme" }` (the name trimmed to 1 to 100 characters) and
+answers `200` with the stored `{ "user" }`; a field out of its rule or a body with none of the three is `400`
+`VALIDATION_FAILED`. Both change only the account of the access token.
 
 `POST /api/v1/account/password` takes `{ "currentPassword", "newPassword" }` (8 to 128 characters each) and answers
 `204`: the other sessions of the user are closed and the session of the access token stays. A wrong current password is
