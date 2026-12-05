@@ -76,6 +76,20 @@ export class SessionsService {
     await this.prisma.refreshToken.deleteMany({ where: { userId, sessionId } })
   }
 
+  async closeOthers(
+    userId: string,
+    sessionId: string,
+    client: Pick<Prisma.TransactionClient, 'refreshToken'> = this.prisma,
+  ): Promise<void> {
+    await client.refreshToken.deleteMany({
+      where: { userId, sessionId: { not: sessionId } },
+    })
+  }
+
+  async closeAll(userId: string): Promise<void> {
+    await this.prisma.refreshToken.deleteMany({ where: { userId } })
+  }
+
   private async issue(
     client: Pick<Prisma.TransactionClient, 'refreshToken'>,
     userId: string,

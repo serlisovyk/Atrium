@@ -1,0 +1,52 @@
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common'
+import { hash, verify } from 'argon2'
+import { FIELD_ERROR_CODE, type ChangePasswordRequest } from '@atrium/shared'
+import { PrismaService } from '@common/prisma'
+import { SessionsService } from '@modules/sessions'
+import { UsersService } from '@modules/users'
+import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { WRONG_PASSWORD_MESSAGE } from './account.constants'
+
+@Injectable()
+export class AccountService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly usersService: UsersService,
+    private readonly sessionsService: SessionsService,
+  ) {}
+
+  async changePassword(
+    userId: string,
+    sessionId: string,
+    { currentPassword, newPassword }: ChangePasswordRequest,
+  ): Promise<void> {
+    const user = await this.usersService.findById(userId)
+
+    if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    const isCurrentPasswordValid = await verify(user.passwordHash, currentPassword)
+
+    if (!isCurrentPasswordValid) {
+      throw new BadRequestException({
+        message: WRONG_PASSWORD_MESSAGE,
+        details: { currentPassword: FIELD_ERROR_CODE.WRONG_PASSWORD },
+      })
+    }
+
+    const passwordHash = await hash(newPassword)
+
+    await this.prisma.$transaction(async (transaction) => {
+      await this.usersService.updatePasswordHash(userId, passwordHash, transaction)
+
+      await this.sessionsService.closeOthers(userId, sessionId, transaction)
+    })
+  }
+
+  logOutAll(userId: string): Promise<void> {
+    return this.sessionsService.closeAll(userId)
+  }
+}

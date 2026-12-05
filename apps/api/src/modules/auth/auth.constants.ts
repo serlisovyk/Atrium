@@ -29,5 +29,3 @@ export const REFRESH_RATE_LIMIT: RateLimitOptions = {
   limit: 20,
   ttl: MS_PER_MINUTE,
 }
-
-export const RATE_LIMIT_RETRY_AFTER_HEADER = 'Retry-After'

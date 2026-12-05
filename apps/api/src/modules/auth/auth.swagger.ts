@@ -6,27 +6,12 @@ import {
   ApiNoContentResponse,
   ApiOperation,
   ApiTags,
-  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { RATE_LIMIT_RETRY_AFTER_HEADER } from './auth.constants'
+import { RateLimitDocs } from '@common/throttler'
 import { AuthResponseDto, MeResponseDto } from './auth.dto'
-
-function AuthRateLimitDocs() {
-  return ApiTooManyRequestsResponse({
-    description:
-      'The client address is over the limit of the route; `Retry-After` holds the seconds to wait.',
-    headers: {
-      [RATE_LIMIT_RETRY_AFTER_HEADER]: {
-        description: 'Whole seconds until the client may try again.',
-        schema: { type: 'integer' },
-      },
-    },
-    type: ErrorResponseDto,
-  })
-}
 
 export function AuthTagDocs() {
   return ApiTags('Auth')
@@ -55,7 +40,7 @@ export function AuthRegisterDocs() {
         'The email is taken in any letter case; `details` is `{ email: EMAIL_TAKEN }`.',
       type: ErrorResponseDto,
     }),
-    AuthRateLimitDocs(),
+    RateLimitDocs(),
   )
 }
 
@@ -81,7 +66,7 @@ export function AuthLoginDocs() {
         'The email is unknown or the password is wrong, answered the same: `INVALID_CREDENTIALS`.',
       type: ErrorResponseDto,
     }),
-    AuthRateLimitDocs(),
+    RateLimitDocs(),
   )
 }
 
@@ -103,7 +88,7 @@ export function AuthRefreshDocs() {
         'The cookie is missing, unknown, expired or replayed; the cookie is cleared.',
       type: ErrorResponseDto,
     }),
-    AuthRateLimitDocs(),
+    RateLimitDocs(),
   )
 }
 

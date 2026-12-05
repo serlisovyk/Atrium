@@ -1,3 +1,4 @@
+export { clearRefreshCookie } from './auth.cookie'
 export { AuthModule } from './auth.module'
 export type { AuthUser } from './auth.types'
 export { CurrentUser } from './current-user.decorator'
