@@ -1,0 +1,297 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { AxiosError, AxiosHeaders } from 'axios'
+import { describe, expect, test, vi } from 'vitest'
+import { loginRequestSchema, type LoginRequest } from '@atrium/shared'
+import { i18n } from '@shared/i18n'
+import { fillField } from '@shared/testing/fill-field'
+import type { FormFieldConfig } from '../types'
+import { Form } from './form'
+
+const EMAIL_LABEL = 'Електронна пошта'
+
+const PASSWORD_LABEL = 'Пароль'
+
+const SUBMIT_NAME = /Увійти/
+
+const GENERAL_ERROR_TEXT = 'Щось пішло не так. Спробуйте ще раз'
+
+const PASSWORD_MIN = 8
+
+const FIELDS: readonly FormFieldConfig<LoginRequest>[] = [
+  {
+    name: 'email',
+    type: 'email',
+    label: 'auth.fields.email',
+    placeholder: 'auth.fields.name',
+    autoComplete: 'email',
+  },
+  {
+    name: 'password',
+    type: 'password',
+    label: 'auth.fields.password',
+    hint: { key: 'auth.register.passwordHint', values: { min: PASSWORD_MIN } },
+    autoComplete: 'current-password',
+  },
+]
+
+const DEFAULT_VALUES: LoginRequest = { email: '', password: '' }
+
+interface FormOverrides {
+  onSubmit?: (values: LoginRequest) => Promise<unknown>
+  onSuccess?: (values: LoginRequest) => void
+}
+
+function apiError(status: number, code: string, details?: unknown) {
+  return new AxiosError(
+    'Request failed',
+    AxiosError.ERR_BAD_RESPONSE,
+    undefined,
+    undefined,
+    {
+      status,
+      statusText: '',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+      data: { error: { code, message: 'An English message', details } },
+    },
+  )
+}
+
+function renderForm(overrides: FormOverrides = {}) {
+  const { onSubmit = () => Promise.resolve(), onSuccess = () => undefined } =
+    overrides
+
+  return render(
+    <Form
+      schema={loginRequestSchema}
+      defaultValues={DEFAULT_VALUES}
+      fields={FIELDS}
+      submitLabel="auth.login.submit"
+      onSubmit={onSubmit}
+      onSuccess={onSuccess}
+    />,
+  )
+}
+
+function fillCredentials() {
+  fillField(EMAIL_LABEL, 'ada@example.com')
+  fillField(PASSWORD_LABEL, 'correct horse')
+}
+
+function submit() {
+  fireEvent.click(screen.getByRole('button', { name: SUBMIT_NAME }))
+}
+
+describe('Form', () => {
+  test('renders the fields of the array with their types, labels and texts', () => {
+    renderForm()
+
+    const email = screen.getByLabelText(EMAIL_LABEL)
+    const password = screen.getByLabelText(PASSWORD_LABEL)
+
+    expect(email).toHaveAttribute('type', 'email')
+    expect(email).toHaveAttribute('autocomplete', 'email')
+    expect(email).toHaveAttribute('placeholder', "Ім'я")
+    expect(password).toHaveAttribute('type', 'password')
+    expect(password).toHaveAttribute('autocomplete', 'current-password')
+    expect(password).toHaveAccessibleDescription('Щонайменше 8 символів')
+    expect(screen.getByRole('button', { name: 'Показати' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: SUBMIT_NAME })).toBeEnabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  test('renders its texts in the current language', async () => {
+    await i18n.changeLanguage('en')
+    renderForm()
+
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Log in/ })).toBeInTheDocument()
+  })
+
+  test('shows the validation errors at the fields, translated, and sends nothing', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderForm({ onSubmit })
+
+    submit()
+
+    const email = screen.getByLabelText(EMAIL_LABEL)
+
+    await waitFor(() => {
+      expect(email).toHaveFocus()
+    })
+
+    expect(email).toBeInvalid()
+    expect(email).toHaveAccessibleDescription("Обов'язкове поле")
+    expect(screen.getByLabelText(PASSWORD_LABEL)).toBeInvalid()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  test('translates the validation errors into the current language', async () => {
+    await i18n.changeLanguage('en')
+    renderForm()
+
+    fillField('Email', 'ada')
+    fireEvent.click(screen.getByRole('button', { name: /Log in/ }))
+
+    expect(await screen.findByText('Enter a valid email address')).toBeVisible()
+    expect(screen.getByText('This field is required')).toBeVisible()
+  })
+
+  test('sends the parsed values of the schema', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderForm({ onSubmit })
+
+    fillField(EMAIL_LABEL, '  Ada@Example.COM ')
+    fillField(PASSWORD_LABEL, 'correct horse')
+    submit()
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+    })
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      email: 'ada@example.com',
+      password: 'correct horse',
+    })
+  })
+
+  test('puts a server field error on its field and shows no alert for it', async () => {
+    renderForm({
+      onSubmit: () =>
+        Promise.reject(apiError(409, 'CONFLICT', { email: 'EMAIL_TAKEN' })),
+    })
+
+    fillCredentials()
+    submit()
+
+    const email = screen.getByLabelText(EMAIL_LABEL)
+
+    await waitFor(() => {
+      expect(email).toBeInvalid()
+    })
+
+    expect(email).toHaveAccessibleDescription('Ця пошта вже зареєстрована')
+    expect(screen.getByLabelText(PASSWORD_LABEL)).toBeValid()
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.queryByText(GENERAL_ERROR_TEXT)).toBeNull()
+  })
+
+  test.each([
+    [
+      'bad credentials',
+      apiError(401, 'INVALID_CREDENTIALS'),
+      'Невірна пошта або пароль',
+    ],
+    [
+      'the rate limit',
+      apiError(429, 'TOO_MANY_REQUESTS'),
+      'Забагато спроб. Спробуйте пізніше',
+    ],
+    ['a server error', apiError(500, 'INTERNAL'), GENERAL_ERROR_TEXT],
+    ['a network failure', new TypeError('Failed to fetch'), GENERAL_ERROR_TEXT],
+  ])('announces %s as a form error', async (_name, error, text) => {
+    renderForm({ onSubmit: () => Promise.reject(error) })
+
+    fillCredentials()
+    submit()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+    expect(screen.getByLabelText(EMAIL_LABEL)).toBeValid()
+  })
+
+  test('clears the form error when the next submit starts', async () => {
+    let answer: () => Promise<void> = () =>
+      Promise.reject(apiError(401, 'INVALID_CREDENTIALS'))
+
+    renderForm({ onSubmit: () => answer() })
+
+    fillCredentials()
+    submit()
+
+    await screen.findByRole('alert')
+
+    answer = () => Promise.resolve()
+    submit()
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
+  test('calls onSuccess with the values only after onSubmit resolved', async () => {
+    const onSuccess = vi.fn()
+
+    let resolveSubmit: () => void = () => undefined
+
+    renderForm({
+      onSubmit: () =>
+        new Promise<void>((resolve) => {
+          resolveSubmit = resolve
+        }),
+      onSuccess,
+    })
+
+    fillCredentials()
+    submit()
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: SUBMIT_NAME })).toBeDisabled()
+    })
+
+    expect(onSuccess).not.toHaveBeenCalled()
+
+    resolveSubmit()
+
+    await waitFor(() => {
+      expect(onSuccess).toHaveBeenCalledTimes(1)
+    })
+
+    expect(onSuccess).toHaveBeenCalledWith({
+      email: 'ada@example.com',
+      password: 'correct horse',
+    })
+  })
+
+  test('does not call onSuccess after an error', async () => {
+    const onSuccess = vi.fn()
+
+    renderForm({
+      onSubmit: () => Promise.reject(apiError(500, 'INTERNAL')),
+      onSuccess,
+    })
+
+    fillCredentials()
+    submit()
+
+    await screen.findByRole('alert')
+
+    expect(onSuccess).not.toHaveBeenCalled()
+  })
+
+  test('disables the button, shows a spinner and sends once for a double submit', async () => {
+    const onSubmit = vi.fn(() => new Promise<void>(() => undefined))
+
+    renderForm({ onSubmit })
+
+    fillCredentials()
+    submit()
+
+    const button = await screen.findByRole('button', { name: SUBMIT_NAME })
+
+    await waitFor(() => {
+      expect(button).toBeDisabled()
+    })
+
+    expect(screen.getByRole('status', { name: 'Зачекайте' })).toBeInTheDocument()
+
+    fireEvent.click(button)
+    fireEvent.submit(button)
+
+    await act(() => Promise.resolve())
+
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+})

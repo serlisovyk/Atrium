@@ -55,6 +55,11 @@ export const en = {
       GENERAL: 'Something went wrong. Try again',
     },
   },
+  forms: {
+    pending: 'Please wait',
+    showPassword: 'Show',
+    hidePassword: 'Hide',
+  },
   errors: {
     field: {
       REQUIRED: 'This field is required',
@@ -65,6 +70,11 @@ export const en = {
       EMAIL_TAKEN: 'This email is already registered',
       SLUG_TAKEN: 'This address is already taken',
       WRONG_PASSWORD: 'The current password is wrong',
+    },
+    form: {
+      INVALID_CREDENTIALS: 'Wrong email or password',
+      TOO_MANY_REQUESTS: 'Too many attempts. Try again later',
+      GENERAL: 'Something went wrong. Try again',
     },
   },
   notFound: {

@@ -1,3 +1,5 @@
 export { ZOD_RESOLVER_OPTIONS } from './constants'
+export { Form } from './form'
 export { useTranslateFieldError } from './hooks'
+export type { FormFieldConfig } from './types'
 export { applyFieldErrors } from './utils'

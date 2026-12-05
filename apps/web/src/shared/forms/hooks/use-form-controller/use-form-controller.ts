@@ -1,0 +1,72 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRef, useState, type BaseSyntheticEvent } from 'react'
+import { useForm, type FieldValues, type Path } from 'react-hook-form'
+import { ZOD_RESOLVER_OPTIONS } from '../../constants'
+import type { FormErrorKind, UseFormControllerProps } from '../../types'
+import { applyFieldErrors, toFormErrorKind } from '../../utils'
+
+export function useFormController<Values extends FieldValues>(
+  props: UseFormControllerProps<Values>,
+) {
+  const { schema, defaultValues, fieldNames, parseError, onSubmit, onSuccess } =
+    props
+
+  const { register, handleSubmit, setError, getFieldState, formState } =
+    useForm<Values>({
+      resolver: zodResolver(schema, ZOD_RESOLVER_OPTIONS),
+      defaultValues,
+    })
+
+  const isSubmittingRef = useRef(false)
+
+  const [formError, setFormError] = useState<FormErrorKind>()
+
+  const { isSubmitting } = formState
+
+  const getFieldError = (name: Path<Values>) =>
+    getFieldState(name, formState).error?.message
+
+  const showError = (error: unknown) => {
+    const { code, fieldErrors } = parseError(error)
+
+    const hasFieldErrors = applyFieldErrors(setError, fieldNames, fieldErrors)
+
+    if (hasFieldErrors) return
+
+    setFormError(toFormErrorKind(code))
+  }
+
+  const send = async (values: Values) => {
+    try {
+      await onSubmit(values)
+    } catch (error) {
+      showError(error)
+
+      return false
+    }
+
+    return true
+  }
+
+  const submitValues = async (values: Values) => {
+    if (isSubmittingRef.current) return
+
+    isSubmittingRef.current = true
+
+    setFormError(undefined)
+
+    try {
+      const isSent = await send(values)
+
+      if (isSent) await onSuccess?.(values)
+    } finally {
+      isSubmittingRef.current = false
+    }
+  }
+
+  const submit = (event?: BaseSyntheticEvent) => {
+    void handleSubmit(submitValues)(event)
+  }
+
+  return { register, getFieldError, formError, isSubmitting, submit }
+}

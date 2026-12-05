@@ -52,6 +52,11 @@ export const uk = {
       GENERAL: 'Щось пішло не так. Спробуйте ще раз',
     },
   },
+  forms: {
+    pending: 'Зачекайте',
+    showPassword: 'Показати',
+    hidePassword: 'Сховати',
+  },
   errors: {
     field: {
       REQUIRED: "Обов'язкове поле",
@@ -62,6 +67,11 @@ export const uk = {
       EMAIL_TAKEN: 'Ця пошта вже зареєстрована',
       SLUG_TAKEN: 'Ця адреса вже зайнята',
       WRONG_PASSWORD: 'Поточний пароль невірний',
+    },
+    form: {
+      INVALID_CREDENTIALS: 'Невірна пошта або пароль',
+      TOO_MANY_REQUESTS: 'Забагато спроб. Спробуйте пізніше',
+      GENERAL: 'Щось пішло не так. Спробуйте ще раз',
     },
   },
   notFound: {
