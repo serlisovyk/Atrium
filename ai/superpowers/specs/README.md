@@ -28,3 +28,5 @@ of the feature you change.
 - [Dialog, avatar and toast](2026-12-05-dialog-avatar-toast.md): the modal, the initials avatar and the
   self-closing toast of `@atrium/ui`.
 - [Workspaces](2026-12-05-workspaces.md): create and list workspaces, the slug rules, `SLUG_TAKEN`.
+- [Protected routes](2026-12-05-protected-routes.md): who sees the shell and the auth screens, the
+  `redirect` parameter and logout.

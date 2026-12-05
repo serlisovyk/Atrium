@@ -41,3 +41,5 @@ only the plan of the feature you change.
   access token in a Zustand store, a shared refresh promise without a Web Lock, `axios.instance`.
 - [Dialog, avatar and toast](2026-12-05-dialog-avatar-toast.md): MY-418, `Dialog`, `Avatar` and `Toast` in
   `packages/ui`.
+- [Protected routes](2026-12-05-protected-routes.md): MY-412, route guards in `beforeLoad`, the return
+  address after a sign-in, the user menu and logout.

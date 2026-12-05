@@ -74,6 +74,7 @@ with the record that replaced it.
 - [TanStack Query owns server state](2026-12-04-tanstack-query-for-server-state.md)
 - [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
+- [Route guards live in the router](2026-12-05-route-guards-in-the-router.md)
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md)
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)
 - [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md)
