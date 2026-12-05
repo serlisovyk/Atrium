@@ -1,7 +1,26 @@
-import { Controller, Get, Query } from '@nestjs/common'
-import { AdminUsersQueryDto } from './admin.dto'
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common'
+import { CurrentUser, type AuthUser } from '@modules/auth'
+import {
+  AdminUserParamsDto,
+  AdminUsersQueryDto,
+  BanUserRequestDto,
+} from './admin.dto'
 import { AdminService } from './admin.service'
-import { AdminListUsersDocs, AdminTagDocs } from './admin.swagger'
+import {
+  AdminBanUserDocs,
+  AdminListUsersDocs,
+  AdminTagDocs,
+  AdminUnbanUserDocs,
+} from './admin.swagger'
 import { ServerAdmin } from './server-admin.decorator'
 
 @AdminTagDocs()
@@ -14,5 +33,23 @@ export class AdminController {
   @Get()
   list(@Query() query: AdminUsersQueryDto) {
     return this.adminService.listUsers(query)
+  }
+
+  @AdminBanUserDocs()
+  @HttpCode(HttpStatus.OK)
+  @Post(':id/ban')
+  ban(
+    @CurrentUser() admin: AuthUser,
+    @Param() { id }: AdminUserParamsDto,
+    @Body() body: BanUserRequestDto,
+  ) {
+    return this.adminService.banUser(admin.id, id, body)
+  }
+
+  @AdminUnbanUserDocs()
+  @HttpCode(HttpStatus.OK)
+  @Post(':id/unban')
+  unban(@Param() { id }: AdminUserParamsDto) {
+    return this.adminService.unbanUser(id)
   }
 }

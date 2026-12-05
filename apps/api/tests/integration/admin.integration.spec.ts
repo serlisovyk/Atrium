@@ -208,3 +208,180 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
     ])
   })
 })
+
+describe('ban and unban on PostgreSQL', () => {
+  const LOGIN_PATH = '/api/v1/auth/login'
+
+  const REFRESH_PATH = '/api/v1/auth/refresh'
+
+  const REFRESH_COOKIE_NAME = 'atrium_refresh'
+
+  function readRefreshCookie(response: request.Response) {
+    const cookie = response
+      .get('Set-Cookie')
+      ?.find((item) => item.startsWith(`${REFRESH_COOKIE_NAME}=`))
+
+    return cookie?.split(';')[0] ?? ''
+  }
+
+  function banUser(accessToken: string, id: string, reason = 'Spam') {
+    return request(server)
+      .post(`${USERS_PATH}/${id}/ban`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ reason })
+  }
+
+  function unbanUser(accessToken: string, id: string) {
+    return request(server)
+      .post(`${USERS_PATH}/${id}/unban`)
+      .set('Authorization', `Bearer ${accessToken}`)
+  }
+
+  function logIn(email: string) {
+    return request(server).post(LOGIN_PATH).send({ email, password: PASSWORD })
+  }
+
+  function refreshWith(cookie: string) {
+    return request(server).post(REFRESH_PATH).set('Cookie', cookie)
+  }
+
+  async function registerWithTwoSessions() {
+    const email = uniqueEmail('victim')
+
+    const registration = await request(server)
+      .post(REGISTER_PATH)
+      .send({ email, name: 'Victim', password: PASSWORD })
+    const second = await logIn(email)
+
+    return {
+      email,
+      user: authResponseSchema.parse(registration.body).user,
+      cookies: [readRefreshCookie(registration), readRefreshCookie(second)],
+    }
+  }
+
+  test('stores the ban and shows its reason to the admin', async () => {
+    const admin = await register(ADMIN_EMAIL, 'Server Admin')
+    const victim = await createUser('victim')
+
+    const response = await banUser(admin.accessToken, victim.id, 'Spam in chats')
+    const list = await getUsers(admin.accessToken)
+
+    const stored = await prisma.user.findUniqueOrThrow({ where: { id: victim.id } })
+
+    expect(response.status).toBe(200)
+    expect(stored.bannedAt).toBeInstanceOf(Date)
+    expect(stored.banReason).toBe('Spam in chats')
+    expect(
+      adminUsersResponseSchema
+        .parse(list.body)
+        .users.find(({ id }) => id === victim.id),
+    ).toMatchObject({ banReason: 'Spam in chats' })
+  })
+
+  test('closes every session of the account and no other', async () => {
+    const admin = await register(ADMIN_EMAIL, 'Server Admin')
+    const victim = await registerWithTwoSessions()
+
+    const response = await banUser(admin.accessToken, victim.user.id)
+
+    const victimSessions = await prisma.refreshToken.count({
+      where: { userId: victim.user.id },
+    })
+    const adminSessions = await prisma.refreshToken.count({
+      where: { userId: admin.user.id },
+    })
+
+    expect(response.status).toBe(200)
+    expect(victimSessions).toBe(0)
+    expect(adminSessions).toBe(1)
+  })
+
+  test('refuses the login and the old cookies of a banned account', async () => {
+    const admin = await register(ADMIN_EMAIL, 'Server Admin')
+    const victim = await registerWithTwoSessions()
+
+    await banUser(admin.accessToken, victim.user.id)
+
+    const login = await logIn(victim.email)
+    const refreshes = await Promise.all(victim.cookies.map(refreshWith))
+
+    expect(login.status).toBe(401)
+    expect(login.body.error.code).toBe('INVALID_CREDENTIALS')
+    expect(refreshes.map(({ status }) => status)).toEqual([401, 401])
+  })
+
+  test('lets an unbanned account log in again, but not with its old cookies', async () => {
+    const admin = await register(ADMIN_EMAIL, 'Server Admin')
+    const victim = await registerWithTwoSessions()
+    await banUser(admin.accessToken, victim.user.id)
+
+    const response = await unbanUser(admin.accessToken, victim.user.id)
+
+    const login = await logIn(victim.email)
+    const oldCookie = await refreshWith(victim.cookies[0] ?? '')
+    const stored = await prisma.user.findUniqueOrThrow({
+      where: { id: victim.user.id },
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.body.user).toMatchObject({ bannedAt: null, banReason: null })
+    expect(login.status).toBe(200)
+    expect(oldCookie.status).toBe(401)
+    expect(stored.banReason).toBeNull()
+  })
+
+  test('bans an account again with the new reason', async () => {
+    const admin = await register(ADMIN_EMAIL, 'Server Admin')
+    const victim = await createUser('victim')
+
+    await banUser(admin.accessToken, victim.id, 'First reason')
+    const response = await banUser(admin.accessToken, victim.id, 'Second reason')
+
+    expect(response.status).toBe(200)
+    expect(response.body.user.banReason).toBe('Second reason')
+  })
+
+  test('does not ban the admin and leaves their session open', async () => {
+    const admin = await register(ADMIN_EMAIL, 'Server Admin')
+
+    const response = await banUser(admin.accessToken, admin.user.id)
+
+    const stored = await prisma.user.findUniqueOrThrow({
+      where: { id: admin.user.id },
+    })
+    const sessions = await prisma.refreshToken.count({
+      where: { userId: admin.user.id },
+    })
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.code).toBe('CANNOT_BAN_SELF')
+    expect(stored.bannedAt).toBeNull()
+    expect(sessions).toBe(1)
+  })
+
+  test('answers 404 for an unknown account and 400 for a malformed id', async () => {
+    const admin = await register(ADMIN_EMAIL, 'Server Admin')
+
+    const unknown = await banUser(admin.accessToken, crypto.randomUUID())
+    const unknownUnban = await unbanUser(admin.accessToken, crypto.randomUUID())
+    const malformed = await banUser(admin.accessToken, 'ada')
+
+    expect(unknown.status).toBe(404)
+    expect(unknownUnban.status).toBe(404)
+    expect(malformed.status).toBe(400)
+  })
+
+  test('lets nobody but the admin ban an account', async () => {
+    await register(ADMIN_EMAIL, 'Server Admin')
+    const attacker = await register(uniqueEmail('attacker'))
+    const victim = await createUser('victim')
+
+    const response = await banUser(attacker.accessToken, victim.id)
+
+    const stored = await prisma.user.findUniqueOrThrow({ where: { id: victim.id } })
+
+    expect(response.status).toBe(404)
+    expect(stored.bannedAt).toBeNull()
+  })
+})

@@ -1,11 +1,24 @@
-import { Injectable } from '@nestjs/common'
-import type { AdminUsersQuery, AdminUsersResponse } from '@atrium/shared'
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  ERROR_CODE,
+  type AdminUserResponse,
+  type AdminUsersQuery,
+  type AdminUsersResponse,
+  type BanUserRequest,
+} from '@atrium/shared'
+import { PrismaService } from '@common/prisma'
+import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
+import { CANNOT_BAN_SELF_MESSAGE, USER_NOT_FOUND_MESSAGE } from './admin.constants'
 import { toAdminUser } from './admin.utils'
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly usersService: UsersService,
+    private readonly sessionsService: SessionsService,
+  ) {}
 
   async listUsers({
     searchTerm,
@@ -19,5 +32,38 @@ export class AdminService {
     )
 
     return { users: rows.map(toAdminUser), total, page, pageSize }
+  }
+
+  async banUser(
+    adminId: string,
+    id: string,
+    { reason }: BanUserRequest,
+  ): Promise<AdminUserResponse> {
+    if (id === adminId) {
+      throw new BadRequestException({
+        message: CANNOT_BAN_SELF_MESSAGE,
+        code: ERROR_CODE.CANNOT_BAN_SELF,
+      })
+    }
+
+    const user = await this.prisma.$transaction(async (transaction) => {
+      const banned = await this.usersService.ban(id, reason, transaction)
+
+      if (banned) await this.sessionsService.closeAll(id, transaction)
+
+      return banned
+    })
+
+    if (!user) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
+
+    return { user: toAdminUser(user) }
+  }
+
+  async unbanUser(id: string): Promise<AdminUserResponse> {
+    const user = await this.usersService.unban(id)
+
+    if (!user) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
+
+    return { user: toAdminUser(user) }
   }
 }

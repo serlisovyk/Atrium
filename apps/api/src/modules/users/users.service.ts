@@ -89,11 +89,41 @@ export class UsersService {
     return { rows, total }
   }
 
+  ban(
+    id: string,
+    reason: string,
+    client: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<AdminUserRow | null> {
+    return this.updateBan(id, { bannedAt: new Date(), banReason: reason }, client)
+  }
+
+  unban(id: string): Promise<AdminUserRow | null> {
+    return this.updateBan(id, { bannedAt: null, banReason: null }, this.prisma)
+  }
+
   async setLastWorkspace(id: string, workspaceId: string): Promise<void> {
     await this.prisma.user.update({
       where: { id },
       data: { lastWorkspaceId: workspaceId },
     })
+  }
+
+  private async updateBan(
+    id: string,
+    data: { bannedAt: Date | null; banReason: string | null },
+    client: Pick<Prisma.TransactionClient, 'user'>,
+  ): Promise<AdminUserRow | null> {
+    try {
+      return await client.user.update({
+        where: { id },
+        data,
+        select: ADMIN_USER_SELECT,
+      })
+    } catch (error) {
+      if (isNotFoundError(error)) return null
+
+      throw error
+    }
   }
 
   async findLastWorkspaceId(id: string): Promise<string | null> {

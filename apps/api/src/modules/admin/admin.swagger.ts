@@ -4,15 +4,18 @@ import {
   ApiBearerAuth,
   ApiNotFoundResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { AdminUsersResponseDto } from './admin.dto'
+import { AdminUserResponseDto, AdminUsersResponseDto } from './admin.dto'
 
 const NOT_ADMIN_DESCRIPTION =
-  'The caller is not the server admin, or no admin is configured: the same answer for both.'
+  'The caller is not the server admin, or no admin is configured: the same answer for both. For a ban or an unban it is also the answer for an unknown account.'
+
+const ID_PARAM = { name: 'id', description: 'The id of the account.' } as const
 
 export function AdminTagDocs() {
   return ApiTags('Admin')
@@ -35,6 +38,65 @@ export function AdminListUsersDocs() {
     ApiBadRequestResponse({
       description:
         'A query parameter fails its rule; `details` maps it to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: NOT_ADMIN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AdminBanUserDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(ID_PARAM),
+    ApiOperation({
+      summary: 'Ban an account',
+      description:
+        'Only the server admin. Stores the time and the reason of the ban and closes every session of the account in one transaction; an access token already issued lives out its 15 minutes. Banning a banned account replaces the reason and the time. The account cannot log in or refresh: its login answers like a wrong password.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The account with its ban time and reason.',
+      type: AdminUserResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'The id or the reason fails its rule (`details` maps the reason to a code), or the id is the admin own: `CANNOT_BAN_SELF`. Nothing changes.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: NOT_ADMIN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AdminUnbanUserDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(ID_PARAM),
+    ApiOperation({
+      summary: 'Unban an account',
+      description:
+        'Only the server admin. Clears the time and the reason of the ban; an account that is not banned is answered the same and stays as it is. The sessions the ban closed stay closed: the user logs in again.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The account with no ban.',
+      type: AdminUserResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'The id is not an id.',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

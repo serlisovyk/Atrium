@@ -5,9 +5,13 @@ import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { adminUsersResponseSchema, errorResponseSchema } from '@atrium/shared'
+import {
+  adminUserResponseSchema,
+  adminUsersResponseSchema,
+  errorResponseSchema,
+} from '@atrium/shared'
 import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
+import { Prisma, PrismaService } from '@common/prisma'
 import { setupApp } from '@shared/setup'
 
 vi.hoisted(() => {
@@ -71,8 +75,46 @@ const listedRows = [
   },
 ]
 
-const fakePrisma = {
+interface UpdateArguments {
+  where: { id: string }
+  data: { bannedAt: Date | null; banReason: string | null }
+  select: object
+}
+
+const bannedRow = {
+  ...listedRows[0],
+  id: ADA_ID,
+  email: 'ada@example.com',
+}
+
+const fakeClient = {
   user: {
+    update: vi.fn(({ where, data }: UpdateArguments) => {
+      if (where.id !== ADA_ID) {
+        return Promise.reject(
+          new Prisma.PrismaClientKnownRequestError('Record not found', {
+            code: 'P2025',
+            clientVersion: 'test',
+          }),
+        )
+      }
+
+      return Promise.resolve({ ...bannedRow, ...data })
+    }),
+  },
+  refreshToken: {
+    deleteMany: vi.fn((_arguments: { where: { userId: string } }) =>
+      Promise.resolve({ count: 2 }),
+    ),
+  },
+}
+
+const fakePrisma = {
+  $transaction: vi.fn(<T>(run: (client: typeof fakeClient) => Promise<T>) =>
+    run(fakeClient),
+  ),
+  user: {
+    ...fakeClient.user,
     findUnique: vi.fn(({ where }: { where: { id: string } }) =>
       Promise.resolve(storedUsers.get(where.id) ?? null),
     ),
@@ -114,6 +156,28 @@ async function createApp(adminEmail: string | null) {
   return nestApp
 }
 
+async function post(userId: string | null, path: string, body?: object) {
+  const call = request(server).post(path).send(body)
+
+  if (!userId) return call
+
+  const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
+
+  return call.set('Authorization', `Bearer ${token}`)
+}
+
+function banAs(
+  userId: string | null,
+  id: string,
+  body: object = { reason: 'Spam' },
+) {
+  return post(userId, `${USERS_PATH}/${id}/ban`, body)
+}
+
+function unbanAs(userId: string | null, id: string) {
+  return post(userId, `${USERS_PATH}/${id}/unban`)
+}
+
 async function getUsers(userId: string | null = ADMIN_ID, query = '') {
   const call = request(server).get(`${USERS_PATH}${query}`)
 
@@ -134,6 +198,8 @@ beforeEach(() => {
   storeUser(ADA_ID, 'ada@example.com')
   fakePrisma.user.findMany.mockClear()
   fakePrisma.user.count.mockClear()
+  fakeClient.user.update.mockClear()
+  fakeClient.refreshToken.deleteMany.mockClear()
 })
 
 afterEach(async () => {
@@ -291,5 +357,173 @@ describe('GET /api/v1/admin/users', () => {
     const response = await getUsers()
 
     expect(JSON.stringify(response.body)).not.toMatch(/password/i)
+  })
+})
+
+describe('POST /api/v1/admin/users/:id/ban', () => {
+  beforeEach(async () => {
+    app = await createApp(ADMIN_EMAIL)
+  })
+
+  test('answers 200 with the banned account, its time and its reason', async () => {
+    const response = await banAs(ADMIN_ID, ADA_ID, { reason: '  Spam  ' })
+
+    const { user } = adminUserResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(200)
+    expect(user.id).toBe(ADA_ID)
+    expect(user.banReason).toBe('Spam')
+    expect(Date.now() - Date.parse(user.bannedAt ?? '')).toBeLessThan(5000)
+  })
+
+  test('stores the time and the trimmed reason and asks for the listed fields only', async () => {
+    await banAs(ADMIN_ID, ADA_ID, { reason: '  Spam  ' })
+
+    expect(fakeClient.user.update).toHaveBeenCalledWith({
+      where: { id: ADA_ID },
+      data: { bannedAt: expect.any(Date), banReason: 'Spam' },
+      select: ADMIN_USER_SELECT,
+    })
+  })
+
+  test('closes every session of the account in the same transaction', async () => {
+    await banAs(ADMIN_ID, ADA_ID)
+
+    expect(fakePrisma.$transaction).toHaveBeenCalled()
+    expect(fakeClient.refreshToken.deleteMany).toHaveBeenCalledWith({
+      where: { userId: ADA_ID },
+    })
+  })
+
+  test('answers 200 again for an account that is banned already', async () => {
+    const first = await banAs(ADMIN_ID, ADA_ID)
+    const second = await banAs(ADMIN_ID, ADA_ID, { reason: 'Another reason' })
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect(second.body.user.banReason).toBe('Another reason')
+  })
+
+  test('answers 400 CANNOT_BAN_SELF for the admin and changes nothing', async () => {
+    const response = await banAs(ADMIN_ID, ADMIN_ID)
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'CANNOT_BAN_SELF',
+    )
+    expect(fakeClient.user.update).not.toHaveBeenCalled()
+    expect(fakeClient.refreshToken.deleteMany).not.toHaveBeenCalled()
+  })
+
+  test('answers 404 for an unknown account and closes no session', async () => {
+    const response = await banAs(ADMIN_ID, '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33')
+
+    expect(response.status).toBe(404)
+    expect(response.body.error.code).toBe('NOT_FOUND')
+    expect(fakeClient.refreshToken.deleteMany).not.toHaveBeenCalled()
+  })
+
+  test('answers 400 for an id that is not an id', async () => {
+    const response = await banAs(ADMIN_ID, 'ada')
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(fakeClient.user.update).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['no reason', {}],
+    ['an empty reason', { reason: '' }],
+    ['a blank reason', { reason: '   ' }],
+    ['a reason over 500 characters', { reason: 'r'.repeat(501) }],
+  ])('answers 400 with the reason field for %s', async (_label, body) => {
+    const response = await banAs(ADMIN_ID, ADA_ID, body)
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.details).toHaveProperty('reason')
+    expect(fakeClient.user.update).not.toHaveBeenCalled()
+  })
+
+  test('answers 404 to an account that is not the admin and bans no one', async () => {
+    const response = await banAs(ADA_ID, ADMIN_ID)
+
+    expect(response.status).toBe(404)
+    expect(fakeClient.user.update).not.toHaveBeenCalled()
+  })
+
+  test('answers 401 without a token', async () => {
+    const response = await banAs(null, ADA_ID)
+
+    expect(response.status).toBe(401)
+    expect(fakeClient.user.update).not.toHaveBeenCalled()
+  })
+})
+
+describe('POST /api/v1/admin/users/:id/unban', () => {
+  beforeEach(async () => {
+    app = await createApp(ADMIN_EMAIL)
+  })
+
+  test('answers 200 and clears the time and the reason', async () => {
+    const response = await unbanAs(ADMIN_ID, ADA_ID)
+
+    expect(response.status).toBe(200)
+    expect(adminUserResponseSchema.parse(response.body).user).toMatchObject({
+      id: ADA_ID,
+      bannedAt: null,
+      banReason: null,
+    })
+    expect(fakeClient.user.update).toHaveBeenCalledWith({
+      where: { id: ADA_ID },
+      data: { bannedAt: null, banReason: null },
+      select: ADMIN_USER_SELECT,
+    })
+  })
+
+  test('answers 200 again for an account that is not banned', async () => {
+    const first = await unbanAs(ADMIN_ID, ADA_ID)
+    const second = await unbanAs(ADMIN_ID, ADA_ID)
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+  })
+
+  test('does not open a session', async () => {
+    await unbanAs(ADMIN_ID, ADA_ID)
+
+    expect(fakeClient.refreshToken.deleteMany).not.toHaveBeenCalled()
+  })
+
+  test('answers 404 for an unknown account', async () => {
+    const response = await unbanAs(ADMIN_ID, '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33')
+
+    expect(response.status).toBe(404)
+    expect(response.body.error.code).toBe('NOT_FOUND')
+  })
+
+  test('answers 404 to an account that is not the admin', async () => {
+    const response = await unbanAs(ADA_ID, ADA_ID)
+
+    expect(response.status).toBe(404)
+    expect(fakeClient.user.update).not.toHaveBeenCalled()
+  })
+
+  test('answers 401 without a token', async () => {
+    const response = await unbanAs(null, ADA_ID)
+
+    expect(response.status).toBe(401)
+  })
+})
+
+describe('the admin routes when no admin is configured', () => {
+  test('answers 404 to ban and unban, whoever asks', async () => {
+    app = await createApp(null)
+
+    const ban = await banAs(ADMIN_ID, ADA_ID)
+    const unban = await unbanAs(ADMIN_ID, ADA_ID)
+
+    expect(ban.status).toBe(404)
+    expect(unban.status).toBe(404)
+    expect(fakeClient.user.update).not.toHaveBeenCalled()
   })
 })
