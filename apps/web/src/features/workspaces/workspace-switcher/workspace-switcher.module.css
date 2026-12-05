@@ -1,0 +1,18 @@
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.name {
+  display: none;
+  min-width: 0;
+  max-width: 12rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+
+  @media (width >= 48rem) {
+    display: inline;
+  }
+}

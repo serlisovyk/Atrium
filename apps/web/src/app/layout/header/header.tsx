@@ -5,6 +5,7 @@ import { Button, ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { HeaderProps } from '@app/types'
 import { UserMenu } from '@features/auth'
 import { LanguageMenu, ThemeMenu } from '@features/preferences'
+import { WorkspaceSwitcher } from '@features/workspaces'
 import { APP_NAME } from '@shared/constants'
 import styles from './header.module.css'
 
@@ -52,6 +53,7 @@ export function Header(props: HeaderProps) {
         </svg>
         <span className={styles.name}>{APP_NAME}</span>
       </p>
+      <WorkspaceSwitcher />
       <div className={styles.actions}>
         <LanguageMenu />
         <ThemeMenu />

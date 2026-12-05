@@ -9,6 +9,7 @@ export const uk = {
     },
     soon: 'скоро',
     menu: 'Меню',
+    close: 'Закрити',
   },
   preferences: {
     theme: {
@@ -45,6 +46,10 @@ export const uk = {
     logout: 'Вийти',
   },
   workspaces: {
+    switcher: {
+      label: 'Простори',
+      create: 'Створити простір',
+    },
     create: {
       title: 'Створіть простір',
       submit: 'Створити',

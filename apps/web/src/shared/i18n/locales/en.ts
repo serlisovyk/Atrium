@@ -12,6 +12,7 @@ export const en = {
     },
     soon: 'soon',
     menu: 'Menu',
+    close: 'Close',
   },
   preferences: {
     theme: {
@@ -48,6 +49,10 @@ export const en = {
     logout: 'Log out',
   },
   workspaces: {
+    switcher: {
+      label: 'Workspaces',
+      create: 'Create workspace',
+    },
     create: {
       title: 'Create your workspace',
       submit: 'Create',
