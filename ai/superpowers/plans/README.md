@@ -45,3 +45,5 @@ only the plan of the feature you change.
   address after a sign-in, the user menu and logout.
 - [Password change](2026-12-05-password-change.md): MY-428, `POST /api/v1/account/password` and
   `logout-all`, the session id in the access token.
+- [Layouts](2026-12-05-layouts.md): MY-443, `base-layout` and `auth-layout` in `app/layout/` with shared
+  `constants/` and `hooks/`, `register.d.ts` in `app/types/`, the rule on where they live.
