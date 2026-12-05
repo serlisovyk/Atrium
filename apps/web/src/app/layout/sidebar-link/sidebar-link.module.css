@@ -1,0 +1,31 @@
+.item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--color-surface-sunken);
+  }
+
+  &[aria-current='page'] {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-accent-text);
+    background-color: var(--color-accent-soft);
+  }
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.label {
+  min-width: 0;
+  margin-inline-end: auto;
+}

@@ -1,16 +1,15 @@
-import { Link } from '@tanstack/react-router'
-import { House } from 'lucide-react'
+import { House, Users } from 'lucide-react'
 import type { MouseEvent } from 'react'
-import { useTranslation } from 'react-i18next'
-import { Badge, ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { SidebarProps } from '@app/types'
 import { ROUTES } from '@shared/config'
 import { MODULES } from '@shared/constants'
-import { LINK_SELECTOR } from '../constants'
+import { LINK_SELECTOR, MANAGER_ITEMS, MANAGER_ROLES } from '../constants'
+import { SidebarLink } from '../sidebar-link'
+import { SidebarSoonItem } from '../sidebar-soon-item'
 import styles from './sidebar.module.css'
 
-export function Sidebar({ id, slug, ref, onToggle }: SidebarProps) {
-  const { t } = useTranslation()
+export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
+  const isManager = MANAGER_ROLES.includes(role)
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     const isLink =
@@ -29,32 +28,26 @@ export function Sidebar({ id, slug, ref, onToggle }: SidebarProps) {
       onClick={handleClick}
     >
       <ul className={styles.list}>
-        <li>
-          <Link
-            to={ROUTES.WORKSPACE}
-            params={{ slug }}
-            activeOptions={{ exact: true }}
-            className={styles.item}
-          >
-            <House
-              className={styles.icon}
-              strokeWidth={ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
-            <span className={styles.label}>{t('shell.nav.overview')}</span>
-          </Link>
-        </li>
-        {MODULES.map(({ id: moduleId, labelKey, icon: Icon }) => (
-          <li key={moduleId} className={styles.soon}>
-            <Icon
-              className={styles.icon}
-              strokeWidth={ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
-            <span className={styles.label}>{t(labelKey)}</span>
-            <Badge>{t('shell.soon')}</Badge>
-          </li>
+        <SidebarLink
+          to={ROUTES.WORKSPACE}
+          slug={slug}
+          labelKey="shell.nav.overview"
+          icon={House}
+          isExact
+        />
+        {MODULES.map(({ id: moduleId, labelKey, icon }) => (
+          <SidebarSoonItem key={moduleId} labelKey={labelKey} icon={icon} />
         ))}
+        <SidebarLink
+          to={ROUTES.MEMBERS}
+          slug={slug}
+          labelKey="shell.nav.members"
+          icon={Users}
+        />
+        {isManager &&
+          MANAGER_ITEMS.map(({ id: itemId, labelKey, icon }) => (
+            <SidebarSoonItem key={itemId} labelKey={labelKey} icon={icon} />
+          ))}
       </ul>
     </nav>
   )

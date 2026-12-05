@@ -29,6 +29,7 @@ export function BaseLayout() {
         <Sidebar
           id={sidebarId}
           slug={workspace.slug}
+          role={workspace.role}
           ref={sidebarRef}
           onToggle={handleSidebarToggle}
         />
