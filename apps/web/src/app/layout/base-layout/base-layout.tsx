@@ -1,20 +1,20 @@
 import { Outlet } from '@tanstack/react-router'
 import { Header } from '../header'
 import { Sidebar } from '../sidebar'
-import { useShell } from './hooks'
-import styles from './shell.module.css'
+import { useSidebar } from '../hooks'
+import styles from './base-layout.module.css'
 
-export function Shell() {
+export function BaseLayout() {
   const {
     sidebarId,
     sidebarRef,
     isSidebarOpen,
     handleMenuClick,
     handleSidebarToggle,
-  } = useShell()
+  } = useSidebar()
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.layout}>
       <Header
         sidebarId={sidebarId}
         isSidebarOpen={isSidebarOpen}

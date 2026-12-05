@@ -1,2 +1,2 @@
 export { AuthLayout } from './auth-layout'
-export { Shell } from './shell'
+export { BaseLayout } from './base-layout'

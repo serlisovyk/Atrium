@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type ToggleEvent } from 'react'
-import { LINK_SELECTOR } from '@app/layout/constants'
-import { DESKTOP_QUERY, OPEN_STATE } from '../../constants'
+import { DESKTOP_QUERY, LINK_SELECTOR, OPEN_STATE } from '../../constants'
 
-export function useShell() {
+export function useSidebar() {
   const sidebarId = useId()
 
   const sidebarRef = useRef<HTMLElement>(null)
