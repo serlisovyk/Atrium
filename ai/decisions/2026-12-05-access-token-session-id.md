@@ -1,6 +1,6 @@
 # The access token carries the session id
 
-Date: 2026-12-05 · Status: accepted (not implemented)
+Date: 2026-12-05 · Status: accepted
 
 ## Context
 

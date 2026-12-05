@@ -17,7 +17,7 @@ skeletons and CI; the modules are planned.
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection and logout
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere
 - Login and registration screens that show server and validation errors at their fields, in both languages
 - _Planned:_ profile, workspaces with roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
@@ -59,6 +59,7 @@ apps/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
       modules/
+        account/        Password change, log out everywhere
         auth/           Registration, login, refresh, logout, the auth guard
         sessions/       Refresh token sessions: open, rotate, close
         system/         Welcome and health endpoints
@@ -242,6 +243,19 @@ counters live in the memory of the API process; the other routes are unlimited.
 or expired token or a deleted user. Every route needs a token unless it is public: the system
 endpoints, registration, login, refresh and logout are.
 
+### Account
+
+```text
+POST /api/v1/account/password
+POST /api/v1/account/logout-all
+```
+
+`POST /api/v1/account/password` takes `{ "currentPassword", "newPassword" }` (8 to 128 characters each) and answers
+`204`: the other sessions of the user are closed and the session of the access token stays. A wrong current password is
+`400` `VALIDATION_FAILED` with `details` `{ "currentPassword": "WRONG_PASSWORD" }`; the route is limited to 5 requests per
+15 minutes per address (`429`). `POST /api/v1/account/logout-all` deletes every session of the user, the current one
+included, clears the cookie and answers `204`. Both need an access token, which names its session in the `sid` claim.
+
 ### Workspaces
 
 ```text
@@ -279,7 +293,7 @@ Every error is answered in one envelope:
 ```
 
 `code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `INVALID_CREDENTIALS`,
-`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`), for a failed validation and a taken email or slug. A
+`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`, `WRONG_PASSWORD`), for a failed validation, a taken email or slug and a wrong current password. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the

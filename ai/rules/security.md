@@ -37,8 +37,11 @@ still planned (`ai/map.md`); code written before they land still follows these r
   stored only as a hash, with rotation and reuse detection (decision `auth-tokens`).
 - Login answers the same `401` for an unknown email and a wrong password, and spends the same time
   (a dummy hash is verified); the guard answers the same `401` for every bad token.
-- Registration, login and refresh are rate limited per client address, so a password cannot be
-  guessed or accounts mass-created without limit (decision `auth-rate-limits`, `ai/rules/api.md`).
+- A password change checks the current password and closes every other session; the access token
+  names its session (`sid`, decision `access-token-session-id`).
+- Registration, login, refresh and the password change are rate limited per client address, so a
+  password cannot be guessed or accounts mass-created without limit (decision `auth-rate-limits`,
+  `ai/rules/api.md`).
 
 ## Secrets
 

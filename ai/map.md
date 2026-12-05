@@ -11,23 +11,19 @@ mark with what was built.
   of a dependency several packages use (`vite`, `vitest`, `zod`), referenced as `catalog:`.
 - `pnpm-workspace.yaml` `allowBuilds` — install scripts of dependencies: only `argon2` is on; `pnpm-lock.yaml` is the only lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
-- `eslint.config.js` — flat config: recommended rules, `typescript-eslint` strict and stylistic
-  type-checked, `consistent-type-imports`, Node globals, browser globals and the React hooks and
-  compiler rules for `apps/web` and `packages/ui`, the `no-unsafe-*` rules off in test files, decorated classes
-  allowed in `apps/api`, Prettier.
+- `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic type-checked, React hooks and compiler
+  rules for `apps/web` and `packages/ui`, `no-unsafe-*` off in test files, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard config, camelCase class names for CSS Modules) and Prettier.
-- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged on the staged files.
+- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged.
 - `README.md` — for people: features, stack, structure, env, scripts, CI, endpoints, error format.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
-- `.claude/worktrees/` (a git worktree per task) and `.superpowers/` (agent scratch): ignored by git; the latter also by linters and Prettier.
-- `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down` (port 5432; user, password, database `atrium`).
+- `.claude/worktrees/` (a git worktree per task) and `.superpowers/` (agent scratch): ignored by git (`.superpowers/` also by linters).
+- `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`.
 - `.github/workflows/ci.yml` — CI on every push: `check` (lint, format, build, typecheck, test) and `integration` (on a Postgres service).
 
 ## Packages
-
-The layer rules are in `ai/rules/architecture.md`.
 
 | Package                            | Name             | Holds                                             |
 | ---------------------------------- | ---------------- | ------------------------------------------------- |
@@ -45,7 +41,7 @@ The layer rules are in `ai/rules/architecture.md`.
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, auth response, me), `users` (`userSchema`, `emailSchema`), `workspaces`, `slugs` (format, `toSlug`).
+  - `auth` (register, login, auth response, me, change password), `users` (`userSchema`, `emailSchema`), `workspaces`, `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
@@ -70,11 +66,12 @@ The layer rules are in `ai/rules/architecture.md`.
 | `src/common/config/`            | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`                |
 | `src/common/errors/`            | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
 | `src/common/jwt/`               | `JwtModule` of the access token: the secret from `getEnv`, `ACCESS_TOKEN_TTL`         |
-| `src/common/throttler/`         | `ThrottlerModule` (in-memory counters), the `RateLimit` decorator of a route          |
+| `src/common/throttler/`         | `ThrottlerModule` (in-memory counters), the `RateLimit` decorator, `RateLimitDocs`    |
 | `src/common/prisma/`            | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
 | `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
 | `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`             |
+| `src/modules/account/`          | `POST /api/v1/account/password` and `logout-all`; the account of the caller           |
 | `src/modules/workspaces/`       | `POST` and `GET /api/v1/workspaces`: slug attempts and suffix, the owner membership   |
 | `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
@@ -108,22 +105,24 @@ any error ends in the error filter.
 | `src/shared/testing/`             | test helpers: rendering, a `fetch` stub                                        |
 | `vite.config.ts`                  | router plugin, React Compiler, dev server and proxy; `vitest.config.ts`: tests |
 
-- Routes: `_shell` (needs a session) holds `/` and `$`; `_auth` (guests only) holds `/login`, `/register`; guards are `beforeLoad`; `route-tree.gen.ts` is committed.
+- Routes: `_shell` (a session) holds `/`, `$`; `_auth` (guests) holds `/login`, `/register`; guards in `beforeLoad`; `route-tree.gen.ts` is committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`.
 
 ## Endpoints
 
-| Endpoint                     | Answers                                                            |
-| ---------------------------- | ------------------------------------------------------------------ |
-| `GET /api/v1`                | `200` `{ message: 'Welcome to the Atrium API' }`                   |
-| `GET /api/v1/health`         | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
-| `POST /api/v1/auth/register` | `201` `{ accessToken, user }` and the cookie; `409`; `400`; `429`  |
-| `POST /api/v1/auth/login`    | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429`  |
-| `POST /api/v1/auth/refresh`  | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
-| `POST /api/v1/auth/logout`   | `204`, the session closed and the cookie cleared                   |
-| `GET /api/v1/auth/me`        | `200` `{ user }` for a Bearer token; `401` without a valid one     |
-| `/api/v1/workspaces`         | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
-| `GET /docs`                  | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
+| Endpoint                          | Answers                                                            |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `GET /api/v1`                     | `200` `{ message: 'Welcome to the Atrium API' }`                   |
+| `GET /api/v1/health`              | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
+| `POST /api/v1/auth/register`      | `201` `{ accessToken, user }` and the cookie; `409`; `400`; `429`  |
+| `POST /api/v1/auth/login`         | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429`  |
+| `POST /api/v1/auth/refresh`       | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
+| `POST /api/v1/auth/logout`        | `204`, the session closed and the cookie cleared                   |
+| `POST /api/v1/account/password`   | `204`, other sessions closed; `400` `WRONG_PASSWORD`; `401`; `429` |
+| `POST /api/v1/account/logout-all` | `204`, every session closed, cookie cleared; `401`                 |
+| `GET /api/v1/auth/me`             | `200` `{ user }` for a Bearer token; `401` without a valid one     |
+| `/api/v1/workspaces`              | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
+| `GET /docs`                       | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
 ## Path aliases
 
