@@ -93,7 +93,7 @@ any error ends in the error filter.
 | Folder / file                     | Holds                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------ |
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css` (the font, the tokens)     |
-| `src/app/`                        | `App`, `providers/`, `router.ts`, `query-client.ts`, `routes/`, `types/`       |
+| `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                          |
 | `src/app/layout/`                 | `BaseLayout`, `AuthLayout`, `Header`, `Sidebar`, shared `constants/`, `hooks/` |
 | `src/pages/`                      | the pages the routes render: overview, not found, login, register              |
 | `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`)  |

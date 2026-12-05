@@ -1,10 +1,10 @@
 import { AuthProvider } from '@features/auth'
-import type { QueryProviderProps } from '../types'
+import type { PropsWithChildren } from 'react'
 import { QueryProvider } from './query-provider'
 
-export function Providers({ queryClient, children }: QueryProviderProps) {
+export function Providers({ children }: PropsWithChildren) {
   return (
-    <QueryProvider queryClient={queryClient}>
+    <QueryProvider>
       <AuthProvider>{children}</AuthProvider>
     </QueryProvider>
   )

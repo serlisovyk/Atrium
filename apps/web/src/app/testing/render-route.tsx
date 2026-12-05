@@ -1,9 +1,8 @@
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
-import { Providers } from '@app/providers'
 import { createAppRouter } from '@app/router'
-import { openSession } from '@features/auth'
+import { AuthProvider, openSession } from '@features/auth'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import type { RenderRouteOptions } from '../types'
 
@@ -24,9 +23,11 @@ export async function renderRoute(
   await router.load()
 
   const result = render(
-    <Providers queryClient={queryClient}>
-      <RouterProvider router={router} />
-    </Providers>,
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>,
   )
 
   return { ...result, router, queryClient }

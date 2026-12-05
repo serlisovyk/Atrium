@@ -1,6 +1,8 @@
-import { QueryClientProvider } from '@tanstack/react-query'
-import type { QueryProviderProps } from '../../types'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { type PropsWithChildren, useState } from 'react'
 
-export function QueryProvider({ queryClient, children }: QueryProviderProps) {
+export function QueryProvider({ children }: PropsWithChildren) {
+  const [queryClient] = useState(() => new QueryClient())
+
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }
