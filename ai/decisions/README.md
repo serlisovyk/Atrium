@@ -75,7 +75,7 @@ with the record that replaced it.
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md)
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)
-- [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md)
+- [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md)
 - [Relative imports inside a feature, aliases across](2026-12-05-relative-imports-inside-a-feature.md)
 
 ### Product modules
@@ -85,5 +85,6 @@ with the record that replaced it.
 
 ### Superseded
 
+- [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md): replaced by [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md)
 - [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md): replaced by [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
 - [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md): replaced by [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)

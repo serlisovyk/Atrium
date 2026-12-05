@@ -25,3 +25,5 @@ of the feature you change.
   on `401` and the Web Lock between tabs.
 - [Auth screens](2026-12-05-auth-screens.md): the login and registration screens, the field error codes of
   `details` and the errors of a submit.
+- [Dialog, avatar and toast](2026-12-05-dialog-avatar-toast.md): the modal, the initials avatar and the
+  self-closing toast of `@atrium/ui`.

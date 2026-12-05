@@ -35,3 +35,5 @@ only the plan of the feature you change.
   utils, the `LocalStorage` class, `API_URL`.
 - [Zustand access token and the axios instance](2026-12-05-zustand-axios-instance.md): MY-440, the
   access token in a Zustand store, a shared refresh promise without a Web Lock, `axios.instance`.
+- [Dialog, avatar and toast](2026-12-05-dialog-avatar-toast.md): MY-418, `Dialog`, `Avatar` and `Toast` in
+  `packages/ui`.

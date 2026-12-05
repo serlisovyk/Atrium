@@ -20,7 +20,7 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 
 - Design tokens are custom properties in the tokens file: colours, spacing, radii, fonts.
   Groups: colour roles, shadows, spacing, radii, font family, size and weight, letter spacing, control
-  and icon sizes. Icons come from `lucide-react` in `apps/web` only; `packages/ui` draws its own. A module
+  and icon sizes. Icons come from `lucide-react` in every package, with `ICON_STROKE_WIDTH` of `@atrium/ui`; no hand-drawn SVG icons. A module
   never holds a raw hex value or a one-off size when a token fits.
 - **Tokens are grouped:** in `:root` a blank line separates the groups (colours, shadows, radii, type,
   spacing, sizes). Lengths are `rem` tokens, not `ch`.
