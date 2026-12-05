@@ -88,8 +88,8 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css` (the font, the tokens)     |
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                          |
 | `src/app/layout/`                 | `BaseLayout`, `AuthLayout`, `Header`, `Sidebar`, shared `constants/`, `hooks/` |
-| `src/pages/`                      | the pages the routes render: overview, not found, login, register              |
-| `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`)  |
+| `src/pages/`                      | the pages the routes render: overview, create screen, not found, auth          |
+| `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`auth`, `workspaces`)   |
 | `src/shared/forms/`               | `Form`: a schema and a field array; its hook, field kinds, errors, button      |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `useAuthStore`, `401` refresh, `parseApiError`   |
 | `src/shared/config/`              | `ROUTES` (page paths) and `API_ROUTES` (API paths)                             |
@@ -99,7 +99,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `vite.config.ts`                  | router plugin, React Compiler, dev server and proxy; `vitest.config.ts`: tests |
 | `e2e/`                            | Playwright: the config (starts the API and the web app), the scenarios         |
 
-- Routes: `_shell` (a session) holds `/`, `$`; `_auth` (guests) `/login`, `/register`; guards in `beforeLoad`; `route-tree.gen.ts` is committed.
+- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace), `$`; `_auth` (guests): `/login`, `/register`; `route-tree.gen.ts` is committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e` (also at the root).
 
 ## Endpoints

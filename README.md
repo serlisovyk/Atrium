@@ -19,7 +19,7 @@ skeletons and CI; the modules are planned.
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts and bans them
 - Login and registration screens that show server and validation errors at their fields, in both languages
-- _Planned:_ profile, workspaces with roles and invites
+- Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher; _planned:_ roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
 
@@ -72,10 +72,11 @@ apps/
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
-      pages/            Overview, not-found, login and registration pages
+      pages/            Overview, create-workspace, not-found, login and registration pages
       features/
         auth/           Session: service, query, provider
         preferences/    Theme and language: store and menus
+        workspaces/     Workspaces: service, create form and dialog, header switcher
       shared/
         api/            axios instance, BaseService, token refresh
         constants/      App name, modules, icon constants
