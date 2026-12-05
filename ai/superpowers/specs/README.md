@@ -56,3 +56,5 @@ of the feature you change.
   invalid-link answer, the concurrency rule.
 - [Invite dialog](2026-12-05-invite-dialog.md): who sees "Запросити", the dialog, the link shown once, the list of
   active invites and revoke.
+- [Workspace settings](2026-12-05-workspace-settings.md): the settings page, who may open it, and what saving,
+  transferring and deleting do.

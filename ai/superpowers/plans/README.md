@@ -81,3 +81,5 @@ only the plan of the feature you change.
   one answer for every invalid link, a one-use link spent once under concurrency.
 - [Invite dialog](2026-12-05-invite-dialog.md): MY-424, the "Запросити" dialog, the copy of the link, the list of active
   invites and revoke on the members page.
+- [Workspace settings](2026-12-05-workspace-settings.md): MY-421, the settings page: name and address, ownership
+  transfer, deleting.
