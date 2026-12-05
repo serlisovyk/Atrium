@@ -13,6 +13,10 @@ class ApiRoutes {
 
   readonly ACCOUNT = '/account'
 
+  readonly PASSWORD = `${this.ACCOUNT}/password`
+
+  readonly LOGOUT_ALL = `${this.ACCOUNT}/logout-all`
+
   readonly WORKSPACES = '/workspaces'
 
   workspace(slug: string) {

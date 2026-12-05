@@ -33,6 +33,24 @@ describe('accountService', () => {
     expect(await request?.json()).toEqual({ theme: 'dark' })
   })
 
+  test('changePassword posts both passwords as JSON and expects no body', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await accountService.changePassword({
+      currentPassword: 'old password',
+      newPassword: 'new password',
+    })
+
+    const request = fetchMock.mock.calls[0]?.[0]
+
+    expect(new URL(request?.url ?? '').pathname).toBe('/api/v1/account/password')
+    expect(request?.method).toBe('POST')
+    expect(await request?.json()).toEqual({
+      currentPassword: 'old password',
+      newPassword: 'new password',
+    })
+  })
+
   test('rejects an answer that fails the schema', async () => {
     stubFetchHandler(() => Response.json({ user: { id: 1 } }))
 

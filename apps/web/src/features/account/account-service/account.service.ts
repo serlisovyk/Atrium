@@ -1,5 +1,9 @@
-import { accountResponseSchema, type UpdateAccountRequest } from '@atrium/shared'
-import { BaseService } from '@shared/api'
+import {
+  accountResponseSchema,
+  type ChangePasswordRequest,
+  type UpdateAccountRequest,
+} from '@atrium/shared'
+import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class AccountService extends BaseService {
@@ -9,6 +13,10 @@ class AccountService extends BaseService {
 
   updateAccount(request: UpdateAccountRequest) {
     return this.patch(API_ROUTES.ACCOUNT, accountResponseSchema, request)
+  }
+
+  changePassword(request: ChangePasswordRequest) {
+    return this.post(API_ROUTES.PASSWORD, emptyResponseSchema, request)
   }
 }
 

@@ -122,4 +122,12 @@ describe('toFieldErrorCode', () => {
       'TOO_SHORT',
     ])
   })
+
+  test('names a failed refinement MISMATCH', () => {
+    const schema = z
+      .object({ a: z.string(), b: z.string() })
+      .refine(({ a, b }) => a === b, { path: ['b'] })
+
+    expect(readCodes(schema, { a: 'x', b: 'y' })).toEqual({ b: 'MISMATCH' })
+  })
 })

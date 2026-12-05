@@ -38,8 +38,16 @@ export const uk = {
       title: 'Профіль',
       submit: 'Зберегти',
     },
+    password: {
+      title: 'Пароль',
+      submit: 'Змінити пароль',
+      changed: 'Пароль змінено. На інших пристроях вас вилогінено.',
+    },
     fields: {
       name: "Ім'я",
+      currentPassword: 'Поточний пароль',
+      newPassword: 'Новий пароль',
+      confirmPassword: 'Повторіть новий пароль',
     },
   },
   auth: {
@@ -91,6 +99,7 @@ export const uk = {
       EMAIL_TAKEN: 'Ця пошта вже зареєстрована',
       SLUG_TAKEN: 'Ця адреса вже зайнята',
       WRONG_PASSWORD: 'Поточний пароль невірний',
+      MISMATCH: 'Паролі не збігаються',
     },
     form: {
       INVALID_CREDENTIALS: 'Невірна пошта або пароль',

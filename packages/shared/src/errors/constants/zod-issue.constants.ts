@@ -3,6 +3,7 @@ export const ZOD_ISSUE_CODE = {
   INVALID_FORMAT: 'invalid_format',
   TOO_SMALL: 'too_small',
   TOO_BIG: 'too_big',
+  CUSTOM: 'custom',
 } as const
 
 export const ZOD_STRING_ORIGIN = 'string'

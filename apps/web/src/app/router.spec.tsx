@@ -242,6 +242,7 @@ describe('router', () => {
       expect(
         screen.getByRole('heading', { level: 2, name: 'Мова й тема' }),
       ).toBeVisible()
+      expect(screen.getByRole('heading', { level: 2, name: 'Пароль' })).toBeVisible()
     })
 
     test('sends a visitor without a session to the login with the address', async () => {

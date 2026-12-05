@@ -28,6 +28,8 @@ export function toFieldErrorCode(issue: FieldIssue): FieldErrorCode {
 
       return FIELD_ERROR_CODE.INVALID
     }
+    case ZOD_ISSUE_CODE.CUSTOM:
+      return FIELD_ERROR_CODE.MISMATCH
     default:
       return FIELD_ERROR_CODE.INVALID
   }

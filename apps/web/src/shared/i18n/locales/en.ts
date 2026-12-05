@@ -41,8 +41,16 @@ export const en = {
       title: 'Profile',
       submit: 'Save',
     },
+    password: {
+      title: 'Password',
+      submit: 'Change password',
+      changed: 'Password changed. Your other devices were logged out.',
+    },
     fields: {
       name: 'Name',
+      currentPassword: 'Current password',
+      newPassword: 'New password',
+      confirmPassword: 'Repeat the new password',
     },
   },
   auth: {
@@ -94,6 +102,7 @@ export const en = {
       EMAIL_TAKEN: 'This email is already registered',
       SLUG_TAKEN: 'This address is already taken',
       WRONG_PASSWORD: 'The current password is wrong',
+      MISMATCH: 'The passwords do not match',
     },
     form: {
       INVALID_CREDENTIALS: 'Wrong email or password',
