@@ -1,10 +1,26 @@
-import { membersResponseSchema } from '@atrium/shared'
-import { BaseService } from '@shared/api'
+import {
+  memberResponseSchema,
+  membersResponseSchema,
+  type UpdateMemberRequest,
+} from '@atrium/shared'
+import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class MembersService extends BaseService {
   list(slug: string) {
     return this.get(API_ROUTES.members(slug), membersResponseSchema)
+  }
+
+  changeRole(slug: string, userId: string, request: UpdateMemberRequest) {
+    return this.patch(API_ROUTES.member(slug, userId), memberResponseSchema, request)
+  }
+
+  remove(slug: string, userId: string) {
+    return this.delete(API_ROUTES.member(slug, userId), emptyResponseSchema)
+  }
+
+  leave(slug: string) {
+    return this.delete(API_ROUTES.ownMember(slug), emptyResponseSchema)
   }
 }
 

@@ -7,6 +7,12 @@ export const WORKSPACE_ROLE = {
   GUEST: 'guest',
 } as const
 
+export const MEMBER_ROLES = [
+  WORKSPACE_ROLE.ADMIN,
+  WORKSPACE_ROLE.MEMBER,
+  WORKSPACE_ROLE.GUEST,
+] as const
+
 export const WORKSPACE_NAME_MIN_LENGTH = 1
 
 export const WORKSPACE_NAME_MAX_LENGTH = 100

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
-import { MEMBERS } from '@shared/testing/member.fixture'
+import { MEMBERS, REGULAR_MEMBER } from '@shared/testing/member.fixture'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { membersService } from './members.service'
 
@@ -25,6 +25,55 @@ describe('membersService', () => {
     expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').pathname).toBe(
       '/api/v1/workspaces/..%2Fauth%2Fme/members',
     )
+  })
+
+  test('changeRole patches the role of one member and returns the member', async () => {
+    const guest = { ...REGULAR_MEMBER, role: 'guest' }
+    const fetchMock = stubFetchHandler(() => Response.json({ member: guest }))
+
+    await expect(
+      membersService.changeRole('ada-lab', REGULAR_MEMBER.userId, { role: 'guest' }),
+    ).resolves.toEqual({ member: guest })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('PATCH')
+    expect(new URL(request?.url ?? '').pathname).toBe(
+      `${MEMBERS_PATH}/${REGULAR_MEMBER.userId}`,
+    )
+    await expect(request?.json()).resolves.toEqual({ role: 'guest' })
+  })
+
+  test('remove deletes one member', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await membersService.remove('ada-lab', REGULAR_MEMBER.userId)
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('DELETE')
+    expect(new URL(request?.url ?? '').pathname).toBe(
+      `${MEMBERS_PATH}/${REGULAR_MEMBER.userId}`,
+    )
+  })
+
+  test('leave deletes the membership of the caller', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await membersService.leave('ada-lab')
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('DELETE')
+    expect(new URL(request?.url ?? '').pathname).toBe(`${MEMBERS_PATH}/me`)
+  })
+
+  test('leave rejects the 409 of the owner with the error of the request', async () => {
+    stubFetchHandler(() => Response.json({}, { status: 409 }))
+
+    await expect(membersService.leave('ada-lab')).rejects.toMatchObject({
+      response: { status: 409 },
+    })
   })
 
   test('rejects an answer that fails its schema', async () => {

@@ -26,6 +26,14 @@ class ApiRoutes {
   members(slug: string) {
     return `${this.workspace(slug)}/members`
   }
+
+  member(slug: string, userId: string) {
+    return `${this.members(slug)}/${encodeURIComponent(userId)}`
+  }
+
+  ownMember(slug: string) {
+    return `${this.members(slug)}/me`
+  }
 }
 
 export const API_ROUTES = new ApiRoutes()

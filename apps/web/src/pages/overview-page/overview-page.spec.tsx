@@ -48,11 +48,15 @@ describe('OverviewPage', () => {
       await renderRoute('/w/ada-lab')
 
       const workspace = within(screen.getByRole('region', { name: 'Ada Lab' }))
-      await findMembersSection()
+      const members = await findMembersSection()
 
       expect(workspace.getByText(ROLE_LABELS[role])).toBeVisible()
       expect(screen.queryByRole('button', { name: /Видалити/ })).toBeNull()
       expect(screen.queryByRole('button', { name: /Змінити роль/ })).toBeNull()
+      expect(members.getByRole('link', { name: 'Усі учасники' })).toHaveAttribute(
+        'href',
+        '/w/ada-lab/members',
+      )
     },
   )
 

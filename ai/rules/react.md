@@ -31,6 +31,8 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`: `name`
   is a key of the schema, `type` is `text`, `email` or `password`, the texts are i18n keys (`<feature>.fields.<name>`;
   `<feature>.<form>.submit` for the button). `Form` translates them, so a typo is a type error.
+  A hint key ends with `Hint` (`auth.register.passwordHint`): `FormFieldHint` accepts only those, so a text
+  that takes other variables (`{{name}}`) never meets the hint's `values`.
 - A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
   feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
   knows no form library, schema or i18n, and `FormField` binds it to the form.

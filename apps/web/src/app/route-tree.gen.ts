@@ -20,6 +20,7 @@ import { Route as ShellSplatRouteImport } from './routes/_shell/$'
 import { Route as ShellWSlugRouteImport } from './routes/_shell/w/$slug'
 import { Route as ShellWSlugIndexRouteImport } from './routes/_shell/w/$slug/index'
 import { Route as ShellWSlugSplatRouteImport } from './routes/_shell/w/$slug/$'
+import { Route as ShellWSlugMembersRouteImport } from './routes/_shell/w/$slug/members'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -73,6 +74,11 @@ const ShellWSlugSplatRoute = ShellWSlugSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => ShellWSlugRoute,
 } as any)
+const ShellWSlugMembersRoute = ShellWSlugMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => ShellWSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ShellIndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof ShellSplatRoute
   '/w/$slug': typeof ShellWSlugRouteWithChildren
   '/w/$slug/$': typeof ShellWSlugSplatRoute
+  '/w/$slug/members': typeof ShellWSlugMembersRoute
   '/w/$slug/': typeof ShellWSlugIndexRoute
 }
 export interface FileRoutesByTo {
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/account': typeof PlainAccountRoute
   '/$': typeof ShellSplatRoute
   '/w/$slug/$': typeof ShellWSlugSplatRoute
+  '/w/$slug/members': typeof ShellWSlugMembersRoute
   '/w/$slug': typeof ShellWSlugIndexRoute
 }
 export interface FileRoutesById {
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/_shell/': typeof ShellIndexRoute
   '/_shell/w/$slug': typeof ShellWSlugRouteWithChildren
   '/_shell/w/$slug/$': typeof ShellWSlugSplatRoute
+  '/_shell/w/$slug/members': typeof ShellWSlugMembersRoute
   '/_shell/w/$slug/': typeof ShellWSlugIndexRoute
 }
 export interface FileRouteTypes {
@@ -117,10 +126,18 @@ export interface FileRouteTypes {
     | '/$'
     | '/w/$slug'
     | '/w/$slug/$'
+    | '/w/$slug/members'
     | '/w/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/login' | '/register' | '/account' | '/$' | '/w/$slug/$' | '/w/$slug'
+    | '/'
+    | '/login'
+    | '/register'
+    | '/account'
+    | '/$'
+    | '/w/$slug/$'
+    | '/w/$slug/members'
+    | '/w/$slug'
   id:
     | '__root__'
     | '/_auth'
@@ -133,6 +150,7 @@ export interface FileRouteTypes {
     | '/_shell/'
     | '/_shell/w/$slug'
     | '/_shell/w/$slug/$'
+    | '/_shell/w/$slug/members'
     | '/_shell/w/$slug/'
   fileRoutesById: FileRoutesById
 }
@@ -221,6 +239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellWSlugSplatRouteImport
       parentRoute: typeof ShellWSlugRoute
     }
+    '/_shell/w/$slug/members': {
+      id: '/_shell/w/$slug/members'
+      path: '/members'
+      fullPath: '/w/$slug/members'
+      preLoaderRoute: typeof ShellWSlugMembersRouteImport
+      parentRoute: typeof ShellWSlugRoute
+    }
   }
 }
 
@@ -248,11 +273,13 @@ const PlainRouteWithChildren = PlainRoute._addFileChildren(PlainRouteChildren)
 
 interface ShellWSlugRouteChildren {
   ShellWSlugSplatRoute: typeof ShellWSlugSplatRoute
+  ShellWSlugMembersRoute: typeof ShellWSlugMembersRoute
   ShellWSlugIndexRoute: typeof ShellWSlugIndexRoute
 }
 
 const ShellWSlugRouteChildren: ShellWSlugRouteChildren = {
   ShellWSlugSplatRoute: ShellWSlugSplatRoute,
+  ShellWSlugMembersRoute: ShellWSlugMembersRoute,
   ShellWSlugIndexRoute: ShellWSlugIndexRoute,
 }
 

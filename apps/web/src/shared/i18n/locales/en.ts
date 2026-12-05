@@ -95,6 +95,22 @@ export const en = {
     loading: 'Loading',
     loadError: 'Could not load the members',
     retry: 'Try again',
+    all: 'All members',
+    actionError: 'Could not do that. Try again',
+    changeRole: 'Change role: {{name}}',
+    cancel: 'Cancel',
+    remove: {
+      label: 'Remove: {{name}}',
+      title: 'Remove the member?',
+      description: '{{name}} will lose access to the workspace.',
+      confirm: 'Remove',
+    },
+    leave: {
+      label: 'Leave the workspace',
+      title: 'Leave the workspace?',
+      description: 'You will lose access to the workspace "{{name}}".',
+      confirm: 'Leave',
+    },
   },
   workspaces: {
     switcher: {

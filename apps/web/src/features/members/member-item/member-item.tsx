@@ -3,7 +3,7 @@ import { Avatar, Badge } from '@atrium/ui'
 import type { MemberItemProps } from '../types'
 import styles from './member-item.module.css'
 
-export function MemberItem({ member }: MemberItemProps) {
+export function MemberItem({ member, children }: MemberItemProps) {
   const { t } = useTranslation()
 
   const { userId, name, email, role } = member
@@ -16,6 +16,7 @@ export function MemberItem({ member }: MemberItemProps) {
         <p className={styles.email}>{email}</p>
       </div>
       <Badge>{t(`roles.${role}`)}</Badge>
+      {children}
     </li>
   )
 }

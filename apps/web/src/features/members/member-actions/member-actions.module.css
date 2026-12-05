@@ -1,0 +1,11 @@
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

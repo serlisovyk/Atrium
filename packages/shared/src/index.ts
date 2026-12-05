@@ -62,6 +62,7 @@ export {
   canRemoveMember,
   createWorkspaceRequestSchema,
   deleteWorkspaceRequestSchema,
+  MEMBER_ROLES,
   memberParamsSchema,
   memberResponseSchema,
   membersResponseSchema,

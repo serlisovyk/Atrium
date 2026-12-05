@@ -92,6 +92,22 @@ export const uk = {
     loading: 'Завантаження',
     loadError: 'Не вдалося завантажити учасників',
     retry: 'Спробувати ще раз',
+    all: 'Усі учасники',
+    actionError: 'Не вдалося виконати дію. Спробуйте ще раз',
+    changeRole: 'Змінити роль: {{name}}',
+    cancel: 'Скасувати',
+    remove: {
+      label: 'Видалити: {{name}}',
+      title: 'Видалити учасника?',
+      description: '{{name}} втратить доступ до простору.',
+      confirm: 'Видалити',
+    },
+    leave: {
+      label: 'Вийти з простору',
+      title: 'Вийти з простору?',
+      description: 'Ви втратите доступ до простору «{{name}}».',
+      confirm: 'Вийти',
+    },
   },
   workspaces: {
     switcher: {

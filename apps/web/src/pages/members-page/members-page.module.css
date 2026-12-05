@@ -1,0 +1,14 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+  align-content: start;
+  max-width: 36rem;
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+}

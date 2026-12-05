@@ -8,6 +8,10 @@
   box-shadow: var(--shadow-raised);
 }
 
+.link {
+  color: var(--color-accent-text);
+}
+
 .title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);

@@ -5,10 +5,12 @@ export type FormFieldType = 'text' | 'email' | 'password'
 
 export type FormFieldTextKey = Extract<ParseKeys, `${string}.fields.${string}`>
 
+export type FormFieldHintKey = Extract<ParseKeys, `${string}Hint`>
+
 export type FormFieldHintValues = Record<'min', number>
 
 export interface FormFieldHint {
-  key: ParseKeys
+  key: FormFieldHintKey
   values: FormFieldHintValues
 }
 

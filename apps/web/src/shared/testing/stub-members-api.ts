@@ -60,7 +60,7 @@ export function stubMembersApi(
       return new Response(null, { status: 204 })
     }
 
-    const { role } = updateMemberRequestSchema.parse(await request.json())
+    const { role } = updateMemberRequestSchema.parse(await request.clone().json())
     const updatedMember = { ...member, role }
 
     members = members.map((current) =>

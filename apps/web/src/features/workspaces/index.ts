@@ -1,5 +1,6 @@
 export { CreateWorkspaceForm } from './create-workspace-form'
 export { useWorkspace } from './hooks'
 export { loadWorkspace, redirectToWorkspace } from './utils'
+export { workspacesQueryOptions } from './workspaces-query'
 export { WorkspaceSummary } from './workspace-summary'
 export { WorkspaceSwitcher } from './workspace-switcher'
