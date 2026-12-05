@@ -73,3 +73,5 @@ only the plan of the feature you change.
   page (role, remove, leave) and the sidebar items by role.
 - [Invite links](2026-12-05-invite-links.md): MY-422, the `Invite` model, create, list and revoke under
   `/api/v1/workspaces/:slug/invites`, the token stored as a hash.
+- [Coverage report](2026-12-05-coverage-tests.md): MY-447, `pnpm test:coverage` and tests for the uncovered
+  branches of web, shared and ui.
