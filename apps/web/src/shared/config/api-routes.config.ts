@@ -22,6 +22,10 @@ class ApiRoutes {
   workspace(slug: string) {
     return `${this.WORKSPACES}/${encodeURIComponent(slug)}`
   }
+
+  members(slug: string) {
+    return `${this.workspace(slug)}/members`
+  }
 }
 
 export const API_ROUTES = new ApiRoutes()

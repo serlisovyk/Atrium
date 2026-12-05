@@ -5,6 +5,7 @@ import { answerWorkspaces } from '@shared/testing/answer-workspaces'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { fillField } from '@shared/testing/fill-field'
+import { MEMBERS } from '@shared/testing/member.fixture'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { SECOND_WORKSPACE, WORKSPACE } from '@shared/testing/workspace.fixture'
 import { renderRoute } from './testing/render-route'
@@ -33,8 +34,11 @@ function stubApi(options: StubApiOptions = {}) {
       pathname.endsWith('/login') || pathname.endsWith('/register')
     const isRestore = pathname === REFRESH_PATH && hasCookie
     const isLogout = pathname.endsWith('/logout')
+    const isMembers = pathname.endsWith('/members')
 
     if (isLogout) return new Response(null, { status: 204 })
+
+    if (isMembers) return Response.json({ members: MEMBERS })
 
     if (workspaceAnswer) return workspaceAnswer
 
@@ -67,8 +71,9 @@ describe('router', () => {
       within(navigation).getByRole('link', { name: 'Огляд', hidden: true }),
     ).toHaveAttribute('href', '/w/ada-lab')
     expect(screen.getByRole('banner')).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Ada Lab' })).toBeVisible()
     expect(
-      screen.getByRole('heading', { level: 2, name: "Тут з'явиться ваш простір" }),
+      await screen.findByRole('heading', { level: 2, name: 'Учасники' }),
     ).toBeVisible()
   })
 

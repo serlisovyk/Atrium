@@ -1,7 +1,8 @@
 .page {
   display: grid;
-  grid-template-rows: auto 1fr;
   gap: var(--space-6);
+  align-content: start;
+  max-width: 36rem;
 }
 
 .title {

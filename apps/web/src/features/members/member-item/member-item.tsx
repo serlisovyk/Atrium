@@ -1,0 +1,21 @@
+import { useTranslation } from 'react-i18next'
+import { Avatar, Badge } from '@atrium/ui'
+import type { MemberItemProps } from '../types'
+import styles from './member-item.module.css'
+
+export function MemberItem({ member }: MemberItemProps) {
+  const { t } = useTranslation()
+
+  const { userId, name, email, role } = member
+
+  return (
+    <li className={styles.item}>
+      <Avatar id={userId} name={name} />
+      <div className={styles.identity}>
+        <p className={styles.name}>{name}</p>
+        <p className={styles.email}>{email}</p>
+      </div>
+      <Badge>{t(`roles.${role}`)}</Badge>
+    </li>
+  )
+}

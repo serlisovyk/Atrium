@@ -84,10 +84,25 @@ export const en = {
       cancel: 'Cancel',
     },
   },
+  roles: {
+    owner: 'Owner',
+    admin: 'Admin',
+    member: 'Member',
+    guest: 'Guest',
+  },
+  members: {
+    title: 'Members',
+    loading: 'Loading',
+    loadError: 'Could not load the members',
+    retry: 'Try again',
+  },
   workspaces: {
     switcher: {
       label: 'Workspaces',
       create: 'Create workspace',
+    },
+    summary: {
+      role: 'Your role',
     },
     create: {
       title: 'Create your workspace',
@@ -126,6 +141,5 @@ export const en = {
   },
   overview: {
     title: 'Overview',
-    empty: 'Your workspace will appear here',
   },
 } as const satisfies LocaleShape<typeof uk>

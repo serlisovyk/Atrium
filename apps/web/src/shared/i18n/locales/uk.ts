@@ -81,10 +81,25 @@ export const uk = {
       cancel: 'Скасувати',
     },
   },
+  roles: {
+    owner: 'Власник',
+    admin: 'Адміністратор',
+    member: 'Учасник',
+    guest: 'Гість',
+  },
+  members: {
+    title: 'Учасники',
+    loading: 'Завантаження',
+    loadError: 'Не вдалося завантажити учасників',
+    retry: 'Спробувати ще раз',
+  },
   workspaces: {
     switcher: {
       label: 'Простори',
       create: 'Створити простір',
+    },
+    summary: {
+      role: 'Ваша роль',
     },
     create: {
       title: 'Створіть простір',
@@ -123,6 +138,5 @@ export const uk = {
   },
   overview: {
     title: 'Огляд',
-    empty: "Тут з'явиться ваш простір",
   },
 } as const
