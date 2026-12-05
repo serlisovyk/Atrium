@@ -58,8 +58,10 @@ apps/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
       modules/
-        auth/           Registration, login, refresh sessions, the auth guard
+        auth/           Registration, login, refresh, logout, the auth guard
+        sessions/       Refresh token sessions: open, rotate, close
         system/         Welcome and health endpoints
+        users/          User queries: create, find by email or id
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
     tests/              API tests: e2e over the app, integration on the database, unit

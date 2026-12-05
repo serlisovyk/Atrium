@@ -6,9 +6,7 @@ mark with what was built.
 
 ## Repo
 
-- `package.json` — root scripts `dev`, `build`, `typecheck`, `test` (each runs `pnpm -r`), `lint`,
-  `lint:fix`, `lint:css`, `format`, `format:check`, `prepare` (Husky), `db:up`, `db:down`.
-- `package.json` also holds every tooling devDependency; `packageManager` pins pnpm, `engines` Node.
+- `package.json` — root scripts (`dev`, `build`, `typecheck`, `test` run `pnpm -r`; `lint`, `format`, `db:up`, ...), tooling devDependencies.
 - `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
   of a dependency several packages use (`vite`, `vitest`, `zod`), referenced as `catalog:`.
 - `pnpm-workspace.yaml` `allowBuilds` — install scripts of dependencies: only `argon2` is on; `pnpm-lock.yaml` is the only lockfile.
@@ -67,22 +65,23 @@ The layer rules are in `ai/rules/architecture.md`.
 
 ## API (`apps/api`)
 
-| Folder / file             | Holds                                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `src/main.ts`             | the entry: the app, `setupApp`, the port from `getEnv`                                |
-| `src/app.module.ts`       | the root module: the list of modules, `ConfigModule` first                            |
-| `src/common/config/`      | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`                |
-| `src/common/errors/`      | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
-| `src/common/jwt/`         | `JwtModule` of the access token: the secret from `getEnv`, `ACCESS_TOKEN_TTL`         |
-| `src/common/throttler/`   | `ThrottlerModule` (in-memory counters), the `RateLimit` decorator of a route          |
-| `src/common/prisma/`      | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
-| `src/shared/`             | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
-| `src/modules/system/`     | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
-| `src/modules/auth/`       | register, login, refresh, logout, `me`; sessions; the global `AuthGuard`, `@Public`   |
-| `prisma/`                 | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
-| `tests/`                  | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
-| `.swcrc`, `nest-cli.json` | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
-| `vitest.config.mts`       | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
+| Folder / file                   | Holds                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
+| `src/main.ts`                   | the entry: the app, `setupApp`, the port from `getEnv`                                |
+| `src/app.module.ts`             | the root module: the list of modules, `ConfigModule` first                            |
+| `src/common/config/`            | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`                |
+| `src/common/errors/`            | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
+| `src/common/jwt/`               | `JwtModule` of the access token: the secret from `getEnv`, `ACCESS_TOKEN_TTL`         |
+| `src/common/throttler/`         | `ThrottlerModule` (in-memory counters), the `RateLimit` decorator of a route          |
+| `src/common/prisma/`            | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
+| `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
+| `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
+| `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`             |
+| `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
+| `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
+| `tests/`                        | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
+| `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
+| `vitest.config.mts`             | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
 
 Request flow: global filter and pipes → controller → zod validation → service → Prisma → PostgreSQL;
 any error ends in the error filter.
