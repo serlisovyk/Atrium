@@ -47,3 +47,5 @@ only the plan of the feature you change.
   `logout-all`, the session id in the access token.
 - [Layouts](2026-12-05-layouts.md): MY-443, `base-layout` and `auth-layout` in `app/layout/` with shared
   `constants/` and `hooks/`, `register.d.ts` in `app/types/`, the rule on where they live.
+- [Query client in the provider](2026-12-05-query-client-in-provider.md): MY-444, the `QueryClient`
+  created inside `QueryProvider`, the router created in `App` with it.
