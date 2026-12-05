@@ -5,7 +5,7 @@
     "builder": {
       "type": "swc",
       "options": {
-        "ignore": ["**/*.test.ts"]
+        "ignore": ["**/*.spec.ts"]
       }
     },
     "deleteOutDir": true

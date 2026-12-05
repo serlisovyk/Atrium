@@ -12,7 +12,7 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   separate `test:` commit. Test-first is checked in review by running the test against the parent
   commit, where it fails.
 - A red test may import a module that does not exist yet. The `no-unsafe-*` lint rules are off in
-  `*.test.ts` and `*.test.tsx`, the only files where they are.
+  `*.spec.ts` and `*.spec.tsx`, the only files where they are.
 - A bug starts with a test that reproduces it; the fix is done when that test passes.
 - A change of behavior updates the test that described it first, then the code.
 
@@ -20,16 +20,16 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 
 | Kind        | File                          | Runs in                   | Covers                            |
 | ----------- | ----------------------------- | ------------------------- | --------------------------------- |
-| Unit        | `<file>.test.ts`, next to it  | `pnpm test`               | pure logic, schemas, utilities    |
-| Component   | `<file>.test.tsx`, next to it | `pnpm test` (jsdom)       | what the user sees and can do     |
+| Unit        | `<file>.spec.ts`, next to it  | `pnpm test`               | pure logic, schemas, utilities    |
+| Component   | `<file>.spec.tsx`, next to it | `pnpm test` (jsdom)       | what the user sees and can do     |
 | API unit    | `apps/api/tests/unit/`        | `pnpm test`               | pure functions with many cases    |
 | API e2e     | `apps/api/tests/e2e/`         | `pnpm test`               | the assembled app, in-process     |
 | Integration | `apps/api/tests/integration/` | `test:integration` of api | the API against a real PostgreSQL |
 | Browser     | Playwright scenarios          | their own script, planned | the few flows listed below        |
 
 - `pnpm test` needs no database and no Docker: integration tests are excluded from it.
-- **API tests live in `apps/api/tests/`, never in `src`**, by kind: `e2e/<feature>.e2e.test.ts`,
-  `integration/<feature>.integration.test.ts`, `unit/<name>.test.ts`. A service, a guard, a filter or
+- **API tests live in `apps/api/tests/`, never in `src`**, by kind: `e2e/<feature>.e2e.spec.ts`,
+  `integration/<feature>.integration.spec.ts`, `unit/<name>.spec.ts`. A service, a guard, a filter or
   a controller is tested through HTTP in e2e, not as a unit; a unit test is for a pure function
   (`validateEnv`, `toErrorCode`). The other packages keep their tests next to the code.
 - An API e2e test builds the app from `AppModule` with the same prefix, filter and pipes as the real

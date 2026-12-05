@@ -6,7 +6,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 const TS_FILES = '**/*.{ts,tsx,mts}'
-const TEST_FILES = '**/*.test.{ts,tsx}'
+const TEST_FILES = '**/*.spec.{ts,tsx}'
 const API_FILES = 'apps/api/**/*.ts'
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 

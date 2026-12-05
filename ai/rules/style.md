@@ -98,7 +98,7 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   its pure helpers in `utils/<name>/`; a helper several units share goes to the package's `src/utils/`
   (`packages/ui/src/utils/place-popover/`). A default value is a named constant (`DEFAULT_THEME`).
 - A test of `apps/web`, `packages/shared` or `packages/ui` sits next to the file it covers and repeats
-  its name: `task-card.test.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing.md`).
+  its name: `task-card.spec.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing.md`).
 - Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks
   `use<Name>`, constants `UPPER_SNAKE_CASE`, zod schemas camelCase with a `Schema` ending
   (`healthResponseSchema`) and their types without it (`HealthResponse`).

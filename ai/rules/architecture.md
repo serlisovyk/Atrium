@@ -52,7 +52,7 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
 errors/
   index.ts
   constants/  error-code.constants.ts  index.ts
-  schemas/    error-schema/{error.schema.ts, error.schema.test.ts, index.ts}  index.ts
+  schemas/    error-schema/{error.schema.ts, error.schema.spec.ts, index.ts}  index.ts
   types/      error.types.ts  index.ts
 ```
 
