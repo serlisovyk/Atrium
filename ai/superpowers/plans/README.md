@@ -43,3 +43,5 @@ only the plan of the feature you change.
   `packages/ui`.
 - [Protected routes](2026-12-05-protected-routes.md): MY-412, route guards in `beforeLoad`, the return
   address after a sign-in, the user menu and logout.
+- [Password change](2026-12-05-password-change.md): MY-428, `POST /api/v1/account/password` and
+  `logout-all`, the session id in the access token.

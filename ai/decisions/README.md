@@ -63,6 +63,7 @@ with the record that replaced it.
 - [Errors are translated by code, in the web app](2026-12-05-errors-translated-by-code.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md)
 - [The design of the auth tokens](2026-12-05-auth-tokens.md)
+- [The access token carries the session id](2026-12-05-access-token-session-id.md) (not implemented)
 - [Auth rate limits per address, in memory](2026-12-05-auth-rate-limits.md)
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md) (not implemented)

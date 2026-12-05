@@ -30,3 +30,5 @@ of the feature you change.
 - [Workspaces](2026-12-05-workspaces.md): create and list workspaces, the slug rules, `SLUG_TAKEN`.
 - [Protected routes](2026-12-05-protected-routes.md): who sees the shell and the auth screens, the
   `redirect` parameter and logout.
+- [Password change](2026-12-05-password-change.md): change the password, log out everywhere,
+  `WRONG_PASSWORD`.
