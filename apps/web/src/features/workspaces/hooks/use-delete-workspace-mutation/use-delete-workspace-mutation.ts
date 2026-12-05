@@ -10,8 +10,9 @@ export function useDeleteWorkspaceMutation(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (request: DeleteWorkspaceRequest) =>
-      workspacesService.remove(slug, request),
+    mutationFn: (request: DeleteWorkspaceRequest) => {
+      return workspacesService.remove(slug, request)
+    },
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: workspaceQueryOptions(slug).queryKey })
 

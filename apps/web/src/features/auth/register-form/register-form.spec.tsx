@@ -28,9 +28,7 @@ function submit() {
   fireEvent.click(screen.getByRole('button', { name: SUBMIT_NAME }))
 }
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('RegisterForm', () => {
   test('has labelled fields that a browser can fill in and a hint for the password', async () => {
@@ -61,9 +59,7 @@ describe('RegisterForm', () => {
 
     const name = screen.getByLabelText("Ім'я")
 
-    await waitFor(() => {
-      expect(name).toHaveFocus()
-    })
+    await waitFor(() => expect(name).toHaveFocus())
 
     expect(name).toHaveAccessibleDescription("Обов'язкове поле")
     expect(screen.getByLabelText('Електронна пошта')).toHaveAccessibleDescription(
@@ -104,9 +100,7 @@ describe('RegisterForm', () => {
     fillField('Пароль', 'correct horse')
     submit()
 
-    await waitFor(() => {
-      expect(countRequests(fetchMock, REGISTER_PATH)).toBe(1)
-    })
+    await waitFor(() => expect(countRequests(fetchMock, REGISTER_PATH)).toBe(1))
 
     const [request] = fetchMock.mock.calls[0] ?? []
 
@@ -127,9 +121,7 @@ describe('RegisterForm', () => {
 
     const email = screen.getByLabelText('Електронна пошта')
 
-    await waitFor(() => {
-      expect(email).toBeInvalid()
-    })
+    await waitFor(() => expect(email).toBeInvalid())
 
     expect(email).toHaveAccessibleDescription('Ця пошта вже зареєстрована')
     expect(screen.getAllByRole('alert')).toHaveLength(1)
@@ -187,9 +179,7 @@ describe('RegisterForm', () => {
 
     const button = await screen.findByRole('button', { name: SUBMIT_NAME })
 
-    await waitFor(() => {
-      expect(button).toBeDisabled()
-    })
+    await waitFor(() => expect(button).toBeDisabled())
 
     expect(screen.getByRole('status', { name: 'Зачекайте' })).toBeInTheDocument()
 

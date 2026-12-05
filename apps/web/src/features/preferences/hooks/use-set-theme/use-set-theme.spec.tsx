@@ -37,9 +37,7 @@ describe('useSetTheme', () => {
 
     expect(useThemeStore.getState().theme).toBe('dark')
 
-    await waitFor(() => {
-      expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1)
-    })
+    await waitFor(() => expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1))
 
     const request = fetchMock.mock.calls[0]?.[0]
 
@@ -67,9 +65,7 @@ describe('useSetTheme', () => {
 
     act(() => result.current('dark'))
 
-    await waitFor(() => {
-      expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1)
-    })
+    await waitFor(() => expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1))
 
     expect(useThemeStore.getState().theme).toBe('dark')
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')

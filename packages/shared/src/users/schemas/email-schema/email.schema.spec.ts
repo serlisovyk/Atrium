@@ -10,9 +10,7 @@ describe('emailSchema', () => {
 
   test.each(['', 'ada', 'ada@', '@example.com', 'ada lovelace@example.com'])(
     'rejects the email "%s"',
-    (email) => {
-      expect(emailSchema.safeParse(email).success).toBe(false)
-    },
+    (email) => expect(emailSchema.safeParse(email).success).toBe(false),
   )
 
   test('rejects an email over 254 characters', () => {

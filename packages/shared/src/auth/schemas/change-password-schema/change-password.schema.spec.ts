@@ -15,11 +15,14 @@ describe('changePasswordRequestSchema', () => {
   })
 
   test.each(PASSWORD_FIELDS)('bounds the length of %s', (field) => {
-    const isAccepted = (length: number) =>
-      changePasswordRequestSchema.safeParse({
+    const isAccepted = (length: number) => {
+      const { success } = changePasswordRequestSchema.safeParse({
         ...VALID_REQUEST,
         [field]: 'x'.repeat(length),
-      }).success
+      })
+
+      return success
+    }
 
     expect([7, 8, 128, 129].map(isAccepted)).toEqual([false, true, true, false])
   })

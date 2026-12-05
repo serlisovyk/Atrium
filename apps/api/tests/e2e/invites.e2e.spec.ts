@@ -265,9 +265,7 @@ beforeAll(async () => {
   server = app.getHttpServer()
 })
 
-afterAll(async () => {
-  await app.close()
-})
+afterAll(() => app.close())
 
 beforeEach(() => {
   users.clear()

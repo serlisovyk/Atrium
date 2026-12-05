@@ -2,19 +2,14 @@ class ApiRoutes {
   private readonly AUTH = '/auth'
 
   readonly LOGIN = `${this.AUTH}/login`
-
   readonly REGISTER = `${this.AUTH}/register`
-
   readonly REFRESH = `${this.AUTH}/refresh`
-
   readonly LOGOUT = `${this.AUTH}/logout`
-
   readonly ME = `${this.AUTH}/me`
 
   readonly ACCOUNT = '/account'
 
   readonly PASSWORD = `${this.ACCOUNT}/password`
-
   readonly LOGOUT_ALL = `${this.ACCOUNT}/logout-all`
 
   readonly WORKSPACES = '/workspaces'

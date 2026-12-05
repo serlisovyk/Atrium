@@ -4,9 +4,7 @@ import { slugSchema } from './slug.schema'
 describe('slugSchema', () => {
   test.each(['abc', 'mii-prostir', 'team-2', '2026', 'a-b', 'a--b', 'a'.repeat(48)])(
     'accepts the slug "%s"',
-    (slug) => {
-      expect(slugSchema.parse(slug)).toBe(slug)
-    },
+    (slug) => expect(slugSchema.parse(slug)).toBe(slug),
   )
 
   test.each([

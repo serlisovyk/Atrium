@@ -105,9 +105,7 @@ beforeAll(async () => {
   server = app.getHttpServer()
 })
 
-beforeEach(() => {
-  throttlerStorage.onApplicationShutdown()
-})
+beforeEach(() => throttlerStorage.onApplicationShutdown())
 
 afterAll(async () => {
   await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } })

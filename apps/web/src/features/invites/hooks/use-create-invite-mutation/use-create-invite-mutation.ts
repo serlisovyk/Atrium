@@ -7,11 +7,13 @@ export function useCreateInviteMutation(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (request: CreateInviteRequest) =>
-      invitesService.create(slug, request),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
+    mutationFn: (request: CreateInviteRequest) => {
+      return invitesService.create(slug, request)
+    },
+    onSuccess: () => {
+      return queryClient.invalidateQueries({
         queryKey: invitesQueryOptions(slug).queryKey,
-      }),
+      })
+    },
   })
 }

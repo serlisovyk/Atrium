@@ -132,9 +132,7 @@ describe('SettingsPage', () => {
     fillField(SLUG_LABEL, 'study-group')
     save()
 
-    await waitFor(() => {
-      expect(screen.getByLabelText(SLUG_LABEL)).toBeInvalid()
-    })
+    await waitFor(() => expect(screen.getByLabelText(SLUG_LABEL)).toBeInvalid())
 
     expect(screen.getByLabelText(SLUG_LABEL)).toHaveAccessibleDescription(
       'Ця адреса вже зайнята',
@@ -152,9 +150,7 @@ describe('SettingsPage', () => {
     fillField(SLUG_LABEL, 'Ada Lab')
     save()
 
-    await waitFor(() => {
-      expect(screen.getByLabelText(SLUG_LABEL)).toBeInvalid()
-    })
+    await waitFor(() => expect(screen.getByLabelText(SLUG_LABEL)).toBeInvalid())
 
     expect(screen.getByLabelText(SLUG_LABEL)).toHaveAccessibleDescription(
       'Некоректне значення',
@@ -204,9 +200,7 @@ describe('SettingsPage', () => {
       fillField(CONFIRM_LABEL, 'Ada')
       fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
 
-      await waitFor(() => {
-        expect(dialog.getByLabelText(CONFIRM_LABEL)).toBeInvalid()
-      })
+      await waitFor(() => expect(dialog.getByLabelText(CONFIRM_LABEL)).toBeInvalid())
 
       expect(dialog.getByLabelText(CONFIRM_LABEL)).toHaveAccessibleDescription(
         'Некоректне значення',
@@ -254,9 +248,7 @@ describe('SettingsPage', () => {
       fillField(CONFIRM_LABEL, 'Ada Lab')
       fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
 
-      await waitFor(() => {
-        expect(dialog.getByLabelText(CONFIRM_LABEL)).toBeInvalid()
-      })
+      await waitFor(() => expect(dialog.getByLabelText(CONFIRM_LABEL)).toBeInvalid())
 
       expect(router.state.location.pathname).toBe('/w/ada-lab/settings')
     })

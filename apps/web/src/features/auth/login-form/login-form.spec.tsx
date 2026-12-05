@@ -27,9 +27,7 @@ function submit() {
   fireEvent.click(screen.getByRole('button', { name: SUBMIT_NAME }))
 }
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('LoginForm', () => {
   test('has labelled fields that a browser can fill in', async () => {
@@ -57,9 +55,7 @@ describe('LoginForm', () => {
     const email = screen.getByLabelText('Електронна пошта')
     const password = screen.getByLabelText('Пароль')
 
-    await waitFor(() => {
-      expect(email).toHaveFocus()
-    })
+    await waitFor(() => expect(email).toHaveFocus())
 
     expect(email).toBeInvalid()
     expect(email).toHaveAccessibleDescription("Обов'язкове поле")
@@ -88,9 +84,7 @@ describe('LoginForm', () => {
     fillField('Пароль', 'correct horse')
     submit()
 
-    await waitFor(() => {
-      expect(countRequests(fetchMock, LOGIN_PATH)).toBe(1)
-    })
+    await waitFor(() => expect(countRequests(fetchMock, LOGIN_PATH)).toBe(1))
 
     const [request] = fetchMock.mock.calls[0] ?? []
 
@@ -187,9 +181,7 @@ describe('LoginForm', () => {
 
     const button = await screen.findByRole('button', { name: SUBMIT_NAME })
 
-    await waitFor(() => {
-      expect(button).toBeDisabled()
-    })
+    await waitFor(() => expect(button).toBeDisabled())
 
     expect(screen.getByRole('status', { name: 'Зачекайте' })).toBeInTheDocument()
 
@@ -214,8 +206,6 @@ describe('LoginForm', () => {
     answer = () => Response.json(AUTH_RESPONSE)
     submit()
 
-    await waitFor(() => {
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    })
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 })

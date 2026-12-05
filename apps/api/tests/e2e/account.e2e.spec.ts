@@ -233,9 +233,7 @@ beforeAll(async () => {
   server = app.getHttpServer()
 })
 
-afterAll(async () => {
-  await app.close()
-})
+afterAll(() => app.close())
 
 beforeEach(() => {
   storedUsers.clear()
@@ -243,9 +241,7 @@ beforeEach(() => {
   throttlerStorage.onApplicationShutdown()
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
+afterEach(() => vi.useRealTimers())
 
 describe('POST /api/v1/account/password', () => {
   test('answers 204 without a body and stores a hash of the new password', async () => {

@@ -10,9 +10,7 @@ import { useSetLanguage } from './use-set-language'
 
 const ACCOUNT_PATH = '/api/v1/account'
 
-afterEach(() => {
-  localStorage.clear()
-})
+afterEach(() => localStorage.clear())
 
 describe('useSetLanguage', () => {
   test('switches the interface and saves only the language on the account', async () => {
@@ -29,9 +27,7 @@ describe('useSetLanguage', () => {
     expect(i18n.language).toBe('en')
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
 
-    await waitFor(() => {
-      expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1)
-    })
+    await waitFor(() => expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1))
 
     const request = fetchMock.mock.calls[0]?.[0]
 
@@ -59,9 +55,7 @@ describe('useSetLanguage', () => {
 
     act(() => result.current('en'))
 
-    await waitFor(() => {
-      expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1)
-    })
+    await waitFor(() => expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1))
 
     expect(i18n.language).toBe('en')
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')

@@ -56,9 +56,7 @@ describe('useLoginMutation', () => {
 
     act(() => result.current.mutate(REQUEST))
 
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true)
-    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(useAuthStore.getState().accessToken).toBeNull()
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toBeUndefined()

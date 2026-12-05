@@ -57,9 +57,7 @@ describe('PasswordForm', () => {
     fillPasswords('old password', 'new password')
     submit()
 
-    await waitFor(() => {
-      expect(onChanged).toHaveBeenCalledTimes(1)
-    })
+    await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1))
 
     const request = fetchMock.mock.calls[0]?.[0]
 
@@ -97,9 +95,7 @@ describe('PasswordForm', () => {
     fillPasswords('old password', 'short')
     submit()
 
-    await waitFor(() => {
-      expect(screen.getByLabelText('Новий пароль')).toBeInvalid()
-    })
+    await waitFor(() => expect(screen.getByLabelText('Новий пароль')).toBeInvalid())
 
     expect(screen.getByLabelText('Новий пароль')).toHaveAccessibleDescription(
       'Занадто коротке значення',

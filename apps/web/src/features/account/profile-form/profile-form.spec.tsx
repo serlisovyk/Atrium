@@ -47,9 +47,7 @@ describe('ProfileForm', () => {
     fillField("Ім'я", '  Ada Lovelace ')
     submit()
 
-    await waitFor(() => {
-      expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1)
-    })
+    await waitFor(() => expect(countRequests(fetchMock, ACCOUNT_PATH)).toBe(1))
 
     const request = fetchMock.mock.calls[0]?.[0]
 
@@ -71,9 +69,7 @@ describe('ProfileForm', () => {
     fillField("Ім'я", '   ')
     submit()
 
-    await waitFor(() => {
-      expect(screen.getByLabelText("Ім'я")).toBeInvalid()
-    })
+    await waitFor(() => expect(screen.getByLabelText("Ім'я")).toBeInvalid())
 
     expect(screen.getByLabelText("Ім'я")).toHaveAccessibleDescription(
       "Обов'язкове поле",
@@ -91,9 +87,7 @@ describe('ProfileForm', () => {
     fillField("Ім'я", 'Grace')
     submit()
 
-    await waitFor(() => {
-      expect(screen.getByLabelText("Ім'я")).toBeInvalid()
-    })
+    await waitFor(() => expect(screen.getByLabelText("Ім'я")).toBeInvalid())
 
     expect(screen.getByLabelText("Ім'я")).toHaveAccessibleDescription(
       'Занадто довге значення',

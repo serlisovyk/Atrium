@@ -119,9 +119,7 @@ describe('Form', () => {
 
     const email = screen.getByLabelText(EMAIL_LABEL)
 
-    await waitFor(() => {
-      expect(email).toHaveFocus()
-    })
+    await waitFor(() => expect(email).toHaveFocus())
 
     expect(email).toBeInvalid()
     expect(email).toHaveAccessibleDescription("Обов'язкове поле")
@@ -149,9 +147,7 @@ describe('Form', () => {
     fillField(PASSWORD_LABEL, 'correct horse')
     submit()
 
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1)
-    })
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
 
     expect(onSubmit).toHaveBeenCalledWith({
       email: 'ada@example.com',
@@ -161,8 +157,9 @@ describe('Form', () => {
 
   test('puts a server field error on its field and shows no alert for it', async () => {
     renderForm({
-      onSubmit: () =>
-        Promise.reject(apiError(409, 'CONFLICT', { email: 'EMAIL_TAKEN' })),
+      onSubmit: () => {
+        return Promise.reject(apiError(409, 'CONFLICT', { email: 'EMAIL_TAKEN' }))
+      },
     })
 
     fillCredentials()
@@ -170,9 +167,7 @@ describe('Form', () => {
 
     const email = screen.getByLabelText(EMAIL_LABEL)
 
-    await waitFor(() => {
-      expect(email).toBeInvalid()
-    })
+    await waitFor(() => expect(email).toBeInvalid())
 
     expect(email).toHaveAccessibleDescription('Ця пошта вже зареєстрована')
     expect(screen.getByLabelText(PASSWORD_LABEL)).toBeValid()
@@ -217,9 +212,7 @@ describe('Form', () => {
     answer = () => Promise.resolve()
     submit()
 
-    await waitFor(() => {
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    })
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 
   test('calls onSuccess with the values only after onSubmit resolved', async () => {
@@ -228,10 +221,11 @@ describe('Form', () => {
     let resolveSubmit: () => void = () => undefined
 
     renderForm({
-      onSubmit: () =>
-        new Promise<void>((resolve) => {
+      onSubmit: () => {
+        return new Promise<void>((resolve) => {
           resolveSubmit = resolve
-        }),
+        })
+      },
       onSuccess,
     })
 
@@ -246,9 +240,7 @@ describe('Form', () => {
 
     resolveSubmit()
 
-    await waitFor(() => {
-      expect(onSuccess).toHaveBeenCalledTimes(1)
-    })
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1))
 
     expect(onSuccess).toHaveBeenCalledWith({
       email: 'ada@example.com',
@@ -282,9 +274,7 @@ describe('Form', () => {
 
     const button = await screen.findByRole('button', { name: SUBMIT_NAME })
 
-    await waitFor(() => {
-      expect(button).toBeDisabled()
-    })
+    await waitFor(() => expect(button).toBeDisabled())
 
     expect(screen.getByRole('status', { name: 'Зачекайте' })).toBeInTheDocument()
 
@@ -347,8 +337,6 @@ describe('Form select field', () => {
     })
     submit()
 
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith({ role: 'guest' })
-    })
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ role: 'guest' }))
   })
 })

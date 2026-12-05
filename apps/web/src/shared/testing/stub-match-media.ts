@@ -48,8 +48,14 @@ export function stubMatchMedia() {
     }
   }
 
-  const getListenerCount = () =>
-    queries.reduce((count, query) => count + query.listenerCount, 0)
+  const getListenerCount = () => {
+    const listenerCount = queries.reduce(
+      (count, query) => count + query.listenerCount,
+      0,
+    )
+
+    return listenerCount
+  }
 
   return { emitChange, getListenerCount }
 }

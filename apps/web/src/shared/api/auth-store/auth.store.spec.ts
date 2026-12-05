@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest'
 import { useAuthStore } from './auth.store'
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('useAuthStore', () => {
   test('starts without an access token', () => {

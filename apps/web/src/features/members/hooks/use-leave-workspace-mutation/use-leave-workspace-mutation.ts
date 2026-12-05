@@ -7,7 +7,10 @@ export function useLeaveWorkspaceMutation(slug: string) {
 
   return useMutation({
     mutationFn: () => membersService.leave(slug),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: workspacesQueryOptions.queryKey }),
+    onSuccess: () => {
+      return queryClient.invalidateQueries({
+        queryKey: workspacesQueryOptions.queryKey,
+      })
+    },
   })
 }

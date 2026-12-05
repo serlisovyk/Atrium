@@ -10,9 +10,7 @@ const USER = {
 }
 
 describe('userSchema', () => {
-  test('accepts a user', () => {
-    expect(userSchema.parse(USER)).toEqual(USER)
-  })
+  test('accepts a user', () => expect(userSchema.parse(USER)).toEqual(USER))
 
   test('keeps only the public fields', () => {
     const parsed = userSchema.parse({

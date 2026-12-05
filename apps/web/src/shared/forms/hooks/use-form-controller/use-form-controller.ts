@@ -23,8 +23,9 @@ export function useFormController<Values extends FieldValues>(
 
   const { isSubmitting } = formState
 
-  const getFieldError = (name: Path<Values>) =>
-    getFieldState(name, formState).error?.message
+  const getFieldError = (name: Path<Values>) => {
+    return getFieldState(name, formState).error?.message
+  }
 
   const showError = (error: unknown) => {
     const { code, fieldErrors } = parseError(error)

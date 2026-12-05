@@ -12,9 +12,7 @@ describe('memberParamsSchema', () => {
 
   test.each([['me'], ['123'], [''], ['f3d6bd39-0b1f-4f5c-8a23']])(
     'rejects the user id %j',
-    (userId) => {
-      expect(memberParamsSchema.safeParse({ userId }).success).toBe(false)
-    },
+    (userId) => expect(memberParamsSchema.safeParse({ userId }).success).toBe(false),
   )
 
   test('rejects a missing user id', () => {

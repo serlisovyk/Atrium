@@ -65,9 +65,7 @@ describe('UserMenu', () => {
   test('renders nothing without a session', async () => {
     await renderWithRouter(<UserMenu />)
 
-    await waitFor(() => {
-      expect(useAuthStore.getState().accessToken).toBeNull()
-    })
+    await waitFor(() => expect(useAuthStore.getState().accessToken).toBeNull())
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })

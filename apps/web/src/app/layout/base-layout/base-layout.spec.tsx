@@ -47,9 +47,7 @@ describe('BaseLayout', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Меню' }))
 
-    act(() => {
-      emitChange(true)
-    })
+    act(() => emitChange(true))
 
     expect(navigation).not.toHaveAttribute(OPEN_ATTRIBUTE)
   })
@@ -63,9 +61,7 @@ describe('BaseLayout', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Меню' }))
 
-    act(() => {
-      emitChange(false)
-    })
+    act(() => emitChange(false))
 
     expect(navigation).toHaveAttribute(OPEN_ATTRIBUTE)
   })

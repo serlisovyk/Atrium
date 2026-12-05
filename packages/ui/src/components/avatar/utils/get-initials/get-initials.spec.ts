@@ -14,9 +14,7 @@ describe('getInitials', () => {
     expect(getInitials('Anna Maria Smith')).toBe('AS')
   })
 
-  test('upper-cases the letters', () => {
-    expect(getInitials('anna smith')).toBe('AS')
-  })
+  test('upper-cases the letters', () => expect(getInitials('anna smith')).toBe('AS'))
 
   test('works with Cyrillic', () => {
     expect(getInitials('Сергій Лісовик')).toBe('СЛ')

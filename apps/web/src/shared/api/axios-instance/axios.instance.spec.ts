@@ -23,9 +23,7 @@ function stubExpiredToken(refreshResponse: () => Response) {
   })
 }
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('API', () => {
   test('sends the access token as a Bearer header', async () => {

@@ -243,8 +243,11 @@ async function createApp(isProduction = false) {
     const baseConfig = app.get(ConfigService)
 
     builder.overrideProvider(ConfigService).useValue({
-      get: (key: string) =>
-        key === 'app.isProduction' ? isProduction : baseConfig.get(key),
+      get: (key: string) => {
+        if (key === 'app.isProduction') return isProduction
+
+        return baseConfig.get(key)
+      },
     })
   }
 
@@ -323,9 +326,7 @@ beforeAll(async () => {
   server = app.getHttpServer()
 })
 
-afterAll(async () => {
-  await app.close()
-})
+afterAll(() => app.close())
 
 beforeEach(() => {
   storedUsers.clear()
@@ -334,9 +335,7 @@ beforeEach(() => {
   throttlerStorage.onApplicationShutdown()
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
+afterEach(() => vi.useRealTimers())
 
 describe('POST /api/v1/auth/register', () => {
   test('creates the user and answers 201 with an access token and its public fields', async () => {

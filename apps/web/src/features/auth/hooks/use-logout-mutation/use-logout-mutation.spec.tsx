@@ -7,9 +7,7 @@ import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { sessionQueryOptions } from '../../auth-query'
 import { useLogoutMutation } from './use-logout-mutation'
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('useLogoutMutation', () => {
   test('clears the access token and the user', async () => {
@@ -50,9 +48,7 @@ describe('useLogoutMutation', () => {
 
     act(() => result.current.mutate())
 
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true)
-    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(useAuthStore.getState().accessToken).toBe('fresh-token')
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toEqual(

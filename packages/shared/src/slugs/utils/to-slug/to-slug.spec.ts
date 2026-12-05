@@ -37,9 +37,7 @@ describe('toSlug', () => {
     ['Згадка Їжака', 'zghadka-yizhaka'],
   ])(
     'uses the initial form of a letter at the start of a word: %s as %s',
-    (text, slug) => {
-      expect(toSlug(text)).toBe(slug)
-    },
+    (text, slug) => expect(toSlug(text)).toBe(slug),
   )
 
   test.each([
@@ -71,9 +69,7 @@ describe('toSlug', () => {
     ['an empty text', ''],
     ['two characters', 'Я'],
     ['a latin pair', 'ab'],
-  ])('is an empty string for %s', (_label, text) => {
-    expect(toSlug(text)).toBe('')
-  })
+  ])('is an empty string for %s', (_label, text) => expect(toSlug(text)).toBe(''))
 
   test('cuts a long text to 48 characters', () => {
     expect(toSlug('a'.repeat(60))).toBe('a'.repeat(48))

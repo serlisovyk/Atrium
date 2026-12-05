@@ -10,9 +10,7 @@ const MEMBER = {
 }
 
 describe('memberSchema', () => {
-  test('accepts a member', () => {
-    expect(memberSchema.parse(MEMBER)).toEqual(MEMBER)
-  })
+  test('accepts a member', () => expect(memberSchema.parse(MEMBER)).toEqual(MEMBER))
 
   test('accepts every role, the owner included', () => {
     for (const role of ['owner', 'admin', 'member', 'guest']) {

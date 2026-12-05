@@ -10,8 +10,9 @@ const externalPackages = [
   'react/compiler-runtime',
 ]
 
-const isExternal = (id: string) =>
-  externalPackages.some((name) => id === name || id.startsWith(`${name}/`))
+const isExternal = (id: string) => {
+  return externalPackages.some((name) => id === name || id.startsWith(`${name}/`))
+}
 
 export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],

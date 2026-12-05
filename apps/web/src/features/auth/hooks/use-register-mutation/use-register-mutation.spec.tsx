@@ -9,9 +9,7 @@ import { useRegisterMutation } from './use-register-mutation'
 
 const REQUEST = { email: 'ada@example.com', password: 'correct horse', name: 'Ada' }
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('useRegisterMutation', () => {
   test('keeps the access token and puts the user into the session', async () => {
@@ -34,9 +32,7 @@ describe('useRegisterMutation', () => {
 
     act(() => result.current.mutate(REQUEST))
 
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true)
-    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(useAuthStore.getState().accessToken).toBeNull()
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toBeUndefined()

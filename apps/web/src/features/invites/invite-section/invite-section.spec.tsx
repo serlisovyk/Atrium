@@ -168,9 +168,7 @@ describe('InviteSection', () => {
 
     fireEvent.click(dialog.getByRole('button', { name: 'Відкликати' }))
 
-    await waitFor(() => {
-      expect(section.getAllByRole('listitem')).toHaveLength(1)
-    })
+    await waitFor(() => expect(section.getAllByRole('listitem')).toHaveLength(1))
 
     const [request] = getDeleteRequests(fetchMock)
 

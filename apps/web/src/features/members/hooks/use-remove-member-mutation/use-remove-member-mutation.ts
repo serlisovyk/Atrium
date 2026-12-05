@@ -7,9 +7,10 @@ export function useRemoveMemberMutation(slug: string) {
 
   return useMutation({
     mutationFn: (userId: string) => membersService.remove(slug, userId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
+    onSuccess: () => {
+      return queryClient.invalidateQueries({
         queryKey: membersQueryOptions(slug).queryKey,
-      }),
+      })
+    },
   })
 }

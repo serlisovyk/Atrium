@@ -103,9 +103,7 @@ beforeAll(async () => {
   server = app.getHttpServer()
 })
 
-beforeEach(() => {
-  throttlerStorage.onApplicationShutdown()
-})
+beforeEach(() => throttlerStorage.onApplicationShutdown())
 
 afterAll(async () => {
   const memberships = await prisma.membership.findMany({

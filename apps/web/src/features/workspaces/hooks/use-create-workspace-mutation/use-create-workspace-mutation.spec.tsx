@@ -39,9 +39,7 @@ describe('useCreateWorkspaceMutation', () => {
 
     act(() => result.current.mutate(REQUEST))
 
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true)
-    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(
       queryClient.getQueryState(workspacesQueryOptions.queryKey)?.isInvalidated,

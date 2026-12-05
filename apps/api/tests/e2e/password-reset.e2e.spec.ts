@@ -177,8 +177,11 @@ async function createApp(adminEmail: string | null) {
     .useValue(throttlerStorage)
     .overrideProvider(ConfigService)
     .useValue({
-      get: (key: string) =>
-        key === 'auth.adminEmail' ? adminEmail : baseConfig.get(key),
+      get: (key: string) => {
+        if (key === 'auth.adminEmail') return adminEmail
+
+        return baseConfig.get(key)
+      },
     })
     .compile()
 
@@ -256,9 +259,7 @@ beforeEach(async () => {
   app = await createApp(ADMIN_EMAIL)
 })
 
-afterEach(async () => {
-  await app.close()
-})
+afterEach(() => app.close())
 
 describe('POST /api/v1/admin/users/:id/reset-link', () => {
   test('answers 201 with the token and an expiry 24 hours ahead', async () => {

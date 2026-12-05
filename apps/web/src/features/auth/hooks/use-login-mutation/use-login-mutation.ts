@@ -1,5 +1,5 @@
-import type { LoginRequest } from '@atrium/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { LoginRequest } from '@atrium/shared'
 import { authService } from '../../auth-service'
 import { openSession } from '../../utils'
 

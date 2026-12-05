@@ -12,9 +12,7 @@ const INVITE = {
 }
 
 describe('inviteSchema', () => {
-  test('accepts an invite', () => {
-    expect(inviteSchema.parse(INVITE)).toEqual(INVITE)
-  })
+  test('accepts an invite', () => expect(inviteSchema.parse(INVITE)).toEqual(INVITE))
 
   test('accepts unlimited uses', () => {
     expect(inviteSchema.parse({ ...INVITE, maxUses: null }).maxUses).toBeNull()

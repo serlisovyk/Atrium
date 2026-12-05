@@ -14,8 +14,9 @@ export function useWorkspaceSwitcher() {
   const workspaces = data?.workspaces ?? []
   const currentWorkspace = workspaces.find((workspace) => workspace.slug === slug)
 
-  const openWorkspace = (workspaceSlug: string) =>
+  const openWorkspace = (workspaceSlug: string) => {
     void navigate({ to: ROUTES.WORKSPACE, params: { slug: workspaceSlug } })
+  }
 
   const openCreate = () => setIsCreateOpen(true)
 

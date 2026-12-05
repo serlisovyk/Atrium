@@ -81,9 +81,7 @@ describe('Sidebar', () => {
 
     const navigation = screen.getByRole('navigation', { hidden: true })
 
-    act(() => {
-      navigation.showPopover()
-    })
+    act(() => navigation.showPopover())
 
     expect(navigation).toHaveAttribute(OPEN_ATTRIBUTE)
 

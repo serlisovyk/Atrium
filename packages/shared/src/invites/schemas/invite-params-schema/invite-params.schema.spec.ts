@@ -10,9 +10,7 @@ describe('inviteParamsSchema', () => {
 
   test.each([['me'], ['123'], [''], ['a1d6bd39-0b1f-4f5c-8a23']])(
     'rejects the id %j',
-    (id) => {
-      expect(inviteParamsSchema.safeParse({ id }).success).toBe(false)
-    },
+    (id) => expect(inviteParamsSchema.safeParse({ id }).success).toBe(false),
   )
 
   test('rejects a missing id', () => {

@@ -10,9 +10,7 @@ describe('updateAccountRequestSchema', () => {
 
   test.each([{ name: 'Ada' }, { language: 'en' }, { theme: 'light' }])(
     'accepts the partial request %o',
-    (request) => {
-      expect(updateAccountRequestSchema.parse(request)).toEqual(request)
-    },
+    (request) => expect(updateAccountRequestSchema.parse(request)).toEqual(request),
   )
 
   test('trims the name', () => {

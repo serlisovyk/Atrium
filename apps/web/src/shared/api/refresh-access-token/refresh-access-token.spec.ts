@@ -7,9 +7,7 @@ import { refreshAccessToken } from './refresh-access-token'
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('refreshAccessToken', () => {
   test('keeps the new access token and returns the answer', async () => {

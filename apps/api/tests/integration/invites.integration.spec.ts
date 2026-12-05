@@ -231,8 +231,9 @@ describe('invites on PostgreSQL', () => {
       role: MEMBER,
       expiresAt: new Date(Date.now() + MS_PER_DAY),
     }
-    const row = (tokenHash: string, change: object = {}) =>
-      prisma.invite.create({ data: { ...data, tokenHash, ...change } })
+    const row = (tokenHash: string, change: object = {}) => {
+      return prisma.invite.create({ data: { ...data, tokenHash, ...change } })
+    }
 
     const single = await row(crypto.randomUUID(), { maxUses: 1 })
     const unlimited = await row(crypto.randomUUID(), {

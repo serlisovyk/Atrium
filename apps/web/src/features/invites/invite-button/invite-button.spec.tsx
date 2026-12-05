@@ -50,9 +50,7 @@ function stubClipboard(writeText: (text: string) => Promise<void>) {
   })
 }
 
-afterEach(() => {
-  Reflect.deleteProperty(navigator, 'clipboard')
-})
+afterEach(() => Reflect.deleteProperty(navigator, 'clipboard'))
 
 describe('InviteButton', () => {
   test.each(['owner', 'admin'] as const)(
@@ -203,9 +201,7 @@ describe('InviteButton', () => {
     await dialog.findByLabelText('Посилання')
     fireEvent.click(dialog.getByRole('button', { name: 'Готово' }))
 
-    await waitFor(() => {
-      expect(screen.queryByLabelText('Посилання')).toBeNull()
-    })
+    await waitFor(() => expect(screen.queryByLabelText('Посилання')).toBeNull())
 
     const reopened = await openDialog()
 

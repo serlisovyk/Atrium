@@ -50,9 +50,7 @@ describe('SessionsSection', () => {
     openDialog()
     fireEvent.click(screen.getByRole('button', { name: 'Вийти' }))
 
-    await waitFor(() => {
-      expect(useAuthStore.getState().accessToken).toBeNull()
-    })
+    await waitFor(() => expect(useAuthStore.getState().accessToken).toBeNull())
 
     expect(countRequests(fetchMock, LOGOUT_ALL_PATH)).toBe(1)
   })

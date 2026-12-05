@@ -42,13 +42,9 @@ beforeAll(async () => {
   server = app.getHttpServer()
 })
 
-afterAll(async () => {
-  await app.close()
-})
+afterAll(() => app.close())
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
+afterEach(() => vi.restoreAllMocks())
 
 describe('GET /api/v1', () => {
   test('welcomes the caller', async () => {

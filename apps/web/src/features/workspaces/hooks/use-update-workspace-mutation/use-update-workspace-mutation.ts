@@ -10,8 +10,9 @@ export function useUpdateWorkspaceMutation(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (request: UpdateWorkspaceRequest) =>
-      workspacesService.update(slug, request),
+    mutationFn: (request: UpdateWorkspaceRequest) => {
+      return workspacesService.update(slug, request)
+    },
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: workspaceQueryOptions(slug).queryKey })
 

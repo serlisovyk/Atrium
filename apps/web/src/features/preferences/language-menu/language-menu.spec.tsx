@@ -5,9 +5,7 @@ import { renderWithProviders } from '@shared/testing/render-with-providers'
 import { LanguageMenu } from './language-menu'
 
 describe('LanguageMenu', () => {
-  afterEach(() => {
-    localStorage.clear()
-  })
+  afterEach(() => localStorage.clear())
 
   test('choosing English switches the interface and the lang attribute', async () => {
     renderWithProviders(<LanguageMenu />)

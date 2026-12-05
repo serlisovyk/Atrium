@@ -8,8 +8,6 @@ describe('languageSchema', () => {
 
   test.each(['', 'UK', 'de', 'ukr', ' en'])(
     'rejects the language "%s"',
-    (language) => {
-      expect(languageSchema.safeParse(language).success).toBe(false)
-    },
+    (language) => expect(languageSchema.safeParse(language).success).toBe(false),
   )
 })

@@ -9,13 +9,9 @@ function advance(milliseconds: number) {
 }
 
 describe('Toast', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
+  beforeEach(() => vi.useFakeTimers())
 
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+  afterEach(() => vi.useRealTimers())
 
   test('announces its message as a status', () => {
     render(

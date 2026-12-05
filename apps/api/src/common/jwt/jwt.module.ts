@@ -6,8 +6,9 @@ import { getJwtConfig } from './jwt.config'
 
 const AccessTokenJwtModule = NestJwtModule.registerAsync({
   inject: [ConfigService],
-  useFactory: (configService: ConfigService<AppEnv, true>) =>
-    getJwtConfig(getEnv(configService, 'auth.jwtAccessSecret')),
+  useFactory: (configService: ConfigService<AppEnv, true>) => {
+    return getJwtConfig(getEnv(configService, 'auth.jwtAccessSecret'))
+  },
 })
 
 @Module({

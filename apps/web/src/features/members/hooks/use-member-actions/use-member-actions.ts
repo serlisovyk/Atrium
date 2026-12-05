@@ -8,8 +8,9 @@ export function useMemberActions(slug: string) {
 
   const isFailed = changeRoleMutation.isError || removeMutation.isError
 
-  const changeRole = (userId: string, role: MemberRole) =>
+  const changeRole = (userId: string, role: MemberRole) => {
     changeRoleMutation.mutate({ userId, role })
+  }
 
   const removeMember = (userId: string) => removeMutation.mutate(userId)
 

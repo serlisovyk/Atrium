@@ -6,9 +6,7 @@ import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { useSession } from './use-session'
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('useSession', () => {
   test('is pending until the refresh answers, then holds the user', async () => {
@@ -38,9 +36,7 @@ describe('useSession', () => {
 
     const { result } = renderHookWithQuery(() => useSession())
 
-    await waitFor(() => {
-      expect(result.current.user).toEqual(AUTH_RESPONSE.user)
-    })
+    await waitFor(() => expect(result.current.user).toEqual(AUTH_RESPONSE.user))
 
     act(() => useAuthStore.getState().clear())
 

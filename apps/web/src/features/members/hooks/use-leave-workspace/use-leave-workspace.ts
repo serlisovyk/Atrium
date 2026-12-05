@@ -10,8 +10,9 @@ export function useLeaveWorkspace() {
 
   const { mutate, isError } = useLeaveWorkspaceMutation(slug)
 
-  const leave = () =>
+  const leave = () => {
     mutate(undefined, { onSuccess: () => void navigate({ to: ROUTES.HOME }) })
+  }
 
   return { isFailed: isError, leave }
 }

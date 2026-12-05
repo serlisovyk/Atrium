@@ -1,5 +1,5 @@
-import { authResponseSchema, type AuthResponse } from '@atrium/shared'
 import axios from 'axios'
+import { authResponseSchema, type AuthResponse } from '@atrium/shared'
 import { API_ROUTES } from '@shared/config'
 import { useAuthStore } from '../auth-store'
 import { API_CONFIG } from '../constants'

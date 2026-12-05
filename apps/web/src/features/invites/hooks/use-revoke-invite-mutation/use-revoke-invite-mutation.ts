@@ -7,9 +7,10 @@ export function useRevokeInviteMutation(slug: string) {
 
   return useMutation({
     mutationFn: (inviteId: string) => invitesService.revoke(slug, inviteId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
+    onSuccess: () => {
+      return queryClient.invalidateQueries({
         queryKey: invitesQueryOptions(slug).queryKey,
-      }),
+      })
+    },
   })
 }

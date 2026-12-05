@@ -8,14 +8,16 @@ export function useTransferWorkspaceMutation(slug: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (request: TransferWorkspaceRequest) =>
-      membersService.transfer(slug, request),
-    onSuccess: () =>
-      Promise.all([
+    mutationFn: (request: TransferWorkspaceRequest) => {
+      return membersService.transfer(slug, request)
+    },
+    onSuccess: () => {
+      return Promise.all([
         queryClient.invalidateQueries({ queryKey: workspacesQueryOptions.queryKey }),
         queryClient.invalidateQueries({
           queryKey: membersQueryOptions(slug).queryKey,
         }),
-      ]),
+      ])
+    },
   })
 }

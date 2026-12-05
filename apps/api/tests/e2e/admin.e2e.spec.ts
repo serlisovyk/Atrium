@@ -140,8 +140,11 @@ async function createApp(adminEmail: string | null) {
     .useValue(fakePrisma)
     .overrideProvider(ConfigService)
     .useValue({
-      get: (key: string) =>
-        key === 'auth.adminEmail' ? adminEmail : baseConfig.get(key),
+      get: (key: string) => {
+        if (key === 'auth.adminEmail') return adminEmail
+
+        return baseConfig.get(key)
+      },
     })
     .compile()
 
@@ -202,9 +205,7 @@ beforeEach(() => {
   fakeClient.refreshToken.deleteMany.mockClear()
 })
 
-afterEach(async () => {
-  await app.close()
-})
+afterEach(() => app.close())
 
 describe('the server admin guard', () => {
   test('lets the account of ADMIN_EMAIL in', async () => {

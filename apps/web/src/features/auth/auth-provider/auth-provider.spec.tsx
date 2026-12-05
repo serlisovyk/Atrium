@@ -28,9 +28,7 @@ function renderProvider() {
   return { ...view, queryClient }
 }
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+afterEach(() => useAuthStore.getState().clear())
 
 describe('AuthProvider', () => {
   test('restores the session once on mount', async () => {

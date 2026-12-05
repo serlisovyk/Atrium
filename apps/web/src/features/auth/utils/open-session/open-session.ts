@@ -1,5 +1,5 @@
-import type { AuthResponse } from '@atrium/shared'
 import type { QueryClient } from '@tanstack/react-query'
+import type { AuthResponse } from '@atrium/shared'
 import { applyAccountPreferences } from '@features/preferences'
 import { useAuthStore } from '@shared/api'
 import { sessionQueryOptions } from '../../auth-query'

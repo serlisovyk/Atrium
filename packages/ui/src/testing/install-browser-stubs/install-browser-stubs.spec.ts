@@ -12,9 +12,7 @@ function listenToToggle(element: HTMLElement) {
 }
 
 describe('installBrowserStubs', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
+  afterEach(() => vi.restoreAllMocks())
 
   test('showPopover marks the element open and dispatches toggle with the open state', () => {
     const element = document.createElement('div')

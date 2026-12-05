@@ -71,9 +71,7 @@ describe('useThemeStore', () => {
       throw new DOMException('blocked', 'SecurityError')
     })
 
-    expect(() => {
-      useThemeStore.getState().setTheme('light')
-    }).not.toThrow()
+    expect(() => useThemeStore.getState().setTheme('light')).not.toThrow()
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
   })
   test('clearing the persisted theme removes it from the storage', () => {

@@ -35,9 +35,7 @@ describe('CreateWorkspaceForm', () => {
 
     const name = screen.getByLabelText(NAME_LABEL)
 
-    await waitFor(() => {
-      expect(name).toHaveFocus()
-    })
+    await waitFor(() => expect(name).toHaveFocus())
 
     expect(name).toBeInvalid()
     expect(name).toHaveAccessibleDescription("Обов'язкове поле")
@@ -55,9 +53,7 @@ describe('CreateWorkspaceForm', () => {
     fillField(NAME_LABEL, '  Ada Lab ')
     submit()
 
-    await waitFor(() => {
-      expect(onCreated).toHaveBeenCalledTimes(1)
-    })
+    await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1))
 
     const [request] = fetchMock.mock.calls[0] ?? []
 
@@ -73,9 +69,7 @@ describe('CreateWorkspaceForm', () => {
     fillField(NAME_LABEL, 'a'.repeat(101))
     submit()
 
-    await waitFor(() => {
-      expect(screen.getByLabelText(NAME_LABEL)).toBeInvalid()
-    })
+    await waitFor(() => expect(screen.getByLabelText(NAME_LABEL)).toBeInvalid())
 
     expect(screen.getByLabelText(NAME_LABEL)).toHaveAccessibleDescription(
       'Занадто довге значення',
@@ -109,9 +103,7 @@ describe('CreateWorkspaceForm', () => {
 
     const button = await screen.findByRole('button', { name: SUBMIT_NAME })
 
-    await waitFor(() => {
-      expect(button).toBeDisabled()
-    })
+    await waitFor(() => expect(button).toBeDisabled())
 
     expect(screen.getByRole('status', { name: 'Зачекайте' })).toBeInTheDocument()
 

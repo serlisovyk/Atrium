@@ -29,8 +29,6 @@ describe('resolveRedirect', () => {
 
   test.each([undefined, null, 5, true, {}, ['/tasks']])(
     'falls back to the home page for the non-string %j',
-    (value) => {
-      expect(resolveRedirect(value)).toBe('/')
-    },
+    (value) => expect(resolveRedirect(value)).toBe('/'),
   )
 })
