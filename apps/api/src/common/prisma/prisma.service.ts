@@ -1,14 +1,21 @@
 import { Injectable, type OnModuleDestroy } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { PrismaPg } from '@prisma/adapter-pg'
-import type { AppEnv } from '@common/config'
+import { getEnv, type AppEnv } from '@common/config'
 import { PrismaClient } from './generated/client'
-import { getPrismaConfig } from './prisma.config'
+import {
+  DATABASE_CONNECTION_TIMEOUT_MS,
+  DATABASE_QUERY_TIMEOUT_MS,
+} from './prisma.constants'
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(configService: ConfigService<AppEnv, true>) {
-    const adapter = new PrismaPg(getPrismaConfig(configService))
+    const adapter = new PrismaPg({
+      connectionString: getEnv(configService, 'database.DATABASE_URL'),
+      connectionTimeoutMillis: DATABASE_CONNECTION_TIMEOUT_MS,
+      query_timeout: DATABASE_QUERY_TIMEOUT_MS,
+    })
 
     super({ adapter })
   }
