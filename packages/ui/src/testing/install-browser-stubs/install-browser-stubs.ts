@@ -1,5 +1,6 @@
 import {
   DIALOG_OPEN_ATTRIBUTE,
+  ESCAPE_KEY,
   POPOVER_OPEN_ATTRIBUTE,
   POPOVER_OPEN_STYLE,
   POPOVER_STYLE_ID,
@@ -14,6 +15,21 @@ class StubToggleEvent extends Event {
     this.newState = newState
     this.oldState = oldState
   }
+}
+
+const dialogOpeners = new WeakMap<HTMLDialogElement, Element | null>()
+
+function closeOnEscape(event: KeyboardEvent) {
+  const dialog = event.currentTarget
+
+  if (event.key !== ESCAPE_KEY) return
+  if (!(dialog instanceof HTMLDialogElement)) return
+
+  const cancelEvent = new Event('cancel', { cancelable: true })
+
+  dialog.dispatchEvent(cancelEvent)
+
+  if (!cancelEvent.defaultPrevented) dialog.close()
 }
 
 function setPopoverOpen(element: HTMLElement, isOpen: boolean) {
@@ -69,13 +85,22 @@ export function installBrowserStubs(): void {
     HTMLDialogElement.prototype.showModal = function showModal(
       this: HTMLDialogElement,
     ) {
+      dialogOpeners.set(this, document.activeElement)
       this.setAttribute(DIALOG_OPEN_ATTRIBUTE, '')
+      this.addEventListener('keydown', closeOnEscape)
     }
   }
 
   if (!Object.hasOwn(HTMLDialogElement.prototype, 'close')) {
     HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      if (!this.hasAttribute(DIALOG_OPEN_ATTRIBUTE)) return
+
+      const opener = dialogOpeners.get(this)
+
       this.removeAttribute(DIALOG_OPEN_ATTRIBUTE)
+      this.dispatchEvent(new Event('close'))
+
+      if (opener instanceof HTMLElement) opener.focus()
     }
   }
 }

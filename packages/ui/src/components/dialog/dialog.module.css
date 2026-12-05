@@ -1,0 +1,51 @@
+.dialog {
+  width: min(var(--dialog-width), calc(100% - var(--space-8)));
+  max-height: calc(100dvh - var(--space-8));
+  margin: auto;
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-popover);
+
+  &::backdrop {
+    background-color: var(--color-backdrop);
+  }
+
+  &[open] {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+.header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.close {
+  --button-padding-inline: var(--space-2);
+  --button-min-height: var(--control-compact-height);
+
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.body {
+  overflow-y: auto;
+}
+
+.closeIcon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

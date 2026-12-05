@@ -4,6 +4,7 @@ import './styles/reset.css'
 export {
   Badge,
   Button,
+  Dialog,
   EmptyState,
   Menu,
   MenuItemRadio,

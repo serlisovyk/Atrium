@@ -1,5 +1,6 @@
 export { Badge } from './badge'
 export { Button } from './button'
+export { Dialog } from './dialog'
 export { EmptyState } from './empty-state'
 export { Menu, MenuItemRadio } from './menu'
 export { PasswordField } from './password-field'

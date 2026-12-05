@@ -69,6 +69,53 @@ describe('installBrowserStubs', () => {
     expect(dialog).not.toHaveAttribute('open')
   })
 
+  test('close dispatches close once and ignores a dialog that is not open', () => {
+    const dialog = document.createElement('dialog')
+    const onClose = vi.fn()
+    dialog.addEventListener('close', onClose)
+
+    dialog.close()
+    dialog.showModal()
+    dialog.close()
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  test('close returns the focus to the element that was focused on showModal', () => {
+    const opener = document.createElement('button')
+    const dialog = document.createElement('dialog')
+    document.body.append(opener, dialog)
+    opener.focus()
+
+    dialog.showModal()
+    opener.blur()
+    dialog.close()
+
+    expect(opener).toHaveFocus()
+  })
+
+  test('Escape cancels and closes an open modal', () => {
+    const dialog = document.createElement('dialog')
+    const onCancel = vi.fn()
+    dialog.addEventListener('cancel', onCancel)
+    dialog.showModal()
+
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(dialog).not.toHaveAttribute('open')
+  })
+
+  test('Escape leaves the modal open when cancel is prevented', () => {
+    const dialog = document.createElement('dialog')
+    dialog.addEventListener('cancel', (event) => event.preventDefault())
+    dialog.showModal()
+
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+
+    expect(dialog).toHaveAttribute('open')
+  })
+
   test('does not replace a method that already exists', () => {
     const existing = vi.fn()
     vi.spyOn(HTMLElement.prototype, 'showPopover').mockImplementation(existing)

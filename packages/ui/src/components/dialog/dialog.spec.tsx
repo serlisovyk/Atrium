@@ -1,0 +1,119 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { describe, expect, test, vi } from 'vitest'
+import { Dialog } from './dialog'
+
+function OpenerHarness() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <>
+      <button type="button" onClick={() => setIsOpen(true)}>
+        Open
+      </button>
+      <Dialog
+        title="Create workspace"
+        closeLabel="Close"
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+      >
+        <p>Body</p>
+      </Dialog>
+    </>
+  )
+}
+
+function renderDialog(isOpen: boolean, onClose = vi.fn()) {
+  return render(
+    <Dialog
+      title="Create workspace"
+      closeLabel="Close"
+      isOpen={isOpen}
+      onClose={onClose}
+    >
+      <p>Body</p>
+    </Dialog>,
+  )
+}
+
+describe('Dialog', () => {
+  test('is not shown and renders no body while closed', () => {
+    renderDialog(false)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByText('Body')).not.toBeInTheDocument()
+  })
+
+  test('opens as a modal named by its title', () => {
+    renderDialog(true)
+
+    expect(
+      screen.getByRole('dialog', { name: 'Create workspace' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Body')).toBeInTheDocument()
+  })
+
+  test('renders the title as a level 2 heading', () => {
+    renderDialog(true)
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Create workspace' }),
+    ).toBeInTheDocument()
+  })
+
+  test('closes and calls onClose once from the close button', () => {
+    const onClose = vi.fn()
+    renderDialog(true, onClose)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  test('closes and calls onClose once on Escape', () => {
+    const onClose = vi.fn()
+    renderDialog(true, onClose)
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  test('opens and closes when isOpen changes', () => {
+    const { rerender } = renderDialog(false)
+
+    rerender(
+      <Dialog title="Create workspace" closeLabel="Close" isOpen onClose={vi.fn()}>
+        <p>Body</p>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    rerender(
+      <Dialog
+        title="Create workspace"
+        closeLabel="Close"
+        isOpen={false}
+        onClose={vi.fn()}
+      >
+        <p>Body</p>
+      </Dialog>,
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  test('returns the focus to the button that opened it', () => {
+    render(<OpenerHarness />)
+    const opener = screen.getByRole('button', { name: 'Open' })
+    opener.focus()
+
+    fireEvent.click(opener)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(opener).toHaveFocus()
+  })
+})
