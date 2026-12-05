@@ -290,6 +290,8 @@ POST /api/v1/workspaces
 GET  /api/v1/workspaces
 GET  /api/v1/workspaces/:slug
 PATCH /api/v1/workspaces/:slug
+DELETE /api/v1/workspaces/:slug
+POST /api/v1/workspaces/:slug/transfer
 GET  /api/v1/workspaces/:slug/members
 PATCH /api/v1/workspaces/:slug/members/:userId
 DELETE /api/v1/workspaces/:slug/members/:userId
@@ -309,6 +311,12 @@ last opened; `PATCH` takes `{ "name"?, "slug"? }` (at least one) and is for an `
 `PATCH` takes `{ "role": "admin" | "member" | "guest" }` and `DELETE` removes a member: an `owner` manages everybody but themselves, an `admin`
 only members and guests, never the owner or another admin (`403` `FORBIDDEN`); nobody becomes `owner`. `DELETE .../members/me` leaves the
 workspace; the owner cannot (`409` `OWNER_CANNOT_LEAVE`). A user who is not in the workspace is `404`.
+
+`DELETE /api/v1/workspaces/:slug` is for the `owner` only and takes `{ "name" }`, the name of the workspace as stored: it answers `204` and
+removes the workspace with its memberships (the accounts stay), `400` with `details` `{ "name": "INVALID" }` for another name, `403` for any other role,
+and every former member gets `404` on it afterwards. `POST .../transfer` takes `{ "userId" }` of a current member and answers `200` with `{ "workspace" }`
+as the caller now sees it: that member becomes the `owner` and the caller an `admin`, in one transaction. A user who is not a member is `404`,
+the caller's own id is `400`, any role but `owner` is `403`.
 
 ### Admin
 

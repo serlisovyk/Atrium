@@ -5,8 +5,8 @@ part does not exist yet: the task that builds it replaces the mark with what was
 
 ## Repo
 
-- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`; `test:e2e`, `lint`, `format`, `db:up`, ...), devDeps.
-- `pnpm-workspace.yaml` — the workspace, the `catalog` (one version of a shared dependency, `catalog:`), `allowBuilds` (only `argon2`).
+- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`; `test:e2e`, `lint`, `format`, `db:up`), devDeps.
+- `pnpm-workspace.yaml` — the workspace, the `catalog` (one version of a shared dependency), `allowBuilds` (only `argon2`).
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase CSS Module classes) and Prettier.
@@ -16,8 +16,8 @@ part does not exist yet: the task that builds it replaces the mark with what was
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
 - `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch): git-ignored.
-- `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`.
-- `.github/workflows/ci.yml` — CI on every push: `check` and `integration`.
+- `docker-compose.dev.yml` — the dev PostgreSQL 16 (`db:up`, `db:down`).
+- `.github/workflows/ci.yml` — CI on every push: `check`, `integration`.
 
 ## Packages
 
@@ -76,8 +76,8 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
 | `vitest.config.mts`             | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
 
-- Scripts: `dev` (watch), `build`, `start` (the built app), `typecheck`, `test` (unit and e2e, no
-  database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated; Vitest ignores `.env`).
+- Scripts: `dev` (watch), `build`, `start`, `typecheck`, `test` (unit and e2e, no
+  database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated).
 - `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
 - `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it after a schema change.
 
@@ -118,7 +118,8 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `/api/v1/account`                  | `GET` `200` `{ user }`; `PATCH` `200`, `400`                       |
 | `/api/v1/admin/users`              | `GET` list; `POST` `:id/ban`, `:id/unban`; `404` unless admin      |
 | `/api/v1/workspaces`               | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
-| `/api/v1/workspaces/:slug`         | `GET` `200`; `PATCH` owner, admin; `403`, `404`, `409`             |
+| `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`   |
+| `/workspaces/:slug/transfer`       | `POST` `200` `{ workspace }`, owner only; `400`, `403`, `404`      |
 | `/api/v1/workspaces/:slug/members` | `GET`; `PATCH`, `DELETE` `:userId`, `me`; `403`, `404`, `409`      |
 | `GET /docs`                        | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
