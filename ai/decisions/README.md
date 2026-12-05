@@ -71,7 +71,7 @@ with the record that replaced it.
 - [A Vite + React SPA, no server rendering](2026-12-04-vite-react-spa-over-nextjs.md)
 - [Own components and CSS Modules](2026-12-04-own-components-and-css-modules.md)
 - [TanStack Query owns server state](2026-12-04-tanstack-query-for-server-state.md)
-- [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md)
+- [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md)
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)
@@ -85,4 +85,5 @@ with the record that replaced it.
 
 ### Superseded
 
+- [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md): replaced by [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
 - [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md): replaced by [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)

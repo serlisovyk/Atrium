@@ -1,6 +1,6 @@
 # axios with a BaseService and interceptors
 
-Date: 2026-12-05 · Status: accepted
+Date: 2026-12-05 · Status: superseded by 2026-12-05-axios-instance-and-shared-refresh.md
 
 ## Context
 

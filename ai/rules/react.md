@@ -40,7 +40,9 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - Local interactive state stays in the component (`useState`, `useReducer`).
 - State of the interface that several distant components share (a collapsed sidebar, an open panel)
   goes into a small Zustand store, one store per concern. A store never holds server
-  data and never calls the API.
+  data and never calls the API. The one other thing a store holds is the access token
+  (`useAuthStore` of `shared/api`, read with `getState()` by the axios interceptors); the user stays in
+  TanStack Query.
 - What a link should restore (the open task, a filter, the active view) belongs in the URL through
   the router (decision `tanstack-router`).
 

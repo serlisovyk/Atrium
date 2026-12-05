@@ -70,7 +70,7 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - A package's Vitest setup file is `vitest.setup.ts` in the package root, next to `vitest.config.ts`;
   test helpers stay in `testing/`.
 - Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
-  `fetch` stub (`stubFetchHandler` answers by request; `errorResponse`, `fillField`), the `Request` origin and Web Locks stubs
+  `fetch` stub (`stubFetchHandler` answers by request; `errorResponse`, `fillField`), the `Request` origin stub
   that `vitest.setup.ts` installs; it also stubs `fetch` with an anonymous `401` before each test, so
   the session restore of `Providers` never reaches the network. A helper that needs the app's router (`renderRoute`) lives in `src/app/testing/`,
   because `shared` must not import from `app`.
