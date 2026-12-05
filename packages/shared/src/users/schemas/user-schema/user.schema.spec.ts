@@ -5,6 +5,8 @@ const USER = {
   id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
   email: 'ada@example.com',
   name: 'Ada Lovelace',
+  language: 'uk',
+  theme: 'system',
 }
 
 describe('userSchema', () => {
@@ -27,5 +29,19 @@ describe('userSchema', () => {
 
   test('rejects an email that is not an email', () => {
     expect(userSchema.safeParse({ ...USER, email: 'ada' }).success).toBe(false)
+  })
+
+  test('rejects a language outside the list', () => {
+    expect(userSchema.safeParse({ ...USER, language: 'de' }).success).toBe(false)
+  })
+
+  test('rejects a theme outside the list', () => {
+    expect(userSchema.safeParse({ ...USER, theme: 'blue' }).success).toBe(false)
+  })
+
+  test.each(['language', 'theme'])('rejects a user without the %s', (field) => {
+    const user = { ...USER, [field]: undefined }
+
+    expect(userSchema.safeParse(user).success).toBe(false)
   })
 })

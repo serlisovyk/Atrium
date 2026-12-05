@@ -24,7 +24,13 @@ export {
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
-export type { User } from './users'
+export {
+  DEFAULT_LANGUAGE,
+  DEFAULT_THEME,
+  LANGUAGES,
+  THEMES,
+  type User,
+} from './users'
 export {
   createWorkspaceRequestSchema,
   WORKSPACE_ROLE,

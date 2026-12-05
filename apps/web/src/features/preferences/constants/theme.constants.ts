@@ -1,8 +1,6 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 
-export const THEMES = ['system', 'light', 'dark'] as const
-
-export const DEFAULT_THEME = 'system'
+export { DEFAULT_THEME, THEMES } from '@atrium/shared'
 
 export const THEME_STORAGE_KEY = 'atrium.theme'
 

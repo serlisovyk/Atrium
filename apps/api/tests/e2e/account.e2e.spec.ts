@@ -54,6 +54,8 @@ interface StoredUser {
   id: string
   email: string
   name: string
+  language: string
+  theme: string
   passwordHash: string
 }
 
@@ -89,13 +91,26 @@ const fakeClient = {
     ),
   },
   user: {
-    create: vi.fn(({ data }: { data: Omit<StoredUser, 'id'> }) => {
-      const user = { id: crypto.randomUUID(), ...data }
+    create: vi.fn(
+      ({ data }: { data: Omit<StoredUser, 'id' | 'language' | 'theme'> }) => {
+        const user = {
+          id: crypto.randomUUID(),
+          language: 'uk',
+          theme: 'system',
+          ...data,
+        }
 
-      storedUsers.set(user.id, user)
+        storedUsers.set(user.id, user)
 
-      return Promise.resolve({ id: user.id, email: user.email, name: user.name })
-    }),
+        return Promise.resolve({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          language: user.language,
+          theme: user.theme,
+        })
+      },
+    ),
     findUnique: vi.fn(({ where }: { where: { email?: string; id?: string } }) => {
       const users = [...storedUsers.values()]
 

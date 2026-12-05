@@ -5,7 +5,7 @@ import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { authResponseSchema } from '@atrium/shared'
+import { authResponseSchema, DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
 import { setupApp } from '@shared/setup'
@@ -129,6 +129,23 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
     expect(stored?.passwordHash).not.toContain(PASSWORD)
   })
 
+  test('gives a new account the default language and theme', async () => {
+    const email = uniqueEmail()
+
+    const response = await register(email)
+
+    const stored = await prisma.user.findUnique({ where: { email } })
+
+    expect(response.body.user).toMatchObject({
+      language: DEFAULT_LANGUAGE,
+      theme: DEFAULT_THEME,
+    })
+    expect(stored).toMatchObject({
+      language: DEFAULT_LANGUAGE,
+      theme: DEFAULT_THEME,
+    })
+  })
+
   test('answers 409 for the same email in another case', async () => {
     const email = uniqueEmail()
 
@@ -196,6 +213,19 @@ describe('GET /api/v1/auth/me on PostgreSQL', () => {
 })
 
 describe('POST /api/v1/auth/login on PostgreSQL', () => {
+  test('answers the language and the theme stored on the account', async () => {
+    const email = uniqueEmail()
+    await register(email)
+    await prisma.user.update({
+      where: { email },
+      data: { language: 'en', theme: 'dark' },
+    })
+
+    const response = await logIn(email)
+
+    expect(response.body.user).toMatchObject({ language: 'en', theme: 'dark' })
+  })
+
   test('logs a registered user in with the email in any letter case', async () => {
     const email = uniqueEmail()
     await register(email)

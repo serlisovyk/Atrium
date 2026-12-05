@@ -91,6 +91,8 @@ interface StoredUser {
   id: string
   email: string
   name: string
+  language: string
+  theme: string
   passwordHash: string
 }
 
@@ -171,21 +173,34 @@ const fakeClient = {
     ),
   },
   user: {
-    create: vi.fn(({ data }: { data: Omit<StoredUser, 'id'> }) => {
-      if (storedUsers.has(data.email))
-        return Promise.reject(
-          new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
-            code: 'P2002',
-            clientVersion: 'test',
-          }),
-        )
+    create: vi.fn(
+      ({ data }: { data: Omit<StoredUser, 'id' | 'language' | 'theme'> }) => {
+        if (storedUsers.has(data.email))
+          return Promise.reject(
+            new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+              code: 'P2002',
+              clientVersion: 'test',
+            }),
+          )
 
-      const user = { id: crypto.randomUUID(), ...data }
+        const user = {
+          id: crypto.randomUUID(),
+          language: 'uk',
+          theme: 'system',
+          ...data,
+        }
 
-      storedUsers.set(user.email, user)
+        storedUsers.set(user.email, user)
 
-      return Promise.resolve({ id: user.id, email: user.email, name: user.name })
-    }),
+        return Promise.resolve({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          language: user.language,
+          theme: user.theme,
+        })
+      },
+    ),
     findUnique: vi.fn(({ where }: { where: { email?: string; id?: string } }) => {
       const users = [...storedUsers.values()]
 
@@ -320,9 +335,21 @@ describe('POST /api/v1/auth/register', () => {
     expect(response.status).toBe(201)
     expect(accessToken.split('.')).toHaveLength(3)
     expect(user).toMatchObject({ email: REQUEST.email, name: REQUEST.name })
-    expect(Object.keys(response.body.user)).toEqual(['id', 'email', 'name'])
+    expect(Object.keys(response.body.user)).toEqual([
+      'id',
+      'email',
+      'name',
+      'language',
+      'theme',
+    ])
     expect(response.text).not.toContain(REQUEST.password)
     expect(response.text).not.toContain('argon2')
+  })
+
+  test('answers the default language and theme of a new account', async () => {
+    const response = await request(server).post(REGISTER_PATH).send(REQUEST)
+
+    expect(response.body.user).toMatchObject({ language: 'uk', theme: 'system' })
   })
 
   test('stores a trimmed lowercase email and the hash of the password', async () => {
@@ -342,7 +369,15 @@ describe('POST /api/v1/auth/register', () => {
     await request(server).post(REGISTER_PATH).send(REQUEST)
 
     expect(fakePrisma.user.create).toHaveBeenCalledWith(
-      expect.objectContaining({ select: { id: true, email: true, name: true } }),
+      expect.objectContaining({
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          language: true,
+          theme: true,
+        },
+      }),
     )
   })
 
@@ -443,8 +478,26 @@ describe('POST /api/v1/auth/login', () => {
     expect(response.status).toBe(200)
     expect(accessToken.split('.')).toHaveLength(3)
     expect(user).toMatchObject({ email: REQUEST.email, name: REQUEST.name })
-    expect(Object.keys(response.body.user)).toEqual(['id', 'email', 'name'])
+    expect(Object.keys(response.body.user)).toEqual([
+      'id',
+      'email',
+      'name',
+      'language',
+      'theme',
+    ])
     expect(response.text).not.toContain('argon2')
+  })
+
+  test('answers the language and the theme stored on the account', async () => {
+    const stored = storedUsers.get(REQUEST.email)
+
+    if (stored) Object.assign(stored, { language: 'en', theme: 'dark' })
+
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REQUEST.email, password: REQUEST.password })
+
+    expect(response.body.user).toMatchObject({ language: 'en', theme: 'dark' })
   })
 
   test('signs a token of the user id that lives 15 minutes', async () => {
@@ -997,7 +1050,13 @@ describe('GET /api/v1/auth/me', () => {
 
     expect(response.status).toBe(200)
     expect(meResponseSchema.parse(response.body)).toEqual({ user })
-    expect(Object.keys(response.body.user)).toEqual(['id', 'email', 'name'])
+    expect(Object.keys(response.body.user)).toEqual([
+      'id',
+      'email',
+      'name',
+      'language',
+      'theme',
+    ])
   })
 
   test('takes the Bearer scheme in any letter case', async () => {
