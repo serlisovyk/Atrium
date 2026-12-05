@@ -1,15 +1,17 @@
+import { defineConfig, loadEnv } from 'vite'
 import babel from '@rolldown/plugin-babel'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
 
-const DEFAULT_API_PROXY_TARGET = 'http://localhost:3000'
+const API_PROXY_PATH = '/api'
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, '.', '')
-  const configuredTarget = env.API_PROXY_TARGET
-  const hasTarget = configuredTarget !== undefined && configuredTarget !== ''
-  const apiProxyTarget = hasTarget ? configuredTarget : DEFAULT_API_PROXY_TARGET
+  const { API_URL: apiUrl } = loadEnv(mode, '.', '')
+  const proxy: Record<string, string> = {}
+
+  if (apiUrl) {
+    proxy[API_PROXY_PATH] = apiUrl
+  }
 
   return {
     plugins: [
@@ -30,9 +32,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
-      proxy: {
-        '/api': apiProxyTarget,
-      },
+      proxy,
     },
   }
 })

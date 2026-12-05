@@ -70,7 +70,7 @@ apps/
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
-        pages/          Overview and not-found pages
+      pages/            Overview, not-found, login and registration pages
       features/
         auth/           Session: service, query, provider
         preferences/    Theme and language: store and menus
@@ -79,7 +79,7 @@ apps/
         constants/      App name, modules, icon constants
         i18n/           i18next setup, the uk and en locales
         testing/        Test helpers
-        utils/          Safe localStorage access
+        utils/          LocalStorage: zod-checked, never throws
 packages/
   ui/                   Own components, design tokens and both themes (CSS Modules)
   shared/               zod schemas, their types and constants: the API contract
@@ -101,9 +101,9 @@ That URL points at the database of `pnpm db:up`; `JWT_ACCESS_SECRET` signs the a
 (default `3000`) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
-The web app reads `apps/web/.env` when it exists: `API_PROXY_TARGET` (default
-`http://localhost:3000`) is the API its dev server proxies `/api` to; `apps/web/.env.sample` describes
-it.
+The web app reads `apps/web/.env` when it exists: `API_URL` is the API its dev server proxies `/api` to, for
+example `http://localhost:3000`. It has no default: without it nothing is proxied. `apps/web/.env.sample`
+describes it.
 
 ## 🐳 Docker
 
