@@ -97,6 +97,13 @@ Each part has one job:
 - Aggregates are computed in the database, not by loading rows into JavaScript.
 - A list that matches nothing is not an error.
 - The schema changes only through a Prisma migration committed to the repo.
+- One model per file in `prisma/models/<name>.prisma`; `prisma/schema.prisma` holds only the
+  generator and the datasource (`prisma.config.ts` points `schema` at the folder).
+- Ids are `String @id @default(uuid(7)) @db.Uuid`.
+- Every `DateTime` is `@db.Timestamptz(3)`: a moment in UTC with millisecond precision.
+- Fields are camelCase and mapped with `@map` to snake_case columns; tables are plural snake_case
+  (`@@map("users")`).
+- Field groups are separated by a blank line: identity and data, then the dates, then `@@map`.
 
 ## Configuration
 

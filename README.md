@@ -16,7 +16,8 @@ skeletons and CI; the modules are planned.
 - Health check that queries the database and answers `503` when it is down
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
-- _Planned:_ registration, login, profile, workspaces with roles and invites
+- Open registration by email, name and password; passwords are hashed with argon2
+- _Planned:_ login, profile, workspaces with roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
 
@@ -54,9 +55,10 @@ apps/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
       modules/
+        auth/           Registration
         system/         Welcome and health endpoints
       main.ts           Bootstrap entry point
-    prisma/             Prisma schema
+    prisma/             Prisma schema, models (one file each) and migrations
     tests/              e2e tests over the app, integration tests on the database
   web/                  Vite + React SPA
     src/
@@ -103,6 +105,15 @@ database all `atrium`, and its data in a named volume.
 pnpm db:up
 pnpm db:down
 ```
+
+A fresh database needs the Prisma migrations before the API can store anything:
+
+```bash
+DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api exec prisma migrate deploy
+```
+
+After a change to a model in `prisma/models/`, `prisma migrate dev` creates a migration and
+`pnpm --filter @atrium/api exec prisma generate` refreshes the client.
 
 ## 🚀 Scripts
 
@@ -189,6 +200,17 @@ hook runs ESLint, Stylelint and Prettier on the staged files via Husky and lint-
 All routes are served under the global prefix `/api/v1`. Swagger UI is at `/docs`, the OpenAPI
 document at `/openapi.json`.
 
+### Auth
+
+```text
+POST /api/v1/auth/register
+```
+
+`POST /api/v1/auth/register` takes `{ "email", "name", "password" }` (the email is trimmed and
+lowercased, the name trimmed to 1 to 100 characters, the password 8 to 128) and answers `201` with
+`{ "user": { "id", "email", "name" } }`. A taken email, in any letter case, is `409` `CONFLICT`; an
+invalid body is `400` `VALIDATION_FAILED`. Both carry `details` naming the fields.
+
 ### System
 
 ```text
@@ -213,7 +235,7 @@ Every error is answered in one envelope:
 ```
 
 `code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`,
-`SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` carries field-level information. A
+`SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its message, for a failed validation and a taken email. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the

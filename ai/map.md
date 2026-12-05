@@ -11,7 +11,7 @@ mark with what was built.
 - `package.json` also holds every tooling devDependency; `packageManager` pins pnpm, `engines` Node.
 - `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
   of a dependency several packages use (`vite`, `vitest`, `zod`), referenced as `catalog:`.
-- `pnpm-workspace.yaml` `allowBuilds` — the install scripts of dependencies; all are switched off.
+- `pnpm-workspace.yaml` `allowBuilds` — the install scripts of dependencies; only `argon2` (its native build) is on.
 - `pnpm-lock.yaml` — the only lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: recommended rules, `typescript-eslint` strict and stylistic
@@ -53,9 +53,8 @@ The layer rules are in `ai/rules/architecture.md`.
 - `src/<topic>/<role>/` — a folder per topic, inside it a folder per role (`constants`, `schemas`,
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
-  - `errors` — `constants` (`ERROR_CODE`), `schemas` (`errorResponseSchema`, the error envelope),
-    `types` (`ErrorCode`, `ErrorResponse`).
-  - `health` — `schemas` (`healthResponseSchema`), `types` (`HealthResponse`).
+  - `errors` (`ERROR_CODE`, `errorResponseSchema`, the envelope) and `health` (`healthResponseSchema`).
+  - `auth` (`registerRequestSchema`, `registerResponseSchema`, password lengths) and `users` (`userSchema`, limits).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
@@ -79,12 +78,11 @@ The layer rules are in `ai/rules/architecture.md`.
 | `src/app.module.ts`       | the root module: the list of modules, `ConfigModule` first                            |
 | `src/common/config/`      | `ConfigModule`, `validateEnv`, the env schemas by domain (`env/`), `AppEnv`, `getEnv` |
 | `src/common/errors/`      | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
-| `src/common/prisma/`      | `PrismaService` with `isDatabaseUp`, the global `PrismaModule`, the Prisma client     |
-| `src/shared/setup/`       | `setupApp` (prefix, filter, zod pipe and serializer) and `setupSwagger`               |
-| `src/shared/constants/`   | `API_PREFIX`, `API_NAME`, the env defaults, the Swagger paths                         |
+| `src/common/prisma/`      | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
+| `src/shared/`             | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`     | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
-| `prisma/`                 | the Prisma schema, no models yet; migrations come with the first                      |
-| `prisma.config.ts`        | the Prisma CLI config: the schema path and `DATABASE_URL`                             |
+| `src/modules/auth/`       | `POST /api/v1/auth/register`: controller, service, DTOs, Swagger                      |
+| `prisma/`                 | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
 | `tests/`                  | e2e tests over the assembled app, integration tests on the database                   |
 | `.swcrc`, `nest-cli.json` | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
 | `vitest.config.mts`       | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
@@ -93,10 +91,10 @@ Request flow: global filter and pipes → controller → zod validation → serv
 any error ends in the error filter.
 
 - Scripts: `dev` (watch), `build`, `start` (the built app), `typecheck`, `test` (unit and e2e, no
-  database), `test:watch`, `test:integration` (the database of `DATABASE_URL`, taken from the shell: Vitest does not read `.env`).
+  database), `test:watch`, `test:integration` (the database of `DATABASE_URL` from the shell, migrated; Vitest does not read `.env`).
 - `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
-- `postinstall` runs `prisma generate`, which needs no database, into the git-ignored
-  `src/common/prisma/generated`; after a schema change run `pnpm --filter @atrium/api exec prisma generate`.
+- `postinstall` runs `prisma generate` (no database) into the git-ignored `src/common/prisma/generated`;
+  run it again after a schema change.
 
 ## Web app (`apps/web`)
 
@@ -118,11 +116,12 @@ any error ends in the error filter.
 
 ## Endpoints
 
-| Endpoint             | Answers                                                            |
-| -------------------- | ------------------------------------------------------------------ |
-| `GET /api/v1`        | `200` `{ message: 'Welcome to the Atrium API' }`                   |
-| `GET /api/v1/health` | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
-| `GET /docs`          | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
+| Endpoint                     | Answers                                                            |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `GET /api/v1`                | `200` `{ message: 'Welcome to the Atrium API' }`                   |
+| `GET /api/v1/health`         | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
+| `POST /api/v1/auth/register` | `201` `{ user }`; `409` email taken; `400` invalid body            |
+| `GET /docs`                  | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
 ## Path aliases
 

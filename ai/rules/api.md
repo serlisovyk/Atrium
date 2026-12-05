@@ -52,7 +52,9 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   ```
 
 - `code` is `UPPER_SNAKE_CASE` and stable: the web app branches on it, never on `message`. `details`
-  is optional and only for field-level information.
+  is optional and only for field-level information: an object from a field name (a dotted path when
+  nested) to its message. A failed validation fills it from the zod issues; a service that blames a
+  field, such as a taken email, throws `new ConflictException({ message, details })`.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
   `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE`, `INTERNAL`. A new code is added
   there first, with its status in `STATUS_TO_ERROR_CODE` (`common/errors/errors.constants.ts`).
