@@ -10,10 +10,11 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import { PasswordResetLinkResponseDto } from '@modules/password-reset'
 import { AdminUserResponseDto, AdminUsersResponseDto } from './admin.dto'
 
 const NOT_ADMIN_DESCRIPTION =
-  'The caller is not the server admin, or no admin is configured: the same answer for both. For a ban or an unban it is also the answer for an unknown account.'
+  'The caller is not the server admin, or no admin is configured: the same answer for both. For a ban, an unban or a reset link it is also the answer for an unknown account.'
 
 const ID_PARAM = { name: 'id', description: 'The id of the account.' } as const
 
@@ -94,6 +95,35 @@ export function AdminUnbanUserDocs() {
       status: HttpStatus.OK,
       description: 'The account with no ban.',
       type: AdminUserResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'The id is not an id.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: NOT_ADMIN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AdminResetLinkDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(ID_PARAM),
+    ApiOperation({
+      summary: 'Make a password reset link',
+      description:
+        'Only the server admin. Answers the `token` once, the API keeps only its hash: the web app builds `/reset/<token>` from it. The link works once for 24 hours and replaces the unused links of the account. A banned account may get one: the reset does not lift the ban.',
+    }),
+    ZodResponse({
+      status: HttpStatus.CREATED,
+      description: 'The token, shown once, and when the link expires.',
+      type: PasswordResetLinkResponseDto,
     }),
     ApiBadRequestResponse({
       description: 'The id is not an id.',

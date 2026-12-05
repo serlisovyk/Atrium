@@ -18,6 +18,7 @@ import { AdminService } from './admin.service'
 import {
   AdminBanUserDocs,
   AdminListUsersDocs,
+  AdminResetLinkDocs,
   AdminTagDocs,
   AdminUnbanUserDocs,
 } from './admin.swagger'
@@ -51,5 +52,11 @@ export class AdminController {
   @Post(':id/unban')
   unban(@Param() { id }: AdminUserParamsDto) {
     return this.adminService.unbanUser(id)
+  }
+
+  @AdminResetLinkDocs()
+  @Post(':id/reset-link')
+  createResetLink(@Param() { id }: AdminUserParamsDto) {
+    return this.adminService.createResetLink(id)
   }
 }

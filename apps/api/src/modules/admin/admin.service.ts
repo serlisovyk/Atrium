@@ -5,8 +5,10 @@ import {
   type AdminUsersQuery,
   type AdminUsersResponse,
   type BanUserRequest,
+  type PasswordResetLinkResponse,
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { PasswordResetService } from '@modules/password-reset'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { CANNOT_BAN_SELF_MESSAGE, USER_NOT_FOUND_MESSAGE } from './admin.constants'
@@ -18,6 +20,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
+    private readonly passwordResetService: PasswordResetService,
   ) {}
 
   async listUsers({
@@ -57,6 +60,14 @@ export class AdminService {
     if (!user) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
 
     return { user: toAdminUser(user) }
+  }
+
+  async createResetLink(id: string): Promise<PasswordResetLinkResponse> {
+    const link = await this.passwordResetService.createLink(id)
+
+    if (!link) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
+
+    return link
   }
 
   async unbanUser(id: string): Promise<AdminUserResponse> {
