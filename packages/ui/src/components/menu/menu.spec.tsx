@@ -62,6 +62,17 @@ describe('Menu', () => {
     expect(first).toHaveFocus()
   })
 
+  test('leaves a key it does not handle to the browser', () => {
+    openMenu()
+    const menu = screen.getByRole('menu', { hidden: true })
+    const [first] = screen.getAllByRole('menuitem', { hidden: true })
+
+    const isNotPrevented = fireEvent.keyDown(menu, { key: 'Tab' })
+
+    expect(isNotPrevented).toBe(true)
+    expect(first).toHaveFocus()
+  })
+
   test('calls onSelect and closes when an item is chosen by click', () => {
     const onSelect = vi.fn()
     const button = renderMenu(onSelect)

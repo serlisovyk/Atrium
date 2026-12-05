@@ -130,4 +130,9 @@ describe('toFieldErrorCode', () => {
 
     expect(readCodes(schema, { a: 'x', b: 'y' })).toEqual({ b: 'MISMATCH' })
   })
+  test('names any other issue INVALID', () => {
+    const schema = z.object({ language: z.enum(['uk', 'en']) })
+
+    expect(readCodes(schema, { language: 'fr' })).toEqual({ language: 'INVALID' })
+  })
 })

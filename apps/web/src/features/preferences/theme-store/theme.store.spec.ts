@@ -76,4 +76,11 @@ describe('useThemeStore', () => {
     }).not.toThrow()
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
   })
+  test('clearing the persisted theme removes it from the storage', () => {
+    useThemeStore.getState().setTheme('dark')
+
+    useThemeStore.persist.clearStorage()
+
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
+  })
 })
