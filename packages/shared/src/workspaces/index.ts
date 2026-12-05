@@ -1,8 +1,9 @@
-export { MEMBER_ROLES, WORKSPACE_ROLE } from './constants'
+export { MANAGEABLE_ROLES, MEMBER_ROLES, WORKSPACE_ROLE } from './constants'
 export {
   createWorkspaceRequestSchema,
   deleteWorkspaceRequestSchema,
   memberParamsSchema,
+  memberRoleSchema,
   memberResponseSchema,
   membersResponseSchema,
   transferWorkspaceRequestSchema,

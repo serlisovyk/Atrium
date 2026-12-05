@@ -17,6 +17,7 @@ model User {
 
   refreshTokens RefreshToken[]
   memberships   Membership[]
+  invites       Invite[]
 
   @@index([lastWorkspaceId])
   @@map("users")
