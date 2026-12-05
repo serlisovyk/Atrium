@@ -3,6 +3,7 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
+  ApiNoContentResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -82,6 +83,19 @@ export function AuthRefreshDocs() {
       description:
         'The cookie is missing, unknown, expired or replayed; the cookie is cleared.',
       type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AuthLogoutDocs() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Log out',
+      description:
+        'A public endpoint that deletes the session of the `atrium_refresh` cookie and clears the cookie. It answers the same without a cookie or with an unknown one.',
+    }),
+    ApiNoContentResponse({
+      description: 'The session is closed and the cookie cleared.',
     }),
   )
 }

@@ -61,6 +61,20 @@ export class SessionService {
     return { userId, refreshToken: rotation.refreshToken }
   }
 
+  async close(refreshToken: string): Promise<void> {
+    const tokenHash = hashRefreshToken(refreshToken)
+
+    const storedToken = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+    })
+
+    if (!storedToken) return
+
+    const { userId, sessionId } = storedToken
+
+    await this.prisma.refreshToken.deleteMany({ where: { userId, sessionId } })
+  }
+
   private async issue(
     client: Pick<Prisma.TransactionClient, 'refreshToken'>,
     userId: string,

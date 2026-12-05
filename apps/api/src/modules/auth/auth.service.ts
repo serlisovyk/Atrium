@@ -73,6 +73,12 @@ export class AuthService {
     return { accessToken, refreshToken: session.refreshToken, user }
   }
 
+  async logout(refreshToken: string | undefined): Promise<void> {
+    if (!refreshToken) return
+
+    await this.sessionService.close(refreshToken)
+  }
+
   async me({ id }: AuthUser): Promise<MeResponse> {
     const user = await this.prisma.user.findUnique({
       where: { id },

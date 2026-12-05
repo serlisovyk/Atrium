@@ -35,6 +35,8 @@ const UNKNOWN_TOKEN_LENGTH = 43
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
 
+const LOGOUT_PATH = '/api/v1/auth/logout'
+
 const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
 
 let app: INestApplication
@@ -69,6 +71,12 @@ function readRefreshToken(response: request.Response) {
 
 function refreshWith(token?: string) {
   const call = request(server).post(REFRESH_PATH)
+
+  return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
+}
+
+function logOutWith(token?: string) {
+  const call = request(server).post(LOGOUT_PATH)
 
   return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
 }
@@ -411,5 +419,53 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
     expect(withSecond.status).toBe(200)
     expect(rows).toHaveLength(3)
     expect(new Set(rows.map(({ sessionId }) => sessionId)).size).toBe(1)
+  })
+})
+
+describe('POST /api/v1/auth/logout on PostgreSQL', () => {
+  test('deletes the whole session and keeps the other device logged in', async () => {
+    const email = uniqueEmail()
+    const registration = await register(email)
+    const otherDevice = await logIn(email)
+    const first = readRefreshToken(registration)
+    const second = readRefreshToken(await refreshWith(first))
+    const { id: userId } = authResponseSchema.parse(registration.body).user
+
+    const response = await logOutWith(second)
+
+    const withFirst = await refreshWith(first)
+    const withSecond = await refreshWith(second)
+    const withOtherDevice = await refreshWith(readRefreshToken(otherDevice))
+    const sessionIds = (
+      await prisma.refreshToken.findMany({ where: { userId } })
+    ).map(({ sessionId }) => sessionId)
+
+    expect(response.status).toBe(204)
+    expect(response.get('Set-Cookie')?.[0]).toMatch(CLEARED_COOKIE_PATTERN)
+    expect(withFirst.status).toBe(401)
+    expect(withSecond.status).toBe(401)
+    expect(withOtherDevice.status).toBe(200)
+    expect(new Set(sessionIds).size).toBe(1)
+  })
+
+  test('answers 401 to refresh after logout', async () => {
+    const email = uniqueEmail()
+    const token = readRefreshToken(await register(email))
+
+    await logOutWith(token)
+
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test.each([
+    ['no cookie', undefined],
+    ['an unknown token', 'A'.repeat(UNKNOWN_TOKEN_LENGTH)],
+  ])('answers 204 with %s', async (_label, token) => {
+    const response = await logOutWith(token)
+
+    expect(response.status).toBe(204)
   })
 })

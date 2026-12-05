@@ -35,6 +35,8 @@ const ME_PATH = '/api/v1/auth/me'
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
 
+const LOGOUT_PATH = '/api/v1/auth/logout'
+
 const ACCESS_TOKEN_LIFETIME_SECONDS = 900
 
 const REFRESH_COOKIE_NAME = 'atrium_refresh'
@@ -233,6 +235,12 @@ function readRefreshToken(response: request.Response) {
 
 function refreshWith(token?: string) {
   const call = request(server).post(REFRESH_PATH)
+
+  return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
+}
+
+function logOutWith(token?: string) {
+  const call = request(server).post(LOGOUT_PATH)
 
   return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
 }
@@ -802,6 +810,99 @@ describe('POST /api/v1/auth/refresh', () => {
   })
 })
 
+describe('POST /api/v1/auth/logout', () => {
+  test('answers 204 without a body and clears the cookie', async () => {
+    const token = readRefreshToken(await registerUser())
+
+    const response = await logOutWith(token)
+
+    const cookie = findRefreshCookie(response)
+
+    expect(response.status).toBe(204)
+    expect(response.text).toBe('')
+    expect(cookie).toMatch(CLEARED_COOKIE_PATTERN)
+    expect(cookie).toContain('Path=/api/v1/auth')
+    expect(cookie).toContain('HttpOnly')
+    expect(cookie).toContain('SameSite=Strict')
+  })
+
+  test('deletes the session, so refresh answers 401 afterwards', async () => {
+    const token = readRefreshToken(await registerUser())
+
+    await logOutWith(token)
+
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(401)
+    expect(storedRefreshTokens.size).toBe(0)
+  })
+
+  test('deletes the whole chain of the session, rotated tokens included', async () => {
+    const first = readRefreshToken(await registerUser())
+    const second = readRefreshToken(await refreshWith(first))
+    const third = readRefreshToken(await refreshWith(second))
+
+    await logOutWith(second)
+
+    const withThird = await refreshWith(third)
+
+    expect(storedRefreshTokens.size).toBe(0)
+    expect(withThird.status).toBe(401)
+  })
+
+  test('leaves the other sessions of the user and the sessions of others alone', async () => {
+    const thisDevice = readRefreshToken(await registerUser())
+    const otherDevice = readRefreshToken(await logInUser())
+    const otherUser = await request(server)
+      .post(REGISTER_PATH)
+      .send({ ...REQUEST, email: SECOND_USER_EMAIL })
+
+    await logOutWith(thisDevice)
+
+    const withOtherDevice = await refreshWith(otherDevice)
+    const withOtherUser = await refreshWith(readRefreshToken(otherUser))
+
+    expect(withOtherDevice.status).toBe(200)
+    expect(withOtherUser.status).toBe(200)
+  })
+
+  test.each([
+    ['no cookie', undefined],
+    ['a garbage token', 'garbage'],
+    ['an unknown token', generateToken()],
+  ])('answers 204 and clears the cookie with %s', async (_label, token) => {
+    await registerUser()
+
+    const response = await logOutWith(token)
+
+    expect(response.status).toBe(204)
+    expect(findRefreshCookie(response)).toMatch(CLEARED_COOKIE_PATTERN)
+    expect(storedRefreshTokens.size).toBe(1)
+  })
+
+  test('answers 204 twice in a row', async () => {
+    const token = readRefreshToken(await registerUser())
+
+    const first = await logOutWith(token)
+    const second = await logOutWith(token)
+
+    expect(first.status).toBe(204)
+    expect(second.status).toBe(204)
+  })
+
+  test('needs no access token and leaves the access token itself alone', async () => {
+    const response = await registerUser()
+
+    await logOutWith(readRefreshToken(response))
+
+    const me = await request(server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${response.body.accessToken}`)
+
+    expect(me.status).toBe(200)
+  })
+})
+
 describe('GET /api/v1/auth/me', () => {
   async function logIn() {
     await request(server).post(REGISTER_PATH).send(REQUEST)
@@ -945,6 +1046,17 @@ describe('GET /api/v1/auth/me', () => {
 })
 
 describe('the OpenAPI document', () => {
+  test('describes the logout as an answer without a body', async () => {
+    const response = await request(server).get('/openapi.json')
+
+    const { responses, requestBody, security } =
+      response.body.paths[LOGOUT_PATH].post
+
+    expect(Object.keys(responses)).toEqual(['204'])
+    expect(requestBody).toBeUndefined()
+    expect(security).toBeUndefined()
+  })
+
   test('describes the answers of the refresh, which needs no body and no bearer token', async () => {
     const response = await request(server).get('/openapi.json')
 

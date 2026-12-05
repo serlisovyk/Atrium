@@ -22,6 +22,7 @@ import { LoginRequestDto, RegisterRequestDto } from './auth.dto'
 import { AuthService } from './auth.service'
 import {
   AuthLoginDocs,
+  AuthLogoutDocs,
   AuthMeDocs,
   AuthRefreshDocs,
   AuthRegisterDocs,
@@ -66,6 +67,19 @@ export class AuthController {
     const result = await this.authService.login(body)
 
     return this.startSession(response, result)
+  }
+
+  @AuthLogoutDocs()
+  @Public()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('logout')
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    await this.authService.logout(readRefreshToken(request))
+
+    clearRefreshCookie(response, this.isCookieSecure)
   }
 
   @AuthRefreshDocs()
