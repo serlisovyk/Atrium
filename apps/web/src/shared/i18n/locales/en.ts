@@ -47,6 +47,15 @@ export const en = {
     },
     logout: 'Log out',
   },
+  workspaces: {
+    create: {
+      title: 'Create your workspace',
+      submit: 'Create',
+    },
+    fields: {
+      name: 'Name',
+    },
+  },
   forms: {
     pending: 'Please wait',
     showPassword: 'Show',

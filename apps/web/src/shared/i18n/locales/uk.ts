@@ -44,6 +44,15 @@ export const uk = {
     },
     logout: 'Вийти',
   },
+  workspaces: {
+    create: {
+      title: 'Створіть простір',
+      submit: 'Створити',
+    },
+    fields: {
+      name: 'Назва',
+    },
+  },
   forms: {
     pending: 'Зачекайте',
     showPassword: 'Показати',

@@ -24,7 +24,7 @@ test('a registered user signs in, stays signed in after a reload and logs out', 
 
   await expect(page).toHaveURL('/')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Overview' }),
+    page.getByRole('heading', { level: 1, name: 'Create your workspace' }),
   ).toBeVisible()
   await expect(page.getByRole('button', { name })).toBeVisible()
 
