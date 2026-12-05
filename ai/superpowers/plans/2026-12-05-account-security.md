@@ -46,4 +46,5 @@ Commits on `my-430-account-password-sessions`; each `feat:` test first and commi
 3. **Sessions.** `logoutAll`, the mutation, the dialog, the section and the page (`feat:`). Tests: the
    dialog opens and cancels without a request, the confirm calls the API, closes the session and shows
    the login, a failure keeps the session and shows an alert.
-4. **Docs.** `ai/map.md` (cut elsewhere, it is near its limit), `ai/rules/api.md` field codes (`docs:`).
+4. **Docs.** `ai/rules/api.md` field codes and the line in the account page spec that deferred these sections; `ai/map.md`
+   names no account sections and stays as it is (`docs:`).

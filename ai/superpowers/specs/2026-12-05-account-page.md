@@ -3,7 +3,7 @@
 Spec for MY-429: the `/account` screen and the language and theme that follow the account from
 device to device. The wider behavior is in `2026-12-04-account-and-workspaces-design.md` ("Account
 page"); the endpoints are in `2026-12-05-account-settings.md`. Change password and log out
-everywhere on this screen are later tasks.
+everywhere are in `2026-12-05-account-security.md`.
 
 ## The screen
 
