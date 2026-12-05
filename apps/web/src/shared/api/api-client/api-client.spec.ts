@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { accessTokenStore } from '../access-token'
+import { useAuthStore } from '../auth-store'
 import { sessionLostEmitter } from '../session-lost'
 import { apiClient } from './api-client'
 
@@ -25,14 +25,14 @@ function stubExpiredToken(refreshResponse: () => Response) {
 }
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 describe('apiClient', () => {
   test('sends the access token as a Bearer header', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({}))
 
-    accessTokenStore.set('token-1')
+    useAuthStore.getState().setAccessToken('token-1')
     await apiClient.get('/item')
 
     expect(fetchMock.mock.calls[0]?.[0].headers.get('Authorization')).toBe(
@@ -51,7 +51,7 @@ describe('apiClient', () => {
   test('refreshes once for three parallel 401s and repeats each request', async () => {
     const fetchMock = stubExpiredToken(() => Response.json(AUTH_RESPONSE))
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     const answers = await Promise.all([
       apiClient.get<unknown>('/a'),
@@ -68,7 +68,7 @@ describe('apiClient', () => {
     expect(countRequests(fetchMock, '/api/v1/a')).toBe(2)
     expect(countRequests(fetchMock, '/api/v1/b')).toBe(2)
     expect(countRequests(fetchMock, '/api/v1/c')).toBe(2)
-    expect(accessTokenStore.get()).toBe('fresh-token')
+    expect(useAuthStore.getState().accessToken).toBe('fresh-token')
   })
 
   test('rejects every waiting request with its 401 when the refresh fails', async () => {
@@ -76,7 +76,7 @@ describe('apiClient', () => {
     const listener = vi.fn()
     const unsubscribe = sessionLostEmitter.subscribe(listener)
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     const results = await Promise.allSettled([
       apiClient.get('/a'),
@@ -95,7 +95,7 @@ describe('apiClient', () => {
         reason: { config: { url: '/b' }, response: { status: 401 } },
       },
     ])
-    expect(accessTokenStore.get()).toBeNull()
+    expect(useAuthStore.getState().accessToken).toBeNull()
     expect(listener).toHaveBeenCalledOnce()
     expect(countRequests(fetchMock, REFRESH_PATH)).toBe(1)
     expect(fetchMock).toHaveBeenCalledTimes(3)
@@ -104,7 +104,7 @@ describe('apiClient', () => {
   test('repeats a request with its JSON body', async () => {
     const fetchMock = stubExpiredToken(() => Response.json(AUTH_RESPONSE))
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     await apiClient.post('/a', { name: 'Ada' })
 
@@ -123,7 +123,7 @@ describe('apiClient', () => {
         : unauthorizedResponse()
     })
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     await expect(apiClient.get('/a')).rejects.toMatchObject({
       response: { status: 401 },
@@ -152,12 +152,12 @@ describe('apiClient', () => {
       }
 
       isFirstAnswer = false
-      accessTokenStore.set('fresh-token')
+      useAuthStore.getState().setAccessToken('fresh-token')
 
       return unauthorizedResponse()
     })
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     const { data } = await apiClient.get<unknown>('/a')
 
@@ -169,7 +169,7 @@ describe('apiClient', () => {
   test('passes on an error that is not a 401', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({}, { status: 500 }))
 
-    accessTokenStore.set('token-1')
+    useAuthStore.getState().setAccessToken('token-1')
 
     await expect(apiClient.get('/a')).rejects.toMatchObject({
       response: { status: 500 },
@@ -187,7 +187,7 @@ describe('apiClient', () => {
         : unauthorizedResponse('INVALID_CREDENTIALS')
     })
 
-    accessTokenStore.set('token-1')
+    useAuthStore.getState().setAccessToken('token-1')
 
     await expect(
       apiClient.post('/auth/login', { password: 'wrong' }),
@@ -197,17 +197,17 @@ describe('apiClient', () => {
 
     expect(countRequests(fetchMock, REFRESH_PATH)).toBe(0)
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(accessTokenStore.get()).toBe('token-1')
+    expect(useAuthStore.getState().accessToken).toBe('token-1')
   })
 
   test('does not repeat a late 401 once the session is gone', async () => {
     const fetchMock = stubFetchHandler(() => {
-      accessTokenStore.set(null)
+      useAuthStore.getState().clear()
 
       return unauthorizedResponse()
     })
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     await expect(apiClient.get('/a')).rejects.toMatchObject({
       response: { status: 401 },

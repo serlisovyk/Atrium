@@ -1,13 +1,13 @@
-import { waitFor } from '@testing-library/react'
+import { act, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { accessTokenStore } from '@shared/api'
+import { useAuthStore } from '@shared/api'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { useSession } from './use-session'
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 describe('useSession', () => {
@@ -31,5 +31,19 @@ describe('useSession', () => {
     await waitFor(() => {
       expect(result.current).toEqual({ user: null, isPending: false })
     })
+  })
+
+  test('holds null as soon as the access token is cleared', async () => {
+    stubFetchHandler(() => Response.json(AUTH_RESPONSE))
+
+    const { result } = renderHookWithQuery(() => useSession())
+
+    await waitFor(() => {
+      expect(result.current.user).toEqual(AUTH_RESPONSE.user)
+    })
+
+    act(() => useAuthStore.getState().clear())
+
+    expect(result.current).toEqual({ user: null, isPending: false })
   })
 })

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { accessTokenStore } from '@shared/api'
+import { useAuthStore } from '@shared/api'
 import { i18n } from '@shared/i18n'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
@@ -29,7 +29,7 @@ function submit() {
 }
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 describe('RegisterForm', () => {

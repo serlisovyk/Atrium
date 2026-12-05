@@ -1,6 +1,6 @@
 import { act, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { accessTokenStore } from '@shared/api'
+import { useAuthStore } from '@shared/api'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
@@ -10,7 +10,7 @@ import { useLoginMutation } from './use-login-mutation'
 const REQUEST = { email: 'ada@example.com', password: 'correct horse' }
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 describe('useLoginMutation', () => {
@@ -21,7 +21,7 @@ describe('useLoginMutation', () => {
 
     await act(() => result.current.mutateAsync(REQUEST))
 
-    expect(accessTokenStore.get()).toBe('fresh-token')
+    expect(useAuthStore.getState().accessToken).toBe('fresh-token')
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toEqual(
       AUTH_RESPONSE.user,
     )
@@ -38,7 +38,7 @@ describe('useLoginMutation', () => {
       expect(result.current.isError).toBe(true)
     })
 
-    expect(accessTokenStore.get()).toBeNull()
+    expect(useAuthStore.getState().accessToken).toBeNull()
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toBeUndefined()
   })
 })

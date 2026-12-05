@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { accessTokenStore, sessionLostEmitter } from '@shared/api'
+import { sessionLostEmitter, useAuthStore } from '@shared/api'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
@@ -30,7 +30,7 @@ function renderProvider() {
 }
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 describe('AuthProvider', () => {
@@ -41,7 +41,7 @@ describe('AuthProvider', () => {
 
     expect(await screen.findByText('Ada')).toBeInTheDocument()
     expect(countRequests(fetchMock, '/api/v1/auth/refresh')).toBe(1)
-    expect(accessTokenStore.get()).toBe('fresh-token')
+    expect(useAuthStore.getState().accessToken).toBe('fresh-token')
   })
 
   test('starts anonymous when the refresh fails', async () => {
@@ -61,7 +61,7 @@ describe('AuthProvider', () => {
     act(() => sessionLostEmitter.emit())
 
     expect(await screen.findByText('anonymous')).toBeInTheDocument()
-    expect(accessTokenStore.get()).toBeNull()
+    expect(useAuthStore.getState().accessToken).toBeNull()
   })
 
   test('stops listening to a lost session once unmounted', async () => {

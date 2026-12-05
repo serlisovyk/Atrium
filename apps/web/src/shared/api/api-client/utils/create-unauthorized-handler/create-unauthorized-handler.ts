@@ -1,6 +1,6 @@
 import { ERROR_CODE, errorResponseSchema } from '@atrium/shared'
 import { HttpStatusCode, isAxiosError, type AxiosInstance } from 'axios'
-import { accessTokenStore } from '../../../access-token'
+import { useAuthStore } from '../../../auth-store'
 import { refreshSession } from '../../../refresh-session'
 
 function isTokenRejection(status: number | undefined, body: unknown) {
@@ -31,7 +31,7 @@ export function createUnauthorizedHandler(client: AxiosInstance) {
       throw error
     }
 
-    const currentAccessToken = accessTokenStore.get()
+    const currentAccessToken = useAuthStore.getState().accessToken
     const hasSentToken = config.sentAccessToken !== undefined
     const isRetry = config.isRetry === true
 

@@ -2,14 +2,14 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { accessTokenStore } from '../access-token'
+import { useAuthStore } from '../auth-store'
 import { sessionLostEmitter } from '../session-lost'
 import { refreshSession } from './refresh-session'
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 describe('refreshSession', () => {
@@ -17,7 +17,7 @@ describe('refreshSession', () => {
     stubFetchHandler(() => Response.json(AUTH_RESPONSE))
 
     await expect(refreshSession()).resolves.toEqual(AUTH_RESPONSE)
-    expect(accessTokenStore.get()).toBe('fresh-token')
+    expect(useAuthStore.getState().accessToken).toBe('fresh-token')
   })
 
   test('sends one request for calls made at the same time', async () => {
@@ -52,7 +52,7 @@ describe('refreshSession', () => {
     const listener = vi.fn()
     const unsubscribe = sessionLostEmitter.subscribe(listener)
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     await expect(refreshSession()).rejects.toMatchObject({
       response: { status: 401 },
@@ -60,7 +60,7 @@ describe('refreshSession', () => {
 
     unsubscribe()
 
-    expect(accessTokenStore.get()).toBeNull()
+    expect(useAuthStore.getState().accessToken).toBeNull()
     expect(listener).toHaveBeenCalledOnce()
     expect(countRequests(fetchMock, REFRESH_PATH)).toBe(1)
   })
@@ -71,13 +71,13 @@ describe('refreshSession', () => {
     const listener = vi.fn()
     const unsubscribe = sessionLostEmitter.subscribe(listener)
 
-    accessTokenStore.set('expired-token')
+    useAuthStore.getState().setAccessToken('expired-token')
 
     await expect(refreshSession()).rejects.toThrow()
 
     unsubscribe()
 
-    expect(accessTokenStore.get()).toBeNull()
+    expect(useAuthStore.getState().accessToken).toBeNull()
     expect(listener).toHaveBeenCalledOnce()
   })
 })

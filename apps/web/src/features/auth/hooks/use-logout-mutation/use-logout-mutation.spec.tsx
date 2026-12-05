@@ -1,6 +1,6 @@
 import { act, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { accessTokenStore } from '@shared/api'
+import { useAuthStore } from '@shared/api'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
@@ -8,7 +8,7 @@ import { sessionQueryOptions } from '../../auth-query'
 import { useLogoutMutation } from './use-logout-mutation'
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 describe('useLogoutMutation', () => {
@@ -17,12 +17,12 @@ describe('useLogoutMutation', () => {
 
     const { result, queryClient } = renderHookWithQuery(() => useLogoutMutation())
 
-    accessTokenStore.set('fresh-token')
+    useAuthStore.getState().setAccessToken('fresh-token')
     queryClient.setQueryData(sessionQueryOptions.queryKey, AUTH_RESPONSE.user)
 
     await act(() => result.current.mutateAsync())
 
-    expect(accessTokenStore.get()).toBeNull()
+    expect(useAuthStore.getState().accessToken).toBeNull()
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toBeNull()
   })
 
@@ -31,7 +31,7 @@ describe('useLogoutMutation', () => {
 
     const { result, queryClient } = renderHookWithQuery(() => useLogoutMutation())
 
-    accessTokenStore.set('fresh-token')
+    useAuthStore.getState().setAccessToken('fresh-token')
     queryClient.setQueryData(sessionQueryOptions.queryKey, AUTH_RESPONSE.user)
 
     act(() => result.current.mutate())
@@ -40,7 +40,7 @@ describe('useLogoutMutation', () => {
       expect(result.current.isError).toBe(true)
     })
 
-    expect(accessTokenStore.get()).toBe('fresh-token')
+    expect(useAuthStore.getState().accessToken).toBe('fresh-token')
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toEqual(
       AUTH_RESPONSE.user,
     )

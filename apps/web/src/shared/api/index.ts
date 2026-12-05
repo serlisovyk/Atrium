@@ -1,5 +1,6 @@
-export { accessTokenStore } from './access-token'
+export { useAuthStore } from './auth-store'
 export { BaseService } from './base-service'
+export { useAccessToken } from './hooks'
 export { refreshSession } from './refresh-session'
 export { emptyResponseSchema } from './schemas'
 export { sessionLostEmitter } from './session-lost'

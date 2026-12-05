@@ -1,6 +1,6 @@
 import { authResponseSchema, type AuthResponse } from '@atrium/shared'
 import axios from 'axios'
-import { accessTokenStore } from '../access-token'
+import { useAuthStore } from '../auth-store'
 import { API_CONFIG, REFRESH_LOCK_NAME, REFRESH_URL } from '../constants'
 import { sessionLostEmitter } from '../session-lost'
 
@@ -13,11 +13,11 @@ async function requestRefresh() {
     const { data } = await refreshClient.post<unknown>(REFRESH_URL)
     const authResponse = authResponseSchema.parse(data)
 
-    accessTokenStore.set(authResponse.accessToken)
+    useAuthStore.getState().setAccessToken(authResponse.accessToken)
 
     return authResponse
   } catch (error) {
-    accessTokenStore.set(null)
+    useAuthStore.getState().clear()
     sessionLostEmitter.emit()
 
     throw error

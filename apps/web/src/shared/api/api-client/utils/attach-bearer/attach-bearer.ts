@@ -1,9 +1,9 @@
 import type { InternalAxiosRequestConfig } from 'axios'
 import { BEARER_PREFIX } from '../../../constants'
-import { accessTokenStore } from '../../../access-token'
+import { useAuthStore } from '../../../auth-store'
 
 export function attachBearer(config: InternalAxiosRequestConfig) {
-  const accessToken = accessTokenStore.get()
+  const accessToken = useAuthStore.getState().accessToken
 
   if (accessToken === null) return config
 

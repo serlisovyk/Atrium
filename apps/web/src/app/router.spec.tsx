@@ -1,13 +1,13 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { accessTokenStore } from '@shared/api'
+import { useAuthStore } from '@shared/api'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { fillField } from '@shared/testing/fill-field'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { renderRoute } from './testing/render-route'
 
 afterEach(() => {
-  accessTokenStore.set(null)
+  useAuthStore.getState().clear()
 })
 
 function stubSuccessfulAuth() {
