@@ -41,16 +41,8 @@ export const uk = {
       name: "Ім'я",
       email: 'Електронна пошта',
       password: 'Пароль',
-      showPassword: 'Показати',
-      hidePassword: 'Сховати',
     },
     logout: 'Вийти',
-    pending: 'Зачекайте',
-    formError: {
-      INVALID_CREDENTIALS: 'Невірна пошта або пароль',
-      TOO_MANY_REQUESTS: 'Забагато спроб. Спробуйте пізніше',
-      GENERAL: 'Щось пішло не так. Спробуйте ще раз',
-    },
   },
   forms: {
     pending: 'Зачекайте',

@@ -44,16 +44,8 @@ export const en = {
       name: 'Name',
       email: 'Email',
       password: 'Password',
-      showPassword: 'Show',
-      hidePassword: 'Hide',
     },
     logout: 'Log out',
-    pending: 'Please wait',
-    formError: {
-      INVALID_CREDENTIALS: 'Wrong email or password',
-      TOO_MANY_REQUESTS: 'Too many attempts. Try again later',
-      GENERAL: 'Something went wrong. Try again',
-    },
   },
   forms: {
     pending: 'Please wait',

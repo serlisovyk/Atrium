@@ -1,46 +1,23 @@
-import { useTranslation } from 'react-i18next'
-import { PASSWORD_MIN_LENGTH } from '@atrium/shared'
-import { PasswordField, TextField } from '@atrium/ui'
-import { useTranslateFieldError } from '@shared/forms'
-import { AuthForm } from '../auth-form'
-import { useRegisterForm } from '../hooks'
+import { useNavigate } from '@tanstack/react-router'
+import { registerRequestSchema } from '@atrium/shared'
+import { ROUTES } from '@shared/config'
+import { Form } from '@shared/forms'
+import { REGISTER_DEFAULT_VALUES, REGISTER_FIELDS } from '../constants'
+import { useRegisterMutation } from '../hooks'
 
 export function RegisterForm() {
-  const { t } = useTranslation()
+  const navigate = useNavigate()
 
-  const translateFieldError = useTranslateFieldError()
-
-  const { register, errors, formError, isPending, submit } = useRegisterForm()
+  const { mutateAsync } = useRegisterMutation()
 
   return (
-    <AuthForm
-      submitLabel={t('auth.register.submit')}
-      isPending={isPending}
-      formError={formError}
-      onSubmit={submit}
-    >
-      <TextField
-        {...register('name')}
-        autoComplete="name"
-        label={t('auth.fields.name')}
-        error={translateFieldError(errors.name?.message)}
-      />
-      <TextField
-        {...register('email')}
-        type="email"
-        autoComplete="email"
-        label={t('auth.fields.email')}
-        error={translateFieldError(errors.email?.message)}
-      />
-      <PasswordField
-        {...register('password')}
-        autoComplete="new-password"
-        label={t('auth.fields.password')}
-        hint={t('auth.register.passwordHint', { min: PASSWORD_MIN_LENGTH })}
-        showLabel={t('auth.fields.showPassword')}
-        hideLabel={t('auth.fields.hidePassword')}
-        error={translateFieldError(errors.password?.message)}
-      />
-    </AuthForm>
+    <Form
+      schema={registerRequestSchema}
+      defaultValues={REGISTER_DEFAULT_VALUES}
+      fields={REGISTER_FIELDS}
+      submitLabel="auth.register.submit"
+      onSubmit={mutateAsync}
+      onSuccess={() => navigate({ to: ROUTES.HOME, replace: true })}
+    />
   )
 }
