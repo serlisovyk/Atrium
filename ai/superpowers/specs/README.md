@@ -15,3 +15,5 @@ of the feature you change.
   invite links, the account page, the server admin, the audit log and the app shell.
 - [User registration](2026-12-05-user-registration.md): `POST /api/v1/auth/register`, its rules, answers and
   the `User` model.
+- [Login and access token](2026-12-05-login-access-token.md): `POST /api/v1/auth/login`, the access token,
+  the global guard and `GET /api/v1/auth/me`.

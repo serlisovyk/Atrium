@@ -18,3 +18,5 @@ only the plan of the feature you change.
 - [Text fields and spinner](2026-12-05-text-fields-spinner.md): MY-409, `TextField`, `PasswordField` and
   `Spinner` in `packages/ui`.
 - [User registration](2026-12-05-user-registration.md): MY-405, the `User` model and `POST /api/v1/auth/register`.
+- [Login and access token](2026-12-05-login-access-token.md): MY-406, login, the access token, the global
+  guard and `GET /api/v1/auth/me`.
