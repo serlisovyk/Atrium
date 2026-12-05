@@ -1,15 +1,16 @@
 .sidebar {
   position: fixed;
-  inset: var(--header-height) auto 0 0;
+  inset: var(--header-height) auto var(--space-3) var(--space-3);
   width: var(--sidebar-width);
   height: auto;
-  max-width: 85vw;
+  max-width: calc(100vw - var(--space-3) * 2);
   margin: 0;
-  padding: var(--space-4);
+  padding: var(--space-3);
   border: 0;
-  border-inline-end: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
   color: var(--color-text);
   background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-popover);
   overflow-y: auto;
   z-index: var(--z-popover);
 }
@@ -24,14 +25,24 @@
 .item,
 .soon {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-3);
   align-items: center;
-  justify-content: space-between;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   color: inherit;
   text-decoration: none;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.label {
+  min-width: 0;
+  margin-inline-end: auto;
 }
 
 a.item:hover {
@@ -39,8 +50,9 @@ a.item:hover {
 }
 
 .item[aria-current='page'] {
-  font-weight: var(--font-weight-bold);
-  color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-text);
+  background-color: var(--color-accent-soft);
 }
 
 .soon {
@@ -56,6 +68,7 @@ a.item:hover {
     width: auto;
     max-width: none;
     height: auto;
+    box-shadow: var(--shadow-raised);
     z-index: auto;
   }
 }

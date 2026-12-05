@@ -1,5 +1,7 @@
+import { Globe } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Menu, MenuItemRadio } from '@atrium/ui'
+import { MenuTrigger } from '@features/preferences/menu-trigger'
 import { setLanguage } from '@features/preferences/set-language'
 import { DEFAULT_LANGUAGE, LANGUAGES } from '@shared/i18n'
 
@@ -12,7 +14,7 @@ export function LanguageMenu() {
   return (
     <Menu
       label={t('preferences.language.label')}
-      trigger={t('preferences.language.label')}
+      trigger={<MenuTrigger icon={Globe} label={t('preferences.language.label')} />}
     >
       {LANGUAGES.map((language) => (
         <MenuItemRadio

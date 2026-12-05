@@ -21,6 +21,20 @@ export function MenuItemRadio({
       onClick={onSelect}
     >
       {children}
+      {isChecked ? (
+        <svg
+          className={styles.check}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m5 12 5 5 9-10" />
+        </svg>
+      ) : null}
     </button>
   )
 }

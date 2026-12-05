@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-rows: auto 1fr;
   gap: var(--space-6);
 }
 
@@ -7,4 +8,5 @@
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
 }

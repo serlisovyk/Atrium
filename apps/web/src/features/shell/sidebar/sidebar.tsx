@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { House } from 'lucide-react'
 import type { MouseEvent, Ref, ToggleEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
@@ -33,12 +34,14 @@ export function Sidebar({ id, ref, onToggle }: SidebarProps) {
       <ul className={styles.list}>
         <li>
           <Link to="/" activeOptions={{ exact: true }} className={styles.item}>
-            {t('shell.nav.overview')}
+            <House className={styles.icon} strokeWidth={1.75} aria-hidden="true" />
+            <span className={styles.label}>{t('shell.nav.overview')}</span>
           </Link>
         </li>
-        {MODULES.map(({ id: moduleId, labelKey }) => (
+        {MODULES.map(({ id: moduleId, labelKey, icon: Icon }) => (
           <li key={moduleId} className={styles.soon}>
-            <span>{t(labelKey)}</span>
+            <Icon className={styles.icon} strokeWidth={1.75} aria-hidden="true" />
+            <span className={styles.label}>{t(labelKey)}</span>
             <Badge>{t('shell.soon')}</Badge>
           </li>
         ))}
