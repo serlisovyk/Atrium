@@ -15,3 +15,5 @@ only the plan of the feature you change.
   shell look the author picked from three mockups.
 - [Code conventions](2026-12-05-code-conventions.md): MY-402, the author's review of MY-396 as rules,
   and the code brought in line with them.
+- [Text fields and spinner](2026-12-05-text-fields-spinner.md): MY-409, `TextField`, `PasswordField` and
+  `Spinner` in `packages/ui`.
