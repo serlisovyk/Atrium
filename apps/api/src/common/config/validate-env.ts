@@ -1,5 +1,5 @@
 import { envSchema } from './env.schema'
-import { groupEnvByDomain } from './group-env-by-domain.utils'
+import { groupEnvByDomain } from './env.utils'
 import type { AppEnv } from './env.types'
 
 export function validateEnv(source: Record<string, unknown>): AppEnv {
