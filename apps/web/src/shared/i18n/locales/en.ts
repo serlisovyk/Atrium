@@ -116,6 +116,25 @@ export const en = {
     },
   },
   invites: {
+    title: 'Active invites',
+    loading: 'Loading',
+    loadError: 'Could not load the invites',
+    retry: 'Try again',
+    empty: 'There are no active invites',
+    actionError: 'Could not do that. Try again',
+    item: {
+      expires: 'Valid until {{date}}',
+      uses: 'Uses: {{count}} of {{max}}',
+      usesUnlimited: 'Uses: {{count}} (unlimited)',
+      author: 'Created by {{name}}',
+    },
+    revoke: {
+      label: 'Revoke: {{role}}',
+      title: 'Revoke the invite?',
+      description:
+        'The link will stop working: nobody can join the workspace with it anymore.',
+      confirm: 'Revoke',
+    },
     open: 'Invite',
     dialog: {
       title: 'Invite to the workspace',

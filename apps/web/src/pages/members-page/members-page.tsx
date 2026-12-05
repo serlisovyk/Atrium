@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { InviteButton } from '@features/invites'
+import { InviteButton, InviteSection } from '@features/invites'
 import { LeaveWorkspaceButton, MemberList } from '@features/members'
 import styles from './members-page.module.css'
 
@@ -13,6 +13,7 @@ export function MembersPage() {
         <InviteButton />
       </div>
       <MemberList hasActions />
+      <InviteSection />
       <LeaveWorkspaceButton />
     </div>
   )

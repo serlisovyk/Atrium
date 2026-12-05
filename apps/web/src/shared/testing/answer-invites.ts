@@ -15,7 +15,12 @@ export async function answerInvites(
   request: Request,
   invites: Invite[],
   [, target]: RegExpExecArray,
+  isListFailing = false,
 ) {
+  if (request.method === 'GET' && isListFailing) {
+    return errorResponse(500, 'INTERNAL')
+  }
+
   if (request.method === 'GET') return Response.json({ invites })
 
   if (request.method === 'POST') {

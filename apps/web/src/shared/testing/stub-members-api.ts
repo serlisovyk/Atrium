@@ -26,12 +26,15 @@ export function stubMembersApi(
   const invites = [...initialInvites]
   let hasLeft = false
   let isListFailing = false
+  let isInvitesFailing = false
 
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
     const invitesMatch = matchInvitesPath(pathname)
 
-    if (invitesMatch) return answerInvites(request, invites, invitesMatch)
+    if (invitesMatch) {
+      return answerInvites(request, invites, invitesMatch, isInvitesFailing)
+    }
 
     const match = MEMBERS_PATH_PATTERN.exec(pathname)
 
@@ -82,5 +85,9 @@ export function stubMembersApi(
     isListFailing = isFailing
   }
 
-  return { fetchMock, setIsListFailing }
+  const setIsInvitesFailing = (isFailing: boolean) => {
+    isInvitesFailing = isFailing
+  }
+
+  return { fetchMock, setIsListFailing, setIsInvitesFailing }
 }
