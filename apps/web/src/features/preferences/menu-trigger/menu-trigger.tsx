@@ -1,4 +1,4 @@
-import { ICON_STROKE_WIDTH } from '@shared/constants'
+import { ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { MenuTriggerProps } from '../types'
 import styles from './menu-trigger.module.css'
 

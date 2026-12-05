@@ -1,7 +1,6 @@
 import { LayoutGrid } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { EmptyState } from '@atrium/ui'
-import { ICON_STROKE_WIDTH } from '@shared/constants'
+import { EmptyState, ICON_STROKE_WIDTH } from '@atrium/ui'
 import { EMPTY_STATE_ICON_SIZE } from './constants'
 import styles from './overview-page.module.css'
 

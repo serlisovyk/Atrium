@@ -11,3 +11,4 @@ export {
   Spinner,
   TextField,
 } from './components'
+export { ICON_STROKE_WIDTH } from './constants'

@@ -1,10 +1,10 @@
 import { Menu } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@atrium/ui'
+import { Button, ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { HeaderProps } from '@app/types'
 import { LanguageMenu, ThemeMenu } from '@features/preferences'
-import { APP_NAME, ICON_STROKE_WIDTH } from '@shared/constants'
+import { APP_NAME } from '@shared/constants'
 import styles from './header.module.css'
 
 export function Header({ sidebarId, isSidebarOpen, onMenuClick }: HeaderProps) {

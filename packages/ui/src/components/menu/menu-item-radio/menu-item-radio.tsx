@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react'
+import { ICON_STROKE_WIDTH } from '@ui/constants'
 import type { MenuItemRadioProps } from '@ui/types'
 import styles from '../menu.module.css'
 
@@ -16,18 +18,11 @@ export function MenuItemRadio({
     >
       {children}
       {isChecked && (
-        <svg
+        <Check
           className={styles.check}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeWidth={ICON_STROKE_WIDTH}
           aria-hidden="true"
-        >
-          <path d="m5 12 5 5 9-10" />
-        </svg>
+        />
       )}
     </button>
   )
