@@ -41,7 +41,9 @@ export class AuthService {
 
     const isPasswordValid = await verify(passwordHash, password)
 
-    if (!storedUser || !isPasswordValid) {
+    const isBanned = Boolean(storedUser?.bannedAt)
+
+    if (!storedUser || isBanned || !isPasswordValid) {
       throw new UnauthorizedException({
         message: INVALID_CREDENTIALS_MESSAGE,
         code: ERROR_CODE.INVALID_CREDENTIALS,
@@ -62,7 +64,11 @@ export class AuthService {
 
     const user = await this.usersService.findPublicById(session.userId)
 
-    if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+    if (!user) {
+      await this.sessionsService.closeAll(session.userId)
+
+      throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+    }
 
     return this.buildResult(user, session)
   }

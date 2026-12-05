@@ -94,6 +94,7 @@ interface StoredUser {
   language: string
   theme: string
   passwordHash: string
+  bannedAt?: Date | null
 }
 
 interface StoredRefreshToken {
@@ -202,15 +203,19 @@ const fakeClient = {
         })
       },
     ),
-    findUnique: vi.fn(({ where }: { where: { email?: string; id?: string } }) => {
-      const users = [...storedUsers.values()]
+    findUnique: vi.fn(
+      ({ where }: { where: { email?: string; id?: string; bannedAt?: null } }) => {
+        const users = [...storedUsers.values()]
 
-      const user = users.find(
-        ({ id, email }) => id === where.id || email === where.email,
-      )
+        const user = users.find(
+          ({ id, email }) => id === where.id || email === where.email,
+        )
 
-      return Promise.resolve(user ?? null)
-    }),
+        const isExcluded = where.bannedAt === null && Boolean(user?.bannedAt)
+
+        return Promise.resolve(isExcluded ? null : (user ?? null))
+      },
+    ),
   },
 }
 
@@ -261,6 +266,12 @@ function logInUser() {
   return request(server)
     .post(LOGIN_PATH)
     .send({ email: REQUEST.email, password: REQUEST.password })
+}
+
+function banStoredUser() {
+  const user = storedUsers.get(REQUEST.email)
+
+  if (user) user.bannedAt = new Date()
 }
 
 function findRefreshCookie(response: request.Response) {
@@ -553,6 +564,43 @@ describe('POST /api/v1/auth/login', () => {
       error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
     })
     expect(errorResponseSchema.safeParse(wrongPassword.body).success).toBe(true)
+  })
+
+  test('answers a banned account the same 401 as a wrong password, with no cookie', async () => {
+    const wrongPassword = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REQUEST.email, password: 'wrong password' })
+    banStoredUser()
+
+    const response = await logInUser()
+
+    expect(response.status).toBe(401)
+    expect(response.body).toEqual(wrongPassword.body)
+    expect(findRefreshCookie(response)).toBeUndefined()
+  })
+
+  test('verifies the password of a banned account before it refuses', async () => {
+    banStoredUser()
+    vi.mocked(verify).mockClear()
+
+    await logInUser()
+
+    expect(verify).toHaveBeenCalledTimes(1)
+    expect(verify).toHaveBeenCalledWith(
+      storedUsers.get(REQUEST.email)?.passwordHash,
+      REQUEST.password,
+    )
+  })
+
+  test('signs no token for a banned account', async () => {
+    banStoredUser()
+    const signAsync = vi.spyOn(jwtService, 'signAsync')
+
+    const response = await logInUser()
+
+    expect(signAsync).not.toHaveBeenCalled()
+    expect(response.body).not.toHaveProperty('accessToken')
+    signAsync.mockRestore()
   })
 
   test('verifies a dummy argon2 hash for an unknown email', async () => {
@@ -916,6 +964,26 @@ describe('POST /api/v1/auth/refresh', () => {
     expect(response.body.error.code).toBe('UNAUTHORIZED')
   })
 
+  test('answers 401 and clears the cookie for a banned account with a live session', async () => {
+    const token = await startSession()
+    banStoredUser()
+
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(findRefreshCookie(response)).toMatch(CLEARED_COOKIE_PATTERN)
+  })
+
+  test('leaves no session of a banned account behind', async () => {
+    const token = await startSession()
+    banStoredUser()
+
+    await refreshWith(token)
+
+    expect(allTokens()).toHaveLength(0)
+  })
+
   test('does not take an access token for a refresh token', async () => {
     const { body } = await registerUser()
 
@@ -1155,6 +1223,16 @@ describe('GET /api/v1/auth/me', () => {
   test('answers 401 when the user of a valid token was deleted', async () => {
     const { accessToken } = await logIn()
     storedUsers.clear()
+
+    const response = await getMe(`Bearer ${accessToken}`)
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('answers 401 for a valid token of a banned account', async () => {
+    const { accessToken } = await logIn()
+    banStoredUser()
 
     const response = await getMe(`Bearer ${accessToken}`)
 

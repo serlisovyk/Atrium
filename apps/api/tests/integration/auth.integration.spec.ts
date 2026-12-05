@@ -509,3 +509,74 @@ describe('POST /api/v1/auth/logout on PostgreSQL', () => {
     expect(response.status).toBe(204)
   })
 })
+
+describe('a banned account on PostgreSQL', () => {
+  async function registerBanned() {
+    const email = uniqueEmail()
+    const registration = await register(email)
+    const { id } = authResponseSchema.parse(registration.body).user
+
+    await prisma.user.update({
+      where: { id },
+      data: { bannedAt: new Date(), banReason: 'Spam' },
+    })
+
+    return { email, id, registration }
+  }
+
+  test('logs in with the same 401 as a wrong password', async () => {
+    const { email } = await registerBanned()
+
+    const wrongPassword = await logIn(email, 'wrong password')
+    const response = await logIn(email)
+
+    expect(response.status).toBe(401)
+    expect(response.body).toEqual(wrongPassword.body)
+    expect(response.body.error.code).toBe('INVALID_CREDENTIALS')
+  })
+
+  test('refreshes no session and clears the cookie', async () => {
+    const { registration } = await registerBanned()
+
+    const response = await refreshWith(readRefreshToken(registration))
+
+    expect(response.status).toBe(401)
+    expect(response.get('Set-Cookie')?.[0]).toMatch(CLEARED_COOKIE_PATTERN)
+  })
+
+  test('leaves no session behind after a refresh was tried', async () => {
+    const { id, registration } = await registerBanned()
+
+    await refreshWith(readRefreshToken(registration))
+
+    expect(await prisma.refreshToken.count({ where: { userId: id } })).toBe(0)
+  })
+
+  test('answers 401 to the current user and to the account', async () => {
+    const { registration } = await registerBanned()
+    const { accessToken } = authResponseSchema.parse(registration.body)
+
+    const me = await request(server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+    const account = await request(server)
+      .get('/api/v1/account')
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(me.status).toBe(401)
+    expect(account.status).toBe(401)
+  })
+
+  test('logs in again once the ban is cleared', async () => {
+    const { email, id } = await registerBanned()
+
+    await prisma.user.update({
+      where: { id },
+      data: { bannedAt: null, banReason: null },
+    })
+
+    const response = await logIn(email)
+
+    expect(response.status).toBe(200)
+  })
+})
