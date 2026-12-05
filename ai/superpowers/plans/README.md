@@ -59,3 +59,5 @@ only the plan of the feature you change.
   `/api/v1/workspaces/:slug`, the last opened workspace.
 - [Server admin and bans](2026-12-05-server-admin.md): MY-431, `ADMIN_EMAIL`, the admin guard, the account list, ban and
   unban, a banned account refused.
+- [Workspace members](2026-12-05-workspace-members.md): list, change a role, remove and leave, the role matrix,
+  `OWNER_CANNOT_LEAVE`.

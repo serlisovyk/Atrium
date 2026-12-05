@@ -37,3 +37,5 @@ of the feature you change.
 - [Workspace by slug](2026-12-05-workspace-by-slug.md): the membership guard, open and rename a workspace,
   `FORBIDDEN`, the last opened workspace.
 - [Server admin and bans](2026-12-05-server-admin.md): the admin by env, the account list, ban and unban.
+- [Workspace members](2026-12-05-workspace-members.md): the members routes, who may do what to whom,
+  the owner cannot leave.
