@@ -15,7 +15,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   on, and the lint rule reads them and skips a file that has decorators (decision
   `nest-decorator-metadata`).
 - Types are inferred where they can be: from a zod schema (`z.infer`), from the Prisma client, from a
-  function's return. A hand-written type does not repeat one.
+  function's return. A hand-written type does not repeat one: the row of a Prisma `select` is
+  `Prisma.<Model>GetPayload<{ select: typeof X_SELECT }>`, never its fields typed again.
 - A parameter, a return value or a property of an object shape has a named `interface` (or an
   inferred type), never an inline object type literal. An object type that adds fields to another is
   `interface X extends Y`, never `Y & { … }`.
@@ -91,7 +92,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   three roles that hold several things in one file: `errors.constants.ts`, `env.types.ts` and
   `env.utils.ts`, never `.constant.ts`, `.type.ts` or `.util.ts`.
 - A type has its own `<name>.types.ts` in the `types/` folder: it does not share a file with the schema
-  or the constant it is inferred from.
+  or the constant it is inferred from. A local alias (`type Role = Workspace['role']`) is no exception:
+  a type both apps need is exported from `packages/shared` (`WorkspaceRole`).
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
   sit next to it as `task-card.module.css`.
 - **Every unit has its own folder**: a component, a hook, a utility, a store, one exported function or

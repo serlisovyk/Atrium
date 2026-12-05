@@ -1,23 +1,23 @@
 # Repo map
 
-Navigation only: where things live. How it works is in the code, why in `ai/decisions/`. A part
-marked _planned_ does not exist yet: the task that builds it replaces the mark with what was built.
+Navigation only: where things live; how it works is in the code, why in `ai/decisions/`. A _planned_
+part does not exist yet: the task that builds it replaces the mark with what was built.
 
 ## Repo
 
-- `package.json` — root scripts (`dev`, `build`, `typecheck`, `test` run `pnpm -r`; `test:e2e`; `lint`, `format`, `db:up`, ...), tooling devDeps.
+- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`; `test:e2e`, `lint`, `format`, `db:up`, ...), devDeps.
 - `pnpm-workspace.yaml` — the workspace, the `catalog` (one version of a shared dependency, `catalog:`), `allowBuilds` (only `argon2`).
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
-- `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for the web app and UI, Prettier.
-- `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard config, camelCase class names for CSS Modules) and Prettier.
-- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged.
+- `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, Prettier.
+- `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase CSS Module classes) and Prettier.
+- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook (lint-staged).
 - `README.md` — for people: features, stack, structure, env, scripts, endpoints.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
 - `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch): git-ignored.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`.
-- `.github/workflows/ci.yml` — CI on every push: `check` (lint, format, build, typecheck, test), `integration`.
+- `.github/workflows/ci.yml` — CI on every push: `check` and `integration`.
 
 ## Packages
 
@@ -37,10 +37,10 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, auth response, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces`, `slugs` (format, `toSlug`).
+  - `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces`, `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
-  and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
-- `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
+  and the tests; each app repeats it to typecheck the source.
+- `vite.config.ts` — the library build: one ESM file `dist/index.js`.
 - `package.json` `exports` — types come from `src/index.ts`, the running code from `dist/index.js`:
   an app typechecks without a build, but runs and tests against the built file, so `pnpm build` goes
   before `pnpm test`.
@@ -50,7 +50,7 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 - `src/components/<name>/`, a unit folder each: `button`, `badge`, `visually-hidden`, `empty-state`, `spinner`,
   `menu` (Popover API, Floating UI), `text-field`, `password-field`, `dialog` (native `<dialog>`), `avatar`, `toast`; icons from `lucide-react`.
 - `src/constants/` (`ICON_STROKE_WIDTH`), `types/` props, `utils/` (`wrap-index`, `place-popover`), `styles/` tokens; `vitest.setup.ts` at the root.
-- Entries: `.`, `./styles.css`, `./testing` (test stubs); `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.
+- Entries: `.`, `./styles.css`, `./testing`; `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.
 
 ## API (`apps/api`)
 
@@ -69,6 +69,7 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 | `src/modules/account/`          | `GET`, `PATCH /api/v1/account`, `POST` `password` and `logout-all`: the caller        |
 | `src/modules/admin/`            | `/admin/users`: `@ServerAdmin()` (the guard), list, ban, unban                        |
 | `src/modules/workspaces/`       | workspace routes, `@WorkspaceMember(...roles)` (the guard), `CurrentWorkspace`        |
+| `src/modules/members/`          | members of a workspace: list, change a role, remove, leave; the role matrix           |
 | `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
 | `tests/`                        | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
@@ -78,8 +79,7 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 - Scripts: `dev` (watch), `build`, `start` (the built app), `typecheck`, `test` (unit and e2e, no
   database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated; Vitest ignores `.env`).
 - `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
-- `postinstall` runs `prisma generate` (no database) into the git-ignored `src/common/prisma/generated`;
-  run it again after a schema change.
+- `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it after a schema change.
 
 ## Web app (`apps/web`)
 
@@ -99,27 +99,28 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 | `vite.config.ts`                  | router plugin, React Compiler, dev server and proxy; `vitest.config.ts`: tests |
 | `e2e/`                            | Playwright: the config (starts the API and the web app), the scenarios         |
 
-- Routes: `_shell` (a session) holds `/`, `$`; `_auth` (guests) holds `/login`, `/register`; guards in `beforeLoad`; `route-tree.gen.ts` is committed.
+- Routes: `_shell` (a session) holds `/`, `$`; `_auth` (guests) `/login`, `/register`; guards in `beforeLoad`; `route-tree.gen.ts` is committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e` (also at the root).
 
 ## Endpoints
 
-| Endpoint                          | Answers                                                            |
-| --------------------------------- | ------------------------------------------------------------------ |
-| `GET /api/v1`                     | `200` `{ message: 'Welcome to the Atrium API' }`                   |
-| `GET /api/v1/health`              | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
-| `POST /api/v1/auth/register`      | `201` `{ accessToken, user }` and the cookie; `409`; `400`; `429`  |
-| `POST /api/v1/auth/login`         | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429`  |
-| `POST /api/v1/auth/refresh`       | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
-| `POST /api/v1/auth/logout`        | `204`, the session closed and the cookie cleared                   |
-| `POST /api/v1/account/password`   | `204`, other sessions closed; `400` `WRONG_PASSWORD`; `401`; `429` |
-| `POST /api/v1/account/logout-all` | `204`, every session closed, cookie cleared; `401`                 |
-| `GET /api/v1/auth/me`             | `200` `{ user }` for a Bearer token; `401` without a valid one     |
-| `/api/v1/account`                 | `GET` `200` `{ user }`; `PATCH` `200`, `400`                       |
-| `/api/v1/admin/users`             | `GET` list; `POST` `:id/ban`, `:id/unban`; `404` unless admin      |
-| `/api/v1/workspaces`              | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
-| `/api/v1/workspaces/:slug`        | `GET` `200`; `PATCH` owner, admin; `403`, `404`, `409`             |
-| `GET /docs`                       | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
+| Endpoint                           | Answers                                                            |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `GET /api/v1`                      | `200` `{ message: 'Welcome to the Atrium API' }`                   |
+| `GET /api/v1/health`               | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
+| `POST /api/v1/auth/register`       | `201` `{ accessToken, user }` and the cookie; `409`; `400`; `429`  |
+| `POST /api/v1/auth/login`          | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429`  |
+| `POST /api/v1/auth/refresh`        | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
+| `POST /api/v1/auth/logout`         | `204`, the session closed and the cookie cleared                   |
+| `POST /api/v1/account/password`    | `204`, other sessions closed; `400` `WRONG_PASSWORD`; `401`; `429` |
+| `POST /api/v1/account/logout-all`  | `204`, every session closed, cookie cleared; `401`                 |
+| `GET /api/v1/auth/me`              | `200` `{ user }` for a Bearer token; `401` without a valid one     |
+| `/api/v1/account`                  | `GET` `200` `{ user }`; `PATCH` `200`, `400`                       |
+| `/api/v1/admin/users`              | `GET` list; `POST` `:id/ban`, `:id/unban`; `404` unless admin      |
+| `/api/v1/workspaces`               | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
+| `/api/v1/workspaces/:slug`         | `GET` `200`; `PATCH` owner, admin; `403`, `404`, `409`             |
+| `/api/v1/workspaces/:slug/members` | `GET`; `PATCH`, `DELETE` `:userId`, `me`; `403`, `404`, `409`      |
+| `GET /docs`                        | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
 ## Path aliases
 

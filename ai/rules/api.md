@@ -63,7 +63,7 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   `toFieldErrorCode`; a service that blames a field throws with the code in `details`:
   `ConflictException` for a taken email, `BadRequestException` for a wrong current password.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
-  `UNAUTHORIZED`, `FORBIDDEN`, `INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
+  `UNAUTHORIZED`, `FORBIDDEN`, `OWNER_CANNOT_LEAVE`, `INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
   A new code is added there first. A status has one default code in `STATUS_TO_ERROR_CODE`
   (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
   `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.

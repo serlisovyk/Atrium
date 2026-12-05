@@ -46,6 +46,8 @@ still follows these rules.
 
 - A workspace has four roles: owner, admin, member, guest. A guest sees only the projects they were
   added to _(proposed)_.
+- Who may change or remove whom is one pure function (`canChangeRole`, `canRemove` of `modules/members`): nobody touches the
+  owner or an equal role, nobody is given `owner`, so a workspace always has exactly one owner.
 - A role is read from the membership of the auth context on the server; the web app hides what a
   role cannot do, but the API is what enforces it.
 - The detailed access model for documents and chat channels is decided with their phases; do not

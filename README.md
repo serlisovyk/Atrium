@@ -287,6 +287,10 @@ POST /api/v1/workspaces
 GET  /api/v1/workspaces
 GET  /api/v1/workspaces/:slug
 PATCH /api/v1/workspaces/:slug
+GET  /api/v1/workspaces/:slug/members
+PATCH /api/v1/workspaces/:slug/members/:userId
+DELETE /api/v1/workspaces/:slug/members/:userId
+DELETE /api/v1/workspaces/:slug/members/me
 ```
 
 `POST /api/v1/workspaces` takes `{ "name", "slug"? }` (the name trimmed to 1 to 100 characters, the slug 3 to 48 lowercase
@@ -297,6 +301,11 @@ built slug gets `-2`, `-3`. A slug the client sent that is taken is `409` `CONFL
 and the slug of the one opened last (`null` if none). `GET /api/v1/workspaces/:slug` answers `200` with `{ "workspace" }` and remembers it as the
 last opened; `PATCH` takes `{ "name"?, "slug"? }` (at least one) and is for an `owner` or an `admin`: a `member` or `guest` gets `403` `FORBIDDEN`, a taken slug
 `409` `SLUG_TAKEN`. A workspace of someone else and a missing one are the same `404`.
+
+`GET .../members` lists the members (`userId`, `name`, `email`, `role`, `joinedAt`) for every role, sorted by role and joining date.
+`PATCH` takes `{ "role": "admin" | "member" | "guest" }` and `DELETE` removes a member: an `owner` manages everybody but themselves, an `admin`
+only members and guests, never the owner or another admin (`403` `FORBIDDEN`); nobody becomes `owner`. `DELETE .../members/me` leaves the
+workspace; the owner cannot (`409` `OWNER_CANNOT_LEAVE`). A user who is not in the workspace is `404`.
 
 ### Admin
 
@@ -337,8 +346,8 @@ Every error is answered in one envelope:
 }
 ```
 
-`code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `INVALID_CREDENTIALS`,
-`CANNOT_BAN_SELF`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`, `WRONG_PASSWORD`), for a failed validation, a taken email or slug and a wrong current password. A
+`code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `OWNER_CANNOT_LEAVE`,
+`INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`, `WRONG_PASSWORD`), for a failed validation, a taken email or slug and a wrong current password. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the
