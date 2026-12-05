@@ -26,6 +26,20 @@ describe('useLogoutMutation', () => {
     expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toBeNull()
   })
 
+  test('removes every other cached query', async () => {
+    stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    const { result, queryClient } = renderHookWithQuery(() => useLogoutMutation())
+
+    queryClient.setQueryData(sessionQueryOptions.queryKey, AUTH_RESPONSE.user)
+    queryClient.setQueryData(['tasks'], ['a task'])
+
+    await act(() => result.current.mutateAsync())
+
+    expect(queryClient.getQueryData(['tasks'])).toBeUndefined()
+    expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toBeNull()
+  })
+
   test('keeps the session when the request fails', async () => {
     stubFetchHandler(() => Response.json({}, { status: 500 }))
 
