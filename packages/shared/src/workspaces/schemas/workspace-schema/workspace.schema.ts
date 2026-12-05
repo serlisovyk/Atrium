@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { slugSchema } from '../slug-schema'
+import { slugSchema } from '@/slugs/schemas'
 import { workspaceRoleSchema } from '../workspace-role-schema'
 
 export const workspaceSchema = z.object({

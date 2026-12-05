@@ -21,11 +21,10 @@ export {
   type FieldErrors,
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
+export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export type { User } from './users'
 export {
   createWorkspaceRequestSchema,
-  SLUG_MAX_LENGTH,
-  SLUG_MIN_LENGTH,
   WORKSPACE_ROLE,
   workspaceResponseSchema,
   workspacesResponseSchema,

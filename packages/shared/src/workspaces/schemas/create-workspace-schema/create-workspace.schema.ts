@@ -3,7 +3,7 @@ import {
   WORKSPACE_NAME_MAX_LENGTH,
   WORKSPACE_NAME_MIN_LENGTH,
 } from '@/workspaces/constants'
-import { slugSchema } from '../slug-schema'
+import { slugSchema } from '@/slugs/schemas'
 
 export const createWorkspaceRequestSchema = z.object({
   name: z

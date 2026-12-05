@@ -1,4 +1,4 @@
-export { SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, WORKSPACE_ROLE } from './constants'
+export { WORKSPACE_ROLE } from './constants'
 export {
   createWorkspaceRequestSchema,
   workspaceResponseSchema,
