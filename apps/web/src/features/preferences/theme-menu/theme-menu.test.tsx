@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { useThemeStore } from '@features/preferences/theme-store'
+import { DEFAULT_THEME } from '../constants'
+import { useThemeStore } from '../theme-store'
 import { ThemeMenu } from './theme-menu'
 
 function getOption(name: string) {
@@ -10,7 +11,7 @@ function getOption(name: string) {
 describe('ThemeMenu', () => {
   afterEach(() => {
     localStorage.clear()
-    useThemeStore.setState({ theme: 'system' })
+    useThemeStore.setState({ theme: DEFAULT_THEME })
     document.documentElement.removeAttribute('data-theme')
   })
 

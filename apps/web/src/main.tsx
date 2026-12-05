@@ -4,8 +4,7 @@ import { App } from '@app/app'
 import { Providers } from '@app/providers'
 import { applyTheme, useThemeStore } from '@features/preferences'
 import '@shared/i18n'
-import '@fontsource-variable/geologica'
-import '@atrium/ui/styles.css'
+import '@app/styles.css'
 
 const rootElement = document.getElementById('root')
 

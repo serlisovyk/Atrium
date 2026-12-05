@@ -1,4 +1,4 @@
-import type { LocaleShape } from '@shared/i18n/types'
+import type { LocaleShape } from '../types'
 import type { uk } from './uk'
 
 export const en = {

@@ -1,9 +1,9 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { DEFAULT_LANGUAGE } from '@shared/i18n/constants'
-import { detectLanguage } from '@shared/i18n/detect-language'
-import { en, uk } from '@shared/i18n/locales'
-import { readStoredLanguage } from '@shared/i18n/read-stored-language'
+import { DEFAULT_LANGUAGE } from './constants'
+import { detectLanguage } from './detect-language'
+import { en, uk } from './locales'
+import { readStoredLanguage } from './read-stored-language'
 
 const initialLanguage = detectLanguage(readStoredLanguage(), navigator.languages)
 

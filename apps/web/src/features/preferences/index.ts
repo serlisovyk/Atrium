@@ -1,4 +1,5 @@
 export { applyTheme } from './apply-theme'
+export { useSetTheme, useTheme } from './hooks'
 export { LanguageMenu } from './language-menu'
 export { ThemeMenu } from './theme-menu'
 export { useThemeStore } from './theme-store'

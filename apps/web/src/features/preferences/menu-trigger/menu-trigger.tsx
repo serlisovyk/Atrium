@@ -1,10 +1,5 @@
-import type { LucideIcon } from 'lucide-react'
+import type { MenuTriggerProps } from '../types'
 import styles from './menu-trigger.module.css'
-
-interface MenuTriggerProps {
-  icon: LucideIcon
-  label: string
-}
 
 export function MenuTrigger({ icon: Icon, label }: MenuTriggerProps) {
   return (

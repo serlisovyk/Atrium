@@ -32,11 +32,3 @@ export const useThemeStore = create<ThemeState>()(
 )
 
 useThemeStore.subscribe((state) => applyTheme(state.theme))
-
-export function useTheme() {
-  return useThemeStore((state) => state.theme)
-}
-
-export function useSetTheme() {
-  return useThemeStore((state) => state.setTheme)
-}

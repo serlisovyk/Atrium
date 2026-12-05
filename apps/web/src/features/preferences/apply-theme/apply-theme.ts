@@ -1,4 +1,4 @@
-import type { Theme } from '@features/preferences/types'
+import type { Theme } from '../types'
 
 export function applyTheme(theme: Theme) {
   if (theme === 'system') {

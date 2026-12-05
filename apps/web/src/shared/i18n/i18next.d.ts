@@ -1,4 +1,4 @@
-import type { uk } from '@shared/i18n/locales'
+import type { uk } from './locales'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
