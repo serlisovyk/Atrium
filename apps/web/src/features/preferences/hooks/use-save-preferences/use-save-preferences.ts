@@ -1,0 +1,15 @@
+import type { UpdateAccountRequest } from '@atrium/shared'
+import { useUpdateAccountMutation } from '@features/account'
+import { useAccessToken } from '@shared/api'
+
+export function useSavePreferences() {
+  const accessToken = useAccessToken()
+
+  const { mutate } = useUpdateAccountMutation()
+
+  return (preferences: Pick<UpdateAccountRequest, 'language' | 'theme'>) => {
+    if (accessToken === null) return
+
+    mutate(preferences)
+  }
+}

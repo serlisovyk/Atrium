@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import type { Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
@@ -56,8 +56,8 @@ describe('NoWorkspacePage', () => {
   test('is in English when the language is English', async () => {
     stubApiWithoutWorkspaces()
 
-    await i18n.changeLanguage('en')
     await renderRoute('/')
+    await act(() => i18n.changeLanguage('en'))
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Create your workspace' }),

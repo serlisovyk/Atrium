@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
+import { renderWithProviders } from '@shared/testing/render-with-providers'
 import { DEFAULT_THEME } from '../constants'
 import { useThemeStore } from '../theme-store'
 import { ThemeMenu } from './theme-menu'
@@ -16,14 +17,14 @@ describe('ThemeMenu', () => {
   })
 
   test('checks the current theme', () => {
-    render(<ThemeMenu />)
+    renderWithProviders(<ThemeMenu />)
 
     expect(getOption('Системна')).toBeChecked()
     expect(getOption('Темна')).not.toBeChecked()
   })
 
   test('choosing Темна sets data-theme dark', () => {
-    render(<ThemeMenu />)
+    renderWithProviders(<ThemeMenu />)
 
     fireEvent.click(getOption('Темна'))
 

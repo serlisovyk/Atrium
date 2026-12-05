@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { useAuthStore } from '@shared/api'
-import { i18n } from '@shared/i18n'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { renderWithRouter } from '@shared/testing/render-with-router'
@@ -34,9 +33,13 @@ describe('UserMenu', () => {
     ).toBeInTheDocument()
   })
 
-  test('says Log out in English', async () => {
-    stubSession()
-    await i18n.changeLanguage('en')
+  test('says Log out in English when the account language is English', async () => {
+    stubFetchHandler(() =>
+      Response.json({
+        ...AUTH_RESPONSE,
+        user: { ...AUTH_RESPONSE.user, language: 'en' },
+      }),
+    )
 
     await renderWithRouter(<UserMenu />)
 

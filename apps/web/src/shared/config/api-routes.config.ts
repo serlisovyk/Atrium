@@ -11,6 +11,8 @@ class ApiRoutes {
 
   readonly ME = `${this.AUTH}/me`
 
+  readonly ACCOUNT = '/account'
+
   readonly WORKSPACES = '/workspaces'
 
   workspace(slug: string) {

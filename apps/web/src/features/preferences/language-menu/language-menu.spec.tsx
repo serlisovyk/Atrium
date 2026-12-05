@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { LANGUAGE_STORAGE_KEY } from '@shared/i18n'
+import { renderWithProviders } from '@shared/testing/render-with-providers'
 import { LanguageMenu } from './language-menu'
 
 describe('LanguageMenu', () => {
@@ -9,7 +10,7 @@ describe('LanguageMenu', () => {
   })
 
   test('choosing English switches the interface and the lang attribute', async () => {
-    render(<LanguageMenu />)
+    renderWithProviders(<LanguageMenu />)
 
     fireEvent.click(
       screen.getByRole('menuitemradio', { name: 'English', hidden: true }),

@@ -5,6 +5,8 @@ class Routes {
 
   readonly REGISTER = '/register'
 
+  readonly ACCOUNT = '/account'
+
   readonly WORKSPACE = '/w/$slug'
 }
 
