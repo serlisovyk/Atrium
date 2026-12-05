@@ -8,6 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import {
   errorResponseSchema,
   WORKSPACE_ROLE,
+  workspaceResponseSchema,
   type WorkspaceRole,
 } from '@atrium/shared'
 import { AppModule } from '@app/module'
@@ -29,6 +30,8 @@ const NAME = 'Our Team'
 
 const WORKSPACE_PATH = `/api/v1/workspaces/${SLUG}`
 
+const TRANSFER_PATH = `${WORKSPACE_PATH}/transfer`
+
 interface StoredWorkspace {
   id: string
   name: string
@@ -42,12 +45,53 @@ interface StoredMembership {
   role: WorkspaceRole
 }
 
+interface MembershipFilter {
+  userId: string
+  workspaceId: string
+  role: WorkspaceRole | { not: WorkspaceRole }
+}
+
+function hasRole(role: WorkspaceRole, filter: MembershipFilter['role']) {
+  return typeof filter === 'string' ? role === filter : role !== filter.not
+}
+
 const workspaces = new Map<string, StoredWorkspace>()
 
 const memberships: StoredMembership[] = []
 
 const fakePrisma = {
+  $transaction: vi.fn(async (run: (transaction: unknown) => Promise<unknown>) => {
+    const snapshot = memberships.map((membership) => ({ ...membership }))
+
+    try {
+      return await run(fakePrisma)
+    } catch (error) {
+      memberships.splice(0, memberships.length, ...snapshot)
+
+      throw error
+    }
+  }),
   membership: {
+    updateMany: vi.fn(
+      ({
+        where,
+        data,
+      }: {
+        where: MembershipFilter
+        data: { role: WorkspaceRole }
+      }) => {
+        const found = memberships.filter(
+          (stored) =>
+            stored.userId === where.userId &&
+            stored.workspaceId === where.workspaceId &&
+            hasRole(stored.role, where.role),
+        )
+
+        for (const membership of found) membership.role = data.role
+
+        return Promise.resolve({ count: found.length })
+      },
+    ),
     findFirst: vi.fn(
       ({ where }: { where: { userId: string; workspace: { slug: string } } }) => {
         const membership = memberships.find(
@@ -82,6 +126,14 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 let teamId: string
+
+function rolesOf() {
+  return Object.fromEntries(memberships.map(({ userId, role }) => [userId, role]))
+}
+
+function countOwners() {
+  return memberships.filter(({ role }) => role === OWNER).length
+}
 
 function createUser() {
   return { id: randomUUID() }
@@ -228,6 +280,155 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
     const response = await request(server)
       .delete(WORKSPACE_PATH)
       .send({ name: NAME })
+
+    expect(response.status).toBe(401)
+  })
+})
+
+describe('POST /api/v1/workspaces/:slug/transfer', () => {
+  test.each([ADMIN, MEMBER, GUEST])(
+    'makes a %s the owner and the former owner an admin',
+    async (role) => {
+      const team = seedTeam()
+
+      const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
+        userId: team[role].id,
+      })
+
+      const { workspace } = workspaceResponseSchema.parse(response.body)
+
+      expect(response.status).toBe(200)
+      expect(workspace).toMatchObject({ id: teamId, slug: SLUG, role: ADMIN })
+      expect(rolesOf()[team[role].id]).toBe(OWNER)
+      expect(rolesOf()[team[OWNER].id]).toBe(ADMIN)
+      expect(countOwners()).toBe(1)
+    },
+  )
+
+  test.each([ADMIN, MEMBER, GUEST])('answers 403 to a %s', async (role) => {
+    const team = seedTeam()
+
+    const response = await send('post', team[role].id, TRANSFER_PATH, {
+      userId: team[role].id === team[MEMBER].id ? team[GUEST].id : team[MEMBER].id,
+    })
+
+    expect(response.status).toBe(403)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(rolesOf()[team[OWNER].id]).toBe(OWNER)
+  })
+
+  test('answers 404 when the user is not a member and changes nothing', async () => {
+    const team = seedTeam()
+    const stranger = createUser()
+
+    const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
+      userId: stranger.id,
+    })
+
+    expect(response.status).toBe(404)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(rolesOf()[team[OWNER].id]).toBe(OWNER)
+    expect(countOwners()).toBe(1)
+  })
+
+  test('answers 404 for a member of another workspace', async () => {
+    const team = seedTeam()
+    const other = createUser()
+    const otherId = randomUUID()
+    memberships.push({ userId: other.id, workspaceId: otherId, role: MEMBER })
+
+    const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
+      userId: other.id,
+    })
+
+    expect(response.status).toBe(404)
+    expect(rolesOf()[other.id]).toBe(MEMBER)
+    expect(countOwners()).toBe(1)
+  })
+
+  test('rolls back the promotion when the caller is no longer the owner', async () => {
+    const team = seedTeam()
+    const [ownership] = memberships
+    fakePrisma.membership.updateMany.mockImplementationOnce(({ data }) => {
+      if (ownership) ownership.role = ADMIN
+
+      const target = memberships.find(({ userId }) => userId === team[MEMBER].id)
+
+      if (target) target.role = data.role
+
+      return Promise.resolve({ count: 1 })
+    })
+
+    const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
+      userId: team[MEMBER].id,
+    })
+
+    expect(response.status).toBe(403)
+    expect(rolesOf()[team[MEMBER].id]).toBe(MEMBER)
+  })
+
+  test.each([
+    ['the id of the caller', (ownerId: string) => ({ userId: ownerId })],
+    ['a malformed id', () => ({ userId: 'me' })],
+    ['no id', () => ({})],
+  ])('answers 400 to %s and changes nothing', async (_label, toBody) => {
+    const team = seedTeam()
+
+    const response = await send(
+      'post',
+      team[OWNER].id,
+      TRANSFER_PATH,
+      toBody(team[OWNER].id),
+    )
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'VALIDATION_FAILED',
+    )
+    expect(countOwners()).toBe(1)
+    expect(rolesOf()[team[OWNER].id]).toBe(OWNER)
+  })
+
+  test('answers 404 to a non-member, as to a missing workspace', async () => {
+    const team = seedTeam()
+    const stranger = createUser()
+
+    const foreign = await send('post', stranger.id, TRANSFER_PATH, {
+      userId: team[MEMBER].id,
+    })
+    const missing = await send(
+      'post',
+      stranger.id,
+      '/api/v1/workspaces/nothing/transfer',
+      {
+        userId: team[MEMBER].id,
+      },
+    )
+
+    expect(foreign.status).toBe(404)
+    expect(foreign.body).toEqual(missing.body)
+    expect(countOwners()).toBe(1)
+  })
+
+  test('lets the former owner do nothing more than an admin', async () => {
+    const team = seedTeam()
+
+    await send('post', team[OWNER].id, TRANSFER_PATH, { userId: team[MEMBER].id })
+
+    const again = await send('post', team[OWNER].id, TRANSFER_PATH, {
+      userId: team[OWNER].id,
+    })
+    const deletion = await send('delete', team[OWNER].id, WORKSPACE_PATH, {
+      name: NAME,
+    })
+
+    expect([again.status, deletion.status]).toEqual([403, 403])
+  })
+
+  test('answers 401 without a token', async () => {
+    const response = await request(server)
+      .post(TRANSFER_PATH)
+      .send({ userId: randomUUID() })
 
     expect(response.status).toBe(401)
   })

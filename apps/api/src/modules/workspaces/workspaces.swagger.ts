@@ -133,6 +133,41 @@ export function WorkspacesDeleteDocs() {
   )
 }
 
+export function WorkspacesTransferDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiOperation({
+      summary: 'Transfer a workspace to another member',
+      description:
+        'Only the owner. The member named in the body becomes the owner and the caller becomes an admin, in one transaction: a workspace always has exactly one owner.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The workspace with the new role of the caller: `admin`.',
+      type: WorkspaceResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'The user id is missing, not a uuid or the id of the caller; `details` maps `userId` to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a member, but not the owner.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description:
+        'There is no such workspace, the caller is not a member of it, or the user is not a member of this workspace.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
 export function WorkspacesUpdateDocs() {
   return applyDecorators(
     ApiBearerAuth(),

@@ -9,8 +9,6 @@ export const MANAGEABLE_ROLES: Record<WorkspaceRole, readonly WorkspaceRole[]> =
   [GUEST]: [],
 }
 
-export const MEMBER_NOT_FOUND_MESSAGE = 'Member not found'
-
 export const OWNER_CANNOT_LEAVE_MESSAGE = 'The owner cannot leave the workspace'
 
 export const MEMBER_SELECT = {

@@ -13,11 +13,11 @@ import {
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import {
+  MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
 } from '@modules/workspaces'
 import {
-  MEMBER_NOT_FOUND_MESSAGE,
   MEMBER_ORDER,
   MEMBER_SELECT,
   OWNER_CANNOT_LEAVE_MESSAGE,

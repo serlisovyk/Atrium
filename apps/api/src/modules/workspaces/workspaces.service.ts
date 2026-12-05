@@ -1,9 +1,16 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import {
   FIELD_ERROR_CODE,
   WORKSPACE_ROLE,
   type CreateWorkspaceRequest,
   type DeleteWorkspaceRequest,
+  type TransferWorkspaceRequest,
   type UpdateWorkspaceRequest,
   type Workspace,
   type WorkspacesResponse,
@@ -13,7 +20,10 @@ import { UsersService } from '@modules/users'
 import {
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,
+  MEMBER_NOT_FOUND_MESSAGE,
+  OWNER_TRANSFER_TO_SELF_MESSAGE,
   SLUG_TAKEN_MESSAGE,
+  WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
   WORKSPACE_SELECT,
 } from './workspaces.constants'
@@ -103,6 +113,43 @@ export class WorkspacesService {
     }
 
     await this.prisma.workspace.delete({ where: { id: workspace.id } })
+  }
+
+  async transfer(
+    userId: string,
+    { workspace }: WorkspaceContext,
+    { userId: newOwnerId }: TransferWorkspaceRequest,
+  ): Promise<Workspace> {
+    if (newOwnerId === userId) {
+      throw new BadRequestException({
+        message: OWNER_TRANSFER_TO_SELF_MESSAGE,
+        details: { userId: FIELD_ERROR_CODE.INVALID },
+      })
+    }
+
+    await this.prisma.$transaction(async (transaction) => {
+      const promoted = await transaction.membership.updateMany({
+        where: {
+          userId: newOwnerId,
+          workspaceId: workspace.id,
+          role: { not: WORKSPACE_ROLE.OWNER },
+        },
+        data: { role: WORKSPACE_ROLE.OWNER },
+      })
+
+      if (promoted.count === 0) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+
+      const demoted = await transaction.membership.updateMany({
+        where: { userId, workspaceId: workspace.id, role: WORKSPACE_ROLE.OWNER },
+        data: { role: WORKSPACE_ROLE.ADMIN },
+      })
+
+      if (demoted.count === 0) {
+        throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
+      }
+    })
+
+    return toWorkspace(workspace, WORKSPACE_ROLE.ADMIN)
   }
 
   private async createFromName(userId: string, name: string): Promise<Workspace> {

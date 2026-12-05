@@ -7,13 +7,14 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   authResponseSchema,
   WORKSPACE_ROLE,
+  workspaceResponseSchema,
   type WorkspaceRole,
 } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
 import { setupApp } from '@shared/setup'
 
-const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 const REGISTER_PATH = '/api/v1/auth/register'
 
@@ -90,6 +91,23 @@ function deleteAs({ token }: Session, team: Team, name: string) {
     .delete(teamPath(team))
     .set('Authorization', `Bearer ${token}`)
     .send({ name })
+}
+
+function transferAs({ token }: Session, team: Team, userId: string) {
+  return request(server)
+    .post(`${teamPath(team)}/transfer`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ userId })
+}
+
+function leaveAs({ token }: Session, team: Team) {
+  return request(server)
+    .delete(`${teamPath(team)}/members/me`)
+    .set('Authorization', `Bearer ${token}`)
+}
+
+function countOwners(team: Team) {
+  return prisma.membership.count({ where: { workspaceId: team.id, role: OWNER } })
 }
 
 function openAs({ token }: Session, team: Team) {
@@ -205,5 +223,90 @@ describe('delete a workspace on PostgreSQL', () => {
     expect(response.status).toBe(404)
     expect(workspace).not.toBeNull()
     expect(await roleOf(team, team.owner)).toBe(OWNER)
+  })
+})
+
+describe('transfer a workspace on PostgreSQL', () => {
+  test('makes the target the only owner and the former owner an admin', async () => {
+    const team = await createTeam()
+    const member = await addMember(team, MEMBER)
+
+    const response = await transferAs(team.owner, team, member.id)
+
+    const { workspace } = workspaceResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(200)
+    expect(workspace.role).toBe(ADMIN)
+    expect(await roleOf(team, member)).toBe(OWNER)
+    expect(await roleOf(team, team.owner)).toBe(ADMIN)
+    expect(await countOwners(team)).toBe(1)
+  })
+
+  test('lets the new owner act as the owner and the former owner leave', async () => {
+    const team = await createTeam()
+    const guest = await addMember(team, GUEST)
+
+    await transferAs(team.owner, team, guest.id)
+
+    const again = await transferAs(team.owner, team, team.owner.id)
+    const left = await leaveAs(team.owner, team)
+    const ownerOpen = await openAs(guest, team)
+
+    expect(again.status).toBe(403)
+    expect(left.status).toBe(204)
+    expect(ownerOpen.body.workspace.role).toBe(OWNER)
+    expect(await countOwners(team)).toBe(1)
+  })
+
+  test('answers 404 for a user who is not a member and changes nothing', async () => {
+    const team = await createTeam()
+    const stranger = await registerUser()
+    const otherTeam = await createTeam()
+
+    const nobody = await transferAs(team.owner, team, stranger.id)
+    const foreign = await transferAs(team.owner, team, otherTeam.owner.id)
+
+    expect([nobody.status, foreign.status]).toEqual([404, 404])
+    expect(await roleOf(team, team.owner)).toBe(OWNER)
+    expect(await roleOf(otherTeam, otherTeam.owner)).toBe(OWNER)
+    expect(await countOwners(team)).toBe(1)
+  })
+
+  test('answers 400 for the owner themselves and 403 for an admin', async () => {
+    const team = await createTeam()
+    const admin = await addMember(team, ADMIN)
+
+    const toSelf = await transferAs(team.owner, team, team.owner.id)
+    const asAdmin = await transferAs(admin, team, admin.id)
+
+    expect([toSelf.status, asAdmin.status]).toEqual([400, 403])
+    expect(await countOwners(team)).toBe(1)
+    expect(await roleOf(team, admin)).toBe(ADMIN)
+  })
+
+  test('answers a user outside the workspace 404 and changes nothing', async () => {
+    const team = await createTeam()
+    const member = await addMember(team, MEMBER)
+    const stranger = await registerUser()
+
+    const response = await transferAs(stranger, team, member.id)
+
+    expect(response.status).toBe(404)
+    expect(await roleOf(team, member)).toBe(MEMBER)
+    expect(await roleOf(team, team.owner)).toBe(OWNER)
+  })
+
+  test('leaves exactly one owner when two transfers race', async () => {
+    const team = await createTeam()
+    const first = await addMember(team, ADMIN)
+    const second = await addMember(team, MEMBER)
+
+    const responses = await Promise.all([
+      transferAs(team.owner, team, first.id),
+      transferAs(team.owner, team, second.id),
+    ])
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([200, 403])
+    expect(await countOwners(team)).toBe(1)
   })
 })

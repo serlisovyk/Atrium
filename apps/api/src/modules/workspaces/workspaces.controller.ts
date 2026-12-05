@@ -15,6 +15,7 @@ import { WorkspaceMember } from './workspace-member.decorator'
 import {
   CreateWorkspaceRequestDto,
   DeleteWorkspaceRequestDto,
+  TransferWorkspaceRequestDto,
   UpdateWorkspaceRequestDto,
 } from './workspaces.dto'
 import { WORKSPACE_EDITOR_ROLES } from './workspaces.constants'
@@ -25,6 +26,7 @@ import {
   WorkspacesGetDocs,
   WorkspacesListDocs,
   WorkspacesTagDocs,
+  WorkspacesTransferDocs,
   WorkspacesUpdateDocs,
 } from './workspaces.swagger'
 import type { WorkspaceContext } from './workspaces.types'
@@ -72,6 +74,20 @@ export class WorkspacesController {
     @Body() body: DeleteWorkspaceRequestDto,
   ) {
     await this.workspacesService.delete(context, body)
+  }
+
+  @WorkspacesTransferDocs()
+  @WorkspaceMember(WORKSPACE_ROLE.OWNER)
+  @HttpCode(HttpStatus.OK)
+  @Post(':slug/transfer')
+  async transfer(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Body() body: TransferWorkspaceRequestDto,
+  ) {
+    const workspace = await this.workspacesService.transfer(user.id, context, body)
+
+    return { workspace }
   }
 
   @WorkspacesUpdateDocs()
