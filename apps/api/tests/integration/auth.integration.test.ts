@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { authResponseSchema } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
 import { setupApp } from '@shared/setup'
@@ -25,6 +26,16 @@ const REFRESH_COOKIE_NAME = 'atrium_refresh'
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 
 const CLOCK_TOLERANCE_MS = 60_000
+
+const WITHIN_REUSE_WINDOW_MS = 9_000
+
+const BEYOND_REUSE_WINDOW_MS = 11_000
+
+const UNKNOWN_TOKEN_LENGTH = 43
+
+const REFRESH_PATH = '/api/v1/auth/refresh'
+
+const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
 
 let app: INestApplication
 let prisma: PrismaService
@@ -54,6 +65,12 @@ function readRefreshToken(response: request.Response) {
   if (!token) throw new Error('The response sets no refresh cookie')
 
   return token
+}
+
+function refreshWith(token?: string) {
+  const call = request(server).post(REFRESH_PATH)
+
+  return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
 }
 
 function hashToken(token: string) {
@@ -234,5 +251,165 @@ describe('refresh sessions of login and registration on PostgreSQL', () => {
     })
 
     expect(count).toBe(0)
+  })
+})
+
+describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
+  async function startSession() {
+    const email = uniqueEmail()
+
+    const response = await register(email)
+
+    return {
+      email,
+      userId: authResponseSchema.parse(response.body).user.id,
+      token: readRefreshToken(response),
+    }
+  }
+
+  function rowsOf(userId: string) {
+    return prisma.refreshToken.findMany({ where: { userId } })
+  }
+
+  function rotateBack(userId: string, milliseconds: number) {
+    return prisma.refreshToken.updateMany({
+      where: { userId, rotatedAt: { not: null } },
+      data: { rotatedAt: new Date(Date.now() - milliseconds) },
+    })
+  }
+
+  test('rotates the token: marks it and stores a successor of the same session', async () => {
+    const { userId, token } = await startSession()
+
+    const response = await refreshWith(token)
+
+    const rows = await rowsOf(userId)
+    const previous = rows.find((row) => row.tokenHash === hashToken(token))
+    const successor = rows.find(
+      (row) => row.tokenHash === hashToken(readRefreshToken(response)),
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.body.user.id).toBe(userId)
+    expect(previous?.rotatedAt).toBeInstanceOf(Date)
+    expect(successor?.rotatedAt).toBeNull()
+    expect(successor?.sessionId).toBe(previous?.sessionId)
+  })
+
+  test('answers the new access token that /me accepts', async () => {
+    const { userId, token } = await startSession()
+
+    const response = await refreshWith(token)
+
+    const me = await request(server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${response.body.accessToken}`)
+
+    expect(me.status).toBe(200)
+    expect(me.body.user.id).toBe(userId)
+  })
+
+  test('issues another successor for a replay within 10 seconds and keeps the session', async () => {
+    const { userId, token } = await startSession()
+    const first = await refreshWith(token)
+    await rotateBack(userId, WITHIN_REUSE_WINDOW_MS)
+
+    const replay = await refreshWith(token)
+
+    const withFirst = await refreshWith(readRefreshToken(first))
+    const rows = await rowsOf(userId)
+
+    expect(replay.status).toBe(200)
+    expect(readRefreshToken(replay)).not.toBe(readRefreshToken(first))
+    expect(withFirst.status).toBe(200)
+    expect(new Set(rows.map(({ sessionId }) => sessionId)).size).toBe(1)
+  })
+
+  test('deletes every session of the user for a replay after 10 seconds', async () => {
+    const { email, userId, token } = await startSession()
+    const otherDevice = await logIn(email)
+    const first = await refreshWith(token)
+    await rotateBack(userId, BEYOND_REUSE_WINDOW_MS)
+
+    const replay = await refreshWith(token)
+
+    const withSuccessor = await refreshWith(readRefreshToken(first))
+    const withOtherDevice = await refreshWith(readRefreshToken(otherDevice))
+
+    expect(replay.status).toBe(401)
+    expect(replay.body.error.code).toBe('UNAUTHORIZED')
+    expect(await rowsOf(userId)).toHaveLength(0)
+    expect(withSuccessor.status).toBe(401)
+    expect(withOtherDevice.status).toBe(401)
+  })
+
+  test('leaves the sessions of other users alone when a token is replayed', async () => {
+    const thief = await startSession()
+    const other = await startSession()
+    await refreshWith(thief.token)
+    await rotateBack(thief.userId, BEYOND_REUSE_WINDOW_MS)
+
+    await refreshWith(thief.token)
+
+    expect(await rowsOf(thief.userId)).toHaveLength(0)
+    expect(await rowsOf(other.userId)).toHaveLength(1)
+  })
+
+  test('answers 401 for an expired token and clears the cookie', async () => {
+    const { userId, token } = await startSession()
+    await prisma.refreshToken.updateMany({
+      where: { userId },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    })
+
+    const response = await refreshWith(token)
+
+    const [cookie] = response.get('Set-Cookie') ?? []
+    const [row] = await rowsOf(userId)
+
+    expect(response.status).toBe(401)
+    expect(cookie).toMatch(CLEARED_COOKIE_PATTERN)
+    expect(row?.rotatedAt).toBeNull()
+  })
+
+  test.each([
+    ['no cookie', undefined],
+    ['a garbage token', 'garbage'],
+    ['an unknown token', 'A'.repeat(UNKNOWN_TOKEN_LENGTH)],
+  ])('answers 401 with %s', async (_label, token) => {
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('answers 401 to the token of a deleted user', async () => {
+    const { email, token } = await startSession()
+    await prisma.user.delete({ where: { email } })
+
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(401)
+  })
+
+  test('keeps both sessions logged in when two tabs refresh at the same moment', async () => {
+    const { userId, token } = await startSession()
+
+    const [first, second] = await Promise.all([
+      refreshWith(token),
+      refreshWith(token),
+    ])
+
+    const rows = await rowsOf(userId)
+    const withFirst = await refreshWith(readRefreshToken(first))
+    const withSecond = await refreshWith(readRefreshToken(second))
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect(readRefreshToken(first)).not.toBe(readRefreshToken(second))
+    expect(withFirst.status).toBe(200)
+    expect(withSecond.status).toBe(200)
+    expect(rows).toHaveLength(3)
+    expect(new Set(rows.map(({ sessionId }) => sessionId)).size).toBe(1)
   })
 })

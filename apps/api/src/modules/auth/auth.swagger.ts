@@ -65,6 +65,27 @@ export function AuthLoginDocs() {
   )
 }
 
+export function AuthRefreshDocs() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Refresh the session',
+      description:
+        'A public endpoint that rotates the refresh token of the `atrium_refresh` cookie and answers a new access token and a new cookie. A rotated token replayed within 10 seconds gets another successor; after that every session of the user is closed.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description:
+        'A new access token, the public fields of the user and a new cookie.',
+      type: AuthResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description:
+        'The cookie is missing, unknown, expired or replayed; the cookie is cleared.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
 export function AuthMeDocs() {
   return applyDecorators(
     ApiBearerAuth(),

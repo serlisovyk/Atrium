@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { UnauthorizedException } from '@nestjs/common'
 import {
+  REFRESH_REUSE_WINDOW_MS,
   REFRESH_TOKEN_BYTES,
   TOKEN_ENCODING,
   TOKEN_HASH_ALGORITHM,
@@ -23,4 +24,8 @@ export function hashRefreshToken(refreshToken: string): string {
   return createHash(TOKEN_HASH_ALGORITHM)
     .update(refreshToken)
     .digest(TOKEN_HASH_ENCODING)
+}
+
+export function isOutsideReuseWindow(rotatedAt: Date, now: Date): boolean {
+  return now.getTime() - rotatedAt.getTime() > REFRESH_REUSE_WINDOW_MS
 }

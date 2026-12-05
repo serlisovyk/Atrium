@@ -16,3 +16,8 @@ export interface NewUser extends Pick<User, 'email' | 'name'> {
 export interface AuthResult extends AuthResponse {
   refreshToken: string
 }
+
+export interface RotatedSession {
+  userId: string
+  refreshToken: string
+}

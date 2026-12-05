@@ -5,18 +5,25 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import type { Response } from 'express'
+import type { Request, Response } from 'express'
 import type { AuthResponse } from '@atrium/shared'
 import { getEnv, type AppEnv } from '@common/config'
-import { setRefreshCookie } from './auth.cookie'
+import {
+  clearRefreshCookie,
+  readRefreshToken,
+  setRefreshCookie,
+} from './auth.cookie'
 import { LoginRequestDto, RegisterRequestDto } from './auth.dto'
 import { AuthService } from './auth.service'
 import {
   AuthLoginDocs,
   AuthMeDocs,
+  AuthRefreshDocs,
   AuthRegisterDocs,
   AuthTagDocs,
 } from './auth.swagger'
@@ -59,6 +66,27 @@ export class AuthController {
     const result = await this.authService.login(body)
 
     return this.startSession(response, result)
+  }
+
+  @AuthRefreshDocs()
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @Post('refresh')
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    try {
+      const result = await this.authService.refresh(readRefreshToken(request))
+
+      return this.startSession(response, result)
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        clearRefreshCookie(response, this.isCookieSecure)
+      }
+
+      throw error
+    }
   }
 
   @AuthMeDocs()

@@ -20,11 +20,15 @@ export const REFRESH_COOKIE_PATH = `/${API_PREFIX}/auth`
 
 export const REFRESH_TOKEN_BYTES = 32
 
+export const REFRESH_TOKEN_MAX_LENGTH = 128
+
 export const REFRESH_TOKEN_TTL_DAYS = 30
 
 export const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 export const REFRESH_TOKEN_TTL_MS = REFRESH_TOKEN_TTL_DAYS * MS_PER_DAY
+
+export const REFRESH_REUSE_WINDOW_MS = 10_000
 
 export const TOKEN_HASH_ALGORITHM = 'sha256'
 

@@ -56,6 +56,23 @@ export class AuthService {
     return this.openSession({ id, email, name })
   }
 
+  async refresh(refreshToken: string | undefined): Promise<AuthResult> {
+    if (!refreshToken) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    const session = await this.sessionService.rotate(refreshToken)
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: session.userId },
+      select: PUBLIC_USER_SELECT,
+    })
+
+    if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    const accessToken = await this.jwtService.signAsync({ sub: user.id })
+
+    return { accessToken, refreshToken: session.refreshToken, user }
+  }
+
   async me({ id }: AuthUser): Promise<MeResponse> {
     const user = await this.prisma.user.findUnique({
       where: { id },

@@ -4,6 +4,7 @@ import {
   generateRefreshToken,
   getCurrentUser,
   hashRefreshToken,
+  isOutsideReuseWindow,
 } from '@modules/auth/auth.utils'
 
 const BASE64URL_TOKEN_OF_32_BYTES = /^[A-Za-z0-9_-]{43}$/
@@ -49,5 +50,21 @@ describe('hashRefreshToken', () => {
     expect(hashRefreshToken(token)).not.toBe(
       hashRefreshToken(generateRefreshToken()),
     )
+  })
+})
+
+describe('isOutsideReuseWindow', () => {
+  const now = new Date('2026-12-05T12:00:00.000Z')
+
+  test.each([
+    [0, false],
+    [9_999, false],
+    [10_000, false],
+    [10_001, true],
+    [60_000, true],
+  ])('a token rotated %i ms ago is outside the window: %s', (age, isOutside) => {
+    const rotatedAt = new Date(now.getTime() - age)
+
+    expect(isOutsideReuseWindow(rotatedAt, now)).toBe(isOutside)
   })
 })

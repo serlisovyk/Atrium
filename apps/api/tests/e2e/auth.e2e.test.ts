@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
@@ -33,6 +33,8 @@ const LOGIN_PATH = '/api/v1/auth/login'
 
 const ME_PATH = '/api/v1/auth/me'
 
+const REFRESH_PATH = '/api/v1/auth/refresh'
+
 const ACCESS_TOKEN_LIFETIME_SECONDS = 900
 
 const REFRESH_COOKIE_NAME = 'atrium_refresh'
@@ -40,6 +42,16 @@ const REFRESH_COOKIE_NAME = 'atrium_refresh'
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 
 const CLOCK_TOLERANCE_MS = 60_000
+
+const BEYOND_REUSE_WINDOW_MS = 11_000
+
+const WITHIN_REUSE_WINDOW_MS = 9_000
+
+const SECOND_USER_EMAIL = 'grace@example.com'
+
+const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
+
+const REFRESH_TOKEN_BYTES = 32
 
 const REQUEST = {
   email: 'ada@example.com',
@@ -68,8 +80,46 @@ const storedUsers = new Map<string, StoredUser>()
 
 const storedRefreshTokens = new Map<string, StoredRefreshToken>()
 
-const fakePrisma = {
+const fakeClient = {
   refreshToken: {
+    findUnique: vi.fn(({ where }: { where: { tokenHash: string } }) =>
+      Promise.resolve(storedRefreshTokens.get(where.tokenHash) ?? null),
+    ),
+    updateMany: vi.fn(
+      ({
+        where,
+        data,
+      }: {
+        where: { tokenHash: string; rotatedAt: null }
+        data: { rotatedAt: Date }
+      }) => {
+        const row = storedRefreshTokens.get(where.tokenHash)
+
+        if (row?.rotatedAt !== null) return Promise.resolve({ count: 0 })
+
+        row.rotatedAt = data.rotatedAt
+
+        return Promise.resolve({ count: 1 })
+      },
+    ),
+    deleteMany: vi.fn(
+      ({ where }: { where: { userId: string; sessionId?: string } }) => {
+        let count = 0
+
+        for (const [tokenHash, row] of storedRefreshTokens) {
+          const isOwned = row.userId === where.userId
+
+          const isInSession = !where.sessionId || row.sessionId === where.sessionId
+
+          if (!isOwned || !isInSession) continue
+
+          storedRefreshTokens.delete(tokenHash)
+          count += 1
+        }
+
+        return Promise.resolve({ count })
+      },
+    ),
     create: vi.fn(
       ({
         data,
@@ -118,6 +168,13 @@ const fakePrisma = {
       return Promise.resolve(user ?? null)
     }),
   },
+}
+
+const fakePrisma = {
+  ...fakeClient,
+  $transaction: vi.fn(<T>(run: (client: typeof fakeClient) => Promise<T>) =>
+    run(fakeClient),
+  ),
 }
 
 let app: INestApplication
@@ -172,6 +229,22 @@ function readRefreshToken(response: request.Response) {
   if (!token) throw new Error('The response sets no refresh cookie')
 
   return token
+}
+
+function refreshWith(token?: string) {
+  const call = request(server).post(REFRESH_PATH)
+
+  return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
+}
+
+function setRotatedAgo(token: string, milliseconds: number) {
+  const row = storedRefreshTokens.get(hashToken(token))
+
+  if (row) row.rotatedAt = new Date(Date.now() - milliseconds)
+}
+
+function generateToken() {
+  return randomBytes(REFRESH_TOKEN_BYTES).toString('base64url')
 }
 
 function hashToken(token: string) {
@@ -526,6 +599,209 @@ describe('the refresh cookie of registration and login', () => {
   })
 })
 
+describe('POST /api/v1/auth/refresh', () => {
+  async function startSession() {
+    const response = await registerUser()
+
+    return readRefreshToken(response)
+  }
+
+  function allTokens() {
+    return [...storedRefreshTokens.values()]
+  }
+
+  function countSessions() {
+    return new Set(allTokens().map(({ sessionId }) => sessionId)).size
+  }
+
+  test('answers 200 with a new access token, the user and a new cookie', async () => {
+    const token = await startSession()
+
+    const response = await refreshWith(token)
+
+    const { accessToken, user } = authResponseSchema.parse(response.body)
+    const cookie = findRefreshCookie(response)
+    const me = await request(server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.status).toBe(200)
+    expect(user).toMatchObject({ email: REQUEST.email, name: REQUEST.name })
+    expect(Object.keys(response.body).sort()).toEqual(['accessToken', 'user'])
+    expect(readRefreshToken(response)).not.toBe(token)
+    expect(cookie).toContain('HttpOnly')
+    expect(cookie).toContain('SameSite=Strict')
+    expect(cookie).toContain('Path=/api/v1/auth')
+    expect(cookie).toContain('Max-Age=2592000')
+    expect(me.status).toBe(200)
+    expect(me.body.user).toEqual(user)
+  })
+
+  test('rotates the token: marks it and issues a successor in the same session', async () => {
+    const token = await startSession()
+
+    const response = await refreshWith(token)
+
+    const successorToken = readRefreshToken(response)
+    const previous = storedRefreshTokens.get(hashToken(token))
+    const successor = storedRefreshTokens.get(hashToken(successorToken))
+    const expiresIn = (successor?.expiresAt.getTime() ?? 0) - Date.now()
+
+    expect(previous?.rotatedAt).toBeInstanceOf(Date)
+    expect(successor?.rotatedAt).toBeNull()
+    expect(successor?.sessionId).toBe(previous?.sessionId)
+    expect(successor?.userId).toBe(previous?.userId)
+    expect(Math.abs(expiresIn - REFRESH_TOKEN_LIFETIME_MS)).toBeLessThan(
+      CLOCK_TOLERANCE_MS,
+    )
+    expect(response.text).not.toContain(successorToken)
+  })
+
+  test('keeps rotating along the chain', async () => {
+    const token = await startSession()
+
+    const second = await refreshWith(token)
+    const third = await refreshWith(readRefreshToken(second))
+
+    expect(third.status).toBe(200)
+    expect(allTokens()).toHaveLength(3)
+    expect(countSessions()).toBe(1)
+  })
+
+  test('issues another successor for a replay within 10 seconds and keeps the session', async () => {
+    const token = await startSession()
+    const first = await refreshWith(token)
+    setRotatedAgo(token, WITHIN_REUSE_WINDOW_MS)
+
+    const replay = await refreshWith(token)
+
+    const afterReplay = await refreshWith(readRefreshToken(first))
+
+    expect(replay.status).toBe(200)
+    expect(authResponseSchema.safeParse(replay.body).success).toBe(true)
+    expect(readRefreshToken(replay)).not.toBe(readRefreshToken(first))
+    expect(allTokens()).toHaveLength(4)
+    expect(countSessions()).toBe(1)
+    expect(afterReplay.status).toBe(200)
+  })
+
+  test('keeps both successors of a replay valid', async () => {
+    const token = await startSession()
+    const first = await refreshWith(token)
+    const replay = await refreshWith(token)
+
+    const withFirst = await refreshWith(readRefreshToken(first))
+    const withReplay = await refreshWith(readRefreshToken(replay))
+
+    expect(withFirst.status).toBe(200)
+    expect(withReplay.status).toBe(200)
+  })
+
+  test('answers 401 for a replay after 10 seconds and deletes every session of the user', async () => {
+    const token = await startSession()
+    await logInUser()
+    const first = await refreshWith(token)
+    setRotatedAgo(token, BEYOND_REUSE_WINDOW_MS)
+
+    const replay = await refreshWith(token)
+
+    const withSuccessor = await refreshWith(readRefreshToken(first))
+
+    expect(replay.status).toBe(401)
+    expect(replay.body.error.code).toBe('UNAUTHORIZED')
+    expect(allTokens()).toHaveLength(0)
+    expect(withSuccessor.status).toBe(401)
+  })
+
+  test('leaves the sessions of other users alone when a token is replayed', async () => {
+    const token = await startSession()
+    const other = await request(server)
+      .post(REGISTER_PATH)
+      .send({ ...REQUEST, email: SECOND_USER_EMAIL })
+    await refreshWith(token)
+    setRotatedAgo(token, BEYOND_REUSE_WINDOW_MS)
+
+    await refreshWith(token)
+
+    const rows = allTokens()
+
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.userId).toBe(other.body.user.id)
+  })
+
+  test('clears the cookie when it answers 401', async () => {
+    const response = await refreshWith('garbage')
+
+    const cookie = findRefreshCookie(response)
+
+    expect(cookie).toMatch(CLEARED_COOKIE_PATTERN)
+    expect(cookie).toContain('Path=/api/v1/auth')
+    expect(cookie).toContain('Expires=Thu, 01 Jan 1970')
+  })
+
+  test('answers 401 for an expired token and does not rotate it', async () => {
+    const token = await startSession()
+    const row = storedRefreshTokens.get(hashToken(token))
+    if (row) row.expiresAt = new Date(Date.now() - 1000)
+
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(401)
+    expect(findRefreshCookie(response)).toMatch(CLEARED_COOKIE_PATTERN)
+    expect(storedRefreshTokens.get(hashToken(token))?.rotatedAt).toBeNull()
+  })
+
+  test('answers the same 401 for no cookie, a bad token, an unknown token and a replay', async () => {
+    const token = await startSession()
+    await refreshWith(token)
+    setRotatedAgo(token, BEYOND_REUSE_WINDOW_MS)
+
+    const answers = [
+      await refreshWith(),
+      await refreshWith('garbage'),
+      await refreshWith('x'.repeat(1000)),
+      await refreshWith(generateToken()),
+      await refreshWith(token),
+    ]
+
+    for (const response of answers) {
+      expect(response.status).toBe(401)
+      expect(response.body).toEqual({
+        error: { code: 'UNAUTHORIZED', message: 'Authentication is required' },
+      })
+      expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
+      expect(findRefreshCookie(response)).toMatch(CLEARED_COOKIE_PATTERN)
+    }
+  })
+
+  test('signs no access token for a refresh that fails', async () => {
+    const signAsync = vi.spyOn(jwtService, 'signAsync')
+
+    await refreshWith('garbage')
+
+    expect(signAsync).not.toHaveBeenCalled()
+    signAsync.mockRestore()
+  })
+
+  test('answers 401 when the user of a token no longer exists', async () => {
+    const token = await startSession()
+    storedUsers.clear()
+
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('does not take an access token for a refresh token', async () => {
+    const { body } = await registerUser()
+
+    const response = await refreshWith(body.accessToken)
+
+    expect(response.status).toBe(401)
+  })
+})
+
 describe('GET /api/v1/auth/me', () => {
   async function logIn() {
     await request(server).post(REGISTER_PATH).send(REQUEST)
@@ -669,6 +945,17 @@ describe('GET /api/v1/auth/me', () => {
 })
 
 describe('the OpenAPI document', () => {
+  test('describes the answers of the refresh, which needs no body and no bearer token', async () => {
+    const response = await request(server).get('/openapi.json')
+
+    const { responses, requestBody, security } =
+      response.body.paths[REFRESH_PATH].post
+
+    expect(Object.keys(responses)).toEqual(['200', '401'])
+    expect(requestBody).toBeUndefined()
+    expect(security).toBeUndefined()
+  })
+
   test('describes the answers of the current user and its bearer scheme', async () => {
     const response = await request(server).get('/openapi.json')
 
