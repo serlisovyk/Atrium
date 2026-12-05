@@ -19,6 +19,15 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - `interface` for object shapes such as props (ESLint enforces `consistent-type-definitions`); `type`
   for unions, mapped and inferred types. `interface` is also how declaration merging is done
   (i18next resources, the router `Register`).
+- **Props live in the shared `types/`** of the feature or package: `types/<unit>.types.ts` and
+  `types/index.ts`; a component file holds no `interface`. A union of literals is its own `type` there
+  (`type ButtonVariant = 'primary' | 'secondary' | 'ghost'`). Props that are only `children` use
+  `PropsWithChildren` and need no interface.
+- **Module augmentation lives in a `.d.ts`** next to what it augments, never named
+  after a sibling `.ts` file, which TypeScript would take it for the output of: `register.d.ts`,
+  `i18next.d.ts`.
+- **Stored data is validated by zod.** A value read from `localStorage` passes a zod schema; an unknown
+  value falls back to the default.
 - An unused parameter starts with `_`.
 
 ## General
@@ -26,6 +35,11 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - **No comments in code**: TypeScript, TSX, CSS and the root configs. Names and small functions say
   what the code does; a durable "why" goes to a rule, `ai/map.md` or a decision record.
 - Early `return` instead of nested `if` / `else`; no nested ternaries.
+- **One-line guards:** an `if` whose body is a single `return`, `continue` or `break` is one line without
+  braces: `if (storedLanguage) return storedLanguage`.
+- **One-line callbacks:** a callback that is one call is an arrow without braces
+  (`onSelect={() => setLanguage(language)}`); a callback that only forwards is the function itself
+  (`afterEach(cleanup)`).
 - **A clean `return`:** a name, a literal, one call or a boolean of names. A `reduce`, a `map`, a
   comparison or a ternary is computed into a `const` first:
 
@@ -39,8 +53,11 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - **Named conditions:** a long condition becomes named `const`s or early returns, one idea per line.
 - Booleans start with `is`, `has`, `can` or `should` (`isPinned`, `hasDeadline`).
 - No magic numbers or strings: a value used in more than one place, or a limit, is a named constant
-  (`ACCESS_TOKEN_TTL`, `PLANNER_STEP_MINUTES`).
-- **Blank lines group steps** (read, compute, write). A multi-line statement is its own paragraph; a
+  (`ACCESS_TOKEN_TTL`, `PLANNER_STEP_MINUTES`). A number, a selector or an option object gets its
+  constant in the unit's `constants/<name>.constants.ts` (`POPOVER_OFFSET`, `MENU_ITEM_SELECTOR`).
+- **Blank lines group steps** (read, compute, write). Consecutive declarations are separated by a blank
+  line (`const { t, i18n } = useTranslation()`, a blank line, `const currentLanguage = ...`); only a run
+  of one kind (refs, `useId`) stays together. A multi-line statement is its own paragraph; a
   guard is its own paragraph, together with a `const` made only for it. A block of one or two lines
   has no blank line inside.
 - Destructure in callbacks (`({ id, title }) =>`), not a repeated `task.id`.
@@ -57,10 +74,12 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   singular (never `tasks.services.ts`), except the three roles that hold several things in one file:
   `errors.constants.ts`, `env.types.ts` and `group-env-by-domain.utils.ts`, never `.constant.ts`,
   `.type.ts` or `.util.ts`.
-- A type has its own `<name>.types.ts`: it does not share a file with the schema or the constant it
-  is inferred from.
+- A type has its own `<name>.types.ts` in the `types/` folder: it does not share a file with the schema
+  or the constant it is inferred from.
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
   sit next to it as `task-card.module.css`.
+- **Every unit has its own folder**: a component, a hook, a utility, a store
+  (`menu/use-menu/use-menu.ts`, not `menu/use-menu.ts`). Pure helpers live in `utils/<name>/`.
 - A test sits next to the file it covers and repeats its name: `task.service.test.ts`,
   `task-card.test.tsx`. API tests over the assembled app are `<subject>.e2e.test.ts`, tests that need
   the database `<subject>.integration.test.ts` (`ai/rules/testing.md`).
@@ -91,4 +110,5 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   `import { Catch, HttpStatus, type ArgumentsHost, type HttpServer } from '@nestjs/common'`. A module
   is imported once per file; when every name is a type, the import is `import type { … }`. Nothing
   enforces it, so a review checks it.
-- A folder's `index.ts` exports only what its users need.
+- A component folder re-exports through `index.tsx`; every other folder keeps `index.ts`. An index
+  exports only what its users need.

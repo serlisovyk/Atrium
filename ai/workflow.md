@@ -61,7 +61,7 @@ archive of past tasks: read only the plan or spec of the feature you change.
 - Follow the plan; commit in logical units, not one giant snapshot. Inspect `git status` and
   `git diff` before each commit.
 - **Test first (TDD, `ai/rules/testing.md`).** Write the failing test, run it and see it fail for the
-  right reason, and commit it on its own as `test:`. Then the code that passes it (`feat:`, `fix:`),
+  right reason. Then the code that passes it, committed together with its test (`feat:`, `fix:`),
   then the refactor with the tests green. A bug starts with a test that reproduces it.
 - Never bypass a git hook with `--no-verify`; fix what it reports. The pre-commit hook runs ESLint,
   Stylelint and Prettier on the staged files.

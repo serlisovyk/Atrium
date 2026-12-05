@@ -33,6 +33,8 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 
 ## Components
 
+- **`&&` for conditional JSX:** `{description && <p>...</p>}`, not `? ... : null`; a number is compared
+  explicitly (`count > 0 &&`).
 - Function components, one per file, exported by name. A piece that renders markup is a component of
   its own, in its own file, even when one component is its only user.
 - A component file holds only its imports and the component: constants, pure helpers and hooks live
@@ -60,7 +62,9 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 ## Hooks
 
 - A component with real logic (a form's fields and submit, a drag, a menu's open state) moves it
-  into its own hook, `use<Name>` in `use-<name>.ts`, and keeps only the markup.
+  into its own hook, `use<Name>` in `use-<name>/use-<name>.ts`, and keeps only the markup.
+- **Store selectors are named hooks** next to the store (`useTheme()`, `useSetTheme()`); a component
+  never writes `useThemeStore((state) => state.theme)`.
 - A hook is tested through `renderHook` or the component that uses it (`ai/rules/testing.md`).
 - Each kind of hook call is its own paragraph: context, refs and ids, router hooks, queries and
   mutations, the `useState` block. Values derived from a hook's result form the next paragraph.

@@ -35,8 +35,8 @@ approval.
 
 ## Tests
 
-- The change was test-driven (`ai/rules/testing.md`): its failing test was committed first as its own
-  `test:` commit, and a bug fix started with a test that reproduces the bug.
+- The change was test-driven (`ai/rules/testing.md`): its test was written first and committed with
+  its code, and a bug fix started with a test that reproduces the bug.
 - New or changed behavior has a test that fails without the change; a module with user or workspace
   data has its isolation test.
 - `pnpm test` is green without a database, and no test was changed, skipped or deleted only to make

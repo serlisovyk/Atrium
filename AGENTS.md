@@ -82,8 +82,9 @@ The parts that never bend:
   and worktree per task of its plan (`ai/workflow.md`, "Parallel work").
 - Write a **plan** for anything non-trivial, and a **spec** when observable behavior changes, under
   `ai/superpowers/`: one commit, before any code.
-- **TDD**: a failing test committed as its own `test:` commit, then the code, then the refactor; a bug
-  starts with a test that reproduces it (`ai/rules/testing.md`).
+- **TDD**: the test is written first and seen failing, then committed together with the code that passes
+  it (no separate `test:` commit), then the refactor; a bug starts with a test that reproduces it
+  (`ai/rules/testing.md`).
 - Nothing is merged and no issue is marked `Done` without the author's explicit approval.
 - Merges happen locally into `main` (rebase, then fast-forward), then `main` is pushed. No pull
   requests, and never a force-push of `main` (decision `local-merge-without-pr`).

@@ -2,17 +2,17 @@
 
 The project keeps an automated suite on Vitest. `pnpm test` runs it once in every package that has
 tests; a package's own `test:watch` script watches. Work is test-driven. Why: decision
-`vitest-tdd-and-limited-e2e`.
+`tests-commit-with-code`.
 
 ## TDD
 
 - **Red, green, refactor.** A failing test first, then the smallest code that passes it, then the
   refactor with the test green. A test that was never seen failing proves nothing.
-- The failing test is committed on its own as `test:`, before the code that fixes it, so the history
-  shows the test failing for the right reason; the code follows in a `feat:` or `fix:` commit.
-- A red test may import a module that does not exist yet. The pre-commit hook still accepts it: the
-  `no-unsafe-*` lint rules are off in `*.test.ts` and `*.test.tsx`, the only files where they are.
-  `pnpm typecheck` stays red until the code lands, like the test itself.
+- The test is committed together with the code that passes it, in one `feat:` or `fix:` commit: no
+  separate `test:` commit. Test-first is checked in review by running the test against the parent
+  commit, where it fails.
+- A red test may import a module that does not exist yet. The `no-unsafe-*` lint rules are off in
+  `*.test.ts` and `*.test.tsx`, the only files where they are.
 - A bug starts with a test that reproduces it; the fix is done when that test passes.
 - A change of behavior updates the test that described it first, then the code.
 
@@ -62,6 +62,8 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   globals.
 - A `describe` label names the unit (`validateEnv`, `HealthStatus`); a `test` label says the behavior
   (`names every invalid variable`).
+- A package's Vitest setup file is `vitest.setup.ts` in the package root, next to `vitest.config.ts`;
+  test helpers stay in `testing/`.
 - Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
   `fetch` stub. A helper that needs the app's router (`renderRoute`) lives in `src/app/testing/`,
   because `shared` must not import from `app`.

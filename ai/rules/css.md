@@ -22,6 +22,8 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   Groups: colour roles, shadows, spacing, radii, font family, size and weight, letter spacing, control
   and icon sizes. Icons come from `lucide-react` in `apps/web` only; `packages/ui` draws its own. A module
   never holds a raw hex value or a one-off size when a token fits.
+- **Tokens are grouped:** in `:root` a blank line separates the groups (colours, shadows, radii, type,
+  spacing, sizes). Lengths are `rem` tokens, not `ch`.
 - Colour tokens are named by role (`--color-surface`, `--color-text-muted`), not by hue. One colour
   token is one declaration with `light-dark()` holding both values; `:root[data-theme]` forces one
   scheme and "system" is no attribute. Components never check the theme. `build.cssTarget` is
@@ -36,7 +38,11 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   works from 320 px wide to desktop; check 390 px.
 - States use selectors and attributes (`:hover`, `:focus-visible`, `:disabled`,
   `[aria-expanded="true"]`).
+- **CSS nesting.** Modifiers, states, pseudo-classes and `@media` are nested in their selector with `&`:
+  no top-level `.button[data-variant='primary']` and no top-level `@media` block that repeats
+  selectors.
 - Never remove a focus indicator without a visible replacement.
 - A transition names its property, never `all`; motion is turned off under
   `prefers-reduced-motion: reduce`.
+- **Fonts come in through CSS** (`@import` in the app's stylesheet), not a JS import.
 - Text for assistive technology only uses a visually-hidden class, not `display: none`.

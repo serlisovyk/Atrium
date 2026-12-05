@@ -39,14 +39,14 @@ anything `ai/rules/` and `ai/map.md` already cover. Do not create noise records.
 
 ## Records
 
-The records in force, by theme; a Superseded group is added when the first record is replaced, each
+The records in force, by theme; a Superseded group lists the replaced records, each
 with the record that replaced it.
 
 ### Project and process
 
 - [A monorepo with the backend inside](2026-12-04-monorepo-with-backend-inside.md)
 - [pnpm workspaces, no task runner](2026-12-04-pnpm-workspaces-without-task-runner.md)
-- [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md)
+- [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
 - [No email, links instead of letters](2026-12-04-no-email-links-instead.md) (not implemented)
 
@@ -75,3 +75,7 @@ with the record that replaced it.
 
 - [A markdown-first editor](2026-12-04-markdown-first-editor.md) (not implemented)
 - [A hand-written planner algorithm](2026-12-04-hand-written-planner-algorithm.md) (not implemented)
+
+### Superseded
+
+- [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md): replaced by [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)

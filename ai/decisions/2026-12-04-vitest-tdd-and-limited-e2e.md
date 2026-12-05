@@ -1,6 +1,6 @@
 # Vitest, TDD and a limited end-to-end suite
 
-Date: 2026-12-04 · Status: accepted
+Date: 2026-12-04 · Status: superseded by 2026-12-05-tests-commit-with-code.md
 
 ## Context
 
