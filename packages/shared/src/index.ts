@@ -46,5 +46,6 @@ export {
   workspacesResponseSchema,
   type CreateWorkspaceRequest,
   type UpdateWorkspaceRequest,
+  type WorkspacesResponse,
   type Workspace,
 } from './workspaces'

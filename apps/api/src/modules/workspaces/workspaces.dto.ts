@@ -1,12 +1,17 @@
 import { createZodDto } from 'nestjs-zod'
 import {
   createWorkspaceRequestSchema,
+  updateWorkspaceRequestSchema,
   workspaceResponseSchema,
   workspacesResponseSchema,
 } from '@atrium/shared'
 
 export class CreateWorkspaceRequestDto extends createZodDto(
   createWorkspaceRequestSchema,
+) {}
+
+export class UpdateWorkspaceRequestDto extends createZodDto(
+  updateWorkspaceRequestSchema,
 ) {}
 
 export class WorkspaceResponseDto extends createZodDto(workspaceResponseSchema) {}

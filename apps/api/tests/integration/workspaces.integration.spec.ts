@@ -316,6 +316,6 @@ describe('GET /api/v1/workspaces on PostgreSQL', () => {
     const response = await listAs(ada)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ workspaces: [] })
+    expect(response.body).toEqual({ workspaces: [], lastWorkspaceSlug: null })
   })
 })

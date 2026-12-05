@@ -11,14 +11,26 @@ const WORKSPACE = {
 
 describe('workspacesResponseSchema', () => {
   test('accepts a list of workspaces', () => {
-    const response = { workspaces: [WORKSPACE] }
+    const response = { workspaces: [WORKSPACE], lastWorkspaceSlug: 'team' }
 
     expect(workspacesResponseSchema.parse(response)).toEqual(response)
   })
 
-  test('accepts an empty list', () => {
-    expect(workspacesResponseSchema.parse({ workspaces: [] })).toEqual({
-      workspaces: [],
-    })
+  test('accepts an empty list and no last workspace', () => {
+    const response = { workspaces: [], lastWorkspaceSlug: null }
+
+    expect(workspacesResponseSchema.parse(response)).toEqual(response)
+  })
+
+  test('rejects a response without the last workspace', () => {
+    expect(workspacesResponseSchema.safeParse({ workspaces: [] }).success).toBe(
+      false,
+    )
+  })
+
+  test('rejects a last workspace that is not a slug', () => {
+    const response = { workspaces: [], lastWorkspaceSlug: 'Not A Slug' }
+
+    expect(workspacesResponseSchema.safeParse(response).success).toBe(false)
   })
 })

@@ -62,4 +62,20 @@ export class UsersService {
       throw error
     }
   }
+
+  async setLastWorkspace(id: string, workspaceId: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: { lastWorkspaceId: workspaceId },
+    })
+  }
+
+  async findLastWorkspaceId(id: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { lastWorkspaceId: true },
+    })
+
+    return user?.lastWorkspaceId ?? null
+  }
 }

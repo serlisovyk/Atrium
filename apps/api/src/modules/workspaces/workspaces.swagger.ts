@@ -3,7 +3,10 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
@@ -51,7 +54,7 @@ export function WorkspacesListDocs() {
     ApiOperation({
       summary: 'List the workspaces of the caller',
       description:
-        'Answers only the workspaces the caller is a member of, each with the role of the caller, the oldest membership first. An empty list is not an error.',
+        'Answers only the workspaces the caller is a member of, each with the role of the caller, the oldest membership first, and the slug of the last opened one (`null` if none). An empty list is not an error.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -60,6 +63,79 @@ export function WorkspacesListDocs() {
     }),
     ApiUnauthorizedResponse({
       description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+const SLUG_PARAM = {
+  name: 'slug',
+  description: 'The slug of the workspace.',
+  example: 'my-team',
+} as const
+
+const NOT_FOUND_DESCRIPTION =
+  'There is no such workspace or the caller is not a member of it: the same answer for both.'
+
+export function WorkspacesGetDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiOperation({
+      summary: 'Open a workspace',
+      description:
+        'Answers the workspace with the role of the caller and remembers it as the last opened one of the caller.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The workspace with the role of the caller.',
+      type: WorkspaceResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function WorkspacesUpdateDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiOperation({
+      summary: 'Rename a workspace or change its slug',
+      description:
+        'Only an owner or an admin. Every field is optional, at least one is required. The old slug is free after a change.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The workspace with the new values and the role of the caller.',
+      type: WorkspaceResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'The body is empty or malformed or a field fails its rule; `details` maps each field to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a member, but not an owner or an admin.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description:
+        'The slug belongs to another workspace; `details` is `{ slug: SLUG_TAKEN }`.',
       type: ErrorResponseDto,
     }),
   )

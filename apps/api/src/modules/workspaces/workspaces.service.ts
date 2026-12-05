@@ -3,20 +3,27 @@ import {
   FIELD_ERROR_CODE,
   WORKSPACE_ROLE,
   type CreateWorkspaceRequest,
+  type UpdateWorkspaceRequest,
   type Workspace,
+  type WorkspacesResponse,
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { UsersService } from '@modules/users'
 import {
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,
   SLUG_TAKEN_MESSAGE,
   WORKSPACE_SELECT,
 } from './workspaces.constants'
+import type { WorkspaceContext } from './workspaces.types'
 import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 
 @Injectable()
 export class WorkspacesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly usersService: UsersService,
+  ) {}
 
   async create(
     userId: string,
@@ -31,14 +38,55 @@ export class WorkspacesService {
     return workspace
   }
 
-  async list(userId: string): Promise<Workspace[]> {
-    const memberships = await this.prisma.membership.findMany({
-      where: { userId },
-      select: { role: true, workspace: { select: WORKSPACE_SELECT } },
-      orderBy: { createdAt: 'asc' },
-    })
+  async list(userId: string): Promise<WorkspacesResponse> {
+    const [memberships, lastWorkspaceId] = await Promise.all([
+      this.prisma.membership.findMany({
+        where: { userId },
+        select: { role: true, workspace: { select: WORKSPACE_SELECT } },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.usersService.findLastWorkspaceId(userId),
+    ])
 
-    return memberships.map(({ role, workspace }) => toWorkspace(workspace, role))
+    const lastWorkspace = memberships.find(
+      ({ workspace }) => workspace.id === lastWorkspaceId,
+    )
+
+    const workspaces = memberships.map(({ role, workspace }) =>
+      toWorkspace(workspace, role),
+    )
+
+    const lastWorkspaceSlug = lastWorkspace?.workspace.slug ?? null
+
+    return { workspaces, lastWorkspaceSlug }
+  }
+
+  async open(
+    userId: string,
+    { workspace, role }: WorkspaceContext,
+  ): Promise<Workspace> {
+    await this.usersService.setLastWorkspace(userId, workspace.id)
+
+    return toWorkspace(workspace, role)
+  }
+
+  async update(
+    { workspace, role }: WorkspaceContext,
+    data: UpdateWorkspaceRequest,
+  ): Promise<Workspace> {
+    try {
+      const updated = await this.prisma.workspace.update({
+        where: { id: workspace.id },
+        data,
+        select: WORKSPACE_SELECT,
+      })
+
+      return toWorkspace(updated, role)
+    } catch (error) {
+      if (!isUniqueConstraintError(error)) throw error
+
+      throw this.createSlugTakenException()
+    }
   }
 
   private async createFromName(userId: string, name: string): Promise<Workspace> {

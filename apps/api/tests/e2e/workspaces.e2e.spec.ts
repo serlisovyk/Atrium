@@ -57,6 +57,8 @@ const storedWorkspaces = new Map<string, StoredWorkspace>()
 
 const storedMemberships: StoredMembership[] = []
 
+const lastOpened = new Map<string, string>()
+
 const fakePrisma = {
   workspace: {
     create: vi.fn(({ data }: CreateArguments) => {
@@ -87,6 +89,11 @@ const fakePrisma = {
 
       return Promise.resolve(workspace)
     }),
+  },
+  user: {
+    findUnique: vi.fn(({ where }: { where: { id: string } }) =>
+      Promise.resolve({ lastWorkspaceId: lastOpened.get(where.id) ?? null }),
+    ),
   },
   membership: {
     findMany: vi.fn(({ where }: { where: { userId: string } }) => {
@@ -158,6 +165,7 @@ afterAll(async () => {
 beforeEach(() => {
   storedWorkspaces.clear()
   storedMemberships.length = 0
+  lastOpened.clear()
   fakePrisma.workspace.create.mockClear()
   fakePrisma.membership.findMany.mockClear()
 })
@@ -349,7 +357,27 @@ describe('GET /api/v1/workspaces', () => {
     const response = await listAs(ADA_ID)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ workspaces: [] })
+    expect(response.body).toEqual({ workspaces: [], lastWorkspaceSlug: null })
+  })
+
+  test('answers the slug of the last opened workspace of the caller', async () => {
+    await createAs(ADA_ID, { name: 'First' })
+    const { workspace } = (await createAs(ADA_ID, { name: 'Second' })).body
+    lastOpened.set(ADA_ID, workspace.id)
+
+    const response = await listAs(ADA_ID)
+
+    expect(response.body.lastWorkspaceSlug).toBe('second')
+  })
+
+  test('answers null when the caller is no longer a member of the last opened one', async () => {
+    const { workspace } = (await createAs(GRACE_ID, { name: 'Grace team' })).body
+    lastOpened.set(ADA_ID, workspace.id)
+
+    const response = await listAs(ADA_ID)
+
+    expect(response.body.lastWorkspaceSlug).toBeNull()
+    expect(response.text).not.toContain('grace-team')
   })
 
   test('lists the workspaces of the caller with the role of the caller', async () => {

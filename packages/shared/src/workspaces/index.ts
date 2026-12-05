@@ -10,4 +10,5 @@ export type {
   CreateWorkspaceRequest,
   UpdateWorkspaceRequest,
   Workspace,
+  WorkspacesResponse,
 } from './types'

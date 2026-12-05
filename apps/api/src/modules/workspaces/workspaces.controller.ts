@@ -1,12 +1,21 @@
-import { Body, Controller, Get, Post } from '@nestjs/common'
+import { Body, Controller, Get, Patch, Post } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/auth'
-import { CreateWorkspaceRequestDto } from './workspaces.dto'
+import { CurrentWorkspace } from './current-workspace.decorator'
+import { WorkspaceMember } from './workspace-member.decorator'
+import {
+  CreateWorkspaceRequestDto,
+  UpdateWorkspaceRequestDto,
+} from './workspaces.dto'
+import { WORKSPACE_EDITOR_ROLES } from './workspaces.constants'
 import { WorkspacesService } from './workspaces.service'
 import {
   WorkspacesCreateDocs,
+  WorkspacesGetDocs,
   WorkspacesListDocs,
   WorkspacesTagDocs,
+  WorkspacesUpdateDocs,
 } from './workspaces.swagger'
+import type { WorkspaceContext } from './workspaces.types'
 
 @WorkspacesTagDocs()
 @Controller('workspaces')
@@ -26,9 +35,31 @@ export class WorkspacesController {
 
   @WorkspacesListDocs()
   @Get()
-  async list(@CurrentUser() user: AuthUser) {
-    const workspaces = await this.workspacesService.list(user.id)
+  list(@CurrentUser() user: AuthUser) {
+    return this.workspacesService.list(user.id)
+  }
 
-    return { workspaces }
+  @WorkspacesGetDocs()
+  @WorkspaceMember()
+  @Get(':slug')
+  async get(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+  ) {
+    const workspace = await this.workspacesService.open(user.id, context)
+
+    return { workspace }
+  }
+
+  @WorkspacesUpdateDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @Patch(':slug')
+  async update(
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Body() body: UpdateWorkspaceRequestDto,
+  ) {
+    const workspace = await this.workspacesService.update(context, body)
+
+    return { workspace }
   }
 }
