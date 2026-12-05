@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { LANGUAGE_STORAGE_KEY } from '@shared/i18n/constants'
+import { LANGUAGE_STORAGE_KEY } from '../constants'
 import { readStoredLanguage } from './read-stored-language'
 
 describe('readStoredLanguage', () => {
@@ -15,6 +15,12 @@ describe('readStoredLanguage', () => {
   })
 
   test('returns null when nothing is stored', () => {
+    expect(readStoredLanguage()).toBeNull()
+  })
+
+  test('returns null for a language it does not know', () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'de')
+
     expect(readStoredLanguage()).toBeNull()
   })
 

@@ -1,70 +1,42 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
-import { applyTheme } from '@features/preferences/apply-theme'
-import { THEME_STORAGE_KEY, THEMES } from '@features/preferences/constants'
-import type { Theme } from '@features/preferences/types'
-
-interface ThemeState {
-  theme: Theme
-  setTheme: (theme: Theme) => void
-}
+import {
+  readLocalStorage,
+  removeLocalStorage,
+  writeLocalStorage,
+} from '@shared/utils/local-storage'
+import { applyTheme } from '../apply-theme'
+import { DEFAULT_THEME, THEME_STORAGE_KEY } from '../constants'
+import type { ThemeState } from '../types'
+import { mergeStoredTheme } from './utils'
 
 const safeStorage: StateStorage = {
-  getItem: (name) => {
-    try {
-      return localStorage.getItem(name)
-    } catch {
-      return null
-    }
-  },
-  setItem: (name, value) => {
-    try {
-      localStorage.setItem(name, value)
-    } catch {
-      return
-    }
-  },
-  removeItem: (name) => {
-    try {
-      localStorage.removeItem(name)
-    } catch {
-      return
-    }
-  },
-}
-
-function isTheme(value: unknown): value is Theme {
-  return THEMES.some((theme) => theme === value)
+  getItem: readLocalStorage,
+  setItem: writeLocalStorage,
+  removeItem: removeLocalStorage,
 }
 
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      theme: 'system',
-      setTheme: (theme) => {
-        set({ theme })
-      },
+      theme: DEFAULT_THEME,
+      setTheme: (theme) => set({ theme }),
     }),
     {
       name: THEME_STORAGE_KEY,
       storage: createJSONStorage(() => safeStorage),
       partialize: (state) => ({ theme: state.theme }),
-      merge: (persisted, current) => {
-        if (
-          typeof persisted === 'object' &&
-          persisted !== null &&
-          'theme' in persisted &&
-          isTheme(persisted.theme)
-        ) {
-          return { ...current, theme: persisted.theme }
-        }
-
-        return current
-      },
+      merge: mergeStoredTheme,
     },
   ),
 )
 
-useThemeStore.subscribe((state) => {
-  applyTheme(state.theme)
-})
+useThemeStore.subscribe((state) => applyTheme(state.theme))
+
+export function useTheme() {
+  return useThemeStore((state) => state.theme)
+}
+
+export function useSetTheme() {
+  return useThemeStore((state) => state.setTheme)
+}

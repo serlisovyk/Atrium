@@ -22,6 +22,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-i18next": "^18.0.3",
+    "zod": "catalog:",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

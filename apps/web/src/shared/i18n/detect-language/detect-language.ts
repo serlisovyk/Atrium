@@ -1,28 +1,17 @@
-import { DEFAULT_LANGUAGE, LANGUAGES } from '@shared/i18n/constants'
-import type { Language } from '@shared/i18n/types'
-
-function findLanguage(code: string): Language | undefined {
-  const normalizedCode = code.toLowerCase()
-
-  return LANGUAGES.find((language) => normalizedCode.startsWith(language))
-}
+import { DEFAULT_LANGUAGE } from '../constants'
+import { findLanguage } from '../find-language'
+import type { Language } from '../types'
 
 export function detectLanguage(
-  stored: string | null,
+  stored: Language | null,
   browserLanguages: readonly string[],
 ): Language {
-  const storedLanguage = LANGUAGES.find((language) => language === stored)
-
-  if (storedLanguage) {
-    return storedLanguage
-  }
+  if (stored) return stored
 
   for (const browserLanguage of browserLanguages) {
     const language = findLanguage(browserLanguage)
 
-    if (language) {
-      return language
-    }
+    if (language) return language
   }
 
   return DEFAULT_LANGUAGE

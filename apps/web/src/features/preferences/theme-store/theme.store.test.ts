@@ -1,30 +1,38 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { THEME_STORAGE_KEY } from '@features/preferences/constants'
+import { DEFAULT_THEME, THEME_STORAGE_KEY } from '../constants'
 import { useThemeStore } from './theme.store'
 
 describe('useThemeStore', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     localStorage.clear()
-    useThemeStore.setState({ theme: 'system' })
+    useThemeStore.setState({ theme: DEFAULT_THEME })
     document.documentElement.removeAttribute('data-theme')
   })
 
   test('starts as system when nothing is stored', async () => {
     await useThemeStore.persist.rehydrate()
 
-    expect(useThemeStore.getState().theme).toBe('system')
+    expect(useThemeStore.getState().theme).toBe(DEFAULT_THEME)
   })
 
-  test('ignores an unknown stored value', async () => {
+  test('ignores a stored theme it does not know', async () => {
     localStorage.setItem(
       THEME_STORAGE_KEY,
-      JSON.stringify({ state: { theme: 'neon' }, version: 0 }),
+      JSON.stringify({ state: { theme: 'pink' }, version: 0 }),
     )
 
     await useThemeStore.persist.rehydrate()
 
-    expect(useThemeStore.getState().theme).toBe('system')
+    expect(useThemeStore.getState().theme).toBe(DEFAULT_THEME)
+  })
+
+  test('ignores a stored theme without a state', async () => {
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ version: 0 }))
+
+    await useThemeStore.persist.rehydrate()
+
+    expect(useThemeStore.getState().theme).toBe(DEFAULT_THEME)
   })
 
   test('ignores a bare stored value that is not JSON', async () => {
@@ -32,7 +40,7 @@ describe('useThemeStore', () => {
 
     await expect(useThemeStore.persist.rehydrate()).resolves.not.toThrow()
 
-    expect(useThemeStore.getState().theme).toBe('system')
+    expect(useThemeStore.getState().theme).toBe(DEFAULT_THEME)
   })
 
   test('ignores corrupt stored JSON', async () => {
@@ -40,7 +48,7 @@ describe('useThemeStore', () => {
 
     await expect(useThemeStore.persist.rehydrate()).resolves.not.toThrow()
 
-    expect(useThemeStore.getState().theme).toBe('system')
+    expect(useThemeStore.getState().theme).toBe(DEFAULT_THEME)
   })
 
   test('setTheme dark persists it and sets data-theme dark', () => {

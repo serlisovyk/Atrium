@@ -1,3 +1,4 @@
-import type { LANGUAGES } from '@shared/i18n/constants'
+import type { z } from 'zod'
+import type { languageSchema } from '../schemas'
 
-export type Language = (typeof LANGUAGES)[number]
+export type Language = z.infer<typeof languageSchema>

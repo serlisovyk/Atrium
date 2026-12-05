@@ -6,10 +6,6 @@ describe('detectLanguage', () => {
     expect(detectLanguage('en', ['uk-UA'])).toBe('en')
   })
 
-  test('ignores a stored unknown value', () => {
-    expect(detectLanguage('de', ['en-GB'])).toBe('en')
-  })
-
   test('picks uk for uk-UA and en for en-GB', () => {
     expect(detectLanguage(null, ['uk-UA'])).toBe('uk')
     expect(detectLanguage(null, ['en-GB'])).toBe('en')

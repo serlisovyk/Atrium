@@ -1,1 +1,1 @@
-export type { Theme } from './theme.types'
+export type { Theme, ThemeState } from './theme.types'
