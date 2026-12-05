@@ -8,7 +8,7 @@ import {
   type RegisterRequest,
   type User,
 } from '@atrium/shared'
-import { SessionsService } from '@modules/sessions'
+import { SessionsService, type SessionToken } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { DUMMY_PASSWORD, INVALID_CREDENTIALS_MESSAGE } from './auth.constants'
@@ -29,9 +29,9 @@ export class AuthService {
 
     const user = await this.usersService.create({ email, name, passwordHash })
 
-    const refreshToken = await this.sessionsService.open(user.id)
+    const session = await this.sessionsService.open(user.id)
 
-    return this.buildResult(user, refreshToken)
+    return this.buildResult(user, session)
   }
 
   async login({ email, password }: LoginRequest): Promise<AuthResult> {
@@ -50,9 +50,9 @@ export class AuthService {
 
     const { id, name } = storedUser
 
-    const refreshToken = await this.sessionsService.open(id)
+    const session = await this.sessionsService.open(id)
 
-    return this.buildResult({ id, email, name }, refreshToken)
+    return this.buildResult({ id, email, name }, session)
   }
 
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
@@ -64,7 +64,7 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    return this.buildResult(user, session.refreshToken)
+    return this.buildResult(user, session)
   }
 
   async logout(refreshToken: string | undefined): Promise<void> {
@@ -81,8 +81,14 @@ export class AuthService {
     return { user }
   }
 
-  private async buildResult(user: User, refreshToken: string): Promise<AuthResult> {
-    const accessToken = await this.jwtService.signAsync({ sub: user.id })
+  private async buildResult(
+    user: User,
+    { sessionId, refreshToken }: SessionToken,
+  ): Promise<AuthResult> {
+    const accessToken = await this.jwtService.signAsync({
+      sub: user.id,
+      sid: sessionId,
+    })
 
     return { accessToken, refreshToken, user }
   }

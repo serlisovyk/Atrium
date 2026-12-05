@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
@@ -106,7 +107,7 @@ let jwtService: JwtService
 let server: App
 
 async function tokenOf(userId: string) {
-  return `Bearer ${await jwtService.signAsync({ sub: userId })}`
+  return `Bearer ${await jwtService.signAsync({ sub: userId, sid: randomUUID() })}`
 }
 
 async function createAs(userId: string, body: object) {

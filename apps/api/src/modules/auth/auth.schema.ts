@@ -3,6 +3,7 @@ import { REFRESH_COOKIE_NAME, REFRESH_TOKEN_MAX_LENGTH } from './auth.constants'
 
 export const accessTokenPayloadSchema = z.object({
   sub: z.uuid(),
+  sid: z.uuid(),
 })
 
 export const refreshCookieSchema = z.object({

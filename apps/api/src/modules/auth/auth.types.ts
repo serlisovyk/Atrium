@@ -2,6 +2,7 @@ import type { AuthResponse } from '@atrium/shared'
 
 export interface AuthUser {
   id: string
+  sessionId: string
 }
 
 export interface AuthRequest {

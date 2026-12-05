@@ -4,7 +4,10 @@ import { getCurrentUser } from '@modules/auth/auth.utils'
 
 describe('getCurrentUser', () => {
   test('answers the user the guard put on the request', () => {
-    const user = { id: '0194f5a0-7c1e-7d3a-9a55-3f6d3d0a1b11' }
+    const user = {
+      id: '0194f5a0-7c1e-7d3a-9a55-3f6d3d0a1b11',
+      sessionId: '0194f5a0-7c1e-7d3a-9a55-3f6d3d0a1b22',
+    }
 
     expect(getCurrentUser({ headers: {}, user })).toBe(user)
   })

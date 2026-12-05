@@ -59,6 +59,8 @@ const BEYOND_REUSE_WINDOW_MS = 11_000
 
 const WITHIN_REUSE_WINDOW_MS = 9_000
 
+const SESSION_ID = '0195d6c0-0000-7000-8000-000000000002'
+
 const SECOND_USER_EMAIL = 'grace@example.com'
 
 const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
@@ -460,6 +462,20 @@ describe('POST /api/v1/auth/login', () => {
     expect(payload.exp - payload.iat).toBe(ACCESS_TOKEN_LIFETIME_SECONDS)
   })
 
+  test('signs the id of the session of the new refresh token into the token', async () => {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REQUEST.email, password: REQUEST.password })
+
+    const payload = await jwtService.verifyAsync<{ sid: string }>(
+      response.body.accessToken,
+    )
+
+    const session = storedRefreshTokens.get(hashToken(readRefreshToken(response)))
+
+    expect(payload.sid).toBe(session?.sessionId)
+  })
+
   test('accepts the email in another case and with spaces', async () => {
     const response = await request(server)
       .post(LOGIN_PATH)
@@ -676,6 +692,18 @@ describe('POST /api/v1/auth/refresh', () => {
     expect(cookie).toContain('Max-Age=2592000')
     expect(me.status).toBe(200)
     expect(me.body.user).toEqual(user)
+  })
+
+  test('signs the id of the same session into the new access token', async () => {
+    const token = await startSession()
+
+    const response = await refreshWith(token)
+
+    const payload = await jwtService.verifyAsync<{ sid: string }>(
+      response.body.accessToken,
+    )
+
+    expect(payload.sid).toBe(storedRefreshTokens.get(hashToken(token))?.sessionId)
   })
 
   test('rotates the token: marks it and issues a successor in the same session', async () => {
@@ -1007,7 +1035,7 @@ describe('GET /api/v1/auth/me', () => {
     const { user } = await logIn()
 
     const response = await getMe(
-      await signToken({ sub: user.id }, { expiresIn: -10 }),
+      await signToken({ sub: user.id, sid: SESSION_ID }, { expiresIn: -10 }),
     )
 
     expect(response.status).toBe(401)
@@ -1019,7 +1047,7 @@ describe('GET /api/v1/auth/me', () => {
     const forged = new JwtService({
       secret: 'another-secret-of-at-least-32-characters',
     })
-    const token = await forged.signAsync({ sub: user.id })
+    const token = await forged.signAsync({ sub: user.id, sid: SESSION_ID })
 
     const response = await getMe(`Bearer ${token}`)
 
@@ -1030,19 +1058,31 @@ describe('GET /api/v1/auth/me', () => {
     const { user } = await logIn()
 
     const response = await getMe(
-      await signToken({ sub: user.id }, { algorithm: 'HS512' }),
+      await signToken({ sub: user.id, sid: SESSION_ID }, { algorithm: 'HS512' }),
     )
 
     expect(response.status).toBe(401)
   })
 
   test.each([
-    ['no subject', {}],
-    ['a subject that is not a user id', { sub: 'admin' }],
+    ['no subject', { sid: SESSION_ID }],
+    ['a subject that is not a user id', { sub: 'admin', sid: SESSION_ID }],
   ])('answers 401 with a token with %s', async (_label, payload) => {
     const response = await getMe(await signToken(payload))
 
     expect(response.status).toBe(401)
+  })
+
+  test.each([
+    ['no session id', undefined],
+    ['a session id that is not an id', 'admin'],
+  ])('answers 401 for a token of a real user with %s', async (_label, sid) => {
+    const { user } = await logIn()
+
+    const response = await getMe(await signToken({ sub: user.id, sid }))
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
   })
 
   test('does not tell a missing token from a bad one', async () => {

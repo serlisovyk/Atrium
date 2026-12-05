@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { BEARER_TOKEN_PATTERN, IS_PUBLIC_KEY } from './auth.constants'
 import { accessTokenPayloadSchema } from './auth.schema'
-import type { AuthRequest } from './auth.types'
+import type { AuthRequest, AuthUser } from './auth.types'
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -30,9 +30,7 @@ export class AuthGuard implements CanActivate {
 
     const token = this.readBearerToken(request)
 
-    const id = await this.readUserId(token)
-
-    request.user = { id }
+    request.user = await this.readUser(token)
 
     return true
   }
@@ -50,11 +48,13 @@ export class AuthGuard implements CanActivate {
     return token
   }
 
-  private async readUserId(token: string): Promise<string> {
+  private async readUser(token: string): Promise<AuthUser> {
     try {
       const payload = await this.jwtService.verifyAsync<object>(token)
 
-      return accessTokenPayloadSchema.parse(payload).sub
+      const { sub, sid } = accessTokenPayloadSchema.parse(payload)
+
+      return { id: sub, sessionId: sid }
     } catch {
       throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
     }

@@ -3,7 +3,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { Prisma, PrismaService } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { REFRESH_TOKEN_TTL_MS } from './sessions.constants'
-import type { RotatedSession } from './sessions.types'
+import type { RotatedSession, SessionToken } from './sessions.types'
 import {
   generateRefreshToken,
   hashRefreshToken,
@@ -14,7 +14,7 @@ import {
 export class SessionsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  open(userId: string): Promise<string> {
+  open(userId: string): Promise<SessionToken> {
     return this.issue(this.prisma, userId, randomUUID())
   }
 
@@ -44,22 +44,22 @@ export class SessionsService {
 
       if (isStolen) return { userId }
 
-      const successor = await this.issue(transaction, userId, sessionId)
+      const session = await this.issue(transaction, userId, sessionId)
 
-      return { userId, refreshToken: successor }
+      return { userId, session }
     })
 
     if (!rotation) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    const { userId } = rotation
+    const { userId, session } = rotation
 
-    if (!rotation.refreshToken) {
+    if (!session) {
       await this.prisma.refreshToken.deleteMany({ where: { userId } })
 
       throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
     }
 
-    return { userId, refreshToken: rotation.refreshToken }
+    return { userId, ...session }
   }
 
   async close(refreshToken: string): Promise<void> {
@@ -80,7 +80,7 @@ export class SessionsService {
     client: Pick<Prisma.TransactionClient, 'refreshToken'>,
     userId: string,
     sessionId: string,
-  ): Promise<string> {
+  ): Promise<SessionToken> {
     const refreshToken = generateRefreshToken()
 
     await client.refreshToken.create({
@@ -92,6 +92,6 @@ export class SessionsService {
       },
     })
 
-    return refreshToken
+    return { sessionId, refreshToken }
   }
 }
