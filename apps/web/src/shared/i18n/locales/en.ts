@@ -47,6 +47,7 @@ export const en = {
       showPassword: 'Show',
       hidePassword: 'Hide',
     },
+    logout: 'Log out',
     pending: 'Please wait',
     formError: {
       INVALID_CREDENTIALS: 'Wrong email or password',

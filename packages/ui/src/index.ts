@@ -8,6 +8,7 @@ export {
   Dialog,
   EmptyState,
   Menu,
+  MenuItem,
   MenuItemRadio,
   PasswordField,
   Spinner,

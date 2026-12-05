@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { HeaderProps } from '@app/types'
+import { UserMenu } from '@features/auth'
 import { LanguageMenu, ThemeMenu } from '@features/preferences'
 import { APP_NAME } from '@shared/constants'
 import styles from './header.module.css'
@@ -50,6 +51,7 @@ export function Header({ sidebarId, isSidebarOpen, onMenuClick }: HeaderProps) {
       <div className={styles.actions}>
         <LanguageMenu />
         <ThemeMenu />
+        <UserMenu />
       </div>
     </header>
   )

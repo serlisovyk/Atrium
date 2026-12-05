@@ -1,0 +1,12 @@
+.name {
+  display: none;
+  min-width: 0;
+  max-width: 12rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+
+  @media (width >= 48rem) {
+    display: inline;
+  }
+}

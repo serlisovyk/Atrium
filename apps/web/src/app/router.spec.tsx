@@ -16,6 +16,9 @@ function stubApi({ hasCookie = false } = {}) {
     const isAuthRequest =
       pathname.endsWith('/login') || pathname.endsWith('/register')
     const isRestore = pathname === REFRESH_PATH && hasCookie
+    const isLogout = pathname.endsWith('/logout')
+
+    if (isLogout) return new Response(null, { status: 204 })
 
     if (isAuthRequest || isRestore) return Response.json(AUTH_RESPONSE)
 
@@ -219,6 +222,62 @@ describe('router', () => {
       await screen.findByRole('heading', { level: 1, name: 'Огляд' })
 
       expect(router.history.length).toBe(1)
+    })
+  })
+
+  describe('logout', () => {
+    function logOut() {
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Вийти', hidden: true }))
+    }
+
+    test('opens the login without a redirect', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/')
+
+      logOut()
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Вхід' }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/login')
+      expect(router.state.location.search).toEqual({})
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    })
+
+    test('does not let Back reopen the shell', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/nope')
+
+      await router.navigate({ to: '/' })
+
+      logOut()
+
+      await screen.findByRole('heading', { level: 1, name: 'Вхід' })
+
+      router.history.back()
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Вхід' }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/login')
+      expect(router.state.location.search).toEqual({ redirect: '/nope' })
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    })
+
+    test('removes the cached queries of the user', async () => {
+      stubApi()
+
+      const { queryClient } = await renderRoute('/')
+
+      queryClient.setQueryData(['tasks'], ['a task'])
+
+      logOut()
+
+      await screen.findByRole('heading', { level: 1, name: 'Вхід' })
+
+      expect(queryClient.getQueryData(['tasks'])).toBeUndefined()
     })
   })
 })

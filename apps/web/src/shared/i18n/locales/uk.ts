@@ -44,6 +44,7 @@ export const uk = {
       showPassword: 'Показати',
       hidePassword: 'Сховати',
     },
+    logout: 'Вийти',
     pending: 'Зачекайте',
     formError: {
       INVALID_CREDENTIALS: 'Невірна пошта або пароль',
