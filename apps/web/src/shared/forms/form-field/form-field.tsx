@@ -1,6 +1,6 @@
 import type { FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { PasswordField, TextField } from '@atrium/ui'
+import { PasswordField, SelectField, TextField } from '@atrium/ui'
 import { useTranslateFieldError } from '../hooks'
 import type { FormFieldProps } from '../types'
 
@@ -8,7 +8,7 @@ export function FormField<Values extends FieldValues>(
   props: FormFieldProps<Values>,
 ) {
   const { field, registration, error } = props
-  const { type, label, placeholder, hint, autoComplete } = field
+  const { type, label, placeholder, hint, autoComplete, options = [] } = field
 
   const { t } = useTranslation()
 
@@ -24,6 +24,19 @@ export function FormField<Values extends FieldValues>(
   }
 
   switch (type) {
+    case 'select':
+      return (
+        <SelectField
+          {...registration}
+          label={commonProps.label}
+          hint={commonProps.hint}
+          error={commonProps.error}
+          options={options.map(({ value, label: optionLabel }) => ({
+            value,
+            label: t(optionLabel),
+          }))}
+        />
+      )
     case 'password':
       return (
         <PasswordField

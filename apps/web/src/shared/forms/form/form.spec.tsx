@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, test, vi } from 'vitest'
+import { z } from 'zod'
 import { loginRequestSchema, type LoginRequest } from '@atrium/shared'
 import { i18n } from '@shared/i18n'
 import { fillField } from '@shared/testing/fill-field'
@@ -293,5 +294,61 @@ describe('Form', () => {
     await act(() => Promise.resolve())
 
     expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Form select field', () => {
+  const ROLE_SCHEMA = z.object({ role: z.enum(['member', 'guest']) })
+
+  type RoleValues = z.infer<typeof ROLE_SCHEMA>
+
+  const ROLE_FIELDS: readonly FormFieldConfig<RoleValues>[] = [
+    {
+      name: 'role',
+      type: 'select',
+      label: 'invites.fields.role',
+      options: [
+        { value: 'member', label: 'roles.member' },
+        { value: 'guest', label: 'roles.guest' },
+      ],
+    },
+  ]
+
+  function renderRoleForm(onSubmit: (values: RoleValues) => Promise<unknown>) {
+    return render(
+      <Form
+        schema={ROLE_SCHEMA}
+        defaultValues={{ role: 'member' }}
+        fields={ROLE_FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={onSubmit}
+      />,
+    )
+  }
+
+  test('renders a labelled select with the translated options and the default', () => {
+    renderRoleForm(() => Promise.resolve())
+
+    const select = screen.getByRole('combobox', { name: 'Роль' })
+
+    expect(select).toHaveValue('member')
+    expect(
+      screen.getAllByRole('option').map(({ textContent }) => textContent),
+    ).toEqual(['Учасник', 'Гість'])
+  })
+
+  test('sends the chosen option', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderRoleForm(onSubmit)
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Роль' }), {
+      target: { value: 'guest' },
+    })
+    submit()
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({ role: 'guest' })
+    })
   })
 })

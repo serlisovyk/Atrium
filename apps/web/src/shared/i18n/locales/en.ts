@@ -115,6 +115,24 @@ export const en = {
       confirm: 'Leave',
     },
   },
+  invites: {
+    fields: {
+      role: 'Role',
+      expiresInDays: 'Valid for',
+      maxUses: 'Uses',
+    },
+    options: {
+      expiresInDays: {
+        1: '1 day',
+        7: '7 days',
+        30: '30 days',
+      },
+      maxUses: {
+        single: 'Single use',
+        unlimited: 'Unlimited',
+      },
+    },
+  },
   workspaces: {
     switcher: {
       label: 'Workspaces',

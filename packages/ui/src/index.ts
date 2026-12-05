@@ -11,6 +11,7 @@ export {
   MenuItem,
   MenuItemRadio,
   PasswordField,
+  SelectField,
   Spinner,
   TextField,
   Toast,

@@ -4,6 +4,8 @@ export type { FormFieldProps } from './form-field-props.types'
 export type {
   FormFieldConfig,
   FormFieldHint,
+  FormFieldOption,
+  FormFieldOptionKey,
   FormFieldTextKey,
   FormFieldType,
 } from './form-field.types'

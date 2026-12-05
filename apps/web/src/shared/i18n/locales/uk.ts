@@ -112,6 +112,24 @@ export const uk = {
       confirm: 'Вийти',
     },
   },
+  invites: {
+    fields: {
+      role: 'Роль',
+      expiresInDays: 'Термін дії',
+      maxUses: 'Використання',
+    },
+    options: {
+      expiresInDays: {
+        1: '1 день',
+        7: '7 днів',
+        30: '30 днів',
+      },
+      maxUses: {
+        single: 'Одноразове',
+        unlimited: 'Необмежене',
+      },
+    },
+  },
   workspaces: {
     switcher: {
       label: 'Простори',
