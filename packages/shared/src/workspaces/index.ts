@@ -1,6 +1,7 @@
 export { WORKSPACE_ROLE } from './constants'
 export {
   createWorkspaceRequestSchema,
+  deleteWorkspaceRequestSchema,
   memberParamsSchema,
   memberResponseSchema,
   membersResponseSchema,
@@ -12,6 +13,7 @@ export {
 } from './schemas'
 export type {
   CreateWorkspaceRequest,
+  DeleteWorkspaceRequest,
   Member,
   MemberRole,
   MembersResponse,

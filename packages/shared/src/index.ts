@@ -59,6 +59,7 @@ export {
 } from './users'
 export {
   createWorkspaceRequestSchema,
+  deleteWorkspaceRequestSchema,
   memberParamsSchema,
   memberResponseSchema,
   membersResponseSchema,
@@ -69,6 +70,7 @@ export {
   workspaceResponseSchema,
   workspacesResponseSchema,
   type CreateWorkspaceRequest,
+  type DeleteWorkspaceRequest,
   type Member,
   type MemberRole,
   type MembersResponse,

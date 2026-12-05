@@ -4,6 +4,7 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOperation,
   ApiParam,
@@ -93,6 +94,36 @@ export function WorkspacesGetDocs() {
     }),
     ApiUnauthorizedResponse({
       description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function WorkspacesDeleteDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiOperation({
+      summary: 'Delete a workspace',
+      description:
+        'Only the owner, who confirms with the name of the workspace, spelled as stored. The workspace and its memberships are gone for good; the accounts stay. Every former member gets `404` on it afterwards.',
+    }),
+    ApiNoContentResponse({ description: 'The workspace is deleted.' }),
+    ApiBadRequestResponse({
+      description:
+        'The name is missing or does not match the workspace; `details` maps `name` to its code. Nothing is deleted.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a member, but not the owner.',
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

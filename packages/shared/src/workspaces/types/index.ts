@@ -1,4 +1,5 @@
 export type { CreateWorkspaceRequest } from './create-workspace.types'
+export type { DeleteWorkspaceRequest } from './delete-workspace.types'
 export type { Member } from './member.types'
 export type { MemberRole } from './member-role.types'
 export type { MembersResponse } from './members-response.types'

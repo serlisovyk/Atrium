@@ -1,4 +1,5 @@
 export { createWorkspaceRequestSchema } from './create-workspace-schema'
+export { deleteWorkspaceRequestSchema } from './delete-workspace-schema'
 export { memberParamsSchema } from './member-params-schema'
 export { memberResponseSchema } from './member-response-schema'
 export { memberRoleSchema } from './member-role-schema'

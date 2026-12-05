@@ -1,15 +1,27 @@
-import { Body, Controller, Get, Patch, Post } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
+} from '@nestjs/common'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { CurrentUser, type AuthUser } from '@modules/auth'
 import { CurrentWorkspace } from './current-workspace.decorator'
 import { WorkspaceMember } from './workspace-member.decorator'
 import {
   CreateWorkspaceRequestDto,
+  DeleteWorkspaceRequestDto,
   UpdateWorkspaceRequestDto,
 } from './workspaces.dto'
 import { WORKSPACE_EDITOR_ROLES } from './workspaces.constants'
 import { WorkspacesService } from './workspaces.service'
 import {
   WorkspacesCreateDocs,
+  WorkspacesDeleteDocs,
   WorkspacesGetDocs,
   WorkspacesListDocs,
   WorkspacesTagDocs,
@@ -49,6 +61,17 @@ export class WorkspacesController {
     const workspace = await this.workspacesService.open(user.id, context)
 
     return { workspace }
+  }
+
+  @WorkspacesDeleteDocs()
+  @WorkspaceMember(WORKSPACE_ROLE.OWNER)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':slug')
+  async delete(
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Body() body: DeleteWorkspaceRequestDto,
+  ) {
+    await this.workspacesService.delete(context, body)
   }
 
   @WorkspacesUpdateDocs()

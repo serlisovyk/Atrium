@@ -25,3 +25,6 @@ export const WORKSPACE_ROLES_KEY = 'workspaceRoles'
 export const WORKSPACE_NOT_FOUND_MESSAGE = 'Workspace not found'
 
 export const WORKSPACE_FORBIDDEN_MESSAGE = 'Your role does not allow this'
+
+export const WORKSPACE_NAME_MISMATCH_MESSAGE =
+  'The name does not match the workspace'

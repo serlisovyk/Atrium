@@ -1,8 +1,9 @@
-import { ConflictException, Injectable } from '@nestjs/common'
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common'
 import {
   FIELD_ERROR_CODE,
   WORKSPACE_ROLE,
   type CreateWorkspaceRequest,
+  type DeleteWorkspaceRequest,
   type UpdateWorkspaceRequest,
   type Workspace,
   type WorkspacesResponse,
@@ -13,6 +14,7 @@ import {
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,
   SLUG_TAKEN_MESSAGE,
+  WORKSPACE_NAME_MISMATCH_MESSAGE,
   WORKSPACE_SELECT,
 } from './workspaces.constants'
 import type { WorkspaceContext } from './workspaces.types'
@@ -87,6 +89,20 @@ export class WorkspacesService {
 
       throw this.createSlugTakenException()
     }
+  }
+
+  async delete(
+    { workspace }: WorkspaceContext,
+    { name }: DeleteWorkspaceRequest,
+  ): Promise<void> {
+    if (name !== workspace.name) {
+      throw new BadRequestException({
+        message: WORKSPACE_NAME_MISMATCH_MESSAGE,
+        details: { name: FIELD_ERROR_CODE.INVALID },
+      })
+    }
+
+    await this.prisma.workspace.delete({ where: { id: workspace.id } })
   }
 
   private async createFromName(userId: string, name: string): Promise<Workspace> {
