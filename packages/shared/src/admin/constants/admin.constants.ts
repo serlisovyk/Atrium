@@ -1,0 +1,11 @@
+export const ADMIN_USERS_PAGE_MAX = 10_000
+
+export const ADMIN_USERS_PAGE_SIZE_DEFAULT = 20
+
+export const ADMIN_USERS_PAGE_SIZE_MAX = 100
+
+export const ADMIN_USERS_SEARCH_MAX_LENGTH = 100
+
+export const BAN_REASON_MIN_LENGTH = 1
+
+export const BAN_REASON_MAX_LENGTH = 500
