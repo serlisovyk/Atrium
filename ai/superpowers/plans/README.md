@@ -67,3 +67,5 @@ only the plan of the feature you change.
   language and theme of the account applied after login and saved on change.
 - [Account security sections](2026-12-05-account-security.md): MY-430, the "Пароль" and "Сеанси" sections of `/account`,
   change the password and log out on every device.
+- [Workspace delete and transfer](2026-12-05-workspace-delete-transfer.md): MY-417, delete by name, give the
+  workspace to another member.

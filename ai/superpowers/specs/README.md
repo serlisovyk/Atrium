@@ -45,3 +45,5 @@ of the feature you change.
   account from device to device.
 - [Account security sections](2026-12-05-account-security.md): the password form and "log out everywhere" on
   `/account`.
+- [Workspace delete and transfer](2026-12-05-workspace-delete-transfer.md): the delete and transfer routes,
+  owner only.
