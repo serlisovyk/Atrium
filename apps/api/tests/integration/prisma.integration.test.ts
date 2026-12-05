@@ -6,6 +6,8 @@ import { DATABASE_QUERY_TIMEOUT_MS } from '@common/prisma/prisma.constants'
 
 const UNREACHABLE_DATABASE_URL = 'postgresql://atrium:atrium@localhost:1/atrium'
 
+const JWT_ACCESS_SECRET = 'test-access-secret-of-at-least-32-chars'
+
 async function withPrisma<T>(
   source: Record<string, unknown>,
   run: (prisma: PrismaService) => Promise<T>,
@@ -41,7 +43,10 @@ describe('PrismaService', () => {
   })
 
   test('reports an unreachable database as down', async () => {
-    const source = { DATABASE_URL: UNREACHABLE_DATABASE_URL }
+    const source = {
+      DATABASE_URL: UNREACHABLE_DATABASE_URL,
+      JWT_ACCESS_SECRET,
+    }
 
     const isUp = await withPrisma(source, (prisma) => prisma.isDatabaseUp())
 

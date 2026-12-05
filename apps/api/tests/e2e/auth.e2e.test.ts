@@ -10,6 +10,7 @@ import { setupApp } from '@shared/setup'
 
 vi.hoisted(() => {
   vi.stubEnv('DATABASE_URL', 'postgresql://stub:stub@localhost:5432/stub')
+  vi.stubEnv('JWT_ACCESS_SECRET', 'test-access-secret-of-at-least-32-chars')
 })
 
 const REGISTER_PATH = '/api/v1/auth/register'

@@ -3,54 +3,80 @@ import { validateEnv } from '@common/config/validate-env'
 
 const DATABASE_URL = 'postgresql://u:p@localhost:5432/atrium'
 
+const JWT_ACCESS_SECRET = 'test-access-secret-of-at-least-32-chars'
+
+const REQUIRED = { DATABASE_URL, JWT_ACCESS_SECRET }
+
 describe('validateEnv', () => {
   test('builds the camelCase object grouped by domain', () => {
-    const env = validateEnv({ NODE_ENV: 'test', PORT: '4100', DATABASE_URL })
+    const env = validateEnv({ NODE_ENV: 'test', PORT: '4100', ...REQUIRED })
 
     expect(env).toEqual({
       app: { nodeEnv: 'test', port: 4100 },
       database: { url: DATABASE_URL },
+      auth: { jwtAccessSecret: JWT_ACCESS_SECRET },
     })
   })
 
   test('applies the defaults of NODE_ENV and PORT', () => {
-    const env = validateEnv({ DATABASE_URL })
+    const env = validateEnv(REQUIRED)
 
     expect(env.app).toEqual({ nodeEnv: 'development', port: 3000 })
   })
 
   test('ignores variables of no domain', () => {
-    const env = validateEnv({ DATABASE_URL, HOME: '/home/atrium' })
+    const env = validateEnv({ ...REQUIRED, HOME: '/home/atrium' })
 
     expect(env).not.toHaveProperty('HOME')
   })
 
   test('names every invalid variable by its own name', () => {
     expect(() => validateEnv({ NODE_ENV: 'test', PORT: 'abc' })).toThrow(
-      /PORT[\s\S]*DATABASE_URL/,
+      /PORT[\s\S]*DATABASE_URL[\s\S]*JWT_ACCESS_SECRET/,
     )
   })
 
   test('rejects an unknown NODE_ENV', () => {
-    expect(() => validateEnv({ NODE_ENV: 'staging', DATABASE_URL })).toThrow(
+    expect(() => validateEnv({ NODE_ENV: 'staging', ...REQUIRED })).toThrow(
       /NODE_ENV/,
     )
   })
 
   test('rejects a port outside the valid range', () => {
-    expect(() => validateEnv({ PORT: '70000', DATABASE_URL })).toThrow(/PORT/)
+    expect(() => validateEnv({ PORT: '70000', ...REQUIRED })).toThrow(/PORT/)
   })
 
   test('rejects a DATABASE_URL that is not a PostgreSQL URL', () => {
-    const source = { DATABASE_URL: 'mysql://u:p@localhost:3306/atrium' }
+    const source = {
+      JWT_ACCESS_SECRET,
+      DATABASE_URL: 'mysql://u:p@localhost:3306/atrium',
+    }
 
     expect(() => validateEnv(source)).toThrow(/DATABASE_URL/)
   })
 
+  test('requires JWT_ACCESS_SECRET', () => {
+    expect(() => validateEnv({ DATABASE_URL })).toThrow(/JWT_ACCESS_SECRET/)
+  })
+
+  test('rejects a JWT_ACCESS_SECRET of 31 characters and accepts 32', () => {
+    const withSecret = (length: number) => ({
+      DATABASE_URL,
+      JWT_ACCESS_SECRET: 's'.repeat(length),
+    })
+
+    expect(() => validateEnv(withSecret(31))).toThrow(/JWT_ACCESS_SECRET/)
+    expect(validateEnv(withSecret(32)).auth.jwtAccessSecret).toHaveLength(32)
+  })
+
   test('keeps the value of a variable out of the message', () => {
-    const source = { DATABASE_URL: 'u:s3cret@localhost/atrium' }
+    const source = {
+      DATABASE_URL: 'u:s3cret@localhost/atrium',
+      JWT_ACCESS_SECRET: 'sh0rt',
+    }
 
     expect(() => validateEnv(source)).toThrow(/DATABASE_URL/)
     expect(() => validateEnv(source)).not.toThrow(/s3cret/)
+    expect(() => validateEnv(source)).not.toThrow(/sh0rt/)
   })
 })

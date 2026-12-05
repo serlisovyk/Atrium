@@ -7,6 +7,7 @@ export {
 } from './api.constants'
 export {
   DEFAULT_PORT,
+  JWT_SECRET_MIN_LENGTH,
   MAX_PORT,
   MIN_PORT,
   NODE_ENV,
