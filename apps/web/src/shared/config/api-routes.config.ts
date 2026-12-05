@@ -31,6 +31,14 @@ class ApiRoutes {
     return `${this.members(slug)}/${encodeURIComponent(userId)}`
   }
 
+  invites(slug: string) {
+    return `${this.workspace(slug)}/invites`
+  }
+
+  invite(slug: string, inviteId: string) {
+    return `${this.invites(slug)}/${encodeURIComponent(inviteId)}`
+  }
+
   ownMember(slug: string) {
     return `${this.members(slug)}/me`
   }

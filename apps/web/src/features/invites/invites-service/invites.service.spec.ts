@@ -1,0 +1,64 @@
+import { describe, expect, test } from 'vitest'
+import {
+  INVITE_TOKEN,
+  INVITES,
+  SINGLE_USE_INVITE,
+} from '@shared/testing/invite.fixture'
+import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { invitesService } from './invites.service'
+
+const INVITES_PATH = '/api/v1/workspaces/ada-lab/invites'
+
+describe('invitesService', () => {
+  test('list gets the active invites of the workspace', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ invites: INVITES }))
+
+    await expect(invitesService.list('ada-lab')).resolves.toEqual({
+      invites: INVITES,
+    })
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
+    expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').pathname).toBe(
+      INVITES_PATH,
+    )
+  })
+
+  test('create posts the choice and returns the invite with its token', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json(
+        { invite: SINGLE_USE_INVITE, token: INVITE_TOKEN },
+        { status: 201 },
+      ),
+    )
+    const request = { role: 'member', expiresInDays: 7, maxUses: 1 } as const
+
+    await expect(invitesService.create('ada-lab', request)).resolves.toEqual({
+      invite: SINGLE_USE_INVITE,
+      token: INVITE_TOKEN,
+    })
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(sent?.method).toBe('POST')
+    expect(new URL(sent?.url ?? '').pathname).toBe(INVITES_PATH)
+    await expect(sent?.json()).resolves.toEqual(request)
+  })
+
+  test('revoke deletes one invite', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await invitesService.revoke('ada-lab', SINGLE_USE_INVITE.id)
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(sent?.method).toBe('DELETE')
+    expect(new URL(sent?.url ?? '').pathname).toBe(
+      `${INVITES_PATH}/${SINGLE_USE_INVITE.id}`,
+    )
+  })
+
+  test('rejects an answer that fails its schema', async () => {
+    stubFetchHandler(() => Response.json({ invites: [{ role: 'owner' }] }))
+
+    await expect(invitesService.list('ada-lab')).rejects.toThrow()
+  })
+})

@@ -1,0 +1,23 @@
+import {
+  createInviteResponseSchema,
+  invitesResponseSchema,
+  type CreateInviteRequest,
+} from '@atrium/shared'
+import { BaseService, emptyResponseSchema } from '@shared/api'
+import { API_ROUTES } from '@shared/config'
+
+class InvitesService extends BaseService {
+  list(slug: string) {
+    return this.get(API_ROUTES.invites(slug), invitesResponseSchema)
+  }
+
+  create(slug: string, request: CreateInviteRequest) {
+    return this.post(API_ROUTES.invites(slug), createInviteResponseSchema, request)
+  }
+
+  revoke(slug: string, inviteId: string) {
+    return this.delete(API_ROUTES.invite(slug, inviteId), emptyResponseSchema)
+  }
+}
+
+export const invitesService = new InvitesService()

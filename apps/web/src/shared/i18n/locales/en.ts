@@ -116,6 +116,21 @@ export const en = {
     },
   },
   invites: {
+    open: 'Invite',
+    dialog: {
+      title: 'Invite to the workspace',
+    },
+    create: {
+      submit: 'Create',
+    },
+    link: {
+      label: 'Link',
+      hint: 'The link is shown only once. Copy it now.',
+      copy: 'Copy',
+      copied: 'Copied',
+      copyError: 'Could not copy. Select the link by hand',
+      done: 'Done',
+    },
     fields: {
       role: 'Role',
       expiresInDays: 'Valid for',
@@ -123,9 +138,9 @@ export const en = {
     },
     options: {
       expiresInDays: {
-        1: '1 day',
-        7: '7 days',
-        30: '30 days',
+        '1': '1 day',
+        '7': '7 days',
+        '30': '30 days',
       },
       maxUses: {
         single: 'Single use',

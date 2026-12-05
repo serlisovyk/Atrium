@@ -1,8 +1,10 @@
 import {
   updateMemberRequestSchema,
+  type Invite,
   type Member,
   type Workspace,
 } from '@atrium/shared'
+import { answerInvites, matchInvitesPath } from './answer-invites'
 import { answerWorkspaces } from './answer-workspaces'
 import { errorResponse } from './error-response'
 import { MEMBERS } from './member.fixture'
@@ -18,13 +20,19 @@ const OWN_USER_ID = MEMBERS[0]?.userId
 export function stubMembersApi(
   workspace: Workspace = WORKSPACE,
   initialMembers: readonly Member[] = MEMBERS,
+  initialInvites: readonly Invite[] = [],
 ) {
   let members = [...initialMembers]
+  const invites = [...initialInvites]
   let hasLeft = false
   let isListFailing = false
 
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
+    const invitesMatch = matchInvitesPath(pathname)
+
+    if (invitesMatch) return answerInvites(request, invites, invitesMatch)
+
     const match = MEMBERS_PATH_PATTERN.exec(pathname)
 
     if (!match) {

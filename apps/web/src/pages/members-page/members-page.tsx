@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { InviteButton } from '@features/invites'
 import { LeaveWorkspaceButton, MemberList } from '@features/members'
 import styles from './members-page.module.css'
 
@@ -7,7 +8,10 @@ export function MembersPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{t('members.title')}</h1>
+      <div className={styles.header}>
+        <h1 className={styles.title}>{t('members.title')}</h1>
+        <InviteButton />
+      </div>
       <MemberList hasActions />
       <LeaveWorkspaceButton />
     </div>

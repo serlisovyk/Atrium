@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { useWorkspace } from '@features/workspaces'
 import { ROUTES } from '@shared/config'
 import { MemberList } from '../member-list'
+import type { MembersOverviewProps } from '../types'
 import styles from './members-overview.module.css'
 
-export function MembersOverview() {
+export function MembersOverview({ actions }: MembersOverviewProps) {
   const { t } = useTranslation()
 
   const headingId = useId()
@@ -19,9 +20,12 @@ export function MembersOverview() {
         {t('members.title')}
       </h2>
       <MemberList />
-      <Link to={ROUTES.MEMBERS} params={{ slug }} className={styles.link}>
-        {t('members.all')}
-      </Link>
+      <div className={styles.footer}>
+        <Link to={ROUTES.MEMBERS} params={{ slug }} className={styles.link}>
+          {t('members.all')}
+        </Link>
+        {actions}
+      </div>
     </section>
   )
 }
