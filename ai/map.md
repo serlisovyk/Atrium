@@ -70,7 +70,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/modules/admin/`            | `/admin/users`: `@ServerAdmin()` (the guard), list, ban, unban            |
 | `src/modules/workspaces/`       | workspace routes, `@WorkspaceMember(...roles)` guard, `CurrentWorkspace`  |
 | `src/modules/members/`          | members of a workspace: list, change a role, remove, leave                |
-| `src/modules/invites/`          | invite links of a workspace: create, list, revoke; stores only the hash   |
+| `src/modules/invites/`          | invite links: create, list, revoke, preview, join by token; hash only     |
 | `src/modules/password-reset/`   | reset links: the public check and reset; the admin route makes the link   |
 | `src/modules/{users,sessions}/` | `UsersService` (queries), `SessionsService` (refresh tokens); no routes   |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`              |
@@ -106,24 +106,24 @@ part does not exist yet: the task that builds it replaces the mark with what was
 
 ## Endpoints
 
-| Endpoint                           | Answers                                                            |
-| ---------------------------------- | ------------------------------------------------------------------ |
-| `GET /api/v1`                      | `200` `{ message: 'Welcome to the Atrium API' }`                   |
-| `GET /api/v1/health`               | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
-| `POST /api/v1/auth/register`       | `201` `{ accessToken, user }` and the cookie; `409`; `400`; `429`  |
-| `POST /api/v1/auth/login`          | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429`  |
-| `POST /api/v1/auth/refresh`        | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
-| `POST /api/v1/auth/logout`         | `204`, the session closed and the cookie cleared                   |
-| `GET /api/v1/auth/me`              | `200` `{ user }` for a Bearer token; `401` without a valid one     |
-| `/api/v1/account`                  | `GET`, `PATCH`; `POST` `password`, `logout-all`; `400`, `429`      |
-| `/api/v1/admin/users`              | `GET` list; `POST` `:id/{ban,unban,reset-link}`; `404` not admin   |
-| `/api/v1/workspaces`               | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
-| `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`   |
-| `/workspaces/:slug/transfer`       | `POST` `200` `{ workspace }`, owner only; `400`, `403`, `404`      |
-| `/api/v1/workspaces/:slug/members` | `GET`; `PATCH`, `DELETE` `:userId`, `me`; `403`, `404`, `409`      |
-| `/api/v1/workspaces/:slug/invites` | `POST` `{ invite, token }`; `GET`; `DELETE` `:id`; `403`           |
-| `/api/v1/password-reset/:token`    | `GET`, `POST` `204`; `404` for any invalid link; `400`; `429`      |
-| `GET /docs`                        | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
+| Endpoint                           | Answers                                                           |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `GET /api/v1`, `/health`           | `200` a welcome message, `{ status, timestamp }`; `503` DB down   |
+| `POST /api/v1/auth/register`       | `201` `{ accessToken, user }` and the cookie; `409`; `400`; `429` |
+| `POST /api/v1/auth/login`          | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429` |
+| `POST /api/v1/auth/refresh`        | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`     |
+| `POST /api/v1/auth/logout`         | `204`, the session closed and the cookie cleared                  |
+| `GET /api/v1/auth/me`              | `200` `{ user }` for a Bearer token; `401` without a valid one    |
+| `/api/v1/account`                  | `GET`, `PATCH`; `POST` `password`, `logout-all`; `400`, `429`     |
+| `/api/v1/admin/users`              | `GET` list; `POST` `:id/{ban,unban,reset-link}`; `404` not admin  |
+| `/api/v1/workspaces`               | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list  |
+| `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`  |
+| `/workspaces/:slug/transfer`       | `POST` `200` `{ workspace }`, owner only; `400`, `403`, `404`     |
+| `/api/v1/workspaces/:slug/members` | `GET`; `PATCH`, `DELETE` `:userId`, `me`; `403`, `404`, `409`     |
+| `/invites/:token`, `/accept`       | `GET` public, `POST` signed in; `404` invalid link, `429`         |
+| `/api/v1/workspaces/:slug/invites` | `POST` `{ invite, token }`; `GET`; `DELETE` `:id`; `403`          |
+| `/api/v1/password-reset/:token`    | `GET`, `POST` `204`; `404` for any invalid link; `400`; `429`     |
+| `GET /docs`                        | Swagger UI; the OpenAPI document itself is at `/openapi.json`     |
 
 ## Path aliases
 

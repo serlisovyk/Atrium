@@ -63,7 +63,7 @@ apps/
       modules/
         account/        Read and change the account, password change, log out everywhere
         auth/           Registration, login, refresh, logout, the auth guard
-        invites/        Invite links of a workspace: create, list, revoke
+        invites/        Invite links: create, list, revoke, preview and join by token
         sessions/       Refresh token sessions: open, rotate, close
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
@@ -266,11 +266,11 @@ session and clears the cookie, and answers `204` even without a cookie.
 
 Registration (3 per hour), login (5 per 15 minutes) and refresh (20 per minute) are limited per client
 address: over the limit the answer is `429` `TOO_MANY_REQUESTS` with `Retry-After` in seconds. The
-counters live in the memory of the API process; the other routes are unlimited.
+counters live in the memory of the API process; the invite preview (30 per minute) and join (10 per minute) are limited the same way; the other routes are unlimited.
 
 `GET /api/v1/auth/me` answers `200` with `{ "user" }` and `401` `UNAUTHORIZED` for a missing, malformed
 or expired token or a deleted user. Every route needs a token unless it is public: the system
-endpoints, registration, login, refresh and logout are.
+endpoints, registration, login, refresh, logout and the invite preview are.
 
 ### Account
 
@@ -309,6 +309,8 @@ DELETE /api/v1/workspaces/:slug/members/me
 POST /api/v1/workspaces/:slug/invites
 GET  /api/v1/workspaces/:slug/invites
 DELETE /api/v1/workspaces/:slug/invites/:id
+GET  /api/v1/invites/:token
+POST /api/v1/invites/:token/accept
 ```
 
 `POST /api/v1/workspaces` takes `{ "name", "slug"? }` (the name trimmed to 1 to 100 characters, the slug 3 to 48 lowercase
@@ -335,6 +337,10 @@ the caller's own id is `400`, any role but `owner` is `403`.
 for unlimited. It answers `201` with `{ "invite", "token" }`: the token is shown once and only its hash is stored, so the web app builds
 `/invite/<token>` from it. `GET` lists the active invites (not revoked, expired or used up), newest first, with the role, expiry, uses and creator;
 `DELETE .../invites/:id` revokes one (`204`). A member or a guest gets `403`, an invite of another workspace `404`.
+
+`GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
+with the role of the link, spends one use and answers `200` with `{ "workspaceSlug" }`; a person who is already a member gets the slug and keeps their role, and no use is spent.
+An unknown, revoked, expired or used-up link is the same `404` `NOT_FOUND` on both routes, so a caller cannot tell them apart; a one-use link accepted by several people at once admits one.
 
 ### Admin
 

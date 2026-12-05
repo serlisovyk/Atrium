@@ -32,6 +32,12 @@ still follows these rules.
 - The roles passed to `@WorkspaceMember` are the ones the route allows (`WORKSPACE_EDITOR_ROLES` is owner
   and admin); `@WorkspaceMember()` without roles allows every role. There is no role order.
 
+## Invite links
+
+- The token is looked up by its hash. An unknown, revoked, expired and used-up link get the same `404` on the preview
+  and the join, and the preview shows only the workspace name and the role. A use is spent by a conditional
+  update inside the transaction that adds the member, so a one-use link admits one person.
+
 ## Server admin
 
 - The server admin is the account whose email is `ADMIN_EMAIL`; empty means none (decision
@@ -67,8 +73,8 @@ still follows these rules.
   is returned once, when the admin makes the link, and never logged or put in an error.
 - A password change checks the current password and closes every other session; the access token
   names its session (`sid`, decision `access-token-session-id`).
-- Registration, login, refresh and the password change are rate limited per client address, so a
-  password cannot be guessed or accounts mass-created without limit (decision `auth-rate-limits`,
+- Registration, login, refresh, the password change and the invite preview and join are rate limited per client
+  address, so a password or an invite token cannot be guessed and accounts cannot be mass-created without limit (decision `auth-rate-limits`,
   `ai/rules/api.md`).
 
 ## Secrets
