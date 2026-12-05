@@ -1,4 +1,4 @@
-import { SLUG_MAX_LENGTH, SLUG_MIN_LENGTH } from '@atrium/shared'
+import { SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, type Workspace } from '@atrium/shared'
 import {
   APOSTROPHE_PATTERN,
   DEFAULT_SLUG,
@@ -13,6 +13,7 @@ import {
   ZGH_PREVIOUS_LETTER,
   ZGH_TRANSLITERATION,
 } from './workspaces.constants'
+import type { WorkspaceRow } from './workspaces.types'
 
 function transliterateLetter(
   letter: string,
@@ -63,4 +64,11 @@ export function toSlugCandidate(baseSlug: string, attempt: number): string {
   const suffix = `-${attempt}`
 
   return `${cutSlug(baseSlug, SLUG_MAX_LENGTH - suffix.length)}${suffix}`
+}
+
+export function toWorkspace(
+  { createdAt, ...workspace }: WorkspaceRow,
+  role: Workspace['role'],
+): Workspace {
+  return { ...workspace, role, createdAt: createdAt.toISOString() }
 }
