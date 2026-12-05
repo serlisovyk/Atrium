@@ -13,3 +13,5 @@ of the feature you change.
   decision record dated 2026-12-04.
 - [Account and workspaces](2026-12-04-account-and-workspaces-design.md): auth, workspaces with roles,
   invite links, the account page, the server admin, the audit log and the app shell.
+- [User registration](2026-12-05-user-registration.md): `POST /api/v1/auth/register`, its rules, answers and
+  the `User` model.
