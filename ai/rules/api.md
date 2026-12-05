@@ -30,8 +30,11 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   route (`SystemHealthDocs()`), built with `applyDecorators` from `ApiOperation` and `ZodResponse`.
   An error status the route answers on purpose is documented too, with `ErrorResponseDto` from
   `@common/errors` (`ApiServiceUnavailableResponse({ type: ErrorResponseDto })`).
+- Decorators a route always needs together are one decorator built with `applyDecorators`: a guard
+  and the metadata it reads (`@RateLimit(options)`, `@WorkspaceMember(...roles)`). A controller never
+  stacks `@UseGuards` with that metadata itself.
 - Status codes: `200` read or update, `201` create, `204` delete with no body, `400` a malformed body
-  or input that fails its schema, `401` no or bad token, `404` a missing record or one of another
+  or input that fails its schema, `401` no or bad token, `403` a member whose role the route does not allow, `404` a missing record or one of another
   user or workspace, `409` conflict, `429` a client over a rate limit, `503` a dependency the API
   needs is down.
 - A response carries only public fields: never a password hash, a token hash or data of a workspace
@@ -60,7 +63,7 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   `toFieldErrorCode`; a service that blames a field throws with the code in `details`:
   `ConflictException` for a taken email, `BadRequestException` for a wrong current password.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
-  `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
+  `UNAUTHORIZED`, `FORBIDDEN`, `INVALID_CREDENTIALS`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
   A new code is added there first. A status has one default code in `STATUS_TO_ERROR_CODE`
   (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
   `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.

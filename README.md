@@ -285,13 +285,18 @@ included, clears the cookie and answers `204`. Both need an access token, which 
 ```text
 POST /api/v1/workspaces
 GET  /api/v1/workspaces
+GET  /api/v1/workspaces/:slug
+PATCH /api/v1/workspaces/:slug
 ```
 
 `POST /api/v1/workspaces` takes `{ "name", "slug"? }` (the name trimmed to 1 to 100 characters, the slug 3 to 48 lowercase
 letters, digits and hyphens) and answers `201` with `{ "workspace": { "id", "name", "slug", "role", "createdAt" } }`: the
 caller is its `owner`. Without a slug it is built from the name by transliteration (`Мій простір` is `mii-prostir`), and a taken
 built slug gets `-2`, `-3`. A slug the client sent that is taken is `409` `CONFLICT` with `details` `{ "slug": "SLUG_TAKEN" }`.
-`GET /api/v1/workspaces` answers `200` with `{ "workspaces" }`: only the workspaces of the caller, each with the caller's role.
+`GET /api/v1/workspaces` answers `200` with `{ "workspaces", "lastWorkspaceSlug" }`: only the workspaces of the caller, each with the caller's role,
+and the slug of the one opened last (`null` if none). `GET /api/v1/workspaces/:slug` answers `200` with `{ "workspace" }` and remembers it as the
+last opened; `PATCH` takes `{ "name"?, "slug"? }` (at least one) and is for an `owner` or an `admin`: a `member` or `guest` gets `403` `FORBIDDEN`, a taken slug
+`409` `SLUG_TAKEN`. A workspace of someone else and a missing one are the same `404`.
 
 ### System
 

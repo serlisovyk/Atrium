@@ -1,8 +1,8 @@
 # Security Rules
 
 What every change keeps safe: the data of a user and of a workspace, the secrets and the logs. Why
-the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The membership guard, role checks and the real-time gateway are
-still planned (`ai/map.md`); code written before they land still follows these rules.
+the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-time gateway is still planned (`ai/map.md`); code written before it lands
+still follows these rules.
 
 ## Isolation
 
@@ -19,6 +19,18 @@ still planned (`ai/map.md`); code written before they land still follows these r
 - The personal planner belongs to its user: no other member of a workspace reads it _(proposed)_.
 - Every module with user or workspace data has a test where a second user gets `404` on the first
   user's records (`ai/rules/testing.md`).
+
+## Workspace routes
+
+- A route under `workspaces/:slug` (every later module's too) uses `@WorkspaceMember(...roles)` of
+  `modules/workspaces`: one decorator for the guard and the roles. The guard validates `:slug` with `workspaceParamsSchema`, finds the membership of the
+  auth user in that workspace in one query and puts the workspace and the role on the request; the
+  handler reads them with `@CurrentWorkspace()` and scopes its queries by that workspace id, never by the
+  slug or an id from the client. A route with it but without `:slug` answers `404`.
+- No workspace, a malformed slug and no membership are the same `404`. A member whose role is not allowed
+  is `403` `FORBIDDEN`: they can see the workspace, so it reveals nothing.
+- The roles passed to `@WorkspaceMember` are the ones the route allows (`WORKSPACE_EDITOR_ROLES` is owner
+  and admin); `@WorkspaceMember()` without roles allows every role. There is no role order.
 
 ## Roles
 

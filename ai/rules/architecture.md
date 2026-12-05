@@ -18,8 +18,7 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
 - A package is imported by its name (`@atrium/shared`) and only through its declared entries: `.`, and
   for `@atrium/ui` also `./styles.css` and the test-only `./testing`. No deep imports into another
   package's folders: what an app needs is exported from `src/index.ts` or does not exist yet.
-- A schema, a type or a constant both apps need belongs in `packages/shared`; code only one app uses
-  stays in that app.
+- A schema, a type or a constant both apps need is in `packages/shared`; code of one app stays in it.
 - Tooling configs live once in the repo root. A package adds only what differs: its `tsconfig.json`
   extends `tsconfig.base.json`.
 
@@ -105,7 +104,8 @@ Each part has one job:
 - Every `DateTime` is `@db.Timestamptz(3)`: a moment in UTC with millisecond precision.
 - Fields are camelCase and mapped with `@map` to snake_case columns; tables are plural snake_case
   (`@@map("users")`).
-- Field groups are separated by a blank line: identity and data, then the dates, then `@@map`.
+- Field groups are separated by a blank line: data, an optional reference (`lastWorkspaceId` beside
+  `lastWorkspace`), the dates, the relations, then the indexes and `@@map`.
 - An enum is named in `UPPER_SNAKE_CASE` like a constant (`WORKSPACE_ROLE`), mapped to a snake_case
   type (`@@map("workspace_role")`), and declared below the model that uses it, in the model's file.
 
@@ -151,8 +151,7 @@ The web app is feature-first. Imports point one way: `app` → `pages` → `feat
 - No `try/catch` in a controller or a service unless it has a real local recovery path; errors travel
   to the error filter.
 - The API can be assembled without listening on a port, so the tests drive it in-process.
-- Only the test helpers may wipe tables, and never against a database they were not pointed at
-  explicitly.
+- Only test helpers wipe tables, and only in a database they were pointed at explicitly.
 - No global mutable state on the web outside the query cache, the small UI stores and the access
   token of `shared/api`.
 - No new layer, abstraction or pattern from `ai/rules/scope.md` without an explicit request.

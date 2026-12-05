@@ -71,15 +71,12 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 | `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
 | `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`             |
 | `src/modules/account/`          | `GET`, `PATCH /api/v1/account`, `POST` `password` and `logout-all`: the caller        |
-| `src/modules/workspaces/`       | `POST` and `GET /api/v1/workspaces`: slug attempts and suffix, the owner membership   |
+| `src/modules/workspaces/`       | workspace routes, `@WorkspaceMember(...roles)` (the guard), `CurrentWorkspace`        |
 | `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
 | `tests/`                        | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
 | `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
 | `vitest.config.mts`             | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
-
-Request flow: global filter and pipes → controller → zod validation → service → Prisma → PostgreSQL;
-any error ends in the error filter.
 
 - Scripts: `dev` (watch), `build`, `start` (the built app), `typecheck`, `test` (unit and e2e, no
   database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated; Vitest ignores `.env`).
@@ -123,6 +120,7 @@ any error ends in the error filter.
 | `GET /api/v1/auth/me`             | `200` `{ user }` for a Bearer token; `401` without a valid one     |
 | `/api/v1/account`                 | `GET` `200` `{ user }`; `PATCH` `200`, `400`                       |
 | `/api/v1/workspaces`              | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
+| `/api/v1/workspaces/:slug`        | `GET` `200`; `PATCH` owner, admin; `403`, `404`, `409`             |
 | `GET /docs`                       | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
 ## Path aliases
