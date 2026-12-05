@@ -57,10 +57,10 @@ The layer rules are in `ai/rules/architecture.md`.
 
 ## UI package (`packages/ui`)
 
-- `src/components/<name>/` — `button`, `badge`, `visually-hidden`, `empty-state`, `spinner`, `menu` (Popover API,
-  Floating UI; its `hooks/`, `menu-item`, `menu-item-radio` are subfolders), `text-field` and
-  `password-field` (reuses it), one unit folder each.
-- `src/types/` props; `src/utils/` shared helpers (`wrap-index`, `place-popover`); `src/styles/` tokens, reset; `vitest.setup.ts` at the root.
+- `src/components/<name>/`, a unit folder each: `button`, `badge`, `visually-hidden`, `empty-state`, `spinner`,
+  `menu` (Popover API, Floating UI; `hooks/`, `menu-item`, `menu-item-radio` inside), `text-field`, `password-field`
+  (reuses it), `dialog` (native `<dialog>`), `avatar` (initials, colour by id hash), `toast`; icons from `lucide-react`.
+- `src/constants/` (`ICON_STROKE_WIDTH`), `types/` props, `utils/` (`wrap-index`, `place-popover`), `styles/` tokens; `vitest.setup.ts` at the root.
 - Entries: `.`, `./styles.css`, `./testing` (test stubs); `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.
 
 ## API (`apps/api`)
@@ -103,7 +103,7 @@ any error ends in the error filter.
 | `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`) |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `useAuthStore`, `401` refresh, `parseApiError`  |
 | `src/shared/forms/`               | form helpers: zod resolver options, server field errors, field error texts    |
-| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`, `ICON_STROKE_WIDTH`; `storage` (`LocalStorage`, zod)   |
+| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)                        |
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/` (language detection)          |
 | `src/shared/testing/`             | test helpers: rendering with providers or a router, a `fetch` stub            |
 | `vite.config.ts`                  | router plugin, React Compiler, the dev server and its proxy                   |
