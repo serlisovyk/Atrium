@@ -3,10 +3,20 @@ import type { INestApplication } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import { verify } from 'argon2'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 import {
   authResponseSchema,
   errorResponseSchema,
@@ -54,6 +64,20 @@ const SECOND_USER_EMAIL = 'grace@example.com'
 const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
 
 const REFRESH_TOKEN_BYTES = 32
+
+const LOGIN_LIMIT = 5
+
+const LOGIN_WINDOW_MS = 15 * 60 * 1000
+
+const REGISTER_LIMIT = 3
+
+const REFRESH_LIMIT = 20
+
+const UNLIMITED_ROUTE_CALLS = 30
+
+const ONE_SECOND_MS = 1000
+
+const RETRY_AFTER_PATTERN = /^\d+$/
 
 const REQUEST = {
   email: 'ada@example.com',
@@ -179,6 +203,8 @@ const fakePrisma = {
   ),
 }
 
+const throttlerStorage = new ThrottlerStorageService()
+
 let app: INestApplication
 let jwtService: JwtService
 let server: App
@@ -187,6 +213,8 @@ async function createApp(isProduction = false) {
   const builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PrismaService)
     .useValue(fakePrisma)
+    .overrideProvider(ThrottlerStorage)
+    .useValue(throttlerStorage)
 
   if (isProduction) {
     const baseConfig = app.get(ConfigService)
@@ -274,6 +302,11 @@ beforeEach(() => {
   storedUsers.clear()
   storedRefreshTokens.clear()
   fakePrisma.user.create.mockClear()
+  throttlerStorage.onApplicationShutdown()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe('POST /api/v1/auth/register', () => {
@@ -1045,6 +1078,156 @@ describe('GET /api/v1/auth/me', () => {
   })
 })
 
+describe('the rate limits', () => {
+  function logInWithWrongPassword() {
+    return request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REQUEST.email, password: 'wrong password' })
+  }
+
+  async function exhaustLogins() {
+    for (let attempt = 0; attempt < LOGIN_LIMIT; attempt += 1) {
+      await logInWithWrongPassword()
+    }
+  }
+
+  async function collectStatuses(count: number, call: () => request.Test) {
+    const statuses: number[] = []
+
+    for (let attempt = 0; attempt < count; attempt += 1) {
+      const response = await call()
+
+      statuses.push(response.status)
+    }
+
+    return statuses
+  }
+
+  test('answers the login over the limit with 429 in the error envelope and Retry-After', async () => {
+    await registerUser()
+
+    const statuses = await collectStatuses(LOGIN_LIMIT, logInUser)
+    const response = await logInUser()
+
+    const { error } = errorResponseSchema.parse(response.body)
+
+    expect(statuses).toEqual(Array<number>(LOGIN_LIMIT).fill(200))
+    expect(response.status).toBe(429)
+    expect(error).toEqual({
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many requests, try again later',
+    })
+    expect(response.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
+    expect(Number(response.get('Retry-After'))).toBeGreaterThan(0)
+    expect(Number(response.get('Retry-After'))).toBeLessThanOrEqual(
+      LOGIN_WINDOW_MS / ONE_SECOND_MS,
+    )
+  })
+
+  test('counts a failed login as well and refuses even the right password over the limit', async () => {
+    await registerUser()
+    await exhaustLogins()
+    vi.mocked(verify).mockClear()
+
+    const response = await logInUser()
+
+    expect(response.status).toBe(429)
+    expect(response.get('Set-Cookie')).toBeUndefined()
+    expect(verify).not.toHaveBeenCalled()
+  })
+
+  test('counts a request that fails validation', async () => {
+    const statuses = await collectStatuses(LOGIN_LIMIT + 1, () =>
+      request(server).post(LOGIN_PATH).send({}),
+    )
+
+    expect(statuses).toEqual([400, 400, 400, 400, 400, 429])
+  })
+
+  test('lets the client in again once the window has passed, and not a moment earlier', async () => {
+    await registerUser()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    await exhaustLogins()
+
+    const refused = await collectStatuses(3, logInUser)
+
+    vi.setSystemTime(Date.now() + LOGIN_WINDOW_MS - ONE_SECOND_MS)
+    const almost = await logInUser()
+
+    vi.setSystemTime(Date.now() + 2 * ONE_SECOND_MS)
+    const later = await logInUser()
+
+    expect(refused).toEqual([429, 429, 429])
+    expect(almost.status).toBe(429)
+    expect(Number(almost.get('Retry-After'))).toBe(1)
+    expect(later.status).toBe(200)
+  })
+
+  test('answers the registration over the limit with 429', async () => {
+    const statuses = await collectStatuses(REGISTER_LIMIT + 1, registerUser)
+
+    expect(statuses).toEqual([201, 409, 409, 429])
+  })
+
+  test('answers the refresh over the limit with 429, whatever the earlier answers were', async () => {
+    const statuses = await collectStatuses(REFRESH_LIMIT + 1, refreshWith)
+
+    expect(statuses).toEqual([...Array<number>(REFRESH_LIMIT).fill(401), 429])
+  })
+
+  test('keeps the cookie and the token when it refuses a refresh', async () => {
+    const registered = await registerUser()
+    const token = readRefreshToken(registered)
+    await collectStatuses(REFRESH_LIMIT, refreshWith)
+
+    const response = await refreshWith(token)
+
+    expect(response.status).toBe(429)
+    expect(response.get('Set-Cookie')).toBeUndefined()
+    expect(storedRefreshTokens.get(hashToken(token))?.rotatedAt).toBeNull()
+  })
+
+  test('counts every route on its own', async () => {
+    await exhaustLogins()
+
+    const login = await logInWithWrongPassword()
+    const register = await registerUser()
+    const refresh = await refreshWith()
+
+    expect(login.status).toBe(429)
+    expect(register.status).toBe(201)
+    expect(refresh.status).toBe(401)
+  })
+
+  test('leaves the logout and the current user unlimited', async () => {
+    const registered = await registerUser()
+    const { accessToken } = authResponseSchema.parse(registered.body)
+
+    const logouts = await collectStatuses(UNLIMITED_ROUTE_CALLS, logOutWith)
+    const users = await collectStatuses(UNLIMITED_ROUTE_CALLS, () =>
+      request(server).get(ME_PATH).set('Authorization', `Bearer ${accessToken}`),
+    )
+
+    expect(logouts).toEqual(Array<number>(UNLIMITED_ROUTE_CALLS).fill(204))
+    expect(users).toEqual(Array<number>(UNLIMITED_ROUTE_CALLS).fill(200))
+  })
+
+  test('leaves the logout and the current user open when the limited routes are exhausted', async () => {
+    const registered = await registerUser()
+    const { accessToken } = authResponseSchema.parse(registered.body)
+    await exhaustLogins()
+    await collectStatuses(REFRESH_LIMIT, refreshWith)
+
+    const logout = await logOutWith()
+    const me = await request(server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(logout.status).toBe(204)
+    expect(me.status).toBe(200)
+  })
+})
+
 describe('the OpenAPI document', () => {
   test('describes the logout as an answer without a body', async () => {
     const response = await request(server).get('/openapi.json')
@@ -1063,7 +1246,7 @@ describe('the OpenAPI document', () => {
     const { responses, requestBody, security } =
       response.body.paths[REFRESH_PATH].post
 
-    expect(Object.keys(responses)).toEqual(['200', '401'])
+    expect(Object.keys(responses)).toEqual(['200', '401', '429'])
     expect(requestBody).toBeUndefined()
     expect(security).toBeUndefined()
   })
@@ -1087,7 +1270,7 @@ describe('the OpenAPI document', () => {
 
     const { responses, requestBody } = response.body.paths[LOGIN_PATH].post
 
-    expect(Object.keys(responses)).toEqual(['200', '400', '401'])
+    expect(Object.keys(responses)).toEqual(['200', '400', '401', '429'])
     expect(Object.keys(requestBody.content)).toEqual(['application/json'])
   })
 
@@ -1096,7 +1279,7 @@ describe('the OpenAPI document', () => {
 
     const { responses, requestBody } = response.body.paths[REGISTER_PATH].post
 
-    expect(Object.keys(responses)).toEqual(['201', '400', '409'])
+    expect(Object.keys(responses)).toEqual(['201', '400', '409', '429'])
     expect(Object.keys(requestBody.content)).toEqual(['application/json'])
   })
 })

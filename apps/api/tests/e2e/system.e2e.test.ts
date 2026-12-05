@@ -20,6 +20,8 @@ vi.hoisted(() => {
 
 const OVERSIZED_BODY_LENGTH = 200_000
 
+const UNLIMITED_CALLS = 200
+
 let app: INestApplication
 let server: App
 
@@ -69,6 +71,20 @@ describe('GET /api/v1/health', () => {
     expect(response.status).toBe(200)
     expect(health.status).toBe('ok')
     expect(answeredAt).toBeGreaterThanOrEqual(before)
+  })
+
+  test('is not rate limited', async () => {
+    mockDatabase(true)
+
+    const statuses: number[] = []
+
+    for (let attempt = 0; attempt < UNLIMITED_CALLS; attempt += 1) {
+      const response = await request(server).get('/api/v1/health')
+
+      statuses.push(response.status)
+    }
+
+    expect(statuses).toEqual(Array<number>(UNLIMITED_CALLS).fill(200))
   })
 
   test('answers 503 when the database is down', async () => {

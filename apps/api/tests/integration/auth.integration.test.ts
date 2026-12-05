@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
@@ -19,7 +20,7 @@ const PASSWORD = 'correct horse battery'
 
 const EMAIL_DOMAIN = '@auth-integration.test'
 
-const CONCURRENT_REGISTRATIONS = 5
+const CONCURRENT_REGISTRATIONS = 3
 
 const REFRESH_COOKIE_NAME = 'atrium_refresh'
 
@@ -38,6 +39,8 @@ const REFRESH_PATH = '/api/v1/auth/refresh'
 const LOGOUT_PATH = '/api/v1/auth/logout'
 
 const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
+
+const throttlerStorage = new ThrottlerStorageService()
 
 let app: INestApplication
 let prisma: PrismaService
@@ -88,7 +91,10 @@ function hashToken(token: string) {
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile()
+  })
+    .overrideProvider(ThrottlerStorage)
+    .useValue(throttlerStorage)
+    .compile()
 
   app = moduleRef.createNestApplication()
   app.useLogger(false)
@@ -97,6 +103,10 @@ beforeAll(async () => {
 
   prisma = app.get(PrismaService)
   server = app.getHttpServer()
+})
+
+beforeEach(() => {
+  throttlerStorage.onApplicationShutdown()
 })
 
 afterAll(async () => {

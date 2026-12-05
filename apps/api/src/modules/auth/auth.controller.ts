@@ -13,6 +13,12 @@ import { ConfigService } from '@nestjs/config'
 import type { Request, Response } from 'express'
 import type { AuthResponse } from '@atrium/shared'
 import { getEnv, type AppEnv } from '@common/config'
+import { RateLimit } from '@common/throttler'
+import {
+  LOGIN_RATE_LIMIT,
+  REFRESH_RATE_LIMIT,
+  REGISTER_RATE_LIMIT,
+} from './auth.constants'
 import {
   clearRefreshCookie,
   readRefreshToken,
@@ -46,6 +52,7 @@ export class AuthController {
 
   @AuthRegisterDocs()
   @Public()
+  @RateLimit(REGISTER_RATE_LIMIT)
   @Post('register')
   async register(
     @Body() body: RegisterRequestDto,
@@ -59,6 +66,7 @@ export class AuthController {
   @AuthLoginDocs()
   @Public()
   @HttpCode(HttpStatus.OK)
+  @RateLimit(LOGIN_RATE_LIMIT)
   @Post('login')
   async login(
     @Body() body: LoginRequestDto,
@@ -85,6 +93,7 @@ export class AuthController {
   @AuthRefreshDocs()
   @Public()
   @HttpCode(HttpStatus.OK)
+  @RateLimit(REFRESH_RATE_LIMIT)
   @Post('refresh')
   async refresh(
     @Req() request: Request,
