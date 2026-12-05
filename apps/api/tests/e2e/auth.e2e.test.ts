@@ -74,6 +74,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   storedUsers.clear()
+  fakePrisma.user.create.mockClear()
 })
 
 describe('POST /api/v1/auth/register', () => {
@@ -100,6 +101,24 @@ describe('POST /api/v1/auth/register', () => {
     expect(response.body.user).toMatchObject({ email: REQUEST.email, name: 'Ada' })
     expect(stored?.passwordHash).toMatch(/^\$argon2id\$/)
     expect(stored?.passwordHash).not.toContain(REQUEST.password)
+  })
+
+  test('asks the database for the public fields of the user only', async () => {
+    await request(server).post(REGISTER_PATH).send(REQUEST)
+
+    expect(fakePrisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({ select: { id: true, email: true, name: true } }),
+    )
+  })
+
+  test('answers 500 without the cause when the database fails', async () => {
+    fakePrisma.user.create.mockRejectedValueOnce(new Error('connection lost'))
+
+    const response = await request(server).post(REGISTER_PATH).send(REQUEST)
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
+    expect(response.text).not.toContain('connection lost')
   })
 
   test('answers 409 with the email field when the email is taken in another case', async () => {

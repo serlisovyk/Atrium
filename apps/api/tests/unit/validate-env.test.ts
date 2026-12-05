@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { validateEnv } from './validate-env'
+import { validateEnv } from '@common/config/validate-env'
 
 const DATABASE_URL = 'postgresql://u:p@localhost:5432/atrium'
 

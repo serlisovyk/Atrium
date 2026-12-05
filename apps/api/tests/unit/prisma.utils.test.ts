@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { Prisma } from './generated/client'
-import { isUniqueConstraintError } from './prisma.utils'
+import { Prisma } from '@common/prisma/generated/client'
+import { isUniqueConstraintError } from '@common/prisma/prisma.utils'
 
 function requestError(code: string) {
   return new Prisma.PrismaClientKnownRequestError('failed', {

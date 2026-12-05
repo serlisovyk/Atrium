@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common'
+import { BadGatewayException, Logger, type INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import type { App } from 'supertest/types'
@@ -88,6 +88,42 @@ describe('GET /api/v1/health', () => {
       error: { code: 'INTERNAL', message: expect.any(String) },
     })
     expect(response.text).not.toContain('s3cret-host')
+  })
+
+  test('logs an unexpected error with its stack and a client error not at all', async () => {
+    const logError = vi.spyOn(Logger.prototype, 'error').mockReturnValue()
+    const exception = new Error('pool exploded')
+    vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(exception)
+
+    await request(server).get('/api/v1/health')
+    expect(logError).toHaveBeenCalledWith(exception, exception.stack)
+
+    logError.mockClear()
+    await request(server).get('/api/v1/missing')
+    expect(logError).not.toHaveBeenCalled()
+  })
+
+  test('answers a server error without a code of its own as INTERNAL', async () => {
+    vi.spyOn(Logger.prototype, 'error').mockReturnValue()
+    vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(
+      new BadGatewayException('upstream at s3cret-host'),
+    )
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
+    expect(response.text).not.toContain('s3cret-host')
+  })
+
+  test('answers a thrown value that is not an error as INTERNAL', async () => {
+    vi.spyOn(Logger.prototype, 'error').mockReturnValue()
+    vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue('boom')
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
   })
 })
 
