@@ -6,12 +6,9 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 ## Repo
 
 - `package.json` — root scripts (`dev`, `build`, `typecheck`, `test` run `pnpm -r`; `test:e2e`; `lint`, `format`, `db:up`, ...), tooling devDeps.
-- `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
-  of a dependency several packages use (`vite`, `zod`, ...), referenced as `catalog:`.
-- `pnpm-workspace.yaml` `allowBuilds` — install scripts: only `argon2`; one lockfile.
+- `pnpm-workspace.yaml` — the workspace, the `catalog` (one version of a shared dependency, `catalog:`), `allowBuilds` (only `argon2`).
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
-- `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic type-checked, React hooks and compiler
-  rules for `apps/web` and `packages/ui`, `no-unsafe-*` off in test files, Prettier.
+- `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for the web app and UI, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard config, camelCase class names for CSS Modules) and Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged.
 - `README.md` — for people: features, stack, structure, env, scripts, endpoints.
@@ -40,7 +37,7 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, auth response, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `workspaces`, `slugs` (format, `toSlug`).
+  - `auth` (register, login, auth response, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces`, `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
@@ -51,8 +48,7 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 ## UI package (`packages/ui`)
 
 - `src/components/<name>/`, a unit folder each: `button`, `badge`, `visually-hidden`, `empty-state`, `spinner`,
-  `menu` (Popover API, Floating UI; `hooks/`, `menu-item`, `menu-item-radio` inside), `text-field`, `password-field`
-  (reuses it), `dialog` (native `<dialog>`), `avatar` (initials, colour by id hash), `toast`; icons from `lucide-react`.
+  `menu` (Popover API, Floating UI), `text-field`, `password-field`, `dialog` (native `<dialog>`), `avatar`, `toast`; icons from `lucide-react`.
 - `src/constants/` (`ICON_STROKE_WIDTH`), `types/` props, `utils/` (`wrap-index`, `place-popover`), `styles/` tokens; `vitest.setup.ts` at the root.
 - Entries: `.`, `./styles.css`, `./testing` (test stubs); `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.
 
@@ -71,6 +67,7 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 | `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
 | `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`             |
 | `src/modules/account/`          | `GET`, `PATCH /api/v1/account`, `POST` `password` and `logout-all`: the caller        |
+| `src/modules/admin/`            | `/admin/users`: `@ServerAdmin()` (the guard), list, ban, unban                        |
 | `src/modules/workspaces/`       | workspace routes, `@WorkspaceMember(...roles)` (the guard), `CurrentWorkspace`        |
 | `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
@@ -119,6 +116,7 @@ marked _planned_ does not exist yet: the task that builds it replaces the mark w
 | `POST /api/v1/account/logout-all` | `204`, every session closed, cookie cleared; `401`                 |
 | `GET /api/v1/auth/me`             | `200` `{ user }` for a Bearer token; `401` without a valid one     |
 | `/api/v1/account`                 | `GET` `200` `{ user }`; `PATCH` `200`, `400`                       |
+| `/api/v1/admin/users`             | `GET` list; `POST` `:id/ban`, `:id/unban`; `404` unless admin      |
 | `/api/v1/workspaces`              | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
 | `/api/v1/workspaces/:slug`        | `GET` `200`; `PATCH` owner, admin; `403`, `404`, `409`             |
 | `GET /docs`                       | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
@@ -137,7 +135,7 @@ Declared in each app's `tsconfig.json` (`paths`); Vite and Vitest read them from
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
 Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`,
-`JWT_ACCESS_SECRET` (32+ characters); read in camelCase: `getEnv(configService, 'app.port')`.
+`JWT_ACCESS_SECRET` (32+ characters), `ADMIN_EMAIL` (empty: no admin); read in camelCase: `getEnv(configService, 'app.port')`.
 `apps/web/.env.sample`: `API_URL` (no default: unset, the dev server proxies nothing).
 
 ## Not in this project

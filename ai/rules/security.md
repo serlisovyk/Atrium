@@ -32,6 +32,16 @@ still follows these rules.
 - The roles passed to `@WorkspaceMember` are the ones the route allows (`WORKSPACE_EDITOR_ROLES` is owner
   and admin); `@WorkspaceMember()` without roles allows every role. There is no role order.
 
+## Server admin
+
+- The server admin is the account whose email is `ADMIN_EMAIL`; empty means none (decision
+  `server-admin-by-env`). A route under `/admin` uses `@ServerAdmin()` of `modules/admin`: a caller who is
+  not the admin, with no admin configured too, gets `404`, so the area does not announce itself.
+- The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
+  path into one. The admin cannot ban themself.
+- A banned account (decision `ban-fields-on-user`) cannot log in or refresh; a lookup that serves the
+  caller (`findPublicById`) treats it as missing, so a new route that reads the user does too.
+
 ## Roles
 
 - A workspace has four roles: owner, admin, member, guest. A guest sees only the projects they were
@@ -47,7 +57,7 @@ still follows these rules.
 - The access token is short-lived and kept in the web app's memory, never in `localStorage`. The
   refresh token lives in an `httpOnly`, `SameSite=Strict` cookie scoped to the auth routes and is
   stored only as a hash, with rotation and reuse detection (decision `auth-tokens`).
-- Login answers the same `401` for an unknown email and a wrong password, and spends the same time
+- Login answers the same `401` for an unknown email, a banned account and a wrong password, and spends the same time
   (a dummy hash is verified); the guard answers the same `401` for every bad token.
 - A password change checks the current password and closes every other session; the access token
   names its session (`sid`, decision `access-token-session-id`).

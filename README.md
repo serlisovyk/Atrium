@@ -17,7 +17,7 @@ skeletons and CI; the modules are planned.
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts and bans them
 - Login and registration screens that show server and validation errors at their fields, in both languages
 - _Planned:_ profile, workspaces with roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
@@ -99,8 +99,8 @@ DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium
 JWT_ACCESS_SECRET=<at least 32 random characters>
 ```
 
-That URL points at the database of `pnpm db:up`; `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`) and `PORT`
-(default `3000`) are optional. The env is validated at startup: a missing or malformed value stops
+That URL points at the database of `pnpm db:up`; `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
+(default `3000`) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
 The web app reads `apps/web/.env` when it exists: `API_URL` is the API its dev server proxies `/api` to, for
@@ -242,7 +242,7 @@ lowercased, the name trimmed to 1 to 100 characters, the password 8 to 128) and 
 invalid body is `400` `VALIDATION_FAILED`. Both carry `details` mapping each field to a code.
 
 `POST /api/v1/auth/login` takes `{ "email", "password" }` and answers `200` with
-`{ "accessToken", "user" }`. An unknown email and a wrong password give the same `401`
+`{ "accessToken", "user" }`. An unknown email, a banned account and a wrong password give the same `401`
 `INVALID_CREDENTIALS`. The access token lives 15 minutes; send it as `Authorization: Bearer <token>`.
 Registration and login also set the `atrium_refresh` cookie (`httpOnly`, `SameSite=Strict`, path
 `/api/v1/auth`, 30 days, `Secure` in production). `POST /api/v1/auth/refresh` takes no body: it rotates
@@ -298,6 +298,22 @@ and the slug of the one opened last (`null` if none). `GET /api/v1/workspaces/:s
 last opened; `PATCH` takes `{ "name"?, "slug"? }` (at least one) and is for an `owner` or an `admin`: a `member` or `guest` gets `403` `FORBIDDEN`, a taken slug
 `409` `SLUG_TAKEN`. A workspace of someone else and a missing one are the same `404`.
 
+### Admin
+
+```text
+GET  /api/v1/admin/users
+POST /api/v1/admin/users/:id/ban
+POST /api/v1/admin/users/:id/unban
+```
+
+Only the server admin, the account whose email is `ADMIN_EMAIL`, may call these; anyone else, and everyone when
+`ADMIN_EMAIL` is empty, gets `404`. `GET` takes `searchTerm` (matches the email or the name), `page` and `pageSize` (at most 100)
+and answers `200` with `{ "users", "total", "page", "pageSize" }`, newest first; a user is
+`{ "id", "email", "name", "createdAt", "bannedAt", "banReason" }`. `POST .../ban` takes `{ "reason" }` (1 to 500
+characters) and answers `200` with `{ "user" }`: every session of the account is closed in the same transaction, and
+the admin cannot ban themself (`400` `CANNOT_BAN_SELF`). `POST .../unban` clears the ban. The login of a banned account
+answers the same `401` as a wrong password; its refresh and `me` answer `401`.
+
 ### System
 
 ```text
@@ -322,7 +338,7 @@ Every error is answered in one envelope:
 ```
 
 `code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `INVALID_CREDENTIALS`,
-`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`, `WRONG_PASSWORD`), for a failed validation, a taken email or slug and a wrong current password. A
+`CANNOT_BAN_SELF`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`, `WRONG_PASSWORD`), for a failed validation, a taken email or slug and a wrong current password. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the

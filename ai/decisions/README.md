@@ -67,7 +67,8 @@ with the record that replaced it.
 - [The access token carries the session id](2026-12-05-access-token-session-id.md)
 - [Auth rate limits per address, in memory](2026-12-05-auth-rate-limits.md)
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
-- [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md) (not implemented)
+- [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md)
+- [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)
 
 ### Web app
 
