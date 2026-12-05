@@ -1,7 +1,7 @@
 import { Outlet } from '@tanstack/react-router'
 import { Header } from '../header'
 import { Sidebar } from '../sidebar'
-import { useSidebar } from '../hooks'
+import { useOpenWorkspace, useSidebar } from '../hooks'
 import styles from './base-layout.module.css'
 
 export function BaseLayout() {
@@ -13,14 +13,26 @@ export function BaseLayout() {
     handleSidebarToggle,
   } = useSidebar()
 
+  const workspace = useOpenWorkspace()
+
+  const hasSidebar = workspace !== undefined
+
   return (
-    <div className={styles.layout}>
+    <div className={styles.layout} data-has-sidebar={hasSidebar}>
       <Header
+        hasSidebar={hasSidebar}
         sidebarId={sidebarId}
         isSidebarOpen={isSidebarOpen}
         onMenuClick={handleMenuClick}
       />
-      <Sidebar id={sidebarId} ref={sidebarRef} onToggle={handleSidebarToggle} />
+      {hasSidebar && (
+        <Sidebar
+          id={sidebarId}
+          slug={workspace.slug}
+          ref={sidebarRef}
+          onToggle={handleSidebarToggle}
+        />
+      )}
       <main className={styles.main}>
         <Outlet />
       </main>

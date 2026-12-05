@@ -7,7 +7,7 @@ const OPEN_ATTRIBUTE = 'data-popover-open'
 
 describe('Sidebar', () => {
   test('lists the coming-soon modules as text, not links, each with its badge', async () => {
-    await renderWithRouter(<Sidebar id="sidebar" />)
+    await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" />)
 
     const navigation = screen.getByRole('navigation', { hidden: true })
 
@@ -19,8 +19,16 @@ describe('Sidebar', () => {
     expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
   })
 
+  test('links the overview to the workspace of the slug', async () => {
+    await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" />)
+
+    expect(
+      screen.getByRole('link', { name: 'Огляд', hidden: true }),
+    ).toHaveAttribute('href', '/w/ada-lab')
+  })
+
   test('closes the mobile panel after a link is followed', async () => {
-    await renderWithRouter(<Sidebar id="sidebar" />)
+    await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" />)
 
     const navigation = screen.getByRole('navigation', { hidden: true })
 

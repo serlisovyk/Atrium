@@ -8,7 +8,9 @@ import { LanguageMenu, ThemeMenu } from '@features/preferences'
 import { APP_NAME } from '@shared/constants'
 import styles from './header.module.css'
 
-export function Header({ sidebarId, isSidebarOpen, onMenuClick }: HeaderProps) {
+export function Header(props: HeaderProps) {
+  const { hasSidebar, sidebarId, isSidebarOpen, onMenuClick } = props
+
   const { t } = useTranslation()
 
   const handleMenuClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -18,22 +20,24 @@ export function Header({ sidebarId, isSidebarOpen, onMenuClick }: HeaderProps) {
 
   return (
     <header className={styles.header}>
-      <div className={styles.menu}>
-        <Button
-          variant="ghost"
-          aria-label={t('shell.menu')}
-          aria-controls={sidebarId}
-          aria-expanded={isSidebarOpen}
-          popoverTarget={sidebarId}
-          onClick={handleMenuClick}
-        >
-          <Menu
-            className={styles.menuIcon}
-            strokeWidth={ICON_STROKE_WIDTH}
-            aria-hidden="true"
-          />
-        </Button>
-      </div>
+      {hasSidebar && (
+        <div className={styles.menu}>
+          <Button
+            variant="ghost"
+            aria-label={t('shell.menu')}
+            aria-controls={sidebarId}
+            aria-expanded={isSidebarOpen}
+            popoverTarget={sidebarId}
+            onClick={handleMenuClick}
+          >
+            <Menu
+              className={styles.menuIcon}
+              strokeWidth={ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+          </Button>
+        </div>
+      )}
       <p className={styles.brand}>
         <svg className={styles.mark} viewBox="0 0 30 30" aria-hidden="true">
           <circle className={styles.markCircle} cx="15" cy="15" r="15" />

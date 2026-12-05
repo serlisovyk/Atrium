@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { OverviewPage } from '@pages/overview-page'
+import { redirectToWorkspace } from '@features/workspaces'
 
-export const Route = createFileRoute('/_shell/')({ component: OverviewPage })
+export const Route = createFileRoute('/_shell/')({
+  beforeLoad: ({ context }) => redirectToWorkspace(context.queryClient),
+})

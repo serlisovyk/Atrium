@@ -65,6 +65,11 @@ export default defineConfig([
         {
           allow: [
             { from: 'package', package: '@tanstack/router-core', name: 'Redirect' },
+            {
+              from: 'package',
+              package: '@tanstack/router-core',
+              name: 'NotFoundError',
+            },
           ],
         },
       ],

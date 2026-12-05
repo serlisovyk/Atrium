@@ -10,6 +10,12 @@ class ApiRoutes {
   readonly LOGOUT = `${this.AUTH}/logout`
 
   readonly ME = `${this.AUTH}/me`
+
+  readonly WORKSPACES = '/workspaces'
+
+  workspace(slug: string) {
+    return `${this.WORKSPACES}/${encodeURIComponent(slug)}`
+  }
 }
 
 export const API_ROUTES = new ApiRoutes()

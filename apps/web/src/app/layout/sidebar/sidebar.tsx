@@ -9,7 +9,7 @@ import { MODULES } from '@shared/constants'
 import { LINK_SELECTOR } from '../constants'
 import styles from './sidebar.module.css'
 
-export function Sidebar({ id, ref, onToggle }: SidebarProps) {
+export function Sidebar({ id, slug, ref, onToggle }: SidebarProps) {
   const { t } = useTranslation()
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
@@ -31,7 +31,8 @@ export function Sidebar({ id, ref, onToggle }: SidebarProps) {
       <ul className={styles.list}>
         <li>
           <Link
-            to={ROUTES.HOME}
+            to={ROUTES.WORKSPACE}
+            params={{ slug }}
             activeOptions={{ exact: true }}
             className={styles.item}
           >

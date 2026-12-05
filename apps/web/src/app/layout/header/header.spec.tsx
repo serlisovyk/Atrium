@@ -11,6 +11,7 @@ describe('Header', () => {
 
     await renderWithRouter(
       <Header
+        hasSidebar
         sidebarId="sidebar"
         isSidebarOpen={false}
         onMenuClick={() => undefined}
@@ -24,5 +25,21 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Тема' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Ada' })).toBeInTheDocument()
+  })
+
+  test('has no menu button without a sidebar', async () => {
+    stubFetchHandler(() => Response.json(AUTH_RESPONSE))
+
+    await renderWithRouter(
+      <Header
+        hasSidebar={false}
+        sidebarId="sidebar"
+        isSidebarOpen={false}
+        onMenuClick={() => undefined}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Меню' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()
   })
 })
