@@ -81,6 +81,9 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - Mock what is outside the unit: `fetch` in a web service test, the database service in an API e2e
   test, timers and the clock (`vi.useFakeTimers`) for anything that depends on time. A unit test
   never calls a real network or a real database.
+- An API test that calls a rate-limited route gives the app its own throttler storage
+  (`overrideProvider(ThrottlerStorage)`) and empties it before each test; the window is crossed by
+  faking only `Date`, never by waiting.
 - A test never depends on `.env`: it passes the values it needs.
 - An integration test runs against the database it was pointed at through `DATABASE_URL`, never the
   author's dev data by accident; data for a test is created by the test, not by a shared dump.

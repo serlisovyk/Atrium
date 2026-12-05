@@ -32,7 +32,8 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   `@common/errors` (`ApiServiceUnavailableResponse({ type: ErrorResponseDto })`).
 - Status codes: `200` read or update, `201` create, `204` delete with no body, `400` a malformed body
   or input that fails its schema, `401` no or bad token, `404` a missing record or one of another
-  user or workspace, `409` conflict, `503` a dependency the API needs is down.
+  user or workspace, `409` conflict, `429` a client over a rate limit, `503` a dependency the API
+  needs is down.
 - A response carries only public fields: never a password hash, a token hash or data of a workspace
   the caller does not belong to.
 - Dates go out as ISO 8601 strings; JSON keys are camelCase.
@@ -56,7 +57,7 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   nested) to its message. A failed validation fills it from the zod issues; a service that blames a
   field, such as a taken email, throws `new ConflictException({ message, details })`.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
-  `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
+  `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
   A new code is added there first. A status has one default code in `STATUS_TO_ERROR_CODE`
   (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
   `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.
@@ -68,3 +69,11 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   status and gets `BAD_REQUEST`: a client error is never a `500` and never logged as one.
 - Anything else is answered as `500` `INTERNAL` with a fixed message: no stack and no original
   message reach the client.
+
+## Rate limits
+
+- A route is limited only when it asks: `@RateLimit(options)` of `common/throttler`, with the limit and the
+  window as named constants of its module. There is no global guard (decision `auth-rate-limits`).
+- Over the limit the answer is `429` `TOO_MANY_REQUESTS` with `Retry-After` in seconds; the route
+  documents it with `ApiTooManyRequestsResponse({ type: ErrorResponseDto })`.
+- A limit counts per client address (`request.ip`), in the memory of the process.

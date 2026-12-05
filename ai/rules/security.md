@@ -37,6 +37,8 @@ still planned (`ai/map.md`); code written before they land still follows these r
   stored only as a hash, with rotation and reuse detection (decision `auth-tokens`).
 - Login answers the same `401` for an unknown email and a wrong password, and spends the same time
   (a dummy hash is verified); the guard answers the same `401` for every bad token.
+- Registration, login and refresh are rate limited per client address, so a password cannot be
+  guessed or accounts mass-created without limit (decision `auth-rate-limits`, `ai/rules/api.md`).
 
 ## Secrets
 
@@ -61,6 +63,6 @@ still planned (`ai/map.md`); code written before they land still follows these r
 
 ## Proposed, not built
 
-Rate limiting on auth endpoints, an audit log of key actions and scheduled `pg_dump` backups are
-proposed in the design spec. A line marked _(proposed)_ above has the same standing: the plan of the
+An audit log of key actions and scheduled `pg_dump` backups are proposed in the design spec. A
+line marked _(proposed)_ above has the same standing: the plan of the
 phase that builds it confirms it with the author first.

@@ -27,9 +27,8 @@ mark with what was built.
 - `.claude/worktrees/` (a git worktree per task) and `.superpowers/` (agent scratch): ignored by git; the latter also by linters and Prettier.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`: port 5432; the user,
   the password and the database are all `atrium`.
-- `.github/workflows/ci.yml` — CI on every push: job `check` (install, `lint`, `lint:css`,
-  `format:check`, `build`, `typecheck`, `test`) and job `integration` (`test:integration` against a
-  `postgres:16-alpine` service); Node 24, pnpm from `packageManager`, `HUSKY=0`.
+- `.github/workflows/ci.yml` — CI on every push: job `check` (install, lint, format, build, typecheck, test) and job
+  `integration` (`test:integration` on a `postgres:16-alpine` service); Node 24, `HUSKY=0`.
 
 ## Packages
 
@@ -76,6 +75,7 @@ The layer rules are in `ai/rules/architecture.md`.
 | `src/common/config/`      | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`                |
 | `src/common/errors/`      | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
 | `src/common/jwt/`         | `JwtModule` of the access token: the secret from `getEnv`, `ACCESS_TOKEN_TTL`         |
+| `src/common/throttler/`   | `ThrottlerModule` (in-memory counters), the `RateLimit` decorator of a route          |
 | `src/common/prisma/`      | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
 | `src/shared/`             | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`     | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
@@ -118,9 +118,9 @@ any error ends in the error filter.
 | ---------------------------- | ------------------------------------------------------------------ |
 | `GET /api/v1`                | `200` `{ message: 'Welcome to the Atrium API' }`                   |
 | `GET /api/v1/health`         | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
-| `POST /api/v1/auth/register` | `201` `{ accessToken, user }` and the refresh cookie; `409`; `400` |
-| `POST /api/v1/auth/login`    | `200` `{ accessToken, user }` and the cookie; `401`; `400`         |
-| `POST /api/v1/auth/refresh`  | `200` `{ accessToken, user }`, a rotated cookie; `401`             |
+| `POST /api/v1/auth/register` | `201` `{ accessToken, user }` and the cookie; `409`; `400`; `429`  |
+| `POST /api/v1/auth/login`    | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429`  |
+| `POST /api/v1/auth/refresh`  | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
 | `POST /api/v1/auth/logout`   | `204`, the session closed and the cookie cleared                   |
 | `GET /api/v1/auth/me`        | `200` `{ user }` for a Bearer token; `401` without a valid one     |
 | `GET /docs`                  | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |

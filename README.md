@@ -16,7 +16,7 @@ skeletons and CI; the modules are planned.
 - Health check that queries the database and answers `503` when it is down
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
-- Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard
+- Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection and logout
 - _Planned:_ profile, workspaces with roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
@@ -52,6 +52,7 @@ apps/
         config/         ConfigModule, the flat env schema, validateEnv, getEnv
         errors/         Global exception filter, error envelope
         jwt/            JwtModule: the access token secret, lifetime and algorithm
+        throttler/      ThrottlerModule and the RateLimit decorator of a route
         prisma/         PrismaService, PrismaModule, generated client
       shared/
         constants/      API prefix and name, env defaults, Swagger paths
@@ -228,6 +229,10 @@ replayed within 10 seconds gets another successor; replayed later it closes ever
 Any failure is `401` `UNAUTHORIZED` and clears the cookie. `POST /api/v1/auth/logout` deletes the
 session and clears the cookie, and answers `204` even without a cookie.
 
+Registration (3 per hour), login (5 per 15 minutes) and refresh (20 per minute) are limited per client
+address: over the limit the answer is `429` `TOO_MANY_REQUESTS` with `Retry-After` in seconds. The
+counters live in the memory of the API process; the other routes are unlimited.
+
 `GET /api/v1/auth/me` answers `200` with `{ "user" }` and `401` `UNAUTHORIZED` for a missing, malformed
 or expired token or a deleted user. Every route needs a token unless it is public: the system
 endpoints, registration, login, refresh and logout are.
@@ -256,7 +261,7 @@ Every error is answered in one envelope:
 ```
 
 `code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `INVALID_CREDENTIALS`,
-`NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its message, for a failed validation and a taken email. A
+`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its message, for a failed validation and a taken email. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the
