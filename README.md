@@ -17,7 +17,7 @@ skeletons and CI; the modules are planned.
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts and bans them
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them and makes password reset links
 - Login and registration screens that show server and validation errors at their fields, in both languages
 - Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher; _planned:_ roles and invites
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
@@ -342,6 +342,7 @@ for unlimited. It answers `201` with `{ "invite", "token" }`: the token is shown
 GET  /api/v1/admin/users
 POST /api/v1/admin/users/:id/ban
 POST /api/v1/admin/users/:id/unban
+POST /api/v1/admin/users/:id/reset-link
 ```
 
 Only the server admin, the account whose email is `ADMIN_EMAIL`, may call these; anyone else, and everyone when
@@ -350,7 +351,20 @@ and answers `200` with `{ "users", "total", "page", "pageSize" }`, newest first;
 `{ "id", "email", "name", "createdAt", "bannedAt", "banReason" }`. `POST .../ban` takes `{ "reason" }` (1 to 500
 characters) and answers `200` with `{ "user" }`: every session of the account is closed in the same transaction, and
 the admin cannot ban themself (`400` `CANNOT_BAN_SELF`). `POST .../unban` clears the ban. The login of a banned account
-answers the same `401` as a wrong password; its refresh and `me` answer `401`.
+answers the same `401` as a wrong password; its refresh and `me` answer `401`. `POST .../reset-link` takes no body and answers `201` with
+`{ "token", "expiresAt" }` (an unknown account is `404`): the token is shown once and only its hash is stored, so the web app builds
+`/reset/<token>` from it; the link works once for 24 hours, and a new link replaces the account's unused ones.
+
+### Password reset
+
+```text
+GET  /api/v1/password-reset/:token
+POST /api/v1/password-reset/:token
+```
+
+Public and limited to 10 requests per 15 minutes per address: the token is the credential. `GET` answers `200` with `{ "expiresAt" }` while the
+link is valid. `POST` takes `{ "password" }` (8 to 128 characters), answers `204` and closes every session of the account; of two
+parallel requests only one succeeds. An unknown, an expired and a used link get the same `404` `NOT_FOUND`. A banned account stays banned.
 
 ### System
 

@@ -50,7 +50,7 @@ with the record that replaced it.
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
 - [Small issues, one branch each](2026-12-05-small-issues-one-branch.md)
 - [Playwright lives in the web app and starts its own servers](2026-12-05-playwright-in-the-web-app.md)
-- [No email, links instead of letters](2026-12-04-no-email-links-instead.md) (not implemented)
+- [No email, links instead of letters](2026-12-04-no-email-links-instead.md)
 
 ### API and data
 

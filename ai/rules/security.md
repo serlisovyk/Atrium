@@ -61,6 +61,10 @@ still follows these rules.
   stored only as a hash, with rotation and reuse detection (decision `auth-tokens`).
 - Login answers the same `401` for an unknown email, a banned account and a wrong password, and spends the same time
   (a dummy hash is verified); the guard answers the same `401` for every bad token.
+- A password reset link is a random token stored only as a hash, valid 24 hours and once (decision
+  `no-email-links-instead`): the use is marked by a conditional update in the transaction that changes
+  the password and closes every session; an unknown, expired and used link get the same `404`; the token
+  is returned once, when the admin makes the link, and never logged or put in an error.
 - A password change checks the current password and closes every other session; the access token
   names its session (`sid`, decision `access-token-session-id`).
 - Registration, login, refresh and the password change are rate limited per client address, so a
