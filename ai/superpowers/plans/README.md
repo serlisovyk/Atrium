@@ -71,3 +71,5 @@ only the plan of the feature you change.
   workspace to another member.
 - [Overview and members](2026-12-05-overview-members.md): MY-420, the overview with the members, the members
   page (role, remove, leave) and the sidebar items by role.
+- [Invite links](2026-12-05-invite-links.md): MY-422, the `Invite` model, create, list and revoke under
+  `/api/v1/workspaces/:slug/invites`, the token stored as a hash.
