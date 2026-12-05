@@ -26,3 +26,5 @@ only the plan of the feature you change.
   and refresh, `TOO_MANY_REQUESTS`.
 - [Web session](2026-12-05-web-session.md): MY-410, the axios instance and `BaseService`, the refresh on
   `401` and the session query.
+- [Split the auth module](2026-12-05-split-auth-module.md): MY-438, `modules/users` and `modules/sessions`
+  out of `modules/auth`.
