@@ -4,6 +4,7 @@ import type { Workspace, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
 import { fillField } from '@shared/testing/fill-field'
+import { ADMIN_MEMBER, OWNER_MEMBER } from '@shared/testing/member.fixture'
 import { stubWorkspaceSettingsApi } from '@shared/testing/stub-workspace-settings-api'
 import { WORKSPACE } from '@shared/testing/workspace.fixture'
 
@@ -16,6 +17,10 @@ const SLUG_LABEL = 'Адреса'
 const CONFIRM_LABEL = 'Назва простору'
 
 const DELETE_BUTTON = 'Видалити простір'
+
+const TRANSFER_BUTTON = 'Передати власність'
+
+const CONFIRM_TRANSFER = 'Передати'
 
 async function renderSettingsPage(
   role: WorkspaceRole = 'owner',
@@ -267,6 +272,112 @@ describe('SettingsPage', () => {
         within(await screen.findByRole('dialog')).getByLabelText(CONFIRM_LABEL),
       ).toHaveValue('')
       expect(getRequestsOfMethod(fetchMock, 'DELETE')).toHaveLength(0)
+    })
+  })
+
+  describe('transferring', () => {
+    async function openTransferDialog(role: WorkspaceRole = 'owner') {
+      const result = await renderSettingsPage(role)
+
+      fireEvent.click(await screen.findByRole('button', { name: TRANSFER_BUTTON }))
+
+      return { ...result, dialog: within(await screen.findByRole('dialog')) }
+    }
+
+    test('offers the owner the button', async () => {
+      await renderSettingsPage('owner')
+
+      expect(
+        await screen.findByRole('button', { name: TRANSFER_BUTTON }),
+      ).toBeVisible()
+    })
+
+    test('hides the button from an admin', async () => {
+      await renderSettingsPage('admin')
+
+      await screen.findByLabelText(NAME_LABEL)
+
+      expect(screen.queryByRole('button', { name: TRANSFER_BUTTON })).toBeNull()
+    })
+
+    test('lists the other members as radios with nobody chosen and confirm disabled', async () => {
+      const { dialog } = await openTransferDialog()
+
+      expect(await dialog.findAllByRole('radio')).toHaveLength(4)
+      expect(dialog.getByRole('radio', { name: /Grace/ })).not.toBeChecked()
+      expect(dialog.queryByRole('radio', { name: /Ada/ })).toBeNull()
+      expect(dialog.getByRole('button', { name: CONFIRM_TRANSFER })).toBeDisabled()
+    })
+
+    test('sends the chosen member and opens the members page with the new roles', async () => {
+      const { dialog, fetchMock, router } = await openTransferDialog()
+
+      fireEvent.click(await dialog.findByRole('radio', { name: /Grace/ }))
+
+      expect(dialog.getByRole('button', { name: CONFIRM_TRANSFER })).toBeEnabled()
+
+      fireEvent.click(dialog.getByRole('button', { name: CONFIRM_TRANSFER }))
+
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe('/w/ada-lab/members')
+      })
+
+      const [request] = getRequestsOfMethod(fetchMock, 'POST')
+
+      expect(new URL(request?.url ?? '').pathname).toBe(`${WORKSPACE_PATH}/transfer`)
+      await expect(request?.json()).resolves.toEqual({ userId: ADMIN_MEMBER.userId })
+      expect(
+        await screen.findByRole('button', { name: 'Вийти з простору' }),
+      ).toBeVisible()
+    })
+
+    test('shows an alert in the dialog and stays when the transfer fails', async () => {
+      const { dialog, fetchMock, router } = await openTransferDialog()
+
+      fireEvent.click(await dialog.findByRole('radio', { name: /Grace/ }))
+
+      fetchMock.mockImplementationOnce(() =>
+        Promise.resolve(errorResponse(500, 'INTERNAL')),
+      )
+      fireEvent.click(dialog.getByRole('button', { name: CONFIRM_TRANSFER }))
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        'Не вдалося виконати дію',
+      )
+      expect(router.state.location.pathname).toBe('/w/ada-lab/settings')
+    })
+
+    test('says there is nobody to choose in a workspace of one', async () => {
+      stubWorkspaceSettingsApi({ members: [OWNER_MEMBER] })
+
+      await renderRoute('/w/ada-lab/settings')
+
+      fireEvent.click(await screen.findByRole('button', { name: TRANSFER_BUTTON }))
+
+      const dialog = within(await screen.findByRole('dialog'))
+
+      expect(await dialog.findByText('Немає кого обрати')).toBeVisible()
+      expect(dialog.queryByRole('radio')).toBeNull()
+    })
+
+    test('shows an alert and a retry when the members do not load', async () => {
+      const { fetchMock } = await renderSettingsPage('owner')
+
+      fetchMock.mockImplementationOnce(() =>
+        Promise.resolve(errorResponse(500, 'INTERNAL')),
+      )
+
+      fireEvent.click(await screen.findByRole('button', { name: TRANSFER_BUTTON }))
+
+      const dialog = within(await screen.findByRole('dialog'))
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        'Не вдалося завантажити учасників',
+      )
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Спробувати ще раз' }))
+
+      expect(await dialog.findAllByRole('radio')).toHaveLength(4)
     })
   })
 })

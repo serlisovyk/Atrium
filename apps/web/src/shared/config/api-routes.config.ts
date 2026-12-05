@@ -23,6 +23,10 @@ class ApiRoutes {
     return `${this.WORKSPACES}/${encodeURIComponent(slug)}`
   }
 
+  transfer(slug: string) {
+    return `${this.workspace(slug)}/transfer`
+  }
+
   members(slug: string) {
     return `${this.workspace(slug)}/members`
   }

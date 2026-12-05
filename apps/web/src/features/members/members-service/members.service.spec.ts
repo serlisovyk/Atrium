@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
 import { MEMBERS, REGULAR_MEMBER } from '@shared/testing/member.fixture'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { WORKSPACE } from '@shared/testing/workspace.fixture'
 import { membersService } from './members.service'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'
@@ -74,6 +75,22 @@ describe('membersService', () => {
     await expect(membersService.leave('ada-lab')).rejects.toMatchObject({
       response: { status: 409 },
     })
+  })
+
+  test('transfer posts the new owner to the workspace and returns it', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ workspace: WORKSPACE }))
+
+    await expect(
+      membersService.transfer('ada-lab', { userId: REGULAR_MEMBER.userId }),
+    ).resolves.toEqual({ workspace: WORKSPACE })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('POST')
+    expect(new URL(request?.url ?? '').pathname).toBe(
+      '/api/v1/workspaces/ada-lab/transfer',
+    )
+    await expect(request?.json()).resolves.toEqual({ userId: REGULAR_MEMBER.userId })
   })
 
   test('rejects an answer that fails its schema', async () => {

@@ -108,6 +108,15 @@ export const en = {
       description: '{{name}} will lose access to the workspace.',
       confirm: 'Remove',
     },
+    transfer: {
+      sectionTitle: 'Ownership transfer',
+      hint: 'The new owner runs the workspace and you become an admin.',
+      label: 'Transfer ownership',
+      title: 'Who gets the ownership?',
+      legend: 'New owner',
+      empty: 'There is nobody to choose',
+      submit: 'Transfer',
+    },
     leave: {
       label: 'Leave the workspace',
       title: 'Leave the workspace?',

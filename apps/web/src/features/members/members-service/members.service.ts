@@ -1,6 +1,8 @@
 import {
   memberResponseSchema,
   membersResponseSchema,
+  workspaceResponseSchema,
+  type TransferWorkspaceRequest,
   type UpdateMemberRequest,
 } from '@atrium/shared'
 import { BaseService, emptyResponseSchema } from '@shared/api'
@@ -17,6 +19,10 @@ class MembersService extends BaseService {
 
   remove(slug: string, userId: string) {
     return this.delete(API_ROUTES.member(slug, userId), emptyResponseSchema)
+  }
+
+  transfer(slug: string, request: TransferWorkspaceRequest) {
+    return this.post(API_ROUTES.transfer(slug), workspaceResponseSchema, request)
   }
 
   leave(slug: string) {

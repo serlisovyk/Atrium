@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { TransferWorkspaceSection } from '@features/members'
 import {
   DeleteWorkspaceSection,
   WorkspaceDetailsSection,
@@ -12,6 +13,7 @@ export function SettingsPage() {
     <div className={styles.page}>
       <h1 className={styles.title}>{t('workspaces.settings.title')}</h1>
       <WorkspaceDetailsSection />
+      <TransferWorkspaceSection />
       <DeleteWorkspaceSection />
     </div>
   )
