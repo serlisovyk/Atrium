@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { AppHeader } from './app-header'
+import { Header } from './header'
 
-describe('AppHeader', () => {
+describe('Header', () => {
   test('holds the menu button, the language menu and the theme menu', () => {
     render(
-      <AppHeader
+      <Header
         sidebarId="sidebar"
         isSidebarOpen={false}
         onMenuClick={() => undefined}

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { Providers } from '@app/providers'
+import { Providers } from '../providers'
 import { App } from './app'
 
 describe('App', () => {

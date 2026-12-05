@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { renderRoute } from '@app/testing/render-route'
+import { renderRoute } from './testing/render-route'
 
 describe('router', () => {
   test('shows the overview inside the shell', async () => {

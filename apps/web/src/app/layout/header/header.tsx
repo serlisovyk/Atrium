@@ -2,21 +2,12 @@ import { Menu } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@atrium/ui'
+import type { HeaderProps } from '@app/types'
 import { LanguageMenu, ThemeMenu } from '@features/preferences'
-import { APP_NAME } from '@features/shell/constants'
-import styles from './app-header.module.css'
+import { APP_NAME, ICON_STROKE_WIDTH } from '@shared/constants'
+import styles from './header.module.css'
 
-interface AppHeaderProps {
-  sidebarId: string
-  isSidebarOpen: boolean
-  onMenuClick: () => void
-}
-
-export function AppHeader({
-  sidebarId,
-  isSidebarOpen,
-  onMenuClick,
-}: AppHeaderProps) {
+export function Header({ sidebarId, isSidebarOpen, onMenuClick }: HeaderProps) {
   const { t } = useTranslation()
 
   const handleMenuClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -35,7 +26,11 @@ export function AppHeader({
           popoverTarget={sidebarId}
           onClick={handleMenuClick}
         >
-          <Menu className={styles.menuIcon} strokeWidth={1.75} aria-hidden="true" />
+          <Menu
+            className={styles.menuIcon}
+            strokeWidth={ICON_STROKE_WIDTH}
+            aria-hidden="true"
+          />
         </Button>
       </div>
       <p className={styles.brand}>

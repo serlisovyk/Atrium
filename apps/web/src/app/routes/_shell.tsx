@@ -1,4 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { AppShell } from '@features/shell'
+import { Shell } from '@app/layout'
 
-export const Route = createFileRoute('/_shell')({ component: AppShell })
+export const Route = createFileRoute('/_shell')({ component: Shell })

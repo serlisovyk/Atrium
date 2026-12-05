@@ -1,6 +1,8 @@
 import { LayoutGrid } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@atrium/ui'
+import { ICON_STROKE_WIDTH } from '@shared/constants'
+import { EMPTY_STATE_ICON_SIZE } from './constants'
 import styles from './overview-page.module.css'
 
 export function OverviewPage() {
@@ -11,7 +13,9 @@ export function OverviewPage() {
       <h1 className={styles.title}>{t('overview.title')}</h1>
       <EmptyState
         title={t('overview.empty')}
-        icon={<LayoutGrid size={28} strokeWidth={1.75} />}
+        icon={
+          <LayoutGrid size={EMPTY_STATE_ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
+        }
       />
     </div>
   )

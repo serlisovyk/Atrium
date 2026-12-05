@@ -5,7 +5,7 @@ import { stubMatchMedia } from '@shared/testing/stub-match-media'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 
-describe('AppShell', () => {
+describe('Shell', () => {
   test('opens and closes the sidebar from the menu button', async () => {
     await renderRoute('/')
 

@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, useState, type ToggleEvent } from 'react'
+import { LINK_SELECTOR } from '@app/layout/constants'
+import { DESKTOP_QUERY, OPEN_STATE } from '../../constants'
 
-const OPEN_STATE = 'open'
-const DESKTOP_QUERY = '(width >= 48rem)'
-
-export function useAppShell() {
+export function useShell() {
   const sidebarId = useId()
 
   const sidebarRef = useRef<HTMLElement>(null)
@@ -19,21 +18,17 @@ export function useAppShell() {
 
     query.addEventListener('change', handleChange)
 
-    return () => {
-      query.removeEventListener('change', handleChange)
-    }
+    return () => query.removeEventListener('change', handleChange)
   }, [])
 
-  const handleMenuClick = () => {
-    sidebarRef.current?.togglePopover()
-  }
+  const handleMenuClick = () => sidebarRef.current?.togglePopover()
 
   const handleSidebarToggle = (event: ToggleEvent<HTMLElement>) => {
     const isOpen = event.newState === OPEN_STATE
 
     setIsSidebarOpen(isOpen)
 
-    if (isOpen) sidebarRef.current?.querySelector('a')?.focus()
+    if (isOpen) sidebarRef.current?.querySelector(LINK_SELECTOR)?.focus()
   }
 
   return {
