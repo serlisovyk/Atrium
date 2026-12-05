@@ -18,6 +18,7 @@ skeletons and CI; the modules are planned.
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection and logout
+- Login and registration screens that show server and validation errors at their fields, in both languages
 - _Planned:_ profile, workspaces with roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
@@ -221,7 +222,7 @@ GET  /api/v1/auth/me
 `POST /api/v1/auth/register` takes `{ "email", "name", "password" }` (the email is trimmed and
 lowercased, the name trimmed to 1 to 100 characters, the password 8 to 128) and answers `201` with
 `{ "accessToken", "user": { "id", "email", "name" } }` and the refresh cookie. A taken email, in any letter case, is `409` `CONFLICT`; an
-invalid body is `400` `VALIDATION_FAILED`. Both carry `details` naming the fields.
+invalid body is `400` `VALIDATION_FAILED`. Both carry `details` mapping each field to a code.
 
 `POST /api/v1/auth/login` takes `{ "email", "password" }` and answers `200` with
 `{ "accessToken", "user" }`. An unknown email and a wrong password give the same `401`
@@ -265,7 +266,7 @@ Every error is answered in one envelope:
 ```
 
 `code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `INVALID_CREDENTIALS`,
-`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its message, for a failed validation and a taken email. A
+`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`), for a failed validation and a taken email. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the

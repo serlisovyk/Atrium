@@ -73,7 +73,7 @@ with the record that replaced it.
 - [TanStack Query owns server state](2026-12-04-tanstack-query-for-server-state.md)
 - [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
-- [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md) (not implemented)
+- [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md)
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)
 - [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md)
 - [Relative imports inside a feature, aliases across](2026-12-05-relative-imports-inside-a-feature.md)

@@ -1,6 +1,6 @@
 # React Hook Form and i18next
 
-Date: 2026-12-04 · Status: accepted (not implemented)
+Date: 2026-12-04 · Status: accepted
 
 ## Context
 

@@ -23,6 +23,17 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - A component that reads a query renders every state: pending, error, empty and filled. A failed
   request shows an error state, never a blank screen.
 
+## Forms
+
+- A form uses React Hook Form with `zodResolver(schema, ZOD_RESOLVER_OPTIONS)` of `shared/forms` and the
+  schema of `@atrium/shared`, so a field error message is a field error code, never text. A field shows
+  `useTranslateFieldError()(message)`.
+- The failed submit goes through `parseApiError` (`shared/api`): the field codes of `details` are set
+  on the form with `applyFieldErrors` (`shared/forms`); any other error is a form-level `role="alert"`
+  chosen by the error `code`, a missing code being the general error.
+- The submit button is disabled with a `Spinner` while the mutation is pending and the submit handler
+  returns early when it is, so a second submit sends nothing.
+
 ## UI state
 
 - Prefer no state: derive values during render.
