@@ -35,6 +35,8 @@ only the plan of the feature you change.
   utils, the `LocalStorage` class, `API_URL`.
 - [Workspaces](2026-12-05-workspaces.md): MY-414, the `Workspace` and `Membership` models, `POST` and `GET
 /api/v1/workspaces`, the slug built from the name.
+- [Shared slugs](2026-12-05-shared-slugs.md): MY-442, the `slugs` topic of `packages/shared`: the format, the
+  transliteration and `toSlug`, moved out of the workspaces module.
 - [Zustand access token and the axios instance](2026-12-05-zustand-axios-instance.md): MY-440, the
   access token in a Zustand store, a shared refresh promise without a Web Lock, `axios.instance`.
 - [Dialog, avatar and toast](2026-12-05-dialog-avatar-toast.md): MY-418, `Dialog`, `Avatar` and `Toast` in
