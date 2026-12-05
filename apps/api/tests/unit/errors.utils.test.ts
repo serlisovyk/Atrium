@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ImATeapotException,
+  UnauthorizedException,
 } from '@nestjs/common'
 import { ZodValidationException } from 'nestjs-zod'
 import { describe, expect, test } from 'vitest'
@@ -9,6 +10,7 @@ import { z } from 'zod'
 import {
   toErrorCode,
   toErrorDetails,
+  toExceptionCode,
   toHttpError,
 } from '@common/errors/errors.utils'
 
@@ -64,6 +66,29 @@ describe('toErrorCode', () => {
 
   test('gives a server error without a code of its own no code', () => {
     expect(toErrorCode(502)).toBeUndefined()
+  })
+})
+
+describe('toExceptionCode', () => {
+  test('takes the code an exception names when it is a known one', () => {
+    const exception = new UnauthorizedException({
+      message: 'Invalid email or password',
+      code: 'INVALID_CREDENTIALS',
+    })
+
+    expect(toExceptionCode(exception)).toBe('INVALID_CREDENTIALS')
+  })
+
+  test('ignores a code that is not a known one', () => {
+    const exception = new UnauthorizedException({ message: 'No', code: 'MADE_UP' })
+
+    expect(toExceptionCode(exception)).toBeUndefined()
+  })
+
+  test('has no code for an exception that names none and for other values', () => {
+    expect(toExceptionCode(new UnauthorizedException('No'))).toBeUndefined()
+    expect(toExceptionCode(new Error('pool exploded'))).toBeUndefined()
+    expect(toExceptionCode('boom')).toBeUndefined()
   })
 })
 

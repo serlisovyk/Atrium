@@ -1,4 +1,9 @@
-import { BadGatewayException, Logger, type INestApplication } from '@nestjs/common'
+import {
+  BadGatewayException,
+  Logger,
+  ServiceUnavailableException,
+  type INestApplication,
+} from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import type { App } from 'supertest/types'
@@ -114,6 +119,42 @@ describe('GET /api/v1/health', () => {
     expect(response.status).toBe(500)
     expect(response.body.error.code).toBe('INTERNAL')
     expect(response.text).not.toContain('s3cret-host')
+  })
+
+  test('answers with the code an exception names when it is a known one', async () => {
+    vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(
+      new ServiceUnavailableException({ message: 'Try later', code: 'NOT_FOUND' }),
+    )
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(503)
+    expect(response.body).toEqual({
+      error: { code: 'NOT_FOUND', message: 'Try later' },
+    })
+  })
+
+  test('ignores a code an exception names when it is not a known one', async () => {
+    vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(
+      new ServiceUnavailableException({ message: 'Try later', code: 'MADE_UP' }),
+    )
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(503)
+    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE')
+  })
+
+  test('keeps a server error with a code of its own as INTERNAL', async () => {
+    vi.spyOn(Logger.prototype, 'error').mockReturnValue()
+    vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(
+      new BadGatewayException({ message: 'x', code: 'CONFLICT' }),
+    )
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
   })
 
   test('answers a thrown value that is not an error as INTERNAL', async () => {

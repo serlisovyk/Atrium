@@ -34,6 +34,16 @@ export function toErrorCode(status: number): ErrorCode | undefined {
   return STATUS_TO_ERROR_CODE[status] ?? fallbackCode
 }
 
+export function toExceptionCode(exception: unknown): ErrorCode | undefined {
+  if (!(exception instanceof HttpException)) return
+
+  const response = exception.getResponse()
+
+  if (typeof response === 'string' || !('code' in response)) return
+
+  return Object.values(ERROR_CODE).find((code) => code === response.code)
+}
+
 function toFieldMessages(zodError: unknown): Record<string, string> | undefined {
   if (!(zodError instanceof z.ZodError)) return
 
