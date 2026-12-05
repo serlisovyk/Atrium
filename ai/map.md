@@ -37,7 +37,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces`, `slugs` (format, `toSlug`).
+  - `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (roles, role matrix), `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests; each app repeats it to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`.
@@ -88,7 +88,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css` (the font, the tokens)     |
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                          |
 | `src/app/layout/`                 | `BaseLayout`, `PlainLayout`, `AuthLayout`, `Header`, `Sidebar`, `hooks/`       |
-| `src/pages/`                      | the pages the routes render: overview, create screen, not found, auth, account |
+| `src/pages/`                      | the pages: overview, members, create screen, not found, auth, account          |
 | `src/features/<name>/`            | a feature: an index, role folders, a unit folder each                          |
 | `src/shared/forms/`               | `Form`: a schema and a field array; its hook, field kinds, errors, button      |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `useAuthStore`, `401` refresh, `parseApiError`   |
@@ -99,7 +99,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `vite.config.ts`                  | router plugin, React Compiler, dev server and proxy; `vitest.config.ts`: tests |
 | `e2e/`                            | Playwright: the config (starts the API and the web app), the scenarios         |
 
-- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`; `route-tree.gen.ts` is committed.
+- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`; `route-tree.gen.ts` is committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 
 ## Endpoints
@@ -112,10 +112,8 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `POST /api/v1/auth/login`          | `200` `{ accessToken, user }` and the cookie; `401`; `400`; `429`  |
 | `POST /api/v1/auth/refresh`        | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
 | `POST /api/v1/auth/logout`         | `204`, the session closed and the cookie cleared                   |
-| `POST /api/v1/account/password`    | `204`, other sessions closed; `400` `WRONG_PASSWORD`; `401`; `429` |
-| `POST /api/v1/account/logout-all`  | `204`, every session closed, cookie cleared; `401`                 |
 | `GET /api/v1/auth/me`              | `200` `{ user }` for a Bearer token; `401` without a valid one     |
-| `/api/v1/account`                  | `GET` `200` `{ user }`; `PATCH` `200`, `400`                       |
+| `/api/v1/account`                  | `GET`, `PATCH`; `POST` `password`, `logout-all`; `400`, `429`      |
 | `/api/v1/admin/users`              | `GET` list; `POST` `:id/ban`, `:id/unban`; `404` unless admin      |
 | `/api/v1/workspaces`               | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
 | `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`   |

@@ -73,10 +73,11 @@ apps/
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
-      pages/            Overview, create-workspace, not-found, login, registration and account pages
+      pages/            Overview, members, create-workspace, not-found, login, registration and account pages
       features/
         account/        Profile form and the account service
         auth/           Session: service, query, provider
+        members/        Member list, role menu, removal and leaving, with their confirmation
         preferences/    Theme and language: store, menus, saved on the account
         workspaces/     Workspaces: service, create form and dialog, header switcher
       shared/
