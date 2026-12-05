@@ -79,3 +79,5 @@ only the plan of the feature you change.
   and the public routes that reset a password with it, the token stored as a hash.
 - [Invite preview and join](2026-12-05-invite-accept.md): MY-423, look at a link by its token and join with it,
   one answer for every invalid link, a one-use link spent once under concurrency.
+- [Invite dialog](2026-12-05-invite-dialog.md): MY-424, the "Запросити" dialog, the copy of the link, the list of active
+  invites and revoke on the members page.

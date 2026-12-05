@@ -54,3 +54,5 @@ of the feature you change.
 - [Invite links](2026-12-05-invite-links.md): create, list and revoke under `/api/v1/workspaces/:slug/invites`.
 - [Invite preview and join](2026-12-05-invite-accept.md): `GET` and `POST accept` under `/api/v1/invites/:token`, the
   invalid-link answer, the concurrency rule.
+- [Invite dialog](2026-12-05-invite-dialog.md): who sees "Запросити", the dialog, the link shown once, the list of
+  active invites and revoke.
