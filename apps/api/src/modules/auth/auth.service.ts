@@ -1,12 +1,29 @@
-import { ConflictException, Injectable } from '@nestjs/common'
-import { hash } from 'argon2'
-import type { RegisterRequest, RegisterResponse } from '@atrium/shared'
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { hash, verify } from 'argon2'
+import {
+  ERROR_CODE,
+  type LoginRequest,
+  type LoginResponse,
+  type RegisterRequest,
+  type RegisterResponse,
+} from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
-import { EMAIL_TAKEN_MESSAGE, PUBLIC_USER_SELECT } from './auth.constants'
+import {
+  DUMMY_PASSWORD,
+  EMAIL_TAKEN_MESSAGE,
+  INVALID_CREDENTIALS_MESSAGE,
+  PUBLIC_USER_SELECT,
+} from './auth.constants'
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly dummyPasswordHash = hash(DUMMY_PASSWORD)
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async register({
     email,
@@ -30,5 +47,28 @@ export class AuthService {
         details: { email: EMAIL_TAKEN_MESSAGE },
       })
     }
+  }
+
+  async login({ email, password }: LoginRequest): Promise<LoginResponse> {
+    const storedUser = await this.prisma.user.findUnique({ where: { email } })
+
+    const passwordHash = storedUser?.passwordHash ?? (await this.dummyPasswordHash)
+
+    const isPasswordValid = await verify(passwordHash, password)
+
+    if (!storedUser || !isPasswordValid) {
+      throw new UnauthorizedException({
+        message: INVALID_CREDENTIALS_MESSAGE,
+        code: ERROR_CODE.INVALID_CREDENTIALS,
+      })
+    }
+
+    const { id, name } = storedUser
+
+    const accessToken = await this.jwtService.signAsync({ sub: id })
+
+    const user = { id, email, name }
+
+    return { accessToken, user }
   }
 }

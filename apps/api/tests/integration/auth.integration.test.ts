@@ -9,6 +9,10 @@ import { setupApp } from '@shared/setup'
 
 const REGISTER_PATH = '/api/v1/auth/register'
 
+const LOGIN_PATH = '/api/v1/auth/login'
+
+const PASSWORD = 'correct horse battery'
+
 const EMAIL_DOMAIN = '@auth-integration.test'
 
 const CONCURRENT_REGISTRATIONS = 5
@@ -24,7 +28,11 @@ function uniqueEmail() {
 function register(email: string) {
   return request(server)
     .post(REGISTER_PATH)
-    .send({ email, name: 'Ada Lovelace', password: 'correct horse battery' })
+    .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+}
+
+function logIn(email: string, password = PASSWORD) {
+  return request(server).post(LOGIN_PATH).send({ email, password })
 }
 
 beforeAll(async () => {
@@ -58,7 +66,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
     expect(response.body.user.email).toBe(email)
     expect(stored?.id).toBe(response.body.user.id)
     expect(stored?.passwordHash).toMatch(/^\$argon2id\$/)
-    expect(stored?.passwordHash).not.toContain('correct horse battery')
+    expect(stored?.passwordHash).not.toContain(PASSWORD)
   })
 
   test('answers 409 for the same email in another case', async () => {
@@ -87,5 +95,30 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
       ...Array<number>(CONCURRENT_REGISTRATIONS - 1).fill(409),
     ])
     expect(storedCount).toBe(1)
+  })
+})
+
+describe('POST /api/v1/auth/login on PostgreSQL', () => {
+  test('logs a registered user in with the email in any letter case', async () => {
+    const email = uniqueEmail()
+    await register(email)
+
+    const login = await logIn(`  ${email.toUpperCase()} `)
+
+    expect(login.status).toBe(200)
+    expect(login.body.user.email).toBe(email)
+    expect(login.body.accessToken.split('.')).toHaveLength(3)
+  })
+
+  test('answers the same 401 for a wrong password and an unknown email', async () => {
+    const email = uniqueEmail()
+    await register(email)
+
+    const wrongPassword = await logIn(email, 'wrong password')
+    const unknownEmail = await logIn(uniqueEmail())
+
+    expect(wrongPassword.status).toBe(401)
+    expect(unknownEmail.status).toBe(401)
+    expect(unknownEmail.body).toEqual(wrongPassword.body)
   })
 })

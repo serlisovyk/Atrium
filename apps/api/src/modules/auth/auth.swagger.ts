@@ -4,10 +4,11 @@ import {
   ApiConflictResponse,
   ApiOperation,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { RegisterResponseDto } from './auth.dto'
+import { LoginResponseDto, RegisterResponseDto } from './auth.dto'
 
 export function AuthTagDocs() {
   return ApiTags('Auth')
@@ -32,6 +33,31 @@ export function AuthRegisterDocs() {
     }),
     ApiConflictResponse({
       description: 'The email is taken in any letter case; `details` names `email`.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AuthLoginDocs() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Log in',
+      description:
+        'A public endpoint that exchanges an email and a password for a short-lived access token.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The access token and the public fields of the user.',
+      type: LoginResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'The body is malformed or a field fails its rule; `details` names each field.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description:
+        'The email is unknown or the password is wrong, answered the same: `INVALID_CREDENTIALS`.',
       type: ErrorResponseDto,
     }),
   )

@@ -1,6 +1,10 @@
 export {
+  loginRequestSchema,
+  loginResponseSchema,
   registerRequestSchema,
   registerResponseSchema,
+  type LoginRequest,
+  type LoginResponse,
   type RegisterRequest,
   type RegisterResponse,
 } from './auth'

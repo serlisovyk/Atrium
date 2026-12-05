@@ -1,7 +1,7 @@
-import { Body, Controller, Post } from '@nestjs/common'
-import { RegisterRequestDto } from './auth.dto'
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common'
+import { LoginRequestDto, RegisterRequestDto } from './auth.dto'
 import { AuthService } from './auth.service'
-import { AuthRegisterDocs, AuthTagDocs } from './auth.swagger'
+import { AuthLoginDocs, AuthRegisterDocs, AuthTagDocs } from './auth.swagger'
 
 @AuthTagDocs()
 @Controller('auth')
@@ -12,5 +12,12 @@ export class AuthController {
   @Post('register')
   register(@Body() body: RegisterRequestDto) {
     return this.authService.register(body)
+  }
+
+  @AuthLoginDocs()
+  @HttpCode(HttpStatus.OK)
+  @Post('login')
+  login(@Body() body: LoginRequestDto) {
+    return this.authService.login(body)
   }
 }
