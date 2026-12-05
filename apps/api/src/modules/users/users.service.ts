@@ -1,8 +1,13 @@
 import { ConflictException, Injectable } from '@nestjs/common'
 import { FIELD_ERROR_CODE, type User } from '@atrium/shared'
-import { isUniqueConstraintError, Prisma, PrismaService } from '@common/prisma'
+import {
+  isNotFoundError,
+  isUniqueConstraintError,
+  Prisma,
+  PrismaService,
+} from '@common/prisma'
 import { EMAIL_TAKEN_MESSAGE, PUBLIC_USER_SELECT } from './users.constants'
-import type { NewUser } from './users.types'
+import type { NewUser, UserChanges } from './users.types'
 
 @Injectable()
 export class UsersService {
@@ -42,5 +47,19 @@ export class UsersService {
       where: { id },
       select: PUBLIC_USER_SELECT,
     })
+  }
+
+  async update(id: string, changes: UserChanges): Promise<User | null> {
+    try {
+      return await this.prisma.user.update({
+        where: { id },
+        data: changes,
+        select: PUBLIC_USER_SELECT,
+      })
+    } catch (error) {
+      if (isNotFoundError(error)) return null
+
+      throw error
+    }
   }
 }

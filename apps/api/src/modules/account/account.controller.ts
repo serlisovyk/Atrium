@@ -1,16 +1,27 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Res } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
+  Res,
+} from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import type { Response } from 'express'
 import { getEnv, type AppEnv } from '@common/config'
 import { RateLimit } from '@common/throttler'
 import { clearRefreshCookie, CurrentUser, type AuthUser } from '@modules/auth'
 import { PASSWORD_CHANGE_RATE_LIMIT } from './account.constants'
-import { ChangePasswordRequestDto } from './account.dto'
+import { ChangePasswordRequestDto, UpdateAccountRequestDto } from './account.dto'
 import { AccountService } from './account.service'
 import {
   AccountChangePasswordDocs,
+  AccountGetDocs,
   AccountLogOutAllDocs,
   AccountTagDocs,
+  AccountUpdateDocs,
 } from './account.swagger'
 
 @AccountTagDocs()
@@ -23,6 +34,21 @@ export class AccountController {
     configService: ConfigService<AppEnv, true>,
   ) {
     this.isCookieSecure = getEnv(configService, 'app.isProduction')
+  }
+
+  @AccountGetDocs()
+  @Get()
+  getAccount(@CurrentUser() user: AuthUser) {
+    return this.accountService.getAccount(user.id)
+  }
+
+  @AccountUpdateDocs()
+  @Patch()
+  updateAccount(
+    @CurrentUser() user: AuthUser,
+    @Body() body: UpdateAccountRequestDto,
+  ) {
+    return this.accountService.updateAccount(user.id, body)
   }
 
   @AccountChangePasswordDocs()

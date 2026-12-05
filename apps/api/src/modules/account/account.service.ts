@@ -4,7 +4,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common'
 import { hash, verify } from 'argon2'
-import { FIELD_ERROR_CODE, type ChangePasswordRequest } from '@atrium/shared'
+import {
+  FIELD_ERROR_CODE,
+  type AccountResponse,
+  type ChangePasswordRequest,
+  type UpdateAccountRequest,
+} from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
@@ -18,6 +23,25 @@ export class AccountService {
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
   ) {}
+
+  async getAccount(userId: string): Promise<AccountResponse> {
+    const user = await this.usersService.findPublicById(userId)
+
+    if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    return { user }
+  }
+
+  async updateAccount(
+    userId: string,
+    changes: UpdateAccountRequest,
+  ): Promise<AccountResponse> {
+    const user = await this.usersService.update(userId, changes)
+
+    if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    return { user }
+  }
 
   async changePassword(
     userId: string,

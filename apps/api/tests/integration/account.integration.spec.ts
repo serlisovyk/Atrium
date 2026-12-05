@@ -4,7 +4,7 @@ import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { authResponseSchema } from '@atrium/shared'
+import { authResponseSchema, DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
 import { setupApp } from '@shared/setup'
@@ -250,5 +250,103 @@ describe('POST /api/v1/account/logout-all on PostgreSQL', () => {
     const strangerRefresh = await refreshWith(stranger.refreshToken)
 
     expect(strangerRefresh.status).toBe(200)
+  })
+})
+
+describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
+  const ACCOUNT_PATH = '/api/v1/account'
+
+  function patchAccount({ accessToken }: Device, body: object) {
+    return request(server)
+      .patch(ACCOUNT_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send(body)
+  }
+
+  test('reads the name, the language and the theme of the caller, with the defaults for a new account', async () => {
+    const { accessToken, userId } = await registerDevice(uniqueEmail())
+
+    const response = await request(server)
+      .get(ACCOUNT_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.status).toBe(200)
+    expect(response.body.user).toMatchObject({
+      id: userId,
+      name: 'Ada Lovelace',
+      language: DEFAULT_LANGUAGE,
+      theme: DEFAULT_THEME,
+    })
+  })
+
+  test('stores the change, and the next login and refresh answer it', async () => {
+    const email = uniqueEmail()
+    const device = await registerDevice(email)
+
+    const response = await patchAccount(device, {
+      name: 'Ada King',
+      language: 'en',
+      theme: 'dark',
+    })
+
+    const stored = await prisma.user.findUnique({ where: { id: device.userId } })
+
+    const login = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email, password: PASSWORD })
+
+    const refresh = await refreshWith(device.refreshToken)
+
+    const expected = { name: 'Ada King', language: 'en', theme: 'dark' }
+
+    expect(response.status).toBe(200)
+    expect(response.body.user).toMatchObject(expected)
+    expect(stored).toMatchObject(expected)
+    expect(login.body.user).toMatchObject(expected)
+    expect(refresh.body.user).toMatchObject(expected)
+  })
+
+  test('changes one field and keeps the rest', async () => {
+    const device = await registerDevice(uniqueEmail())
+
+    await patchAccount(device, { theme: 'light' })
+
+    const stored = await prisma.user.findUnique({ where: { id: device.userId } })
+
+    expect(stored).toMatchObject({
+      name: 'Ada Lovelace',
+      language: DEFAULT_LANGUAGE,
+      theme: 'light',
+    })
+  })
+
+  test('leaves the account of another user alone', async () => {
+    const own = await registerDevice(uniqueEmail())
+    const stranger = await registerDevice(uniqueEmail())
+
+    await patchAccount(own, { name: 'Ada King', language: 'en', theme: 'dark' })
+
+    const stored = await prisma.user.findUnique({
+      where: { id: stranger.userId },
+    })
+
+    expect(stored).toMatchObject({
+      name: 'Ada Lovelace',
+      language: DEFAULT_LANGUAGE,
+      theme: DEFAULT_THEME,
+    })
+  })
+
+  test('answers 401 to a valid token of a user that was deleted', async () => {
+    const device = await registerDevice(uniqueEmail())
+    await prisma.user.delete({ where: { id: device.userId } })
+
+    const response = await patchAccount(device, { name: 'Ada King' })
+    const read = await request(server)
+      .get(ACCOUNT_PATH)
+      .set('Authorization', `Bearer ${device.accessToken}`)
+
+    expect(response.status).toBe(401)
+    expect(read.status).toBe(401)
   })
 })

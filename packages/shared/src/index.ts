@@ -1,4 +1,10 @@
 export {
+  accountResponseSchema,
+  updateAccountRequestSchema,
+  type AccountResponse,
+  type UpdateAccountRequest,
+} from './account'
+export {
   authResponseSchema,
   changePasswordRequestSchema,
   loginRequestSchema,
