@@ -30,4 +30,16 @@ describe('EmptyState', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByRole('heading').parentElement?.children).toHaveLength(1)
   })
+
+  test('shows the icon it is given', () => {
+    render(<EmptyState title="x" icon={<svg data-testid="icon" />} />)
+
+    expect(screen.getByTestId('icon')).toBeInTheDocument()
+  })
+
+  test('renders no icon wrapper without an icon', () => {
+    const { container } = render(<EmptyState title="x" />)
+
+    expect(container.querySelector('[aria-hidden]')).not.toBeInTheDocument()
+  })
 })
