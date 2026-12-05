@@ -13,3 +13,5 @@ only the plan of the feature you change.
   shell, with the decision records they need.
 - [Visual style "Clarity"](2026-12-05-visual-style.md): task 7 of MY-396, the tokens, font, icons and
   shell look the author picked from three mockups.
+- [Code conventions](2026-12-05-code-conventions.md): MY-402, the author's review of MY-396 as rules,
+  and the code brought in line with them.
