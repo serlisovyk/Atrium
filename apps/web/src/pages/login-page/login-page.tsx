@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { AuthCard, LoginForm } from '@features/auth'
+import { ROUTES } from '@shared/config'
 
 export function LoginPage() {
   const { t } = useTranslation()
@@ -9,7 +10,7 @@ export function LoginPage() {
       title={t('auth.login.title')}
       footerText={t('auth.login.noAccount')}
       footerLinkLabel={t('auth.login.toRegister')}
-      footerLinkTo="/register"
+      footerLinkTo={ROUTES.REGISTER}
     >
       <LoginForm />
     </AuthCard>

@@ -5,14 +5,15 @@ import {
   type RegisterRequest,
 } from '@atrium/shared'
 import { BaseService, emptyResponseSchema, refreshAccessToken } from '@shared/api'
+import { API_ROUTES } from '@shared/config'
 
 class AuthService extends BaseService {
   login(request: LoginRequest) {
-    return this.post('/auth/login', authResponseSchema, request)
+    return this.post(API_ROUTES.LOGIN, authResponseSchema, request)
   }
 
   register(request: RegisterRequest) {
-    return this.post('/auth/register', authResponseSchema, request)
+    return this.post(API_ROUTES.REGISTER, authResponseSchema, request)
   }
 
   refresh() {
@@ -20,11 +21,11 @@ class AuthService extends BaseService {
   }
 
   logout() {
-    return this.post('/auth/logout', emptyResponseSchema)
+    return this.post(API_ROUTES.LOGOUT, emptyResponseSchema)
   }
 
   me() {
-    return this.get('/auth/me', meResponseSchema)
+    return this.get(API_ROUTES.ME, meResponseSchema)
   }
 }
 

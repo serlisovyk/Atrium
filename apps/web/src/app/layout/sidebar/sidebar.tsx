@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { SidebarProps } from '@app/types'
+import { ROUTES } from '@shared/config'
 import { MODULES } from '@shared/constants'
 import { LINK_SELECTOR } from '../constants'
 import styles from './sidebar.module.css'
@@ -29,7 +30,11 @@ export function Sidebar({ id, ref, onToggle }: SidebarProps) {
     >
       <ul className={styles.list}>
         <li>
-          <Link to="/" activeOptions={{ exact: true }} className={styles.item}>
+          <Link
+            to={ROUTES.HOME}
+            activeOptions={{ exact: true }}
+            className={styles.item}
+          >
             <House
               className={styles.icon}
               strokeWidth={ICON_STROKE_WIDTH}

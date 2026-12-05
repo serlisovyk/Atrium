@@ -1,7 +1,8 @@
 import { authResponseSchema, type AuthResponse } from '@atrium/shared'
 import axios from 'axios'
+import { API_ROUTES } from '@shared/config'
 import { useAuthStore } from '../auth-store'
-import { API_CONFIG, REFRESH_URL } from '../constants'
+import { API_CONFIG } from '../constants'
 
 const refreshClient = axios.create(API_CONFIG)
 
@@ -9,7 +10,7 @@ let pendingRefresh: Promise<AuthResponse> | null = null
 
 async function requestRefresh() {
   try {
-    const { data } = await refreshClient.post<unknown>(REFRESH_URL)
+    const { data } = await refreshClient.post<unknown>(API_ROUTES.REFRESH)
     const authResponse = authResponseSchema.parse(data)
 
     useAuthStore.getState().setAccessToken(authResponse.accessToken)
