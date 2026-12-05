@@ -1,3 +1,4 @@
+export type { AvatarProps } from './avatar.types'
 export type { ButtonProps } from './button.types'
 export type { DialogProps } from './dialog.types'
 export type { EmptyStateProps } from './empty-state.types'

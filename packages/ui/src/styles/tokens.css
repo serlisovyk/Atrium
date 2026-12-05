@@ -15,6 +15,18 @@
   --color-success: light-dark(#1b7a48, #5ccb8b);
   --color-danger: light-dark(#b3312a, #ff8f85);
   --color-backdrop: light-dark(rgb(16 32 29 / 40%), rgb(0 0 0 / 60%));
+  --color-avatar-1: var(--color-accent-soft);
+  --color-avatar-1-text: var(--color-accent-text);
+  --color-avatar-2: light-dark(#dbe8fb, #17304f);
+  --color-avatar-2-text: light-dark(#1e4a8a, #a9c8f5);
+  --color-avatar-3: light-dark(#e8e0f8, #2a2048);
+  --color-avatar-3-text: light-dark(#4b2f8f, #cbb9f5);
+  --color-avatar-4: light-dark(#f9dfea, #4a1a30);
+  --color-avatar-4-text: light-dark(#8a2650, #f5b3cf);
+  --color-avatar-5: light-dark(#fbebc8, #43300a);
+  --color-avatar-5-text: light-dark(#7a4a06, #f2cf85);
+  --color-avatar-6: light-dark(#dcf1e0, #143a22);
+  --color-avatar-6-text: light-dark(#1b6a3d, #9fe0b3);
 
   --shadow-raised:
     0 1px 2px light-dark(rgb(16 32 29 / 6%), transparent),
@@ -56,6 +68,7 @@
   --icon-size: 1.25rem;
   --brand-mark-size: 1.875rem;
   --icon-badge-size: 4rem;
+  --avatar-size: 2.25rem;
   --menu-min-width: 10rem;
   --text-width-narrow: 22.5rem;
   --dialog-width: 28rem;
