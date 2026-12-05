@@ -22,3 +22,13 @@ export {
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
 export type { User } from './users'
+export {
+  createWorkspaceRequestSchema,
+  SLUG_MAX_LENGTH,
+  SLUG_MIN_LENGTH,
+  WORKSPACE_ROLE,
+  workspaceResponseSchema,
+  workspacesResponseSchema,
+  type CreateWorkspaceRequest,
+  type Workspace,
+} from './workspaces'

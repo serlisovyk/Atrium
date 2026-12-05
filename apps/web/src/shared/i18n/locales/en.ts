@@ -62,6 +62,7 @@ export const en = {
       INVALID_EMAIL: 'Enter a valid email address',
       INVALID: 'The value is not valid',
       EMAIL_TAKEN: 'This email is already registered',
+      SLUG_TAKEN: 'This address is already taken',
     },
   },
   notFound: {

@@ -59,6 +59,7 @@ export const uk = {
       INVALID_EMAIL: 'Введіть дійсну адресу пошти',
       INVALID: 'Некоректне значення',
       EMAIL_TAKEN: 'Ця пошта вже зареєстрована',
+      SLUG_TAKEN: 'Ця адреса вже зайнята',
     },
   },
   notFound: {
