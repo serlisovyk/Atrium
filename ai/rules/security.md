@@ -1,7 +1,7 @@
 # Security Rules
 
 What every change keeps safe: the data of a user and of a workspace, the secrets and the logs. Why
-the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. Workspaces, roles and the real-time gateway are
+the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The membership guard, role checks and the real-time gateway are
 still planned (`ai/map.md`); code written before they land still follows these rules.
 
 ## Isolation

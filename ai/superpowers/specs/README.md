@@ -27,3 +27,4 @@ of the feature you change.
   `details` and the errors of a submit.
 - [Dialog, avatar and toast](2026-12-05-dialog-avatar-toast.md): the modal, the initials avatar and the
   self-closing toast of `@atrium/ui`.
+- [Workspaces](2026-12-05-workspaces.md): create and list workspaces, the slug rules, `SLUG_TAKEN`.

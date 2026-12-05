@@ -64,6 +64,7 @@ with the record that replaced it.
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md)
 - [The design of the auth tokens](2026-12-05-auth-tokens.md)
 - [Auth rate limits per address, in memory](2026-12-05-auth-rate-limits.md)
+- [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md) (not implemented)
 
 ### Web app

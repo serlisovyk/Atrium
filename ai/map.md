@@ -22,10 +22,8 @@ mark with what was built.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
 - `.claude/worktrees/` (a git worktree per task) and `.superpowers/` (agent scratch): ignored by git; the latter also by linters and Prettier.
-- `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`: port 5432; the user,
-  the password and the database are all `atrium`.
-- `.github/workflows/ci.yml` — CI on every push: job `check` (install, lint, format, build, typecheck, test) and job
-  `integration` (`test:integration` on a `postgres:16-alpine` service); Node 24, `HUSKY=0`.
+- `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down` (port 5432; user, password, database `atrium`).
+- `.github/workflows/ci.yml` — CI on every push: `check` (lint, format, build, typecheck, test) and `integration` (on a Postgres service).
 
 ## Packages
 
@@ -47,7 +45,7 @@ The layer rules are in `ai/rules/architecture.md`.
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, auth response and me schemas, password lengths) and `users` (`userSchema`, `emailSchema`, limits).
+  - `auth` (register, login, auth response, me schemas), `users` (`userSchema`, `emailSchema`) and `workspaces` (role, slug, workspace schemas).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
@@ -77,6 +75,7 @@ The layer rules are in `ai/rules/architecture.md`.
 | `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
 | `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`             |
+| `src/modules/workspaces/`       | `POST` and `GET /api/v1/workspaces`: the slug from the name, the owner membership     |
 | `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
 | `tests/`                        | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
@@ -123,6 +122,7 @@ any error ends in the error filter.
 | `POST /api/v1/auth/refresh`  | `200` `{ accessToken, user }`, a rotated cookie; `401`; `429`      |
 | `POST /api/v1/auth/logout`   | `204`, the session closed and the cookie cleared                   |
 | `GET /api/v1/auth/me`        | `200` `{ user }` for a Bearer token; `401` without a valid one     |
+| `/api/v1/workspaces`         | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list   |
 | `GET /docs`                  | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
 ## Path aliases

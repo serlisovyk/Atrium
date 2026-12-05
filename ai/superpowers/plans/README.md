@@ -33,6 +33,8 @@ only the plan of the feature you change.
 - [Test files named *.spec](2026-12-05-spec-test-files.md): MY-439, every `*.test.ts(x)` renamed to `*.spec.ts(x)`.
 - [Web pages layer](2026-12-05-web-pages-layer.md): MY-441, `src/pages`, `App` at the root of `app`, i18n
   utils, the `LocalStorage` class, `API_URL`.
+- [Workspaces](2026-12-05-workspaces.md): MY-414, the `Workspace` and `Membership` models, `POST` and `GET
+/api/v1/workspaces`, the slug built from the name.
 - [Zustand access token and the axios instance](2026-12-05-zustand-axios-instance.md): MY-440, the
   access token in a Zustand store, a shared refresh promise without a Web Lock, `axios.instance`.
 - [Dialog, avatar and toast](2026-12-05-dialog-avatar-toast.md): MY-418, `Dialog`, `Avatar` and `Toast` in

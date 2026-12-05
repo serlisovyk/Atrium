@@ -242,6 +242,19 @@ counters live in the memory of the API process; the other routes are unlimited.
 or expired token or a deleted user. Every route needs a token unless it is public: the system
 endpoints, registration, login, refresh and logout are.
 
+### Workspaces
+
+```text
+POST /api/v1/workspaces
+GET  /api/v1/workspaces
+```
+
+`POST /api/v1/workspaces` takes `{ "name", "slug"? }` (the name trimmed to 1 to 100 characters, the slug 3 to 48 lowercase
+letters, digits and hyphens) and answers `201` with `{ "workspace": { "id", "name", "slug", "role", "createdAt" } }`: the
+caller is its `owner`. Without a slug it is built from the name by transliteration (`Мій простір` is `mii-prostir`), and a taken
+built slug gets `-2`, `-3`. A slug the client sent that is taken is `409` `CONFLICT` with `details` `{ "slug": "SLUG_TAKEN" }`.
+`GET /api/v1/workspaces` answers `200` with `{ "workspaces" }`: only the workspaces of the caller, each with the caller's role.
+
 ### System
 
 ```text
@@ -266,7 +279,7 @@ Every error is answered in one envelope:
 ```
 
 `code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `INVALID_CREDENTIALS`,
-`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`), for a failed validation and a taken email. A
+`NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`), for a failed validation and a taken email or slug. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the

@@ -55,7 +55,7 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
 - `code` is `UPPER_SNAKE_CASE` and stable: the web app branches on it, never on `message`. `details`
   is optional and only for field-level information: an object from a field name (a dotted path when
   nested) to its field error code (`FIELD_ERROR_CODE` of `@atrium/shared`: `REQUIRED`, `TOO_SHORT`,
-  `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`), never to English text. A failed validation
+  `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`), never to English text. A failed validation
   fills it from the first zod issue of each field through `toFieldErrorCode`; a service that blames a
   field, such as a taken email, throws `new ConflictException({ message, details })` with the code.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,

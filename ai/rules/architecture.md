@@ -106,6 +106,8 @@ Each part has one job:
 - Fields are camelCase and mapped with `@map` to snake_case columns; tables are plural snake_case
   (`@@map("users")`).
 - Field groups are separated by a blank line: identity and data, then the dates, then `@@map`.
+- An enum is named in `UPPER_SNAKE_CASE` like a constant (`WORKSPACE_ROLE`), mapped to a snake_case
+  type (`@@map("workspace_role")`), and declared below the model that uses it, in the model's file.
 
 ## Configuration
 
