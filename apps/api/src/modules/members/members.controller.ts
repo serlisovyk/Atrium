@@ -1,0 +1,74 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+} from '@nestjs/common'
+import { CurrentUser, type AuthUser } from '@modules/auth'
+import {
+  CurrentWorkspace,
+  WorkspaceMember,
+  type WorkspaceContext,
+} from '@modules/workspaces'
+import { MemberParamsDto, UpdateMemberRequestDto } from './members.dto'
+import { MembersService } from './members.service'
+import {
+  MembersLeaveDocs,
+  MembersListDocs,
+  MembersRemoveDocs,
+  MembersTagDocs,
+  MembersUpdateDocs,
+} from './members.swagger'
+
+@MembersTagDocs()
+@Controller('workspaces/:slug/members')
+export class MembersController {
+  constructor(private readonly membersService: MembersService) {}
+
+  @MembersListDocs()
+  @WorkspaceMember()
+  @Get()
+  list(@CurrentWorkspace() context: WorkspaceContext) {
+    return this.membersService.list(context)
+  }
+
+  @MembersLeaveDocs()
+  @WorkspaceMember()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete('me')
+  async leave(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+  ) {
+    await this.membersService.remove(context, user.id, user.id)
+  }
+
+  @MembersUpdateDocs()
+  @WorkspaceMember()
+  @Patch(':userId')
+  async update(
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { userId }: MemberParamsDto,
+    @Body() body: UpdateMemberRequestDto,
+  ) {
+    const member = await this.membersService.changeRole(context, userId, body)
+
+    return { member }
+  }
+
+  @MembersRemoveDocs()
+  @WorkspaceMember()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':userId')
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { userId }: MemberParamsDto,
+  ) {
+    await this.membersService.remove(context, user.id, userId)
+  }
+}

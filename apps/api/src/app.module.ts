@@ -4,6 +4,7 @@ import { PrismaModule } from '@common/prisma'
 import { AccountModule } from '@modules/account'
 import { AdminModule } from '@modules/admin'
 import { AuthModule } from '@modules/auth'
+import { MembersModule } from '@modules/members'
 import { SessionsModule } from '@modules/sessions'
 import { SystemModule } from '@modules/system'
 import { UsersModule } from '@modules/users'
@@ -20,6 +21,7 @@ import { WorkspacesModule } from '@modules/workspaces'
     AccountModule,
     AdminModule,
     WorkspacesModule,
+    MembersModule,
   ],
 })
 export class AppModule {}
