@@ -58,7 +58,8 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - Who may open a route is decided by its `beforeLoad` through the `QueryClient` of the router context,
   never by a component that watches the session (decision `route-guards-in-the-router`).
 - A route path comes from `ROUTES` and an API path from `API_ROUTES` of `@shared/config`, never from a
-  string literal.
+  string literal. In those classes the paths of one group (one prefix, one area) stand on adjacent
+  lines; a blank line only separates groups and a prefix from its paths.
 
 ## Components
 

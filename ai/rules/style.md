@@ -55,7 +55,19 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   would wrap onto the next line (ESLint `curly: multi-line`); a long condition is named first.
 - **One-line callbacks:** a callback that is one call is an arrow without braces
   (`onSelect={() => setLanguage(language)}`); a callback that only forwards is the function itself
-  (`afterEach(cleanup)`).
+  (`afterEach(cleanup)`). Tests too, whenever the line fits the print width: `test`, `beforeEach`,
+  `afterEach`, `afterAll`, `waitFor`, `act`, `expect(() => …)`:
+  `afterEach(() => vi.restoreAllMocks())`,
+  `await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1))`, `afterAll(() => app.close())`
+  (no `async` / `await` around a single returned promise). Braces stay when the body is an
+  assignment, when `beforeEach` would return a function (Vitest runs it as the teardown:
+  `stubWorkspacesApi()` returns the `fetch` mock) and when `act` would get a value back
+  (`vi.advanceTimersByTime`), which makes it return a promise.
+- **A named arrow whose body wraps gets braces.** A `const` helper or a function property
+  (`mutationFn`, `onSuccess`, `beforeLoad`, `useFactory`) whose expression body Prettier moves to the
+  next line is written with `{}`: `return` the value, or no `return` when it gives nothing back
+  (`const leave = () => { mutate(…) }`). A body that fits on the line stays without braces; an inline
+  callback argument follows Prettier.
 - **A clean `return`:** a name, a literal, one call or a boolean of names. A `reduce`, a `map`, a
   comparison or a ternary is computed into a `const` first:
 
