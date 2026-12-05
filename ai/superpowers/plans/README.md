@@ -63,3 +63,5 @@ only the plan of the feature you change.
   `OWNER_CANNOT_LEAVE`.
 - [Workspace shell](2026-12-05-workspace-shell.md): MY-419, the shell under `/w/<slug>`, the create screen and
   dialog, the header switcher.
+- [Account page](2026-12-05-account-page.md): MY-429, `/account` with the profile and "Language and theme", the
+  language and theme of the account applied after login and saved on change.

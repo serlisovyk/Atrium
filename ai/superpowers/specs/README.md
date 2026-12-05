@@ -41,3 +41,5 @@ of the feature you change.
   the owner cannot leave.
 - [Workspace shell](2026-12-05-workspace-shell.md): the addresses `/` and `/w/<slug>`, the create screen, the
   create dialog, the header switcher.
+- [Account page](2026-12-05-account-page.md): the `/account` screen, the language and theme following the
+  account from device to device.
