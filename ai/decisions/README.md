@@ -48,6 +48,7 @@ with the record that replaced it.
 - [pnpm workspaces, no task runner](2026-12-04-pnpm-workspaces-without-task-runner.md)
 - [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
+- [Small issues, one branch each](2026-12-05-small-issues-one-branch.md)
 - [No email, links instead of letters](2026-12-04-no-email-links-instead.md) (not implemented)
 
 ### API and data

@@ -8,14 +8,20 @@ when creating issues.
 Drop empty or irrelevant sections: no placeholders. Sections marked _(optional)_ are added only when
 there is something to say.
 
-Issue metadata: project **Atrium**, team `MY`, the area label (`Frontend` / `Backend`, both when the
-issue crosses the boundary) plus the type (`Feature` / `Improvement` / `Bug` / `Infra` / `AI` / `UI`,
-and `Auth` for auth work), the milestone matching the phase of work (`1. Фундамент`, `2. Аккаунт и пространства`,
-`3. Задачи`, `4. Планировщик`, `5. Документы`, `6. Чат`, `7. Расширения`), state `Todo`. Use a "blocked by"
-relation only for a real technical dependency; otherwise "related".
+Issue size: one issue is one focused change that one branch delivers and the author reviews in one
+sitting: one API module's endpoints, one screen, one set of `packages/ui` components, one process
+change. Larger work becomes several issues; no parent issues with sub-issues, no slice issues split
+into branches (decision `small-issues-one-branch`).
 
-The title stays short; specifics go into the body. An API issue names the module or the endpoints; a
-web issue names the feature or the screen.
+Issue metadata: project **Atrium**, team `MY`, the area label (`Frontend` / `Backend`) plus the type
+(`Feature` / `Improvement` / `Bug` / `Infra` / `AI` / `UI`, and `Auth` for auth work), the milestone
+of its stage (a milestone is a stage that ends shown, numbered in the order of work; the stages of a
+later phase are added when that phase is planned), state `Todo`. Use a "blocked by" relation only for
+a real technical dependency; otherwise "related".
+
+The title starts with its area: `API:`, `Веб:`, `UI:`, `Playwright:` or `Процесс:`, then stays
+short; specifics go into the body. An API issue names the module or the endpoints; a web issue names
+the feature or the screen.
 
 ---
 

@@ -78,8 +78,8 @@ local merge into `main`.
 The parts that never bend:
 
 - Never commit task work directly on `main`: use a `my-<n>-<slug>` branch with an English slug, never
-  Linear's `gitBranchName`; one worktree per task under `.claude/worktrees/`, and one stacked branch
-  and worktree per task of its plan (`ai/workflow.md`, "Parallel work").
+  Linear's `gitBranchName`; one issue is one branch and one worktree under `.claude/worktrees/`, its
+  plan's tasks are commits on it (`ai/workflow.md`, "Parallel work").
 - Write a **plan** for anything non-trivial, and a **spec** when observable behavior changes, under
   `ai/superpowers/`: one commit, before any code.
 - **TDD**: the test is written first and seen failing, then committed together with the code that passes

@@ -171,7 +171,8 @@ A phase closes only when it can be shown. Hour estimates are rough.
 - Workspaces with roles, invite links, a server admin, an audit log.
 - App shell: sidebar, header, workspace switcher, language and theme.
 
-Details: `2026-12-04-account-and-workspaces-design.md`.
+Details: `2026-12-04-account-and-workspaces-design.md`. In Linear the phase is milestones 2 to 7, one
+per slice, each holding small issues (decision `small-issues-one-branch`).
 
 ### Phase 3. Tasks (about 50 h, mid-February to March)
 

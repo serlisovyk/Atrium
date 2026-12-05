@@ -220,9 +220,9 @@ milestone 3 on: a guest sees only the projects they were added to.
 
 ## Delivery
 
-One Linear issue per slice, in milestone "2. Аккаунт и пространства" **[proposed]**. Each slice gets its
-own plan, written when the slice starts, so it builds on what the previous slice really left. This spec
-is committed together with the plan of slice 1.
+Each slice is a Linear milestone (2 to 7) holding small issues, one branch each **[author,
+2026-12-05]**, decision `small-issues-one-branch`; it replaced one issue per slice. Each issue gets its
+own plan, written when the issue starts, so it builds on what the previous one really left.
 
 ## Left to the builder
 

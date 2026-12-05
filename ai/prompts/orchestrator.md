@@ -16,8 +16,8 @@ Before anything else, read `AGENTS.md`, `ai/workflow.md`, and `ai/map.md`.
 
 - Fetch the Linear project **Atrium** (team `MY`): every issue with its state, milestone, "blocked by"
   relations and its «Порядок» section.
-- A candidate is a `Todo` issue whose blockers are all `Done`. Go in milestone order:
-  1. Фундамент → 2. Задачи → 3. Планировщик → 4. Документы → 5. Чат → 6. Расширения.
+- A candidate is a `Todo` issue whose blockers are all `Done`. Go in milestone order: the number in
+  the milestone's name is the order of the stages.
 - A repo-wide change (Prettier, ESLint, Stylelint or TypeScript config, CI, the root `package.json`,
   file moves or renames) runs **alone**, never alongside other tasks.
 - Otherwise take up to **3** issues that `ai/workflow.md` ("Parallel work") lets run side by side. Use
