@@ -1,6 +1,6 @@
-import { DEFAULT_LANGUAGE } from '../constants'
+import { DEFAULT_LANGUAGE } from '../../constants'
 import { findLanguage } from '../find-language'
-import type { Language } from '../types'
+import type { Language } from '../../types'
 
 export function detectLanguage(
   stored: Language | null,

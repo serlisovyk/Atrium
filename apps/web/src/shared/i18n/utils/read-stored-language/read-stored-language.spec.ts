@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { LANGUAGE_STORAGE_KEY } from '../constants'
+import { LANGUAGE_STORAGE_KEY } from '../../constants'
 import { readStoredLanguage } from './read-stored-language'
 
 describe('readStoredLanguage', () => {
