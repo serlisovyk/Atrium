@@ -97,19 +97,20 @@ any error ends in the error filter.
 | Folder / file                     | Holds                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------ |
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css` (the font, the tokens)     |
-| `src/app/`                        | `app/`, `Providers`, `router.ts`, `styles.css`, `routes/`, `pages/`, `types/`  |
+| `src/app/`                        | `App`, `Providers`, `router.ts`, `styles.css`, `routes/`, `types/`             |
 | `src/app/layout/`                 | `Shell`, `AuthLayout`, `Header`, `Sidebar` (popover below `48rem`)             |
+| `src/pages/`                      | the pages the routes render: overview, not found, login, register              |
 | `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`)  |
 | `src/shared/api/`                 | axios instance, `BaseService`, access token, refresh on `401`, `parseApiError` |
 | `src/shared/forms/`               | form helpers: zod resolver options, server field errors, field error texts     |
-| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`, `ICON_STROKE_WIDTH`; `local-storage` (read, write, zod) |
-| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, language detection                      |
+| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`, `ICON_STROKE_WIDTH`; `storage` (`LocalStorage`, zod)    |
+| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/` (language detection)           |
 | `src/shared/testing/`             | test helpers: rendering with providers or a router, a `fetch` stub             |
 | `vite.config.ts`                  | router plugin, React Compiler, the dev server and its proxy                    |
 | `vitest.config.ts`                | aliases for the tests, in jsdom; `vitest.setup.ts` is next to it               |
 
 - Routes: `_shell` (`Shell`) holds `/` and the splat `$`; `_auth` (`AuthLayout`) holds `/login`, `/register`; `route-tree.gen.ts` is generated, committed.
-- Scripts: `dev` (port 5173, proxies `/api` to `API_PROXY_TARGET`), `build`, `typecheck`, `test`, `test:watch`.
+- Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`.
 
 ## Endpoints
 
@@ -129,17 +130,17 @@ any error ends in the error filter.
 Declared in each app's `tsconfig.json` (`paths`); Vite and Vitest read them from there
 (`resolve.tsconfigPaths`), the API build repeats them in `.swcrc`. Rules in `ai/rules/style.md`.
 
-| App        | Aliases                                                                         |
-| ---------- | ------------------------------------------------------------------------------- |
-| `apps/api` | `@common/*`, `@modules/*`, `@shared/*`; `@app/module` for the tests             |
-| `apps/web` | `@app/*`, `@features/*`, `@shared/*`, `@ui/*` (`packages/ui` source, for types) |
+| App        | Aliases                                                             |
+| ---------- | ------------------------------------------------------------------- |
+| `apps/api` | `@common/*`, `@modules/*`, `@shared/*`; `@app/module` for the tests |
+| `apps/web` | `@app/*`, `@pages/*`, `@features/*`, `@shared/*`, `@ui/*`           |
 
 ## Environment
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
 Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`,
 `JWT_ACCESS_SECRET` (32+ characters); read in camelCase: `getEnv(configService, 'app.port')`.
-`apps/web/.env.sample`: `API_PROXY_TARGET` (default `http://localhost:3000`).
+`apps/web/.env.sample`: `API_URL` (no default: unset, the dev server proxies nothing).
 
 ## Not in this project
 

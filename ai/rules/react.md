@@ -52,6 +52,7 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   its own, in its own file, even when one component is its only user.
 - A component file holds only its imports and the component: constants, pure helpers and hooks live
   in files of their own.
+- A page of `src/pages/` only composes the components of features: no queries of its own, no logic.
 - Shared building blocks (buttons, fields, dialogs) are our own components; no UI kit.
 - Props are plain data and callbacks named `on<Action>` (`onChange`, `onClose`).
 - Up to three props are destructured in the signature. A component with four or more takes `props`

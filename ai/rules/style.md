@@ -31,9 +31,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   after a sibling `.ts` file, which TypeScript would take it for the output of: `register.d.ts`,
   `i18next.d.ts`.
 - **Stored data is validated by zod.** A value read from `localStorage` passes a zod schema; an unknown
-  value falls back to the default. `localStorage` is touched only through `shared/utils/local-storage`
-  (`readStoredValue`, `readLocalStorage`, `writeLocalStorage`, `removeLocalStorage`), never with a
-  `try` / `catch` of its own.
+  value falls back to the default. `localStorage` is touched only through `storage` of
+  `shared/utils/local-storage` (`read` with a zod schema, `write`, `remove`), never with a `try` /
+  `catch` of its own.
 - An unused parameter starts with `_`.
 
 ## General
@@ -108,14 +108,14 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - Named exports only. The exception is a config file whose tool requires a default export. A route
   file of `apps/web/src/app/routes/` follows the router plugin: `__root.tsx`, `_shell.tsx` and
   `export const Route` are its names; the file holds only its `Route`, the page is a component of
-  a feature.
+  `src/pages/`.
 - **Relative inside, alias across** (decision `relative-imports-inside-a-feature`). Inside one feature,
-  one area of `shared/`, one layer of `app/` or `packages/ui` an import is relative and goes up at
+  one area of `shared/`, one layer of `app/` or `pages/` or `packages/ui` an import is relative and goes up at
   most two levels: `./name`, `../constants`, `../../types`; a folder below is imported through its
   index (`./constants`, `./sidebar`), never through a file inside it, and a unit's styles are
   `./name.module.css`. Across features, layers or `shared/` areas, or deeper than two levels, an alias
   or a package name: `@common/*`, `@modules/*`, `@shared/*` and, for the tests, `@app/module` in the
-  API; `@app/*`, `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside
+  API; `@app/*`, `@pages/*`, `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside
   `packages/shared`, `@atrium/shared` everywhere. `main.tsx` imports the layers through aliases. No
   file extensions in imports.
 - `@/*` is the alias of `packages/shared` for its own `src` (`@/errors/constants`). An app
@@ -124,7 +124,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - An alias is declared in the app's `tsconfig.json` and mirrored in its build and test configs in the
   same change.
 - **Import order:** packages, then `@atrium/*`, then aliases, then relative parents (`../`), then `./`
-  siblings, then styles.
+  siblings, then styles. Inside the packages, the package of the framework or the tool comes first
+  (`react`, `vite`, `@nestjs/*`), then the rest alphabetically.
   The imports are one block: no blank line between the groups, one blank line after the last
   import. Nothing enforces it, so a review checks it.
 - **Names inside an import:** the values first, then the `type` names together at the end:

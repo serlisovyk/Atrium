@@ -122,21 +122,23 @@ Each part has one job:
 
 ## Web layers (`apps/web`)
 
-The web app is feature-first. Imports point one way: `app` → `features` → `shared`.
+The web app is feature-first. Imports point one way: `app` → `pages` → `features` → `shared`.
 
-| Layer                  | Owns                                                                 | Must not                           |
-| ---------------------- | -------------------------------------------------------------------- | ---------------------------------- |
-| `src/main.tsx`         | mounting the app                                                     | hold components or logic           |
-| `src/app/`             | the app composition: root component, providers, routes, router tests | hold a feature's logic             |
-| `src/app/layout/`      | the app shell: header, sidebar                                       | hold a feature's logic             |
-| `src/app/pages/`       | the pages the routes render                                          | hold a feature's logic             |
-| `src/features/<name>/` | one feature: its service, queries, components, styles, tests         | reach into another feature's files |
-| `src/shared/`          | what several features use: api, i18n, test helpers, utils            | import from `features/` or `app/`  |
+| Layer                  | Owns                                                         | Must not                           |
+| ---------------------- | ------------------------------------------------------------ | ---------------------------------- |
+| `src/main.tsx`         | mounting the app                                             | hold components or logic           |
+| `src/app/`             | the app composition: `App`, providers, routes, router tests  | hold a feature's logic             |
+| `src/app/layout/`      | the app shell: header, sidebar                               | hold a feature's logic             |
+| `src/pages/`           | the pages the routes render, assembled from features         | hold a feature's logic             |
+| `src/features/<name>/` | one feature: its service, queries, components, styles, tests | reach into another feature's files |
+| `src/shared/`          | what several features use: api, i18n, test helpers, utils    | import from `features/` or `app/`  |
 
-- `features/` holds features only: the app shell is `app/layout/`, pages are `app/pages/`. Folders of
-  `app/layout/` carry no `app` prefix (`header/`, `shell/`, `sidebar/`); the root component stays
-  `app/app/`.
-- A feature's public entry is its `index.ts`: `app` and other features import only from it.
+- `features/` holds features only: the app shell is `app/layout/`, pages are `src/pages/`. Folders of
+  `app/layout/` carry no `app` prefix (`header/`, `shell/`, `sidebar/`); the root component is
+  `app/app.tsx`, beside `providers.tsx` and `router.ts`.
+- A route renders a page, a page composes the components of features and holds no logic of its own;
+  a feature exports what a page needs, never the page itself.
+- A feature's public entry is its `index.ts`: `app`, `pages` and other features import only from it.
 - Inside a feature, data flows one way: service → query → component. The service makes the request
   and validates the answer, the query file holds the TanStack Query hooks, a component renders
   (`ai/rules/react.md`).
