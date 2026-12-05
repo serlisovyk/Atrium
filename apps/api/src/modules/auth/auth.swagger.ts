@@ -1,6 +1,7 @@
 import { applyDecorators, HttpStatus } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiConflictResponse,
   ApiOperation,
   ApiTags,
@@ -8,7 +9,7 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { LoginResponseDto, RegisterResponseDto } from './auth.dto'
+import { LoginResponseDto, MeResponseDto, RegisterResponseDto } from './auth.dto'
 
 export function AuthTagDocs() {
   return ApiTags('Auth')
@@ -58,6 +59,26 @@ export function AuthLoginDocs() {
     ApiUnauthorizedResponse({
       description:
         'The email is unknown or the password is wrong, answered the same: `INVALID_CREDENTIALS`.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AuthMeDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({
+      summary: 'The current user',
+      description: 'Answers the user the access token belongs to.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The public fields of the user.',
+      type: MeResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description:
+        'The token is missing, malformed or expired, or its user no longer exists.',
       type: ErrorResponseDto,
     }),
   )

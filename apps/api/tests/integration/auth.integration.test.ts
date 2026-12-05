@@ -11,6 +11,8 @@ const REGISTER_PATH = '/api/v1/auth/register'
 
 const LOGIN_PATH = '/api/v1/auth/login'
 
+const ME_PATH = '/api/v1/auth/me'
+
 const PASSWORD = 'correct horse battery'
 
 const EMAIL_DOMAIN = '@auth-integration.test'
@@ -95,6 +97,43 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
       ...Array<number>(CONCURRENT_REGISTRATIONS - 1).fill(409),
     ])
     expect(storedCount).toBe(1)
+  })
+})
+
+describe('GET /api/v1/auth/me on PostgreSQL', () => {
+  test('recognizes a logged in user by the access token', async () => {
+    const email = uniqueEmail()
+    await register(email)
+    const login = await logIn(email)
+
+    const me = await request(server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+
+    expect(me.status).toBe(200)
+    expect(me.body.user).toEqual(login.body.user)
+    expect(me.body.user.email).toBe(email)
+  })
+
+  test('answers 401 to a valid token of a user that was deleted', async () => {
+    const email = uniqueEmail()
+    await register(email)
+    const { body } = await logIn(email)
+
+    await prisma.user.delete({ where: { email } })
+
+    const me = await request(server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${body.accessToken}`)
+
+    expect(me.status).toBe(401)
+    expect(me.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('answers 401 without a token', async () => {
+    const me = await request(server).get(ME_PATH)
+
+    expect(me.status).toBe(401)
   })
 })
 

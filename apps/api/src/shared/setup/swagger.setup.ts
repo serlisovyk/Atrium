@@ -12,6 +12,7 @@ function buildSwaggerDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle(API_NAME)
     .setVersion(API_VERSION)
+    .addBearerAuth()
     .build()
 
   const document = SwaggerModule.createDocument(app, config)

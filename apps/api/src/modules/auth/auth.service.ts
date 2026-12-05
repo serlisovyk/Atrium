@@ -5,6 +5,7 @@ import {
   ERROR_CODE,
   type LoginRequest,
   type LoginResponse,
+  type MeResponse,
   type RegisterRequest,
   type RegisterResponse,
 } from '@atrium/shared'
@@ -14,7 +15,9 @@ import {
   EMAIL_TAKEN_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
   PUBLIC_USER_SELECT,
+  UNAUTHORIZED_MESSAGE,
 } from './auth.constants'
+import type { AuthUser } from './auth.types'
 
 @Injectable()
 export class AuthService {
@@ -70,5 +73,16 @@ export class AuthService {
     const user = { id, email, name }
 
     return { accessToken, user }
+  }
+
+  async me({ id }: AuthUser): Promise<MeResponse> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: PUBLIC_USER_SELECT,
+    })
+
+    if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    return { user }
   }
 }

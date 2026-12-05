@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common'
+import { APP_GUARD } from '@nestjs/core'
 import { JwtModule } from '@common/jwt'
 import { AuthController } from './auth.controller'
+import { AuthGuard } from './auth.guard'
 import { AuthService } from './auth.service'
 
 @Module({
   imports: [JwtModule],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService, { provide: APP_GUARD, useClass: AuthGuard }],
 })
 export class AuthModule {}

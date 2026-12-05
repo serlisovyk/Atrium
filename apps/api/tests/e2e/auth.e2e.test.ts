@@ -8,6 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import {
   errorResponseSchema,
   loginResponseSchema,
+  meResponseSchema,
   registerResponseSchema,
 } from '@atrium/shared'
 import { AppModule } from '@app/module'
@@ -28,6 +29,8 @@ vi.hoisted(() => {
 const REGISTER_PATH = '/api/v1/auth/register'
 
 const LOGIN_PATH = '/api/v1/auth/login'
+
+const ME_PATH = '/api/v1/auth/me'
 
 const ACCESS_TOKEN_LIFETIME_SECONDS = 900
 
@@ -63,9 +66,15 @@ const fakePrisma = {
 
       return Promise.resolve({ id: user.id, email: user.email, name: user.name })
     }),
-    findUnique: vi.fn(({ where }: { where: { email: string } }) =>
-      Promise.resolve(storedUsers.get(where.email) ?? null),
-    ),
+    findUnique: vi.fn(({ where }: { where: { email?: string; id?: string } }) => {
+      const users = [...storedUsers.values()]
+
+      const user = users.find(
+        ({ id, email }) => id === where.id || email === where.email,
+      )
+
+      return Promise.resolve(user ?? null)
+    }),
   },
 }
 
@@ -335,7 +344,163 @@ describe('POST /api/v1/auth/login', () => {
   })
 })
 
+describe('GET /api/v1/auth/me', () => {
+  async function logIn() {
+    await request(server).post(REGISTER_PATH).send(REQUEST)
+
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REQUEST.email, password: REQUEST.password })
+
+    return loginResponseSchema.parse(response.body)
+  }
+
+  function getMe(authorization?: string) {
+    const call = request(server).get(ME_PATH)
+
+    return authorization ? call.set('Authorization', authorization) : call
+  }
+
+  async function signToken(
+    payload: object,
+    options?: Parameters<JwtService['signAsync']>[1],
+  ) {
+    const token = await jwtService.signAsync(payload, options)
+
+    return `Bearer ${token}`
+  }
+
+  test('answers 200 with the user of the access token', async () => {
+    const { accessToken, user } = await logIn()
+
+    const response = await getMe(`Bearer ${accessToken}`)
+
+    expect(response.status).toBe(200)
+    expect(meResponseSchema.parse(response.body)).toEqual({ user })
+    expect(Object.keys(response.body.user)).toEqual(['id', 'email', 'name'])
+  })
+
+  test('takes the Bearer scheme in any letter case', async () => {
+    const { accessToken } = await logIn()
+
+    const response = await getMe(`bearer ${accessToken}`)
+
+    expect(response.status).toBe(200)
+  })
+
+  test('answers 401 UNAUTHORIZED without a token', async () => {
+    const response = await getMe()
+
+    expect(response.status).toBe(401)
+    expect(response.body).toEqual({
+      error: { code: 'UNAUTHORIZED', message: expect.any(String) },
+    })
+    expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
+  })
+
+  test.each([
+    ['a garbage token', 'Bearer not-a-jwt'],
+    ['another scheme', 'Basic dXNlcjpwYXNz'],
+    ['no scheme', 'abc.def.ghi'],
+    ['no token', 'Bearer'],
+    ['two tokens', 'Bearer a.b.c d.e.f'],
+  ])('answers 401 with %s', async (_label, authorization) => {
+    const response = await getMe(authorization)
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('answers 401 with an expired token', async () => {
+    const { user } = await logIn()
+
+    const response = await getMe(
+      await signToken({ sub: user.id }, { expiresIn: -10 }),
+    )
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('answers 401 with a token signed with another secret', async () => {
+    const { user } = await logIn()
+    const forged = new JwtService({
+      secret: 'another-secret-of-at-least-32-characters',
+    })
+    const token = await forged.signAsync({ sub: user.id })
+
+    const response = await getMe(`Bearer ${token}`)
+
+    expect(response.status).toBe(401)
+  })
+
+  test('answers 401 with a token signed with another algorithm', async () => {
+    const { user } = await logIn()
+
+    const response = await getMe(
+      await signToken({ sub: user.id }, { algorithm: 'HS512' }),
+    )
+
+    expect(response.status).toBe(401)
+  })
+
+  test.each([
+    ['no subject', {}],
+    ['a subject that is not a user id', { sub: 'admin' }],
+  ])('answers 401 with a token with %s', async (_label, payload) => {
+    const response = await getMe(await signToken(payload))
+
+    expect(response.status).toBe(401)
+  })
+
+  test('does not tell a missing token from a bad one', async () => {
+    const missing = await getMe()
+    const malformed = await getMe('Bearer not-a-jwt')
+
+    expect(missing.body).toEqual(malformed.body)
+  })
+
+  test('answers 401 when the user of a valid token was deleted', async () => {
+    const { accessToken } = await logIn()
+    storedUsers.clear()
+
+    const response = await getMe(`Bearer ${accessToken}`)
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('keeps the public routes open without a token', async () => {
+    const hello = await request(server).get('/api/v1')
+    const register = await request(server)
+      .post(REGISTER_PATH)
+      .send({ ...REQUEST, email: 'grace@example.com' })
+    const login = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: 'nobody@example.com', password: 'x' })
+
+    expect(hello.status).toBe(200)
+    expect(register.status).toBe(201)
+    expect(login.status).toBe(401)
+    expect(login.body.error.code).toBe('INVALID_CREDENTIALS')
+  })
+})
+
 describe('the OpenAPI document', () => {
+  test('describes the answers of the current user and its bearer scheme', async () => {
+    const response = await request(server).get('/openapi.json')
+
+    const { paths, components } = response.body
+    const { responses, security } = paths[ME_PATH].get
+
+    expect(Object.keys(responses)).toEqual(['200', '401'])
+    expect(security).toEqual([{ bearer: [] }])
+    expect(components.securitySchemes.bearer).toMatchObject({
+      type: 'http',
+      scheme: 'bearer',
+    })
+  })
+
   test('describes the answers of the login', async () => {
     const response = await request(server).get('/openapi.json')
 
