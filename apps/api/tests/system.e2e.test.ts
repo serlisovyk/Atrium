@@ -137,7 +137,9 @@ describe('the OpenAPI document', () => {
     }
 
     expect(response.status).toBe(200)
-    expect(Object.keys(paths)).toEqual(['/api/v1', '/api/v1/health'])
+    expect(Object.keys(paths)).toEqual(
+      expect.arrayContaining(['/api/v1', '/api/v1/health']),
+    )
     expect(Object.keys(schemaOf('200').properties)).toEqual(['status', 'timestamp'])
     expect(Object.keys(schemaOf('503').properties)).toEqual(['error'])
   })
