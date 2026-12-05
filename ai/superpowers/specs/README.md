@@ -23,3 +23,5 @@ of the feature you change.
   refresh and the `429` answer.
 - [Web session](2026-12-05-web-session.md): the in-memory access token, the session query, the refresh
   on `401` and the Web Lock between tabs.
+- [Auth screens](2026-12-05-auth-screens.md): the login and registration screens, the field error codes of
+  `details` and the errors of a submit.

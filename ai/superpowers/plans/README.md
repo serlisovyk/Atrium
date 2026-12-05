@@ -28,3 +28,5 @@ only the plan of the feature you change.
   `401` and the session query.
 - [Split the auth module](2026-12-05-split-auth-module.md): MY-438, `modules/users` and `modules/sessions`
   out of `modules/auth`.
+- [Auth screens](2026-12-05-auth-screens.md): MY-411, the login and registration screens, field error codes in
+  `details`.
