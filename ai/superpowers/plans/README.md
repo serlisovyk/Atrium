@@ -55,3 +55,5 @@ only the plan of the feature you change.
   field array, login and register on it, the form hooks gone.
 - [Account settings](2026-12-05-account-settings.md): MY-427, the language and theme of the user, `GET` and
   `PATCH /api/v1/account`.
+- [Workspace by slug](2026-12-05-workspace-by-slug.md): MY-415, the membership guard, `GET` and `PATCH`
+  `/api/v1/workspaces/:slug`, the last opened workspace.
