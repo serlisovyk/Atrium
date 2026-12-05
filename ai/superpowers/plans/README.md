@@ -77,3 +77,5 @@ only the plan of the feature you change.
   branches of web, shared and ui.
 - [Password reset links](2026-12-05-password-reset-links.md): MY-432, the `PasswordResetLink` model, the admin route that makes a link
   and the public routes that reset a password with it, the token stored as a hash.
+- [Invite preview and join](2026-12-05-invite-accept.md): MY-423, look at a link by its token and join with it,
+  one answer for every invalid link, a one-use link spent once under concurrency.

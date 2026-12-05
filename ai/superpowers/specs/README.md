@@ -51,3 +51,6 @@ of the feature you change.
   the members page and in the sidebar.
 - [Password reset links](2026-12-05-password-reset-links.md): the admin reset link, the public check and
   reset, one answer for an invalid link.
+- [Invite links](2026-12-05-invite-links.md): create, list and revoke under `/api/v1/workspaces/:slug/invites`.
+- [Invite preview and join](2026-12-05-invite-accept.md): `GET` and `POST accept` under `/api/v1/invites/:token`, the
+  invalid-link answer, the concurrency rule.
