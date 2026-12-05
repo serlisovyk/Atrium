@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { apiClient } from '../../api-client'
+import { API } from '../../axios-instance'
 import { parseApiError } from './parse-api-error'
 
 const UNPARSED_ERROR = { code: undefined, fieldErrors: {} }
@@ -8,7 +8,7 @@ const UNPARSED_ERROR = { code: undefined, fieldErrors: {} }
 async function catchRequestError(response: () => Response) {
   stubFetchHandler(response)
 
-  return apiClient.post('/auth/register').catch((error: unknown) => error)
+  return API.post('/auth/register').catch((error: unknown) => error)
 }
 
 describe('parseApiError', () => {
@@ -79,9 +79,7 @@ describe('parseApiError', () => {
       throw new TypeError('Failed to fetch')
     })
 
-    const error = await apiClient
-      .post('/auth/login')
-      .catch((cause: unknown) => cause)
+    const error = await API.post('/auth/login').catch((cause: unknown) => cause)
 
     expect(parseApiError(error)).toEqual(UNPARSED_ERROR)
     expect(parseApiError('boom')).toEqual(UNPARSED_ERROR)

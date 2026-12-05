@@ -3,7 +3,7 @@ import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { useAuthStore } from '../auth-store'
-import { apiClient } from './api-client'
+import { API } from './axios.instance'
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
 
@@ -27,12 +27,12 @@ afterEach(() => {
   useAuthStore.getState().clear()
 })
 
-describe('apiClient', () => {
+describe('API', () => {
   test('sends the access token as a Bearer header', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({}))
 
     useAuthStore.getState().setAccessToken('token-1')
-    await apiClient.get('/item')
+    await API.get('/item')
 
     expect(fetchMock.mock.calls[0]?.[0].headers.get('Authorization')).toBe(
       'Bearer token-1',
@@ -42,7 +42,7 @@ describe('apiClient', () => {
   test('sends no Authorization header without a token', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({}))
 
-    await apiClient.get('/item')
+    await API.get('/item')
 
     expect(fetchMock.mock.calls[0]?.[0].headers.has('Authorization')).toBe(false)
   })
@@ -53,9 +53,9 @@ describe('apiClient', () => {
     useAuthStore.getState().setAccessToken('expired-token')
 
     const answers = await Promise.all([
-      apiClient.get<unknown>('/a'),
-      apiClient.get<unknown>('/b'),
-      apiClient.get<unknown>('/c'),
+      API.get<unknown>('/a'),
+      API.get<unknown>('/b'),
+      API.get<unknown>('/c'),
     ])
 
     expect(answers.map(({ data }) => data)).toEqual([
@@ -75,10 +75,7 @@ describe('apiClient', () => {
 
     useAuthStore.getState().setAccessToken('expired-token')
 
-    const results = await Promise.allSettled([
-      apiClient.get('/a'),
-      apiClient.get('/b'),
-    ])
+    const results = await Promise.allSettled([API.get('/a'), API.get('/b')])
 
     expect(results).toMatchObject([
       {
@@ -100,7 +97,7 @@ describe('apiClient', () => {
 
     useAuthStore.getState().setAccessToken('expired-token')
 
-    await apiClient.post('/a', { name: 'Ada' })
+    await API.post('/a', { name: 'Ada' })
 
     const repeated = fetchMock.mock.calls.at(-1)?.[0]
 
@@ -119,7 +116,7 @@ describe('apiClient', () => {
 
     useAuthStore.getState().setAccessToken('expired-token')
 
-    await expect(apiClient.get('/a')).rejects.toMatchObject({
+    await expect(API.get('/a')).rejects.toMatchObject({
       response: { status: 401 },
     })
 
@@ -130,7 +127,7 @@ describe('apiClient', () => {
   test('does not refresh a request that carried no token', async () => {
     const fetchMock = stubExpiredToken(() => Response.json(AUTH_RESPONSE))
 
-    await expect(apiClient.post('/auth/login')).rejects.toMatchObject({
+    await expect(API.post('/auth/login')).rejects.toMatchObject({
       response: { status: 401 },
     })
 
@@ -153,7 +150,7 @@ describe('apiClient', () => {
 
     useAuthStore.getState().setAccessToken('expired-token')
 
-    const { data } = await apiClient.get<unknown>('/a')
+    const { data } = await API.get<unknown>('/a')
 
     expect(data).toEqual({ authorization: 'Bearer fresh-token' })
     expect(countRequests(fetchMock, REFRESH_PATH)).toBe(0)
@@ -165,7 +162,7 @@ describe('apiClient', () => {
 
     useAuthStore.getState().setAccessToken('token-1')
 
-    await expect(apiClient.get('/a')).rejects.toMatchObject({
+    await expect(API.get('/a')).rejects.toMatchObject({
       response: { status: 500 },
     })
 
@@ -184,7 +181,7 @@ describe('apiClient', () => {
     useAuthStore.getState().setAccessToken('token-1')
 
     await expect(
-      apiClient.post('/auth/login', { password: 'wrong' }),
+      API.post('/auth/login', { password: 'wrong' }),
     ).rejects.toMatchObject({
       response: { status: 401 },
     })
@@ -203,7 +200,7 @@ describe('apiClient', () => {
 
     useAuthStore.getState().setAccessToken('expired-token')
 
-    await expect(apiClient.get('/a')).rejects.toMatchObject({
+    await expect(API.get('/a')).rejects.toMatchObject({
       response: { status: 401 },
     })
 

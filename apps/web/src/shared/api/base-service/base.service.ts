@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig } from 'axios'
 import type { ZodType } from 'zod'
-import { apiClient } from '../api-client'
+import { API } from '../axios-instance'
 
 export class BaseService {
   protected async get<Data>(
@@ -8,7 +8,7 @@ export class BaseService {
     schema: ZodType<Data>,
     config?: AxiosRequestConfig,
   ) {
-    const { data } = await apiClient.get<unknown>(url, config)
+    const { data } = await API.get<unknown>(url, config)
 
     return schema.parse(data)
   }
@@ -19,7 +19,7 @@ export class BaseService {
     payload?: unknown,
     config?: AxiosRequestConfig,
   ) {
-    const { data } = await apiClient.post<unknown>(url, payload, config)
+    const { data } = await API.post<unknown>(url, payload, config)
 
     return schema.parse(data)
   }
@@ -30,7 +30,7 @@ export class BaseService {
     payload?: unknown,
     config?: AxiosRequestConfig,
   ) {
-    const { data } = await apiClient.patch<unknown>(url, payload, config)
+    const { data } = await API.patch<unknown>(url, payload, config)
 
     return schema.parse(data)
   }
@@ -40,7 +40,7 @@ export class BaseService {
     schema: ZodType<Data>,
     config?: AxiosRequestConfig,
   ) {
-    const { data } = await apiClient.delete<unknown>(url, config)
+    const { data } = await API.delete<unknown>(url, config)
 
     return schema.parse(data)
   }
