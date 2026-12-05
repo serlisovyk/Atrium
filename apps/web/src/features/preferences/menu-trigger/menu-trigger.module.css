@@ -6,10 +6,8 @@
 
 .label {
   display: none;
-}
 
-@media (width >= 48rem) {
-  .label {
+  @media (width >= 48rem) {
     display: inline;
   }
 }
