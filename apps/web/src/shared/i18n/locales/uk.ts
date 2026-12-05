@@ -23,6 +23,44 @@ export const uk = {
       en: 'English',
     },
   },
+  auth: {
+    login: {
+      title: 'Вхід',
+      submit: 'Увійти',
+      noAccount: 'Ще немає акаунта?',
+      toRegister: 'Зареєструватися',
+    },
+    register: {
+      title: 'Реєстрація',
+      submit: 'Зареєструватися',
+      hasAccount: 'Вже є акаунт?',
+      toLogin: 'Увійти',
+      passwordHint: 'Щонайменше {{min}} символів',
+    },
+    fields: {
+      name: "Ім'я",
+      email: 'Електронна пошта',
+      password: 'Пароль',
+      showPassword: 'Показати',
+      hidePassword: 'Сховати',
+    },
+    pending: 'Зачекайте',
+    formError: {
+      INVALID_CREDENTIALS: 'Невірна пошта або пароль',
+      TOO_MANY_REQUESTS: 'Забагато спроб. Спробуйте пізніше',
+      GENERAL: 'Щось пішло не так. Спробуйте ще раз',
+    },
+  },
+  errors: {
+    field: {
+      REQUIRED: "Обов'язкове поле",
+      TOO_SHORT: 'Занадто коротке значення',
+      TOO_LONG: 'Занадто довге значення',
+      INVALID_EMAIL: 'Введіть дійсну адресу пошти',
+      INVALID: 'Некоректне значення',
+      EMAIL_TAKEN: 'Ця пошта вже зареєстрована',
+    },
+  },
   notFound: {
     title: 'Сторінку не знайдено',
     home: 'На головну',

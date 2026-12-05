@@ -1,4 +1,13 @@
 import './styles/tokens.css'
 import './styles/reset.css'
 
-export { Badge, Button, EmptyState, Menu, MenuItemRadio } from './components'
+export {
+  Badge,
+  Button,
+  EmptyState,
+  Menu,
+  MenuItemRadio,
+  PasswordField,
+  Spinner,
+  TextField,
+} from './components'

@@ -26,6 +26,44 @@ export const en = {
       en: 'English',
     },
   },
+  auth: {
+    login: {
+      title: 'Log in',
+      submit: 'Log in',
+      noAccount: 'No account yet?',
+      toRegister: 'Register',
+    },
+    register: {
+      title: 'Create an account',
+      submit: 'Register',
+      hasAccount: 'Already have an account?',
+      toLogin: 'Log in',
+      passwordHint: 'At least {{min}} characters',
+    },
+    fields: {
+      name: 'Name',
+      email: 'Email',
+      password: 'Password',
+      showPassword: 'Show',
+      hidePassword: 'Hide',
+    },
+    pending: 'Please wait',
+    formError: {
+      INVALID_CREDENTIALS: 'Wrong email or password',
+      TOO_MANY_REQUESTS: 'Too many attempts. Try again later',
+      GENERAL: 'Something went wrong. Try again',
+    },
+  },
+  errors: {
+    field: {
+      REQUIRED: 'This field is required',
+      TOO_SHORT: 'The value is too short',
+      TOO_LONG: 'The value is too long',
+      INVALID_EMAIL: 'Enter a valid email address',
+      INVALID: 'The value is not valid',
+      EMAIL_TAKEN: 'This email is already registered',
+    },
+  },
   notFound: {
     title: 'Page not found',
     home: 'Go home',
