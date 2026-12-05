@@ -65,8 +65,9 @@ The layer rules are in `ai/rules/architecture.md`.
 
 ## UI package (`packages/ui`)
 
-- `src/components/<name>/` — `button`, `badge`, `visually-hidden`, `empty-state`, `menu` (Popover API,
-  Floating UI; its `hooks/`, `menu-item`, `menu-item-radio` are subfolders), one unit folder each.
+- `src/components/<name>/` — `button`, `badge`, `visually-hidden`, `empty-state`, `spinner`, `menu` (Popover API,
+  Floating UI; its `hooks/`, `menu-item`, `menu-item-radio` are subfolders), `text-field` and
+  `password-field` (reuses it), one unit folder each.
 - `src/types/` props; `src/utils/` shared helpers (`wrap-index`, `place-popover`); `src/styles/` tokens, reset; `vitest.setup.ts` at the root.
 - Entries: `.`, `./styles.css`, `./testing` (test stubs); `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.
 

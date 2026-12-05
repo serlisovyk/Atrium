@@ -1,0 +1,20 @@
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  border: var(--spinner-thickness) solid var(--color-accent-soft);
+  border-block-start-color: var(--color-accent);
+  border-radius: var(--radius-full);
+  animation: spin var(--duration-spin) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

@@ -49,6 +49,9 @@
   --sidebar-width: 16rem;
   --header-height: 4rem;
   --control-height: 2.5rem;
+  --control-compact-height: 2rem;
+  --spinner-size: 1.5rem;
+  --spinner-thickness: 0.1875rem;
   --icon-size: 1.25rem;
   --brand-mark-size: 1.875rem;
   --icon-badge-size: 4rem;
@@ -56,6 +59,8 @@
   --text-width-narrow: 22.5rem;
   --border-width: 1px;
   --focus-ring-width: 2px;
+
+  --duration-spin: 0.8s;
 
   --opacity-disabled: 0.6;
   --z-popover: 100;
