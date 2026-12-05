@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import {
+  canChangeMemberRole,
+  canRemoveMember,
   ERROR_CODE,
   WORKSPACE_ROLE,
   type Member,
@@ -22,7 +24,7 @@ import {
   MEMBER_SELECT,
   OWNER_CANNOT_LEAVE_MESSAGE,
 } from './members.constants'
-import { canChangeRole, canRemove, toMember } from './members.utils'
+import { toMember } from './members.utils'
 
 @Injectable()
 export class MembersService {
@@ -45,7 +47,7 @@ export class MembersService {
   ): Promise<Member> {
     const target = await this.find(workspace.id, userId)
 
-    if (!canChangeRole(actorRole, target.role, role)) {
+    if (!canChangeMemberRole(actorRole, target.role, role)) {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
@@ -73,7 +75,7 @@ export class MembersService {
           code: ERROR_CODE.OWNER_CANNOT_LEAVE,
         })
       }
-    } else if (!canRemove(actorRole, target.role)) {
+    } else if (!canRemoveMember(actorRole, target.role)) {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 

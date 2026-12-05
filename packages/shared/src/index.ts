@@ -58,6 +58,8 @@ export {
   type User,
 } from './users'
 export {
+  canChangeMemberRole,
+  canRemoveMember,
   createWorkspaceRequestSchema,
   deleteWorkspaceRequestSchema,
   memberParamsSchema,

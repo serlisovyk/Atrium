@@ -25,3 +25,4 @@ export type {
   WorkspaceRole,
   WorkspacesResponse,
 } from './types'
+export { canChangeMemberRole, canRemoveMember } from './utils'
