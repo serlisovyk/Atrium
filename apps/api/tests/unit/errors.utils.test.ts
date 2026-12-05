@@ -19,6 +19,7 @@ const MAPPED_STATUSES: [number, string][] = [
   [401, 'UNAUTHORIZED'],
   [404, 'NOT_FOUND'],
   [409, 'CONFLICT'],
+  [429, 'TOO_MANY_REQUESTS'],
   [503, 'SERVICE_UNAVAILABLE'],
 ]
 
