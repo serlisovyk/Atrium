@@ -176,8 +176,16 @@ export const uk = {
       title: 'Створіть простір',
       submit: 'Створити',
     },
+    settings: {
+      title: 'Налаштування',
+    },
+    update: {
+      title: 'Назва й адреса',
+      submit: 'Зберегти',
+    },
     fields: {
       name: 'Назва',
+      slug: 'Адреса',
     },
   },
   forms: {

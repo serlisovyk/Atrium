@@ -1,0 +1,14 @@
+import { useTranslation } from 'react-i18next'
+import { WorkspaceDetailsSection } from '@features/workspaces'
+import styles from './settings-page.module.css'
+
+export function SettingsPage() {
+  const { t } = useTranslation()
+
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>{t('workspaces.settings.title')}</h1>
+      <WorkspaceDetailsSection />
+    </div>
+  )
+}

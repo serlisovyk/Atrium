@@ -179,8 +179,16 @@ export const en = {
       title: 'Create your workspace',
       submit: 'Create',
     },
+    settings: {
+      title: 'Settings',
+    },
+    update: {
+      title: 'Name and address',
+      submit: 'Save',
+    },
     fields: {
       name: 'Name',
+      slug: 'Address',
     },
   },
   forms: {

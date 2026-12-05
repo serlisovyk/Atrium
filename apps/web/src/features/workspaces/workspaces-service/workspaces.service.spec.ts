@@ -55,6 +55,23 @@ describe('workspacesService', () => {
     await expect(request?.json()).resolves.toEqual({ name: 'Ada Lab' })
   })
 
+  test('update patches the request to the workspace and returns it', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ workspace: WORKSPACE }))
+
+    await expect(
+      workspacesService.update('ada-lab', { name: 'Ada Lab', slug: 'ada-lab' }),
+    ).resolves.toEqual({ workspace: WORKSPACE })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('PATCH')
+    expect(new URL(request?.url ?? '').pathname).toBe('/api/v1/workspaces/ada-lab')
+    await expect(request?.json()).resolves.toEqual({
+      name: 'Ada Lab',
+      slug: 'ada-lab',
+    })
+  })
+
   test('rejects an answer that fails its schema', async () => {
     stubFetchHandler(() => Response.json({ workspace: { name: 'Ada Lab' } }))
 

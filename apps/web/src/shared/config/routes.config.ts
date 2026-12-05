@@ -10,6 +10,8 @@ class Routes {
   readonly WORKSPACE = '/w/$slug'
 
   readonly MEMBERS = '/w/$slug/members'
+
+  readonly SETTINGS = '/w/$slug/settings'
 }
 
 export const ROUTES = new Routes()
