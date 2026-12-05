@@ -21,13 +21,16 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   (i18next resources, the router `Register`).
 - **Props live in the shared `types/`** of the feature or package: `types/<unit>.types.ts` and
   `types/index.ts`; a component file holds no `interface`. A union of literals is its own `type` there
-  (`type ButtonVariant = 'primary' | 'secondary' | 'ghost'`). Props that are only `children` use
+  (`type ButtonVariant = 'primary' | 'secondary' | 'ghost'`). The interface of a store's state
+  (`ThemeState`) lives there too. Props that are only `children` use
   `PropsWithChildren` and need no interface.
 - **Module augmentation lives in a `.d.ts`** next to what it augments, never named
   after a sibling `.ts` file, which TypeScript would take it for the output of: `register.d.ts`,
   `i18next.d.ts`.
 - **Stored data is validated by zod.** A value read from `localStorage` passes a zod schema; an unknown
-  value falls back to the default.
+  value falls back to the default. `localStorage` is touched only through `shared/utils/local-storage`
+  (`readStoredValue`, `readLocalStorage`, `writeLocalStorage`, `removeLocalStorage`), never with a
+  `try` / `catch` of its own.
 - An unused parameter starts with `_`.
 
 ## General
@@ -78,8 +81,10 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   or the constant it is inferred from.
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
   sit next to it as `task-card.module.css`.
-- **Every unit has its own folder**: a component, a hook, a utility, a store
-  (`menu/use-menu/use-menu.ts`, not `menu/use-menu.ts`). Pure helpers live in `utils/<name>/`.
+- **Every unit has its own folder**: a component, a hook, a utility, a store, one exported function or
+  hook per file. The hooks of a unit live in its `hooks/<name>/` (`menu/hooks/use-menu/use-menu.ts`),
+  its pure helpers in `utils/<name>/`; a helper several units share goes to the package's `src/utils/`
+  (`packages/ui/src/utils/place-popover/`). A default value is a named constant (`DEFAULT_THEME`).
 - A test sits next to the file it covers and repeats its name: `task.service.test.ts`,
   `task-card.test.tsx`. API tests over the assembled app are `<subject>.e2e.test.ts`, tests that need
   the database `<subject>.integration.test.ts` (`ai/rules/testing.md`).
@@ -93,22 +98,27 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   file of `apps/web/src/app/routes/` follows the router plugin: `__root.tsx`, `_shell.tsx` and
   `export const Route` are its names; the file holds only its `Route`, the page is a component of
   a feature.
-- Code outside the importer's folder is imported through an alias or a package name, never through
-  `../`: `@common/*`, `@modules/*`, `@shared/*` and, for the tests, `@app/module` in the API;
-  `@app/*`, `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside `packages/shared`, `@atrium/shared` everywhere. A sibling in
-  the same folder is `./name`; a folder below is imported through its index (`./constants`,
-  `./sidebar`), never through a file inside it. No file extensions in imports.
+- **Relative inside, alias across** (decision `relative-imports-inside-a-feature`). Inside one feature,
+  one area of `shared/`, one layer of `app/` or `packages/ui` an import is relative and goes up at
+  most two levels: `./name`, `../constants`, `../../types`; a folder below is imported through its
+  index (`./constants`, `./sidebar`), never through a file inside it, and a unit's styles are
+  `./name.module.css`. Across features, layers or `shared/` areas, or deeper than two levels, an alias
+  or a package name: `@common/*`, `@modules/*`, `@shared/*` and, for the tests, `@app/module` in the
+  API; `@app/*`, `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside
+  `packages/shared`, `@atrium/shared` everywhere. `main.tsx` imports the layers through aliases. No
+  file extensions in imports.
 - `@/*` is the alias of `packages/shared` for its own `src` (`@/errors/constants`). An app
   typechecks the source of the package, so the `tsconfig.json` of each app repeats that one path,
   pointing at `packages/shared/src`; an app itself never imports through `@/`.
 - An alias is declared in the app's `tsconfig.json` and mirrored in its build and test configs in the
   same change.
-- **Import order:** packages, then `@atrium/*`, then aliases, then `./` siblings, then styles.
+- **Import order:** packages, then `@atrium/*`, then aliases, then relative parents (`../`), then `./`
+  siblings, then styles.
   The imports are one block: no blank line between the groups, one blank line after the last
   import. Nothing enforces it, so a review checks it.
 - **Names inside an import:** the values first, then the `type` names together at the end:
   `import { Catch, HttpStatus, type ArgumentsHost, type HttpServer } from '@nestjs/common'`. A module
   is imported once per file; when every name is a type, the import is `import type { … }`. Nothing
   enforces it, so a review checks it.
-- A component folder re-exports through `index.tsx`; every other folder keeps `index.ts`. An index
-  exports only what its users need.
+- A folder whose index re-exports only components uses `index.tsx`; every other folder keeps
+  `index.ts`. An index exports only what its users need.

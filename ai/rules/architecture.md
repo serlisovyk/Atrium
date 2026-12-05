@@ -35,14 +35,15 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
   a component, a hook, a utility and a store, which always have a folder (`ai/rules/style.md`). A
   unit of two or more files gets a folder of its own, named after the file with the dot replaced by
   a hyphen: `error.schema.ts` and its test live in `error-schema/`, `sidebar.tsx` with its styles
-  and test in `sidebar/`. This holds in `packages/shared`, `packages/ui` and `apps/web`, not only
+  and test in `sidebar/`. The hooks and the pure helpers of a unit sit in its `hooks/<name>/` and
+  `utils/<name>/`. This holds in `packages/shared`, `packages/ui` and `apps/web`, not only
   inside role folders.
 - **The API is flat** (decision `api-layout-after-swoosh`). In `apps/api` the files of a folder lie
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
   `all-exceptions.filter.ts` with `all-exceptions.filter.test.ts` next to it. No role folders and no
   unit folders; a subfolder only groups many files of one kind (`common/config/env/`).
 - **Indexes.** A topic, a feature, a role folder, a unit folder, and a folder of `apps/api` that
-  other code imports each have an `index.ts` (`index.tsx` for a component folder) with named
+  other code imports each have an `index.ts` (`index.tsx` when it re-exports only components) with named
   re-exports of what the folder offers. Code
   outside a folder imports the folder, never a file inside it; an index re-exports from the indexes
   below it.
@@ -120,7 +121,9 @@ The web app is feature-first. Imports point one way: `app` → `features` → `s
 | `src/features/<name>/` | one feature: its service, queries, components, styles, tests         | reach into another feature's files |
 | `src/shared/`          | what several features use: i18n, test helpers, utils                 | import from `features/` or `app/`  |
 
-- `features/` holds features only: the app shell is `app/layout/`, pages are `app/pages/`.
+- `features/` holds features only: the app shell is `app/layout/`, pages are `app/pages/`. Folders of
+  `app/layout/` carry no `app` prefix (`header/`, `shell/`, `sidebar/`); the root component stays
+  `app/app/`.
 - A feature's public entry is its `index.ts`: `app` and other features import only from it.
 - Inside a feature, data flows one way: service → query → component. The service makes the request
   and validates the answer, the query file holds the TanStack Query hooks, a component renders

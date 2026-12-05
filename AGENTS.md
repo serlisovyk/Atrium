@@ -129,7 +129,8 @@ a pattern that has a playbook, update it in the same change (`ai/rules/docs.md`)
   (`stylelint-config-standard`). `pnpm format` applies Prettier.
 - Pre-commit: Husky runs lint-staged (`.lintstagedrc.json`): ESLint, Stylelint and Prettier on staged
   files; fix what it reports.
-- Imports: path aliases and package names, never `../` (`ai/rules/style.md`).
+- Imports: relative inside a feature, a package area or a layer (at most two levels up); path aliases
+  and package names across features and layers or deeper (`ai/rules/style.md`).
 
 ## Commands
 

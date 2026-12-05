@@ -61,12 +61,15 @@ apps/
   web/                  Vite + React SPA
     src/
       app/              App, providers, router, file-based routes
+        layout/         App shell: header, sidebar
+        pages/          Overview and not-found pages
       features/
         preferences/    Theme and language: store and menus
-        shell/          App shell: header, sidebar, overview and not-found pages
       shared/
+        constants/      App name, modules, icon constants
         i18n/           i18next setup, the uk and en locales
         testing/        Test helpers
+        utils/          Safe localStorage access
 packages/
   ui/                   Own components, design tokens and both themes (CSS Modules)
   shared/               zod schemas, their types and constants: the API contract
