@@ -57,3 +57,5 @@ only the plan of the feature you change.
   `PATCH /api/v1/account`.
 - [Workspace by slug](2026-12-05-workspace-by-slug.md): MY-415, the membership guard, `GET` and `PATCH`
   `/api/v1/workspaces/:slug`, the last opened workspace.
+- [Server admin and bans](2026-12-05-server-admin.md): MY-431, `ADMIN_EMAIL`, the admin guard, the account list, ban and
+  unban, a banned account refused.

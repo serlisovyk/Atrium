@@ -36,3 +36,4 @@ of the feature you change.
   `PATCH /api/v1/account`.
 - [Workspace by slug](2026-12-05-workspace-by-slug.md): the membership guard, open and rename a workspace,
   `FORBIDDEN`, the last opened workspace.
+- [Server admin and bans](2026-12-05-server-admin.md): the admin by env, the account list, ban and unban.
