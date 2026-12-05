@@ -56,14 +56,7 @@ describe('Header', () => {
   test('has no menu button without a sidebar', async () => {
     stubApi()
 
-    await renderWithRouter(
-      <Header
-        hasSidebar={false}
-        sidebarId="sidebar"
-        isSidebarOpen={false}
-        onMenuClick={() => undefined}
-      />,
-    )
+    await renderWithRouter(<Header />)
 
     expect(screen.queryByRole('button', { name: 'Меню' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()

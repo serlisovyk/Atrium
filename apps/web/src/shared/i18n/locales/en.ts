@@ -26,6 +26,24 @@ export const en = {
       uk: 'Українська',
       en: 'English',
     },
+    section: {
+      title: 'Language and theme',
+      hint: 'Your choice is kept on the account and applies on every device.',
+    },
+  },
+  account: {
+    title: 'Account',
+    home: 'Go home',
+    loading: 'Loading',
+    loadError: 'Could not load the profile',
+    retry: 'Try again',
+    profile: {
+      title: 'Profile',
+      submit: 'Save',
+    },
+    fields: {
+      name: 'Name',
+    },
   },
   auth: {
     login: {

@@ -53,6 +53,7 @@ export {
   DEFAULT_LANGUAGE,
   DEFAULT_THEME,
   LANGUAGES,
+  nameSchema,
   THEMES,
   type User,
 } from './users'

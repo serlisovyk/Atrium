@@ -33,6 +33,18 @@ describe('UserMenu', () => {
     ).toBeInTheDocument()
   })
 
+  test('holds an Account item', async () => {
+    stubSession()
+
+    await renderWithRouter(<UserMenu />)
+
+    await screen.findByRole('button', { name: 'Ada' })
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Акаунт', hidden: true }),
+    ).toBeInTheDocument()
+  })
+
   test('says Log out in English when the account language is English', async () => {
     stubFetchHandler(() =>
       Response.json({

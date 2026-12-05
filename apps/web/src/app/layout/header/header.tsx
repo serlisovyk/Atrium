@@ -16,7 +16,7 @@ export function Header(props: HeaderProps) {
 
   const handleMenuClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
-    onMenuClick()
+    onMenuClick?.()
   }
 
   return (

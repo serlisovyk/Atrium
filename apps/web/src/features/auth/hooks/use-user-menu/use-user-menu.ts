@@ -17,5 +17,7 @@ export function useUserMenu() {
     })
   }
 
-  return { user, logout }
+  const openAccount = () => void navigate({ to: ROUTES.ACCOUNT })
+
+  return { user, logout, openAccount }
 }

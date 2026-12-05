@@ -23,6 +23,24 @@ export const uk = {
       uk: 'Українська',
       en: 'English',
     },
+    section: {
+      title: 'Мова й тема',
+      hint: 'Вибір зберігається в акаунті й діє на всіх пристроях.',
+    },
+  },
+  account: {
+    title: 'Акаунт',
+    home: 'На головну',
+    loading: 'Завантаження',
+    loadError: 'Не вдалося завантажити профіль',
+    retry: 'Спробувати ще раз',
+    profile: {
+      title: 'Профіль',
+      submit: 'Зберегти',
+    },
+    fields: {
+      name: "Ім'я",
+    },
   },
   auth: {
     login: {

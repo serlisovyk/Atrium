@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as PlainRouteImport } from './routes/_plain'
 import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
+import { Route as PlainAccountRouteImport } from './routes/_plain/account'
 import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellSplatRouteImport } from './routes/_shell/$'
 import { Route as ShellWSlugRouteImport } from './routes/_shell/w/$slug'
@@ -21,6 +23,10 @@ import { Route as ShellWSlugSplatRouteImport } from './routes/_shell/w/$slug/$'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlainRoute = PlainRouteImport.update({
+  id: '/_plain',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShellRoute = ShellRouteImport.update({
@@ -36,6 +42,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
   getParentRoute: () => AuthRoute,
+} as any)
+const PlainAccountRoute = PlainAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => PlainRoute,
 } as any)
 const ShellIndexRoute = ShellIndexRouteImport.update({
   id: '/',
@@ -67,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/': typeof ShellIndexRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/account': typeof PlainAccountRoute
   '/$': typeof ShellSplatRoute
   '/w/$slug': typeof ShellWSlugRouteWithChildren
   '/w/$slug/$': typeof ShellWSlugSplatRoute
@@ -76,6 +88,7 @@ export interface FileRoutesByTo {
   '/': typeof ShellIndexRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/account': typeof PlainAccountRoute
   '/$': typeof ShellSplatRoute
   '/w/$slug/$': typeof ShellWSlugSplatRoute
   '/w/$slug': typeof ShellWSlugIndexRoute
@@ -83,9 +96,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteWithChildren
+  '/_plain': typeof PlainRouteWithChildren
   '/_shell': typeof ShellRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
+  '/_plain/account': typeof PlainAccountRoute
   '/_shell/$': typeof ShellSplatRoute
   '/_shell/': typeof ShellIndexRoute
   '/_shell/w/$slug': typeof ShellWSlugRouteWithChildren
@@ -98,18 +113,22 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/account'
     | '/$'
     | '/w/$slug'
     | '/w/$slug/$'
     | '/w/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/register' | '/$' | '/w/$slug/$' | '/w/$slug'
+  to:
+    '/' | '/login' | '/register' | '/account' | '/$' | '/w/$slug/$' | '/w/$slug'
   id:
     | '__root__'
     | '/_auth'
+    | '/_plain'
     | '/_shell'
     | '/_auth/login'
     | '/_auth/register'
+    | '/_plain/account'
     | '/_shell/$'
     | '/_shell/'
     | '/_shell/w/$slug'
@@ -119,6 +138,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
+  PlainRoute: typeof PlainRouteWithChildren
   ShellRoute: typeof ShellRouteWithChildren
 }
 
@@ -129,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_plain': {
+      id: '/_plain'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PlainRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_shell': {
@@ -151,6 +178,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/register'
       preLoaderRoute: typeof AuthRegisterRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/_plain/account': {
+      id: '/_plain/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof PlainAccountRouteImport
+      parentRoute: typeof PlainRoute
     }
     '/_shell/': {
       id: '/_shell/'
@@ -202,6 +236,16 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface PlainRouteChildren {
+  PlainAccountRoute: typeof PlainAccountRoute
+}
+
+const PlainRouteChildren: PlainRouteChildren = {
+  PlainAccountRoute: PlainAccountRoute,
+}
+
+const PlainRouteWithChildren = PlainRoute._addFileChildren(PlainRouteChildren)
+
 interface ShellWSlugRouteChildren {
   ShellWSlugSplatRoute: typeof ShellWSlugSplatRoute
   ShellWSlugIndexRoute: typeof ShellWSlugIndexRoute
@@ -232,6 +276,7 @@ const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
+  PlainRoute: PlainRouteWithChildren,
   ShellRoute: ShellRouteWithChildren,
 }
 export const routeTree = rootRouteImport

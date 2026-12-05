@@ -218,6 +218,60 @@ describe('router', () => {
     ).toBeVisible()
   })
 
+  describe('the account page', () => {
+    test('shows the account inside the header, without the sidebar', async () => {
+      stubFetchHandler((request) =>
+        new URL(request.url).pathname === '/api/v1/account'
+          ? Response.json({ user: AUTH_RESPONSE.user })
+          : Response.json({}, { status: 401 }),
+      )
+
+      await renderRoute('/account')
+
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+      expect(screen.getByRole('heading', { level: 1, name: 'Акаунт' })).toBeVisible()
+      expect(screen.getByRole('banner')).toBeVisible()
+      expect(
+        screen.queryByRole('navigation', { hidden: true }),
+      ).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'На головну' })).toHaveAttribute(
+        'href',
+        '/',
+      )
+      expect(await screen.findByLabelText("Ім'я")).toHaveValue('Ada')
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Мова й тема' }),
+      ).toBeVisible()
+    })
+
+    test('sends a visitor without a session to the login with the address', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/account', SIGNED_OUT)
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Вхід' })).toBeVisible()
+      expect(router.state.location.search).toEqual({ redirect: '/account' })
+    })
+
+    test('opens from the user menu', async () => {
+      stubFetchHandler((request) =>
+        new URL(request.url).pathname === '/api/v1/account'
+          ? Response.json({ user: AUTH_RESPONSE.user })
+          : (answerWorkspaces(request, [WORKSPACE]) ??
+            Response.json({}, { status: 401 })),
+      )
+
+      const { router } = await renderRoute('/')
+
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Акаунт', hidden: true }))
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Акаунт' }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/account')
+    })
+  })
+
   describe('without a session', () => {
     test('sends the visitor of the root to the login with the address', async () => {
       stubApi()
