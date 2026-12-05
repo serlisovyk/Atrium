@@ -49,3 +49,5 @@ only the plan of the feature you change.
   `constants/` and `hooks/`, `register.d.ts` in `app/types/`, the rule on where they live.
 - [Query client in the provider](2026-12-05-query-client-in-provider.md): MY-444, the `QueryClient`
   created inside `QueryProvider`, the router created in `App` with it.
+- [Playwright login scenario](2026-12-05-playwright-login.md): MY-413, `apps/web/e2e`, the first browser
+  scenario on its own API and throwaway database.
