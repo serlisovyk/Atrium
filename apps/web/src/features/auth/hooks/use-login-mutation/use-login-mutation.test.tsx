@@ -1,0 +1,44 @@
+import { act, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
+import { accessTokenStore } from '@shared/api'
+import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
+import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
+import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { sessionQueryOptions } from '../../auth-query'
+import { useLoginMutation } from './use-login-mutation'
+
+const REQUEST = { email: 'ada@example.com', password: 'correct horse' }
+
+afterEach(() => {
+  accessTokenStore.set(null)
+})
+
+describe('useLoginMutation', () => {
+  test('keeps the access token and puts the user into the session', async () => {
+    stubFetchHandler(() => Response.json(AUTH_RESPONSE))
+
+    const { result, queryClient } = renderHookWithQuery(() => useLoginMutation())
+
+    await act(() => result.current.mutateAsync(REQUEST))
+
+    expect(accessTokenStore.get()).toBe('fresh-token')
+    expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toEqual(
+      AUTH_RESPONSE.user,
+    )
+  })
+
+  test('leaves the session alone when the request fails', async () => {
+    stubFetchHandler(() => Response.json({ code: 'UNAUTHORIZED' }, { status: 401 }))
+
+    const { result, queryClient } = renderHookWithQuery(() => useLoginMutation())
+
+    act(() => result.current.mutate(REQUEST))
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true)
+    })
+
+    expect(accessTokenStore.get()).toBeNull()
+    expect(queryClient.getQueryData(sessionQueryOptions.queryKey)).toBeUndefined()
+  })
+})
