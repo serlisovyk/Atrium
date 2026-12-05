@@ -30,3 +30,5 @@ only the plan of the feature you change.
   out of `modules/auth`.
 - [Auth screens](2026-12-05-auth-screens.md): MY-411, the login and registration screens, field error codes in
   `details`.
+- [Web pages layer](2026-12-05-web-pages-layer.md): MY-441, `src/pages`, `App` at the root of `app`, i18n
+  utils, the `LocalStorage` class, `API_URL`.
