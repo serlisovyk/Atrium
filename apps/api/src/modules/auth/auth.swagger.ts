@@ -47,11 +47,12 @@ export function AuthRegisterDocs() {
     }),
     ApiBadRequestResponse({
       description:
-        'The body is malformed or a field fails its rule; `details` names each field.',
+        'The body is malformed or a field fails its rule; `details` maps each field to its code.',
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: 'The email is taken in any letter case; `details` names `email`.',
+      description:
+        'The email is taken in any letter case; `details` is `{ email: EMAIL_TAKEN }`.',
       type: ErrorResponseDto,
     }),
     AuthRateLimitDocs(),
@@ -72,7 +73,7 @@ export function AuthLoginDocs() {
     }),
     ApiBadRequestResponse({
       description:
-        'The body is malformed or a field fails its rule; `details` names each field.',
+        'The body is malformed or a field fails its rule; `details` maps each field to its code.',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

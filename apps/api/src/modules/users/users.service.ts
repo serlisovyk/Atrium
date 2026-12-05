@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common'
-import type { User } from '@atrium/shared'
+import { FIELD_ERROR_CODE, type User } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { EMAIL_TAKEN_MESSAGE, PUBLIC_USER_SELECT } from './users.constants'
 import type { NewUser } from './users.types'
@@ -16,7 +16,7 @@ export class UsersService {
 
       throw new ConflictException({
         message: EMAIL_TAKEN_MESSAGE,
-        details: { email: EMAIL_TAKEN_MESSAGE },
+        details: { email: FIELD_ERROR_CODE.EMAIL_TAKEN },
       })
     }
   }

@@ -1,7 +1,12 @@
 import { HttpException } from '@nestjs/common'
 import { ZodValidationException } from 'nestjs-zod'
 import { z } from 'zod'
-import { ERROR_CODE, type ErrorCode } from '@atrium/shared'
+import {
+  ERROR_CODE,
+  toFieldErrorCode,
+  type ErrorCode,
+  type FieldErrors,
+} from '@atrium/shared'
 import {
   MIN_CLIENT_ERROR_STATUS,
   MIN_SERVER_ERROR_STATUS,
@@ -44,25 +49,30 @@ export function toExceptionCode(exception: unknown): ErrorCode | undefined {
   return Object.values(ERROR_CODE).find((code) => code === response.code)
 }
 
-function toFieldMessages(zodError: unknown): Record<string, string> | undefined {
+function toFieldErrors(zodError: unknown): FieldErrors | undefined {
   if (!(zodError instanceof z.ZodError)) return
 
-  const messages: Record<string, string> = {}
+  const fieldErrors: FieldErrors = {}
 
-  for (const { path, message } of zodError.issues) {
-    const field = path.map(String).join('.')
+  for (const issue of zodError.issues) {
+    const field = issue.path.map(String).join('.')
 
-    if (field && !Object.hasOwn(messages, field)) messages[field] = message
+    if (field && !Object.hasOwn(fieldErrors, field)) {
+      fieldErrors[field] = toFieldErrorCode(issue)
+    }
   }
 
-  const hasMessages = Object.keys(messages).length > 0
+  const hasFieldErrors = Object.keys(fieldErrors).length > 0
 
-  return hasMessages ? messages : undefined
+  if (!hasFieldErrors) return
+
+  return fieldErrors
 }
 
 export function toErrorDetails(exception: unknown): unknown {
-  if (exception instanceof ZodValidationException)
-    return toFieldMessages(exception.getZodError())
+  if (exception instanceof ZodValidationException) {
+    return toFieldErrors(exception.getZodError())
+  }
 
   if (!(exception instanceof HttpException)) return
 
@@ -70,5 +80,7 @@ export function toErrorDetails(exception: unknown): unknown {
 
   if (typeof response === 'string') return
 
-  return 'details' in response ? response.details : undefined
+  if (!('details' in response)) return
+
+  return response.details
 }

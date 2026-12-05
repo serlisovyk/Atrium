@@ -367,7 +367,7 @@ describe('POST /api/v1/auth/register', () => {
       error: {
         code: 'CONFLICT',
         message: 'Email is already taken',
-        details: { email: 'Email is already taken' },
+        details: { email: 'EMAIL_TAKEN' },
       },
     })
     expect(storedUsers.size).toBe(1)
@@ -380,7 +380,7 @@ describe('POST /api/v1/auth/register', () => {
 
     expect(response.status).toBe(400)
     expect(response.body.error.code).toBe('VALIDATION_FAILED')
-    expect(Object.keys(response.body.error.details)).toEqual(['password'])
+    expect(response.body.error.details).toEqual({ password: 'TOO_SHORT' })
     expect(storedUsers.size).toBe(0)
   })
 
@@ -389,11 +389,11 @@ describe('POST /api/v1/auth/register', () => {
 
     expect(response.status).toBe(400)
     expect(response.body.error.code).toBe('VALIDATION_FAILED')
-    expect(Object.keys(response.body.error.details).sort()).toEqual([
-      'email',
-      'name',
-      'password',
-    ])
+    expect(response.body.error.details).toEqual({
+      email: 'REQUIRED',
+      name: 'REQUIRED',
+      password: 'REQUIRED',
+    })
   })
 
   test('answers 400 for an email that is not an email', async () => {
@@ -402,7 +402,7 @@ describe('POST /api/v1/auth/register', () => {
       .send({ ...REQUEST, email: 'ada' })
 
     expect(response.status).toBe(400)
-    expect(Object.keys(response.body.error.details)).toEqual(['email'])
+    expect(response.body.error.details).toEqual({ email: 'INVALID_EMAIL' })
   })
 
   test('answers 400 without a body', async () => {
@@ -527,10 +527,10 @@ describe('POST /api/v1/auth/login', () => {
 
     expect(response.status).toBe(400)
     expect(response.body.error.code).toBe('VALIDATION_FAILED')
-    expect(Object.keys(response.body.error.details).sort()).toEqual([
-      'email',
-      'password',
-    ])
+    expect(response.body.error.details).toEqual({
+      email: 'REQUIRED',
+      password: 'REQUIRED',
+    })
   })
 
   test('answers 400 for an empty password and an email that is not an email', async () => {
@@ -539,10 +539,10 @@ describe('POST /api/v1/auth/login', () => {
       .send({ email: 'ada', password: '' })
 
     expect(response.status).toBe(400)
-    expect(Object.keys(response.body.error.details).sort()).toEqual([
-      'email',
-      'password',
-    ])
+    expect(response.body.error.details).toEqual({
+      email: 'INVALID_EMAIL',
+      password: 'REQUIRED',
+    })
   })
 })
 

@@ -94,14 +94,14 @@ describe('toExceptionCode', () => {
 })
 
 describe('toErrorDetails', () => {
-  test('names the first message of every invalid field, nested ones by path', () => {
+  test('names the first code of every invalid field, nested ones by path', () => {
     const result = z
       .object({ email: z.email(), profile: z.object({ name: z.string().min(1) }) })
       .safeParse({ email: 'nope', profile: { name: '' } })
 
     expect(toErrorDetails(new ZodValidationException(result.error))).toEqual({
-      email: 'Invalid email address',
-      'profile.name': 'Too small: expected string to have >=1 characters',
+      email: 'INVALID_EMAIL',
+      'profile.name': 'REQUIRED',
     })
   })
 
@@ -112,7 +112,7 @@ describe('toErrorDetails', () => {
   })
 
   test('passes on the details an exception carries', () => {
-    const details = { email: 'Email is already taken' }
+    const details = { email: 'EMAIL_TAKEN' }
     const exception = new ConflictException({ message: 'Email is taken', details })
 
     expect(toErrorDetails(exception)).toBe(details)

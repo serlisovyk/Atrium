@@ -137,7 +137,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
 
     expect(response.status).toBe(409)
     expect(response.body.error.code).toBe('CONFLICT')
-    expect(response.body.error.details).toEqual({ email: 'Email is already taken' })
+    expect(response.body.error.details).toEqual({ email: 'EMAIL_TAKEN' })
   })
 
   test('answers one 201 and 409 for the rest of concurrent registrations', async () => {
