@@ -32,3 +32,5 @@ of the feature you change.
   `redirect` parameter and logout.
 - [Password change](2026-12-05-password-change.md): change the password, log out everywhere,
   `WRONG_PASSWORD`.
+- [Account settings](2026-12-05-account-settings.md): the name, language and theme of the account, `GET` and
+  `PATCH /api/v1/account`.

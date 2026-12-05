@@ -53,3 +53,5 @@ only the plan of the feature you change.
   scenario on its own API and throwaway database.
 - [Config-driven Form](2026-12-05-config-form.md): MY-445, `Form` in `shared/forms` built from a schema and a
   field array, login and register on it, the form hooks gone.
+- [Account settings](2026-12-05-account-settings.md): MY-427, the language and theme of the user, `GET` and
+  `PATCH /api/v1/account`.
