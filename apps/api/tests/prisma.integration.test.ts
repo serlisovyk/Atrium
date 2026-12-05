@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config'
 import { describe, expect, test } from 'vitest'
 import { validateEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
+import { DATABASE_QUERY_TIMEOUT_MS } from '@common/prisma/prisma.constants'
 
 const UNREACHABLE_DATABASE_URL = 'postgresql://atrium:atrium@localhost:1/atrium'
 
@@ -46,4 +47,20 @@ describe('PrismaService', () => {
 
     expect(isUp).toBe(false)
   })
+
+  test(
+    'fails a query that outlasts the query timeout',
+    async () => {
+      const sleepSeconds = DATABASE_QUERY_TIMEOUT_MS / 1000 + 1
+
+      await expect(
+        withPrisma(
+          process.env,
+          (prisma) =>
+            prisma.$queryRaw`SELECT 1 FROM pg_sleep(${sleepSeconds}::float8)`,
+        ),
+      ).rejects.toThrow(/timeout/i)
+    },
+    DATABASE_QUERY_TIMEOUT_MS + 10_000,
+  )
 })
