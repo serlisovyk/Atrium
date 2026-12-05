@@ -19,3 +19,5 @@ of the feature you change.
   the global guard and `GET /api/v1/auth/me`.
 - [Refresh sessions](2026-12-05-refresh-sessions.md): the refresh token cookie, `POST /api/v1/auth/refresh`
   and `logout`, rotation and reuse detection.
+- [Auth rate limits](2026-12-05-auth-rate-limit.md): the per-address limits of registration, login and
+  refresh and the `429` answer.

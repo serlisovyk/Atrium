@@ -22,3 +22,5 @@ only the plan of the feature you change.
   guard and `GET /api/v1/auth/me`.
 - [Refresh sessions](2026-12-05-refresh-sessions.md): MY-407, the refresh token cookie, rotation,
   reuse detection, `POST /api/v1/auth/refresh` and `logout`.
+- [Auth rate limits](2026-12-05-auth-rate-limit.md): MY-408, `@nestjs/throttler` on registration, login
+  and refresh, `TOO_MANY_REQUESTS`.
