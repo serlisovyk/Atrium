@@ -6,10 +6,9 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  authResponseSchema,
   errorResponseSchema,
-  loginResponseSchema,
   meResponseSchema,
-  registerResponseSchema,
 } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { Prisma, PrismaService } from '@common/prisma'
@@ -109,12 +108,13 @@ beforeEach(() => {
 })
 
 describe('POST /api/v1/auth/register', () => {
-  test('creates the user and answers 201 with its public fields', async () => {
+  test('creates the user and answers 201 with an access token and its public fields', async () => {
     const response = await request(server).post(REGISTER_PATH).send(REQUEST)
 
-    const { user } = registerResponseSchema.parse(response.body)
+    const { accessToken, user } = authResponseSchema.parse(response.body)
 
     expect(response.status).toBe(201)
+    expect(accessToken.split('.')).toHaveLength(3)
     expect(user).toMatchObject({ email: REQUEST.email, name: REQUEST.name })
     expect(Object.keys(response.body.user)).toEqual(['id', 'email', 'name'])
     expect(response.text).not.toContain(REQUEST.password)
@@ -234,7 +234,7 @@ describe('POST /api/v1/auth/login', () => {
       .post(LOGIN_PATH)
       .send({ email: REQUEST.email, password: REQUEST.password })
 
-    const { accessToken, user } = loginResponseSchema.parse(response.body)
+    const { accessToken, user } = authResponseSchema.parse(response.body)
 
     expect(response.status).toBe(200)
     expect(accessToken.split('.')).toHaveLength(3)
@@ -352,7 +352,7 @@ describe('GET /api/v1/auth/me', () => {
       .post(LOGIN_PATH)
       .send({ email: REQUEST.email, password: REQUEST.password })
 
-    return loginResponseSchema.parse(response.body)
+    return authResponseSchema.parse(response.body)
   }
 
   function getMe(authorization?: string) {

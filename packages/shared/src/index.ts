@@ -1,14 +1,12 @@
 export {
+  authResponseSchema,
   loginRequestSchema,
-  loginResponseSchema,
   meResponseSchema,
   registerRequestSchema,
-  registerResponseSchema,
+  type AuthResponse,
   type LoginRequest,
-  type LoginResponse,
   type MeResponse,
   type RegisterRequest,
-  type RegisterResponse,
 } from './auth'
 export {
   ERROR_CODE,

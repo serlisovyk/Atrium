@@ -1,3 +1,4 @@
-export type { LoginRequest, LoginResponse } from './login.types'
+export type { AuthResponse } from './auth-response.types'
+export type { LoginRequest } from './login.types'
 export type { MeResponse } from './me.types'
-export type { RegisterRequest, RegisterResponse } from './register.types'
+export type { RegisterRequest } from './register.types'

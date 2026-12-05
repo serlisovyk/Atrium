@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { registerRequestSchema, registerResponseSchema } from './register.schema'
+import { registerRequestSchema } from './register.schema'
 
 const VALID_REQUEST = {
   email: 'ada@example.com',
@@ -107,25 +107,5 @@ describe('registerRequestSchema', () => {
     })
 
     expect(Object.keys(parsed).sort()).toEqual(['email', 'name', 'password'])
-  })
-})
-
-describe('registerResponseSchema', () => {
-  const user = {
-    id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
-    email: 'ada@example.com',
-    name: 'Ada Lovelace',
-  }
-
-  test('accepts a user', () => {
-    expect(registerResponseSchema.parse({ user })).toEqual({ user })
-  })
-
-  test('leaves the hash out of the user', () => {
-    const parsed = registerResponseSchema.parse({
-      user: { ...user, passwordHash: '$argon2id$x' },
-    })
-
-    expect(Object.keys(parsed.user)).toEqual(['id', 'email', 'name'])
   })
 })

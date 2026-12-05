@@ -1,1 +1,1 @@
-export { loginRequestSchema, loginResponseSchema } from './login.schema'
+export { loginRequestSchema } from './login.schema'

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { LoginResponseDto, MeResponseDto, RegisterResponseDto } from './auth.dto'
+import { AuthResponseDto, MeResponseDto } from './auth.dto'
 
 export function AuthTagDocs() {
   return ApiTags('Auth')
@@ -24,8 +24,9 @@ export function AuthRegisterDocs() {
     }),
     ZodResponse({
       status: HttpStatus.CREATED,
-      description: 'The account was created.',
-      type: RegisterResponseDto,
+      description:
+        'The account was created: an access token and the public fields of the user.',
+      type: AuthResponseDto,
     }),
     ApiBadRequestResponse({
       description:
@@ -49,7 +50,7 @@ export function AuthLoginDocs() {
     ZodResponse({
       status: HttpStatus.OK,
       description: 'The access token and the public fields of the user.',
-      type: LoginResponseDto,
+      type: AuthResponseDto,
     }),
     ApiBadRequestResponse({
       description:

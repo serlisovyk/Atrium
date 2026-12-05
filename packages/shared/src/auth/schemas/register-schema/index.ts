@@ -1,1 +1,1 @@
-export { registerRequestSchema, registerResponseSchema } from './register.schema'
+export { registerRequestSchema } from './register.schema'

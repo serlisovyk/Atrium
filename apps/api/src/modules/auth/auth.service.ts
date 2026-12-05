@@ -3,11 +3,10 @@ import { JwtService } from '@nestjs/jwt'
 import { hash, verify } from 'argon2'
 import {
   ERROR_CODE,
+  type AuthResponse,
   type LoginRequest,
-  type LoginResponse,
   type MeResponse,
   type RegisterRequest,
-  type RegisterResponse,
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import {
@@ -28,11 +27,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async register({
-    email,
-    name,
-    password,
-  }: RegisterRequest): Promise<RegisterResponse> {
+  async register({ email, name, password }: RegisterRequest): Promise<AuthResponse> {
     const passwordHash = await hash(password)
 
     try {
@@ -41,7 +36,9 @@ export class AuthService {
         select: PUBLIC_USER_SELECT,
       })
 
-      return { user }
+      const accessToken = await this.signAccessToken(user.id)
+
+      return { accessToken, user }
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -52,7 +49,7 @@ export class AuthService {
     }
   }
 
-  async login({ email, password }: LoginRequest): Promise<LoginResponse> {
+  async login({ email, password }: LoginRequest): Promise<AuthResponse> {
     const storedUser = await this.prisma.user.findUnique({ where: { email } })
 
     const passwordHash = storedUser?.passwordHash ?? (await this.dummyPasswordHash)
@@ -68,7 +65,7 @@ export class AuthService {
 
     const { id, name } = storedUser
 
-    const accessToken = await this.jwtService.signAsync({ sub: id })
+    const accessToken = await this.signAccessToken(id)
 
     const user = { id, email, name }
 
@@ -84,5 +81,9 @@ export class AuthService {
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
     return { user }
+  }
+
+  private signAccessToken(userId: string): Promise<string> {
+    return this.jwtService.signAsync({ sub: userId })
   }
 }
