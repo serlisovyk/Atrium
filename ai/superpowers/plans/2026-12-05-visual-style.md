@@ -22,7 +22,7 @@ look is decision `2026-12-05-visual-style-clarity`. Branch `my-396-7-visual-styl
 
 - Every colour, size, radius, shadow and font comes from a token in `packages/ui/src/styles/tokens.css`;
   no literals in modules (`ai/rules/css.md`).
-- Text contrast at least 4.5:1, control boundaries and focus rings at least 3:1, in both schemes.
+- Text contrast at least 4.5:1; focus rings, and boundaries that are a control's only cue, at least 3:1, in both schemes.
 - The layout works from 320 px; below `48rem` the header shows icon-only buttons with accessible
   names, from `48rem` icon plus label.
 - Icons are decorative (`aria-hidden`), 1.75 stroke; the visible or accessible name stays the

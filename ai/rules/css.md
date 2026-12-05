@@ -18,14 +18,17 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 
 ## Tokens and themes
 
-- Design tokens are custom properties in the tokens file: colours, spacing, radii, fonts. A module
+- Design tokens are custom properties in the tokens file: colours, spacing, radii, fonts.
+  Groups: colour roles, shadows, spacing, radii, font family, size and weight, letter spacing, control
+  and icon sizes. Icons come from `lucide-react` in `apps/web` only; `packages/ui` draws its own. A module
   never holds a raw hex value or a one-off size when a token fits.
 - Colour tokens are named by role (`--color-surface`, `--color-text-muted`), not by hue. One colour
   token is one declaration with `light-dark()` holding both values; `:root[data-theme]` forces one
   scheme and "system" is no attribute. Components never check the theme. `build.cssTarget` is
   `esnext`, so `light-dark()` ships native.
 - There are two themes, light and dark. A new colour gets a value in both and a contrast check:
-  4.5:1 for text, 3:1 for controls and borders.
+  4.5:1 for text, 3:1 for focus rings and for a boundary that is a control's only cue (inputs,
+  checkboxes); buttons with a label or icon and popover panels may use `--color-border-subtle`.
 
 ## Layout and states
 

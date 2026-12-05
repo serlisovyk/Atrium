@@ -69,8 +69,7 @@ with the record that replaced it.
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md) (not implemented)
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)
-- [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md) (not
-  implemented)
+- [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md)
 
 ### Product modules
 

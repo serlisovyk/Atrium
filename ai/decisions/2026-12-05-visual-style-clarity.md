@@ -1,6 +1,6 @@
 # Visual style "Clarity": Geologica, teal, rounded raised panels
 
-Date: 2026-12-05 · Status: accepted (not implemented)
+Date: 2026-12-05 · Status: accepted
 
 ## Context
 
@@ -17,6 +17,7 @@ square grid). The author picked "Clarity" for a tool that serves both study and 
   with a soft accent tint for active and checked states; exact values live in the tokens.
 - Shape: raised panels with large radii and soft shadows, pill buttons and navigation items.
 - Icons from `lucide-react` (ISC) in `apps/web`; `packages/ui` stays icon-library free.
+- The 3:1 boundary floor applies where the boundary is the only cue (inputs, checkboxes, toggles). Buttons named by a visible label or icon, and popover panels, may use `--color-border-subtle`.
 
 ## Consequences
 
