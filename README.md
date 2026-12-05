@@ -20,6 +20,7 @@ skeletons and CI; the modules are planned.
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts and bans them
 - Login and registration screens that show server and validation errors at their fields, in both languages
 - Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher; _planned:_ roles and invites
+- An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
 
@@ -72,10 +73,11 @@ apps/
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
-      pages/            Overview, create-workspace, not-found, login and registration pages
+      pages/            Overview, create-workspace, not-found, login, registration and account pages
       features/
+        account/        Profile form and the account service
         auth/           Session: service, query, provider
-        preferences/    Theme and language: store and menus
+        preferences/    Theme and language: store, menus, saved on the account
         workspaces/     Workspaces: service, create form and dialog, header switcher
       shared/
         api/            axios instance, BaseService, token refresh
