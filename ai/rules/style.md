@@ -16,6 +16,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   `nest-decorator-metadata`).
 - Types are inferred where they can be: from a zod schema (`z.infer`), from the Prisma client, from a
   function's return. A hand-written type does not repeat one.
+- A parameter, a return value or a property of an object shape has a named `interface` (or an
+  inferred type), never an inline object type literal. An object type that adds fields to another is
+  `interface X extends Y`, never `Y & { … }`.
 - `interface` for object shapes such as props (ESLint enforces `consistent-type-definitions`); `type`
   for unions, mapped and inferred types. `interface` is also how declaration merging is done
   (i18next resources, the router `Register`).
@@ -55,7 +58,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   ```
 
 - **Named conditions:** a long condition becomes named `const`s or early returns, one idea per line.
-- Booleans start with `is`, `has`, `can` or `should` (`isPinned`, `hasDeadline`).
+- Booleans start with `is`, `has`, `can` or `should` (`isPinned`, `hasDeadline`). A variable that
+  holds a thing is a noun phrase that names it (`storedToken`, `storedUser`), never a bare adjective
+  or participle (`stored`, `found`).
 - **A regular expression is a named constant** (`POSTGRES_PROTOCOL_PATTERN`), never an inline literal;
   an assertion in a test may keep one (`toThrow(/PORT/)`).
 - No magic numbers or strings: a value used in more than one place, or a limit, is a named constant

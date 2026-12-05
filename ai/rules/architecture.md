@@ -115,7 +115,9 @@ Each part has one job:
   so an error names what to set in `.env`; its `.transform` builds the camelCase object by domain
   (`app`, `database`). A new variable is a key in the schema and a line in the transform. Code reads
   it only through `getEnv(configService, 'database.url')`, never through `process.env`; the one
-  exception is `apps/api/prisma.config.ts`, which the Prisma CLI loads outside the app.
+  exception is `apps/api/prisma.config.ts`, which the Prisma CLI loads outside the app. A flag derived
+  from env (`app.isProduction`) is computed in the transform, never by comparing `nodeEnv` in the
+  code that uses it.
 - `.env.sample` lists every key with a description as its value; `.env*` stays out of git.
 
 ## Web layers (`apps/web`)

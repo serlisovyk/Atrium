@@ -17,7 +17,8 @@ skeletons and CI; the modules are planned.
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard
-- _Planned:_ refresh sessions, profile, workspaces with roles and invites
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection and logout
+- _Planned:_ profile, workspaces with roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
 
@@ -56,7 +57,7 @@ apps/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
       modules/
-        auth/           Registration, login, the auth guard
+        auth/           Registration, login, refresh sessions, the auth guard
         system/         Welcome and health endpoints
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
@@ -207,20 +208,29 @@ document at `/openapi.json`.
 ```text
 POST /api/v1/auth/register
 POST /api/v1/auth/login
+POST /api/v1/auth/refresh
+POST /api/v1/auth/logout
 GET  /api/v1/auth/me
 ```
 
 `POST /api/v1/auth/register` takes `{ "email", "name", "password" }` (the email is trimmed and
 lowercased, the name trimmed to 1 to 100 characters, the password 8 to 128) and answers `201` with
-`{ "user": { "id", "email", "name" } }`. A taken email, in any letter case, is `409` `CONFLICT`; an
+`{ "accessToken", "user": { "id", "email", "name" } }` and the refresh cookie. A taken email, in any letter case, is `409` `CONFLICT`; an
 invalid body is `400` `VALIDATION_FAILED`. Both carry `details` naming the fields.
 
 `POST /api/v1/auth/login` takes `{ "email", "password" }` and answers `200` with
 `{ "accessToken", "user" }`. An unknown email and a wrong password give the same `401`
 `INVALID_CREDENTIALS`. The access token lives 15 minutes; send it as `Authorization: Bearer <token>`.
+Registration and login also set the `atrium_refresh` cookie (`httpOnly`, `SameSite=Strict`, path
+`/api/v1/auth`, 30 days, `Secure` in production). `POST /api/v1/auth/refresh` takes no body: it rotates
+the cookie and answers `200` with a new `{ "accessToken", "user" }` and a new cookie. A rotated token
+replayed within 10 seconds gets another successor; replayed later it closes every session of the user.
+Any failure is `401` `UNAUTHORIZED` and clears the cookie. `POST /api/v1/auth/logout` deletes the
+session and clears the cookie, and answers `204` even without a cookie.
+
 `GET /api/v1/auth/me` answers `200` with `{ "user" }` and `401` `UNAUTHORIZED` for a missing, malformed
 or expired token or a deleted user. Every route needs a token unless it is public: the system
-endpoints, registration and login are.
+endpoints, registration, login, refresh and logout are.
 
 ### System
 

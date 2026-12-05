@@ -1,7 +1,7 @@
 # Security Rules
 
 What every change keeps safe: the data of a user and of a workspace, the secrets and the logs. Why
-the auth works as it does: decision `own-jwt-auth`. Workspaces, roles and the real-time gateway are
+the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. Workspaces, roles and the real-time gateway are
 still planned (`ai/map.md`); code written before they land still follows these rules.
 
 ## Isolation
@@ -33,8 +33,8 @@ still planned (`ai/map.md`); code written before they land still follows these r
 
 - Passwords are hashed with argon2; no crypto of our own.
 - The access token is short-lived and kept in the web app's memory, never in `localStorage`. The
-  refresh token lives in an `httpOnly` cookie and is stored only as a hash, with rotation and reuse
-  detection.
+  refresh token lives in an `httpOnly`, `SameSite=Strict` cookie scoped to the auth routes and is
+  stored only as a hash, with rotation and reuse detection (decision `auth-tokens`).
 - Login answers the same `401` for an unknown email and a wrong password, and spends the same time
   (a dummy hash is verified); the guard answers the same `401` for every bad token.
 

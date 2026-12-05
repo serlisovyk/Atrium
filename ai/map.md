@@ -17,8 +17,7 @@ mark with what was built.
   type-checked, `consistent-type-imports`, Node globals, browser globals and the React hooks and
   compiler rules for `apps/web` and `packages/ui`, the `no-unsafe-*` rules off in test files, decorated classes
   allowed in `apps/api`, Prettier.
-- `stylelint.config.js` — `stylelint-config-standard`, camelCase class names for CSS Modules.
-- `.prettierrc`, `.prettierignore` — Prettier.
+- `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard config, camelCase class names for CSS Modules) and Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged runs ESLint, Stylelint
   and Prettier on the staged files.
 - `README.md` — for people: features, stack, structure, env, scripts, CI, endpoints, error format.
@@ -52,7 +51,7 @@ The layer rules are in `ai/rules/architecture.md`.
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `errorResponseSchema`, the envelope) and `health` (`healthResponseSchema`).
-  - `auth` (register, login and me schemas, password lengths) and `users` (`userSchema`, `emailSchema`, limits).
+  - `auth` (register, login, auth response and me schemas, password lengths) and `users` (`userSchema`, `emailSchema`, limits).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
@@ -80,7 +79,7 @@ The layer rules are in `ai/rules/architecture.md`.
 | `src/common/prisma/`      | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
 | `src/shared/`             | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`     | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
-| `src/modules/auth/`       | register, login, `me`; the global `AuthGuard`, `@Public`, `@CurrentUser`              |
+| `src/modules/auth/`       | register, login, refresh, logout, `me`; sessions; the global `AuthGuard`, `@Public`   |
 | `prisma/`                 | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
 | `tests/`                  | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
 | `.swcrc`, `nest-cli.json` | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
@@ -119,8 +118,10 @@ any error ends in the error filter.
 | ---------------------------- | ------------------------------------------------------------------ |
 | `GET /api/v1`                | `200` `{ message: 'Welcome to the Atrium API' }`                   |
 | `GET /api/v1/health`         | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
-| `POST /api/v1/auth/register` | `201` `{ user }`; `409` email taken; `400` invalid body            |
-| `POST /api/v1/auth/login`    | `200` `{ accessToken, user }`; `401`; `400` invalid body           |
+| `POST /api/v1/auth/register` | `201` `{ accessToken, user }` and the refresh cookie; `409`; `400` |
+| `POST /api/v1/auth/login`    | `200` `{ accessToken, user }` and the cookie; `401`; `400`         |
+| `POST /api/v1/auth/refresh`  | `200` `{ accessToken, user }`, a rotated cookie; `401`             |
+| `POST /api/v1/auth/logout`   | `204`, the session closed and the cookie cleared                   |
 | `GET /api/v1/auth/me`        | `200` `{ user }` for a Bearer token; `401` without a valid one     |
 | `GET /docs`                  | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
@@ -147,4 +148,3 @@ Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABAS
   pnpm: `ai/rules/scope.md`.
 - A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS.
 - Offline mode, a mobile app, a WYSIWYG editor, a public demo deployment.
-- Pull requests: branches are merged locally (`ai/workflow.md`).
