@@ -1,7 +1,7 @@
 import { ERROR_CODE, errorResponseSchema } from '@atrium/shared'
 import { HttpStatusCode, isAxiosError, type AxiosInstance } from 'axios'
 import { useAuthStore } from '../../../auth-store'
-import { refreshSession } from '../../../refresh-session'
+import { refreshAccessToken } from '../../../refresh-access-token'
 
 function isTokenRejection(status: number | undefined, body: unknown) {
   if (status !== HttpStatusCode.Unauthorized) return false
@@ -13,7 +13,7 @@ function isTokenRejection(status: number | undefined, body: unknown) {
 
 async function refreshOrKeepError(error: unknown) {
   try {
-    await refreshSession()
+    await refreshAccessToken()
   } catch {
     throw error
   }

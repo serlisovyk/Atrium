@@ -4,7 +4,7 @@ import {
   type LoginRequest,
   type RegisterRequest,
 } from '@atrium/shared'
-import { BaseService, emptyResponseSchema, refreshSession } from '@shared/api'
+import { BaseService, emptyResponseSchema, refreshAccessToken } from '@shared/api'
 
 class AuthService extends BaseService {
   login(request: LoginRequest) {
@@ -16,7 +16,7 @@ class AuthService extends BaseService {
   }
 
   refresh() {
-    return refreshSession()
+    return refreshAccessToken()
   }
 
   logout() {

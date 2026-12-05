@@ -1,7 +1,6 @@
 export { useAuthStore } from './auth-store'
 export { BaseService } from './base-service'
 export { useAccessToken } from './hooks'
-export { refreshSession } from './refresh-session'
+export { refreshAccessToken } from './refresh-access-token'
 export { emptyResponseSchema } from './schemas'
-export { sessionLostEmitter } from './session-lost'
 export { parseApiError } from './utils'

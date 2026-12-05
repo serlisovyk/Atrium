@@ -1,9 +1,8 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { useAuthStore } from '../auth-store'
-import { sessionLostEmitter } from '../session-lost'
 import { apiClient } from './api-client'
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
@@ -73,8 +72,6 @@ describe('apiClient', () => {
 
   test('rejects every waiting request with its 401 when the refresh fails', async () => {
     const fetchMock = stubExpiredToken(() => unauthorizedResponse())
-    const listener = vi.fn()
-    const unsubscribe = sessionLostEmitter.subscribe(listener)
 
     useAuthStore.getState().setAccessToken('expired-token')
 
@@ -82,8 +79,6 @@ describe('apiClient', () => {
       apiClient.get('/a'),
       apiClient.get('/b'),
     ])
-
-    unsubscribe()
 
     expect(results).toMatchObject([
       {
@@ -96,7 +91,6 @@ describe('apiClient', () => {
       },
     ])
     expect(useAuthStore.getState().accessToken).toBeNull()
-    expect(listener).toHaveBeenCalledOnce()
     expect(countRequests(fetchMock, REFRESH_PATH)).toBe(1)
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })

@@ -1,8 +1,7 @@
 import { authResponseSchema, type AuthResponse } from '@atrium/shared'
 import axios from 'axios'
 import { useAuthStore } from '../auth-store'
-import { API_CONFIG, REFRESH_LOCK_NAME, REFRESH_URL } from '../constants'
-import { sessionLostEmitter } from '../session-lost'
+import { API_CONFIG, REFRESH_URL } from '../constants'
 
 const refreshClient = axios.create(API_CONFIG)
 
@@ -18,18 +17,15 @@ async function requestRefresh() {
     return authResponse
   } catch (error) {
     useAuthStore.getState().clear()
-    sessionLostEmitter.emit()
 
     throw error
   }
 }
 
-export function refreshSession() {
-  pendingRefresh ??= navigator.locks
-    .request(REFRESH_LOCK_NAME, requestRefresh)
-    .finally(() => {
-      pendingRefresh = null
-    })
+export function refreshAccessToken() {
+  pendingRefresh ??= requestRefresh().finally(() => {
+    pendingRefresh = null
+  })
 
   return pendingRefresh
 }
