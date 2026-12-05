@@ -2,13 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { Prisma, PrismaService } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { generateToken, hashToken } from '@shared/utils'
 import { REFRESH_TOKEN_TTL_MS } from './sessions.constants'
 import type { RotatedSession, SessionToken } from './sessions.types'
-import {
-  generateRefreshToken,
-  hashRefreshToken,
-  isOutsideReuseWindow,
-} from './sessions.utils'
+import { isOutsideReuseWindow } from './sessions.utils'
 
 @Injectable()
 export class SessionsService {
@@ -19,7 +16,7 @@ export class SessionsService {
   }
 
   async rotate(refreshToken: string): Promise<RotatedSession> {
-    const tokenHash = hashRefreshToken(refreshToken)
+    const tokenHash = hashToken(refreshToken)
 
     const now = new Date()
 
@@ -63,7 +60,7 @@ export class SessionsService {
   }
 
   async close(refreshToken: string): Promise<void> {
-    const tokenHash = hashRefreshToken(refreshToken)
+    const tokenHash = hashToken(refreshToken)
 
     const storedToken = await this.prisma.refreshToken.findUnique({
       where: { tokenHash },
@@ -98,13 +95,13 @@ export class SessionsService {
     userId: string,
     sessionId: string,
   ): Promise<SessionToken> {
-    const refreshToken = generateRefreshToken()
+    const refreshToken = generateToken()
 
     await client.refreshToken.create({
       data: {
         userId,
         sessionId,
-        tokenHash: hashRefreshToken(refreshToken),
+        tokenHash: hashToken(refreshToken),
         expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
       },
     })

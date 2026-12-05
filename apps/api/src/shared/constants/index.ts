@@ -20,3 +20,9 @@ export {
   MS_PER_MINUTE,
   MS_PER_SECOND,
 } from './time.constants'
+export {
+  TOKEN_BYTES,
+  TOKEN_ENCODING,
+  TOKEN_HASH_ALGORITHM,
+  TOKEN_HASH_ENCODING,
+} from './token.constants'
