@@ -1,7 +1,13 @@
 export { WORKSPACE_ROLE } from './constants'
 export {
   createWorkspaceRequestSchema,
+  updateWorkspaceRequestSchema,
+  workspaceParamsSchema,
   workspaceResponseSchema,
   workspacesResponseSchema,
 } from './schemas'
-export type { CreateWorkspaceRequest, Workspace } from './types'
+export type {
+  CreateWorkspaceRequest,
+  UpdateWorkspaceRequest,
+  Workspace,
+} from './types'
