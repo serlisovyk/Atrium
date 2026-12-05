@@ -38,7 +38,7 @@
     "@swc/core": "^1.16.22",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
-    "@types/node": "^24.19.4",
+    "@types/node": "catalog:",
     "@types/supertest": "^7.2.1",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2",
