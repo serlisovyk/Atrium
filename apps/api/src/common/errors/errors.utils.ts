@@ -9,20 +9,16 @@ import {
 export function toHttpError(
   exception: unknown,
 ): { status: number; message: string } | undefined {
-  if (exception instanceof HttpException) {
+  if (exception instanceof HttpException)
     return { status: exception.getStatus(), message: exception.message }
-  }
 
-  if (!(exception instanceof Error) || !('status' in exception)) {
-    return undefined
-  }
+  if (!(exception instanceof Error) || !('status' in exception)) return undefined
 
   const { status } = exception
+
   const isExposed = 'expose' in exception && exception.expose === true
 
-  if (typeof status !== 'number' || !isExposed) {
-    return undefined
-  }
+  if (typeof status !== 'number' || !isExposed) return undefined
 
   return { status, message: exception.message }
 }
@@ -30,6 +26,7 @@ export function toHttpError(
 export function toErrorCode(status: number): ErrorCode | undefined {
   const isClientError =
     status >= MIN_CLIENT_ERROR_STATUS && status < MIN_SERVER_ERROR_STATUS
+
   const fallbackCode = isClientError ? ERROR_CODE.BAD_REQUEST : undefined
 
   return STATUS_TO_ERROR_CODE[status] ?? fallbackCode

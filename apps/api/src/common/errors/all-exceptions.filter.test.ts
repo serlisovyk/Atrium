@@ -19,6 +19,7 @@ const logError = vi
 
 function answerTo(exception: unknown) {
   const reply = vi.fn()
+
   const filter = new AllExceptionsFilter({ reply })
 
   filter.catch(exception, new ExecutionContextHost([{}, {}]))

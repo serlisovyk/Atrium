@@ -18,7 +18,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<unknown>()
+
     const httpError = toHttpError(exception)
+
     const code = httpError && toErrorCode(httpError.status)
 
     if (httpError && code) {

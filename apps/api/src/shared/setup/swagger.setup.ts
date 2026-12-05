@@ -13,6 +13,7 @@ function buildSwaggerDocument(app: INestApplication) {
     .setTitle(API_NAME)
     .setVersion(API_VERSION)
     .build()
+
   const document = SwaggerModule.createDocument(app, config)
 
   return cleanupOpenApiDoc(document)

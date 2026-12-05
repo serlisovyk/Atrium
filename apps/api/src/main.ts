@@ -8,7 +8,9 @@ const logger = new Logger('Bootstrap')
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule)
+
   const configService = setupApp(app)
+
   const port = getEnv(configService, 'app.PORT')
 
   await app.listen(port)
