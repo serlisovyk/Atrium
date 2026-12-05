@@ -58,13 +58,22 @@ export {
 } from './users'
 export {
   createWorkspaceRequestSchema,
+  memberParamsSchema,
+  memberResponseSchema,
+  membersResponseSchema,
+  updateMemberRequestSchema,
   updateWorkspaceRequestSchema,
   WORKSPACE_ROLE,
   workspaceParamsSchema,
   workspaceResponseSchema,
   workspacesResponseSchema,
   type CreateWorkspaceRequest,
+  type Member,
+  type MemberRole,
+  type MembersResponse,
+  type UpdateMemberRequest,
   type UpdateWorkspaceRequest,
   type WorkspacesResponse,
   type Workspace,
+  type WorkspaceRole,
 } from './workspaces'
