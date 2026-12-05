@@ -51,3 +51,5 @@ only the plan of the feature you change.
   created inside `QueryProvider`, the router created in `App` with it.
 - [Playwright login scenario](2026-12-05-playwright-login.md): MY-413, `apps/web/e2e`, the first browser
   scenario on its own API and throwaway database.
+- [Config-driven Form](2026-12-05-config-form.md): MY-445, `Form` in `shared/forms` built from a schema and a
+  field array, login and register on it, the form hooks gone.
