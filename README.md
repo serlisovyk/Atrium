@@ -38,7 +38,7 @@ skeletons and CI; the modules are planned.
 - TanStack Query, TanStack Router
 - Zustand, i18next
 - CSS Modules, own component library
-- Vitest, Testing Library, Supertest
+- Vitest, Testing Library, Supertest, Playwright
 - ESLint, Stylelint, Prettier, Husky, lint-staged
 - Docker Compose
 - GitHub Actions
@@ -68,6 +68,7 @@ apps/
     prisma/             Prisma schema, models (one file each) and migrations
     tests/              API tests: e2e over the app, integration on the database, unit
   web/                  Vite + React SPA
+    e2e/                Playwright config and browser scenarios
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
@@ -198,6 +199,21 @@ DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atr
 ```
 
 The tests do not read `apps/api/.env`: the variable comes from the shell.
+
+Browser tests (Playwright, the login flow), outside `pnpm test`:
+
+```bash
+pnpm --filter @atrium/web exec playwright install chromium   # once
+docker run -d --rm --name atrium-pg-e2e -e POSTGRES_USER=atrium -e POSTGRES_PASSWORD=atrium -e POSTGRES_DB=atrium -p 54320:5432 postgres:16-alpine
+pnpm build
+DATABASE_URL=postgresql://atrium:atrium@localhost:54320/atrium JWT_ACCESS_SECRET=<32+ characters> pnpm test:e2e
+docker stop atrium-pg-e2e
+```
+
+The run migrates that database, starts the built API and the web dev server on ports of its own
+(`E2E_API_PORT` default `3100`, `E2E_WEB_PORT` default `5100`), registers a user with a unique email and
+never reuses a running server. Use a throwaway database: nothing is cleaned up. `playwright-report/` and
+`test-results/` in `apps/web` are git-ignored.
 
 ## 🔄 CI
 

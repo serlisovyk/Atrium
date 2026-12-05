@@ -18,14 +18,14 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 
 ## Kinds of tests
 
-| Kind        | File                          | Runs in                   | Covers                            |
-| ----------- | ----------------------------- | ------------------------- | --------------------------------- |
-| Unit        | `<file>.spec.ts`, next to it  | `pnpm test`               | pure logic, schemas, utilities    |
-| Component   | `<file>.spec.tsx`, next to it | `pnpm test` (jsdom)       | what the user sees and can do     |
-| API unit    | `apps/api/tests/unit/`        | `pnpm test`               | pure functions with many cases    |
-| API e2e     | `apps/api/tests/e2e/`         | `pnpm test`               | the assembled app, in-process     |
-| Integration | `apps/api/tests/integration/` | `test:integration` of api | the API against a real PostgreSQL |
-| Browser     | Playwright scenarios          | their own script, planned | the few flows listed below        |
+| Kind        | File                          | Runs in                     | Covers                            |
+| ----------- | ----------------------------- | --------------------------- | --------------------------------- |
+| Unit        | `<file>.spec.ts`, next to it  | `pnpm test`                 | pure logic, schemas, utilities    |
+| Component   | `<file>.spec.tsx`, next to it | `pnpm test` (jsdom)         | what the user sees and can do     |
+| API unit    | `apps/api/tests/unit/`        | `pnpm test`                 | pure functions with many cases    |
+| API e2e     | `apps/api/tests/e2e/`         | `pnpm test`                 | the assembled app, in-process     |
+| Integration | `apps/api/tests/integration/` | `test:integration` of api   | the API against a real PostgreSQL |
+| Browser     | `apps/web/e2e/*.e2e.spec.ts`  | `test:e2e`, not `pnpm test` | the few flows listed below        |
 
 - `pnpm test` needs no database and no Docker: integration tests are excluded from it.
 - **API tests live in `apps/api/tests/`, never in `src`**, by kind: `e2e/<feature>.e2e.spec.ts`,

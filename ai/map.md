@@ -6,22 +6,22 @@ mark with what was built.
 
 ## Repo
 
-- `package.json` — root scripts (`dev`, `build`, `typecheck`, `test` run `pnpm -r`; `lint`, `format`, `db:up`, ...), tooling devDependencies.
+- `package.json` — root scripts (`dev`, `build`, `typecheck`, `test` run `pnpm -r`; `test:e2e`; `lint`, `format`, `db:up`, ...), tooling devDeps.
 - `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
-  of a dependency several packages use (`vite`, `vitest`, `zod`), referenced as `catalog:`.
-- `pnpm-workspace.yaml` `allowBuilds` — install scripts of dependencies: only `argon2` is on; `pnpm-lock.yaml` is the only lockfile.
+  of a dependency several packages use (`vite`, `zod`, ...), referenced as `catalog:`.
+- `pnpm-workspace.yaml` `allowBuilds` — install scripts of dependencies: only `argon2` is on; one lockfile, `pnpm-lock.yaml`.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic type-checked, React hooks and compiler
   rules for `apps/web` and `packages/ui`, `no-unsafe-*` off in test files, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard config, camelCase class names for CSS Modules) and Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook: lint-staged.
-- `README.md` — for people: features, stack, structure, env, scripts, CI, endpoints, error format.
+- `README.md` — for people: features, stack, structure, env, scripts, endpoints.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
-- `.claude/worktrees/` (a git worktree per task) and `.superpowers/` (agent scratch): ignored by git (`.superpowers/` also by linters).
+- `.claude/worktrees/` (a worktree each) and `.superpowers/` (agent scratch): git-ignored (`.superpowers/` by linters too).
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`.
-- `.github/workflows/ci.yml` — CI on every push: `check` (lint, format, build, typecheck, test) and `integration` (on a Postgres service).
+- `.github/workflows/ci.yml` — CI on every push: `check` (lint, format, build, typecheck, test), `integration` (Postgres service).
 
 ## Packages
 
@@ -104,9 +104,10 @@ any error ends in the error filter.
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/` (language detection)           |
 | `src/shared/testing/`             | test helpers: rendering, a `fetch` stub                                        |
 | `vite.config.ts`                  | router plugin, React Compiler, dev server and proxy; `vitest.config.ts`: tests |
+| `e2e/`                            | Playwright: the config (starts the API and the web app), the scenarios         |
 
 - Routes: `_shell` (a session) holds `/`, `$`; `_auth` (guests) holds `/login`, `/register`; guards in `beforeLoad`; `route-tree.gen.ts` is committed.
-- Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`.
+- Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e` (also at the root).
 
 ## Endpoints
 
@@ -143,7 +144,6 @@ Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABAS
 
 ## Not in this project
 
-- A server-rendering framework, a backend-as-a-service, GraphQL or tRPC, a task runner on top of
-  pnpm: `ai/rules/scope.md`.
+- A server-rendering framework, a backend-as-a-service, GraphQL or tRPC, a task runner: `ai/rules/scope.md`.
 - A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS.
-- Offline mode, a mobile app, a WYSIWYG editor, a public demo deployment.
+- Offline mode, a mobile app, a WYSIWYG editor, a public demo.
