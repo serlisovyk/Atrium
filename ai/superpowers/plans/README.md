@@ -69,3 +69,5 @@ only the plan of the feature you change.
   change the password and log out on every device.
 - [Workspace delete and transfer](2026-12-05-workspace-delete-transfer.md): MY-417, delete by name, give the
   workspace to another member.
+- [Overview and members](2026-12-05-overview-members.md): MY-420, the overview with the members, the members
+  page (role, remove, leave) and the sidebar items by role.

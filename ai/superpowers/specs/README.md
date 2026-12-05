@@ -47,3 +47,5 @@ of the feature you change.
   `/account`.
 - [Workspace delete and transfer](2026-12-05-workspace-delete-transfer.md): the delete and transfer routes,
   owner only.
+- [Overview and members](2026-12-05-overview-members.md): what each role sees and can do on the overview,
+  the members page and in the sidebar.
