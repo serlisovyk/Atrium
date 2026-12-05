@@ -6,6 +6,7 @@ allowBuilds:
   '@prisma/engines': false
   '@scarf/scarf': false
   '@swc/core': false
+  argon2: true
   prisma: false
 
 catalog:
