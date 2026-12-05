@@ -1,4 +1,6 @@
+export type { AcceptInviteResponse } from './accept-invite-response.types'
 export type { CreateInviteRequest } from './create-invite-request.types'
 export type { CreateInviteResponse } from './create-invite-response.types'
 export type { Invite } from './invite.types'
+export type { InvitePreviewResponse } from './invite-preview-response.types'
 export type { InvitesResponse } from './invites-response.types'
