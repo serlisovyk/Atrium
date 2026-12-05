@@ -1,10 +1,7 @@
-import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { getEnv } from '@common/config'
 import { setupApp } from '@shared/setup'
 import { AppModule } from './app.module'
-
-const logger = new Logger('Bootstrap')
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule)
@@ -16,7 +13,4 @@ async function bootstrap(): Promise<void> {
   await app.listen(port)
 }
 
-bootstrap().catch((error: unknown) => {
-  logger.error('Application failed to start', error)
-  process.exit(1)
-})
+void bootstrap()

@@ -10,11 +10,11 @@ class StubMediaQueryList extends EventTarget implements MediaQueryList {
   }
 
   addListener() {
-    return undefined
+    return
   }
 
   removeListener() {
-    return undefined
+    return
   }
 
   override addEventListener(...args: Parameters<EventTarget['addEventListener']>) {

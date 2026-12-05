@@ -14,13 +14,13 @@ export function toHttpError(
   if (exception instanceof HttpException)
     return { status: exception.getStatus(), message: exception.message }
 
-  if (!(exception instanceof Error) || !('status' in exception)) return undefined
+  if (!(exception instanceof Error) || !('status' in exception)) return
 
   const { status } = exception
 
   const isExposed = 'expose' in exception && exception.expose === true
 
-  if (typeof status !== 'number' || !isExposed) return undefined
+  if (typeof status !== 'number' || !isExposed) return
 
   return { status, message: exception.message }
 }
@@ -35,7 +35,7 @@ export function toErrorCode(status: number): ErrorCode | undefined {
 }
 
 function toFieldMessages(zodError: unknown): Record<string, string> | undefined {
-  if (!(zodError instanceof z.ZodError)) return undefined
+  if (!(zodError instanceof z.ZodError)) return
 
   const messages: Record<string, string> = {}
 
@@ -54,11 +54,11 @@ export function toErrorDetails(exception: unknown): unknown {
   if (exception instanceof ZodValidationException)
     return toFieldMessages(exception.getZodError())
 
-  if (!(exception instanceof HttpException)) return undefined
+  if (!(exception instanceof HttpException)) return
 
   const response = exception.getResponse()
 
-  if (typeof response === 'string') return undefined
+  if (typeof response === 'string') return
 
   return 'details' in response ? response.details : undefined
 }
