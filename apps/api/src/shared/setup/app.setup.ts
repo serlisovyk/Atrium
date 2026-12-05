@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Reflector } from '@nestjs/core'
+import cookieParser from 'cookie-parser'
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod'
 import type { AppEnv } from '@common/config'
 import { AllExceptionsFilter } from '@common/errors'
@@ -11,6 +12,8 @@ export function setupApp(app: INestApplication): ConfigService<AppEnv, true> {
   app.enableShutdownHooks()
 
   app.setGlobalPrefix(API_PREFIX)
+
+  app.use(cookieParser())
 
   app.useGlobalFilters(new AllExceptionsFilter(app.getHttpAdapter()))
 

@@ -15,3 +15,4 @@ export {
   type ErrorResponse,
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
+export type { User } from './users'

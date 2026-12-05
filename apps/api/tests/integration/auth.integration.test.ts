@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
@@ -19,6 +20,12 @@ const EMAIL_DOMAIN = '@auth-integration.test'
 
 const CONCURRENT_REGISTRATIONS = 5
 
+const REFRESH_COOKIE_NAME = 'atrium_refresh'
+
+const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
+
+const CLOCK_TOLERANCE_MS = 60_000
+
 let app: INestApplication
 let prisma: PrismaService
 let server: App
@@ -35,6 +42,22 @@ function register(email: string) {
 
 function logIn(email: string, password = PASSWORD) {
   return request(server).post(LOGIN_PATH).send({ email, password })
+}
+
+function readRefreshToken(response: request.Response) {
+  const cookies = response.get('Set-Cookie') ?? []
+
+  const cookie = cookies.find((item) => item.startsWith(`${REFRESH_COOKIE_NAME}=`))
+
+  const token = cookie?.split(';')[0]?.slice(REFRESH_COOKIE_NAME.length + 1)
+
+  if (!token) throw new Error('The response sets no refresh cookie')
+
+  return token
+}
+
+function hashToken(token: string) {
+  return createHash('sha256').update(token).digest('hex')
 }
 
 beforeAll(async () => {
@@ -159,5 +182,57 @@ describe('POST /api/v1/auth/login on PostgreSQL', () => {
     expect(wrongPassword.status).toBe(401)
     expect(unknownEmail.status).toBe(401)
     expect(unknownEmail.body).toEqual(wrongPassword.body)
+  })
+})
+
+describe('refresh sessions of login and registration on PostgreSQL', () => {
+  test('registration stores the hash of the cookie token for 30 days', async () => {
+    const email = uniqueEmail()
+
+    const response = await register(email)
+
+    const token = readRefreshToken(response)
+    const rows = await prisma.refreshToken.findMany({
+      where: { userId: response.body.user.id },
+    })
+    const [row] = rows
+
+    expect(rows).toHaveLength(1)
+    expect(row?.tokenHash).toBe(hashToken(token))
+    expect(row?.rotatedAt).toBeNull()
+    expect(
+      Math.abs(
+        (row?.expiresAt.getTime() ?? 0) - Date.now() - REFRESH_TOKEN_LIFETIME_MS,
+      ),
+    ).toBeLessThan(CLOCK_TOLERANCE_MS)
+  })
+
+  test('every login opens a session of its own', async () => {
+    const email = uniqueEmail()
+    const { body } = await register(email)
+
+    await logIn(email)
+    await logIn(email)
+
+    const rows = await prisma.refreshToken.findMany({
+      where: { userId: body.user.id },
+    })
+    const sessionIds = new Set(rows.map(({ sessionId }) => sessionId))
+
+    expect(rows).toHaveLength(3)
+    expect(sessionIds.size).toBe(3)
+  })
+
+  test('deleting the user deletes its refresh tokens', async () => {
+    const email = uniqueEmail()
+    const { body } = await register(email)
+
+    await prisma.user.delete({ where: { email } })
+
+    const count = await prisma.refreshToken.count({
+      where: { userId: body.user.id },
+    })
+
+    expect(count).toBe(0)
   })
 })

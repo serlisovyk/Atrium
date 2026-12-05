@@ -12,7 +12,7 @@ describe('validateEnv', () => {
     const env = validateEnv({ NODE_ENV: 'test', PORT: '4100', ...REQUIRED })
 
     expect(env).toEqual({
-      app: { nodeEnv: 'test', port: 4100 },
+      app: { nodeEnv: 'test', port: 4100, isProduction: false },
       database: { url: DATABASE_URL },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET },
     })
@@ -21,7 +21,17 @@ describe('validateEnv', () => {
   test('applies the defaults of NODE_ENV and PORT', () => {
     const env = validateEnv(REQUIRED)
 
-    expect(env.app).toEqual({ nodeEnv: 'development', port: 3000 })
+    expect(env.app).toEqual({
+      nodeEnv: 'development',
+      port: 3000,
+      isProduction: false,
+    })
+  })
+
+  test('flags the production environment', () => {
+    const env = validateEnv({ NODE_ENV: 'production', ...REQUIRED })
+
+    expect(env.app.isProduction).toBe(true)
   })
 
   test('ignores variables of no domain', () => {

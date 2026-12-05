@@ -3,10 +3,10 @@ import { JwtService } from '@nestjs/jwt'
 import { hash, verify } from 'argon2'
 import {
   ERROR_CODE,
-  type AuthResponse,
   type LoginRequest,
   type MeResponse,
   type RegisterRequest,
+  type User,
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import {
@@ -16,7 +16,8 @@ import {
   PUBLIC_USER_SELECT,
   UNAUTHORIZED_MESSAGE,
 } from './auth.constants'
-import type { AuthUser } from './auth.types'
+import type { AuthResult, AuthUser, NewUser } from './auth.types'
+import { SessionService } from './session.service'
 
 @Injectable()
 export class AuthService {
@@ -25,31 +26,18 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly sessionService: SessionService,
   ) {}
 
-  async register({ email, name, password }: RegisterRequest): Promise<AuthResponse> {
+  async register({ email, name, password }: RegisterRequest): Promise<AuthResult> {
     const passwordHash = await hash(password)
 
-    try {
-      const user = await this.prisma.user.create({
-        data: { email, name, passwordHash },
-        select: PUBLIC_USER_SELECT,
-      })
+    const user = await this.createUser({ email, name, passwordHash })
 
-      const accessToken = await this.signAccessToken(user.id)
-
-      return { accessToken, user }
-    } catch (error) {
-      if (!isUniqueConstraintError(error)) throw error
-
-      throw new ConflictException({
-        message: EMAIL_TAKEN_MESSAGE,
-        details: { email: EMAIL_TAKEN_MESSAGE },
-      })
-    }
+    return this.openSession(user)
   }
 
-  async login({ email, password }: LoginRequest): Promise<AuthResponse> {
+  async login({ email, password }: LoginRequest): Promise<AuthResult> {
     const storedUser = await this.prisma.user.findUnique({ where: { email } })
 
     const passwordHash = storedUser?.passwordHash ?? (await this.dummyPasswordHash)
@@ -65,11 +53,7 @@ export class AuthService {
 
     const { id, name } = storedUser
 
-    const accessToken = await this.signAccessToken(id)
-
-    const user = { id, email, name }
-
-    return { accessToken, user }
+    return this.openSession({ id, email, name })
   }
 
   async me({ id }: AuthUser): Promise<MeResponse> {
@@ -83,7 +67,25 @@ export class AuthService {
     return { user }
   }
 
-  private signAccessToken(userId: string): Promise<string> {
-    return this.jwtService.signAsync({ sub: userId })
+  private async createUser(data: NewUser): Promise<User> {
+    try {
+      return await this.prisma.user.create({ data, select: PUBLIC_USER_SELECT })
+    } catch (error) {
+      if (!isUniqueConstraintError(error)) throw error
+
+      throw new ConflictException({
+        message: EMAIL_TAKEN_MESSAGE,
+        details: { email: EMAIL_TAKEN_MESSAGE },
+      })
+    }
+  }
+
+  private async openSession(user: User): Promise<AuthResult> {
+    const [accessToken, refreshToken] = await Promise.all([
+      this.jwtService.signAsync({ sub: user.id }),
+      this.sessionService.open(user.id),
+    ])
+
+    return { accessToken, refreshToken, user }
   }
 }

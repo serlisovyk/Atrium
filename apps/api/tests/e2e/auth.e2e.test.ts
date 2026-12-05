@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import { verify } from 'argon2'
@@ -33,6 +35,12 @@ const ME_PATH = '/api/v1/auth/me'
 
 const ACCESS_TOKEN_LIFETIME_SECONDS = 900
 
+const REFRESH_COOKIE_NAME = 'atrium_refresh'
+
+const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
+
+const CLOCK_TOLERANCE_MS = 60_000
+
 const REQUEST = {
   email: 'ada@example.com',
   name: 'Ada Lovelace',
@@ -46,9 +54,44 @@ interface StoredUser {
   passwordHash: string
 }
 
+interface StoredRefreshToken {
+  id: string
+  userId: string
+  sessionId: string
+  tokenHash: string
+  expiresAt: Date
+  rotatedAt: Date | null
+  createdAt: Date
+}
+
 const storedUsers = new Map<string, StoredUser>()
 
+const storedRefreshTokens = new Map<string, StoredRefreshToken>()
+
 const fakePrisma = {
+  refreshToken: {
+    create: vi.fn(
+      ({
+        data,
+      }: {
+        data: Pick<
+          StoredRefreshToken,
+          'userId' | 'sessionId' | 'tokenHash' | 'expiresAt'
+        >
+      }) => {
+        const row = {
+          id: crypto.randomUUID(),
+          rotatedAt: null,
+          createdAt: new Date(),
+          ...data,
+        }
+
+        storedRefreshTokens.set(row.tokenHash, row)
+
+        return Promise.resolve(row)
+      },
+    ),
+  },
   user: {
     create: vi.fn(({ data }: { data: Omit<StoredUser, 'id'> }) => {
       if (storedUsers.has(data.email))
@@ -81,18 +124,62 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  })
+async function createApp(isProduction = false) {
+  const builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PrismaService)
     .useValue(fakePrisma)
-    .compile()
 
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
+  if (isProduction) {
+    const baseConfig = app.get(ConfigService)
+
+    builder.overrideProvider(ConfigService).useValue({
+      get: (key: string) =>
+        key === 'app.isProduction' ? isProduction : baseConfig.get(key),
+    })
+  }
+
+  const moduleRef = await builder.compile()
+
+  const nestApp = moduleRef.createNestApplication()
+  nestApp.useLogger(false)
+  setupApp(nestApp)
+  await nestApp.init()
+
+  return nestApp
+}
+
+function registerUser(agent: App = server) {
+  return request(agent).post(REGISTER_PATH).send(REQUEST)
+}
+
+function logInUser() {
+  return request(server)
+    .post(LOGIN_PATH)
+    .send({ email: REQUEST.email, password: REQUEST.password })
+}
+
+function findRefreshCookie(response: request.Response) {
+  const cookies = response.get('Set-Cookie') ?? []
+
+  return cookies.find((cookie) => cookie.startsWith(`${REFRESH_COOKIE_NAME}=`))
+}
+
+function readRefreshToken(response: request.Response) {
+  const [pair] = findRefreshCookie(response)?.split(';') ?? []
+
+  const token = pair?.slice(REFRESH_COOKIE_NAME.length + 1)
+
+  if (!token) throw new Error('The response sets no refresh cookie')
+
+  return token
+}
+
+function hashToken(token: string) {
+  return createHash('sha256').update(token).digest('hex')
+}
+
+beforeAll(async () => {
+  app = await createApp()
 
   jwtService = app.get(JwtService, { strict: false })
   server = app.getHttpServer()
@@ -104,6 +191,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   storedUsers.clear()
+  storedRefreshTokens.clear()
   fakePrisma.user.create.mockClear()
 })
 
@@ -341,6 +429,100 @@ describe('POST /api/v1/auth/login', () => {
       'email',
       'password',
     ])
+  })
+})
+
+describe('the refresh cookie of registration and login', () => {
+  const openSession = [
+    ['registration', () => registerUser()],
+    [
+      'login',
+      async () => {
+        await registerUser()
+
+        return logInUser()
+      },
+    ],
+  ] as const
+
+  test.each(openSession)(
+    '%s sets a strict httpOnly cookie scoped to the auth routes',
+    async (_label, open) => {
+      const response = await open()
+
+      const cookie = findRefreshCookie(response)
+
+      expect(cookie).toContain('HttpOnly')
+      expect(cookie).toContain('SameSite=Strict')
+      expect(cookie).toContain('Path=/api/v1/auth')
+      expect(cookie).toContain('Max-Age=2592000')
+      expect(cookie).not.toContain('Secure')
+    },
+  )
+
+  test.each(openSession)(
+    '%s keeps the refresh token out of the body',
+    async (_label, open) => {
+      const response = await open()
+
+      expect(response.text).not.toContain(readRefreshToken(response))
+      expect(Object.keys(response.body).sort()).toEqual(['accessToken', 'user'])
+    },
+  )
+
+  test.each(openSession)(
+    '%s stores only the hash of the token for 30 days',
+    async (_label, open) => {
+      const response = await open()
+
+      const token = readRefreshToken(response)
+      const row = storedRefreshTokens.get(hashToken(token))
+
+      expect(row).toBeDefined()
+      expect(row?.userId).toBe(response.body.user.id)
+      expect(row?.rotatedAt).toBeNull()
+      expect(
+        Math.abs(
+          (row?.expiresAt.getTime() ?? 0) - Date.now() - REFRESH_TOKEN_LIFETIME_MS,
+        ),
+      ).toBeLessThan(CLOCK_TOLERANCE_MS)
+    },
+  )
+
+  test('every login opens a session of its own', async () => {
+    await registerUser()
+    await logInUser()
+    await logInUser()
+
+    const sessionIds = [...storedRefreshTokens.values()].map(
+      ({ sessionId }) => sessionId,
+    )
+
+    expect(sessionIds).toHaveLength(3)
+    expect(new Set(sessionIds).size).toBe(3)
+  })
+
+  test('sets no cookie when the credentials are wrong', async () => {
+    await registerUser()
+
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REQUEST.email, password: 'wrong password' })
+
+    expect(findRefreshCookie(response)).toBeUndefined()
+    expect(storedRefreshTokens.size).toBe(1)
+  })
+
+  test('marks the cookie Secure in production', async () => {
+    const productionApp = await createApp(true)
+
+    try {
+      const response = await registerUser(productionApp.getHttpServer())
+
+      expect(findRefreshCookie(response)).toContain('Secure')
+    } finally {
+      await productionApp.close()
+    }
   })
 })
 

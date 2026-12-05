@@ -16,7 +16,11 @@ export const envSchema = z
     JWT_ACCESS_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
   })
   .transform((env) => ({
-    app: { nodeEnv: env.NODE_ENV, port: env.PORT },
+    app: {
+      nodeEnv: env.NODE_ENV,
+      port: env.PORT,
+      isProduction: env.NODE_ENV === NODE_ENV.PRODUCTION,
+    },
     database: { url: env.DATABASE_URL },
     auth: { jwtAccessSecret: env.JWT_ACCESS_SECRET },
   }))
