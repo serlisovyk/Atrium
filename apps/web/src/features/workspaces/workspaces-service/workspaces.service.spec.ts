@@ -72,6 +72,20 @@ describe('workspacesService', () => {
     })
   })
 
+  test('remove sends the name in the body of a DELETE and accepts an empty answer', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await expect(
+      workspacesService.remove('ada-lab', { name: 'Ada Lab' }),
+    ).resolves.toBe('')
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('DELETE')
+    expect(new URL(request?.url ?? '').pathname).toBe('/api/v1/workspaces/ada-lab')
+    await expect(request?.json()).resolves.toEqual({ name: 'Ada Lab' })
+  })
+
   test('rejects an answer that fails its schema', async () => {
     stubFetchHandler(() => Response.json({ workspace: { name: 'Ada Lab' } }))
 

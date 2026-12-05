@@ -186,9 +186,19 @@ export const en = {
       title: 'Name and address',
       submit: 'Save',
     },
+    delete: {
+      sectionTitle: 'Delete the workspace',
+      hint: 'The workspace and all its data will be deleted for good.',
+      label: 'Delete workspace',
+      title: 'Delete the workspace?',
+      description:
+        'The workspace "{{name}}" and all its data will be deleted for good. To confirm, type its name.',
+      submit: 'Delete',
+    },
     fields: {
       name: 'Name',
       slug: 'Address',
+      confirmName: 'Workspace name',
     },
   },
   forms: {

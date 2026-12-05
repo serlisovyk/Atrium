@@ -1,6 +1,7 @@
 import {
   WORKSPACE_ROLE,
   type CreateWorkspaceRequest,
+  type DeleteWorkspaceRequest,
   type UpdateWorkspaceRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
@@ -38,3 +39,15 @@ export const UPDATE_WORKSPACE_FIELDS: readonly FormFieldConfig<UpdateWorkspaceRe
       autoComplete: 'off',
     },
   ]
+
+export const DELETE_WORKSPACE_FIELDS: readonly FormFieldConfig<DeleteWorkspaceRequest>[] =
+  [
+    {
+      name: 'name',
+      type: 'text',
+      label: 'workspaces.fields.confirmName',
+      autoComplete: 'off',
+    },
+  ]
+
+export const DELETE_WORKSPACE_DEFAULT_VALUES = { name: '' }

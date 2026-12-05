@@ -2,9 +2,10 @@ import {
   workspaceResponseSchema,
   workspacesResponseSchema,
   type CreateWorkspaceRequest,
+  type DeleteWorkspaceRequest,
   type UpdateWorkspaceRequest,
 } from '@atrium/shared'
-import { BaseService } from '@shared/api'
+import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class WorkspacesService extends BaseService {
@@ -22,6 +23,12 @@ class WorkspacesService extends BaseService {
 
   update(slug: string, request: UpdateWorkspaceRequest) {
     return this.patch(API_ROUTES.workspace(slug), workspaceResponseSchema, request)
+  }
+
+  remove(slug: string, request: DeleteWorkspaceRequest) {
+    return this.delete(API_ROUTES.workspace(slug), emptyResponseSchema, {
+      data: request,
+    })
   }
 }
 
