@@ -16,8 +16,8 @@ skeletons and CI; the modules are planned.
 - Health check that queries the database and answers `503` when it is down
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
-- Open registration by email, name and password; passwords are hashed with argon2
-- _Planned:_ login, profile, workspaces with roles and invites
+- Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard
+- _Planned:_ refresh sessions, profile, workspaces with roles and invites
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
 
@@ -50,12 +50,13 @@ apps/
       common/
         config/         ConfigModule, the flat env schema, validateEnv, getEnv
         errors/         Global exception filter, error envelope
+        jwt/            JwtModule: the access token secret, lifetime and algorithm
         prisma/         PrismaService, PrismaModule, generated client
       shared/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
       modules/
-        auth/           Registration
+        auth/           Registration, login, the auth guard
         system/         Welcome and health endpoints
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
@@ -86,9 +87,10 @@ description as its value; create the file with real values:
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium
+JWT_ACCESS_SECRET=<at least 32 random characters>
 ```
 
-That URL points at the database of `pnpm db:up`. `NODE_ENV` (default `development`) and `PORT`
+That URL points at the database of `pnpm db:up`; `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`) and `PORT`
 (default `3000`) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
@@ -204,12 +206,21 @@ document at `/openapi.json`.
 
 ```text
 POST /api/v1/auth/register
+POST /api/v1/auth/login
+GET  /api/v1/auth/me
 ```
 
 `POST /api/v1/auth/register` takes `{ "email", "name", "password" }` (the email is trimmed and
 lowercased, the name trimmed to 1 to 100 characters, the password 8 to 128) and answers `201` with
 `{ "user": { "id", "email", "name" } }`. A taken email, in any letter case, is `409` `CONFLICT`; an
 invalid body is `400` `VALIDATION_FAILED`. Both carry `details` naming the fields.
+
+`POST /api/v1/auth/login` takes `{ "email", "password" }` and answers `200` with
+`{ "accessToken", "user" }`. An unknown email and a wrong password give the same `401`
+`INVALID_CREDENTIALS`. The access token lives 15 minutes; send it as `Authorization: Bearer <token>`.
+`GET /api/v1/auth/me` answers `200` with `{ "user" }` and `401` `UNAUTHORIZED` for a missing, malformed
+or expired token or a deleted user. Every route needs a token unless it is public: the system
+endpoints, registration and login are.
 
 ### System
 
@@ -234,8 +245,8 @@ Every error is answered in one envelope:
 }
 ```
 
-`code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`,
-`SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its message, for a failed validation and a taken email. A
+`code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `INVALID_CREDENTIALS`,
+`NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its message, for a failed validation and a taken email. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the

@@ -56,8 +56,10 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   nested) to its message. A failed validation fills it from the zod issues; a service that blames a
   field, such as a taken email, throws `new ConflictException({ message, details })`.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
-  `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE`, `INTERNAL`. A new code is added
-  there first, with its status in `STATUS_TO_ERROR_CODE` (`common/errors/errors.constants.ts`).
+  `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `NOT_FOUND`, `CONFLICT`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
+  A new code is added there first. A status has one default code in `STATUS_TO_ERROR_CODE`
+  (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
+  `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.
 - A service throws NestJS's own HTTP exceptions (`NotFoundException`, `ConflictException`, …), never
   a home-made error class; a controller never builds an error response.
 - `AllExceptionsFilter` (`common/errors`) maps the status of every HTTP exception, and of every

@@ -74,12 +74,13 @@ Each part has one job:
 
 - `common/` or `shared/` is decided by DI: a NestJS module or the filter goes to `common/<name>/`
   with everything that belongs to it, DI-free or not: `common/config` keeps the env schemas,
-  `validateEnv` and `getEnv` beside its `ConfigModule`, `common/prisma` keeps `isUniqueConstraintError`.
+  `validateEnv` and `getEnv` beside its `ConfigModule`, `common/prisma` keeps
+  `isUniqueConstraintError`, `common/jwt` keeps the lifetime and the algorithm of the access token.
   What several parts use without DI goes to `shared/`. `shared/` never imports `common/`, except
   `shared/setup`, which wires the app: `setupApp` registers the global filter.
 - A module of `common/` that wraps a library's module takes its name and imports the library's under
   a `Nest` prefix: `ConfigModule` of `common/config` holds `NestConfigModule.forRoot(...)`, so
-  `AppModule` lists modules and no options.
+  `AppModule` lists modules and no options; `JwtModule` of `common/jwt` wraps `NestJwtModule` alike.
 - A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
   changes the app and is the only kind that takes it.
 - One feature, one folder: `src/modules/<name>/`. A file appears only when the module needs it.
@@ -87,7 +88,8 @@ Each part has one job:
 - A service takes plain values (the user id, the validated body) and returns plain data. It signals a
   failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
   sets a status or builds a response.
-- A module uses another module only through its exported service, never through its controller.
+- A module uses another module only through what its `index.ts` exports: a service, or a decorator
+  such as `Public` of `modules/auth`; never through its controller.
 - Modules are imported explicitly in `AppModule`; no auto-discovery.
 
 ## Data access

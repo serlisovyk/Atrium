@@ -1,8 +1,8 @@
 # Security Rules
 
 What every change keeps safe: the data of a user and of a workspace, the secrets and the logs. Why
-the auth works as it does: decision `own-jwt-auth`. Auth, roles and the real-time gateway are still
-planned (`ai/map.md`); code written before they land still follows these rules.
+the auth works as it does: decision `own-jwt-auth`. Workspaces, roles and the real-time gateway are
+still planned (`ai/map.md`); code written before they land still follows these rules.
 
 ## Isolation
 
@@ -14,8 +14,8 @@ planned (`ai/map.md`); code written before they land still follows these rules.
   statement; it never loads by id first and checks the owner afterwards.
 - Access is checked in three places: on every API request, on joining a WebSocket room and on
   opening a document in the collaboration server.
-- An endpoint that touches user or workspace data sits behind the auth guard; an endpoint without it
-  is public on purpose, and says so in its OpenAPI summary.
+- The auth guard is global: every route needs a valid access token unless it is marked `@Public()`.
+  A public route is public on purpose, and says so in its OpenAPI summary.
 - The personal planner belongs to its user: no other member of a workspace reads it _(proposed)_.
 - Every module with user or workspace data has a test where a second user gets `404` on the first
   user's records (`ai/rules/testing.md`).
@@ -35,7 +35,8 @@ planned (`ai/map.md`); code written before they land still follows these rules.
 - The access token is short-lived and kept in the web app's memory, never in `localStorage`. The
   refresh token lives in an `httpOnly` cookie and is stored only as a hash, with rotation and reuse
   detection.
-- Login answers the same `401` for an unknown email and a wrong password.
+- Login answers the same `401` for an unknown email and a wrong password, and spends the same time
+  (a dummy hash is verified); the guard answers the same `401` for every bad token.
 
 ## Secrets
 

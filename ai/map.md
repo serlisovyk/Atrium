@@ -11,8 +11,7 @@ mark with what was built.
 - `package.json` also holds every tooling devDependency; `packageManager` pins pnpm, `engines` Node.
 - `pnpm-workspace.yaml` — the workspace (`packages/*`, `apps/*`) and the `catalog`: the one version
   of a dependency several packages use (`vite`, `vitest`, `zod`), referenced as `catalog:`.
-- `pnpm-workspace.yaml` `allowBuilds` — the install scripts of dependencies; only `argon2` (its native build) is on.
-- `pnpm-lock.yaml` — the only lockfile.
+- `pnpm-workspace.yaml` `allowBuilds` — install scripts of dependencies: only `argon2` is on; `pnpm-lock.yaml` is the only lockfile.
 - `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: recommended rules, `typescript-eslint` strict and stylistic
   type-checked, `consistent-type-imports`, Node globals, browser globals and the React hooks and
@@ -26,8 +25,7 @@ mark with what was built.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
-- `.claude/worktrees/` — one git worktree per task; ignored by git.
-- `.superpowers/` — local scratch of the agent tooling; ignored by git, the linters and Prettier.
+- `.claude/worktrees/` (a git worktree per task) and `.superpowers/` (agent scratch): ignored by git; the latter also by linters and Prettier.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 behind `db:up` and `db:down`: port 5432; the user,
   the password and the database are all `atrium`.
 - `.github/workflows/ci.yml` — CI on every push: job `check` (install, `lint`, `lint:css`,
@@ -54,7 +52,7 @@ The layer rules are in `ai/rules/architecture.md`.
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `errorResponseSchema`, the envelope) and `health` (`healthResponseSchema`).
-  - `auth` (`registerRequestSchema`, `registerResponseSchema`, password lengths) and `users` (`userSchema`, limits).
+  - `auth` (register, login and me schemas, password lengths) and `users` (`userSchema`, `emailSchema`, limits).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests too; each app repeats it in its `tsconfig.json` to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`, `zod` stays external.
@@ -78,10 +76,11 @@ The layer rules are in `ai/rules/architecture.md`.
 | `src/app.module.ts`       | the root module: the list of modules, `ConfigModule` first                            |
 | `src/common/config/`      | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`                |
 | `src/common/errors/`      | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
+| `src/common/jwt/`         | `JwtModule` of the access token: the secret from `getEnv`, `ACCESS_TOKEN_TTL`         |
 | `src/common/prisma/`      | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
 | `src/shared/`             | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`     | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
-| `src/modules/auth/`       | `POST /api/v1/auth/register`: controller, service, DTOs, Swagger                      |
+| `src/modules/auth/`       | register, login, `me`; the global `AuthGuard`, `@Public`, `@CurrentUser`              |
 | `prisma/`                 | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
 | `tests/`                  | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
 | `.swcrc`, `nest-cli.json` | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
@@ -121,6 +120,8 @@ any error ends in the error filter.
 | `GET /api/v1`                | `200` `{ message: 'Welcome to the Atrium API' }`                   |
 | `GET /api/v1/health`         | `200` `{ status: 'ok', timestamp }`; `503` if the database is down |
 | `POST /api/v1/auth/register` | `201` `{ user }`; `409` email taken; `400` invalid body            |
+| `POST /api/v1/auth/login`    | `200` `{ accessToken, user }`; `401`; `400` invalid body           |
+| `GET /api/v1/auth/me`        | `200` `{ user }` for a Bearer token; `401` without a valid one     |
 | `GET /docs`                  | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
 ## Path aliases
@@ -136,8 +137,8 @@ Declared in each app's `tsconfig.json` (`paths`); Vite and Vitest read them from
 ## Environment
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
-Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`; the code
-reads them in camelCase by domain: `getEnv(configService, 'app.port')`.
+Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`,
+`JWT_ACCESS_SECRET` (32+ characters); read in camelCase: `getEnv(configService, 'app.port')`.
 `apps/web/.env.sample`: `API_PROXY_TARGET` (default `http://localhost:3000`).
 
 ## Not in this project
@@ -145,6 +146,5 @@ reads them in camelCase by domain: `getEnv(configService, 'app.port')`.
 - A server-rendering framework, a backend-as-a-service, GraphQL or tRPC, a task runner on top of
   pnpm: `ai/rules/scope.md`.
 - A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS.
-- A repository layer: services query Prisma directly.
 - Offline mode, a mobile app, a WYSIWYG editor, a public demo deployment.
 - Pull requests: branches are merged locally (`ai/workflow.md`).
