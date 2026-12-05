@@ -61,3 +61,5 @@ only the plan of the feature you change.
   unban, a banned account refused.
 - [Workspace members](2026-12-05-workspace-members.md): list, change a role, remove and leave, the role matrix,
   `OWNER_CANNOT_LEAVE`.
+- [Workspace shell](2026-12-05-workspace-shell.md): MY-419, the shell under `/w/<slug>`, the create screen and
+  dialog, the header switcher.

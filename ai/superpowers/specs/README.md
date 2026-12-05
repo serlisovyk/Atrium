@@ -39,3 +39,5 @@ of the feature you change.
 - [Server admin and bans](2026-12-05-server-admin.md): the admin by env, the account list, ban and unban.
 - [Workspace members](2026-12-05-workspace-members.md): the members routes, who may do what to whom,
   the owner cannot leave.
+- [Workspace shell](2026-12-05-workspace-shell.md): the addresses `/` and `/w/<slug>`, the create screen, the
+  create dialog, the header switcher.
