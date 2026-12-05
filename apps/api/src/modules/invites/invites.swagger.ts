@@ -12,13 +12,29 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { CreateInviteResponseDto, InvitesResponseDto } from './invites.dto'
+import { RateLimitDocs } from '@common/throttler'
+import {
+  AcceptInviteResponseDto,
+  CreateInviteResponseDto,
+  InvitePreviewResponseDto,
+  InvitesResponseDto,
+} from './invites.dto'
 
 const SLUG_PARAM = {
   name: 'slug',
   description: 'The slug of the workspace.',
   example: 'my-team',
 } as const
+
+const TOKEN_PARAM = {
+  name: 'token',
+  description: 'The token of the invite link, shown once when the link was created.',
+} as const
+
+const INVALID_LINK_DESCRIPTION =
+  'The link is unknown, revoked, expired or used up: one answer for all four, with no data of the workspace.'
+
+const BAD_TOKEN_DESCRIPTION = 'The token is empty or longer than 128 characters.'
 
 const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
 
@@ -123,5 +139,60 @@ export function InvitesRevokeDocs() {
         'There is no such workspace, the caller is not a member of it, or the workspace has no active invite with this id.',
       type: ErrorResponseDto,
     }),
+  )
+}
+
+export function InviteLinkPreviewDocs() {
+  return applyDecorators(
+    ApiParam(TOKEN_PARAM),
+    ApiOperation({
+      summary: 'Look at an invite link',
+      description:
+        'A public endpoint, so the page of the link can show where it leads before the person signs in. Answers the name of the workspace and the role the link gives, nothing else.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The workspace name and the role of the link.',
+      type: InvitePreviewResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: BAD_TOKEN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: INVALID_LINK_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    RateLimitDocs(),
+  )
+}
+
+export function InviteLinkAcceptDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(TOKEN_PARAM),
+    ApiOperation({
+      summary: 'Join a workspace by an invite link',
+      description:
+        'For a signed-in user. A new member joins with the role of the link and the link spends one use. A person who is already a member gets the slug and nothing changes: not the role, not the uses, even when the link is used up since.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The slug of the workspace the person now belongs to.',
+      type: AcceptInviteResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: BAD_TOKEN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: INVALID_LINK_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    RateLimitDocs(),
   )
 }

@@ -1,4 +1,31 @@
+import type { RateLimitOptions } from '@common/throttler'
+import { MS_PER_MINUTE } from '@shared/constants'
+
 export const INVITE_NOT_FOUND_MESSAGE = 'Invite not found'
+
+export const INVITE_LINK_INVALID_MESSAGE = 'Invite link is not valid'
+
+export const INVITE_PREVIEW_RATE_LIMIT: RateLimitOptions = {
+  limit: 30,
+  ttl: MS_PER_MINUTE,
+}
+
+export const INVITE_ACCEPT_RATE_LIMIT: RateLimitOptions = {
+  limit: 10,
+  ttl: MS_PER_MINUTE,
+}
+
+export const INVITE_PREVIEW_SELECT = {
+  role: true,
+  workspace: { select: { name: true } },
+} as const
+
+export const INVITE_LINK_SELECT = {
+  id: true,
+  role: true,
+  workspaceId: true,
+  workspace: { select: { slug: true } },
+} as const
 
 export const INVITE_SELECT = {
   id: true,

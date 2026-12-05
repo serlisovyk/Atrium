@@ -4,7 +4,7 @@ import type {
   CreateInviteResponse,
   InvitesResponse,
 } from '@atrium/shared'
-import { Prisma, PrismaService } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
@@ -15,7 +15,12 @@ import {
   INVITE_ORDER,
   INVITE_SELECT,
 } from './invites.constants'
-import { canInvite, toExpiresAt, toInvite } from './invites.utils'
+import {
+  canInvite,
+  toActiveInviteWhere,
+  toExpiresAt,
+  toInvite,
+} from './invites.utils'
 
 @Injectable()
 export class InvitesService {
@@ -85,12 +90,7 @@ export class InvitesService {
   private active(workspaceId: string) {
     return {
       workspaceId,
-      revokedAt: null,
-      expiresAt: { gt: new Date() },
-      OR: [
-        { maxUses: null },
-        { usedCount: { lt: this.prisma.invite.fields.maxUses } },
-      ],
-    } satisfies Prisma.InviteWhereInput
+      ...toActiveInviteWhere(this.prisma.invite.fields.maxUses, new Date()),
+    }
   }
 }

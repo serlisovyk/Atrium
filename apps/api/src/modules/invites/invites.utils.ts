@@ -2,10 +2,12 @@ import {
   MANAGEABLE_ROLES,
   memberRoleSchema,
   type Invite,
+  type InvitePreviewResponse,
   type WorkspaceRole,
 } from '@atrium/shared'
+import type { Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
-import type { InviteRow } from './invites.types'
+import type { InvitePreviewRow, InviteRow } from './invites.types'
 
 export function canInvite(actor: WorkspaceRole, role: WorkspaceRole): boolean {
   return MANAGEABLE_ROLES[actor].includes(role)
@@ -33,4 +35,22 @@ export function toInvite({
     createdAt: createdAt.toISOString(),
     createdBy,
   }
+}
+
+export function toActiveInviteWhere(
+  maxUsesField: Prisma.InviteFieldRefs['maxUses'],
+  now: Date,
+) {
+  return {
+    revokedAt: null,
+    expiresAt: { gt: now },
+    OR: [{ maxUses: null }, { usedCount: { lt: maxUsesField } }],
+  } satisfies Prisma.InviteWhereInput
+}
+
+export function toInvitePreview({
+  role,
+  workspace,
+}: InvitePreviewRow): InvitePreviewResponse {
+  return { workspaceName: workspace.name, role: memberRoleSchema.parse(role) }
 }

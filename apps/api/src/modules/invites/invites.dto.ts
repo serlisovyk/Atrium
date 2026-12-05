@@ -1,8 +1,11 @@
 import { createZodDto } from 'nestjs-zod'
 import {
+  acceptInviteResponseSchema,
   createInviteRequestSchema,
   createInviteResponseSchema,
   inviteParamsSchema,
+  invitePreviewResponseSchema,
+  inviteTokenParamsSchema,
   invitesResponseSchema,
 } from '@atrium/shared'
 
@@ -17,3 +20,13 @@ export class CreateInviteResponseDto extends createZodDto(
 export class InviteParamsDto extends createZodDto(inviteParamsSchema) {}
 
 export class InvitesResponseDto extends createZodDto(invitesResponseSchema) {}
+
+export class InviteTokenParamsDto extends createZodDto(inviteTokenParamsSchema) {}
+
+export class InvitePreviewResponseDto extends createZodDto(
+  invitePreviewResponseSchema,
+) {}
+
+export class AcceptInviteResponseDto extends createZodDto(
+  acceptInviteResponseSchema,
+) {}
