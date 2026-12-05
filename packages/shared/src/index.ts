@@ -11,8 +11,13 @@ export {
 export {
   ERROR_CODE,
   errorResponseSchema,
+  FIELD_ERROR_CODE,
+  fieldErrorsSchema,
+  toFieldErrorCode,
   type ErrorCode,
   type ErrorResponse,
+  type FieldErrorCode,
+  type FieldErrors,
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
 export type { User } from './users'

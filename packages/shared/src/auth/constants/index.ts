@@ -1,1 +1,5 @@
-export { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './auth.constants'
+export {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_REQUIRED_LENGTH,
+} from './auth.constants'

@@ -1,1 +1,7 @@
-export type { ErrorCode, ErrorResponse } from './error.types'
+export type {
+  ErrorCode,
+  ErrorResponse,
+  FieldErrorCode,
+  FieldErrors,
+} from './error.types'
+export type { FieldIssue } from './field-issue.types'
