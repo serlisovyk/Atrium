@@ -12,5 +12,6 @@ export {
   PasswordField,
   Spinner,
   TextField,
+  Toast,
 } from './components'
 export { ICON_STROKE_WIDTH } from './constants'

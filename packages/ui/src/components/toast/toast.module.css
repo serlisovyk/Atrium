@@ -1,0 +1,29 @@
+.toast {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  width: min(var(--toast-width), 100%);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-popover);
+}
+
+.message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  --button-padding-inline: var(--space-2);
+  --button-min-height: var(--control-compact-height);
+}
+
+.closeIcon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
