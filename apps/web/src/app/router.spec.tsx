@@ -1,24 +1,32 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
-import { useAuthStore } from '@shared/api'
+import { describe, expect, test } from 'vitest'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
+import { countRequests } from '@shared/testing/count-requests'
 import { fillField } from '@shared/testing/fill-field'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { renderRoute } from './testing/render-route'
 
-afterEach(() => {
-  useAuthStore.getState().clear()
-})
+const SIGNED_OUT = { isSignedIn: false }
 
-function stubSuccessfulAuth() {
-  stubFetchHandler((request) => {
+const REFRESH_PATH = '/api/v1/auth/refresh'
+
+function stubApi({ hasCookie = false } = {}) {
+  return stubFetchHandler((request) => {
+    const { pathname } = new URL(request.url)
     const isAuthRequest =
-      request.url.endsWith('/login') || request.url.endsWith('/register')
+      pathname.endsWith('/login') || pathname.endsWith('/register')
+    const isRestore = pathname === REFRESH_PATH && hasCookie
 
-    return isAuthRequest
-      ? Response.json(AUTH_RESPONSE)
-      : Response.json({}, { status: 401 })
+    if (isAuthRequest || isRestore) return Response.json(AUTH_RESPONSE)
+
+    return Response.json({}, { status: 401 })
   })
+}
+
+function submitLogin() {
+  fillField('Електронна пошта', 'ada@example.com')
+  fillField('Пароль', 'correct horse')
+  fireEvent.click(screen.getByRole('button', { name: 'Увійти' }))
 }
 
 describe('router', () => {
@@ -54,7 +62,7 @@ describe('router', () => {
   })
 
   test('shows the login screen outside the shell with a link to registration', async () => {
-    await renderRoute('/login')
+    await renderRoute('/login', SIGNED_OUT)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Вхід' })).toBeVisible()
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
@@ -71,13 +79,11 @@ describe('router', () => {
   })
 
   test('opens the overview after a login', async () => {
-    stubSuccessfulAuth()
+    stubApi()
 
-    await renderRoute('/login')
+    await renderRoute('/login', SIGNED_OUT)
 
-    fillField('Електронна пошта', 'ada@example.com')
-    fillField('Пароль', 'correct horse')
-    fireEvent.click(screen.getByRole('button', { name: 'Увійти' }))
+    submitLogin()
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
@@ -86,9 +92,9 @@ describe('router', () => {
   })
 
   test('opens the overview after a registration', async () => {
-    stubSuccessfulAuth()
+    stubApi()
 
-    await renderRoute('/register')
+    await renderRoute('/register', SIGNED_OUT)
 
     fillField("Ім'я", 'Ada')
     fillField('Електронна пошта', 'ada@example.com')
@@ -98,5 +104,121 @@ describe('router', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
     ).toBeVisible()
+  })
+
+  describe('without a session', () => {
+    test('sends the visitor of the overview to the login with the address', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/', SIGNED_OUT)
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Вхід' })).toBeVisible()
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/login')
+      expect(router.state.location.search).toEqual({ redirect: '/' })
+    })
+
+    test('keeps the path, the query and the hash of the address', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/nope?filter=open#top', SIGNED_OUT)
+
+      expect(router.state.location.search).toEqual({
+        redirect: '/nope?filter=open#top',
+      })
+    })
+
+    test('leaves the registration open', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/register', SIGNED_OUT)
+
+      expect(router.state.location.pathname).toBe('/register')
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Реєстрація' }),
+      ).toBeVisible()
+    })
+  })
+
+  describe('a reload with a valid refresh cookie', () => {
+    test('opens the page that was asked for, without passing through the login', async () => {
+      const fetchMock = stubApi({ hasCookie: true })
+
+      const { router } = await renderRoute('/nope', SIGNED_OUT)
+
+      expect(router.state.location.pathname).toBe('/nope')
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Сторінку не знайдено' }),
+      ).toBeVisible()
+      expect(screen.queryByRole('heading', { name: 'Вхід' })).not.toBeInTheDocument()
+      expect(countRequests(fetchMock, REFRESH_PATH)).toBe(1)
+    })
+  })
+
+  describe('with a session', () => {
+    test.each(['/login', '/register'])(
+      'sends the visitor of %s to the overview',
+      async (path) => {
+        const { router } = await renderRoute(path)
+
+        expect(router.state.location.pathname).toBe('/')
+        expect(
+          screen.getByRole('heading', { level: 1, name: 'Огляд' }),
+        ).toBeVisible()
+      },
+    )
+  })
+
+  describe('the return after a login', () => {
+    test('opens the address of the redirect', async () => {
+      stubApi()
+
+      const { router } = await renderRoute(
+        `/login?redirect=${encodeURIComponent('/nope?filter=open')}`,
+        SIGNED_OUT,
+      )
+
+      submitLogin()
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Сторінку не знайдено',
+        }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/nope')
+      expect(router.state.location.search).toEqual({ filter: 'open' })
+    })
+
+    test.each(['https://example.com', '//evil.com', '/\\evil.com'])(
+      'ignores the external redirect %s',
+      async (redirect) => {
+        stubApi()
+
+        const { router } = await renderRoute(
+          `/login?redirect=${encodeURIComponent(redirect)}`,
+          SIGNED_OUT,
+        )
+
+        submitLogin()
+
+        expect(
+          await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
+        ).toBeVisible()
+        expect(router.state.location.pathname).toBe('/')
+      },
+    )
+
+    test('does not leave the login form in the history', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/login', SIGNED_OUT)
+
+      submitLogin()
+
+      await screen.findByRole('heading', { level: 1, name: 'Огляд' })
+
+      expect(router.history.length).toBe(1)
+    })
   })
 })

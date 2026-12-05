@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { HttpStatusCode } from 'axios'
 import { afterEach, beforeEach } from 'vitest'
 import { installBrowserStubs } from '@atrium/ui/testing'
+import { useAuthStore } from '@shared/api'
 import { i18n } from '@shared/i18n'
 import { installRequestOrigin } from '@shared/testing/install-request-origin'
 import { stubFetch } from '@shared/testing/stub-fetch'
@@ -20,4 +21,7 @@ beforeEach(async () => {
   await i18n.changeLanguage('uk')
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  useAuthStore.getState().clear()
+})

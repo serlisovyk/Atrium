@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from '@app/app'
 import { Providers } from '@app/providers'
+import { queryClient } from '@app/query-client'
 import { applyTheme, useThemeStore } from '@features/preferences'
 import '@shared/i18n'
 import '@app/styles.css'
@@ -16,7 +17,7 @@ applyTheme(useThemeStore.getState().theme)
 
 createRoot(rootElement).render(
   <StrictMode>
-    <Providers>
+    <Providers queryClient={queryClient}>
       <App />
     </Providers>
   </StrictMode>,

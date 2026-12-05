@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { registerRequestSchema, type RegisterRequest } from '@atrium/shared'
+import { ROUTES } from '@shared/config'
 import { ZOD_RESOLVER_OPTIONS } from '@shared/forms'
 import { REGISTER_DEFAULT_VALUES, REGISTER_FIELDS } from '../../constants'
 import type { FormErrorKind } from '../../types'
@@ -39,7 +40,7 @@ export function useRegisterForm() {
       return
     }
 
-    await navigate({ to: '/' })
+    await navigate({ to: ROUTES.HOME, replace: true })
   }
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {

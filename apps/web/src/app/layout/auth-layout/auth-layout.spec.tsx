@@ -4,7 +4,7 @@ import { renderRoute } from '@app/testing/render-route'
 
 describe('AuthLayout', () => {
   test('holds the language and the theme menus above the page, outside the shell', async () => {
-    await renderRoute('/login')
+    await renderRoute('/login', { isSignedIn: false })
 
     expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Тема' })).toBeInTheDocument()

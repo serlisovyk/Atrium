@@ -56,6 +56,19 @@ export default defineConfig([
     },
   },
   {
+    files: [WEB_FILES],
+    rules: {
+      '@typescript-eslint/only-throw-error': [
+        'error',
+        {
+          allow: [
+            { from: 'package', package: '@tanstack/router-core', name: 'Redirect' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [API_FILES],
     rules: {
       '@typescript-eslint/no-extraneous-class': [
