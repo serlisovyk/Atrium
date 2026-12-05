@@ -45,6 +45,10 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   TanStack Query.
 - What a link should restore (the open task, a filter, the active view) belongs in the URL through
   the router (decision `tanstack-router`).
+- Who may open a route is decided by its `beforeLoad` through the `QueryClient` of the router context,
+  never by a component that watches the session (decision `route-guards-in-the-router`).
+- A route path comes from `ROUTES` and an API path from `API_ROUTES` of `@shared/config`, never from a
+  string literal.
 
 ## Components
 

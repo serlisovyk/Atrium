@@ -93,22 +93,22 @@ any error ends in the error filter.
 
 ## Web app (`apps/web`)
 
-| Folder / file                     | Holds                                                                         |
-| --------------------------------- | ----------------------------------------------------------------------------- |
-| `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css` (the font, the tokens)    |
-| `src/app/`                        | `App`, `Providers`, `router.ts`, `styles.css`, `routes/`, `types/`            |
-| `src/app/layout/`                 | `Shell`, `AuthLayout`, `Header`, `Sidebar` (popover below `48rem`)            |
-| `src/pages/`                      | the pages the routes render: overview, not found, login, register             |
-| `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`) |
-| `src/shared/api/`                 | `API` (axios), `BaseService`, `useAuthStore`, `401` refresh, `parseApiError`  |
-| `src/shared/forms/`               | form helpers: zod resolver options, server field errors, field error texts    |
-| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)                        |
-| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/` (language detection)          |
-| `src/shared/testing/`             | test helpers: rendering with providers or a router, a `fetch` stub            |
-| `vite.config.ts`                  | router plugin, React Compiler, the dev server and its proxy                   |
-| `vitest.config.ts`                | aliases for the tests, in jsdom; `vitest.setup.ts` is next to it              |
+| Folder / file                     | Holds                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css` (the font, the tokens)     |
+| `src/app/`                        | `App`, `providers/`, `router.ts`, `query-client.ts`, `routes/`, `types/`       |
+| `src/app/layout/`                 | `Shell`, `AuthLayout`, `Header`, `Sidebar` (popover below `48rem`)             |
+| `src/pages/`                      | the pages the routes render: overview, not found, login, register              |
+| `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`)  |
+| `src/shared/forms/`               | form helpers: zod resolver options, server field errors, field error texts     |
+| `src/shared/api/`                 | `API` (axios), `BaseService`, `useAuthStore`, `401` refresh, `parseApiError`   |
+| `src/shared/config/`              | `ROUTES` (page paths) and `API_ROUTES` (API paths)                             |
+| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)                         |
+| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/` (language detection)           |
+| `src/shared/testing/`             | test helpers: rendering, a `fetch` stub                                        |
+| `vite.config.ts`                  | router plugin, React Compiler, dev server and proxy; `vitest.config.ts`: tests |
 
-- Routes: `_shell` (`Shell`) holds `/` and the splat `$`; `_auth` (`AuthLayout`) holds `/login`, `/register`; `route-tree.gen.ts` is generated, committed.
+- Routes: `_shell` (needs a session) holds `/` and `$`; `_auth` (guests only) holds `/login`, `/register`; guards are `beforeLoad`; `route-tree.gen.ts` is committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`.
 
 ## Endpoints
