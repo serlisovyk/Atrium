@@ -10,7 +10,9 @@ import {
   type HttpException,
 } from '@nestjs/common'
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host'
+import { ZodValidationException } from 'nestjs-zod'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { z } from 'zod'
 import { AllExceptionsFilter } from './all-exceptions.filter'
 
 const logError = vi
@@ -47,6 +49,50 @@ describe('AllExceptionsFilter', () => {
       status,
     )
     expect(logError).not.toHaveBeenCalled()
+  })
+
+  test('answers a failed validation with the first message of every field', () => {
+    const result = z
+      .object({ email: z.email(), profile: z.object({ name: z.string().min(1) }) })
+      .safeParse({ email: 'nope', profile: { name: '' } })
+    const exception = new ZodValidationException(result.error)
+
+    expect(answerTo(exception)).toHaveBeenCalledWith(
+      {},
+      {
+        error: {
+          code: 'VALIDATION_FAILED',
+          message: exception.message,
+          details: {
+            email: 'Invalid email address',
+            'profile.name': 'Too small: expected string to have >=1 characters',
+          },
+        },
+      },
+      400,
+    )
+  })
+
+  test('leaves the details out when a validation failure names no field', () => {
+    const result = z.object({}).safeParse(undefined)
+    const exception = new ZodValidationException(result.error)
+
+    expect(answerTo(exception)).toHaveBeenCalledWith(
+      {},
+      { error: { code: 'VALIDATION_FAILED', message: exception.message } },
+      400,
+    )
+  })
+
+  test('passes on the details of an exception that carries them', () => {
+    const details = { email: 'Email is already taken' }
+    const exception = new ConflictException({ message: 'Email is taken', details })
+
+    expect(answerTo(exception)).toHaveBeenCalledWith(
+      {},
+      { error: { code: 'CONFLICT', message: 'Email is taken', details } },
+      409,
+    )
   })
 
   test('answers a client error without a code of its own with its status', () => {

@@ -1,4 +1,6 @@
 import { HttpException } from '@nestjs/common'
+import { ZodValidationException } from 'nestjs-zod'
+import { z } from 'zod'
 import { ERROR_CODE, type ErrorCode } from '@atrium/shared'
 import {
   MIN_CLIENT_ERROR_STATUS,
@@ -30,4 +32,33 @@ export function toErrorCode(status: number): ErrorCode | undefined {
   const fallbackCode = isClientError ? ERROR_CODE.BAD_REQUEST : undefined
 
   return STATUS_TO_ERROR_CODE[status] ?? fallbackCode
+}
+
+function toFieldMessages(zodError: unknown): Record<string, string> | undefined {
+  if (!(zodError instanceof z.ZodError)) return undefined
+
+  const messages: Record<string, string> = {}
+
+  for (const { path, message } of zodError.issues) {
+    const field = path.map(String).join('.')
+
+    if (field && !Object.hasOwn(messages, field)) messages[field] = message
+  }
+
+  const hasMessages = Object.keys(messages).length > 0
+
+  return hasMessages ? messages : undefined
+}
+
+export function toErrorDetails(exception: unknown): unknown {
+  if (exception instanceof ZodValidationException)
+    return toFieldMessages(exception.getZodError())
+
+  if (!(exception instanceof HttpException)) return undefined
+
+  const response = exception.getResponse()
+
+  if (typeof response === 'string') return undefined
+
+  return 'details' in response ? response.details : undefined
 }

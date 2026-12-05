@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common'
 import type { ErrorResponse } from '@atrium/shared'
 import { INTERNAL_ERROR_RESPONSE } from './errors.constants'
-import { toErrorCode, toHttpError } from './errors.utils'
+import { toErrorCode, toErrorDetails, toHttpError } from './errors.utils'
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -24,7 +24,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const code = httpError && toErrorCode(httpError.status)
 
     if (httpError && code) {
-      const body: ErrorResponse = { error: { code, message: httpError.message } }
+      const details = toErrorDetails(exception)
+
+      const body: ErrorResponse = {
+        error: { code, message: httpError.message, details },
+      }
 
       this.httpAdapter.reply(response, body, httpError.status)
 
