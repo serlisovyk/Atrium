@@ -62,6 +62,14 @@ export {
   type Invite,
   type InvitesResponse,
 } from './invites'
+export {
+  passwordResetLinkResponseSchema,
+  passwordResetStatusResponseSchema,
+  resetPasswordRequestSchema,
+  type PasswordResetLinkResponse,
+  type PasswordResetStatusResponse,
+  type ResetPasswordRequest,
+} from './password-reset'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export {
   DEFAULT_LANGUAGE,
