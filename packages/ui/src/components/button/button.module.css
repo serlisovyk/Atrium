@@ -13,41 +13,41 @@
   background-color: var(--color-surface-raised);
   box-shadow: var(--shadow-raised);
   cursor: pointer;
-}
 
-.button[data-variant='primary'] {
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
-  box-shadow: none;
-}
+  &[data-variant='primary'] {
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    box-shadow: none;
+  }
 
-.button[data-variant='ghost'] {
-  border-color: transparent;
-  background-color: transparent;
-  box-shadow: none;
-}
+  &[data-variant='ghost'] {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+  }
 
-.button:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-width);
-}
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-accent);
+    outline-offset: var(--focus-ring-width);
+  }
 
-.button:disabled {
-  cursor: not-allowed;
-  opacity: var(--opacity-disabled);
-}
+  &:disabled {
+    cursor: not-allowed;
+    opacity: var(--opacity-disabled);
+  }
 
-.button:hover:not(:disabled) {
-  background-color: var(--color-surface-sunken);
-}
+  &:hover:not(:disabled) {
+    background-color: var(--color-surface-sunken);
+  }
 
-.button[data-variant='primary']:hover:not(:disabled) {
-  background-color: var(--color-accent);
-  filter: brightness(1.1);
-}
+  &[data-variant='primary']:hover:not(:disabled) {
+    background-color: var(--color-accent);
+    filter: brightness(1.1);
+  }
 
-.button[aria-expanded='true']:not(:disabled) {
-  color: var(--color-accent-text);
-  background-color: var(--color-accent-soft);
+  &[aria-expanded='true']:not(:disabled) {
+    color: var(--color-accent-text);
+    background-color: var(--color-accent-soft);
+  }
 }

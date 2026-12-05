@@ -1,11 +1,5 @@
-import type { ReactNode } from 'react'
+import type { MenuItemRadioProps } from '@ui/types'
 import styles from '../menu.module.css'
-
-interface MenuItemRadioProps {
-  isChecked: boolean
-  onSelect: () => void
-  children: ReactNode
-}
 
 export function MenuItemRadio({
   isChecked,
@@ -21,7 +15,7 @@ export function MenuItemRadio({
       onClick={onSelect}
     >
       {children}
-      {isChecked ? (
+      {isChecked && (
         <svg
           className={styles.check}
           viewBox="0 0 24 24"
@@ -34,7 +28,7 @@ export function MenuItemRadio({
         >
           <path d="m5 12 5 5 9-10" />
         </svg>
-      ) : null}
+      )}
     </button>
   )
 }

@@ -1,7 +1,7 @@
 .menu {
   position: fixed;
   inset: auto;
-  min-width: 10rem;
+  min-width: var(--menu-min-width);
   margin: 0;
   padding: var(--space-2);
   border: var(--border-width) solid var(--color-border-subtle);
@@ -27,21 +27,21 @@
   color: inherit;
   background-color: transparent;
   cursor: pointer;
-}
 
-.item:hover {
-  background-color: var(--color-surface-sunken);
-}
+  &:hover {
+    background-color: var(--color-surface-sunken);
+  }
 
-.item:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: calc(var(--focus-ring-width) * -1);
-}
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-accent);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
 
-.item[aria-checked='true'] {
-  font-weight: var(--font-weight-medium);
-  color: var(--color-accent-text);
-  background-color: var(--color-accent-soft);
+  &[aria-checked='true'] {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-accent-text);
+    background-color: var(--color-accent-soft);
+  }
 }
 
 .check {

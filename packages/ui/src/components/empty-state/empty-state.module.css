@@ -12,8 +12,8 @@
 .icon {
   display: grid;
   place-items: center;
-  width: 4rem;
-  height: 4rem;
+  width: var(--icon-badge-size);
+  height: var(--icon-badge-size);
   border-radius: var(--radius-full);
   color: var(--color-accent-text);
   background-color: var(--color-accent-soft);
@@ -27,6 +27,6 @@
 }
 
 .description {
-  max-width: 40ch;
+  max-width: var(--text-width-narrow);
   color: var(--color-text-muted);
 }

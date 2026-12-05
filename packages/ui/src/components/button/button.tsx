@@ -1,12 +1,9 @@
-import type { ComponentPropsWithRef } from 'react'
+import type { ButtonProps } from '../../types'
 import styles from './button.module.css'
-
-interface ButtonProps extends ComponentPropsWithRef<'button'> {
-  variant?: 'primary' | 'secondary' | 'ghost'
-}
 
 export function Button(props: ButtonProps) {
   const { variant = 'secondary', type = 'button', className, ...rest } = props
+
   const classNames = [styles.button, className].filter(Boolean).join(' ')
 
   return (

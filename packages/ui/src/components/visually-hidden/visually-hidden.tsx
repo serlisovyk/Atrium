@@ -1,10 +1,6 @@
-import type { ReactNode } from 'react'
+import type { PropsWithChildren } from 'react'
 import styles from './visually-hidden.module.css'
 
-interface VisuallyHiddenProps {
-  children: ReactNode
-}
-
-export function VisuallyHidden({ children }: VisuallyHiddenProps) {
+export function VisuallyHidden({ children }: PropsWithChildren) {
   return <span className={styles.visuallyHidden}>{children}</span>
 }

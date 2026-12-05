@@ -1,10 +1,5 @@
-import type { ReactNode } from 'react'
+import type { MenuItemProps } from '@ui/types'
 import styles from '../menu.module.css'
-
-interface MenuItemProps {
-  onSelect: () => void
-  children: ReactNode
-}
 
 export function MenuItem({ onSelect, children }: MenuItemProps) {
   return (

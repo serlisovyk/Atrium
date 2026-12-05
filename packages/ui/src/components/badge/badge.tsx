@@ -1,10 +1,6 @@
-import type { ReactNode } from 'react'
+import type { PropsWithChildren } from 'react'
 import styles from './badge.module.css'
 
-interface BadgeProps {
-  children: ReactNode
-}
-
-export function Badge({ children }: BadgeProps) {
+export function Badge({ children }: PropsWithChildren) {
   return <span className={styles.badge}>{children}</span>
 }

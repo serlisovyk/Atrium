@@ -1,7 +1,9 @@
-const POPOVER_OPEN_ATTRIBUTE = 'data-popover-open'
-const DIALOG_OPEN_ATTRIBUTE = 'open'
-const POPOVER_STYLE_ID = 'atrium-popover-stub-style'
-const POPOVER_OPEN_STYLE = `[popover][${POPOVER_OPEN_ATTRIBUTE}] { display: block; }`
+import {
+  DIALOG_OPEN_ATTRIBUTE,
+  POPOVER_OPEN_ATTRIBUTE,
+  POPOVER_OPEN_STYLE,
+  POPOVER_STYLE_ID,
+} from './constants'
 
 class StubToggleEvent extends Event {
   readonly newState: string

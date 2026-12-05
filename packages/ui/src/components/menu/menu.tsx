@@ -1,13 +1,7 @@
-import type { ReactNode } from 'react'
+import type { MenuProps } from '../../types'
 import { Button } from '../button'
 import { useMenu } from './hooks'
 import styles from './menu.module.css'
-
-interface MenuProps {
-  label: string
-  trigger: ReactNode
-  children: ReactNode
-}
 
 export function Menu({ label, trigger, children }: MenuProps) {
   const {

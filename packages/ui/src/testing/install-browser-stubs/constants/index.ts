@@ -1,0 +1,6 @@
+export {
+  DIALOG_OPEN_ATTRIBUTE,
+  POPOVER_OPEN_ATTRIBUTE,
+  POPOVER_OPEN_STYLE,
+  POPOVER_STYLE_ID,
+} from './install-browser-stubs.constants'
