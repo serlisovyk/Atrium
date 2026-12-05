@@ -27,9 +27,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   (`type ButtonVariant = 'primary' | 'secondary' | 'ghost'`). The interface of a store's state
   (`ThemeState`) lives there too. Props that are only `children` use
   `PropsWithChildren` and need no interface.
-- **Module augmentation lives in a `.d.ts`** next to what it augments, never named
-  after a sibling `.ts` file, which TypeScript would take it for the output of: `register.d.ts`,
-  `i18next.d.ts`.
+- **Module augmentation lives in a `.d.ts`**, never named after a sibling `.ts` file, which TypeScript
+  would take it for the output of: `i18next.d.ts` next to its setup, `register.d.ts` in `app/types/`
+  (the router registration imports `router` from `app`, which `shared` must not do).
 - **Stored data is validated by zod.** A value read from `localStorage` passes a zod schema; an unknown
   value falls back to the default. `localStorage` is touched only through `storage` of
   `shared/utils/local-storage` (`read` with a zod schema, `write`, `remove`), never with a `try` /
