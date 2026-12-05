@@ -198,6 +198,13 @@ pnpm test
 
 Unit and e2e tests of every package, without a database.
 
+Coverage of the same tests, one package after another: a summary in the terminal and an HTML report in
+each package's `coverage/`:
+
+```bash
+pnpm test:coverage
+```
+
 Integration tests on the database of `DATABASE_URL`:
 
 ```bash

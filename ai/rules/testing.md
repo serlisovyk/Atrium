@@ -13,6 +13,8 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   commit, where it fails.
 - A red test may import a module that does not exist yet. The `no-unsafe-*` lint rules are off in
   `*.spec.ts` and `*.spec.tsx`, the only files where they are.
+- A test for code that already exists (a gap the coverage report shows) cannot fail first: it is its
+  own `test:` commit, proven by breaking the branch it covers and seeing it fail.
 - A bug starts with a test that reproduces it; the fix is done when that test passes.
 - A change of behavior updates the test that described it first, then the code.
 
@@ -77,6 +79,14 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - Query the page as a user does: `getByRole` with a name, then `getByLabelText`, then `getByText`;
   a test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
   timeout.
+
+## Coverage
+
+- `pnpm test:coverage` runs the suite of every package with v8 coverage of `src` (no specs, test
+  helpers, entry files or generated code); the API covers its `unit` project. A missed line or branch
+  is read in `coverage/index.html`.
+- No coverage threshold: a gap is a question of behavior, not of a number. The memo cache branches
+  React Compiler adds to components are not behavior and stay uncovered.
 
 ## Mocking
 

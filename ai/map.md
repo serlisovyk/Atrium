@@ -5,9 +5,9 @@ part does not exist yet: the task that builds it replaces the mark with what was
 
 ## Repo
 
-- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`; `test:e2e`, `lint`, `format`, `db:up`), devDeps.
+- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`, `test:coverage`; `test:e2e`, `lint`, `format`, `db:up`).
 - `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`).
-- `tsconfig.base.json` — the strict flags, `noEmit`, bundler resolution; packages extend it.
+- `tsconfig.base.json` — the strict flags, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase CSS Module classes) and Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook (lint-staged).
