@@ -6,11 +6,8 @@ import {
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
-import {
-  BEARER_TOKEN_PATTERN,
-  IS_PUBLIC_KEY,
-  UNAUTHORIZED_MESSAGE,
-} from './auth.constants'
+import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { BEARER_TOKEN_PATTERN, IS_PUBLIC_KEY } from './auth.constants'
 import { accessTokenPayloadSchema } from './auth.schema'
 import type { AuthRequest } from './auth.types'
 

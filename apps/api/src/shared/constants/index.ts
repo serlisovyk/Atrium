@@ -4,6 +4,7 @@ export {
   API_VERSION,
   OPENAPI_DOCUMENT_PATH,
   SWAGGER_DOCS_PATH,
+  UNAUTHORIZED_MESSAGE,
 } from './api.constants'
 export {
   DEFAULT_PORT,

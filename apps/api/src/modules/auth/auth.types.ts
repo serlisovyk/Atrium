@@ -12,8 +12,3 @@ export interface AuthRequest {
 export interface AuthResult extends AuthResponse {
   refreshToken: string
 }
-
-export interface RotatedSession {
-  userId: string
-  refreshToken: string
-}

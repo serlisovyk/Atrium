@@ -1,16 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { Prisma, PrismaService } from '@common/prisma'
-import { REFRESH_TOKEN_TTL_MS, UNAUTHORIZED_MESSAGE } from './auth.constants'
-import type { RotatedSession } from './auth.types'
+import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { REFRESH_TOKEN_TTL_MS } from './sessions.constants'
+import type { RotatedSession } from './sessions.types'
 import {
   generateRefreshToken,
   hashRefreshToken,
   isOutsideReuseWindow,
-} from './auth.utils'
+} from './sessions.utils'
 
 @Injectable()
-export class SessionService {
+export class SessionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   open(userId: string): Promise<string> {

@@ -8,14 +8,11 @@ import {
   type RegisterRequest,
   type User,
 } from '@atrium/shared'
+import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
-import {
-  DUMMY_PASSWORD,
-  INVALID_CREDENTIALS_MESSAGE,
-  UNAUTHORIZED_MESSAGE,
-} from './auth.constants'
+import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { DUMMY_PASSWORD, INVALID_CREDENTIALS_MESSAGE } from './auth.constants'
 import type { AuthResult, AuthUser } from './auth.types'
-import { SessionService } from './session.service'
 
 @Injectable()
 export class AuthService {
@@ -24,7 +21,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-    private readonly sessionService: SessionService,
+    private readonly sessionsService: SessionsService,
   ) {}
 
   async register({ email, name, password }: RegisterRequest): Promise<AuthResult> {
@@ -32,7 +29,9 @@ export class AuthService {
 
     const user = await this.usersService.create({ email, name, passwordHash })
 
-    return this.openSession(user)
+    const refreshToken = await this.sessionsService.open(user.id)
+
+    return this.buildResult(user, refreshToken)
   }
 
   async login({ email, password }: LoginRequest): Promise<AuthResult> {
@@ -51,27 +50,27 @@ export class AuthService {
 
     const { id, name } = storedUser
 
-    return this.openSession({ id, email, name })
+    const refreshToken = await this.sessionsService.open(id)
+
+    return this.buildResult({ id, email, name }, refreshToken)
   }
 
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
     if (!refreshToken) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    const session = await this.sessionService.rotate(refreshToken)
+    const session = await this.sessionsService.rotate(refreshToken)
 
     const user = await this.usersService.findPublicById(session.userId)
 
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    const accessToken = await this.jwtService.signAsync({ sub: user.id })
-
-    return { accessToken, refreshToken: session.refreshToken, user }
+    return this.buildResult(user, session.refreshToken)
   }
 
   async logout(refreshToken: string | undefined): Promise<void> {
     if (!refreshToken) return
 
-    await this.sessionService.close(refreshToken)
+    await this.sessionsService.close(refreshToken)
   }
 
   async me({ id }: AuthUser): Promise<MeResponse> {
@@ -82,11 +81,8 @@ export class AuthService {
     return { user }
   }
 
-  private async openSession(user: User): Promise<AuthResult> {
-    const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync({ sub: user.id }),
-      this.sessionService.open(user.id),
-    ])
+  private async buildResult(user: User, refreshToken: string): Promise<AuthResult> {
+    const accessToken = await this.jwtService.signAsync({ sub: user.id })
 
     return { accessToken, refreshToken, user }
   }

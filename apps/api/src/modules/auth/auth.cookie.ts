@@ -1,9 +1,6 @@
 import type { Request, Response } from 'express'
-import {
-  REFRESH_COOKIE_NAME,
-  REFRESH_COOKIE_PATH,
-  REFRESH_TOKEN_TTL_MS,
-} from './auth.constants'
+import { REFRESH_TOKEN_TTL_MS } from '@modules/sessions'
+import { REFRESH_COOKIE_NAME, REFRESH_COOKIE_PATH } from './auth.constants'
 import { refreshCookieSchema } from './auth.schema'
 
 function getRefreshCookieOptions(isSecure: boolean) {

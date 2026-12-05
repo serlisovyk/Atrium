@@ -7,3 +7,5 @@ export const API_VERSION = '1'
 export const SWAGGER_DOCS_PATH = 'docs'
 
 export const OPENAPI_DOCUMENT_PATH = 'openapi.json'
+
+export const UNAUTHORIZED_MESSAGE = 'Authentication is required'
