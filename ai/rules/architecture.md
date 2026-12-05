@@ -40,8 +40,8 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
   inside role folders.
 - **The API is flat** (decision `api-layout-after-swoosh`). In `apps/api` the files of a folder lie
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
-  `all-exceptions.filter.ts` with `all-exceptions.filter.test.ts` next to it. No role folders and no
-  unit folders; a subfolder only groups many files of one kind (`common/config/env/`).
+  `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of the API are not in
+  `src`: they live in `apps/api/tests/` (`ai/rules/testing.md`).
 - **Indexes.** A topic, a feature, a role folder, a unit folder, and a folder of `apps/api` that
   other code imports each have an `index.ts` (`index.tsx` when it re-exports only components) with named
   re-exports of what the folder offers. Code
@@ -74,7 +74,7 @@ Each part has one job:
 
 - `common/` or `shared/` is decided by DI: a NestJS module or the filter goes to `common/<name>/`
   with everything that belongs to it, DI-free or not: `common/config` keeps the env schemas,
-  `validateEnv` and `getEnv` beside its `ConfigModule`, `common/prisma` keeps `getPrismaConfig`.
+  `validateEnv` and `getEnv` beside its `ConfigModule`, `common/prisma` keeps `isUniqueConstraintError`.
   What several parts use without DI goes to `shared/`. `shared/` never imports `common/`, except
   `shared/setup`, which wires the app: `setupApp` registers the global filter.
 - A module of `common/` that wraps a library's module takes its name and imports the library's under
@@ -109,9 +109,10 @@ Each part has one job:
 
 - Env variables are validated at startup by `validateEnv` (`ConfigModule` of `common/config`); an
   invalid env stops the start with a message that names every offending variable, never its value.
-- The env is grouped by domain (`app`, `database`): one zod schema per domain in
-  `common/config/env/<domain>.env.ts`, and the variable's line in `groupEnvByDomain`. Code reads it
-  only through `getEnv(configService, 'database.DATABASE_URL')`, never through `process.env`; the one
+- The env is one flat zod schema in `common/config/env.schema.ts` that checks the real variable names,
+  so an error names what to set in `.env`; its `.transform` builds the camelCase object by domain
+  (`app`, `database`). A new variable is a key in the schema and a line in the transform. Code reads
+  it only through `getEnv(configService, 'database.url')`, never through `process.env`; the one
   exception is `apps/api/prisma.config.ts`, which the Prisma CLI loads outside the app.
 - `.env.sample` lists every key with a description as its value; `.env*` stays out of git.
 

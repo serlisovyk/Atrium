@@ -49,7 +49,7 @@ The layer rules are in `ai/rules/architecture.md`.
 
 ## Shared package (`packages/shared`)
 
-- `src/index.ts` — the only public entry: everything an app may use is exported here.
+- `src/index.ts` — the only public entry: exactly what an app imports is exported here.
 - `src/<topic>/<role>/` — a folder per topic, inside it a folder per role (`constants`, `schemas`,
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
@@ -76,14 +76,14 @@ The layer rules are in `ai/rules/architecture.md`.
 | ------------------------- | ------------------------------------------------------------------------------------- |
 | `src/main.ts`             | the entry: the app, `setupApp`, the port from `getEnv`                                |
 | `src/app.module.ts`       | the root module: the list of modules, `ConfigModule` first                            |
-| `src/common/config/`      | `ConfigModule`, `validateEnv`, the env schemas by domain (`env/`), `AppEnv`, `getEnv` |
+| `src/common/config/`      | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`                |
 | `src/common/errors/`      | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
 | `src/common/prisma/`      | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
 | `src/shared/`             | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
 | `src/modules/system/`     | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
 | `src/modules/auth/`       | `POST /api/v1/auth/register`: controller, service, DTOs, Swagger                      |
 | `prisma/`                 | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
-| `tests/`                  | e2e tests over the assembled app, integration tests on the database                   |
+| `tests/`                  | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
 | `.swcrc`, `nest-cli.json` | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
 | `vitest.config.mts`       | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
 
@@ -136,8 +136,8 @@ Declared in each app's `tsconfig.json` (`paths`); Vite and Vitest read them from
 ## Environment
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
-Keys by domain: `app.NODE_ENV` (default `development`), `app.PORT` (default `3000`),
-`database.DATABASE_URL`; the code reads them with `getEnv(configService, 'app.PORT')`.
+Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`; the code
+reads them in camelCase by domain: `getEnv(configService, 'app.port')`.
 `apps/web/.env.sample`: `API_PROXY_TARGET` (default `http://localhost:3000`).
 
 ## Not in this project

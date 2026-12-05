@@ -38,6 +38,7 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - **No comments in code**: TypeScript, TSX, CSS and the root configs. Names and small functions say
   what the code does; a durable "why" goes to a rule, `ai/map.md` or a decision record.
 - Early `return` instead of nested `if` / `else`; no nested ternaries.
+- A function that may return nothing uses a bare `return`, never `return undefined`.
 - **One-line guards:** an `if` whose body is a single `return`, `continue` or `break` is one line without
   braces: `if (storedLanguage) return storedLanguage`.
 - **One-line callbacks:** a callback that is one call is an arrow without braces
@@ -55,6 +56,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 
 - **Named conditions:** a long condition becomes named `const`s or early returns, one idea per line.
 - Booleans start with `is`, `has`, `can` or `should` (`isPinned`, `hasDeadline`).
+- **A regular expression is a named constant** (`POSTGRES_PROTOCOL_PATTERN`), never an inline literal;
+  an assertion in a test may keep one (`toThrow(/PORT/)`).
 - No magic numbers or strings: a value used in more than one place, or a limit, is a named constant
   (`ACCESS_TOKEN_TTL`, `PLANNER_STEP_MINUTES`). A number, a selector or an option object gets its
   constant in the unit's `constants/<name>.constants.ts` (`POPOVER_OFFSET`, `MENU_ITEM_SELECTOR`).
@@ -73,10 +76,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - Files and folders are kebab-case.
 - A file carries its role as a suffix: `task.service.ts`, `task.controller.ts`, `task.module.ts`,
   `task.schema.ts`, `task.query.ts`, `task.dto.ts`, `task.swagger.ts`, `all-exceptions.filter.ts`;
-  `prisma.config.ts` holds `getPrismaConfig` and `app.setup.ts` holds `setupApp`. The suffix is
-  singular (never `tasks.services.ts`), except the three roles that hold several things in one file:
-  `errors.constants.ts`, `env.types.ts` and `group-env-by-domain.utils.ts`, never `.constant.ts`,
-  `.type.ts` or `.util.ts`.
+  `app.setup.ts` holds `setupApp`. The suffix is singular (never `tasks.services.ts`), except the
+  three roles that hold several things in one file: `errors.constants.ts`, `env.types.ts` and
+  `env.utils.ts`, never `.constant.ts`, `.type.ts` or `.util.ts`.
 - A type has its own `<name>.types.ts` in the `types/` folder: it does not share a file with the schema
   or the constant it is inferred from.
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
@@ -85,9 +87,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   hook per file. The hooks of a unit live in its `hooks/<name>/` (`menu/hooks/use-menu/use-menu.ts`),
   its pure helpers in `utils/<name>/`; a helper several units share goes to the package's `src/utils/`
   (`packages/ui/src/utils/place-popover/`). A default value is a named constant (`DEFAULT_THEME`).
-- A test sits next to the file it covers and repeats its name: `task.service.test.ts`,
-  `task-card.test.tsx`. API tests over the assembled app are `<subject>.e2e.test.ts`, tests that need
-  the database `<subject>.integration.test.ts` (`ai/rules/testing.md`).
+- A test of `apps/web`, `packages/shared` or `packages/ui` sits next to the file it covers and repeats
+  its name: `task-card.test.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing.md`).
 - Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks
   `use<Name>`, constants `UPPER_SNAKE_CASE`, zod schemas camelCase with a `Schema` ending
   (`healthResponseSchema`) and their types without it (`HealthResponse`).
@@ -121,4 +122,7 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   is imported once per file; when every name is a type, the import is `import type { … }`. Nothing
   enforces it, so a review checks it.
 - A folder whose index re-exports only components uses `index.tsx`; every other folder keeps
-  `index.ts`. An index exports only what its users need.
+  `index.ts`.
+- **A barrel exports only what is imported from outside its folder, a package root only what another
+  workspace package imports.** An unused export is removed; a folder that nothing outside imports has
+  no index. A test counts as a user only when it imports through the barrel.

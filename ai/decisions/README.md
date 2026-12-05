@@ -59,6 +59,8 @@ with the record that replaced it.
 - [Decorator metadata and CommonJS output in the API](2026-12-04-nest-decorator-metadata.md)
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
 - [The health check queries the database](2026-12-04-health-checks-database.md)
+- [API tests live outside `src`, by kind](2026-12-05-api-tests-outside-src.md)
+- [Errors are translated by code, in the web app](2026-12-05-errors-translated-by-code.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md) (not implemented)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md) (not implemented)
 

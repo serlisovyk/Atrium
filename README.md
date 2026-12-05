@@ -48,7 +48,7 @@ apps/
   api/                  NestJS REST API
     src/
       common/
-        config/         ConfigModule, env schemas by domain, validateEnv, getEnv
+        config/         ConfigModule, the flat env schema, validateEnv, getEnv
         errors/         Global exception filter, error envelope
         prisma/         PrismaService, PrismaModule, generated client
       shared/
@@ -59,7 +59,7 @@ apps/
         system/         Welcome and health endpoints
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
-    tests/              e2e tests over the app, integration tests on the database
+    tests/              API tests: e2e over the app, integration on the database, unit
   web/                  Vite + React SPA
     src/
       app/              App, providers, router, file-based routes
