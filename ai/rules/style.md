@@ -47,8 +47,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   `switch` over a code or a union has one `case` per value and a `default`; inside a case, an
   `if (...) return X` guard, then `return Y`.
 - **One-line guards:** an `if` whose body is a single `return`, `continue` or `break` is one line without
-  braces: `if (storedLanguage) return storedLanguage`. An `if` whose body is an assignment or a call
-  gets braces, even when it is one line.
+  braces: `if (storedLanguage) return storedLanguage`; a `throw` too, when it fits. An `if` whose body
+  is an assignment or a call gets braces, even when it is one line, and so does every `if` whose body
+  would wrap onto the next line (ESLint `curly: multi-line`); a long condition is named first.
 - **One-line callbacks:** a callback that is one call is an arrow without braces
   (`onSelect={() => setLanguage(language)}`); a callback that only forwards is the function itself
   (`afterEach(cleanup)`).

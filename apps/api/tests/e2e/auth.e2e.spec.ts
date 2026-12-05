@@ -175,13 +175,14 @@ const fakeClient = {
   user: {
     create: vi.fn(
       ({ data }: { data: Omit<StoredUser, 'id' | 'language' | 'theme'> }) => {
-        if (storedUsers.has(data.email))
+        if (storedUsers.has(data.email)) {
           return Promise.reject(
             new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
               code: 'P2002',
               clientVersion: 'test',
             }),
           )
+        }
 
         const user = {
           id: crypto.randomUUID(),

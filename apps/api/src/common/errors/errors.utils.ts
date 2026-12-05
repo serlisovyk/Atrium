@@ -16,8 +16,9 @@ import {
 export function toHttpError(
   exception: unknown,
 ): { status: number; message: string } | undefined {
-  if (exception instanceof HttpException)
+  if (exception instanceof HttpException) {
     return { status: exception.getStatus(), message: exception.message }
+  }
 
   if (!(exception instanceof Error) || !('status' in exception)) return
 

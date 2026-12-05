@@ -122,13 +122,14 @@ const fakePrisma = {
 
       const holder = data.slug ? findWorkspaceBySlug(data.slug) : undefined
 
-      if (holder && holder.id !== where.id)
+      if (holder && holder.id !== where.id) {
         return Promise.reject(
           new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
             code: 'P2002',
             clientVersion: 'test',
           }),
         )
+      }
 
       if (!workspace) return Promise.reject(new Error('missing workspace'))
 

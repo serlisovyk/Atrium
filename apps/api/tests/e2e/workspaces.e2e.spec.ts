@@ -66,13 +66,14 @@ const fakePrisma = {
         ({ slug }) => slug === data.slug,
       )
 
-      if (isTaken)
+      if (isTaken) {
         return Promise.reject(
           new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
             code: 'P2002',
             clientVersion: 'test',
           }),
         )
+      }
 
       const workspace = {
         id: crypto.randomUUID(),
