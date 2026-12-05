@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -9,7 +10,14 @@ import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 
 export async function renderWithRouter(ui: ReactElement, path = '/') {
-  const rootRoute = createRootRoute({ component: () => ui })
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  const rootRoute = createRootRoute({
+    component: () => (
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    ),
+  })
   const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/' })
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute]),

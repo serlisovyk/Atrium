@@ -1,3 +1,4 @@
+export { PASSWORD_MIN_LENGTH } from './constants'
 export {
   authResponseSchema,
   loginRequestSchema,

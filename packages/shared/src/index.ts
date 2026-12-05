@@ -2,6 +2,7 @@ export {
   authResponseSchema,
   loginRequestSchema,
   meResponseSchema,
+  PASSWORD_MIN_LENGTH,
   registerRequestSchema,
   type AuthResponse,
   type LoginRequest,
