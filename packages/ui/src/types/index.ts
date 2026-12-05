@@ -1,4 +1,4 @@
-export type { ButtonProps, ButtonVariant } from './button.types'
+export type { ButtonProps } from './button.types'
 export type { EmptyStateProps } from './empty-state.types'
 export type { MenuProps } from './menu.types'
 export type { MenuItemProps } from './menu-item.types'

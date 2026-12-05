@@ -1,1 +1,1 @@
-export { POPOVER_OFFSET, POPOVER_OPTIONS } from './place-popover.constants'
+export { POPOVER_OPTIONS } from './place-popover.constants'
