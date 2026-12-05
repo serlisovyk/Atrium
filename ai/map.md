@@ -6,12 +6,12 @@ part does not exist yet: the task that builds it replaces the mark with what was
 ## Repo
 
 - `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`; `test:e2e`, `lint`, `format`, `db:up`), devDeps.
-- `pnpm-workspace.yaml` — the workspace, the `catalog` (one version of a shared dependency), `allowBuilds` (only `argon2`).
-- `tsconfig.base.json` — the strict TypeScript flags, `noEmit`, bundler resolution; packages extend it.
+- `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`).
+- `tsconfig.base.json` — the strict flags, `noEmit`, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase CSS Module classes) and Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook (lint-staged).
-- `README.md` — for people: features, stack, structure, env, scripts, endpoints.
+- `README.md` — for people: features, stack, env, scripts, endpoints.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
@@ -37,7 +37,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
   `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
   (`schemas/error-schema/`):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (roles, role matrix), `slugs` (format, `toSlug`).
+  - `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests; each app repeats it to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`.
@@ -54,27 +54,28 @@ part does not exist yet: the task that builds it replaces the mark with what was
 
 ## API (`apps/api`)
 
-| Folder / file                   | Holds                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
-| `src/main.ts`                   | the entry: the app, `setupApp`, the port from `getEnv`                                |
-| `src/app.module.ts`             | the root module: the list of modules, `ConfigModule` first                            |
-| `src/common/config/`            | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`                |
-| `src/common/errors/`            | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                     |
-| `src/common/jwt/`               | `JwtModule` of the access token: the secret from `getEnv`, `ACCESS_TOKEN_TTL`         |
-| `src/common/throttler/`         | `ThrottlerModule` (in-memory counters), the `RateLimit` decorator, `RateLimitDocs`    |
-| `src/common/prisma/`            | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                     |
-| `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/` (`API_PREFIX`, env defaults, ...) |
-| `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger            |
-| `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`             |
-| `src/modules/account/`          | `GET`, `PATCH /api/v1/account`, `POST` `password` and `logout-all`: the caller        |
-| `src/modules/admin/`            | `/admin/users`: `@ServerAdmin()` (the guard), list, ban, unban                        |
-| `src/modules/workspaces/`       | workspace routes, `@WorkspaceMember(...roles)` (the guard), `CurrentWorkspace`        |
-| `src/modules/members/`          | members of a workspace: list, change a role, remove, leave; the role matrix           |
-| `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller  |
-| `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                          |
-| `tests/`                        | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)      |
-| `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata                         |
-| `vitest.config.mts`             | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`   |
+| Folder / file                   | Holds                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `src/main.ts`                   | the entry: the app, `setupApp`, the port from `getEnv`                               |
+| `src/app.module.ts`             | the root module: the list of modules, `ConfigModule` first                           |
+| `src/common/config/`            | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`               |
+| `src/common/errors/`            | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`                    |
+| `src/common/jwt/`               | `JwtModule` of the access token: the secret from `getEnv`, `ACCESS_TOKEN_TTL`        |
+| `src/common/throttler/`         | `ThrottlerModule` (in-memory counters), the `RateLimit` decorator, `RateLimitDocs`   |
+| `src/common/prisma/`            | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`                    |
+| `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/`, `utils/` (token functions)      |
+| `src/modules/system/`           | `GET /api/v1` and `GET /api/v1/health`: controller, service, DTOs, Swagger           |
+| `src/modules/auth/`             | register, login, refresh, logout, `me`; the global `AuthGuard`, `@Public`            |
+| `src/modules/account/`          | `GET`, `PATCH /api/v1/account`, `POST` `password` and `logout-all`: the caller       |
+| `src/modules/admin/`            | `/admin/users`: `@ServerAdmin()` (the guard), list, ban, unban                       |
+| `src/modules/workspaces/`       | workspace routes, `@WorkspaceMember(...roles)` (the guard), `CurrentWorkspace`       |
+| `src/modules/members/`          | members of a workspace: list, change a role, remove, leave                           |
+| `src/modules/invites/`          | invite links of a workspace: create, list, revoke; only the token hash is stored     |
+| `src/modules/{users,sessions}/` | `UsersService` (the user queries), `SessionsService` (refresh tokens); no controller |
+| `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`                         |
+| `tests/`                        | all API tests: `e2e/` (assembled app), `integration/` (database), `unit/` (pure)     |
+| `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata                        |
+| `vitest.config.mts`             | the tests: SWC too, aliases from `tsconfig.json`, projects `unit` and `integration`  |
 
 - Scripts: `dev` (watch), `build`, `start`, `typecheck`, `test` (unit and e2e, no
   database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated).
@@ -119,6 +120,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`   |
 | `/workspaces/:slug/transfer`       | `POST` `200` `{ workspace }`, owner only; `400`, `403`, `404`      |
 | `/api/v1/workspaces/:slug/members` | `GET`; `PATCH`, `DELETE` `:userId`, `me`; `403`, `404`, `409`      |
+| `/api/v1/workspaces/:slug/invites` | `POST` `{ invite, token }`; `GET`; `DELETE` `:id`; `403`           |
 | `GET /docs`                        | Swagger UI; the OpenAPI document itself is at `/openapi.json`      |
 
 ## Path aliases

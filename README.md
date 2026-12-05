@@ -59,9 +59,11 @@ apps/
       shared/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
+        utils/          Random tokens and their SHA-256 hash
       modules/
         account/        Read and change the account, password change, log out everywhere
         auth/           Registration, login, refresh, logout, the auth guard
+        invites/        Invite links of a workspace: create, list, revoke
         sessions/       Refresh token sessions: open, rotate, close
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
@@ -297,6 +299,9 @@ GET  /api/v1/workspaces/:slug/members
 PATCH /api/v1/workspaces/:slug/members/:userId
 DELETE /api/v1/workspaces/:slug/members/:userId
 DELETE /api/v1/workspaces/:slug/members/me
+POST /api/v1/workspaces/:slug/invites
+GET  /api/v1/workspaces/:slug/invites
+DELETE /api/v1/workspaces/:slug/invites/:id
 ```
 
 `POST /api/v1/workspaces` takes `{ "name", "slug"? }` (the name trimmed to 1 to 100 characters, the slug 3 to 48 lowercase
@@ -318,6 +323,11 @@ removes the workspace with its memberships (the accounts stay), `400` with `deta
 and every former member gets `404` on it afterwards. `POST .../transfer` takes `{ "userId" }` of a current member and answers `200` with `{ "workspace" }`
 as the caller now sees it: that member becomes the `owner` and the caller an `admin`, in one transaction. A user who is not a member is `404`,
 the caller's own id is `400`, any role but `owner` is `403`.
+`POST .../invites` is for an `owner` or an `admin` and takes `{ "role", "expiresInDays"?, "maxUses"? }`: the role is `admin`, `member` or
+`guest` (an `admin` may give only the last two, else `403` `FORBIDDEN`), the days 1, 7 (the default) or 30, `maxUses` 1 (the default) or `null`
+for unlimited. It answers `201` with `{ "invite", "token" }`: the token is shown once and only its hash is stored, so the web app builds
+`/invite/<token>` from it. `GET` lists the active invites (not revoked, expired or used up), newest first, with the role, expiry, uses and creator;
+`DELETE .../invites/:id` revokes one (`204`). A member or a guest gets `403`, an invite of another workspace `404`.
 
 ### Admin
 
