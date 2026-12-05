@@ -14,7 +14,7 @@ describe('validateEnv', () => {
     expect(env).toEqual({
       app: { nodeEnv: 'test', port: 4100, isProduction: false },
       database: { url: DATABASE_URL },
-      auth: { jwtAccessSecret: JWT_ACCESS_SECRET },
+      auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmail: null },
     })
   })
 
@@ -77,6 +77,28 @@ describe('validateEnv', () => {
 
     expect(() => validateEnv(withSecret(31))).toThrow(/JWT_ACCESS_SECRET/)
     expect(validateEnv(withSecret(32)).auth.jwtAccessSecret).toHaveLength(32)
+  })
+
+  test('has no server admin without ADMIN_EMAIL', () => {
+    expect(validateEnv(REQUIRED).auth.adminEmail).toBeNull()
+  })
+
+  test.each(['', '   '])('has no server admin for ADMIN_EMAIL "%s"', (value) => {
+    const env = validateEnv({ ...REQUIRED, ADMIN_EMAIL: value })
+
+    expect(env.auth.adminEmail).toBeNull()
+  })
+
+  test('trims and lowercases ADMIN_EMAIL', () => {
+    const env = validateEnv({ ...REQUIRED, ADMIN_EMAIL: '  Admin@Example.COM ' })
+
+    expect(env.auth.adminEmail).toBe('admin@example.com')
+  })
+
+  test('rejects an ADMIN_EMAIL that is not an email', () => {
+    expect(() => validateEnv({ ...REQUIRED, ADMIN_EMAIL: 'admin' })).toThrow(
+      /ADMIN_EMAIL/,
+    )
   })
 
   test('keeps the value of a variable out of the message', () => {

@@ -14,6 +14,12 @@ export const envSchema = z
     PORT: z.coerce.number().int().min(MIN_PORT).max(MAX_PORT).default(DEFAULT_PORT),
     DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL_PATTERN }),
     JWT_ACCESS_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
+    ADMIN_EMAIL: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.union([z.literal(''), z.email()]))
+      .default(''),
   })
   .transform((env) => ({
     app: {
@@ -22,5 +28,8 @@ export const envSchema = z
       isProduction: env.NODE_ENV === NODE_ENV.PRODUCTION,
     },
     database: { url: env.DATABASE_URL },
-    auth: { jwtAccessSecret: env.JWT_ACCESS_SECRET },
+    auth: {
+      jwtAccessSecret: env.JWT_ACCESS_SECRET,
+      adminEmail: env.ADMIN_EMAIL || null,
+    },
   }))

@@ -6,8 +6,13 @@ import {
   Prisma,
   PrismaService,
 } from '@common/prisma'
-import { EMAIL_TAKEN_MESSAGE, PUBLIC_USER_SELECT } from './users.constants'
-import type { NewUser, UserChanges } from './users.types'
+import {
+  ADMIN_USER_SELECT,
+  EMAIL_TAKEN_MESSAGE,
+  PUBLIC_USER_SELECT,
+} from './users.constants'
+import type { AdminUserRow, NewUser, UserChanges } from './users.types'
+import { toSearchFilter } from './users.utils'
 
 @Injectable()
 export class UsersService {
@@ -61,6 +66,27 @@ export class UsersService {
 
       throw error
     }
+  }
+
+  async findPage(
+    searchTerm: string | undefined,
+    page: number,
+    pageSize: number,
+  ): Promise<{ rows: AdminUserRow[]; total: number }> {
+    const where = toSearchFilter(searchTerm)
+
+    const [rows, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        select: ADMIN_USER_SELECT,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.user.count({ where }),
+    ])
+
+    return { rows, total }
   }
 
   async setLastWorkspace(id: string, workspaceId: string): Promise<void> {

@@ -1,5 +1,14 @@
 export const EMAIL_TAKEN_MESSAGE = 'Email is already taken'
 
+export const ADMIN_USER_SELECT = {
+  id: true,
+  email: true,
+  name: true,
+  createdAt: true,
+  bannedAt: true,
+  banReason: true,
+} as const
+
 export const PUBLIC_USER_SELECT = {
   id: true,
   email: true,
@@ -7,3 +16,5 @@ export const PUBLIC_USER_SELECT = {
   language: true,
   theme: true,
 } as const
+
+export const LIKE_WILDCARD_PATTERN = /[\\%_]/g
