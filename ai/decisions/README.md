@@ -62,6 +62,7 @@ with the record that replaced it.
 - [API tests live outside `src`, by kind](2026-12-05-api-tests-outside-src.md)
 - [Errors are translated by code, in the web app](2026-12-05-errors-translated-by-code.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md) (not implemented)
+- [The design of the auth tokens](2026-12-05-auth-tokens.md)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md) (not implemented)
 
 ### Web app

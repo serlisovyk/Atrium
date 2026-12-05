@@ -17,3 +17,5 @@ of the feature you change.
   the `User` model.
 - [Login and access token](2026-12-05-login-access-token.md): `POST /api/v1/auth/login`, the access token,
   the global guard and `GET /api/v1/auth/me`.
+- [Refresh sessions](2026-12-05-refresh-sessions.md): the refresh token cookie, `POST /api/v1/auth/refresh`
+  and `logout`, rotation and reuse detection.
