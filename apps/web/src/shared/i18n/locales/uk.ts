@@ -61,6 +61,7 @@ export const uk = {
       INVALID: 'Некоректне значення',
       EMAIL_TAKEN: 'Ця пошта вже зареєстрована',
       SLUG_TAKEN: 'Ця адреса вже зайнята',
+      WRONG_PASSWORD: 'Поточний пароль невірний',
     },
   },
   notFound: {

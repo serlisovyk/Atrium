@@ -1,10 +1,12 @@
 export {
   authResponseSchema,
+  changePasswordRequestSchema,
   loginRequestSchema,
   meResponseSchema,
   PASSWORD_MIN_LENGTH,
   registerRequestSchema,
   type AuthResponse,
+  type ChangePasswordRequest,
   type LoginRequest,
   type MeResponse,
   type RegisterRequest,
