@@ -9,6 +9,7 @@ const externalPackages = [
   'react/jsx-runtime',
   'react/compiler-runtime',
 ]
+
 const isExternal = (id: string) =>
   externalPackages.some((name) => id === name || id.startsWith(`${name}/`))
 

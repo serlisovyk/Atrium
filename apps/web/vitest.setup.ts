@@ -3,7 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 import { installBrowserStubs } from '@atrium/ui/testing'
 import { i18n } from '@shared/i18n'
-import { stubMatchMedia } from './stub-match-media'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
 
 installBrowserStubs()
 
@@ -14,6 +14,4 @@ beforeEach(async () => {
   await i18n.changeLanguage('uk')
 })
 
-afterEach(() => {
-  cleanup()
-})
+afterEach(cleanup)
