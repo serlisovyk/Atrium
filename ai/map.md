@@ -10,7 +10,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 - `tsconfig.base.json` — the strict flags, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase CSS Module classes) and Prettier.
-- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook (lint-staged).
+- `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook.
 - `README.md` — for people: features, stack, env, scripts, endpoints.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
@@ -90,7 +90,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css` (the font, the tokens)     |
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                          |
 | `src/app/layout/`                 | `BaseLayout`, `PlainLayout`, `AuthLayout`, `Header`, `Sidebar`, `hooks/`       |
-| `src/pages/`                      | the pages: overview, members, create screen, not found, auth, account          |
+| `src/pages/`                      | the pages: overview, members, settings, create, not found, auth, account       |
 | `src/features/<name>/`            | a feature: an index, role folders, a unit folder each                          |
 | `src/shared/forms/`               | `Form`: a schema and a field array; its hook, field kinds, errors, button      |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `useAuthStore`, `401` refresh, `parseApiError`   |
@@ -101,7 +101,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `vite.config.ts`                  | router plugin, React Compiler, dev server and proxy; `vitest.config.ts`: tests |
 | `e2e/`                            | Playwright: the config (starts the API and the web app), the scenarios         |
 
-- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`; `route-tree.gen.ts` is committed.
+- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`, `settings`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`; `route-tree.gen.ts` is committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 
 ## Endpoints
