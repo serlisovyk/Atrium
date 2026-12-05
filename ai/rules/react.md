@@ -25,14 +25,22 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 
 ## Forms
 
-- A form uses React Hook Form with `zodResolver(schema, ZOD_RESOLVER_OPTIONS)` of `shared/forms` and the
-  schema of `@atrium/shared`, so a field error message is a field error code, never text. A field shows
-  `useTranslateFieldError()(message)`.
-- The failed submit goes through `parseApiError` (`shared/api`): the field codes of `details` are set
-  on the form with `applyFieldErrors` (`shared/forms`); any other error is a form-level `role="alert"`
-  chosen by the error `code`, a missing code being the general error.
-- The submit button is disabled with a `Spinner` while the mutation is pending and the submit handler
-  returns early when it is, so a second submit sends nothing.
+- A form is one `<Form>` of `shared/forms`: a zod schema of `@atrium/shared`, `defaultValues`, a
+  `fields` array, `submitLabel`, `onSubmit` (usually `mutateAsync`) and `onSuccess` for what follows. There is
+  no hook per form, and a form never calls `useForm` itself.
+- The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`: `name`
+  is a key of the schema, `type` is `text`, `email` or `password`, the texts are i18n keys (`<feature>.fields.<name>`;
+  `<feature>.<form>.submit` for the button). `Form` translates them, so a typo is a type error.
+- A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
+  feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
+  knows no form library, schema or i18n, and `FormField` binds it to the form.
+- The field error message is a field error code, never text; `Form` shows it translated. A failed
+  submit goes through `parseApiError` (`shared/api`): the field codes of `details` land on the fields
+  named in `fields`, any other error is a form-level `role="alert"` chosen by the error `code` (`errors.form.*`).
+- The submit button is disabled with a `Spinner` while the submit runs and a second submit sends
+  nothing; `onSuccess` runs only after `onSubmit` resolved.
+- The hook inside `shared/forms` imports no DOM API, axios or `@atrium/ui`, so the folder can move into
+  a package; the axios part is passed in (`parseError`).
 
 ## UI state
 

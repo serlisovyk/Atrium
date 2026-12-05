@@ -97,7 +97,7 @@ any error ends in the error filter.
 | `src/app/layout/`                 | `BaseLayout`, `AuthLayout`, `Header`, `Sidebar`, shared `constants/`, `hooks/` |
 | `src/pages/`                      | the pages the routes render: overview, not found, login, register              |
 | `src/features/<name>/`            | a feature: an index, role folders, a unit folder each (`preferences`, `auth`)  |
-| `src/shared/forms/`               | form helpers: zod resolver options, server field errors, field error texts     |
+| `src/shared/forms/`               | `Form`: a schema and a field array; its hook, field kinds, errors, button      |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `useAuthStore`, `401` refresh, `parseApiError`   |
 | `src/shared/config/`              | `ROUTES` (page paths) and `API_ROUTES` (API paths)                             |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)                         |
