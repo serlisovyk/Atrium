@@ -71,6 +71,7 @@ with the record that replaced it.
 - [A Vite + React SPA, no server rendering](2026-12-04-vite-react-spa-over-nextjs.md)
 - [Own components and CSS Modules](2026-12-04-own-components-and-css-modules.md)
 - [TanStack Query owns server state](2026-12-04-tanstack-query-for-server-state.md)
+- [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md) (not implemented)
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)

@@ -24,3 +24,5 @@ only the plan of the feature you change.
   reuse detection, `POST /api/v1/auth/refresh` and `logout`.
 - [Auth rate limits](2026-12-05-auth-rate-limit.md): MY-408, `@nestjs/throttler` on registration, login
   and refresh, `TOO_MANY_REQUESTS`.
+- [Web session](2026-12-05-web-session.md): MY-410, the axios instance and `BaseService`, the refresh on
+  `401` and the session query.

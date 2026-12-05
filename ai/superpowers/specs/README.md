@@ -21,3 +21,5 @@ of the feature you change.
   and `logout`, rotation and reuse detection.
 - [Auth rate limits](2026-12-05-auth-rate-limit.md): the per-address limits of registration, login and
   refresh and the `429` answer.
+- [Web session](2026-12-05-web-session.md): the in-memory access token, the session query, the refresh
+  on `401` and the Web Lock between tabs.
