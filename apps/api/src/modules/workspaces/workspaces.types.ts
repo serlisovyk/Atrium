@@ -1,13 +1,15 @@
+import type { WorkspaceRole } from '@atrium/shared'
+import type { Prisma } from '@common/prisma'
 import type { AuthRequest } from '@modules/auth'
-import type { Workspace } from '@atrium/shared'
+import type { WORKSPACE_SELECT } from './workspaces.constants'
 
-export interface WorkspaceRow extends Pick<Workspace, 'id' | 'name' | 'slug'> {
-  createdAt: Date
-}
+export type WorkspaceRow = Prisma.WorkspaceGetPayload<{
+  select: typeof WORKSPACE_SELECT
+}>
 
 export interface WorkspaceContext {
   workspace: WorkspaceRow
-  role: Workspace['role']
+  role: WorkspaceRole
 }
 
 export interface WorkspaceRequest extends AuthRequest {

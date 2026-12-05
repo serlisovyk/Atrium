@@ -4,6 +4,7 @@ import {
   toSlug,
   truncateSlug,
   type Workspace,
+  type WorkspaceRole,
 } from '@atrium/shared'
 import {
   DEFAULT_SLUG,
@@ -30,7 +31,7 @@ export function toSlugCandidate(baseSlug: string, attempt: number): string {
 
 export function toWorkspace(
   { createdAt, ...workspace }: WorkspaceRow,
-  role: Workspace['role'],
+  role: WorkspaceRole,
 ): Workspace {
   return { ...workspace, role, createdAt: createdAt.toISOString() }
 }

@@ -6,7 +6,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
-import { workspaceParamsSchema, type Workspace } from '@atrium/shared'
+import { workspaceParamsSchema, type WorkspaceRole } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { getCurrentUser } from '@modules/auth'
 import {
@@ -40,7 +40,7 @@ export class WorkspaceMemberGuard implements CanActivate {
 
     if (!membership) throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE)
 
-    const allowedRoles = this.reflector.getAllAndOverride<Workspace['role'][]>(
+    const allowedRoles = this.reflector.getAllAndOverride<WorkspaceRole[]>(
       WORKSPACE_ROLES_KEY,
       [context.getHandler(), context.getClass()],
     )

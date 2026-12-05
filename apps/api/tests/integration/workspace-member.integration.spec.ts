@@ -4,7 +4,11 @@ import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { authResponseSchema, WORKSPACE_ROLE, type Workspace } from '@atrium/shared'
+import {
+  authResponseSchema,
+  WORKSPACE_ROLE,
+  type WorkspaceRole,
+} from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
 import { setupApp } from '@shared/setup'
@@ -57,7 +61,7 @@ async function createWorkspace({ token }: Session, name: string) {
   return { id: response.body.workspace.id as string, slug }
 }
 
-function join(session: Session, workspaceId: string, role: Workspace['role']) {
+function join(session: Session, workspaceId: string, role: WorkspaceRole) {
   return prisma.membership.create({
     data: {
       userId: session.id,
