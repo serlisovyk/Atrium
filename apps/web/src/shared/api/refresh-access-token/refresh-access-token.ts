@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { authResponseSchema, type AuthResponse } from '@atrium/shared'
 import { API_ROUTES } from '@shared/config'
-import { useAuthStore } from '../auth-store'
+import { useAuthStore } from '@shared/session'
 import { API_CONFIG } from '../constants'
 
 const refreshClient = axios.create(API_CONFIG)

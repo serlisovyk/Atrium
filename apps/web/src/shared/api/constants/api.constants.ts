@@ -7,5 +7,3 @@ export const API_CONFIG: CreateAxiosDefaults = {
 }
 
 export const BEARER_PREFIX = 'Bearer'
-
-export const SESSION_QUERY_KEY = ['session'] as const

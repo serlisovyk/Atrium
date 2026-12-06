@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UpdateAccountRequest } from '@atrium/shared'
-import { SESSION_QUERY_KEY } from '@shared/api'
+import { SESSION_QUERY_KEY } from '@shared/session'
 import { accountQueryOptions } from '../../account-query'
 import { accountService } from '../../account-service'
 

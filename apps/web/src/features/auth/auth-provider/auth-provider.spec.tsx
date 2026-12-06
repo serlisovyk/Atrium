@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { useAuthStore } from '@shared/api'
+import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'

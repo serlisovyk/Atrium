@@ -5,7 +5,7 @@ import {
   type AxiosInstance,
   type InternalAxiosRequestConfig,
 } from 'axios'
-import { useAuthStore } from '../auth-store'
+import { useAuthStore } from '@shared/session'
 import { BEARER_PREFIX } from '../constants'
 import { refreshAccessToken } from '../refresh-access-token'
 

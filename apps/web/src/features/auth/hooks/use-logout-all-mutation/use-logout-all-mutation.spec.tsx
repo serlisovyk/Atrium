@@ -1,6 +1,6 @@
 import { act, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { useAuthStore } from '@shared/api'
+import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'

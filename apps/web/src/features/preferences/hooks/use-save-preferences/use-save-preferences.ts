@@ -1,6 +1,6 @@
 import type { UpdateAccountRequest } from '@atrium/shared'
 import { useUpdateAccountMutation } from '@features/account'
-import { useAccessToken } from '@shared/api'
+import { useAccessToken } from '@shared/session'
 
 export function useSavePreferences() {
   const accessToken = useAccessToken()

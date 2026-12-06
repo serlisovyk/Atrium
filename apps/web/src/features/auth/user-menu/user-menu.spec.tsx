@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { useAuthStore } from '@shared/api'
+import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { renderWithRouter } from '@shared/testing/render-with-router'

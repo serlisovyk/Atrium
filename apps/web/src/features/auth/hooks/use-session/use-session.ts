@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useAccessToken } from '@shared/api'
+import { useAccessToken } from '@shared/session'
 import { sessionQueryOptions } from '../../auth-query'
 
 export function useSession() {

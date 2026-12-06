@@ -1,5 +1,5 @@
 import { matchQuery, type Query, type QueryClient } from '@tanstack/react-query'
-import { useAuthStore } from '@shared/api'
+import { useAuthStore } from '@shared/session'
 import { sessionQueryOptions } from '../../auth-query'
 
 function isUserQuery(query: Query) {

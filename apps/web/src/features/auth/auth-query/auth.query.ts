@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { applyAccountPreferences } from '@features/preferences'
-import { SESSION_QUERY_KEY } from '@shared/api'
+import { SESSION_QUERY_KEY } from '@shared/session'
 import { authService } from '../auth-service'
 
 async function fetchSession() {
