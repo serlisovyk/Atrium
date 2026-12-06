@@ -13,6 +13,7 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import { AuditEventsResponseDto } from '@modules/audit'
 import { WorkspaceResponseDto, WorkspacesResponseDto } from './workspaces.dto'
 
 export function WorkspacesTagDocs() {
@@ -202,6 +203,38 @@ export function WorkspacesUpdateDocs() {
     ApiConflictResponse({
       description:
         'The slug belongs to another workspace; `details` is `{ slug: SLUG_TAKEN }`.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function WorkspacesAuditDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiOperation({
+      summary: 'List the audit log of a workspace',
+      description:
+        'Only an owner or an admin. The events of this workspace (created, renamed, slug changed, ownership transferred, invites made, revoked and used, roles changed, members removed or left), newest first, paged by `page` and `pageSize`. An event names its actor and its target and holds its details; it never holds a password, a token or a link. The events of a deleted workspace are kept and not listed.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description:
+        'A page of events with the account of each actor and target (null if it no longer exists or the event has none) and the total.',
+      type: AuditEventsResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'A query parameter fails its rule; `details` maps it to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description:
+        'There is no such workspace, the caller is not a member of it, or the caller is a member who is not an owner or an admin: the same answer for all three.',
       type: ErrorResponseDto,
     }),
   )

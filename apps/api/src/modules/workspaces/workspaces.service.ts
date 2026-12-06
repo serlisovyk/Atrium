@@ -8,14 +8,18 @@ import {
 import {
   FIELD_ERROR_CODE,
   WORKSPACE_ROLE,
+  type AuditEventsQuery,
+  type AuditEventsResponse,
   type CreateWorkspaceRequest,
   type DeleteWorkspaceRequest,
   type TransferWorkspaceRequest,
   type UpdateWorkspaceRequest,
   type Workspace,
+  type WorkspaceRole,
   type WorkspacesResponse,
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/users'
 import {
   FIRST_SLUG_ATTEMPT,
@@ -23,8 +27,10 @@ import {
   MEMBER_NOT_FOUND_MESSAGE,
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   SLUG_TAKEN_MESSAGE,
+  WORKSPACE_EDITOR_ROLES,
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
+  WORKSPACE_NOT_FOUND_MESSAGE,
   WORKSPACE_SELECT,
 } from './workspaces.constants'
 import type { WorkspaceContext } from './workspaces.types'
@@ -35,6 +41,7 @@ export class WorkspacesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
+    private readonly auditService: AuditService,
   ) {}
 
   async create(
@@ -80,6 +87,19 @@ export class WorkspacesService {
     await this.usersService.setLastWorkspace(userId, workspace.id)
 
     return toWorkspace(workspace, role)
+  }
+
+  listAudit(
+    { workspace, role }: WorkspaceContext,
+    query: AuditEventsQuery,
+  ): Promise<AuditEventsResponse> {
+    const readerRoles: readonly WorkspaceRole[] = WORKSPACE_EDITOR_ROLES
+
+    if (!readerRoles.includes(role)) {
+      throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE)
+    }
+
+    return this.auditService.listWorkspaceEvents(workspace.id, query)
   }
 
   async update(

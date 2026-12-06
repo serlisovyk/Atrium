@@ -10,12 +10,9 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import { AuditEventsResponseDto } from '@modules/audit'
 import { PasswordResetLinkResponseDto } from '@modules/password-reset'
-import {
-  AdminUserResponseDto,
-  AdminUsersResponseDto,
-  AuditEventsResponseDto,
-} from './admin.dto'
+import { AdminUserResponseDto, AdminUsersResponseDto } from './admin.dto'
 
 const NOT_ADMIN_DESCRIPTION =
   'The caller is not the server admin, or no admin is configured: the same answer for both. For a ban, an unban or a reset link it is also the answer for an unknown account.'

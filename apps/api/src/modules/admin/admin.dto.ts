@@ -4,18 +4,10 @@ import {
   adminUserResponseSchema,
   adminUsersQuerySchema,
   adminUsersResponseSchema,
-  auditEventsQuerySchema,
-  auditEventsResponseSchema,
   banUserRequestSchema,
 } from '@atrium/shared'
 
 export class AdminUsersQueryDto extends createZodDto(adminUsersQuerySchema) {}
-
-export class AuditEventsQueryDto extends createZodDto(auditEventsQuerySchema) {}
-
-export class AuditEventsResponseDto extends createZodDto(
-  auditEventsResponseSchema,
-) {}
 
 export class AdminUserParamsDto extends createZodDto(adminUserParamsSchema) {}
 
