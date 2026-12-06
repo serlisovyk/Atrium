@@ -1,0 +1,28 @@
+.circle {
+  --audit-icon-color: var(--color-text-muted);
+  --audit-icon-background: var(--color-surface-sunken);
+
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-full);
+  color: var(--audit-icon-color);
+  background-color: var(--audit-icon-background);
+
+  &[data-category='danger'] {
+    --audit-icon-color: var(--color-danger);
+    --audit-icon-background: var(--color-danger-soft);
+  }
+
+  &[data-category='settings'] {
+    --audit-icon-color: var(--color-accent-text);
+    --audit-icon-background: var(--color-accent-soft);
+  }
+
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}

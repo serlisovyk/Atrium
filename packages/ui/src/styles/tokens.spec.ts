@@ -77,6 +77,15 @@ describe('tokens.css', () => {
       expect(ratio).toBeGreaterThanOrEqual(4.5)
     })
 
+    test('danger text is readable on the soft danger tint', () => {
+      const ratio = contrast(
+        readToken('danger', scheme),
+        readToken('danger-soft', scheme),
+      )
+
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    })
+
     test('text on the accent fill is readable', () => {
       const ratio = contrast(
         readToken('on-accent', scheme),
