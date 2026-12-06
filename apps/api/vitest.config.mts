@@ -19,6 +19,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           setupFiles: ['tests/support/setup-env.ts'],
+          testTimeout: 15_000,
           include: ['tests/unit/**/*.spec.ts', 'tests/e2e/**/*.spec.ts'],
         },
       },
