@@ -1,9 +1,14 @@
 import { useMatch } from '@tanstack/react-router'
+import { useOpenedWorkspaceQuery } from '@features/workspaces'
 
 export function useOpenWorkspace() {
-  return useMatch({
+  const slug = useMatch({
     from: '/_shell/workspaces/$slug',
     shouldThrow: false,
-    select: ({ loaderData }) => loaderData?.workspace,
+    select: ({ params }) => params.slug,
   })
+
+  const { workspace } = useOpenedWorkspaceQuery(slug)
+
+  return workspace
 }

@@ -1,4 +1,9 @@
-import { queryOptions, useMutation, useQuery } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
 import type {
   CreateWorkspaceRequest,
   DeleteWorkspaceRequest,
@@ -16,6 +21,7 @@ export function workspaceQueryOptions(slug: string) {
   return queryOptions({
     queryKey: API_QUERY_KEYS.workspace(slug),
     queryFn: () => workspacesService.open(slug),
+    refetchOnMount: false,
   })
 }
 
@@ -23,6 +29,22 @@ export function useWorkspacesQuery() {
   const { data, isPending } = useQuery(workspacesQueryOptions)
 
   return { workspaces: data?.workspaces ?? [], isPending }
+}
+
+export function useWorkspaceQuery(slug: string) {
+  const { data } = useSuspenseQuery(workspaceQueryOptions(slug))
+
+  return { workspace: data.workspace }
+}
+
+export function useOpenedWorkspaceQuery(slug: string | undefined) {
+  const { data } = useQuery({
+    ...workspaceQueryOptions(slug ?? ''),
+    enabled: slug !== undefined,
+    staleTime: Infinity,
+  })
+
+  return { workspace: data?.workspace }
 }
 
 export function useCreateWorkspaceMutation() {

@@ -5,6 +5,7 @@ import {
   WORKSPACE_ROLE,
   type Member,
   type Workspace,
+  type WorkspaceRole,
 } from '@atrium/shared'
 import { errorResponse } from '@shared/testing/error-response'
 import { MEMBERS } from '@features/members/testing'
@@ -38,6 +39,16 @@ export function stubWorkspaceSettingsApi(
     workspaces = workspaces.map((candidate) =>
       candidate.slug === slug ? workspace : candidate,
     )
+  }
+
+  const setRole = (slug: string, role: WorkspaceRole) => {
+    const workspace = findWorkspace(slug)
+
+    if (workspace) replaceWorkspace(slug, { ...workspace, role })
+  }
+
+  const removeWorkspace = (slug: string) => {
+    workspaces = workspaces.filter((candidate) => candidate.slug !== slug)
   }
 
   const fetchMock = stubFetchHandler(async (request) => {
@@ -111,5 +122,5 @@ export function stubWorkspaceSettingsApi(
     return Response.json({ workspace })
   })
 
-  return { fetchMock }
+  return { fetchMock, setRole, removeWorkspace }
 }
