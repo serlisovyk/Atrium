@@ -121,3 +121,5 @@ only the plan of the feature you change.
   workspace log, the account log and the user list.
 - [Workspace address](2026-12-06-workspaces-path.md): MY-470, the web address of a workspace is
   `/workspaces/<slug>`, the old `/w/<slug>` paths redirect.
+- [Orange palette](2026-12-06-orange-palette.md): MY-467, black, white and orange tokens in `packages/ui`, a
+  focus ring token and the style of text links.
