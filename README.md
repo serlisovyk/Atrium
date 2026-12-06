@@ -17,7 +17,7 @@ skeletons and CI; the modules are planned.
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links and reads an audit log of account events
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links and reads an audit log of account events; the admin page `/admin/users` does the first three
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links; _planned:_ accepting them
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
@@ -78,6 +78,7 @@ apps/
       pages/            Overview, members, settings, create-workspace, not-found, login, registration, password reset, invalid-link and account pages
       features/
         account/        Profile form and the account service
+        admin/          The server admin's users page: search, paging, ban, unban, reset link
         auth/           Session: service, queries, provider
         invites/        Invite dialog with a copyable link, the list of active invites and revoke
         members/        Member list, role menu, removal and leaving, with their confirmation
