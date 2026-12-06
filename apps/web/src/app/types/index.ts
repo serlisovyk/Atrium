@@ -7,3 +7,4 @@ export type {
   SidebarSoonItemProps,
 } from './sidebar-item.types'
 export type { SidebarProps } from './sidebar.types'
+export type { SidebarState } from './sidebar-state.types'

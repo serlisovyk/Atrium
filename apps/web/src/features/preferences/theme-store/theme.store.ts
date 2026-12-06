@@ -1,17 +1,10 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
-import { storage } from '@shared/utils/local-storage'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { safeStorage } from '@shared/utils/local-storage'
 import { applyTheme } from '../apply-theme'
 import { DEFAULT_THEME, THEME_STORAGE_KEY } from '../constants'
-import { storedTextSchema } from '../schemas'
 import type { ThemeState } from '../types'
 import { mergeStoredTheme } from './utils'
-
-const safeStorage: StateStorage = {
-  getItem: (key) => storage.read(key, storedTextSchema),
-  setItem: (key, value) => storage.write(key, value),
-  removeItem: (key) => storage.remove(key),
-}
 
 export const useThemeStore = create<ThemeState>()(
   persist(
