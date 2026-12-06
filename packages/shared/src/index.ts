@@ -18,6 +18,15 @@ export {
   type BanUserRequest,
 } from './admin'
 export {
+  AUDIT_EVENT_TYPE,
+  auditEventsQuerySchema,
+  auditEventsResponseSchema,
+  type AuditEvent,
+  type AuditEventsQuery,
+  type AuditEventsResponse,
+  type AuditEventType,
+} from './audit'
+export {
   accountResponseSchema,
   updateAccountRequestSchema,
   type AccountResponse,
