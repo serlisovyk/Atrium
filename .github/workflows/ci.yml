@@ -50,6 +50,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://atrium:atrium@localhost:5432/atrium
+      WEB_URL: http://localhost:5173
       JWT_ACCESS_SECRET: ci-access-secret-of-at-least-32-characters
     steps:
       - uses: actions/checkout@v7

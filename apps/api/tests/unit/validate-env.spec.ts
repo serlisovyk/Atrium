@@ -5,14 +5,21 @@ const DATABASE_URL = 'postgresql://u:p@localhost:5432/atrium'
 
 const JWT_ACCESS_SECRET = 'test-access-secret-of-at-least-32-chars'
 
-const REQUIRED = { DATABASE_URL, JWT_ACCESS_SECRET }
+const WEB_URL = 'http://localhost:5173'
+
+const REQUIRED = { DATABASE_URL, WEB_URL, JWT_ACCESS_SECRET }
 
 describe('validateEnv', () => {
   test('builds the camelCase object grouped by domain', () => {
     const env = validateEnv({ NODE_ENV: 'test', PORT: '4100', ...REQUIRED })
 
     expect(env).toEqual({
-      app: { nodeEnv: 'test', port: 4100, isProduction: false },
+      app: {
+        nodeEnv: 'test',
+        port: 4100,
+        isProduction: false,
+        webUrl: WEB_URL,
+      },
       database: { url: DATABASE_URL },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmail: null },
     })
@@ -25,6 +32,7 @@ describe('validateEnv', () => {
       nodeEnv: 'development',
       port: 3000,
       isProduction: false,
+      webUrl: WEB_URL,
     })
   })
 
@@ -42,7 +50,7 @@ describe('validateEnv', () => {
 
   test('names every invalid variable by its own name', () => {
     expect(() => validateEnv({ NODE_ENV: 'test', PORT: 'abc' })).toThrow(
-      /PORT[\s\S]*DATABASE_URL[\s\S]*JWT_ACCESS_SECRET/,
+      /PORT[\s\S]*DATABASE_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET/,
     )
   })
 
@@ -72,11 +80,26 @@ describe('validateEnv', () => {
   test('rejects a JWT_ACCESS_SECRET of 31 characters and accepts 32', () => {
     const withSecret = (length: number) => ({
       DATABASE_URL,
+      WEB_URL,
       JWT_ACCESS_SECRET: 's'.repeat(length),
     })
 
     expect(() => validateEnv(withSecret(31))).toThrow(/JWT_ACCESS_SECRET/)
     expect(validateEnv(withSecret(32)).auth.jwtAccessSecret).toHaveLength(32)
+  })
+
+  test('requires WEB_URL', () => {
+    expect(() => validateEnv({ DATABASE_URL, JWT_ACCESS_SECRET })).toThrow(/WEB_URL/)
+  })
+
+  test('reads WEB_URL without a trailing slash', () => {
+    const env = validateEnv({ ...REQUIRED, WEB_URL: 'https://atrium.example.com/' })
+
+    expect(env.app.webUrl).toBe('https://atrium.example.com')
+  })
+
+  test('rejects a WEB_URL that is not a URL', () => {
+    expect(() => validateEnv({ ...REQUIRED, WEB_URL: 'atrium' })).toThrow(/WEB_URL/)
   })
 
   test('has no server admin without ADMIN_EMAIL', () => {

@@ -24,8 +24,11 @@ import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { isServerAdminEmail } from '@shared/utils'
 import {
+  ADMIN_ACCOUNT_MISSING_MESSAGE,
+  ADMIN_EMAIL_NOT_SET_MESSAGE,
   CANNOT_BAN_SELF_MESSAGE,
   CANNOT_RESET_ADMIN_LINK_MESSAGE,
+  CONSOLE_AUDIT_DETAILS,
   USER_NOT_FOUND_MESSAGE,
 } from './admin.constants'
 import { toAdminUser } from './admin.utils'
@@ -120,6 +123,24 @@ export class AdminService {
     const link = await this.passwordResetService.createLink(adminId, id)
 
     if (!link) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
+
+    return link
+  }
+
+  async createConsoleResetLink(): Promise<PasswordResetLinkResponse> {
+    if (!this.adminEmail) throw new Error(ADMIN_EMAIL_NOT_SET_MESSAGE)
+
+    const admin = await this.usersService.findByEmail(this.adminEmail)
+
+    if (!admin) throw new Error(ADMIN_ACCOUNT_MISSING_MESSAGE)
+
+    const link = await this.passwordResetService.createLink(
+      admin.id,
+      admin.id,
+      CONSOLE_AUDIT_DETAILS,
+    )
+
+    if (!link) throw new Error(ADMIN_ACCOUNT_MISSING_MESSAGE)
 
     return link
   }

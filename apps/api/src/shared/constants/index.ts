@@ -13,6 +13,7 @@ export {
   MIN_PORT,
   NODE_ENV,
   POSTGRES_PROTOCOL_PATTERN,
+  TRAILING_SLASHES_PATTERN,
 } from './env.constants'
 export {
   MS_PER_DAY,

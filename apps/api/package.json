@@ -8,6 +8,7 @@
     "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
     "build": "nest build",
     "start": "node --env-file-if-exists=.env dist/main.js",
+    "admin:reset-link": "node --env-file-if-exists=.env dist/scripts/admin-reset-link.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:coverage": "vitest run --project unit --coverage",

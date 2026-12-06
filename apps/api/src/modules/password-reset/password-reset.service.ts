@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 import { hash } from 'argon2'
 import {
   AUDIT_EVENT_TYPE,
+  type AuditDetails,
   type PasswordResetLinkResponse,
   type PasswordResetStatusResponse,
 } from '@atrium/shared'
@@ -31,6 +32,7 @@ export class PasswordResetService {
   async createLink(
     adminId: string,
     userId: string,
+    details?: AuditDetails,
   ): Promise<PasswordResetLinkResponse | null> {
     const token = generateToken()
 
@@ -60,6 +62,7 @@ export class PasswordResetService {
           type: AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
           actorId: adminId,
           targetId: userId,
+          details,
         },
         transaction,
       )
