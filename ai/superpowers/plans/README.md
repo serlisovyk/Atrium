@@ -125,3 +125,5 @@ only the plan of the feature you change.
   focus ring token and the style of text links.
 - [Stale workspace](2026-12-06-stale-workspace.md): MY-471, the open workspace follows the server on focus, a lost
   workspace leads to `/` with a toast, a lowered role leaves the settings.
+- [Admin account guard](2026-12-06-admin-account-guard.md): MY-477, no reset link for the server admin, a
+  console reset script and a login limit per email.

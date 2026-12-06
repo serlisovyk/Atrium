@@ -78,3 +78,5 @@ of the feature you change.
   redirects.
 - [Stale workspace](2026-12-06-stale-workspace.md): MY-471, the workspace refreshes on focus, a lost workspace
   leads to `/` with a toast, a lowered role leaves the settings.
+- [Admin account guard](2026-12-06-admin-account-guard.md): MY-477, the 403 on the admin's link, the console
+  reset and the per-email login limit.
