@@ -7,6 +7,7 @@
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css`                     |
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                   |
 | `src/app/layout/`                 | `components/` (`BaseLayout`, `Header`, ...), `hooks/`, `sidebar-store/` |
+| `src/app/shortcuts/`              | the shortcut list (`constants/`), the key handler, the `?` dialog       |
 | `src/pages/`                      | the pages the routes render, `types/` their props                       |
 | `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)              |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils          |
@@ -15,7 +16,7 @@
 | `src/shared/toast/`               | `useToastStore` (one message) and its hooks, shown by `ToastHost`       |
 | `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                            |
 | `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`                    |
-| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod), `safeStorage`   |
+| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (zod), `safeStorage`, `isMacPlatform`  |
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                         |
 | `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                         |
 | `public/`, `index.html`           | favicons, manifest, `og-image.png`, `robots.txt`; the meta tags         |
