@@ -1,6 +1,7 @@
 export { Avatar } from './avatar'
 export { Badge } from './badge'
 export { Button } from './button'
+export { ConfirmDialog } from './confirm-dialog'
 export { Dialog } from './dialog'
 export { EmptyState } from './empty-state'
 export { Menu, MenuItem, MenuItemRadio } from './menu'
