@@ -1,6 +1,4 @@
 export { applyTheme } from './apply-theme'
-export { LanguageMenu } from './language-menu'
-export { PreferencesSection } from './preferences-section'
-export { ThemeMenu } from './theme-menu'
+export { LanguageMenu, PreferencesSection, ThemeMenu } from './components'
 export { useThemeStore } from './theme-store'
 export { applyAccountPreferences } from './utils'

@@ -1,2 +1,1 @@
-export { InviteButton } from './invite-button'
-export { InviteSection } from './invite-section'
+export { InviteButton, InviteSection } from './components'

@@ -1,9 +1,11 @@
 export { MANAGER_ROLES } from './constants'
-export { CreateWorkspaceForm } from './create-workspace-form'
-export { DeleteWorkspaceSection } from './delete-workspace-section'
+export {
+  CreateWorkspaceForm,
+  DeleteWorkspaceSection,
+  WorkspaceDetailsSection,
+  WorkspaceSummary,
+  WorkspaceSwitcher,
+} from './components'
 export { useWorkspace } from './hooks'
 export { loadWorkspace, redirectToWorkspace, requireWorkspaceManager } from './utils'
 export { workspacesQueryOptions } from './workspaces-query'
-export { WorkspaceDetailsSection } from './workspace-details-section'
-export { WorkspaceSummary } from './workspace-summary'
-export { WorkspaceSwitcher } from './workspace-switcher'

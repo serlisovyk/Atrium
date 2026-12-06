@@ -1,0 +1,55 @@
+import { Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Badge, Button, ICON_STROKE_WIDTH } from '@atrium/ui'
+import { MemberConfirmDialog } from '@features/members'
+import type { InviteItemProps } from '../../types'
+import { formatInviteDate } from '../../utils'
+import styles from './invite-item.module.css'
+
+export function InviteItem({ invite, onRevoke }: InviteItemProps) {
+  const { t, i18n } = useTranslation()
+
+  const [isRevokeOpen, setIsRevokeOpen] = useState(false)
+
+  const { id, role, expiresAt, maxUses, usedCount, createdBy } = invite
+
+  const roleLabel = t(`roles.${role}`)
+  const date = formatInviteDate(expiresAt, i18n.language)
+
+  return (
+    <li className={styles.item}>
+      <Badge>{roleLabel}</Badge>
+      <div className={styles.details}>
+        <p>{t('invites.item.expires', { date })}</p>
+        <p className={styles.meta}>
+          {maxUses === null
+            ? t('invites.item.usesUnlimited', { count: usedCount })
+            : t('invites.item.uses', { count: usedCount, max: maxUses })}
+        </p>
+        <p className={styles.meta}>
+          {t('invites.item.author', { name: createdBy.name })}
+        </p>
+      </div>
+      <Button
+        variant="ghost"
+        aria-label={t('invites.revoke.label', { role: roleLabel })}
+        onClick={() => setIsRevokeOpen(true)}
+      >
+        <Trash2
+          className={styles.icon}
+          strokeWidth={ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
+      </Button>
+      <MemberConfirmDialog
+        title={t('invites.revoke.title')}
+        description={t('invites.revoke.description')}
+        confirmLabel={t('invites.revoke.confirm')}
+        isOpen={isRevokeOpen}
+        onConfirm={() => onRevoke(id)}
+        onClose={() => setIsRevokeOpen(false)}
+      />
+    </li>
+  )
+}

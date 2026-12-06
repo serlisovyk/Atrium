@@ -1,8 +1,10 @@
-export { AuthCard } from './auth-card'
-export { AuthProvider } from './auth-provider'
-export { LoginForm } from './login-form'
-export { RegisterForm } from './register-form'
-export { SessionsSection } from './sessions-section'
-export { UserMenu } from './user-menu'
+export {
+  AuthCard,
+  AuthProvider,
+  LoginForm,
+  RegisterForm,
+  SessionsSection,
+  UserMenu,
+} from './components'
 export { loginSearchSchema } from './schemas'
 export { openSession, redirectGuest, requireSession } from './utils'
