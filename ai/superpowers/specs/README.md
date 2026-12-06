@@ -60,3 +60,5 @@ of the feature you change.
   transferring and deleting do.
 - [Reset page](2026-12-06-web-reset-page.md): the states of `/reset/<token>`, the form and its errors, the message
   on the login screen, the shared invalid-link page.
+- [Invite page](2026-12-06-web-invite-page.md): the states of `/invite/<token>`, joining as a guest and signed in,
+  what the answers do, an already joined member, the way back after signing in.

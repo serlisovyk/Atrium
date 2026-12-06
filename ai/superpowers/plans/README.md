@@ -93,3 +93,5 @@ only the plan of the feature you change.
   `shared/testing` to `features/<name>/testing/`.
 - [Dialog initial focus](2026-12-06-ui-dialog-focus.md): MY-455, `Dialog` focuses the first control of its body,
   `ConfirmDialog` focuses "Cancel".
+- [Invite page](2026-12-06-web-invite-page.md): MY-425, the page `/invite/<token>`: join signed in or by registering,
+  the way back through `redirect`, a member of a spent link goes straight in, the shared invalid-link page.
