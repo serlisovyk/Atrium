@@ -18,6 +18,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
+          setupFiles: ['tests/support/setup-env.ts'],
           include: ['tests/unit/**/*.spec.ts', 'tests/e2e/**/*.spec.ts'],
         },
       },
@@ -25,6 +26,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'integration',
+          setupFiles: ['tests/support/setup-integration-env.ts'],
           include: ['tests/integration/**/*.spec.ts'],
         },
       },

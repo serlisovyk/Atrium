@@ -1,26 +1,24 @@
 import type { INestApplication } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
-import { JwtService } from '@nestjs/jwt'
-import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
+import type { JwtService } from '@nestjs/jwt'
 import { verify } from 'argon2'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
 } from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
-import { setupApp } from '@shared/setup'
 import { hashToken } from '@shared/utils'
-
-vi.hoisted(() => {
-  vi.stubEnv('DATABASE_URL', 'postgresql://stub:stub@localhost:5432/stub')
-  vi.stubEnv('JWT_ACCESS_SECRET', 'test-access-secret-of-at-least-32-chars')
-})
+import {
+  db,
+  fakePrisma,
+  resetFakePrisma,
+  type StoredResetLink,
+} from '../support/fake-prisma'
+import { RETRY_AFTER_PATTERN, SESSION_ID } from '../support/requests'
+import { addUser } from '../support/seed'
+import { createTestApp, throttlerStorage } from '../support/test-app'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -30,13 +28,9 @@ const ADA_ID = '0b9a2a52-6a6f-4a5e-9f4f-8f2b1c7f3e22'
 
 const UNKNOWN_ID = '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'
 
-const SESSION_ID = '0195d6c0-0000-7000-8000-000000000002'
-
 const NEW_PASSWORD = 'battery staple correct'
 
 const RESET_LIMIT = 10
-
-const RETRY_AFTER_PATTERN = /^\d+$/
 
 const ONE_HOUR_MS = 60 * 60 * 1000
 
@@ -48,152 +42,21 @@ function resetPath(token: string) {
   return `/api/v1/password-reset/${token}`
 }
 
-interface StoredUser {
-  id: string
-  email: string
-  passwordHash: string
-  bannedAt: Date | null
-}
-
-interface StoredLink {
-  userId: string
-  tokenHash: string
-  expiresAt: Date
-  usedAt: Date | null
-}
-
-interface LinkWhere {
-  tokenHash?: string
-  userId?: string
-  usedAt: null
-  expiresAt?: { gt: Date }
-}
-
-const storedUsers = new Map<string, StoredUser>()
-
-const storedLinks = new Map<string, StoredLink>()
-
-function matches(link: StoredLink, where: LinkWhere) {
-  return (
-    (where.tokenHash === undefined || link.tokenHash === where.tokenHash) &&
-    (where.userId === undefined || link.userId === where.userId) &&
-    link.usedAt === null &&
-    (where.expiresAt === undefined || link.expiresAt > where.expiresAt.gt)
-  )
-}
-
-const fakeClient = {
-  user: {
-    findUnique: vi.fn(({ where }: { where: { id: string } }) =>
-      Promise.resolve(storedUsers.get(where.id) ?? null),
-    ),
-    update: vi.fn(
-      ({
-        where,
-        data,
-      }: {
-        where: { id: string }
-        data: { passwordHash: string }
-      }) => {
-        const user = storedUsers.get(where.id)
-
-        if (user) user.passwordHash = data.passwordHash
-
-        return Promise.resolve(user)
-      },
-    ),
-  },
-  passwordResetLink: {
-    create: vi.fn(
-      ({
-        data,
-      }: {
-        data: { userId: string; tokenHash: string; expiresAt: Date }
-      }) => {
-        storedLinks.set(data.tokenHash, { ...data, usedAt: null })
-
-        return Promise.resolve({ expiresAt: data.expiresAt })
-      },
-    ),
-    deleteMany: vi.fn(({ where }: { where: LinkWhere }) => {
-      let count = 0
-
-      for (const [key, link] of storedLinks) {
-        if (!matches(link, where)) continue
-
-        storedLinks.delete(key)
-        count += 1
-      }
-
-      return Promise.resolve({ count })
-    }),
-    findFirst: vi.fn(({ where }: { where: LinkWhere }) => {
-      const link = [...storedLinks.values()].find((item) => matches(item, where))
-
-      return Promise.resolve(link ? { ...link, id: link.tokenHash } : null)
-    }),
-    updateMany: vi.fn(
-      ({ where, data }: { where: LinkWhere; data: { usedAt: Date } }) => {
-        const link = [...storedLinks.values()].find((item) => matches(item, where))
-
-        if (link) link.usedAt = data.usedAt
-
-        return Promise.resolve({ count: link ? 1 : 0 })
-      },
-    ),
-  },
-  refreshToken: {
-    deleteMany: vi.fn((_arguments: { where: { userId: string } }) =>
-      Promise.resolve({ count: 2 }),
-    ),
-  },
-}
-
-const fakePrisma = {
-  ...fakeClient,
-  $transaction: vi.fn(<T>(run: (client: typeof fakeClient) => Promise<T>) =>
-    run(fakeClient),
-  ),
-}
-
-const throttlerStorage = new ThrottlerStorageService()
-
 let app: INestApplication
 let jwtService: JwtService
 let server: App
 
 async function createApp(adminEmail: string | null) {
-  const baseModule = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(PrismaService)
-    .useValue(fakePrisma)
-    .compile()
+  const testApp = await createTestApp({ config: { 'auth.adminEmail': adminEmail } })
 
-  const baseConfig = baseModule.get(ConfigService)
+  jwtService = testApp.jwtService
+  server = testApp.server
 
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(PrismaService)
-    .useValue(fakePrisma)
-    .overrideProvider(ThrottlerStorage)
-    .useValue(throttlerStorage)
-    .overrideProvider(ConfigService)
-    .useValue({
-      get: (key: string) => {
-        if (key === 'auth.adminEmail') return adminEmail
+  return testApp.app
+}
 
-        return baseConfig.get(key)
-      },
-    })
-    .compile()
-
-  const nestApp = moduleRef.createNestApplication()
-  nestApp.useLogger(false)
-  setupApp(nestApp)
-  await nestApp.init()
-
-  jwtService = nestApp.get(JwtService, { strict: false })
-  server = nestApp.getHttpServer()
-
-  return nestApp
+function userOf(id: string) {
+  return db.users.find((user) => user.id === id)
 }
 
 async function makeLink(userId: string | null, id = ADA_ID) {
@@ -220,12 +83,11 @@ function resetWith(token: string, body: object = { password: NEW_PASSWORD }) {
   return request(server).post(resetPath(token)).send(body)
 }
 
-function storeLink(token: string, changes: Partial<StoredLink> = {}) {
-  const tokenHash = hashToken(token)
-
-  storedLinks.set(tokenHash, {
+function storeLink(token: string, changes: Partial<StoredResetLink> = {}) {
+  db.passwordResetLinks.push({
+    id: crypto.randomUUID(),
     userId: ADA_ID,
-    tokenHash,
+    tokenHash: hashToken(token),
     expiresAt: new Date(Date.now() + ONE_HOUR_MS),
     usedAt: null,
     ...changes,
@@ -233,28 +95,10 @@ function storeLink(token: string, changes: Partial<StoredLink> = {}) {
 }
 
 beforeEach(async () => {
-  storedUsers.clear()
-  storedLinks.clear()
-  storedUsers.set(ADMIN_ID, {
-    id: ADMIN_ID,
-    email: ADMIN_EMAIL,
-    passwordHash: 'admin-hash',
-    bannedAt: null,
-  })
-  storedUsers.set(ADA_ID, {
-    id: ADA_ID,
-    email: 'ada@example.com',
-    passwordHash: 'old-hash',
-    bannedAt: null,
-  })
+  resetFakePrisma()
+  addUser('Admin', { id: ADMIN_ID, passwordHash: 'admin-hash' })
+  addUser('Ada', { id: ADA_ID, passwordHash: 'old-hash' })
   throttlerStorage.onApplicationShutdown()
-
-  for (const model of [fakeClient.passwordResetLink, fakeClient.user]) {
-    for (const mock of Object.values(model)) mock.mockClear()
-  }
-
-  fakeClient.refreshToken.deleteMany.mockClear()
-  fakePrisma.$transaction.mockClear()
 
   app = await createApp(ADMIN_EMAIL)
 })
@@ -277,7 +121,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
   test('stores the hash of the token and the token nowhere', async () => {
     const token = await makeToken()
 
-    expect(fakeClient.passwordResetLink.create).toHaveBeenCalledWith({
+    expect(fakePrisma.passwordResetLink.create).toHaveBeenCalledWith({
       data: {
         userId: ADA_ID,
         tokenHash: hashToken(token),
@@ -285,7 +129,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
       },
       select: { expiresAt: true },
     })
-    expect(JSON.stringify([...storedLinks.values()])).not.toContain(token)
+    expect(JSON.stringify(db.passwordResetLinks)).not.toContain(token)
   })
 
   test('gives a different token every time and drops the older unused links of the account', async () => {
@@ -293,7 +137,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     const second = await makeToken()
 
     expect(second).not.toBe(first)
-    expect(fakeClient.passwordResetLink.deleteMany).toHaveBeenCalledWith({
+    expect(fakePrisma.passwordResetLink.deleteMany).toHaveBeenCalledWith({
       where: { userId: ADA_ID, usedAt: null },
     })
     expect((await checkLink(first)).status).toBe(404)
@@ -315,14 +159,14 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
   })
 
   test('gives a banned account a link and does not lift the ban', async () => {
-    const ada = storedUsers.get(ADA_ID)
+    const ada = userOf(ADA_ID)
 
     if (ada) ada.bannedAt = new Date()
 
     const response = await makeLink(ADMIN_ID)
 
     expect(response.status).toBe(201)
-    expect(storedUsers.get(ADA_ID)?.bannedAt).not.toBeNull()
+    expect(userOf(ADA_ID)?.bannedAt).not.toBeNull()
   })
 
   test('gives the admin a link for their own account', async () => {
@@ -336,7 +180,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
 
     expect(response.status).toBe(404)
     expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
-    expect(fakeClient.passwordResetLink.create).not.toHaveBeenCalled()
+    expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 
   test('answers 400 for an id that is not an id', async () => {
@@ -344,14 +188,14 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
 
     expect(response.status).toBe(400)
     expect(response.body.error.code).toBe('VALIDATION_FAILED')
-    expect(fakeClient.passwordResetLink.create).not.toHaveBeenCalled()
+    expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 
   test('answers 404 to an account that is not the admin and stores no link', async () => {
     const response = await makeLink(ADA_ID, ADA_ID)
 
     expect(response.status).toBe(404)
-    expect(fakeClient.passwordResetLink.create).not.toHaveBeenCalled()
+    expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 
   test('answers 404 to everyone when no admin is configured', async () => {
@@ -361,14 +205,14 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     const response = await makeLink(ADMIN_ID)
 
     expect(response.status).toBe(404)
-    expect(fakeClient.passwordResetLink.create).not.toHaveBeenCalled()
+    expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 
   test('answers 401 without a token', async () => {
     const response = await makeLink(null)
 
     expect(response.status).toBe(401)
-    expect(fakeClient.passwordResetLink.create).not.toHaveBeenCalled()
+    expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 })
 
@@ -391,7 +235,7 @@ describe('GET /api/v1/password-reset/:token', () => {
     await checkLink(token)
     await checkLink(token)
 
-    expect(fakeClient.passwordResetLink.updateMany).not.toHaveBeenCalled()
+    expect(fakePrisma.passwordResetLink.updateMany).not.toHaveBeenCalled()
     expect((await checkLink(token)).status).toBe(200)
   })
 
@@ -437,7 +281,7 @@ describe('POST /api/v1/password-reset/:token', () => {
 
     const response = await resetWith(token)
 
-    const { passwordHash } = storedUsers.get(ADA_ID) ?? { passwordHash: '' }
+    const { passwordHash } = userOf(ADA_ID) ?? { passwordHash: '' }
 
     expect(response.status).toBe(204)
     expect(response.text).toBe('')
@@ -452,7 +296,7 @@ describe('POST /api/v1/password-reset/:token', () => {
     await resetWith(token)
 
     expect(fakePrisma.$transaction).toHaveBeenCalledTimes(1)
-    expect(fakeClient.passwordResetLink.updateMany).toHaveBeenCalledWith({
+    expect(fakePrisma.passwordResetLink.updateMany).toHaveBeenCalledWith({
       where: {
         tokenHash: hashToken(token),
         usedAt: null,
@@ -460,7 +304,7 @@ describe('POST /api/v1/password-reset/:token', () => {
       },
       data: { usedAt: expect.any(Date) },
     })
-    expect(fakeClient.refreshToken.deleteMany).toHaveBeenCalledWith({
+    expect(fakePrisma.refreshToken.deleteMany).toHaveBeenCalledWith({
       where: { userId: ADA_ID },
     })
   })
@@ -468,16 +312,16 @@ describe('POST /api/v1/password-reset/:token', () => {
   test('answers a second use like an unknown link and changes nothing', async () => {
     const token = await makeToken()
     await resetWith(token)
-    fakeClient.user.update.mockClear()
-    fakeClient.refreshToken.deleteMany.mockClear()
+    fakePrisma.user.update.mockClear()
+    fakePrisma.refreshToken.deleteMany.mockClear()
 
     const second = await resetWith(token, { password: 'another password' })
     const unknown = await resetWith('unknown-token')
 
     expect(second.status).toBe(404)
     expect(second.body).toEqual(unknown.body)
-    expect(fakeClient.user.update).not.toHaveBeenCalled()
-    expect(fakeClient.refreshToken.deleteMany).not.toHaveBeenCalled()
+    expect(fakePrisma.user.update).not.toHaveBeenCalled()
+    expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
   })
 
   test('answers an expired link like an unknown one and changes nothing', async () => {
@@ -488,8 +332,8 @@ describe('POST /api/v1/password-reset/:token', () => {
 
     expect(expired.status).toBe(404)
     expect(expired.body).toEqual(unknown.body)
-    expect(storedUsers.get(ADA_ID)?.passwordHash).toBe('old-hash')
-    expect(fakeClient.refreshToken.deleteMany).not.toHaveBeenCalled()
+    expect(userOf(ADA_ID)?.passwordHash).toBe('old-hash')
+    expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
   })
 
   test('lets exactly one of two parallel requests through', async () => {
@@ -498,7 +342,7 @@ describe('POST /api/v1/password-reset/:token', () => {
     const answers = await Promise.all([resetWith(token), resetWith(token)])
 
     expect(answers.map(({ status }) => status).sort()).toEqual([204, 404])
-    expect(fakeClient.refreshToken.deleteMany).toHaveBeenCalledTimes(1)
+    expect(fakePrisma.refreshToken.deleteMany).toHaveBeenCalledTimes(1)
   })
 
   test.each([
@@ -516,7 +360,7 @@ describe('POST /api/v1/password-reset/:token', () => {
       expect(response.status).toBe(400)
       expect(response.body.error.code).toBe('VALIDATION_FAILED')
       expect(response.body.error.details).toHaveProperty('password')
-      expect(fakeClient.passwordResetLink.updateMany).not.toHaveBeenCalled()
+      expect(fakePrisma.passwordResetLink.updateMany).not.toHaveBeenCalled()
       expect((await checkLink(token)).status).toBe(200)
     },
   )
@@ -533,7 +377,7 @@ describe('POST /api/v1/password-reset/:token', () => {
     expect(refused.status).toBe(429)
     expect(refused.body.error.code).toBe('TOO_MANY_REQUESTS')
     expect(refused.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
-    expect(storedUsers.get(ADA_ID)?.passwordHash).toBe('old-hash')
+    expect(userOf(ADA_ID)?.passwordHash).toBe('old-hash')
   })
 })
 

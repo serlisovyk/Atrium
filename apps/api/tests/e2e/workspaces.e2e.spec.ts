@@ -1,26 +1,18 @@
-import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
-import { Test } from '@nestjs/testing'
+import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
   workspaceResponseSchema,
   workspacesResponseSchema,
 } from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { Prisma, PrismaService } from '@common/prisma'
-import { setupApp } from '@shared/setup'
 import { toSlugCandidate } from '@modules/workspaces/workspaces.utils'
-
-vi.hoisted(() => {
-  vi.stubEnv('DATABASE_URL', 'postgresql://stub:stub@localhost:5432/stub')
-  vi.stubEnv('JWT_ACCESS_SECRET', 'test-access-secret-of-at-least-32-chars')
-})
-
-const WORKSPACES_PATH = '/api/v1/workspaces'
+import { db, fakePrisma, resetFakePrisma } from '../support/fake-prisma'
+import { bearerOf, WORKSPACES_PATH } from '../support/requests'
+import { addUser, addWorkspace, join } from '../support/seed'
+import { createTestApp } from '../support/test-app'
 
 const ADA_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 
@@ -32,141 +24,39 @@ const UKRAINIAN_SLUG = 'mii-prostir'
 
 const MAX_SLUG_ATTEMPTS = 100
 
-interface StoredWorkspace {
-  id: string
-  name: string
-  slug: string
-  createdAt: Date
-}
-
-interface StoredMembership {
-  userId: string
-  workspaceId: string
-  role: string
-}
-
-interface CreateArguments {
-  data: {
-    name: string
-    slug: string
-    memberships: { create: { userId: string; role: string } }
-  }
-}
-
-const storedWorkspaces = new Map<string, StoredWorkspace>()
-
-const storedMemberships: StoredMembership[] = []
-
-const lastOpened = new Map<string, string>()
-
-const fakePrisma = {
-  workspace: {
-    create: vi.fn(({ data }: CreateArguments) => {
-      const isTaken = [...storedWorkspaces.values()].some(
-        ({ slug }) => slug === data.slug,
-      )
-
-      if (isTaken) {
-        return Promise.reject(
-          new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
-            code: 'P2002',
-            clientVersion: 'test',
-          }),
-        )
-      }
-
-      const workspace = {
-        id: crypto.randomUUID(),
-        name: data.name,
-        slug: data.slug,
-        createdAt: new Date(),
-      }
-
-      storedWorkspaces.set(workspace.id, workspace)
-      storedMemberships.push({
-        workspaceId: workspace.id,
-        ...data.memberships.create,
-      })
-
-      return Promise.resolve(workspace)
-    }),
-  },
-  user: {
-    findUnique: vi.fn(({ where }: { where: { id: string } }) =>
-      Promise.resolve({ lastWorkspaceId: lastOpened.get(where.id) ?? null }),
-    ),
-  },
-  membership: {
-    findMany: vi.fn(({ where }: { where: { userId: string } }) => {
-      const rows = storedMemberships
-        .filter(({ userId }) => userId === where.userId)
-        .map(({ role, workspaceId }) => ({
-          role,
-          workspace: storedWorkspaces.get(workspaceId),
-        }))
-
-      return Promise.resolve(rows)
-    }),
-  },
-}
-
 let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function tokenOf(userId: string) {
-  return `Bearer ${await jwtService.signAsync({ sub: userId, sid: randomUUID() })}`
+function openLast(userId: string, workspaceId: string) {
+  const user = db.users.find(({ id }) => id === userId)
+
+  if (user) user.lastWorkspaceId = workspaceId
 }
 
 async function createAs(userId: string, body: object) {
   return request(server)
     .post(WORKSPACES_PATH)
-    .set('Authorization', await tokenOf(userId))
+    .set('Authorization', await bearerOf(jwtService, userId))
     .send(body)
 }
 
 async function listAs(userId: string) {
   return request(server)
     .get(WORKSPACES_PATH)
-    .set('Authorization', await tokenOf(userId))
-}
-
-function storeWorkspace(slug: string) {
-  const workspace = {
-    id: crypto.randomUUID(),
-    name: slug,
-    slug,
-    createdAt: new Date(),
-  }
-
-  storedWorkspaces.set(workspace.id, workspace)
-
-  return workspace
+    .set('Authorization', await bearerOf(jwtService, userId))
 }
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(PrismaService)
-    .useValue(fakePrisma)
-    .compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  jwtService = app.get(JwtService, { strict: false })
-  server = app.getHttpServer()
+  ;({ app, server, jwtService } = await createTestApp())
 })
 
 afterAll(() => app.close())
 
 beforeEach(() => {
-  storedWorkspaces.clear()
-  storedMemberships.length = 0
-  lastOpened.clear()
-  fakePrisma.workspace.create.mockClear()
-  fakePrisma.membership.findMany.mockClear()
+  resetFakePrisma()
+  addUser('Ada', { id: ADA_ID })
+  addUser('Grace', { id: GRACE_ID })
 })
 
 describe('workspaces without a valid token', () => {
@@ -178,7 +68,7 @@ describe('workspaces without a valid token', () => {
 
     expect(response.status).toBe(401)
     expect(errorResponseSchema.parse(response.body).error.code).toBe('UNAUTHORIZED')
-    expect(storedWorkspaces.size).toBe(0)
+    expect(db.workspaces.length).toBe(0)
   })
 
   test('answers 401 to a token that is not ours', async () => {
@@ -202,7 +92,7 @@ describe('POST /api/v1/workspaces', () => {
       slug: UKRAINIAN_SLUG,
       role: 'owner',
     })
-    expect(storedMemberships).toEqual([
+    expect(db.memberships).toMatchObject([
       { userId: ADA_ID, workspaceId: workspace.id, role: 'owner' },
     ])
   })
@@ -235,7 +125,7 @@ describe('POST /api/v1/workspaces', () => {
 
     expect(response.body.workspace.id).not.toBe(GRACE_ID)
     expect(response.body.workspace.role).toBe('owner')
-    expect(storedMemberships[0]?.role).toBe('owner')
+    expect(db.memberships[0]?.role).toBe('owner')
   })
 
   test('appends -2 and -3 to a slug built from a name that repeats', async () => {
@@ -276,8 +166,8 @@ describe('POST /api/v1/workspaces', () => {
     expect(response.status).toBe(409)
     expect(error.code).toBe('CONFLICT')
     expect(error.details).toEqual({ slug: 'SLUG_TAKEN' })
-    expect(storedWorkspaces.size).toBe(1)
-    expect(storedMemberships).toHaveLength(1)
+    expect(db.workspaces.length).toBe(1)
+    expect(db.memberships).toHaveLength(1)
   })
 
   test('answers 409 for a slug the client sent that equals a built one', async () => {
@@ -293,7 +183,7 @@ describe('POST /api/v1/workspaces', () => {
 
   test('answers 409 when every suffix of a built slug is taken', async () => {
     for (let attempt = 1; attempt <= MAX_SLUG_ATTEMPTS; attempt += 1) {
-      storeWorkspace(toSlugCandidate('team', attempt))
+      addWorkspace(toSlugCandidate('team', attempt))
     }
 
     const response = await createAs(ADA_ID, { name: 'Team' })
@@ -337,13 +227,13 @@ describe('POST /api/v1/workspaces', () => {
     expect(response.status).toBe(400)
     expect(error.code).toBe('VALIDATION_FAILED')
     expect(error.details).toEqual(details)
-    expect(storedWorkspaces.size).toBe(0)
+    expect(db.workspaces.length).toBe(0)
   })
 
   test('answers 400 for a body that is not JSON', async () => {
     const response = await request(server)
       .post(WORKSPACES_PATH)
-      .set('Authorization', await tokenOf(ADA_ID))
+      .set('Authorization', await bearerOf(jwtService, ADA_ID))
       .set('Content-Type', 'application/json')
       .send('{"name":')
 
@@ -362,7 +252,7 @@ describe('GET /api/v1/workspaces', () => {
   test('answers the slug of the last opened workspace of the caller', async () => {
     await createAs(ADA_ID, { name: 'First' })
     const { workspace } = (await createAs(ADA_ID, { name: 'Second' })).body
-    lastOpened.set(ADA_ID, workspace.id)
+    openLast(ADA_ID, workspace.id)
 
     const response = await listAs(ADA_ID)
 
@@ -371,7 +261,7 @@ describe('GET /api/v1/workspaces', () => {
 
   test('answers null when the caller is no longer a member of the last opened one', async () => {
     const { workspace } = (await createAs(GRACE_ID, { name: 'Grace team' })).body
-    lastOpened.set(ADA_ID, workspace.id)
+    openLast(ADA_ID, workspace.id)
 
     const response = await listAs(ADA_ID)
 
@@ -396,11 +286,7 @@ describe('GET /api/v1/workspaces', () => {
 
   test('lists a workspace the caller joined with the role the caller has there', async () => {
     const { workspace } = (await createAs(GRACE_ID, { name: 'Grace team' })).body
-    storedMemberships.push({
-      userId: ADA_ID,
-      workspaceId: workspace.id,
-      role: 'guest',
-    })
+    join(ADA_ID, workspace.id, 'guest')
 
     const ada = await listAs(ADA_ID)
     const grace = await listAs(GRACE_ID)

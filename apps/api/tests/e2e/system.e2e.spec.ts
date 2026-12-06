@@ -4,19 +4,12 @@ import {
   ServiceUnavailableException,
   type INestApplication,
 } from '@nestjs/common'
-import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { errorResponseSchema, healthResponseSchema } from '@atrium/shared'
-import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
-import { setupApp } from '@shared/setup'
-
-vi.hoisted(() => {
-  vi.stubEnv('DATABASE_URL', 'postgresql://stub:stub@localhost:5432/stub')
-  vi.stubEnv('JWT_ACCESS_SECRET', 'test-access-secret-of-at-least-32-chars')
-})
+import { createTestApp } from '../support/test-app'
 
 const OVERSIZED_BODY_LENGTH = 200_000
 
@@ -30,16 +23,7 @@ function mockDatabase(isUp: boolean) {
 }
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  server = app.getHttpServer()
+  ;({ app, server } = await createTestApp({ hasFakeDatabase: false }))
 })
 
 afterAll(() => app.close())

@@ -1,28 +1,21 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
-import { Test } from '@nestjs/testing'
+import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
   WORKSPACE_ROLE,
   workspaceResponseSchema,
   type WorkspaceRole,
 } from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
-import { setupApp } from '@shared/setup'
-
-vi.hoisted(() => {
-  vi.stubEnv('DATABASE_URL', 'postgresql://stub:stub@localhost:5432/stub')
-  vi.stubEnv('JWT_ACCESS_SECRET', 'test-access-secret-of-at-least-32-chars')
-})
+import { db, fakePrisma, resetFakePrisma } from '../support/fake-prisma'
+import { sendAs } from '../support/requests'
+import { addUser, join, ROLE_ORDER, seedTeam as seedTeamOf } from '../support/seed'
+import { createTestApp } from '../support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
-
-const ROLE_ORDER: WorkspaceRole[] = [OWNER, ADMIN, MEMBER, GUEST]
 
 const SLUG = 'team'
 
@@ -32,174 +25,43 @@ const WORKSPACE_PATH = `/api/v1/workspaces/${SLUG}`
 
 const TRANSFER_PATH = `${WORKSPACE_PATH}/transfer`
 
-interface StoredWorkspace {
-  id: string
-  name: string
-  slug: string
-  createdAt: Date
-}
-
-interface StoredMembership {
-  userId: string
-  workspaceId: string
-  role: WorkspaceRole
-}
-
-interface MembershipFilter {
-  userId: string
-  workspaceId: string
-  role: WorkspaceRole | { not: WorkspaceRole }
-}
-
-function hasRole(role: WorkspaceRole, filter: MembershipFilter['role']) {
-  return typeof filter === 'string' ? role === filter : role !== filter.not
-}
-
-const workspaces = new Map<string, StoredWorkspace>()
-
-const memberships: StoredMembership[] = []
-
-const fakePrisma = {
-  $transaction: vi.fn(async (run: (transaction: unknown) => Promise<unknown>) => {
-    const snapshot = memberships.map((membership) => ({ ...membership }))
-
-    try {
-      return await run(fakePrisma)
-    } catch (error) {
-      memberships.splice(0, memberships.length, ...snapshot)
-
-      throw error
-    }
-  }),
-  membership: {
-    updateMany: vi.fn(
-      ({
-        where,
-        data,
-      }: {
-        where: MembershipFilter
-        data: { role: WorkspaceRole }
-      }) => {
-        const found = memberships.filter(
-          (stored) =>
-            stored.userId === where.userId &&
-            stored.workspaceId === where.workspaceId &&
-            hasRole(stored.role, where.role),
-        )
-
-        for (const membership of found) membership.role = data.role
-
-        return Promise.resolve({ count: found.length })
-      },
-    ),
-    findFirst: vi.fn(
-      ({ where }: { where: { userId: string; workspace: { slug: string } } }) => {
-        const membership = memberships.find(
-          ({ userId, workspaceId }) =>
-            userId === where.userId &&
-            workspaces.get(workspaceId)?.slug === where.workspace.slug,
-        )
-
-        if (!membership) return Promise.resolve(null)
-
-        return Promise.resolve({
-          role: membership.role,
-          workspace: workspaces.get(membership.workspaceId),
-        })
-      },
-    ),
-  },
-  workspace: {
-    delete: vi.fn(({ where }: { where: { id: string } }) => {
-      workspaces.delete(where.id)
-
-      const kept = memberships.filter(({ workspaceId }) => workspaceId !== where.id)
-
-      memberships.splice(0, memberships.length, ...kept)
-
-      return Promise.resolve({ id: where.id })
-    }),
-  },
-}
-
 let app: INestApplication
 let jwtService: JwtService
 let server: App
 let teamId: string
 
 function rolesOf() {
-  return Object.fromEntries(memberships.map(({ userId, role }) => [userId, role]))
+  return Object.fromEntries(db.memberships.map(({ userId, role }) => [userId, role]))
 }
 
 function countOwners() {
-  return memberships.filter(({ role }) => role === OWNER).length
-}
-
-function createUser() {
-  return { id: randomUUID() }
+  return db.memberships.filter(({ role }) => role === OWNER).length
 }
 
 function seedTeam() {
-  teamId = randomUUID()
+  const { teamId: id, users } = seedTeamOf(SLUG, NAME)
 
-  workspaces.set(teamId, {
-    id: teamId,
-    name: NAME,
-    slug: SLUG,
-    createdAt: new Date(),
-  })
+  teamId = id
 
-  const byRole = {
-    [OWNER]: createUser(),
-    [ADMIN]: createUser(),
-    [MEMBER]: createUser(),
-    [GUEST]: createUser(),
-  }
-
-  for (const role of ROLE_ORDER) {
-    memberships.push({ userId: byRole[role].id, workspaceId: teamId, role })
-  }
-
-  return byRole
+  return users
 }
 
-async function send(
+function send(
   method: 'delete' | 'post',
   userId: string,
   path: string,
   body?: object,
 ) {
-  const token = await jwtService.signAsync({ sub: userId, sid: randomUUID() })
-
-  const pending = request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-
-  return body ? pending.send(body) : pending
+  return sendAs(server, jwtService, method, userId, path, body)
 }
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(PrismaService)
-    .useValue(fakePrisma)
-    .compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  jwtService = app.get(JwtService, { strict: false })
-  server = app.getHttpServer()
+  ;({ app, server, jwtService } = await createTestApp())
 })
 
 afterAll(() => app.close())
 
-beforeEach(() => {
-  workspaces.clear()
-  memberships.length = 0
-  fakePrisma.workspace.delete.mockClear()
-})
+beforeEach(resetFakePrisma)
 
 describe('DELETE /api/v1/workspaces/:slug', () => {
   test('deletes the workspace for the owner who confirms its name', async () => {
@@ -211,8 +73,8 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
 
     expect(response.status).toBe(204)
     expect(response.body).toEqual({})
-    expect(workspaces.size).toBe(0)
-    expect(memberships).toHaveLength(0)
+    expect(db.workspaces.length).toBe(0)
+    expect(db.memberships).toHaveLength(0)
   })
 
   test.each([ADMIN, MEMBER, GUEST])('answers 403 to a %s', async (role) => {
@@ -242,13 +104,13 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
       code: 'VALIDATION_FAILED',
       details: { name: code },
     })
-    expect(workspaces.size).toBe(1)
+    expect(db.workspaces.length).toBe(1)
     expect(fakePrisma.workspace.delete).not.toHaveBeenCalled()
   })
 
   test('answers 404 to a non-member, as to a missing workspace', async () => {
     seedTeam()
-    const stranger = createUser()
+    const stranger = addUser('Other')
 
     const foreign = await send('delete', stranger.id, WORKSPACE_PATH, { name: NAME })
     const missing = await send('delete', stranger.id, '/api/v1/workspaces/nothing', {
@@ -257,7 +119,7 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
 
     expect(foreign.status).toBe(404)
     expect(foreign.body).toEqual(missing.body)
-    expect(workspaces.size).toBe(1)
+    expect(db.workspaces.length).toBe(1)
   })
 
   test('answers 404 to every former member afterwards', async () => {
@@ -317,7 +179,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
 
   test('answers 404 when the user is not a member and changes nothing', async () => {
     const team = seedTeam()
-    const stranger = createUser()
+    const stranger = addUser('Other')
 
     const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
       userId: stranger.id,
@@ -331,9 +193,8 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
 
   test('answers 404 for a member of another workspace', async () => {
     const team = seedTeam()
-    const other = createUser()
-    const otherId = randomUUID()
-    memberships.push({ userId: other.id, workspaceId: otherId, role: MEMBER })
+    const other = addUser('Other')
+    join(other.id, randomUUID(), MEMBER)
 
     const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
       userId: other.id,
@@ -346,13 +207,13 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
 
   test('rolls back the promotion when the caller is no longer the owner', async () => {
     const team = seedTeam()
-    const [ownership] = memberships
+    const [ownership] = db.memberships
     fakePrisma.membership.updateMany.mockImplementationOnce(({ data }) => {
       if (ownership) ownership.role = ADMIN
 
-      const target = memberships.find(({ userId }) => userId === team[MEMBER].id)
+      const target = db.memberships.find(({ userId }) => userId === team[MEMBER].id)
 
-      if (target) target.role = data.role
+      if (target) target.role = data?.role as WorkspaceRole
 
       return Promise.resolve({ count: 1 })
     })
@@ -389,7 +250,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
 
   test('answers 404 to a non-member, as to a missing workspace', async () => {
     const team = seedTeam()
-    const stranger = createUser()
+    const stranger = addUser('Other')
 
     const foreign = await send('post', stranger.id, TRANSFER_PATH, {
       userId: team[MEMBER].id,

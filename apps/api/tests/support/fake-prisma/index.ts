@@ -1,0 +1,160 @@
+import { randomUUID } from 'node:crypto'
+import { vi } from 'vitest'
+import { DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
+import { createModel } from './model'
+import type {
+  Row,
+  StoredInvite,
+  StoredMembership,
+  StoredRefreshToken,
+  StoredResetLink,
+  StoredUser,
+  StoredWorkspace,
+} from './types'
+
+export type {
+  StoredInvite,
+  StoredMembership,
+  StoredRefreshToken,
+  StoredResetLink,
+  StoredUser,
+  StoredWorkspace,
+} from './types'
+
+const MAX_USES_REFERENCE = { fieldReference: 'maxUses' }
+
+export const db = {
+  users: [] as StoredUser[],
+  refreshTokens: [] as StoredRefreshToken[],
+  workspaces: [] as StoredWorkspace[],
+  memberships: [] as StoredMembership[],
+  invites: [] as StoredInvite[],
+  passwordResetLinks: [] as StoredResetLink[],
+}
+
+function removeWhere<T>(rows: T[], isRemoved: (row: T) => boolean) {
+  rows.splice(0, rows.length, ...rows.filter((row) => !isRemoved(row)))
+}
+
+const models = {
+  user: createModel({
+    rows: db.users,
+    unique: [['email']],
+    defaults: () => ({
+      id: randomUUID(),
+      language: DEFAULT_LANGUAGE,
+      theme: DEFAULT_THEME,
+      bannedAt: null,
+      banReason: null,
+      lastWorkspaceId: null,
+      createdAt: new Date(),
+    }),
+  }),
+  refreshToken: createModel({
+    rows: db.refreshTokens,
+    unique: [['tokenHash']],
+    defaults: () => ({ id: randomUUID(), rotatedAt: null, createdAt: new Date() }),
+  }),
+  workspace: createModel({
+    rows: db.workspaces,
+    unique: [['slug']],
+    defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
+    nested: {
+      key: 'memberships',
+      add: (row, { create }) => {
+        db.memberships.push({
+          createdAt: new Date(),
+          workspaceId: row.id as string,
+          ...(create as Row),
+        } as StoredMembership)
+      },
+    },
+    onDelete: (row) => {
+      removeWhere(db.memberships, ({ workspaceId }) => workspaceId === row.id)
+      removeWhere(db.invites, ({ workspaceId }) => workspaceId === row.id)
+    },
+  }),
+  membership: createModel({
+    rows: db.memberships,
+    unique: [['userId', 'workspaceId']],
+    defaults: () => ({ createdAt: new Date() }),
+    enrich: (row) => ({
+      ...row,
+      user: db.users.find(({ id }) => id === row.userId),
+      workspace: db.workspaces.find(({ id }) => id === row.workspaceId),
+    }),
+  }),
+  invite: {
+    ...createModel({
+      rows: db.invites,
+      unique: [['tokenHash']],
+      defaults: () => ({
+        id: randomUUID(),
+        usedCount: 0,
+        revokedAt: null,
+        createdAt: new Date(),
+      }),
+      enrich: (row) => ({
+        ...row,
+        workspace: db.workspaces.find(({ id }) => id === row.workspaceId),
+        createdBy: db.users.find(({ id }) => id === row.createdById),
+      }),
+    }),
+    fields: { maxUses: MAX_USES_REFERENCE },
+  },
+  passwordResetLink: createModel({
+    rows: db.passwordResetLinks,
+    unique: [['tokenHash']],
+    defaults: () => ({ id: randomUUID(), usedAt: null }),
+  }),
+}
+
+function snapshotRows() {
+  const stores: object[][] = Object.values(db)
+
+  return stores.map((rows) => ({
+    rows,
+    items: rows.map((row) => ({ row: row as Row, copy: { ...row } })),
+  }))
+}
+
+function restoreRows(snapshot: ReturnType<typeof snapshotRows>) {
+  for (const { rows, items } of snapshot) {
+    for (const { row, copy } of items) {
+      for (const key of Object.keys(row)) Reflect.deleteProperty(row, key)
+
+      Object.assign(row, copy)
+    }
+
+    rows.splice(0, rows.length, ...items.map(({ row }) => row))
+  }
+}
+
+export const fakePrisma = {
+  ...models,
+  $transaction: vi.fn(async (run: (client: unknown) => Promise<unknown>) => {
+    const snapshot = snapshotRows()
+
+    try {
+      return await run(fakePrisma)
+    } catch (error) {
+      restoreRows(snapshot)
+
+      throw error
+    }
+  }),
+}
+
+export function resetFakePrisma() {
+  const stores: object[][] = Object.values(db)
+
+  for (const rows of stores) rows.length = 0
+
+  fakePrisma.$transaction.mockClear()
+
+  for (const model of Object.values(models)) {
+    for (const method of Object.values(model)) {
+      if (vi.isMockFunction(method)) method.mockClear()
+    }
+  }
+}

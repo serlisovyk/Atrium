@@ -1,0 +1,63 @@
+import type { INestApplication, Type } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
+import type { App } from 'supertest/types'
+import { AppModule } from '@app/module'
+import { PrismaService } from '@common/prisma'
+import { setupApp } from '@shared/setup'
+import { fakePrisma } from './fake-prisma'
+
+interface TestAppOptions {
+  config?: Record<string, unknown>
+  controllers?: Type[]
+  hasFakeDatabase?: boolean
+}
+
+export interface TestApp {
+  app: INestApplication
+  server: App
+  jwtService: JwtService
+}
+
+export const throttlerStorage = new ThrottlerStorageService()
+
+function createBuilder({ controllers, hasFakeDatabase = true }: TestAppOptions) {
+  const builder = Test.createTestingModule({ imports: [AppModule], controllers })
+
+  if (hasFakeDatabase) builder.overrideProvider(PrismaService).useValue(fakePrisma)
+
+  return builder.overrideProvider(ThrottlerStorage).useValue(throttlerStorage)
+}
+
+export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
+  const builder = createBuilder(options)
+
+  if (options.config) {
+    const baseConfig = (await createBuilder(options).compile()).get(ConfigService)
+
+    const { config } = options
+
+    builder.overrideProvider(ConfigService).useValue({
+      get: (key: string): unknown => {
+        if (key in config) return config[key]
+
+        return baseConfig.get(key)
+      },
+    })
+  }
+
+  const moduleRef = await builder.compile()
+
+  const app = moduleRef.createNestApplication()
+  app.useLogger(false)
+  setupApp(app)
+  await app.init()
+
+  return {
+    app,
+    server: app.getHttpServer() as App,
+    jwtService: app.get(JwtService, { strict: false }),
+  }
+}

@@ -1,33 +1,24 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
-import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
+import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   acceptInviteResponseSchema,
   errorResponseSchema,
   INVITE_TOKEN_MAX_LENGTH,
   invitePreviewResponseSchema,
   WORKSPACE_ROLE,
-  type WorkspaceRole,
 } from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
-import { setupApp } from '@shared/setup'
 import { hashToken } from '@shared/utils'
-
-vi.hoisted(() => {
-  vi.stubEnv('DATABASE_URL', 'postgresql://stub:stub@localhost:5432/stub')
-  vi.stubEnv('JWT_ACCESS_SECRET', 'test-access-secret-of-at-least-32-chars')
-})
+import { db, resetFakePrisma, type StoredInvite } from '../support/fake-prisma'
+import { bearerOf } from '../support/requests'
+import { addWorkspace, join } from '../support/seed'
+import { createTestApp, throttlerStorage } from '../support/test-app'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
-
-const MAX_USES_FIELD = 'maxUses-field-reference'
 
 const TOKEN = 'a-valid-token'
 
@@ -35,140 +26,13 @@ const PREVIEW_LIMIT = 30
 
 const ACCEPT_LIMIT = 10
 
-interface StoredWorkspace {
-  id: string
-  name: string
-  slug: string
-}
-
-interface StoredMembership {
-  userId: string
-  workspaceId: string
-  role: WorkspaceRole
-}
-
-interface StoredInvite {
-  id: string
-  workspaceId: string
-  tokenHash: string
-  role: WorkspaceRole
-  expiresAt: Date
-  maxUses: number | null
-  usedCount: number
-  revokedAt: Date | null
-}
-
-interface InviteWhere {
-  id?: string
-  tokenHash?: string
-  revokedAt?: null
-  expiresAt?: { gt: Date }
-  OR?: [{ maxUses: null }, { usedCount: { lt: string } }]
-}
-
-const workspaces = new Map<string, StoredWorkspace>()
-
-const memberships: StoredMembership[] = []
-
-const invites: StoredInvite[] = []
-
-function matches(invite: StoredInvite, where: InviteWhere) {
-  const isWithinUses =
-    !where.OR || invite.maxUses === null || invite.usedCount < invite.maxUses
-
-  return (
-    (where.id === undefined || invite.id === where.id) &&
-    (where.tokenHash === undefined || invite.tokenHash === where.tokenHash) &&
-    (where.revokedAt === undefined || invite.revokedAt === where.revokedAt) &&
-    (where.expiresAt === undefined || invite.expiresAt > where.expiresAt.gt) &&
-    isWithinUses
-  )
-}
-
-const fakePrisma = {
-  invite: {
-    fields: { maxUses: MAX_USES_FIELD },
-    findUnique: vi.fn(({ where }: { where: InviteWhere }) => {
-      const invite = invites.find((stored) => matches(stored, where))
-
-      if (!invite) return Promise.resolve(null)
-
-      return Promise.resolve({
-        ...invite,
-        workspace: workspaces.get(invite.workspaceId),
-      })
-    }),
-    findFirst: vi.fn(({ where }: { where: InviteWhere }) => {
-      const invite = invites.find((stored) => matches(stored, where))
-
-      if (!invite) return Promise.resolve(null)
-
-      return Promise.resolve({
-        role: invite.role,
-        workspace: workspaces.get(invite.workspaceId),
-      })
-    }),
-    updateMany: vi.fn(
-      ({
-        where,
-        data,
-      }: {
-        where: InviteWhere
-        data: { usedCount: { increment: number } }
-      }) => {
-        const found = invites.filter((invite) => matches(invite, where))
-
-        for (const invite of found) invite.usedCount += data.usedCount.increment
-
-        return Promise.resolve({ count: found.length })
-      },
-    ),
-  },
-  membership: {
-    createMany: vi.fn(({ data }: { data: StoredMembership[] }) => {
-      const added = data.filter(
-        (row) =>
-          !memberships.some(
-            ({ userId, workspaceId }) =>
-              userId === row.userId && workspaceId === row.workspaceId,
-          ),
-      )
-
-      memberships.push(...added)
-
-      return Promise.resolve({ count: added.length })
-    }),
-  },
-  $transaction: vi.fn(
-    async (run: (client: unknown) => Promise<unknown>): Promise<unknown> => {
-      const savedMemberships = [...memberships]
-      const savedUses = invites.map(({ usedCount }) => usedCount)
-
-      try {
-        return await run(fakePrisma)
-      } catch (error) {
-        memberships.splice(0, memberships.length, ...savedMemberships)
-        invites.forEach((invite, index) => {
-          invite.usedCount = savedUses[index] ?? invite.usedCount
-        })
-
-        throw error
-      }
-    },
-  ),
-}
-
-const throttlerStorage = new ThrottlerStorageService()
-
 let app: INestApplication
 let jwtService: JwtService
 let server: App
 let teamId: string
 
 function seedTeam() {
-  teamId = randomUUID()
-
-  workspaces.set(teamId, { id: teamId, name: 'Team of Ada', slug: 'team' })
+  teamId = addWorkspace('team', 'Team of Ada').id
 }
 
 function storeInvite(change: Partial<StoredInvite> = {}) {
@@ -180,11 +44,13 @@ function storeInvite(change: Partial<StoredInvite> = {}) {
     expiresAt: new Date(Date.now() + MS_PER_DAY),
     maxUses: 1,
     usedCount: 0,
+    createdById: randomUUID(),
     revokedAt: null,
+    createdAt: new Date(),
     ...change,
   }
 
-  invites.push(invite)
+  db.invites.push(invite)
 
   return invite
 }
@@ -194,11 +60,9 @@ function preview(token: string) {
 }
 
 async function accept(userId: string, token: string) {
-  const accessToken = await jwtService.signAsync({ sub: userId, sid: randomUUID() })
-
   return request(server)
     .post(`/api/v1/invites/${token}/accept`)
-    .set('Authorization', `Bearer ${accessToken}`)
+    .set('Authorization', await bearerOf(jwtService, userId))
 }
 
 const INVALID_LINKS: [string, () => void][] = [
@@ -212,28 +76,13 @@ const INVALID_LINKS: [string, () => void][] = [
 ]
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(PrismaService)
-    .useValue(fakePrisma)
-    .overrideProvider(ThrottlerStorage)
-    .useValue(throttlerStorage)
-    .compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  jwtService = app.get(JwtService, { strict: false })
-  server = app.getHttpServer()
+  ;({ app, server, jwtService } = await createTestApp())
 })
 
 afterAll(() => app.close())
 
 beforeEach(() => {
-  workspaces.clear()
-  memberships.length = 0
-  invites.length = 0
+  resetFakePrisma()
   throttlerStorage.onApplicationShutdown()
   seedTeam()
 })
@@ -279,7 +128,7 @@ describe('GET /api/v1/invites/:token', () => {
     const answers = new Set<string>()
 
     for (const [, store] of INVALID_LINKS) {
-      invites.length = 0
+      db.invites.length = 0
       store()
 
       const response = await preview(TOKEN)
@@ -319,7 +168,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
 
     expect(response.status).toBe(401)
     expect(invite.usedCount).toBe(0)
-    expect(memberships).toHaveLength(0)
+    expect(db.memberships).toHaveLength(0)
   })
 
   test('adds the user with the role of the link and spends a use', async () => {
@@ -332,7 +181,9 @@ describe('POST /api/v1/invites/:token/accept', () => {
     expect(acceptInviteResponseSchema.parse(response.body)).toEqual({
       workspaceSlug: 'team',
     })
-    expect(memberships).toEqual([{ userId, workspaceId: teamId, role: GUEST }])
+    expect(db.memberships).toMatchObject([
+      { userId, workspaceId: teamId, role: GUEST },
+    ])
     expect(invite.usedCount).toBe(1)
   })
 
@@ -340,13 +191,15 @@ describe('POST /api/v1/invites/:token/accept', () => {
     const invite = storeInvite({ role: GUEST })
     const userId = randomUUID()
 
-    memberships.push({ userId, workspaceId: teamId, role: OWNER })
+    join(userId, teamId, OWNER)
 
     const response = await accept(userId, TOKEN)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ workspaceSlug: 'team' })
-    expect(memberships).toEqual([{ userId, workspaceId: teamId, role: OWNER }])
+    expect(db.memberships).toMatchObject([
+      { userId, workspaceId: teamId, role: OWNER },
+    ])
     expect(invite.usedCount).toBe(0)
   })
 
@@ -354,7 +207,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
     const invite = storeInvite({ maxUses: 1, usedCount: 1 })
     const userId = randomUUID()
 
-    memberships.push({ userId, workspaceId: teamId, role: MEMBER })
+    join(userId, teamId, MEMBER)
 
     const response = await accept(userId, TOKEN)
 
@@ -369,7 +222,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
 
     expect(response.status).toBe(404)
     expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
-    expect(memberships).toHaveLength(0)
+    expect(db.memberships).toHaveLength(0)
   })
 
   test('gives the same answer as the preview for an invalid link', async () => {

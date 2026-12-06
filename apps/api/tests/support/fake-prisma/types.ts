@@ -1,0 +1,80 @@
+import type { WorkspaceRole } from '@atrium/shared'
+
+export type Row = Record<string, unknown>
+
+export interface Args {
+  where?: Row
+  data?: Row
+  select?: Row
+  orderBy?: Row | Row[]
+  skip?: number
+  take?: number
+  skipDuplicates?: boolean
+}
+
+export interface StoredUser {
+  id: string
+  email: string
+  name: string
+  language: string
+  theme: string
+  passwordHash: string
+  bannedAt: Date | null
+  banReason: string | null
+  lastWorkspaceId: string | null
+  createdAt: Date
+}
+
+export interface StoredRefreshToken {
+  id: string
+  userId: string
+  sessionId: string
+  tokenHash: string
+  expiresAt: Date
+  rotatedAt: Date | null
+  createdAt: Date
+}
+
+export interface StoredWorkspace {
+  id: string
+  name: string
+  slug: string
+  createdAt: Date
+}
+
+export interface StoredMembership {
+  userId: string
+  workspaceId: string
+  role: WorkspaceRole
+  createdAt: Date
+}
+
+export interface StoredInvite {
+  id: string
+  workspaceId: string
+  tokenHash: string
+  role: WorkspaceRole
+  expiresAt: Date
+  maxUses: number | null
+  usedCount: number
+  createdById: string
+  revokedAt: Date | null
+  createdAt: Date
+}
+
+export interface StoredResetLink {
+  id: string
+  userId: string
+  tokenHash: string
+  expiresAt: Date
+  usedAt: Date | null
+}
+
+export interface ModelOptions {
+  rows: object[]
+  unique: string[][]
+  defaults: () => Row
+  enrich?: (row: Row) => Row
+  nested?: { key: string; add: (row: Row, value: Row) => void }
+  onDelete?: (row: Row) => void
+}

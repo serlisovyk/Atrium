@@ -1,0 +1,91 @@
+import { randomUUID } from 'node:crypto'
+import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
+import { hashToken } from '@shared/utils'
+import { db, type StoredUser } from './fake-prisma'
+
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+export const ROLE_ORDER: WorkspaceRole[] = [OWNER, ADMIN, MEMBER, GUEST]
+
+const ONE_SECOND_MS = 1000
+
+export function addUser(name: string, changes: Partial<StoredUser> = {}) {
+  const user: StoredUser = {
+    id: randomUUID(),
+    email: `${name.toLowerCase()}@example.com`,
+    name,
+    language: 'uk',
+    theme: 'system',
+    passwordHash: 'hash',
+    bannedAt: null,
+    banReason: null,
+    lastWorkspaceId: null,
+    createdAt: new Date(),
+    ...changes,
+  }
+
+  db.users.push(user)
+
+  return user
+}
+
+export function addWorkspace(slug: string, name = slug) {
+  const workspace = { id: randomUUID(), name, slug, createdAt: new Date() }
+
+  db.workspaces.push(workspace)
+
+  return workspace
+}
+
+export function join(userId: string, workspaceId: string, role: WorkspaceRole) {
+  const latest = Math.max(0, ...db.memberships.map(({ createdAt }) => +createdAt))
+
+  db.memberships.push({
+    userId,
+    workspaceId,
+    role,
+    createdAt: new Date(latest + ONE_SECOND_MS),
+  })
+}
+
+export function seedTeam(slug: string, name = slug) {
+  const { id: teamId } = addWorkspace(slug, name)
+
+  const users = {
+    [OWNER]: addUser('Owen'),
+    [ADMIN]: addUser('Alice'),
+    [MEMBER]: addUser('Mia'),
+    [GUEST]: addUser('Gus'),
+  }
+
+  for (const role of ROLE_ORDER) join(users[role].id, teamId, role)
+
+  return { teamId, users }
+}
+
+export function roleOf(userId: string, workspaceId: string) {
+  return db.memberships.find(
+    (membership) =>
+      membership.userId === userId && membership.workspaceId === workspaceId,
+  )?.role
+}
+
+export function userByEmail(email: string) {
+  return db.users.find((user) => user.email === email)
+}
+
+export function banUser(email: string) {
+  const user = userByEmail(email)
+
+  if (user) user.bannedAt = new Date()
+}
+
+export function refreshTokenOf(token: string) {
+  return db.refreshTokens.find(({ tokenHash }) => tokenHash === hashToken(token))
+}
+
+export function setRotatedAgo(token: string, milliseconds: number) {
+  const row = refreshTokenOf(token)
+
+  if (row) row.rotatedAt = new Date(Date.now() - milliseconds)
+}
