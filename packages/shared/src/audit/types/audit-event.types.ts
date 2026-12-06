@@ -1,10 +1,13 @@
 import type { z } from 'zod'
 import type {
+  auditDetailsSchema,
   auditEventSchema,
   auditEventsQuerySchema,
   auditEventsResponseSchema,
   auditEventTypeSchema,
 } from '@/audit/schemas'
+
+export type AuditDetails = z.infer<typeof auditDetailsSchema>
 
 export type AuditEventType = z.infer<typeof auditEventTypeSchema>
 

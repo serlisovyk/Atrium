@@ -75,6 +75,7 @@ describe('the audit event of a ban', () => {
         targetId: ADA_ID,
         workspaceId: null,
         reason: 'Spam',
+        details: null,
         createdAt: expect.any(Date),
       },
     ])
@@ -153,6 +154,7 @@ describe('the audit event of an unban', () => {
       targetId: ADA_ID,
       workspaceId: null,
       reason: null,
+      details: null,
       createdAt: expect.any(Date),
     })
   })

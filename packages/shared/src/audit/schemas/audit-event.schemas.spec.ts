@@ -18,6 +18,7 @@ const EVENT = {
   actor: ACCOUNT,
   target: ACCOUNT,
   reason: null,
+  details: null,
   createdAt: '2026-12-06T09:30:00.000Z',
 }
 
@@ -29,6 +30,17 @@ describe('auditEventTypeSchema', () => {
     'password_reset',
     'account_banned',
     'account_unbanned',
+    'workspace_created',
+    'workspace_renamed',
+    'workspace_slug_changed',
+    'workspace_deleted',
+    'ownership_transferred',
+    'invite_created',
+    'invite_revoked',
+    'invite_used',
+    'member_role_changed',
+    'member_removed',
+    'member_left',
   ])('accepts %s', (type) => {
     expect(auditEventTypeSchema.parse(type)).toBe(type)
   })
@@ -49,6 +61,23 @@ describe('auditEventSchema', () => {
     expect(auditEventSchema.parse(ban)).toEqual(ban)
   })
 
+  test('accepts a workspace event with no target and its details', () => {
+    const rename = {
+      ...EVENT,
+      type: 'workspace_renamed',
+      target: null,
+      details: { from: 'Old', to: 'New' },
+    }
+
+    expect(auditEventSchema.parse(rename)).toEqual(rename)
+  })
+
+  test('rejects details that are not strings', () => {
+    expect(
+      auditEventSchema.safeParse({ ...EVENT, details: { from: 1 } }).success,
+    ).toBe(false)
+  })
+
   test('accepts an actor or a target that no longer exists', () => {
     const orphan = { ...EVENT, actor: null, target: null }
 
@@ -65,7 +94,7 @@ describe('auditEventSchema', () => {
     expect(parsed).toEqual(EVENT)
   })
 
-  test.each(['type', 'actor', 'target', 'reason', 'createdAt'])(
+  test.each(['type', 'actor', 'target', 'reason', 'details', 'createdAt'])(
     'rejects an event without the %s',
     (field) => {
       expect(

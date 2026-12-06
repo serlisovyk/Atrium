@@ -14,12 +14,15 @@ export const auditAccountSchema = z.object({
   name: z.string(),
 })
 
+export const auditDetailsSchema = z.record(z.string(), z.string())
+
 export const auditEventSchema = z.object({
   id: z.uuid(),
   type: auditEventTypeSchema,
   actor: auditAccountSchema.nullable(),
   target: auditAccountSchema.nullable(),
   reason: z.string().nullable(),
+  details: auditDetailsSchema.nullable(),
   createdAt: z.iso.datetime(),
 })
 

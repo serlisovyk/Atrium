@@ -5,6 +5,17 @@ export const AUDIT_EVENT_TYPE = {
   PASSWORD_RESET: 'password_reset',
   ACCOUNT_BANNED: 'account_banned',
   ACCOUNT_UNBANNED: 'account_unbanned',
+  WORKSPACE_CREATED: 'workspace_created',
+  WORKSPACE_RENAMED: 'workspace_renamed',
+  WORKSPACE_SLUG_CHANGED: 'workspace_slug_changed',
+  WORKSPACE_DELETED: 'workspace_deleted',
+  OWNERSHIP_TRANSFERRED: 'ownership_transferred',
+  INVITE_CREATED: 'invite_created',
+  INVITE_REVOKED: 'invite_revoked',
+  INVITE_USED: 'invite_used',
+  MEMBER_ROLE_CHANGED: 'member_role_changed',
+  MEMBER_REMOVED: 'member_removed',
+  MEMBER_LEFT: 'member_left',
 } as const
 
 export const AUDIT_EVENTS_PAGE_MAX = 10_000

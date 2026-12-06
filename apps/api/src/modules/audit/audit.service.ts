@@ -1,24 +1,49 @@
 import { Injectable } from '@nestjs/common'
+import type { AuditEventsQuery, AuditEventsResponse } from '@atrium/shared'
 import { Prisma, PrismaService } from '@common/prisma'
+import { UsersService } from '@modules/users'
 import { AUDIT_EVENT_SELECT } from './audit.constants'
-import type { AuditEventInput, AuditEventPage } from './audit.types'
+import type { AuditEventInput } from './audit.types'
+import { toAuditEvent } from './audit.utils'
 
 @Injectable()
 export class AuditService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly usersService: UsersService,
+  ) {}
 
   async record(
-    { type, actorId, targetId, reason }: AuditEventInput,
+    { type, actorId, targetId, workspaceId, reason, details }: AuditEventInput,
     client: Pick<Prisma.TransactionClient, 'auditEvent'> = this.prisma,
   ): Promise<void> {
     await client.auditEvent.create({
-      data: { type, actorId, targetId, reason: reason ?? null },
+      data: {
+        type,
+        actorId,
+        targetId: targetId ?? null,
+        workspaceId: workspaceId ?? null,
+        reason: reason ?? null,
+        ...(details && { details }),
+      },
     })
   }
 
-  async findAccountPage(page: number, pageSize: number): Promise<AuditEventPage> {
-    const where = { workspaceId: null } satisfies Prisma.AuditEventWhereInput
+  listAccountEvents(query: AuditEventsQuery): Promise<AuditEventsResponse> {
+    return this.list({ workspaceId: null }, query)
+  }
 
+  listWorkspaceEvents(
+    workspaceId: string,
+    query: AuditEventsQuery,
+  ): Promise<AuditEventsResponse> {
+    return this.list({ workspaceId }, query)
+  }
+
+  private async list(
+    where: Prisma.AuditEventWhereInput,
+    { page, pageSize }: AuditEventsQuery,
+  ): Promise<AuditEventsResponse> {
     const [rows, total] = await Promise.all([
       this.prisma.auditEvent.findMany({
         where,
@@ -30,6 +55,16 @@ export class AuditService {
       this.prisma.auditEvent.count({ where }),
     ])
 
-    return { rows, total }
+    const accountIds = rows.flatMap(({ actorId, targetId }) => [actorId, targetId])
+
+    const summaries = await this.usersService.findSummariesByIds([
+      ...new Set(accountIds.filter((id) => id !== null)),
+    ])
+
+    const accounts = new Map(summaries.map((account) => [account.id, account]))
+
+    const events = rows.map((row) => toAuditEvent(row, accounts))
+
+    return { events, total, page, pageSize }
   }
 }

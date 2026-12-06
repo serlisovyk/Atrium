@@ -115,8 +115,10 @@ const models = {
     unique: [],
     defaults: () => ({
       id: randomUUID(),
+      targetId: null,
       workspaceId: null,
       reason: null,
+      details: null,
       createdAt: new Date(),
     }),
   }),

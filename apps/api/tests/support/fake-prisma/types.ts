@@ -74,9 +74,10 @@ export interface StoredAuditEvent {
   id: string
   type: AuditEventType
   actorId: string
-  targetId: string
+  targetId: string | null
   workspaceId: string | null
   reason: string | null
+  details: Record<string, string> | null
   createdAt: Date
 }
 

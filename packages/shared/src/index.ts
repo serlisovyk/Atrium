@@ -19,8 +19,10 @@ export {
 } from './admin'
 export {
   AUDIT_EVENT_TYPE,
+  auditDetailsSchema,
   auditEventsQuerySchema,
   auditEventsResponseSchema,
+  type AuditDetails,
   type AuditEvent,
   type AuditEventsQuery,
   type AuditEventsResponse,

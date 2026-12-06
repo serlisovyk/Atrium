@@ -1,4 +1,5 @@
 export {
+  auditDetailsSchema,
   auditEventSchema,
   auditEventsQuerySchema,
   auditEventsResponseSchema,

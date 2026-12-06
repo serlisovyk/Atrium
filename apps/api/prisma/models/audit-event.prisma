@@ -1,14 +1,16 @@
 model AuditEvent {
-  id          String            @id @default(uuid(7)) @db.Uuid
+  id          String           @id @default(uuid(7)) @db.Uuid
   type        AUDIT_EVENT_TYPE
-  actorId     String            @map("actor_id") @db.Uuid
-  targetId    String            @map("target_id") @db.Uuid
-  workspaceId String?           @map("workspace_id") @db.Uuid
+  actorId     String           @map("actor_id") @db.Uuid
+  targetId    String?          @map("target_id") @db.Uuid
+  workspaceId String?          @map("workspace_id") @db.Uuid
   reason      String?
+  details     Json?
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@index([workspaceId, createdAt(sort: Desc), id(sort: Desc)])
   @@map("audit_events")
 }
 
@@ -19,6 +21,17 @@ enum AUDIT_EVENT_TYPE {
   password_reset
   account_banned
   account_unbanned
+  workspace_created
+  workspace_renamed
+  workspace_slug_changed
+  workspace_deleted
+  ownership_transferred
+  invite_created
+  invite_revoked
+  invite_used
+  member_role_changed
+  member_removed
+  member_left
 
   @@map("audit_event_type")
 }

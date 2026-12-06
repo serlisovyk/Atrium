@@ -76,6 +76,7 @@ describe('the audit event of a reset link', () => {
         targetId: ADA_ID,
         workspaceId: null,
         reason: null,
+        details: null,
         createdAt: expect.any(Date),
       },
     ])
@@ -139,6 +140,7 @@ describe('the audit event of a password reset by a link', () => {
       targetId: ADA_ID,
       workspaceId: null,
       reason: null,
+      details: null,
       createdAt: expect.any(Date),
     })
   })

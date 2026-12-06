@@ -4,5 +4,6 @@ export const AUDIT_EVENT_SELECT = {
   actorId: true,
   targetId: true,
   reason: true,
+  details: true,
   createdAt: true,
 } as const

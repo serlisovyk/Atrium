@@ -65,6 +65,7 @@ describe('the audit event of a password change', () => {
         targetId: user.id,
         workspaceId: null,
         reason: null,
+        details: null,
         createdAt: expect.any(Date),
       },
     ])

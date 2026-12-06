@@ -32,6 +32,15 @@ const MISSING_ID = '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'
 
 const WORKSPACE_ID = '9d3b8e0a-2f6c-4b1d-8a7e-4c5d6e7f8091'
 
+const ACCOUNT_EVENT_TYPES: AuditEventType[] = [
+  AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
+  AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE,
+  AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
+  AUDIT_EVENT_TYPE.PASSWORD_RESET,
+  AUDIT_EVENT_TYPE.ACCOUNT_BANNED,
+  AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED,
+]
+
 const NEW_PASSWORD = 'battery staple correct'
 
 const RESET_PASSWORD = 'another long password'
@@ -76,6 +85,7 @@ function addEvent(changes: Partial<StoredAuditEvent> = {}) {
     targetId: ADA_ID,
     workspaceId: null,
     reason: null,
+    details: null,
     createdAt: new Date('2026-12-06T09:00:00.000Z'),
     ...changes,
   })
@@ -110,6 +120,7 @@ describe('GET /api/v1/admin/audit', () => {
           actor: { id: ADMIN_ID, email: 'admin@example.com', name: 'Admin' },
           target: { id: ADA_ID, email: 'ada@example.com', name: 'Ada' },
           reason: 'Spam',
+          details: null,
           createdAt: '2026-12-06T09:00:00.000Z',
         },
       ],
@@ -185,6 +196,22 @@ describe('GET /api/v1/admin/audit', () => {
 
     expect(response.body.events).toHaveLength(1)
     expect(response.body.total).toBe(1)
+  })
+
+  test('answers the details of an event and a null target when it has none', async () => {
+    addEvent({
+      type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
+      targetId: null,
+      details: { from: 'member', to: 'admin' },
+    })
+
+    const response = await getAudit()
+
+    expect(response.body.events[0]).toMatchObject({
+      type: 'member_role_changed',
+      target: null,
+      details: { from: 'member', to: 'admin' },
+    })
   })
 
   test('answers null for an actor or a target that is not an account any more', async () => {
@@ -275,7 +302,7 @@ describe('the audit log of the actions that write events', () => {
     const passwordHash =
       db.users.find(({ id }) => id === user.id)?.passwordHash ?? ''
 
-    expect(types.toSorted()).toEqual(Object.values(AUDIT_EVENT_TYPE).toSorted())
+    expect(types.toSorted()).toEqual(ACCOUNT_EVENT_TYPES.toSorted())
 
     const secrets = [
       REGISTRATION.password,

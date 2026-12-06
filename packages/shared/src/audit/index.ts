@@ -1,6 +1,11 @@
 export { AUDIT_EVENT_TYPE } from './constants'
-export { auditEventsQuerySchema, auditEventsResponseSchema } from './schemas'
+export {
+  auditDetailsSchema,
+  auditEventsQuerySchema,
+  auditEventsResponseSchema,
+} from './schemas'
 export type {
+  AuditDetails,
   AuditEvent,
   AuditEventsQuery,
   AuditEventsResponse,
