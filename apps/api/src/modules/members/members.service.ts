@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import {
+  AUDIT_EVENT_TYPE,
   canChangeMemberRole,
   canRemoveMember,
   ERROR_CODE,
@@ -14,6 +15,7 @@ import {
   type UpdateMemberRequest,
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { AuditService } from '@modules/audit'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
@@ -28,7 +30,10 @@ import { toMember } from './members.utils'
 
 @Injectable()
 export class MembersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
     const rows = await this.prisma.membership.findMany({
@@ -42,6 +47,7 @@ export class MembersService {
 
   async changeRole(
     { workspace, role: actorRole }: WorkspaceContext,
+    actorId: string,
     userId: string,
     { role }: UpdateMemberRequest,
   ): Promise<Member> {
@@ -51,12 +57,29 @@ export class MembersService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const { count } = await this.prisma.membership.updateMany({
-      where: { userId, workspaceId: workspace.id, role: target.role },
-      data: { role },
+    const isChanged = await this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.membership.updateMany({
+        where: { userId, workspaceId: workspace.id, role: target.role },
+        data: { role },
+      })
+
+      if (count === 0) return false
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
+          actorId,
+          targetId: userId,
+          workspaceId: workspace.id,
+          details: { from: target.role, to: role },
+        },
+        transaction,
+      )
+
+      return true
     })
 
-    if (count === 0) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!isChanged) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
     return toMember({ ...target, role })
   }
@@ -79,11 +102,27 @@ export class MembersService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const { count } = await this.prisma.membership.deleteMany({
-      where: { userId, workspaceId: workspace.id, role: target.role },
+    const type =
+      userId === actorId
+        ? AUDIT_EVENT_TYPE.MEMBER_LEFT
+        : AUDIT_EVENT_TYPE.MEMBER_REMOVED
+
+    const isRemoved = await this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.membership.deleteMany({
+        where: { userId, workspaceId: workspace.id, role: target.role },
+      })
+
+      if (count === 0) return false
+
+      await this.auditService.record(
+        { type, actorId, targetId: userId, workspaceId: workspace.id },
+        transaction,
+      )
+
+      return true
     })
 
-    if (count === 0) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!isRemoved) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
   }
 
   private async find(workspaceId: string, userId: string) {

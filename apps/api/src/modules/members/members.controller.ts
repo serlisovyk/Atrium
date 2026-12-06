@@ -51,11 +51,17 @@ export class MembersController {
   @WorkspaceMember()
   @Patch(':userId')
   async update(
+    @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { userId }: MemberParamsDto,
     @Body() body: UpdateMemberRequestDto,
   ) {
-    const member = await this.membersService.changeRole(context, userId, body)
+    const member = await this.membersService.changeRole(
+      context,
+      user.id,
+      userId,
+      body,
+    )
 
     return { member }
   }
