@@ -30,7 +30,7 @@ still follows these rules.
   handler reads them with `@CurrentWorkspace()` and scopes its queries by that workspace id, never by the
   slug or an id from the client. A route with it but without `:slug` answers `404`.
 - No workspace, a malformed slug and no membership are the same `404`. A member whose role is not allowed
-  is `403` `FORBIDDEN`: they can see the workspace, so it reveals nothing.
+  is `403` `FORBIDDEN`: they can see the workspace, so it reveals nothing (the audit log is the exception, below).
 - The roles passed to `@WorkspaceMember` are the ones the route allows (`WORKSPACE_EDITOR_ROLES` is owner
   and admin); `@WorkspaceMember()` without roles allows every role. There is no role order.
 
@@ -48,9 +48,12 @@ still follows these rules.
 - The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
   path into one. The admin cannot ban themself.
 - The audit log (decision `audit-events-without-foreign-keys`) is append-only: an account action and its
-  event are written in one transaction through `AuditService.record`, which takes ids, a type and a ban
-  reason, never a password, a token or a link. Only the server admin reads the account events
+  event are written in one transaction through `AuditService.record`, which takes ids, a type, a ban
+  reason and `details`, never a password, a token or a link. Only the server admin reads the account events
   (`GET /admin/audit`); workspace events never reach the admin area.
+- The log of a workspace (`GET /workspaces/:slug/audit`) is read by owner and admin only, and a member or a
+  guest gets the stranger's `404`, not `403`: the log is not announced to people who cannot read it. Its
+  events are written the same way and take names, slugs, roles and ids in `details`, never a token or a link.
 - A banned account (decision `ban-fields-on-user`) cannot log in or refresh; a lookup that serves the
   caller (`findPublicById`) treats it as missing, so a new route that reads the user does too.
 

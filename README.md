@@ -311,6 +311,7 @@ DELETE /api/v1/workspaces/:slug/members/me
 POST /api/v1/workspaces/:slug/invites
 GET  /api/v1/workspaces/:slug/invites
 DELETE /api/v1/workspaces/:slug/invites/:id
+GET  /api/v1/workspaces/:slug/audit
 GET  /api/v1/invites/:token
 POST /api/v1/invites/:token/accept
 ```
@@ -340,6 +341,12 @@ for unlimited. It answers `201` with `{ "invite", "token" }`: the token is shown
 `/invite/<token>` from it. `GET` lists the active invites (not revoked, expired or used up), newest first, with the role, expiry, uses and creator;
 `DELETE .../invites/:id` revokes one (`204`). A member or a guest gets `403`, an invite of another workspace `404`.
 
+`GET /api/v1/workspaces/:slug/audit` is for the `owner` and `admin`; a member, a guest and a stranger get the same `404`. It answers the audit log of the
+workspace, newest first, with `page` and `pageSize` as the admin's log does, and an event has the same shape: `actor` and `target` are `null` when the account is gone or the event has no
+account target, `details` is an object of strings or `null`. Events: the workspace created, renamed (`from`, `to`), its slug changed, deleted (`name`, `slug`), ownership
+transferred, an invite created, revoked or used (`inviteId`, `role`), a member's role changed (`from`, `to`), removed or left. Each is written in the transaction of the
+action, never holds a token or a link, and outlives a deleted workspace (which no route reads afterwards).
+
 `GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
 with the role of the link, spends one use and answers `200` with `{ "workspaceSlug" }`; a person who is already a member gets the slug and keeps their role, and no use is spent.
 An unknown, revoked, expired or used-up link is the same `404` `NOT_FOUND` on both routes, so a caller cannot tell them apart; a one-use link accepted by several people at once admits one.
@@ -364,7 +371,7 @@ answers the same `401` as a wrong password; its refresh and `me` answer `401`. `
 `{ "token", "expiresAt" }` (an unknown account is `404`): the token is shown once and only its hash is stored, so the web app builds
 `/reset/<token>` from it; the link works once for 24 hours, and a new link replaces the account's unused ones.
 `GET .../audit` answers the audit log of the accounts, newest first, with `page` and `pageSize` (at most 100): `{ "events", "total", "page", "pageSize" }`,
-an event is `{ "id", "type", "actor", "target", "reason", "createdAt" }` for a password change, logging out everywhere, a reset link made or used, a ban
+an event is `{ "id", "type", "actor", "target", "reason", "details", "createdAt" }` (`details` is `null` here) for a password change, logging out everywhere, a reset link made or used, a ban
 and an unban; it holds no password, token or link, and the events are written in the transaction of the action.
 
 ### Password reset

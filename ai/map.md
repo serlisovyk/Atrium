@@ -9,7 +9,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 - `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`).
 - `tsconfig.base.json` — the strict flags, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, Prettier.
-- `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase CSS Module classes) and Prettier.
+- `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase classes) and Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook.
 - `README.md` — for people: features, stack, env, scripts, endpoints.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
@@ -37,7 +37,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
   `types`); the topic and each role have an `index.ts`; a file per resource, not a folder per
   schema (`schemas/error.schemas.ts`, its test beside it):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `audit` (event types), `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs` (format, `toSlug`).
+  - `audit` (event types), `auth` (register, login, me), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs`.
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests; each app repeats it to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`.
@@ -68,7 +68,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/modules/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public` |
 | `src/modules/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`        |
 | `src/modules/admin/`            | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit     |
-| `src/modules/audit/`            | `AuditService`: `record` in the action's transaction, the page |
+| `src/modules/audit/`            | `AuditService`: `record` in the action's transaction, reads    |
 | `src/modules/workspaces/`       | routes, `@WorkspaceMember(...roles)`, `CurrentWorkspace`       |
 | `src/modules/members/`          | members of a workspace: list, change a role, remove, leave     |
 | `src/modules/invites/`          | invite links: create, list, revoke, preview, join; hash only   |
@@ -104,7 +104,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`   |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios    |
 
-- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`, `settings`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
+- Routes: `_shell` (a session): `/`, `w/$slug` (overview, `members`, `settings`), `$`; `_plain` (no sidebar): `/account`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 
 ## Endpoints
@@ -123,6 +123,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `/api/v1/workspaces`               | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list  |
 | `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`  |
 | `/workspaces/:slug/transfer`       | `POST` `200` `{ workspace }`, owner only; `400`, `403`, `404`     |
+| `GET /workspaces/:slug/audit`      | `200` its events, owner, admin; `404` member, stranger            |
 | `/api/v1/workspaces/:slug/members` | `GET`; `PATCH`, `DELETE` `:userId`, `me`; `403`, `404`, `409`     |
 | `/invites/:token`, `/accept`       | `GET` public, token optional; `POST` signed in; `404`, `429`      |
 | `/api/v1/workspaces/:slug/invites` | `POST` `{ invite, token }`; `GET`; `DELETE` `:id`; `403`          |
@@ -142,8 +143,8 @@ Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, repea
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
 Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`,
-`JWT_ACCESS_SECRET` (32+ characters), `ADMIN_EMAIL` (empty: no admin); read in camelCase: `getEnv(configService, 'app.port')`.
-`apps/web/.env.sample`: `API_URL` (no default: unset, the dev server proxies nothing).
+`JWT_ACCESS_SECRET` (32+ chars), `ADMIN_EMAIL` (empty: no admin); read in camelCase: `getEnv(configService, 'app.port')`.
+`apps/web/.env.sample`: `API_URL` (unset: nothing is proxied).
 
 ## Not in this project
 

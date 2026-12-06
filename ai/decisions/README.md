@@ -71,6 +71,7 @@ with the record that replaced it.
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md)
 - [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)
 - [Audit events are append-only and hold no foreign keys](2026-12-06-audit-events-without-foreign-keys.md)
+- [Audit events carry a details object and may have no target](2026-12-06-audit-event-details.md)
 
 ### Web app
 
