@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { LoadError, Spinner } from '@atrium/ui'
 import { Pager } from '@shared/components/pager'
+import { useLastPageRedirect } from '@shared/hooks'
 import { useAdminUsersSearch } from '../../hooks'
 import { useAdminUsersQuery } from '../../queries'
 import { AdminUsersList } from '../admin-users-list'
@@ -10,13 +11,14 @@ import styles from './admin-users-screen.module.css'
 export function AdminUsersScreen() {
   const { t } = useTranslation()
 
-  const { searchTerm, page, search, changePage } = useAdminUsersSearch()
+  const { searchTerm, page, search, changePage, replacePage } = useAdminUsersSearch()
 
-  const { users, total, pageSize, isPending, isError, refetch } = useAdminUsersQuery(
-    { searchTerm, page },
-  )
+  const { users, total, pageSize, isPending, isError, isSettled, refetch } =
+    useAdminUsersQuery({ searchTerm, page })
 
   const pageCount = Math.ceil((total ?? 0) / (pageSize ?? 1))
+
+  useLastPageRedirect({ page, pageCount, isSettled, replacePage })
 
   return (
     <div className={styles.screen}>

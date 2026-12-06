@@ -115,6 +115,38 @@ describe('AdminAuditPage', () => {
     await waitFor(() => expect(getRows()).toHaveLength(5))
   })
 
+  test('goes to the last page when the address is past the end', async () => {
+    const { router, fetchMock } = await renderAuditPage(
+      { accountEvents: buildEvents(25) },
+      `${PATH}?page=99`,
+    )
+
+    expect(await screen.findByText('Сторінка 2 з 2')).toBeVisible()
+    expect(router.state.location.search).toEqual({ page: 2 })
+    await waitFor(() => expect(getRows()).toHaveLength(5))
+    expect(countAuditRequests(fetchMock)).toBe(2)
+  })
+
+  test('goes to the first page when the log has no events', async () => {
+    const { router } = await renderAuditPage({ accountEvents: [] }, `${PATH}?page=4`)
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Подій поки немає' }),
+    ).toBeVisible()
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+  })
+
+  test('keeps the address when the load fails', async () => {
+    const { router, fetchMock } = await renderAuditPage(
+      { isListFailing: true },
+      `${PATH}?page=99`,
+    )
+
+    expect(await screen.findByText('Не вдалося завантажити журнал')).toBeVisible()
+    expect(router.state.location.search).toEqual({ page: 99 })
+    expect(countAuditRequests(fetchMock)).toBe(1)
+  })
+
   test('has its entry in the user menu of the admin', async () => {
     stubAuditApi()
 

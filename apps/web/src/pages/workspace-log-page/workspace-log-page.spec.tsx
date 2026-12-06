@@ -160,6 +160,44 @@ describe('WorkspaceLogPage', () => {
     expect(getRows()).toHaveLength(5)
   })
 
+  test('goes to the last page when the address is past the end', async () => {
+    const { router, fetchMock } = await renderLogPage(
+      'owner',
+      { workspaceEvents: buildEvents(45) },
+      `${PATH}?page=99`,
+    )
+
+    expect(await screen.findByText('Сторінка 3 з 3')).toBeVisible()
+    expect(router.state.location.search).toEqual({ page: 3 })
+    await waitFor(() => expect(getRows()).toHaveLength(5))
+    expect(countAuditRequests(fetchMock)).toBe(2)
+  })
+
+  test('goes to the first page when the log has no events', async () => {
+    const { router } = await renderLogPage(
+      'owner',
+      { workspaceEvents: [] },
+      `${PATH}?page=4`,
+    )
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Подій поки немає' }),
+    ).toBeVisible()
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+  })
+
+  test('keeps the address when the load fails', async () => {
+    const { router, fetchMock } = await renderLogPage(
+      'owner',
+      { isListFailing: true },
+      `${PATH}?page=99`,
+    )
+
+    expect(await screen.findByText('Не вдалося завантажити журнал')).toBeVisible()
+    expect(router.state.location.search).toEqual({ page: 99 })
+    expect(countAuditRequests(fetchMock)).toBe(1)
+  })
+
   test('shows an empty state for a log without events', async () => {
     await renderLogPage('owner', { workspaceEvents: [] })
 

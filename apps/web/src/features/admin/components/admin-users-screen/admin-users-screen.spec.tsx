@@ -139,6 +139,53 @@ describe('AdminUsersScreen', () => {
     expect(await screen.findByText('Сторінка 1 з 2')).toBeVisible()
   })
 
+  test('goes to the last page when the address is past the end', async () => {
+    const many = Array.from({ length: 25 }, (_, index) => ({
+      ...ACTIVE_USER,
+      id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      email: `user${index}@example.com`,
+      name: `User ${index}`,
+    }))
+    const { fetchMock } = stubAdminApi({ users: [...ADMIN_USERS, ...many] })
+
+    const { router } = await renderRoute(`${PATH}?page=99`, {
+      isServerAdmin: true,
+    })
+
+    expect(await screen.findByText('Сторінка 2 з 2')).toBeVisible()
+    expect(router.state.location.search).toEqual({ page: 2 })
+    expect(getListParams(fetchMock)).toHaveLength(2)
+  })
+
+  test('goes to the first page of a search that finds nobody', async () => {
+    stubAdminApi()
+
+    const { router } = await renderRoute(`${PATH}?searchTerm=nobody&page=3`, {
+      isServerAdmin: true,
+    })
+
+    expect(await screen.findByText('Нікого не знайдено')).toBeVisible()
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ searchTerm: 'nobody' }),
+    )
+  })
+
+  test('keeps the address when the list does not load', async () => {
+    const api = stubAdminApi()
+
+    api.setIsListFailing(true)
+
+    const { router } = await renderRoute(`${PATH}?page=99`, {
+      isServerAdmin: true,
+    })
+
+    expect(
+      await screen.findByText('Не вдалося завантажити користувачів'),
+    ).toBeVisible()
+    expect(router.state.location.search).toEqual({ page: 99 })
+    expect(getListParams(api.fetchMock)).toHaveLength(1)
+  })
+
   test('does not offer to ban or unban the own account', async () => {
     await renderScreen()
 

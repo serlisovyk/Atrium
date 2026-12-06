@@ -6,11 +6,14 @@ import type { AdminUsersParams, BanUserVariables } from '../types'
 export function useAdminUsersQuery(params: AdminUsersParams) {
   const { searchTerm, page } = params
 
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: API_QUERY_KEYS.adminUsers(searchTerm, page),
-    queryFn: () => adminService.listUsers(params),
-    placeholderData: keepPreviousData,
-  })
+  const { data, isPending, isError, isSuccess, isPlaceholderData, refetch } =
+    useQuery({
+      queryKey: API_QUERY_KEYS.adminUsers(searchTerm, page),
+      queryFn: () => adminService.listUsers(params),
+      placeholderData: keepPreviousData,
+    })
+
+  const isSettled = isSuccess && !isPlaceholderData
 
   return {
     users: data?.users,
@@ -18,6 +21,7 @@ export function useAdminUsersQuery(params: AdminUsersParams) {
     pageSize: data?.pageSize,
     isPending,
     isError,
+    isSettled,
     refetch,
   }
 }

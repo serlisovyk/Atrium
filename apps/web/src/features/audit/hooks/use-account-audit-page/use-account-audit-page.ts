@@ -11,5 +11,12 @@ export function useAccountAuditPage() {
     void navigate({ search: { page: nextPage === 1 ? undefined : nextPage } })
   }
 
-  return { page, changePage }
+  const replacePage = (nextPage: number) => {
+    void navigate({
+      search: { page: nextPage === 1 ? undefined : nextPage },
+      replace: true,
+    })
+  }
+
+  return { page, changePage, replacePage }
 }

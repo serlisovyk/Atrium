@@ -23,5 +23,16 @@ export function useAdminUsersSearch() {
     })
   }
 
-  return { searchTerm, page, search, changePage }
+  const replacePage = (nextPage: number) => {
+    void navigate({
+      to: ROUTES.ADMIN_USERS,
+      search: (previous) => ({
+        ...previous,
+        page: nextPage === 1 ? undefined : nextPage,
+      }),
+      replace: true,
+    })
+  }
+
+  return { searchTerm, page, search, changePage, replacePage }
 }
