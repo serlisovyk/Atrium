@@ -157,6 +157,19 @@ describe('POST /api/v1/auth/refresh', () => {
     expect(afterReplay.status).toBe(200)
   })
 
+  test('treats a token another refresh claims after it was read as rotated just now', async () => {
+    const token = await startSession()
+    fakePrisma.refreshToken.updateMany.mockResolvedValueOnce({ count: 0 })
+
+    const response = await refreshWith(server, token)
+
+    expect(response.status).toBe(200)
+    expect(authResponseSchema.safeParse(response.body).success).toBe(true)
+    expect(readRefreshToken(response)).not.toBe(token)
+    expect(allTokens()).toHaveLength(2)
+    expect(countSessions()).toBe(1)
+  })
+
   test('keeps both successors of a replay valid', async () => {
     const token = await startSession()
     const first = await refreshWith(server, token)
