@@ -18,6 +18,12 @@
   letter-spacing: var(--letter-spacing-tight);
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
 .link {
   color: var(--color-accent-text);
 }

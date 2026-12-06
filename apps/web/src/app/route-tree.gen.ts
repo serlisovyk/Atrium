@@ -21,10 +21,12 @@ import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellSplatRouteImport } from './routes/_shell/$'
 import { Route as AuthResetTokenRouteImport } from './routes/_auth/reset.$token'
 import { Route as OpenInviteTokenRouteImport } from './routes/_open/invite.$token'
+import { Route as PlainAdminAuditRouteImport } from './routes/_plain/admin/audit'
 import { Route as PlainAdminUsersRouteImport } from './routes/_plain/admin/users'
 import { Route as ShellWSlugRouteImport } from './routes/_shell/w/$slug'
 import { Route as ShellWSlugIndexRouteImport } from './routes/_shell/w/$slug/index'
 import { Route as ShellWSlugSplatRouteImport } from './routes/_shell/w/$slug/$'
+import { Route as ShellWSlugLogRouteImport } from './routes/_shell/w/$slug/log'
 import { Route as ShellWSlugMembersRouteImport } from './routes/_shell/w/$slug/members'
 import { Route as ShellWSlugSettingsRouteImport } from './routes/_shell/w/$slug/settings'
 
@@ -84,6 +86,11 @@ const OpenInviteTokenRoute = OpenInviteTokenRouteImport.update({
   path: '/invite/$token',
   getParentRoute: () => OpenRoute,
 } as any)
+const PlainAdminAuditRoute = PlainAdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => PlainAdminRoute,
+} as any)
 const PlainAdminUsersRoute = PlainAdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -102,6 +109,11 @@ const ShellWSlugIndexRoute = ShellWSlugIndexRouteImport.update({
 const ShellWSlugSplatRoute = ShellWSlugSplatRouteImport.update({
   id: '/$',
   path: '/$',
+  getParentRoute: () => ShellWSlugRoute,
+} as any)
+const ShellWSlugLogRoute = ShellWSlugLogRouteImport.update({
+  id: '/log',
+  path: '/log',
   getParentRoute: () => ShellWSlugRoute,
 } as any)
 const ShellWSlugMembersRoute = ShellWSlugMembersRouteImport.update({
@@ -124,9 +136,11 @@ export interface FileRoutesByFullPath {
   '/$': typeof ShellSplatRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
+  '/admin/audit': typeof PlainAdminAuditRoute
   '/admin/users': typeof PlainAdminUsersRoute
   '/w/$slug': typeof ShellWSlugRouteWithChildren
   '/w/$slug/$': typeof ShellWSlugSplatRoute
+  '/w/$slug/log': typeof ShellWSlugLogRoute
   '/w/$slug/members': typeof ShellWSlugMembersRoute
   '/w/$slug/settings': typeof ShellWSlugSettingsRoute
   '/w/$slug/': typeof ShellWSlugIndexRoute
@@ -140,8 +154,10 @@ export interface FileRoutesByTo {
   '/$': typeof ShellSplatRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
+  '/admin/audit': typeof PlainAdminAuditRoute
   '/admin/users': typeof PlainAdminUsersRoute
   '/w/$slug/$': typeof ShellWSlugSplatRoute
+  '/w/$slug/log': typeof ShellWSlugLogRoute
   '/w/$slug/members': typeof ShellWSlugMembersRoute
   '/w/$slug/settings': typeof ShellWSlugSettingsRoute
   '/w/$slug': typeof ShellWSlugIndexRoute
@@ -160,9 +176,11 @@ export interface FileRoutesById {
   '/_shell/': typeof ShellIndexRoute
   '/_auth/reset/$token': typeof AuthResetTokenRoute
   '/_open/invite/$token': typeof OpenInviteTokenRoute
+  '/_plain/admin/audit': typeof PlainAdminAuditRoute
   '/_plain/admin/users': typeof PlainAdminUsersRoute
   '/_shell/w/$slug': typeof ShellWSlugRouteWithChildren
   '/_shell/w/$slug/$': typeof ShellWSlugSplatRoute
+  '/_shell/w/$slug/log': typeof ShellWSlugLogRoute
   '/_shell/w/$slug/members': typeof ShellWSlugMembersRoute
   '/_shell/w/$slug/settings': typeof ShellWSlugSettingsRoute
   '/_shell/w/$slug/': typeof ShellWSlugIndexRoute
@@ -178,9 +196,11 @@ export interface FileRouteTypes {
     | '/$'
     | '/reset/$token'
     | '/invite/$token'
+    | '/admin/audit'
     | '/admin/users'
     | '/w/$slug'
     | '/w/$slug/$'
+    | '/w/$slug/log'
     | '/w/$slug/members'
     | '/w/$slug/settings'
     | '/w/$slug/'
@@ -194,8 +214,10 @@ export interface FileRouteTypes {
     | '/$'
     | '/reset/$token'
     | '/invite/$token'
+    | '/admin/audit'
     | '/admin/users'
     | '/w/$slug/$'
+    | '/w/$slug/log'
     | '/w/$slug/members'
     | '/w/$slug/settings'
     | '/w/$slug'
@@ -213,9 +235,11 @@ export interface FileRouteTypes {
     | '/_shell/'
     | '/_auth/reset/$token'
     | '/_open/invite/$token'
+    | '/_plain/admin/audit'
     | '/_plain/admin/users'
     | '/_shell/w/$slug'
     | '/_shell/w/$slug/$'
+    | '/_shell/w/$slug/log'
     | '/_shell/w/$slug/members'
     | '/_shell/w/$slug/settings'
     | '/_shell/w/$slug/'
@@ -314,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpenInviteTokenRouteImport
       parentRoute: typeof OpenRoute
     }
+    '/_plain/admin/audit': {
+      id: '/_plain/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof PlainAdminAuditRouteImport
+      parentRoute: typeof PlainAdminRoute
+    }
     '/_plain/admin/users': {
       id: '/_plain/admin/users'
       path: '/users'
@@ -340,6 +371,13 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/w/$slug/$'
       preLoaderRoute: typeof ShellWSlugSplatRouteImport
+      parentRoute: typeof ShellWSlugRoute
+    }
+    '/_shell/w/$slug/log': {
+      id: '/_shell/w/$slug/log'
+      path: '/log'
+      fullPath: '/w/$slug/log'
+      preLoaderRoute: typeof ShellWSlugLogRouteImport
       parentRoute: typeof ShellWSlugRoute
     }
     '/_shell/w/$slug/members': {
@@ -384,10 +422,12 @@ const OpenRouteChildren: OpenRouteChildren = {
 const OpenRouteWithChildren = OpenRoute._addFileChildren(OpenRouteChildren)
 
 interface PlainAdminRouteChildren {
+  PlainAdminAuditRoute: typeof PlainAdminAuditRoute
   PlainAdminUsersRoute: typeof PlainAdminUsersRoute
 }
 
 const PlainAdminRouteChildren: PlainAdminRouteChildren = {
+  PlainAdminAuditRoute: PlainAdminAuditRoute,
   PlainAdminUsersRoute: PlainAdminUsersRoute,
 }
 
@@ -409,6 +449,7 @@ const PlainRouteWithChildren = PlainRoute._addFileChildren(PlainRouteChildren)
 
 interface ShellWSlugRouteChildren {
   ShellWSlugSplatRoute: typeof ShellWSlugSplatRoute
+  ShellWSlugLogRoute: typeof ShellWSlugLogRoute
   ShellWSlugMembersRoute: typeof ShellWSlugMembersRoute
   ShellWSlugSettingsRoute: typeof ShellWSlugSettingsRoute
   ShellWSlugIndexRoute: typeof ShellWSlugIndexRoute
@@ -416,6 +457,7 @@ interface ShellWSlugRouteChildren {
 
 const ShellWSlugRouteChildren: ShellWSlugRouteChildren = {
   ShellWSlugSplatRoute: ShellWSlugSplatRoute,
+  ShellWSlugLogRoute: ShellWSlugLogRoute,
   ShellWSlugMembersRoute: ShellWSlugMembersRoute,
   ShellWSlugSettingsRoute: ShellWSlugSettingsRoute,
   ShellWSlugIndexRoute: ShellWSlugIndexRoute,

@@ -1,0 +1,15 @@
+import { getRouteApi } from '@tanstack/react-router'
+
+const logRoute = getRouteApi('/_shell/w/$slug/log')
+
+export function useWorkspaceAuditPage() {
+  const navigate = logRoute.useNavigate()
+
+  const { page = 1 } = logRoute.useSearch()
+
+  const changePage = (nextPage: number) => {
+    void navigate({ search: { page: nextPage === 1 ? undefined : nextPage } })
+  }
+
+  return { page, changePage }
+}

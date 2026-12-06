@@ -18,7 +18,7 @@ describe('Sidebar', () => {
     expect(within(navigation).getByText('Планувальник')).toBeInTheDocument()
     expect(within(navigation).getByText('Документи')).toBeInTheDocument()
     expect(within(navigation).getByText('Чат')).toBeInTheDocument()
-    expect(within(navigation).getAllByText('скоро')).toHaveLength(5)
+    expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
   })
 
   test('lists the items in the order of the design', async () => {
@@ -34,7 +34,7 @@ describe('Sidebar', () => {
   })
 
   test.each(['owner', 'admin'] as const)(
-    'shows a %s the members and settings links and the log as coming soon',
+    'shows a %s the members, settings and log links',
     async (role) => {
       await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role={role} />)
 
@@ -46,9 +46,10 @@ describe('Sidebar', () => {
       expect(
         within(navigation).getByRole('link', { name: 'Налаштування', hidden: true }),
       ).toHaveAttribute('href', '/w/ada-lab/settings')
-      expect(within(navigation).getByText('Журнал')).toBeInTheDocument()
-      expect(screen.queryByRole('link', { name: 'Журнал', hidden: true })).toBeNull()
-      expect(within(navigation).getAllByText('скоро')).toHaveLength(5)
+      expect(
+        within(navigation).getByRole('link', { name: 'Журнал', hidden: true }),
+      ).toHaveAttribute('href', '/w/ada-lab/log')
+      expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
     },
   )
 

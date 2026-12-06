@@ -1,0 +1,5 @@
+.log {
+  display: grid;
+  gap: var(--space-6);
+  width: 100%;
+}

@@ -79,6 +79,16 @@ describe('AdminUsersPage', () => {
     expect(router.state.location.pathname).toBe(PATH)
   })
 
+  test('links to the log of the accounts', async () => {
+    stubAdminApi({ isServerAdmin: true })
+
+    await renderRoute(PATH, { isServerAdmin: true })
+
+    expect(
+      await screen.findByRole('link', { name: 'Журнал акаунтів' }),
+    ).toHaveAttribute('href', '/admin/audit')
+  })
+
   test('keeps the menu item from another account', async () => {
     stubAdminApi({ isServerAdmin: false })
 

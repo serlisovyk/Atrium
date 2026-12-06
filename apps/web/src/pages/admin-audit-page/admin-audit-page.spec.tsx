@@ -1,0 +1,148 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+import { renderRoute } from '@app/testing/render-route'
+import { buildAuditEvent, stubAuditApi } from '@features/audit/testing'
+
+const PATH = '/admin/audit'
+
+const AUDIT_PATH = '/api/v1/admin/audit'
+
+const TITLE = 'Журнал акаунтів'
+
+const BAN_TEXT = 'Заблоковано акаунт Grace. Причина: Spam'
+
+type StubOptions = Parameters<typeof stubAuditApi>[0]
+
+function countAuditRequests(
+  fetchMock: ReturnType<typeof stubAuditApi>['fetchMock'],
+) {
+  return fetchMock.mock.calls.filter(([request]) => {
+    return new URL(request.url).pathname === AUDIT_PATH
+  }).length
+}
+
+function getRows() {
+  return within(screen.getByRole('main')).getAllByRole('listitem')
+}
+
+function buildEvents(count: number) {
+  return Array.from({ length: count }, (_value, index) =>
+    buildAuditEvent(index + 1, { type: 'password_changed', details: null }),
+  )
+}
+
+async function renderAuditPage(options: StubOptions = {}, path = PATH) {
+  const api = stubAuditApi(options)
+
+  const result = await renderRoute(path, { isServerAdmin: true })
+
+  return { ...api, ...result }
+}
+
+describe('AdminAuditPage', () => {
+  test('shows the server admin the events newest first under one h1', async () => {
+    await renderAuditPage()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: TITLE }),
+    ).toBeVisible()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+    await screen.findByText(BAN_TEXT)
+
+    const rows = getRows()
+
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent(BAN_TEXT)
+    expect(rows[1]).toHaveTextContent('Змінено пароль')
+    expect(rows[1]).toHaveTextContent('grace@example.com')
+  })
+
+  test('answers like an unknown page to another account and asks for no events', async () => {
+    const { fetchMock } = stubAuditApi()
+
+    await renderRoute(PATH, { isServerAdmin: false })
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Сторінку не знайдено' }),
+    ).toBeVisible()
+    expect(countAuditRequests(fetchMock)).toBe(0)
+  })
+
+  test('sends a signed-out visitor to the login screen', async () => {
+    const { fetchMock } = stubAuditApi()
+
+    const { router } = await renderRoute(PATH, { isSignedIn: false })
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+
+    expect(countAuditRequests(fetchMock)).toBe(0)
+  })
+
+  test('shows an empty state for a log without events', async () => {
+    await renderAuditPage({ accountEvents: [] })
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Подій поки немає' }),
+    ).toBeVisible()
+  })
+
+  test('shows the retry alert when the load fails and loads on retry', async () => {
+    const { setIsListFailing } = await renderAuditPage({ isListFailing: true })
+
+    expect(await screen.findByText('Не вдалося завантажити журнал')).toBeVisible()
+
+    setIsListFailing(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+
+    expect(await screen.findByText(BAN_TEXT)).toBeVisible()
+  })
+
+  test('pages through the events and keeps the page in the address', async () => {
+    const { router } = await renderAuditPage({ accountEvents: buildEvents(25) })
+
+    await screen.findByText('Сторінка 1 з 2')
+
+    expect(getRows()).toHaveLength(20)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Далі' }))
+
+    await screen.findByText('Сторінка 2 з 2')
+
+    expect(router.state.location.search).toEqual({ page: 2 })
+
+    await waitFor(() => expect(getRows()).toHaveLength(5))
+  })
+
+  test('has its entry in the user menu of the admin', async () => {
+    stubAuditApi()
+
+    const { router } = await renderRoute('/account', { isServerAdmin: true })
+
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: TITLE, hidden: true }),
+    )
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(PATH))
+  })
+
+  test('links to the users page', async () => {
+    await renderAuditPage()
+
+    expect(await screen.findByRole('link', { name: 'Користувачі' })).toHaveAttribute(
+      'href',
+      '/admin/users',
+    )
+  })
+
+  test('keeps the menu entry from another account', async () => {
+    stubAuditApi()
+
+    await renderRoute('/account', { isServerAdmin: false })
+
+    await screen.findByRole('menuitem', { name: 'Акаунт', hidden: true })
+
+    expect(screen.queryByRole('menuitem', { name: TITLE, hidden: true })).toBeNull()
+  })
+})

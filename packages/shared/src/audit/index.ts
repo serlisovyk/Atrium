@@ -1,4 +1,4 @@
-export { AUDIT_EVENT_TYPE } from './constants'
+export { AUDIT_EVENT_TYPE, AUDIT_EVENTS_PAGE_MAX } from './constants'
 export {
   auditDetailsSchema,
   auditEventsQuerySchema,

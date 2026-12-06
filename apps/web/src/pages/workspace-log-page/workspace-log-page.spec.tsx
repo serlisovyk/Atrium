@@ -1,0 +1,185 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+import type { WorkspaceRole } from '@atrium/shared'
+import { renderRoute } from '@app/testing/render-route'
+import { buildAuditEvent, stubAuditApi } from '@features/audit/testing'
+import { WORKSPACE } from '@features/workspaces/testing'
+
+const PATH = '/w/ada-lab/log'
+
+const AUDIT_PATH = '/api/v1/workspaces/ada-lab/audit'
+
+const LOG_TITLE = 'Журнал'
+
+const ROLE_CHANGE = 'Змінено роль учасника Grace: Учасник → Адміністратор'
+
+type StubOptions = Parameters<typeof stubAuditApi>[0]
+
+async function renderLogPage(
+  role: WorkspaceRole = 'owner',
+  options: StubOptions = {},
+  path = PATH,
+) {
+  const api = stubAuditApi({ workspace: { ...WORKSPACE, role }, ...options })
+
+  const result = await renderRoute(path)
+
+  return { ...api, ...result }
+}
+
+function getRows() {
+  return within(screen.getByRole('main')).getAllByRole('listitem')
+}
+
+function countAuditRequests(
+  fetchMock: ReturnType<typeof stubAuditApi>['fetchMock'],
+) {
+  return fetchMock.mock.calls.filter(([request]) => {
+    return new URL(request.url).pathname === AUDIT_PATH
+  }).length
+}
+
+function buildEvents(count: number) {
+  return Array.from({ length: count }, (_value, index) => buildAuditEvent(index + 1))
+}
+
+describe('WorkspaceLogPage', () => {
+  test.each(['owner', 'admin'] as const)(
+    'shows a %s the events newest first under one heading',
+    async (role) => {
+      await renderLogPage(role)
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: LOG_TITLE }),
+      ).toBeVisible()
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+      await screen.findByText(ROLE_CHANGE)
+
+      const rows = getRows()
+
+      expect(rows).toHaveLength(3)
+      expect(rows[0]).toHaveTextContent(ROLE_CHANGE)
+      expect(rows[1]).toHaveTextContent('Змінено назву простору: «Lab» → «Ada Lab»')
+      expect(rows[2]).toHaveTextContent('Створено простір «Ada Lab» (ada-lab)')
+    },
+  )
+
+  test('names the actor of an event and dates it', async () => {
+    await renderLogPage()
+
+    await screen.findByText(ROLE_CHANGE)
+
+    const [row] = getRows()
+
+    expect(row).toHaveTextContent('Ada')
+    expect(row).toHaveTextContent('ada@example.com')
+    expect(row?.querySelector('time')).toHaveAttribute(
+      'datetime',
+      '2026-12-06T11:59:00.000Z',
+    )
+  })
+
+  test('names an actor that no longer exists', async () => {
+    await renderLogPage('owner', {
+      workspaceEvents: [buildAuditEvent(1, { actor: null })],
+    })
+
+    expect(await screen.findByText('Видалений акаунт')).toBeVisible()
+  })
+
+  test.each(['member', 'guest'] as const)(
+    'shows a %s the not-found screen and asks for no events',
+    async (role) => {
+      const { fetchMock } = await renderLogPage(role)
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Сторінку не знайдено',
+        }),
+      ).toBeVisible()
+      expect(countAuditRequests(fetchMock)).toBe(0)
+    },
+  )
+
+  test('has its link in the sidebar of an owner and an admin only', async () => {
+    await renderLogPage('admin')
+
+    await screen.findByText(ROLE_CHANGE)
+
+    expect(
+      screen.getByRole('link', { name: LOG_TITLE, hidden: true }),
+    ).toHaveAttribute('href', PATH)
+  })
+
+  test('has no link in the sidebar of a member', async () => {
+    await renderLogPage('member', {}, '/w/ada-lab/members')
+
+    await screen.findByRole('heading', { level: 1, name: 'Учасники' })
+
+    expect(screen.queryByRole('link', { name: LOG_TITLE, hidden: true })).toBeNull()
+  })
+
+  test('pages through the events and keeps the page in the address', async () => {
+    const { router, fetchMock } = await renderLogPage('owner', {
+      workspaceEvents: buildEvents(45),
+    })
+
+    await screen.findByText('Сторінка 1 з 3')
+
+    expect(getRows()).toHaveLength(20)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Далі' }))
+
+    await screen.findByText('Сторінка 2 з 3')
+
+    expect(router.state.location.search).toEqual({ page: 2 })
+    expect(getRows()).toHaveLength(20)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }))
+
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+
+    const pages = fetchMock.mock.calls
+      .map(([request]) => new URL(request.url))
+      .filter(({ pathname }) => pathname === AUDIT_PATH)
+      .map(({ searchParams }) => searchParams.get('page'))
+
+    expect(pages).toContain('2')
+  })
+
+  test('opens the page of the address', async () => {
+    await renderLogPage(
+      'owner',
+      { workspaceEvents: buildEvents(45) },
+      `${PATH}?page=3`,
+    )
+
+    expect(await screen.findByText('Сторінка 3 з 3')).toBeVisible()
+    expect(getRows()).toHaveLength(5)
+  })
+
+  test('shows an empty state for a log without events', async () => {
+    await renderLogPage('owner', { workspaceEvents: [] })
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Подій поки немає' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('navigation', { name: 'Сторінки' })).toBeNull()
+  })
+
+  test('shows the retry alert when the load fails and loads on retry', async () => {
+    const { setIsListFailing } = await renderLogPage('owner', {
+      isListFailing: true,
+    })
+
+    expect(await screen.findByText('Не вдалося завантажити журнал')).toBeVisible()
+
+    setIsListFailing(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+
+    expect(await screen.findByText(ROLE_CHANGE)).toBeVisible()
+  })
+})

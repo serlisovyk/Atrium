@@ -11,9 +11,14 @@ export function AdminUsersPage() {
     <div className={styles.page}>
       <div className={styles.head}>
         <h1 className={styles.title}>{t('admin.users.title')}</h1>
-        <Link to={ROUTES.HOME} className={styles.link}>
-          {t('account.home')}
-        </Link>
+        <div className={styles.links}>
+          <Link to={ROUTES.ADMIN_AUDIT} className={styles.link}>
+            {t('admin.audit.title')}
+          </Link>
+          <Link to={ROUTES.HOME} className={styles.link}>
+            {t('account.home')}
+          </Link>
+        </div>
       </div>
       <AdminUsersScreen />
     </div>

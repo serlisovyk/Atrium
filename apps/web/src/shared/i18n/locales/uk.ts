@@ -192,6 +192,9 @@ export const uk = {
     },
   },
   admin: {
+    audit: {
+      title: 'Журнал акаунтів',
+    },
     fields: {
       reason: 'Причина',
     },
@@ -238,6 +241,34 @@ export const uk = {
         copyError: 'Не вдалося скопіювати. Виділіть посилання вручну',
         done: 'Готово',
       },
+    },
+  },
+  audit: {
+    title: 'Журнал',
+    loading: 'Завантаження',
+    loadError: 'Не вдалося завантажити журнал',
+    empty: 'Подій поки немає',
+    deletedAccount: 'Видалений акаунт',
+    missing: '—',
+    events: {
+      workspace_created: 'Створено простір «{{name}}» ({{slug}})',
+      workspace_renamed: 'Змінено назву простору: «{{from}}» → «{{to}}»',
+      workspace_slug_changed: 'Змінено адресу простору: {{from}} → {{to}}',
+      workspace_deleted: 'Видалено простір «{{name}}» ({{slug}})',
+      ownership_transferred: 'Передано власність: {{target}}',
+      invite_created: 'Створено запрошення (роль: {{role}})',
+      invite_revoked: 'Відкликано запрошення (роль: {{role}})',
+      invite_used: 'Використано запрошення (роль: {{role}})',
+      member_role_changed:
+        'Змінено роль учасника {{target}}: {{fromRole}} → {{toRole}}',
+      member_removed: 'Видалено учасника {{target}}',
+      member_left: 'Простір залишено',
+      password_changed: 'Змінено пароль',
+      logged_out_everywhere: 'Вихід на всіх пристроях',
+      reset_link_created: 'Створено посилання для скидання пароля: {{target}}',
+      password_reset: 'Пароль скинуто за посиланням',
+      account_banned: 'Заблоковано акаунт {{target}}. Причина: {{reason}}',
+      account_unbanned: 'Розблоковано акаунт {{target}}',
     },
   },
   workspaces: {

@@ -25,5 +25,14 @@ export function useUserMenu() {
 
   const openAdminUsers = () => void navigate({ to: ROUTES.ADMIN_USERS })
 
-  return { user, isServerAdmin, logout, openAccount, openAdminUsers }
+  const openAdminAudit = () => void navigate({ to: ROUTES.ADMIN_AUDIT })
+
+  return {
+    user,
+    isServerAdmin,
+    logout,
+    openAccount,
+    openAdminUsers,
+    openAdminAudit,
+  }
 }

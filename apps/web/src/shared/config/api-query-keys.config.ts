@@ -4,11 +4,16 @@ class ApiQueryKeys {
   readonly ACCOUNT = ['account']
 
   readonly ADMIN_USERS = ['admin-users']
+  readonly ACCOUNT_AUDIT = ['account-audit']
 
   readonly WORKSPACES = ['workspaces']
 
   adminUsers(searchTerm: string | undefined, page: number) {
     return [...this.ADMIN_USERS, { searchTerm, page }]
+  }
+
+  accountAudit(page: number) {
+    return [...this.ACCOUNT_AUDIT, { page }]
   }
 
   passwordReset(token: string) {
@@ -25,6 +30,10 @@ class ApiQueryKeys {
 
   invites(slug: string) {
     return [...this.workspace(slug), 'invites']
+  }
+
+  workspaceAudit(slug: string, page: number) {
+    return [...this.workspace(slug), 'audit', { page }]
   }
 
   inviteLink(token: string) {

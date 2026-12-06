@@ -8,6 +8,7 @@ class ApiRoutes {
   readonly ME = `${this.AUTH}/me`
 
   readonly ADMIN_USERS = '/admin/users'
+  readonly ADMIN_AUDIT = '/admin/audit'
 
   adminUser(userId: string) {
     return `${this.ADMIN_USERS}/${encodeURIComponent(userId)}`
@@ -58,6 +59,10 @@ class ApiRoutes {
 
   invite(slug: string, inviteId: string) {
     return `${this.invites(slug)}/${encodeURIComponent(inviteId)}`
+  }
+
+  workspaceAudit(slug: string) {
+    return `${this.workspace(slug)}/audit`
   }
 
   inviteLink(token: string) {

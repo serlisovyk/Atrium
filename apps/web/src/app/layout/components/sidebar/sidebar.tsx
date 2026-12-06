@@ -1,10 +1,10 @@
-import { House, Settings, Users } from 'lucide-react'
+import { House, ScrollText, Settings, Users } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import type { SidebarProps } from '@app/types'
 import { MANAGER_ROLES } from '@features/workspaces'
 import { ROUTES } from '@shared/config'
 import { MODULES } from '@shared/constants'
-import { LINK_SELECTOR, MANAGER_ITEMS } from '../../constants'
+import { LINK_SELECTOR } from '../../constants'
 import { SidebarLink } from '../sidebar-link'
 import { SidebarSoonItem } from '../sidebar-soon-item'
 import styles from './sidebar.module.css'
@@ -53,10 +53,14 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
             icon={Settings}
           />
         )}
-        {isManager &&
-          MANAGER_ITEMS.map(({ id: itemId, labelKey, icon }) => (
-            <SidebarSoonItem key={itemId} labelKey={labelKey} icon={icon} />
-          ))}
+        {isManager && (
+          <SidebarLink
+            to={ROUTES.LOG}
+            slug={slug}
+            labelKey="shell.nav.log"
+            icon={ScrollText}
+          />
+        )}
       </ul>
     </nav>
   )

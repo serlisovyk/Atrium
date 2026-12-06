@@ -22,6 +22,16 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the keys of the audit logs from the page', () => {
+    expect(API_QUERY_KEYS.workspaceAudit('ada-lab', 2)).toEqual([
+      'workspace',
+      'ada-lab',
+      'audit',
+      { page: 2 },
+    ])
+    expect(API_QUERY_KEYS.accountAudit(3)).toEqual(['account-audit', { page: 3 }])
+  })
+
   test('builds the key of an invite link from its token', () => {
     expect(API_QUERY_KEYS.inviteLink('a-token')).toEqual(['invite-link', 'a-token'])
   })

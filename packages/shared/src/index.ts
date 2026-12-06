@@ -19,6 +19,7 @@ export {
 } from './admin'
 export {
   AUDIT_EVENT_TYPE,
+  AUDIT_EVENTS_PAGE_MAX,
   auditDetailsSchema,
   auditEventsQuerySchema,
   auditEventsResponseSchema,

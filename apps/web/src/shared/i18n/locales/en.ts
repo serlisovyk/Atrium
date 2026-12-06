@@ -195,6 +195,9 @@ export const en = {
     },
   },
   admin: {
+    audit: {
+      title: 'Account log',
+    },
     fields: {
       reason: 'Reason',
     },
@@ -241,6 +244,34 @@ export const en = {
         copyError: 'Could not copy. Select the link by hand',
         done: 'Done',
       },
+    },
+  },
+  audit: {
+    title: 'Audit log',
+    loading: 'Loading',
+    loadError: 'Could not load the log',
+    empty: 'No events yet',
+    deletedAccount: 'Deleted account',
+    missing: '—',
+    events: {
+      workspace_created: 'Created the workspace “{{name}}” ({{slug}})',
+      workspace_renamed: 'Renamed the workspace: “{{from}}” → “{{to}}”',
+      workspace_slug_changed: 'Changed the workspace address: {{from}} → {{to}}',
+      workspace_deleted: 'Deleted the workspace “{{name}}” ({{slug}})',
+      ownership_transferred: 'Transferred ownership to {{target}}',
+      invite_created: 'Created an invite (role: {{role}})',
+      invite_revoked: 'Revoked an invite (role: {{role}})',
+      invite_used: 'Joined with an invite (role: {{role}})',
+      member_role_changed:
+        'Changed the role of {{target}}: {{fromRole}} → {{toRole}}',
+      member_removed: 'Removed the member {{target}}',
+      member_left: 'Left the workspace',
+      password_changed: 'Changed the password',
+      logged_out_everywhere: 'Logged out on all devices',
+      reset_link_created: 'Created a password reset link for {{target}}',
+      password_reset: 'Reset the password with a link',
+      account_banned: 'Banned the account {{target}}. Reason: {{reason}}',
+      account_unbanned: 'Unbanned the account {{target}}',
     },
   },
   workspaces: {

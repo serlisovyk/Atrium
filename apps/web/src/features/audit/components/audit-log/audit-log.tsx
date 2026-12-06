@@ -1,0 +1,29 @@
+import { useTranslation } from 'react-i18next'
+import { EmptyState, LoadError, Spinner } from '@atrium/ui'
+import { Pager } from '@shared/components/pager'
+import { AuditList } from '../audit-list'
+import type { AuditLogProps } from '../../types'
+import styles from './audit-log.module.css'
+
+export function AuditLog(props: AuditLogProps) {
+  const { events, page, pageCount, isPending, isError, onPageChange, onRetry } =
+    props
+
+  const { t } = useTranslation()
+
+  return (
+    <div className={styles.log}>
+      {isPending && <Spinner label={t('audit.loading')} />}
+      {events?.length === 0 && <EmptyState title={t('audit.empty')} />}
+      {events && events.length > 0 && <AuditList events={events} />}
+      {isError && !events && (
+        <LoadError
+          message={t('audit.loadError')}
+          retryLabel={t('common.retry')}
+          onRetry={onRetry}
+        />
+      )}
+      <Pager page={page} pageCount={pageCount} onPageChange={onPageChange} />
+    </div>
+  )
+}
