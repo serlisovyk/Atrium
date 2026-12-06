@@ -6,10 +6,10 @@ export function useUserMenu() {
   const navigate = useNavigate()
 
   const { user } = useSessionQuery()
-  const { logout: mutate, isLoading } = useLogoutMutation()
+  const { logout: mutate, isPending } = useLogoutMutation()
 
   const logout = () => {
-    if (isLoading) return
+    if (isPending) return
 
     mutate(undefined, {
       onSuccess: () => void navigate({ to: ROUTES.LOGIN, replace: true }),

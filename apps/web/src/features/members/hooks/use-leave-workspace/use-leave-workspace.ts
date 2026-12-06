@@ -8,7 +8,7 @@ export function useLeaveWorkspace() {
 
   const { slug } = useWorkspace()
 
-  const { leaveWorkspace, isError } = useLeaveWorkspaceMutation(slug)
+  const { leaveWorkspace, isError: isFailed } = useLeaveWorkspaceMutation(slug)
 
   const leave = () => {
     leaveWorkspace(undefined, {
@@ -16,5 +16,5 @@ export function useLeaveWorkspace() {
     })
   }
 
-  return { isFailed: isError, leave }
+  return { isFailed, leave }
 }

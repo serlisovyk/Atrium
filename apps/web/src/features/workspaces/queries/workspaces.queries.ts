@@ -27,13 +27,13 @@ export function workspaceQueryOptions(slug: string) {
 export function useWorkspacesQuery() {
   const { data, isPending } = useQuery(workspacesQueryOptions)
 
-  return { workspaces: data?.workspaces ?? [], isLoading: isPending }
+  return { workspaces: data?.workspaces ?? [], isPending }
 }
 
 export function useCreateWorkspaceMutation() {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: createWorkspace, isPending } = useMutation({
     mutationFn: (request: CreateWorkspaceRequest) => {
       return workspacesService.create(request)
     },
@@ -44,13 +44,13 @@ export function useCreateWorkspaceMutation() {
     },
   })
 
-  return { createWorkspace: mutateAsync, isLoading: isPending }
+  return { createWorkspace, isPending }
 }
 
 export function useUpdateWorkspaceMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: updateWorkspace, isPending } = useMutation({
     mutationFn: (request: UpdateWorkspaceRequest) => {
       return workspacesService.update(slug, request)
     },
@@ -63,13 +63,13 @@ export function useUpdateWorkspaceMutation(slug: string) {
     },
   })
 
-  return { updateWorkspace: mutateAsync, isLoading: isPending }
+  return { updateWorkspace, isPending }
 }
 
 export function useDeleteWorkspaceMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: deleteWorkspace, isPending } = useMutation({
     mutationFn: (request: DeleteWorkspaceRequest) => {
       return workspacesService.remove(slug, request)
     },
@@ -82,5 +82,5 @@ export function useDeleteWorkspaceMutation(slug: string) {
     },
   })
 
-  return { deleteWorkspace: mutateAsync, isLoading: isPending }
+  return { deleteWorkspace, isPending }
 }

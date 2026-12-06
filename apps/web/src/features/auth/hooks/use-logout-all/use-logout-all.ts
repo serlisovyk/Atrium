@@ -5,15 +5,15 @@ import { useLogoutAllMutation } from '../../queries'
 export function useLogoutAll() {
   const navigate = useNavigate()
 
-  const { logoutAll: mutate, isLoading, isError } = useLogoutAllMutation()
+  const { logoutAll: mutate, isPending, isError } = useLogoutAllMutation()
 
   const logoutAll = () => {
-    if (isLoading) return
+    if (isPending) return
 
     mutate(undefined, {
       onSuccess: () => void navigate({ to: ROUTES.LOGIN, replace: true }),
     })
   }
 
-  return { logoutAll, isLoading, isError }
+  return { logoutAll, isPending, isError }
 }

@@ -16,11 +16,11 @@ describe('useAccountQuery', () => {
 
     const { result } = renderHookWithQuery(() => useAccountQuery())
 
-    expect(result.current).toMatchObject({ user: undefined, isLoading: true })
+    expect(result.current).toMatchObject({ user: undefined, isPending: true })
 
     await waitFor(() => expect(result.current.user).toEqual(AUTH_RESPONSE.user))
 
-    expect(result.current).toMatchObject({ isLoading: false, isError: false })
+    expect(result.current).toMatchObject({ isPending: false, isError: false })
   })
 
   test('reports an error and no user when the request fails', async () => {

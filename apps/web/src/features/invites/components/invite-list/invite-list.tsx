@@ -10,14 +10,14 @@ export function InviteList() {
 
   const { slug } = useWorkspace()
 
-  const { invites, isLoading, isError, refetch } = useInvitesQuery(slug)
+  const { invites, isPending, isError, refetch } = useInvitesQuery(slug)
 
   const { revokeInvite, isError: isRevokeFailed } = useRevokeInviteMutation(slug)
 
   return (
     <>
       {isRevokeFailed && <p role="alert">{t('invites.actionError')}</p>}
-      {isLoading && <Spinner label={t('invites.loading')} />}
+      {isPending && <Spinner label={t('invites.loading')} />}
       {invites?.length === 0 && <p>{t('invites.empty')}</p>}
       {invites && invites.length > 0 && (
         <ul className={styles.list}>

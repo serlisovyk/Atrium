@@ -9,13 +9,17 @@ export function useInvitesQuery(slug: string) {
     queryFn: () => invitesService.list(slug),
   })
 
-  return { invites: data?.invites, isLoading: isPending, isError, refetch }
+  return { invites: data?.invites, isPending, isError, refetch }
 }
 
 export function useCreateInviteMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, data, isPending } = useMutation({
+  const {
+    mutateAsync: createInvite,
+    data: createdInvite,
+    isPending,
+  } = useMutation({
     mutationFn: (request: CreateInviteRequest) => {
       return invitesService.create(slug, request)
     },
@@ -26,13 +30,17 @@ export function useCreateInviteMutation(slug: string) {
     },
   })
 
-  return { createInvite: mutateAsync, createdInvite: data, isLoading: isPending }
+  return { createInvite, createdInvite, isPending }
 }
 
 export function useRevokeInviteMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutate, isPending, isError } = useMutation({
+  const {
+    mutate: revokeInvite,
+    isPending,
+    isError,
+  } = useMutation({
     mutationFn: (inviteId: string) => invitesService.revoke(slug, inviteId),
     onSuccess: () => {
       return queryClient.invalidateQueries({
@@ -41,5 +49,5 @@ export function useRevokeInviteMutation(slug: string) {
     },
   })
 
-  return { revokeInvite: mutate, isLoading: isPending, isError }
+  return { revokeInvite, isPending, isError }
 }

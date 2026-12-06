@@ -32,11 +32,11 @@ describe('useMembersQuery', () => {
 
     const { result, queryClient } = renderHookWithQuery(() => useMembersQuery(SLUG))
 
-    expect(result.current).toMatchObject({ members: undefined, isLoading: true })
+    expect(result.current).toMatchObject({ members: undefined, isPending: true })
 
     await waitFor(() => expect(result.current.members).toEqual(MEMBERS))
 
-    expect(result.current).toMatchObject({ isLoading: false, isError: false })
+    expect(result.current).toMatchObject({ isPending: false, isError: false })
     expect(queryClient.getQueryData(API_QUERY_KEYS.members(SLUG))).toEqual({
       members: MEMBERS,
     })

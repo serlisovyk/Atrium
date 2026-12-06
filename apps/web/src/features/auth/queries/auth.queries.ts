@@ -36,51 +36,59 @@ export function useSessionQuery() {
 
   const { data: user = null, isPending } = useQuery(sessionQueryOptions)
 
-  if (accessToken === null) return { user: null, isLoading: isPending }
+  if (accessToken === null) return { user: null, isPending }
 
-  return { user, isLoading: isPending }
+  return { user, isPending }
 }
 
 export function useLoginMutation() {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: login, isPending } = useMutation({
     mutationFn: (request: LoginRequest) => authService.login(request),
     onSuccess: (authResponse) => openSession(queryClient, authResponse),
   })
 
-  return { login: mutateAsync, isLoading: isPending }
+  return { login, isPending }
 }
 
 export function useRegisterMutation() {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: register, isPending } = useMutation({
     mutationFn: (request: RegisterRequest) => authService.register(request),
     onSuccess: (authResponse) => openSession(queryClient, authResponse),
   })
 
-  return { register: mutateAsync, isLoading: isPending }
+  return { register, isPending }
 }
 
 export function useLogoutMutation() {
   const queryClient = useQueryClient()
 
-  const { mutate, isPending, isError } = useMutation({
+  const {
+    mutate: logout,
+    isPending,
+    isError,
+  } = useMutation({
     mutationFn: () => authService.logout(),
     onSuccess: () => closeSession(queryClient),
   })
 
-  return { logout: mutate, isLoading: isPending, isError }
+  return { logout, isPending, isError }
 }
 
 export function useLogoutAllMutation() {
   const queryClient = useQueryClient()
 
-  const { mutate, isPending, isError } = useMutation({
+  const {
+    mutate: logoutAll,
+    isPending,
+    isError,
+  } = useMutation({
     mutationFn: () => authService.logoutAll(),
     onSuccess: () => closeSession(queryClient),
   })
 
-  return { logoutAll: mutate, isLoading: isPending, isError }
+  return { logoutAll, isPending, isError }
 }

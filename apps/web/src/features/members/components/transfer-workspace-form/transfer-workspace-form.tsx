@@ -16,9 +16,9 @@ export function TransferWorkspaceForm({ onCancel }: TransferWorkspaceFormProps) 
 
   const { slug } = useWorkspace()
 
-  const { members, isLoading, isError, refetch } = useMembersQuery(slug)
+  const { members, isPending, isError, refetch } = useMembersQuery(slug)
 
-  const { isLoading: isTransferring, isFailed, transfer } = useTransferWorkspace()
+  const { isPending: isTransferring, isFailed, transfer } = useTransferWorkspace()
 
   const [selectedUserId, setSelectedUserId] = useState('')
 
@@ -29,7 +29,7 @@ export function TransferWorkspaceForm({ onCancel }: TransferWorkspaceFormProps) 
 
   return (
     <div className={styles.form}>
-      {isLoading && <Spinner label={t('members.loading')} />}
+      {isPending && <Spinner label={t('members.loading')} />}
       {members && hasCandidates && (
         <fieldset className={styles.group}>
           <legend className={styles.legend}>{t('members.transfer.legend')}</legend>

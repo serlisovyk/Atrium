@@ -27,9 +27,9 @@ describe('useResetLinkQuery', () => {
 
     const { result } = renderHookWithQuery(() => useResetLinkQuery('a-token'))
 
-    expect(result.current).toMatchObject({ isLoading: true, isInvalid: false })
+    expect(result.current).toMatchObject({ isPending: true, isInvalid: false })
 
-    await waitFor(() => expect(result.current.isLoading).toBe(false))
+    await waitFor(() => expect(result.current.isPending).toBe(false))
 
     expect(result.current).toMatchObject({ isInvalid: false, isError: false })
   })
@@ -73,7 +73,7 @@ describe('useResetLinkQuery', () => {
       useResetLinkQuery('a-token'),
     )
 
-    await waitFor(() => expect(result.current.isLoading).toBe(false))
+    await waitFor(() => expect(result.current.isPending).toBe(false))
 
     expect(
       queryClient.getQueryData(API_QUERY_KEYS.passwordReset('a-token')),
@@ -110,7 +110,7 @@ describe('useResetPasswordMutation', () => {
 
     const { result } = renderLinkAndReset()
 
-    await waitFor(() => expect(result.current.link.isLoading).toBe(false))
+    await waitFor(() => expect(result.current.link.isPending).toBe(false))
 
     await act(async () => {
       await expect(
@@ -130,7 +130,7 @@ describe('useResetPasswordMutation', () => {
 
     const { result } = renderLinkAndReset()
 
-    await waitFor(() => expect(result.current.link.isLoading).toBe(false))
+    await waitFor(() => expect(result.current.link.isPending).toBe(false))
 
     await act(async () => {
       await expect(

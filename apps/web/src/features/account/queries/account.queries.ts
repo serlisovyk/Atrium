@@ -9,13 +9,13 @@ export function useAccountQuery() {
     queryFn: () => accountService.getAccount(),
   })
 
-  return { user: data?.user, isLoading: isPending, isError, refetch }
+  return { user: data?.user, isPending, isError, refetch }
 }
 
 export function useUpdateAccountMutation() {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: updateAccount, isPending } = useMutation({
     mutationFn: (request: UpdateAccountRequest) => {
       return accountService.updateAccount(request)
     },
@@ -25,15 +25,15 @@ export function useUpdateAccountMutation() {
     },
   })
 
-  return { updateAccount: mutateAsync, isLoading: isPending }
+  return { updateAccount, isPending }
 }
 
 export function useChangePasswordMutation() {
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: changePassword, isPending } = useMutation({
     mutationFn: (request: ChangePasswordRequest) => {
       return accountService.changePassword(request)
     },
   })
 
-  return { changePassword: mutateAsync, isLoading: isPending }
+  return { changePassword, isPending }
 }

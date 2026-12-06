@@ -30,11 +30,11 @@ describe('useInvitesQuery', () => {
 
     const { result, queryClient } = renderHookWithQuery(() => useInvitesQuery(SLUG))
 
-    expect(result.current).toMatchObject({ invites: undefined, isLoading: true })
+    expect(result.current).toMatchObject({ invites: undefined, isPending: true })
 
     await waitFor(() => expect(result.current.invites).toEqual(INVITES))
 
-    expect(result.current).toMatchObject({ isLoading: false, isError: false })
+    expect(result.current).toMatchObject({ isPending: false, isError: false })
     expect(queryClient.getQueryData(API_QUERY_KEYS.invites(SLUG))).toEqual({
       invites: INVITES,
     })

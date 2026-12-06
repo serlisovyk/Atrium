@@ -7,7 +7,7 @@ import styles from './logout-all-confirm.module.css'
 export function LogoutAllConfirm({ onCancel }: LogoutAllConfirmProps) {
   const { t } = useTranslation()
 
-  const { logoutAll, isLoading, isError } = useLogoutAll()
+  const { logoutAll, isPending, isError } = useLogoutAll()
 
   return (
     <div className={styles.confirm}>
@@ -17,7 +17,7 @@ export function LogoutAllConfirm({ onCancel }: LogoutAllConfirmProps) {
         <Button variant="ghost" onClick={onCancel}>
           {t('auth.sessions.cancel')}
         </Button>
-        <Button variant="primary" disabled={isLoading} onClick={logoutAll}>
+        <Button variant="primary" disabled={isPending} onClick={logoutAll}>
           {t('auth.sessions.confirm')}
         </Button>
       </div>

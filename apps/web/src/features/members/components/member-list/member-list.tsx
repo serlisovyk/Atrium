@@ -12,14 +12,14 @@ export function MemberList({ hasActions = false }: MemberListProps) {
 
   const { slug, role } = useWorkspace()
 
-  const { members, isLoading, isError, refetch } = useMembersQuery(slug)
+  const { members, isPending, isError, refetch } = useMembersQuery(slug)
 
   const { isFailed, changeRole, removeMember } = useMemberActions(slug)
 
   return (
     <>
       {isFailed && <p role="alert">{t('members.actionError')}</p>}
-      {isLoading && <Spinner label={t('members.loading')} />}
+      {isPending && <Spinner label={t('members.loading')} />}
       {members && (
         <ul className={styles.list}>
           {members.map((member) => (

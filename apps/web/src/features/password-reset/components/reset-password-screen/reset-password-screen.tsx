@@ -13,11 +13,11 @@ export function ResetPasswordScreen({
 }: ResetPasswordScreenProps) {
   const { t } = useTranslation()
 
-  const { isLoading, isInvalid, isError, refetch } = useResetLinkQuery(token)
+  const { isPending, isInvalid, isError, refetch } = useResetLinkQuery(token)
 
   if (isInvalid) return invalidLink
 
-  const isReady = !isLoading && !isError
+  const isReady = !isPending && !isError
 
   return (
     <AuthCard
@@ -26,7 +26,7 @@ export function ResetPasswordScreen({
       footerLinkLabel={t('auth.register.toLogin')}
       footerLinkTo={ROUTES.LOGIN}
     >
-      {isLoading && <Spinner label={t('passwordReset.loading')} />}
+      {isPending && <Spinner label={t('passwordReset.loading')} />}
       {isError && (
         <div className={styles.error}>
           <p role="alert">{t('passwordReset.loadError')}</p>

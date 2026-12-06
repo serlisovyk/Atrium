@@ -90,10 +90,10 @@ describe('useSessionQuery', () => {
 
     const { result } = renderHookWithQuery(() => useSessionQuery())
 
-    expect(result.current).toEqual({ user: null, isLoading: true })
+    expect(result.current).toEqual({ user: null, isPending: true })
 
     await waitFor(() => {
-      expect(result.current).toEqual({ user: AUTH_RESPONSE.user, isLoading: false })
+      expect(result.current).toEqual({ user: AUTH_RESPONSE.user, isPending: false })
     })
   })
 
@@ -103,7 +103,7 @@ describe('useSessionQuery', () => {
     const { result } = renderHookWithQuery(() => useSessionQuery())
 
     await waitFor(() => {
-      expect(result.current).toEqual({ user: null, isLoading: false })
+      expect(result.current).toEqual({ user: null, isPending: false })
     })
   })
 
@@ -116,7 +116,7 @@ describe('useSessionQuery', () => {
 
     act(() => useAuthStore.getState().clear())
 
-    expect(result.current).toEqual({ user: null, isLoading: false })
+    expect(result.current).toEqual({ user: null, isPending: false })
   })
 })
 

@@ -10,13 +10,17 @@ export function useMembersQuery(slug: string) {
     queryFn: () => membersService.list(slug),
   })
 
-  return { members: data?.members, isLoading: isPending, isError, refetch }
+  return { members: data?.members, isPending, isError, refetch }
 }
 
 function useChangeMemberRoleMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutate, isPending, isError } = useMutation({
+  const {
+    mutate: changeMemberRole,
+    isPending,
+    isError,
+  } = useMutation({
     mutationFn: ({ userId, role }: ChangeMemberRoleVariables) => {
       return membersService.changeRole(slug, userId, { role })
     },
@@ -27,13 +31,17 @@ function useChangeMemberRoleMutation(slug: string) {
     },
   })
 
-  return { changeMemberRole: mutate, isLoading: isPending, isError }
+  return { changeMemberRole, isPending, isError }
 }
 
 function useRemoveMemberMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutate, isPending, isError } = useMutation({
+  const {
+    mutate: removeMember,
+    isPending,
+    isError,
+  } = useMutation({
     mutationFn: (userId: string) => membersService.remove(slug, userId),
     onSuccess: () => {
       return queryClient.invalidateQueries({
@@ -42,7 +50,7 @@ function useRemoveMemberMutation(slug: string) {
     },
   })
 
-  return { removeMember: mutate, isLoading: isPending, isError }
+  return { removeMember, isPending, isError }
 }
 
 export function useMemberActions(slug: string) {
@@ -63,7 +71,11 @@ export function useMemberActions(slug: string) {
 export function useLeaveWorkspaceMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutate, isPending, isError } = useMutation({
+  const {
+    mutate: leaveWorkspace,
+    isPending,
+    isError,
+  } = useMutation({
     mutationFn: () => membersService.leave(slug),
     onSuccess: () => {
       return queryClient.invalidateQueries({
@@ -72,13 +84,17 @@ export function useLeaveWorkspaceMutation(slug: string) {
     },
   })
 
-  return { leaveWorkspace: mutate, isLoading: isPending, isError }
+  return { leaveWorkspace, isPending, isError }
 }
 
 export function useTransferWorkspaceMutation(slug: string) {
   const queryClient = useQueryClient()
 
-  const { mutate, isPending, isError } = useMutation({
+  const {
+    mutate: transferWorkspace,
+    isPending,
+    isError,
+  } = useMutation({
     mutationFn: (request: TransferWorkspaceRequest) => {
       return membersService.transfer(slug, request)
     },
@@ -92,5 +108,5 @@ export function useTransferWorkspaceMutation(slug: string) {
     },
   })
 
-  return { transferWorkspace: mutate, isLoading: isPending, isError }
+  return { transferWorkspace, isPending, isError }
 }

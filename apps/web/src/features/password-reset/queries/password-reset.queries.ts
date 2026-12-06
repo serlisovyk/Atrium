@@ -5,23 +5,29 @@ import { API_QUERY_KEYS } from '@shared/config'
 import { passwordResetService } from '../password-reset-service'
 
 export function useResetLinkQuery(token: string) {
-  const { error, isPending, isError, refetch } = useQuery({
+  const {
+    error,
+    isPending,
+    isError: isRequestFailed,
+    refetch,
+  } = useQuery({
     queryKey: API_QUERY_KEYS.passwordReset(token),
     queryFn: () => passwordResetService.check(token),
     retry: false,
   })
 
-  const isInvalid = isError && parseApiError(error).code === ERROR_CODE.NOT_FOUND
+  const isInvalid =
+    isRequestFailed && parseApiError(error).code === ERROR_CODE.NOT_FOUND
 
-  const isFailed = isError && !isInvalid
+  const isError = isRequestFailed && !isInvalid
 
-  return { isLoading: isPending, isInvalid, isError: isFailed, refetch }
+  return { isPending, isInvalid, isError, refetch }
 }
 
 export function useResetPasswordMutation(token: string) {
   const queryClient = useQueryClient()
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync: resetPassword, isPending } = useMutation({
     mutationFn: (request: ResetPasswordRequest) => {
       return passwordResetService.reset(token, request)
     },
@@ -34,5 +40,5 @@ export function useResetPasswordMutation(token: string) {
     },
   })
 
-  return { resetPassword: mutateAsync, isLoading: isPending }
+  return { resetPassword, isPending }
 }

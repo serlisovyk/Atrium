@@ -10,14 +10,14 @@ export function ProfileSection() {
 
   const headingId = useId()
 
-  const { user, isLoading, isError, refetch } = useAccountQuery()
+  const { user, isPending, isError, refetch } = useAccountQuery()
 
   return (
     <section aria-labelledby={headingId} className={styles.section}>
       <h2 id={headingId} className={styles.title}>
         {t('account.profile.title')}
       </h2>
-      {isLoading && <Spinner label={t('account.loading')} />}
+      {isPending && <Spinner label={t('account.loading')} />}
       {user && (
         <>
           <div className={styles.identity}>

@@ -9,8 +9,11 @@ export function useTransferWorkspace() {
 
   const { slug } = useWorkspace()
 
-  const { transferWorkspace, isLoading, isError } =
-    useTransferWorkspaceMutation(slug)
+  const {
+    transferWorkspace,
+    isPending,
+    isError: isFailed,
+  } = useTransferWorkspaceMutation(slug)
 
   const openMembers = async () => {
     await router.invalidate()
@@ -21,5 +24,5 @@ export function useTransferWorkspace() {
   const transfer = (userId: string) =>
     transferWorkspace({ userId }, { onSuccess: () => void openMembers() })
 
-  return { isLoading, isFailed: isError, transfer }
+  return { isPending, isFailed, transfer }
 }

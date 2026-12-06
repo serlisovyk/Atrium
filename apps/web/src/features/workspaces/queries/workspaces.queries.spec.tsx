@@ -43,11 +43,11 @@ describe('useWorkspacesQuery', () => {
 
     const { result, queryClient } = renderHookWithQuery(() => useWorkspacesQuery())
 
-    expect(result.current).toEqual({ workspaces: [], isLoading: true })
+    expect(result.current).toEqual({ workspaces: [], isPending: true })
 
     await waitFor(() => expect(result.current.workspaces).toEqual(LIST.workspaces))
 
-    expect(result.current.isLoading).toBe(false)
+    expect(result.current.isPending).toBe(false)
     expect(queryClient.getQueryData(API_QUERY_KEYS.WORKSPACES)).toEqual(LIST)
   })
 
@@ -56,7 +56,7 @@ describe('useWorkspacesQuery', () => {
 
     const { result } = renderHookWithQuery(() => useWorkspacesQuery())
 
-    await waitFor(() => expect(result.current.isLoading).toBe(false))
+    await waitFor(() => expect(result.current.isPending).toBe(false))
 
     expect(result.current.workspaces).toEqual([])
   })
