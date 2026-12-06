@@ -1,11 +1,11 @@
 import { Form } from '@shared/forms'
 import { PROFILE_FIELDS } from '../../constants'
-import { useUpdateAccountMutation } from '../../hooks'
+import { useUpdateAccountMutation } from '../../queries'
 import { profileSchema } from '../../schemas'
 import type { ProfileFormProps } from '../../types'
 
 export function ProfileForm({ name }: ProfileFormProps) {
-  const { mutateAsync } = useUpdateAccountMutation()
+  const { updateAccount } = useUpdateAccountMutation()
 
   return (
     <Form
@@ -13,7 +13,7 @@ export function ProfileForm({ name }: ProfileFormProps) {
       defaultValues={{ name }}
       fields={PROFILE_FIELDS}
       submitLabel="account.profile.submit"
-      onSubmit={mutateAsync}
+      onSubmit={updateAccount}
     />
   )
 }

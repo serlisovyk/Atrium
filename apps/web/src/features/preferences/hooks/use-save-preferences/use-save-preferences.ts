@@ -5,11 +5,11 @@ import { useAccessToken } from '@shared/session'
 export function useSavePreferences() {
   const accessToken = useAccessToken()
 
-  const { mutate } = useUpdateAccountMutation()
+  const { updateAccount } = useUpdateAccountMutation()
 
   return (preferences: Pick<UpdateAccountRequest, 'language' | 'theme'>) => {
     if (accessToken === null) return
 
-    mutate(preferences)
+    updateAccount(preferences).catch(() => undefined)
   }
 }

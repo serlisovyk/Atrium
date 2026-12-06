@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { SESSION_QUERY_KEY } from '@shared/session'
+import { API_QUERY_KEYS } from '@shared/config'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
@@ -14,7 +14,7 @@ const ACCOUNT_PATH = '/api/v1/account'
 function renderProfileForm() {
   const queryClient = new QueryClient()
 
-  queryClient.setQueryData(SESSION_QUERY_KEY, AUTH_RESPONSE.user)
+  queryClient.setQueryData(API_QUERY_KEYS.SESSION, AUTH_RESPONSE.user)
 
   render(
     <QueryClientProvider client={queryClient}>
@@ -54,7 +54,7 @@ describe('ProfileForm', () => {
     expect(request?.method).toBe('PATCH')
     expect(await request?.json()).toEqual({ name: 'Ada Lovelace' })
     await waitFor(() => {
-      expect(queryClient.getQueryData(SESSION_QUERY_KEY)).toEqual({
+      expect(queryClient.getQueryData(API_QUERY_KEYS.SESSION)).toEqual({
         ...AUTH_RESPONSE.user,
         name: 'Ada Lovelace',
       })

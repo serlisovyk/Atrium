@@ -1,11 +1,11 @@
 import { Form } from '@shared/forms'
 import { PASSWORD_DEFAULT_VALUES, PASSWORD_FIELDS } from '../../constants'
-import { useChangePasswordMutation } from '../../hooks'
+import { useChangePasswordMutation } from '../../queries'
 import { passwordFormSchema } from '../../schemas'
 import type { PasswordFormProps } from '../../types'
 
 export function PasswordForm({ onChanged }: PasswordFormProps) {
-  const { mutateAsync } = useChangePasswordMutation()
+  const { changePassword } = useChangePasswordMutation()
 
   return (
     <Form
@@ -14,7 +14,7 @@ export function PasswordForm({ onChanged }: PasswordFormProps) {
       fields={PASSWORD_FIELDS}
       submitLabel="account.password.submit"
       onSubmit={({ currentPassword, newPassword }) =>
-        mutateAsync({ currentPassword, newPassword })
+        changePassword({ currentPassword, newPassword })
       }
       onSuccess={onChanged}
     />

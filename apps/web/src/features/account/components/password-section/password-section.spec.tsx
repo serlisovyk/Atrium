@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { SESSION_QUERY_KEY, useAuthStore } from '@shared/session'
+import { API_QUERY_KEYS } from '@shared/config'
+import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { fillField } from '@shared/testing/fill-field'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
@@ -26,7 +27,7 @@ describe('PasswordSection', () => {
 
     const queryClient = new QueryClient()
 
-    queryClient.setQueryData(SESSION_QUERY_KEY, AUTH_RESPONSE.user)
+    queryClient.setQueryData(API_QUERY_KEYS.SESSION, AUTH_RESPONSE.user)
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -48,6 +49,8 @@ describe('PasswordSection', () => {
     expect(screen.getByLabelText('Новий пароль')).toHaveValue('')
     expect(screen.getByLabelText('Повторіть новий пароль')).toHaveValue('')
     expect(useAuthStore.getState().accessToken).toBe('fresh-token')
-    expect(queryClient.getQueryData(SESSION_QUERY_KEY)).toEqual(AUTH_RESPONSE.user)
+    expect(queryClient.getQueryData(API_QUERY_KEYS.SESSION)).toEqual(
+      AUTH_RESPONSE.user,
+    )
   })
 })
