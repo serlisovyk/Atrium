@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { Dialog } from './dialog'
 
@@ -32,6 +32,14 @@ function renderDialog(isOpen: boolean, onClose = vi.fn()) {
       onClose={onClose}
     >
       <p>Body</p>
+    </Dialog>,
+  )
+}
+
+function renderWithBody(body: ReactNode) {
+  render(
+    <Dialog title="Create workspace" closeLabel="Close" isOpen onClose={vi.fn()}>
+      {body}
     </Dialog>,
   )
 }
@@ -115,5 +123,58 @@ describe('Dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(opener).toHaveFocus()
+  })
+
+  test('focuses the first control of the body, not the close button', () => {
+    renderWithBody(
+      <>
+        <p>Intro</p>
+        <input aria-label="Name" />
+        <input aria-label="Slug" />
+      </>,
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+  })
+
+  test('skips disabled controls when it looks for the first one', () => {
+    renderWithBody(
+      <>
+        <button type="button" disabled>
+          Off
+        </button>
+        <input aria-label="Name" />
+      </>,
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+  })
+
+  test('prefers the control marked data-autofocus', () => {
+    renderWithBody(
+      <>
+        <input aria-label="Name" />
+        <button type="button" data-autofocus>
+          Cancel
+        </button>
+      </>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  })
+
+  test('focuses the dialog when the body has nothing to focus', () => {
+    renderWithBody(<p>Body</p>)
+
+    expect(screen.getByRole('dialog')).toHaveFocus()
+  })
+
+  test('keeps the close button in the tab order', () => {
+    renderWithBody(<input aria-label="Name" />)
+
+    expect(screen.getByRole('button', { name: 'Close' })).not.toHaveAttribute(
+      'tabindex',
+      '-1',
+    )
   })
 })

@@ -25,7 +25,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       <div className={styles.content}>
         <p>{description}</p>
         <div className={styles.buttons}>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" data-autofocus onClick={onClose}>
             {cancelLabel}
           </Button>
           <Button variant="primary" onClick={handleConfirm}>

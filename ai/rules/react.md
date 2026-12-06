@@ -92,6 +92,8 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - List keys are stable ids, never an array index.
 - The React Compiler memoizes: no manual `useMemo`, `useCallback` or `memo`.
 - An overlay is a native `<dialog>` or the Popover API; a positioning library only places it.
+  A dialog opens on the first control of its body (the dialog itself if none); `data-autofocus`
+  marks another.
 - Every visible string goes through the i18n `t` (`react-i18next`, setup in `src/shared/i18n/`),
   with a key in both locales; a component holds no literal copy. One action has one name wherever
   it shows.

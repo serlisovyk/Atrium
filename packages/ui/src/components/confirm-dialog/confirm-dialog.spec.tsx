@@ -87,4 +87,10 @@ describe('ConfirmDialog', () => {
     expect(onClose).toHaveBeenCalledOnce()
     expect(onConfirm).not.toHaveBeenCalled()
   })
+
+  test('starts on the cancel button, not on the confirmation', () => {
+    renderConfirmDialog(true)
+
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  })
 })
