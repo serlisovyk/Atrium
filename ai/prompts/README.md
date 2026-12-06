@@ -13,8 +13,8 @@ Conventions:
 
 - Prompts are written in English, like the rest of `ai/`; the agent still talks to the author in
   Russian (`AGENTS.md`).
-- A prompt points to the docs (`AGENTS.md`, `ai/workflow.md`, `ai/map.md`) instead of repeating them,
-  so it stays short and does not drift from the rules. The checks are the ones under "Verification"
-  in `AGENTS.md`, never a list of their own.
+- A prompt points to the docs (`AGENTS.md`, `ai/workflow.md`, `ai/map.md`, `ai/map/`) instead of
+  repeating them, so it stays short and does not drift from the rules. The checks are the ones under
+  "Verification" in `AGENTS.md`, never a list of their own.
 - When the workflow changes, update the prompts in the same change.
 - The Linear issue template is not a prompt: it stays in `ai/linear-task-template.md`.

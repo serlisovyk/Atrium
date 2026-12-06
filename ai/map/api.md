@@ -1,0 +1,35 @@
+# Map: API
+
+`apps/api`. The index is `ai/map.md`. Paths, bodies, status codes and who may call a route are in
+the OpenAPI document: Swagger UI at `GET /docs`, the document at `/openapi.json`. A module row names
+its routes and its guard.
+
+| Folder / file                   | Holds                                                             |
+| ------------------------------- | ----------------------------------------------------------------- |
+| `src/main.ts`                   | the entry: the app, `setupApp`, the port from `getEnv`            |
+| `src/app.module.ts`             | the root module: the list of modules, `ConfigModule` first        |
+| `src/common/config/`            | `ConfigModule`, `validateEnv`, env schema, `AppEnv`, `getEnv`     |
+| `src/common/errors/`            | `AllExceptionsFilter`, status-to-code map, `ErrorResponseDto`     |
+| `src/common/jwt/`               | `JwtModule` of the access token: secret, `ACCESS_TOKEN_TTL`       |
+| `src/common/throttler/`         | `ThrottlerModule` (in-memory), `RateLimit`, `RateLimitDocs`       |
+| `src/common/prisma/`            | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`        |
+| `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/`, `utils/`     |
+| `src/modules/system/`           | `GET /api/v1`, `/health`: controller, service, DTOs, Swagger      |
+| `src/modules/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public`    |
+| `src/modules/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`           |
+| `src/modules/admin/`            | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit        |
+| `src/modules/audit/`            | `AuditService`: `record` in the action's transaction, reads       |
+| `src/modules/workspaces/`       | CRUD, `transfer`, `audit`; `@WorkspaceMember`, `CurrentWorkspace` |
+| `src/modules/members/`          | members of a workspace: list, change a role, remove, leave        |
+| `src/modules/invites/`          | invite links: create, list, revoke, preview, join; hash only      |
+| `src/modules/password-reset/`   | reset links: public check and reset; the admin makes the link     |
+| `src/modules/{users,sessions}/` | `UsersService`, `SessionsService` (refresh tokens); no routes     |
+| `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`      |
+| `tests/`                        | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`     |
+| `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata     |
+| `vitest.config.mts`             | tests: SWC, path aliases, projects `unit`, `integration`          |
+
+- Scripts: `dev` (watch), `build`, `start`, `typecheck`, `test` (unit and e2e, no
+  database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated).
+- `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
+- `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it after a schema change.

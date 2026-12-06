@@ -23,9 +23,9 @@ First, set up the environment:
 Then follow `ai/workflow.md` end to end for this issue, from `In Progress` to the author-approval
 gate. In particular:
 
-- Read `AGENTS.md`, orient via `ai/map.md`, the rules of the area you touch, the decision records of
-  what you touch (index in `ai/decisions/README.md`) and the matching playbook in `ai/skills/`, if
-  there is one.
+- Read `AGENTS.md`, orient via `ai/map.md` and the map of the area in `ai/map/`, the rules of the
+  area you touch, the decision records of what you touch (index in `ai/decisions/README.md`) and the
+  matching playbook in `ai/skills/`, if there is one.
 - Write spec (if behavior changes) + plan under `ai/superpowers/` and commit them together, one
   commit, before any code, with the author's answers in the plan. If something is still to be
   decided in the plan («решить в плане») and has no answer yet, stop after that commit and report the

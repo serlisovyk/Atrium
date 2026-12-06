@@ -42,7 +42,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 ## General
 
 - **No comments in code**: TypeScript, TSX, CSS and the root configs. Names and small functions say
-  what the code does; a durable "why" goes to a rule, `ai/map.md` or a decision record.
+  what the code does; a durable "why" goes to a rule, a map (`ai/map.md`, `ai/map/`) or a decision
+  record.
 - Early `return` instead of nested `if` / `else`; no nested ternaries.
 - A function that may return nothing returns early with a bare `return` guard; never
   `return condition ? value : undefined` and never `return undefined`.

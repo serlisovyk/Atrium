@@ -50,8 +50,9 @@ it in the plan of the phase that builds it.
 
 ## Read First
 
-- `ai/map.md`: where the root tooling, packages, modules and folders live, what is still planned and
-  what the project deliberately does **not** have. Read it before exploring the code from scratch.
+- `ai/map.md` (the index) and the map of your area in `ai/map/`: where the root tooling, packages,
+  modules and folders live, what is still planned and what the project deliberately does **not**
+  have. Read them before exploring the code from scratch.
 - The rules of the area you touch, in `ai/rules/`: `architecture.md` for the workspace boundaries and
   the layers of the API and the web app, `api.md` for validation, errors and responses, `security.md`
   for isolation, secrets and logs, `style.md` for TypeScript, naming and imports, `react.md` for
@@ -180,9 +181,9 @@ pnpm test
 
 ### Manual API check
 
-It applies once `apps/api` exists (`ai/map.md`). Every task runs its own server on its own port and
-its own throwaway Postgres container, with its own name and host port; never the author's server,
-database, `.env` or compose stack:
+It applies once `apps/api` exists (`ai/map/api.md`). Every task runs its own server on its own port
+and its own throwaway Postgres container, with its own name and host port; never the author's
+server, database, `.env` or compose stack:
 
 ```bash
 docker run -d --rm --name atrium-pg-my-<n> -e POSTGRES_USER=atrium -e POSTGRES_PASSWORD=atrium -e POSTGRES_DB=atrium -p <db-port>:5432 postgres:16-alpine

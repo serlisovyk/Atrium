@@ -1,0 +1,25 @@
+# Map: packages
+
+`packages/shared` and `packages/ui`. The index is `ai/map.md`.
+
+## Shared package (`packages/shared`)
+
+- `src/index.ts` — the only public entry.
+- `src/<topic>/<role>/` — a folder per topic, inside it a folder per role (`constants`, `schemas`,
+  `types`); the topic and each role have an `index.ts`; a file per resource, not a folder per
+  schema (`schemas/error.schemas.ts`, its test beside it):
+  - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
+  - `audit` (event types), `auth` (register, login, me), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs`.
+- `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
+  and the tests; each app repeats it to typecheck the source.
+- `vite.config.ts` — the library build: one ESM file `dist/index.js`.
+- `package.json` `exports` — types come from `src/index.ts`, the running code from `dist/index.js`:
+  an app typechecks without a build, but runs and tests against the built file, so `pnpm build` goes
+  before `pnpm test`.
+
+## UI package (`packages/ui`)
+
+- `src/components/<name>/`: `button`, `badge`, `visually-hidden`, `empty-state`, `load-error`, `spinner`,
+  `menu` (Popover API, Floating UI), `text-field`, `password-field`, `select-field`, `dialog` (native `<dialog>`), `confirm-dialog`, `avatar`, `toast`; icons: `lucide-react`.
+- `src/constants/` (`ICON_STROKE_WIDTH`), `types/` props, `utils/` (`wrap-index`, `place-popover`), `styles/` tokens; `vitest.setup.ts` at the root.
+- Entries: `.`, `./styles.css`, `./testing`; `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.

@@ -35,7 +35,8 @@ Propose one as soon as the decision surfaces, without being asked, and only for:
 - a convention chosen where an obvious alternative existed.
 
 Not decisions: one-off task details, plain current-state facts, a choice nobody would reverse,
-anything `ai/rules/` and `ai/map.md` already cover. Do not create noise records.
+anything `ai/rules/` and the maps (`ai/map.md`, `ai/map/`) already cover. Do not create noise
+records.
 
 ## Records
 
@@ -48,6 +49,7 @@ with the record that replaced it.
 - [pnpm workspaces, no task runner](2026-12-04-pnpm-workspaces-without-task-runner.md)
 - [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
+- [The repo map is split by area](2026-12-06-map-split-by-area.md)
 - [Small issues, one branch each](2026-12-05-small-issues-one-branch.md)
 - [Playwright lives in the web app and starts its own servers](2026-12-05-playwright-in-the-web-app.md)
 - [No email, links instead of letters](2026-12-04-no-email-links-instead.md)

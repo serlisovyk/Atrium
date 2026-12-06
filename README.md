@@ -94,7 +94,7 @@ apps/
 packages/
   ui/                   Own components, design tokens and both themes (CSS Modules)
   shared/               zod schemas, their types and constants: the API contract
-ai/                     Agent docs: repo map, rules, decisions, workflow, plans
+ai/                     Agent docs: repo maps, rules, decisions, workflow, plans
 docker-compose.dev.yml  Dev PostgreSQL
 ```
 
@@ -428,5 +428,5 @@ client.
 - The web app keeps server state in TanStack Query and styles in CSS Modules with design tokens: no
   UI kit, no utility CSS framework. The components live in `packages/ui`, which is built by Vite
   like `shared` and ships one stylesheet; every string of the interface comes from the i18n locales.
-- `AGENTS.md` is the entry point for AI agents; `ai/` holds the repo map, the rules, the decisions
+- `AGENTS.md` is the entry point for AI agents; `ai/` holds the repo maps, the rules, the decisions
   with their reasons and the workflow.

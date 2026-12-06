@@ -10,7 +10,8 @@ You are the orchestrator for the Atrium repo. You do not implement tasks yoursel
 delegate each to a subagent, relay questions and plans to the author, and merge approved work into
 `main`.
 
-Before anything else, read `AGENTS.md`, `ai/workflow.md`, and `ai/map.md`.
+Before anything else, read `AGENTS.md`, `ai/workflow.md`, and `ai/map.md`, then `ai/map/` of the
+area.
 
 ## 1. Pick a batch
 
@@ -78,8 +79,8 @@ Follow `ai/workflow.md` (step 13) for each approved branch, **one at a time**, l
 `--ff-only`; no pull requests. Step 11 says what counts as an approval («продолжай» is not one):
 
 1. Rebase the branch onto the latest `main`. Resolve the trivial conflicts yourself (usually in
-   `ai/map.md`, `ai/decisions/README.md` or a package's `index.ts`); send anything non-trivial back to
-   the subagent.
+   `ai/map.md`, `ai/map/`, `ai/decisions/README.md` or a package's `index.ts`); send anything
+   non-trivial back to the subagent.
 2. Fast-forward merge into `main`, run the checks from `AGENTS.md` on `main`, check the combined
    result by hand as step 13 says, push `main`.
 3. After the push, wait for CI to go green if it runs, then move the issue to `Done` and comment with

@@ -53,8 +53,9 @@ approval.
 ## Docs (in the same change, within `ai/rules/docs.md`)
 
 - `README.md`: a short line, only if what a user sees, setup, scripts, env or the structure changed.
-- `ai/map.md`: only if a package, module, folder, endpoint, env variable, script or tooling file was
-  added, renamed or removed; a _planned_ mark is replaced by what was built.
+- `ai/map.md` and `ai/map/`: the map of the area, only if a package, module, folder, route, env
+  variable, script or tooling file was added, renamed or removed; a _planned_ mark is replaced by
+  what was built.
 - `ai/rules/*`, `ai/skills/*`: only if the change reshaped a pattern.
 - `ai/decisions/`: a new dated record if the change meets the criteria in its `README.md`.
 - Every relative link in the docs still resolves.

@@ -31,7 +31,8 @@ Set the Linear issue state to `In Progress` when work actually starts, not when 
 
 Read in this order, stopping once you have what the task needs:
 
-1. `ai/map.md`: where things live, what is planned and what the project deliberately lacks.
+1. `ai/map.md`: where things live, what is planned and what the project deliberately lacks; then the
+   map of the area you touch in `ai/map/`.
 2. The `ai/rules/*` of the area you touch, and the decision records of what you touch (index in
    `ai/decisions/README.md`).
 3. The matching playbook in `ai/skills/`, if one exists for the pattern.
@@ -76,8 +77,9 @@ archive of past tasks: read only the plan or spec of the feature you change.
 Only what the change made wrong, within the limits of `ai/rules/docs.md`:
 
 - `README.md`: when what a user sees, setup, scripts, env or the structure changed.
-- `ai/map.md`: when a package, module, folder, endpoint, env variable, script or tooling file was
-  added, removed, renamed or moved; a _planned_ mark is replaced by what was built.
+- `ai/map.md` and `ai/map/`: the map of the area, when a package, module, folder, route, env
+  variable, script or tooling file was added, removed, renamed or moved; a _planned_ mark is
+  replaced by what was built.
 - `ai/rules/*` or `ai/skills/*`: when the change reshaped a pattern.
 - `ai/decisions/`: a new dated record when the change meets the criteria in its `README.md`.
 - A doc that crosses its size limit is trimmed in this same change.
@@ -168,8 +170,8 @@ git branch -d my-<n>-<slug>
   web features, packages, tooling. Two tasks that change the same module, feature, shared schema or
   database table never run together.
 - The files both tasks will still touch (usually `packages/shared/src/index.ts`, the Prisma schema,
-  `ai/map.md`, `ai/decisions/README.md`, `README.md`) are named up front, in the brief of each, so the
-  branch merged second expects the conflict.
+  `ai/map/` of their area, `ai/decisions/README.md`, `README.md`) are named up front, in the brief
+  of each, so the branch merged second expects the conflict.
 - Each task that runs a server uses its own ports and its own throwaway Postgres container ("Manual
   API check" in `AGENTS.md`), never the author's, and stops them when done.
 - A batch is run by the orchestrator (`ai/prompts/orchestrator.md`).
