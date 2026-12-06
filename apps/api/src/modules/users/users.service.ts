@@ -10,8 +10,14 @@ import {
   ADMIN_USER_SELECT,
   EMAIL_TAKEN_MESSAGE,
   PUBLIC_USER_SELECT,
+  USER_SUMMARY_SELECT,
 } from './users.constants'
-import type { AdminUserRow, NewUser, UserChanges } from './users.types'
+import type {
+  AdminUserRow,
+  NewUser,
+  UserChanges,
+  UserSummaryRow,
+} from './users.types'
 import { toSearchFilter } from './users.utils'
 
 @Injectable()
@@ -87,6 +93,13 @@ export class UsersService {
     ])
 
     return { rows, total }
+  }
+
+  findSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {
+    return this.prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: USER_SUMMARY_SELECT,
+    })
   }
 
   ban(

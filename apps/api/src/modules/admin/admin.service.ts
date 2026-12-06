@@ -5,6 +5,8 @@ import {
   type AdminUserResponse,
   type AdminUsersQuery,
   type AdminUsersResponse,
+  type AuditEventsQuery,
+  type AuditEventsResponse,
   type BanUserRequest,
   type PasswordResetLinkResponse,
 } from '@atrium/shared'
@@ -14,7 +16,7 @@ import { PasswordResetService } from '@modules/password-reset'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { CANNOT_BAN_SELF_MESSAGE, USER_NOT_FOUND_MESSAGE } from './admin.constants'
-import { toAdminUser } from './admin.utils'
+import { toAdminUser, toAuditEvent } from './admin.utils'
 
 @Injectable()
 export class AdminService {
@@ -38,6 +40,25 @@ export class AdminService {
     )
 
     return { users: rows.map(toAdminUser), total, page, pageSize }
+  }
+
+  async listAudit({
+    page,
+    pageSize,
+  }: AuditEventsQuery): Promise<AuditEventsResponse> {
+    const { rows, total } = await this.auditService.findAccountPage(page, pageSize)
+
+    const accountIds = [
+      ...new Set(rows.flatMap(({ actorId, targetId }) => [actorId, targetId])),
+    ]
+
+    const summaries = await this.usersService.findSummariesByIds(accountIds)
+
+    const accounts = new Map(summaries.map((account) => [account.id, account]))
+
+    const events = rows.map((row) => toAuditEvent(row, accounts))
+
+    return { events, total, page, pageSize }
   }
 
   async banUser(

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { Prisma, PrismaService } from '@common/prisma'
-import type { AuditEventInput } from './audit.types'
+import { AUDIT_EVENT_SELECT } from './audit.constants'
+import type { AuditEventInput, AuditEventPage } from './audit.types'
 
 @Injectable()
 export class AuditService {
@@ -13,5 +14,22 @@ export class AuditService {
     await client.auditEvent.create({
       data: { type, actorId, targetId, reason: reason ?? null },
     })
+  }
+
+  async findAccountPage(page: number, pageSize: number): Promise<AuditEventPage> {
+    const where = { workspaceId: null } satisfies Prisma.AuditEventWhereInput
+
+    const [rows, total] = await Promise.all([
+      this.prisma.auditEvent.findMany({
+        where,
+        select: AUDIT_EVENT_SELECT,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.auditEvent.count({ where }),
+    ])
+
+    return { rows, total }
   }
 }

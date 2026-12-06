@@ -11,7 +11,11 @@ import {
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
 import { PasswordResetLinkResponseDto } from '@modules/password-reset'
-import { AdminUserResponseDto, AdminUsersResponseDto } from './admin.dto'
+import {
+  AdminUserResponseDto,
+  AdminUsersResponseDto,
+  AuditEventsResponseDto,
+} from './admin.dto'
 
 const NOT_ADMIN_DESCRIPTION =
   'The caller is not the server admin, or no admin is configured: the same answer for both. For a ban, an unban or a reset link it is also the answer for an unknown account.'
@@ -47,6 +51,37 @@ export function AdminListUsersDocs() {
     }),
     ApiNotFoundResponse({
       description: NOT_ADMIN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AdminListAuditDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({
+      summary: 'List the audit log of the accounts',
+      description:
+        'Only the server admin. The account events (a password change, logging out everywhere, a reset link made and used, a ban and an unban), newest first, paged by `page` and `pageSize`. An event names its actor and its target and holds the reason of a ban; it never holds a password, a token or a link. Workspace events are not listed.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description:
+        'A page of events with the account of each actor and target (null if it no longer exists) and the total.',
+      type: AuditEventsResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'A query parameter fails its rule; `details` maps it to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description:
+        'The caller is not the server admin, or no admin is configured: the same answer for both.',
       type: ErrorResponseDto,
     }),
   )
