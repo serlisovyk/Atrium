@@ -1,0 +1,235 @@
+import { randomUUID } from 'node:crypto'
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import {
+  errorResponseSchema,
+  invitesResponseSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import { MS_PER_DAY } from '@shared/constants'
+import { hashToken } from '@shared/utils'
+import { db, resetFakePrisma, type StoredInvite } from '../../support/fake-prisma'
+import { sendAs } from '../../support/requests'
+import { addUser, addWorkspace, seedTeam as seedTeamOf } from '../../support/seed'
+import { createTestApp } from '../../support/test-app'
+
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+const SLUG = 'team'
+
+const INVITES_PATH = `/api/v1/workspaces/${SLUG}/invites`
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+let teamId: string
+let invitesStored = 0
+
+function seedTeam() {
+  const { teamId: id, users } = seedTeamOf(SLUG)
+
+  teamId = id
+
+  return users
+}
+
+function storeInvite(change: Partial<StoredInvite> & { createdById: string }) {
+  invitesStored += 1
+
+  const invite: StoredInvite = {
+    id: randomUUID(),
+    workspaceId: teamId,
+    tokenHash: hashToken(randomUUID()),
+    role: MEMBER,
+    expiresAt: new Date(Date.now() + MS_PER_DAY),
+    maxUses: 1,
+    usedCount: 0,
+    revokedAt: null,
+    createdAt: new Date(Date.now() - 100_000 + invitesStored * 1000),
+    ...change,
+  }
+
+  db.invites.push(invite)
+
+  return invite
+}
+
+function send(
+  method: 'get' | 'post' | 'delete',
+  userId: string,
+  path: string,
+  body?: object,
+) {
+  return sendAs(server, jwtService, method, userId, path, body)
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(() => {
+  resetFakePrisma()
+  invitesStored = 0
+})
+
+describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
+  test.each([ADMIN, MEMBER, GUEST])(
+    'lets the owner revoke an invite as %s',
+    async (role) => {
+      const team = seedTeam()
+      const invite = storeInvite({ createdById: team[ADMIN].id, role })
+
+      const response = await send(
+        'delete',
+        team[OWNER].id,
+        `${INVITES_PATH}/${invite.id}`,
+      )
+
+      expect(response.status).toBe(204)
+      expect(response.text).toBe('')
+      expect(invite.revokedAt).toBeInstanceOf(Date)
+    },
+  )
+
+  test.each([MEMBER, GUEST])(
+    'lets an admin revoke an invite as %s',
+    async (role) => {
+      const team = seedTeam()
+      const invite = storeInvite({ createdById: team[OWNER].id, role })
+
+      const response = await send(
+        'delete',
+        team[ADMIN].id,
+        `${INVITES_PATH}/${invite.id}`,
+      )
+
+      expect(response.status).toBe(204)
+      expect(invite.revokedAt).toBeInstanceOf(Date)
+    },
+  )
+
+  test('answers 403 FORBIDDEN to an admin who revokes an invite as admin', async () => {
+    const team = seedTeam()
+    const invite = storeInvite({ createdById: team[OWNER].id, role: ADMIN })
+
+    const response = await send(
+      'delete',
+      team[ADMIN].id,
+      `${INVITES_PATH}/${invite.id}`,
+    )
+
+    expect(response.status).toBe(403)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(invite.revokedAt).toBeNull()
+  })
+
+  test('removes the invite from the list', async () => {
+    const team = seedTeam()
+    const kept = storeInvite({ createdById: team[OWNER].id })
+    const revoked = storeInvite({ createdById: team[OWNER].id })
+
+    await send('delete', team[OWNER].id, `${INVITES_PATH}/${revoked.id}`)
+    const response = await send('get', team[OWNER].id, INVITES_PATH)
+
+    const ids = invitesResponseSchema
+      .parse(response.body)
+      .invites.map(({ id }) => id)
+
+    expect(ids).toEqual([kept.id])
+  })
+
+  test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
+    const team = seedTeam()
+    const invite = storeInvite({ createdById: team[OWNER].id })
+
+    const response = await send(
+      'delete',
+      team[actor].id,
+      `${INVITES_PATH}/${invite.id}`,
+    )
+
+    expect(response.status).toBe(403)
+    expect(invite.revokedAt).toBeNull()
+  })
+
+  test('answers 400 to an id that is not a uuid', async () => {
+    const team = seedTeam()
+
+    const response = await send('delete', team[OWNER].id, `${INVITES_PATH}/nope`)
+
+    expect(response.status).toBe(400)
+  })
+
+  test('answers 404 for an id that does not exist', async () => {
+    const team = seedTeam()
+
+    const response = await send(
+      'delete',
+      team[OWNER].id,
+      `${INVITES_PATH}/${randomUUID()}`,
+    )
+
+    expect(response.status).toBe(404)
+  })
+
+  test('answers 404 for an invite of another workspace, and keeps it', async () => {
+    const team = seedTeam()
+    const foreign = addWorkspace('other')
+    const invite = storeInvite({
+      createdById: team[OWNER].id,
+      workspaceId: foreign.id,
+    })
+
+    const response = await send(
+      'delete',
+      team[OWNER].id,
+      `${INVITES_PATH}/${invite.id}`,
+    )
+
+    expect(response.status).toBe(404)
+    expect(invite.revokedAt).toBeNull()
+  })
+
+  test.each([
+    ['revoked', { revokedAt: new Date() }],
+    ['expired', { expiresAt: new Date(Date.now() - 1) }],
+    ['used up', { maxUses: 1, usedCount: 1 }],
+  ])('answers 404 for an invite that is already %s', async (_label, change) => {
+    const team = seedTeam()
+    const invite = storeInvite({ createdById: team[OWNER].id, ...change })
+
+    const response = await send(
+      'delete',
+      team[OWNER].id,
+      `${INVITES_PATH}/${invite.id}`,
+    )
+
+    expect(response.status).toBe(404)
+  })
+
+  test('answers 404 to a stranger of the workspace and revokes nothing', async () => {
+    const team = seedTeam()
+    const invite = storeInvite({ createdById: team[OWNER].id })
+    const stranger = addUser('Stranger')
+
+    const response = await send(
+      'delete',
+      stranger.id,
+      `${INVITES_PATH}/${invite.id}`,
+    )
+
+    expect(response.status).toBe(404)
+    expect(invite.revokedAt).toBeNull()
+  })
+
+  test('answers 401 without a token', async () => {
+    const response = await request(server).delete(`${INVITES_PATH}/${randomUUID()}`)
+
+    expect(response.status).toBe(401)
+  })
+})
