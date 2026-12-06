@@ -119,6 +119,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   (`<resource>.schemas.spec.ts`, a `describe` per schema), and the `z.infer` types of the resource in
   `types/<resource>.types.ts`. The suffix is plural, like `errors.constants.ts`. Constants and
   utilities keep their folders (decision `shared-schema-file-per-resource`).
+- **Exception, the schemas of a web feature:** the same rule, one file per feature,
+  `schemas/<feature>.schemas.ts` with `<feature>.schemas.spec.ts` beside it.
 - A test of `apps/web`, `packages/shared` or `packages/ui` sits next to the file it covers and repeats
   its name: `task-card.spec.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing.md`).
 - Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks

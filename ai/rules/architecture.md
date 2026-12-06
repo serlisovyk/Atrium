@@ -27,9 +27,12 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
 - **Role folders** (`packages/shared` and `apps/web`). Constants, schemas and types never lie loose.
   A topic of `packages/shared` and a feature of `apps/web` keep them in `constants/`, `schemas/`,
   `types/`, each file with the matching suffix (`error-code.constants.ts`, `error.types.ts`; the
-  schemas of `packages/shared` are a file per resource, `error.schemas.ts`, `ai/rules/style.md`). A
-  role folder appears only when there is something to put in it. The other files (query, component,
-  service) stay at the root of the feature.
+  schemas of `packages/shared` are a file per resource, `error.schemas.ts`, and those of a web feature
+  one file, `<feature>.schemas.ts`: `ai/rules/style.md`). A role folder appears only when there is
+  something to put in it. In `apps/web` the components of a feature, of `app/layout/` and of a
+  `shared/` area live in `components/`, one unit folder each, with an `index.tsx`; `hooks/`,
+  `constants/`, `types/` and `utils/` stay beside it. The other files (query, service) stay at the
+  root of the feature.
 - **Units.** A unit is a file together with the files that exist only for it: its test, its styles,
   its stories. A unit of one file lies directly in its parent folder (`types/health.types.ts`), except
   a component, a hook, a utility and a store, which always have a folder (`ai/rules/style.md`). A
@@ -134,11 +137,11 @@ The web app is feature-first. Imports point one way: `app` → `pages` → `feat
 | `src/app/layout/`      | the app shell: header, sidebar                               | hold a feature's logic             |
 | `src/pages/`           | the pages the routes render, assembled from features         | hold a feature's logic             |
 | `src/features/<name>/` | one feature: its service, queries, components, styles, tests | reach into another feature's files |
-| `src/shared/`          | what several features use: api, i18n, test helpers, utils    | import from `features/` or `app/`  |
+| `src/shared/`          | what several features use: api, session, forms, i18n, utils  | import from `features/` or `app/`  |
 
-- `features/` holds features only: the app shell is `app/layout/`, pages are `src/pages/`. Folders of
-  `app/layout/` carry no `app` prefix (`header/`, `shell/`, `sidebar/`); the root component is
-  `app/app.tsx`, beside `providers.tsx` and `router.ts`.
+- `features/` holds features only: the app shell is `app/layout/`, pages are `src/pages/`. The
+  components of `app/layout/` sit in its `components/` and carry no `app` prefix (`header/`,
+  `sidebar/`); the root component is `app/app.tsx`, beside `providers.tsx` and `router.ts`.
 - A route renders a page, a page composes the components of features and holds no logic of its own;
   a feature exports what a page needs, never the page itself.
 - A feature's public entry is its `index.ts`: `app`, `pages` and other features import only from it.
@@ -146,6 +149,9 @@ The web app is feature-first. Imports point one way: `app` → `pages` → `feat
   and validates the answer, the query file holds the TanStack Query hooks, a component renders
   (`ai/rules/react.md`).
 - Something two features need moves to `src/shared/`; a feature never copies it.
+- `shared/api` is the HTTP transport (axios instance, `BaseService`, refresh, `parseApiError`);
+  `shared/session` holds the access token store and the session query key. `api` imports
+  `session`, never the other way.
 
 ## Boundaries
 
@@ -154,5 +160,5 @@ The web app is feature-first. Imports point one way: `app` → `pages` → `feat
 - The API can be assembled without listening on a port, so the tests drive it in-process.
 - Only test helpers wipe tables, and only in a database they were pointed at explicitly.
 - No global mutable state on the web outside the query cache, the small UI stores and the access
-  token of `shared/api`.
+  token of `shared/session`.
 - No new layer, abstraction or pattern from `ai/rules/scope.md` without an explicit request.

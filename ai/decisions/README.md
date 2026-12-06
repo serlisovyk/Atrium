@@ -84,6 +84,7 @@ with the record that replaced it.
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)
 - [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md)
 - [Relative imports inside a feature, aliases across](2026-12-05-relative-imports-inside-a-feature.md)
+- [`shared/session` apart from `shared/api`, components in `components/`](2026-12-06-session-area-and-components-folder.md)
 
 ### Product modules
 
