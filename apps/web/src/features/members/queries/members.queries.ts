@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type { MemberRole, TransferWorkspaceRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { membersService } from '../members-service'
@@ -14,8 +14,6 @@ export function useMembersQuery(slug: string) {
 }
 
 function useChangeMemberRoleMutation(slug: string) {
-  const queryClient = useQueryClient()
-
   const {
     mutate: changeMemberRole,
     isPending,
@@ -24,30 +22,20 @@ function useChangeMemberRoleMutation(slug: string) {
     mutationFn: ({ userId, role }: ChangeMemberRoleVariables) => {
       return membersService.changeRole(slug, userId, { role })
     },
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: API_QUERY_KEYS.members(slug),
-      })
-    },
+    meta: { invalidates: [API_QUERY_KEYS.members(slug)] },
   })
 
   return { changeMemberRole, isPending, isError }
 }
 
 function useRemoveMemberMutation(slug: string) {
-  const queryClient = useQueryClient()
-
   const {
     mutate: removeMember,
     isPending,
     isError,
   } = useMutation({
     mutationFn: (userId: string) => membersService.remove(slug, userId),
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: API_QUERY_KEYS.members(slug),
-      })
-    },
+    meta: { invalidates: [API_QUERY_KEYS.members(slug)] },
   })
 
   return { removeMember, isPending, isError }
@@ -69,27 +57,19 @@ export function useMemberActions(slug: string) {
 }
 
 export function useLeaveWorkspaceMutation(slug: string) {
-  const queryClient = useQueryClient()
-
   const {
     mutate: leaveWorkspace,
     isPending,
     isError,
   } = useMutation({
     mutationFn: () => membersService.leave(slug),
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: API_QUERY_KEYS.WORKSPACES,
-      })
-    },
+    meta: { invalidates: [API_QUERY_KEYS.WORKSPACES] },
   })
 
   return { leaveWorkspace, isPending, isError }
 }
 
 export function useTransferWorkspaceMutation(slug: string) {
-  const queryClient = useQueryClient()
-
   const {
     mutate: transferWorkspace,
     isPending,
@@ -98,13 +78,8 @@ export function useTransferWorkspaceMutation(slug: string) {
     mutationFn: (request: TransferWorkspaceRequest) => {
       return membersService.transfer(slug, request)
     },
-    onSuccess: () => {
-      return Promise.all([
-        queryClient.invalidateQueries({ queryKey: API_QUERY_KEYS.WORKSPACES }),
-        queryClient.invalidateQueries({
-          queryKey: API_QUERY_KEYS.members(slug),
-        }),
-      ])
+    meta: {
+      invalidates: [API_QUERY_KEYS.WORKSPACES, API_QUERY_KEYS.members(slug)],
     },
   })
 

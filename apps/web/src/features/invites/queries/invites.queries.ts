@@ -13,7 +13,6 @@ export function invitePreviewQueryOptions(token: string) {
   return queryOptions({
     queryKey: API_QUERY_KEYS.inviteLink(token),
     queryFn: () => invitesService.preview(token),
-    retry: false,
   })
 }
 
@@ -27,8 +26,6 @@ export function useInvitesQuery(slug: string) {
 }
 
 export function useCreateInviteMutation(slug: string) {
-  const queryClient = useQueryClient()
-
   const {
     mutateAsync: createInvite,
     data: createdInvite,
@@ -37,30 +34,20 @@ export function useCreateInviteMutation(slug: string) {
     mutationFn: (request: CreateInviteRequest) => {
       return invitesService.create(slug, request)
     },
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: API_QUERY_KEYS.invites(slug),
-      })
-    },
+    meta: { invalidates: [API_QUERY_KEYS.invites(slug)] },
   })
 
   return { createInvite, createdInvite, isPending }
 }
 
 export function useRevokeInviteMutation(slug: string) {
-  const queryClient = useQueryClient()
-
   const {
     mutate: revokeInvite,
     isPending,
     isError,
   } = useMutation({
     mutationFn: (inviteId: string) => invitesService.revoke(slug, inviteId),
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: API_QUERY_KEYS.invites(slug),
-      })
-    },
+    meta: { invalidates: [API_QUERY_KEYS.invites(slug)] },
   })
 
   return { revokeInvite, isPending, isError }
@@ -91,11 +78,7 @@ export function useAcceptInviteMutation(token: string) {
     isError,
   } = useMutation({
     mutationFn: () => invitesService.accept(token),
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: API_QUERY_KEYS.WORKSPACES,
-      })
-    },
+    meta: { invalidates: [API_QUERY_KEYS.WORKSPACES] },
     onError: (error) => {
       if (parseApiError(error).code !== ERROR_CODE.NOT_FOUND) return
 

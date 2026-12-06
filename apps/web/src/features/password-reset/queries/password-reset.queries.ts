@@ -13,7 +13,6 @@ export function useResetLinkQuery(token: string) {
   } = useQuery({
     queryKey: API_QUERY_KEYS.passwordReset(token),
     queryFn: () => passwordResetService.check(token),
-    retry: false,
   })
 
   const isInvalid =

@@ -28,7 +28,6 @@ export const sessionQueryOptions = queryOptions({
   queryKey: API_QUERY_KEYS.SESSION,
   queryFn: fetchSession,
   staleTime: Infinity,
-  retry: false,
 })
 
 export function useSessionQuery() {
