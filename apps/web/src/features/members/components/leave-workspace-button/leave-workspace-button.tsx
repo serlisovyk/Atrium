@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { Button } from '@atrium/ui'
+import { Button, ConfirmDialog } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
 import { useLeaveWorkspace } from '../../hooks'
-import { MemberConfirmDialog } from '../member-confirm-dialog'
 import styles from './leave-workspace-button.module.css'
 
 export function LeaveWorkspaceButton() {
@@ -26,10 +25,12 @@ export function LeaveWorkspaceButton() {
       <Button variant="secondary" onClick={() => setIsOpen(true)}>
         {t('members.leave.label')}
       </Button>
-      <MemberConfirmDialog
+      <ConfirmDialog
         title={t('members.leave.title')}
         description={t('members.leave.description', { name })}
         confirmLabel={t('members.leave.confirm')}
+        cancelLabel={t('common.cancel')}
+        closeLabel={t('shell.close')}
         isOpen={isOpen}
         onConfirm={leave}
         onClose={() => setIsOpen(false)}

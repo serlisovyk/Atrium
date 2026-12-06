@@ -58,7 +58,7 @@ export function TransferWorkspaceForm({ onCancel }: TransferWorkspaceFormProps) 
       {isFailed && <p role="alert">{t('members.actionError')}</p>}
       <div className={styles.buttons}>
         <Button variant="secondary" onClick={onCancel}>
-          {t('members.cancel')}
+          {t('common.cancel')}
         </Button>
         <Button
           variant="primary"

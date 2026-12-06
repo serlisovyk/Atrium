@@ -2,6 +2,9 @@ import type { LocaleShape } from '../types'
 import type { uk } from './uk'
 
 export const en = {
+  common: {
+    cancel: 'Cancel',
+  },
   shell: {
     nav: {
       overview: 'Overview',
@@ -101,7 +104,6 @@ export const en = {
     all: 'All members',
     actionError: 'Could not do that. Try again',
     changeRole: 'Change role: {{name}}',
-    cancel: 'Cancel',
     remove: {
       label: 'Remove: {{name}}',
       title: 'Remove the member?',

@@ -1,6 +1,5 @@
 export {
   LeaveWorkspaceButton,
-  MemberConfirmDialog,
   MemberList,
   MembersOverview,
   TransferWorkspaceSection,

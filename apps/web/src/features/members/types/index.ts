@@ -1,6 +1,5 @@
 export type { ChangeMemberRoleVariables } from './change-member-role.types'
 export type { MemberActionsProps } from './member-actions.types'
-export type { MemberConfirmDialogProps } from './member-confirm-dialog.types'
 export type { MemberItemProps } from './member-item.types'
 export type { MemberListProps } from './member-list.types'
 export type { MemberRoleMenuProps } from './member-role-menu.types'

@@ -1,8 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, ICON_STROKE_WIDTH } from '@atrium/ui'
-import { MemberConfirmDialog } from '@features/members'
+import { Badge, Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { InviteItemProps } from '../../types'
 import { formatInviteDate } from '../../utils'
 import styles from './invite-item.module.css'
@@ -42,10 +41,12 @@ export function InviteItem({ invite, onRevoke }: InviteItemProps) {
           aria-hidden="true"
         />
       </Button>
-      <MemberConfirmDialog
+      <ConfirmDialog
         title={t('invites.revoke.title')}
         description={t('invites.revoke.description')}
         confirmLabel={t('invites.revoke.confirm')}
+        cancelLabel={t('common.cancel')}
+        closeLabel={t('shell.close')}
         isOpen={isRevokeOpen}
         onConfirm={() => onRevoke(id)}
         onClose={() => setIsRevokeOpen(false)}

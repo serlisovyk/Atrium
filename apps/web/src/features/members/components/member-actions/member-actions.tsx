@@ -2,8 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { canChangeMemberRole, canRemoveMember, MEMBER_ROLES } from '@atrium/shared'
-import { Button, ICON_STROKE_WIDTH } from '@atrium/ui'
-import { MemberConfirmDialog } from '../member-confirm-dialog'
+import { Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
 import { MemberRoleMenu } from '../member-role-menu'
 import type { MemberActionsProps } from '../../types'
 import styles from './member-actions.module.css'
@@ -48,10 +47,12 @@ export function MemberActions(props: MemberActionsProps) {
               aria-hidden="true"
             />
           </Button>
-          <MemberConfirmDialog
+          <ConfirmDialog
             title={t('members.remove.title')}
             description={t('members.remove.description', { name })}
             confirmLabel={t('members.remove.confirm')}
+            cancelLabel={t('common.cancel')}
+            closeLabel={t('shell.close')}
             isOpen={isRemoveOpen}
             onConfirm={() => onRemove(userId)}
             onClose={() => setIsRemoveOpen(false)}

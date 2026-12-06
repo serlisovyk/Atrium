@@ -1,4 +1,7 @@
 export const uk = {
+  common: {
+    cancel: 'Скасувати',
+  },
   shell: {
     nav: {
       overview: 'Огляд',
@@ -98,7 +101,6 @@ export const uk = {
     all: 'Усі учасники',
     actionError: 'Не вдалося виконати дію. Спробуйте ще раз',
     changeRole: 'Змінити роль: {{name}}',
-    cancel: 'Скасувати',
     remove: {
       label: 'Видалити: {{name}}',
       title: 'Видалити учасника?',
