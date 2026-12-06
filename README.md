@@ -17,7 +17,7 @@ workspaces and audit logs; the modules are planned.
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links and reads an audit log of account events; the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events; the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
@@ -55,7 +55,7 @@ apps/
         config/         ConfigModule, the flat env schema, validateEnv, getEnv
         errors/         Global exception filter, error envelope
         jwt/            JwtModule: the access token secret, lifetime and algorithm
-        throttler/      ThrottlerModule and the RateLimit decorator of a route
+        throttler/      ThrottlerModule, the RateLimit decorator of a route, FailureLimiter
         prisma/         PrismaService, PrismaModule, generated client
       shared/
         constants/      API prefix and name, env defaults, Swagger paths
@@ -73,6 +73,7 @@ apps/
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
         workspaces/     Workspaces: create, rename, transfer, delete, the workspace audit log
+      scripts/          Console scripts: the admin's reset link
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
     tests/              API tests: e2e over the app, integration on the database, unit
@@ -118,10 +119,11 @@ description as its value; create the file with real values:
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium
+WEB_URL=http://localhost:5173
 JWT_ACCESS_SECRET=<at least 32 random characters>
 ```
 
-That URL points at the database of `pnpm db:up`; `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
+That URL points at the database of `pnpm db:up`; `WEB_URL` is the address of the web app (the `admin:reset-link` script builds its link from it); `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
 (default `3000`) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
@@ -184,6 +186,14 @@ Run the built API:
 
 ```bash
 pnpm --filter @atrium/api start
+```
+
+Make a reset link for the server admin from the console, for an admin who cannot sign in (the admin's link
+is refused by the API on purpose). It needs the built API, a reachable database, `ADMIN_EMAIL` and `WEB_URL`; it prints
+`<WEB_URL>/reset/<token>`:
+
+```bash
+pnpm --filter @atrium/api admin:reset-link
 ```
 
 Typecheck:
@@ -285,7 +295,9 @@ Any failure is `401` `UNAUTHORIZED` and clears the cookie. `POST /api/v1/auth/lo
 session and clears the cookie, and answers `204` even without a cookie.
 
 Registration (3 per hour), login (5 per 15 minutes) and refresh (20 per minute) are limited per client
-address: over the limit the answer is `429` `TOO_MANY_REQUESTS` with `Retry-After` in seconds. The
+address: over the limit the answer is `429` `TOO_MANY_REQUESTS` with `Retry-After` in seconds. A login is also
+limited per email: 10 failed attempts an hour, from any address, for an unknown email too; a successful login is not
+counted, and a password reset clears the count. The
 counters live in the memory of the API process; the invite preview (30 per minute) and join (10 per minute) are limited the same way; the other routes are unlimited.
 
 `GET /api/v1/auth/me` answers `200` with `{ "user", "isServerAdmin" }` (`true` only for the account of `ADMIN_EMAIL`) and `401` `UNAUTHORIZED` for a missing, malformed
@@ -386,8 +398,8 @@ and answers `200` with `{ "users", "total", "page", "pageSize" }`, newest first;
 characters) and answers `200` with `{ "user" }`: every session of the account is closed in the same transaction, and
 the admin cannot ban themself (`400` `CANNOT_BAN_SELF`). `POST .../unban` clears the ban. The login of a banned account
 answers the same `401` as a wrong password; its refresh and `me` answer `401`. `POST .../reset-link` takes no body and answers `201` with
-`{ "token", "expiresAt" }` (an unknown account is `404`): the token is shown once and only its hash is stored, so the web app builds
-`/reset/<token>` from it; the link works once for 24 hours, and a new link replaces the account's unused ones.
+`{ "token", "expiresAt" }` (an unknown account is `404`, the admin's own account `403` `CANNOT_RESET_ADMIN_LINK`): the token is shown once and only its hash is stored, so the web app builds
+`/reset/<token>` from it; the link works once for 24 hours, and a new link replaces the account's unused ones. The admin's own link is made by the `admin:reset-link` script.
 `GET .../audit` answers the audit log of the accounts, newest first, with `page` and `pageSize` (at most 100): `{ "events", "total", "page", "pageSize" }`,
 an event is `{ "id", "type", "actor", "target", "reason", "details", "createdAt" }` (`details` is `null` here) for a password change, logging out everywhere, a reset link made or used, a ban
 and an unban; it holds no password, token or link, and the events are written in the transaction of the action.

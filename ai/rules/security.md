@@ -46,7 +46,10 @@ still follows these rules.
   `server-admin-by-env`). A route under `/admin` uses `@ServerAdmin()` of `modules/admin`: a caller who is
   not the admin, with no admin configured too, gets `404`, so the area does not announce itself.
 - The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
-  path into one. The admin cannot ban themself.
+  path into one. The admin cannot ban themself, and no reset link is made for the admin's account
+  (`403`): the console script `admin:reset-link` is the way back in, with no endpoint.
+- A login is limited per email as well as per address (`FailureLimiter`: failed attempts only, the same
+  limit for an unknown email), so one account cannot be guessed from many addresses.
 - The audit log (decision `audit-log-append-only-trigger`) is append-only: a database trigger rejects
   `UPDATE` and `DELETE` of its rows, so a change to them needs a migration, and a test never deletes
   events. An account action and its event are written in one transaction through `AuditService.record`,

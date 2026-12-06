@@ -125,6 +125,10 @@ Each part has one job:
   exception is `apps/api/prisma.config.ts`, which the Prisma CLI loads outside the app. A flag derived
   from env (`app.isProduction`) is computed in the transform, never by comparing `nodeEnv` in the
   code that uses it.
+- A value that differs per deployment (an address, a host, a URL) has no default in code: it is
+  required in env and listed in `.env.sample`.
+- Each variable's rule is written inline in the one `envSchema`; no part of it is extracted or
+  exported for reuse.
 - `.env.sample` lists every key with a description as its value; `.env*` stays out of git.
 
 ## Web layers (`apps/web`)
