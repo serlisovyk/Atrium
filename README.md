@@ -101,6 +101,7 @@ apps/
         hooks/          Shared hooks: copy text, redirect to the last page
         i18n/           i18next setup, the uk and en locales
         session/        The access token store
+        toast/          One toast message store, shown in the base layout
         testing/        Test helpers
         utils/          LocalStorage, date formatting
 packages/
