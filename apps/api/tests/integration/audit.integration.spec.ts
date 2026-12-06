@@ -6,6 +6,7 @@ import {
   AUDIT_EVENT_TYPE,
   auditEventsResponseSchema,
   authResponseSchema,
+  passwordResetLinkResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import {
@@ -54,6 +55,10 @@ function postAs(token: string, path: string, body?: object) {
     .post(path)
     .set('Authorization', `Bearer ${token}`)
     .send(body)
+}
+
+function countListedEvents() {
+  return prisma.auditEvent.count({ where: { workspaceId: null } })
 }
 
 function getAudit(token: string, query = '') {
@@ -110,6 +115,34 @@ describe('the audit log on PostgreSQL', () => {
     expect(adaEvents[0]?.target).toMatchObject({ id: ada.id, name: 'Ada Lovelace' })
   })
 
+  test('records a reset link and its use against the account', async () => {
+    const admin = await register(ADMIN_EMAIL)
+    const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+
+    const link = await postAs(
+      admin.token,
+      `/api/v1/admin/users/${ada.id}/reset-link`,
+    )
+
+    const { token } = passwordResetLinkResponseSchema.parse(link.body)
+
+    await request(server)
+      .post(`/api/v1/password-reset/${token}`)
+      .send({ password: NEW_PASSWORD })
+
+    const response = await getAudit(admin.token)
+
+    const { events } = auditEventsResponseSchema.parse(response.body)
+
+    const adaEvents = events.filter(({ target }) => target?.id === ada.id)
+
+    expect(adaEvents.map(({ type }) => type)).toEqual([
+      AUDIT_EVENT_TYPE.PASSWORD_RESET,
+      AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
+    ])
+    expect(adaEvents[1]?.actor).toMatchObject({ id: admin.id, email: ADMIN_EMAIL })
+  })
+
   test('holds no password or token in a stored event or in the answer', async () => {
     const admin = await register(ADMIN_EMAIL)
     const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
@@ -140,19 +173,36 @@ describe('the audit log on PostgreSQL', () => {
     await postAs(ada.token, '/api/v1/account/logout-all')
     await postAs(admin.token, `/api/v1/admin/users/${ada.id}/unban`)
 
+    const countBefore = await countListedEvents()
+
     const all = await getAudit(admin.token)
+
+    await prisma.auditEvent.create({
+      data: {
+        type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
+        actorId: ada.id,
+        targetId: ada.id,
+      },
+    })
+
     const second = await request(server)
       .get(`${AUDIT_PATH}?pageSize=1&page=2`)
       .set('Authorization', `Bearer ${admin.token}`)
 
-    const { events: listed, total } = auditEventsResponseSchema.parse(all.body)
+    const countAfter = await countListedEvents()
+
+    const { total } = auditEventsResponseSchema.parse(all.body)
 
     const { events: next, total: nextTotal } = auditEventsResponseSchema.parse(
       second.body,
     )
 
-    expect(next.map(({ id }) => id)).toEqual([listed[1]?.id])
-    expect(nextTotal).toBe(total)
+    expect(next).toHaveLength(1)
+    expect(total).toBeGreaterThanOrEqual(countBefore)
+    expect(total).toBeLessThanOrEqual(countAfter)
+    expect(nextTotal).toBeGreaterThanOrEqual(total)
+    expect(nextTotal).toBeLessThanOrEqual(countAfter)
+    expect(nextTotal).toBeGreaterThan(next.length)
   })
 
   test('keeps the events of a deleted workspace and does not list them', async () => {

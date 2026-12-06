@@ -158,14 +158,27 @@ describe('making a reset link', () => {
   })
 
   test('answers 404 for an unknown account and for an account that is not the admin', async () => {
-    const { device } = await accountAndAdmin()
+    const { admin, device } = await accountAndAdmin()
+
+    const bystander = await register(uniqueEmail('bystander'))
+
+    await makeToken(admin, bystander.userId)
 
     const unknown = await makeLink(device, crypto.randomUUID())
     const forbidden = await makeLink(device, device.userId)
 
+    const deviceLinks = await prisma.passwordResetLink.count({
+      where: { userId: device.userId },
+    })
+
+    const bystanderLinks = await prisma.passwordResetLink.count({
+      where: { userId: bystander.userId },
+    })
+
     expect(unknown.response.status).toBe(404)
     expect(forbidden.response.status).toBe(404)
-    expect(await prisma.passwordResetLink.count()).toBe(0)
+    expect(deviceLinks).toBe(0)
+    expect(bystanderLinks).toBe(1)
   })
 
   test('deletes the links with the account', async () => {
