@@ -129,8 +129,11 @@ pnpm db:down
 A fresh database needs the Prisma migrations before the API can store anything:
 
 ```bash
-DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api exec prisma migrate deploy
+pnpm --filter @atrium/api exec prisma migrate deploy
 ```
+
+The Prisma CLI reads `DATABASE_URL` from `apps/api/.env` when the file exists; a `DATABASE_URL` set in
+the shell wins over it.
 
 After a change to a model in `prisma/models/`, `prisma migrate dev` creates a migration and
 `pnpm --filter @atrium/api exec prisma generate` refreshes the client.
