@@ -3,6 +3,7 @@ import { TransferWorkspaceSection } from '@features/members'
 import {
   DeleteWorkspaceSection,
   WorkspaceDetailsSection,
+  WorkspaceManagerGuard,
 } from '@features/workspaces'
 import styles from './settings-page.module.css'
 
@@ -10,11 +11,13 @@ export function SettingsPage() {
   const { t } = useTranslation()
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>{t('workspaces.settings.title')}</h1>
-      <WorkspaceDetailsSection />
-      <TransferWorkspaceSection />
-      <DeleteWorkspaceSection />
-    </div>
+    <WorkspaceManagerGuard>
+      <div className={styles.page}>
+        <h1 className={styles.title}>{t('workspaces.settings.title')}</h1>
+        <WorkspaceDetailsSection />
+        <TransferWorkspaceSection />
+        <DeleteWorkspaceSection />
+      </div>
+    </WorkspaceManagerGuard>
   )
 }

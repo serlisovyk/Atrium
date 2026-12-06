@@ -4,6 +4,7 @@ export {
   DeleteWorkspaceSection,
   WorkspaceDetailsSection,
   WorkspaceLayer,
+  WorkspaceManagerGuard,
   WorkspaceSummary,
   WorkspaceSwitcher,
 } from './components'
