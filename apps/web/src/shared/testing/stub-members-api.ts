@@ -7,7 +7,7 @@ import {
 import { answerInvites, matchInvitesPath } from './answer-invites'
 import { answerWorkspaces } from './answer-workspaces'
 import { errorResponse } from './error-response'
-import { MEMBERS } from './member.fixture'
+import { MEMBERS } from '@features/members/testing'
 import { stubFetchHandler } from './stub-fetch-handler'
 import { WORKSPACE } from './workspace.fixture'
 

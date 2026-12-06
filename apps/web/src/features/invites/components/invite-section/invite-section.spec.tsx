@@ -9,7 +9,7 @@ import {
   SINGLE_USE_INVITE,
   UNLIMITED_INVITE,
 } from '@shared/testing/invite.fixture'
-import { MEMBERS } from '@shared/testing/member.fixture'
+import { MEMBERS } from '@features/members/testing'
 import { stubMembersApi } from '@shared/testing/stub-members-api'
 import { WORKSPACE } from '@shared/testing/workspace.fixture'
 

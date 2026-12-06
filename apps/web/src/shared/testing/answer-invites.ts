@@ -1,7 +1,7 @@
 import { createInviteRequestSchema, type Invite } from '@atrium/shared'
 import { INVITE_TOKEN } from './invite.fixture'
 import { errorResponse } from './error-response'
-import { OWNER_MEMBER } from './member.fixture'
+import { OWNER_MEMBER } from '@features/members/testing'
 
 const INVITES_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/invites(?:\/([^/]+))?$/
 

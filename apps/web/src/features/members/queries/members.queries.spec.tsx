@@ -2,11 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { API_QUERY_KEYS } from '@shared/config'
-import {
-  ADMIN_MEMBER,
-  MEMBERS,
-  REGULAR_MEMBER,
-} from '@shared/testing/member.fixture'
+import { ADMIN_MEMBER, MEMBERS, REGULAR_MEMBER } from '../testing'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { WORKSPACE } from '@shared/testing/workspace.fixture'

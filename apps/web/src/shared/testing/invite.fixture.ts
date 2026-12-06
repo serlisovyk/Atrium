@@ -1,5 +1,5 @@
 import type { Invite } from '@atrium/shared'
-import { ADMIN_MEMBER, OWNER_MEMBER } from './member.fixture'
+import { ADMIN_MEMBER, OWNER_MEMBER } from '@features/members/testing'
 
 export const INVITE_TOKEN = 'qvT3n0kYb2xA9mZcL7pRwE5sD1fHjG8u'
 

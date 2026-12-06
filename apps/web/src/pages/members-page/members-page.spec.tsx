@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
-import { REGULAR_MEMBER } from '@shared/testing/member.fixture'
+import { REGULAR_MEMBER } from '@features/members/testing'
 import { stubMembersApi } from '@shared/testing/stub-members-api'
 import { WORKSPACE } from '@shared/testing/workspace.fixture'
 

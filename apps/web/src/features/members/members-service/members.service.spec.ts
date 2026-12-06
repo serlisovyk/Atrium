@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
-import { MEMBERS, REGULAR_MEMBER } from '@shared/testing/member.fixture'
+import { MEMBERS, REGULAR_MEMBER } from '../testing'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { WORKSPACE } from '@shared/testing/workspace.fixture'
 import { membersService } from './members.service'

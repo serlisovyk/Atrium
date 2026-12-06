@@ -7,7 +7,7 @@ import {
   type Workspace,
 } from '@atrium/shared'
 import { errorResponse } from './error-response'
-import { MEMBERS } from './member.fixture'
+import { MEMBERS } from '@features/members/testing'
 import { stubFetchHandler } from './stub-fetch-handler'
 import { SECOND_WORKSPACE, WORKSPACE } from './workspace.fixture'
 

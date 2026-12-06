@@ -4,7 +4,7 @@ import type { Workspace, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
 import { fillField } from '@shared/testing/fill-field'
-import { ADMIN_MEMBER, OWNER_MEMBER } from '@shared/testing/member.fixture'
+import { ADMIN_MEMBER, OWNER_MEMBER } from '@features/members/testing'
 import { stubWorkspaceSettingsApi } from '@shared/testing/stub-workspace-settings-api'
 import { WORKSPACE } from '@shared/testing/workspace.fixture'
 
