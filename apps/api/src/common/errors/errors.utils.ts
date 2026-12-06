@@ -12,10 +12,9 @@ import {
   MIN_SERVER_ERROR_STATUS,
   STATUS_TO_ERROR_CODE,
 } from './errors.constants'
+import type { HttpErrorInfo } from './errors.types'
 
-export function toHttpError(
-  exception: unknown,
-): { status: number; message: string } | undefined {
+export function toHttpError(exception: unknown): HttpErrorInfo | undefined {
   if (exception instanceof HttpException) {
     return { status: exception.getStatus(), message: exception.message }
   }
@@ -47,7 +46,9 @@ export function toExceptionCode(exception: unknown): ErrorCode | undefined {
 
   if (typeof response === 'string' || !('code' in response)) return
 
-  return Object.values(ERROR_CODE).find((code) => code === response.code)
+  const codes = Object.values(ERROR_CODE)
+
+  return codes.find((code) => code === response.code)
 }
 
 function toFieldErrors(zodError: unknown): FieldErrors | undefined {

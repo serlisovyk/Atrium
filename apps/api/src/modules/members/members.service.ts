@@ -42,7 +42,9 @@ export class MembersService {
       orderBy: [...MEMBER_ORDER],
     })
 
-    return { members: rows.map(toMember) }
+    const members = rows.map(toMember)
+
+    return { members }
   }
 
   async changeRole(

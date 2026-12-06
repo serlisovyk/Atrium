@@ -78,7 +78,9 @@ export class InvitesService {
       orderBy: [...INVITE_ORDER],
     })
 
-    return { invites: rows.map(toInvite) }
+    const invites = rows.map(toInvite)
+
+    return { invites }
   }
 
   async revoke(
