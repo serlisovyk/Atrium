@@ -86,3 +86,5 @@ of the feature you change.
 - [Search highlight](2026-12-06-search-highlight.md): MY-475, the matches of the admin users search are marked.
 - [Keyboard shortcuts](2026-12-06-keyboard-shortcuts.md): MY-478, `G` then a letter opens a workspace section, `?`
   lists the shortcuts, one registry.
+- [Content width and overview](2026-12-06-content-width-overview.md): MY-473, a centered content column,
+  the overview blocks.
