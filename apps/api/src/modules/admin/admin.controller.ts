@@ -56,7 +56,10 @@ export class AdminController {
 
   @AdminResetLinkDocs()
   @Post(':id/reset-link')
-  createResetLink(@Param() { id }: AdminUserParamsDto) {
-    return this.adminService.createResetLink(id)
+  createResetLink(
+    @CurrentUser() admin: AuthUser,
+    @Param() { id }: AdminUserParamsDto,
+  ) {
+    return this.adminService.createResetLink(admin.id, id)
   }
 }

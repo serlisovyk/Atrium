@@ -1,10 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { hash } from 'argon2'
-import type {
-  PasswordResetLinkResponse,
-  PasswordResetStatusResponse,
+import {
+  AUDIT_EVENT_TYPE,
+  type PasswordResetLinkResponse,
+  type PasswordResetStatusResponse,
 } from '@atrium/shared'
 import { Prisma, PrismaService } from '@common/prisma'
+import { AuditService } from '@modules/audit'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { generateToken, hashToken } from '@shared/utils'
@@ -20,9 +22,13 @@ export class PasswordResetService {
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
+    private readonly auditService: AuditService,
   ) {}
 
-  async createLink(userId: string): Promise<PasswordResetLinkResponse | null> {
+  async createLink(
+    adminId: string,
+    userId: string,
+  ): Promise<PasswordResetLinkResponse | null> {
     const token = generateToken()
 
     const link = await this.prisma.$transaction(async (transaction) => {
@@ -37,7 +43,7 @@ export class PasswordResetService {
         where: { userId, usedAt: null },
       })
 
-      return transaction.passwordResetLink.create({
+      const created = await transaction.passwordResetLink.create({
         data: {
           userId,
           tokenHash: hashToken(token),
@@ -45,6 +51,17 @@ export class PasswordResetService {
         },
         select: RESET_LINK_SELECT,
       })
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
+          actorId: adminId,
+          targetId: userId,
+        },
+        transaction,
+      )
+
+      return created
     })
 
     if (!link) return null
@@ -88,6 +105,15 @@ export class PasswordResetService {
       )
 
       await this.sessionsService.closeAll(link.userId, transaction)
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.PASSWORD_RESET,
+          actorId: link.userId,
+          targetId: link.userId,
+        },
+        transaction,
+      )
     })
   }
 

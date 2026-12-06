@@ -62,8 +62,11 @@ export class AdminService {
     return { user: toAdminUser(user) }
   }
 
-  async createResetLink(id: string): Promise<PasswordResetLinkResponse> {
-    const link = await this.passwordResetService.createLink(id)
+  async createResetLink(
+    adminId: string,
+    id: string,
+  ): Promise<PasswordResetLinkResponse> {
+    const link = await this.passwordResetService.createLink(adminId, id)
 
     if (!link) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
 
