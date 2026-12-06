@@ -12,7 +12,7 @@ export function SettingsPage() {
 
   return (
     <WorkspaceManagerGuard>
-      <div className={styles.page}>
+      <div className={styles.page} data-content-width="narrow">
         <h1 className={styles.title}>{t('workspaces.settings.title')}</h1>
         <WorkspaceDetailsSection />
         <TransferWorkspaceSection />

@@ -2,7 +2,6 @@
   display: grid;
   gap: var(--space-6);
   align-content: start;
-  max-width: 48rem;
 }
 
 .title {

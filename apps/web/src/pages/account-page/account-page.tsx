@@ -10,7 +10,7 @@ export function AccountPage() {
   const { t } = useTranslation()
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-content-width="narrow">
       <div className={styles.head}>
         <h1 className={styles.title}>{t('account.title')}</h1>
         <Link to={ROUTES.HOME}>{t('account.home')}</Link>

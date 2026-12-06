@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { ShortcutsHost } from '@app/shortcuts'
+import { ContentColumn } from '../content-column'
 import { Header } from '../header'
 import { Sidebar } from '../sidebar'
 import { ToastHost } from '../toast-host'
@@ -42,7 +43,9 @@ export function BaseLayout() {
         />
       )}
       <main className={styles.main}>
-        <Outlet />
+        <ContentColumn>
+          <Outlet />
+        </ContentColumn>
       </main>
       <ShortcutsHost />
       <ToastHost />

@@ -49,6 +49,17 @@ function save() {
 }
 
 describe('SettingsPage', () => {
+  test('asks for the narrow content column', async () => {
+    await renderSettingsPage()
+
+    const title = await screen.findByRole('heading', { level: 1 })
+
+    expect(title.closest('[data-content-width]')).toHaveAttribute(
+      'data-content-width',
+      'narrow',
+    )
+  })
+
   test.each(['owner', 'admin'] as const)(
     'shows a %s one heading and the form with the current name and address',
     async (role) => {

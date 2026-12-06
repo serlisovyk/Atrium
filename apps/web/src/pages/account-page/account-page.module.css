@@ -2,7 +2,6 @@
   display: grid;
   gap: var(--space-8);
   align-content: start;
-  max-width: 36rem;
 }
 
 .head {

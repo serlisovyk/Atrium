@@ -23,6 +23,16 @@ afterEach(() => {
 })
 
 describe('BaseLayout', () => {
+  test('puts the page in a content column inside the main area', async () => {
+    await renderRoute(WORKSPACE_PATH)
+
+    const column = screen.getByRole('main').firstElementChild
+
+    expect(column).toContainElement(
+      screen.getByRole('heading', { level: 1, name: 'Огляд' }),
+    )
+  })
+
   test('opens and closes the sidebar from the menu button', async () => {
     await renderRoute(WORKSPACE_PATH)
 

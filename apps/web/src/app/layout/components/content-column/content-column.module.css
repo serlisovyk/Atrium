@@ -1,0 +1,9 @@
+.column {
+  inline-size: 100%;
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+
+  &:has([data-content-width='narrow']) {
+    max-inline-size: var(--content-width-narrow);
+  }
+}
