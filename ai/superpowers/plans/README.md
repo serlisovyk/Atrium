@@ -139,3 +139,5 @@ only the plan of the feature you change.
   segmented switches with a sliding highlight.
 - [Search highlight](2026-12-06-search-highlight.md): MY-475, the admin users search marks the matches
   in the name and the email.
+- [Keyboard shortcuts](2026-12-06-keyboard-shortcuts.md): MY-478, `G` then a letter opens a workspace section, `?`
+  lists the shortcuts, one registry.
