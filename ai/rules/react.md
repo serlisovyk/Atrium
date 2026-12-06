@@ -14,9 +14,16 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   and `delete` take the schema from `@atrium/shared`, throw on a non-2xx status and return the parsed
   answer. A payload that fails its schema is an error, not data. The `Bearer` header and the refresh
   on `401` belong to the axios instance (decision `axios-base-service`), never to a service.
-- The feature's query file (`<name>.query.ts`) holds the query options and their keys; the hooks
-  that wrap the service (`use<Name>`, `use<Name>Mutation`) sit in `hooks/`. A component uses the
-  hooks, never the service directly.
+- The feature's `queries/<name>.queries.ts` holds every hook over the service: `use<Name>Query` and
+  `use<Name>Mutation`. A hook returns ready values (`{ user, isLoading, isError, refetch }`, `{ login,
+isLoading }`), never the result of `useQuery` / `useMutation`; a component never calls those or
+  reads `data`, `mutateAsync` or `isPending`. A mutation a form awaits returns its action as a
+  function that gives a promise (`mutateAsync`); any other returns `mutate` and `isError`, and the
+  call passes `onSuccess` for what follows. A `queryOptions` object exists only where the router also
+  loads the query (`readSession`, `loadWorkspace`, `redirectToWorkspace`); the hook and the loader
+  share it. A hook that navigates or joins another feature stays in `hooks/`.
+- Every query key comes from `API_QUERY_KEYS` of `@shared/config`, never a literal: the key of a
+  mutation's invalidation or `setQueryData` is the key of its query.
 - A mutation invalidates or patches the queries it changes. An optimistic update restores the
   previous cache on failure.
 - A real-time event patches the query cache; it does not create a second copy of the data.
@@ -26,7 +33,7 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 ## Forms
 
 - A form is one `<Form>` of `shared/forms`: a zod schema of `@atrium/shared`, `defaultValues`, a
-  `fields` array, `submitLabel`, `onSubmit` (usually `mutateAsync`) and `onSuccess` for what follows. There is
+  `fields` array, `submitLabel`, `onSubmit` (usually the action of a mutation hook) and `onSuccess` for what follows. There is
   no hook per form, and a form never calls `useForm` itself.
 - The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`: `name`
   is a key of the schema, `type` is `text`, `email` or `password`, the texts are i18n keys (`<feature>.fields.<name>`;

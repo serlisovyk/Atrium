@@ -61,7 +61,7 @@ logout-all call `closeSession` (token cleared, every other query removed, `SESSI
 | ----------------------------- | ---------------------------------------------------------------------------------- |
 | `useAccountQuery()`           | `{ user: User \| undefined, isLoading, isError, refetch }`                         |
 | `useUpdateAccountMutation()`  | `{ updateAccount: (UpdateAccountRequest) => Promise<AccountResponse>, isLoading }` |
-| `useChangePasswordMutation()` | `{ changePassword: (ChangePasswordRequest) => Promise<void>, isLoading }`          |
+| `useChangePasswordMutation()` | `{ changePassword: (ChangePasswordRequest) => Promise<''>, isLoading }`            |
 
 `accountQueryOptions` goes inside `useAccountQuery` (only the hook uses it). Update sets `SESSION` to
 `response.user` and `ACCOUNT` to `response`.
@@ -98,7 +98,7 @@ form resolved (today `data` of the mutation).
 | `useWorkspacesQuery()`             | `{ workspaces: WorkspaceSummary[], isLoading }` (`[]` while loading: the switcher only lists)   |
 | `useCreateWorkspaceMutation()`     | `{ createWorkspace: (CreateWorkspaceRequest) => Promise<CreateWorkspaceResponse>, isLoading }`  |
 | `useUpdateWorkspaceMutation(slug)` | `{ updateWorkspace: (UpdateWorkspaceRequest) => Promise<UpdateWorkspaceResponse>, isLoading }`  |
-| `useDeleteWorkspaceMutation(slug)` | `{ deleteWorkspace: (DeleteWorkspaceRequest) => Promise<void>, isLoading }`                     |
+| `useDeleteWorkspaceMutation(slug)` | `{ deleteWorkspace: (DeleteWorkspaceRequest) => Promise<''>, isLoading }`                       |
 
 Invalidation: create → `WORKSPACES`; update and delete → remove `workspace(slug)`, invalidate
 `WORKSPACES`. The feature `index` stops exporting `workspacesQueryOptions` (members used it for its key).

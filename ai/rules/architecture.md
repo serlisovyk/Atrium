@@ -31,8 +31,8 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
   one file, `<feature>.schemas.ts`: `ai/rules/style.md`). A role folder appears only when there is
   something to put in it. In `apps/web` the components of a feature, of `app/layout/` and of a
   `shared/` area live in `components/`, one unit folder each, with an `index.tsx`; `hooks/`,
-  `constants/`, `types/` and `utils/` stay beside it. The other files (query, service) stay at the
-  root of the feature.
+  `constants/`, `types/` and `utils/` stay beside it. The TanStack Query hooks of a feature are one
+  file in `queries/` (`<feature>.queries.ts`); the service stays at the root of the feature.
 - **Units.** A unit is a file together with the files that exist only for it: its test, its styles,
   its stories. A unit of one file lies directly in its parent folder (`types/health.types.ts`), except
   a component, a hook, a utility and a store, which always have a folder (`ai/rules/style.md`). A
@@ -145,13 +145,12 @@ The web app is feature-first. Imports point one way: `app` → `pages` → `feat
 - A route renders a page, a page composes the components of features and holds no logic of its own;
   a feature exports what a page needs, never the page itself.
 - A feature's public entry is its `index.ts`: `app`, `pages` and other features import only from it.
-- Inside a feature, data flows one way: service → query → component. The service makes the request
-  and validates the answer, the query file holds the TanStack Query hooks, a component renders
-  (`ai/rules/react.md`).
+- Inside a feature, data flows one way: service → queries → component. The service makes the request
+  and validates the answer, the queries file holds the hooks over TanStack Query, a component renders
+  what they return (`ai/rules/react.md`).
 - Something two features need moves to `src/shared/`; a feature never copies it.
 - `shared/api` is the HTTP transport (axios instance, `BaseService`, refresh, `parseApiError`);
-  `shared/session` holds the access token store and the session query key. `api` imports
-  `session`, never the other way.
+  `shared/session` holds the access token store. `api` imports `session`, never the other way.
 
 ## Boundaries
 

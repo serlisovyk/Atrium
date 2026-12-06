@@ -91,7 +91,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   line (`const { t, i18n } = useTranslation()`, a blank line, `const currentLanguage = ...`); only a run
   of one kind (refs, `useId`) stays together. A multi-line statement is its own paragraph; a
   guard is its own paragraph, together with a `const` made only for it. A block of one or two lines
-  has no blank line inside.
+  has no blank line inside. A hook call (`const queryClient = useQueryClient()`) is followed by a
+  blank line.
 - Destructure in callbacks (`({ id, title }) =>`), not a repeated `task.id`.
 - Parameter names say what they are (`userId`, `workspaceId`), not a bare `x` or `data`.
 - **Functions:** an exported top-level function, a component and a hook are function declarations;
@@ -119,6 +120,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   (`<resource>.schemas.spec.ts`, a `describe` per schema), and the `z.infer` types of the resource in
   `types/<resource>.types.ts`. The suffix is plural, like `errors.constants.ts`. Constants and
   utilities keep their folders (decision `shared-schema-file-per-resource`).
+- **Exception, the queries file of a web feature:** every hook of the feature is exported from
+  `queries/<feature>.queries.ts`, with its spec and an `index.ts`.
 - **Exception, the schemas of a web feature:** the same rule, one file per feature,
   `schemas/<feature>.schemas.ts` with `<feature>.schemas.spec.ts` beside it.
 - A test of `apps/web`, `packages/shared` or `packages/ui` sits next to the file it covers and repeats

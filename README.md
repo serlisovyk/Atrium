@@ -78,7 +78,7 @@ apps/
       pages/            Overview, members, settings, create-workspace, not-found, login, registration and account pages
       features/
         account/        Profile form and the account service
-        auth/           Session: service, query, provider
+        auth/           Session: service, queries, provider
         invites/        Invite dialog with a copyable link, the list of active invites and revoke
         members/        Member list, role menu, removal and leaving, with their confirmation
         preferences/    Theme and language: store, menus, saved on the account

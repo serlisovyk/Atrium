@@ -85,6 +85,7 @@ with the record that replaced it.
 - [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md)
 - [Relative imports inside a feature, aliases across](2026-12-05-relative-imports-inside-a-feature.md)
 - [`shared/session` apart from `shared/api`, components in `components/`](2026-12-06-session-area-and-components-folder.md)
+- [Ready hooks over TanStack Query in `queries/`, keys in `API_QUERY_KEYS`](2026-12-06-queries-layer-and-api-query-keys.md)
 
 ### Product modules
 

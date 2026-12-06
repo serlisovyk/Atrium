@@ -91,11 +91,11 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`              |
 | `src/app/layout/`                 | `components/` (`BaseLayout`, `Header`, `Sidebar`, ...), `hooks/`   |
 | `src/pages/`                      | the pages the routes render                                        |
-| `src/features/<name>/`            | a feature: an index, role folders (`components/`), unit folders    |
+| `src/features/<name>/`            | a feature: an index, role folders (`components/`, `queries/`)      |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, its hook, utils |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `401` refresh, `parseApiError`       |
-| `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`, `SESSION_QUERY_KEY`  |
-| `src/shared/config/`              | `ROUTES` (page paths) and `API_ROUTES` (API paths)                 |
+| `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                       |
+| `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`               |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)             |
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                    |
 | `src/shared/testing/`             | test helpers: rendering, a `fetch` stub                            |
