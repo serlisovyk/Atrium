@@ -22,6 +22,13 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the key of a reset link from its token', () => {
+    expect(API_QUERY_KEYS.passwordReset('a-token')).toEqual([
+      'password-reset',
+      'a-token',
+    ])
+  })
+
   test('nests the keys of a workspace under its own key', () => {
     const workspace = API_QUERY_KEYS.workspace('ada-lab')
 

@@ -12,6 +12,10 @@ class ApiRoutes {
   readonly PASSWORD = `${this.ACCOUNT}/password`
   readonly LOGOUT_ALL = `${this.ACCOUNT}/logout-all`
 
+  passwordReset(token: string) {
+    return `/password-reset/${encodeURIComponent(token)}`
+  }
+
   readonly WORKSPACES = '/workspaces'
 
   workspace(slug: string) {

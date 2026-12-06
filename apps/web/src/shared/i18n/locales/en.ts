@@ -79,6 +79,7 @@ export const en = {
       email: 'Email',
       password: 'Password',
     },
+    rememberedPassword: 'Remembered the password?',
     logout: 'Log out',
     sessions: {
       title: 'Sessions',
@@ -89,6 +90,17 @@ export const en = {
         'You will be logged out everywhere and will need to log in again on each device.',
       confirm: 'Log out',
       cancel: 'Cancel',
+    },
+  },
+  passwordReset: {
+    title: 'New password',
+    submit: 'Save password',
+    loading: 'Checking the link',
+    loadError: 'Could not check the link',
+    retry: 'Try again',
+    fields: {
+      password: 'New password',
+      confirmPassword: 'Repeat the new password',
     },
   },
   roles: {
@@ -235,6 +247,10 @@ export const en = {
       TOO_MANY_REQUESTS: 'Too many attempts. Try again later',
       GENERAL: 'Something went wrong. Try again',
     },
+  },
+  invalidLink: {
+    title: 'This link is not valid',
+    text: 'It has expired, has been used or contains a mistake. Ask for a new one.',
   },
   notFound: {
     title: 'Page not found',

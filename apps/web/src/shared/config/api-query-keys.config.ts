@@ -4,6 +4,10 @@ class ApiQueryKeys {
 
   readonly WORKSPACES = ['workspaces']
 
+  passwordReset(token: string) {
+    return ['password-reset', token]
+  }
+
   workspace(slug: string) {
     return ['workspace', slug]
   }

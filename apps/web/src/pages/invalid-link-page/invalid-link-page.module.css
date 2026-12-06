@@ -1,0 +1,4 @@
+.text {
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}

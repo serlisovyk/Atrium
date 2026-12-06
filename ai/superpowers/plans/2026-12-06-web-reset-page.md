@@ -31,7 +31,8 @@ the feature.
   `confirmPassword` and a refine on it (the pattern of `passwordFormSchema` in the account feature); only
   the password is sent.
 - **Route param.** The route component is a small wrapper that reads `Route.useParams()` and passes
-  `token` to the page: a typed token, no `strict: false`.
+  `token` to the page: a typed token, no `strict: false`. The page props are the first in `pages/`, so they
+  live in `pages/types/` (the rule of `ai/rules/style.md`: props in a `types/` folder, one file per unit).
 
 ## Layout
 
@@ -41,7 +42,8 @@ the feature.
   `useResetPasswordMutation`), `schemas/`, `constants/` (fields, defaults), `types/`,
   `components/reset-password-screen/` (the states), `components/reset-password-form/`.
 - `apps/web/src/features/auth/`: `components/login-notice/`, `reset` in `loginSearchSchema`.
-- `apps/web/src/pages/reset-password-page/`, `pages/invalid-link-page/`, `pages/login-page` (the notice).
+- `apps/web/src/pages/reset-password-page/`, `pages/invalid-link-page/`, `pages/types/`,
+  `pages/login-page` (the notice).
 - `apps/web/src/app/routes/_auth/reset.$token.tsx`, `route-tree.gen.ts`.
 - Locales `uk` and `en`: `passwordReset.*`, `invalidLink.*`, `auth.login.resetDone`,
   `auth.rememberedPassword`.
