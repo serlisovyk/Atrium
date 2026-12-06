@@ -4,6 +4,7 @@ import { DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
 import { createModel } from './model'
 import type {
   Row,
+  StoredAuditEvent,
   StoredInvite,
   StoredMembership,
   StoredRefreshToken,
@@ -13,6 +14,7 @@ import type {
 } from './types'
 
 export type {
+  StoredAuditEvent,
   StoredInvite,
   StoredMembership,
   StoredRefreshToken,
@@ -30,6 +32,7 @@ export const db = {
   memberships: [] as StoredMembership[],
   invites: [] as StoredInvite[],
   passwordResetLinks: [] as StoredResetLink[],
+  auditEvents: [] as StoredAuditEvent[],
 }
 
 function removeWhere<T>(rows: T[], isRemoved: (row: T) => boolean) {
@@ -106,6 +109,16 @@ const models = {
     rows: db.passwordResetLinks,
     unique: [['tokenHash']],
     defaults: () => ({ id: randomUUID(), usedAt: null }),
+  }),
+  auditEvent: createModel({
+    rows: db.auditEvents,
+    unique: [],
+    defaults: () => ({
+      id: randomUUID(),
+      workspaceId: null,
+      reason: null,
+      createdAt: new Date(),
+    }),
   }),
 }
 

@@ -3,6 +3,7 @@ import { ConfigModule } from '@common/config'
 import { PrismaModule } from '@common/prisma'
 import { AccountModule } from '@modules/account'
 import { AdminModule } from '@modules/admin'
+import { AuditModule } from '@modules/audit'
 import { AuthModule } from '@modules/auth'
 import { InvitesModule } from '@modules/invites'
 import { MembersModule } from '@modules/members'
@@ -20,6 +21,7 @@ import { WorkspacesModule } from '@modules/workspaces'
     UsersModule,
     SessionsModule,
     AuthModule,
+    AuditModule,
     AccountModule,
     AdminModule,
     WorkspacesModule,

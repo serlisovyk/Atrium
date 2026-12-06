@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from '@atrium/shared'
+import type { AuditEventType, WorkspaceRole } from '@atrium/shared'
 
 export type Row = Record<string, unknown>
 
@@ -68,6 +68,16 @@ export interface StoredResetLink {
   tokenHash: string
   expiresAt: Date
   usedAt: Date | null
+}
+
+export interface StoredAuditEvent {
+  id: string
+  type: AuditEventType
+  actorId: string
+  targetId: string
+  workspaceId: string | null
+  reason: string | null
+  createdAt: Date
 }
 
 export interface ModelOptions {

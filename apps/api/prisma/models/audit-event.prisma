@@ -1,0 +1,24 @@
+model AuditEvent {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  type        AUDIT_EVENT_TYPE
+  actorId     String            @map("actor_id") @db.Uuid
+  targetId    String            @map("target_id") @db.Uuid
+  workspaceId String?           @map("workspace_id") @db.Uuid
+  reason      String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@map("audit_events")
+}
+
+enum AUDIT_EVENT_TYPE {
+  password_changed
+  logged_out_everywhere
+  reset_link_created
+  password_reset
+  account_banned
+  account_unbanned
+
+  @@map("audit_event_type")
+}

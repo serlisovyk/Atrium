@@ -5,12 +5,14 @@ import {
 } from '@nestjs/common'
 import { hash, verify } from 'argon2'
 import {
+  AUDIT_EVENT_TYPE,
   FIELD_ERROR_CODE,
   type AccountResponse,
   type ChangePasswordRequest,
   type UpdateAccountRequest,
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { AuditService } from '@modules/audit'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
@@ -22,6 +24,7 @@ export class AccountService {
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
+    private readonly auditService: AuditService,
   ) {}
 
   async getAccount(userId: string): Promise<AccountResponse> {
@@ -67,10 +70,30 @@ export class AccountService {
       await this.usersService.updatePasswordHash(userId, passwordHash, transaction)
 
       await this.sessionsService.closeOthers(userId, sessionId, transaction)
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
+          actorId: userId,
+          targetId: userId,
+        },
+        transaction,
+      )
     })
   }
 
-  logOutAll(userId: string): Promise<void> {
-    return this.sessionsService.closeAll(userId)
+  async logOutAll(userId: string): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      await this.sessionsService.closeAll(userId, transaction)
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE,
+          actorId: userId,
+          targetId: userId,
+        },
+        transaction,
+      )
+    })
   }
 }
