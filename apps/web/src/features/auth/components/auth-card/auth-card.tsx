@@ -16,7 +16,7 @@ export function AuthCard(props: AuthCardProps) {
       {footerLinkTo && (
         <p className={styles.footer}>
           {footerText}{' '}
-          <Link to={footerLinkTo} search={{ redirect }} className={styles.link}>
+          <Link to={footerLinkTo} search={{ redirect }}>
             {footerLinkLabel}
           </Link>
         </p>

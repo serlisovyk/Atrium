@@ -12,12 +12,8 @@ export function AdminAuditPage() {
       <div className={styles.head}>
         <h1 className={styles.title}>{t('admin.audit.title')}</h1>
         <div className={styles.links}>
-          <Link to={ROUTES.ADMIN_USERS} className={styles.link}>
-            {t('admin.users.title')}
-          </Link>
-          <Link to={ROUTES.HOME} className={styles.link}>
-            {t('account.home')}
-          </Link>
+          <Link to={ROUTES.ADMIN_USERS}>{t('admin.users.title')}</Link>
+          <Link to={ROUTES.HOME}>{t('account.home')}</Link>
         </div>
       </div>
       <AccountAuditScreen />

@@ -28,3 +28,13 @@ textarea {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-width);
 }
+
+a {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+
+a:where(:hover, :focus-visible) {
+  text-decoration: underline;
+}

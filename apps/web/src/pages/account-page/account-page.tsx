@@ -13,9 +13,7 @@ export function AccountPage() {
     <div className={styles.page}>
       <div className={styles.head}>
         <h1 className={styles.title}>{t('account.title')}</h1>
-        <Link to={ROUTES.HOME} className={styles.link}>
-          {t('account.home')}
-        </Link>
+        <Link to={ROUTES.HOME}>{t('account.home')}</Link>
       </div>
       <ProfileSection />
       <PreferencesSection />

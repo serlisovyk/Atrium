@@ -27,8 +27,3 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
-
-.link {
-  font-weight: var(--font-weight-medium);
-  color: var(--color-accent-text);
-}

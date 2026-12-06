@@ -21,7 +21,7 @@ export function MembersOverview({ actions }: MembersOverviewProps) {
       </h2>
       <MemberList />
       <div className={styles.footer}>
-        <Link to={ROUTES.MEMBERS} params={{ slug }} className={styles.link}>
+        <Link to={ROUTES.MEMBERS} params={{ slug }}>
           {t('members.all')}
         </Link>
         {actions}

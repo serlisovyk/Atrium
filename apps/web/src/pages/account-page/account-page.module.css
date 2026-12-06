@@ -17,7 +17,3 @@
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
 }
-
-.link {
-  color: var(--color-accent-text);
-}

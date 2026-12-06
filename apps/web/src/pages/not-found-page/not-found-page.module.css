@@ -9,7 +9,3 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
 }
-
-.link {
-  color: var(--color-accent-text);
-}

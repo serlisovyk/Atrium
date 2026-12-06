@@ -9,9 +9,7 @@ export function NotFoundPage() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>{t('notFound.title')}</h1>
-      <Link to={ROUTES.HOME} className={styles.link}>
-        {t('notFound.home')}
-      </Link>
+      <Link to={ROUTES.HOME}>{t('notFound.home')}</Link>
     </div>
   )
 }
