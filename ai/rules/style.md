@@ -80,6 +80,10 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   return { taskIds, hasTasks }
   ```
 
+  A predicate (`isNotFoundError`, `isServerAdminEmail`) returns its final comparison, or a boolean of
+  comparisons, directly: `return error.code === NOT_FOUND_ERROR_CODE`; a `const` would only repeat
+  the function's name.
+
 - **Named conditions:** a long condition becomes named `const`s or early returns, one idea per line.
 - Booleans start with `is`, `has`, `can` or `should` (`isPinned`, `hasDeadline`). A variable that
   holds a thing is a noun phrase that names it (`storedToken`, `storedUser`), never a bare adjective
