@@ -16,7 +16,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   `nest-decorator-metadata`).
 - Types are inferred where they can be: from a zod schema (`z.infer`), from the Prisma client, from a
   function's return. A hand-written type does not repeat one: the row of a Prisma `select` is
-  `Prisma.<Model>GetPayload<{ select: typeof X_SELECT }>`, never its fields typed again.
+  `Prisma.<Model>GetPayload<SelectQuery<typeof X_SELECT>>` (`SelectQuery` from `@common/prisma`),
+  never its fields typed again and never an object literal inside the angle brackets. A plain
+  interface does not fit there: Prisma needs an index signature, which only `SelectQuery` adds.
 - A parameter, a return value or a property of an object shape has a named `interface` (or an
   inferred type), never an inline object type literal. An object type that adds fields to another is
   `interface X extends Y`, never `Y & { … }`.
