@@ -1,0 +1,104 @@
+import {
+  Ban,
+  Building2,
+  Circle,
+  Crown,
+  DoorOpen,
+  KeyRound,
+  Link,
+  Link2,
+  LockKeyhole,
+  LogOut,
+  MailCheck,
+  MailPlus,
+  MailX,
+  Pencil,
+  ShieldCheck,
+  Trash2,
+  UserRoundCog,
+  UserRoundMinus,
+} from 'lucide-react'
+import { AUDIT_EVENT_TYPE, type AuditEventType } from '@atrium/shared'
+import type { AuditEventIcon } from '../types'
+
+export const AUDIT_EVENT_CATEGORY = {
+  DANGER: 'danger',
+  PEOPLE: 'people',
+  SETTINGS: 'settings',
+} as const
+
+export const AUDIT_EVENT_ICONS: Record<AuditEventType, AuditEventIcon> = {
+  [AUDIT_EVENT_TYPE.PASSWORD_CHANGED]: {
+    icon: KeyRound,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE]: {
+    icon: LogOut,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.RESET_LINK_CREATED]: {
+    icon: Link,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.PASSWORD_RESET]: {
+    icon: LockKeyhole,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.ACCOUNT_BANNED]: {
+    icon: Ban,
+    category: AUDIT_EVENT_CATEGORY.DANGER,
+  },
+  [AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED]: {
+    icon: ShieldCheck,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.WORKSPACE_CREATED]: {
+    icon: Building2,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.WORKSPACE_RENAMED]: {
+    icon: Pencil,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.WORKSPACE_SLUG_CHANGED]: {
+    icon: Link2,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.WORKSPACE_DELETED]: {
+    icon: Trash2,
+    category: AUDIT_EVENT_CATEGORY.DANGER,
+  },
+  [AUDIT_EVENT_TYPE.OWNERSHIP_TRANSFERRED]: {
+    icon: Crown,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.INVITE_CREATED]: {
+    icon: MailPlus,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.INVITE_REVOKED]: {
+    icon: MailX,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.INVITE_USED]: {
+    icon: MailCheck,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED]: {
+    icon: UserRoundCog,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.MEMBER_REMOVED]: {
+    icon: UserRoundMinus,
+    category: AUDIT_EVENT_CATEGORY.DANGER,
+  },
+  [AUDIT_EVENT_TYPE.MEMBER_LEFT]: {
+    icon: DoorOpen,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+}
+
+export const DEFAULT_AUDIT_EVENT_ICON: AuditEventIcon = {
+  icon: Circle,
+  category: AUDIT_EVENT_CATEGORY.PEOPLE,
+}
