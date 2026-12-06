@@ -82,3 +82,4 @@ of the feature you change.
   reset and the per-email login limit.
 - [Collapsible sidebar](2026-12-06-collapsible-sidebar.md): MY-472, the desktop sidebar folds to icons with a
   button or `Ctrl+B`, the state is kept.
+- [Segmented switch](2026-12-06-segmented-switch.md): MY-474, language and theme as switches in the account.
