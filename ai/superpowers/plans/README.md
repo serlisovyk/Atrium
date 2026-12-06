@@ -129,3 +129,5 @@ only the plan of the feature you change.
   console reset script and a login limit per email.
 - [Dialog focus ring](2026-12-06-dialog-focus-ring.md): MY-469, the body of `Dialog` leaves room for the ring of a
   focused field, so it is no longer clipped.
+- [Logo and favicon](2026-12-06-logo-favicon.md): MY-468, the floor-plan logo component, favicons, a web
+  manifest, Open Graph and `theme-color` meta tags, `robots.txt`.
