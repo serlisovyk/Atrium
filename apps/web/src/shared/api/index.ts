@@ -1,4 +1,5 @@
 export { BaseService } from './base-service'
+export { createQueryClient } from './query-client'
 export { refreshAccessToken } from './refresh-access-token'
 export { emptyResponseSchema } from './schemas'
 export { parseApiError } from './utils'

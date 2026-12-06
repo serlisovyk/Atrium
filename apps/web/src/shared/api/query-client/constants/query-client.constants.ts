@@ -1,0 +1,3 @@
+export const MAX_QUERY_RETRIES = 2
+
+export const FIRST_SERVER_ERROR_STATUS = 500
