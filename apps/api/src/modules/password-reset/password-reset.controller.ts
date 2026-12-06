@@ -10,7 +10,10 @@ import {
 import { RateLimit } from '@common/throttler'
 import { Public } from '@modules/auth'
 import { PASSWORD_RESET_RATE_LIMIT } from './password-reset.constants'
-import { ResetPasswordRequestDto } from './password-reset.dto'
+import {
+  PasswordResetTokenParamsDto,
+  ResetPasswordRequestDto,
+} from './password-reset.dto'
 import { PasswordResetService } from './password-reset.service'
 import {
   PasswordResetResetDocs,
@@ -27,7 +30,7 @@ export class PasswordResetController {
   @Public()
   @RateLimit(PASSWORD_RESET_RATE_LIMIT)
   @Get()
-  getStatus(@Param('token') token: string) {
+  getStatus(@Param() { token }: PasswordResetTokenParamsDto) {
     return this.passwordResetService.getStatus(token)
   }
 
@@ -37,7 +40,7 @@ export class PasswordResetController {
   @RateLimit(PASSWORD_RESET_RATE_LIMIT)
   @Post()
   async resetPassword(
-    @Param('token') token: string,
+    @Param() { token }: PasswordResetTokenParamsDto,
     @Body() { password }: ResetPasswordRequestDto,
   ) {
     await this.passwordResetService.resetPassword(token, password)

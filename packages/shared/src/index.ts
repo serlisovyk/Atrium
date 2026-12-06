@@ -80,8 +80,10 @@ export {
   type InvitesResponse,
 } from './invites'
 export {
+  PASSWORD_RESET_TOKEN_MAX_LENGTH,
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
+  passwordResetTokenParamsSchema,
   resetPasswordRequestSchema,
   type PasswordResetLinkResponse,
   type PasswordResetStatusResponse,

@@ -1,0 +1,1 @@
+export const PASSWORD_RESET_TOKEN_MAX_LENGTH = 128

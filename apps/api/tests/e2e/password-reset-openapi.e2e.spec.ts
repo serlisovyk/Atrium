@@ -27,7 +27,7 @@ describe('the OpenAPI document of the password reset', () => {
 
     expect(Object.keys(makeDocs.responses)).toEqual(['201', '400', '401', '404'])
     expect(makeDocs.security).toEqual([{ bearer: [] }])
-    expect(Object.keys(checkDocs.responses)).toEqual(['200', '404', '429'])
+    expect(Object.keys(checkDocs.responses)).toEqual(['200', '400', '404', '429'])
     expect(checkDocs.security).toBeUndefined()
     expect(Object.keys(resetDocs.responses)).toEqual(['204', '400', '404', '429'])
     expect(resetDocs.security).toBeUndefined()

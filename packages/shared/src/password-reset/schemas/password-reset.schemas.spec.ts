@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest'
+import { PASSWORD_RESET_TOKEN_MAX_LENGTH } from '../constants'
 import {
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
+  passwordResetTokenParamsSchema,
   resetPasswordRequestSchema,
 } from './password-reset.schemas'
 
@@ -63,5 +65,30 @@ describe('resetPasswordRequestSchema', () => {
     })
 
     expect(parsed).toEqual({ password: 'x'.repeat(8) })
+  })
+})
+
+describe('passwordResetTokenParamsSchema', () => {
+  test('accepts a token', () => {
+    const token = 'k3Yq_9-Zx0aB'
+
+    expect(passwordResetTokenParamsSchema.parse({ token })).toEqual({ token })
+  })
+
+  test('accepts a token of the longest length', () => {
+    const token = 'a'.repeat(PASSWORD_RESET_TOKEN_MAX_LENGTH)
+
+    expect(passwordResetTokenParamsSchema.safeParse({ token }).success).toBe(true)
+  })
+
+  test.each([
+    ['an empty token', { token: '' }],
+    [
+      'a token that is too long',
+      { token: 'a'.repeat(PASSWORD_RESET_TOKEN_MAX_LENGTH + 1) },
+    ],
+    ['a missing token', {}],
+  ])('rejects %s', (_label, params) => {
+    expect(passwordResetTokenParamsSchema.safeParse(params).success).toBe(false)
   })
 })

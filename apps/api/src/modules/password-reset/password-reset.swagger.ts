@@ -17,6 +17,8 @@ const TOKEN_PARAM = {
   description: 'The token of the reset link, as the server admin passed it on.',
 } as const
 
+const BAD_TOKEN_DESCRIPTION = 'The token is longer than 128 characters.'
+
 const INVALID_LINK_DESCRIPTION =
   'The link is unknown, expired or already used: the same answer for all three.'
 
@@ -36,6 +38,10 @@ export function PasswordResetStatusDocs() {
       status: HttpStatus.OK,
       description: 'The link is valid; `expiresAt` is when it stops working.',
       type: PasswordResetStatusResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: BAD_TOKEN_DESCRIPTION,
+      type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
       description: INVALID_LINK_DESCRIPTION,
@@ -58,7 +64,7 @@ export function PasswordResetResetDocs() {
     }),
     ApiBadRequestResponse({
       description:
-        'The password fails its rule (`details` maps `password` to a code), whatever the link is. The link stays usable.',
+        'The password fails its rule (`details` maps `password` to a code), whatever the link is, or the token is longer than 128 characters. The link stays usable.',
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

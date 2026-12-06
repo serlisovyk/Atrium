@@ -6,6 +6,7 @@ import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
+  PASSWORD_RESET_TOKEN_MAX_LENGTH,
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
 } from '@atrium/shared'
@@ -31,6 +32,8 @@ const UNKNOWN_ID = '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'
 const NEW_PASSWORD = 'battery staple correct'
 
 const RESET_LIMIT = 10
+
+const TOO_LONG_TOKEN = 'a'.repeat(PASSWORD_RESET_TOKEN_MAX_LENGTH + 1)
 
 const ONE_HOUR_MS = 60 * 60 * 1000
 
@@ -253,6 +256,22 @@ describe('GET /api/v1/password-reset/:token', () => {
     expect(errorResponseSchema.parse(unknown.body).error.code).toBe('NOT_FOUND')
   })
 
+  test('answers 400 to a token that is too long without asking the database', async () => {
+    const response = await checkLink(TOO_LONG_TOKEN)
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'VALIDATION_FAILED',
+    )
+    expect(fakePrisma.passwordResetLink.findFirst).not.toHaveBeenCalled()
+  })
+
+  test('answers 404 to a token of the longest length', async () => {
+    const response = await checkLink('a'.repeat(PASSWORD_RESET_TOKEN_MAX_LENGTH))
+
+    expect(response.status).toBe(404)
+  })
+
   test('never puts the token in the error', async () => {
     const response = await checkLink('secret-looking-token')
 
@@ -287,6 +306,16 @@ describe('POST /api/v1/password-reset/:token', () => {
     expect(response.text).toBe('')
     expect(passwordHash).not.toContain(NEW_PASSWORD)
     expect(await verify(passwordHash, NEW_PASSWORD)).toBe(true)
+  })
+
+  test('answers 400 to a token that is too long and changes nothing', async () => {
+    const response = await resetWith(TOO_LONG_TOKEN)
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'VALIDATION_FAILED',
+    )
+    expect(fakePrisma.$transaction).not.toHaveBeenCalled()
   })
 
   test('marks the link used and closes every session of the account in one transaction', async () => {

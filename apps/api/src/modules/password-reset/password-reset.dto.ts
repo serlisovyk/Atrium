@@ -2,6 +2,7 @@ import { createZodDto } from 'nestjs-zod'
 import {
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
+  passwordResetTokenParamsSchema,
   resetPasswordRequestSchema,
 } from '@atrium/shared'
 
@@ -15,4 +16,8 @@ export class PasswordResetLinkResponseDto extends createZodDto(
 
 export class PasswordResetStatusResponseDto extends createZodDto(
   passwordResetStatusResponseSchema,
+) {}
+
+export class PasswordResetTokenParamsDto extends createZodDto(
+  passwordResetTokenParamsSchema,
 ) {}
