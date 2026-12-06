@@ -131,3 +131,5 @@ only the plan of the feature you change.
   focused field, so it is no longer clipped.
 - [Logo and favicon](2026-12-06-logo-favicon.md): MY-468, the floor-plan logo component, favicons, a web
   manifest, Open Graph and `theme-color` meta tags, `robots.txt`.
+- [Collapsible sidebar](2026-12-06-collapsible-sidebar.md): MY-472, the desktop sidebar folds to icons with a
+  button or `Ctrl+B`, the state is kept in `localStorage`.

@@ -80,3 +80,5 @@ of the feature you change.
   leads to `/` with a toast, a lowered role leaves the settings.
 - [Admin account guard](2026-12-06-admin-account-guard.md): MY-477, the 403 on the admin's link, the console
   reset and the per-email login limit.
+- [Collapsible sidebar](2026-12-06-collapsible-sidebar.md): MY-472, the desktop sidebar folds to icons with a
+  button or `Ctrl+B`, the state is kept.
