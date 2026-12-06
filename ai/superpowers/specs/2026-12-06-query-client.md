@@ -26,13 +26,15 @@ What a visitor sees:
 - The reset page (`/reset/<token>`) checks the link once for `404`; for `429` it shows "Could not check
   the link" with "Try again" at once, and for a `5xx` or a network error after the two automatic tries.
   This replaces the line of `2026-12-06-web-reset-page.md` that says the check is never retried by itself.
+- An invite page (`/invite/<token>`) shows the invalid-link screen at once for an unknown token (`404`); a
+  `5xx` or a network error of the link preview is tried again twice first, like the reset check.
 - The session restore keeps answering "signed out" on any error: it catches its own error and returns
   `null`, so it never retries.
 
 ## Lists after a mutation
 
 Unchanged for the user: after creating or revoking an invite, changing a role, removing a member,
-leaving, transferring or creating a workspace the affected list refreshes. After renaming (a new
+leaving, transferring, creating or joining (accepting an invite) a workspace the affected list refreshes. After renaming (a new
 slug) or deleting a workspace the cache of the old slug is dropped first, so no request goes to the
 old address, and then the list of workspaces refreshes. The call that awaits the mutation
 (`createWorkspace`, `updateWorkspace`, `deleteWorkspace`, `createInvite`) resolves only after that

@@ -11,7 +11,7 @@ Decision record, written with the docs: `2026-12-06-query-client-defaults.md`.
 ## Author decisions (2026-12-06, final)
 
 - `createQueryClient` lives in `shared/api/query-client/create-query-client.ts` (a folder with an
-  `index.ts`, exported from `shared/api`); the `Register` augmentation is `shared/api/query-client.d.ts`,
+  `index.ts`, exported from `shared/api`); the `Register` augmentation is `shared/api/react-query.d.ts`,
   next to `axios.d.ts`.
 - The explicit `retry: false` goes from `sessionQueryOptions` too (`fetchSession` catches its own
   error) and from `useResetLinkQuery`.
@@ -29,17 +29,18 @@ Decision record, written with the docs: `2026-12-06-query-client-defaults.md`.
 - `utils/should-retry-query/`: `shouldRetryQuery(failureCount, error)`: false from `MAX_QUERY_RETRIES`
   failures on, false for an axios error that has a response with a status below `500`, false for an
   error that is not an axios error, true otherwise (no response, `5xx`).
-- `constants/query-client.constants.ts`: `MAX_QUERY_RETRIES = 2`.
+- `constants/query-client.constants.ts`: `MAX_QUERY_RETRIES = 2` and
+  `FIRST_SERVER_ERROR_STATUS = 500`.
 - `types/`: the config type. `index.ts` exports `createQueryClient` only.
-- `shared/api/query-client.d.ts`: `Register { mutationMeta }` with `removes?` and `invalidates?` as
+- `shared/api/react-query.d.ts`: `Register { mutationMeta }` with `removes?` and `invalidates?` as
   `QueryKey[]`; `shared/api/index.ts` exports `createQueryClient`.
 - `QueryProvider` calls `createQueryClient()`.
 
 `shared/testing/create-test-query-client.ts`: `createTestQueryClient()` is `createQueryClient` with
 `defaultOptions.queries.retry: false`. `render-hook-with-query`, `render-with-providers`,
 `render-with-router` and `app/testing/render-route` use it. Component specs with a bare `new QueryClient()`
-that go through a mutation (`password-form`, `password-section`, `profile-form`, `auth-provider`) move to
-it; `auth.queries.spec` and `load-workspace.spec` only read and keep theirs.
+keep theirs: the mutations they go through (account, auth) patch the cache with `setQueryData` and need
+no invalidation, as do `auth.queries.spec` and `load-workspace.spec`, which only read.
 
 Mutations (keys only from `API_QUERY_KEYS`; the MY-458 style stays: `isPending`, renames at the
 destructuring, shorthand `return`; `useQueryClient` and its import leave the three files):
@@ -47,13 +48,16 @@ destructuring, shorthand `return`; `useQueryClient` and its import leave the thr
 - `meta: { invalidates: [...] }`, no `onSuccess`: `useCreateInviteMutation`, `useRevokeInviteMutation`
   (invites), `useChangeMemberRoleMutation`, `useRemoveMemberMutation` (members),
   `useLeaveWorkspaceMutation` (workspaces), `useTransferWorkspaceMutation` (workspaces and members),
-  `useCreateWorkspaceMutation` (workspaces).
+  `useCreateWorkspaceMutation` (workspaces), `useAcceptInviteMutation` (invites; only the
+  invalidation of the workspaces moves).
 - `meta: { removes: [workspace(slug)], invalidates: [WORKSPACES] }`: `useUpdateWorkspaceMutation`,
   `useDeleteWorkspaceMutation`.
 - Untouched: `closeSession`, and the mutations with `setQueryData`, `openSession` / `closeSession` or
-  `onError` (account, auth, password-reset).
+  `onError` (account, auth, password-reset). `useAcceptInviteMutation` keeps its `onError`, which
+  invalidates the invite link only for `NOT_FOUND` and so depends on the error code, and with it `useQueryClient`:
+  the one that stays in `invites.queries.ts`.
 
-`retry: false` leaves `sessionQueryOptions` and `useResetLinkQuery`.
+`retry: false` leaves `sessionQueryOptions`, `useResetLinkQuery` and `invitePreviewQueryOptions`.
 
 ## Tests, first and seen failing
 
@@ -67,7 +71,7 @@ destructuring, shorthand `return`; `useQueryClient` and its import leave the thr
    keeps its own spec.
 
 Commits: plan + spec; `feat:` `createQueryClient` with its specs and `QueryProvider`; `refactor:` the test
-helpers and specs on `createTestQueryClient`; `refactor:` the mutations on `meta` and the `retry: false`
+helpers on `createTestQueryClient`; `refactor:` the mutations on `meta` and the `retry: false`
 removals; `docs:` rule, decision, map.
 
 ## Docs

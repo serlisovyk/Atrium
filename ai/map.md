@@ -94,7 +94,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/pages/`                      | the pages the routes render, `types/` their props                  |
 | `src/features/<name>/`            | a feature: an index, role folders, `testing/` (its specs' stubs)   |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, its hook, utils |
-| `src/shared/api/`                 | `API` (axios), `BaseService`, `401` refresh, `parseApiError`       |
+| `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, `parseApiError` |
 | `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                       |
 | `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`               |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)             |
@@ -130,8 +130,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 
 ## Path aliases
 
-Declared in each app's `tsconfig.json` (`paths`); Vite and Vitest read them from there,
-the API build repeats them in `.swcrc`. Rules in `ai/rules/style.md`.
+Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, repeated in the API `.swcrc`: `ai/rules/style.md`.
 
 | App        | Aliases                                                             |
 | ---------- | ------------------------------------------------------------------- |
@@ -148,5 +147,4 @@ Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABAS
 ## Not in this project
 
 - A server-rendering framework, a backend-as-a-service, GraphQL or tRPC, a task runner: `ai/rules/scope.md`.
-- A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS.
-- Offline mode, a mobile app, a WYSIWYG editor, a public demo.
+- A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS; offline mode, a mobile app, a WYSIWYG editor, a public demo.

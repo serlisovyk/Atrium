@@ -27,8 +27,12 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   joins another feature stays in `hooks/`.
 - Every query key comes from `API_QUERY_KEYS` of `@shared/config`, never a literal: the key of a
   mutation's invalidation or `setQueryData` is the key of its query.
-- A mutation invalidates or patches the queries it changes. An optimistic update restores the
-  previous cache on failure.
+- A mutation names the queries it invalidates or removes in its `meta` (`invalidates`, `removes`:
+  keys from `API_QUERY_KEYS`); the client of `createQueryClient` does it, and a mutation that is
+  awaited resolves after the refetch. No `useQueryClient` and `onSuccess` for that: `onSuccess` is for
+  patching the cache (`setQueryData`). An optimistic update restores the previous cache on failure.
+- A query is retried only without an answer or on `5xx`, at most twice, never on `4xx`: a hook sets
+  no `retry` of its own. A test client built by `createTestQueryClient` retries nothing.
 - A real-time event patches the query cache; it does not create a second copy of the data.
 - A component that reads a query renders every state: pending, error, empty and filled. A failed
   request shows an error state, never a blank screen; a failed load of a list or a section is the
