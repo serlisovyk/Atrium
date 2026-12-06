@@ -103,3 +103,5 @@ only the plan of the feature you change.
   preview and the member redirect without the extra accept.
 - [API workspace audit log](2026-12-06-api-workspace-audit.md): MY-436, the eleven workspace events and
   `GET /api/v1/workspaces/:slug/audit`.
+- [Reset token parameter](2026-12-06-reset-token-param.md): MY-463, the token in the path of the reset routes is
+  validated by a zod schema with a maximum length.

@@ -45,6 +45,9 @@ as the password change, so of two parallel requests exactly one gets `204` and t
 An unknown, an expired and a used link get the same answer on both routes: `404` `NOT_FOUND`, message
 `Reset link not found`. The answer does not say which, and never carries the token.
 
+A token longer than 128 characters is not a link of any state: both routes answer `400` `VALIDATION_FAILED`
+with `details.token`, before the token is hashed or looked up, like the invite routes.
+
 ## Limits
 
 Both public routes: 10 requests per 15 minutes per client address; over it `429` `TOO_MANY_REQUESTS` with
