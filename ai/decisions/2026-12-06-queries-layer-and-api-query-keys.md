@@ -1,6 +1,6 @@
 # Ready hooks over TanStack Query in `queries/`, keys in `API_QUERY_KEYS`
 
-Date: 2026-12-06 · Status: accepted
+Date: 2026-12-06 · Status: superseded by 2026-12-06-hooks-return-ispending.md
 
 ## Context
 
