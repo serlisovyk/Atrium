@@ -70,10 +70,11 @@ export class WorkspacesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':slug')
   async delete(
+    @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Body() body: DeleteWorkspaceRequestDto,
   ) {
-    await this.workspacesService.delete(context, body)
+    await this.workspacesService.delete(user.id, context, body)
   }
 
   @WorkspacesTransferDocs()
@@ -94,10 +95,11 @@ export class WorkspacesController {
   @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @Patch(':slug')
   async update(
+    @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Body() body: UpdateWorkspaceRequestDto,
   ) {
-    const workspace = await this.workspacesService.update(context, body)
+    const workspace = await this.workspacesService.update(user.id, context, body)
 
     return { workspace }
   }

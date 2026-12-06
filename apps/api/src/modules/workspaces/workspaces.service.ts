@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import {
+  AUDIT_EVENT_TYPE,
   FIELD_ERROR_CODE,
   WORKSPACE_ROLE,
   type AuditEventsQuery,
@@ -18,7 +19,7 @@ import {
   type WorkspaceRole,
   type WorkspacesResponse,
 } from '@atrium/shared'
-import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/users'
 import {
@@ -33,7 +34,7 @@ import {
   WORKSPACE_NOT_FOUND_MESSAGE,
   WORKSPACE_SELECT,
 } from './workspaces.constants'
-import type { WorkspaceContext } from './workspaces.types'
+import type { WorkspaceContext, WorkspaceRow } from './workspaces.types'
 import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 
 @Injectable()
@@ -103,14 +104,21 @@ export class WorkspacesService {
   }
 
   async update(
+    userId: string,
     { workspace, role }: WorkspaceContext,
     data: UpdateWorkspaceRequest,
   ): Promise<Workspace> {
     try {
-      const updated = await this.prisma.workspace.update({
-        where: { id: workspace.id },
-        data,
-        select: WORKSPACE_SELECT,
+      const updated = await this.prisma.$transaction(async (transaction) => {
+        const row = await transaction.workspace.update({
+          where: { id: workspace.id },
+          data,
+          select: WORKSPACE_SELECT,
+        })
+
+        await this.recordChanges(userId, workspace, row, transaction)
+
+        return row
       })
 
       return toWorkspace(updated, role)
@@ -122,6 +130,7 @@ export class WorkspacesService {
   }
 
   async delete(
+    userId: string,
     { workspace }: WorkspaceContext,
     { name }: DeleteWorkspaceRequest,
   ): Promise<void> {
@@ -132,7 +141,19 @@ export class WorkspacesService {
       })
     }
 
-    await this.prisma.workspace.delete({ where: { id: workspace.id } })
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.workspace.delete({ where: { id: workspace.id } })
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.WORKSPACE_DELETED,
+          actorId: userId,
+          workspaceId: workspace.id,
+          details: { name: workspace.name, slug: workspace.slug },
+        },
+        transaction,
+      )
+    })
   }
 
   async transfer(
@@ -167,6 +188,16 @@ export class WorkspacesService {
       if (demoted.count === 0) {
         throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
       }
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.OWNERSHIP_TRANSFERRED,
+          actorId: userId,
+          targetId: newOwnerId,
+          workspaceId: workspace.id,
+        },
+        transaction,
+      )
     })
 
     return toWorkspace(workspace, WORKSPACE_ROLE.ADMIN)
@@ -196,20 +227,63 @@ export class WorkspacesService {
     slug: string,
   ): Promise<Workspace | null> {
     try {
-      const workspace = await this.prisma.workspace.create({
-        data: {
-          name,
-          slug,
-          memberships: { create: { userId, role: WORKSPACE_ROLE.OWNER } },
-        },
-        select: WORKSPACE_SELECT,
-      })
+      return await this.prisma.$transaction(async (transaction) => {
+        const workspace = await transaction.workspace.create({
+          data: {
+            name,
+            slug,
+            memberships: { create: { userId, role: WORKSPACE_ROLE.OWNER } },
+          },
+          select: WORKSPACE_SELECT,
+        })
 
-      return toWorkspace(workspace, WORKSPACE_ROLE.OWNER)
+        await this.auditService.record(
+          {
+            type: AUDIT_EVENT_TYPE.WORKSPACE_CREATED,
+            actorId: userId,
+            workspaceId: workspace.id,
+            details: { name: workspace.name, slug: workspace.slug },
+          },
+          transaction,
+        )
+
+        return toWorkspace(workspace, WORKSPACE_ROLE.OWNER)
+      })
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
       return null
+    }
+  }
+
+  private async recordChanges(
+    userId: string,
+    before: WorkspaceRow,
+    after: WorkspaceRow,
+    client: Pick<Prisma.TransactionClient, 'auditEvent'>,
+  ) {
+    if (after.name !== before.name) {
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.WORKSPACE_RENAMED,
+          actorId: userId,
+          workspaceId: before.id,
+          details: { from: before.name, to: after.name },
+        },
+        client,
+      )
+    }
+
+    if (after.slug !== before.slug) {
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.WORKSPACE_SLUG_CHANGED,
+          actorId: userId,
+          workspaceId: before.id,
+          details: { from: before.slug, to: after.slug },
+        },
+        client,
+      )
     }
   }
 
