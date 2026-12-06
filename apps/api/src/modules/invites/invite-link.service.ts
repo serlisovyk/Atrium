@@ -1,6 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import type { AcceptInviteResponse, InvitePreviewResponse } from '@atrium/shared'
+import {
+  AUDIT_EVENT_TYPE,
+  type AcceptInviteResponse,
+  type InvitePreviewResponse,
+} from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { AuditService } from '@modules/audit'
 import { hashToken } from '@shared/utils'
 import {
   INVITE_LINK_INVALID_MESSAGE,
@@ -16,7 +21,10 @@ import {
 
 @Injectable()
 export class InviteLinkService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   async preview(token: string, userId?: string): Promise<InvitePreviewResponse> {
     const memberPreview = await this.findMemberPreview(token, userId)
@@ -63,6 +71,16 @@ export class InviteLinkService {
       })
 
       if (spent === 0) throw this.createInvalidException()
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.INVITE_USED,
+          actorId: userId,
+          workspaceId,
+          details: { inviteId: id, role },
+        },
+        transaction,
+      )
 
       return { workspaceSlug: workspace.slug }
     })

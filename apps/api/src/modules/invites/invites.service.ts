@@ -1,10 +1,12 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
-import type {
-  CreateInviteRequest,
-  CreateInviteResponse,
-  InvitesResponse,
+import {
+  AUDIT_EVENT_TYPE,
+  type CreateInviteRequest,
+  type CreateInviteResponse,
+  type InvitesResponse,
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { AuditService } from '@modules/audit'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
@@ -24,7 +26,10 @@ import {
 
 @Injectable()
 export class InvitesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   async create(
     { workspace, role: actorRole }: WorkspaceContext,
@@ -37,16 +42,30 @@ export class InvitesService {
 
     const token = generateToken()
 
-    const row = await this.prisma.invite.create({
-      data: {
-        workspaceId: workspace.id,
-        createdById: userId,
-        tokenHash: hashToken(token),
-        role,
-        maxUses,
-        expiresAt: toExpiresAt(expiresInDays, new Date()),
-      },
-      select: INVITE_SELECT,
+    const row = await this.prisma.$transaction(async (transaction) => {
+      const created = await transaction.invite.create({
+        data: {
+          workspaceId: workspace.id,
+          createdById: userId,
+          tokenHash: hashToken(token),
+          role,
+          maxUses,
+          expiresAt: toExpiresAt(expiresInDays, new Date()),
+        },
+        select: INVITE_SELECT,
+      })
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.INVITE_CREATED,
+          actorId: userId,
+          workspaceId: workspace.id,
+          details: { inviteId: created.id, role },
+        },
+        transaction,
+      )
+
+      return created
     })
 
     return { invite: toInvite(row), token }
@@ -64,6 +83,7 @@ export class InvitesService {
 
   async revoke(
     { workspace, role: actorRole }: WorkspaceContext,
+    userId: string,
     id: string,
   ): Promise<void> {
     const where = { id, ...this.active(workspace.id) }
@@ -79,12 +99,28 @@ export class InvitesService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const { count } = await this.prisma.invite.updateMany({
-      where,
-      data: { revokedAt: new Date() },
+    const isRevoked = await this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.invite.updateMany({
+        where,
+        data: { revokedAt: new Date() },
+      })
+
+      if (count === 0) return false
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.INVITE_REVOKED,
+          actorId: userId,
+          workspaceId: workspace.id,
+          details: { inviteId: invite.id, role: invite.role },
+        },
+        transaction,
+      )
+
+      return true
     })
 
-    if (count === 0) throw new NotFoundException(INVITE_NOT_FOUND_MESSAGE)
+    if (!isRevoked) throw new NotFoundException(INVITE_NOT_FOUND_MESSAGE)
   }
 
   private active(workspaceId: string) {

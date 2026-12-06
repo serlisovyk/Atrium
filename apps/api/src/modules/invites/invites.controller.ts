@@ -52,9 +52,10 @@ export class InvitesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   async revoke(
+    @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { id }: InviteParamsDto,
   ) {
-    await this.invitesService.revoke(context, id)
+    await this.invitesService.revoke(context, user.id, id)
   }
 }
