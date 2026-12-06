@@ -70,6 +70,7 @@ with the record that replaced it.
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md)
 - [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)
+- [Audit events are append-only and hold no foreign keys](2026-12-06-audit-events-without-foreign-keys.md)
 
 ### Web app
 

@@ -37,7 +37,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
   `types`); the topic and each role have an `index.ts`; a file per resource, not a folder per
   schema (`schemas/error.schemas.ts`, its test beside it):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs` (format, `toSlug`).
+  - `audit` (event types), `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests; each app repeats it to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`.
@@ -54,29 +54,30 @@ part does not exist yet: the task that builds it replaces the mark with what was
 
 ## API (`apps/api`)
 
-| Folder / file                   | Holds                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| `src/main.ts`                   | the entry: the app, `setupApp`, the port from `getEnv`                    |
-| `src/app.module.ts`             | the root module: the list of modules, `ConfigModule` first                |
-| `src/common/config/`            | `ConfigModule`, `validateEnv`, the flat env schema, `AppEnv`, `getEnv`    |
-| `src/common/errors/`            | `AllExceptionsFilter`, the status-to-code map, `ErrorResponseDto`         |
-| `src/common/jwt/`               | `JwtModule` of the access token: secret from `getEnv`, `ACCESS_TOKEN_TTL` |
-| `src/common/throttler/`         | `ThrottlerModule` (in-memory), the `RateLimit` decorator, `RateLimitDocs` |
-| `src/common/prisma/`            | `PrismaService`, global `PrismaModule`, `isUniqueConstraintError`         |
-| `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/`, `utils/` (tokens)    |
-| `src/modules/system/`           | `GET /api/v1` and `/health`: controller, service, DTOs, Swagger           |
-| `src/modules/auth/`             | register, login, refresh, logout, `me`; global `AuthGuard`, `@Public`     |
-| `src/modules/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`: the caller       |
-| `src/modules/admin/`            | `/admin/users`: `@ServerAdmin()` (the guard), list, ban, unban            |
-| `src/modules/workspaces/`       | workspace routes, `@WorkspaceMember(...roles)` guard, `CurrentWorkspace`  |
-| `src/modules/members/`          | members of a workspace: list, change a role, remove, leave                |
-| `src/modules/invites/`          | invite links: create, list, revoke, preview, join by token; hash only     |
-| `src/modules/password-reset/`   | reset links: the public check and reset; the admin route makes the link   |
-| `src/modules/{users,sessions}/` | `UsersService` (queries), `SessionsService` (refresh tokens); no routes   |
-| `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`              |
-| `tests/`                        | all tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`         |
-| `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata             |
-| `vitest.config.mts`             | tests: SWC, aliases from `tsconfig.json`, projects `unit`, `integration`  |
+| Folder / file                   | Holds                                                          |
+| ------------------------------- | -------------------------------------------------------------- |
+| `src/main.ts`                   | the entry: the app, `setupApp`, the port from `getEnv`         |
+| `src/app.module.ts`             | the root module: the list of modules, `ConfigModule` first     |
+| `src/common/config/`            | `ConfigModule`, `validateEnv`, env schema, `AppEnv`, `getEnv`  |
+| `src/common/errors/`            | `AllExceptionsFilter`, status-to-code map, `ErrorResponseDto`  |
+| `src/common/jwt/`               | `JwtModule` of the access token: secret, `ACCESS_TOKEN_TTL`    |
+| `src/common/throttler/`         | `ThrottlerModule` (in-memory), `RateLimit`, `RateLimitDocs`    |
+| `src/common/prisma/`            | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`     |
+| `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/`, `utils/`  |
+| `src/modules/system/`           | `GET /api/v1`, `/health`: controller, service, DTOs, Swagger   |
+| `src/modules/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public` |
+| `src/modules/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`        |
+| `src/modules/admin/`            | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit     |
+| `src/modules/audit/`            | `AuditService`: `record` in the action's transaction, the page |
+| `src/modules/workspaces/`       | routes, `@WorkspaceMember(...roles)`, `CurrentWorkspace`       |
+| `src/modules/members/`          | members of a workspace: list, change a role, remove, leave     |
+| `src/modules/invites/`          | invite links: create, list, revoke, preview, join; hash only   |
+| `src/modules/password-reset/`   | reset links: public check and reset; the admin makes the link  |
+| `src/modules/{users,sessions}/` | `UsersService`, `SessionsService` (refresh tokens); no routes  |
+| `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`   |
+| `tests/`                        | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`  |
+| `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata  |
+| `vitest.config.mts`             | tests: SWC, path aliases, projects `unit`, `integration`       |
 
 - Scripts: `dev` (watch), `build`, `start`, `typecheck`, `test` (unit and e2e, no
   database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated).
@@ -116,6 +117,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `POST /api/v1/auth/logout`         | `204`, the session closed and the cookie cleared                  |
 | `GET /api/v1/auth/me`              | `200` `{ user }` for a Bearer token; `401` without a valid one    |
 | `/api/v1/account`                  | `GET`, `PATCH`; `POST` `password`, `logout-all`; `400`, `429`     |
+| `GET /api/v1/admin/audit`          | `200` account events, newest first; `404` not admin               |
 | `/api/v1/admin/users`              | `GET` list; `POST` `:id/{ban,unban,reset-link}`; `404` not admin  |
 | `/api/v1/workspaces`               | `POST` `201` `{ workspace }`, `409`, `400`; `GET` `200` the list  |
 | `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`  |

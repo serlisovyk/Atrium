@@ -45,6 +45,10 @@ still follows these rules.
   not the admin, with no admin configured too, gets `404`, so the area does not announce itself.
 - The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
   path into one. The admin cannot ban themself.
+- The audit log (decision `audit-events-without-foreign-keys`) is append-only: an account action and its
+  event are written in one transaction through `AuditService.record`, which takes ids, a type and a ban
+  reason, never a password, a token or a link. Only the server admin reads the account events
+  (`GET /admin/audit`); workspace events never reach the admin area.
 - A banned account (decision `ban-fields-on-user`) cannot log in or refresh; a lookup that serves the
   caller (`findPublicById`) treats it as missing, so a new route that reads the user does too.
 
@@ -100,6 +104,5 @@ still follows these rules.
 
 ## Proposed, not built
 
-An audit log of key actions and scheduled `pg_dump` backups are proposed in the design spec. A
-line marked _(proposed)_ above has the same standing: the plan of the
-phase that builds it confirms it with the author first.
+Scheduled `pg_dump` backups are proposed in the design spec. A line marked _(proposed)_ above has the
+same standing: the plan of the phase that builds it confirms it with the author first.
