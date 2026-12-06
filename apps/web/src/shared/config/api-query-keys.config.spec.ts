@@ -1,0 +1,31 @@
+import { describe, expect, test } from 'vitest'
+import { API_QUERY_KEYS } from './api-query-keys.config'
+
+describe('API_QUERY_KEYS', () => {
+  test('holds the keys of the app-wide queries', () => {
+    expect(API_QUERY_KEYS.SESSION).toEqual(['session'])
+    expect(API_QUERY_KEYS.ACCOUNT).toEqual(['account'])
+    expect(API_QUERY_KEYS.WORKSPACES).toEqual(['workspaces'])
+  })
+
+  test('builds the keys of a workspace from its slug', () => {
+    expect(API_QUERY_KEYS.workspace('ada-lab')).toEqual(['workspace', 'ada-lab'])
+    expect(API_QUERY_KEYS.members('ada-lab')).toEqual([
+      'workspace',
+      'ada-lab',
+      'members',
+    ])
+    expect(API_QUERY_KEYS.invites('ada-lab')).toEqual([
+      'workspace',
+      'ada-lab',
+      'invites',
+    ])
+  })
+
+  test('nests the keys of a workspace under its own key', () => {
+    const workspace = API_QUERY_KEYS.workspace('ada-lab')
+
+    expect(API_QUERY_KEYS.members('ada-lab').slice(0, 2)).toEqual(workspace)
+    expect(API_QUERY_KEYS.invites('ada-lab').slice(0, 2)).toEqual(workspace)
+  })
+})
