@@ -189,6 +189,23 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     expect(db.workspaces.find(({ id }) => id === team.id)?.name).toBe('New name')
   })
 
+  test('answers 500 without the cause when the database fails on a rename and on a slug change', async () => {
+    const team = addWorkspace('team', 'Team')
+    join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
+
+    for (const body of [{ name: 'New name' }, { slug: 'new-team' }]) {
+      fakePrisma.workspace.update.mockRejectedValueOnce(new Error('connection lost'))
+
+      const response = await patchAs(ADA_ID, 'team', body)
+
+      expect(response.status).toBe(500)
+      expect(response.body.error.code).toBe('INTERNAL')
+      expect(response.text).not.toContain('connection lost')
+    }
+
+    expect(workspaceOf(team.id)).toMatchObject({ name: 'Team', slug: 'team' })
+  })
+
   test('changes the slug and answers 404 on the old one', async () => {
     const team = addWorkspace('team')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)

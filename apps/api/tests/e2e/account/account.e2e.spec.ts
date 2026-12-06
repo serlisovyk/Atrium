@@ -309,6 +309,18 @@ describe('PATCH /api/v1/account', () => {
     expect(response.body.error.code).toBe('UNAUTHORIZED')
   })
 
+  test('answers 500 without the cause when the database fails', async () => {
+    const { accessToken, user } = await startSession(register)
+    fakePrisma.user.update.mockRejectedValueOnce(new Error('connection lost'))
+
+    const response = await patchAccount(accessToken, { name: 'Ada King' })
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
+    expect(response.text).not.toContain('connection lost')
+    expect(userOf(user.id)?.name).toBe(REGISTRATION.name)
+  })
+
   test('shows the new values in the next login', async () => {
     const { accessToken } = await startSession(register)
     await patchAccount(accessToken, { language: 'en', theme: 'dark' })

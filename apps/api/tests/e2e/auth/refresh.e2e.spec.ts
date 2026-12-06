@@ -14,7 +14,7 @@ import {
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { generateToken } from '@shared/utils'
-import { db, resetFakePrisma } from '../../support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import {
   CLEARED_COOKIE_PATTERN,
   findRefreshCookie,
@@ -209,6 +209,19 @@ describe('POST /api/v1/auth/refresh', () => {
     expect(cookie).toMatch(CLEARED_COOKIE_PATTERN)
     expect(cookie).toContain('Path=/api/v1/auth')
     expect(cookie).toContain('Expires=Thu, 01 Jan 1970')
+  })
+
+  test('answers 500 without the cause and keeps the cookie when the database fails', async () => {
+    const token = await startSession()
+    fakePrisma.$transaction.mockRejectedValueOnce(new Error('connection lost'))
+
+    const response = await refreshWith(server, token)
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
+    expect(response.text).not.toContain('connection lost')
+    expect(findRefreshCookie(response)).toBeUndefined()
+    expect(refreshTokenOf(token)?.rotatedAt).toBeNull()
   })
 
   test('answers 401 for an expired token and does not rotate it', async () => {

@@ -134,6 +134,16 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     expect(second.body.user.banReason).toBe('Another reason')
   })
 
+  test('answers 500 without the cause when the database fails', async () => {
+    fakePrisma.user.update.mockRejectedValueOnce(new Error('connection lost'))
+
+    const response = await banAs(ADMIN_ID, ADA_ID)
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
+    expect(response.text).not.toContain('connection lost')
+  })
+
   test('answers 400 CANNOT_BAN_SELF for the admin and changes nothing', async () => {
     const response = await banAs(ADMIN_ID, ADMIN_ID)
 
@@ -192,6 +202,16 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
 describe('POST /api/v1/admin/users/:id/unban', () => {
   beforeEach(async () => {
     app = await createApp(ADMIN_EMAIL)
+  })
+
+  test('answers 500 without the cause when the database fails', async () => {
+    fakePrisma.user.update.mockRejectedValueOnce(new Error('connection lost'))
+
+    const response = await unbanAs(ADMIN_ID, ADA_ID)
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
+    expect(response.text).not.toContain('connection lost')
   })
 
   test('answers 200 and clears the time and the reason', async () => {

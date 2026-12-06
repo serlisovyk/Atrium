@@ -156,6 +156,17 @@ describe('POST /api/v1/workspaces', () => {
     expect(second.body.workspace.slug).toBe('workspace-2')
   })
 
+  test('answers 500 without the cause when the database fails', async () => {
+    fakePrisma.workspace.create.mockRejectedValueOnce(new Error('connection lost'))
+
+    const response = await createAs(ADA_ID, { name: 'Team' })
+
+    expect(response.status).toBe(500)
+    expect(response.body.error.code).toBe('INTERNAL')
+    expect(response.text).not.toContain('connection lost')
+    expect(db.workspaces).toHaveLength(0)
+  })
+
   test('answers 409 SLUG_TAKEN for a slug the client sent that is taken', async () => {
     await createAs(GRACE_ID, { name: 'Team', slug: 'our-team' })
 

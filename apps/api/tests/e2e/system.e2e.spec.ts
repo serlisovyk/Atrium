@@ -78,6 +78,26 @@ describe('GET /api/v1/health', () => {
     })
   })
 
+  test('answers ok when the database answers the probe query', async () => {
+    const query = vi.spyOn(app.get(PrismaService), '$queryRaw').mockResolvedValue([])
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(200)
+    expect(query).toHaveBeenCalledOnce()
+  })
+
+  test('answers 503 when the probe query fails', async () => {
+    vi.spyOn(app.get(PrismaService), '$queryRaw').mockRejectedValue(
+      new Error('connection refused'),
+    )
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(503)
+    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE')
+  })
+
   test('answers 500 without a stack trace on an unexpected error', async () => {
     vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(
       new Error('pool exploded at s3cret-host'),
