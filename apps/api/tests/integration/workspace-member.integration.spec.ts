@@ -1,64 +1,31 @@
 import type { INestApplication } from '@nestjs/common'
-import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
+import type { PrismaService } from '@common/prisma'
 import {
-  authResponseSchema,
-  WORKSPACE_ROLE,
-  type WorkspaceRole,
-} from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
-import { setupApp } from '@shared/setup'
-
-const REGISTER_PATH = '/api/v1/auth/register'
-
-const WORKSPACES_PATH = '/api/v1/workspaces'
-
-const PASSWORD = 'correct horse battery'
+  createIntegrationApp,
+  createIntegrationHelpers,
+  throttlerStorage,
+  type Session,
+} from '../support/integration'
+import { WORKSPACES_PATH } from '../support/requests'
 
 const EMAIL_DOMAIN = '@workspace-member-integration.test'
-
-interface Session {
-  id: string
-  token: string
-}
-
-const throttlerStorage = new ThrottlerStorageService()
 
 let app: INestApplication
 let prisma: PrismaService
 let server: App
 
+const { registerUser, createWorkspace, deleteTestData } = createIntegrationHelpers(
+  () => server,
+  () => prisma,
+  EMAIL_DOMAIN,
+)
+
 function uniqueSuffix() {
   return crypto.randomUUID().slice(0, 8)
-}
-
-async function registerUser(): Promise<Session> {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({
-      email: `${crypto.randomUUID()}${EMAIL_DOMAIN}`,
-      name: 'Ada Lovelace',
-      password: PASSWORD,
-    })
-
-  const { accessToken, user } = authResponseSchema.parse(response.body)
-
-  return { id: user.id, token: accessToken }
-}
-
-async function createWorkspace({ token }: Session, name: string) {
-  const slug = `${name.toLowerCase()}-${uniqueSuffix()}`
-
-  const response = await request(server)
-    .post(WORKSPACES_PATH)
-    .set('Authorization', `Bearer ${token}`)
-    .send({ name, slug })
-
-  return { id: response.body.workspace.id as string, slug }
 }
 
 function join(session: Session, workspaceId: string, role: WorkspaceRole) {
@@ -89,32 +56,13 @@ function listAs({ token }: Session) {
 }
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(ThrottlerStorage)
-    .useValue(throttlerStorage)
-    .compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  prisma = app.get(PrismaService)
-  server = app.getHttpServer()
+  ;({ app, prisma, server } = await createIntegrationApp())
 })
 
 beforeEach(() => throttlerStorage.onApplicationShutdown())
 
 afterAll(async () => {
-  const memberships = await prisma.membership.findMany({
-    where: { user: { email: { endsWith: EMAIL_DOMAIN } } },
-    select: { workspaceId: true },
-  })
-
-  await prisma.workspace.deleteMany({
-    where: { id: { in: memberships.map(({ workspaceId }) => workspaceId) } },
-  })
-  await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } })
+  await deleteTestData()
   await app.close()
 })
 

@@ -1,13 +1,21 @@
 import type { INestApplication } from '@nestjs/common'
-import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { adminUsersResponseSchema, authResponseSchema } from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
-import { setupApp } from '@shared/setup'
+import type { PrismaService } from '@common/prisma'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  throttlerStorage,
+} from '../support/integration'
+import {
+  LOGIN_PATH,
+  PASSWORD,
+  REFRESH_COOKIE_NAME,
+  REFRESH_PATH,
+  REGISTER_PATH,
+} from '../support/requests'
 
 const EMAIL_DOMAIN = '@admin-integration.test'
 
@@ -15,17 +23,17 @@ const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 
 vi.hoisted(() => vi.stubEnv('ADMIN_EMAIL', 'Admin@Admin-Integration.test'))
 
-const REGISTER_PATH = '/api/v1/auth/register'
-
 const USERS_PATH = '/api/v1/admin/users'
-
-const PASSWORD = 'correct horse battery'
-
-const throttlerStorage = new ThrottlerStorageService()
 
 let app: INestApplication
 let prisma: PrismaService
 let server: App
+
+const { deleteTestData } = createIntegrationHelpers(
+  () => server,
+  () => prisma,
+  EMAIL_DOMAIN,
+)
 
 function uniqueEmail(prefix = 'user') {
   return `${prefix}-${crypto.randomUUID()}${EMAIL_DOMAIN}`
@@ -52,27 +60,16 @@ function getUsers(accessToken: string, query = '') {
 }
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(ThrottlerStorage)
-    .useValue(throttlerStorage)
-    .compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  prisma = app.get(PrismaService)
-  server = app.getHttpServer()
+  ;({ app, prisma, server } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
   throttlerStorage.onApplicationShutdown()
-  await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } })
+  await deleteTestData()
 })
 
 afterAll(async () => {
-  await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } })
+  await deleteTestData()
   await app.close()
 })
 
@@ -208,12 +205,6 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
 })
 
 describe('ban and unban on PostgreSQL', () => {
-  const LOGIN_PATH = '/api/v1/auth/login'
-
-  const REFRESH_PATH = '/api/v1/auth/refresh'
-
-  const REFRESH_COOKIE_NAME = 'atrium_refresh'
-
   function readRefreshCookie(response: request.Response) {
     const cookie = response
       .get('Set-Cookie')

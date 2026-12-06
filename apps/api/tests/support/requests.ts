@@ -25,10 +25,12 @@ export const ONE_SECOND_MS = 1000
 
 export const SESSION_ID = '0195d6c0-0000-7000-8000-000000000002'
 
+export const PASSWORD = 'correct horse battery'
+
 export const REGISTRATION = {
   email: 'ada@example.com',
   name: 'Ada Lovelace',
-  password: 'correct horse battery',
+  password: PASSWORD,
 }
 
 export function registerUser(server: App, body: object = REGISTRATION) {

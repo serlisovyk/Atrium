@@ -1,39 +1,41 @@
 import type { INestApplication } from '@nestjs/common'
-import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { authResponseSchema, DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
-import { setupApp } from '@shared/setup'
-
-const REGISTER_PATH = '/api/v1/auth/register'
-
-const LOGIN_PATH = '/api/v1/auth/login'
-
-const REFRESH_PATH = '/api/v1/auth/refresh'
+import type { PrismaService } from '@common/prisma'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  throttlerStorage,
+} from '../support/integration'
+import {
+  CLEARED_COOKIE_PATTERN,
+  LOGIN_PATH,
+  PASSWORD,
+  readRefreshToken,
+  REFRESH_COOKIE_NAME,
+  REFRESH_PATH,
+  REGISTER_PATH,
+} from '../support/requests'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 
 const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
 
-const PASSWORD = 'correct horse battery'
-
 const NEW_PASSWORD = 'battery staple correct'
 
 const EMAIL_DOMAIN = '@account-integration.test'
 
-const REFRESH_COOKIE_NAME = 'atrium_refresh'
-
-const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
-
-const throttlerStorage = new ThrottlerStorageService()
-
 let app: INestApplication
 let prisma: PrismaService
 let server: App
+
+const { deleteTestData } = createIntegrationHelpers(
+  () => server,
+  () => prisma,
+  EMAIL_DOMAIN,
+)
 
 interface Device {
   userId: string
@@ -43,18 +45,6 @@ interface Device {
 
 function uniqueEmail() {
   return `${crypto.randomUUID()}${EMAIL_DOMAIN}`
-}
-
-function readRefreshToken(response: request.Response) {
-  const cookies = response.get('Set-Cookie') ?? []
-
-  const cookie = cookies.find((item) => item.startsWith(`${REFRESH_COOKIE_NAME}=`))
-
-  const token = cookie?.split(';')[0]?.slice(REFRESH_COOKIE_NAME.length + 1)
-
-  if (!token) throw new Error('The response sets no refresh cookie')
-
-  return token
 }
 
 function openDevice(response: request.Response): Device {
@@ -106,24 +96,13 @@ async function twoDevices() {
 }
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(ThrottlerStorage)
-    .useValue(throttlerStorage)
-    .compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  prisma = app.get(PrismaService)
-  server = app.getHttpServer()
+  ;({ app, prisma, server } = await createIntegrationApp())
 })
 
 beforeEach(() => throttlerStorage.onApplicationShutdown())
 
 afterAll(async () => {
-  await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } })
+  await deleteTestData()
   await app.close()
 })
 

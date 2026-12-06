@@ -1,32 +1,28 @@
 import type { INestApplication } from '@nestjs/common'
-import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   acceptInviteResponseSchema,
-  authResponseSchema,
   createInviteResponseSchema,
   invitePreviewResponseSchema,
   WORKSPACE_ROLE,
   type WorkspaceRole,
 } from '@atrium/shared'
-import { AppModule } from '@app/module'
-import { PrismaService } from '@common/prisma'
+import type { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
-import { setupApp } from '@shared/setup'
 import { hashToken } from '@shared/utils'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from '../support/integration'
+import { WORKSPACES_PATH } from '../support/requests'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const REGISTER_PATH = '/api/v1/auth/register'
-
-const WORKSPACES_PATH = '/api/v1/workspaces'
-
 const INVITES_PATH = '/api/v1/invites'
-
-const PASSWORD = 'correct horse battery'
 
 const EMAIL_DOMAIN = '@invite-link-integration.test'
 
@@ -35,44 +31,20 @@ const CONCURRENT_ACCEPTS = 6
 // Hashing the passwords of the registered people takes a second each on a busy machine.
 const MANY_PEOPLE_TIMEOUT_MS = 30_000
 
-interface Session {
-  id: string
-  token: string
-}
-
-interface Team {
-  id: string
-  slug: string
-  owner: Session
-}
-
 interface StoredLink {
   id: string
   token: string
 }
 
-const throttlerStorage = new ThrottlerStorageService()
-
 let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-async function registerUser(): Promise<Session> {
-  // A test registers more users than the rate limit of one client address allows.
-  throttlerStorage.onApplicationShutdown()
-
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({
-      email: `${crypto.randomUUID()}${EMAIL_DOMAIN}`,
-      name: 'Ada Lovelace',
-      password: PASSWORD,
-    })
-
-  const { accessToken, user } = authResponseSchema.parse(response.body)
-
-  return { id: user.id, token: accessToken }
-}
+const { registerUser, createTeam, deleteTestData } = createIntegrationHelpers(
+  () => server,
+  () => prisma,
+  EMAIL_DOMAIN,
+)
 
 async function registerUsers(count: number) {
   const people: Session[] = []
@@ -80,18 +52,6 @@ async function registerUsers(count: number) {
   for (let index = 0; index < count; index += 1) people.push(await registerUser())
 
   return people
-}
-
-async function createTeam(): Promise<Team> {
-  const owner = await registerUser()
-  const slug = `team-${crypto.randomUUID().slice(0, 8)}`
-
-  const response = await request(server)
-    .post(WORKSPACES_PATH)
-    .set('Authorization', `Bearer ${owner.token}`)
-    .send({ name: 'Team', slug })
-
-  return { id: response.body.workspace.id as string, slug, owner }
 }
 
 async function createLink(
@@ -135,30 +95,11 @@ function memberships(team: Team) {
 }
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(ThrottlerStorage)
-    .useValue(throttlerStorage)
-    .compile()
-
-  app = moduleRef.createNestApplication()
-  app.useLogger(false)
-  setupApp(app)
-  await app.init()
-
-  prisma = app.get(PrismaService)
-  server = app.getHttpServer()
+  ;({ app, prisma, server } = await createIntegrationApp())
 })
 
 afterAll(async () => {
-  const stored = await prisma.membership.findMany({
-    where: { user: { email: { endsWith: EMAIL_DOMAIN } } },
-    select: { workspaceId: true },
-  })
-
-  await prisma.workspace.deleteMany({
-    where: { id: { in: stored.map(({ workspaceId }) => workspaceId) } },
-  })
-  await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } })
+  await deleteTestData()
   await app.close()
 })
 
