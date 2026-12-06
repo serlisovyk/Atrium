@@ -1,13 +1,29 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 import { renderWithRouter } from '@shared/testing/render-with-router'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { useSidebarStore } from '../../sidebar-store'
 import { Sidebar } from './sidebar'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 
 const MODULE_NAMES = ['Задачі', 'Планувальник', 'Документи', 'Чат']
 
+const COLLAPSE = { name: 'Згорнути панель', hidden: true }
+const EXPAND = { name: 'Розгорнути панель', hidden: true }
+
+const TOOLTIP = '[role="tooltip"]'
+
+async function renderSidebar() {
+  await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role="owner" />)
+}
+
 describe('Sidebar', () => {
+  afterEach(() => {
+    localStorage.clear()
+    useSidebarStore.setState({ isCollapsed: false })
+  })
+
   test('lists the coming-soon modules as text, not links, each with its badge', async () => {
     await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role="owner" />)
 
@@ -91,5 +107,92 @@ describe('Sidebar', () => {
     )
 
     expect(navigation).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
+  describe('collapse', () => {
+    async function renderCollapsed() {
+      stubMatchMedia(true)
+      useSidebarStore.setState({ isCollapsed: true })
+
+      await renderSidebar()
+    }
+
+    test('offers a button that names the action and points at the sidebar', async () => {
+      stubMatchMedia(true)
+
+      await renderSidebar()
+
+      const button = screen.getByRole('button', COLLAPSE)
+
+      expect(button).toHaveAttribute('aria-expanded', 'true')
+      expect(button).toHaveAttribute('aria-controls', 'sidebar')
+    })
+
+    test('collapses and expands with the button, renaming it', async () => {
+      stubMatchMedia(true)
+
+      await renderSidebar()
+
+      fireEvent.click(screen.getByRole('button', COLLAPSE))
+
+      const expand = screen.getByRole('button', EXPAND)
+
+      expect(expand).toHaveAttribute('aria-expanded', 'false')
+
+      fireEvent.click(expand)
+
+      expect(screen.getByRole('button', COLLAPSE)).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      )
+    })
+
+    test('keeps the accessible name of every link when collapsed', async () => {
+      await renderCollapsed()
+
+      for (const name of ['Огляд', 'Учасники', 'Налаштування', 'Журнал']) {
+        expect(screen.getByRole('link', { name, hidden: true })).toBeInTheDocument()
+      }
+    })
+
+    test('shows the name of a link as a tooltip on keyboard focus', async () => {
+      await renderCollapsed()
+
+      const tooltip = screen.getByText('Огляд', { selector: TOOLTIP })
+
+      expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
+
+      fireEvent.focus(screen.getByRole('link', { name: 'Огляд', hidden: true }))
+
+      expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
+    })
+
+    test('shows the name of a coming-soon item as a tooltip on hover', async () => {
+      await renderCollapsed()
+
+      const tooltip = screen.getByText('Задачі', { selector: TOOLTIP })
+
+      fireEvent.mouseEnter(tooltip.previousElementSibling ?? tooltip)
+
+      expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
+    })
+
+    test('shows no tooltip while expanded', async () => {
+      stubMatchMedia(true)
+
+      await renderSidebar()
+
+      fireEvent.focus(screen.getByRole('link', { name: 'Огляд', hidden: true }))
+
+      expect(screen.queryByText('Огляд', { selector: TOOLTIP })).toBeNull()
+    })
+
+    test('stays expanded below the desktop width whatever is stored', async () => {
+      useSidebarStore.setState({ isCollapsed: true })
+
+      await renderSidebar()
+
+      expect(screen.getByRole('button', COLLAPSE)).toBeInTheDocument()
+    })
   })
 })

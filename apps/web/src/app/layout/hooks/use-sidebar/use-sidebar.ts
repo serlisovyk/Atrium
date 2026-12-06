@@ -23,6 +23,8 @@ export function useSidebar() {
   const handleMenuClick = () => sidebarRef.current?.togglePopover()
 
   const handleSidebarToggle = (event: ToggleEvent<HTMLElement>) => {
+    if (event.target !== event.currentTarget) return
+
     const isOpen = event.newState === OPEN_STATE
 
     setIsSidebarOpen(isOpen)

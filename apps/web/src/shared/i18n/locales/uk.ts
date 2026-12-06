@@ -20,6 +20,10 @@ export const uk = {
       settings: 'Налаштування',
       log: 'Журнал',
     },
+    sidebar: {
+      collapse: 'Згорнути панель',
+      expand: 'Розгорнути панель',
+    },
     soon: 'скоро',
     menu: 'Меню',
     close: 'Закрити',

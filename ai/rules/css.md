@@ -24,7 +24,9 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   and icon sizes. Icons come from `lucide-react` in every package, with `ICON_STROKE_WIDTH` of `@atrium/ui`; no hand-drawn SVG icons. A module
   never holds a raw hex value or a one-off size when a token fits.
 - **Tokens are grouped:** in `:root` a blank line separates the groups (colours, shadows, radii, type,
-  spacing, sizes). Lengths are `rem` tokens, not `ch`.
+  spacing, durations, opacity, layers). Sizes split the same way: layout (sidebar, header), controls,
+  icons, the spinner, component sizes (brand mark, avatar, menu, text, dialog and toast widths), lines
+  (border, focus ring). Lengths are `rem` tokens, not `ch`.
 - Colour tokens are named by role (`--color-surface`, `--color-text-muted`), not by hue. One colour
   token is one declaration with `light-dark()` holding both values; `:root[data-theme]` forces one
   scheme and "system" is no attribute. Components never check the theme. `build.cssTarget` is

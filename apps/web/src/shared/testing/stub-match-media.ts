@@ -1,12 +1,13 @@
 class StubMediaQueryList extends EventTarget implements MediaQueryList {
   readonly media: string
-  matches = false
+  matches: boolean
   onchange = null
   listenerCount = 0
 
-  constructor(media: string) {
+  constructor(media: string, matches: boolean) {
     super()
     this.media = media
+    this.matches = matches
   }
 
   addListener() {
@@ -30,11 +31,11 @@ class StubMediaQueryList extends EventTarget implements MediaQueryList {
   }
 }
 
-export function stubMatchMedia() {
+export function stubMatchMedia(isMatching = false) {
   const queries: StubMediaQueryList[] = []
 
   window.matchMedia = (media) => {
-    const query = new StubMediaQueryList(media)
+    const query = new StubMediaQueryList(media, isMatching)
 
     queries.push(query)
 

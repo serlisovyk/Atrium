@@ -2,7 +2,7 @@ import { Outlet } from '@tanstack/react-router'
 import { Header } from '../header'
 import { Sidebar } from '../sidebar'
 import { ToastHost } from '../toast-host'
-import { useOpenWorkspace, useSidebar } from '../../hooks'
+import { useIsSidebarCollapsed, useOpenWorkspace, useSidebar } from '../../hooks'
 import styles from './base-layout.module.css'
 
 export function BaseLayout() {
@@ -15,11 +15,16 @@ export function BaseLayout() {
   } = useSidebar()
 
   const workspace = useOpenWorkspace()
+  const isSidebarCollapsed = useIsSidebarCollapsed()
 
   const hasSidebar = workspace !== undefined
 
   return (
-    <div className={styles.layout} data-has-sidebar={hasSidebar}>
+    <div
+      className={styles.layout}
+      data-has-sidebar={hasSidebar}
+      data-sidebar-collapsed={isSidebarCollapsed}
+    >
       <Header
         hasSidebar={hasSidebar}
         sidebarId={sidebarId}

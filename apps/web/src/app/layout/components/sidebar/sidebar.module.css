@@ -15,7 +15,8 @@
   z-index: var(--z-popover);
 
   @media (width >= 48rem) {
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: static;
     inset: auto;
     grid-area: sidebar;
@@ -24,6 +25,10 @@
     height: auto;
     box-shadow: var(--shadow-raised);
     z-index: auto;
+  }
+
+  &[data-collapsed='true'] {
+    padding-inline: var(--space-3);
   }
 }
 

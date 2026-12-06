@@ -1,6 +1,8 @@
 export {
   DESKTOP_QUERY,
+  EDITABLE_SELECTOR,
   LINK_SELECTOR,
   OPEN_STATE,
+  SIDEBAR_SHORTCUT_CODE,
   SIDEBAR_STORAGE_KEY,
 } from './layout.constants'

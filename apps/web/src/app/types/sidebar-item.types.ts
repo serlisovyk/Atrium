@@ -6,6 +6,7 @@ export type SidebarLabelKey = Extract<ParseKeys, `shell.nav.${string}`>
 export interface SidebarSoonItemProps {
   labelKey: SidebarLabelKey
   icon: LucideIcon
+  isCollapsed: boolean
 }
 
 export interface SidebarLinkProps extends SidebarSoonItemProps {

@@ -1,0 +1,38 @@
+.toggle {
+  display: none;
+  margin-top: auto;
+  padding-top: var(--space-3);
+
+  @media (width >= 48rem) {
+    display: block;
+  }
+}
+
+.button {
+  --button-padding-inline: var(--space-3);
+
+  justify-content: flex-start;
+  width: 100%;
+  color: var(--color-text-muted);
+
+  .toggle &[aria-expanded]:not(:disabled) {
+    color: var(--color-text-muted);
+    background-color: transparent;
+
+    &:hover {
+      background-color: var(--color-surface-sunken);
+    }
+  }
+
+  &[data-collapsed='true'] {
+    --button-padding-inline: 0;
+
+    justify-content: center;
+  }
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

@@ -23,6 +23,10 @@ export const en = {
       settings: 'Settings',
       log: 'Audit log',
     },
+    sidebar: {
+      collapse: 'Collapse sidebar',
+      expand: 'Expand sidebar',
+    },
     soon: 'soon',
     menu: 'Menu',
     close: 'Close',
