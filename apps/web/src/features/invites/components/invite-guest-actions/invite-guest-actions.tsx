@@ -1,6 +1,7 @@
-import { Link, useLocation } from '@tanstack/react-router'
+import { useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ROUTES } from '@shared/config'
+import { ButtonLink } from '@shared/components/button-link'
 import styles from './invite-guest-actions.module.css'
 
 export function InviteGuestActions() {
@@ -12,20 +13,16 @@ export function InviteGuestActions() {
     <div className={styles.guest}>
       <p className={styles.hint}>{t('invite.guestHint')}</p>
       <div className={styles.actions}>
-        <Link
+        <ButtonLink
           to={ROUTES.REGISTER}
           search={{ redirect: href }}
-          className={styles.primary}
+          variant="primary"
         >
           {t('auth.login.toRegister')}
-        </Link>
-        <Link
-          to={ROUTES.LOGIN}
-          search={{ redirect: href }}
-          className={styles.secondary}
-        >
+        </ButtonLink>
+        <ButtonLink to={ROUTES.LOGIN} search={{ redirect: href }}>
           {t('auth.register.toLogin')}
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   )
