@@ -39,6 +39,7 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
           to={ROUTES.WORKSPACE}
           slug={slug}
           labelKey="shell.nav.overview"
+          shortcutId="goOverview"
           icon={House}
           isCollapsed={isCollapsed}
           isExact
@@ -55,6 +56,7 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
           to={ROUTES.MEMBERS}
           slug={slug}
           labelKey="shell.nav.members"
+          shortcutId="goMembers"
           icon={Users}
           isCollapsed={isCollapsed}
         />
@@ -63,6 +65,7 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
             to={ROUTES.SETTINGS}
             slug={slug}
             labelKey="shell.nav.settings"
+            shortcutId="goSettings"
             icon={Settings}
             isCollapsed={isCollapsed}
           />
@@ -72,6 +75,7 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
             to={ROUTES.LOG}
             slug={slug}
             labelKey="shell.nav.log"
+            shortcutId="goLog"
             icon={ScrollText}
             isCollapsed={isCollapsed}
           />

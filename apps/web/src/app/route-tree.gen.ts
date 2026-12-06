@@ -107,29 +107,28 @@ const ShellWorkspacesSlugRoute = ShellWorkspacesSlugRouteImport.update({
   path: '/workspaces/$slug',
   getParentRoute: () => ShellRoute,
 } as any)
-const ShellWorkspacesSlugIndexRoute =
-  ShellWorkspacesSlugIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => ShellWorkspacesSlugRoute,
-  } as any)
-const ShellWorkspacesSlugSplatRoute =
-  ShellWorkspacesSlugSplatRouteImport.update({
-    id: '/$',
-    path: '/$',
-    getParentRoute: () => ShellWorkspacesSlugRoute,
-  } as any)
+const ShellWorkspacesSlugIndexRoute = ShellWorkspacesSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ShellWorkspacesSlugRoute,
+} as any)
+const ShellWorkspacesSlugSplatRoute = ShellWorkspacesSlugSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => ShellWorkspacesSlugRoute,
+} as any)
 const ShellWorkspacesSlugLogRoute = ShellWorkspacesSlugLogRouteImport.update({
   id: '/log',
   path: '/log',
   getParentRoute: () => ShellWorkspacesSlugRoute,
 } as any)
-const ShellWorkspacesSlugMembersRoute =
-  ShellWorkspacesSlugMembersRouteImport.update({
+const ShellWorkspacesSlugMembersRoute = ShellWorkspacesSlugMembersRouteImport.update(
+  {
     id: '/members',
     path: '/members',
     getParentRoute: () => ShellWorkspacesSlugRoute,
-  } as any)
+  } as any,
+)
 const ShellWorkspacesSlugSettingsRoute =
   ShellWorkspacesSlugSettingsRouteImport.update({
     id: '/settings',

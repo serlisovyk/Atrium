@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
+import type { ShortcutId } from '@app/shortcuts'
 
 export type SidebarLabelKey = Extract<ParseKeys, `shell.nav.${string}`>
 
@@ -16,5 +17,6 @@ export interface SidebarLinkProps extends SidebarSoonItemProps {
     | '/workspaces/$slug/settings'
     | '/workspaces/$slug/log'
   slug: string
+  shortcutId?: ShortcutId
   isExact?: boolean
 }

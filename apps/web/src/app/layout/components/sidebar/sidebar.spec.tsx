@@ -14,6 +14,12 @@ const EXPAND = { name: 'Розгорнути панель', hidden: true }
 
 const TOOLTIP = '[role="tooltip"]'
 
+function itemName(item: HTMLElement) {
+  const tooltip = item.querySelector(TOOLTIP)?.textContent ?? ''
+
+  return item.textContent.replace(tooltip, '').replace('скоро', '')
+}
+
 async function renderSidebar() {
   await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role="owner" />)
 }
@@ -45,7 +51,7 @@ describe('Sidebar', () => {
     expect(
       within(navigation)
         .getAllByRole('listitem', { hidden: true })
-        .map(({ textContent }) => textContent.replace('скоро', '')),
+        .map((item) => itemName(item)),
     ).toEqual(['Огляд', ...MODULE_NAMES, 'Учасники', 'Налаштування', 'Журнал'])
   })
 
@@ -107,6 +113,62 @@ describe('Sidebar', () => {
     )
 
     expect(navigation).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
+  describe('shortcuts', () => {
+    test.each(['Огляд', 'Учасники', 'Налаштування', 'Журнал'])(
+      'gives the %s link no aria-keyshortcuts, a space would read as alternatives',
+      async (name) => {
+        await renderSidebar()
+
+        expect(screen.getByRole('link', { name, hidden: true })).not.toHaveAttribute(
+          'aria-keyshortcuts',
+        )
+      },
+    )
+
+    test('shows the keys in kbd next to the name in the tooltip, expanded too', async () => {
+      stubMatchMedia(true)
+
+      await renderSidebar()
+
+      const tooltip = screen.getByText('Учасники', { selector: TOOLTIP })
+
+      fireEvent.focus(screen.getByRole('link', { name: 'Учасники', hidden: true }))
+
+      expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
+      expect(
+        Array.from(
+          tooltip.querySelectorAll('kbd'),
+          ({ textContent }) => textContent,
+        ),
+      ).toEqual(['G', 'M'])
+    })
+
+    test('keeps the keys in the tooltip when collapsed', async () => {
+      stubMatchMedia(true)
+      useSidebarStore.setState({ isCollapsed: true })
+
+      await renderSidebar()
+
+      expect(
+        Array.from(
+          screen.getByText('Журнал', { selector: TOOLTIP }).querySelectorAll('kbd'),
+          ({ textContent }) => textContent,
+        ),
+      ).toEqual(['G', 'L'])
+    })
+
+    test('gives a coming-soon item no keys', async () => {
+      await renderSidebar()
+
+      expect(
+        screen
+          .getByText('Задачі', { selector: 'span' })
+          .closest('li')
+          ?.querySelector('kbd'),
+      ).toBeNull()
+    })
   })
 
   describe('collapse', () => {
@@ -177,14 +239,12 @@ describe('Sidebar', () => {
       expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
     })
 
-    test('shows no tooltip while expanded', async () => {
+    test('shows no tooltip while expanded for an item without keys', async () => {
       stubMatchMedia(true)
 
       await renderSidebar()
 
-      fireEvent.focus(screen.getByRole('link', { name: 'Огляд', hidden: true }))
-
-      expect(screen.queryByText('Огляд', { selector: TOOLTIP })).toBeNull()
+      expect(screen.queryByText('Задачі', { selector: TOOLTIP })).toBeNull()
     })
 
     test('stays expanded below the desktop width whatever is stored', async () => {
