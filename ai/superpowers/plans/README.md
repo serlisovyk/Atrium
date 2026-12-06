@@ -105,3 +105,5 @@ only the plan of the feature you change.
   `GET /api/v1/workspaces/:slug/audit`.
 - [Reset token parameter](2026-12-06-reset-token-param.md): MY-463, the token in the path of the reset routes is
   validated by a zod schema with a maximum length.
+- [Audit log append-only](2026-12-06-audit-append-only.md): MY-460, a PostgreSQL trigger rejects `UPDATE` and
+  `DELETE` of `audit_events`; the integration cleanup stops deleting events.
