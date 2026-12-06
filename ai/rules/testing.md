@@ -35,8 +35,15 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   a controller is tested through HTTP in e2e, not as a unit; a unit test is for a pure function
   (`validateEnv`, `toErrorCode`). The other packages keep their tests next to the code.
 - An API e2e test builds the app from `AppModule` with the same prefix, filter and pipes as the real
-  entry, replaces what is outside the process (the database service) with a stub and calls it over
-  HTTP in-process. No listening port.
+  entry, replaces what is outside the process (the database service) with the shared fake and calls it
+  over HTTP in-process. No listening port.
+- **API test helpers live in `apps/api/tests/support/`**, never in a spec: `createTestApp` builds the app
+  over the one in-memory fake Prisma (`fake-prisma/`: its rows are `db`, `resetFakePrisma` empties them),
+  `setupFiles` stub the env, `requests`, `seed` and `integration` hold the request, seeding and
+  registration helpers. A spec builds none of these itself, and takes `generateToken` / `hashToken`
+  from `@shared/utils`. A constant or helper only one spec uses stays in that spec.
+- A spec longer than about 400 lines splits by endpoint into a folder of the feature
+  (`e2e/auth/login.e2e.spec.ts`); a file in `apps/api/tests` stays within that size.
 - Playwright covers only the flows unit tests cannot: login, moving a card on the board,
   auto-scheduling, collaborative editing in two tabs. Another scenario needs the author's explicit
   yes; anything a unit or component test can prove stays out of the browser suite.
@@ -96,6 +103,7 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - An API test that calls a rate-limited route gives the app its own throttler storage
   (`overrideProvider(ThrottlerStorage)`) and empties it before each test; the window is crossed by
   faking only `Date`, never by waiting.
+- The API `unit` project allows 15 s per test: argon2 hashing is slow under the parallel root `pnpm test`.
 - A test never depends on `.env`: it passes the values it needs.
 - An integration test runs against the database it was pointed at through `DATABASE_URL`, never the
   author's dev data by accident; data for a test is created by the test, not by a shared dump.

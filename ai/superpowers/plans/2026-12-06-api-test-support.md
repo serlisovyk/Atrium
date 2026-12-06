@@ -76,6 +76,23 @@ one the plan follows.
 6. **`generateToken` and `hashToken`** come from `src/shared/utils` (`@shared/utils`); the copies in
    `auth.e2e.spec.ts` go.
 
+## As built
+
+Where the work differs from the choices above:
+
+- The fake Prisma is a folder, `support/fake-prisma/` (`types`, `query`, `model`, `index`), to stay under
+  400 lines. It is one generic in-memory model per table (`where`, `select`, `orderBy`, unique keys,
+  `P2002` / `P2025`), not a copy of each old fake; a failed transaction restores every row. `admin` still
+  overrides `findMany` and `count`.
+- `createTestApp` takes `hasFakeDatabase: false` for `system`, and `controllers` for the probe route of
+  `workspace-member`. `seed.ts` holds `addUser`, `addWorkspace`, `join`, `seedTeam`.
+- The integration helpers are `createIntegrationHelpers(getServer, getPrisma, emailDomain)`: it returns
+  `registerUser`, `createWorkspace`, `createTeam`, `addMember`, `deleteTestData`, so a spec has no wrappers.
+- The `admin` and `workspace-member` e2e specs were still about 430 lines after the move and split too
+  (`e2e/admin/`, `e2e/workspace-member/`). `auth.integration` splits into `register-login` and
+  `refresh-logout`.
+- `ai/map.md` needed no cut: the `tests/` row names `support/` in the same width.
+
 ## Tasks
 
 Commits on `my-446-api-test-support`; each leaves both runs green with the baseline counts.

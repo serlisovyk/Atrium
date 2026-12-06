@@ -74,7 +74,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/modules/password-reset/`   | reset links: the public check and reset; the admin route makes the link   |
 | `src/modules/{users,sessions}/` | `UsersService` (queries), `SessionsService` (refresh tokens); no routes   |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`              |
-| `tests/`                        | all tests: `e2e/` (assembled app), `integration/` (database), `unit/`     |
+| `tests/`                        | all tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`         |
 | `.swcrc`, `nest-cli.json`       | the build: SWC to CommonJS in `dist`, with decorator metadata             |
 | `vitest.config.mts`             | tests: SWC, aliases from `tsconfig.json`, projects `unit`, `integration`  |
 
