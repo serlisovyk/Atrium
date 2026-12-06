@@ -87,7 +87,7 @@ with the record that replaced it.
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md)
 - [A form is a schema and a field array](2026-12-05-config-driven-forms.md)
 - [`packages/ui` is built by Vite like `shared`](2026-12-04-ui-package-built-like-shared.md)
-- [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md)
+- [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md)
 - [Relative imports inside a feature, aliases across](2026-12-05-relative-imports-inside-a-feature.md)
 - [`shared/session` apart from `shared/api`, components in `components/`](2026-12-06-session-area-and-components-folder.md)
 - [Ready hooks in `queries/` return `isPending`, keys in `API_QUERY_KEYS`](2026-12-06-hooks-return-ispending.md)
@@ -99,7 +99,8 @@ with the record that replaced it.
 
 ### Superseded
 
-- [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md): replaced by [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md)
+- [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md): replaced by [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md)
+- [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md): replaced by [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md), then by [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md)
 - [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md): replaced by [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
 - [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md): replaced by [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Ready hooks over TanStack Query in `queries/`, keys in `API_QUERY_KEYS`](2026-12-06-queries-layer-and-api-query-keys.md): replaced by [Ready hooks in `queries/` return `isPending`, keys in `API_QUERY_KEYS`](2026-12-06-hooks-return-ispending.md)

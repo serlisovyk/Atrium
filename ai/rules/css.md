@@ -10,7 +10,8 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   (`task-card.tsx`, `task-card.module.css`). The component imports the module and uses its class
   names; one module serves one component.
 - Global styles live only in `packages/ui/src/styles/`: the reset and the design tokens. Nothing
-  else is global.
+  else is global. A text link is styled once there (an `a` rule and `a:where(:hover, :focus-visible)` in
+  the reset, element-level specificity); a component that restyles its own `<a>` overrides it, a page does not repeat it.
 - Class names in a module are camelCase (`.card`, `.cardTitle`, `.isActive` for a state): Stylelint
   enforces it, and the name is a property in TypeScript.
 - No ids and no element selectors inside a module except for its own markup. No `!important`.
@@ -31,6 +32,8 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 - There are two themes, light and dark. A new colour gets a value in both and a contrast check:
   4.5:1 for text, 3:1 for focus rings and for a boundary that is a control's only cue (inputs,
   checkboxes); buttons with a label or icon and popover panels may use `--color-border-subtle`.
+- A focus ring is drawn in `--color-focus-ring`, never in the accent fill: the fill does not reach 3:1
+  on the light page. `tokens.spec.ts` checks the contrast pairs of both schemes.
 
 ## Layout and states
 
