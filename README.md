@@ -15,7 +15,7 @@ workspaces and audit logs; the modules are planned.
 - One error envelope for every failure, with stable codes the web app can branch on
 - Health check that queries the database and answers `503` when it is down
 - Floor-plan logo, favicons, a web manifest and Open Graph tags; `public/` holds the icons and `robots.txt`
-- Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
+- Web app shell with a sidebar that folds to icons (button or `Ctrl+B`, remembered) and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events; the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
