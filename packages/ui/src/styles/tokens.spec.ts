@@ -1,0 +1,105 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, test } from 'vitest'
+
+const tokensCss = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8')
+
+const SURFACES = ['surface', 'surface-raised', 'surface-sunken']
+const TEXT_ROLES = ['text', 'text-muted', 'accent-text', 'success', 'danger']
+const BOUNDARY_ROLES = ['border', 'focus-ring']
+const SCHEMES = ['light', 'dark'] as const
+
+const readToken = (name: string, scheme: (typeof SCHEMES)[number]) => {
+  const pattern = new RegExp(`--color-${name}: *light-dark[(] *([^,]+), *([^)]+)[)]`)
+  const match = pattern.exec(tokensCss)
+  const value = match?.[scheme === 'light' ? 1 : 2]
+
+  if (!value) {
+    throw new Error(`--color-${name} has no light-dark() value`)
+  }
+
+  return value.trim().toLowerCase()
+}
+
+const toChannel = (hex: string, index: number) => {
+  const value = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255
+
+  if (value <= 0.04045) {
+    return value / 12.92
+  }
+
+  return ((value + 0.055) / 1.055) ** 2.4
+}
+
+const toLuminance = (hex: string) => {
+  const full =
+    hex.length === 4
+      ? `#${hex.slice(1).replace(/./g, (digit) => digit + digit)}`
+      : hex
+  const [red = 0, green = 0, blue = 0] = [0, 1, 2].map((index) =>
+    toChannel(full, index),
+  )
+
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+const contrast = (first: string, second: string) => {
+  const lighter = Math.max(toLuminance(first), toLuminance(second))
+  const darker = Math.min(toLuminance(first), toLuminance(second))
+
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+describe('tokens.css', () => {
+  describe.each(SCHEMES)('%s scheme', (scheme) => {
+    test.each(TEXT_ROLES)('%s is readable (4.5:1) on every surface', (role) => {
+      for (const surface of SURFACES) {
+        expect(
+          contrast(readToken(role, scheme), readToken(surface, scheme)),
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+
+    test.each(BOUNDARY_ROLES)('%s is visible (3:1) on every surface', (role) => {
+      for (const surface of SURFACES) {
+        expect(
+          contrast(readToken(role, scheme), readToken(surface, scheme)),
+        ).toBeGreaterThanOrEqual(3)
+      }
+    })
+
+    test('accent text is readable on the soft accent tint', () => {
+      const ratio = contrast(
+        readToken('accent-text', scheme),
+        readToken('accent-soft', scheme),
+      )
+
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    })
+
+    test('text on the accent fill is readable', () => {
+      const ratio = contrast(
+        readToken('on-accent', scheme),
+        readToken('accent', scheme),
+      )
+
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    })
+  })
+
+  test('the palette is black, white and orange', () => {
+    expect(readToken('surface', 'light')).toBe('#e8e8e5')
+    expect(readToken('surface-raised', 'light')).toBe('#fff')
+    expect(readToken('accent', 'light')).toBe('#ff6b1a')
+    expect(readToken('surface', 'dark')).toBe('#000')
+    expect(readToken('surface-raised', 'dark')).toBe('#121212')
+    expect(readToken('accent', 'dark')).toBe('#ff7a1f')
+  })
+
+  test('the first avatar keeps its teal values', () => {
+    expect(readToken('avatar-1', 'light')).toBe('#d9f2ec')
+    expect(readToken('avatar-1-text', 'light')).toBe('#0b5a53')
+    expect(readToken('avatar-1', 'dark')).toBe('#103b35')
+    expect(readToken('avatar-1-text', 'dark')).toBe('#86ebdc')
+  })
+})
