@@ -28,7 +28,7 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: WEB_URL,
-    locale: 'en-US',
+    locale: 'uk-UA',
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

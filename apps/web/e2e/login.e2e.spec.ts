@@ -16,15 +16,15 @@ test('a registered user signs in, stays signed in after a reload and logs out', 
   expect(registered.status()).toBe(201)
 
   await page.goto('/login')
-  await expect(page.getByRole('heading', { level: 1, name: 'Log in' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Вхід' })).toBeVisible()
 
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(password)
-  await page.getByRole('button', { name: 'Log in' }).click()
+  await page.getByLabel('Електронна пошта').fill(email)
+  await page.getByLabel('Пароль', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Увійти' }).click()
 
   await expect(page).toHaveURL('/')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Create your workspace' }),
+    page.getByRole('heading', { level: 1, name: 'Створіть простір' }),
   ).toBeVisible()
   await expect(page.getByRole('button', { name })).toBeVisible()
 
@@ -34,10 +34,10 @@ test('a registered user signs in, stays signed in after a reload and logs out', 
   await expect(page.getByRole('button', { name })).toBeVisible()
 
   await page.getByRole('button', { name }).click()
-  await page.getByRole('menuitem', { name: 'Log out' }).click()
+  await page.getByRole('menuitem', { name: 'Вийти' }).click()
 
   await expect(page).toHaveURL('/login')
-  await expect(page.getByRole('heading', { level: 1, name: 'Log in' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Вхід' })).toBeVisible()
 
   await page.goto('/')
 
