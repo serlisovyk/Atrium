@@ -99,3 +99,5 @@ only the plan of the feature you change.
   `GET /api/v1/admin/audit`.
 - [Button as a link](2026-12-06-ui-button-link.md): MY-461, `Button` with `href` renders a link, `ButtonLink` for the
   router, the invite page actions use it.
+- [Invite member redirect](2026-12-06-invite-member-redirect.md): MY-459, an optional access token on the invite
+  preview and the member redirect without the extra accept.

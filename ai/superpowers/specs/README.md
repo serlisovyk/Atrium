@@ -64,3 +64,5 @@ of the feature you change.
   what the answers do, an already joined member, the way back after signing in.
 - [Audit log: account events](2026-12-06-api-audit-log.md): the append-only log, the six account events and
   the admin's `GET /api/v1/admin/audit`.
+- [Invite preview for a member](2026-12-06-invite-member-redirect.md): MY-459, the preview answers a member with
+  the workspace slug, so the page sends them in for any link.
