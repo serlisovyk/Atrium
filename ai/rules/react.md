@@ -31,7 +31,8 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   previous cache on failure.
 - A real-time event patches the query cache; it does not create a second copy of the data.
 - A component that reads a query renders every state: pending, error, empty and filled. A failed
-  request shows an error state, never a blank screen.
+  request shows an error state, never a blank screen; a failed load of a list or a section is the
+  `LoadError` of `@atrium/ui` with a retry, never a hand-made block.
 
 ## Forms
 
