@@ -1,18 +1,17 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { createAppRouter } from '@app/router'
 import { AuthProvider, openSession } from '@features/auth'
 import { AUTH_RESPONSE } from '@features/auth/testing'
+import { createTestQueryClient } from '@shared/testing/create-test-query-client'
 import type { RenderRouteOptions } from '../types'
 
 export async function renderRoute(
   path: string,
   { isSignedIn = true }: RenderRouteOptions = {},
 ) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
+  const queryClient = createTestQueryClient()
   const router = createAppRouter(
     queryClient,
     createMemoryHistory({ initialEntries: [path] }),
