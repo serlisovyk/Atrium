@@ -91,14 +91,14 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`              |
 | `src/app/layout/`                 | `components/` (`BaseLayout`, `Header`, `Sidebar`, ...), `hooks/`   |
 | `src/pages/`                      | the pages the routes render, `types/` their props                  |
-| `src/features/<name>/`            | a feature: an index, role folders (`components/`, `queries/`)      |
+| `src/features/<name>/`            | a feature: an index, role folders, `testing/` (its specs' stubs)   |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, its hook, utils |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `401` refresh, `parseApiError`       |
 | `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                       |
 | `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`               |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)             |
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                    |
-| `src/shared/testing/`             | test helpers: rendering, a `fetch` stub                            |
+| `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                    |
 | `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`       |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios        |
 

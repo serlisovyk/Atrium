@@ -83,6 +83,11 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   that `vitest.setup.ts` installs; it also stubs `fetch` with an anonymous `401` before each test, so
   the session restore of `Providers` never reaches the network. A helper that needs the app's router (`renderRoute`) lives in `src/app/testing/`,
   because `shared` must not import from `app`.
+- The stubs and fixtures of one feature live in `features/<name>/testing/`, exported through its
+  `testing/index.ts` (only what is imported from outside the folder) and imported as
+  `@features/<name>/testing`. A `testing/` folder is test-only: a spec of any layer may import any
+  feature's `testing/`, production code never does, and a feature's production `index.ts` never
+  re-exports it. `shared/testing/` holds generic helpers only.
 - Query the page as a user does: `getByRole` with a name, then `getByLabelText`, then `getByText`;
   a test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
   timeout.
