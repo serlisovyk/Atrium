@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Avatar, Badge, Button, ConfirmDialog } from '@atrium/ui'
+import { Avatar, Badge, Button, ConfirmDialog, Highlight } from '@atrium/ui'
 import { formatDate } from '@shared/utils/format-date'
 import { useResetLinkMutation, useUnbanUserMutation } from '../../queries'
 import { BanUserDialog } from '../ban-user-dialog'
@@ -8,7 +8,7 @@ import { ResetLinkDialog } from '../reset-link-dialog'
 import type { AdminUserItemProps } from '../../types'
 import styles from './admin-user-item.module.css'
 
-export function AdminUserItem({ user, isOwn }: AdminUserItemProps) {
+export function AdminUserItem({ user, isOwn, searchTerm }: AdminUserItemProps) {
   const { t, i18n } = useTranslation()
 
   const [isBanOpen, setIsBanOpen] = useState(false)
@@ -35,8 +35,12 @@ export function AdminUserItem({ user, isOwn }: AdminUserItemProps) {
     <li className={styles.item}>
       <Avatar id={id} name={name} />
       <div className={styles.details}>
-        <p className={styles.name}>{name}</p>
-        <p className={styles.meta}>{email}</p>
+        <p className={styles.name}>
+          <Highlight text={name} query={searchTerm} />
+        </p>
+        <p className={styles.meta}>
+          <Highlight text={email} query={searchTerm} />
+        </p>
         <p className={styles.meta}>
           {t('admin.users.item.registered', {
             date: formatDate(createdAt, i18n.language),

@@ -3,7 +3,7 @@ import { AdminUserItem } from '../admin-user-item'
 import type { AdminUsersListProps } from '../../types'
 import styles from './admin-users-list.module.css'
 
-export function AdminUsersList({ users }: AdminUsersListProps) {
+export function AdminUsersList({ users, searchTerm }: AdminUsersListProps) {
   const { user: sessionUser } = useSessionQuery()
 
   return (
@@ -13,6 +13,7 @@ export function AdminUsersList({ users }: AdminUsersListProps) {
           key={user.id}
           user={user}
           isOwn={user.id === sessionUser?.id}
+          searchTerm={searchTerm}
         />
       ))}
     </ul>

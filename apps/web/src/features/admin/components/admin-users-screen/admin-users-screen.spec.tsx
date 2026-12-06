@@ -89,9 +89,38 @@ describe('AdminUsersScreen', () => {
 
     await waitFor(() => expect(screen.queryByText('grace@example.com')).toBeNull())
 
-    expect(screen.getByText('linus@example.com')).toBeVisible()
+    expect(screen.getByRole('listitem')).toHaveTextContent('linus@example.com')
     expect(getListParams(fetchMock).at(-1)?.get('searchTerm')).toBe('linus')
     expect(router.state.location.search).toEqual({ searchTerm: 'linus' })
+  })
+
+  test('marks the matches of the search in the name and the email', async () => {
+    await renderScreen()
+
+    fillField(SEARCH_LABEL, 'ada')
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }))
+
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1))
+
+    const marks = Array.from(document.querySelectorAll('mark'))
+
+    expect(marks.map(({ textContent }) => textContent)).toEqual(['Ada', 'ada'])
+  })
+
+  test('marks nothing without a search', async () => {
+    await renderScreen()
+
+    expect(document.querySelector('mark')).toBeNull()
+  })
+
+  test('treats the search as plain text', async () => {
+    await renderScreen()
+
+    fillField(SEARCH_LABEL, 'a+b')
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }))
+
+    expect(await screen.findByText('Нікого не знайдено')).toBeVisible()
+    expect(document.querySelector('mark')).toBeNull()
   })
 
   test('says so when the search finds nobody', async () => {
@@ -108,7 +137,9 @@ describe('AdminUsersScreen', () => {
 
     await renderRoute(`${PATH}?searchTerm=grace`, { isServerAdmin: true })
 
-    expect(await screen.findByText('grace@example.com')).toBeVisible()
+    expect(await screen.findByRole('listitem')).toHaveTextContent(
+      'grace@example.com',
+    )
     expect(screen.queryByText('linus@example.com')).toBeNull()
     expect(screen.getByRole('searchbox', { name: SEARCH_LABEL })).toHaveValue(
       'grace',

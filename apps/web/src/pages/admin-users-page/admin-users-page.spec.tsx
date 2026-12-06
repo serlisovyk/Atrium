@@ -68,7 +68,7 @@ describe('AdminUsersPage', () => {
       isServerAdmin: true,
     })
 
-    await screen.findByText('grace@example.com')
+    await screen.findByRole('listitem')
 
     fireEvent.click(
       screen.getByRole('menuitem', { name: 'Користувачі', hidden: true }),

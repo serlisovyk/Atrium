@@ -25,7 +25,9 @@ export function AdminUsersScreen() {
       <AdminUsersSearch searchTerm={searchTerm} onSearch={search} />
       {isPending && <Spinner label={t('admin.users.loading')} />}
       {users?.length === 0 && <p>{t('admin.users.empty')}</p>}
-      {users && users.length > 0 && <AdminUsersList users={users} />}
+      {users && users.length > 0 && (
+        <AdminUsersList users={users} searchTerm={searchTerm} />
+      )}
       {isError && !users && (
         <LoadError
           message={t('admin.users.loadError')}
