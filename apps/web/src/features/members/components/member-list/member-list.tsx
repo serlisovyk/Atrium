@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Button, Spinner } from '@atrium/ui'
+import { LoadError, Spinner } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
 import { useMemberActions, useMembersQuery } from '../../queries'
 import { MemberActions } from '../member-actions'
@@ -37,12 +37,11 @@ export function MemberList({ hasActions = false }: MemberListProps) {
         </ul>
       )}
       {isError && !members && (
-        <div className={styles.error}>
-          <p role="alert">{t('members.loadError')}</p>
-          <Button variant="secondary" onClick={() => void refetch()}>
-            {t('members.retry')}
-          </Button>
-        </div>
+        <LoadError
+          message={t('members.loadError')}
+          retryLabel={t('common.retry')}
+          onRetry={() => void refetch()}
+        />
       )}
     </>
   )

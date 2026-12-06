@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Button, Spinner } from '@atrium/ui'
+import { LoadError, Spinner } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
 import { useInvitesQuery, useRevokeInviteMutation } from '../../queries'
 import { InviteItem } from '../invite-item'
@@ -27,12 +27,11 @@ export function InviteList() {
         </ul>
       )}
       {isError && !invites && (
-        <div className={styles.error}>
-          <p role="alert">{t('invites.loadError')}</p>
-          <Button variant="secondary" onClick={() => void refetch()}>
-            {t('invites.retry')}
-          </Button>
-        </div>
+        <LoadError
+          message={t('invites.loadError')}
+          retryLabel={t('common.retry')}
+          onRetry={() => void refetch()}
+        />
       )}
     </>
   )

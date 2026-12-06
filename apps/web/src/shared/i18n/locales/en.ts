@@ -4,6 +4,7 @@ import type { uk } from './uk'
 export const en = {
   common: {
     cancel: 'Cancel',
+    retry: 'Try again',
   },
   shell: {
     nav: {
@@ -42,7 +43,6 @@ export const en = {
     home: 'Go home',
     loading: 'Loading',
     loadError: 'Could not load the profile',
-    retry: 'Try again',
     profile: {
       title: 'Profile',
       submit: 'Save',
@@ -97,7 +97,6 @@ export const en = {
     submit: 'Save password',
     loading: 'Checking the link',
     loadError: 'Could not check the link',
-    retry: 'Try again',
     fields: {
       password: 'New password',
       confirmPassword: 'Repeat the new password',
@@ -113,7 +112,6 @@ export const en = {
     title: 'Members',
     loading: 'Loading',
     loadError: 'Could not load the members',
-    retry: 'Try again',
     all: 'All members',
     actionError: 'Could not do that. Try again',
     changeRole: 'Change role: {{name}}',
@@ -143,7 +141,6 @@ export const en = {
     title: 'Active invites',
     loading: 'Loading',
     loadError: 'Could not load the invites',
-    retry: 'Try again',
     empty: 'There are no active invites',
     actionError: 'Could not do that. Try again',
     item: {

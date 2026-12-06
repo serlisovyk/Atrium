@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Avatar, Button, Spinner } from '@atrium/ui'
+import { Avatar, LoadError, Spinner } from '@atrium/ui'
 import { useAccountQuery } from '../../queries'
 import { ProfileForm } from '../profile-form'
 import styles from './profile-section.module.css'
@@ -28,12 +28,11 @@ export function ProfileSection() {
         </>
       )}
       {isError && !user && (
-        <div className={styles.error}>
-          <p role="alert">{t('account.loadError')}</p>
-          <Button variant="secondary" onClick={() => void refetch()}>
-            {t('account.retry')}
-          </Button>
-        </div>
+        <LoadError
+          message={t('account.loadError')}
+          retryLabel={t('common.retry')}
+          onRetry={() => void refetch()}
+        />
       )}
     </section>
   )

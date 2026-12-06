@@ -5,9 +5,3 @@
   padding: 0;
   list-style: none;
 }
-
-.error {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-}

@@ -22,9 +22,3 @@
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
-
-.error {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-}

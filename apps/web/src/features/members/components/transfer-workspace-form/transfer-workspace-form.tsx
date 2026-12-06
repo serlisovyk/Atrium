@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { Button, Spinner } from '@atrium/ui'
+import { Button, LoadError, Spinner } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
 import { useTransferWorkspace } from '../../hooks'
 import { useMembersQuery } from '../../queries'
@@ -48,12 +48,11 @@ export function TransferWorkspaceForm({ onCancel }: TransferWorkspaceFormProps) 
       )}
       {members && !hasCandidates && <p>{t('members.transfer.empty')}</p>}
       {isError && !members && (
-        <div className={styles.error}>
-          <p role="alert">{t('members.loadError')}</p>
-          <Button variant="secondary" onClick={() => void refetch()}>
-            {t('members.retry')}
-          </Button>
-        </div>
+        <LoadError
+          message={t('members.loadError')}
+          retryLabel={t('common.retry')}
+          onRetry={() => void refetch()}
+        />
       )}
       {isFailed && <p role="alert">{t('members.actionError')}</p>}
       <div className={styles.buttons}>
