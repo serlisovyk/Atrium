@@ -1,12 +1,14 @@
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { registerRequestSchema } from '@atrium/shared'
-import { ROUTES } from '@shared/config'
 import { Form } from '@shared/forms'
 import { REGISTER_DEFAULT_VALUES, REGISTER_FIELDS } from '../../constants'
 import { useRegisterMutation } from '../../queries'
+import { resolveRedirect } from '../../utils'
 
 export function RegisterForm() {
   const navigate = useNavigate()
+
+  const { redirect } = useSearch({ strict: false })
 
   const { register } = useRegisterMutation()
 
@@ -17,7 +19,7 @@ export function RegisterForm() {
       fields={REGISTER_FIELDS}
       submitLabel="auth.register.submit"
       onSubmit={register}
-      onSuccess={() => navigate({ to: ROUTES.HOME, replace: true })}
+      onSuccess={() => navigate({ href: resolveRedirect(redirect), replace: true })}
     />
   )
 }

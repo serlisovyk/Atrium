@@ -26,4 +26,15 @@ describe('AuthCard', () => {
       '/register',
     )
   })
+
+  test('has no footer when no link is given', async () => {
+    await renderWithRouter(
+      <AuthCard title="Запрошення">
+        <p>content</p>
+      </AuthCard>,
+    )
+
+    expect(screen.getByText('content')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
 })

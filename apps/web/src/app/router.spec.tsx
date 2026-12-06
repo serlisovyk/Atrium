@@ -51,6 +51,13 @@ function stubApi(options: StubApiOptions = {}) {
   })
 }
 
+function submitRegister() {
+  fillField("Ім'я", 'Ada')
+  fillField('Електронна пошта', 'ada@example.com')
+  fillField('Пароль', 'correct horse')
+  fireEvent.click(screen.getByRole('button', { name: 'Зареєструватися' }))
+}
+
 function submitLogin() {
   fillField('Електронна пошта', 'ada@example.com')
   fillField('Пароль', 'correct horse')
@@ -442,6 +449,67 @@ describe('router', () => {
 
       expect(router.history.length).toBe(1)
     })
+  })
+
+  describe('the return after a registration', () => {
+    test('opens the address of the redirect', async () => {
+      stubApi()
+
+      const { router } = await renderRoute(
+        `/register?redirect=${encodeURIComponent('/nope?filter=open')}`,
+        SIGNED_OUT,
+      )
+
+      submitRegister()
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Сторінку не знайдено',
+        }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/nope')
+      expect(router.state.location.search).toEqual({ filter: 'open' })
+    })
+
+    test.each(['https://example.com', '//evil.com', '/\\evil.com'])(
+      'ignores the external redirect %s',
+      async (redirect) => {
+        stubApi({ lastWorkspaceSlug: 'study-group' })
+
+        const { router } = await renderRoute(
+          `/register?redirect=${encodeURIComponent(redirect)}`,
+          SIGNED_OUT,
+        )
+
+        submitRegister()
+
+        expect(
+          await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
+        ).toBeVisible()
+        expect(router.state.location.pathname).toBe('/w/study-group')
+      },
+    )
+
+    test.each([
+      ['/login', 'Зареєструватися', '/register'],
+      ['/register', 'Увійти', '/login'],
+    ])(
+      'the link from %s to the other screen keeps the redirect',
+      async (path, name, target) => {
+        stubApi()
+
+        await renderRoute(
+          `${path}?redirect=${encodeURIComponent('/nope')}`,
+          SIGNED_OUT,
+        )
+
+        expect(screen.getByRole('link', { name })).toHaveAttribute(
+          'href',
+          `${target}?redirect=%2Fnope`,
+        )
+      },
+    )
   })
 
   describe('logout', () => {

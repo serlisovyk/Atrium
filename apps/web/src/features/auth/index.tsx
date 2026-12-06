@@ -7,5 +7,5 @@ export {
   SessionsSection,
   UserMenu,
 } from './components'
-export { loginSearchSchema } from './schemas'
+export { loginSearchSchema, registerSearchSchema } from './schemas'
 export { openSession, redirectGuest, requireSession } from './utils'
