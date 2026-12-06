@@ -19,7 +19,7 @@ import {
 
 const ME_PATH = '/api/v1/auth/me'
 
-const EMAIL_DOMAIN = '@auth-integration.test'
+const EMAIL_DOMAIN = '@register-login-integration.test'
 
 const CONCURRENT_REGISTRATIONS = 3
 

@@ -22,7 +22,7 @@ import {
 
 const ME_PATH = '/api/v1/auth/me'
 
-const EMAIL_DOMAIN = '@auth-integration.test'
+const EMAIL_DOMAIN = '@refresh-logout-integration.test'
 
 const WITHIN_REUSE_WINDOW_MS = 9_000
 
