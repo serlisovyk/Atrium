@@ -5,6 +5,12 @@ export const en = {
   common: {
     cancel: 'Cancel',
     retry: 'Try again',
+    pager: {
+      label: 'Pages',
+      previous: 'Previous',
+      next: 'Next',
+      status: 'Page {{page}} of {{total}}',
+    },
   },
   shell: {
     nav: {
@@ -205,12 +211,6 @@ export const en = {
       search: {
         label: 'Search',
         submit: 'Find',
-      },
-      pager: {
-        label: 'Pages',
-        previous: 'Previous',
-        next: 'Next',
-        status: 'Page {{page}} of {{total}}',
       },
       item: {
         registered: 'Registered {{date}}',

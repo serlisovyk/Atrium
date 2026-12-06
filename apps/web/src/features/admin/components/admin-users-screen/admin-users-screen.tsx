@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { LoadError, Spinner } from '@atrium/ui'
+import { Pager } from '@shared/components/pager'
 import { useAdminUsersSearch } from '../../hooks'
 import { useAdminUsersQuery } from '../../queries'
 import { AdminUsersList } from '../admin-users-list'
-import { AdminUsersPager } from '../admin-users-pager'
 import { AdminUsersSearch } from '../admin-users-search'
 import styles from './admin-users-screen.module.css'
 
@@ -31,7 +31,7 @@ export function AdminUsersScreen() {
           onRetry={() => void refetch()}
         />
       )}
-      <AdminUsersPager page={page} pageCount={pageCount} onPageChange={changePage} />
+      <Pager page={page} pageCount={pageCount} onPageChange={changePage} />
     </div>
   )
 }

@@ -1,6 +1,5 @@
 export type { AdminUserItemProps } from './admin-user-item.types'
 export type { AdminUsersListProps } from './admin-users-list.types'
-export type { AdminUsersPagerProps } from './admin-users-pager.types'
 export type { AdminUsersParams } from './admin-users-params.types'
 export type { AdminUsersSearchProps } from './admin-users-search.types'
 export type { BanUserDialogProps } from './ban-user-dialog.types'

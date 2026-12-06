@@ -2,6 +2,12 @@ export const uk = {
   common: {
     cancel: 'Скасувати',
     retry: 'Спробувати ще раз',
+    pager: {
+      label: 'Сторінки',
+      previous: 'Назад',
+      next: 'Далі',
+      status: 'Сторінка {{page}} з {{total}}',
+    },
   },
   shell: {
     nav: {
@@ -202,12 +208,6 @@ export const uk = {
       search: {
         label: 'Пошук',
         submit: 'Знайти',
-      },
-      pager: {
-        label: 'Сторінки',
-        previous: 'Назад',
-        next: 'Далі',
-        status: 'Сторінка {{page}} з {{total}}',
       },
       item: {
         registered: 'Зареєстровано {{date}}',
