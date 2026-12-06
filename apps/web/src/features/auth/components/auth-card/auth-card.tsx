@@ -1,5 +1,5 @@
 import { Link, useSearch } from '@tanstack/react-router'
-import { APP_NAME } from '@shared/constants'
+import { Logo } from '@shared/components/logo'
 import type { AuthCardProps } from '../../types'
 import styles from './auth-card.module.css'
 
@@ -10,7 +10,7 @@ export function AuthCard(props: AuthCardProps) {
 
   return (
     <div className={styles.card}>
-      <p className={styles.brand}>{APP_NAME}</p>
+      <Logo />
       <h1 className={styles.title}>{title}</h1>
       {children}
       {footerLinkTo && (

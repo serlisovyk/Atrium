@@ -16,6 +16,8 @@
   --color-success: light-dark(#15693d, #5ccb8b);
   --color-danger: light-dark(#b3312a, #ff8f85);
   --color-backdrop: light-dark(rgb(10 10 10 / 45%), rgb(0 0 0 / 70%));
+  --color-logo-surface: light-dark(#0a0a0a, #121212);
+  --color-logo-wall: light-dark(#fff, #f5f5f4);
   --color-avatar-1: light-dark(#d9f2ec, #103b35);
   --color-avatar-1-text: light-dark(#0b5a53, #86ebdc);
   --color-avatar-2: light-dark(#dbe8fb, #17304f);

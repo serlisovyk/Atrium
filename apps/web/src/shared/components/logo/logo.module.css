@@ -1,0 +1,35 @@
+.logo {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.mark {
+  flex: none;
+  width: var(--brand-mark-size);
+  height: var(--brand-mark-size);
+}
+
+.tile {
+  fill: var(--color-logo-surface);
+  stroke: light-dark(transparent, var(--color-border-subtle));
+  stroke-width: 1;
+}
+
+.walls {
+  stroke: var(--color-logo-wall);
+}
+
+.courtyard {
+  fill: var(--color-accent);
+}
+
+.name {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

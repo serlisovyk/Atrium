@@ -6,7 +6,7 @@ import type { HeaderProps } from '@app/types'
 import { UserMenu } from '@features/auth'
 import { LanguageMenu, ThemeMenu } from '@features/preferences'
 import { WorkspaceSwitcher } from '@features/workspaces'
-import { APP_NAME } from '@shared/constants'
+import { Logo } from '@shared/components/logo'
 import styles from './header.module.css'
 
 export function Header(props: HeaderProps) {
@@ -39,20 +39,7 @@ export function Header(props: HeaderProps) {
           </Button>
         </div>
       )}
-      <p className={styles.brand}>
-        <svg className={styles.mark} viewBox="0 0 30 30" aria-hidden="true">
-          <circle className={styles.markCircle} cx="15" cy="15" r="15" />
-          <path
-            className={styles.markArch}
-            d="M9 21v-6.5a6 6 0 0 1 12 0V21"
-            fill="none"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle className={styles.markDot} cx="15" cy="17" r="1.8" />
-        </svg>
-        <span className={styles.name}>{APP_NAME}</span>
-      </p>
+      <Logo />
       <WorkspaceSwitcher />
       <div className={styles.actions}>
         <LanguageMenu />

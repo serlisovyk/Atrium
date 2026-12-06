@@ -31,40 +31,6 @@
   height: var(--icon-size);
 }
 
-.brand {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  min-width: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.mark {
-  flex: none;
-  width: var(--brand-mark-size);
-  height: var(--brand-mark-size);
-}
-
-.markCircle {
-  fill: var(--color-accent);
-}
-
-.markArch {
-  stroke: var(--color-on-accent);
-}
-
-.markDot {
-  fill: var(--color-on-accent);
-}
-
-.name {
-  min-width: 0;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
-
 .actions {
   display: flex;
   flex: none;
