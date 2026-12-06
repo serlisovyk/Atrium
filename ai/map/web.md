@@ -11,13 +11,14 @@
 | `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)        |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils    |
 | `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors     |
-| `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`               |
+| `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`, `Logo`       |
 | `src/shared/toast/`               | `useToastStore` (one message) and its hooks, shown by `ToastHost` |
 | `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                      |
 | `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`              |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)            |
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                   |
 | `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                   |
+| `public/`, `index.html`           | favicons, manifest, `og-image.png`, `robots.txt`; the meta tags   |
 | `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`      |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios       |
 

@@ -14,6 +14,7 @@ workspaces and audit logs; the modules are planned.
 - Environment validation on startup: an invalid env stops the API and names every bad variable
 - One error envelope for every failure, with stable codes the web app can branch on
 - Health check that queries the database and answers `503` when it is down
+- Floor-plan logo, favicons, a web manifest and Open Graph tags; `public/` holds the icons and `robots.txt`
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
@@ -95,7 +96,7 @@ apps/
         workspaces/     Workspaces: service, create and settings forms, header switcher
       shared/
         api/            axios instance, BaseService, token refresh
-        components/     Pager, ButtonLink
+        components/     Pager, ButtonLink, Logo
         config/         ROUTES, API_ROUTES, API_QUERY_KEYS
         constants/      App name, modules, icon constants
         forms/          Form: a zod schema and a field array
