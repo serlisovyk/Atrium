@@ -41,6 +41,8 @@
 }
 
 .body {
+  margin: calc(var(--focus-ring-width) * -2);
+  padding: calc(var(--focus-ring-width) * 2);
   overflow-y: auto;
 }
 
