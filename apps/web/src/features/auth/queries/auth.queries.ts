@@ -40,6 +40,27 @@ export function useSessionQuery() {
   return { user, isPending }
 }
 
+export const serverAdminQueryOptions = queryOptions({
+  queryKey: API_QUERY_KEYS.ME,
+  queryFn: async () => {
+    const { isServerAdmin } = await authService.me()
+
+    return isServerAdmin
+  },
+  staleTime: Infinity,
+})
+
+export function useServerAdminQuery() {
+  const accessToken = useAccessToken()
+
+  const { data: isServerAdmin = false, isPending } = useQuery({
+    ...serverAdminQueryOptions,
+    enabled: accessToken !== null,
+  })
+
+  return { isServerAdmin, isPending }
+}
+
 export function useLoginMutation() {
   const queryClient = useQueryClient()
 

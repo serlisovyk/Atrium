@@ -6,6 +6,8 @@ class Routes {
 
   readonly ACCOUNT = '/account'
 
+  readonly ADMIN_USERS = '/admin/users'
+
   readonly WORKSPACE = '/w/$slug'
   readonly MEMBERS = '/w/$slug/members'
   readonly SETTINGS = '/w/$slug/settings'

@@ -33,6 +33,13 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the key of a page of accounts under the admin users key', () => {
+    const key = API_QUERY_KEYS.adminUsers('ada', 2)
+
+    expect(key).toEqual(['admin-users', { searchTerm: 'ada', page: 2 }])
+    expect(key.slice(0, 1)).toEqual(API_QUERY_KEYS.ADMIN_USERS)
+  })
+
   test('nests the keys of a workspace under its own key', () => {
     const workspace = API_QUERY_KEYS.workspace('ada-lab')
 

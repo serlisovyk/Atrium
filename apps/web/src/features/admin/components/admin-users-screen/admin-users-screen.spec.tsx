@@ -1,0 +1,275 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { renderRoute } from '@app/testing/render-route'
+import { fillField } from '@shared/testing/fill-field'
+import { formatDate } from '@shared/utils/format-date'
+import {
+  ACTIVE_USER,
+  ADMIN_USERS,
+  BANNED_USER,
+  OWN_ADMIN_USER,
+  RESET_LINK_EXPIRES_AT,
+  RESET_LINK_TOKEN,
+  stubAdminApi,
+} from '../../testing'
+
+const PATH = '/admin/users'
+
+const SEARCH_LABEL = 'Пошук'
+
+type FetchMock = ReturnType<typeof stubAdminApi>['fetchMock']
+
+function stubClipboard(writeText: (text: string) => Promise<void>) {
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText },
+    configurable: true,
+  })
+}
+
+afterEach(() => Reflect.deleteProperty(navigator, 'clipboard'))
+
+async function renderScreen(options: Parameters<typeof stubAdminApi>[0] = {}) {
+  const api = stubAdminApi(options)
+
+  const result = await renderRoute(PATH, { isServerAdmin: true })
+
+  await screen.findByText('linus@example.com')
+
+  return { ...api, ...result }
+}
+
+function getRow(name: string) {
+  const item = screen
+    .getAllByRole('listitem')
+    .find((listItem) => within(listItem).queryByText(name))
+
+  if (!item) throw new Error(`No row for ${name}`)
+
+  return within(item)
+}
+
+function getCalls(fetchMock: FetchMock, method: string, pathPart: string) {
+  return fetchMock.mock.calls
+    .map(([request]) => request)
+    .filter((request) => {
+      return request.method === method && request.url.includes(pathPart)
+    })
+}
+
+function getListParams(fetchMock: FetchMock) {
+  return getCalls(fetchMock, 'GET', '/admin/users').map(
+    ({ url }) => new URL(url).searchParams,
+  )
+}
+
+describe('AdminUsersScreen', () => {
+  test('lists the accounts with their email', async () => {
+    await renderScreen()
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(ADMIN_USERS.length)
+    expect(screen.getByText('grace@example.com')).toBeVisible()
+    expect(screen.getByText('linus@example.com')).toBeVisible()
+  })
+
+  test('shows the reason of a banned account in the list', async () => {
+    await renderScreen()
+
+    const row = getRow(BANNED_USER.name)
+
+    expect(row.getByText('Заблоковано')).toBeVisible()
+    expect(row.getByText('Причина: Spam')).toBeVisible()
+    expect(getRow(ACTIVE_USER.name).queryByText('Заблоковано')).toBeNull()
+  })
+
+  test('searches by the typed text and keeps it in the address', async () => {
+    const { fetchMock, router } = await renderScreen()
+
+    fillField(SEARCH_LABEL, 'linus')
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }))
+
+    await waitFor(() => expect(screen.queryByText('grace@example.com')).toBeNull())
+
+    expect(screen.getByText('linus@example.com')).toBeVisible()
+    expect(getListParams(fetchMock).at(-1)?.get('searchTerm')).toBe('linus')
+    expect(router.state.location.search).toEqual({ searchTerm: 'linus' })
+  })
+
+  test('says so when the search finds nobody', async () => {
+    await renderScreen()
+
+    fillField(SEARCH_LABEL, 'nobody')
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }))
+
+    expect(await screen.findByText('Нікого не знайдено')).toBeVisible()
+  })
+
+  test('opens with the search of the address', async () => {
+    stubAdminApi()
+
+    await renderRoute(`${PATH}?searchTerm=grace`, { isServerAdmin: true })
+
+    expect(await screen.findByText('grace@example.com')).toBeVisible()
+    expect(screen.queryByText('linus@example.com')).toBeNull()
+    expect(screen.getByRole('searchbox', { name: SEARCH_LABEL })).toHaveValue(
+      'grace',
+    )
+  })
+
+  test('goes through the pages and returns to page 1 on a new search', async () => {
+    const many = Array.from({ length: 25 }, (_, index) => ({
+      ...ACTIVE_USER,
+      id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      email: `user${index}@example.com`,
+      name: `User ${index}`,
+    }))
+    const { fetchMock } = await renderScreen({ users: [...ADMIN_USERS, ...many] })
+
+    expect(screen.getByText('Сторінка 1 з 2')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Назад' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Далі' }))
+
+    expect(await screen.findByText('Сторінка 2 з 2')).toBeVisible()
+    expect(getListParams(fetchMock).at(-1)?.get('page')).toBe('2')
+    expect(screen.getByRole('button', { name: 'Далі' })).toBeDisabled()
+
+    fillField(SEARCH_LABEL, 'user')
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }))
+
+    expect(await screen.findByText('Сторінка 1 з 2')).toBeVisible()
+  })
+
+  test('does not offer to ban or unban the own account', async () => {
+    await renderScreen()
+
+    const row = getRow(OWN_ADMIN_USER.name)
+
+    expect(row.queryByRole('button', { name: /Заблокувати/ })).toBeNull()
+    expect(row.queryByRole('button', { name: /Розблокувати/ })).toBeNull()
+    expect(row.getByRole('button', { name: /Посилання/ })).toBeVisible()
+  })
+
+  test('offers to ban only an account that is not banned', async () => {
+    await renderScreen()
+
+    expect(
+      getRow(BANNED_USER.name).queryByRole('button', { name: /Заблокувати/ }),
+    ).toBeNull()
+    expect(
+      getRow(ACTIVE_USER.name).queryByRole('button', { name: /Розблокувати/ }),
+    ).toBeNull()
+  })
+
+  test('bans an account with a reason and shows it in the list', async () => {
+    await renderScreen()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Заблокувати: Linus' }))
+
+    const dialog = within(await screen.findByRole('dialog'))
+
+    fillField('Причина', 'Abuse')
+    fireEvent.click(dialog.getByRole('button', { name: 'Заблокувати' }))
+
+    expect(await getRow('Linus').findByText('Причина: Abuse')).toBeVisible()
+  })
+
+  test('does not ban without a reason', async () => {
+    const { fetchMock } = await renderScreen()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Заблокувати: Linus' }))
+
+    const dialog = within(await screen.findByRole('dialog'))
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Заблокувати' }))
+
+    expect(await dialog.findByText("Обов'язкове поле")).toBeVisible()
+    expect(getCalls(fetchMock, 'POST', '/ban')).toHaveLength(0)
+  })
+
+  test('unbans a banned account after the confirmation', async () => {
+    const { fetchMock } = await renderScreen()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Розблокувати: Grace' }))
+
+    const dialog = within(await screen.findByRole('dialog'))
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Розблокувати' }))
+
+    await waitFor(() => expect(getRow('Grace').queryByText(/Причина/)).toBeNull())
+
+    expect(getCalls(fetchMock, 'POST', `/${BANNED_USER.id}/unban`)).toHaveLength(1)
+  })
+
+  test('shows the reset link once and copies it', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+
+    stubClipboard(writeText)
+
+    const { fetchMock } = await renderScreen()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Посилання для скидання: Linus' }),
+    )
+
+    const dialog = within(await screen.findByRole('dialog'))
+    const link = `${window.location.origin}/reset/${RESET_LINK_TOKEN}`
+
+    const field = dialog.getByRole('textbox', { name: 'Посилання' })
+
+    expect(field).toHaveValue(link)
+    expect(field).toHaveAccessibleDescription(
+      `Посилання показується лише раз: передайте його власнику акаунта зараз. Діє до ${formatDate(RESET_LINK_EXPIRES_AT, 'uk')}`,
+    )
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Скопіювати' }))
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(link))
+
+    expect(await dialog.findByRole('status')).toHaveTextContent('Скопійовано')
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Готово' }))
+
+    await waitFor(() => expect(screen.queryByDisplayValue(link)).toBeNull())
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(getCalls(fetchMock, 'POST', '/reset-link')).toHaveLength(1)
+  })
+
+  test('makes a new link each time it is asked for', async () => {
+    const { fetchMock } = await renderScreen()
+
+    const button = screen.getByRole('button', {
+      name: 'Посилання для скидання: Linus',
+    })
+
+    fireEvent.click(button)
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Готово',
+      }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(button)
+    await screen.findByRole('dialog')
+
+    expect(getCalls(fetchMock, 'POST', '/reset-link')).toHaveLength(2)
+  })
+
+  test('offers to retry when the list does not load', async () => {
+    const api = stubAdminApi()
+
+    api.setIsListFailing(true)
+
+    await renderRoute(PATH, { isServerAdmin: true })
+
+    expect(
+      await screen.findByText('Не вдалося завантажити користувачів'),
+    ).toBeVisible()
+
+    api.setIsListFailing(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+
+    expect(await screen.findByText('linus@example.com')).toBeVisible()
+  })
+})

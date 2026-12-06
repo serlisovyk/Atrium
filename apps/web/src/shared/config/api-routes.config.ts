@@ -7,6 +7,24 @@ class ApiRoutes {
   readonly LOGOUT = `${this.AUTH}/logout`
   readonly ME = `${this.AUTH}/me`
 
+  readonly ADMIN_USERS = '/admin/users'
+
+  adminUser(userId: string) {
+    return `${this.ADMIN_USERS}/${encodeURIComponent(userId)}`
+  }
+
+  banUser(userId: string) {
+    return `${this.adminUser(userId)}/ban`
+  }
+
+  unbanUser(userId: string) {
+    return `${this.adminUser(userId)}/unban`
+  }
+
+  resetLink(userId: string) {
+    return `${this.adminUser(userId)}/reset-link`
+  }
+
   readonly ACCOUNT = '/account'
 
   readonly PASSWORD = `${this.ACCOUNT}/password`

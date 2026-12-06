@@ -1,11 +1,16 @@
 import { useNavigate } from '@tanstack/react-router'
 import { ROUTES } from '@shared/config'
-import { useLogoutMutation, useSessionQuery } from '../../queries'
+import {
+  useLogoutMutation,
+  useServerAdminQuery,
+  useSessionQuery,
+} from '../../queries'
 
 export function useUserMenu() {
   const navigate = useNavigate()
 
   const { user } = useSessionQuery()
+  const { isServerAdmin } = useServerAdminQuery()
   const { logout: mutate, isPending } = useLogoutMutation()
 
   const logout = () => {
@@ -18,5 +23,7 @@ export function useUserMenu() {
 
   const openAccount = () => void navigate({ to: ROUTES.ACCOUNT })
 
-  return { user, logout, openAccount }
+  const openAdminUsers = () => void navigate({ to: ROUTES.ADMIN_USERS })
+
+  return { user, isServerAdmin, logout, openAccount, openAdminUsers }
 }

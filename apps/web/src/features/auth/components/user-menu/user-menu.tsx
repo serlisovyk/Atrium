@@ -6,7 +6,7 @@ import styles from './user-menu.module.css'
 export function UserMenu() {
   const { t } = useTranslation()
 
-  const { user, logout, openAccount } = useUserMenu()
+  const { user, isServerAdmin, logout, openAccount, openAdminUsers } = useUserMenu()
 
   if (!user) return null
 
@@ -23,6 +23,9 @@ export function UserMenu() {
       }
     >
       <MenuItem onSelect={openAccount}>{t('account.title')}</MenuItem>
+      {isServerAdmin && (
+        <MenuItem onSelect={openAdminUsers}>{t('admin.users.menu')}</MenuItem>
+      )}
       <MenuItem onSelect={logout}>{t('auth.logout')}</MenuItem>
     </Menu>
   )

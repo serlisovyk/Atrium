@@ -188,6 +188,61 @@ export const en = {
       },
     },
   },
+  admin: {
+    fields: {
+      reason: 'Reason',
+    },
+    ban: {
+      submit: 'Ban',
+    },
+    users: {
+      title: 'Users',
+      menu: 'Users',
+      loading: 'Loading',
+      loadError: 'Could not load the users',
+      empty: 'Nobody found',
+      actionError: 'Could not do that. Try again',
+      search: {
+        label: 'Search',
+        submit: 'Find',
+      },
+      pager: {
+        label: 'Pages',
+        previous: 'Previous',
+        next: 'Next',
+        status: 'Page {{page}} of {{total}}',
+      },
+      item: {
+        registered: 'Registered {{date}}',
+        banned: 'Banned',
+        bannedAt: '{{date}}',
+        reason: 'Reason: {{reason}}',
+        ban: 'Ban: {{name}}',
+        banShort: 'Ban',
+        unban: 'Unban: {{name}}',
+        unbanShort: 'Unban',
+        resetLink: 'Reset link: {{name}}',
+        resetLinkShort: 'Reset link',
+      },
+      ban: {
+        title: 'Ban {{name}}',
+      },
+      unban: {
+        title: 'Unban the account?',
+        description: '{{name}} will be able to log in again.',
+        confirm: 'Unban',
+      },
+      resetLink: {
+        title: 'Password reset link',
+        label: 'Link',
+        hint: 'The link is shown once: give it to the account owner now. Valid until {{date}}',
+        copy: 'Copy',
+        copied: 'Copied',
+        copyError: 'Could not copy. Select the link by hand',
+        done: 'Done',
+      },
+    },
+  },
   workspaces: {
     switcher: {
       label: 'Workspaces',

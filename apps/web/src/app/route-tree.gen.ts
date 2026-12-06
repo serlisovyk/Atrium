@@ -16,10 +16,12 @@ import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as PlainAccountRouteImport } from './routes/_plain/account'
+import { Route as PlainAdminRouteImport } from './routes/_plain/admin'
 import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellSplatRouteImport } from './routes/_shell/$'
 import { Route as AuthResetTokenRouteImport } from './routes/_auth/reset.$token'
 import { Route as OpenInviteTokenRouteImport } from './routes/_open/invite.$token'
+import { Route as PlainAdminUsersRouteImport } from './routes/_plain/admin/users'
 import { Route as ShellWSlugRouteImport } from './routes/_shell/w/$slug'
 import { Route as ShellWSlugIndexRouteImport } from './routes/_shell/w/$slug/index'
 import { Route as ShellWSlugSplatRouteImport } from './routes/_shell/w/$slug/$'
@@ -57,6 +59,11 @@ const PlainAccountRoute = PlainAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => PlainRoute,
 } as any)
+const PlainAdminRoute = PlainAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => PlainRoute,
+} as any)
 const ShellIndexRoute = ShellIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -76,6 +83,11 @@ const OpenInviteTokenRoute = OpenInviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
   getParentRoute: () => OpenRoute,
+} as any)
+const PlainAdminUsersRoute = PlainAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => PlainAdminRoute,
 } as any)
 const ShellWSlugRoute = ShellWSlugRouteImport.update({
   id: '/w/$slug',
@@ -108,9 +120,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/account': typeof PlainAccountRoute
+  '/admin': typeof PlainAdminRouteWithChildren
   '/$': typeof ShellSplatRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
+  '/admin/users': typeof PlainAdminUsersRoute
   '/w/$slug': typeof ShellWSlugRouteWithChildren
   '/w/$slug/$': typeof ShellWSlugSplatRoute
   '/w/$slug/members': typeof ShellWSlugMembersRoute
@@ -122,9 +136,11 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/account': typeof PlainAccountRoute
+  '/admin': typeof PlainAdminRouteWithChildren
   '/$': typeof ShellSplatRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
+  '/admin/users': typeof PlainAdminUsersRoute
   '/w/$slug/$': typeof ShellWSlugSplatRoute
   '/w/$slug/members': typeof ShellWSlugMembersRoute
   '/w/$slug/settings': typeof ShellWSlugSettingsRoute
@@ -139,10 +155,12 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_plain/account': typeof PlainAccountRoute
+  '/_plain/admin': typeof PlainAdminRouteWithChildren
   '/_shell/$': typeof ShellSplatRoute
   '/_shell/': typeof ShellIndexRoute
   '/_auth/reset/$token': typeof AuthResetTokenRoute
   '/_open/invite/$token': typeof OpenInviteTokenRoute
+  '/_plain/admin/users': typeof PlainAdminUsersRoute
   '/_shell/w/$slug': typeof ShellWSlugRouteWithChildren
   '/_shell/w/$slug/$': typeof ShellWSlugSplatRoute
   '/_shell/w/$slug/members': typeof ShellWSlugMembersRoute
@@ -156,9 +174,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/account'
+    | '/admin'
     | '/$'
     | '/reset/$token'
     | '/invite/$token'
+    | '/admin/users'
     | '/w/$slug'
     | '/w/$slug/$'
     | '/w/$slug/members'
@@ -170,9 +190,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/account'
+    | '/admin'
     | '/$'
     | '/reset/$token'
     | '/invite/$token'
+    | '/admin/users'
     | '/w/$slug/$'
     | '/w/$slug/members'
     | '/w/$slug/settings'
@@ -186,10 +208,12 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/register'
     | '/_plain/account'
+    | '/_plain/admin'
     | '/_shell/$'
     | '/_shell/'
     | '/_auth/reset/$token'
     | '/_open/invite/$token'
+    | '/_plain/admin/users'
     | '/_shell/w/$slug'
     | '/_shell/w/$slug/$'
     | '/_shell/w/$slug/members'
@@ -255,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlainAccountRouteImport
       parentRoute: typeof PlainRoute
     }
+    '/_plain/admin': {
+      id: '/_plain/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof PlainAdminRouteImport
+      parentRoute: typeof PlainRoute
+    }
     '/_shell/': {
       id: '/_shell/'
       path: '/'
@@ -282,6 +313,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/invite/$token'
       preLoaderRoute: typeof OpenInviteTokenRouteImport
       parentRoute: typeof OpenRoute
+    }
+    '/_plain/admin/users': {
+      id: '/_plain/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof PlainAdminUsersRouteImport
+      parentRoute: typeof PlainAdminRoute
     }
     '/_shell/w/$slug': {
       id: '/_shell/w/$slug'
@@ -345,12 +383,26 @@ const OpenRouteChildren: OpenRouteChildren = {
 
 const OpenRouteWithChildren = OpenRoute._addFileChildren(OpenRouteChildren)
 
+interface PlainAdminRouteChildren {
+  PlainAdminUsersRoute: typeof PlainAdminUsersRoute
+}
+
+const PlainAdminRouteChildren: PlainAdminRouteChildren = {
+  PlainAdminUsersRoute: PlainAdminUsersRoute,
+}
+
+const PlainAdminRouteWithChildren = PlainAdminRoute._addFileChildren(
+  PlainAdminRouteChildren,
+)
+
 interface PlainRouteChildren {
   PlainAccountRoute: typeof PlainAccountRoute
+  PlainAdminRoute: typeof PlainAdminRouteWithChildren
 }
 
 const PlainRouteChildren: PlainRouteChildren = {
   PlainAccountRoute: PlainAccountRoute,
+  PlainAdminRoute: PlainAdminRouteWithChildren,
 }
 
 const PlainRouteWithChildren = PlainRoute._addFileChildren(PlainRouteChildren)

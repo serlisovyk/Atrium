@@ -1,8 +1,15 @@
 class ApiQueryKeys {
   readonly SESSION = ['session']
+  readonly ME = ['me']
   readonly ACCOUNT = ['account']
 
+  readonly ADMIN_USERS = ['admin-users']
+
   readonly WORKSPACES = ['workspaces']
+
+  adminUsers(searchTerm: string | undefined, page: number) {
+    return [...this.ADMIN_USERS, { searchTerm, page }]
+  }
 
   passwordReset(token: string) {
     return ['password-reset', token]

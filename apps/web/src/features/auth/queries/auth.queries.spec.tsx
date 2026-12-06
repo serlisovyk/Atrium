@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { act, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { useThemeStore } from '@features/preferences'
 import { API_QUERY_KEYS } from '@shared/config'
 import { i18n } from '@shared/i18n'
@@ -15,6 +15,7 @@ import {
   useLogoutAllMutation,
   useLogoutMutation,
   useRegisterMutation,
+  useServerAdminQuery,
   useSessionQuery,
 } from './auth.queries'
 
@@ -117,6 +118,64 @@ describe('useSessionQuery', () => {
     act(() => useAuthStore.getState().clear())
 
     expect(result.current).toEqual({ user: null, isPending: false })
+  })
+})
+
+describe('useServerAdminQuery', () => {
+  const ME_PATH = '/api/v1/auth/me'
+
+  beforeEach(() => useAuthStore.getState().setAccessToken('fresh-token'))
+
+  test('holds false until me answers, then the flag of the answer', async () => {
+    stubFetchHandler(() =>
+      Response.json({ user: AUTH_RESPONSE.user, isServerAdmin: true }),
+    )
+
+    const { result, queryClient } = renderHookWithQuery(() => useServerAdminQuery())
+
+    expect(result.current).toEqual({ isServerAdmin: false, isPending: true })
+
+    await waitFor(() => expect(result.current.isServerAdmin).toBe(true))
+
+    expect(queryClient.getQueryData(API_QUERY_KEYS.ME)).toBe(true)
+  })
+
+  test('holds false for an account that is not the admin', async () => {
+    stubFetchHandler(() =>
+      Response.json({ user: AUTH_RESPONSE.user, isServerAdmin: false }),
+    )
+
+    const { result } = renderHookWithQuery(() => useServerAdminQuery())
+
+    await waitFor(() => expect(result.current.isPending).toBe(false))
+
+    expect(result.current.isServerAdmin).toBe(false)
+  })
+
+  test('holds false when me fails', async () => {
+    stubFetchHandler(() => Response.json({}, { status: 500 }))
+
+    const { result } = renderHookWithQuery(() => useServerAdminQuery())
+
+    await waitFor(() => expect(result.current.isPending).toBe(false))
+
+    expect(result.current.isServerAdmin).toBe(false)
+  })
+
+  test('asks me once for as many readers', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ user: AUTH_RESPONSE.user, isServerAdmin: true }),
+    )
+
+    const { result } = renderHookWithQuery(() => {
+      useServerAdminQuery()
+
+      return useServerAdminQuery()
+    })
+
+    await waitFor(() => expect(result.current.isServerAdmin).toBe(true))
+
+    expect(countRequests(fetchMock, ME_PATH)).toBe(1)
   })
 })
 
