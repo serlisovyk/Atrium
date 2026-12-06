@@ -87,3 +87,5 @@ only the plan of the feature you change.
   unknown database errors.
 - [UI ConfirmDialog](2026-12-06-ui-confirm-dialog.md): MY-453, `ConfirmDialog` in `packages/ui` replaces
   `MemberConfirmDialog`, a shared "Cancel" i18n key.
+- [Reset page](2026-12-06-web-reset-page.md): MY-434, the page `/reset/<token>`, the shared invalid-link page and the
+  message on the login screen after a reset.

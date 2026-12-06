@@ -58,3 +58,5 @@ of the feature you change.
   active invites and revoke.
 - [Workspace settings](2026-12-05-workspace-settings.md): the settings page, who may open it, and what saving,
   transferring and deleting do.
+- [Reset page](2026-12-06-web-reset-page.md): the states of `/reset/<token>`, the form and its errors, the message
+  on the login screen, the shared invalid-link page.
