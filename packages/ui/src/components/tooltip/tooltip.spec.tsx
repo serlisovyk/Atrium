@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { describe, expect, test } from 'vitest'
 import { Tooltip } from './tooltip'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 
-function renderTooltip(props: { hint?: string } = {}) {
+function renderTooltip(props: { hint?: ReactNode } = {}) {
   render(
     <Tooltip label="Overview" {...props}>
       <a href="/">Go</a>
@@ -74,6 +75,12 @@ describe('Tooltip', () => {
     const { tooltip } = renderTooltip({ hint: 'Ctrl+B' })
 
     expect(tooltip).toHaveTextContent('OverviewCtrl+B')
+  })
+
+  test('renders a hint that is an element, such as keys in kbd', () => {
+    const { tooltip } = renderTooltip({ hint: <kbd>G</kbd> })
+
+    expect(tooltip.querySelector('kbd')).toHaveTextContent('G')
   })
 
   test('has no hint text when there is none', () => {

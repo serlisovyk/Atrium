@@ -1,7 +1,7 @@
-import type { PropsWithChildren } from 'react'
+import type { PropsWithChildren, ReactNode } from 'react'
 
 export interface TooltipProps extends PropsWithChildren {
   label: string
-  hint?: string
+  hint?: ReactNode
   isDisabled?: boolean
 }
