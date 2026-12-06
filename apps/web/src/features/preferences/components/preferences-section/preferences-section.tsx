@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LanguageMenu } from '../language-menu'
-import { ThemeMenu } from '../theme-menu'
+import { LanguageSwitch } from '../language-switch'
+import { ThemeSwitch } from '../theme-switch'
 import styles from './preferences-section.module.css'
 
 export function PreferencesSection() {
@@ -15,9 +15,9 @@ export function PreferencesSection() {
         {t('preferences.section.title')}
       </h2>
       <p className={styles.hint}>{t('preferences.section.hint')}</p>
-      <div className={styles.menus}>
-        <LanguageMenu />
-        <ThemeMenu />
+      <div className={styles.switches}>
+        <LanguageSwitch />
+        <ThemeSwitch />
       </div>
     </section>
   )
