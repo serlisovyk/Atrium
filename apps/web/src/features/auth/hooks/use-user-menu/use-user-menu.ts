@@ -1,16 +1,15 @@
 import { useNavigate } from '@tanstack/react-router'
 import { ROUTES } from '@shared/config'
-import { useLogoutMutation } from '../use-logout-mutation'
-import { useSession } from '../use-session'
+import { useLogoutMutation, useSessionQuery } from '../../queries'
 
 export function useUserMenu() {
   const navigate = useNavigate()
 
-  const { user } = useSession()
-  const { mutate, isPending } = useLogoutMutation()
+  const { user } = useSessionQuery()
+  const { logout: mutate, isLoading } = useLogoutMutation()
 
   const logout = () => {
-    if (isPending) return
+    if (isLoading) return
 
     mutate(undefined, {
       onSuccess: () => void navigate({ to: ROUTES.LOGIN, replace: true }),

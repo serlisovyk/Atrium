@@ -5,12 +5,12 @@ import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { useSession } from '../../hooks'
+import { useSessionQuery } from '../../queries'
 import { AuthProvider } from './auth-provider'
 
 function Probe() {
-  const { user, isPending } = useSession()
-  const label = isPending ? 'pending' : (user?.name ?? 'anonymous')
+  const { user, isLoading } = useSessionQuery()
+  const label = isLoading ? 'pending' : (user?.name ?? 'anonymous')
 
   return <p>{label}</p>
 }

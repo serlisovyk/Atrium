@@ -1,8 +1,8 @@
 import type { PropsWithChildren } from 'react'
-import { useSession } from '../../hooks'
+import { useSessionQuery } from '../../queries'
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  useSession()
+  useSessionQuery()
 
   return children
 }
