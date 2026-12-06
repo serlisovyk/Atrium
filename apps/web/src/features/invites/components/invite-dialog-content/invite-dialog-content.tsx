@@ -1,7 +1,8 @@
 import { useWorkspace } from '@features/workspaces'
 import { Form } from '@shared/forms'
 import { INVITE_DEFAULT_VALUES } from '../../constants'
-import { useCreateInviteMutation, useInviteRoles } from '../../hooks'
+import { useInviteRoles } from '../../hooks'
+import { useCreateInviteMutation } from '../../queries'
 import { InviteLink } from '../invite-link'
 import { inviteFormSchema } from '../../schemas'
 import type { InviteDialogContentProps } from '../../types'
@@ -12,10 +13,12 @@ export function InviteDialogContent({ onClose }: InviteDialogContentProps) {
 
   const roles = useInviteRoles()
 
-  const { data, mutateAsync } = useCreateInviteMutation(slug)
+  const { createInvite, createdInvite } = useCreateInviteMutation(slug)
 
-  if (data) {
-    return <InviteLink link={buildInviteLink(data.token)} onDone={onClose} />
+  if (createdInvite) {
+    return (
+      <InviteLink link={buildInviteLink(createdInvite.token)} onDone={onClose} />
+    )
   }
 
   return (
@@ -24,7 +27,7 @@ export function InviteDialogContent({ onClose }: InviteDialogContentProps) {
       defaultValues={INVITE_DEFAULT_VALUES}
       fields={buildInviteFields(roles)}
       submitLabel="invites.create.submit"
-      onSubmit={(values) => mutateAsync(toInviteRequest(values))}
+      onSubmit={(values) => createInvite(toInviteRequest(values))}
     />
   )
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Spinner } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
-import { useInvites, useRevokeInviteMutation } from '../../hooks'
+import { useInvitesQuery, useRevokeInviteMutation } from '../../queries'
 import { InviteItem } from '../invite-item'
 import styles from './invite-list.module.css'
 
@@ -10,23 +10,23 @@ export function InviteList() {
 
   const { slug } = useWorkspace()
 
-  const { data, isPending, isError, refetch } = useInvites(slug)
+  const { invites, isLoading, isError, refetch } = useInvitesQuery(slug)
 
-  const { isError: isRevokeFailed, mutate: revoke } = useRevokeInviteMutation(slug)
+  const { revokeInvite, isError: isRevokeFailed } = useRevokeInviteMutation(slug)
 
   return (
     <>
       {isRevokeFailed && <p role="alert">{t('invites.actionError')}</p>}
-      {isPending && <Spinner label={t('invites.loading')} />}
-      {data?.invites.length === 0 && <p>{t('invites.empty')}</p>}
-      {data && data.invites.length > 0 && (
+      {isLoading && <Spinner label={t('invites.loading')} />}
+      {invites?.length === 0 && <p>{t('invites.empty')}</p>}
+      {invites && invites.length > 0 && (
         <ul className={styles.list}>
-          {data.invites.map((invite) => (
-            <InviteItem key={invite.id} invite={invite} onRevoke={revoke} />
+          {invites.map((invite) => (
+            <InviteItem key={invite.id} invite={invite} onRevoke={revokeInvite} />
           ))}
         </ul>
       )}
-      {isError && !data && (
+      {isError && !invites && (
         <div className={styles.error}>
           <p role="alert">{t('invites.loadError')}</p>
           <Button variant="secondary" onClick={() => void refetch()}>
