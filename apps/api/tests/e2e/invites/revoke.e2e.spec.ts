@@ -11,7 +11,12 @@ import {
 } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
-import { db, resetFakePrisma, type StoredInvite } from '../../support/fake-prisma'
+import {
+  db,
+  fakePrisma,
+  resetFakePrisma,
+  type StoredInvite,
+} from '../../support/fake-prisma'
 import { sendAs } from '../../support/requests'
 import { addUser, addWorkspace, seedTeam as seedTeamOf } from '../../support/seed'
 import { createTestApp } from '../../support/test-app'
@@ -210,6 +215,25 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     )
 
     expect(response.status).toBe(404)
+  })
+
+  test('answers 404 when another request revokes the invite between the check and the write', async () => {
+    const team = seedTeam()
+    const invite = storeInvite({ createdById: team[OWNER].id })
+    fakePrisma.invite.updateMany.mockImplementationOnce(() => {
+      invite.revokedAt = new Date()
+
+      return Promise.resolve({ count: 0 })
+    })
+
+    const response = await send(
+      'delete',
+      team[OWNER].id,
+      `${INVITES_PATH}/${invite.id}`,
+    )
+
+    expect(response.status).toBe(404)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
   })
 
   test('answers 404 to a stranger of the workspace and revokes nothing', async () => {

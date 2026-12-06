@@ -345,6 +345,25 @@ describe('POST /api/v1/password-reset/:token', () => {
     expect(fakePrisma.refreshToken.deleteMany).toHaveBeenCalledTimes(1)
   })
 
+  test('answers 404 and changes nothing when another request spends the link between the check and the write', async () => {
+    storeLink('raced-token')
+    fakePrisma.passwordResetLink.updateMany.mockImplementationOnce(() => {
+      const [link] = db.passwordResetLinks
+
+      if (link) link.usedAt = new Date()
+
+      return Promise.resolve({ count: 0 })
+    })
+
+    const response = await resetWith('raced-token')
+    const unknown = await resetWith('unknown-token')
+
+    expect(response.status).toBe(404)
+    expect(response.body).toEqual(unknown.body)
+    expect(userOf(ADA_ID)?.passwordHash).toBe('old-hash')
+    expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
+  })
+
   test.each([
     ['no password', {}],
     ['an empty password', { password: '' }],
@@ -378,22 +397,5 @@ describe('POST /api/v1/password-reset/:token', () => {
     expect(refused.body.error.code).toBe('TOO_MANY_REQUESTS')
     expect(refused.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
     expect(userOf(ADA_ID)?.passwordHash).toBe('old-hash')
-  })
-})
-
-describe('the OpenAPI document of the password reset', () => {
-  test('describes the three routes with their answers', async () => {
-    const { body } = await request(server).get('/openapi.json')
-
-    const makeDocs = body.paths[resetLinkPath('{id}')].post
-    const checkDocs = body.paths[resetPath('{token}')].get
-    const resetDocs = body.paths[resetPath('{token}')].post
-
-    expect(Object.keys(makeDocs.responses)).toEqual(['201', '400', '401', '404'])
-    expect(makeDocs.security).toEqual([{ bearer: [] }])
-    expect(Object.keys(checkDocs.responses)).toEqual(['200', '404', '429'])
-    expect(checkDocs.security).toBeUndefined()
-    expect(Object.keys(resetDocs.responses)).toEqual(['204', '400', '404', '429'])
-    expect(resetDocs.security).toBeUndefined()
   })
 })

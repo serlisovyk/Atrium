@@ -3,7 +3,7 @@ import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
-import { db, resetFakePrisma } from '../../support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import { sendAs } from '../../support/requests'
 import {
   addUser,
@@ -138,6 +138,50 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(404)
+  })
+
+  test('answers 404 when the member is removed between the check and the write', async () => {
+    const team = seedTeam()
+    fakePrisma.membership.deleteMany.mockImplementationOnce(() => {
+      db.memberships.splice(
+        db.memberships.findIndex(({ userId }) => userId === team[GUEST].id),
+        1,
+      )
+
+      return Promise.resolve({ count: 0 })
+    })
+
+    const response = await send(
+      'delete',
+      team[OWNER].id,
+      `${MEMBERS_PATH}/${team[GUEST].id}`,
+    )
+
+    expect(response.status).toBe(404)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(roleOf(team[GUEST].id)).toBeUndefined()
+  })
+
+  test('answers 404 and keeps the member when the role changes between the check and the write', async () => {
+    const team = seedTeam()
+    fakePrisma.membership.deleteMany.mockImplementationOnce(() => {
+      const membership = db.memberships.find(
+        ({ userId }) => userId === team[GUEST].id,
+      )
+
+      if (membership) membership.role = ADMIN
+
+      return Promise.resolve({ count: 0 })
+    })
+
+    const response = await send(
+      'delete',
+      team[OWNER].id,
+      `${MEMBERS_PATH}/${team[GUEST].id}`,
+    )
+
+    expect(response.status).toBe(404)
+    expect(roleOf(team[GUEST].id)).toBe(ADMIN)
   })
 
   test('answers 404 to a stranger of the workspace and removes nobody', async () => {
