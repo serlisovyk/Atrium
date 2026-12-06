@@ -14,4 +14,9 @@ export type UserSummaryRow = Prisma.UserGetPayload<
   SelectQuery<typeof USER_SUMMARY_SELECT>
 >
 
+export interface AdminUserPage {
+  rows: AdminUserRow[]
+  total: number
+}
+
 export type UserChanges = Partial<Pick<User, 'name' | 'language' | 'theme'>>

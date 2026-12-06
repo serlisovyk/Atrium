@@ -13,6 +13,7 @@ import {
   USER_SUMMARY_SELECT,
 } from './users.constants'
 import type {
+  AdminUserPage,
   AdminUserRow,
   NewUser,
   UserChanges,
@@ -78,7 +79,7 @@ export class UsersService {
     searchTerm: string | undefined,
     page: number,
     pageSize: number,
-  ): Promise<{ rows: AdminUserRow[]; total: number }> {
+  ): Promise<AdminUserPage> {
     const where = toSearchFilter(searchTerm)
 
     const [rows, total] = await Promise.all([

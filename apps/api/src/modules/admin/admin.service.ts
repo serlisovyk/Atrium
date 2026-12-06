@@ -39,7 +39,9 @@ export class AdminService {
       pageSize,
     )
 
-    return { users: rows.map(toAdminUser), total, page, pageSize }
+    const users = rows.map(toAdminUser)
+
+    return { users, total, page, pageSize }
   }
 
   listAudit(query: AuditEventsQuery): Promise<AuditEventsResponse> {
