@@ -31,6 +31,17 @@ export const en = {
     menu: 'Menu',
     close: 'Close',
   },
+  shortcuts: {
+    title: 'Keyboard shortcuts',
+    groups: {
+      navigation: 'Navigation',
+      interface: 'Interface',
+    },
+    actions: {
+      toggleSidebar: 'Collapse or expand the sidebar',
+      openShortcuts: 'Show the keyboard shortcuts',
+    },
+  },
   preferences: {
     theme: {
       label: 'Theme',

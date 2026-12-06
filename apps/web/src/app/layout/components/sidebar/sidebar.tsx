@@ -5,11 +5,7 @@ import { MANAGER_ROLES } from '@features/workspaces'
 import { ROUTES } from '@shared/config'
 import { MODULES } from '@shared/constants'
 import { LINK_SELECTOR } from '../../constants'
-import {
-  useIsSidebarCollapsed,
-  useSidebarShortcut,
-  useToggleSidebar,
-} from '../../hooks'
+import { useIsSidebarCollapsed, useToggleSidebar } from '../../hooks'
 import { SidebarLink } from '../sidebar-link'
 import { SidebarSoonItem } from '../sidebar-soon-item'
 import { SidebarToggle } from '../sidebar-toggle'
@@ -18,8 +14,6 @@ import styles from './sidebar.module.css'
 export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
   const isCollapsed = useIsSidebarCollapsed()
   const toggleSidebar = useToggleSidebar()
-
-  useSidebarShortcut()
 
   const isManager = MANAGER_ROLES.includes(role)
 

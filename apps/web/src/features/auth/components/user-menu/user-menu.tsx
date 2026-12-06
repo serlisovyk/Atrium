@@ -1,9 +1,10 @@
+import type { PropsWithChildren } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar, Menu, MenuItem } from '@atrium/ui'
 import { useUserMenu } from '../../hooks'
 import styles from './user-menu.module.css'
 
-export function UserMenu() {
+export function UserMenu({ children }: PropsWithChildren) {
   const { t } = useTranslation()
 
   const {
@@ -36,6 +37,7 @@ export function UserMenu() {
       {isServerAdmin && (
         <MenuItem onSelect={openAdminAudit}>{t('admin.audit.title')}</MenuItem>
       )}
+      {children}
       <MenuItem onSelect={logout}>{t('auth.logout')}</MenuItem>
     </Menu>
   )

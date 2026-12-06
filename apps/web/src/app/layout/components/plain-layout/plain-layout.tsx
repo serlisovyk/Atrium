@@ -1,4 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
+import { ShortcutsHost } from '@app/shortcuts'
 import { Header } from '../header'
 import styles from './plain-layout.module.css'
 
@@ -9,6 +10,7 @@ export function PlainLayout() {
       <main className={styles.main}>
         <Outlet />
       </main>
+      <ShortcutsHost />
     </div>
   )
 }

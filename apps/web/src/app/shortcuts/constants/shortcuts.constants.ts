@@ -1,0 +1,63 @@
+import { ROUTES } from '@shared/config'
+import type { Shortcut, ShortcutGroup } from '../types'
+
+export const SEQUENCE_TIMEOUT_MS = 1000
+
+export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = ['navigation', 'interface']
+
+export const SHORTCUTS: readonly Shortcut[] = [
+  {
+    id: 'goOverview',
+    steps: [{ code: 'KeyG' }, { code: 'KeyO' }],
+    labelKey: 'shell.nav.overview',
+    group: 'navigation',
+    action: { kind: 'navigate', route: ROUTES.WORKSPACE, isManagerOnly: false },
+  },
+  {
+    id: 'goMembers',
+    steps: [{ code: 'KeyG' }, { code: 'KeyM' }],
+    labelKey: 'shell.nav.members',
+    group: 'navigation',
+    action: {
+      kind: 'navigate',
+      route: ROUTES.MEMBERS,
+      isManagerOnly: false,
+    },
+  },
+  {
+    id: 'goSettings',
+    steps: [{ code: 'KeyG' }, { code: 'KeyS' }],
+    labelKey: 'shell.nav.settings',
+    group: 'navigation',
+    action: {
+      kind: 'navigate',
+      route: ROUTES.SETTINGS,
+      isManagerOnly: true,
+    },
+  },
+  {
+    id: 'goLog',
+    steps: [{ code: 'KeyG' }, { code: 'KeyL' }],
+    labelKey: 'shell.nav.log',
+    group: 'navigation',
+    action: {
+      kind: 'navigate',
+      route: ROUTES.LOG,
+      isManagerOnly: true,
+    },
+  },
+  {
+    id: 'toggleSidebar',
+    steps: [{ code: 'KeyB', withMod: true }],
+    labelKey: 'shortcuts.actions.toggleSidebar',
+    group: 'interface',
+    action: { kind: 'toggleSidebar' },
+  },
+  {
+    id: 'openShortcuts',
+    steps: [{ key: '?' }],
+    labelKey: 'shortcuts.actions.openShortcuts',
+    group: 'interface',
+    action: { kind: 'openShortcuts' },
+  },
+]

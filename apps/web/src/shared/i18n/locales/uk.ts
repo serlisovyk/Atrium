@@ -28,6 +28,17 @@ export const uk = {
     menu: 'Меню',
     close: 'Закрити',
   },
+  shortcuts: {
+    title: 'Гарячі клавіші',
+    groups: {
+      navigation: 'Навігація',
+      interface: 'Інтерфейс',
+    },
+    actions: {
+      toggleSidebar: 'Згорнути або розгорнути панель',
+      openShortcuts: 'Показати гарячі клавіші',
+    },
+  },
   preferences: {
     theme: {
       label: 'Тема',

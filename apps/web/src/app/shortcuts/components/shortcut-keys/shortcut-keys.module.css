@@ -1,0 +1,17 @@
+.keys {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.key {
+  min-width: 1.5rem;
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+  text-align: center;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-sunken);
+}

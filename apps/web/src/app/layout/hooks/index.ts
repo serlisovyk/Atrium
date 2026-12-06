@@ -1,5 +1,5 @@
+export { useIsDesktop } from './use-is-desktop'
 export { useIsSidebarCollapsed } from './use-is-sidebar-collapsed'
 export { useOpenWorkspace } from './use-open-workspace'
 export { useSidebar } from './use-sidebar'
-export { useSidebarShortcut } from './use-sidebar-shortcut'
 export { useToggleSidebar } from './use-toggle-sidebar'
