@@ -109,3 +109,5 @@ only the plan of the feature you change.
   `DELETE` of `audit_events`; the integration cleanup stops deleting events.
 - [Admin users page](2026-12-06-web-admin-users.md): MY-433, `/admin/users` for the server admin and the
   `isServerAdmin` flag on `me`.
+- [Integration test isolation](2026-12-06-integration-test-isolation.md): MY-464, one email domain per
+  integration file, tests read and count only their own rows.
