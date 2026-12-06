@@ -46,14 +46,18 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('GET /api/v1/auth/me', () => {
-  async function logIn() {
-    await request(server).post(REGISTER_PATH).send(REGISTRATION)
+  async function logInTo(target: App) {
+    await request(target).post(REGISTER_PATH).send(REGISTRATION)
 
-    const response = await request(server)
+    const response = await request(target)
       .post(LOGIN_PATH)
       .send({ email: REGISTRATION.email, password: REGISTRATION.password })
 
     return authResponseSchema.parse(response.body)
+  }
+
+  function logIn() {
+    return logInTo(server)
   }
 
   function getMe(authorization?: string) {
@@ -77,7 +81,10 @@ describe('GET /api/v1/auth/me', () => {
     const response = await getMe(`Bearer ${accessToken}`)
 
     expect(response.status).toBe(200)
-    expect(meResponseSchema.parse(response.body)).toEqual({ user })
+    expect(meResponseSchema.parse(response.body)).toEqual({
+      user,
+      isServerAdmin: false,
+    })
     expect(Object.keys(response.body.user)).toEqual([
       'id',
       'email',
@@ -85,6 +92,37 @@ describe('GET /api/v1/auth/me', () => {
       'language',
       'theme',
     ])
+  })
+
+  test('answers isServerAdmin true for the account of ADMIN_EMAIL', async () => {
+    const adminApp = await createTestApp({
+      config: { 'auth.adminEmail': REGISTRATION.email },
+    })
+    const { accessToken } = await logInTo(adminApp.server)
+
+    const response = await request(adminApp.server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    await adminApp.app.close()
+
+    expect(response.status).toBe(200)
+    expect(response.body.isServerAdmin).toBe(true)
+  })
+
+  test('answers isServerAdmin false for the others when ADMIN_EMAIL is another', async () => {
+    const adminApp = await createTestApp({
+      config: { 'auth.adminEmail': 'admin@example.com' },
+    })
+    const { accessToken } = await logInTo(adminApp.server)
+
+    const response = await request(adminApp.server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    await adminApp.app.close()
+
+    expect(response.body.isServerAdmin).toBe(false)
   })
 
   test('takes the Bearer scheme in any letter case', async () => {

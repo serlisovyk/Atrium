@@ -270,7 +270,7 @@ Registration (3 per hour), login (5 per 15 minutes) and refresh (20 per minute) 
 address: over the limit the answer is `429` `TOO_MANY_REQUESTS` with `Retry-After` in seconds. The
 counters live in the memory of the API process; the invite preview (30 per minute) and join (10 per minute) are limited the same way; the other routes are unlimited.
 
-`GET /api/v1/auth/me` answers `200` with `{ "user" }` and `401` `UNAUTHORIZED` for a missing, malformed
+`GET /api/v1/auth/me` answers `200` with `{ "user", "isServerAdmin" }` (`true` only for the account of `ADMIN_EMAIL`) and `401` `UNAUTHORIZED` for a missing, malformed
 or expired token or a deleted user. Every route needs a token unless it is public: the system
 endpoints, registration, login, refresh, logout and the invite preview are.
 

@@ -49,10 +49,12 @@ describe('authService', () => {
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('POST')
   })
 
-  test('me returns the user of the answer', async () => {
-    stubFetchHandler(() => Response.json({ user: AUTH_RESPONSE.user }))
+  test('me returns the user and the admin flag of the answer', async () => {
+    const answer = { user: AUTH_RESPONSE.user, isServerAdmin: true }
 
-    await expect(authService.me()).resolves.toEqual({ user: AUTH_RESPONSE.user })
+    stubFetchHandler(() => Response.json(answer))
+
+    await expect(authService.me()).resolves.toEqual(answer)
   })
 
   test('rejects an answer that fails its schema', async () => {

@@ -197,6 +197,7 @@ describe('authResponseSchema', () => {
     const parsed = authResponseSchema.parse({
       accessToken: 'a.b.c',
       user: { ...user, passwordHash: '$argon2id$x' },
+      isServerAdmin: false,
     })
 
     expect(Object.keys(parsed.user)).toEqual([
@@ -232,13 +233,21 @@ describe('meResponseSchema', () => {
     theme: 'system',
   }
 
-  test('accepts a user', () => {
-    expect(meResponseSchema.parse({ user })).toEqual({ user })
+  test('accepts a user and the admin flag', () => {
+    expect(meResponseSchema.parse({ user, isServerAdmin: true })).toEqual({
+      user,
+      isServerAdmin: true,
+    })
+  })
+
+  test('rejects an answer without the admin flag', () => {
+    expect(meResponseSchema.safeParse({ user }).success).toBe(false)
   })
 
   test('leaves the hash out of the user', () => {
     const parsed = meResponseSchema.parse({
       user: { ...user, passwordHash: '$argon2id$x' },
+      isServerAdmin: false,
     })
 
     expect(Object.keys(parsed.user)).toEqual([

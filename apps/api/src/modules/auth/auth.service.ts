@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { hash, verify } from 'argon2'
 import {
@@ -8,9 +9,11 @@ import {
   type RegisterRequest,
   type User,
 } from '@atrium/shared'
+import { getEnv, type AppEnv } from '@common/config'
 import { SessionsService, type SessionToken } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { isServerAdminEmail } from '@shared/utils'
 import { DUMMY_PASSWORD, INVALID_CREDENTIALS_MESSAGE } from './auth.constants'
 import type { AuthResult, AuthUser } from './auth.types'
 
@@ -18,11 +21,16 @@ import type { AuthResult, AuthUser } from './auth.types'
 export class AuthService {
   private readonly dummyPasswordHash = hash(DUMMY_PASSWORD)
 
+  private readonly adminEmail: string | null
+
   constructor(
+    configService: ConfigService<AppEnv, true>,
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly sessionsService: SessionsService,
-  ) {}
+  ) {
+    this.adminEmail = getEnv(configService, 'auth.adminEmail')
+  }
 
   async register({ email, name, password }: RegisterRequest): Promise<AuthResult> {
     const passwordHash = await hash(password)
@@ -84,7 +92,9 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    return { user }
+    const isServerAdmin = isServerAdminEmail(this.adminEmail, user.email)
+
+    return { user, isServerAdmin }
   }
 
   private async buildResult(

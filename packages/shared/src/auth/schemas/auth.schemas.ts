@@ -21,4 +21,5 @@ export const authResponseSchema = z.object({
 
 export const meResponseSchema = z.object({
   user: userSchema,
+  isServerAdmin: z.boolean(),
 })

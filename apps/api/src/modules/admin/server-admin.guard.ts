@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config'
 import { getEnv, type AppEnv } from '@common/config'
 import { getCurrentUser, type AuthRequest } from '@modules/auth'
 import { UsersService } from '@modules/users'
+import { isServerAdminEmail } from '@shared/utils'
 import { ADMIN_NOT_FOUND_MESSAGE } from './admin.constants'
 
 @Injectable()
@@ -30,7 +31,7 @@ export class ServerAdminGuard implements CanActivate {
 
     const user = await this.usersService.findPublicById(id)
 
-    if (user?.email !== this.adminEmail) {
+    if (!user || !isServerAdminEmail(this.adminEmail, user.email)) {
       throw new NotFoundException(ADMIN_NOT_FOUND_MESSAGE)
     }
 
