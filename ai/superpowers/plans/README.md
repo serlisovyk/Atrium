@@ -127,3 +127,5 @@ only the plan of the feature you change.
   workspace leads to `/` with a toast, a lowered role leaves the settings.
 - [Admin account guard](2026-12-06-admin-account-guard.md): MY-477, no reset link for the server admin, a
   console reset script and a login limit per email.
+- [Dialog focus ring](2026-12-06-dialog-focus-ring.md): MY-469, the body of `Dialog` leaves room for the ring of a
+  focused field, so it is no longer clipped.
