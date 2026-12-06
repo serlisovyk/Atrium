@@ -11,7 +11,7 @@
 | `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)     |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils |
 | `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors  |
-| `src/shared/components/`          | `ButtonLink`: a router link in the look of a `Button`          |
+| `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`            |
 | `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                   |
 | `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`           |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (`LocalStorage`, zod)         |
@@ -20,5 +20,5 @@
 | `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`   |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios    |
 
-- Routes: `_shell` (a session): `/`, `w/$slug` (overview, `members`, `settings`), `$`; `_plain` (no sidebar): `/account`, `/admin/users`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
+- Routes: `_shell` (a session): `/`, `w/$slug` (overview, `members`, `settings`, `log`), `$`; `_plain` (no sidebar): `/account`, `/admin/users`, `/admin/audit`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
