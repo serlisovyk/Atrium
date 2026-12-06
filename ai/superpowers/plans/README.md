@@ -137,3 +137,5 @@ only the plan of the feature you change.
   row of the workspace log and the accounts audit log, by category, one map in `features/audit`.
 - [Segmented switch](2026-12-06-segmented-switch.md): MY-474, the language and theme of the account as
   segmented switches with a sliding highlight.
+- [Search highlight](2026-12-06-search-highlight.md): MY-475, the admin users search marks the matches
+  in the name and the email.
