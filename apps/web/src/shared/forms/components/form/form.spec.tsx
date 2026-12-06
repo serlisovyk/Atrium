@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { loginRequestSchema, type LoginRequest } from '@atrium/shared'
 import { i18n } from '@shared/i18n'
 import { fillField } from '@shared/testing/fill-field'
-import type { FormFieldConfig } from '../types'
+import type { FormFieldConfig } from '../../types'
 import { Form } from './form'
 
 const EMAIL_LABEL = 'Електронна пошта'

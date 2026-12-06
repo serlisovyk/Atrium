@@ -1,2 +1,2 @@
-export { Form } from './form'
+export { Form } from './components'
 export type { FormFieldConfig, FormFieldOption } from './types'

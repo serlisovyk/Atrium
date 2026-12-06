@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { parseApiError } from '@shared/api'
 import { FormError } from '../form-error'
 import { FormField } from '../form-field'
-import { useFormController } from '../hooks'
+import { useFormController } from '../../hooks'
 import { SubmitButton } from '../submit-button'
-import type { FormProps } from '../types'
+import type { FormProps } from '../../types'
 import styles from './form.module.css'
 
 export function Form<Values extends FieldValues>(props: FormProps<Values>) {

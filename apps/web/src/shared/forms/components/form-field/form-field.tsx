@@ -1,8 +1,8 @@
 import type { FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { PasswordField, SelectField, TextField } from '@atrium/ui'
-import { useTranslateFieldError } from '../hooks'
-import type { FormFieldProps } from '../types'
+import { useTranslateFieldError } from '../../hooks'
+import type { FormFieldProps } from '../../types'
 
 export function FormField<Values extends FieldValues>(
   props: FormFieldProps<Values>,
