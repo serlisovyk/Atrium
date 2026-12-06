@@ -62,31 +62,16 @@ function getAudit(token: string, query = '') {
     .set('Authorization', `Bearer ${token}`)
 }
 
-async function deleteTestEvents() {
-  const users = await prisma.user.findMany({
-    where: { email: { endsWith: EMAIL_DOMAIN } },
-    select: { id: true },
-  })
-
-  const ids = users.map(({ id }) => id)
-
-  await prisma.auditEvent.deleteMany({
-    where: { OR: [{ actorId: { in: ids } }, { targetId: { in: ids } }] },
-  })
-}
-
 beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
   throttlerStorage.onApplicationShutdown()
-  await deleteTestEvents()
   await deleteTestData()
 })
 
 afterAll(async () => {
-  await deleteTestEvents()
   await deleteTestData()
   await app.close()
 })

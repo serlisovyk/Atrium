@@ -93,15 +93,6 @@ export function createIntegrationHelpers(
   async function deleteTestData() {
     const prisma = getPrisma()
 
-    const users = await prisma.user.findMany({
-      where: { email: { endsWith: emailDomain } },
-      select: { id: true },
-    })
-
-    await prisma.auditEvent.deleteMany({
-      where: { actorId: { in: users.map(({ id }) => id) } },
-    })
-
     const memberships = await prisma.membership.findMany({
       where: { user: { email: { endsWith: emailDomain } } },
       select: { workspaceId: true },
