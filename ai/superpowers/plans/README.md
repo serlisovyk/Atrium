@@ -97,3 +97,5 @@ only the plan of the feature you change.
   the way back through `redirect`, a member of a spent link goes straight in, the shared invalid-link page.
 - [API audit log](2026-12-06-api-audit-log.md): MY-435, the `AuditEvent` model, the six account events and
   `GET /api/v1/admin/audit`.
+- [Button as a link](2026-12-06-ui-button-link.md): MY-461, `Button` with `href` renders a link, `ButtonLink` for the
+  router, the invite page actions use it.
