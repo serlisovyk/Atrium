@@ -30,7 +30,7 @@ async function renderSettingsPage(
     otherWorkspaces,
   })
 
-  const result = await renderRoute('/w/ada-lab/settings')
+  const result = await renderRoute('/workspaces/ada-lab/settings')
 
   return { ...api, ...result }
 }
@@ -112,7 +112,9 @@ describe('SettingsPage', () => {
     save()
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/w/ada-research/settings')
+      expect(router.state.location.pathname).toBe(
+        '/workspaces/ada-research/settings',
+      )
     })
 
     expect(await screen.findByLabelText(SLUG_LABEL)).toHaveValue('ada-research')
@@ -124,7 +126,7 @@ describe('SettingsPage', () => {
       takenSlug: 'study-group',
     })
 
-    const { router } = await renderRoute('/w/ada-lab/settings')
+    const { router } = await renderRoute('/workspaces/ada-lab/settings')
 
     await screen.findByLabelText(SLUG_LABEL)
 
@@ -137,7 +139,7 @@ describe('SettingsPage', () => {
       'Ця адреса вже зайнята',
     )
     expect(screen.getByLabelText(NAME_LABEL)).toBeValid()
-    expect(router.state.location.pathname).toBe('/w/ada-lab/settings')
+    expect(router.state.location.pathname).toBe('/workspaces/ada-lab/settings')
     expect(getRequestsOfMethod(api.fetchMock, 'PATCH')).toHaveLength(1)
   })
 
@@ -214,7 +216,7 @@ describe('SettingsPage', () => {
       fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
 
       await waitFor(() => {
-        expect(router.state.location.pathname).toBe('/w/study-group')
+        expect(router.state.location.pathname).toBe('/workspaces/study-group')
       })
 
       const [request] = getRequestsOfMethod(fetchMock, 'DELETE')
@@ -249,7 +251,7 @@ describe('SettingsPage', () => {
 
       await waitFor(() => expect(dialog.getByLabelText(CONFIRM_LABEL)).toBeInvalid())
 
-      expect(router.state.location.pathname).toBe('/w/ada-lab/settings')
+      expect(router.state.location.pathname).toBe('/workspaces/ada-lab/settings')
     })
 
     test('clears the typed name when the dialog is closed and opened again', async () => {
@@ -310,7 +312,7 @@ describe('SettingsPage', () => {
       fireEvent.click(dialog.getByRole('button', { name: CONFIRM_TRANSFER }))
 
       await waitFor(() => {
-        expect(router.state.location.pathname).toBe('/w/ada-lab/members')
+        expect(router.state.location.pathname).toBe('/workspaces/ada-lab/members')
       })
 
       const [request] = getRequestsOfMethod(fetchMock, 'POST')
@@ -335,13 +337,13 @@ describe('SettingsPage', () => {
       expect(await dialog.findByRole('alert')).toHaveTextContent(
         'Не вдалося виконати дію',
       )
-      expect(router.state.location.pathname).toBe('/w/ada-lab/settings')
+      expect(router.state.location.pathname).toBe('/workspaces/ada-lab/settings')
     })
 
     test('says there is nobody to choose in a workspace of one', async () => {
       stubWorkspaceSettingsApi({ members: [OWNER_MEMBER] })
 
-      await renderRoute('/w/ada-lab/settings')
+      await renderRoute('/workspaces/ada-lab/settings')
 
       fireEvent.click(await screen.findByRole('button', { name: TRANSFER_BUTTON }))
 

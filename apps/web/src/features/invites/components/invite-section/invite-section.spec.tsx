@@ -29,7 +29,7 @@ async function renderMembersPage(
   role: WorkspaceRole,
   {
     invites = INVITES,
-    path = '/w/ada-lab/members',
+    path = '/workspaces/ada-lab/members',
     isInvitesFailing = false,
   }: RenderOptions = {},
 ) {
@@ -98,7 +98,7 @@ describe('InviteSection', () => {
   )
 
   test('is not on the overview', async () => {
-    await renderMembersPage('owner', { path: '/w/ada-lab' })
+    await renderMembersPage('owner', { path: '/workspaces/ada-lab' })
 
     expect(screen.queryByRole('region', { name: SECTION_NAME })).toBeNull()
   })
@@ -125,7 +125,7 @@ describe('InviteSection', () => {
 
       return answer?.(request) ?? new Response(null, { status: 500 })
     })
-    await renderRoute('/w/ada-lab/members')
+    await renderRoute('/workspaces/ada-lab/members')
 
     const section = await findSection()
 

@@ -69,7 +69,7 @@ describe('Header', () => {
     test('shows the name of the open workspace and marks it in the list', async () => {
       stubApi()
 
-      await renderRoute('/w/study-group')
+      await renderRoute('/workspaces/study-group')
 
       const trigger = screen.getByRole('button', { name: 'Простори' })
 
@@ -85,7 +85,7 @@ describe('Header', () => {
     test('opens the workspace that is chosen', async () => {
       const fetchMock = stubApi()
 
-      const { router } = await renderRoute('/w/ada-lab')
+      const { router } = await renderRoute('/workspaces/ada-lab')
 
       fireEvent.click(
         await screen.findByRole('menuitemradio', {
@@ -99,7 +99,7 @@ describe('Header', () => {
           'Study Group',
         ),
       ).toBeInTheDocument()
-      expect(router.state.location.pathname).toBe('/w/study-group')
+      expect(router.state.location.pathname).toBe('/workspaces/study-group')
       expect(countRequests(fetchMock, `${WORKSPACES_PATH}/study-group`)).toBe(1)
       expect(
         screen.getByRole('menuitemradio', { name: 'Study Group', hidden: true }),
@@ -125,7 +125,7 @@ describe('Header', () => {
     test('creates a workspace in the dialog, opens it and closes the dialog', async () => {
       stubApi()
 
-      const { router } = await renderRoute('/w/ada-lab')
+      const { router } = await renderRoute('/workspaces/ada-lab')
 
       fireEvent.click(
         await screen.findByRole('menuitem', {
@@ -142,7 +142,7 @@ describe('Header', () => {
           'Нова',
         ),
       ).toBeInTheDocument()
-      expect(router.state.location.pathname).toBe('/w/nova')
+      expect(router.state.location.pathname).toBe('/workspaces/nova')
       await waitFor(() => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       })

@@ -9,7 +9,11 @@ export interface SidebarSoonItemProps {
 }
 
 export interface SidebarLinkProps extends SidebarSoonItemProps {
-  to: '/w/$slug' | '/w/$slug/members' | '/w/$slug/settings' | '/w/$slug/log'
+  to:
+    | '/workspaces/$slug'
+    | '/workspaces/$slug/members'
+    | '/workspaces/$slug/settings'
+    | '/workspaces/$slug/log'
   slug: string
   isExact?: boolean
 }

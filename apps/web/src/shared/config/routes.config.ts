@@ -9,10 +9,10 @@ class Routes {
   readonly ADMIN_USERS = '/admin/users'
   readonly ADMIN_AUDIT = '/admin/audit'
 
-  readonly WORKSPACE = '/w/$slug'
-  readonly MEMBERS = '/w/$slug/members'
-  readonly SETTINGS = '/w/$slug/settings'
-  readonly LOG = '/w/$slug/log'
+  readonly WORKSPACE = '/workspaces/$slug'
+  readonly MEMBERS = '/workspaces/$slug/members'
+  readonly SETTINGS = '/workspaces/$slug/settings'
+  readonly LOG = '/workspaces/$slug/log'
 }
 
 export const ROUTES = new Routes()

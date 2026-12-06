@@ -5,7 +5,7 @@ import { renderRoute } from '@app/testing/render-route'
 import { buildAuditEvent, stubAuditApi } from '@features/audit/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
-const PATH = '/w/ada-lab/log'
+const PATH = '/workspaces/ada-lab/log'
 
 const AUDIT_PATH = '/api/v1/workspaces/ada-lab/audit'
 
@@ -114,7 +114,7 @@ describe('WorkspaceLogPage', () => {
   })
 
   test('has no link in the sidebar of a member', async () => {
-    await renderLogPage('member', {}, '/w/ada-lab/members')
+    await renderLogPage('member', {}, '/workspaces/ada-lab/members')
 
     await screen.findByRole('heading', { level: 1, name: 'Учасники' })
 

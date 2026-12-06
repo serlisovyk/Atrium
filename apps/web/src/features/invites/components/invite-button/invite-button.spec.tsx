@@ -14,7 +14,10 @@ const OPEN_BUTTON = 'Запросити'
 
 type FetchMock = ReturnType<typeof stubMembersApi>['fetchMock']
 
-async function renderPage(role: WorkspaceRole, path = '/w/ada-lab/members') {
+async function renderPage(
+  role: WorkspaceRole,
+  path = '/workspaces/ada-lab/members',
+) {
   const api = stubMembersApi({ ...WORKSPACE, role })
 
   const result = await renderRoute(path)
@@ -62,7 +65,7 @@ describe('InviteButton', () => {
   )
 
   test('is shown to the owner on the overview', async () => {
-    await renderPage('owner', '/w/ada-lab')
+    await renderPage('owner', '/workspaces/ada-lab')
 
     expect(screen.getByRole('button', { name: OPEN_BUTTON })).toBeVisible()
   })

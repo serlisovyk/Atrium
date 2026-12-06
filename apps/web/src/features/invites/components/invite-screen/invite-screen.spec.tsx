@@ -48,7 +48,7 @@ describe('InviteScreen', () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
       ).toBeVisible()
-      expect(router.state.location.pathname).toBe('/w/ada-lab')
+      expect(router.state.location.pathname).toBe('/workspaces/ada-lab')
       expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(1)
       expect(router.history.length).toBe(1)
     })
@@ -173,7 +173,7 @@ describe('InviteScreen', () => {
         expect(
           await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
         ).toBeVisible()
-        expect(router.state.location.pathname).toBe('/w/ada-lab')
+        expect(router.state.location.pathname).toBe('/workspaces/ada-lab')
         expect(screen.queryByRole('button', { name: JOIN_NAME })).toBeNull()
         expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(0)
       },
@@ -215,7 +215,7 @@ describe('InviteScreen', () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
       ).toBeVisible()
-      expect(router.state.location.pathname).toBe('/w/ada-lab')
+      expect(router.state.location.pathname).toBe('/workspaces/ada-lab')
       expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(1)
       expect(screen.queryByText('Створіть простір')).not.toBeInTheDocument()
     })

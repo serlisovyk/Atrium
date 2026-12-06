@@ -25,7 +25,7 @@ describe('OverviewPage', () => {
   test('shows the workspace and its members with their avatars and roles', async () => {
     stubMembersApi()
 
-    await renderRoute('/w/ada-lab')
+    await renderRoute('/workspaces/ada-lab')
 
     const workspace = within(screen.getByRole('region', { name: 'Ada Lab' }))
     const members = await findMembersSection()
@@ -45,7 +45,7 @@ describe('OverviewPage', () => {
     async (role) => {
       stubMembersApi({ ...WORKSPACE, role })
 
-      await renderRoute('/w/ada-lab')
+      await renderRoute('/workspaces/ada-lab')
 
       const workspace = within(screen.getByRole('region', { name: 'Ada Lab' }))
       const members = await findMembersSection()
@@ -55,7 +55,7 @@ describe('OverviewPage', () => {
       expect(screen.queryByRole('button', { name: /Змінити роль/ })).toBeNull()
       expect(members.getByRole('link', { name: 'Усі учасники' })).toHaveAttribute(
         'href',
-        '/w/ada-lab/members',
+        '/workspaces/ada-lab/members',
       )
     },
   )
@@ -63,7 +63,7 @@ describe('OverviewPage', () => {
   test('shows a spinner while the members load', async () => {
     stubMembersApi()
 
-    await renderRoute('/w/ada-lab')
+    await renderRoute('/workspaces/ada-lab')
 
     expect(screen.getByRole('status', { name: 'Завантаження' })).toBeVisible()
     expect(await screen.findByRole('img', { name: 'Grace' })).toBeVisible()
@@ -75,7 +75,7 @@ describe('OverviewPage', () => {
 
     setIsListFailing(true)
 
-    await renderRoute('/w/ada-lab')
+    await renderRoute('/workspaces/ada-lab')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Не вдалося завантажити учасників',

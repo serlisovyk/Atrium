@@ -38,7 +38,11 @@ describe('redirectInviteMember', () => {
 
     expect(isRedirect(failure)).toBe(true)
     expect(failure).toMatchObject({
-      options: { to: '/w/$slug', params: { slug: 'ada-lab' }, replace: true },
+      options: {
+        to: '/workspaces/$slug',
+        params: { slug: 'ada-lab' },
+        replace: true,
+      },
     })
     expect(countRequests(fetchMock, PREVIEW_PATH)).toBe(1)
     expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(0)

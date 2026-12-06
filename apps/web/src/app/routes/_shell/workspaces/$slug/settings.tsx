@@ -1,14 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { auditSearchSchema } from '@features/audit'
 import { requireWorkspaceManager } from '@features/workspaces'
-import { WorkspaceLogPage } from '@pages/workspace-log-page'
+import { SettingsPage } from '@pages/settings-page'
 
-export const Route = createFileRoute('/_shell/w/$slug/log')({
-  validateSearch: auditSearchSchema,
+export const Route = createFileRoute('/_shell/workspaces/$slug/settings')({
   loader: async ({ parentMatchPromise }) => {
     const { loaderData } = await parentMatchPromise
 
     requireWorkspaceManager(loaderData?.workspace)
   },
-  component: WorkspaceLogPage,
+  component: SettingsPage,
 })

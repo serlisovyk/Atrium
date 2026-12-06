@@ -42,13 +42,13 @@ describe('Sidebar', () => {
 
       expect(
         within(navigation).getByRole('link', { name: 'Учасники', hidden: true }),
-      ).toHaveAttribute('href', '/w/ada-lab/members')
+      ).toHaveAttribute('href', '/workspaces/ada-lab/members')
       expect(
         within(navigation).getByRole('link', { name: 'Налаштування', hidden: true }),
-      ).toHaveAttribute('href', '/w/ada-lab/settings')
+      ).toHaveAttribute('href', '/workspaces/ada-lab/settings')
       expect(
         within(navigation).getByRole('link', { name: 'Журнал', hidden: true }),
-      ).toHaveAttribute('href', '/w/ada-lab/log')
+      ).toHaveAttribute('href', '/workspaces/ada-lab/log')
       expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
     },
   )
@@ -62,7 +62,7 @@ describe('Sidebar', () => {
 
       expect(
         within(navigation).getByRole('link', { name: 'Учасники', hidden: true }),
-      ).toHaveAttribute('href', '/w/ada-lab/members')
+      ).toHaveAttribute('href', '/workspaces/ada-lab/members')
       expect(within(navigation).queryByText('Налаштування')).toBeNull()
       expect(within(navigation).queryByText('Журнал')).toBeNull()
       expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
@@ -74,7 +74,7 @@ describe('Sidebar', () => {
 
     expect(
       screen.getByRole('link', { name: 'Огляд', hidden: true }),
-    ).toHaveAttribute('href', '/w/ada-lab')
+    ).toHaveAttribute('href', '/workspaces/ada-lab')
   })
 
   test('closes the mobile panel after a link is followed', async () => {

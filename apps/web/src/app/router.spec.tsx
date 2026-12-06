@@ -68,7 +68,7 @@ describe('router', () => {
   test('shows the overview of a workspace inside the shell', async () => {
     stubApi()
 
-    await renderRoute('/w/ada-lab')
+    await renderRoute('/workspaces/ada-lab')
 
     const navigation = screen.getByRole('navigation', { hidden: true })
 
@@ -79,7 +79,7 @@ describe('router', () => {
     ).toHaveAttribute('aria-current', 'page')
     expect(
       within(navigation).getByRole('link', { name: 'Огляд', hidden: true }),
-    ).toHaveAttribute('href', '/w/ada-lab')
+    ).toHaveAttribute('href', '/workspaces/ada-lab')
     expect(screen.getByRole('banner')).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Ada Lab' })).toBeVisible()
     expect(
@@ -87,12 +87,58 @@ describe('router', () => {
     ).toBeVisible()
   })
 
+  test.each([
+    ['/workspaces/ada-lab/members', 'Учасники'],
+    ['/workspaces/ada-lab/settings', 'Налаштування'],
+  ])('opens %s', async (path, heading) => {
+    stubApi()
+
+    const { router } = await renderRoute(path)
+
+    expect(router.state.location.pathname).toBe(path)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: heading }),
+    ).toBeVisible()
+  })
+
+  describe('the old /w addresses', () => {
+    test.each([
+      ['/w', '/workspaces'],
+      ['/w?page=2', '/workspaces?page=2'],
+      ['/w/ada-lab', '/workspaces/ada-lab'],
+      ['/w/ada-lab/members', '/workspaces/ada-lab/members'],
+      ['/w/ada-lab/log?page=2#top', '/workspaces/ada-lab/log?page=2#top'],
+    ])('send %s to %s', async (oldPath, newPath) => {
+      stubApi()
+
+      const { router } = await renderRoute(oldPath)
+
+      expect(router.state.location.href).toBe(newPath)
+      expect(router.history.length).toBe(1)
+    })
+
+    test('send a visitor without a session to the login, then to the new address', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/w/study-group', SIGNED_OUT)
+
+      expect(router.state.location.search).toEqual({ redirect: '/w/study-group' })
+
+      submitLogin()
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/workspaces/study-group')
+    })
+  })
+
   test('opens the last opened workspace from the root', async () => {
     stubApi({ lastWorkspaceSlug: 'study-group' })
 
     const { router } = await renderRoute('/')
 
-    expect(router.state.location.pathname).toBe('/w/study-group')
+    expect(router.state.location.pathname).toBe('/workspaces/study-group')
     expect(screen.getByRole('heading', { level: 1, name: 'Огляд' })).toBeVisible()
   })
 
@@ -101,7 +147,7 @@ describe('router', () => {
 
     const { router } = await renderRoute('/')
 
-    expect(router.state.location.pathname).toBe('/w/ada-lab')
+    expect(router.state.location.pathname).toBe('/workspaces/ada-lab')
     expect(screen.getByRole('heading', { level: 1, name: 'Огляд' })).toBeVisible()
   })
 
@@ -116,12 +162,12 @@ describe('router', () => {
   test('asks the API for the workspace it opens', async () => {
     const fetchMock = stubApi()
 
-    await renderRoute('/w/study-group')
+    await renderRoute('/workspaces/study-group')
 
     expect(countRequests(fetchMock, '/api/v1/workspaces/study-group')).toBe(1)
   })
 
-  test.each(['/w/someone-elses', '/w/Not_A_Slug'])(
+  test.each(['/workspaces/someone-elses', '/workspaces/Not_A_Slug'])(
     'shows the not-found page without the sidebar for %s',
     async (path) => {
       stubApi()
@@ -147,7 +193,7 @@ describe('router', () => {
   test('shows the not-found page with the sidebar inside a workspace', async () => {
     stubApi()
 
-    await renderRoute('/w/ada-lab/nope')
+    await renderRoute('/workspaces/ada-lab/nope')
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Сторінку не знайдено' }),
@@ -158,14 +204,14 @@ describe('router', () => {
   test('opens the workspace that the link of the sidebar names', async () => {
     stubApi()
 
-    const { router } = await renderRoute('/w/study-group/nope')
+    const { router } = await renderRoute('/workspaces/study-group/nope')
 
     fireEvent.click(screen.getByRole('link', { name: 'Огляд', hidden: true }))
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
     ).toBeVisible()
-    expect(router.state.location.pathname).toBe('/w/study-group')
+    expect(router.state.location.pathname).toBe('/workspaces/study-group')
   })
 
   test('shows the not-found page with a link home inside the shell', async () => {
@@ -215,7 +261,7 @@ describe('router', () => {
       await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
     ).toBeVisible()
     expect(screen.getByRole('banner')).toBeVisible()
-    expect(router.state.location.pathname).toBe('/w/study-group')
+    expect(router.state.location.pathname).toBe('/workspaces/study-group')
   })
 
   test('opens a workspace after a registration', async () => {
@@ -332,17 +378,19 @@ describe('router', () => {
     test('sends the visitor of a workspace to the login, then back to it', async () => {
       stubApi()
 
-      const { router } = await renderRoute('/w/study-group', SIGNED_OUT)
+      const { router } = await renderRoute('/workspaces/study-group', SIGNED_OUT)
 
       expect(router.state.location.pathname).toBe('/login')
-      expect(router.state.location.search).toEqual({ redirect: '/w/study-group' })
+      expect(router.state.location.search).toEqual({
+        redirect: '/workspaces/study-group',
+      })
 
       submitLogin()
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
       ).toBeVisible()
-      expect(router.state.location.pathname).toBe('/w/study-group')
+      expect(router.state.location.pathname).toBe('/workspaces/study-group')
     })
 
     test('keeps the path, the query and the hash of the address', async () => {
@@ -390,7 +438,7 @@ describe('router', () => {
 
         const { router } = await renderRoute(path)
 
-        expect(router.state.location.pathname).toBe('/w/study-group')
+        expect(router.state.location.pathname).toBe('/workspaces/study-group')
         expect(
           screen.getByRole('heading', { level: 1, name: 'Огляд' }),
         ).toBeVisible()
@@ -434,7 +482,7 @@ describe('router', () => {
         expect(
           await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
         ).toBeVisible()
-        expect(router.state.location.pathname).toBe('/w/study-group')
+        expect(router.state.location.pathname).toBe('/workspaces/study-group')
       },
     )
 
@@ -487,7 +535,7 @@ describe('router', () => {
         expect(
           await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
         ).toBeVisible()
-        expect(router.state.location.pathname).toBe('/w/study-group')
+        expect(router.state.location.pathname).toBe('/workspaces/study-group')
       },
     )
 

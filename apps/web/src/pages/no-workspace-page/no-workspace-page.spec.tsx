@@ -76,7 +76,7 @@ describe('NoWorkspacePage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
     ).toBeVisible()
-    expect(router.state.location.pathname).toBe('/w/mii-prostir')
+    expect(router.state.location.pathname).toBe('/workspaces/mii-prostir')
     expect(screen.getByRole('navigation', { hidden: true })).toBeInTheDocument()
   })
 

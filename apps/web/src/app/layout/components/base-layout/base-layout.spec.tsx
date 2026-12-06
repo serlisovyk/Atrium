@@ -6,7 +6,7 @@ import { stubWorkspacesApi } from '@features/workspaces/testing'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 
-const WORKSPACE_PATH = '/w/ada-lab'
+const WORKSPACE_PATH = '/workspaces/ada-lab'
 
 beforeEach(() => {
   stubWorkspacesApi()

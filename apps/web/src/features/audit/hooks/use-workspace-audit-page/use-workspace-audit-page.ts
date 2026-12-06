@@ -1,6 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
 
-const logRoute = getRouteApi('/_shell/w/$slug/log')
+const logRoute = getRouteApi('/_shell/workspaces/$slug/log')
 
 export function useWorkspaceAuditPage() {
   const navigate = logRoute.useNavigate()

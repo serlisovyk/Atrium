@@ -16,7 +16,7 @@ const REMOVE_BUTTON = /Видалити:/
 async function renderMembersPage(role: WorkspaceRole) {
   const api = stubMembersApi({ ...WORKSPACE, role })
 
-  const result = await renderRoute('/w/ada-lab/members')
+  const result = await renderRoute('/workspaces/ada-lab/members')
 
   await screen.findByRole('img', { name: 'Grace' })
 
@@ -254,6 +254,6 @@ describe('MembersPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Не вдалося виконати дію',
     )
-    expect(router.state.location.pathname).toBe('/w/ada-lab/members')
+    expect(router.state.location.pathname).toBe('/workspaces/ada-lab/members')
   })
 })
