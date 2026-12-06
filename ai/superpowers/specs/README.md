@@ -76,3 +76,5 @@ of the feature you change.
   last page on the three paged screens.
 - [Workspace address](2026-12-06-workspaces-path.md): MY-470, `/workspaces/<slug>` replaces `/w/<slug>`, which
   redirects.
+- [Stale workspace](2026-12-06-stale-workspace.md): MY-471, the workspace refreshes on focus, a lost workspace
+  leads to `/` with a toast, a lowered role leaves the settings.

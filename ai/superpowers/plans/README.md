@@ -123,3 +123,5 @@ only the plan of the feature you change.
   `/workspaces/<slug>`, the old `/w/<slug>` paths redirect.
 - [Orange palette](2026-12-06-orange-palette.md): MY-467, black, white and orange tokens in `packages/ui`, a
   focus ring token and the style of text links.
+- [Stale workspace](2026-12-06-stale-workspace.md): MY-471, the open workspace follows the server on focus, a lost
+  workspace leads to `/` with a toast, a lowered role leaves the settings.
