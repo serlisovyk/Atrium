@@ -85,3 +85,5 @@ only the plan of the feature you change.
   transfer, deleting.
 - [API race tests](2026-12-06-api-race-tests.md): MY-448, tests for rows that changed between a check and a write and for
   unknown database errors.
+- [UI ConfirmDialog](2026-12-06-ui-confirm-dialog.md): MY-453, `ConfirmDialog` in `packages/ui` replaces
+  `MemberConfirmDialog`, a shared "Cancel" i18n key.
