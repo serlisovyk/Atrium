@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type MouseEvent, type ToggleEvent } from 'react'
 import { MENU_ITEM_SELECTOR, OPEN_STATE } from '../../constants'
 import { useMenuKeyboard } from '../use-menu-keyboard'
-import { usePopoverPlacement } from '../use-popover-placement'
+import { usePopoverPlacement } from '@ui/hooks'
 
 export function useMenu() {
   const menuId = useId()

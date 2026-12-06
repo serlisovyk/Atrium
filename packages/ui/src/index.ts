@@ -17,5 +17,6 @@ export {
   Spinner,
   TextField,
   Toast,
+  Tooltip,
 } from './components'
 export { ICON_STROKE_WIDTH } from './constants'

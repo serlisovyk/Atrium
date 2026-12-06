@@ -1,0 +1,84 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+import { Tooltip } from './tooltip'
+
+const OPEN_ATTRIBUTE = 'data-popover-open'
+
+function renderTooltip(props: { hint?: string } = {}) {
+  render(
+    <Tooltip label="Overview" {...props}>
+      <a href="/">Go</a>
+    </Tooltip>,
+  )
+
+  return {
+    trigger: screen.getByRole('link', { name: 'Go' }),
+    tooltip: screen.getByRole('tooltip', { hidden: true }),
+  }
+}
+
+describe('Tooltip', () => {
+  test('is hidden until the trigger is hovered or focused', () => {
+    const { tooltip } = renderTooltip()
+
+    expect(tooltip).toHaveTextContent('Overview')
+    expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
+  test('shows on hover and hides when the pointer leaves', () => {
+    const { trigger, tooltip } = renderTooltip()
+
+    fireEvent.mouseEnter(trigger)
+
+    expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
+
+    fireEvent.mouseLeave(trigger)
+
+    expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
+  test('shows on keyboard focus and hides on blur', () => {
+    const { trigger, tooltip } = renderTooltip()
+
+    fireEvent.focus(trigger)
+
+    expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
+
+    fireEvent.blur(trigger)
+
+    expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
+  test('hides on Escape while the trigger keeps the focus', () => {
+    const { trigger, tooltip } = renderTooltip()
+
+    fireEvent.focus(trigger)
+    fireEvent.keyDown(trigger, { key: 'Escape' })
+
+    expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
+  test('renders no tooltip when disabled', () => {
+    render(
+      <Tooltip label="Overview" isDisabled>
+        <a href="/">Go</a>
+      </Tooltip>,
+    )
+
+    fireEvent.focus(screen.getByRole('link', { name: 'Go' }))
+
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull()
+  })
+
+  test('shows the hint after the label when there is one', () => {
+    const { tooltip } = renderTooltip({ hint: 'Ctrl+B' })
+
+    expect(tooltip).toHaveTextContent('OverviewCtrl+B')
+  })
+
+  test('has no hint text when there is none', () => {
+    const { tooltip } = renderTooltip()
+
+    expect(tooltip.children).toHaveLength(0)
+  })
+})

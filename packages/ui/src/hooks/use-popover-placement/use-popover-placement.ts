@@ -1,7 +1,8 @@
+import type { ComputePositionConfig } from '@floating-ui/dom'
 import { useEffect, useRef } from 'react'
 import { placePopover } from '@ui/utils/place-popover'
 
-export function usePopoverPlacement() {
+export function usePopoverPlacement(options?: Partial<ComputePositionConfig>) {
   const stopRef = useRef<() => void>(undefined)
 
   const stop = () => {
@@ -11,7 +12,7 @@ export function usePopoverPlacement() {
 
   const start = (anchor: HTMLElement, popover: HTMLElement) => {
     stop()
-    stopRef.current = placePopover(anchor, popover)
+    stopRef.current = placePopover(anchor, popover, options)
   }
 
   useEffect(() => stop, [])
