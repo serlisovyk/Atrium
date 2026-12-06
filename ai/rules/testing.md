@@ -112,6 +112,9 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - A test never depends on `.env`: it passes the values it needs.
 - An integration test runs against the database it was pointed at through `DATABASE_URL`, never the
   author's dev data by accident; data for a test is created by the test, not by a shared dump.
+- An integration test reads and counts only its own data (`where` its user, workspace or id; never a bare
+  `count()` or a `total` over a shared table), and each integration spec has its own `EMAIL_DOMAIN`:
+  files run in parallel and a cleanup by domain deletes the accounts of every file that shares it.
 - Keep a mock small and explicit.
 - A test is changed only when the behavior it describes changed on purpose; none is deleted or
   skipped to make a change pass.
