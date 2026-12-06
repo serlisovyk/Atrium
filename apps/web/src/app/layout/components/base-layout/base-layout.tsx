@@ -1,6 +1,7 @@
 import { Outlet } from '@tanstack/react-router'
 import { Header } from '../header'
 import { Sidebar } from '../sidebar'
+import { ToastHost } from '../toast-host'
 import { useOpenWorkspace, useSidebar } from '../../hooks'
 import styles from './base-layout.module.css'
 
@@ -37,6 +38,7 @@ export function BaseLayout() {
       <main className={styles.main}>
         <Outlet />
       </main>
+      <ToastHost />
     </div>
   )
 }

@@ -101,7 +101,7 @@ describe('useCreateWorkspaceMutation', () => {
 describe('useUpdateWorkspaceMutation', () => {
   const request = { name: 'Ada Labs', slug: 'ada-labs' }
 
-  test('returns the saved workspace, drops the opened one and refreshes the list', async () => {
+  test('returns the saved workspace and refreshes the list, keeping the opened one', async () => {
     stubFetchHandler(() =>
       Response.json({ workspace: { ...WORKSPACE, ...request } }),
     )
@@ -115,8 +115,8 @@ describe('useUpdateWorkspaceMutation', () => {
     const response = await act(() => result.current.updateWorkspace(request))
 
     expect(response.workspace.slug).toBe('ada-labs')
-    expect(queryClient.getQueryData(API_QUERY_KEYS.workspace(SLUG))).toBeUndefined()
-    expect(queryClient.getQueryData(API_QUERY_KEYS.members(SLUG))).toBeUndefined()
+    expect(queryClient.getQueryData(API_QUERY_KEYS.workspace(SLUG))).toBeDefined()
+    expect(queryClient.getQueryData(API_QUERY_KEYS.members(SLUG))).toBeDefined()
     expect(isInvalidated(queryClient, API_QUERY_KEYS.WORKSPACES)).toBe(true)
   })
 
@@ -141,7 +141,7 @@ describe('useUpdateWorkspaceMutation', () => {
 describe('useDeleteWorkspaceMutation', () => {
   const request = { name: WORKSPACE.name }
 
-  test('drops the opened workspace and refreshes the list', async () => {
+  test('refreshes the list and keeps the opened workspace', async () => {
     stubFetchHandler(() => new Response(null, { status: 204 }))
 
     const { result, queryClient } = renderHookWithQuery(() =>
@@ -152,8 +152,8 @@ describe('useDeleteWorkspaceMutation', () => {
 
     await act(() => result.current.deleteWorkspace(request))
 
-    expect(queryClient.getQueryData(API_QUERY_KEYS.workspace(SLUG))).toBeUndefined()
-    expect(queryClient.getQueryData(API_QUERY_KEYS.members(SLUG))).toBeUndefined()
+    expect(queryClient.getQueryData(API_QUERY_KEYS.workspace(SLUG))).toBeDefined()
+    expect(queryClient.getQueryData(API_QUERY_KEYS.members(SLUG))).toBeDefined()
     expect(isInvalidated(queryClient, API_QUERY_KEYS.WORKSPACES)).toBe(true)
   })
 

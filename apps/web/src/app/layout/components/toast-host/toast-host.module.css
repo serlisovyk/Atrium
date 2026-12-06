@@ -1,0 +1,8 @@
+.host {
+  position: fixed;
+  inset: auto var(--space-3) var(--space-3) auto;
+  z-index: var(--z-popover);
+  display: flex;
+  justify-content: flex-end;
+  max-width: calc(100% - 2 * var(--space-3));
+}

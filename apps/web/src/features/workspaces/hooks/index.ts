@@ -1,5 +1,6 @@
 export { useCreateWorkspace } from './use-create-workspace'
 export { useDeleteWorkspace } from './use-delete-workspace'
+export { useLeaveLostWorkspace } from './use-leave-lost-workspace'
 export { useUpdateWorkspace } from './use-update-workspace'
 export { useWorkspace } from './use-workspace'
 export { useWorkspaceSwitcher } from './use-workspace-switcher'

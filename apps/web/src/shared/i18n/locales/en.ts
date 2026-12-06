@@ -275,6 +275,7 @@ export const en = {
     },
   },
   workspaces: {
+    lost: 'You are no longer in this workspace',
     switcher: {
       label: 'Workspaces',
       create: 'Create workspace',

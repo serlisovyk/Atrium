@@ -272,6 +272,7 @@ export const uk = {
     },
   },
   workspaces: {
+    lost: 'Вас більше немає в цьому просторі',
     switcher: {
       label: 'Простори',
       create: 'Створити простір',

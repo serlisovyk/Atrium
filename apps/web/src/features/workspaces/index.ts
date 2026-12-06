@@ -3,6 +3,7 @@ export {
   CreateWorkspaceForm,
   DeleteWorkspaceSection,
   WorkspaceDetailsSection,
+  WorkspaceLayer,
   WorkspaceSummary,
   WorkspaceSwitcher,
 } from './components'

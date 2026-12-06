@@ -63,10 +63,7 @@ export function useUpdateWorkspaceMutation(slug: string) {
     mutationFn: (request: UpdateWorkspaceRequest) => {
       return workspacesService.update(slug, request)
     },
-    meta: {
-      removes: [API_QUERY_KEYS.workspace(slug)],
-      invalidates: [API_QUERY_KEYS.WORKSPACES],
-    },
+    meta: { invalidates: [API_QUERY_KEYS.WORKSPACES] },
   })
 
   return { updateWorkspace, isPending }
@@ -77,10 +74,7 @@ export function useDeleteWorkspaceMutation(slug: string) {
     mutationFn: (request: DeleteWorkspaceRequest) => {
       return workspacesService.remove(slug, request)
     },
-    meta: {
-      removes: [API_QUERY_KEYS.workspace(slug)],
-      invalidates: [API_QUERY_KEYS.WORKSPACES],
-    },
+    meta: { invalidates: [API_QUERY_KEYS.WORKSPACES] },
   })
 
   return { deleteWorkspace, isPending }

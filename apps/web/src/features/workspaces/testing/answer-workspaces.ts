@@ -18,10 +18,15 @@ export function answerWorkspaces(
     return Response.json({ workspaces, lastWorkspaceSlug })
   }
 
-  const slug = decodeURIComponent(pathname.slice(WORKSPACES_PATH.length + 1))
+  const [encodedSlug = '', child] = pathname
+    .slice(WORKSPACES_PATH.length + 1)
+    .split('/')
+  const slug = decodeURIComponent(encodedSlug)
   const workspace = workspaces.find((candidate) => candidate.slug === slug)
 
   if (!workspace) return errorResponse(404, 'NOT_FOUND')
+
+  if (child) return Response.json({ members: [], invites: [] })
 
   return Response.json({ workspace })
 }
