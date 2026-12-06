@@ -117,3 +117,5 @@ only the plan of the feature you change.
   owner invites, a second browser context joins by the link.
 - [Audit log pages](2026-12-06-web-audit-logs.md): MY-437, the workspace log and the account log in the
   web app.
+- [Page past the end](2026-12-06-web-page-past-end.md): MY-466, one shared redirect to the last page for the
+  workspace log, the account log and the user list.

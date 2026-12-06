@@ -72,3 +72,5 @@ of the feature you change.
   `/admin/users`.
 - [Audit log pages](2026-12-06-web-audit-logs.md): MY-437, the workspace log and the account log in the
   web app.
+- [Page past the end](2026-12-06-web-page-past-end.md): MY-466, a page number past the last page goes to the
+  last page on the three paged screens.
