@@ -90,7 +90,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css`                |
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`              |
 | `src/app/layout/`                 | `components/` (`BaseLayout`, `Header`, `Sidebar`, ...), `hooks/`   |
-| `src/pages/`                      | the pages the routes render                                        |
+| `src/pages/`                      | the pages the routes render, `types/` their props                  |
 | `src/features/<name>/`            | a feature: an index, role folders (`components/`, `queries/`)      |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, its hook, utils |
 | `src/shared/api/`                 | `API` (axios), `BaseService`, `401` refresh, `parseApiError`       |
@@ -102,7 +102,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`       |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios        |
 
-- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`, `settings`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`; `route-tree.gen.ts` is committed.
+- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`, `settings`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `route-tree.gen.ts` is committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 
 ## Endpoints

@@ -18,7 +18,7 @@ skeletons and CI; the modules are planned.
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them and makes password reset links
-- Login and registration screens that show server and validation errors at their fields, in both languages
+- Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links; _planned:_ accepting them
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
@@ -75,12 +75,13 @@ apps/
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
-      pages/            Overview, members, settings, create-workspace, not-found, login, registration and account pages
+      pages/            Overview, members, settings, create-workspace, not-found, login, registration, password reset, invalid-link and account pages
       features/
         account/        Profile form and the account service
         auth/           Session: service, queries, provider
         invites/        Invite dialog with a copyable link, the list of active invites and revoke
         members/        Member list, role menu, removal and leaving, with their confirmation
+        password-reset/ Reset by link: the check, the form, the states of the screen
         preferences/    Theme and language: store, menus, saved on the account
         workspaces/     Workspaces: service, create and settings forms, header switcher
       shared/
