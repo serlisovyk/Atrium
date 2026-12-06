@@ -8,6 +8,7 @@ export {
   ConfirmDialog,
   Dialog,
   EmptyState,
+  LoadError,
   Menu,
   MenuItem,
   MenuItemRadio,
