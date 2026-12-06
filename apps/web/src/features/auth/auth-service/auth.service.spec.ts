@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
+import { AUTH_RESPONSE } from '../testing'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { authService } from './auth.service'

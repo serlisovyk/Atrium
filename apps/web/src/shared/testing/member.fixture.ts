@@ -1,5 +1,5 @@
 import type { Member } from '@atrium/shared'
-import { AUTH_RESPONSE } from './auth-response.fixture'
+import { AUTH_RESPONSE } from '@features/auth/testing'
 
 export const OWNER_MEMBER: Member = {
   userId: AUTH_RESPONSE.user.id,

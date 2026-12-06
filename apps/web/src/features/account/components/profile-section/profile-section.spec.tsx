@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
+import { AUTH_RESPONSE } from '@features/auth/testing'
 import { countRequests } from '@shared/testing/count-requests'
 import { renderWithProviders } from '@shared/testing/render-with-providers'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'

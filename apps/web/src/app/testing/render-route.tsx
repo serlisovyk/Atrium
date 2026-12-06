@@ -3,7 +3,7 @@ import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { createAppRouter } from '@app/router'
 import { AuthProvider, openSession } from '@features/auth'
-import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
+import { AUTH_RESPONSE } from '@features/auth/testing'
 import type { RenderRouteOptions } from '../types'
 
 export async function renderRoute(

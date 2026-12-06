@@ -1,7 +1,7 @@
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { API_QUERY_KEYS } from '@shared/config'
-import { AUTH_RESPONSE } from '@shared/testing/auth-response.fixture'
+import { AUTH_RESPONSE } from '@features/auth/testing'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import {
