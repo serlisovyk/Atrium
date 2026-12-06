@@ -16,4 +16,12 @@ describe('LoginPage', () => {
       '/register',
     )
   })
+
+  test('shows the message of a finished reset above the form', async () => {
+    await renderWithRouter(<LoginPage />, '/?reset=true')
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Пароль змінено. Увійдіть з новим паролем.',
+    )
+  })
 })

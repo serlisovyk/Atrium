@@ -65,6 +65,7 @@ export const en = {
       submit: 'Log in',
       noAccount: 'No account yet?',
       toRegister: 'Register',
+      resetDone: 'The password is changed. Log in with the new one.',
     },
     register: {
       title: 'Create an account',

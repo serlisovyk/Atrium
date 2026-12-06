@@ -62,6 +62,7 @@ export const uk = {
       submit: 'Увійти',
       noAccount: 'Ще немає акаунта?',
       toRegister: 'Зареєструватися',
+      resetDone: 'Пароль змінено. Увійдіть з новим паролем.',
     },
     register: {
       title: 'Реєстрація',

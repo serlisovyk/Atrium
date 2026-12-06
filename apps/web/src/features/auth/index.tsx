@@ -2,6 +2,7 @@ export {
   AuthCard,
   AuthProvider,
   LoginForm,
+  LoginNotice,
   RegisterForm,
   SessionsSection,
   UserMenu,

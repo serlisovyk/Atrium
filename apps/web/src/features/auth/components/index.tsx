@@ -1,6 +1,7 @@
 export { AuthCard } from './auth-card'
 export { AuthProvider } from './auth-provider'
 export { LoginForm } from './login-form'
+export { LoginNotice } from './login-notice'
 export { RegisterForm } from './register-form'
 export { SessionsSection } from './sessions-section'
 export { UserMenu } from './user-menu'

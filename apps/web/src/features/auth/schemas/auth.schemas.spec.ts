@@ -15,4 +15,13 @@ describe('loginSearchSchema', () => {
   test('drops a redirect that is not a string', () => {
     expect(loginSearchSchema.parse({ redirect: 5 })).toEqual({})
   })
+
+  test('keeps the reset mark', () => {
+    expect(loginSearchSchema.parse({ reset: true })).toEqual({ reset: true })
+  })
+
+  test('drops a reset mark that is not true', () => {
+    expect(loginSearchSchema.parse({ reset: 'yes' })).toEqual({})
+    expect(loginSearchSchema.parse({ reset: false })).toEqual({})
+  })
 })
