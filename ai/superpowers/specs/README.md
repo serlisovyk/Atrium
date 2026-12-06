@@ -68,3 +68,5 @@ of the feature you change.
   the workspace slug, so the page sends them in for any link.
 - [Audit log: workspace events](2026-12-06-workspace-audit-log.md): the eleven workspace events, their
   details and `GET /api/v1/workspaces/:slug/audit` for owner and admin.
+- [Admin users page](2026-12-06-web-admin-users.md): MY-433, the access, the list and the actions of
+  `/admin/users`.

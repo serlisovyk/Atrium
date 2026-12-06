@@ -107,3 +107,5 @@ only the plan of the feature you change.
   validated by a zod schema with a maximum length.
 - [Audit log append-only](2026-12-06-audit-append-only.md): MY-460, a PostgreSQL trigger rejects `UPDATE` and
   `DELETE` of `audit_events`; the integration cleanup stops deleting events.
+- [Admin users page](2026-12-06-web-admin-users.md): MY-433, `/admin/users` for the server admin and the
+  `isServerAdmin` flag on `me`.
