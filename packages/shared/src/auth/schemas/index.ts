@@ -1,5 +1,7 @@
-export { authResponseSchema } from './auth-response-schema'
-export { changePasswordRequestSchema } from './change-password-schema'
-export { loginRequestSchema } from './login-schema'
-export { meResponseSchema } from './me-schema'
-export { registerRequestSchema } from './register-schema'
+export {
+  authResponseSchema,
+  loginRequestSchema,
+  meResponseSchema,
+  registerRequestSchema,
+} from './auth.schemas'
+export { changePasswordRequestSchema, passwordSchema } from './password.schemas'

@@ -1,1 +1,1 @@
-export { slugSchema } from './slug-schema'
+export { slugSchema } from './slug.schemas'

@@ -1,8 +1,10 @@
-export { acceptInviteResponseSchema } from './accept-invite-response-schema'
-export { createInviteRequestSchema } from './create-invite-request-schema'
-export { createInviteResponseSchema } from './create-invite-response-schema'
-export { inviteParamsSchema } from './invite-params-schema'
-export { invitePreviewResponseSchema } from './invite-preview-response-schema'
-export { inviteSchema } from './invite-schema'
-export { inviteTokenParamsSchema } from './invite-token-params-schema'
-export { invitesResponseSchema } from './invites-response-schema'
+export {
+  acceptInviteResponseSchema,
+  createInviteRequestSchema,
+  createInviteResponseSchema,
+  inviteParamsSchema,
+  invitePreviewResponseSchema,
+  inviteSchema,
+  inviteTokenParamsSchema,
+  invitesResponseSchema,
+} from './invite.schemas'

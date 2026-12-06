@@ -1,6 +1,8 @@
-export { adminUserParamsSchema } from './admin-user-params-schema'
-export { adminUserResponseSchema } from './admin-user-response-schema'
-export { adminUserSchema } from './admin-user-schema'
-export { adminUsersQuerySchema } from './admin-users-query-schema'
-export { adminUsersResponseSchema } from './admin-users-response-schema'
-export { banUserRequestSchema } from './ban-user-request-schema'
+export {
+  adminUserParamsSchema,
+  adminUserResponseSchema,
+  adminUserSchema,
+  adminUsersQuerySchema,
+  adminUsersResponseSchema,
+  banUserRequestSchema,
+} from './admin-user.schemas'

@@ -1,1 +1,1 @@
-export { healthResponseSchema } from './health-schema'
+export { healthResponseSchema } from './health.schemas'

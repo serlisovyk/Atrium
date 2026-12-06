@@ -1,11 +1,15 @@
-export type { CreateWorkspaceRequest } from './create-workspace.types'
-export type { DeleteWorkspaceRequest } from './delete-workspace.types'
-export type { Member } from './member.types'
-export type { MemberRole } from './member-role.types'
-export type { MembersResponse } from './members-response.types'
-export type { TransferWorkspaceRequest } from './transfer-workspace.types'
-export type { UpdateMemberRequest } from './update-member.types'
-export type { UpdateWorkspaceRequest } from './update-workspace.types'
-export type { Workspace } from './workspace.types'
-export type { WorkspaceRole } from './workspace-role.types'
-export type { WorkspacesResponse } from './workspaces-response.types'
+export type {
+  Member,
+  MemberRole,
+  MembersResponse,
+  UpdateMemberRequest,
+} from './member.types'
+export type {
+  CreateWorkspaceRequest,
+  DeleteWorkspaceRequest,
+  TransferWorkspaceRequest,
+  UpdateWorkspaceRequest,
+  Workspace,
+  WorkspaceRole,
+  WorkspacesResponse,
+} from './workspace.types'

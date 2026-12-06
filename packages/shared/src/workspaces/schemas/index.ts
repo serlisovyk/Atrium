@@ -1,15 +1,19 @@
-export { createWorkspaceRequestSchema } from './create-workspace-schema'
-export { deleteWorkspaceRequestSchema } from './delete-workspace-schema'
-export { memberParamsSchema } from './member-params-schema'
-export { memberResponseSchema } from './member-response-schema'
-export { memberRoleSchema } from './member-role-schema'
-export { memberSchema } from './member-schema'
-export { membersResponseSchema } from './members-response-schema'
-export { transferWorkspaceRequestSchema } from './transfer-workspace-schema'
-export { updateMemberRequestSchema } from './update-member-schema'
-export { updateWorkspaceRequestSchema } from './update-workspace-schema'
-export { workspaceParamsSchema } from './workspace-params-schema'
-export { workspaceResponseSchema } from './workspace-response-schema'
-export { workspaceRoleSchema } from './workspace-role-schema'
-export { workspaceSchema } from './workspace-schema'
-export { workspacesResponseSchema } from './workspaces-response-schema'
+export {
+  memberParamsSchema,
+  memberResponseSchema,
+  memberRoleSchema,
+  memberSchema,
+  membersResponseSchema,
+  updateMemberRequestSchema,
+} from './member.schemas'
+export {
+  createWorkspaceRequestSchema,
+  deleteWorkspaceRequestSchema,
+  transferWorkspaceRequestSchema,
+  updateWorkspaceRequestSchema,
+  workspaceParamsSchema,
+  workspaceResponseSchema,
+  workspaceRoleSchema,
+  workspaceSchema,
+  workspacesResponseSchema,
+} from './workspace.schemas'

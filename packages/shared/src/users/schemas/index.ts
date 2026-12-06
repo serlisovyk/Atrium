@@ -1,5 +1,7 @@
-export { emailSchema } from './email-schema'
-export { languageSchema } from './language-schema'
-export { nameSchema } from './name-schema'
-export { themeSchema } from './theme-schema'
-export { userSchema } from './user-schema'
+export {
+  emailSchema,
+  languageSchema,
+  nameSchema,
+  themeSchema,
+  userSchema,
+} from './user.schemas'
