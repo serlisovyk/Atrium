@@ -112,6 +112,12 @@ describe('toErrorDetails', () => {
     expect(toErrorDetails(new ZodValidationException(result.error))).toBeUndefined()
   })
 
+  test('has no details for a validation failure whose cause is not a zod error', () => {
+    expect(
+      toErrorDetails(new ZodValidationException(new Error('not from zod'))),
+    ).toBeUndefined()
+  })
+
   test('passes on the details an exception carries', () => {
     const details = { email: 'EMAIL_TAKEN' }
     const exception = new ConflictException({ message: 'Email is taken', details })
