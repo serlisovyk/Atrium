@@ -111,3 +111,5 @@ only the plan of the feature you change.
   `isServerAdmin` flag on `me`.
 - [Integration test isolation](2026-12-06-integration-test-isolation.md): MY-464, one email domain per
   integration file, tests read and count only their own rows.
+- [Split the map](2026-12-06-split-ai-map.md): MY-462, `ai/map.md` as an index and a map per area in
+  `ai/map/`, endpoints left to OpenAPI.
