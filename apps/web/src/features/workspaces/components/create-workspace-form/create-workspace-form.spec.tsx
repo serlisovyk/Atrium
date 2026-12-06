@@ -5,7 +5,7 @@ import { errorResponse } from '@shared/testing/error-response'
 import { fillField } from '@shared/testing/fill-field'
 import { renderWithRouter } from '@shared/testing/render-with-router'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { WORKSPACE } from '@shared/testing/workspace.fixture'
+import { WORKSPACE } from '../../testing'
 import { CreateWorkspaceForm } from './create-workspace-form'
 
 const WORKSPACES_PATH = '/api/v1/workspaces'

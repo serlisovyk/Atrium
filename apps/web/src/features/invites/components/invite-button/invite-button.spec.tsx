@@ -5,7 +5,7 @@ import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
 import { INVITE_TOKEN } from '@shared/testing/invite.fixture'
 import { stubMembersApi } from '@shared/testing/stub-members-api'
-import { WORKSPACE } from '@shared/testing/workspace.fixture'
+import { WORKSPACE } from '@features/workspaces/testing'
 
 const INVITES_PATH = '/api/v1/workspaces/ada-lab/invites'
 

@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { renderWithRouter } from '@shared/testing/render-with-router'
-import { stubWorkspacesApi } from '@shared/testing/stub-workspaces-api'
+import { stubWorkspacesApi } from '../../testing'
 import { WorkspaceSwitcher } from './workspace-switcher'
 
 const TRIGGER_NAME = 'Простори'

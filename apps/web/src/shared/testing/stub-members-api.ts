@@ -5,11 +5,10 @@ import {
   type Workspace,
 } from '@atrium/shared'
 import { answerInvites, matchInvitesPath } from './answer-invites'
-import { answerWorkspaces } from './answer-workspaces'
+import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
 import { errorResponse } from './error-response'
 import { MEMBERS } from '@features/members/testing'
 import { stubFetchHandler } from './stub-fetch-handler'
-import { WORKSPACE } from './workspace.fixture'
 
 const MEMBERS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/members(?:\/([^/]+))?$/
 

@@ -6,9 +6,9 @@ import {
   type Member,
   type Workspace,
 } from '@atrium/shared'
-import { errorResponse } from './error-response'
+import { errorResponse } from '@shared/testing/error-response'
 import { MEMBERS } from '@features/members/testing'
-import { stubFetchHandler } from './stub-fetch-handler'
+import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { SECOND_WORKSPACE, WORKSPACE } from './workspace.fixture'
 
 const WORKSPACE_PATH_PATTERN =

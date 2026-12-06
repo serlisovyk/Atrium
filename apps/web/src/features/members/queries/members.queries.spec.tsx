@@ -5,7 +5,7 @@ import { API_QUERY_KEYS } from '@shared/config'
 import { ADMIN_MEMBER, MEMBERS, REGULAR_MEMBER } from '../testing'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { WORKSPACE } from '@shared/testing/workspace.fixture'
+import { WORKSPACE } from '@features/workspaces/testing'
 import {
   useLeaveWorkspaceMutation,
   useMemberActions,

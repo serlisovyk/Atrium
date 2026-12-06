@@ -1,6 +1,6 @@
 import type { Workspace } from '@atrium/shared'
 import { answerWorkspaces } from './answer-workspaces'
-import { stubFetchHandler } from './stub-fetch-handler'
+import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { SECOND_WORKSPACE, WORKSPACE } from './workspace.fixture'
 
 export function stubWorkspacesApi(

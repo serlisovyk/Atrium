@@ -5,7 +5,7 @@ import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
 import { REGULAR_MEMBER } from '@features/members/testing'
 import { stubMembersApi } from '@shared/testing/stub-members-api'
-import { WORKSPACE } from '@shared/testing/workspace.fixture'
+import { WORKSPACE } from '@features/workspaces/testing'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'
 

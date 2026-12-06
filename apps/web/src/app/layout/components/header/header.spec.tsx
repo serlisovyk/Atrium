@@ -2,13 +2,16 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import type { Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
-import { answerWorkspaces } from '@shared/testing/answer-workspaces'
+import {
+  SECOND_WORKSPACE,
+  WORKSPACE,
+  answerWorkspaces,
+} from '@features/workspaces/testing'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 import { countRequests } from '@shared/testing/count-requests'
 import { fillField } from '@shared/testing/fill-field'
 import { renderWithRouter } from '@shared/testing/render-with-router'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { SECOND_WORKSPACE, WORKSPACE } from '@shared/testing/workspace.fixture'
 import { Header } from './header'
 
 const WORKSPACES_PATH = '/api/v1/workspaces'

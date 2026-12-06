@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
-import { stubWorkspacesApi } from '@shared/testing/stub-workspaces-api'
+import { stubWorkspacesApi } from '@features/workspaces/testing'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 

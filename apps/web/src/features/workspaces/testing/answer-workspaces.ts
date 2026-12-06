@@ -1,5 +1,5 @@
 import type { Workspace } from '@atrium/shared'
-import { errorResponse } from './error-response'
+import { errorResponse } from '@shared/testing/error-response'
 
 const WORKSPACES_PATH = '/api/v1/workspaces'
 

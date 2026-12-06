@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { SECOND_WORKSPACE, WORKSPACE } from '@shared/testing/workspace.fixture'
+import { SECOND_WORKSPACE, WORKSPACE } from '../testing'
 import { workspacesService } from './workspaces.service'
 
 describe('workspacesService', () => {

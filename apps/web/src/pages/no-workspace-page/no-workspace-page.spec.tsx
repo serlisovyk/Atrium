@@ -3,10 +3,9 @@ import { describe, expect, test } from 'vitest'
 import type { Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { i18n } from '@shared/i18n'
-import { answerWorkspaces } from '@shared/testing/answer-workspaces'
+import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
 import { fillField } from '@shared/testing/fill-field'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { WORKSPACE } from '@shared/testing/workspace.fixture'
 
 const CREATED: Workspace = { ...WORKSPACE, name: 'Мій простір', slug: 'mii-prostir' }
 

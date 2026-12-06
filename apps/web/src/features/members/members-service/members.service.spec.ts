@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
 import { MEMBERS, REGULAR_MEMBER } from '../testing'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { WORKSPACE } from '@shared/testing/workspace.fixture'
+import { WORKSPACE } from '@features/workspaces/testing'
 import { membersService } from './members.service'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'

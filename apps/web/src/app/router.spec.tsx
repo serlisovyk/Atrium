@@ -1,13 +1,16 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import type { Workspace } from '@atrium/shared'
-import { answerWorkspaces } from '@shared/testing/answer-workspaces'
+import {
+  SECOND_WORKSPACE,
+  WORKSPACE,
+  answerWorkspaces,
+} from '@features/workspaces/testing'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 import { countRequests } from '@shared/testing/count-requests'
 import { fillField } from '@shared/testing/fill-field'
 import { MEMBERS } from '@features/members/testing'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { SECOND_WORKSPACE, WORKSPACE } from '@shared/testing/workspace.fixture'
 import { renderRoute } from './testing/render-route'
 
 const SIGNED_OUT = { isSignedIn: false }
