@@ -102,7 +102,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`       |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios        |
 
-- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`, `settings`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `route-tree.gen.ts` is committed.
+- Routes: `_shell` (a session): `/`, `w/$slug` (a workspace: overview, `members`, `settings`), `$`; `_plain` (a session, no sidebar): `/account`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 
 ## Endpoints
