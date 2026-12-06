@@ -101,3 +101,5 @@ only the plan of the feature you change.
   router, the invite page actions use it.
 - [Invite member redirect](2026-12-06-invite-member-redirect.md): MY-459, an optional access token on the invite
   preview and the member redirect without the extra accept.
+- [API workspace audit log](2026-12-06-api-workspace-audit.md): MY-436, the eleven workspace events and
+  `GET /api/v1/workspaces/:slug/audit`.

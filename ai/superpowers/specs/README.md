@@ -66,3 +66,5 @@ of the feature you change.
   the admin's `GET /api/v1/admin/audit`.
 - [Invite preview for a member](2026-12-06-invite-member-redirect.md): MY-459, the preview answers a member with
   the workspace slug, so the page sends them in for any link.
+- [Audit log: workspace events](2026-12-06-workspace-audit-log.md): the eleven workspace events, their
+  details and `GET /api/v1/workspaces/:slug/audit` for owner and admin.
