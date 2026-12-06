@@ -216,7 +216,7 @@ DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atr
 
 The tests do not read `apps/api/.env`: the variable comes from the shell.
 
-Browser tests (Playwright, the login flow), outside `pnpm test`:
+Browser tests (Playwright: login, and inviting and joining by a link), outside `pnpm test`:
 
 ```bash
 pnpm --filter @atrium/web exec playwright install chromium   # once
@@ -227,9 +227,10 @@ docker stop atrium-pg-e2e
 ```
 
 The run migrates that database, starts the built API and the web dev server on ports of its own
-(`E2E_API_PORT` default `3100`, `E2E_WEB_PORT` default `5100`), registers a user with a unique email and
-never reuses a running server. Use a throwaway database: nothing is cleaned up. `playwright-report/` and
-`test-results/` in `apps/web` are git-ignored.
+(`E2E_API_PORT` default `3100`, `E2E_WEB_PORT` default `5100`), registers its users with unique emails and
+runs the browser in Ukrainian, the default language of an account; it never reuses a running
+server. Use a throwaway database: nothing is cleaned up. `playwright-report/` and `test-results/` in
+`apps/web` are git-ignored.
 
 ## 🔄 CI
 

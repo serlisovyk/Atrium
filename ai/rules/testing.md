@@ -44,9 +44,10 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   from `@shared/utils`. A constant or helper only one spec uses stays in that spec.
 - A spec longer than about 400 lines splits by endpoint into a folder of the feature
   (`e2e/auth/login.e2e.spec.ts`); a file in `apps/api/tests` stays within that size.
-- Playwright covers only the flows unit tests cannot: login, moving a card on the board,
-  auto-scheduling, collaborative editing in two tabs. Another scenario needs the author's explicit
-  yes; anything a unit or component test can prove stays out of the browser suite.
+- Playwright covers only the flows unit tests cannot: login, joining by an invite link in a second
+  browser, moving a card on the board, auto-scheduling, collaborative editing in two tabs. Another
+  scenario needs the author's explicit yes; anything a unit or component test can prove stays out of
+  the browser suite.
 
 ## What to test
 
