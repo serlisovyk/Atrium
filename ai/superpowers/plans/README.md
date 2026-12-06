@@ -115,3 +115,5 @@ only the plan of the feature you change.
   `ai/map/`, endpoints left to OpenAPI.
 - [Invite and join scenario](2026-12-06-e2e-invite-join.md): MY-426, the second Playwright scenario: an
   owner invites, a second browser context joins by the link.
+- [Audit log pages](2026-12-06-web-audit-logs.md): MY-437, the workspace log and the account log in the
+  web app.

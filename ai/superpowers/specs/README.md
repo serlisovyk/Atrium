@@ -70,3 +70,5 @@ of the feature you change.
   details and `GET /api/v1/workspaces/:slug/audit` for owner and admin.
 - [Admin users page](2026-12-06-web-admin-users.md): MY-433, the access, the list and the actions of
   `/admin/users`.
+- [Audit log pages](2026-12-06-web-audit-logs.md): MY-437, the workspace log and the account log in the
+  web app.
