@@ -7,3 +7,7 @@ export function getCurrentUser({ user }: AuthRequest): AuthUser {
 
   return user
 }
+
+export function toLoginEmailKey(email: string) {
+  return `login-email:${email}`
+}

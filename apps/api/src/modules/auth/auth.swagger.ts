@@ -49,7 +49,7 @@ export function AuthLoginDocs() {
     ApiOperation({
       summary: 'Log in',
       description:
-        'A public endpoint that exchanges an email and a password for a short-lived access token.',
+        'A public endpoint that exchanges an email and a password for a short-lived access token. Besides the limit per address, an email allows 10 failed attempts per hour, answered `429` for an unknown email too; a successful login is not counted.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

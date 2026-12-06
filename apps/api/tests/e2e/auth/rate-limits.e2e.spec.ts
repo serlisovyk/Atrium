@@ -13,6 +13,7 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
+import { FailureLimiter } from '@common/throttler'
 import { resetFakePrisma } from '../../support/fake-prisma'
 import {
   LOGIN_PATH,
@@ -39,6 +40,10 @@ const LOGIN_LIMIT = 5
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000
 
+const EMAIL_FAILURE_LIMIT = 10
+
+const EMAIL_WINDOW_MS = 60 * 60 * 1000
+
 const REGISTER_LIMIT = 3
 
 const REFRESH_LIMIT = 20
@@ -57,6 +62,7 @@ afterAll(() => app.close())
 beforeEach(() => {
   resetFakePrisma()
   throttlerStorage.onApplicationShutdown()
+  app.get(FailureLimiter).reset()
 })
 
 afterEach(() => vi.useRealTimers())
@@ -214,5 +220,97 @@ describe('the rate limits', () => {
 
     expect(logout.status).toBe(204)
     expect(me.status).toBe(200)
+  })
+})
+
+describe('the login limit per email', () => {
+  function logInAs(email: string, password: string) {
+    return request(server).post(LOGIN_PATH).send({ email, password })
+  }
+
+  async function failFromOtherAddresses(email: string, count: number) {
+    for (let attempt = 0; attempt < count; attempt += 1) {
+      throttlerStorage.onApplicationShutdown()
+      await logInAs(email, 'wrong password')
+    }
+
+    throttlerStorage.onApplicationShutdown()
+  }
+
+  test('refuses the eleventh failed login on one email from another address, even with the right password', async () => {
+    const email = 'limited-known@example.com'
+    await registerUser(server, { ...REGISTRATION, email })
+    await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT)
+    vi.mocked(verify).mockClear()
+
+    const response = await logInAs(email, REGISTRATION.password)
+
+    expect(response.status).toBe(429)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'TOO_MANY_REQUESTS',
+    )
+    expect(response.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
+    expect(response.get('Set-Cookie')).toBeUndefined()
+    expect(verify).not.toHaveBeenCalled()
+  })
+
+  test('has the same limit for an email without an account', async () => {
+    const email = 'limited-unknown@example.com'
+    await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT)
+
+    const response = await logInAs(email, 'wrong password')
+
+    expect(response.status).toBe(429)
+  })
+
+  test('answers the tenth failed login with 401 and leaves other emails alone', async () => {
+    const email = 'limited-tenth@example.com'
+    await registerUser(server, { ...REGISTRATION, email: 'other@example.com' })
+    await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
+
+    const tenth = await logInAs(email, 'wrong password')
+    throttlerStorage.onApplicationShutdown()
+    const other = await logInAs('other@example.com', REGISTRATION.password)
+
+    expect(tenth.status).toBe(401)
+    expect(other.status).toBe(200)
+  })
+
+  test('does not count successful logins', async () => {
+    const email = 'limited-success@example.com'
+    await registerUser(server, { ...REGISTRATION, email })
+
+    for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT + 2; attempt += 1) {
+      throttlerStorage.onApplicationShutdown()
+      const response = await logInAs(email, REGISTRATION.password)
+
+      expect(response.status).toBe(200)
+    }
+  })
+
+  test('counts the email in any letter case and with spaces as one', async () => {
+    const email = 'limited-case@example.com'
+    await failFromOtherAddresses(`  ${email.toUpperCase()} `, EMAIL_FAILURE_LIMIT)
+
+    const response = await logInAs(email, 'wrong password')
+
+    expect(response.status).toBe(429)
+  })
+
+  test('lets the email in again once the hour has passed, and not a moment earlier', async () => {
+    const email = 'limited-window@example.com'
+    await registerUser(server, { ...REGISTRATION, email })
+    vi.useFakeTimers({ toFake: ['Date'] })
+    await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT)
+
+    vi.setSystemTime(Date.now() + EMAIL_WINDOW_MS - ONE_SECOND_MS)
+    const almost = await logInAs(email, REGISTRATION.password)
+
+    vi.setSystemTime(Date.now() + 2 * ONE_SECOND_MS)
+    throttlerStorage.onApplicationShutdown()
+    const later = await logInAs(email, REGISTRATION.password)
+
+    expect(almost.status).toBe(429)
+    expect(later.status).toBe(200)
   })
 })

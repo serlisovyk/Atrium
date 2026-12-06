@@ -22,6 +22,11 @@ export const LOGIN_RATE_LIMIT: RateLimitOptions = {
   ttl: 15 * MS_PER_MINUTE,
 }
 
+export const LOGIN_EMAIL_FAILURE_LIMIT: RateLimitOptions = {
+  limit: 10,
+  ttl: MS_PER_HOUR,
+}
+
 export const REGISTER_RATE_LIMIT: RateLimitOptions = {
   limit: 3,
   ttl: MS_PER_HOUR,

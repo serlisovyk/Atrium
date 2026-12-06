@@ -10,12 +10,18 @@ import {
   type User,
 } from '@atrium/shared'
 import { getEnv, type AppEnv } from '@common/config'
+import { FailureLimiter } from '@common/throttler'
 import { SessionsService, type SessionToken } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { isServerAdminEmail } from '@shared/utils'
-import { DUMMY_PASSWORD, INVALID_CREDENTIALS_MESSAGE } from './auth.constants'
+import {
+  DUMMY_PASSWORD,
+  INVALID_CREDENTIALS_MESSAGE,
+  LOGIN_EMAIL_FAILURE_LIMIT,
+} from './auth.constants'
 import type { AuthResult, AuthUser } from './auth.types'
+import { toLoginEmailKey } from './auth.utils'
 
 @Injectable()
 export class AuthService {
@@ -28,6 +34,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly sessionsService: SessionsService,
+    private readonly failureLimiter: FailureLimiter,
   ) {
     this.adminEmail = getEnv(configService, 'auth.adminEmail')
   }
@@ -43,6 +50,10 @@ export class AuthService {
   }
 
   async login({ email, password }: LoginRequest): Promise<AuthResult> {
+    const failureKey = toLoginEmailKey(email)
+
+    this.failureLimiter.assertBelowLimit(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
+
     const storedUser = await this.usersService.findByEmail(email)
 
     const passwordHash = storedUser?.passwordHash ?? (await this.dummyPasswordHash)
@@ -52,6 +63,8 @@ export class AuthService {
     const isBanned = Boolean(storedUser?.bannedAt)
 
     if (!storedUser || isBanned || !isPasswordValid) {
+      this.failureLimiter.recordFailure(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
+
       throw new UnauthorizedException({
         message: INVALID_CREDENTIALS_MESSAGE,
         code: ERROR_CODE.INVALID_CREDENTIALS,

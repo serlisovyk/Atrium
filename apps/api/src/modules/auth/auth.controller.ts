@@ -13,7 +13,11 @@ import { ConfigService } from '@nestjs/config'
 import type { Request, Response } from 'express'
 import type { AuthResponse } from '@atrium/shared'
 import { getEnv, type AppEnv } from '@common/config'
-import { RateLimit } from '@common/throttler'
+import {
+  RATE_LIMIT_RETRY_AFTER_HEADER,
+  RateLimit,
+  TooManyFailuresException,
+} from '@common/throttler'
 import {
   LOGIN_RATE_LIMIT,
   REFRESH_RATE_LIMIT,
@@ -72,9 +76,20 @@ export class AuthController {
     @Body() body: LoginRequestDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authService.login(body)
+    try {
+      const result = await this.authService.login(body)
 
-    return this.startSession(response, result)
+      return this.startSession(response, result)
+    } catch (error) {
+      if (error instanceof TooManyFailuresException) {
+        response.setHeader(
+          RATE_LIMIT_RETRY_AFTER_HEADER,
+          String(error.retryAfterSeconds),
+        )
+      }
+
+      throw error
+    }
   }
 
   @AuthLogoutDocs()

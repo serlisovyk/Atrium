@@ -6,7 +6,9 @@ import {
   type PasswordResetStatusResponse,
 } from '@atrium/shared'
 import { Prisma, PrismaService } from '@common/prisma'
+import { FailureLimiter } from '@common/throttler'
 import { AuditService } from '@modules/audit'
+import { toLoginEmailKey } from '@modules/auth'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { generateToken, hashToken } from '@shared/utils'
@@ -23,6 +25,7 @@ export class PasswordResetService {
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
+    private readonly failureLimiter: FailureLimiter,
   ) {}
 
   async createLink(
@@ -83,13 +86,17 @@ export class PasswordResetService {
   async resetPassword(token: string, password: string): Promise<void> {
     const passwordHash = await hash(password)
 
-    await this.prisma.$transaction(async (transaction) => {
+    const email = await this.prisma.$transaction(async (transaction) => {
       const link = await transaction.passwordResetLink.findFirst({
         where: this.usable(token),
         select: { userId: true },
       })
 
       if (!link) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
+
+      const user = await this.usersService.findById(link.userId)
+
+      if (!user) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
       const { count } = await transaction.passwordResetLink.updateMany({
         where: this.usable(token),
@@ -114,7 +121,11 @@ export class PasswordResetService {
         },
         transaction,
       )
+
+      return user.email
     })
+
+    this.failureLimiter.clear(toLoginEmailKey(email))
   }
 
   private usable(token: string) {

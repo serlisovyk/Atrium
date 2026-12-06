@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
-import { verify } from 'argon2'
+import { hash, verify } from 'argon2'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
@@ -17,7 +17,7 @@ import {
   resetFakePrisma,
   type StoredResetLink,
 } from '../support/fake-prisma'
-import { RETRY_AFTER_PATTERN, SESSION_ID } from '../support/requests'
+import { LOGIN_PATH, RETRY_AFTER_PATTERN, SESSION_ID } from '../support/requests'
 import { addUser } from '../support/seed'
 import { createTestApp, throttlerStorage } from '../support/test-app'
 
@@ -32,6 +32,8 @@ const UNKNOWN_ID = '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'
 const NEW_PASSWORD = 'battery staple correct'
 
 const RESET_LIMIT = 10
+
+const EMAIL_FAILURE_LIMIT = 10
 
 const TOO_LONG_TOKEN = 'a'.repeat(PASSWORD_RESET_TOKEN_MAX_LENGTH + 1)
 
@@ -300,6 +302,29 @@ describe('GET /api/v1/password-reset/:token', () => {
 })
 
 describe('POST /api/v1/password-reset/:token', () => {
+  test('clears the failed login counter of the account', async () => {
+    const ada = userOf(ADA_ID)
+
+    if (ada) ada.passwordHash = await hash('old password of ada')
+
+    const logIn = (password: string) =>
+      request(server).post(LOGIN_PATH).send({ email: 'ada@example.com', password })
+
+    for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT; attempt += 1) {
+      await logIn('wrong password')
+      throttlerStorage.onApplicationShutdown()
+    }
+
+    const locked = await logIn('wrong password')
+    throttlerStorage.onApplicationShutdown()
+
+    await resetWith(await makeToken())
+    const afterReset = await logIn(NEW_PASSWORD)
+
+    expect(locked.status).toBe(429)
+    expect(afterReset.status).toBe(200)
+  })
+
   test('answers 204 without a body and stores a hash of the new password', async () => {
     const token = await makeToken()
 

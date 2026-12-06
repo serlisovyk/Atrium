@@ -1,4 +1,7 @@
+export { FailureLimiter } from './failure-limiter.service'
 export { RateLimit } from './rate-limit.decorator'
 export { RateLimitDocs } from './rate-limit.swagger'
 export { ThrottlerModule } from './throttler.module'
 export type { RateLimitOptions } from './throttler.types'
+export { RATE_LIMIT_RETRY_AFTER_HEADER } from './throttler.constants'
+export { TooManyFailuresException } from './too-many-failures.exception'
