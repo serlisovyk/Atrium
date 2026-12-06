@@ -91,3 +91,5 @@ only the plan of the feature you change.
   message on the login screen after a reset.
 - [Feature testing folders](2026-12-06-web-feature-testing.md): MY-454, feature stubs and fixtures move from
   `shared/testing` to `features/<name>/testing/`.
+- [Dialog initial focus](2026-12-06-ui-dialog-focus.md): MY-455, `Dialog` focuses the first control of its body,
+  `ConfirmDialog` focuses "Cancel".
