@@ -83,3 +83,5 @@ only the plan of the feature you change.
   invites and revoke on the members page.
 - [Workspace settings](2026-12-05-workspace-settings.md): MY-421, the settings page: name and address, ownership
   transfer, deleting.
+- [API race tests](2026-12-06-api-race-tests.md): MY-448, tests for rows that changed between a check and a write and for
+  unknown database errors.
