@@ -5,8 +5,8 @@
 Atrium is a pnpm monorepo in strict TypeScript: a NestJS REST API on PostgreSQL, a Vite + React
 single-page app, and a shared package of zod schemas that both sides validate against. The shared
 base (layout, auth, utilities) is written once, and each module (kanban board, markdown editor,
-chat, planner) lives on top of it. Today the repo holds that base: tooling, the API and web
-skeletons and CI; the modules are planned.
+chat, planner) lives on top of it. Today the repo holds that base with accounts,
+workspaces and audit logs; the modules are planned.
 
 ## ✨ Features
 
@@ -17,9 +17,10 @@ skeletons and CI; the modules are planned.
 - Web app shell with a sidebar and a header, in Ukrainian and English, with a light, a dark and a system theme
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links and reads an audit log of account events; the admin page `/admin/users` does the first three
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links and reads an audit log of account events; the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
-- Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links; _planned:_ accepting them
+- Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
+- Audit logs in the web app, 20 events to a page, newest first: the workspace log `/w/<slug>/log` for owners and admins, with a page number past the end moved to the last page
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
@@ -62,11 +63,16 @@ apps/
         utils/          Random tokens and their SHA-256 hash
       modules/
         account/        Read and change the account, password change, log out everywhere
+        admin/          Server admin routes: users, ban, unban, the account audit log
+        audit/          AuditService: events written in the action's transaction, and their reads
         auth/           Registration, login, refresh, logout, the auth guard
         invites/        Invite links: create, list, revoke, preview and join by token
+        members/        Members of a workspace: list, change a role, remove, leave
+        password-reset/ Reset links: public check and reset
         sessions/       Refresh token sessions: open, rotate, close
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
+        workspaces/     Workspaces: create, rename, transfer, delete, the workspace audit log
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
     tests/              API tests: e2e over the app, integration on the database, unit
@@ -75,10 +81,11 @@ apps/
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
-      pages/            Overview, members, settings, create-workspace, not-found, login, registration, password reset, invalid-link and account pages
+      pages/            Overview, members, settings, workspace log, create-workspace, not-found, login, registration, password reset, invite, invalid-link, account, admin users and admin audit pages
       features/
         account/        Profile form and the account service
         admin/          The server admin's users page: search, paging, ban, unban, reset link
+        audit/          The workspace log and the account log: list, event text, paging
         auth/           Session: service, queries, provider
         invites/        Invite dialog with a copyable link, the list of active invites and revoke
         members/        Member list, role menu, removal and leaving, with their confirmation
@@ -87,10 +94,15 @@ apps/
         workspaces/     Workspaces: service, create and settings forms, header switcher
       shared/
         api/            axios instance, BaseService, token refresh
+        components/     Pager, ButtonLink
+        config/         ROUTES, API_ROUTES, API_QUERY_KEYS
         constants/      App name, modules, icon constants
+        forms/          Form: a zod schema and a field array
+        hooks/          Shared hooks: copy text, redirect to the last page
         i18n/           i18next setup, the uk and en locales
+        session/        The access token store
         testing/        Test helpers
-        utils/          LocalStorage: zod-checked, never throws
+        utils/          LocalStorage, date formatting
 packages/
   ui/                   Own components, design tokens and both themes (CSS Modules)
   shared/               zod schemas, their types and constants: the API contract
