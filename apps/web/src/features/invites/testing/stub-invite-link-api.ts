@@ -27,6 +27,10 @@ export function stubInviteLinkApi(options: InviteLinkApiOptions = {}) {
     const linkMatch = INVITE_LINK_PATH_PATTERN.exec(pathname)
 
     if (linkMatch && request.method === 'GET') {
+      if (isMember) {
+        return Response.json({ ...INVITE_PREVIEW, workspaceSlug: WORKSPACE.slug })
+      }
+
       if (isLinkDead) return errorResponse(404, 'NOT_FOUND')
 
       return Response.json(INVITE_PREVIEW)

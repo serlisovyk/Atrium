@@ -133,7 +133,7 @@ describe('InviteScreen', () => {
         await screen.findByRole('heading', { level: 1, name: INVALID_NAME }),
       ).toBeVisible()
       expect(router.state.location.pathname).toBe(INVITE_PATH)
-      expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(1)
+      expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(0)
     })
 
     test('says the check failed and asks again on retry', async () => {
@@ -160,30 +160,24 @@ describe('InviteScreen', () => {
   })
 
   describe('a member of the workspace', () => {
-    test('goes straight to the workspace when the link is spent', async () => {
-      const fetchMock = stubInviteLinkApi({ isLinkActive: false, isMember: true })
+    test.each([
+      ['spent', false],
+      ['still active', true],
+    ])(
+      'goes straight to the workspace when the link is %s, with no card',
+      async (_label, isLinkActive) => {
+        const fetchMock = stubInviteLinkApi({ isLinkActive, isMember: true })
 
-      const { router } = await renderRoute(INVITE_PATH)
+        const { router } = await renderRoute(INVITE_PATH)
 
-      expect(
-        await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
-      ).toBeVisible()
-      expect(router.state.location.pathname).toBe('/w/ada-lab')
-      expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(1)
-    })
-
-    test('opens the workspace with the button when the link is still active', async () => {
-      stubInviteLinkApi({ isMember: true })
-
-      const { router } = await renderRoute(INVITE_PATH)
-
-      fireEvent.click(await findJoinButton())
-
-      expect(
-        await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
-      ).toBeVisible()
-      expect(router.state.location.pathname).toBe('/w/ada-lab')
-    })
+        expect(
+          await screen.findByRole('heading', { level: 1, name: 'Огляд' }),
+        ).toBeVisible()
+        expect(router.state.location.pathname).toBe('/w/ada-lab')
+        expect(screen.queryByRole('button', { name: JOIN_NAME })).toBeNull()
+        expect(countRequests(fetchMock, ACCEPT_PATH)).toBe(0)
+      },
+    )
   })
 
   describe('a guest', () => {

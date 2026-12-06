@@ -1,29 +1,19 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
-import { ERROR_CODE } from '@atrium/shared'
 import { readSession } from '@features/auth'
-import { parseApiError } from '@shared/api'
 import { ROUTES } from '@shared/config'
-import { invitesService } from '../../invites-service'
 import { invitePreviewQueryOptions } from '../../queries'
 
-async function isLinkDead(queryClient: QueryClient, token: string) {
+async function findWorkspaceSlug(queryClient: QueryClient, token: string) {
   try {
-    await queryClient.query({ ...invitePreviewQueryOptions(token), staleTime: 0 })
+    const preview = await queryClient.query({
+      ...invitePreviewQueryOptions(token),
+      staleTime: 0,
+    })
 
-    return false
-  } catch (error) {
-    return parseApiError(error).code === ERROR_CODE.NOT_FOUND
-  }
-}
-
-async function findWorkspaceSlug(token: string) {
-  try {
-    const { workspaceSlug } = await invitesService.accept(token)
-
-    return workspaceSlug
+    return preview.workspaceSlug
   } catch {
-    return null
+    return undefined
   }
 }
 
@@ -32,13 +22,9 @@ export async function redirectInviteMember(queryClient: QueryClient, token: stri
 
   if (user === null) return
 
-  const isDead = await isLinkDead(queryClient, token)
+  const slug = await findWorkspaceSlug(queryClient, token)
 
-  if (!isDead) return
-
-  const slug = await findWorkspaceSlug(token)
-
-  if (slug === null) return
+  if (slug === undefined) return
 
   throw redirect({ to: ROUTES.WORKSPACE, params: { slug }, replace: true })
 }
