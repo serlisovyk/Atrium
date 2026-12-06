@@ -86,6 +86,15 @@ describe('tokens.css', () => {
       expect(ratio).toBeGreaterThanOrEqual(4.5)
     })
 
+    test('text is readable on the highlight', () => {
+      const ratio = contrast(
+        readToken('text', scheme),
+        readToken('highlight', scheme),
+      )
+
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    })
+
     test('text on the accent fill is readable', () => {
       const ratio = contrast(
         readToken('on-accent', scheme),

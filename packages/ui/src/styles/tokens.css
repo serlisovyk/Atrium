@@ -13,6 +13,7 @@
   --color-accent-soft: light-dark(#ffe1cc, #33190a);
   --color-accent-text: light-dark(#b03608, #ff8a3d);
   --color-focus-ring: light-dark(#c2410c, #ff7a1f);
+  --color-highlight: light-dark(#fde047, #665200);
   --color-success: light-dark(#15693d, #5ccb8b);
   --color-danger: light-dark(#b3312a, #ff8f85);
   --color-danger-soft: light-dark(#fde1de, #3a100d);
