@@ -29,7 +29,7 @@ test('an owner invites by a link and a new person joins the workspace through it
   await page.getByLabel('Назва').fill(workspaceName)
   await page.getByRole('button', { name: 'Створити' }).click()
 
-  await expect(page).toHaveURL(/\/w\/[^/]+$/)
+  await expect(page).toHaveURL(/\/workspaces\/[^/]+$/)
   await expect(
     page.getByRole('heading', { level: 2, name: workspaceName }),
   ).toBeVisible()
@@ -65,7 +65,7 @@ test('an owner invites by a link and a new person joins the workspace through it
 
   await guestPage.getByRole('button', { name: 'Приєднатися' }).click()
 
-  await expect(guestPage).toHaveURL(/\/w\/[^/]+$/)
+  await expect(guestPage).toHaveURL(/\/workspaces\/[^/]+$/)
   await expect(
     guestPage.getByRole('heading', { level: 2, name: workspaceName }),
   ).toBeVisible()

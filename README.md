@@ -19,8 +19,8 @@ workspaces and audit logs; the modules are planned.
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links and reads an audit log of account events; the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
-- Workspaces in the web app: the shell under `/w/<slug>`, a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
-- Audit logs in the web app, 20 events to a page, newest first: the workspace log `/w/<slug>/log` for owners and admins, with a page number past the end moved to the last page
+- Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
+- Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat

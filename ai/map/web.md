@@ -20,5 +20,5 @@
 | `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`   |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios    |
 
-- Routes: `_shell` (a session): `/`, `w/$slug` (overview, `members`, `settings`, `log`), `$`; `_plain` (no sidebar): `/account`, `/admin/users`, `/admin/audit`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
+- Routes: `_shell` (a session): `/`, `workspaces/$slug` (overview, `members`, `settings`, `log`), `$`, `w/$` (redirects the old `/w/...` paths); `_plain` (no sidebar): `/account`, `/admin/users`, `/admin/audit`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
