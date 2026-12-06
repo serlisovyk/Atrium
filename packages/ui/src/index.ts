@@ -13,6 +13,7 @@ export {
   MenuItem,
   MenuItemRadio,
   PasswordField,
+  SegmentedSwitch,
   SelectField,
   Spinner,
   TextField,

@@ -8,6 +8,11 @@ export type { MenuProps } from './menu.types'
 export type { MenuItemProps } from './menu-item.types'
 export type { MenuItemRadioProps } from './menu-item-radio.types'
 export type { PasswordFieldProps } from './password-field.types'
+export type {
+  SegmentedSwitchOption,
+  SegmentedSwitchProps,
+  SegmentedSwitchStyle,
+} from './segmented-switch.types'
 export type { SelectFieldOption, SelectFieldProps } from './select-field.types'
 export type { SpinnerProps } from './spinner.types'
 export type { TextFieldProps } from './text-field.types'
