@@ -124,7 +124,7 @@ part does not exist yet: the task that builds it replaces the mark with what was
 | `/api/v1/workspaces/:slug`         | `GET`; `PATCH` owner, admin; `DELETE` owner; `403`, `404`, `409`  |
 | `/workspaces/:slug/transfer`       | `POST` `200` `{ workspace }`, owner only; `400`, `403`, `404`     |
 | `/api/v1/workspaces/:slug/members` | `GET`; `PATCH`, `DELETE` `:userId`, `me`; `403`, `404`, `409`     |
-| `/invites/:token`, `/accept`       | `GET` public, `POST` signed in; `404` invalid link, `429`         |
+| `/invites/:token`, `/accept`       | `GET` public, token optional; `POST` signed in; `404`, `429`      |
 | `/api/v1/workspaces/:slug/invites` | `POST` `{ invite, token }`; `GET`; `DELETE` `:id`; `403`          |
 | `/api/v1/password-reset/:token`    | `GET`, `POST` `204`; `404` for any invalid link; `400`; `429`     |
 | `GET /docs`                        | Swagger UI; the OpenAPI document itself is at `/openapi.json`     |

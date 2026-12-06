@@ -26,15 +26,11 @@ invalid link. Behavior: the spec of the same name. The API is MY-423 (`2026-12-0
   (needs a flag in the URL so that a plain visit never joins by a mere page view; the explicit click also
   lets a person who logged in to the wrong account notice). After joining or registering the person goes
   straight to `/w/<slug>`, never through `/` and "Створіть простір".
-- **An already-joined member goes straight in.** The preview is public and does not know the caller, and
-  an exhausted one-use link answers `404`, yet joining again by the same link is a `200` for a member. So
-  for a signed-in visitor the route's `beforeLoad` (`redirectInviteMember`) asks the preview first; only
-  when it answers `404` does it call accept once: `200` is a member and the route redirects to the
-  workspace, `404` is a dead link for them too and the page shows the invalid-link page. A non-member
-  never joins this way: the API rolls the membership back when the link is not active. Known limit: a
-  member who opens a link that is still active sees the card, and the button takes them to the workspace
-  with nothing changed. An alternative is a preview that knows the caller (optional auth on a public
-  route, a change of the API of MY-423); not worth it for this case.
+- **An already-joined member goes straight in.** For a signed-in visitor the route's `beforeLoad`
+  (`redirectInviteMember`) asks the preview, which knows the caller (MY-459,
+  `2026-12-06-invite-member-redirect.md`): a member gets the `workspaceSlug` for a live and a dead link
+  alike and the route redirects to the workspace; for anyone else the page decides by the same answer.
+  The first version asked accept once after a `404` and showed the card to a member of a live link.
 - **Invalid is a state of the query.** Same as the reset page: a `404` of the preview, and a `404` of
   accept (the link died between the preview and the click, the accept mutation invalidates the preview and
   the refetch answers `404`), end on the invalid-link page, which the page hands to the feature as a node

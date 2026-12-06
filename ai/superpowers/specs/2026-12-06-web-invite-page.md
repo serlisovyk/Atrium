@@ -49,12 +49,10 @@ The alert has `role="alert"` and is cleared when the next click starts.
 
 ## Already a member
 
-A signed-in visitor who is already a member of the workspace goes straight to it, without the card, when
-the link can no longer be used (an exhausted one-use link they joined by, an expired one): the route asks
-the preview, and on `404` asks accept once; `200` is the workspace, `404` is the invalid-link page. Opening
-a link that is still active as a member shows the card; "Join" opens the workspace and changes nothing
-(the API does not add a second membership or spend the link twice). A visitor who is not a member is never
-joined without pressing the button.
+A signed-in visitor who is already a member of the workspace goes straight to it, without the card, for
+any link of it, usable or not: the preview carries the slug for a member
+(`2026-12-06-invite-member-redirect.md`). A visitor who is not a member is never joined without pressing
+the button.
 
 ## After signing in by the link
 
@@ -70,5 +68,4 @@ English.
 
 ## Not in this change
 
-Choosing a different account on the card, leaving a workspace, an email invitation, and a preview that
-knows who asks (the member of a still-active link sees the card).
+Choosing a different account on the card, leaving a workspace and an email invitation.
