@@ -119,3 +119,5 @@ only the plan of the feature you change.
   web app.
 - [Page past the end](2026-12-06-web-page-past-end.md): MY-466, one shared redirect to the last page for the
   workspace log, the account log and the user list.
+- [Workspace address](2026-12-06-workspaces-path.md): MY-470, the web address of a workspace is
+  `/workspaces/<slug>`, the old `/w/<slug>` paths redirect.

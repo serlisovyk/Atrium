@@ -74,3 +74,5 @@ of the feature you change.
   web app.
 - [Page past the end](2026-12-06-web-page-past-end.md): MY-466, a page number past the last page goes to the
   last page on the three paged screens.
+- [Workspace address](2026-12-06-workspaces-path.md): MY-470, `/workspaces/<slug>` replaces `/w/<slug>`, which
+  redirects.
