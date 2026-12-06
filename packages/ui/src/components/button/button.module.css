@@ -12,6 +12,7 @@
   color: var(--color-text);
   background-color: var(--color-surface-raised);
   box-shadow: var(--shadow-raised);
+  text-decoration: none;
   cursor: pointer;
 
   &[data-variant='primary'] {

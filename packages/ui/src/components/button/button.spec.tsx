@@ -42,4 +42,24 @@ describe('Button', () => {
       'primary',
     )
   })
+
+  test('renders a link with its variant and no type when given an href', () => {
+    render(
+      <Button href="/login" variant="primary">
+        Log in
+      </Button>,
+    )
+
+    const link = screen.getByRole('link', { name: 'Log in' })
+
+    expect(link).toHaveAttribute('href', '/login')
+    expect(link).toHaveAttribute('data-variant', 'primary')
+    expect(link).not.toHaveAttribute('type')
+  })
+
+  test('renders no link without an href', () => {
+    render(<Button>Save</Button>)
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
 })
