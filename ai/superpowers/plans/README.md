@@ -113,3 +113,5 @@ only the plan of the feature you change.
   integration file, tests read and count only their own rows.
 - [Split the map](2026-12-06-split-ai-map.md): MY-462, `ai/map.md` as an index and a map per area in
   `ai/map/`, endpoints left to OpenAPI.
+- [Invite and join scenario](2026-12-06-e2e-invite-join.md): MY-426, the second Playwright scenario: an
+  owner invites, a second browser context joins by the link.
