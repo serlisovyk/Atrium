@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { loginSearchSchema } from './login-search.schema'
+import { loginSearchSchema } from './auth.schemas'
 
 describe('loginSearchSchema', () => {
   test('keeps a string redirect', () => {

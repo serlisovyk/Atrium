@@ -1,2 +1,1 @@
-export { profileSchema } from './profile-schema'
-export { passwordFormSchema } from './password-form-schema'
+export { passwordFormSchema, profileSchema } from './account.schemas'

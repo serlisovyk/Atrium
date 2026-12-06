@@ -1,1 +1,1 @@
-export { inviteFormSchema } from './invite-form-schema'
+export { inviteFormSchema } from './invites.schemas'

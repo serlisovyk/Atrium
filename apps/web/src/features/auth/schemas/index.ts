@@ -1,1 +1,1 @@
-export { loginSearchSchema } from './login-search-schema'
+export { loginSearchSchema } from './auth.schemas'
