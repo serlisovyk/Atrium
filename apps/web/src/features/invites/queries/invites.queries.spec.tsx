@@ -1,12 +1,15 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { act, waitFor } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { API_QUERY_KEYS } from '@shared/config'
-import { INVITE_TOKEN, INVITES, SINGLE_USE_INVITE } from '../testing'
+import { INVITE_PREVIEW, INVITE_TOKEN, INVITES, SINGLE_USE_INVITE } from '../testing'
+import { errorResponse } from '@shared/testing/error-response'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import {
+  useAcceptInviteMutation,
   useCreateInviteMutation,
+  useInvitePreviewQuery,
   useInvitesQuery,
   useRevokeInviteMutation,
 } from './invites.queries'
@@ -123,5 +126,100 @@ describe('useRevokeInviteMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(isInvalidated(queryClient, API_QUERY_KEYS.invites(SLUG))).toBe(false)
+  })
+})
+
+describe('useInvitePreviewQuery', () => {
+  test('is loading until the link answers, then holds the workspace and the role', async () => {
+    stubFetchHandler(() => Response.json(INVITE_PREVIEW))
+
+    const { result } = renderHookWithQuery(() => useInvitePreviewQuery(INVITE_TOKEN))
+
+    expect(result.current).toMatchObject({ isPending: true, isInvalid: false })
+
+    await waitFor(() => expect(result.current.isPending).toBe(false))
+
+    expect(result.current).toMatchObject({
+      invite: INVITE_PREVIEW,
+      isInvalid: false,
+      isError: false,
+    })
+  })
+
+  test('calls a 404 an invalid link, not a failure', async () => {
+    stubFetchHandler(() => errorResponse(404, 'NOT_FOUND'))
+
+    const { result } = renderHookWithQuery(() => useInvitePreviewQuery(INVITE_TOKEN))
+
+    await waitFor(() => expect(result.current.isInvalid).toBe(true))
+
+    expect(result.current.isError).toBe(false)
+  })
+
+  test('calls any other failure an error, not an invalid link', async () => {
+    stubFetchHandler(() => errorResponse(500, 'INTERNAL'))
+
+    const { result } = renderHookWithQuery(() => useInvitePreviewQuery(INVITE_TOKEN))
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+
+    expect(result.current.isInvalid).toBe(false)
+  })
+})
+
+describe('useAcceptInviteMutation', () => {
+  test('accepts the link and refreshes the list of workspaces', async () => {
+    stubFetchHandler(() => Response.json({ workspaceSlug: 'ada-lab' }))
+
+    const { result, queryClient } = renderHookWithQuery(() =>
+      useAcceptInviteMutation(INVITE_TOKEN),
+    )
+
+    queryClient.setQueryData(API_QUERY_KEYS.WORKSPACES, { workspaces: [] })
+
+    const onSuccess = vi.fn()
+
+    act(() => result.current.acceptInvite(undefined, { onSuccess }))
+
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1))
+
+    expect(onSuccess.mock.calls[0]?.[0]).toEqual({ workspaceSlug: 'ada-lab' })
+    expect(isInvalidated(queryClient, API_QUERY_KEYS.WORKSPACES)).toBe(true)
+  })
+
+  test('refreshes the preview of the link on a 404, so it turns invalid', async () => {
+    stubFetchHandler(() => errorResponse(404, 'NOT_FOUND'))
+
+    const { result, queryClient } = renderHookWithQuery(() =>
+      useAcceptInviteMutation(INVITE_TOKEN),
+    )
+
+    queryClient.setQueryData(API_QUERY_KEYS.inviteLink(INVITE_TOKEN), INVITE_PREVIEW)
+
+    act(() => result.current.acceptInvite())
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+
+    expect(isInvalidated(queryClient, API_QUERY_KEYS.inviteLink(INVITE_TOKEN))).toBe(
+      true,
+    )
+  })
+
+  test('leaves the preview alone on any other failure', async () => {
+    stubFetchHandler(() => errorResponse(500, 'INTERNAL'))
+
+    const { result, queryClient } = renderHookWithQuery(() =>
+      useAcceptInviteMutation(INVITE_TOKEN),
+    )
+
+    queryClient.setQueryData(API_QUERY_KEYS.inviteLink(INVITE_TOKEN), INVITE_PREVIEW)
+
+    act(() => result.current.acceptInvite())
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+
+    expect(isInvalidated(queryClient, API_QUERY_KEYS.inviteLink(INVITE_TOKEN))).toBe(
+      false,
+    )
   })
 })

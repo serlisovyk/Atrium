@@ -1,7 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { CreateInviteRequest } from '@atrium/shared'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { ERROR_CODE, type CreateInviteRequest } from '@atrium/shared'
+import { parseApiError } from '@shared/api'
 import { API_QUERY_KEYS } from '@shared/config'
 import { invitesService } from '../invites-service'
+
+export function invitePreviewQueryOptions(token: string) {
+  return queryOptions({
+    queryKey: API_QUERY_KEYS.inviteLink(token),
+    queryFn: () => invitesService.preview(token),
+    retry: false,
+  })
+}
 
 export function useInvitesQuery(slug: string) {
   const { data, isPending, isError, refetch } = useQuery({
@@ -50,4 +64,46 @@ export function useRevokeInviteMutation(slug: string) {
   })
 
   return { revokeInvite, isPending, isError }
+}
+
+export function useInvitePreviewQuery(token: string) {
+  const {
+    data: invite,
+    error,
+    isPending,
+    isError: hasFailed,
+    refetch,
+  } = useQuery(invitePreviewQueryOptions(token))
+
+  const isInvalid = hasFailed && parseApiError(error).code === ERROR_CODE.NOT_FOUND
+
+  const isError = hasFailed && !isInvalid
+
+  return { invite, isPending, isInvalid, isError, refetch }
+}
+
+export function useAcceptInviteMutation(token: string) {
+  const queryClient = useQueryClient()
+
+  const {
+    mutate: acceptInvite,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: () => invitesService.accept(token),
+    onSuccess: () => {
+      return queryClient.invalidateQueries({
+        queryKey: API_QUERY_KEYS.WORKSPACES,
+      })
+    },
+    onError: (error) => {
+      if (parseApiError(error).code !== ERROR_CODE.NOT_FOUND) return
+
+      return queryClient.invalidateQueries({
+        queryKey: API_QUERY_KEYS.inviteLink(token),
+      })
+    },
+  })
+
+  return { acceptInvite, isPending, isError }
 }

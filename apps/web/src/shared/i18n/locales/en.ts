@@ -245,6 +245,15 @@ export const en = {
       GENERAL: 'Something went wrong. Try again',
     },
   },
+  invite: {
+    title: 'Invitation to a workspace',
+    loading: 'Checking the link',
+    loadError: 'Could not check the link',
+    role: 'Your role: {{role}}',
+    join: 'Join',
+    joinError: 'Could not join. Try again',
+    guestHint: 'Log in or register to join',
+  },
   invalidLink: {
     title: 'This link is not valid',
     text: 'It has expired, has been used or contains a mistake. Ask for a new one.',

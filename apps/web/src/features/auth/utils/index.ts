@@ -1,5 +1,6 @@
 export { closeSession } from './close-session'
 export { openSession } from './open-session'
+export { readSession } from './read-session'
 export { redirectGuest } from './redirect-guest'
 export { requireSession } from './require-session'
 export { resolveRedirect } from './resolve-redirect'

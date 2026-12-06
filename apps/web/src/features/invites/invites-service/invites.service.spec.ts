@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { INVITE_TOKEN, INVITES, SINGLE_USE_INVITE } from '../testing'
+import { INVITE_PREVIEW, INVITE_TOKEN, INVITES, SINGLE_USE_INVITE } from '../testing'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { invitesService } from './invites.service'
 
 const INVITES_PATH = '/api/v1/workspaces/ada-lab/invites'
+
+const LINK_PATH = `/api/v1/invites/${INVITE_TOKEN}`
 
 describe('invitesService', () => {
   test('list gets the active invites of the workspace', async () => {
@@ -56,5 +58,39 @@ describe('invitesService', () => {
     stubFetchHandler(() => Response.json({ invites: [{ role: 'owner' }] }))
 
     await expect(invitesService.list('ada-lab')).rejects.toThrow()
+  })
+
+  test('preview gets the workspace name and the role of a link by its token', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json(INVITE_PREVIEW))
+
+    await expect(invitesService.preview(INVITE_TOKEN)).resolves.toEqual(
+      INVITE_PREVIEW,
+    )
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(sent?.method).toBe('GET')
+    expect(new URL(sent?.url ?? '').pathname).toBe(LINK_PATH)
+  })
+
+  test('accept posts to the link and returns the slug of the workspace', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ workspaceSlug: 'ada-lab' }),
+    )
+
+    await expect(invitesService.accept(INVITE_TOKEN)).resolves.toEqual({
+      workspaceSlug: 'ada-lab',
+    })
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(sent?.method).toBe('POST')
+    expect(new URL(sent?.url ?? '').pathname).toBe(`${LINK_PATH}/accept`)
+  })
+
+  test('accept rejects an answer without a valid slug', async () => {
+    stubFetchHandler(() => Response.json({ workspaceSlug: 'Not A Slug' }))
+
+    await expect(invitesService.accept(INVITE_TOKEN)).rejects.toThrow()
   })
 })

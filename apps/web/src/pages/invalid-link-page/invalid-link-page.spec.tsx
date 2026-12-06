@@ -5,7 +5,7 @@ import { InvalidLinkPage } from './invalid-link-page'
 
 describe('InvalidLinkPage', () => {
   test('says the link is not valid and leads to the login screen', async () => {
-    await renderWithRouter(<InvalidLinkPage />)
+    await renderWithRouter(<InvalidLinkPage hasLoginLink />)
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(
@@ -20,5 +20,11 @@ describe('InvalidLinkPage', () => {
       'href',
       '/login',
     )
+  })
+
+  test('has no login link unless asked for one', async () => {
+    await renderWithRouter(<InvalidLinkPage />)
+
+    expect(screen.queryByRole('link', { name: 'Увійти' })).not.toBeInTheDocument()
   })
 })

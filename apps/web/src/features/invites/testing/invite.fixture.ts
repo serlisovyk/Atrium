@@ -1,4 +1,4 @@
-import type { Invite } from '@atrium/shared'
+import type { Invite, InvitePreviewResponse } from '@atrium/shared'
 import { ADMIN_MEMBER, OWNER_MEMBER } from '@features/members/testing'
 
 export const INVITE_TOKEN = 'qvT3n0kYb2xA9mZcL7pRwE5sD1fHjG8u'
@@ -24,3 +24,8 @@ export const UNLIMITED_INVITE: Invite = {
 }
 
 export const INVITES: readonly Invite[] = [SINGLE_USE_INVITE, UNLIMITED_INVITE]
+
+export const INVITE_PREVIEW: InvitePreviewResponse = {
+  workspaceName: 'Ada Lab',
+  role: 'member',
+}

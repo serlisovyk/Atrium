@@ -1,5 +1,7 @@
 import {
+  acceptInviteResponseSchema,
   createInviteResponseSchema,
+  invitePreviewResponseSchema,
   invitesResponseSchema,
   type CreateInviteRequest,
 } from '@atrium/shared'
@@ -13,6 +15,14 @@ class InvitesService extends BaseService {
 
   create(slug: string, request: CreateInviteRequest) {
     return this.post(API_ROUTES.invites(slug), createInviteResponseSchema, request)
+  }
+
+  preview(token: string) {
+    return this.get(API_ROUTES.inviteLink(token), invitePreviewResponseSchema)
+  }
+
+  accept(token: string) {
+    return this.post(API_ROUTES.acceptInvite(token), acceptInviteResponseSchema)
   }
 
   revoke(slug: string, inviteId: string) {

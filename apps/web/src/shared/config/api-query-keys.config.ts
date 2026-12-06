@@ -19,6 +19,10 @@ class ApiQueryKeys {
   invites(slug: string) {
     return [...this.workspace(slug), 'invites']
   }
+
+  inviteLink(token: string) {
+    return ['invite-link', token]
+  }
 }
 
 export const API_QUERY_KEYS = new ApiQueryKeys()

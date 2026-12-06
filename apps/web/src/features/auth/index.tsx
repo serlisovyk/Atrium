@@ -7,5 +7,6 @@ export {
   SessionsSection,
   UserMenu,
 } from './components'
+export { useSessionQuery } from './queries'
 export { loginSearchSchema, registerSearchSchema } from './schemas'
-export { openSession, redirectGuest, requireSession } from './utils'
+export { openSession, readSession, redirectGuest, requireSession } from './utils'

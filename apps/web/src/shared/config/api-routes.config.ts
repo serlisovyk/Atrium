@@ -42,6 +42,14 @@ class ApiRoutes {
     return `${this.invites(slug)}/${encodeURIComponent(inviteId)}`
   }
 
+  inviteLink(token: string) {
+    return `/invites/${encodeURIComponent(token)}`
+  }
+
+  acceptInvite(token: string) {
+    return `${this.inviteLink(token)}/accept`
+  }
+
   ownMember(slug: string) {
     return `${this.members(slug)}/me`
   }

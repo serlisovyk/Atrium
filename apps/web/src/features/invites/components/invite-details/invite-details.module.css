@@ -1,0 +1,14 @@
+.details {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.role {
+  color: var(--color-text-muted);
+}

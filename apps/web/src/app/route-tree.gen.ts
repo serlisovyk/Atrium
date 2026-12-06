@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as OpenRouteImport } from './routes/_open'
 import { Route as PlainRouteImport } from './routes/_plain'
 import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
@@ -18,6 +19,7 @@ import { Route as PlainAccountRouteImport } from './routes/_plain/account'
 import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellSplatRouteImport } from './routes/_shell/$'
 import { Route as AuthResetTokenRouteImport } from './routes/_auth/reset.$token'
+import { Route as OpenInviteTokenRouteImport } from './routes/_open/invite.$token'
 import { Route as ShellWSlugRouteImport } from './routes/_shell/w/$slug'
 import { Route as ShellWSlugIndexRouteImport } from './routes/_shell/w/$slug/index'
 import { Route as ShellWSlugSplatRouteImport } from './routes/_shell/w/$slug/$'
@@ -26,6 +28,10 @@ import { Route as ShellWSlugSettingsRouteImport } from './routes/_shell/w/$slug/
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpenRoute = OpenRouteImport.update({
+  id: '/_open',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlainRoute = PlainRouteImport.update({
@@ -66,6 +72,11 @@ const AuthResetTokenRoute = AuthResetTokenRouteImport.update({
   path: '/reset/$token',
   getParentRoute: () => AuthRoute,
 } as any)
+const OpenInviteTokenRoute = OpenInviteTokenRouteImport.update({
+  id: '/invite/$token',
+  path: '/invite/$token',
+  getParentRoute: () => OpenRoute,
+} as any)
 const ShellWSlugRoute = ShellWSlugRouteImport.update({
   id: '/w/$slug',
   path: '/w/$slug',
@@ -99,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof PlainAccountRoute
   '/$': typeof ShellSplatRoute
   '/reset/$token': typeof AuthResetTokenRoute
+  '/invite/$token': typeof OpenInviteTokenRoute
   '/w/$slug': typeof ShellWSlugRouteWithChildren
   '/w/$slug/$': typeof ShellWSlugSplatRoute
   '/w/$slug/members': typeof ShellWSlugMembersRoute
@@ -112,6 +124,7 @@ export interface FileRoutesByTo {
   '/account': typeof PlainAccountRoute
   '/$': typeof ShellSplatRoute
   '/reset/$token': typeof AuthResetTokenRoute
+  '/invite/$token': typeof OpenInviteTokenRoute
   '/w/$slug/$': typeof ShellWSlugSplatRoute
   '/w/$slug/members': typeof ShellWSlugMembersRoute
   '/w/$slug/settings': typeof ShellWSlugSettingsRoute
@@ -120,6 +133,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteWithChildren
+  '/_open': typeof OpenRouteWithChildren
   '/_plain': typeof PlainRouteWithChildren
   '/_shell': typeof ShellRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
@@ -128,6 +142,7 @@ export interface FileRoutesById {
   '/_shell/$': typeof ShellSplatRoute
   '/_shell/': typeof ShellIndexRoute
   '/_auth/reset/$token': typeof AuthResetTokenRoute
+  '/_open/invite/$token': typeof OpenInviteTokenRoute
   '/_shell/w/$slug': typeof ShellWSlugRouteWithChildren
   '/_shell/w/$slug/$': typeof ShellWSlugSplatRoute
   '/_shell/w/$slug/members': typeof ShellWSlugMembersRoute
@@ -143,6 +158,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/$'
     | '/reset/$token'
+    | '/invite/$token'
     | '/w/$slug'
     | '/w/$slug/$'
     | '/w/$slug/members'
@@ -156,6 +172,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/$'
     | '/reset/$token'
+    | '/invite/$token'
     | '/w/$slug/$'
     | '/w/$slug/members'
     | '/w/$slug/settings'
@@ -163,6 +180,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_auth'
+    | '/_open'
     | '/_plain'
     | '/_shell'
     | '/_auth/login'
@@ -171,6 +189,7 @@ export interface FileRouteTypes {
     | '/_shell/$'
     | '/_shell/'
     | '/_auth/reset/$token'
+    | '/_open/invite/$token'
     | '/_shell/w/$slug'
     | '/_shell/w/$slug/$'
     | '/_shell/w/$slug/members'
@@ -180,6 +199,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
+  OpenRoute: typeof OpenRouteWithChildren
   PlainRoute: typeof PlainRouteWithChildren
   ShellRoute: typeof ShellRouteWithChildren
 }
@@ -191,6 +211,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_open': {
+      id: '/_open'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof OpenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_plain': {
@@ -249,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResetTokenRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_open/invite/$token': {
+      id: '/_open/invite/$token'
+      path: '/invite/$token'
+      fullPath: '/invite/$token'
+      preLoaderRoute: typeof OpenInviteTokenRouteImport
+      parentRoute: typeof OpenRoute
+    }
     '/_shell/w/$slug': {
       id: '/_shell/w/$slug'
       path: '/w/$slug'
@@ -301,6 +335,16 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface OpenRouteChildren {
+  OpenInviteTokenRoute: typeof OpenInviteTokenRoute
+}
+
+const OpenRouteChildren: OpenRouteChildren = {
+  OpenInviteTokenRoute: OpenInviteTokenRoute,
+}
+
+const OpenRouteWithChildren = OpenRoute._addFileChildren(OpenRouteChildren)
+
 interface PlainRouteChildren {
   PlainAccountRoute: typeof PlainAccountRoute
 }
@@ -345,6 +389,7 @@ const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
+  OpenRoute: OpenRouteWithChildren,
   PlainRoute: PlainRouteWithChildren,
   ShellRoute: ShellRouteWithChildren,
 }
