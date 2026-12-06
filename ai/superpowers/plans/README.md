@@ -133,3 +133,5 @@ only the plan of the feature you change.
   manifest, Open Graph and `theme-color` meta tags, `robots.txt`.
 - [Collapsible sidebar](2026-12-06-collapsible-sidebar.md): MY-472, the desktop sidebar folds to icons with a
   button or `Ctrl+B`, the state is kept in `localStorage`.
+- [Audit event icons](2026-12-06-audit-event-icons.md): MY-476, a lucide icon in a coloured circle on every
+  row of the workspace log and the accounts audit log, by category, one map in `features/audit`.
