@@ -1,7 +1,7 @@
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useWorkspace } from '@features/workspaces'
 import { ROUTES } from '@shared/config'
-import { useTransferWorkspaceMutation } from '../use-transfer-workspace-mutation'
+import { useTransferWorkspaceMutation } from '../../queries'
 
 export function useTransferWorkspace() {
   const navigate = useNavigate()
@@ -9,7 +9,8 @@ export function useTransferWorkspace() {
 
   const { slug } = useWorkspace()
 
-  const { mutate, isPending, isError } = useTransferWorkspaceMutation(slug)
+  const { transferWorkspace, isLoading, isError } =
+    useTransferWorkspaceMutation(slug)
 
   const openMembers = async () => {
     await router.invalidate()
@@ -18,7 +19,7 @@ export function useTransferWorkspace() {
   }
 
   const transfer = (userId: string) =>
-    mutate({ userId }, { onSuccess: () => void openMembers() })
+    transferWorkspace({ userId }, { onSuccess: () => void openMembers() })
 
-  return { isPending, isFailed: isError, transfer }
+  return { isLoading, isFailed: isError, transfer }
 }

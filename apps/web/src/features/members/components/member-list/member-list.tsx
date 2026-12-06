@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Spinner } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
-import { useMemberActions, useMembers } from '../../hooks'
+import { useMemberActions, useMembersQuery } from '../../queries'
 import { MemberActions } from '../member-actions'
 import { MemberItem } from '../member-item'
 import type { MemberListProps } from '../../types'
@@ -12,17 +12,17 @@ export function MemberList({ hasActions = false }: MemberListProps) {
 
   const { slug, role } = useWorkspace()
 
-  const { data, isPending, isError, refetch } = useMembers(slug)
+  const { members, isLoading, isError, refetch } = useMembersQuery(slug)
 
   const { isFailed, changeRole, removeMember } = useMemberActions(slug)
 
   return (
     <>
       {isFailed && <p role="alert">{t('members.actionError')}</p>}
-      {isPending && <Spinner label={t('members.loading')} />}
-      {data && (
+      {isLoading && <Spinner label={t('members.loading')} />}
+      {members && (
         <ul className={styles.list}>
-          {data.members.map((member) => (
+          {members.map((member) => (
             <MemberItem key={member.userId} member={member}>
               {hasActions && (
                 <MemberActions
@@ -36,7 +36,7 @@ export function MemberList({ hasActions = false }: MemberListProps) {
           ))}
         </ul>
       )}
-      {isError && !data && (
+      {isError && !members && (
         <div className={styles.error}>
           <p role="alert">{t('members.loadError')}</p>
           <Button variant="secondary" onClick={() => void refetch()}>

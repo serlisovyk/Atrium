@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { Button, Spinner } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
-import { useMembers, useTransferWorkspace } from '../../hooks'
+import { useTransferWorkspace } from '../../hooks'
+import { useMembersQuery } from '../../queries'
 import { TransferMemberOption } from '../transfer-member-option'
 import type { TransferWorkspaceFormProps } from '../../types'
 import styles from './transfer-workspace-form.module.css'
@@ -15,21 +16,21 @@ export function TransferWorkspaceForm({ onCancel }: TransferWorkspaceFormProps) 
 
   const { slug } = useWorkspace()
 
-  const { data, isPending, isError, refetch } = useMembers(slug)
+  const { members, isLoading, isError, refetch } = useMembersQuery(slug)
 
-  const { isPending: isTransferring, isFailed, transfer } = useTransferWorkspace()
+  const { isLoading: isTransferring, isFailed, transfer } = useTransferWorkspace()
 
   const [selectedUserId, setSelectedUserId] = useState('')
 
   const candidates =
-    data?.members.filter(({ role }) => role !== WORKSPACE_ROLE.OWNER) ?? []
+    members?.filter(({ role }) => role !== WORKSPACE_ROLE.OWNER) ?? []
   const hasCandidates = candidates.length > 0
   const isConfirmDisabled = selectedUserId === '' || isTransferring
 
   return (
     <div className={styles.form}>
-      {isPending && <Spinner label={t('members.loading')} />}
-      {data && hasCandidates && (
+      {isLoading && <Spinner label={t('members.loading')} />}
+      {members && hasCandidates && (
         <fieldset className={styles.group}>
           <legend className={styles.legend}>{t('members.transfer.legend')}</legend>
           <ul className={styles.list}>
@@ -45,8 +46,8 @@ export function TransferWorkspaceForm({ onCancel }: TransferWorkspaceFormProps) 
           </ul>
         </fieldset>
       )}
-      {data && !hasCandidates && <p>{t('members.transfer.empty')}</p>}
-      {isError && !data && (
+      {members && !hasCandidates && <p>{t('members.transfer.empty')}</p>}
+      {isError && !members && (
         <div className={styles.error}>
           <p role="alert">{t('members.loadError')}</p>
           <Button variant="secondary" onClick={() => void refetch()}>
