@@ -78,6 +78,12 @@ function preview(link: StoredLink) {
   return request(server).get(`${INVITES_PATH}/${link.token}`)
 }
 
+function previewAs({ token: accessToken }: Session, link: StoredLink) {
+  return request(server)
+    .get(`${INVITES_PATH}/${link.token}`)
+    .set('Authorization', `Bearer ${accessToken}`)
+}
+
 async function usedCount({ id }: StoredLink) {
   const { usedCount: count } = await prisma.invite.findUniqueOrThrow({
     where: { id },
@@ -227,6 +233,29 @@ describe('invite links on PostgreSQL', () => {
       role: GUEST,
     })
     expect(afterwards.status).toBe(404)
+  })
+
+  test('gives the slug to a member of the workspace and to nobody else, a used-up link included', async () => {
+    const team = await createTeam()
+    const link = await createLink(team, { role: GUEST })
+    const joined = await registerUser()
+    const outsider = await registerUser()
+
+    await acceptAs(joined, link)
+
+    const asMember = await previewAs(joined, link)
+    const asOwner = await previewAs(team.owner, link)
+    const asOutsider = await previewAs(outsider, link)
+    const asGuest = await preview(link)
+
+    expect(invitePreviewResponseSchema.parse(asMember.body)).toEqual({
+      workspaceName: 'Team',
+      role: GUEST,
+      workspaceSlug: team.slug,
+    })
+    expect(asOwner.body).toMatchObject({ workspaceSlug: team.slug })
+    expect(asOutsider.status).toBe(404)
+    expect(asGuest.status).toBe(404)
   })
 
   test('answers every invalid link with the same status and body on both routes', async () => {

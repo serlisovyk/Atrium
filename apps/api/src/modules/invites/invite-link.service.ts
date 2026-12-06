@@ -5,15 +5,24 @@ import { hashToken } from '@shared/utils'
 import {
   INVITE_LINK_INVALID_MESSAGE,
   INVITE_LINK_SELECT,
+  INVITE_MEMBER_PREVIEW_SELECT,
   INVITE_PREVIEW_SELECT,
 } from './invites.constants'
-import { toActiveInviteWhere, toInvitePreview } from './invites.utils'
+import {
+  toActiveInviteWhere,
+  toInvitePreview,
+  toMemberInvitePreview,
+} from './invites.utils'
 
 @Injectable()
 export class InviteLinkService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async preview(token: string): Promise<InvitePreviewResponse> {
+  async preview(token: string, userId?: string): Promise<InvitePreviewResponse> {
+    const memberPreview = await this.findMemberPreview(token, userId)
+
+    if (memberPreview) return memberPreview
+
     const invite = await this.prisma.invite.findFirst({
       where: {
         tokenHash: hashToken(token),
@@ -57,6 +66,29 @@ export class InviteLinkService {
 
       return { workspaceSlug: workspace.slug }
     })
+  }
+
+  private async findMemberPreview(
+    token: string,
+    userId?: string,
+  ): Promise<InvitePreviewResponse | undefined> {
+    if (userId === undefined) return
+
+    const invite = await this.prisma.invite.findUnique({
+      where: { tokenHash: hashToken(token) },
+      select: INVITE_MEMBER_PREVIEW_SELECT,
+    })
+
+    if (!invite) return
+
+    const membership = await this.prisma.membership.findUnique({
+      where: { userId_workspaceId: { userId, workspaceId: invite.workspaceId } },
+      select: { userId: true },
+    })
+
+    if (!membership) return
+
+    return toMemberInvitePreview(invite)
   }
 
   private createInvalidException() {

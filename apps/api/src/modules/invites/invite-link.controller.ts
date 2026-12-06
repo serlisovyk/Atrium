@@ -1,6 +1,12 @@
 import { Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common'
 import { RateLimit } from '@common/throttler'
-import { CurrentUser, Public, type AuthUser } from '@modules/auth'
+import {
+  CurrentUser,
+  OptionalAuth,
+  OptionalUser,
+  Public,
+  type AuthUser,
+} from '@modules/auth'
 import { InviteLinkService } from './invite-link.service'
 import { InviteTokenParamsDto } from './invites.dto'
 import {
@@ -20,10 +26,14 @@ export class InviteLinkController {
 
   @InviteLinkPreviewDocs()
   @Public()
+  @OptionalAuth()
   @RateLimit(INVITE_PREVIEW_RATE_LIMIT)
   @Get()
-  preview(@Param() { token }: InviteTokenParamsDto) {
-    return this.inviteLinkService.preview(token)
+  preview(
+    @OptionalUser() user: AuthUser | undefined,
+    @Param() { token }: InviteTokenParamsDto,
+  ) {
+    return this.inviteLinkService.preview(token, user?.id)
   }
 
   @InviteLinkAcceptDocs()

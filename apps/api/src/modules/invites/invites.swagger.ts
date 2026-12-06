@@ -148,11 +148,12 @@ export function InviteLinkPreviewDocs() {
     ApiOperation({
       summary: 'Look at an invite link',
       description:
-        'A public endpoint, so the page of the link can show where it leads before the person signs in. Answers the name of the workspace and the role the link gives, nothing else.',
+        'A public endpoint, so the page of the link can show where it leads before the person signs in. Answers the name of the workspace and the role the link gives. The access token is optional: a missing or invalid one is a guest, never a 401. For a signed-in member of the workspace the answer also carries its slug, whatever the state of the link, so the page can send them in; nobody else gets the slug.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
-      description: 'The workspace name and the role of the link.',
+      description:
+        'The workspace name and the role of the link; the slug only for a member of the workspace.',
       type: InvitePreviewResponseDto,
     }),
     ApiBadRequestResponse({

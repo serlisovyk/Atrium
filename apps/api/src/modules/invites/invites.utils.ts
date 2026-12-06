@@ -7,7 +7,11 @@ import {
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
-import type { InvitePreviewRow, InviteRow } from './invites.types'
+import type {
+  InviteMemberPreviewRow,
+  InvitePreviewRow,
+  InviteRow,
+} from './invites.types'
 
 export function canInvite(actor: WorkspaceRole, role: WorkspaceRole): boolean {
   return MANAGEABLE_ROLES[actor].includes(role)
@@ -53,4 +57,10 @@ export function toInvitePreview({
   workspace,
 }: InvitePreviewRow): InvitePreviewResponse {
   return { workspaceName: workspace.name, role: memberRoleSchema.parse(role) }
+}
+
+export function toMemberInvitePreview(
+  invite: InviteMemberPreviewRow,
+): InvitePreviewResponse {
+  return { ...toInvitePreview(invite), workspaceSlug: invite.workspace.slug }
 }

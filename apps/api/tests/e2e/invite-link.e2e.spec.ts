@@ -59,6 +59,18 @@ function preview(token: string) {
   return request(server).get(`/api/v1/invites/${token}`)
 }
 
+async function previewAs(userId: string, token: string) {
+  return request(server)
+    .get(`/api/v1/invites/${token}`)
+    .set('Authorization', await bearerOf(jwtService, userId))
+}
+
+function previewWith(authorization: string) {
+  return request(server)
+    .get(`/api/v1/invites/${TOKEN}`)
+    .set('Authorization', authorization)
+}
+
 async function accept(userId: string, token: string) {
   return request(server)
     .post(`/api/v1/invites/${token}/accept`)
@@ -157,6 +169,125 @@ describe('GET /api/v1/invites/:token', () => {
 
     expect(response.status).toBe(429)
     expect(response.headers['retry-after']).toBeDefined()
+  })
+})
+
+describe('GET /api/v1/invites/:token as a signed-in person', () => {
+  test('adds the slug for a member of the workspace of a live link', async () => {
+    storeInvite({ role: GUEST })
+    const userId = randomUUID()
+
+    join(userId, teamId, OWNER)
+
+    const response = await previewAs(userId, TOKEN)
+
+    expect(response.status).toBe(200)
+    expect(invitePreviewResponseSchema.parse(response.body)).toEqual({
+      workspaceName: 'Team of Ada',
+      role: GUEST,
+      workspaceSlug: 'team',
+    })
+  })
+
+  test.each(INVALID_LINKS.slice(1))(
+    'adds the slug for a member of the workspace of %s',
+    async (_label, store) => {
+      store()
+      const userId = randomUUID()
+
+      join(userId, teamId, MEMBER)
+
+      const response = await previewAs(userId, TOKEN)
+
+      expect(response.status).toBe(200)
+      expect(response.body).toMatchObject({ workspaceSlug: 'team' })
+    },
+  )
+
+  test('answers 404 to a member for an unknown token', async () => {
+    const userId = randomUUID()
+
+    join(userId, teamId, MEMBER)
+
+    expect((await previewAs(userId, TOKEN)).status).toBe(404)
+  })
+
+  test('gives no slug to a person who is not a member of a live link', async () => {
+    storeInvite()
+
+    const response = await previewAs(randomUUID(), TOKEN)
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ workspaceName: 'Team of Ada', role: MEMBER })
+    expect(response.text).not.toContain('team"')
+  })
+
+  test('gives no slug to a member of another workspace', async () => {
+    storeInvite()
+    const userId = randomUUID()
+    const otherId = addWorkspace('other', 'Other team').id
+
+    join(userId, otherId, OWNER)
+
+    const response = await previewAs(userId, TOKEN)
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ workspaceName: 'Team of Ada', role: MEMBER })
+  })
+
+  test.each(INVALID_LINKS)(
+    'answers 404 to a person who is not a member of %s',
+    async (_label, store) => {
+      store()
+      join(randomUUID(), teamId, OWNER)
+
+      const response = await previewAs(randomUUID(), TOKEN)
+
+      expect(response.status).toBe(404)
+      expect(response.text).not.toContain('team"')
+    },
+  )
+
+  test.each([
+    ['a token that is not a JWT', () => 'Bearer not-a-jwt'],
+    ['another scheme', () => 'Basic abc'],
+    [
+      'an expired token',
+      () =>
+        jwtService
+          .signAsync({ sub: randomUUID(), sid: randomUUID() }, { expiresIn: -10 })
+          .then((token) => `Bearer ${token}`),
+    ],
+  ])('treats %s as a guest on a live link', async (_label, authorize) => {
+    storeInvite()
+    join(randomUUID(), teamId, OWNER)
+
+    const response = await previewWith(await authorize())
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ workspaceName: 'Team of Ada', role: MEMBER })
+  })
+
+  test('treats a broken token as a guest on a dead link: 404, never 401', async () => {
+    storeInvite({ revokedAt: new Date() })
+
+    const response = await previewWith('Bearer not-a-jwt')
+
+    expect(response.status).toBe(404)
+  })
+
+  test('treats a token of a member that expired as a guest', async () => {
+    storeInvite({ revokedAt: new Date() })
+    const userId = randomUUID()
+
+    join(userId, teamId, MEMBER)
+
+    const token = await jwtService.signAsync(
+      { sub: userId, sid: randomUUID() },
+      { expiresIn: -10 },
+    )
+
+    expect((await previewWith(`Bearer ${token}`)).status).toBe(404)
   })
 })
 

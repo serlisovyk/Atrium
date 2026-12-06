@@ -7,7 +7,11 @@ import {
 import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
-import { BEARER_TOKEN_PATTERN, IS_PUBLIC_KEY } from './auth.constants'
+import {
+  BEARER_TOKEN_PATTERN,
+  IS_OPTIONAL_AUTH_KEY,
+  IS_PUBLIC_KEY,
+} from './auth.constants'
 import { accessTokenPayloadSchema } from './auth.schema'
 import type { AuthRequest, AuthUser } from './auth.types'
 
@@ -24,15 +28,34 @@ export class AuthGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     )
 
-    if (isPublic) return true
-
     const request = context.switchToHttp().getRequest<AuthRequest>()
+
+    if (isPublic) {
+      await this.readOptionalUser(context, request)
+
+      return true
+    }
 
     const token = this.readBearerToken(request)
 
     request.user = await this.readUser(token)
 
     return true
+  }
+
+  private async readOptionalUser(context: ExecutionContext, request: AuthRequest) {
+    const isOptional = this.reflector.getAllAndOverride<boolean | undefined>(
+      IS_OPTIONAL_AUTH_KEY,
+      [context.getHandler(), context.getClass()],
+    )
+
+    if (!isOptional) return
+
+    try {
+      request.user = await this.readUser(this.readBearerToken(request))
+    } catch (error) {
+      if (!(error instanceof UnauthorizedException)) throw error
+    }
   }
 
   private readBearerToken({ headers }: AuthRequest): string {

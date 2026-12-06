@@ -105,6 +105,22 @@ describe('invitePreviewResponseSchema', () => {
     expect(invitePreviewResponseSchema.parse(response)).toEqual(response)
   })
 
+  test('accepts the slug of the workspace of a member', () => {
+    const response = { workspaceName: 'Team', role: 'member', workspaceSlug: 'team' }
+
+    expect(invitePreviewResponseSchema.parse(response)).toEqual(response)
+  })
+
+  test('rejects a slug that is not a slug', () => {
+    const response = {
+      workspaceName: 'Team',
+      role: 'member',
+      workspaceSlug: 'No Slug',
+    }
+
+    expect(invitePreviewResponseSchema.safeParse(response).success).toBe(false)
+  })
+
   test('drops what is not part of the preview', () => {
     const response = { workspaceName: 'Team', role: 'member', slug: 'team' }
 

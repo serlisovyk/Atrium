@@ -20,6 +20,12 @@ export const INVITE_PREVIEW_SELECT = {
   workspace: { select: { name: true } },
 } as const
 
+export const INVITE_MEMBER_PREVIEW_SELECT = {
+  role: true,
+  workspaceId: true,
+  workspace: { select: { name: true, slug: true } },
+} as const
+
 export const INVITE_LINK_SELECT = {
   id: true,
   role: true,

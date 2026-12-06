@@ -9,6 +9,8 @@ export const BEARER_TOKEN_PATTERN = /^Bearer (\S+)$/i
 
 export const IS_PUBLIC_KEY = 'isPublic'
 
+export const IS_OPTIONAL_AUTH_KEY = 'isOptionalAuth'
+
 export const REFRESH_COOKIE_NAME = 'atrium_refresh'
 
 export const REFRESH_COOKIE_PATH = `/${API_PREFIX}/auth`

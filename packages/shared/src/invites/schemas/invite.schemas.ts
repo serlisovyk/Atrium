@@ -27,6 +27,7 @@ export const inviteTokenParamsSchema = z.object({
 export const invitePreviewResponseSchema = z.object({
   workspaceName: z.string(),
   role: memberRoleSchema,
+  workspaceSlug: slugSchema.optional(),
 })
 
 export const createInviteRequestSchema = z.object({
