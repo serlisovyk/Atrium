@@ -2,8 +2,8 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
+import { formatDate } from '@shared/utils/format-date'
 import type { InviteItemProps } from '../../types'
-import { formatInviteDate } from '../../utils'
 import styles from './invite-item.module.css'
 
 export function InviteItem({ invite, onRevoke }: InviteItemProps) {
@@ -14,7 +14,7 @@ export function InviteItem({ invite, onRevoke }: InviteItemProps) {
   const { id, role, expiresAt, maxUses, usedCount, createdBy } = invite
 
   const roleLabel = t(`roles.${role}`)
-  const date = formatInviteDate(expiresAt, i18n.language)
+  const date = formatDate(expiresAt, i18n.language)
 
   return (
     <li className={styles.item}>
