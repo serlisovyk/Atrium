@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CopyState } from '../../types'
+import type { CopyState } from '../types'
 
 export function useCopyText() {
   const [state, setState] = useState<CopyState>('idle')

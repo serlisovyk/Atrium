@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, TextField } from '@atrium/ui'
-import { useCopyText } from '../../hooks'
+import { useCopyText } from '@shared/hooks'
 import type { InviteLinkProps } from '../../types'
 import styles from './invite-link.module.css'
 

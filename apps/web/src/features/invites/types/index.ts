@@ -1,4 +1,3 @@
-export type { CopyState } from './copy-state.types'
 export type { InviteDetailsProps } from './invite-details.types'
 export type { InviteDialogContentProps } from './invite-dialog-content.types'
 export type { InviteDialogProps } from './invite-dialog.types'
