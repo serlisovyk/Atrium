@@ -95,3 +95,5 @@ only the plan of the feature you change.
   `ConfirmDialog` focuses "Cancel".
 - [Invite page](2026-12-06-web-invite-page.md): MY-425, the page `/invite/<token>`: join signed in or by registering,
   the way back through `redirect`, a member of a spent link goes straight in, the shared invalid-link page.
+- [API audit log](2026-12-06-api-audit-log.md): MY-435, the `AuditEvent` model, the six account events and
+  `GET /api/v1/admin/audit`.

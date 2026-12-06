@@ -62,3 +62,5 @@ of the feature you change.
   on the login screen, the shared invalid-link page.
 - [Invite page](2026-12-06-web-invite-page.md): the states of `/invite/<token>`, joining as a guest and signed in,
   what the answers do, an already joined member, the way back after signing in.
+- [Audit log: account events](2026-12-06-api-audit-log.md): the append-only log, the six account events and
+  the admin's `GET /api/v1/admin/audit`.
