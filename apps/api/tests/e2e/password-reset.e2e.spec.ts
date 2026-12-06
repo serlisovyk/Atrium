@@ -172,10 +172,15 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     expect(userOf(ADA_ID)?.bannedAt).not.toBeNull()
   })
 
-  test('gives the admin a link for their own account', async () => {
+  test('answers 403 CANNOT_RESET_ADMIN_LINK for the admin account and stores no link', async () => {
     const response = await makeLink(ADMIN_ID, ADMIN_ID)
 
-    expect(response.status).toBe(201)
+    expect(response.status).toBe(403)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'CANNOT_RESET_ADMIN_LINK',
+    )
+    expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
+    expect(fakePrisma.auditEvent.create).not.toHaveBeenCalled()
   })
 
   test('answers 404 for an unknown account and stores no link', async () => {

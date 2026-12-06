@@ -1,6 +1,7 @@
 import { applyDecorators, HttpStatus } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
+  ApiForbiddenResponse,
   ApiBearerAuth,
   ApiNotFoundResponse,
   ApiOperation,
@@ -150,7 +151,7 @@ export function AdminResetLinkDocs() {
     ApiOperation({
       summary: 'Make a password reset link',
       description:
-        'Only the server admin. Answers the `token` once, the API keeps only its hash: the web app builds `/reset/<token>` from it. The link works once for 24 hours and replaces the unused links of the account. A banned account may get one: the reset does not lift the ban.',
+        'Only the server admin. Answers the `token` once, the API keeps only its hash: the web app builds `/reset/<token>` from it. The link works once for 24 hours and replaces the unused links of the account. A banned account may get one: the reset does not lift the ban. The admin account itself gets none: the console script `admin:reset-link` makes its link.',
     }),
     ZodResponse({
       status: HttpStatus.CREATED,
@@ -163,6 +164,11 @@ export function AdminResetLinkDocs() {
     }),
     ApiUnauthorizedResponse({
       description: 'The token is missing, malformed or expired.',
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description:
+        'The target is the server admin account: `CANNOT_RESET_ADMIN_LINK`.',
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

@@ -60,14 +60,16 @@ export function AdminUserItem({ user, isOwn }: AdminUserItemProps) {
         {isFailed && <p role="alert">{t('admin.users.actionError')}</p>}
       </div>
       <div className={styles.actions}>
-        <Button
-          variant="secondary"
-          disabled={isLinkPending}
-          aria-label={t('admin.users.item.resetLink', { name })}
-          onClick={() => createResetLink(id)}
-        >
-          {t('admin.users.item.resetLinkShort')}
-        </Button>
+        {!isOwn && (
+          <Button
+            variant="secondary"
+            disabled={isLinkPending}
+            aria-label={t('admin.users.item.resetLink', { name })}
+            onClick={() => createResetLink(id)}
+          >
+            {t('admin.users.item.resetLinkShort')}
+          </Button>
+        )}
         {canBan && (
           <Button
             variant="secondary"

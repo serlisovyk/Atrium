@@ -186,14 +186,14 @@ describe('AdminUsersScreen', () => {
     expect(getListParams(api.fetchMock)).toHaveLength(1)
   })
 
-  test('does not offer to ban or unban the own account', async () => {
+  test('does not offer to ban, unban or make a link for the own account', async () => {
     await renderScreen()
 
     const row = getRow(OWN_ADMIN_USER.name)
 
     expect(row.queryByRole('button', { name: /Заблокувати/ })).toBeNull()
     expect(row.queryByRole('button', { name: /Розблокувати/ })).toBeNull()
-    expect(row.getByRole('button', { name: /Посилання/ })).toBeVisible()
+    expect(row.queryByRole('button', { name: /Посилання/ })).toBeNull()
   })
 
   test('offers to ban only an account that is not banned', async () => {
