@@ -50,8 +50,8 @@ export class AdminController {
   @AdminUnbanUserDocs()
   @HttpCode(HttpStatus.OK)
   @Post(':id/unban')
-  unban(@Param() { id }: AdminUserParamsDto) {
-    return this.adminService.unbanUser(id)
+  unban(@CurrentUser() admin: AuthUser, @Param() { id }: AdminUserParamsDto) {
+    return this.adminService.unbanUser(admin.id, id)
   }
 
   @AdminResetLinkDocs()

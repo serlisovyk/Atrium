@@ -97,8 +97,11 @@ export class UsersService {
     return this.updateBan(id, { bannedAt: new Date(), banReason: reason }, client)
   }
 
-  unban(id: string): Promise<AdminUserRow | null> {
-    return this.updateBan(id, { bannedAt: null, banReason: null }, this.prisma)
+  unban(
+    id: string,
+    client: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<AdminUserRow | null> {
+    return this.updateBan(id, { bannedAt: null, banReason: null }, client)
   }
 
   async setLastWorkspace(id: string, workspaceId: string): Promise<void> {

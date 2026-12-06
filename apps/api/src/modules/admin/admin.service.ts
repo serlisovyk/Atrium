@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import {
+  AUDIT_EVENT_TYPE,
   ERROR_CODE,
   type AdminUserResponse,
   type AdminUsersQuery,
@@ -8,6 +9,7 @@ import {
   type PasswordResetLinkResponse,
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { AuditService } from '@modules/audit'
 import { PasswordResetService } from '@modules/password-reset'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
@@ -21,6 +23,7 @@ export class AdminService {
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
     private readonly passwordResetService: PasswordResetService,
+    private readonly auditService: AuditService,
   ) {}
 
   async listUsers({
@@ -52,7 +55,19 @@ export class AdminService {
     const user = await this.prisma.$transaction(async (transaction) => {
       const banned = await this.usersService.ban(id, reason, transaction)
 
-      if (banned) await this.sessionsService.closeAll(id, transaction)
+      if (!banned) return null
+
+      await this.sessionsService.closeAll(id, transaction)
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.ACCOUNT_BANNED,
+          actorId: adminId,
+          targetId: id,
+          reason,
+        },
+        transaction,
+      )
 
       return banned
     })
@@ -73,8 +88,23 @@ export class AdminService {
     return link
   }
 
-  async unbanUser(id: string): Promise<AdminUserResponse> {
-    const user = await this.usersService.unban(id)
+  async unbanUser(adminId: string, id: string): Promise<AdminUserResponse> {
+    const user = await this.prisma.$transaction(async (transaction) => {
+      const unbanned = await this.usersService.unban(id, transaction)
+
+      if (!unbanned) return null
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED,
+          actorId: adminId,
+          targetId: id,
+        },
+        transaction,
+      )
+
+      return unbanned
+    })
 
     if (!user) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
 
