@@ -1,6 +1,6 @@
 # Audit events are append-only and hold no foreign keys
 
-Date: 2026-12-06 · Status: accepted
+Date: 2026-12-06 · Status: superseded by 2026-12-06-audit-log-append-only-trigger.md
 
 ## Context
 

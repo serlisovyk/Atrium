@@ -47,10 +47,11 @@ still follows these rules.
   not the admin, with no admin configured too, gets `404`, so the area does not announce itself.
 - The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
   path into one. The admin cannot ban themself.
-- The audit log (decision `audit-events-without-foreign-keys`) is append-only: an account action and its
-  event are written in one transaction through `AuditService.record`, which takes ids, a type, a ban
-  reason and `details`, never a password, a token or a link. Only the server admin reads the account events
-  (`GET /admin/audit`); workspace events never reach the admin area.
+- The audit log (decision `audit-log-append-only-trigger`) is append-only: a database trigger rejects
+  `UPDATE` and `DELETE` of its rows, so a change to them needs a migration, and a test never deletes
+  events. An account action and its event are written in one transaction through `AuditService.record`,
+  which takes ids, a type, a ban reason and `details`, never a password, a token or a link. Only the server
+  admin reads the account events (`GET /admin/audit`); workspace events never reach the admin area.
 - The log of a workspace (`GET /workspaces/:slug/audit`) is read by owner and admin only, and a member or a
   guest gets the stranger's `404`, not `403`: the log is not announced to people who cannot read it. Its
   events are written the same way and take names, slugs, roles and ids in `details`, never a token or a link.

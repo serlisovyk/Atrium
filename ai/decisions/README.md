@@ -70,7 +70,7 @@ with the record that replaced it.
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md)
 - [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)
-- [Audit events are append-only and hold no foreign keys](2026-12-06-audit-events-without-foreign-keys.md)
+- [The audit log is append-only in the database, and holds no foreign keys](2026-12-06-audit-log-append-only-trigger.md)
 - [Audit events carry a details object and may have no target](2026-12-06-audit-event-details.md)
 
 ### Web app
@@ -101,3 +101,4 @@ with the record that replaced it.
 - [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md): replaced by [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
 - [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md): replaced by [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Ready hooks over TanStack Query in `queries/`, keys in `API_QUERY_KEYS`](2026-12-06-queries-layer-and-api-query-keys.md): replaced by [Ready hooks in `queries/` return `isPending`, keys in `API_QUERY_KEYS`](2026-12-06-hooks-return-ispending.md)
+- [Audit events are append-only and hold no foreign keys](2026-12-06-audit-events-without-foreign-keys.md): replaced by [The audit log is append-only in the database, and holds no foreign keys](2026-12-06-audit-log-append-only-trigger.md)
