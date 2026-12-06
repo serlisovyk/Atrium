@@ -26,17 +26,18 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
 
 - **Role folders** (`packages/shared` and `apps/web`). Constants, schemas and types never lie loose.
   A topic of `packages/shared` and a feature of `apps/web` keep them in `constants/`, `schemas/`,
-  `types/`, each file with the matching suffix (`error-code.constants.ts`, `error.schema.ts`,
-  `error.types.ts`). A role folder appears only when there is something to put in it. The other files
-  (query, component, service) stay at the root of the feature.
+  `types/`, each file with the matching suffix (`error-code.constants.ts`, `error.types.ts`; the
+  schemas of `packages/shared` are a file per resource, `error.schemas.ts`, `ai/rules/style.md`). A
+  role folder appears only when there is something to put in it. The other files (query, component,
+  service) stay at the root of the feature.
 - **Units.** A unit is a file together with the files that exist only for it: its test, its styles,
   its stories. A unit of one file lies directly in its parent folder (`types/health.types.ts`), except
   a component, a hook, a utility and a store, which always have a folder (`ai/rules/style.md`). A
   unit of two or more files gets a folder of its own, named after the file with the dot replaced by
-  a hyphen: `error.schema.ts` and its test live in `error-schema/`, `sidebar.tsx` with its styles
-  and test in `sidebar/`. The hooks and the pure helpers of a unit sit in its `hooks/<name>/` and
-  `utils/<name>/`. This holds in `packages/shared`, `packages/ui` and `apps/web`, not only
-  inside role folders.
+  a hyphen: `sidebar.tsx` with its styles and test in `sidebar/`; the schemas of `packages/shared`
+  are the exception (`ai/rules/style.md`). The hooks and the pure helpers of a unit sit in its
+  `hooks/<name>/` and `utils/<name>/`. This holds in `packages/shared`, `packages/ui` and
+  `apps/web`, not only inside role folders.
 - **The API is flat** (decision `api-layout-after-swoosh`). In `apps/api` the files of a folder lie
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
   `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of the API are not in
@@ -51,7 +52,7 @@ shape: decisions `monorepo-with-backend-inside` and `zod-schemas-in-shared-packa
 errors/
   index.ts
   constants/  error-code.constants.ts  index.ts
-  schemas/    error-schema/{error.schema.ts, error.schema.spec.ts, index.ts}  index.ts
+  schemas/    error.schemas.ts  error.schemas.spec.ts  index.ts
   types/      error.types.ts  index.ts
 ```
 

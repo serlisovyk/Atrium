@@ -114,6 +114,11 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   hook per file. The hooks of a unit live in its `hooks/<name>/` (`menu/hooks/use-menu/use-menu.ts`),
   its pure helpers in `utils/<name>/`; a helper several units share goes to the package's `src/utils/`
   (`packages/ui/src/utils/place-popover/`). A default value is a named constant (`DEFAULT_THEME`).
+- **Exception, the schemas of `packages/shared`:** a schema is not a unit with a folder. A topic keeps one
+  file per resource, `schemas/<resource>.schemas.ts`, with its test beside it
+  (`<resource>.schemas.spec.ts`, a `describe` per schema), and the `z.infer` types of the resource in
+  `types/<resource>.types.ts`. The suffix is plural, like `errors.constants.ts`. Constants and
+  utilities keep their folders (decision `shared-schema-file-per-resource`).
 - A test of `apps/web`, `packages/shared` or `packages/ui` sits next to the file it covers and repeats
   its name: `task-card.spec.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing.md`).
 - Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks

@@ -34,8 +34,8 @@ part does not exist yet: the task that builds it replaces the mark with what was
 
 - `src/index.ts` — the only public entry.
 - `src/<topic>/<role>/` — a folder per topic, inside it a folder per role (`constants`, `schemas`,
-  `types`); the topic and each role have an `index.ts`; a schema and its test share a folder
-  (`schemas/error-schema/`):
+  `types`); the topic and each role have an `index.ts`; a file per resource, not a folder per
+  schema (`schemas/error.schemas.ts`, its test beside it):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
   - `auth` (register, login, me, change password), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs` (format, `toSlug`).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
