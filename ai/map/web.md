@@ -2,27 +2,28 @@
 
 `apps/web`. The index is `ai/map.md`.
 
-| Folder / file                     | Holds                                                                   |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css`                     |
-| `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                   |
-| `src/app/layout/`                 | `components/` (`BaseLayout`, `Header`, ...), `hooks/`, `sidebar-store/` |
-| `src/app/shortcuts/`              | the shortcut list (`constants/`), the key handler, the `?` dialog       |
-| `src/pages/`                      | the pages the routes render, `types/` their props                       |
-| `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)              |
-| `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils          |
-| `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors           |
-| `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`, `Logo`             |
-| `src/shared/toast/`               | `useToastStore` (one message) and its hooks, shown by `ToastHost`       |
-| `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                            |
-| `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`                    |
-| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (zod), `safeStorage`, `isMacPlatform`  |
-| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                         |
-| `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                         |
-| `public/`, `index.html`           | favicons, manifest, `og-image.png`, `robots.txt`; the meta tags         |
-| `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`            |
-| `e2e/`                            | Playwright: the config (starts both servers), the scenarios             |
+| Folder / file                     | Holds                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css`                            |
+| `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                          |
+| `src/app/layout/`                 | `components/` (`BaseLayout`, `ContentColumn`, ...), `hooks/`, `sidebar-store/` |
+| `src/app/shortcuts/`              | the shortcut list (`constants/`), the key handler, the `?` dialog              |
+| `src/pages/`                      | the pages the routes render, `types/` their props                              |
+| `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)                     |
+| `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils                 |
+| `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors                  |
+| `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`, `Logo`                    |
+| `src/shared/toast/`               | `useToastStore` (one message) and its hooks, shown by `ToastHost`              |
+| `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                                   |
+| `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`                           |
+| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (zod), `safeStorage`, `isMacPlatform`         |
+| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                                |
+| `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                                |
+| `public/`, `index.html`           | favicons, manifest, `og-image.png`, `robots.txt`; the meta tags                |
+| `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`                   |
+| `e2e/`                            | Playwright: the config (starts both servers), the scenarios                    |
 
 - Audit log: every row of `features/audit` shows a lucide icon in a coloured circle (`danger`, `people`, `settings`); the type to icon and category map is `AUDIT_EVENT_ICONS` in its `constants/`, an unknown type gets a neutral default.
 - Routes: `_shell` (a session): `/`, `workspaces/$slug` (overview, `members`, `settings`, `log`), `$`, `w/$` (redirects the old `/w/...` paths); `_plain` (no sidebar): `/account`, `/admin/users`, `/admin/audit`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
+- Content column: `ContentColumn` wraps the `Outlet` of both shell layouts (`--content-width`); a page asks for the narrow one (`--content-width-narrow`) with `data-content-width="narrow"`. The overview shows members, recent events and invites.
