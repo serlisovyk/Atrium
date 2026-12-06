@@ -46,6 +46,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - Early `return` instead of nested `if` / `else`; no nested ternaries.
 - A function that may return nothing returns early with a bare `return` guard; never
   `return condition ? value : undefined` and never `return undefined`.
+- **Shared lines come before the branch:** what every branch uses (a destructuring, class names) is
+  computed once above the guard; a branch holds only what differs, never a copy of the lines above.
 - **A decision between returns is a guard or a `switch`**, not a ternary of two returned values. A
   `switch` over a code or a union has one `case` per value and a `default`; inside a case, an
   `if (...) return X` guard, then `return Y`.

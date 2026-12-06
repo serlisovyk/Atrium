@@ -89,7 +89,8 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   of one of them. A component keeps its own `constants/` and `hooks/` only when it is separate from
   the rest or large, and only what it alone needs.
 - A page of `src/pages/` only composes the components of features: no queries of its own, no logic.
-- Shared building blocks (buttons, fields, dialogs) are our own components; no UI kit.
+- Shared building blocks (buttons, fields, dialogs) are our own components; no UI kit. Navigation that
+  looks like a button is `ButtonLink` (`shared/components`), not a `Link` with copied button styles.
 - Props are plain data and callbacks named `on<Action>` (`onChange`, `onClose`).
 - Up to three props are destructured in the signature. A component with four or more takes `props`
   and destructures it in the first statement of its body, followed by a blank line.
