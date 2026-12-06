@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { DeleteWorkspaceRequest } from '@atrium/shared'
 import { ROUTES } from '@shared/config'
-import { useDeleteWorkspaceMutation } from '../use-delete-workspace-mutation'
+import { useDeleteWorkspaceMutation } from '../../queries'
 import { useWorkspace } from '../use-workspace'
 
 export function useDeleteWorkspace() {
@@ -9,10 +9,10 @@ export function useDeleteWorkspace() {
 
   const { slug } = useWorkspace()
 
-  const { mutateAsync } = useDeleteWorkspaceMutation(slug)
+  const { deleteWorkspace } = useDeleteWorkspaceMutation(slug)
 
   const remove = async (request: DeleteWorkspaceRequest) => {
-    await mutateAsync(request)
+    await deleteWorkspace(request)
 
     await navigate({ to: ROUTES.HOME })
   }

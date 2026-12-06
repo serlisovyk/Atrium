@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 import { ROUTES } from '@shared/config'
-import { workspacesQueryOptions } from '../../workspaces-query'
+import { workspacesQueryOptions } from '../../queries'
 
 export async function redirectToWorkspace(queryClient: QueryClient) {
   const { workspaces, lastWorkspaceSlug } = await queryClient.query({

@@ -1,7 +1,7 @@
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import type { UpdateWorkspaceRequest } from '@atrium/shared'
 import { ROUTES } from '@shared/config'
-import { useUpdateWorkspaceMutation } from '../use-update-workspace-mutation'
+import { useUpdateWorkspaceMutation } from '../../queries'
 import { useWorkspace } from '../use-workspace'
 
 export function useUpdateWorkspace() {
@@ -10,10 +10,10 @@ export function useUpdateWorkspace() {
 
   const { slug } = useWorkspace()
 
-  const { mutateAsync } = useUpdateWorkspaceMutation(slug)
+  const { updateWorkspace } = useUpdateWorkspaceMutation(slug)
 
   const update = async (request: UpdateWorkspaceRequest) => {
-    const { workspace } = await mutateAsync(request)
+    const { workspace } = await updateWorkspace(request)
 
     if (workspace.slug === slug) return router.invalidate()
 
