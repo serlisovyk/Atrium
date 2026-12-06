@@ -2,11 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { API_QUERY_KEYS } from '@shared/config'
-import {
-  INVITE_TOKEN,
-  INVITES,
-  SINGLE_USE_INVITE,
-} from '@shared/testing/invite.fixture'
+import { INVITE_TOKEN, INVITES, SINGLE_USE_INVITE } from '../testing'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import {

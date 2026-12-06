@@ -4,7 +4,7 @@ import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
 import { REGULAR_MEMBER } from '@features/members/testing'
-import { stubMembersApi } from '@shared/testing/stub-members-api'
+import { stubMembersApi } from '@features/invites/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'

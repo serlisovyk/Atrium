@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import {
-  INVITE_TOKEN,
-  INVITES,
-  SINGLE_USE_INVITE,
-} from '@shared/testing/invite.fixture'
+import { INVITE_TOKEN, INVITES, SINGLE_USE_INVITE } from '../testing'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { invitesService } from './invites.service'
 

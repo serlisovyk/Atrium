@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
-import { stubMembersApi } from '@shared/testing/stub-members-api'
+import { stubMembersApi } from '@features/invites/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'

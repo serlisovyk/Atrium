@@ -6,9 +6,9 @@ import {
 } from '@atrium/shared'
 import { answerInvites, matchInvitesPath } from './answer-invites'
 import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
-import { errorResponse } from './error-response'
+import { errorResponse } from '@shared/testing/error-response'
 import { MEMBERS } from '@features/members/testing'
-import { stubFetchHandler } from './stub-fetch-handler'
+import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 
 const MEMBERS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/members(?:\/([^/]+))?$/
 
