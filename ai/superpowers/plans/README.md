@@ -89,3 +89,5 @@ only the plan of the feature you change.
   `MemberConfirmDialog`, a shared "Cancel" i18n key.
 - [Reset page](2026-12-06-web-reset-page.md): MY-434, the page `/reset/<token>`, the shared invalid-link page and the
   message on the login screen after a reset.
+- [Feature testing folders](2026-12-06-web-feature-testing.md): MY-454, feature stubs and fixtures move from
+  `shared/testing` to `features/<name>/testing/`.
