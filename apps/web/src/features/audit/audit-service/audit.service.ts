@@ -3,9 +3,9 @@ import { BaseService } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class AuditService extends BaseService {
-  listWorkspaceEvents(slug: string, page: number) {
+  listWorkspaceEvents(slug: string, page: number, pageSize?: number) {
     return this.get(API_ROUTES.workspaceAudit(slug), auditEventsResponseSchema, {
-      params: { page },
+      params: { page, pageSize },
     })
   }
 

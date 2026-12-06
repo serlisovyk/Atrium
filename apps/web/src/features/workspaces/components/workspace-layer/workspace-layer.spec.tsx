@@ -63,7 +63,7 @@ describe('WorkspaceLayer', () => {
       expect(router.state.location.pathname).toBe('/workspaces/study-group')
     })
 
-    expect(await screen.findByRole('status')).toHaveTextContent(LOST_MESSAGE)
+    expect(await screen.findByText(LOST_MESSAGE)).toBeVisible()
     expect(
       screen.queryByRole('menuitemradio', { name: 'Ada Lab', hidden: true }),
     ).toBeNull()
@@ -87,7 +87,7 @@ describe('WorkspaceLayer', () => {
     })
     await refocusWindow()
 
-    expect(await screen.findByRole('status')).toHaveTextContent(LOST_MESSAGE)
+    expect(await screen.findByText(LOST_MESSAGE)).toBeVisible()
   })
 
   test('stays in the workspace when a refetch fails with a server error', async () => {

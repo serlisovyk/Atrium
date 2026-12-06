@@ -7,7 +7,7 @@ import { MemberItem } from '../member-item'
 import type { MemberListProps } from '../../types'
 import styles from './member-list.module.css'
 
-export function MemberList({ hasActions = false }: MemberListProps) {
+export function MemberList({ hasActions = false, limit }: MemberListProps) {
   const { t } = useTranslation()
 
   const { slug, role } = useWorkspace()
@@ -16,13 +16,16 @@ export function MemberList({ hasActions = false }: MemberListProps) {
 
   const { isFailed, changeRole, removeMember } = useMemberActions(slug)
 
+  const shownMembers = members?.slice(0, limit)
+
   return (
     <>
       {isFailed && <p role="alert">{t('members.actionError')}</p>}
       {isPending && <Spinner label={t('members.loading')} />}
-      {members && (
+      {members?.length === 0 && <p>{t('members.empty')}</p>}
+      {shownMembers && shownMembers.length > 0 && (
         <ul className={styles.list}>
-          {members.map((member) => (
+          {shownMembers.map((member) => (
             <MemberItem key={member.userId} member={member}>
               {hasActions && (
                 <MemberActions

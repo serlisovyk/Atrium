@@ -10,6 +10,7 @@ function readRequest(fetchMock: ReturnType<typeof stubFetchHandler>) {
     method: request?.method,
     pathname: new URL(request?.url ?? '').pathname,
     page: new URL(request?.url ?? '').searchParams.get('page'),
+    pageSize: new URL(request?.url ?? '').searchParams.get('pageSize'),
   }
 }
 
@@ -26,7 +27,18 @@ describe('auditService', () => {
       method: 'GET',
       pathname: '/api/v1/workspaces/ada-lab/audit',
       page: '2',
+      pageSize: null,
     })
+  })
+
+  test('listWorkspaceEvents asks for a page size when it is given', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ events: WORKSPACE_EVENTS, total: 3, page: 1, pageSize: 5 }),
+    )
+
+    await auditService.listWorkspaceEvents('ada-lab', 1, 5)
+
+    expect(readRequest(fetchMock)).toMatchObject({ page: '1', pageSize: '5' })
   })
 
   test('listAccountEvents gets a page of the events of the accounts', async () => {
@@ -39,6 +51,7 @@ describe('auditService', () => {
       method: 'GET',
       pathname: '/api/v1/admin/audit',
       page: '1',
+      pageSize: null,
     })
   })
 

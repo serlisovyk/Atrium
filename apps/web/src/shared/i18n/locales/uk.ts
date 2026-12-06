@@ -131,6 +131,8 @@ export const uk = {
     loading: 'Завантаження',
     loadError: 'Не вдалося завантажити учасників',
     all: 'Усі учасники',
+    total: 'Учасників: {{count}}',
+    empty: 'Учасників немає',
     actionError: 'Не вдалося виконати дію. Спробуйте ще раз',
     changeRole: 'Змінити роль: {{name}}',
     remove: {
@@ -175,6 +177,11 @@ export const uk = {
       confirm: 'Відкликати',
     },
     open: 'Запросити',
+    overview: {
+      title: 'Запрошення',
+      active: 'Активних посилань: {{count}}',
+      manage: 'Керувати запрошеннями',
+    },
     dialog: {
       title: 'Запросити до простору',
     },
@@ -263,6 +270,10 @@ export const uk = {
     loading: 'Завантаження',
     loadError: 'Не вдалося завантажити журнал',
     empty: 'Подій поки немає',
+    recent: {
+      title: 'Останні події',
+      all: 'Весь журнал',
+    },
     deletedAccount: 'Видалений акаунт',
     missing: '—',
     events: {

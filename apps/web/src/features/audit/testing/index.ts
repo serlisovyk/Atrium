@@ -4,4 +4,4 @@ export {
   GRACE,
   WORKSPACE_EVENTS,
 } from './audit-event.fixture'
-export { stubAuditApi } from './stub-audit-api'
+export { answerWorkspaceAudit, stubAuditApi } from './stub-audit-api'

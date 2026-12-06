@@ -1,1 +1,5 @@
-export { useAccountAuditQuery, useWorkspaceAuditQuery } from './audit.queries'
+export {
+  useAccountAuditQuery,
+  useRecentAuditEventsQuery,
+  useWorkspaceAuditQuery,
+} from './audit.queries'

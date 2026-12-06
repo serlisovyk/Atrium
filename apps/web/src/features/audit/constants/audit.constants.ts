@@ -102,3 +102,5 @@ export const DEFAULT_AUDIT_EVENT_ICON: AuditEventIcon = {
   icon: Circle,
   category: AUDIT_EVENT_CATEGORY.PEOPLE,
 }
+
+export const RECENT_AUDIT_EVENTS_COUNT = 5

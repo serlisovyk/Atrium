@@ -134,6 +134,8 @@ export const en = {
     loading: 'Loading',
     loadError: 'Could not load the members',
     all: 'All members',
+    total: 'Members: {{count}}',
+    empty: 'There are no members',
     actionError: 'Could not do that. Try again',
     changeRole: 'Change role: {{name}}',
     remove: {
@@ -178,6 +180,11 @@ export const en = {
       confirm: 'Revoke',
     },
     open: 'Invite',
+    overview: {
+      title: 'Invites',
+      active: 'Active links: {{count}}',
+      manage: 'Manage invites',
+    },
     dialog: {
       title: 'Invite to the workspace',
     },
@@ -266,6 +273,10 @@ export const en = {
     loading: 'Loading',
     loadError: 'Could not load the log',
     empty: 'No events yet',
+    recent: {
+      title: 'Recent events',
+      all: 'Full log',
+    },
     deletedAccount: 'Deleted account',
     missing: '—',
     events: {

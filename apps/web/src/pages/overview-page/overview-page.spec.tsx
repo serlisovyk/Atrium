@@ -1,12 +1,58 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import type { WorkspaceRole } from '@atrium/shared'
+import type { AuditEvent, Invite, Member, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
-import { stubMembersApi } from '@features/invites/testing'
+import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import {
+  answerWorkspaceAudit,
+  buildAuditEvent,
+  WORKSPACE_EVENTS,
+} from '@features/audit/testing'
+import { MEMBERS, REGULAR_MEMBER } from '@features/members/testing'
+import { INVITES, stubMembersApi } from '@features/invites/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'
+
+const AUDIT_PATH = '/api/v1/workspaces/ada-lab/audit'
+
+const INVITES_PATH = '/api/v1/workspaces/ada-lab/invites'
+
+const MANAGER_ROLES = ['owner', 'admin'] as const
+
+const OTHER_ROLES = ['member', 'guest'] as const
+
+interface OverviewApiOptions {
+  members?: readonly Member[]
+  events?: readonly AuditEvent[]
+  invites?: readonly Invite[]
+}
+
+function stubOverviewApi(workspace = WORKSPACE, options: OverviewApiOptions = {}) {
+  const { members = MEMBERS, events = WORKSPACE_EVENTS, invites = [] } = options
+
+  const membersApi = stubMembersApi(workspace, members, invites)
+
+  const fetchMock = stubFetchHandler((request) => {
+    return answerWorkspaceAudit(request, events) ?? membersApi.fetchMock(request)
+  })
+
+  return { ...membersApi, fetchMock }
+}
+
+function buildMembers(count: number) {
+  return Array.from({ length: count }, (_, index) => ({
+    ...REGULAR_MEMBER,
+    userId: `5d4a3f7a-9e3b-4d4c-8a3e-00000000000${index}`,
+    name: `Member ${index}`,
+    email: `member${index}@example.com`,
+  }))
+}
+
+function buildEvents(count: number) {
+  return Array.from({ length: count }, (_, index) => buildAuditEvent(index + 1))
+}
 
 const ROLE_LABELS: Record<WorkspaceRole, string> = {
   owner: 'Власник',
@@ -23,7 +69,7 @@ async function findMembersSection() {
 
 describe('OverviewPage', () => {
   test('shows the workspace and its members with their avatars and roles', async () => {
-    stubMembersApi()
+    stubOverviewApi()
 
     await renderRoute('/workspaces/ada-lab')
 
@@ -43,7 +89,7 @@ describe('OverviewPage', () => {
   test.each(['owner', 'admin', 'member', 'guest'] as const)(
     'offers a %s no management action on the overview',
     async (role) => {
-      stubMembersApi({ ...WORKSPACE, role })
+      stubOverviewApi({ ...WORKSPACE, role })
 
       await renderRoute('/workspaces/ada-lab')
 
@@ -61,17 +107,19 @@ describe('OverviewPage', () => {
   )
 
   test('shows a spinner while the members load', async () => {
-    stubMembersApi()
+    stubOverviewApi()
 
     await renderRoute('/workspaces/ada-lab')
 
-    expect(screen.getByRole('status', { name: 'Завантаження' })).toBeVisible()
-    expect(await screen.findByRole('img', { name: 'Grace' })).toBeVisible()
-    expect(screen.queryByRole('status', { name: 'Завантаження' })).toBeNull()
+    const section = within(screen.getByRole('region', { name: 'Учасники' }))
+
+    expect(section.getByRole('status', { name: 'Завантаження' })).toBeVisible()
+    expect(await section.findByRole('img', { name: 'Grace' })).toBeVisible()
+    expect(section.queryByRole('status', { name: 'Завантаження' })).toBeNull()
   })
 
   test('shows an alert with a retry when the members fail to load', async () => {
-    const { fetchMock, setIsListFailing } = stubMembersApi()
+    const { fetchMock, setIsListFailing } = stubOverviewApi()
 
     setIsListFailing(true)
 
@@ -91,4 +139,129 @@ describe('OverviewPage', () => {
     })
     expect(screen.queryByRole('alert')).toBeNull()
   })
+  test('shows five members at most with their total and a link to all', async () => {
+    const members = [...MEMBERS, ...buildMembers(2)]
+
+    stubOverviewApi(WORKSPACE, { members })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const section = await findMembersSection()
+
+    expect(section.getAllByRole('listitem')).toHaveLength(5)
+    expect(section.queryByText('Member 1')).toBeNull()
+    expect(section.getByText('Учасників: 7')).toBeVisible()
+    expect(section.getByRole('link', { name: 'Усі учасники' })).toHaveAttribute(
+      'href',
+      '/workspaces/ada-lab/members',
+    )
+  })
+
+  test('shows an empty state when the workspace has no members', async () => {
+    stubOverviewApi(WORKSPACE, { members: [] })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const section = within(await screen.findByRole('region', { name: 'Учасники' }))
+
+    expect(await section.findByText('Учасників немає')).toBeVisible()
+    expect(section.queryByRole('listitem')).toBeNull()
+  })
+
+  test.each(MANAGER_ROLES)(
+    'shows a %s the five latest events with a link to the log',
+    async (role) => {
+      stubOverviewApi({ ...WORKSPACE, role }, { events: buildEvents(7) })
+
+      await renderRoute('/workspaces/ada-lab')
+
+      const section = within(
+        await screen.findByRole('region', { name: 'Останні події' }),
+      )
+
+      expect(await section.findAllByRole('listitem')).toHaveLength(5)
+      expect(
+        section.getAllByText('Створено простір «Ada Lab» (ada-lab)'),
+      ).toHaveLength(5)
+      expect(section.getByRole('link', { name: 'Весь журнал' })).toHaveAttribute(
+        'href',
+        '/workspaces/ada-lab/log',
+      )
+    },
+  )
+
+  test('asks the log for one page of five events', async () => {
+    const { fetchMock } = stubOverviewApi(WORKSPACE, { events: buildEvents(7) })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    await screen.findAllByText('Створено простір «Ada Lab» (ada-lab)')
+
+    const auditRequest = fetchMock.mock.calls
+      .map(([request]) => new URL(request.url))
+      .find(({ pathname }) => pathname === AUDIT_PATH)
+
+    expect(auditRequest?.searchParams.get('pageSize')).toBe('5')
+  })
+
+  test.each(OTHER_ROLES)(
+    'hides the events from a %s and does not ask for them',
+    async (role) => {
+      const { fetchMock } = stubOverviewApi({ ...WORKSPACE, role })
+
+      await renderRoute('/workspaces/ada-lab')
+      await findMembersSection()
+
+      expect(screen.queryByRole('region', { name: 'Останні події' })).toBeNull()
+      expect(countRequests(fetchMock, AUDIT_PATH)).toBe(0)
+    },
+  )
+
+  test('shows an empty state when the log has no events', async () => {
+    stubOverviewApi(WORKSPACE, { events: [] })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const section = within(
+      await screen.findByRole('region', { name: 'Останні події' }),
+    )
+
+    expect(await section.findByText('Подій поки немає')).toBeVisible()
+  })
+
+  test('shows the number of active invites to a manager, with a link to the members', async () => {
+    stubOverviewApi(WORKSPACE, { invites: INVITES })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const section = within(await screen.findByRole('region', { name: 'Запрошення' }))
+
+    expect(await section.findByText('Активних посилань: 2')).toBeVisible()
+    expect(
+      section.getByRole('link', { name: 'Керувати запрошеннями' }),
+    ).toHaveAttribute('href', '/workspaces/ada-lab/members')
+  })
+
+  test('shows an empty state when there are no active invites', async () => {
+    stubOverviewApi(WORKSPACE, { invites: [] })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const section = within(await screen.findByRole('region', { name: 'Запрошення' }))
+
+    expect(await section.findByText('Активних запрошень немає')).toBeVisible()
+  })
+
+  test.each(OTHER_ROLES)(
+    'hides the invites from a %s and does not ask for them',
+    async (role) => {
+      const { fetchMock } = stubOverviewApi({ ...WORKSPACE, role })
+
+      await renderRoute('/workspaces/ada-lab')
+      await findMembersSection()
+
+      expect(screen.queryByRole('region', { name: 'Запрошення' })).toBeNull()
+      expect(countRequests(fetchMock, INVITES_PATH)).toBe(0)
+    },
+  )
 })

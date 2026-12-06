@@ -4,7 +4,11 @@ import { API_QUERY_KEYS } from '@shared/config'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { ACCOUNT_EVENTS, WORKSPACE_EVENTS } from '../testing'
-import { useAccountAuditQuery, useWorkspaceAuditQuery } from './audit.queries'
+import {
+  useAccountAuditQuery,
+  useRecentAuditEventsQuery,
+  useWorkspaceAuditQuery,
+} from './audit.queries'
 
 const SLUG = 'ada-lab'
 
@@ -40,6 +44,35 @@ describe('useWorkspaceAuditQuery', () => {
     await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(result.current.events).toBeUndefined()
+  })
+})
+
+describe('useRecentAuditEventsQuery', () => {
+  test('asks for the first page of five events and holds them under its own key', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ events: WORKSPACE_EVENTS, total: 3, page: 1, pageSize: 5 }),
+    )
+
+    const { result, queryClient } = renderHookWithQuery(() =>
+      useRecentAuditEventsQuery(SLUG),
+    )
+
+    await waitFor(() => expect(result.current.events).toEqual(WORKSPACE_EVENTS))
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(new URL(request?.url ?? '').searchParams.get('pageSize')).toBe('5')
+    expect(
+      queryClient.getQueryData(API_QUERY_KEYS.workspaceAudit(SLUG, 1, 5)),
+    ).toBeDefined()
+  })
+
+  test('reports an error when the request fails', async () => {
+    stubFetchHandler(() => Response.json({}, { status: 500 }))
+
+    const { result } = renderHookWithQuery(() => useRecentAuditEventsQuery(SLUG))
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
   })
 })
 

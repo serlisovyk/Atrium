@@ -32,8 +32,8 @@ class ApiQueryKeys {
     return [...this.workspace(slug), 'invites']
   }
 
-  workspaceAudit(slug: string, page: number) {
-    return [...this.workspace(slug), 'audit', { page }]
+  workspaceAudit(slug: string, page: number, pageSize?: number) {
+    return [...this.workspace(slug), 'audit', { page, pageSize }]
   }
 
   inviteLink(token: string) {

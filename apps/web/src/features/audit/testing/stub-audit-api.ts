@@ -4,7 +4,7 @@ import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { answerWorkspaces, WORKSPACE } from '@features/workspaces/testing'
 import { ACCOUNT_EVENTS, WORKSPACE_EVENTS } from './audit-event.fixture'
 
-const PAGE_SIZE = 20
+const DEFAULT_PAGE_SIZE = 20
 
 const WORKSPACE_AUDIT_PATH = '/api/v1/workspaces/ada-lab/audit'
 
@@ -19,15 +19,27 @@ interface AuditApiOptions {
 
 function answerPage(events: readonly AuditEvent[], searchParams: URLSearchParams) {
   const page = Number(searchParams.get('page') ?? 1)
+  const pageSize = Number(searchParams.get('pageSize') ?? DEFAULT_PAGE_SIZE)
 
   const body: AuditEventsResponse = {
-    events: events.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    events: events.slice((page - 1) * pageSize, page * pageSize),
     total: events.length,
     page,
-    pageSize: PAGE_SIZE,
+    pageSize,
   }
 
   return Response.json(body)
+}
+
+export function answerWorkspaceAudit(
+  request: Request,
+  events: readonly AuditEvent[],
+) {
+  const { pathname, searchParams } = new URL(request.url)
+
+  if (pathname !== WORKSPACE_AUDIT_PATH) return
+
+  return answerPage(events, searchParams)
 }
 
 export function stubAuditApi(options: AuditApiOptions = {}) {
