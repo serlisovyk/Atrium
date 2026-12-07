@@ -12,6 +12,7 @@ const MEMBER_PATH = '/workspaces/study-group'
 const DIALOG_NAME = 'Гарячі клавіші'
 
 const QUESTION_MARK = { key: '?', code: 'Digit7', shiftKey: true }
+const SLASH_ON_UKRAINIAN = { key: ',', code: 'Slash', shiftKey: true }
 
 function press(
   code: string,
@@ -214,6 +215,16 @@ describe('ShortcutsHost', () => {
       expect(within(dialog).getByText('Ctrl+B')).toBeInTheDocument()
       expect(within(dialog).getByText('Навігація')).toBeInTheDocument()
       expect(within(dialog).getByText('Інтерфейс')).toBeInTheDocument()
+    })
+
+    test('opens with Shift and the Slash key on the Ukrainian layout, where it types a comma', async () => {
+      await renderAt(WORKSPACE_PATH)
+
+      fireEvent.keyDown(document.body, SLASH_ON_UKRAINIAN)
+
+      expect(
+        await screen.findByRole('dialog', { name: DIALOG_NAME }),
+      ).toBeInTheDocument()
     })
 
     test('opens outside a workspace and lists no navigation there', async () => {

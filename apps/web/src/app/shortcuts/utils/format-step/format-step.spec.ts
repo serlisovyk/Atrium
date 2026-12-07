@@ -7,7 +7,7 @@ describe('formatStep', () => {
   })
 
   test('prints a typed character as it is', () => {
-    expect(formatStep({ key: '?' }, false)).toBe('?')
+    expect(formatStep({ key: '?', code: 'Slash' }, false)).toBe('?')
   })
 
   test('prints Ctrl with the letter, and the command sign on a Mac', () => {

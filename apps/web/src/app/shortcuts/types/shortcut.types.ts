@@ -16,7 +16,8 @@ export type ShortcutLabelKey = Extract<
   `shell.nav.${string}` | `shortcuts.actions.${string}`
 >
 
-export type ShortcutStep = { code: string; withMod?: boolean } | { key: string }
+export type ShortcutStep =
+  { code: string; withMod?: boolean } | { key: string; code: string }
 
 export type ShortcutAction =
   | { kind: 'navigate'; route: SidebarLinkProps['to']; isManagerOnly: boolean }

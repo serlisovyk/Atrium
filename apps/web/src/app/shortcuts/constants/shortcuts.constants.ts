@@ -55,7 +55,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   },
   {
     id: 'openShortcuts',
-    steps: [{ key: '?' }],
+    steps: [{ key: '?', code: 'Slash' }],
     labelKey: 'shortcuts.actions.openShortcuts',
     group: 'interface',
     action: { kind: 'openShortcuts' },
