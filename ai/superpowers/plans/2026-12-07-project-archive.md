@@ -41,8 +41,9 @@ The author's answers are in the issue («Решения автора», 2026-12-
 - `apps/api/src/modules/projects`: controller routes, service methods (`update`, `archive`, `restore`,
   `delete`, `findForWrite`), DTOs, Swagger decorators, messages; `exports: [ProjectsService]`.
 - `apps/web`: the four icons and texts of the audit log.
-- Tests: `tests/e2e/projects/` (`update`, `archive`, `delete`, `find-for-write`), `tests/integration/`
-  (archive and delete on PostgreSQL, key reuse).
+- Tests: `tests/e2e/projects/` (`update`, `archive`, `delete`; `findForWrite` is tested through the rename of
+  an archived project, its only caller for now), `tests/integration/projects/manage.integration.spec.ts`
+  (rename, archive and delete on PostgreSQL, key reuse; its own file so the older spec stays under 400 lines).
 - Docs: README (endpoints, events), `ai/map/api.md` (module row), `ai/rules/api.md` (the code and the
   archive check), the two indexes of `ai/superpowers/`.
 

@@ -63,10 +63,13 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   `toFieldErrorCode`; a service that blames a field throws with the code in `details`:
   `ConflictException` for a taken email, `BadRequestException` for a wrong current password.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
-  `UNAUTHORIZED`, `FORBIDDEN`, `OWNER_CANNOT_LEAVE`, `NOT_A_GUEST`, `INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
+  `UNAUTHORIZED`, `FORBIDDEN`, `OWNER_CANNOT_LEAVE`, `NOT_A_GUEST`, `INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `PROJECT_ARCHIVED`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
   A new code is added there first. A status has one default code in `STATUS_TO_ERROR_CODE`
   (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
   `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.
+- An archived project is read-only. Every write into a project or its content (tasks, comments, time)
+  first calls `ProjectsService.findForWrite`: `404` when the caller may not see the project, `409`
+  `PROJECT_ARCHIVED` when it is archived. It is a service method, not a guard; reads never call it.
 - A service throws NestJS's own HTTP exceptions (`NotFoundException`, `ConflictException`, …), never
   a home-made error class; a controller never builds an error response.
 - `AllExceptionsFilter` (`common/errors`) maps the status of every HTTP exception, and of every

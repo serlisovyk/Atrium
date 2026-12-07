@@ -24,7 +24,7 @@ workspaces and audit logs; the modules are planned.
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
-- Projects in the API: an owner or admin creates one with a unique key (`WEB`), and members list and open them, a guest sees only the projects they were added to; the web screens are planned
+- Projects in the API: an owner or admin creates one with a unique key (`WEB`), renames, archives (read-only) and restores it, the owner deletes it; members list and open them, a guest sees only the projects they were added to; the web screens are planned
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
@@ -354,6 +354,10 @@ GET  /api/v1/workspaces/:slug/projects/:key
 GET  /api/v1/workspaces/:slug/projects/:key/guests
 POST /api/v1/workspaces/:slug/projects/:key/guests
 DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId
+PATCH /api/v1/workspaces/:slug/projects/:key
+POST /api/v1/workspaces/:slug/projects/:key/archive
+POST /api/v1/workspaces/:slug/projects/:key/restore
+DELETE /api/v1/workspaces/:slug/projects/:key
 GET  /api/v1/invites/:token
 POST /api/v1/invites/:token/accept
 ```
@@ -386,7 +390,7 @@ for unlimited. It answers `201` with `{ "invite", "token" }`: the token is shown
 `GET /api/v1/workspaces/:slug/audit` is for the `owner` and `admin`; a member, a guest and a stranger get the same `404`. It answers the audit log of the
 workspace, newest first, with `page` and `pageSize` as the admin's log does, and an event has the same shape: `actor` and `target` are `null` when the account is gone or the event has no
 account target, `details` is an object of strings or `null`. Events: the workspace created, renamed (`from`, `to`), its slug changed, deleted (`name`, `slug`), ownership
-transferred, an invite created, revoked or used (`inviteId`, `role`), a member's role changed (`from`, `to`), removed or left, a project created, a guest added to or removed from a project (`projectId`, `name`, `key`). Each is written in the transaction of the
+transferred, an invite created, revoked or used (`inviteId`, `role`), a member's role changed (`from`, `to`), removed or left, a project created, archived, restored or deleted, a guest added to or removed from a project (`projectId`, `name`, `key`) or a project renamed (`projectId`, `key`, `from`, `to`). Each is written in the transaction of the
 action, never holds a token or a link, and outlives a deleted workspace (which no route reads afterwards).
 
 `POST .../projects` is for an `owner` or an `admin` and takes `{ "name", "key", "description"? }`: the key is 2 to 5 Latin capital letters, unique in the workspace and never changed
@@ -395,6 +399,9 @@ action, never holds a token or a link, and outlives a deleted workspace (which n
 a missing project, a project of another workspace, a project a guest was not added to and a stranger all get `404`, a malformed key `400`.
 `GET`, `POST` and `DELETE .../projects/:key/guests` (`POST` takes `{ "userId" }`) are for an `owner` or an `admin`, archived projects included: only a member with the role `guest` can be added
 (`422` `NOT_A_GUEST` otherwise, `409` if already added); a promoted guest loses the added projects, a member made a guest starts with none, and leaving or removal clears them.
+`PATCH .../projects/:key` (`owner`, `admin`) takes `{ "name"?, "description"? }`; `POST .../archive` and `.../restore` (`owner`, `admin`) have no body and answer `200` with the project.
+An archived project stays in the list and opens, but is read-only: a write into it, a rename included, answers `409` with the code `PROJECT_ARCHIVED`. `DELETE .../projects/:key` is
+for the `owner`, takes `{ "key" }` of the project as the confirmation (`400` otherwise) and answers `204`; the key is free again. A rename, an archive, a restore and a delete go to the workspace log.
 
 `GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
 with the role of the link, spends one use and answers `200` with `{ "workspaceSlug" }`; a person who is already a member gets the slug and keeps their role, and no use is spent.
