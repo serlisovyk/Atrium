@@ -95,14 +95,17 @@ describe('tokens.css', () => {
       expect(ratio).toBeGreaterThanOrEqual(4.5)
     })
 
-    test('text on the accent fill is readable', () => {
-      const ratio = contrast(
-        readToken('on-accent', scheme),
-        readToken('accent', scheme),
-      )
+    test.each(['primary', 'primary-hover'])(
+      'white text is readable on the %s fill',
+      (fill) => {
+        const ratio = contrast(
+          readToken('on-primary', scheme),
+          readToken(fill, scheme),
+        )
 
-      expect(ratio).toBeGreaterThanOrEqual(4.5)
-    })
+        expect(ratio).toBeGreaterThanOrEqual(4.5)
+      },
+    )
   })
 
   test('the palette is black, white and orange', () => {

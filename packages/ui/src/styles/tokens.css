@@ -9,7 +9,9 @@
   --color-border: light-dark(#72726e, #737373);
   --color-border-subtle: light-dark(#cfcfcb, #262626);
   --color-accent: light-dark(#ff6b1a, #ff7a1f);
-  --color-on-accent: light-dark(#0a0a0a, #0a0a0a);
+  --color-primary: light-dark(#c2410c, #c2410c);
+  --color-primary-hover: light-dark(#b03608, #b03608);
+  --color-on-primary: light-dark(#fff, #fff);
   --color-accent-soft: light-dark(#ffe1cc, #33190a);
   --color-accent-text: light-dark(#b03608, #ff8a3d);
   --color-focus-ring: light-dark(#c2410c, #ff7a1f);

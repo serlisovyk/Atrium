@@ -16,9 +16,9 @@
   cursor: pointer;
 
   &[data-variant='primary'] {
-    border-color: var(--color-accent);
-    color: var(--color-on-accent);
-    background-color: var(--color-accent);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+    background-color: var(--color-primary);
     box-shadow: none;
   }
 
@@ -43,8 +43,8 @@
   }
 
   &[data-variant='primary']:hover:not(:disabled) {
-    background-color: var(--color-accent);
-    filter: brightness(1.1);
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
   }
 
   &[aria-expanded='true']:not(:disabled) {
