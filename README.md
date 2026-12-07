@@ -24,6 +24,7 @@ workspaces and audit logs; the modules are planned.
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
+- Projects in the API: an owner or admin creates one with a unique key (`WEB`), and members list and open them; the web screens are planned
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
@@ -72,6 +73,7 @@ apps/
         invites/        Invite links: create, list, revoke, preview and join by token
         members/        Members of a workspace: list, change a role, remove, leave
         password-reset/ Reset links: public check and reset
+        projects/       Projects of a workspace: create, list, open by key
         sessions/       Refresh token sessions: open, rotate, close
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
@@ -346,6 +348,9 @@ POST /api/v1/workspaces/:slug/invites
 GET  /api/v1/workspaces/:slug/invites
 DELETE /api/v1/workspaces/:slug/invites/:id
 GET  /api/v1/workspaces/:slug/audit
+POST /api/v1/workspaces/:slug/projects
+GET  /api/v1/workspaces/:slug/projects
+GET  /api/v1/workspaces/:slug/projects/:key
 GET  /api/v1/invites/:token
 POST /api/v1/invites/:token/accept
 ```
@@ -378,8 +383,13 @@ for unlimited. It answers `201` with `{ "invite", "token" }`: the token is shown
 `GET /api/v1/workspaces/:slug/audit` is for the `owner` and `admin`; a member, a guest and a stranger get the same `404`. It answers the audit log of the
 workspace, newest first, with `page` and `pageSize` as the admin's log does, and an event has the same shape: `actor` and `target` are `null` when the account is gone or the event has no
 account target, `details` is an object of strings or `null`. Events: the workspace created, renamed (`from`, `to`), its slug changed, deleted (`name`, `slug`), ownership
-transferred, an invite created, revoked or used (`inviteId`, `role`), a member's role changed (`from`, `to`), removed or left. Each is written in the transaction of the
+transferred, an invite created, revoked or used (`inviteId`, `role`), a member's role changed (`from`, `to`), removed or left, a project created (`projectId`, `name`, `key`). Each is written in the transaction of the
 action, never holds a token or a link, and outlives a deleted workspace (which no route reads afterwards).
+
+`POST .../projects` is for an `owner` or an `admin` and takes `{ "name", "key", "description"? }`: the key is 2 to 5 Latin capital letters, unique in the workspace and never changed
+(another workspace may use the same one). It answers `201` with `{ "project" }`, `409` `CONFLICT` with `details` `{ "key": "KEY_TAKEN" }` for a used key, and `403` for a member or a guest.
+`GET .../projects` lists the active and archived projects, oldest first, for an owner, an admin and a member; a guest gets an empty list. `GET .../projects/:key` opens one:
+a missing project, a project of another workspace, a guest and a stranger all get `404`, a malformed key `400`.
 
 `GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
 with the role of the link, spends one use and answers `200` with `{ "workspaceSlug" }`; a person who is already a member gets the slug and keeps their role, and no use is spent.
