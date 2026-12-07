@@ -64,7 +64,9 @@ still follows these rules.
 ## Roles
 
 - A workspace has four roles: owner, admin, member, guest. A guest sees only the projects they were
-  added to _(proposed)_.
+  added to (`project_guests`): the list and the open filter by it in the one `where` the projects
+  service builds, and any other project is the same `404` as a missing one. Only a guest can be added;
+  a promotion, leaving and removal delete the rows, a demotion starts with none.
 - Who may change or remove whom is one pure function (`canChangeRole`, `canRemove` of `modules/members`, over `MANAGEABLE_ROLES` of `@atrium/shared`, which invite links use too): nobody touches the
   owner or an equal role, nobody is given `owner`, so a workspace always has exactly one owner.
 - A role is read from the membership of the auth context on the server; the web app hides what a
