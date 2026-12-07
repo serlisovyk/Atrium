@@ -35,6 +35,10 @@ enum AUDIT_EVENT_TYPE {
   project_created
   project_guest_added
   project_guest_removed
+  project_renamed
+  project_archived
+  project_restored
+  project_deleted
 
   @@map("audit_event_type")
 }

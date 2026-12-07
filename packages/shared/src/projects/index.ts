@@ -7,6 +7,7 @@ export {
 export {
   addProjectGuestRequestSchema,
   createProjectRequestSchema,
+  deleteProjectRequestSchema,
   projectGuestParamsSchema,
   projectGuestResponseSchema,
   projectGuestSchema,
@@ -15,15 +16,18 @@ export {
   projectResponseSchema,
   projectSchema,
   projectsResponseSchema,
+  updateProjectRequestSchema,
 } from './schemas'
 export type {
   AddProjectGuestRequest,
   CreateProjectRequest,
+  DeleteProjectRequest,
   ProjectGuest,
   ProjectGuestResponse,
   ProjectGuestsResponse,
   Project,
   ProjectResponse,
   ProjectsResponse,
+  UpdateProjectRequest,
 } from './types'
 export { toProjectKey } from './utils'

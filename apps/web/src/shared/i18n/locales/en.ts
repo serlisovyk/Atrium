@@ -297,6 +297,10 @@ export const en = {
       project_guest_added: 'Added the guest {{target}} to the project {{name}}',
       project_guest_removed:
         'Removed the guest {{target}} from the project {{name}}',
+      project_renamed: 'Renamed the project: “{{from}}” → “{{to}}”',
+      project_archived: 'Archived the project {{name}}',
+      project_restored: 'Restored the project {{name}}',
+      project_deleted: 'Deleted the project {{name}}',
       password_changed: 'Changed the password',
       logged_out_everywhere: 'Logged out on all devices',
       reset_link_created: 'Created a password reset link for {{target}}',

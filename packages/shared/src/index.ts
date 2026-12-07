@@ -93,6 +93,7 @@ export {
 export {
   addProjectGuestRequestSchema,
   createProjectRequestSchema,
+  deleteProjectRequestSchema,
   PROJECT_DESCRIPTION_MAX_LENGTH,
   PROJECT_KEY_MAX_LENGTH,
   PROJECT_KEY_MIN_LENGTH,
@@ -106,14 +107,17 @@ export {
   projectSchema,
   projectsResponseSchema,
   toProjectKey,
+  updateProjectRequestSchema,
   type AddProjectGuestRequest,
   type CreateProjectRequest,
+  type DeleteProjectRequest,
   type Project,
   type ProjectGuest,
   type ProjectGuestResponse,
   type ProjectGuestsResponse,
   type ProjectResponse,
   type ProjectsResponse,
+  type UpdateProjectRequest,
 } from './projects'
 export { initialRanks, rankBetween } from './ranks'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'

@@ -44,6 +44,10 @@ describe('auditEventTypeSchema', () => {
     'project_created',
     'project_guest_added',
     'project_guest_removed',
+    'project_renamed',
+    'project_archived',
+    'project_restored',
+    'project_deleted',
   ])('accepts %s', (type) => {
     expect(auditEventTypeSchema.parse(type)).toBe(type)
   })

@@ -6,7 +6,9 @@ export type {
 } from './project-guest.types'
 export type {
   CreateProjectRequest,
+  DeleteProjectRequest,
   Project,
   ProjectResponse,
   ProjectsResponse,
+  UpdateProjectRequest,
 } from './project.types'

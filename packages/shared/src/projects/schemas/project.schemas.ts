@@ -47,6 +47,15 @@ export const createProjectRequestSchema = z.object({
   description: projectDescriptionSchema.default(''),
 })
 
+export const updateProjectRequestSchema = z
+  .object({
+    name: projectNameSchema.optional(),
+    description: projectDescriptionSchema.optional(),
+  })
+  .refine(({ name, description }) => name !== undefined || description !== undefined)
+
+export const deleteProjectRequestSchema = z.object({ key: projectKeySchema })
+
 export const projectResponseSchema = z.object({ project: projectSchema })
 
 export const projectsResponseSchema = z.object({

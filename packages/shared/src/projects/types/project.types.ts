@@ -1,14 +1,20 @@
 import type { z } from 'zod'
 import type {
   createProjectRequestSchema,
+  deleteProjectRequestSchema,
   projectResponseSchema,
   projectSchema,
   projectsResponseSchema,
+  updateProjectRequestSchema,
 } from '@/projects/schemas'
 
 export type Project = z.infer<typeof projectSchema>
 
 export type CreateProjectRequest = z.infer<typeof createProjectRequestSchema>
+
+export type UpdateProjectRequest = z.infer<typeof updateProjectRequestSchema>
+
+export type DeleteProjectRequest = z.infer<typeof deleteProjectRequestSchema>
 
 export type ProjectResponse = z.infer<typeof projectResponseSchema>
 

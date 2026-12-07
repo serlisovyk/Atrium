@@ -5,11 +5,13 @@ import {
 } from '../constants'
 import {
   createProjectRequestSchema,
+  deleteProjectRequestSchema,
   projectKeySchema,
   projectParamsSchema,
   projectResponseSchema,
   projectSchema,
   projectsResponseSchema,
+  updateProjectRequestSchema,
 } from './project.schemas'
 
 const PROJECT = {
@@ -119,6 +121,66 @@ describe('createProjectRequestSchema', () => {
     })
 
     expect(Object.keys(parsed).toSorted()).toEqual(['description', 'key', 'name'])
+  })
+})
+
+describe('updateProjectRequestSchema', () => {
+  test('accepts a name alone, a description alone, or both', () => {
+    expect(updateProjectRequestSchema.parse({ name: 'Site' })).toEqual({
+      name: 'Site',
+    })
+    expect(updateProjectRequestSchema.parse({ description: '' })).toEqual({
+      description: '',
+    })
+    expect(
+      updateProjectRequestSchema.parse({ name: 'Site', description: 'The site' }),
+    ).toEqual({ name: 'Site', description: 'The site' })
+  })
+
+  test('trims the name and the description', () => {
+    expect(
+      updateProjectRequestSchema.parse({
+        name: '  Site  ',
+        description: '  Text  ',
+      }),
+    ).toEqual({ name: 'Site', description: 'Text' })
+  })
+
+  test.each([
+    ['an empty body', {}],
+    ['only fields a client may not send', { key: 'WEB', archivedAt: null }],
+    ['a blank name', { name: '   ' }],
+    ['a name over the limit', { name: 'n'.repeat(PROJECT_NAME_MAX_LENGTH + 1) }],
+    [
+      'a description over the limit',
+      { description: 'd'.repeat(PROJECT_DESCRIPTION_MAX_LENGTH + 1) },
+    ],
+  ])('rejects %s', (_label, body) => {
+    expect(updateProjectRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  test('drops the key and the other fields a client may not send', () => {
+    const parsed = updateProjectRequestSchema.parse({
+      name: 'Site',
+      key: 'NEW',
+      id: PROJECT.id,
+    })
+
+    expect(parsed).toEqual({ name: 'Site' })
+  })
+})
+
+describe('deleteProjectRequestSchema', () => {
+  test('accepts a key', () => {
+    expect(deleteProjectRequestSchema.parse({ key: 'WEB' })).toEqual({ key: 'WEB' })
+  })
+
+  test.each([
+    ['a missing key', {}],
+    ['a lowercase key', { key: 'web' }],
+    ['a name instead of a key', { name: 'Website' }],
+  ])('rejects %s', (_label, body) => {
+    expect(deleteProjectRequestSchema.safeParse(body).success).toBe(false)
   })
 })
 

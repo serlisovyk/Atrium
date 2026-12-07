@@ -19,6 +19,10 @@ export const AUDIT_EVENT_TYPE = {
   PROJECT_CREATED: 'project_created',
   PROJECT_GUEST_ADDED: 'project_guest_added',
   PROJECT_GUEST_REMOVED: 'project_guest_removed',
+  PROJECT_RENAMED: 'project_renamed',
+  PROJECT_ARCHIVED: 'project_archived',
+  PROJECT_RESTORED: 'project_restored',
+  PROJECT_DELETED: 'project_deleted',
 } as const
 
 export const AUDIT_EVENTS_PAGE_MAX = 10_000

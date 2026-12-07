@@ -4,7 +4,11 @@ import {
   Circle,
   Crown,
   DoorOpen,
+  FolderArchive,
+  FolderOpen,
+  FolderPen,
   FolderPlus,
+  FolderX,
   KeyRound,
   Link,
   Link2,
@@ -109,6 +113,22 @@ export const AUDIT_EVENT_ICONS: Record<AuditEventType, AuditEventIcon> = {
   [AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED]: {
     icon: UserRoundMinus,
     category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.PROJECT_RENAMED]: {
+    icon: FolderPen,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.PROJECT_ARCHIVED]: {
+    icon: FolderArchive,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.PROJECT_RESTORED]: {
+    icon: FolderOpen,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.PROJECT_DELETED]: {
+    icon: FolderX,
+    category: AUDIT_EVENT_CATEGORY.DANGER,
   },
 }
 
