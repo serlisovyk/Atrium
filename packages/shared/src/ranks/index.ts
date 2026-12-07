@@ -1,1 +1,1 @@
-export { rankBetween } from './utils'
+export { initialRanks, rankBetween } from './utils'
