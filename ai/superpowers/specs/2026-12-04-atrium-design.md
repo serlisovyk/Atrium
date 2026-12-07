@@ -174,13 +174,17 @@ A phase closes only when it can be shown. Hour estimates are rough.
 Details: `2026-12-04-account-and-workspaces-design.md`. In Linear the phase is milestones 2 to 7, one
 per slice, each holding small issues (decision `small-issues-one-branch`).
 
-### Phase 3. Tasks (about 50 h, mid-February to March)
+### Phase 3. Tasks (about 100 h, December to early February)
 
 - Projects inside a workspace.
 - Kanban: configurable columns, drag-and-drop of cards and columns, order by fractional indexes.
 - Task: title, markdown description, assignee, deadline, time estimate, priority, labels, comments.
 - Board changes reach everyone in real time; optimistic updates.
 - A list view with filters.
+- Grown on 2026-12-07 **[author]**: statuses with categories, subtasks, task history, sprints with
+  story points, velocity and burndown, time tracking, task templates.
+
+Details: `2026-12-07-tasks-design.md`. In Linear the phase is milestones 9 to 17.
 
 ### Phase 4. Personal planner (about 55 h, March to mid-April)
 

@@ -88,3 +88,5 @@ of the feature you change.
   lists the shortcuts, one registry.
 - [Content width and overview](2026-12-06-content-width-overview.md): MY-473, a centered content column,
   the overview blocks.
+- [Tasks](2026-12-07-tasks-design.md): phase 3, projects, statuses, tasks, board, real-time, comments,
+  labels, history, list, sprints, time tracking and templates.

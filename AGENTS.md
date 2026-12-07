@@ -36,10 +36,11 @@ on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is s
 | Styles              | own components + CSS Modules, no utility framework, no UI kit                 |
 | Overlays            | native `<dialog>` and Popover API; Floating UI for positioning                |
 | Tests               | Vitest with TDD; four or five Playwright scenarios                            |
-| Real-time transport | Socket.IO gateway in `api`, Redis adapter _(proposed)_                        |
+| Real-time transport | Socket.IO gateway in `api`, Redis adapter                                     |
 | Queues              | BullMQ on Redis: schedule recalculation, notifications _(proposed)_           |
 | Documents           | CodeMirror 6, markdown-first; Yjs + Hocuspocus for collaboration _(proposed)_ |
-| Drag-and-drop       | dnd-kit _(proposed)_                                                          |
+| Drag-and-drop       | dnd-kit                                                                       |
+| Markdown rendering  | react-markdown, no raw HTML; one renderer for tasks, documents and chat       |
 | Note graph          | d3-force _(proposed)_                                                         |
 | Interface languages | Ukrainian (primary) and English                                               |
 | Runtime             | Node 24 or newer, pnpm pinned in `packageManager`                             |
