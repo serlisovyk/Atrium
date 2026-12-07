@@ -90,6 +90,7 @@ export {
   type PasswordResetStatusResponse,
   type ResetPasswordRequest,
 } from './password-reset'
+export { rankBetween } from './ranks'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export {
   DEFAULT_LANGUAGE,
