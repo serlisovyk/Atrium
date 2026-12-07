@@ -12,7 +12,14 @@ import {
 } from '@atrium/shared'
 import { db, fakePrisma, resetFakePrisma } from '../support/fake-prisma'
 import { sendAs } from '../support/requests'
-import { addUser, join, ROLE_ORDER, seedTeam as seedTeamOf } from '../support/seed'
+import {
+  addProject,
+  addProjectGuest,
+  addUser,
+  join,
+  ROLE_ORDER,
+  seedTeam as seedTeamOf,
+} from '../support/seed'
 import { createTestApp } from '../support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
@@ -164,6 +171,16 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
       expect(countOwners()).toBe(1)
     },
   )
+
+  test('deletes the project guest rows of a guest who becomes the owner', async () => {
+    const team = seedTeam()
+
+    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+
+    await send('post', team[OWNER].id, TRANSFER_PATH, { userId: team[GUEST].id })
+
+    expect(db.projectGuests).toHaveLength(0)
+  })
 
   test.each([ADMIN, MEMBER, GUEST])('answers 403 to a %s', async (role) => {
     const team = seedTeam()

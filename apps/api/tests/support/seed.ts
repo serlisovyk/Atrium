@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
 import { hashToken } from '@shared/utils'
-import { db, type StoredProject, type StoredUser } from './fake-prisma'
+import {
+  db,
+  type StoredProject,
+  type StoredProjectGuest,
+  type StoredUser,
+} from './fake-prisma'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -65,11 +70,34 @@ export function join(userId: string, workspaceId: string, role: WorkspaceRole) {
   const latest = Math.max(0, ...db.memberships.map(({ createdAt }) => +createdAt))
 
   db.memberships.push({
+    id: randomUUID(),
     userId,
     workspaceId,
     role,
     createdAt: new Date(latest + ONE_SECOND_MS),
   })
+}
+
+export function addProjectGuest(
+  { id: projectId, workspaceId }: StoredProject,
+  userId: string,
+) {
+  const membership = db.memberships.find(
+    (row) => row.userId === userId && row.workspaceId === workspaceId,
+  )
+
+  if (!membership) throw new Error('The user is not a member of the workspace')
+
+  const guest: StoredProjectGuest = {
+    id: randomUUID(),
+    projectId,
+    membershipId: membership.id,
+    createdAt: new Date(Date.now() + db.projectGuests.length * ONE_SECOND_MS),
+  }
+
+  db.projectGuests.push(guest)
+
+  return guest
 }
 
 export function seedTeam(slug: string, name = slug) {

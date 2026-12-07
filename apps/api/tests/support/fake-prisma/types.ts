@@ -43,6 +43,7 @@ export interface StoredWorkspace {
 }
 
 export interface StoredMembership {
+  id: string
   userId: string
   workspaceId: string
   role: WorkspaceRole
@@ -71,6 +72,13 @@ export interface StoredProject {
   archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
+}
+
+export interface StoredProjectGuest {
+  id: string
+  projectId: string
+  membershipId: string
+  createdAt: Date
 }
 
 export interface StoredResetLink {

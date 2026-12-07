@@ -6,8 +6,9 @@ model Membership {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  projects  ProjectGuest[]
 
   @@unique([userId, workspaceId])
   @@index([workspaceId])

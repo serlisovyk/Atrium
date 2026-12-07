@@ -10,6 +10,8 @@ import {
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import { sendAs } from '../../support/requests'
 import {
+  addProject,
+  addProjectGuest,
   addUser,
   addWorkspace,
   join,
@@ -24,6 +26,8 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const SLUG = 'team'
 
 const MEMBERS_PATH = `/api/v1/workspaces/${SLUG}/members`
+
+const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -77,6 +81,61 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
       expect(member).toMatchObject({ userId: team[MEMBER].id, role })
       expect(roleOf(team[MEMBER].id)).toBe(role)
     }
+  })
+
+  test.each([ADMIN, MEMBER])(
+    'deletes the project guest rows of a guest who becomes a %s',
+    async (role) => {
+      const team = seedTeam()
+      const other = addUser('Greta')
+
+      join(other.id, teamId, GUEST)
+
+      const project = addProject(teamId, 'WEB')
+
+      addProjectGuest(project, team[GUEST].id)
+      addProjectGuest(project, other.id)
+
+      const response = await send(
+        'patch',
+        team[OWNER].id,
+        `${MEMBERS_PATH}/${team[GUEST].id}`,
+        { role },
+      )
+
+      expect(response.status).toBe(200)
+      expect(db.projectGuests).toHaveLength(1)
+      expect(db.projectGuests[0]?.membershipId).toBe(
+        db.memberships.find(({ userId }) => userId === other.id)?.id,
+      )
+    },
+  )
+
+  test('starts a member made a guest with no projects', async () => {
+    const team = seedTeam()
+
+    addProject(teamId, 'WEB')
+
+    await send('patch', team[OWNER].id, `${MEMBERS_PATH}/${team[MEMBER].id}`, {
+      role: GUEST,
+    })
+
+    const response = await send('get', team[MEMBER].id, PROJECTS_PATH)
+
+    expect(db.projectGuests).toHaveLength(0)
+    expect(response.body).toEqual({ projects: [] })
+  })
+
+  test('keeps the project guest rows when a guest stays a guest', async () => {
+    const team = seedTeam()
+
+    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+
+    await send('patch', team[ADMIN].id, `${MEMBERS_PATH}/${team[GUEST].id}`, {
+      role: GUEST,
+    })
+
+    expect(db.projectGuests).toHaveLength(1)
   })
 
   test('lets the owner change an admin', async () => {

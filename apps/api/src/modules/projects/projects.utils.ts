@@ -1,11 +1,18 @@
-import type { Project, WorkspaceRole } from '@atrium/shared'
-import { PROJECT_FULL_ACCESS_ROLES } from './projects.constants'
+import { WORKSPACE_ROLE, type Project } from '@atrium/shared'
+import type { Prisma } from '@common/prisma'
+import type { WorkspaceContext } from '@modules/workspaces'
 import type { ProjectRow } from './projects.types'
 
-export function canSeeAllProjects(role: WorkspaceRole): boolean {
-  const fullAccessRoles: readonly WorkspaceRole[] = PROJECT_FULL_ACCESS_ROLES
+export function toVisibleProjectsWhere(
+  { workspace, role }: WorkspaceContext,
+  userId: string,
+): Prisma.ProjectWhereInput {
+  if (role !== WORKSPACE_ROLE.GUEST) return { workspaceId: workspace.id }
 
-  return fullAccessRoles.includes(role)
+  return {
+    workspaceId: workspace.id,
+    guests: { some: { membership: { userId } } },
+  }
 }
 
 export function toProject({

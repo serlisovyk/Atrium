@@ -15,7 +15,7 @@ import {
   PROJECT_ORDER,
   PROJECT_SELECT,
 } from './projects.constants'
-import { canSeeAllProjects, toProject } from './projects.utils'
+import { toProject, toVisibleProjectsWhere } from './projects.utils'
 
 @Injectable()
 export class ProjectsService {
@@ -24,11 +24,9 @@ export class ProjectsService {
     private readonly auditService: AuditService,
   ) {}
 
-  async list({ workspace, role }: WorkspaceContext): Promise<ProjectsResponse> {
-    if (!canSeeAllProjects(role)) return { projects: [] }
-
+  async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
     const rows = await this.prisma.project.findMany({
-      where: { workspaceId: workspace.id },
+      where: toVisibleProjectsWhere(context, userId),
       select: PROJECT_SELECT,
       orderBy: [...PROJECT_ORDER],
     })
@@ -37,15 +35,12 @@ export class ProjectsService {
   }
 
   async open(
-    { workspace, role }: WorkspaceContext,
+    context: WorkspaceContext,
+    userId: string,
     key: string,
   ): Promise<ProjectResponse> {
-    if (!canSeeAllProjects(role)) {
-      throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
-    }
-
     const row = await this.prisma.project.findFirst({
-      where: { workspaceId: workspace.id, key },
+      where: { ...toVisibleProjectsWhere(context, userId), key },
       select: PROJECT_SELECT,
     })
 

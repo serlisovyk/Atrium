@@ -180,6 +180,10 @@ export class WorkspacesService {
 
       if (promoted.count === 0) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
+      await transaction.projectGuest.deleteMany({
+        where: { membership: { userId: newOwnerId, workspaceId: workspace.id } },
+      })
+
       const demoted = await transaction.membership.updateMany({
         where: { userId, workspaceId: workspace.id, role: WORKSPACE_ROLE.OWNER },
         data: { role: WORKSPACE_ROLE.ADMIN },

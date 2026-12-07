@@ -34,17 +34,21 @@ export class ProjectsController {
   @ProjectsListDocs()
   @WorkspaceMember()
   @Get()
-  list(@CurrentWorkspace() context: WorkspaceContext) {
-    return this.projectsService.list(context)
+  list(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+  ) {
+    return this.projectsService.list(context, user.id)
   }
 
   @ProjectsOpenDocs()
   @WorkspaceMember()
   @Get(':key')
   open(
+    @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { key }: ProjectParamsDto,
   ) {
-    return this.projectsService.open(context, key)
+    return this.projectsService.open(context, user.id, key)
   }
 }

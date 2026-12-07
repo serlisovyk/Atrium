@@ -67,6 +67,12 @@ export class MembersService {
 
       if (count === 0) return false
 
+      if (target.role === WORKSPACE_ROLE.GUEST && role !== WORKSPACE_ROLE.GUEST) {
+        await transaction.projectGuest.deleteMany({
+          where: { membership: { userId, workspaceId: workspace.id } },
+        })
+      }
+
       await this.auditService.record(
         {
           type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,

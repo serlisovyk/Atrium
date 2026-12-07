@@ -8,6 +8,7 @@ import type {
   StoredInvite,
   StoredMembership,
   StoredProject,
+  StoredProjectGuest,
   StoredRefreshToken,
   StoredResetLink,
   StoredUser,
@@ -19,6 +20,7 @@ export type {
   StoredInvite,
   StoredMembership,
   StoredProject,
+  StoredProjectGuest,
   StoredRefreshToken,
   StoredResetLink,
   StoredUser,
@@ -34,12 +36,25 @@ export const db = {
   memberships: [] as StoredMembership[],
   invites: [] as StoredInvite[],
   projects: [] as StoredProject[],
+  projectGuests: [] as StoredProjectGuest[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
 
 function removeWhere<T>(rows: T[], isRemoved: (row: T) => boolean) {
   rows.splice(0, rows.length, ...rows.filter((row) => !isRemoved(row)))
+}
+
+function withMembership(guest: Row): Row {
+  const membership = db.memberships.find(({ id }) => id === guest.membershipId)
+
+  return {
+    ...guest,
+    membership: membership && {
+      ...membership,
+      user: db.users.find(({ id }) => id === membership.userId),
+    },
+  }
 }
 
 const models = {
@@ -69,6 +84,7 @@ const models = {
       key: 'memberships',
       add: (row, { create }) => {
         db.memberships.push({
+          id: randomUUID(),
           createdAt: new Date(),
           workspaceId: row.id as string,
           ...(create as Row),
@@ -79,17 +95,23 @@ const models = {
       removeWhere(db.memberships, ({ workspaceId }) => workspaceId === row.id)
       removeWhere(db.invites, ({ workspaceId }) => workspaceId === row.id)
       removeWhere(db.projects, ({ workspaceId }) => workspaceId === row.id)
+      removeWhere(db.projectGuests, ({ membershipId }) =>
+        db.memberships.every(({ id }) => id !== membershipId),
+      )
     },
   }),
   membership: createModel({
     rows: db.memberships,
     unique: [['userId', 'workspaceId']],
-    defaults: () => ({ createdAt: new Date() }),
+    defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
     enrich: (row) => ({
       ...row,
       user: db.users.find(({ id }) => id === row.userId),
       workspace: db.workspaces.find(({ id }) => id === row.workspaceId),
     }),
+    onDelete: (row) => {
+      removeWhere(db.projectGuests, ({ membershipId }) => membershipId === row.id)
+    },
   }),
   invite: {
     ...createModel({
@@ -119,6 +141,21 @@ const models = {
       createdAt: new Date(),
       updatedAt: new Date(),
     }),
+    enrich: (row) => ({
+      ...row,
+      guests: db.projectGuests
+        .filter(({ projectId }) => projectId === row.id)
+        .map((guest) => withMembership({ ...guest })),
+    }),
+    onDelete: (row) => {
+      removeWhere(db.projectGuests, ({ projectId }) => projectId === row.id)
+    },
+  }),
+  projectGuest: createModel({
+    rows: db.projectGuests,
+    unique: [['projectId', 'membershipId']],
+    defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
+    enrich: withMembership,
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

@@ -56,6 +56,12 @@ function matchesField(row: Row, key: string, condition: unknown): boolean {
 
   if (!isRow(condition)) return actual === condition
 
+  if (Array.isArray(actual) && isRow(condition.some)) {
+    const wanted = condition.some
+
+    return actual.some((item) => isRow(item) && matches(item, wanted))
+  }
+
   const names = Object.keys(condition)
 
   if (names.every((name) => OPERATORS.includes(name))) {

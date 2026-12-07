@@ -8,8 +8,10 @@ import { resetFakePrisma } from '../../support/fake-prisma'
 import { sendAs } from '../../support/requests'
 import {
   addProject,
+  addProjectGuest,
   addUser,
   addWorkspace,
+  join,
   seedTeam as seedTeamOf,
 } from '../../support/seed'
 import { createTestApp } from '../../support/test-app'
@@ -98,6 +100,24 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ projects: [] })
+  })
+
+  test('lists to a guest only the projects they were added to, archived ones too', async () => {
+    const team = seedTeam()
+    const other = addUser('Greta')
+
+    join(other.id, teamId, GUEST)
+    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+    addProject(teamId, 'API')
+    addProjectGuest(
+      addProject(teamId, 'OLD', { archivedAt: new Date() }),
+      team[GUEST].id,
+    )
+    addProjectGuest(addProject(teamId, 'OTH'), other.id)
+
+    const response = await list(team[GUEST].id)
+
+    expect(keysOf(response.body)).toEqual(['WEB', 'OLD'])
   })
 
   test('lists only the projects of this workspace', async () => {

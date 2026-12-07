@@ -12,6 +12,7 @@ import { resetFakePrisma } from '../../support/fake-prisma'
 import { sendAs } from '../../support/requests'
 import {
   addProject,
+  addProjectGuest,
   addUser,
   addWorkspace,
   join,
@@ -94,6 +95,44 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
 
     expect(response.status).toBe(404)
     expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+  })
+
+  test('opens to a guest the projects they were added to, an archived one too, and no other', async () => {
+    const team = seedTeam()
+
+    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+    addProjectGuest(
+      addProject(teamId, 'OLD', { archivedAt: new Date() }),
+      team[GUEST].id,
+    )
+    addProject(teamId, 'API')
+
+    const added = await open(team[GUEST].id)
+
+    const archived = await open(
+      team[GUEST].id,
+      `/api/v1/workspaces/${SLUG}/projects/OLD`,
+    )
+
+    const other = await open(
+      team[GUEST].id,
+      `/api/v1/workspaces/${SLUG}/projects/API`,
+    )
+
+    expect(added.status).toBe(200)
+    expect(archived.status).toBe(200)
+    expect(other.status).toBe(404)
+  })
+
+  test('answers 404 to a guest who was added to another project only', async () => {
+    const team = seedTeam()
+
+    addProject(teamId, 'WEB')
+    addProjectGuest(addProject(teamId, 'API'), team[GUEST].id)
+
+    const response = await open(team[GUEST].id)
+
+    expect(response.status).toBe(404)
   })
 
   test('answers 404 for a key no project has', async () => {

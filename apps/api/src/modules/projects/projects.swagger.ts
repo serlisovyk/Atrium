@@ -36,7 +36,7 @@ export function ProjectsListDocs() {
     ApiOperation({
       summary: 'List the projects of a workspace',
       description:
-        'For every role of the workspace. Active and archived projects together, oldest first. An owner, an admin and a member see every project; a guest sees none yet, so gets an empty list.',
+        'For every role of the workspace. Active and archived projects together, oldest first. An owner, an admin and a member see every project; a guest sees only the projects they were added to, and gets an empty list when there are none.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
