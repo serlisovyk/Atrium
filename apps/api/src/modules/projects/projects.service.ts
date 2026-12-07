@@ -1,15 +1,21 @@
-import { ConflictException, Injectable } from '@nestjs/common'
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import {
   AUDIT_EVENT_TYPE,
   FIELD_ERROR_CODE,
   type CreateProjectRequest,
   type ProjectResponse,
+  type ProjectsResponse,
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import type { WorkspaceContext } from '@modules/workspaces'
-import { KEY_TAKEN_MESSAGE, PROJECT_SELECT } from './projects.constants'
-import { toProject } from './projects.utils'
+import {
+  KEY_TAKEN_MESSAGE,
+  PROJECT_NOT_FOUND_MESSAGE,
+  PROJECT_ORDER,
+  PROJECT_SELECT,
+} from './projects.constants'
+import { canSeeAllProjects, toProject } from './projects.utils'
 
 @Injectable()
 export class ProjectsService {
@@ -17,6 +23,36 @@ export class ProjectsService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
   ) {}
+
+  async list({ workspace, role }: WorkspaceContext): Promise<ProjectsResponse> {
+    if (!canSeeAllProjects(role)) return { projects: [] }
+
+    const rows = await this.prisma.project.findMany({
+      where: { workspaceId: workspace.id },
+      select: PROJECT_SELECT,
+      orderBy: [...PROJECT_ORDER],
+    })
+
+    return { projects: rows.map(toProject) }
+  }
+
+  async open(
+    { workspace, role }: WorkspaceContext,
+    key: string,
+  ): Promise<ProjectResponse> {
+    if (!canSeeAllProjects(role)) {
+      throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
+    }
+
+    const row = await this.prisma.project.findFirst({
+      where: { workspaceId: workspace.id, key },
+      select: PROJECT_SELECT,
+    })
+
+    if (!row) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
+
+    return { project: toProject(row) }
+  }
 
   async create(
     { workspace }: WorkspaceContext,

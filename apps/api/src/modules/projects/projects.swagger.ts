@@ -12,7 +12,7 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { ProjectResponseDto } from './projects.dto'
+import { ProjectResponseDto, ProjectsResponseDto } from './projects.dto'
 
 const SLUG_PARAM = {
   name: 'slug',
@@ -27,6 +27,66 @@ const WORKSPACE_NOT_FOUND_DESCRIPTION =
 
 export function ProjectsTagDocs() {
   return ApiTags('Projects')
+}
+
+export function ProjectsListDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiOperation({
+      summary: 'List the projects of a workspace',
+      description:
+        'For every role of the workspace. Active and archived projects together, oldest first. An owner, an admin and a member see every project; a guest sees none yet, so gets an empty list.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The projects the caller may see.',
+      type: ProjectsResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: WORKSPACE_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function ProjectsOpenDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam({
+      name: 'key',
+      description: 'The key of the project: 2 to 5 Latin capital letters.',
+      example: 'WEB',
+    }),
+    ApiOperation({
+      summary: 'Open a project by its key',
+      description:
+        'For every role of the workspace. A project the caller may not see answers like a missing one.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The project.',
+      type: ProjectResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'The key is not 2 to 5 Latin capital letters.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description:
+        'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see.',
+      type: ErrorResponseDto,
+    }),
+  )
 }
 
 export function ProjectsCreateDocs() {

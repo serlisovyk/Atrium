@@ -1,5 +1,12 @@
-import type { Project } from '@atrium/shared'
+import type { Project, WorkspaceRole } from '@atrium/shared'
+import { PROJECT_FULL_ACCESS_ROLES } from './projects.constants'
 import type { ProjectRow } from './projects.types'
+
+export function canSeeAllProjects(role: WorkspaceRole): boolean {
+  const fullAccessRoles: readonly WorkspaceRole[] = PROJECT_FULL_ACCESS_ROLES
+
+  return fullAccessRoles.includes(role)
+}
 
 export function toProject({
   archivedAt,

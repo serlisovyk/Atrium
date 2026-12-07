@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common'
+import { Body, Controller, Get, Param, Post } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/auth'
 import {
   CurrentWorkspace,
@@ -6,9 +6,14 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
-import { CreateProjectRequestDto } from './projects.dto'
+import { CreateProjectRequestDto, ProjectParamsDto } from './projects.dto'
 import { ProjectsService } from './projects.service'
-import { ProjectsCreateDocs, ProjectsTagDocs } from './projects.swagger'
+import {
+  ProjectsCreateDocs,
+  ProjectsListDocs,
+  ProjectsOpenDocs,
+  ProjectsTagDocs,
+} from './projects.swagger'
 
 @ProjectsTagDocs()
 @Controller('workspaces/:slug/projects')
@@ -24,5 +29,22 @@ export class ProjectsController {
     @Body() body: CreateProjectRequestDto,
   ) {
     return this.projectsService.create(context, user.id, body)
+  }
+
+  @ProjectsListDocs()
+  @WorkspaceMember()
+  @Get()
+  list(@CurrentWorkspace() context: WorkspaceContext) {
+    return this.projectsService.list(context)
+  }
+
+  @ProjectsOpenDocs()
+  @WorkspaceMember()
+  @Get(':key')
+  open(
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key }: ProjectParamsDto,
+  ) {
+    return this.projectsService.open(context, key)
   }
 }

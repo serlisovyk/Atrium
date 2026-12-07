@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
 import { hashToken } from '@shared/utils'
-import { db, type StoredUser } from './fake-prisma'
+import { db, type StoredProject, type StoredUser } from './fake-prisma'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -35,6 +35,30 @@ export function addWorkspace(slug: string, name = slug) {
   db.workspaces.push(workspace)
 
   return workspace
+}
+
+export function addProject(
+  workspaceId: string,
+  key: string,
+  changes: Partial<StoredProject> = {},
+) {
+  const latest = Math.max(0, ...db.projects.map(({ createdAt }) => +createdAt))
+
+  const project: StoredProject = {
+    id: randomUUID(),
+    workspaceId,
+    name: `Project ${key}`,
+    key,
+    description: '',
+    archivedAt: null,
+    createdAt: new Date(latest + ONE_SECOND_MS),
+    updatedAt: new Date(latest + ONE_SECOND_MS),
+    ...changes,
+  }
+
+  db.projects.push(project)
+
+  return project
 }
 
 export function join(userId: string, workspaceId: string, role: WorkspaceRole) {

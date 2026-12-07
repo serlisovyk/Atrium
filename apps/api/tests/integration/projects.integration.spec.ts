@@ -6,6 +6,7 @@ import {
   AUDIT_EVENT_TYPE,
   errorResponseSchema,
   projectResponseSchema,
+  projectsResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
@@ -43,6 +44,10 @@ function createAs({ token }: Session, team: Pick<Team, 'slug'>, body: object) {
     .post(projectsPath(team))
     .set('Authorization', `Bearer ${token}`)
     .send(body)
+}
+
+function getAs({ token }: Session, path: string) {
+  return request(server).get(path).set('Authorization', `Bearer ${token}`)
 }
 
 beforeAll(async () => {
@@ -145,5 +150,101 @@ describe('creating a project on PostgreSQL', () => {
     await prisma.workspace.delete({ where: { id: team.id } })
 
     expect(await prisma.project.count({ where: { workspaceId: team.id } })).toBe(0)
+  })
+})
+
+describe('reading projects on PostgreSQL', () => {
+  test('lists a created project and opens it by its key for the owner and a member', async () => {
+    const team = await createTeam()
+    const member = await addMember(team, MEMBER)
+
+    await createAs(team.owner, team, WEBSITE)
+
+    const [ownerList, memberList, opened] = await Promise.all([
+      getAs(team.owner, projectsPath(team)),
+      getAs(member, projectsPath(team)),
+      getAs(member, projectsPath(team, '/WEB')),
+    ])
+
+    expect(projectsResponseSchema.parse(ownerList.body).projects).toHaveLength(1)
+    expect(projectsResponseSchema.parse(memberList.body).projects).toHaveLength(1)
+    expect(opened.status).toBe(200)
+    expect(projectResponseSchema.parse(opened.body).project.key).toBe('WEB')
+  })
+
+  test('lists archived projects too', async () => {
+    const team = await createTeam()
+
+    const created = await createAs(team.owner, team, WEBSITE)
+
+    const { project } = projectResponseSchema.parse(created.body)
+
+    await prisma.project.update({
+      where: { id: project.id },
+      data: { archivedAt: new Date() },
+    })
+
+    const response = await getAs(team.owner, projectsPath(team))
+
+    const [listed] = projectsResponseSchema.parse(response.body).projects
+
+    expect(listed?.archivedAt).not.toBeNull()
+  })
+
+  test('shows a guest nothing and a stranger 404, the same as for a missing project', async () => {
+    const team = await createTeam()
+    const guest = await addMember(team, GUEST)
+    const stranger = await registerUser()
+
+    await createAs(team.owner, team, WEBSITE)
+
+    const guestList = await getAs(guest, projectsPath(team))
+    const guestOpen = await getAs(guest, projectsPath(team, '/WEB'))
+    const strangerList = await getAs(stranger, projectsPath(team))
+    const strangerOpen = await getAs(stranger, projectsPath(team, '/WEB'))
+    const missing = await getAs(team.owner, projectsPath(team, '/NOPE'))
+
+    expect(guestList.body).toEqual({ projects: [] })
+    expect(guestOpen.status).toBe(404)
+    expect(strangerList.status).toBe(404)
+    expect(strangerOpen.status).toBe(404)
+    expect(missing.status).toBe(404)
+    expect(errorResponseSchema.parse(strangerOpen.body).error.code).toBe(
+      errorResponseSchema.parse(missing.body).error.code,
+    )
+  })
+
+  test('keeps the projects of two workspaces apart', async () => {
+    const first = await createTeam()
+    const second = await createTeam()
+
+    await createAs(first.owner, first, WEBSITE)
+    await createAs(second.owner, second, { name: 'Other', key: 'OTH' })
+
+    const response = await getAs(first.owner, projectsPath(first))
+    const crossed = await getAs(first.owner, projectsPath(first, '/OTH'))
+
+    const keys = projectsResponseSchema
+      .parse(response.body)
+      .projects.map(({ key }) => key)
+
+    expect(keys).toEqual(['WEB'])
+    expect(crossed.status).toBe(404)
+  })
+
+  test('lists the projects oldest first', async () => {
+    const team = await createTeam()
+
+    for (const key of ['BBB', 'AAA', 'CCC']) {
+      await createAs(team.owner, team, { name: key, key })
+    }
+
+    const response = await getAs(team.owner, projectsPath(team))
+
+    const keys = projectsResponseSchema
+      .parse(response.body)
+      .projects.map(({ key }) => key)
+
+    expect(keys).toEqual(['BBB', 'AAA', 'CCC'])
   })
 })
