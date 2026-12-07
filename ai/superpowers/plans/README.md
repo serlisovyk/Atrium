@@ -163,3 +163,4 @@ only the plan of the feature you change.
   creation, the status routes, the invariant.
 - [Select arrow](2026-12-07-select-arrow.md): MY-487, a lucide chevron inside `SelectField` with the same inset as the
   text, a long value is cut before it.
+- [Smooth transitions](2026-12-07-smooth-transitions.md): MY-481, motion tokens, smooth state changes and a theme cross-fade.

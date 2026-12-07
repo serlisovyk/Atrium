@@ -100,3 +100,4 @@ of the feature you change.
   `PROJECT_ARCHIVED` answer, the key typed to delete.
 - [Project statuses](2026-12-07-project-statuses.md): MY-497, the status fields, routes, rights, reorder, delete
   and the invariant.
+- [Smooth transitions](2026-12-07-smooth-transitions.md): MY-481, smooth state changes and the theme cross-fade.
