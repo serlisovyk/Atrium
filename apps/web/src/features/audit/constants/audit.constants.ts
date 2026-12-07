@@ -18,6 +18,7 @@ import {
   Trash2,
   UserRoundCog,
   UserRoundMinus,
+  UserRoundPlus,
 } from 'lucide-react'
 import { AUDIT_EVENT_TYPE, type AuditEventType } from '@atrium/shared'
 import type { AuditEventIcon } from '../types'
@@ -100,6 +101,14 @@ export const AUDIT_EVENT_ICONS: Record<AuditEventType, AuditEventIcon> = {
   [AUDIT_EVENT_TYPE.PROJECT_CREATED]: {
     icon: FolderPlus,
     category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.PROJECT_GUEST_ADDED]: {
+    icon: UserRoundPlus,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED]: {
+    icon: UserRoundMinus,
+    category: AUDIT_EVENT_CATEGORY.PEOPLE,
   },
 }
 

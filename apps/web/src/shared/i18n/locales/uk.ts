@@ -291,6 +291,8 @@ export const uk = {
       member_removed: 'Видалено учасника {{target}}',
       member_left: 'Простір залишено',
       project_created: 'Створено проєкт {{name}}',
+      project_guest_added: 'Гостя {{target}} додано до проєкту {{name}}',
+      project_guest_removed: 'Гостя {{target}} прибрано з проєкту {{name}}',
       password_changed: 'Змінено пароль',
       logged_out_everywhere: 'Вихід на всіх пристроях',
       reset_link_created: 'Створено посилання для скидання пароля: {{target}}',

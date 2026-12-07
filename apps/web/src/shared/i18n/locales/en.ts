@@ -294,6 +294,9 @@ export const en = {
       member_removed: 'Removed the member {{target}}',
       member_left: 'Left the workspace',
       project_created: 'Created the project {{name}}',
+      project_guest_added: 'Added the guest {{target}} to the project {{name}}',
+      project_guest_removed:
+        'Removed the guest {{target}} from the project {{name}}',
       password_changed: 'Changed the password',
       logged_out_everywhere: 'Logged out on all devices',
       reset_link_created: 'Created a password reset link for {{target}}',

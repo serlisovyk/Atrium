@@ -42,6 +42,8 @@ describe('auditEventTypeSchema', () => {
     'member_removed',
     'member_left',
     'project_created',
+    'project_guest_added',
+    'project_guest_removed',
   ])('accepts %s', (type) => {
     expect(auditEventTypeSchema.parse(type)).toBe(type)
   })

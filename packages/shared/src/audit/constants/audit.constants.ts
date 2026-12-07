@@ -17,6 +17,8 @@ export const AUDIT_EVENT_TYPE = {
   MEMBER_REMOVED: 'member_removed',
   MEMBER_LEFT: 'member_left',
   PROJECT_CREATED: 'project_created',
+  PROJECT_GUEST_ADDED: 'project_guest_added',
+  PROJECT_GUEST_REMOVED: 'project_guest_removed',
 } as const
 
 export const AUDIT_EVENTS_PAGE_MAX = 10_000

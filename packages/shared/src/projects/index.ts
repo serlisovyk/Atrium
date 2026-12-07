@@ -5,14 +5,23 @@ export {
   PROJECT_NAME_MAX_LENGTH,
 } from './constants'
 export {
+  addProjectGuestRequestSchema,
   createProjectRequestSchema,
+  projectGuestParamsSchema,
+  projectGuestResponseSchema,
+  projectGuestSchema,
+  projectGuestsResponseSchema,
   projectParamsSchema,
   projectResponseSchema,
   projectSchema,
   projectsResponseSchema,
 } from './schemas'
 export type {
+  AddProjectGuestRequest,
   CreateProjectRequest,
+  ProjectGuest,
+  ProjectGuestResponse,
+  ProjectGuestsResponse,
   Project,
   ProjectResponse,
   ProjectsResponse,
