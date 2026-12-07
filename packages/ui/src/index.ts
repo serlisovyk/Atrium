@@ -5,6 +5,7 @@ export {
   Avatar,
   Badge,
   Button,
+  Card,
   ConfirmDialog,
   Dialog,
   EmptyState,

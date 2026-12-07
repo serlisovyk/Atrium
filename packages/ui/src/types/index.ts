@@ -1,5 +1,6 @@
 export type { AvatarProps } from './avatar.types'
 export type { ButtonProps } from './button.types'
+export type { CardProps } from './card.types'
 export type { ConfirmDialogProps } from './confirm-dialog.types'
 export type { DialogProps } from './dialog.types'
 export type { EmptyStateProps } from './empty-state.types'
