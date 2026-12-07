@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/auth'
 import {
   CurrentWorkspace,
@@ -6,13 +15,20 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
-import { CreateProjectRequestDto, ProjectParamsDto } from './projects.dto'
+import {
+  CreateProjectRequestDto,
+  ProjectParamsDto,
+  UpdateProjectRequestDto,
+} from './projects.dto'
 import { ProjectsService } from './projects.service'
 import {
+  ProjectsArchiveDocs,
   ProjectsCreateDocs,
   ProjectsListDocs,
   ProjectsOpenDocs,
+  ProjectsRestoreDocs,
   ProjectsTagDocs,
+  ProjectsUpdateDocs,
 } from './projects.swagger'
 
 @ProjectsTagDocs()
@@ -50,5 +66,41 @@ export class ProjectsController {
     @Param() { key }: ProjectParamsDto,
   ) {
     return this.projectsService.open(context, user.id, key)
+  }
+
+  @ProjectsUpdateDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @Patch(':key')
+  update(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key }: ProjectParamsDto,
+    @Body() body: UpdateProjectRequestDto,
+  ) {
+    return this.projectsService.update(context, user.id, key, body)
+  }
+
+  @ProjectsArchiveDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @HttpCode(HttpStatus.OK)
+  @Post(':key/archive')
+  archive(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key }: ProjectParamsDto,
+  ) {
+    return this.projectsService.archive(context, user.id, key)
+  }
+
+  @ProjectsRestoreDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @HttpCode(HttpStatus.OK)
+  @Post(':key/restore')
+  restore(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key }: ProjectParamsDto,
+  ) {
+    return this.projectsService.restore(context, user.id, key)
   }
 }

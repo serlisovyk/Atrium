@@ -9,5 +9,6 @@ import { ProjectsService } from './projects.service'
   imports: [AuditModule],
   controllers: [ProjectsController, ProjectGuestsController],
   providers: [ProjectsService, ProjectGuestsService],
+  exports: [ProjectsService],
 })
 export class ProjectsModule {}

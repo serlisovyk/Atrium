@@ -4,10 +4,15 @@ import {
   projectParamsSchema,
   projectResponseSchema,
   projectsResponseSchema,
+  updateProjectRequestSchema,
 } from '@atrium/shared'
 
 export class CreateProjectRequestDto extends createZodDto(
   createProjectRequestSchema,
+) {}
+
+export class UpdateProjectRequestDto extends createZodDto(
+  updateProjectRequestSchema,
 ) {}
 
 export class ProjectParamsDto extends createZodDto(projectParamsSchema) {}

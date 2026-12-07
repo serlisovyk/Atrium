@@ -20,6 +20,20 @@ const SLUG_PARAM = {
   example: 'my-team',
 } as const
 
+const KEY_PARAM = {
+  name: 'key',
+  description: 'The key of the project: 2 to 5 Latin capital letters.',
+  example: 'WEB',
+} as const
+
+const PROJECT_NOT_FOUND_DESCRIPTION =
+  'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see.'
+
+const KEY_BAD_REQUEST_DESCRIPTION = 'The key is not 2 to 5 Latin capital letters.'
+
+const ARCHIVED_CONFLICT_DESCRIPTION =
+  'The project is archived: the error code is `PROJECT_ARCHIVED`. Restore it first.'
+
 const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
 
 const WORKSPACE_NOT_FOUND_DESCRIPTION =
@@ -58,11 +72,7 @@ export function ProjectsOpenDocs() {
   return applyDecorators(
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
-    ApiParam({
-      name: 'key',
-      description: 'The key of the project: 2 to 5 Latin capital letters.',
-      example: 'WEB',
-    }),
+    ApiParam(KEY_PARAM),
     ApiOperation({
       summary: 'Open a project by its key',
       description:
@@ -74,7 +84,7 @@ export function ProjectsOpenDocs() {
       type: ProjectResponseDto,
     }),
     ApiBadRequestResponse({
-      description: 'The key is not 2 to 5 Latin capital letters.',
+      description: KEY_BAD_REQUEST_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({
@@ -82,8 +92,7 @@ export function ProjectsOpenDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description:
-        'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see.',
+      description: PROJECT_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -123,6 +132,113 @@ export function ProjectsCreateDocs() {
     ApiConflictResponse({
       description:
         'The key is already used by a project of this workspace; `details` is `{ "key": "KEY_TAKEN" }`.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function ProjectsUpdateDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiOperation({
+      summary: 'Rename a project or change its description',
+      description:
+        'For an owner or an admin. Send `name`, `description` or both; the key never changes. An archived project is read-only: restore it first. A changed name is written to the workspace audit log as `project_renamed`.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The project after the change.',
+      type: ProjectResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'The key is malformed, the body has neither a name nor a description, or a value is blank or too long; `details` maps the field to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a member or a guest of the workspace.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: PROJECT_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: ARCHIVED_CONFLICT_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function ProjectsArchiveDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiOperation({
+      summary: 'Archive a project',
+      description:
+        'For an owner or an admin, with no body. An archived project stays in the list with `archivedAt` set and becomes read-only: a write into it answers `409` `PROJECT_ARCHIVED`. Archiving an archived project answers `200` and changes nothing. Written to the workspace audit log as `project_archived`.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The project with its archive date.',
+      type: ProjectResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: KEY_BAD_REQUEST_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a member or a guest of the workspace.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: PROJECT_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function ProjectsRestoreDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiOperation({
+      summary: 'Restore an archived project',
+      description:
+        'For an owner or an admin, with no body. The project is writable again and `archivedAt` is `null`. Restoring an active project answers `200` and changes nothing. Written to the workspace audit log as `project_restored`.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The active project.',
+      type: ProjectResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: KEY_BAD_REQUEST_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a member or a guest of the workspace.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: PROJECT_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
