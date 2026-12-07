@@ -10,6 +10,7 @@
   schema (`schemas/error.schemas.ts`, its test beside it):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
   - `audit` (event types), `auth` (register, login, me), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs`.
+  - `ranks` (`rankBetween`, `initialRanks`: base-62 fractional ranks, plain-string order, `COLLATE "C"` in the database).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests; each app repeats it to typecheck the source.
 - `vite.config.ts` — the library build: one ESM file `dist/index.js`.

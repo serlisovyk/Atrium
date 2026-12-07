@@ -60,6 +60,7 @@ with the record that replaced it.
 - [zod schemas in the shared package](2026-12-04-zod-schemas-in-shared-package.md)
 - [Shared schemas: a file per resource](2026-12-06-shared-schema-file-per-resource.md)
 - [Prisma as the ORM](2026-12-04-prisma-orm.md)
+- [Own fractional ranks, sorted with `COLLATE "C"`](2026-12-07-own-fractional-ranks.md)
 - [Decorator metadata and CommonJS output in the API](2026-12-04-nest-decorator-metadata.md)
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
 - [The health check queries the database](2026-12-04-health-checks-database.md)
