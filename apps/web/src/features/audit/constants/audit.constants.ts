@@ -4,6 +4,7 @@ import {
   Circle,
   Crown,
   DoorOpen,
+  FolderPlus,
   KeyRound,
   Link,
   Link2,
@@ -95,6 +96,10 @@ export const AUDIT_EVENT_ICONS: Record<AuditEventType, AuditEventIcon> = {
   [AUDIT_EVENT_TYPE.MEMBER_LEFT]: {
     icon: DoorOpen,
     category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.PROJECT_CREATED]: {
+    icon: FolderPlus,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
   },
 }
 

@@ -90,6 +90,22 @@ export {
   type PasswordResetStatusResponse,
   type ResetPasswordRequest,
 } from './password-reset'
+export {
+  createProjectRequestSchema,
+  PROJECT_DESCRIPTION_MAX_LENGTH,
+  PROJECT_KEY_MAX_LENGTH,
+  PROJECT_KEY_MIN_LENGTH,
+  PROJECT_NAME_MAX_LENGTH,
+  projectParamsSchema,
+  projectResponseSchema,
+  projectSchema,
+  projectsResponseSchema,
+  toProjectKey,
+  type CreateProjectRequest,
+  type Project,
+  type ProjectResponse,
+  type ProjectsResponse,
+} from './projects'
 export { initialRanks, rankBetween } from './ranks'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export {
