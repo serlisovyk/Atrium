@@ -95,7 +95,7 @@ The parts that never bend:
   `test:`, `docs:`, `style:`, `build:`, `ci:`, `chore:`): specific, never `update` or `changes`.
 
 Prompts to start agent sessions live in `ai/prompts/` (index in `ai/prompts/README.md`):
-`orchestrator.md` runs up to three tasks from one session, `task.md` runs a single task. Linear issues
+`orchestrator.md` runs up to five tasks from one session, `task.md` runs a single task. Linear issues
 follow `ai/linear-task-template.md`.
 
 ## Skills

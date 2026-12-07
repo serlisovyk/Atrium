@@ -166,7 +166,7 @@ git branch -d my-<n>-<slug>
 
 - One task per worktree: `git worktree add .claude/worktrees/my-<n>-<slug> -b my-<n>-<slug> main`,
   then `pnpm install` inside it. In Claude Code, enter it with `EnterWorktree` (`path`).
-- Run at most three tasks at a time, and only when they touch different areas: different API modules,
+- Run at most five tasks at a time, and only when they touch different areas: different API modules,
   web features, packages, tooling. Two tasks that change the same module, feature, shared schema or
   database table never run together.
 - The files both tasks will still touch (usually `packages/shared/src/index.ts`, the Prisma schema,
