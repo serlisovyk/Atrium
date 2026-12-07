@@ -159,3 +159,5 @@ only the plan of the feature you change.
   tooltips with only the keys when expanded.
 - [Project rename, archive and delete](2026-12-07-project-archive.md): MY-492, the archive as a read-only rule
   checked by one service method, delete confirmed by the key.
+- [Project statuses](2026-12-07-project-statuses.md): MY-497, the statuses table, the default set and copy at
+  creation, the status routes, the invariant.
