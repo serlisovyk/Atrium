@@ -147,3 +147,5 @@ only the plan of the feature you change.
   workspace overview.
 - [Fractional ranks](2026-12-07-fractional-ranks.md): MY-496, own base-62 fractional indexes in
   `packages/shared`, `rankBetween` and `initialRanks`.
+- [Button contrast](2026-12-07-button-contrast.md): MY-480, white text on a dark orange primary button, neutral
+  selected and hovered states.
