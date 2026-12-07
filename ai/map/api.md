@@ -23,7 +23,8 @@ its routes and its guard.
 | `src/modules/workspaces/`       | CRUD, `transfer`, `audit`; `@WorkspaceMember`, `CurrentWorkspace` |
 | `src/modules/members/`          | members of a workspace: list, change a role, remove, leave        |
 | `src/modules/invites/`          | invite links: create, list, revoke, preview, join; hash only      |
-| `src/modules/projects/`         | projects: CRUD, archive, guests; `findForWrite` for later writes  |
+| `src/modules/projects/`         | projects: CRUD, archive, guests, default or copied statuses       |
+| `src/modules/statuses/`         | statuses of a project: list, add, edit, move, delete              |
 | `src/modules/password-reset/`   | reset links: public check and reset; the admin makes the link     |
 | `src/modules/{users,sessions}/` | `UsersService`, `SessionsService` (refresh tokens); no routes     |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`      |

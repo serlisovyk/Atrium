@@ -47,7 +47,9 @@ statuses with categories (`2026-12-07-statuses-with-categories`).
   `STATUS_REQUIRED` appended to `ERROR_CODE`.
 - `apps/api/prisma/models/status.prisma`, the relation in `project.prisma`, one migration `create_statuses`.
 - `apps/api/src/modules/statuses/`: module, controller, service, dto, swagger, constants, types, utils.
-  `projects`: the default set constant, the creation code.
+  `projects`: the default set constant, the creation code. `shared/`:
+  `STATUS_ORDER` and `withInitialRanks`, which both modules use. The move is a pure `planMove` in
+  `statuses` (a rank for the moved status, and the renumbered others when the neighbours tie).
 - Tests: the fake Prisma gets a `status` model (deleted with its project and workspace);
   `tests/e2e/statuses/`, `tests/e2e/projects/` additions, `tests/integration/statuses.integration.spec.ts`.
 - Docs: README (feature line, endpoints), `ai/map/api.md`, `ai/map/packages.md`, the error codes in

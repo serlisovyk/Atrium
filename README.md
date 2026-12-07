@@ -24,7 +24,7 @@ workspaces and audit logs; the modules are planned.
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
-- Projects in the API: an owner or admin creates one with a unique key (`WEB`), renames, archives (read-only) and restores it, the owner deletes it; members list and open them, a guest sees only the projects they were added to; the web screens are planned
+- Projects in the API: an owner or admin creates one with a unique key (`WEB`), renames, archives (read-only) and restores it, the owner deletes it; members list and open them, a guest sees only the projects they were added to; each has statuses with categories (the default set or a copy of another project's), which an owner or admin adds, edits, reorders and deletes; the web screens are planned
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
@@ -75,6 +75,7 @@ apps/
         password-reset/ Reset links: public check and reset
         projects/       Projects of a workspace: create, list, open by key, guests
         sessions/       Refresh token sessions: open, rotate, close
+        statuses/       Statuses of a project: list, add, edit, move, delete
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
         workspaces/     Workspaces: create, rename, transfer, delete, the workspace audit log
@@ -358,6 +359,11 @@ PATCH /api/v1/workspaces/:slug/projects/:key
 POST /api/v1/workspaces/:slug/projects/:key/archive
 POST /api/v1/workspaces/:slug/projects/:key/restore
 DELETE /api/v1/workspaces/:slug/projects/:key
+GET  /api/v1/workspaces/:slug/projects/:key/statuses
+POST /api/v1/workspaces/:slug/projects/:key/statuses
+PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id
+PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position
+DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id
 GET  /api/v1/invites/:token
 POST /api/v1/invites/:token/accept
 ```
@@ -402,6 +408,9 @@ a missing project, a project of another workspace, a project a guest was not add
 `PATCH .../projects/:key` (`owner`, `admin`) takes `{ "name"?, "description"? }`; `POST .../archive` and `.../restore` (`owner`, `admin`) have no body and answer `200` with the project.
 An archived project stays in the list and opens, but is read-only: a write into it, a rename included, answers `409` with the code `PROJECT_ARCHIVED`. `DELETE .../projects/:key` is
 for the `owner`, takes `{ "key" }` of the project as the confirmation (`400` otherwise) and answers `204`; the key is free again. A rename, an archive, a restore and a delete go to the workspace log.
+`POST .../projects` also takes `copyStatusesFrom`, the key of another project of the workspace (an archived one too): the new project gets its statuses instead of the default Backlog, To do, In progress, Review, Done, Canceled; an unknown or foreign key is `400` with `details` `{ "copyStatusesFrom": "INVALID" }`.
+
+`GET .../statuses` lists the statuses of a project in board order (`id`, `name`, `color`, `category`) for anyone who can open it, a guest added to the project included. `POST` (`{ "name", "category", "color"? }`, added last), `PATCH .../:id` (`{ "name"?, "color"?, "category"? }`), `PATCH .../:id/position` (`{ "afterId" }`, `null` puts it first) and `DELETE .../:id?moveTo=<id>` are for an `owner` or an `admin`. The category is `backlog`, `unstarted`, `started`, `done` or `canceled`, the colour one of eight palette keys. A project always keeps an open and a `done` status: a change that would break it is `409` `STATUS_REQUIRED`, and every write on an archived project is `409` `PROJECT_ARCHIVED`. A status of another project or workspace is `404`, a `moveTo` or `afterId` that is not another status of the project `400`.
 
 `GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
 with the role of the link, spends one use and answers `200` with `{ "workspaceSlug" }`; a person who is already a member gets the slug and keeps their role, and no use is spent.

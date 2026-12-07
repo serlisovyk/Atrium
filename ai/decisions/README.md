@@ -75,6 +75,7 @@ with the record that replaced it.
 - [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)
 - [The audit log is append-only in the database, and holds no foreign keys](2026-12-06-audit-log-append-only-trigger.md)
 - [Audit events carry a details object and may have no target](2026-12-06-audit-event-details.md)
+- [Statuses with categories, one set per project](2026-12-07-statuses-with-categories.md)
 
 ### Web app
 
