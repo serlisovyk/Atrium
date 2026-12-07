@@ -26,6 +26,9 @@
   border-radius: var(--radius-sm);
   color: var(--color-text);
   background-color: var(--color-surface-raised);
+  transition:
+    border-color var(--duration-state) var(--ease-standard),
+    background-color var(--duration-state) var(--ease-standard);
 
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus-ring);

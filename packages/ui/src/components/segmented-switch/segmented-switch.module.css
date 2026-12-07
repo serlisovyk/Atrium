@@ -23,11 +23,7 @@
   background-color: var(--color-surface-raised);
   box-shadow: var(--shadow-raised);
   translate: calc(var(--segment-index) * 100%) 0;
-  transition: translate var(--duration-layout) ease;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  transition: translate var(--duration-base) var(--ease-standard);
 }
 
 .segment {

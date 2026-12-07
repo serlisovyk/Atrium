@@ -26,6 +26,9 @@
   text-align: start;
   color: inherit;
   background-color: transparent;
+  transition:
+    color var(--duration-state) var(--ease-standard),
+    background-color var(--duration-state) var(--ease-standard);
   cursor: pointer;
 
   &:hover {

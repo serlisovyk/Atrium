@@ -37,8 +37,14 @@ a {
   font-weight: var(--font-weight-medium);
   color: var(--color-accent-text);
   text-decoration: none;
+  transition: color var(--duration-state) var(--ease-standard);
 }
 
 a:where(:hover, :focus-visible) {
   text-decoration: underline;
+}
+
+::view-transition-group(root) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-standard);
 }

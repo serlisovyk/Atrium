@@ -93,11 +93,18 @@
   --focus-ring-width: 2px;
 
   --duration-spin: 0.8s;
-  --duration-layout: 0.2s;
+  --duration-state: 140ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
   --opacity-disabled: 0.6;
 
   --z-popover: 100;
+
+  @media (prefers-reduced-motion: reduce) {
+    --duration-state: 0ms;
+    --duration-base: 0ms;
+  }
 }
 
 :root[data-theme='light'] {

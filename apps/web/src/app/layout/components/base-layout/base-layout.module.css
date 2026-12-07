@@ -16,11 +16,7 @@
       grid-template-areas:
         'header header'
         'sidebar main';
-      transition: grid-template-columns var(--duration-layout) ease;
-
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
+      transition: grid-template-columns var(--duration-base) var(--ease-standard);
 
       &[data-sidebar-collapsed='true'] {
         grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
