@@ -96,3 +96,5 @@ of the feature you change.
   project, `NOT_A_GUEST`.
 - [Hotkeys fixes](2026-12-07-hotkeys.md): MY-488, `?` on any layout, the full shortcut list by role, sidebar
   tooltips with only the keys when expanded.
+- [Projects: rename, archive, restore, delete](2026-12-07-project-archive.md): MY-492, who may do what, the
+  `PROJECT_ARCHIVED` answer, the key typed to delete.

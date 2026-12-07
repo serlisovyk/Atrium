@@ -157,3 +157,5 @@ only the plan of the feature you change.
   `minmax(0, 1fr)` grid tracks so the layout does not jump.
 - [Hotkeys fixes](2026-12-07-hotkeys.md): MY-488, `?` on any layout, the full shortcut list by role, sidebar
   tooltips with only the keys when expanded.
+- [Project rename, archive and delete](2026-12-07-project-archive.md): MY-492, the archive as a read-only rule
+  checked by one service method, delete confirmed by the key.
