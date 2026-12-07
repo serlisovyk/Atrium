@@ -45,6 +45,9 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 
 - Mobile first: base rules are the narrowest layout, `@media (width >= ...)` adds width. The layout
   works from 320 px wide to desktop; check 390 px.
+- A grid track that holds content is `minmax(0, 1fr)`, never a bare `1fr` (its minimum is `auto`, so
+  content widens the track); the scroll root reserves its scrollbar with `scrollbar-gutter: stable`,
+  so a page with and a page without scroll are equally wide.
 - States use selectors and attributes (`:hover`, `:focus-visible`, `:disabled`,
   `[aria-expanded="true"]`).
 - **CSS nesting.** Modifiers, states, pseudo-classes and `@media` are nested in their selector with `&`:
