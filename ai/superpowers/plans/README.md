@@ -143,3 +143,5 @@ only the plan of the feature you change.
   lists the shortcuts, one registry.
 - [Content width and overview](2026-12-06-content-width-overview.md): MY-473, a centered content column, the
   workspace overview with members, recent events and invites.
+- [Section card](2026-12-07-section-card.md): MY-479, one `Card` in `packages/ui` for the cards of the
+  workspace overview.
