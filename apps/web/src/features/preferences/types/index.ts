@@ -1,2 +1,2 @@
 export type { MenuTriggerProps } from './menu-trigger.types'
-export type { Theme, ThemeState } from './theme.types'
+export type { ApplyThemeOptions, Theme, ThemeState } from './theme.types'

@@ -6,3 +6,7 @@ export interface ThemeState {
   theme: Theme
   setTheme: (theme: Theme) => void
 }
+
+export interface ApplyThemeOptions {
+  animated?: boolean
+}

@@ -12,7 +12,7 @@ if (!rootElement) {
   throw new Error('The #root element is missing from index.html')
 }
 
-applyTheme(useThemeStore.getState().theme)
+applyTheme(useThemeStore.getState().theme, { animated: false })
 
 createRoot(rootElement).render(
   <StrictMode>
