@@ -161,3 +161,5 @@ only the plan of the feature you change.
   checked by one service method, delete confirmed by the key.
 - [Project statuses](2026-12-07-project-statuses.md): MY-497, the statuses table, the default set and copy at
   creation, the status routes, the invariant.
+- [Select arrow](2026-12-07-select-arrow.md): MY-487, a lucide chevron inside `SelectField` with the same inset as the
+  text, a long value is cut before it.
