@@ -14,18 +14,23 @@ import {
   type ProjectsResponse,
   type UpdateProjectRequest,
 } from '@atrium/shared'
-import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import type { WorkspaceContext } from '@modules/workspaces'
+import { STATUS_ORDER } from '@shared/constants'
+import { withInitialRanks } from '@shared/utils'
 import {
+  DEFAULT_STATUSES,
   KEY_TAKEN_MESSAGE,
   PROJECT_ARCHIVED_MESSAGE,
   PROJECT_KEY_MISMATCH_MESSAGE,
   PROJECT_NOT_FOUND_MESSAGE,
   PROJECT_ORDER,
   PROJECT_SELECT,
+  STATUS_SEED_SELECT,
+  STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
-import type { ProjectRow } from './projects.types'
+import type { ProjectRow, StatusSeed } from './projects.types'
 import { toProject, toVisibleProjectsWhere } from './projects.utils'
 
 @Injectable()
@@ -58,13 +63,26 @@ export class ProjectsService {
   async create(
     { workspace }: WorkspaceContext,
     userId: string,
-    { name, key, description }: CreateProjectRequest,
+    { name, key, description, copyStatusesFrom }: CreateProjectRequest,
   ): Promise<ProjectResponse> {
     try {
       const row = await this.prisma.$transaction(async (transaction) => {
+        const statusSeeds = await this.findStatusSeeds(
+          transaction,
+          workspace.id,
+          copyStatusesFrom,
+        )
+
         const created = await transaction.project.create({
           data: { workspaceId: workspace.id, name, key, description },
           select: PROJECT_SELECT,
+        })
+
+        await transaction.status.createMany({
+          data: withInitialRanks(statusSeeds).map((status) => ({
+            ...status,
+            projectId: created.id,
+          })),
         })
 
         await this.auditService.record(
@@ -242,5 +260,30 @@ export class ProjectsService {
     })
 
     return { project: toProject(row) }
+  }
+  private async findStatusSeeds(
+    transaction: Pick<Prisma.TransactionClient, 'project' | 'status'>,
+    workspaceId: string,
+    copyStatusesFrom: string | undefined,
+  ): Promise<readonly StatusSeed[]> {
+    if (!copyStatusesFrom) return DEFAULT_STATUSES
+
+    const source = await transaction.project.findFirst({
+      where: { workspaceId, key: copyStatusesFrom },
+      select: { id: true },
+    })
+
+    if (!source) {
+      throw new BadRequestException({
+        message: STATUS_SOURCE_NOT_FOUND_MESSAGE,
+        details: { copyStatusesFrom: FIELD_ERROR_CODE.INVALID },
+      })
+    }
+
+    return transaction.status.findMany({
+      where: { projectId: source.id },
+      select: STATUS_SEED_SELECT,
+      orderBy: [...STATUS_ORDER],
+    })
   }
 }

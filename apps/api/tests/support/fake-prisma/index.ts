@@ -11,6 +11,7 @@ import type {
   StoredProjectGuest,
   StoredRefreshToken,
   StoredResetLink,
+  StoredStatus,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -23,6 +24,7 @@ export type {
   StoredProjectGuest,
   StoredRefreshToken,
   StoredResetLink,
+  StoredStatus,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -37,6 +39,7 @@ export const db = {
   invites: [] as StoredInvite[],
   projects: [] as StoredProject[],
   projectGuests: [] as StoredProjectGuest[],
+  statuses: [] as StoredStatus[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
@@ -55,6 +58,13 @@ function withMembership(guest: Row): Row {
       user: db.users.find(({ id }) => id === membership.userId),
     },
   }
+}
+
+function removeProjects(isRemoved: (project: StoredProject) => boolean) {
+  const removedIds = db.projects.filter(isRemoved).map(({ id }) => id)
+
+  removeWhere(db.statuses, ({ projectId }) => removedIds.includes(projectId))
+  removeWhere(db.projects, isRemoved)
 }
 
 const models = {
@@ -94,7 +104,7 @@ const models = {
     onDelete: (row) => {
       removeWhere(db.memberships, ({ workspaceId }) => workspaceId === row.id)
       removeWhere(db.invites, ({ workspaceId }) => workspaceId === row.id)
-      removeWhere(db.projects, ({ workspaceId }) => workspaceId === row.id)
+      removeProjects(({ workspaceId }) => workspaceId === row.id)
       removeWhere(db.projectGuests, ({ membershipId }) =>
         db.memberships.every(({ id }) => id !== membershipId),
       )
@@ -149,6 +159,7 @@ const models = {
     }),
     onDelete: (row) => {
       removeWhere(db.projectGuests, ({ projectId }) => projectId === row.id)
+      removeWhere(db.statuses, ({ projectId }) => projectId === row.id)
     },
   }),
   projectGuest: createModel({
@@ -156,6 +167,11 @@ const models = {
     unique: [['projectId', 'membershipId']],
     defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
     enrich: withMembership,
+  }),
+  status: createModel({
+    rows: db.statuses,
+    unique: [],
+    defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

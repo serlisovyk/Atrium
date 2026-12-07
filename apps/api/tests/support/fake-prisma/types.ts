@@ -1,4 +1,9 @@
-import type { AuditEventType, WorkspaceRole } from '@atrium/shared'
+import type {
+  AuditEventType,
+  StatusCategory,
+  StatusColor,
+  WorkspaceRole,
+} from '@atrium/shared'
 
 export type Row = Record<string, unknown>
 
@@ -78,6 +83,16 @@ export interface StoredProjectGuest {
   id: string
   projectId: string
   membershipId: string
+  createdAt: Date
+}
+
+export interface StoredStatus {
+  id: string
+  projectId: string
+  name: string
+  color: StatusColor
+  category: StatusCategory
+  rank: string
   createdAt: Date
 }
 

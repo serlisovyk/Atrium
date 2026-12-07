@@ -1,0 +1,264 @@
+import type { INestApplication } from '@nestjs/common'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import {
+  errorResponseSchema,
+  projectResponseSchema,
+  statusesResponseSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import type { PrismaService } from '@common/prisma'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from '../support/integration'
+import { WORKSPACES_PATH } from '../support/requests'
+
+const { MEMBER, GUEST } = WORKSPACE_ROLE
+
+const EMAIL_DOMAIN = '@statuses-integration.test'
+
+const WEBSITE = { name: 'Website', key: 'WEB' }
+
+const DEFAULT_NAMES = [
+  'Backlog',
+  'To do',
+  'In progress',
+  'Review',
+  'Done',
+  'Canceled',
+]
+
+let app: INestApplication
+let prisma: PrismaService
+let server: App
+
+const { registerUser, createTeam, addMember, deleteTestData } =
+  createIntegrationHelpers(
+    () => server,
+    () => prisma,
+    EMAIL_DOMAIN,
+  )
+
+function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
+  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
+}
+
+function statusesPath(team: Pick<Team, 'slug'>, key = 'WEB') {
+  return projectsPath(team, `/${key}/statuses`)
+}
+
+function createProject(
+  { token }: Session,
+  team: Pick<Team, 'slug'>,
+  body: object = WEBSITE,
+) {
+  return request(server)
+    .post(projectsPath(team))
+    .set('Authorization', `Bearer ${token}`)
+    .send(body)
+}
+
+function getAs({ token }: Session, path: string) {
+  return request(server).get(path).set('Authorization', `Bearer ${token}`)
+}
+
+async function namesOf(session: Session, path: string) {
+  const response = await getAs(session, path)
+
+  return statusesResponseSchema.parse(response.body).statuses.map(({ name }) => name)
+}
+
+beforeAll(async () => {
+  ;({ app, prisma, server } = await createIntegrationApp())
+})
+
+afterAll(async () => {
+  await deleteTestData()
+  await app.close()
+})
+
+describe('the statuses of a project on PostgreSQL', () => {
+  test('a new project has the six default statuses in order', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const response = await getAs(team.owner, statusesPath(team))
+
+    const { statuses } = statusesResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(200)
+    expect(statuses.map(({ name }) => name)).toEqual(DEFAULT_NAMES)
+    expect(statuses.map(({ category }) => category)).toEqual([
+      'backlog',
+      'unstarted',
+      'started',
+      'started',
+      'done',
+      'canceled',
+    ])
+  })
+
+  test('the rank column sorts in byte order, upper case before lower case', async () => {
+    const team = await createTeam()
+
+    const created = await createProject(team.owner, team)
+
+    const { project } = projectResponseSchema.parse(created.body)
+
+    await prisma.status.deleteMany({ where: { projectId: project.id } })
+
+    await prisma.status.createMany({
+      data: ['a', 'B', 'V', '5'].map((rank) => ({
+        projectId: project.id,
+        name: `rank ${rank}`,
+        color: 'gray',
+        category: 'started',
+        rank,
+      })),
+    })
+
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
+      'rank 5',
+      'rank B',
+      'rank V',
+      'rank a',
+    ])
+  })
+
+  test('two equal ranks are ordered by the id', async () => {
+    const team = await createTeam()
+
+    const created = await createProject(team.owner, team)
+
+    const { project } = projectResponseSchema.parse(created.body)
+
+    await prisma.status.deleteMany({ where: { projectId: project.id } })
+
+    await prisma.status.createMany({
+      data: [
+        { id: '0195d6c0-0000-7000-8000-000000000002', name: 'second' },
+        { id: '0195d6c0-0000-7000-8000-000000000001', name: 'first' },
+      ].map((status) => ({
+        ...status,
+        projectId: project.id,
+        color: 'gray',
+        category: 'started',
+        rank: 'V',
+      })),
+    })
+
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
+      'first',
+      'second',
+    ])
+  })
+
+  test('copies the statuses of an archived project, in order', async () => {
+    const team = await createTeam()
+
+    const source = await createProject(team.owner, team, {
+      name: 'Old',
+      key: 'OLD',
+    })
+
+    const { project } = projectResponseSchema.parse(source.body)
+
+    await prisma.status.update({
+      where: {
+        id: (
+          await prisma.status.findFirstOrThrow({
+            where: { projectId: project.id, name: 'Review' },
+          })
+        ).id,
+      },
+      data: { name: 'QA', color: 'pink' },
+    })
+
+    await prisma.project.update({
+      where: { id: project.id },
+      data: { archivedAt: new Date() },
+    })
+
+    const copied = await createProject(team.owner, team, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
+
+    expect(copied.status).toBe(201)
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
+      'Backlog',
+      'To do',
+      'In progress',
+      'QA',
+      'Done',
+      'Canceled',
+    ])
+  })
+
+  test('answers 400 and stores no project for the key of a project of another workspace', async () => {
+    const first = await createTeam()
+    const second = await createTeam()
+
+    await createProject(second.owner, second, { name: 'Old', key: 'OLD' })
+
+    const response = await createProject(first.owner, first, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.details).toEqual({
+      copyStatusesFrom: 'INVALID',
+    })
+    expect(await prisma.project.count({ where: { workspaceId: first.id } })).toBe(0)
+  })
+
+  test('are deleted with their project and with their workspace', async () => {
+    const team = await createTeam()
+    const otherTeam = await createTeam()
+
+    const created = await createProject(team.owner, team)
+    const otherCreated = await createProject(otherTeam.owner, otherTeam)
+
+    const { project } = projectResponseSchema.parse(created.body)
+    const { project: otherProject } = projectResponseSchema.parse(otherCreated.body)
+
+    await prisma.project.delete({ where: { id: project.id } })
+    await prisma.workspace.delete({ where: { id: otherTeam.id } })
+
+    expect(await prisma.status.count({ where: { projectId: project.id } })).toBe(0)
+    expect(
+      await prisma.status.count({ where: { projectId: otherProject.id } }),
+    ).toBe(0)
+  })
+
+  test('shows a member and a guest added to the project the list, any other guest and a stranger a 404', async () => {
+    const team = await createTeam()
+    const member = await addMember(team, MEMBER)
+    const guest = await addMember(team, GUEST)
+    const otherGuest = await addMember(team, GUEST)
+    const stranger = await registerUser()
+
+    await createProject(team.owner, team)
+
+    await request(server)
+      .post(projectsPath(team, '/WEB/guests'))
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ userId: guest.id })
+
+    const memberNames = await namesOf(member, statusesPath(team))
+    const guestNames = await namesOf(guest, statusesPath(team))
+    const otherGuestResponse = await getAs(otherGuest, statusesPath(team))
+    const strangerResponse = await getAs(stranger, statusesPath(team))
+
+    expect(memberNames).toEqual(DEFAULT_NAMES)
+    expect(guestNames).toEqual(DEFAULT_NAMES)
+    expect(otherGuestResponse.status).toBe(404)
+    expect(strangerResponse.status).toBe(404)
+  })
+})

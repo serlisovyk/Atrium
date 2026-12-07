@@ -5,6 +5,7 @@ import {
   db,
   type StoredProject,
   type StoredProjectGuest,
+  type StoredStatus,
   type StoredUser,
 } from './fake-prisma'
 
@@ -64,6 +65,27 @@ export function addProject(
   db.projects.push(project)
 
   return project
+}
+
+export function addStatus(
+  projectId: string,
+  rank: string,
+  changes: Partial<StoredStatus> = {},
+) {
+  const status: StoredStatus = {
+    id: randomUUID(),
+    projectId,
+    name: `Status ${rank}`,
+    color: 'gray',
+    category: 'started',
+    rank,
+    createdAt: new Date(),
+    ...changes,
+  }
+
+  db.statuses.push(status)
+
+  return status
 }
 
 export function join(userId: string, workspaceId: string, role: WorkspaceRole) {
