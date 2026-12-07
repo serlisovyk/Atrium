@@ -62,6 +62,17 @@ export interface StoredInvite {
   createdAt: Date
 }
 
+export interface StoredProject {
+  id: string
+  workspaceId: string
+  name: string
+  key: string
+  description: string
+  archivedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
 export interface StoredResetLink {
   id: string
   userId: string

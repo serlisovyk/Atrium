@@ -8,6 +8,7 @@ model Workspace {
 
   memberships  Membership[]
   invites      Invite[]
+  projects     Project[]
   lastOpenedBy User[]       @relation("LastWorkspace")
 
   @@map("workspaces")

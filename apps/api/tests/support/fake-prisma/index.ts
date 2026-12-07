@@ -7,6 +7,7 @@ import type {
   StoredAuditEvent,
   StoredInvite,
   StoredMembership,
+  StoredProject,
   StoredRefreshToken,
   StoredResetLink,
   StoredUser,
@@ -17,6 +18,7 @@ export type {
   StoredAuditEvent,
   StoredInvite,
   StoredMembership,
+  StoredProject,
   StoredRefreshToken,
   StoredResetLink,
   StoredUser,
@@ -31,6 +33,7 @@ export const db = {
   workspaces: [] as StoredWorkspace[],
   memberships: [] as StoredMembership[],
   invites: [] as StoredInvite[],
+  projects: [] as StoredProject[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
@@ -75,6 +78,7 @@ const models = {
     onDelete: (row) => {
       removeWhere(db.memberships, ({ workspaceId }) => workspaceId === row.id)
       removeWhere(db.invites, ({ workspaceId }) => workspaceId === row.id)
+      removeWhere(db.projects, ({ workspaceId }) => workspaceId === row.id)
     },
   }),
   membership: createModel({
@@ -105,6 +109,17 @@ const models = {
     }),
     fields: { maxUses: MAX_USES_REFERENCE },
   },
+  project: createModel({
+    rows: db.projects,
+    unique: [['workspaceId', 'key']],
+    defaults: () => ({
+      id: randomUUID(),
+      description: '',
+      archivedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }),
+  }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,
     unique: [['tokenHash']],
