@@ -1,5 +1,6 @@
 .field {
   display: grid;
+  min-width: 0;
   gap: var(--space-1);
 }
 
@@ -9,9 +10,18 @@
   line-height: var(--line-height-tight);
 }
 
+.control {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
 .select {
+  appearance: none;
   min-height: var(--control-height);
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-3) calc(var(--space-3) * 2 + var(--icon-size-sm));
+  text-overflow: ellipsis;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-text);
@@ -28,6 +38,22 @@
 
   &:disabled {
     cursor: not-allowed;
+    opacity: var(--opacity-disabled);
+  }
+}
+
+.arrow {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-3);
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  margin-block: auto;
+  color: var(--color-text);
+  pointer-events: none;
+
+  .select:disabled + & {
+    color: var(--color-text-muted);
     opacity: var(--opacity-disabled);
   }
 }

@@ -1,4 +1,6 @@
+import { ChevronDown } from 'lucide-react'
 import { useId } from 'react'
+import { ICON_STROKE_WIDTH } from '../../constants'
 import type { SelectFieldProps } from '../../types'
 import { joinIds } from '../text-field/utils'
 import styles from './select-field.module.css'
@@ -29,19 +31,26 @@ export function SelectField(props: SelectFieldProps) {
       <label htmlFor={selectId} className={styles.label}>
         {label}
       </label>
-      <select
-        {...rest}
-        id={selectId}
-        className={styles.select}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={selectDescribedBy}
-      >
-        {options.map(({ value, label: optionLabel }) => (
-          <option key={value} value={value}>
-            {optionLabel}
-          </option>
-        ))}
-      </select>
+      <div className={styles.control}>
+        <select
+          {...rest}
+          id={selectId}
+          className={styles.select}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={selectDescribedBy}
+        >
+          {options.map(({ value, label: optionLabel }) => (
+            <option key={value} value={value}>
+              {optionLabel}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          className={styles.arrow}
+          strokeWidth={ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
+      </div>
       {hint && (
         <p id={hintId} className={styles.hint}>
           {hint}

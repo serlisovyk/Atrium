@@ -55,4 +55,13 @@ describe('SelectField', () => {
 
     expect(ref.current).toBe(screen.getByLabelText('Role'))
   })
+
+  test('draws a decorative arrow that the screen reader skips', () => {
+    const { container } = render(<SelectField label="Role" options={OPTIONS} />)
+
+    const arrow = container.querySelector('svg')
+
+    expect(arrow).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByLabelText('Role').parentElement).toContainElement(arrow)
+  })
 })
