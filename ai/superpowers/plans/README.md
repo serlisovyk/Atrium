@@ -149,3 +149,5 @@ only the plan of the feature you change.
   `packages/shared`, `rankBetween` and `initialRanks`.
 - [Button contrast](2026-12-07-button-contrast.md): MY-480, white text on a dark orange primary button, neutral
   selected and hovered states.
+- [Layout scroll jumps](2026-12-07-layout-scroll-jumps.md): MY-486, a stable scrollbar gutter and
+  `minmax(0, 1fr)` grid tracks so the layout does not jump.
