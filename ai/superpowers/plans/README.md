@@ -149,6 +149,8 @@ only the plan of the feature you change.
   `packages/shared`, `rankBetween` and `initialRanks`.
 - [API projects](2026-12-07-api-projects.md): MY-491, the `projects` table, create, list and open a project by
   its key under `/api/v1/workspaces/:slug/projects`.
+- [Project guests](2026-12-07-project-guests.md): MY-493, the `project_guests` table, a guest sees only their
+  projects, add, list and remove a guest of a project.
 - [Button contrast](2026-12-07-button-contrast.md): MY-480, white text on a dark orange primary button, neutral
   selected and hovered states.
 - [Layout scroll jumps](2026-12-07-layout-scroll-jumps.md): MY-486, a stable scrollbar gutter and

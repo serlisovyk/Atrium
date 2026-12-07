@@ -92,5 +92,7 @@ of the feature you change.
   labels, history, list, sprints, time tracking and templates.
 - [API projects](2026-12-07-api-projects.md): MY-491, who creates, lists and opens a project, the key rules,
   `KEY_TAKEN`.
+- [Project guests](2026-12-07-project-guests.md): MY-493, what a guest sees, adding and removing a guest of a
+  project, `NOT_A_GUEST`.
 - [Hotkeys fixes](2026-12-07-hotkeys.md): MY-488, `?` on any layout, the full shortcut list by role, sidebar
   tooltips with only the keys when expanded.
