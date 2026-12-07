@@ -90,3 +90,5 @@ of the feature you change.
   the overview blocks.
 - [Tasks](2026-12-07-tasks-design.md): phase 3, projects, statuses, tasks, board, real-time, comments,
   labels, history, list, sprints, time tracking and templates.
+- [Hotkeys fixes](2026-12-07-hotkeys.md): MY-488, `?` on any layout, the full shortcut list by role, sidebar
+  tooltips with only the keys when expanded.

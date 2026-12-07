@@ -151,3 +151,5 @@ only the plan of the feature you change.
   selected and hovered states.
 - [Layout scroll jumps](2026-12-07-layout-scroll-jumps.md): MY-486, a stable scrollbar gutter and
   `minmax(0, 1fr)` grid tracks so the layout does not jump.
+- [Hotkeys fixes](2026-12-07-hotkeys.md): MY-488, `?` on any layout, the full shortcut list by role, sidebar
+  tooltips with only the keys when expanded.
