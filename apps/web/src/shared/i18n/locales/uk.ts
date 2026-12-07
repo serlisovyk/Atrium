@@ -30,6 +30,7 @@ export const uk = {
   },
   shortcuts: {
     title: 'Гарячі клавіші',
+    workspaceOnly: 'У просторі',
     groups: {
       navigation: 'Навігація',
       interface: 'Інтерфейс',

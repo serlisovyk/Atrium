@@ -22,8 +22,21 @@
   justify-content: space-between;
   padding: var(--space-2) 0;
   border-bottom: var(--border-width) solid var(--color-border-subtle);
+
+  &[data-muted='true'] {
+    color: var(--color-text-muted);
+  }
 }
 
 .keys {
+  display: flex;
+  gap: var(--space-3);
+  flex-shrink: 0;
+  align-items: center;
   margin: 0;
+}
+
+.note {
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
 }

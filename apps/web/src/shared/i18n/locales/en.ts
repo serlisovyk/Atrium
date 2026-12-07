@@ -33,6 +33,7 @@ export const en = {
   },
   shortcuts: {
     title: 'Keyboard shortcuts',
+    workspaceOnly: 'In a workspace',
     groups: {
       navigation: 'Navigation',
       interface: 'Interface',

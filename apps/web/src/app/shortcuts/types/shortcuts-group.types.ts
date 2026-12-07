@@ -1,6 +1,6 @@
-import type { Shortcut, ShortcutGroup } from './shortcut.types'
+import type { ListedShortcut, ShortcutGroup } from './shortcut.types'
 
 export interface ShortcutsGroupProps {
   group: ShortcutGroup
-  shortcuts: readonly Shortcut[]
+  items: readonly ListedShortcut[]
 }

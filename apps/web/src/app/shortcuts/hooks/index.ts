@@ -1,5 +1,6 @@
 export { useAvailableShortcuts } from './use-available-shortcuts'
 export { useCloseShortcuts } from './use-close-shortcuts'
 export { useIsShortcutsDialogOpen } from './use-is-shortcuts-dialog-open'
+export { useListedShortcuts } from './use-listed-shortcuts'
 export { useOpenShortcuts } from './use-open-shortcuts'
 export { useShortcuts } from './use-shortcuts'

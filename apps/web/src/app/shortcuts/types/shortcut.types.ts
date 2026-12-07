@@ -24,10 +24,17 @@ export type ShortcutAction =
   | { kind: 'toggleSidebar' }
   | { kind: 'openShortcuts' }
 
+export type ShortcutVisibility = 'available' | 'muted' | 'hidden'
+
 export interface Shortcut {
   id: ShortcutId
   steps: readonly ShortcutStep[]
   labelKey: ShortcutLabelKey
   group: ShortcutGroup
   action: ShortcutAction
+}
+
+export interface ListedShortcut {
+  shortcut: Shortcut
+  isMuted: boolean
 }

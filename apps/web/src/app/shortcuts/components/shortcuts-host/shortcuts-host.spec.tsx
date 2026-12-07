@@ -227,15 +227,39 @@ describe('ShortcutsHost', () => {
       ).toBeInTheDocument()
     })
 
-    test('opens outside a workspace and lists no navigation there', async () => {
+    test('opens outside a workspace and mutes the workspace keys with a note', async () => {
       await renderAt('/account')
 
       fireEvent.keyDown(document.body, QUESTION_MARK)
 
       const dialog = await screen.findByRole('dialog', { name: DIALOG_NAME })
 
-      expect(within(dialog).queryByText('Навігація')).toBeNull()
-      expect(within(dialog).getByText('Інтерфейс')).toBeInTheDocument()
+      const overview = within(dialog).getByText('Огляд').closest('div')
+
+      expect(within(dialog).getByText('Навігація')).toBeInTheDocument()
+      expect(overview).toHaveAttribute('data-muted', 'true')
+      expect(overview).toHaveTextContent('У просторі')
+      expect(within(dialog).getByText('Учасники').closest('div')).toHaveAttribute(
+        'data-muted',
+        'true',
+      )
+      expect(within(dialog).getAllByText('У просторі')).toHaveLength(3)
+      expect(within(dialog).queryByText('Налаштування')).toBeNull()
+      expect(within(dialog).queryByText('Журнал')).toBeNull()
+    })
+
+    test('does not mute the keys inside a workspace', async () => {
+      await renderAt(WORKSPACE_PATH)
+
+      fireEvent.keyDown(document.body, QUESTION_MARK)
+
+      const dialog = await screen.findByRole('dialog', { name: DIALOG_NAME })
+
+      expect(within(dialog).queryByText('У просторі')).toBeNull()
+      expect(within(dialog).getByText('Огляд').closest('div')).toHaveAttribute(
+        'data-muted',
+        'false',
+      )
     })
 
     test('opens from the item of the user menu', async () => {
