@@ -1,13 +1,37 @@
-import { Controller, Get, Param } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/auth'
 import {
   CurrentWorkspace,
+  WORKSPACE_EDITOR_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
-import { StatusesParamsDto } from './statuses.dto'
+import {
+  CreateStatusRequestDto,
+  DeleteStatusQueryDto,
+  StatusesParamsDto,
+  StatusParamsDto,
+  UpdateStatusRequestDto,
+} from './statuses.dto'
 import { StatusesService } from './statuses.service'
-import { StatusesListDocs, StatusesTagDocs } from './statuses.swagger'
+import {
+  StatusesCreateDocs,
+  StatusesDeleteDocs,
+  StatusesListDocs,
+  StatusesTagDocs,
+  StatusesUpdateDocs,
+} from './statuses.swagger'
 
 @StatusesTagDocs()
 @Controller('workspaces/:slug/projects/:key/statuses')
@@ -23,5 +47,42 @@ export class StatusesController {
     @Param() { key }: StatusesParamsDto,
   ) {
     return this.statusesService.list(context, user.id, key)
+  }
+
+  @StatusesCreateDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @Post()
+  create(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key }: StatusesParamsDto,
+    @Body() body: CreateStatusRequestDto,
+  ) {
+    return this.statusesService.create(context, user.id, key, body)
+  }
+
+  @StatusesUpdateDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @Patch(':id')
+  update(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key, id }: StatusParamsDto,
+    @Body() body: UpdateStatusRequestDto,
+  ) {
+    return this.statusesService.update(context, user.id, key, id, body)
+  }
+
+  @StatusesDeleteDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':id')
+  remove(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key, id }: StatusParamsDto,
+    @Query() { moveTo }: DeleteStatusQueryDto,
+  ) {
+    return this.statusesService.remove(context, user.id, key, id, moveTo)
   }
 }

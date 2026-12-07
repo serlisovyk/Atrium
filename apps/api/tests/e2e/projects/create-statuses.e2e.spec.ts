@@ -14,6 +14,7 @@ import {
   addStatus,
   addWorkspace,
   join,
+  listStatuses,
   seedTeam as seedTeamOf,
 } from '../../support/seed'
 import { createTestApp } from '../../support/test-app'
@@ -52,12 +53,6 @@ function create(body: object = WEBSITE) {
   return sendAs(server, jwtService, 'post', ownerId, PROJECTS_PATH, body)
 }
 
-function statusesOf(projectId: string) {
-  return db.statuses
-    .filter((status) => status.projectId === projectId)
-    .toSorted((first, second) => (first.rank < second.rank ? -1 : 1))
-}
-
 function describeStatus({ name, color, category }: (typeof db.statuses)[number]) {
   return { name, color, category }
 }
@@ -79,7 +74,7 @@ describe('the statuses of a new project', () => {
     const { project } = projectResponseSchema.parse(response.body)
 
     expect(response.status).toBe(201)
-    expect(statusesOf(project.id).map(describeStatus)).toEqual(DEFAULT_STATUSES)
+    expect(listStatuses(project.id).map(describeStatus)).toEqual(DEFAULT_STATUSES)
   })
 
   test('start with ranks that sort as plain strings', async () => {
@@ -89,7 +84,7 @@ describe('the statuses of a new project', () => {
 
     const { project } = projectResponseSchema.parse(response.body)
 
-    const ranks = statusesOf(project.id).map(({ rank }) => rank)
+    const ranks = listStatuses(project.id).map(({ rank }) => rank)
 
     expect(ranks).toEqual(ranks.toSorted())
     expect(new Set(ranks).size).toBe(ranks.length)
@@ -109,7 +104,7 @@ describe('the statuses of a new project', () => {
     const { project } = projectResponseSchema.parse(response.body)
 
     expect(response.status).toBe(201)
-    expect(statusesOf(project.id).map(describeStatus)).toEqual([
+    expect(listStatuses(project.id).map(describeStatus)).toEqual([
       { name: 'Idea', color: 'blue', category: 'backlog' },
       { name: 'Doing', color: 'pink', category: 'started' },
       { name: 'Shipped', color: 'green', category: 'done' },
@@ -126,10 +121,10 @@ describe('the statuses of a new project', () => {
 
     const { project } = projectResponseSchema.parse(response.body)
 
-    const [copy] = statusesOf(project.id)
+    const [copy] = listStatuses(project.id)
 
     expect(copy?.id).not.toBe(original.id)
-    expect(statusesOf(source.id)).toEqual([original])
+    expect(listStatuses(source.id)).toEqual([original])
   })
 
   test('are copied from an archived project too', async () => {
@@ -145,7 +140,7 @@ describe('the statuses of a new project', () => {
 
     const { project } = projectResponseSchema.parse(response.body)
 
-    expect(statusesOf(project.id).map(({ name }) => name)).toEqual(['Only'])
+    expect(listStatuses(project.id).map(({ name }) => name)).toEqual(['Only'])
   })
 
   test.each([

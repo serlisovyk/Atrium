@@ -76,8 +76,8 @@ export function createModel(options: ModelOptions) {
 
       return Promise.resolve(read(row, select))
     }),
-    findFirst: vi.fn(({ where, select }: Args) => {
-      const [row] = find(where)
+    findFirst: vi.fn(({ where, select, orderBy }: Args) => {
+      const [row] = sortRows(find(where), orderBy)
 
       if (!row) return Promise.resolve(null)
 

@@ -1,3 +1,11 @@
+export const STATUS_NOT_FOUND_MESSAGE = 'Status not found'
+
+export const STATUS_REQUIRED_MESSAGE =
+  'A project needs at least one open status and one done status'
+
+export const MOVE_TO_INVALID_MESSAGE =
+  'The status to move the tasks to is not another status of this project'
+
 export const STATUS_SELECT = {
   id: true,
   name: true,

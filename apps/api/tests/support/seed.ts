@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
-import { hashToken } from '@shared/utils'
+import {
+  WORKSPACE_ROLE,
+  type StatusCategory,
+  type WorkspaceRole,
+} from '@atrium/shared'
+import { hashToken, withInitialRanks } from '@shared/utils'
 import {
   db,
   type StoredProject,
@@ -86,6 +90,18 @@ export function addStatus(
   db.statuses.push(status)
 
   return status
+}
+
+export function addStatuses(projectId: string, categories: StatusCategory[]) {
+  return withInitialRanks(
+    categories.map((category, index) => ({ category, name: `Status ${index}` })),
+  ).map(({ rank, ...changes }) => addStatus(projectId, rank, changes))
+}
+
+export function listStatuses(projectId: string) {
+  return db.statuses
+    .filter((status) => status.projectId === projectId)
+    .toSorted((first, second) => (first.rank < second.rank ? -1 : 1))
 }
 
 export function join(userId: string, workspaceId: string, role: WorkspaceRole) {

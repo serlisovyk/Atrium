@@ -6,6 +6,7 @@ import {
   errorResponseSchema,
   projectResponseSchema,
   statusesResponseSchema,
+  statusResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
@@ -70,6 +71,28 @@ async function namesOf(session: Session, path: string) {
   const response = await getAs(session, path)
 
   return statusesResponseSchema.parse(response.body).statuses.map(({ name }) => name)
+}
+
+function writeAs(
+  method: 'post' | 'patch' | 'delete',
+  { token }: Session,
+  path: string,
+  body?: object,
+) {
+  return request(server)
+    [method](path)
+    .set('Authorization', `Bearer ${token}`)
+    .send(body)
+}
+
+function statusPath(team: Pick<Team, 'slug'>, id: string | undefined) {
+  return `${statusesPath(team)}/${id}`
+}
+
+async function statusesOf(session: Session, path: string) {
+  const response = await getAs(session, path)
+
+  return statusesResponseSchema.parse(response.body).statuses
 }
 
 beforeAll(async () => {
@@ -260,5 +283,132 @@ describe('the statuses of a project on PostgreSQL', () => {
     expect(guestNames).toEqual(DEFAULT_NAMES)
     expect(otherGuestResponse.status).toBe(404)
     expect(strangerResponse.status).toBe(404)
+  })
+})
+
+describe('changing the statuses of a project on PostgreSQL', () => {
+  test('adds a status last, renames it and deletes it', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const created = await writeAs('post', team.owner, statusesPath(team), {
+      name: 'QA',
+      category: 'started',
+      color: 'pink',
+    })
+
+    const { status } = statusResponseSchema.parse(created.body)
+
+    const renamed = await writeAs('patch', team.owner, statusPath(team, status.id), {
+      name: 'Testing',
+    })
+
+    expect(created.status).toBe(201)
+    expect(renamed.status).toBe(200)
+    expect((await namesOf(team.owner, statusesPath(team))).at(-1)).toBe('Testing')
+
+    const deleted = await writeAs('delete', team.owner, statusPath(team, status.id))
+
+    expect(deleted.status).toBe(204)
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual(DEFAULT_NAMES)
+  })
+
+  test('refuses to delete or reclassify the last done status and the last open one', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const statuses = await statusesOf(team.owner, statusesPath(team))
+
+    const removable = ['Backlog', 'To do', 'In progress', 'Canceled']
+
+    for (const { id } of statuses.filter(({ name }) => removable.includes(name))) {
+      await writeAs('delete', team.owner, statusPath(team, id))
+    }
+
+    const [review, done] = await statusesOf(team.owner, statusesPath(team))
+
+    const lastOpen = await writeAs(
+      'delete',
+      team.owner,
+      statusPath(team, review?.id),
+    )
+    const lastDone = await writeAs('delete', team.owner, statusPath(team, done?.id))
+
+    const reclassified = await writeAs(
+      'patch',
+      team.owner,
+      statusPath(team, done?.id),
+      {
+        category: 'canceled',
+      },
+    )
+
+    expect(lastOpen.status).toBe(409)
+    expect(errorResponseSchema.parse(lastOpen.body).error.code).toBe(
+      'STATUS_REQUIRED',
+    )
+    expect(lastDone.status).toBe(409)
+    expect(reclassified.status).toBe(409)
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual(['Review', 'Done'])
+  })
+
+  test('answers 409 PROJECT_ARCHIVED to every write on an archived project', async () => {
+    const team = await createTeam()
+
+    const created = await createProject(team.owner, team)
+
+    const { project } = projectResponseSchema.parse(created.body)
+
+    const [first] = await statusesOf(team.owner, statusesPath(team))
+
+    await prisma.project.update({
+      where: { id: project.id },
+      data: { archivedAt: new Date() },
+    })
+
+    const responses = await Promise.all([
+      writeAs('post', team.owner, statusesPath(team), {
+        name: 'QA',
+        category: 'started',
+      }),
+      writeAs('patch', team.owner, statusPath(team, first?.id), { name: 'X' }),
+      writeAs('delete', team.owner, statusPath(team, first?.id)),
+    ])
+
+    expect(responses.map(({ status }) => status)).toEqual([409, 409, 409])
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual(DEFAULT_NAMES)
+  })
+
+  test('answers 404 for a status of another workspace and 403 to a member', async () => {
+    const team = await createTeam()
+    const otherTeam = await createTeam()
+    const member = await addMember(team, MEMBER)
+
+    await createProject(team.owner, team)
+    await createProject(otherTeam.owner, otherTeam)
+
+    const [foreign] = await statusesOf(otherTeam.owner, statusesPath(otherTeam))
+
+    const crossed = await writeAs(
+      'patch',
+      team.owner,
+      statusPath(team, foreign?.id),
+      {
+        name: 'Taken',
+      },
+    )
+
+    const forbidden = await writeAs('post', member, statusesPath(team), {
+      name: 'QA',
+      category: 'started',
+    })
+
+    expect(crossed.status).toBe(404)
+    expect(forbidden.status).toBe(403)
+    expect(
+      (await statusesOf(otherTeam.owner, statusesPath(otherTeam)))[0]?.name,
+    ).toBe('Backlog')
   })
 })
