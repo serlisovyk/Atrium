@@ -83,6 +83,16 @@ describe('Tooltip', () => {
     expect(tooltip.querySelector('kbd')).toHaveTextContent('G')
   })
 
+  test('renders a label that is an element, with no hint', () => {
+    render(
+      <Tooltip label={<kbd>G</kbd>}>
+        <a href="/">Go</a>
+      </Tooltip>,
+    )
+
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent(/^G$/)
+  })
+
   test('has no hint text when there is none', () => {
     const { tooltip } = renderTooltip()
 

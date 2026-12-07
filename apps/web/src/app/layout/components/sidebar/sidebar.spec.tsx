@@ -20,6 +20,24 @@ function itemName(item: HTMLElement) {
   return item.textContent.replace(tooltip, '').replace('скоро', '')
 }
 
+function tooltipOf(name: string) {
+  const tooltip = screen
+    .getByRole('link', { name, hidden: true })
+    .closest('li')
+    ?.querySelector(TOOLTIP)
+
+  if (!tooltip) throw new Error(`No tooltip for ${name}`)
+
+  return tooltip
+}
+
+function keysOf(tooltip: Element) {
+  return Array.from(
+    tooltip.querySelectorAll('kbd'),
+    ({ textContent }) => textContent,
+  )
+}
+
 async function renderSidebar() {
   await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role="owner" />)
 }
@@ -127,36 +145,30 @@ describe('Sidebar', () => {
       },
     )
 
-    test('shows the keys in kbd next to the name in the tooltip, expanded too', async () => {
+    test('shows only the keys in the tooltip when expanded, not the name', async () => {
       stubMatchMedia(true)
 
       await renderSidebar()
 
-      const tooltip = screen.getByText('Учасники', { selector: TOOLTIP })
+      const tooltip = tooltipOf('Учасники')
 
       fireEvent.focus(screen.getByRole('link', { name: 'Учасники', hidden: true }))
 
       expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
-      expect(
-        Array.from(
-          tooltip.querySelectorAll('kbd'),
-          ({ textContent }) => textContent,
-        ),
-      ).toEqual(['G', 'M'])
+      expect(tooltip).toHaveTextContent(/^GM$/)
+      expect(keysOf(tooltip)).toEqual(['G', 'M'])
     })
 
-    test('keeps the keys in the tooltip when collapsed', async () => {
+    test('shows the name and the keys in the tooltip when collapsed', async () => {
       stubMatchMedia(true)
       useSidebarStore.setState({ isCollapsed: true })
 
       await renderSidebar()
 
-      expect(
-        Array.from(
-          screen.getByText('Журнал', { selector: TOOLTIP }).querySelectorAll('kbd'),
-          ({ textContent }) => textContent,
-        ),
-      ).toEqual(['G', 'L'])
+      const tooltip = tooltipOf('Журнал')
+
+      expect(tooltip).toHaveTextContent(/^ЖурналGL$/)
+      expect(keysOf(tooltip)).toEqual(['G', 'L'])
     })
 
     test('gives a coming-soon item no keys', async () => {

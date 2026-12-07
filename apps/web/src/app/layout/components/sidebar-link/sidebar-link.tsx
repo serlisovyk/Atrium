@@ -20,11 +20,13 @@ export function SidebarLink(props: SidebarLinkProps) {
 
   const hasShortcut = shortcutId !== undefined
 
+  const keys = hasShortcut && <ShortcutKeys id={shortcutId} />
+
   return (
     <li>
       <Tooltip
-        label={t(labelKey)}
-        hint={hasShortcut && <ShortcutKeys id={shortcutId} />}
+        label={isCollapsed ? t(labelKey) : keys}
+        hint={isCollapsed && keys}
         isDisabled={!isCollapsed && !hasShortcut}
       >
         <Link
