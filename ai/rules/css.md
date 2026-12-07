@@ -54,7 +54,12 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   no top-level `.button[data-variant='primary']` and no top-level `@media` block that repeats
   selectors.
 - Never remove a focus indicator without a visible replacement.
-- A transition names its property, never `all`; motion is turned off under
-  `prefers-reduced-motion: reduce`.
+- **Motion goes through the tokens.** A transition names its properties, never `all`, and takes its
+  duration and easing from `--duration-state` (hover, press, invalid: colours), `--duration-base`
+  (layout, the theme fade) and `--ease-standard`; no literal time or easing in a module. Under
+  `prefers-reduced-motion: reduce` the tokens are `0ms`, so a module adds no `reduce` block of its own
+  for a transition. A focus ring is not transitioned.
+- The theme is written to the document only by `applyTheme`, which cross-fades with a view transition
+  where the browser has one and motion is not reduced.
 - **Fonts come in through CSS** (`@import` in the app's stylesheet), not a JS import.
 - Text for assistive technology only uses a visually-hidden class, not `display: none`.

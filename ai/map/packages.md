@@ -22,5 +22,5 @@
 
 - `src/components/<name>/`: `button`, `badge`, `card` (section with a heading, optional `footer` row), `visually-hidden`, `empty-state`, `load-error`, `spinner`,
   `menu` (Popover API, Floating UI), `text-field`, `password-field`, `select-field`, `segmented-switch` (radio group, sliding highlight), `dialog` (native `<dialog>`), `confirm-dialog`, `avatar`, `highlight` (`<mark>` around the matches of a query), `toast`, `tooltip` (manual popover on hover and focus, optional `hint`); icons: `lucide-react`.
-- `src/constants/` (`ICON_STROKE_WIDTH`), `types/` props, `hooks/` (`usePopoverPlacement`), `utils/` (`wrap-index`, `place-popover`), `styles/` tokens; `vitest.setup.ts` at the root.
+- `src/constants/` (`ICON_STROKE_WIDTH`), `types/` props, `hooks/` (`usePopoverPlacement`), `utils/` (`wrap-index`, `place-popover`), `styles/` tokens (colours, sizes, motion: `--duration-state`, `--duration-base`, `--ease-standard`) and the reset; `vitest.setup.ts` at the root.
 - Entries: `.`, `./styles.css`, `./testing`; `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.
