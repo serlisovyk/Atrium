@@ -1,9 +1,15 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import {
   AUDIT_EVENT_TYPE,
   ERROR_CODE,
   FIELD_ERROR_CODE,
   type CreateProjectRequest,
+  type DeleteProjectRequest,
   type ProjectResponse,
   type ProjectsResponse,
   type UpdateProjectRequest,
@@ -14,6 +20,7 @@ import type { WorkspaceContext } from '@modules/workspaces'
 import {
   KEY_TAKEN_MESSAGE,
   PROJECT_ARCHIVED_MESSAGE,
+  PROJECT_KEY_MISMATCH_MESSAGE,
   PROJECT_NOT_FOUND_MESSAGE,
   PROJECT_ORDER,
   PROJECT_SELECT,
@@ -168,6 +175,36 @@ export class ProjectsService {
     key: string,
   ): Promise<ProjectResponse> {
     return this.setArchived(context, userId, key, false)
+  }
+
+  async delete(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    { key: confirmation }: DeleteProjectRequest,
+  ): Promise<void> {
+    const project = await this.findVisible(context, userId, key)
+
+    if (confirmation !== project.key) {
+      throw new BadRequestException({
+        message: PROJECT_KEY_MISMATCH_MESSAGE,
+        details: { key: FIELD_ERROR_CODE.INVALID },
+      })
+    }
+
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.project.delete({ where: { id: project.id } })
+
+      await this.auditService.record(
+        {
+          type: AUDIT_EVENT_TYPE.PROJECT_DELETED,
+          actorId: userId,
+          workspaceId: context.workspace.id,
+          details: { projectId: project.id, name: project.name, key: project.key },
+        },
+        transaction,
+      )
+    })
   }
 
   private async setArchived(

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -8,6 +9,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { CurrentUser, type AuthUser } from '@modules/auth'
 import {
   CurrentWorkspace,
@@ -17,6 +19,7 @@ import {
 } from '@modules/workspaces'
 import {
   CreateProjectRequestDto,
+  DeleteProjectRequestDto,
   ProjectParamsDto,
   UpdateProjectRequestDto,
 } from './projects.dto'
@@ -24,6 +27,7 @@ import { ProjectsService } from './projects.service'
 import {
   ProjectsArchiveDocs,
   ProjectsCreateDocs,
+  ProjectsDeleteDocs,
   ProjectsListDocs,
   ProjectsOpenDocs,
   ProjectsRestoreDocs,
@@ -102,5 +106,18 @@ export class ProjectsController {
     @Param() { key }: ProjectParamsDto,
   ) {
     return this.projectsService.restore(context, user.id, key)
+  }
+
+  @ProjectsDeleteDocs()
+  @WorkspaceMember(WORKSPACE_ROLE.OWNER)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':key')
+  async delete(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key }: ProjectParamsDto,
+    @Body() body: DeleteProjectRequestDto,
+  ) {
+    await this.projectsService.delete(context, user.id, key, body)
   }
 }

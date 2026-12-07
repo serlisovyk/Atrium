@@ -4,6 +4,9 @@ export const KEY_TAKEN_MESSAGE = 'Key is already taken'
 
 export const PROJECT_ARCHIVED_MESSAGE = 'Project is archived'
 
+export const PROJECT_KEY_MISMATCH_MESSAGE =
+  'The key does not match the key of the project'
+
 export const PROJECT_SELECT = {
   id: true,
   name: true,

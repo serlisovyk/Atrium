@@ -1,6 +1,7 @@
 import { createZodDto } from 'nestjs-zod'
 import {
   createProjectRequestSchema,
+  deleteProjectRequestSchema,
   projectParamsSchema,
   projectResponseSchema,
   projectsResponseSchema,
@@ -13,6 +14,10 @@ export class CreateProjectRequestDto extends createZodDto(
 
 export class UpdateProjectRequestDto extends createZodDto(
   updateProjectRequestSchema,
+) {}
+
+export class DeleteProjectRequestDto extends createZodDto(
+  deleteProjectRequestSchema,
 ) {}
 
 export class ProjectParamsDto extends createZodDto(projectParamsSchema) {}

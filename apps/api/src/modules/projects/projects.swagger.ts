@@ -4,6 +4,7 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOperation,
   ApiParam,
@@ -235,6 +236,37 @@ export function ProjectsRestoreDocs() {
     }),
     ApiForbiddenResponse({
       description: 'The caller is a member or a guest of the workspace.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: PROJECT_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function ProjectsDeleteDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiOperation({
+      summary: 'Delete a project',
+      description:
+        'Only the owner, who confirms with the key of the project in the body. An active or an archived project goes with everything in it, and its key is free again. Written to the workspace audit log as `project_deleted`; the events of the project stay.',
+    }),
+    ApiNoContentResponse({ description: 'The project is deleted.' }),
+    ApiBadRequestResponse({
+      description:
+        'The key in the path or in the body is malformed, or the body key is not the key of the project; `details` maps `key` to its code. Nothing is deleted.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is an admin, a member or a guest, not the owner.',
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

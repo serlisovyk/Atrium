@@ -175,3 +175,80 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     expect(storedProject).toMatchObject({ name: 'Website', archivedAt: null })
   })
 })
+
+describe('deleting a project on PostgreSQL', () => {
+  function deleteAs({ token }: Session, path: string, body: object) {
+    return request(server)
+      .delete(path)
+      .set('Authorization', `Bearer ${token}`)
+      .send(body)
+  }
+
+  test('lets the owner delete an archived project, frees its key and keeps the events', async () => {
+    const team = await createTeam()
+
+    const created = await createAs(team.owner, team, WEBSITE)
+
+    const { project } = projectResponseSchema.parse(created.body)
+
+    await postAs(team.owner, projectsPath(team, '/WEB/archive'))
+
+    const response = await deleteAs(team.owner, projectsPath(team, '/WEB'), {
+      key: 'WEB',
+    })
+
+    const recreated = await createAs(team.owner, team, WEBSITE)
+
+    const events = await prisma.auditEvent.findMany({
+      where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_DELETED },
+    })
+
+    const createdEvents = await prisma.auditEvent.count({
+      where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_CREATED },
+    })
+
+    expect(response.status).toBe(204)
+    expect(await prisma.project.findUnique({ where: { id: project.id } })).toBeNull()
+    expect(recreated.status).toBe(201)
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      actorId: team.owner.id,
+      details: { projectId: project.id, name: 'Website', key: 'WEB' },
+    })
+    expect(createdEvents).toBe(2)
+  })
+
+  test('answers 403 to an admin, 400 to a wrong key and 404 to a stranger, and keeps the project', async () => {
+    const team = await createTeam()
+    const admin = await addMember(team, ADMIN)
+    const stranger = await registerUser()
+
+    await createAs(team.owner, team, WEBSITE)
+
+    const path = projectsPath(team, '/WEB')
+
+    const statuses = await Promise.all([
+      deleteAs(admin, path, { key: 'WEB' }),
+      deleteAs(team.owner, path, { key: 'API' }),
+      deleteAs(stranger, path, { key: 'WEB' }),
+    ]).then((responses) => responses.map(({ status }) => status))
+
+    expect(statuses).toEqual([403, 400, 404])
+    expect(await prisma.project.count({ where: { workspaceId: team.id } })).toBe(1)
+  })
+
+  test('does not delete the project of another workspace that has the same key', async () => {
+    const first = await createTeam()
+    const second = await createTeam()
+
+    await createAs(first.owner, first, WEBSITE)
+    await createAs(second.owner, second, WEBSITE)
+
+    const response = await deleteAs(first.owner, projectsPath(first, '/WEB'), {
+      key: 'WEB',
+    })
+
+    expect(response.status).toBe(204)
+    expect(await prisma.project.count({ where: { workspaceId: second.id } })).toBe(1)
+  })
+})
