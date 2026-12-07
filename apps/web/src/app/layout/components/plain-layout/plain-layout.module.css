@@ -1,9 +1,8 @@
 .layout {
   display: grid;
-  grid-template-rows: var(--header-height) 1fr;
-  grid-template-areas:
-    'header'
-    'main';
+  grid-template:
+    'header' var(--header-height)
+    'main' 1fr / minmax(0, 1fr);
   min-height: 100dvh;
   padding: 0 var(--space-3) var(--space-3);
 }
