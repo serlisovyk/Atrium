@@ -1,3 +1,9 @@
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
 .item {
   display: flex;
   gap: var(--space-3);
@@ -19,15 +25,12 @@
 
   &[aria-current='page'] {
     font-weight: var(--font-weight-medium);
-    color: var(--color-accent-text);
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-surface-sunken);
   }
-}
 
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
+  &[aria-current='page'] .icon {
+    color: var(--color-accent-text);
+  }
 }
 
 .label {

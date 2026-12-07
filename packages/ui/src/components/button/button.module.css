@@ -48,7 +48,6 @@
   }
 
   &[aria-expanded='true']:not(:disabled) {
-    color: var(--color-accent-text);
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-surface-sunken);
   }
 }

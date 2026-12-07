@@ -39,13 +39,13 @@
 
   &[aria-checked='true'] {
     font-weight: var(--font-weight-medium);
-    color: var(--color-accent-text);
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-surface-sunken);
   }
 }
 
 .check {
   flex: none;
+  color: var(--color-accent-text);
   width: var(--icon-size);
   height: var(--icon-size);
 }

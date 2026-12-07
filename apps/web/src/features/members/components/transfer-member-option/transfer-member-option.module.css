@@ -10,7 +10,7 @@
 
   &:has(input:checked) {
     border-color: var(--color-accent);
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-surface-sunken);
   }
 
   &:has(input:focus-visible) {
