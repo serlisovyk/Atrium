@@ -1,6 +1,6 @@
 # Visual style "Clarity" in black, white and orange
 
-Date: 2026-12-06 · Status: accepted
+Date: 2026-12-06 · Status: superseded by 2026-12-07-visual-style-white-on-dark-orange.md
 
 ## Context
 

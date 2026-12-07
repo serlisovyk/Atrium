@@ -34,6 +34,10 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 - There are two themes, light and dark. A new colour gets a value in both and a contrast check:
   4.5:1 for text, 3:1 for focus rings and for a boundary that is a control's only cue (inputs,
   checkboxes); buttons with a label or icon and popover panels may use `--color-border-subtle`.
+- **Orange is a marker, not a state.** A selected, hovered or open state is `--color-surface-sunken` with
+  the normal text colour; orange stays on the marker (a check mark, an icon, a border), never as text on
+  an orange tint. A button fill is `--color-primary` with `--color-on-primary` text; the bright
+  `--color-accent` is for accents (logo, spinner), not fills.
 - A focus ring is drawn in `--color-focus-ring`, never in the accent fill: the fill does not reach 3:1
   on the light page. `tokens.spec.ts` checks the contrast pairs of both schemes.
 
