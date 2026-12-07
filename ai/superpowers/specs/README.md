@@ -90,5 +90,7 @@ of the feature you change.
   the overview blocks.
 - [Tasks](2026-12-07-tasks-design.md): phase 3, projects, statuses, tasks, board, real-time, comments,
   labels, history, list, sprints, time tracking and templates.
+- [API projects](2026-12-07-api-projects.md): MY-491, who creates, lists and opens a project, the key rules,
+  `KEY_TAKEN`.
 - [Hotkeys fixes](2026-12-07-hotkeys.md): MY-488, `?` on any layout, the full shortcut list by role, sidebar
   tooltips with only the keys when expanded.
