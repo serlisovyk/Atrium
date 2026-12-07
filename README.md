@@ -16,7 +16,7 @@ workspaces and audit logs; the modules are planned.
 - Health check that queries the database and answers `503` when it is down
 - Floor-plan logo, favicons, a web manifest and Open Graph tags; `public/` holds the icons and `robots.txt`
 - Web app shell with a sidebar that folds to icons (button or `Ctrl+B`, remembered) and a header, in Ukrainian and English, with a light, a dark and a system theme
-- Keyboard shortcuts: `G` then `O`, `M`, `S` or `L` opens a workspace section (settings and log for managers), `?` or the user menu lists them
+- Keyboard shortcuts: `G` then `O`, `M`, `S` or `L` opens a workspace section (settings and log for managers), `?` on any layout or the user menu lists the keys of your role
 - Every screen sits in one centered content column; the workspace overview shows the first five members with their total, the five latest log events and the number of active invites (owner and admin)
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits

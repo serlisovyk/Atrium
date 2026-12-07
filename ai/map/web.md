@@ -27,3 +27,4 @@
 - Routes: `_shell` (a session): `/`, `workspaces/$slug` (overview, `members`, `settings`, `log`), `$`, `w/$` (redirects the old `/w/...` paths); `_plain` (no sidebar): `/account`, `/admin/users`, `/admin/audit`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 - Content column: `ContentColumn` wraps the `Outlet` of both shell layouts (`--content-width`); a page asks for the narrow one (`--content-width-narrow`) with `data-content-width="narrow"`. The overview shows members, recent events and invites.
+- Shortcuts: `?` also fires on `Shift` + `Slash`; `ShortcutsList` lists the keys of the role, muted outside a workspace.
