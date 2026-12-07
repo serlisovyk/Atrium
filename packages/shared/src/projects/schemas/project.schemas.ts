@@ -45,6 +45,7 @@ export const createProjectRequestSchema = z.object({
   name: projectNameSchema,
   key: projectKeySchema,
   description: projectDescriptionSchema.default(''),
+  copyStatusesFrom: projectKeySchema.optional(),
 })
 
 export const updateProjectRequestSchema = z

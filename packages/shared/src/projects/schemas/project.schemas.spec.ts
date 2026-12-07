@@ -112,6 +112,28 @@ describe('createProjectRequestSchema', () => {
     expect(createProjectRequestSchema.safeParse(body).success).toBe(false)
   })
 
+  test('accepts the key of a project to copy the statuses from', () => {
+    const parsed = createProjectRequestSchema.parse({
+      name: 'Website',
+      key: 'WEB',
+      copyStatusesFrom: 'OLD',
+    })
+
+    expect(parsed.copyStatusesFrom).toBe('OLD')
+  })
+
+  test('leaves copyStatusesFrom out when it is not sent', () => {
+    const parsed = createProjectRequestSchema.parse({ name: 'Website', key: 'WEB' })
+
+    expect('copyStatusesFrom' in parsed).toBe(false)
+  })
+
+  test('rejects a malformed key to copy the statuses from', () => {
+    const body = { name: 'Website', key: 'WEB', copyStatusesFrom: 'old' }
+
+    expect(createProjectRequestSchema.safeParse(body).success).toBe(false)
+  })
+
   test('drops the fields a client may not send', () => {
     const parsed = createProjectRequestSchema.parse({
       name: 'Website',

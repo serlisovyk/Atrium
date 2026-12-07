@@ -120,6 +120,25 @@ export {
   type UpdateProjectRequest,
 } from './projects'
 export { initialRanks, rankBetween } from './ranks'
+export {
+  createStatusRequestSchema,
+  deleteStatusQuerySchema,
+  OPEN_STATUS_CATEGORIES,
+  STATUS_CATEGORY,
+  STATUS_COLOR,
+  statusParamsSchema,
+  statusPositionRequestSchema,
+  statusResponseSchema,
+  statusesResponseSchema,
+  updateStatusRequestSchema,
+  type CreateStatusRequest,
+  type StatusCategory,
+  type StatusColor,
+  type StatusPositionRequest,
+  type StatusResponse,
+  type StatusesResponse,
+  type UpdateStatusRequest,
+} from './statuses'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export {
   DEFAULT_LANGUAGE,
