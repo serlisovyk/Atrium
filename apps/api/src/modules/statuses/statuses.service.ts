@@ -12,21 +12,24 @@ import {
   STATUS_CATEGORY,
   type CreateStatusRequest,
   type StatusCategory,
+  type StatusPositionRequest,
   type StatusesResponse,
   type StatusResponse,
   type UpdateStatusRequest,
 } from '@atrium/shared'
-import { type Prisma, PrismaService } from '@common/prisma'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { STATUS_ORDER } from '@shared/constants'
 import {
+  AFTER_INVALID_MESSAGE,
   MOVE_TO_INVALID_MESSAGE,
+  RANKED_STATUS_SELECT,
   STATUS_NOT_FOUND_MESSAGE,
   STATUS_REQUIRED_MESSAGE,
   STATUS_SELECT,
 } from './statuses.constants'
-import { hasRequiredStatuses } from './statuses.utils'
+import { hasRequiredStatuses, planMove } from './statuses.utils'
 
 @Injectable()
 export class StatusesService {
@@ -98,13 +101,63 @@ export class StatusesService {
 
       if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
 
-      if (body.category && body.category !== currentStatus.category) {
-        await this.assertRequiredStatuses(transaction, projectId, id, body.category)
+      const { category } = body
+
+      if (category && category !== currentStatus.category) {
+        await this.assertRequiredStatuses(transaction, projectId, id, category)
       }
 
       return transaction.status.update({
         where: { id, projectId },
         data: body,
+        select: STATUS_SELECT,
+      })
+    })
+
+    return { status }
+  }
+
+  async move(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    id: string,
+    { afterId }: StatusPositionRequest,
+  ): Promise<StatusResponse> {
+    const projectId = await this.findProjectIdForWriting(context, userId, key)
+
+    const status = await this.prisma.$transaction(async (transaction) => {
+      const siblings = await transaction.status.findMany({
+        where: { projectId },
+        select: RANKED_STATUS_SELECT,
+        orderBy: [...STATUS_ORDER],
+      })
+
+      if (!siblings.some((sibling) => sibling.id === id)) {
+        throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
+      }
+
+      const plan = planMove(siblings, id, afterId)
+
+      if (!plan) {
+        throw new BadRequestException({
+          message: AFTER_INVALID_MESSAGE,
+          details: { afterId: FIELD_ERROR_CODE.INVALID },
+        })
+      }
+
+      await Promise.all(
+        plan.renumbered.map(({ id: renumberedId, rank }) =>
+          transaction.status.update({
+            where: { id: renumberedId, projectId },
+            data: { rank },
+          }),
+        ),
+      )
+
+      return transaction.status.update({
+        where: { id, projectId },
+        data: { rank: plan.rank },
         select: STATUS_SELECT,
       })
     })

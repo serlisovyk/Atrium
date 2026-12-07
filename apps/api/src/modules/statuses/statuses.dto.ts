@@ -4,6 +4,7 @@ import {
   deleteStatusQuerySchema,
   projectParamsSchema,
   statusParamsSchema,
+  statusPositionRequestSchema,
   statusResponseSchema,
   statusesResponseSchema,
   updateStatusRequestSchema,
@@ -19,6 +20,10 @@ export class CreateStatusRequestDto extends createZodDto(
 
 export class UpdateStatusRequestDto extends createZodDto(
   updateStatusRequestSchema,
+) {}
+
+export class StatusPositionRequestDto extends createZodDto(
+  statusPositionRequestSchema,
 ) {}
 
 export class DeleteStatusQueryDto extends createZodDto(deleteStatusQuerySchema) {}

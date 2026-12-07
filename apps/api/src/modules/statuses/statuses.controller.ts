@@ -22,6 +22,7 @@ import {
   DeleteStatusQueryDto,
   StatusesParamsDto,
   StatusParamsDto,
+  StatusPositionRequestDto,
   UpdateStatusRequestDto,
 } from './statuses.dto'
 import { StatusesService } from './statuses.service'
@@ -29,6 +30,7 @@ import {
   StatusesCreateDocs,
   StatusesDeleteDocs,
   StatusesListDocs,
+  StatusesMoveDocs,
   StatusesTagDocs,
   StatusesUpdateDocs,
 } from './statuses.swagger'
@@ -71,6 +73,18 @@ export class StatusesController {
     @Body() body: UpdateStatusRequestDto,
   ) {
     return this.statusesService.update(context, user.id, key, id, body)
+  }
+
+  @StatusesMoveDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @Patch(':id/position')
+  move(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key, id }: StatusParamsDto,
+    @Body() body: StatusPositionRequestDto,
+  ) {
+    return this.statusesService.move(context, user.id, key, id, body)
   }
 
   @StatusesDeleteDocs()

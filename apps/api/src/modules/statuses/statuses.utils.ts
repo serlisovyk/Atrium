@@ -1,6 +1,11 @@
-import { OPEN_STATUS_CATEGORIES, STATUS_CATEGORY } from '@atrium/shared'
-import type { StatusCategory } from '@atrium/shared'
-import type { RequiredStatusCounts } from './statuses.types'
+import {
+  OPEN_STATUS_CATEGORIES,
+  rankBetween,
+  STATUS_CATEGORY,
+  type StatusCategory,
+} from '@atrium/shared'
+import { withInitialRanks } from '@shared/utils'
+import type { MovePlan, RankedStatus, RequiredStatusCounts } from './statuses.types'
 
 export function isOpenCategory(category: StatusCategory): boolean {
   const openCategories: readonly StatusCategory[] = OPEN_STATUS_CATEGORIES
@@ -19,4 +24,42 @@ export function hasRequiredStatuses({
   const hasDone = doneCount > 0 || replacement === STATUS_CATEGORY.DONE
 
   return hasOpen && hasDone
+}
+
+function hasSharedRank(
+  otherStatuses: readonly RankedStatus[],
+  afterIndex: number,
+): boolean {
+  const previousStatus = otherStatuses[afterIndex]
+  const nextStatus = otherStatuses[afterIndex + 1]
+
+  if (!previousStatus || !nextStatus) return false
+
+  return previousStatus.rank >= nextStatus.rank
+}
+
+export function planMove(
+  siblings: readonly RankedStatus[],
+  id: string,
+  afterId: string | null,
+): MovePlan | null {
+  const otherStatuses = siblings.filter((sibling) => sibling.id !== id)
+
+  const afterIndex = otherStatuses.findIndex(
+    (otherStatus) => otherStatus.id === afterId,
+  )
+
+  if (afterId !== null && afterIndex === -1) return null
+
+  const hasTie = hasSharedRank(otherStatuses, afterIndex)
+
+  const orderedStatuses = hasTie ? withInitialRanks(otherStatuses) : otherStatuses
+
+  const previousStatus = afterId === null ? undefined : orderedStatuses[afterIndex]
+  const nextStatus = orderedStatuses[afterIndex + 1]
+
+  const rank = rankBetween(previousStatus?.rank ?? null, nextStatus?.rank ?? null)
+  const renumbered = hasTie ? orderedStatuses : []
+
+  return { rank, renumbered }
 }

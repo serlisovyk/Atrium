@@ -5,3 +5,13 @@ export interface RequiredStatusCounts {
   doneCount: number
   replacement: StatusCategory | null
 }
+
+export interface RankedStatus {
+  id: string
+  rank: string
+}
+
+export interface MovePlan {
+  rank: string
+  renumbered: RankedStatus[]
+}

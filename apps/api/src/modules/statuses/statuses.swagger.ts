@@ -157,6 +157,46 @@ export function StatusesUpdateDocs() {
   )
 }
 
+export function StatusesMoveDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiParam(ID_PARAM),
+    ApiOperation({
+      summary: 'Move a status to another place on the board',
+      description:
+        'For an owner or an admin. `afterId` is the status this one goes after, or `null` to put it first; the server works out the position between the new neighbours.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The moved status.',
+      type: StatusResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'The id or `afterId` is not a uuid, or `afterId` is the status itself or not a status of this project (`details` is `{ "afterId": "INVALID" }`).',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: FORBIDDEN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: STATUS_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: ARCHIVED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
 export function StatusesDeleteDocs() {
   return applyDecorators(
     ApiBearerAuth(),

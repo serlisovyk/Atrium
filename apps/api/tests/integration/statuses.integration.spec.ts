@@ -412,3 +412,119 @@ describe('changing the statuses of a project on PostgreSQL', () => {
     ).toBe('Backlog')
   })
 })
+
+describe('moving a status on PostgreSQL', () => {
+  async function moveAs(
+    session: Session,
+    team: Pick<Team, 'slug'>,
+    id: string | undefined,
+    afterId: string | null | undefined,
+  ) {
+    return writeAs('patch', session, `${statusPath(team, id)}/position`, {
+      afterId: afterId ?? null,
+    })
+  }
+
+  test('moves a status first, in the middle and last, in byte order of the ranks', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const [backlog, todo, progress, , done, canceled] = await statusesOf(
+      team.owner,
+      statusesPath(team),
+    )
+
+    await moveAs(team.owner, team, canceled?.id, null)
+    await moveAs(team.owner, team, backlog?.id, progress?.id)
+    await moveAs(team.owner, team, todo?.id, done?.id)
+
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
+      'Canceled',
+      'In progress',
+      'Backlog',
+      'Review',
+      'Done',
+      'To do',
+    ])
+  })
+
+  test('keeps the order after many moves between the same neighbours', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const [backlog, todo, progress] = await statusesOf(
+      team.owner,
+      statusesPath(team),
+    )
+
+    for (let turn = 0; turn < 40; turn++) {
+      await moveAs(team.owner, team, progress?.id, backlog?.id)
+      await moveAs(team.owner, team, todo?.id, backlog?.id)
+    }
+
+    expect((await namesOf(team.owner, statusesPath(team))).slice(0, 3)).toEqual([
+      'Backlog',
+      'To do',
+      'In progress',
+    ])
+  })
+
+  test('renumbers a project whose neighbours share a rank', async () => {
+    const team = await createTeam()
+
+    const created = await createProject(team.owner, team)
+
+    const { project } = projectResponseSchema.parse(created.body)
+
+    await prisma.status.updateMany({
+      where: { projectId: project.id },
+      data: { rank: 'V' },
+    })
+
+    const before = await statusesOf(team.owner, statusesPath(team))
+
+    const response = await moveAs(team.owner, team, before[5]?.id, before[0]?.id)
+
+    const ranks = await prisma.status.findMany({
+      where: { projectId: project.id },
+      select: { rank: true },
+    })
+
+    expect(response.status).toBe(200)
+    expect(new Set(ranks.map(({ rank }) => rank)).size).toBe(6)
+    expect(
+      (await statusesOf(team.owner, statusesPath(team))).map(({ id }) => id),
+    ).toEqual([
+      before[0]?.id,
+      before[5]?.id,
+      ...before.slice(1, 5).map(({ id }) => id),
+    ])
+  })
+
+  test('answers 400 for an afterId of another project and 404 for a status of another workspace', async () => {
+    const team = await createTeam()
+    const otherTeam = await createTeam()
+
+    await createProject(team.owner, team)
+    await createProject(otherTeam.owner, otherTeam)
+
+    await createProject(team.owner, team, { name: 'Other', key: 'OTH' })
+
+    const [mine] = await statusesOf(team.owner, statusesPath(team))
+    const [foreign] = await statusesOf(otherTeam.owner, statusesPath(otherTeam))
+    const [sibling] = await statusesOf(team.owner, statusesPath(team, 'OTH'))
+
+    const crossedAfter = await moveAs(
+      team.owner,
+      team,
+      mine?.id,
+      sibling?.id ?? null,
+    )
+    const crossedStatus = await moveAs(team.owner, team, foreign?.id, null)
+
+    expect(crossedAfter.status).toBe(400)
+    expect(crossedStatus.status).toBe(404)
+  })
+})
