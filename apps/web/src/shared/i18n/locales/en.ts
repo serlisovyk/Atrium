@@ -416,11 +416,27 @@ export const en = {
     empty: {
       title: 'Tasks will appear here',
     },
+    create: {
+      title: 'New task',
+      submit: 'Create',
+      loading: 'Loading',
+      loadError: 'Could not load the statuses and members',
+      estimateHint: 'For example, 1h 30m or 45m. The step is {{min}} min.',
+    },
+    fields: {
+      title: 'Title',
+      status: 'Status',
+      assignee: 'Assignee',
+      priority: 'Priority',
+      dueDate: 'Due date',
+      estimate: 'Estimate',
+    },
     units: {
       hours: 'h',
       minutes: 'm',
     },
     options: {
+      unassigned: 'Unassigned',
       priority: {
         none: 'No priority',
         low: 'Low',

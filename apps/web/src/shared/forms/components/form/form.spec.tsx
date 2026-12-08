@@ -351,6 +351,73 @@ describe('Form select field', () => {
   })
 })
 
+describe('Form select field with literal options', () => {
+  const PERSON_SCHEMA = z.object({ person: z.string() })
+
+  type PersonValues = z.infer<typeof PERSON_SCHEMA>
+
+  const PERSON_FIELDS: readonly FormFieldConfig<PersonValues>[] = [
+    {
+      name: 'person',
+      type: 'select',
+      label: 'tasks.fields.assignee',
+      options: [
+        { value: '', label: 'tasks.options.unassigned' },
+        { value: 'ada', text: 'Ada' },
+      ],
+    },
+  ]
+
+  test('shows the text of an option as it is next to a translated one', () => {
+    render(
+      <Form
+        schema={PERSON_SCHEMA}
+        defaultValues={{ person: '' }}
+        fields={PERSON_FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={() => Promise.resolve()}
+      />,
+    )
+
+    expect(
+      screen.getAllByRole('option').map(({ textContent }) => textContent),
+    ).toEqual(['Не призначено', 'Ada'])
+  })
+})
+
+describe('Form date field', () => {
+  const DATE_SCHEMA = z.object({ dueDate: z.string() })
+
+  type DateValues = z.infer<typeof DATE_SCHEMA>
+
+  const DATE_FIELDS: readonly FormFieldConfig<DateValues>[] = [
+    { name: 'dueDate', type: 'date', label: 'tasks.fields.dueDate' },
+  ]
+
+  test('renders a date input and sends what was picked', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    render(
+      <Form
+        schema={DATE_SCHEMA}
+        defaultValues={{ dueDate: '' }}
+        fields={DATE_FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={onSubmit}
+      />,
+    )
+
+    expect(screen.getByLabelText('Дедлайн')).toHaveAttribute('type', 'date')
+
+    fillField('Дедлайн', '2026-12-31')
+    submit()
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ dueDate: '2026-12-31' }),
+    )
+  })
+})
+
 describe('Form linked fields', () => {
   const LINKED_SCHEMA = z.object({ name: z.string(), email: z.string() })
 

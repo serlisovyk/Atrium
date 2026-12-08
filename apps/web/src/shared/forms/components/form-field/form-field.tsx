@@ -31,9 +31,9 @@ export function FormField<Values extends FieldValues>(
           label={commonProps.label}
           hint={commonProps.hint}
           error={commonProps.error}
-          options={options.map(({ value, label: optionLabel }) => ({
-            value,
-            label: t(optionLabel),
+          options={options.map((option) => ({
+            value: option.value,
+            label: 'text' in option ? option.text : t(option.label),
           }))}
         />
       )

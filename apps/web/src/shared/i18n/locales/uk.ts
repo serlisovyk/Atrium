@@ -412,11 +412,27 @@ export const uk = {
     empty: {
       title: "Задачі з'являться тут",
     },
+    create: {
+      title: 'Нова задача',
+      submit: 'Створити',
+      loading: 'Завантаження',
+      loadError: 'Не вдалося завантажити статуси та учасників',
+      estimateHint: 'Наприклад, 1г 30хв або 45хв. Крок — {{min}} хв.',
+    },
+    fields: {
+      title: 'Назва',
+      status: 'Статус',
+      assignee: 'Виконавець',
+      priority: 'Пріоритет',
+      dueDate: 'Дедлайн',
+      estimate: 'Оцінка',
+    },
     units: {
       hours: 'г',
       minutes: 'хв',
     },
     options: {
+      unassigned: 'Не призначено',
       priority: {
         none: 'Без пріоритету',
         low: 'Низький',

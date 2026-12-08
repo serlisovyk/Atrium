@@ -1,10 +1,19 @@
-import { statusesResponseSchema, tasksResponseSchema } from '@atrium/shared'
+import {
+  statusesResponseSchema,
+  taskResponseSchema,
+  tasksResponseSchema,
+  type CreateTaskRequest,
+} from '@atrium/shared'
 import { BaseService } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class TasksService extends BaseService {
   list(slug: string, key: string) {
     return this.get(API_ROUTES.projectTasks(slug, key), tasksResponseSchema)
+  }
+
+  create(slug: string, key: string, request: CreateTaskRequest) {
+    return this.post(API_ROUTES.projectTasks(slug, key), taskResponseSchema, request)
   }
 
   listStatuses(slug: string, key: string) {

@@ -1,1 +1,5 @@
-export { useStatusesQuery, useTasksQuery } from './tasks.queries'
+export {
+  useCreateTaskMutation,
+  useStatusesQuery,
+  useTasksQuery,
+} from './tasks.queries'

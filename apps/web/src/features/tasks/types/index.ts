@@ -1,3 +1,8 @@
+export type { CreateTaskDialogContentProps } from './create-task-dialog-content.types'
+export type { CreateTaskDialogProps } from './create-task-dialog.types'
+export type { CreateTaskButtonProps } from './create-task-button.types'
+export type { CreateTaskFormValues } from './create-task-form-values.types'
+export type { CreateTaskState } from './create-task-state.types'
 export type { EstimateUnits, ParsedEstimate } from './estimate.types'
 export type { TaskGroupProps } from './task-group.types'
 export type { TaskListProps } from './task-list.types'

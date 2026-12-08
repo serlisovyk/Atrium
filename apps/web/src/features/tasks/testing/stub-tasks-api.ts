@@ -1,6 +1,5 @@
 import {
   createTaskRequestSchema,
-  updateTaskRequestSchema,
   type Member,
   type Project,
   type Status,
@@ -15,7 +14,7 @@ import { WORKSPACE } from '@features/workspaces/testing'
 import { STATUSES } from './task.fixture'
 
 const TASKS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses)(?:\/(\d+))?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses)$/
 
 const NEW_TASK_CATEGORIES: readonly string[] = ['backlog', 'unstarted']
 
@@ -39,7 +38,6 @@ export function stubTasksApi(
   let areTasksFailing = false
   let areStatusesFailing = false
   let isCreateFailing = false
-  let isMoveFailing = false
 
   const tasksOf = (key: string) =>
     tasks.filter((task) => task.key.startsWith(`${key}-`))
@@ -51,7 +49,7 @@ export function stubTasksApi(
 
     if (!match) return projectsApi.fetchMock(request)
 
-    const [, key = '', resource, number] = match
+    const [, key = '', resource] = match
 
     const project = projects.find((candidate) => candidate.key === key)
 
@@ -85,7 +83,7 @@ export function stubTasksApi(
         id: crypto.randomUUID(),
         number: nextNumber,
         key: `${key}-${nextNumber}`,
-        statusId: status?.id ?? '',
+        statusId: body.statusId ?? status?.id ?? '',
         creatorId: OWNER_MEMBER.userId,
         subtaskProgress: { done: 0, total: 0 },
         closedAt: null,
@@ -98,18 +96,7 @@ export function stubTasksApi(
       return Response.json({ task }, { status: 201 })
     }
 
-    if (isMoveFailing) return errorResponse(500, 'INTERNAL')
-
-    const changes = updateTaskRequestSchema.parse(await request.clone().json())
-    const current = tasksOf(key).find((task) => task.number === Number(number))
-
-    if (!current) return errorResponse(404, 'NOT_FOUND')
-
-    const changed: Task = { ...current, ...changes }
-
-    tasks = tasks.map((task) => (task.id === changed.id ? changed : task))
-
-    return Response.json({ task: changed })
+    return errorResponse(404, 'NOT_FOUND')
   })
 
   const failTasks = (isFailing: boolean) => {
@@ -124,9 +111,5 @@ export function stubTasksApi(
     isCreateFailing = isFailing
   }
 
-  const failMove = (isFailing: boolean) => {
-    isMoveFailing = isFailing
-  }
-
-  return { fetchMock, failTasks, failStatuses, failCreate, failMove }
+  return { fetchMock, failTasks, failStatuses, failCreate }
 }
