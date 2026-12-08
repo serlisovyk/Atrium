@@ -17,6 +17,13 @@
   white-space: nowrap;
 }
 
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  align-items: center;
+}
+
 .category {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);

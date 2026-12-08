@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
 import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { useProjectStatuses } from '../../hooks'
+import { CreateStatusControl } from '../create-status-control'
 import { StatusList } from '../status-list'
 import { StatusRowSkeleton } from '../status-row-skeleton'
 import styles from './project-statuses-section.module.css'
@@ -20,6 +21,7 @@ export function ProjectStatusesSection() {
         {t('statuses.title')}
       </h2>
       {isArchived && <p>{t('statuses.archived')}</p>}
+      {!isArchived && <CreateStatusControl />}
       {isPending && (
         <SkeletonList label={t('statuses.loading')} count={SKELETON_LIST_ROWS}>
           <StatusRowSkeleton />
@@ -32,7 +34,9 @@ export function ProjectStatusesSection() {
           onRetry={refetch}
         />
       )}
-      {!isPending && !isFailed && <StatusList statuses={statuses} />}
+      {!isPending && !isFailed && (
+        <StatusList statuses={statuses} isReadOnly={isArchived} />
+      )}
     </section>
   )
 }

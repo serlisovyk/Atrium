@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { holdRequests } from '@shared/testing/hold-requests'
@@ -6,6 +6,7 @@ import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { STATUSES, stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
+import { stubStatusesApi } from '../../testing'
 
 const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings'
 
@@ -102,5 +103,118 @@ describe('ProjectStatusesSection', () => {
       section.getByText('Проєкт в архіві: відновіть його, щоб змінити статуси'),
     ).toBeVisible()
     expect(section.queryByRole('button')).toBeNull()
+  })
+
+  describe('adding', () => {
+    async function openAddDialog() {
+      const api = stubStatusesApi(WORKSPACE, [PROJECT])
+
+      const result = await renderSection()
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Додати статус' }))
+
+      return { ...api, ...result, dialog: within(await screen.findByRole('dialog')) }
+    }
+
+    test('creates a status from the dialog and lists it last', async () => {
+      const { fetchMock, dialog, section } = await openAddDialog()
+
+      expect(dialog.getByRole('heading', { name: 'Новий статус' })).toBeVisible()
+      expect(dialog.getByLabelText('Колір')).toHaveValue('gray')
+      expect(dialog.getByLabelText('Категорія')).toHaveValue('started')
+
+      fireEvent.change(dialog.getByLabelText('Назва'), { target: { value: ' QA ' } })
+      fireEvent.change(dialog.getByLabelText('Колір'), { target: { value: 'pink' } })
+      fireEvent.click(dialog.getByRole('button', { name: 'Додати' }))
+
+      const rows = await waitFor(() => {
+        const items = section.getAllByRole('listitem')
+
+        expect(items).toHaveLength(5)
+
+        return items
+      })
+
+      expect(rows.at(-1)).toHaveTextContent('QA')
+
+      const [post] = fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ method }) => method === 'POST')
+
+      await expect(post?.json()).resolves.toEqual({
+        name: 'QA',
+        color: 'pink',
+        category: 'started',
+      })
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+
+    test('stops a blank name at the field and sends nothing', async () => {
+      const { fetchMock, dialog } = await openAddDialog()
+
+      fireEvent.change(dialog.getByLabelText('Назва'), { target: { value: '   ' } })
+      fireEvent.click(dialog.getByRole('button', { name: 'Додати' }))
+
+      await waitFor(() => expect(dialog.getByLabelText('Назва')).toBeInvalid())
+
+      expect(
+        fetchMock.mock.calls.filter(([{ method }]) => method === 'POST'),
+      ).toHaveLength(0)
+    })
+  })
+
+  describe('editing', () => {
+    async function openEditDialog(name: string) {
+      const api = stubStatusesApi(WORKSPACE, [PROJECT])
+
+      const result = await renderSection()
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: `Змінити статус ${name}` }),
+      )
+
+      return { ...api, ...result, dialog: within(await screen.findByRole('dialog')) }
+    }
+
+    test('opens with the current values and saves the change', async () => {
+      const { fetchMock, dialog, section } = await openEditDialog('In progress')
+
+      expect(dialog.getByRole('heading', { name: 'Змінити статус' })).toBeVisible()
+      expect(dialog.getByLabelText('Назва')).toHaveValue('In progress')
+      expect(dialog.getByLabelText('Колір')).toHaveValue('yellow')
+      expect(dialog.getByLabelText('Категорія')).toHaveValue('started')
+
+      fireEvent.change(dialog.getByLabelText('Назва'), {
+        target: { value: 'Doing' },
+      })
+      fireEvent.click(dialog.getByRole('button', { name: 'Зберегти' }))
+
+      expect(await section.findByText('Doing')).toBeVisible()
+      expect(section.queryByText('In progress')).toBeNull()
+
+      const [patch] = fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ method }) => method === 'PATCH')
+
+      await expect(patch?.json()).resolves.toEqual({
+        name: 'Doing',
+        color: 'yellow',
+        category: 'started',
+      })
+    })
+
+    test('keeps the dialog open with the message when the last done status loses its category', async () => {
+      const { dialog } = await openEditDialog('Done')
+
+      fireEvent.change(dialog.getByLabelText('Категорія'), {
+        target: { value: 'canceled' },
+      })
+      fireEvent.click(dialog.getByRole('button', { name: 'Зберегти' }))
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        'У проєкті має лишитися хоча б один відкритий статус і хоча б один зі статусом «Виконано»',
+      )
+      expect(screen.getByRole('dialog')).toBeVisible()
+    })
   })
 })

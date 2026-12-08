@@ -12,6 +12,8 @@ export function toFormErrorKind(code: string | undefined): FormErrorKind {
       return FORM_ERROR_KIND.PROJECT_ARCHIVED
     case ERROR_CODE.NOT_A_GUEST:
       return FORM_ERROR_KIND.NOT_A_GUEST
+    case ERROR_CODE.STATUS_REQUIRED:
+      return FORM_ERROR_KIND.STATUS_REQUIRED
     default:
       return FORM_ERROR_KIND.GENERAL
   }

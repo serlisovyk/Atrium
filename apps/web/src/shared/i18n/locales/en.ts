@@ -418,6 +418,23 @@ export const en = {
     loading: 'Loading the statuses',
     loadError: 'Could not load the statuses',
     archived: 'The project is archived: restore it to change the statuses',
+    create: {
+      label: 'Add a status',
+      title: 'New status',
+      submit: 'Add',
+    },
+    update: {
+      title: 'Edit the status',
+      submit: 'Save',
+    },
+    fields: {
+      name: 'Name',
+      color: 'Color',
+      category: 'Category',
+    },
+    actions: {
+      edit: 'Edit the status {{name}}',
+    },
     options: {
       category: {
         backlog: 'Backlog',
@@ -498,6 +515,8 @@ export const en = {
       TOO_MANY_REQUESTS: 'Too many attempts. Try again later',
       PROJECT_ARCHIVED: 'The project is archived: restore it to change it',
       NOT_A_GUEST: 'This member is no longer a guest',
+      STATUS_REQUIRED:
+        'The project needs at least one open status and at least one "Done" status',
       GENERAL: 'Something went wrong. Try again',
     },
   },

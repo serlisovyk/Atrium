@@ -18,6 +18,10 @@ describe('toFormErrorKind', () => {
     expect(toFormErrorKind('NOT_A_GUEST')).toBe('NOT_A_GUEST')
   })
 
+  test('gives a change that breaks the required statuses its own kind', () => {
+    expect(toFormErrorKind('STATUS_REQUIRED')).toBe('STATUS_REQUIRED')
+  })
+
   test('calls every other code and a missing code a general error', () => {
     expect(toFormErrorKind('INTERNAL')).toBe('GENERAL')
     expect(toFormErrorKind('SERVICE_UNAVAILABLE')).toBe('GENERAL')

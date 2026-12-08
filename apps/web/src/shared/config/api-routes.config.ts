@@ -93,6 +93,14 @@ class ApiRoutes {
     return `${this.project(slug, key)}/statuses`
   }
 
+  projectStatus(slug: string, key: string, statusId: string) {
+    return `${this.projectStatuses(slug, key)}/${encodeURIComponent(statusId)}`
+  }
+
+  projectStatusPosition(slug: string, key: string, statusId: string) {
+    return `${this.projectStatus(slug, key, statusId)}/position`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }
