@@ -14,7 +14,7 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
-import { TaskResponseDto, TasksResponseDto } from './tasks.dto'
+import { BoardResponseDto, TaskResponseDto, TasksResponseDto } from './tasks.dto'
 
 const SLUG_PARAM = {
   name: 'slug',
@@ -64,6 +64,36 @@ export function TasksListDocs() {
       status: HttpStatus.OK,
       description: 'The tasks of the project.',
       type: TasksResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'The key is not 2 to 5 Latin capital letters.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: PROJECT_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function BoardReadDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiOperation({
+      summary: 'Read the board of a project',
+      description:
+        'For everyone who can open the project, an archived one too. The statuses in board order and the tasks in rank order, subtasks included (a column is the tasks with its `statusId`). A task in a `done` or `canceled` status that was closed more than 14 days ago is left out; the list of tasks still has it.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The statuses and the tasks of the board.',
+      type: BoardResponseDto,
     }),
     ApiBadRequestResponse({
       description: 'The key is not 2 to 5 Latin capital letters.',

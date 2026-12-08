@@ -15,10 +15,3 @@ export const AFTER_INVALID_MESSAGE =
   'The status to put this one after is not another status of this project'
 
 export const RANKED_STATUS_SELECT = { id: true, rank: true } as const
-
-export const STATUS_SELECT = {
-  id: true,
-  name: true,
-  color: true,
-  category: true,
-} as const

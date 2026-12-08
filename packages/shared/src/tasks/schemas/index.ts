@@ -3,8 +3,10 @@ export {
   taskEventSchema,
   taskEventTypeSchema,
 } from './task-event.schemas'
+export { boardResponseSchema } from './board.schemas'
 export {
   createTaskRequestSchema,
+  moveTaskRequestSchema,
   taskParamsSchema,
   taskPrioritySchema,
   taskResponseSchema,

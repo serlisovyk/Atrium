@@ -33,6 +33,8 @@ export const TASK_ACCESS_SELECT = {
 
 export const TASK_ORDER = [{ rank: 'asc' }, { id: 'asc' }] as const
 
+export const BOARD_CLOSED_DAYS = 14
+
 export const NO_SUBTASKS = { done: 0, total: 0 } as const
 
 export const DATE_ONLY_LENGTH = 10

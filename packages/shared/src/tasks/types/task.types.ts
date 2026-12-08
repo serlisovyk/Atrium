@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import type {
   createTaskRequestSchema,
+  moveTaskRequestSchema,
   taskPrioritySchema,
   taskResponseSchema,
   taskSchema,
@@ -13,6 +14,8 @@ export type TaskPriority = z.infer<typeof taskPrioritySchema>
 export type Task = z.infer<typeof taskSchema>
 
 export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>
+
+export type MoveTaskRequest = z.infer<typeof moveTaskRequestSchema>
 
 export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>
 

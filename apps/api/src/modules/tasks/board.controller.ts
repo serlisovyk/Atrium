@@ -1,0 +1,27 @@
+import { Controller, Get, Param } from '@nestjs/common'
+import { CurrentUser, type AuthUser } from '@modules/auth'
+import {
+  CurrentWorkspace,
+  WorkspaceMember,
+  type WorkspaceContext,
+} from '@modules/workspaces'
+import { TasksParamsDto } from './tasks.dto'
+import { TasksService } from './tasks.service'
+import { BoardReadDocs, TasksTagDocs } from './tasks.swagger'
+
+@TasksTagDocs()
+@Controller('workspaces/:slug/projects/:key/board')
+export class BoardController {
+  constructor(private readonly tasksService: TasksService) {}
+
+  @BoardReadDocs()
+  @WorkspaceMember()
+  @Get()
+  read(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key }: TasksParamsDto,
+  ) {
+    return this.tasksService.board(context, user.id, key)
+  }
+}

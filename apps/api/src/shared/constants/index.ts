@@ -16,7 +16,7 @@ export {
   REDIS_PROTOCOL_PATTERN,
   TRAILING_SLASHES_PATTERN,
 } from './env.constants'
-export { STATUS_ORDER } from './status.constants'
+export { STATUS_ORDER, STATUS_SELECT } from './status.constants'
 export {
   MS_PER_DAY,
   MS_PER_HOUR,

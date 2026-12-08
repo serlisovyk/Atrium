@@ -14,6 +14,7 @@ import {
   STATUS_CATEGORY,
   TASK_EVENT_TYPE,
   WORKSPACE_ROLE,
+  type BoardResponse,
   type CreateTaskRequest,
   type StatusCategory,
   type Task,
@@ -25,9 +26,10 @@ import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
-import { STATUS_ORDER } from '@shared/constants'
+import { MS_PER_DAY, STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
 import { toClosedAt } from '@shared/utils'
 import {
+  BOARD_CLOSED_DAYS,
   INVALID_ASSIGNEE_MESSAGE,
   INVALID_PARENT_MESSAGE,
   NEW_TASK_CATEGORIES,
@@ -82,6 +84,38 @@ export class TasksService {
     })
 
     return { tasks: await this.presentTasks(key, rows) }
+  }
+
+  async board(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+  ): Promise<BoardResponse> {
+    const { id: projectId } = await this.projectsService.findVisible(
+      context,
+      userId,
+      key,
+    )
+
+    const closedSince = new Date(Date.now() - BOARD_CLOSED_DAYS * MS_PER_DAY)
+
+    const [statuses, rows] = await Promise.all([
+      this.prisma.status.findMany({
+        where: { projectId },
+        select: STATUS_SELECT,
+        orderBy: [...STATUS_ORDER],
+      }),
+      this.prisma.task.findMany({
+        where: {
+          projectId,
+          OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }],
+        },
+        select: TASK_SELECT,
+        orderBy: [...TASK_ORDER],
+      }),
+    ])
+
+    return { statuses, tasks: await this.presentTasks(key, rows) }
   }
 
   async open(

@@ -7,6 +7,7 @@ import {
 } from '../constants'
 import {
   createTaskRequestSchema,
+  moveTaskRequestSchema,
   subtaskProgressSchema,
   taskParamsSchema,
   taskPrioritySchema,
@@ -287,6 +288,38 @@ describe('updateTaskRequestSchema', () => {
     })
 
     expect(parsed).toEqual({ title: 'New title' })
+  })
+})
+
+describe('moveTaskRequestSchema', () => {
+  test('takes the column and the two neighbours', () => {
+    const body = { statusId: OTHER_ID, beforeId: TASK_ID, afterId: OTHER_ID }
+
+    expect(moveTaskRequestSchema.parse(body)).toEqual(body)
+  })
+
+  test('defaults the neighbours to none', () => {
+    expect(moveTaskRequestSchema.parse({ statusId: OTHER_ID })).toEqual({
+      statusId: OTHER_ID,
+      beforeId: null,
+      afterId: null,
+    })
+  })
+
+  test.each([
+    ['no status', {}],
+    ['a status that is not an id', { statusId: 'done' }],
+    ['a neighbour that is not an id', { statusId: OTHER_ID, beforeId: 'WEB-1' }],
+  ])('rejects %s', (_label, body) => {
+    expect(moveTaskRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  test('drops a rank sent by the client', () => {
+    expect(moveTaskRequestSchema.parse({ statusId: OTHER_ID, rank: 'V' })).toEqual({
+      statusId: OTHER_ID,
+      beforeId: null,
+      afterId: null,
+    })
   })
 })
 

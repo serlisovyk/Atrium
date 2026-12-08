@@ -22,7 +22,7 @@ import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
-import { STATUS_ORDER } from '@shared/constants'
+import { STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
 import { isClosedCategory } from '@shared/utils'
 import {
   AFTER_INVALID_MESSAGE,
@@ -32,7 +32,6 @@ import {
   RANKED_STATUS_SELECT,
   STATUS_NOT_FOUND_MESSAGE,
   STATUS_REQUIRED_MESSAGE,
-  STATUS_SELECT,
 } from './statuses.constants'
 import type { MoveTarget } from './statuses.types'
 import { hasRequiredStatuses, planMove } from './statuses.utils'

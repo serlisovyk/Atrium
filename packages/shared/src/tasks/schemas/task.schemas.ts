@@ -80,6 +80,12 @@ export const updateTaskRequestSchema = z
   })
   .refine((body) => Object.keys(body).length > 0)
 
+export const moveTaskRequestSchema = z.object({
+  statusId: z.uuid(),
+  beforeId: z.uuid().nullable().default(null),
+  afterId: z.uuid().nullable().default(null),
+})
+
 export const taskResponseSchema = z.object({ task: taskSchema })
 
 export const tasksResponseSchema = z.object({ tasks: z.array(taskSchema) })

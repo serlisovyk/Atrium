@@ -5,7 +5,9 @@ export {
   TASK_PRIORITY,
 } from './constants'
 export {
+  boardResponseSchema,
   createTaskRequestSchema,
+  moveTaskRequestSchema,
   taskEventChangeSchema,
   taskEventSchema,
   taskParamsSchema,
@@ -15,7 +17,9 @@ export {
   updateTaskRequestSchema,
 } from './schemas'
 export type {
+  BoardResponse,
   CreateTaskRequest,
+  MoveTaskRequest,
   Task,
   TaskEvent,
   TaskEventChange,

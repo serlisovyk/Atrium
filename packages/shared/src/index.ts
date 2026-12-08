@@ -154,7 +154,9 @@ export {
 } from './statuses'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export {
+  boardResponseSchema,
   createTaskRequestSchema,
+  moveTaskRequestSchema,
   TASK_ESTIMATE_MAX_MINUTES,
   TASK_ESTIMATE_STEP_MINUTES,
   TASK_EVENT_TYPE,
@@ -166,7 +168,9 @@ export {
   taskSchema,
   tasksResponseSchema,
   updateTaskRequestSchema,
+  type BoardResponse,
   type CreateTaskRequest,
+  type MoveTaskRequest,
   type Task,
   type TaskEvent,
   type TaskEventChange,
