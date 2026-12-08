@@ -15,6 +15,7 @@ export {
 } from './schemas'
 export type {
   CreateStatusRequest,
+  Status,
   StatusCategory,
   StatusColor,
   StatusPositionRequest,

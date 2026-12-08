@@ -5,9 +5,12 @@ import type {
   statusColorSchema,
   statusPositionRequestSchema,
   statusResponseSchema,
+  statusSchema,
   statusesResponseSchema,
   updateStatusRequestSchema,
 } from '@/statuses/schemas'
+
+export type Status = z.infer<typeof statusSchema>
 
 export type StatusCategory = z.infer<typeof statusCategorySchema>
 

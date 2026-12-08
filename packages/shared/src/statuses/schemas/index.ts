@@ -6,6 +6,7 @@ export {
   statusParamsSchema,
   statusPositionRequestSchema,
   statusResponseSchema,
+  statusSchema,
   statusesResponseSchema,
   updateStatusRequestSchema,
 } from './status.schemas'

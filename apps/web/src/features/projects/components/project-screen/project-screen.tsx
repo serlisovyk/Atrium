@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { ListChecks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, EmptyState, ICON_STROKE_WIDTH } from '@atrium/ui'
+import { Badge } from '@atrium/ui'
 import { ROUTES } from '@shared/config'
+import { TaskList } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
 import { ArchivedBanner } from '../archived-banner'
@@ -31,10 +31,7 @@ export function ProjectScreen() {
       </header>
       {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
-      <EmptyState
-        icon={<ListChecks strokeWidth={ICON_STROKE_WIDTH} />}
-        title={t('projects.page.empty')}
-      />
+      <TaskList projectKey={key} />
     </div>
   )
 }

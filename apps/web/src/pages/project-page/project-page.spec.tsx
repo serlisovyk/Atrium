@@ -2,15 +2,12 @@ import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
-import {
-  ARCHIVED_PROJECT,
-  PROJECT,
-  stubProjectsApi,
-} from '@features/projects/testing'
+import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import { stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 function stubProjects() {
-  return stubProjectsApi(WORKSPACE, [PROJECT, ARCHIVED_PROJECT])
+  return stubTasksApi(WORKSPACE, [PROJECT, ARCHIVED_PROJECT])
 }
 
 describe('ProjectPage', () => {
@@ -28,7 +25,10 @@ describe('ProjectPage', () => {
     expect(screen.getByText('WEB', { selector: 'main span' })).toBeVisible()
     expect(screen.getByText('The public site and its blog')).toBeVisible()
     expect(
-      screen.getByRole('heading', { level: 2, name: "Задачі з'являться тут" }),
+      await screen.findByRole('heading', {
+        level: 2,
+        name: "Задачі з'являться тут",
+      }),
     ).toBeVisible()
     expect(screen.queryByText('Архів')).toBeNull()
   })
@@ -74,7 +74,7 @@ describe('ProjectPage', () => {
   test.each(['owner', 'admin'] as const)(
     'offers %s the settings of the project',
     async (role) => {
-      stubProjectsApi({ ...WORKSPACE, role }, [PROJECT])
+      stubTasksApi({ ...WORKSPACE, role }, [PROJECT])
 
       await renderRoute('/workspaces/ada-lab/projects/WEB')
 
@@ -85,7 +85,7 @@ describe('ProjectPage', () => {
   )
 
   test.each(['member', 'guest'] as const)('offers %s no settings', async (role) => {
-    stubProjectsApi({ ...WORKSPACE, role }, [PROJECT])
+    stubTasksApi({ ...WORKSPACE, role }, [PROJECT])
 
     await renderRoute('/workspaces/ada-lab/projects/WEB')
 
@@ -95,7 +95,7 @@ describe('ProjectPage', () => {
   })
 
   test('has no description line for a project without one', async () => {
-    stubProjectsApi(WORKSPACE, [{ ...PROJECT, description: '' }])
+    stubTasksApi(WORKSPACE, [{ ...PROJECT, description: '' }])
 
     await renderRoute('/workspaces/ada-lab/projects/WEB')
 

@@ -1,5 +1,6 @@
 export type {
   CreateStatusRequest,
+  Status,
   StatusCategory,
   StatusColor,
   StatusPositionRequest,

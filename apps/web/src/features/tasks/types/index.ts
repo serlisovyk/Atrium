@@ -1,1 +1,5 @@
 export type { EstimateUnits, ParsedEstimate } from './estimate.types'
+export type { TaskGroupProps } from './task-group.types'
+export type { TaskListProps } from './task-list.types'
+export type { TaskRowProps } from './task-row.types'
+export type { StatusTasks, TaskItem } from './task-item.types'

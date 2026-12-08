@@ -133,6 +133,7 @@ export {
   statusesResponseSchema,
   updateStatusRequestSchema,
   type CreateStatusRequest,
+  type Status,
   type StatusCategory,
   type StatusColor,
   type StatusPositionRequest,

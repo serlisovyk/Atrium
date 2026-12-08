@@ -367,9 +367,6 @@ export const uk = {
       description: 'Опис',
       confirmKey: 'Ключ проєкту',
     },
-    page: {
-      empty: "Задачі з'являться тут",
-    },
     archivedBanner: 'Архів, тільки читання',
     settings: {
       title: 'Налаштування проєкту',
@@ -407,6 +404,26 @@ export const uk = {
       description:
         'Проєкт «{{name}}» і всі його задачі буде видалено назавжди. Щоб підтвердити, введіть його ключ.',
       submit: 'Видалити',
+    },
+  },
+  tasks: {
+    loading: 'Завантаження задач',
+    loadError: 'Не вдалося завантажити задачі',
+    empty: {
+      title: "Задачі з'являться тут",
+    },
+    units: {
+      hours: 'г',
+      minutes: 'хв',
+    },
+    options: {
+      priority: {
+        none: 'Без пріоритету',
+        low: 'Низький',
+        medium: 'Середній',
+        high: 'Високий',
+        urgent: 'Терміновий',
+      },
     },
   },
   forms: {

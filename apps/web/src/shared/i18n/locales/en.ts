@@ -371,9 +371,6 @@ export const en = {
       description: 'Description',
       confirmKey: 'Project key',
     },
-    page: {
-      empty: 'Tasks will appear here',
-    },
     archivedBanner: 'Archived, read-only',
     settings: {
       title: 'Project settings',
@@ -411,6 +408,26 @@ export const en = {
       description:
         'The project "{{name}}" and all its tasks will be deleted for good. To confirm, type its key.',
       submit: 'Delete',
+    },
+  },
+  tasks: {
+    loading: 'Loading tasks',
+    loadError: 'Could not load the tasks',
+    empty: {
+      title: 'Tasks will appear here',
+    },
+    units: {
+      hours: 'h',
+      minutes: 'm',
+    },
+    options: {
+      priority: {
+        none: 'No priority',
+        low: 'Low',
+        medium: 'Medium',
+        high: 'High',
+        urgent: 'Urgent',
+      },
     },
   },
   forms: {

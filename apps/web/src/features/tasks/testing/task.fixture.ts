@@ -1,0 +1,96 @@
+import type { Status, Task } from '@atrium/shared'
+import { REGULAR_MEMBER } from '@features/members/testing'
+
+export const BACKLOG_STATUS: Status = {
+  id: 'a0000000-0000-4000-8000-000000000001',
+  name: 'Backlog',
+  color: 'gray',
+  category: 'backlog',
+}
+
+export const TODO_STATUS: Status = {
+  id: 'a0000000-0000-4000-8000-000000000002',
+  name: 'To do',
+  color: 'blue',
+  category: 'unstarted',
+}
+
+export const IN_PROGRESS_STATUS: Status = {
+  id: 'a0000000-0000-4000-8000-000000000003',
+  name: 'In progress',
+  color: 'yellow',
+  category: 'started',
+}
+
+export const DONE_STATUS: Status = {
+  id: 'a0000000-0000-4000-8000-000000000004',
+  name: 'Done',
+  color: 'green',
+  category: 'done',
+}
+
+export const STATUSES: readonly Status[] = [
+  BACKLOG_STATUS,
+  TODO_STATUS,
+  IN_PROGRESS_STATUS,
+  DONE_STATUS,
+]
+
+const TASK: Task = {
+  id: 'b0000000-0000-4000-8000-000000000001',
+  number: 1,
+  key: 'WEB-1',
+  title: 'Draw the footer',
+  description: '',
+  statusId: TODO_STATUS.id,
+  assigneeId: REGULAR_MEMBER.userId,
+  creatorId: REGULAR_MEMBER.userId,
+  dueDate: '2026-12-31',
+  estimateMinutes: 90,
+  priority: 'high',
+  parentId: null,
+  subtaskProgress: { done: 0, total: 0 },
+  closedAt: null,
+  createdAt: '2026-12-08T10:00:00.000Z',
+  updatedAt: '2026-12-08T10:00:00.000Z',
+}
+
+export const FOOTER_TASK: Task = TASK
+
+export const CONTACT_TASK: Task = {
+  ...TASK,
+  id: 'b0000000-0000-4000-8000-000000000002',
+  number: 2,
+  key: 'WEB-2',
+  title: 'Write the contact page',
+  assigneeId: null,
+  dueDate: null,
+  estimateMinutes: null,
+  priority: 'none',
+}
+
+export const MENU_TASK: Task = {
+  ...TASK,
+  id: 'b0000000-0000-4000-8000-000000000003',
+  number: 3,
+  key: 'WEB-3',
+  title: 'Fix the menu',
+  statusId: IN_PROGRESS_STATUS.id,
+  priority: 'urgent',
+}
+
+export const IDEA_TASK: Task = {
+  ...CONTACT_TASK,
+  id: 'b0000000-0000-4000-8000-000000000004',
+  number: 4,
+  key: 'WEB-4',
+  title: 'An old idea',
+  statusId: BACKLOG_STATUS.id,
+}
+
+export const TASKS: readonly Task[] = [
+  FOOTER_TASK,
+  CONTACT_TASK,
+  MENU_TASK,
+  IDEA_TASK,
+]

@@ -85,6 +85,14 @@ class ApiRoutes {
     return `${this.projectGuests(slug, key)}/${encodeURIComponent(userId)}`
   }
 
+  projectTasks(slug: string, key: string) {
+    return `${this.project(slug, key)}/tasks`
+  }
+
+  projectStatuses(slug: string, key: string) {
+    return `${this.project(slug, key)}/statuses`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }
