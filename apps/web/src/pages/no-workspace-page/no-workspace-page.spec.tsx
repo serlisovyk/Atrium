@@ -43,8 +43,16 @@ describe('NoWorkspacePage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Створіть простір' }),
     ).toBeVisible()
+    expect(
+      screen.getByText(
+        'Простір — спільне місце для проєктів, задач і документів команди.',
+      ),
+    ).toBeVisible()
     expect(screen.getByLabelText('Назва')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Створити' })).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Налаштування акаунта' }),
+    ).toHaveAttribute('href', '/account')
     expect(screen.getByRole('banner')).toBeVisible()
     expect(
       screen.queryByRole('navigation', { hidden: true }),
@@ -63,6 +71,15 @@ describe('NoWorkspacePage', () => {
     ).toBeVisible()
     expect(screen.getByLabelText('Name')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Create' })).toBeVisible()
+    expect(
+      screen.getByText(
+        'A workspace is where your team keeps projects, tasks and documents.',
+      ),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Account settings' })).toHaveAttribute(
+      'href',
+      '/account',
+    )
   })
 
   test('creates the workspace and opens it under its slug', async () => {

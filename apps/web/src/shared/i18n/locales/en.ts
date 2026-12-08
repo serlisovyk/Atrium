@@ -320,6 +320,9 @@ export const en = {
     },
     create: {
       title: 'Create your workspace',
+      description:
+        'A workspace is where your team keeps projects, tasks and documents.',
+      accountLink: 'Account settings',
       submit: 'Create',
     },
     settings: {
