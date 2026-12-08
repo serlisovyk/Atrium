@@ -18,6 +18,8 @@ export function stubProjectsApi(
 ) {
   const projects = [...initialProjects]
 
+  let isListFailing = false
+
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
     const match = PROJECTS_PATH_PATTERN.exec(pathname)
@@ -49,6 +51,10 @@ export function stubProjectsApi(
       return Response.json({ project }, { status: 201 })
     }
 
+    if (encodedKey === undefined && isListFailing) {
+      return errorResponse(500, 'INTERNAL')
+    }
+
     if (encodedKey === undefined) return Response.json({ projects })
 
     const key = decodeURIComponent(encodedKey)
@@ -64,5 +70,9 @@ export function stubProjectsApi(
     return Response.json({ project })
   })
 
-  return { fetchMock }
+  const failList = (isFailing: boolean) => {
+    isListFailing = isFailing
+  }
+
+  return { fetchMock, failList }
 }

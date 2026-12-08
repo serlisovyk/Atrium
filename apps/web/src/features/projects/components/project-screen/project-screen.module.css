@@ -6,6 +6,10 @@
   min-width: 0;
 }
 
+.back {
+  font-size: var(--font-size-sm);
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

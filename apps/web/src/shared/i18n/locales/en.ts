@@ -345,7 +345,26 @@ export const en = {
     },
   },
   projects: {
+    title: 'Projects',
     archive: 'Archive',
+    back: 'All projects',
+    loading: 'Loading projects',
+    loadError: 'Could not load the projects',
+    empty: {
+      title: 'No projects yet',
+      manager: 'Create the first project to keep its tasks.',
+      member: 'Owners and admins create projects.',
+    },
+    create: {
+      title: 'Create a project',
+      submit: 'Create',
+      keyHint: "Latin letters, at least {{min}}. It can't be changed later.",
+    },
+    fields: {
+      name: 'Name',
+      key: 'Key',
+      description: 'Description',
+    },
     page: {
       empty: 'Tasks will appear here',
     },

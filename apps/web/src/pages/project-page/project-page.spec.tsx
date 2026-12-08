@@ -33,6 +33,17 @@ describe('ProjectPage', () => {
     expect(screen.queryByText('Архів')).toBeNull()
   })
 
+  test('links back to the list of projects', async () => {
+    stubProjects()
+
+    await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+    expect(await screen.findByRole('link', { name: 'Усі проєкти' })).toHaveAttribute(
+      'href',
+      '/workspaces/ada-lab/projects',
+    )
+  })
+
   test('marks an archived project', async () => {
     stubProjects()
 
