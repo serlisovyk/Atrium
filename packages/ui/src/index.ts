@@ -1,5 +1,6 @@
 import './styles/tokens.css'
 import './styles/reset.css'
+import './styles/row-motion.css'
 
 export {
   Avatar,

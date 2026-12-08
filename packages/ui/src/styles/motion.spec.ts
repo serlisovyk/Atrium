@@ -4,6 +4,10 @@ import { describe, expect, test } from 'vitest'
 
 const tokensCss = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8')
 const resetCss = readFileSync(join(import.meta.dirname, 'reset.css'), 'utf8')
+const rowMotionCss = readFileSync(
+  join(import.meta.dirname, 'row-motion.css'),
+  'utf8',
+)
 
 const COMPONENTS_DIR = join(import.meta.dirname, '..', 'components')
 
@@ -35,6 +39,49 @@ describe('motion tokens', () => {
 
     expect(reduced).toMatch(/--duration-state: *0ms;/)
     expect(reduced).toMatch(/--duration-base: *0ms;/)
+    expect(reduced).toMatch(/--duration-stagger: *0ms;/)
+    expect(reduced).toMatch(/--duration-highlight: *0ms;/)
+  })
+
+  test('define the stagger step and the highlight duration', () => {
+    expect(tokensCss).toMatch(/--duration-stagger: *40ms;/)
+    expect(tokensCss).toMatch(/--duration-highlight: *1600ms;/)
+  })
+})
+
+describe('row motion', () => {
+  test('a row of the first load slides in through the tokens', () => {
+    expect(rowMotionCss).toMatch(
+      /\[data-row-motion='enter'\] *{[^}]*animation: *row-enter var[(]--duration-base[)] var[(]--ease-standard[)] backwards/,
+    )
+  })
+
+  test('the stagger covers the first eight rows and the rest take the delay of the eighth', () => {
+    for (const row of [2, 3, 4, 5, 6, 7]) {
+      expect(rowMotionCss).toContain(`&:nth-child(${row})`)
+    }
+
+    expect(rowMotionCss).toMatch(
+      /&:nth-child[(]n [+] 8[)] *{[^}]*animation-delay: *calc[(]7 \* var[(]--duration-stagger[)][)]/,
+    )
+  })
+
+  test('a row keeps its animation when its position changes', () => {
+    expect(rowMotionCss).not.toMatch(/animation: *none/)
+    expect(rowMotionCss).toMatch(
+      /&:nth-child[(]2[)] *{[^}]*var[(]--duration-stagger[)]/,
+    )
+  })
+
+  test('a new row fades its tint out for the highlight duration', () => {
+    expect(rowMotionCss).toMatch(
+      /\[data-row-motion='new'\] *{[^}]*animation: *row-highlight var[(]--duration-highlight[)]/,
+    )
+    expect(rowMotionCss).toContain('var(--color-accent-soft)')
+  })
+
+  test('adds no reduced-motion block of its own', () => {
+    expect(rowMotionCss).not.toContain('prefers-reduced-motion')
   })
 })
 

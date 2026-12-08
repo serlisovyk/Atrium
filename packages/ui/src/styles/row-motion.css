@@ -1,0 +1,55 @@
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-2);
+  }
+}
+
+@keyframes row-highlight {
+  from {
+    background-color: var(--color-accent-soft);
+    box-shadow: 0 0 0 var(--space-2) var(--color-accent-soft);
+  }
+
+  to {
+    background-color: transparent;
+    box-shadow: 0 0 0 var(--space-2) transparent;
+  }
+}
+
+[data-row-motion='enter'] {
+  animation: row-enter var(--duration-base) var(--ease-standard) backwards;
+
+  &:nth-child(2) {
+    animation-delay: calc(1 * var(--duration-stagger));
+  }
+
+  &:nth-child(3) {
+    animation-delay: calc(2 * var(--duration-stagger));
+  }
+
+  &:nth-child(4) {
+    animation-delay: calc(3 * var(--duration-stagger));
+  }
+
+  &:nth-child(5) {
+    animation-delay: calc(4 * var(--duration-stagger));
+  }
+
+  &:nth-child(6) {
+    animation-delay: calc(5 * var(--duration-stagger));
+  }
+
+  &:nth-child(7) {
+    animation-delay: calc(6 * var(--duration-stagger));
+  }
+
+  &:nth-child(n + 8) {
+    animation-delay: calc(7 * var(--duration-stagger));
+  }
+}
+
+[data-row-motion='new'] {
+  border-radius: var(--radius-sm);
+  animation: row-highlight var(--duration-highlight) var(--ease-standard);
+}
