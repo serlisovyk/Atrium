@@ -186,6 +186,16 @@ describe('Form', () => {
       apiError(429, 'TOO_MANY_REQUESTS'),
       'Забагато спроб. Спробуйте пізніше',
     ],
+    [
+      'a write into an archived project',
+      apiError(409, 'PROJECT_ARCHIVED'),
+      'Проєкт в архіві: відновіть його, щоб змінити',
+    ],
+    [
+      'a person who is not a guest',
+      apiError(422, 'NOT_A_GUEST'),
+      'Цей учасник більше не гість',
+    ],
     ['a server error', apiError(500, 'INTERNAL'), GENERAL_ERROR_TEXT],
     ['a network failure', new TypeError('Failed to fetch'), GENERAL_ERROR_TEXT],
   ])('announces %s as a form error', async (_name, error, text) => {

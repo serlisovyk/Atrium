@@ -395,6 +395,8 @@ export const en = {
     form: {
       INVALID_CREDENTIALS: 'Wrong email or password',
       TOO_MANY_REQUESTS: 'Too many attempts. Try again later',
+      PROJECT_ARCHIVED: 'The project is archived: restore it to change it',
+      NOT_A_GUEST: 'This member is no longer a guest',
       GENERAL: 'Something went wrong. Try again',
     },
   },

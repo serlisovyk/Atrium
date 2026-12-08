@@ -10,6 +10,14 @@ describe('toFormErrorKind', () => {
     expect(toFormErrorKind('TOO_MANY_REQUESTS')).toBe('TOO_MANY_REQUESTS')
   })
 
+  test('gives a write into an archived project its own kind', () => {
+    expect(toFormErrorKind('PROJECT_ARCHIVED')).toBe('PROJECT_ARCHIVED')
+  })
+
+  test('gives a person who is not a guest their own kind', () => {
+    expect(toFormErrorKind('NOT_A_GUEST')).toBe('NOT_A_GUEST')
+  })
+
   test('calls every other code and a missing code a general error', () => {
     expect(toFormErrorKind('INTERNAL')).toBe('GENERAL')
     expect(toFormErrorKind('SERVICE_UNAVAILABLE')).toBe('GENERAL')
