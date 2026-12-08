@@ -1,0 +1,133 @@
+import type { INestApplication } from '@nestjs/common'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
+import type { PrismaService } from '@common/prisma'
+import { TaskHistoryService } from '@modules/task-history'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from '../support/integration'
+import { WORKSPACES_PATH } from '../support/requests'
+
+const EMAIL_DOMAIN = '@task-history-integration.test'
+
+const WEBSITE = { name: 'Website', key: 'WEB' }
+
+let app: INestApplication
+let prisma: PrismaService
+let server: App
+
+const { createTeam, deleteTestData } = createIntegrationHelpers(
+  () => server,
+  () => prisma,
+  EMAIL_DOMAIN,
+)
+
+function projectsPath(team: Pick<Team, 'slug'>) {
+  return `${WORKSPACES_PATH}/${team.slug}/projects`
+}
+
+function tasksPath(team: Pick<Team, 'slug'>) {
+  return `${projectsPath(team)}/WEB/tasks`
+}
+
+async function createProject({ token }: Session, team: Pick<Team, 'slug'>) {
+  const response = await request(server)
+    .post(projectsPath(team))
+    .set('Authorization', `Bearer ${token}`)
+    .send(WEBSITE)
+
+  return projectResponseSchema.parse(response.body).project
+}
+
+function createTask({ token }: Session, team: Pick<Team, 'slug'>, title: string) {
+  return request(server)
+    .post(tasksPath(team))
+    .set('Authorization', `Bearer ${token}`)
+    .send({ title })
+}
+
+function eventsOf(taskId: string) {
+  return prisma.taskEvent.findMany({
+    where: { taskId },
+    select: { type: true, actorId: true, before: true, after: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  })
+}
+
+beforeAll(async () => {
+  ;({ app, prisma, server } = await createIntegrationApp())
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+afterAll(async () => {
+  await deleteTestData()
+  await app.close()
+})
+
+describe('the task history on PostgreSQL', () => {
+  test('a created task has one created event, with the JSON columns empty', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const response = await createTask(team.owner, team, 'Plan')
+
+    const { task } = taskResponseSchema.parse(response.body)
+
+    const events = await eventsOf(task.id)
+
+    expect(events).toEqual([
+      { type: 'created', actorId: team.owner.id, before: null, after: null },
+    ])
+  })
+
+  test('a task whose event cannot be written is not created, nor is its number spent', async () => {
+    const team = await createTeam()
+
+    const project = await createProject(team.owner, team)
+
+    vi.spyOn(app.get(TaskHistoryService), 'record').mockRejectedValueOnce(
+      new Error('the history is down'),
+    )
+
+    const failed = await createTask(team.owner, team, 'Lost')
+
+    const retried = await createTask(team.owner, team, 'Kept')
+
+    const tasks = await prisma.task.count({ where: { projectId: project.id } })
+
+    const { taskCounter } = await prisma.project.findUniqueOrThrow({
+      where: { id: project.id },
+      select: { taskCounter: true },
+    })
+
+    expect(failed.status).toBe(500)
+    expect(taskResponseSchema.parse(retried.body).task.key).toBe('WEB-1')
+    expect(tasks).toBe(1)
+    expect(taskCounter).toBe(1)
+  })
+
+  test('deleting a task deletes its events', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const response = await createTask(team.owner, team, 'Plan')
+
+    const { task } = taskResponseSchema.parse(response.body)
+
+    await request(server)
+      .delete(`${tasksPath(team)}/1`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    expect(await eventsOf(task.id)).toEqual([])
+  })
+})

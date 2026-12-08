@@ -12,6 +12,7 @@ import {
   OPEN_STATUS_CATEGORIES,
   rankBetween,
   STATUS_CATEGORY,
+  TASK_EVENT_TYPE,
   WORKSPACE_ROLE,
   type CreateTaskRequest,
   type Task,
@@ -21,6 +22,7 @@ import {
 } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
+import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { STATUS_ORDER } from '@shared/constants'
 import { toClosedAt } from '@shared/utils'
@@ -45,6 +47,7 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectsService: ProjectsService,
+    private readonly taskHistoryService: TaskHistoryService,
   ) {}
 
   async list(
@@ -120,7 +123,7 @@ export class TasksService {
 
       const statusId = await this.findNewTaskStatusId(transaction, projectId)
 
-      return transaction.task.create({
+      const created = await transaction.task.create({
         data: {
           ...fields,
           projectId,
@@ -134,6 +137,21 @@ export class TasksService {
         },
         select: TASK_SELECT,
       })
+
+      await this.taskHistoryService.record(
+        [
+          {
+            taskId: created.id,
+            actorId: userId,
+            type: TASK_EVENT_TYPE.CREATED,
+            before: null,
+            after: null,
+          },
+        ],
+        transaction,
+      )
+
+      return created
     })
 
     return { task: await this.presentTask(key, row) }

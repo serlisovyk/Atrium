@@ -13,6 +13,7 @@ import type {
   StoredResetLink,
   StoredStatus,
   StoredTask,
+  StoredTaskEvent,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -27,6 +28,7 @@ export type {
   StoredResetLink,
   StoredStatus,
   StoredTask,
+  StoredTaskEvent,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -43,6 +45,7 @@ export const db = {
   projectGuests: [] as StoredProjectGuest[],
   statuses: [] as StoredStatus[],
   tasks: [] as StoredTask[],
+  taskEvents: [] as StoredTaskEvent[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
@@ -63,10 +66,17 @@ function withMembership(guest: Row): Row {
   }
 }
 
+function removeTasks(isRemoved: (task: StoredTask) => boolean) {
+  const removedIds = db.tasks.filter(isRemoved).map(({ id }) => id)
+
+  removeWhere(db.taskEvents, ({ taskId }) => removedIds.includes(taskId))
+  removeWhere(db.tasks, isRemoved)
+}
+
 function removeProjects(isRemoved: (project: StoredProject) => boolean) {
   const removedIds = db.projects.filter(isRemoved).map(({ id }) => id)
 
-  removeWhere(db.tasks, ({ projectId }) => removedIds.includes(projectId))
+  removeTasks(({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.statuses, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.projects, isRemoved)
 }
@@ -164,7 +174,7 @@ const models = {
     }),
     onDelete: (row) => {
       removeWhere(db.projectGuests, ({ projectId }) => projectId === row.id)
-      removeWhere(db.tasks, ({ projectId }) => projectId === row.id)
+      removeTasks(({ projectId }) => projectId === row.id)
       removeWhere(db.statuses, ({ projectId }) => projectId === row.id)
     },
   }),
@@ -200,8 +210,19 @@ const models = {
       project: db.projects.find(({ id }) => id === row.projectId),
     }),
     onDelete: (row) => {
-      removeWhere(db.tasks, ({ parentId }) => parentId === row.id)
+      removeWhere(db.taskEvents, ({ taskId }) => taskId === row.id)
+      removeTasks(({ parentId }) => parentId === row.id)
     },
+  }),
+  taskEvent: createModel({
+    rows: db.taskEvents,
+    unique: [],
+    defaults: () => ({
+      id: randomUUID(),
+      before: null,
+      after: null,
+      createdAt: new Date(),
+    }),
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

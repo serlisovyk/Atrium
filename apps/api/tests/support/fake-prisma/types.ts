@@ -2,6 +2,7 @@ import type {
   AuditEventType,
   StatusCategory,
   StatusColor,
+  TaskEventChange,
   TaskPriority,
   WorkspaceRole,
 } from '@atrium/shared'
@@ -116,6 +117,13 @@ export interface StoredTask {
   closedAt: Date | null
   createdAt: Date
   updatedAt: Date
+}
+
+export type StoredTaskEvent = TaskEventChange & {
+  id: string
+  taskId: string
+  actorId: string
+  createdAt: Date
 }
 
 export interface StoredResetLink {

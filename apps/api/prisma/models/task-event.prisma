@@ -1,0 +1,29 @@
+model TaskEvent {
+  id      String          @id @default(uuid(7)) @db.Uuid
+  taskId  String          @map("task_id") @db.Uuid
+  actorId String          @map("actor_id") @db.Uuid
+  type    TASK_EVENT_TYPE
+  before  Json?
+  after   Json?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt, id])
+  @@map("task_events")
+}
+
+enum TASK_EVENT_TYPE {
+  created
+  status_changed
+  assignee_changed
+  priority_changed
+  due_date_changed
+  estimate_changed
+  parent_changed
+  title_changed
+  description_changed
+
+  @@map("task_event_type")
+}
