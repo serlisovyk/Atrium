@@ -64,7 +64,7 @@ describe('ProjectSettingsPage', () => {
   })
 
   test.each(['owner', 'admin'] as const)(
-    'shows %s one heading, the sections and the current values',
+    'shows %s one heading, the three sections and the current values',
     async (role) => {
       await renderSettings(role)
 
@@ -79,7 +79,7 @@ describe('ProjectSettingsPage', () => {
         screen
           .getAllByRole('heading', { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual(['Загальне', 'Архів і видалення'])
+      ).toEqual(['Загальне', 'Гості', 'Архів і видалення'])
       expect(screen.getByLabelText(NAME_LABEL)).toHaveValue('Website')
       expect(screen.getByLabelText(DESCRIPTION_LABEL)).toHaveValue(
         'The public site and its blog',

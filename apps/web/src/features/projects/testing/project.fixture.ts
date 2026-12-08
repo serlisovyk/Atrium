@@ -1,4 +1,5 @@
-import type { Project } from '@atrium/shared'
+import type { Project, ProjectGuest } from '@atrium/shared'
+import { GUEST_MEMBER } from '@features/members/testing'
 
 export const PROJECT: Project = {
   id: '3f9c1b7e-2d4a-4e8f-9a6b-1c5d7e9f0a11',
@@ -28,4 +29,11 @@ export const ARCHIVED_PROJECT: Project = {
   archivedAt: '2026-12-08T12:00:00.000Z',
   createdAt: '2026-12-07T09:00:00.000Z',
   updatedAt: '2026-12-08T12:00:00.000Z',
+}
+
+export const PROJECT_GUEST: ProjectGuest = {
+  userId: GUEST_MEMBER.userId,
+  name: GUEST_MEMBER.name,
+  email: GUEST_MEMBER.email,
+  addedAt: '2026-12-08T13:00:00.000Z',
 }

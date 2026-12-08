@@ -1,6 +1,7 @@
 import {
   ProjectArchiveSection,
   ProjectDetailsSection,
+  ProjectGuestsSection,
   ProjectSettingsHeader,
 } from '@features/projects'
 import { WorkspaceManagerGuard } from '@features/workspaces'
@@ -12,6 +13,7 @@ export function ProjectSettingsPage() {
       <div className={styles.page} data-content-width="narrow">
         <ProjectSettingsHeader />
         <ProjectDetailsSection />
+        <ProjectGuestsSection />
         <ProjectArchiveSection />
       </div>
     </WorkspaceManagerGuard>

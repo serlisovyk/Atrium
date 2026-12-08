@@ -5,6 +5,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import type {
+  AddProjectGuestRequest,
   CreateProjectRequest,
   DeleteProjectRequest,
   UpdateProjectRequest,
@@ -44,6 +45,37 @@ export function useCreateProjectMutation(slug: string) {
   })
 
   return { createProject, isPending }
+}
+
+export function useProjectGuestsQuery(slug: string, key: string) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.projectGuests(slug, key),
+    queryFn: () => projectsService.listGuests(slug, key),
+  })
+
+  return { guests: data?.guests, isPending, isError, refetch }
+}
+
+export function useAddProjectGuestMutation(slug: string, key: string) {
+  const { mutateAsync: addGuest, isPending } = useMutation({
+    mutationFn: (request: AddProjectGuestRequest) => {
+      return projectsService.addGuest(slug, key, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectGuests(slug, key)] },
+  })
+
+  return { addGuest, isPending }
+}
+
+export function useRemoveProjectGuestMutation(slug: string, key: string) {
+  const { mutateAsync: removeGuest, isPending } = useMutation({
+    mutationFn: (userId: string) => {
+      return projectsService.removeGuest(slug, key, userId)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectGuests(slug, key)] },
+  })
+
+  return { removeGuest, isPending }
 }
 
 export function useUpdateProjectMutation(slug: string, key: string) {

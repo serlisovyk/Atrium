@@ -1,2 +1,3 @@
-export { Form } from './components'
-export type { FormFieldConfig, FormFieldOption } from './types'
+export { Form, FormError } from './components'
+export type { FormErrorKind, FormFieldConfig, FormFieldOption } from './types'
+export { toFormErrorKind } from './utils'

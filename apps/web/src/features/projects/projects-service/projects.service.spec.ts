@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { PROJECT, SECOND_PROJECT } from '../testing'
+import { PROJECT, PROJECT_GUEST, SECOND_PROJECT } from '../testing'
 import { projectsService } from './projects.service'
 
 const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
@@ -110,6 +110,47 @@ describe('projectsService', () => {
     expect(request?.method).toBe('DELETE')
     expect(new URL(request?.url ?? '').pathname).toBe(`${PROJECTS_PATH}/WEB`)
     await expect(request?.json()).resolves.toEqual({ key: 'WEB' })
+  })
+
+  test('listGuests gets the guests of the project', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ guests: [PROJECT_GUEST] }),
+    )
+
+    await expect(projectsService.listGuests('ada-lab', 'WEB')).resolves.toEqual({
+      guests: [PROJECT_GUEST],
+    })
+    expect(countRequests(fetchMock, `${PROJECTS_PATH}/WEB/guests`)).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
+  })
+
+  test('addGuest posts the user id and returns the guest', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ guest: PROJECT_GUEST }, { status: 201 }),
+    )
+
+    await expect(
+      projectsService.addGuest('ada-lab', 'WEB', { userId: PROJECT_GUEST.userId }),
+    ).resolves.toEqual({ guest: PROJECT_GUEST })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('POST')
+    expect(new URL(request?.url ?? '').pathname).toBe(`${PROJECTS_PATH}/WEB/guests`)
+    await expect(request?.json()).resolves.toEqual({ userId: PROJECT_GUEST.userId })
+  })
+
+  test('removeGuest deletes the guest by the user id', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await projectsService.removeGuest('ada-lab', 'WEB', PROJECT_GUEST.userId)
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('DELETE')
+    expect(new URL(request?.url ?? '').pathname).toBe(
+      `${PROJECTS_PATH}/WEB/guests/${PROJECT_GUEST.userId}`,
+    )
   })
 
   test('rejects an answer that fails its schema', async () => {

@@ -1,10 +1,13 @@
 import {
+  addProjectGuestRequestSchema,
   createProjectRequestSchema,
   deleteProjectRequestSchema,
   projectParamsSchema,
   updateProjectRequestSchema,
+  WORKSPACE_ROLE,
   type Member,
   type Project,
+  type ProjectGuest,
   type Workspace,
 } from '@atrium/shared'
 import { errorResponse } from '@shared/testing/error-response'
@@ -14,12 +17,13 @@ import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
 import { PROJECT, SECOND_PROJECT } from './project.fixture'
 
 const PROJECTS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+)(?:\/(archive|restore))?)?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+)(?:\/(archive|restore|guests)(?:\/([^/]+))?)?)?$/
 
 const MEMBERS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/members$/
 
 interface StubProjectsApiOptions {
   members?: readonly Member[]
+  guests?: Readonly<Record<string, readonly ProjectGuest[]>>
 }
 
 export function stubProjectsApi(
@@ -27,11 +31,18 @@ export function stubProjectsApi(
   initialProjects: readonly Project[] = [PROJECT, SECOND_PROJECT],
   options: StubProjectsApiOptions = {},
 ) {
-  const { members = MEMBERS } = options
+  const { members = MEMBERS, guests: initialGuests = {} } = options
 
   let projects = [...initialProjects]
 
+  const guestsByKey = new Map(Object.entries(initialGuests))
+
   let isListFailing = false
+
+  let areGuestsFailing = false
+  let guestsGate: Promise<undefined> | undefined
+
+  const guestsOf = (key: string) => guestsByKey.get(key) ?? []
 
   const replaceProject = (project: Project) => {
     projects = projects.map((candidate) =>
@@ -54,7 +65,7 @@ export function stubProjectsApi(
       )
     }
 
-    const [, encodedKey, action] = match
+    const [, encodedKey, action, encodedUserId] = match
 
     if (request.method === 'POST' && encodedKey === undefined) {
       const body = createProjectRequestSchema.parse(await request.clone().json())
@@ -90,6 +101,57 @@ export function stubProjectsApi(
     const project = projects.find((candidate) => candidate.key === key)
 
     if (!project) return errorResponse(404, 'NOT_FOUND')
+
+    if (action === 'guests') {
+      await guestsGate
+
+      if (areGuestsFailing) return errorResponse(500, 'INTERNAL')
+
+      if (request.method === 'GET') {
+        return Response.json({ guests: guestsOf(key) })
+      }
+
+      if (request.method === 'DELETE') {
+        const userId = decodeURIComponent(encodedUserId ?? '')
+
+        if (!guestsOf(key).some((guest) => guest.userId === userId)) {
+          return errorResponse(404, 'NOT_FOUND')
+        }
+
+        guestsByKey.set(
+          key,
+          guestsOf(key).filter((guest) => guest.userId !== userId),
+        )
+
+        return new Response(null, { status: 204 })
+      }
+
+      const { userId } = addProjectGuestRequestSchema.parse(
+        await request.clone().json(),
+      )
+      const member = members.find((candidate) => candidate.userId === userId)
+
+      if (!member) return errorResponse(404, 'NOT_FOUND')
+
+      const isGuest = member.role === WORKSPACE_ROLE.GUEST
+
+      if (!isGuest) return errorResponse(422, 'NOT_A_GUEST')
+
+      if (guestsOf(key).some((guest) => guest.userId === userId)) {
+        return errorResponse(409, 'CONFLICT')
+      }
+
+      const guest: ProjectGuest = {
+        userId,
+        name: member.name,
+        email: member.email,
+        addedAt: new Date().toISOString(),
+      }
+
+      guestsByKey.set(key, [...guestsOf(key), guest])
+
+      return Response.json({ guest }, { status: 201 })
+    }
 
     if (request.method === 'GET') return Response.json({ project })
 
@@ -130,5 +192,19 @@ export function stubProjectsApi(
     isListFailing = isFailing
   }
 
-  return { fetchMock, failList }
+  const failGuests = (isFailing: boolean) => {
+    areGuestsFailing = isFailing
+  }
+
+  const holdGuests = () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>()
+
+    guestsGate = promise
+
+    return () => {
+      resolve(undefined)
+    }
+  }
+
+  return { fetchMock, failList, failGuests, holdGuests }
 }

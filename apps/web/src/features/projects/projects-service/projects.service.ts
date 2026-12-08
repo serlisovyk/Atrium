@@ -1,6 +1,9 @@
 import {
+  projectGuestResponseSchema,
+  projectGuestsResponseSchema,
   projectResponseSchema,
   projectsResponseSchema,
+  type AddProjectGuestRequest,
   type CreateProjectRequest,
   type DeleteProjectRequest,
   type UpdateProjectRequest,
@@ -37,6 +40,25 @@ class ProjectsService extends BaseService {
     return this.delete(API_ROUTES.project(slug, key), emptyResponseSchema, {
       data: request,
     })
+  }
+
+  listGuests(slug: string, key: string) {
+    return this.get(API_ROUTES.projectGuests(slug, key), projectGuestsResponseSchema)
+  }
+
+  addGuest(slug: string, key: string, request: AddProjectGuestRequest) {
+    return this.post(
+      API_ROUTES.projectGuests(slug, key),
+      projectGuestResponseSchema,
+      request,
+    )
+  }
+
+  removeGuest(slug: string, key: string, userId: string) {
+    return this.delete(
+      API_ROUTES.projectGuest(slug, key, userId),
+      emptyResponseSchema,
+    )
   }
 }
 
