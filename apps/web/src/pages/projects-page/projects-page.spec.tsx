@@ -220,5 +220,107 @@ describe('ProjectsPage', () => {
         'Щось пішло не так. Спробуйте ще раз',
       )
     })
+
+    describe('copying the statuses', () => {
+      const COPY_LABEL = 'Скопіювати статуси з проєкту'
+
+      test('offers the default set and every project, an archived one too', async () => {
+        const { dialog } = await openDialog()
+
+        const select = await dialog.findByLabelText(COPY_LABEL)
+
+        expect(select).toHaveValue('')
+        expect(
+          within(select)
+            .getAllByRole('option')
+            .map(({ textContent }) => textContent),
+        ).toEqual([
+          'Стандартний набір',
+          'Website (WEB)',
+          'Mobile app (MOB)',
+          'Old site (OLD) · в архіві',
+        ])
+      })
+
+      test('sends the key of the chosen project, an archived one included', async () => {
+        const { fetchMock, dialog } = await openDialog()
+
+        fillField('Назва', 'Сайт')
+        fireEvent.change(await dialog.findByLabelText(COPY_LABEL), {
+          target: { value: 'OLD' },
+        })
+        fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+        await waitFor(() =>
+          expect(
+            fetchMock.mock.calls.some(([{ method }]) => method === 'POST'),
+          ).toBe(true),
+        )
+
+        const request = fetchMock.mock.calls
+          .map(([call]) => call)
+          .find(({ method }) => method === 'POST')
+
+        await expect(request?.json()).resolves.toEqual({
+          name: 'Сайт',
+          key: 'SAI',
+          description: '',
+          copyStatusesFrom: 'OLD',
+        })
+      })
+
+      test('sends no copyStatusesFrom while the default set is chosen', async () => {
+        const { fetchMock, dialog } = await openDialog()
+
+        await dialog.findByLabelText(COPY_LABEL)
+
+        fillField('Назва', 'Сайт')
+        fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+        await waitFor(() =>
+          expect(
+            fetchMock.mock.calls.some(([{ method }]) => method === 'POST'),
+          ).toBe(true),
+        )
+
+        const request = fetchMock.mock.calls
+          .map(([call]) => call)
+          .find(({ method }) => method === 'POST')
+
+        await expect(request?.json()).resolves.not.toHaveProperty('copyStatusesFrom')
+      })
+
+      test('has no select while the workspace has no project', async () => {
+        await renderProjects('owner', [])
+
+        fireEvent.click(getMain().getByRole('button', CREATE_BUTTON))
+
+        const dialog = within(
+          await screen.findByRole('dialog', { name: 'Створити проєкт' }),
+        )
+
+        expect(dialog.getByLabelText('Назва')).toBeVisible()
+        expect(dialog.queryByLabelText(COPY_LABEL)).toBeNull()
+      })
+
+      test('shows a project that is gone at the select', async () => {
+        const { fetchMock, dialog } = await openDialog()
+
+        fillField('Назва', 'Сайт')
+        fireEvent.change(await dialog.findByLabelText(COPY_LABEL), {
+          target: { value: 'WEB' },
+        })
+        fetchMock.mockImplementationOnce(() =>
+          Promise.resolve(
+            errorResponse(400, 'VALIDATION_FAILED', {
+              copyStatusesFrom: 'INVALID',
+            }),
+          ),
+        )
+        fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+        await waitFor(() => expect(dialog.getByLabelText(COPY_LABEL)).toBeInvalid())
+      })
+    })
   })
 })

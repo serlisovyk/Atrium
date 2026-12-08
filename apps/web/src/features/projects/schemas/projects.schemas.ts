@@ -7,6 +7,7 @@ export const createProjectFormSchema = z.object({
   name,
   key,
   description: description.unwrap(),
+  copyStatusesFrom: z.string(),
 })
 
 export const updateProjectFormSchema = createProjectFormSchema.pick({

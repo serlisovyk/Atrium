@@ -369,6 +369,11 @@ export const uk = {
       key: 'Ключ',
       description: 'Опис',
       confirmKey: 'Ключ проєкту',
+      copyStatusesFrom: 'Скопіювати статуси з проєкту',
+    },
+    options: {
+      defaultStatuses: 'Стандартний набір',
+      archived: 'в архіві',
     },
     archivedBanner: 'Архів, тільки читання',
     settings: {

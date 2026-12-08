@@ -373,6 +373,11 @@ export const en = {
       key: 'Key',
       description: 'Description',
       confirmKey: 'Project key',
+      copyStatusesFrom: 'Copy the statuses from a project',
+    },
+    options: {
+      defaultStatuses: 'Default set',
+      archived: 'archived',
     },
     archivedBanner: 'Archived, read-only',
     settings: {

@@ -40,10 +40,13 @@ export const CREATE_PROJECT_FIELDS: readonly FormFieldConfig<CreateProjectFormVa
     },
   ]
 
+export const DEFAULT_STATUSES_VALUE = ''
+
 export const CREATE_PROJECT_DEFAULT_VALUES: CreateProjectFormValues = {
   name: '',
   key: '',
   description: '',
+  copyStatusesFrom: DEFAULT_STATUSES_VALUE,
 }
 
 export const UPDATE_PROJECT_FIELDS: readonly FormFieldConfig<UpdateProjectFormValues>[] =

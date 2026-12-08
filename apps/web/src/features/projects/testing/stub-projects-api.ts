@@ -74,6 +74,17 @@ export function stubProjectsApi(
         return errorResponse(409, 'CONFLICT', { key: 'KEY_TAKEN' })
       }
 
+      const { copyStatusesFrom } = body
+
+      if (
+        copyStatusesFrom !== undefined &&
+        !projects.some(({ key }) => key === copyStatusesFrom)
+      ) {
+        return errorResponse(400, 'VALIDATION_FAILED', {
+          copyStatusesFrom: 'INVALID',
+        })
+      }
+
       const project: Project = {
         ...PROJECT,
         ...body,

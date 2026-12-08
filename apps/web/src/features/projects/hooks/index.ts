@@ -1,4 +1,5 @@
 export { useCreateProject } from './use-create-project'
+export { useCreateProjectFields } from './use-create-project-fields'
 export { useDeleteProject } from './use-delete-project'
 export { useOpenProject } from './use-open-project'
 export { useProject } from './use-project'
