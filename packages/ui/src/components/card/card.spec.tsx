@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { Card } from './card'
@@ -45,5 +47,14 @@ describe('Card', () => {
     )
 
     expect(screen.getByRole('region').children).toHaveLength(2)
+  })
+
+  test('is separated from its column by a subtle border in both schemes', () => {
+    const css = readFileSync(join(import.meta.dirname, 'card.module.css'), 'utf8')
+    const rule = /^[.]card *{([^}]*)}/m.exec(css)?.[1]
+
+    expect(rule).toMatch(
+      /border: *var[(]--border-width[)] solid var[(]--color-border-subtle[)];/,
+    )
   })
 })
