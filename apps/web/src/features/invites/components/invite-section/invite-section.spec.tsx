@@ -132,6 +132,42 @@ describe('InviteSection', () => {
     expect(section.queryByRole('status', { name: 'Завантаження' })).toBeNull()
   })
 
+  test('lets the invites slide in when the screen opens', async () => {
+    await renderMembersPage('owner')
+
+    const section = await findSection()
+    const rows = await section.findAllByRole('listitem')
+
+    expect(rows).toHaveLength(INVITES.length)
+
+    for (const row of rows) expect(row).toHaveAttribute('data-row-motion', 'enter')
+  })
+
+  test('marks an invite created after the screen opened as new', async () => {
+    await renderMembersPage('owner')
+
+    const section = await findSection()
+
+    await section.findAllByRole('listitem')
+    fireEvent.click(screen.getByRole('button', { name: 'Запросити' }))
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Створити',
+      }),
+    )
+
+    await waitFor(() => {
+      expect(section.getAllByRole('listitem')).toHaveLength(INVITES.length + 1)
+    })
+
+    const rows = section.getAllByRole('listitem')
+    const newRows = rows.filter((row) => row.dataset.rowMotion === 'new')
+    const enterRows = rows.filter((row) => row.dataset.rowMotion === 'enter')
+
+    expect(newRows).toHaveLength(1)
+    expect(enterRows).toHaveLength(INVITES.length)
+  })
+
   test('shows an alert with a retry when the invites fail to load', async () => {
     const { setIsInvitesFailing } = await renderMembersPage('owner', {
       isInvitesFailing: true,

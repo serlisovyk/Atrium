@@ -88,6 +88,16 @@ describe('MembersPage', () => {
     expect(screen.queryByRole('status', { name: 'Завантаження' })).toBeNull()
   })
 
+  test('lets the members slide in when the screen opens', async () => {
+    await renderMembersPage('guest')
+
+    const rows = screen.getAllByRole('listitem')
+
+    expect(rows).toHaveLength(5)
+
+    for (const row of rows) expect(row).toHaveAttribute('data-row-motion', 'enter')
+  })
+
   test('gives the owner a role menu and a remove button on every other row', async () => {
     await renderMembersPage('owner')
 

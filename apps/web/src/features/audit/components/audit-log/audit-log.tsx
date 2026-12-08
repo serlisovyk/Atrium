@@ -21,7 +21,9 @@ export function AuditLog(props: AuditLogProps) {
         </SkeletonList>
       )}
       {events?.length === 0 && <EmptyState title={t('audit.empty')} />}
-      {events && events.length > 0 && <AuditList events={events} />}
+      {events && events.length > 0 && (
+        <AuditList events={events} hasMotion scope={String(page)} />
+      )}
       {isError && !events && (
         <LoadError
           message={t('audit.loadError')}

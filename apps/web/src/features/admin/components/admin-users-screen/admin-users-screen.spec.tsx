@@ -72,6 +72,25 @@ describe('AdminUsersScreen', () => {
     expect(screen.getByText('linus@example.com')).toBeVisible()
   })
 
+  test('lets the accounts slide in when the screen opens', async () => {
+    await renderScreen()
+
+    for (const row of screen.getAllByRole('listitem')) {
+      expect(row).toHaveAttribute('data-row-motion', 'enter')
+    }
+  })
+
+  test('shows the accounts of a new search without motion', async () => {
+    await renderScreen()
+
+    fillField(SEARCH_LABEL, 'linus')
+    fireEvent.click(screen.getByRole('button', { name: 'Знайти' }))
+
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1))
+
+    expect(screen.getByRole('listitem')).not.toHaveAttribute('data-row-motion')
+  })
+
   test('shows five placeholder rows while the accounts load', async () => {
     const { fetchMock } = stubAdminApi()
     const release = holdRequests(fetchMock, '/api/v1/admin/users')

@@ -32,7 +32,7 @@ export function AdminUsersScreen() {
       )}
       {users?.length === 0 && <p>{t('admin.users.empty')}</p>}
       {users && users.length > 0 && (
-        <AdminUsersList users={users} searchTerm={searchTerm} />
+        <AdminUsersList users={users} searchTerm={searchTerm} page={page} />
       )}
       {isError && !users && (
         <LoadError

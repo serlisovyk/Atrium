@@ -8,7 +8,9 @@ import { ResetLinkDialog } from '../reset-link-dialog'
 import type { AdminUserItemProps } from '../../types'
 import styles from './admin-user-item.module.css'
 
-export function AdminUserItem({ user, isOwn, searchTerm }: AdminUserItemProps) {
+export function AdminUserItem(props: AdminUserItemProps) {
+  const { user, isOwn, searchTerm, motion } = props
+
   const { t, i18n } = useTranslation()
 
   const [isBanOpen, setIsBanOpen] = useState(false)
@@ -32,7 +34,7 @@ export function AdminUserItem({ user, isOwn, searchTerm }: AdminUserItemProps) {
   const isFailed = isUnbanFailed || isLinkFailed
 
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-row-motion={motion}>
       <Avatar id={id} name={name} />
       <div className={styles.details}>
         <p className={styles.name}>

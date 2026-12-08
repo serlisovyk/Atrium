@@ -6,7 +6,7 @@ import { AuditEventIcon } from '../audit-event-icon'
 import type { AuditItemProps } from '../../types'
 import styles from './audit-item.module.css'
 
-export function AuditItem({ event }: AuditItemProps) {
+export function AuditItem({ event, motion }: AuditItemProps) {
   const { i18n } = useTranslation()
 
   const { getAccountName, getEventText } = useAuditEventText()
@@ -16,7 +16,7 @@ export function AuditItem({ event }: AuditItemProps) {
   const actorName = getAccountName(actor)
 
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-row-motion={motion}>
       <AuditEventIcon type={type} />
       <Avatar id={actor?.id ?? id} name={actorName} />
       <div className={styles.details}>

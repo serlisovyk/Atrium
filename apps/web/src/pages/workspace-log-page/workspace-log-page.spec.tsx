@@ -83,6 +83,32 @@ describe('WorkspaceLogPage', () => {
     expect(screen.queryByRole('status', { name: 'Завантаження' })).toBeNull()
   })
 
+  test('lets the events slide in when the screen opens', async () => {
+    await renderLogPage()
+
+    await screen.findByText(ROLE_CHANGE)
+
+    for (const row of getRows()) {
+      expect(row).toHaveAttribute('data-row-motion', 'enter')
+    }
+  })
+
+  test('shows the events of another page without motion', async () => {
+    await renderLogPage('owner', { workspaceEvents: buildEvents(45) })
+
+    await screen.findByText('Сторінка 1 з 3')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Далі' }))
+
+    await screen.findByText('Сторінка 2 з 3')
+
+    await waitFor(() => {
+      for (const row of getRows()) expect(row).not.toHaveAttribute('data-row-motion')
+    })
+
+    expect(getRows()).toHaveLength(20)
+  })
+
   test('names the actor of an event and dates it', async () => {
     await renderLogPage()
 

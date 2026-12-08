@@ -3,13 +3,15 @@ import { Avatar, Badge } from '@atrium/ui'
 import type { MemberItemProps } from '../../types'
 import styles from './member-item.module.css'
 
-export function MemberItem({ member, children }: MemberItemProps) {
+export function MemberItem(props: MemberItemProps) {
+  const { member, motion, children } = props
+
   const { t } = useTranslation()
 
   const { userId, name, email, role } = member
 
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-row-motion={motion}>
       <Avatar id={userId} name={name} />
       <div className={styles.identity}>
         <p className={styles.name}>{name}</p>

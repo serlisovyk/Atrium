@@ -6,7 +6,9 @@ import { formatDate } from '@shared/utils/format-date'
 import type { InviteItemProps } from '../../types'
 import styles from './invite-item.module.css'
 
-export function InviteItem({ invite, onRevoke }: InviteItemProps) {
+export function InviteItem(props: InviteItemProps) {
+  const { invite, motion, onRevoke } = props
+
   const { t, i18n } = useTranslation()
 
   const [isRevokeOpen, setIsRevokeOpen] = useState(false)
@@ -17,7 +19,7 @@ export function InviteItem({ invite, onRevoke }: InviteItemProps) {
   const date = formatDate(expiresAt, i18n.language)
 
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-row-motion={motion}>
       <Badge>{roleLabel}</Badge>
       <div className={styles.details}>
         <p>{t('invites.item.expires', { date })}</p>

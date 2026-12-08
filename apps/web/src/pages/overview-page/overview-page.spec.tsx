@@ -133,6 +133,18 @@ describe('OverviewPage', () => {
     },
   )
 
+  test('shows the members and the recent events without motion', async () => {
+    stubOverviewApi()
+
+    await renderRoute('/workspaces/ada-lab')
+
+    await findMembersSection()
+    await screen.findByText('Створено простір «Ada Lab» (ada-lab)')
+
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThan(5)
+    expect(document.querySelector('[data-row-motion]')).toBeNull()
+  })
+
   test('shows an alert with a retry when the members fail to load', async () => {
     const { fetchMock, setIsListFailing } = stubOverviewApi()
 

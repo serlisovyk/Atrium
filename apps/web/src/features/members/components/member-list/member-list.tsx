@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
 import { SKELETON_LIST_ROWS, SKELETON_OVERVIEW_ROWS } from '@shared/constants'
+import { useRowMotion } from '@shared/hooks'
 import { useWorkspace } from '@features/workspaces'
 import { useMemberActions, useMembersQuery } from '../../queries'
 import { MemberActions } from '../member-actions'
@@ -18,9 +19,13 @@ export function MemberList({ hasActions = false, limit }: MemberListProps) {
 
   const { isFailed, changeRole, removeMember } = useMemberActions(slug)
 
+  const hasMotion = limit === undefined
+  const memberIds = hasMotion ? members?.map(({ userId }) => userId) : undefined
+
+  const { getRowMotion } = useRowMotion({ ids: memberIds })
+
   const shownMembers = members?.slice(0, limit)
-  const skeletonRows =
-    limit === undefined ? SKELETON_LIST_ROWS : SKELETON_OVERVIEW_ROWS
+  const skeletonRows = hasMotion ? SKELETON_LIST_ROWS : SKELETON_OVERVIEW_ROWS
 
   return (
     <>
@@ -34,7 +39,11 @@ export function MemberList({ hasActions = false, limit }: MemberListProps) {
       {shownMembers && shownMembers.length > 0 && (
         <ul className={styles.list}>
           {shownMembers.map((member) => (
-            <MemberItem key={member.userId} member={member}>
+            <MemberItem
+              key={member.userId}
+              member={member}
+              motion={getRowMotion(member.userId)}
+            >
               {hasActions && (
                 <MemberActions
                   member={member}
