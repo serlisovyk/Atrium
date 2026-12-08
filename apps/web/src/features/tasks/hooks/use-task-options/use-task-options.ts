@@ -3,7 +3,10 @@ import { useMembersQuery } from '@features/members'
 import { useWorkspace } from '@features/workspaces'
 import { useStatusesQuery } from '../../queries'
 
-export function useCreateTaskOptions(projectKey: string) {
+export function useTaskOptions(
+  projectKey: string,
+  currentAssigneeId?: string | null,
+) {
   const { slug } = useWorkspace()
 
   const statusesQuery = useStatusesQuery(slug, projectKey)
@@ -13,7 +16,8 @@ export function useCreateTaskOptions(projectKey: string) {
   const { members, refetch: refetchMembers } = membersQuery
 
   const assignees = (members ?? []).filter(
-    ({ role }) => role !== WORKSPACE_ROLE.GUEST,
+    ({ role, userId }) =>
+      role !== WORKSPACE_ROLE.GUEST || userId === currentAssigneeId,
   )
 
   const isReady = statuses !== undefined && members !== undefined

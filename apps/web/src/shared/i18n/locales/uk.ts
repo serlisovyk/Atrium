@@ -478,6 +478,7 @@ export const uk = {
       title: 'Задача',
       loading: 'Завантаження задачі',
       notFound: 'Задачу не знайдено',
+      submit: 'Зберегти',
     },
     create: {
       title: 'Нова задача',
@@ -488,6 +489,7 @@ export const uk = {
     },
     fields: {
       title: 'Назва',
+      description: 'Опис',
       status: 'Статус',
       assignee: 'Виконавець',
       priority: 'Пріоритет',
@@ -513,6 +515,11 @@ export const uk = {
     pending: 'Зачекайте',
     showPassword: 'Показати',
     hidePassword: 'Сховати',
+    markdown: {
+      mode: 'Режим тексту',
+      edit: 'Редагувати',
+      preview: 'Перегляд',
+    },
   },
   errors: {
     field: {

@@ -23,5 +23,5 @@ export function useTaskDialog() {
     void refetch()
   }
 
-  return { task, isPending, isFailed, retry, close }
+  return { task, projectKey: key, isPending, isFailed, retry, close }
 }

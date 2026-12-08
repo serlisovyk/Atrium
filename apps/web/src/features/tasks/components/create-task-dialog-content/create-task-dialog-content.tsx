@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { LoadError, Spinner } from '@atrium/ui'
 import { Form } from '@shared/forms'
 import { CREATE_TASK_DEFAULT_VALUES } from '../../constants'
-import { useCloseCreateTask, useCreateTask, useCreateTaskOptions } from '../../hooks'
+import { useCloseCreateTask, useCreateTask, useTaskOptions } from '../../hooks'
 import { createTaskFormSchema } from '../../schemas'
 import type { CreateTaskDialogContentProps } from '../../types'
 import { buildCreateTaskFields, getDefaultStatusId } from '../../utils'
@@ -13,7 +13,7 @@ export function CreateTaskDialogContent({
   const { t } = useTranslation()
 
   const { statuses, assignees, isPending, isFailed, refetch } =
-    useCreateTaskOptions(projectKey)
+    useTaskOptions(projectKey)
 
   const { create } = useCreateTask(projectKey)
 

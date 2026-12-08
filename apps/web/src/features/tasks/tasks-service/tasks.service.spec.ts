@@ -27,6 +27,20 @@ describe('tasksService', () => {
     expect(countRequests(fetchMock, `${PROJECT_PATH}/statuses`)).toBe(1)
   })
 
+  test('update patches one task by its number', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ task: FOOTER_TASK }))
+
+    await expect(
+      tasksService.update('ada-lab', 'WEB', 1, { title: 'New' }),
+    ).resolves.toEqual({ task: FOOTER_TASK })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('PATCH')
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1`)).toBe(1)
+    await expect(request?.clone().json()).resolves.toEqual({ title: 'New' })
+  })
+
   test('list encodes the key into one path segment', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({ tasks: [] }))
 

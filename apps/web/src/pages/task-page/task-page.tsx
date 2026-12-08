@@ -1,5 +1,8 @@
+import { useProject } from '@features/projects'
 import { TaskDialog } from '@features/tasks'
 
 export function TaskPage() {
-  return <TaskDialog />
+  const { archivedAt } = useProject()
+
+  return <TaskDialog isArchived={archivedAt !== null} />
 }

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { LoadError, Skeleton, SkeletonList } from '@atrium/ui'
-import { TASK_DIALOG_SKELETON_ROWS } from '../../constants'
+import { LoadError } from '@atrium/ui'
 import type { TaskDialogContentProps } from '../../types'
+import { TaskDetails } from '../task-details'
+import { TaskDialogSkeleton } from '../task-dialog-skeleton'
 
 export function TaskDialogContent(props: TaskDialogContentProps) {
-  const { task, isPending, isFailed, onRetry } = props
+  const { task, projectKey, isArchived, isPending, isFailed, onRetry } = props
 
   const { t } = useTranslation()
 
@@ -18,18 +19,9 @@ export function TaskDialogContent(props: TaskDialogContentProps) {
     )
   }
 
-  if (isPending) {
-    return (
-      <SkeletonList
-        label={t('tasks.dialog.loading')}
-        count={TASK_DIALOG_SKELETON_ROWS}
-      >
-        <Skeleton shape="block" />
-      </SkeletonList>
-    )
-  }
+  if (isPending) return <TaskDialogSkeleton />
 
   if (!task) return <p>{t('tasks.dialog.notFound')}</p>
 
-  return <p>{task.title}</p>
+  return <TaskDetails task={task} projectKey={projectKey} isArchived={isArchived} />
 }

@@ -1,0 +1,27 @@
+import { describe, expect, test } from 'vitest'
+import { CONTACT_TASK, FOOTER_TASK } from '../../testing'
+import { toTaskFormValues } from './to-task-form-values'
+
+const UNITS = { hours: 'г', minutes: 'хв' }
+
+describe('toTaskFormValues', () => {
+  test('turns a task into the strings of the form', () => {
+    expect(toTaskFormValues(FOOTER_TASK, UNITS)).toEqual({
+      title: 'Draw the footer',
+      description: '',
+      statusId: FOOTER_TASK.statusId,
+      assigneeId: FOOTER_TASK.assigneeId,
+      priority: 'high',
+      dueDate: '2026-12-31',
+      estimate: '1г 30хв',
+    })
+  })
+
+  test('turns the missing values into empty strings', () => {
+    expect(toTaskFormValues(CONTACT_TASK, UNITS)).toMatchObject({
+      assigneeId: '',
+      dueDate: '',
+      estimate: '',
+    })
+  })
+})

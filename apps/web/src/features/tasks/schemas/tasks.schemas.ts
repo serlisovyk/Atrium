@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { createTaskRequestSchema } from '@atrium/shared'
 import { parseEstimate } from '../utils'
 
-const { title, priority } = createTaskRequestSchema.shape
+const { title, priority, description } = createTaskRequestSchema.shape
 
 export const createTaskFormSchema = z.object({
   title,
@@ -17,4 +17,8 @@ export const createTaskFormSchema = z.object({
 
     context.addIssue({ code: 'custom', message: parsed.code })
   }),
+})
+
+export const taskFormSchema = createTaskFormSchema.extend({
+  description: description.unwrap(),
 })

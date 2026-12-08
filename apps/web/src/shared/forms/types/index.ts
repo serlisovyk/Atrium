@@ -12,6 +12,8 @@ export type {
   FormFieldType,
 } from './form-field.types'
 export type { FormProps } from './form.types'
+export type { MarkdownFieldProps } from './markdown-field.types'
+export type { MarkdownMode } from './markdown-mode.types'
 export type { ParsedFormError } from './parsed-form-error.types'
 export type { SubmitButtonProps } from './submit-button.types'
 export type { UseFormControllerProps } from './use-form-controller.types'

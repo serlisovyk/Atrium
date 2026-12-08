@@ -1,11 +1,14 @@
 import {
   createTaskRequestSchema,
+  updateTaskRequestSchema,
+  WORKSPACE_ROLE,
   type Member,
   type Project,
   type Status,
   type Task,
   type Workspace,
 } from '@atrium/shared'
+import { AUTH_RESPONSE } from '@features/auth/testing'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { OWNER_MEMBER } from '@features/members/testing'
@@ -14,7 +17,7 @@ import { WORKSPACE } from '@features/workspaces/testing'
 import { STATUSES } from './task.fixture'
 
 const TASKS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses)$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses)(?:\/(\d+))?$/
 
 const NEW_TASK_CATEGORIES: readonly string[] = ['backlog', 'unstarted']
 
@@ -38,9 +41,30 @@ export function stubTasksApi(
   let areTasksFailing = false
   let areStatusesFailing = false
   let isCreateFailing = false
+  let isUpdateFailing = false
+  let isRemoveFailing = false
 
   const tasksOf = (key: string) =>
     tasks.filter((task) => task.key.startsWith(`${key}-`))
+
+  const canUpdate = (task: Task, fields: string[]) => {
+    if (workspace.role !== WORKSPACE_ROLE.GUEST) return true
+
+    const isStatusOnly = fields.every((field) => field === 'statusId')
+
+    return isStatusOnly && task.assigneeId === AUTH_RESPONSE.user.id
+  }
+
+  const canRemove = (task: Task) => {
+    if (workspace.role === WORKSPACE_ROLE.OWNER) return true
+
+    if (workspace.role === WORKSPACE_ROLE.ADMIN) return true
+
+    return (
+      workspace.role === WORKSPACE_ROLE.MEMBER &&
+      task.creatorId === AUTH_RESPONSE.user.id
+    )
+  }
 
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
@@ -49,7 +73,7 @@ export function stubTasksApi(
 
     if (!match) return projectsApi.fetchMock(request)
 
-    const [, key = '', resource] = match
+    const [, key = '', resource, number] = match
 
     const project = projects.find((candidate) => candidate.key === key)
 
@@ -59,6 +83,50 @@ export function stubTasksApi(
       if (areStatusesFailing) return errorResponse(500, 'INTERNAL')
 
       return Response.json({ statuses })
+    }
+
+    if (number !== undefined) {
+      const task = tasksOf(key).find((item) => item.number === Number(number))
+
+      if (!task) return errorResponse(404, 'NOT_FOUND')
+
+      if (request.method === 'GET') return Response.json({ task })
+
+      if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
+
+      if (request.method === 'PATCH') {
+        if (isUpdateFailing) return errorResponse(500, 'INTERNAL')
+
+        const body = updateTaskRequestSchema.parse(await request.clone().json())
+
+        if (!canUpdate(task, Object.keys(body))) {
+          return errorResponse(403, 'FORBIDDEN')
+        }
+
+        const updated: Task = {
+          ...task,
+          ...body,
+          updatedAt: new Date(Date.parse(task.updatedAt) + 1000).toISOString(),
+        }
+
+        tasks = tasks.map((item) => (item.id === task.id ? updated : item))
+
+        return Response.json({ task: updated })
+      }
+
+      if (request.method === 'DELETE') {
+        if (isRemoveFailing) return errorResponse(500, 'INTERNAL')
+
+        if (!canRemove(task)) return errorResponse(403, 'FORBIDDEN')
+
+        tasks = tasks.filter(
+          (item) => item.id !== task.id && item.parentId !== task.id,
+        )
+
+        return new Response(null, { status: 204 })
+      }
+
+      return errorResponse(404, 'NOT_FOUND')
     }
 
     if (request.method === 'GET') {
@@ -111,5 +179,13 @@ export function stubTasksApi(
     isCreateFailing = isFailing
   }
 
-  return { fetchMock, failTasks, failStatuses, failCreate }
+  const failUpdate = (isFailing: boolean) => {
+    isUpdateFailing = isFailing
+  }
+
+  const failRemove = (isFailing: boolean) => {
+    isRemoveFailing = isFailing
+  }
+
+  return { fetchMock, failTasks, failStatuses, failCreate, failUpdate, failRemove }
 }

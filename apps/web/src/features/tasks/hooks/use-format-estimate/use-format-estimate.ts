@@ -1,10 +1,8 @@
-import { useTranslation } from 'react-i18next'
 import { formatEstimate } from '../../utils'
+import { useEstimateUnits } from '../use-estimate-units'
 
 export function useFormatEstimate() {
-  const { t } = useTranslation()
-
-  const units = { hours: t('tasks.units.hours'), minutes: t('tasks.units.minutes') }
+  const units = useEstimateUnits()
 
   return (minutes: number) => formatEstimate(minutes, units)
 }

@@ -482,6 +482,7 @@ export const en = {
       title: 'Task',
       loading: 'Loading the task',
       notFound: 'Task not found',
+      submit: 'Save',
     },
     create: {
       title: 'New task',
@@ -492,6 +493,7 @@ export const en = {
     },
     fields: {
       title: 'Title',
+      description: 'Description',
       status: 'Status',
       assignee: 'Assignee',
       priority: 'Priority',
@@ -517,6 +519,11 @@ export const en = {
     pending: 'Please wait',
     showPassword: 'Show',
     hidePassword: 'Hide',
+    markdown: {
+      mode: 'Text mode',
+      edit: 'Edit',
+      preview: 'Preview',
+    },
   },
   errors: {
     field: {

@@ -33,7 +33,8 @@ The title is the key (`WEB-12`). The body has, in this order:
 - «Видалити задачу».
 
 The estimate is typed as in the create dialog (`1h 30m`, `1г 30хв`) and shows the same errors; the status and
-assignee lists are those of the create dialog (the assignees are the members who are not guests).
+assignee lists are those of the create dialog (the assignees are the members who are not guests); a task already
+assigned to a guest also lists that guest, so the select shows its current value.
 
 ## Roles and the archive
 

@@ -23,6 +23,9 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
       onSuccess,
     })
 
+  const isReadOnly =
+    fields.length > 0 && fields.every(({ isDisabled }) => isDisabled)
+
   return (
     <form className={styles.form} noValidate onSubmit={submit}>
       {fields.map((field) => (
@@ -34,7 +37,9 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
         />
       ))}
       {formError && <FormError kind={formError} />}
-      <SubmitButton label={t(submitLabel)} isPending={isSubmitting} />
+      {!isReadOnly && (
+        <SubmitButton label={t(submitLabel)} isPending={isSubmitting} />
+      )}
     </form>
   )
 }

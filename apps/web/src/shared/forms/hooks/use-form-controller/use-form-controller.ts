@@ -10,6 +10,7 @@ import { ZOD_RESOLVER_OPTIONS } from '../../constants'
 import type { FormErrorKind, UseFormControllerProps } from '../../types'
 import { applyFieldErrors, toFormErrorKind } from '../../utils'
 import { useLinkedFields } from '../use-linked-fields'
+import { useRestoreFocus } from '../use-restore-focus'
 
 export function useFormController<Values extends FieldValues>(
   props: UseFormControllerProps<Values>,
@@ -34,6 +35,8 @@ export function useFormController<Values extends FieldValues>(
   const [formError, setFormError] = useState<FormErrorKind>()
 
   const { isSubmitting, isSubmitted } = formState
+
+  const rememberFocus = useRestoreFocus(isSubmitting)
 
   const { linkChange } = useLinkedFields({
     fields,
@@ -88,6 +91,8 @@ export function useFormController<Values extends FieldValues>(
     if (isSubmittingRef.current) return
 
     isSubmittingRef.current = true
+
+    rememberFocus()
 
     setFormError(undefined)
 

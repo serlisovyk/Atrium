@@ -22,6 +22,7 @@ export {
   SkeletonList,
   Spinner,
   TextField,
+  TextareaField,
   Toast,
   Tooltip,
 } from './components'

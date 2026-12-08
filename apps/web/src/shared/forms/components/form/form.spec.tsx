@@ -511,3 +511,113 @@ describe('Form linked fields', () => {
     )
   })
 })
+
+interface NoteValues {
+  title: string
+  description: string
+}
+
+const NOTE_SCHEMA = z.object({ title: z.string(), description: z.string() })
+
+const MARKDOWN_FIELD: FormFieldConfig<NoteValues> = {
+  name: 'description',
+  type: 'markdown',
+  label: 'tasks.fields.description',
+}
+
+const DISABLED_TITLE_FIELD: FormFieldConfig<NoteValues> = {
+  name: 'title',
+  type: 'text',
+  label: 'tasks.fields.title',
+  isDisabled: true,
+}
+
+const NOTE_FIELDS: readonly FormFieldConfig<NoteValues>[] = [
+  { name: 'title', type: 'text', label: 'tasks.fields.title' },
+  MARKDOWN_FIELD,
+]
+
+function renderNote(fields = NOTE_FIELDS) {
+  const onSubmit = vi.fn(() => Promise.resolve())
+
+  render(
+    <Form
+      schema={NOTE_SCHEMA}
+      defaultValues={{ title: 'Draw', description: '**bold**' }}
+      fields={fields}
+      submitLabel="tasks.create.submit"
+      onSubmit={onSubmit}
+    />,
+  )
+
+  return onSubmit
+}
+
+describe('Form markdown and disabled fields', () => {
+  test('shows a markdown field as a text area and previews what was typed', () => {
+    renderNote()
+
+    const textarea = screen.getByLabelText('Опис', { selector: 'textarea' })
+
+    expect(textarea).toHaveValue('**bold**')
+
+    fillField('Опис', 'Some <b>raw</b> text')
+    fireEvent.click(screen.getByRole('radio', { name: 'Перегляд' }))
+
+    expect(textarea).not.toBeVisible()
+    expect(screen.getByText('Some <b>raw</b> text')).toBeVisible()
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Редагувати' }))
+
+    expect(textarea).toBeVisible()
+  })
+
+  test('sends the text typed in the markdown field', async () => {
+    const onSubmit = renderNote()
+
+    fillField('Опис', '# Plan')
+    fireEvent.click(screen.getByRole('radio', { name: 'Перегляд' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        title: 'Draw',
+        description: '# Plan',
+      }),
+    )
+  })
+
+  test('disables the fields that are flagged and keeps the rest enabled', () => {
+    renderNote([DISABLED_TITLE_FIELD, MARKDOWN_FIELD])
+
+    expect(screen.getByLabelText('Назва')).toBeDisabled()
+    expect(screen.getByLabelText('Опис', { selector: 'textarea' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Створити' })).toBeVisible()
+  })
+
+  test('sends the values of a disabled field unchanged', async () => {
+    const onSubmit = renderNote([DISABLED_TITLE_FIELD, MARKDOWN_FIELD])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        title: 'Draw',
+        description: '**bold**',
+      }),
+    )
+  })
+
+  test('has no submit button when every field is disabled', () => {
+    renderNote(NOTE_FIELDS.map((field) => ({ ...field, isDisabled: true })))
+
+    expect(screen.getByLabelText('Назва')).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Створити' })).toBeNull()
+  })
+
+  test('keeps the submit button of a form without fields', () => {
+    renderNote([])
+
+    expect(screen.getByRole('button', { name: 'Створити' })).toBeVisible()
+  })
+})

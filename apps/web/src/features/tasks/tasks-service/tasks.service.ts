@@ -3,6 +3,7 @@ import {
   taskResponseSchema,
   tasksResponseSchema,
   type CreateTaskRequest,
+  type UpdateTaskRequest,
 } from '@atrium/shared'
 import { BaseService } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
@@ -14,6 +15,14 @@ class TasksService extends BaseService {
 
   create(slug: string, key: string, request: CreateTaskRequest) {
     return this.post(API_ROUTES.projectTasks(slug, key), taskResponseSchema, request)
+  }
+
+  update(slug: string, key: string, number: number, request: UpdateTaskRequest) {
+    return this.patch(
+      API_ROUTES.projectTask(slug, key, number),
+      taskResponseSchema,
+      request,
+    )
   }
 
   listStatuses(slug: string, key: string) {

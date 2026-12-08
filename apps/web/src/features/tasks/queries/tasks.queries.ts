@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import type { CreateTaskRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { tasksService } from '../tasks-service'
+import type { UpdateTaskVariables } from '../types'
 
 export function useTasksQuery(slug: string, key: string) {
   const { data, isPending, isError, refetch } = useQuery({
@@ -19,6 +20,17 @@ export function useStatusesQuery(slug: string, key: string) {
   })
 
   return { statuses: data?.statuses, isPending, isError, refetch }
+}
+
+export function useUpdateTaskMutation(slug: string, key: string) {
+  const { mutateAsync: updateTask, isPending } = useMutation({
+    mutationFn: ({ number, request }: UpdateTaskVariables) => {
+      return tasksService.update(slug, key, number, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { updateTask, isPending }
 }
 
 export function useCreateTaskMutation(slug: string, key: string) {

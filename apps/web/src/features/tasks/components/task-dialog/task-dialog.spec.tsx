@@ -26,7 +26,9 @@ describe('TaskDialog', () => {
 
     const dialog = await screen.findByRole('dialog', TASK_DIALOG)
 
-    expect(within(dialog).getByText('Draw the footer')).toBeVisible()
+    expect(await within(dialog).findByLabelText('Назва')).toHaveValue(
+      'Draw the footer',
+    )
     expect(screen.getByRole('heading', { level: 1, name: 'Website' })).toBeVisible()
     expect(
       await screen.findByRole('heading', { level: 2, name: 'To do' }),
