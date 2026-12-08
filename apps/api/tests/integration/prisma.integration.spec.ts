@@ -6,6 +6,8 @@ import { DATABASE_QUERY_TIMEOUT_MS } from '@common/prisma/prisma.constants'
 
 const UNREACHABLE_DATABASE_URL = 'postgresql://atrium:atrium@localhost:1/atrium'
 
+const REDIS_URL = 'redis://localhost:6379'
+
 const WEB_URL = 'http://localhost:5173'
 
 const JWT_ACCESS_SECRET = 'test-access-secret-of-at-least-32-chars'
@@ -47,6 +49,7 @@ describe('PrismaService', () => {
   test('reports an unreachable database as down', async () => {
     const source = {
       DATABASE_URL: UNREACHABLE_DATABASE_URL,
+      REDIS_URL,
       WEB_URL,
       JWT_ACCESS_SECRET,
     }

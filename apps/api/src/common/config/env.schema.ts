@@ -6,6 +6,7 @@ import {
   MIN_PORT,
   NODE_ENV,
   POSTGRES_PROTOCOL_PATTERN,
+  REDIS_PROTOCOL_PATTERN,
   TRAILING_SLASHES_PATTERN,
 } from '@shared/constants'
 
@@ -14,6 +15,7 @@ export const envSchema = z
     NODE_ENV: z.enum(NODE_ENV).default(NODE_ENV.DEVELOPMENT),
     PORT: z.coerce.number().int().min(MIN_PORT).max(MAX_PORT).default(DEFAULT_PORT),
     DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL_PATTERN }),
+    REDIS_URL: z.url({ protocol: REDIS_PROTOCOL_PATTERN }),
     WEB_URL: z.url().transform((url) => url.replace(TRAILING_SLASHES_PATTERN, '')),
     JWT_ACCESS_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
     ADMIN_EMAIL: z
@@ -31,6 +33,7 @@ export const envSchema = z
       webUrl: env.WEB_URL,
     },
     database: { url: env.DATABASE_URL },
+    redis: { url: env.REDIS_URL },
     auth: {
       jwtAccessSecret: env.JWT_ACCESS_SECRET,
       adminEmail: env.ADMIN_EMAIL || null,

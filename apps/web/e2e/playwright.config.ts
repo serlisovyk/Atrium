@@ -2,12 +2,12 @@ import { defineConfig, devices } from '@playwright/test'
 
 const API_PORT = process.env.E2E_API_PORT ?? '3100'
 const WEB_PORT = process.env.E2E_WEB_PORT ?? '5100'
-const REQUIRED_ENV = ['DATABASE_URL', 'JWT_ACCESS_SECRET'] as const
+const REQUIRED_ENV = ['DATABASE_URL', 'REDIS_URL', 'JWT_ACCESS_SECRET'] as const
 
 for (const name of REQUIRED_ENV) {
   if (!process.env[name]) {
     throw new Error(
-      `${name} is required: point it at a throwaway database (see README)`,
+      `${name} is required: point it at a throwaway database or Redis (see README)`,
     )
   }
 }

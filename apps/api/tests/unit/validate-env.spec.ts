@@ -5,9 +5,11 @@ const DATABASE_URL = 'postgresql://u:p@localhost:5432/atrium'
 
 const JWT_ACCESS_SECRET = 'test-access-secret-of-at-least-32-chars'
 
+const REDIS_URL = 'redis://localhost:6379'
+
 const WEB_URL = 'http://localhost:5173'
 
-const REQUIRED = { DATABASE_URL, WEB_URL, JWT_ACCESS_SECRET }
+const REQUIRED = { DATABASE_URL, REDIS_URL, WEB_URL, JWT_ACCESS_SECRET }
 
 describe('validateEnv', () => {
   test('builds the camelCase object grouped by domain', () => {
@@ -21,6 +23,7 @@ describe('validateEnv', () => {
         webUrl: WEB_URL,
       },
       database: { url: DATABASE_URL },
+      redis: { url: REDIS_URL },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmail: null },
     })
   })
@@ -50,7 +53,7 @@ describe('validateEnv', () => {
 
   test('names every invalid variable by its own name', () => {
     expect(() => validateEnv({ NODE_ENV: 'test', PORT: 'abc' })).toThrow(
-      /PORT[\s\S]*DATABASE_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET/,
+      /PORT[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET/,
     )
   })
 
@@ -73,6 +76,26 @@ describe('validateEnv', () => {
     expect(() => validateEnv(source)).toThrow(/DATABASE_URL/)
   })
 
+  test('requires REDIS_URL', () => {
+    const source = { DATABASE_URL, WEB_URL, JWT_ACCESS_SECRET }
+
+    expect(() => validateEnv(source)).toThrow(/REDIS_URL/)
+  })
+
+  test.each(['redis://localhost:6379', 'rediss://u:p@redis.example.com:6380/1'])(
+    'accepts the REDIS_URL %s',
+    (url) => {
+      expect(validateEnv({ ...REQUIRED, REDIS_URL: url }).redis.url).toBe(url)
+    },
+  )
+
+  test.each(['http://localhost:6379', 'localhost:6379', 'redis'])(
+    'rejects the REDIS_URL %s that is not a Redis URL',
+    (url) => {
+      expect(() => validateEnv({ ...REQUIRED, REDIS_URL: url })).toThrow(/REDIS_URL/)
+    },
+  )
+
   test('requires JWT_ACCESS_SECRET', () => {
     expect(() => validateEnv({ DATABASE_URL })).toThrow(/JWT_ACCESS_SECRET/)
   })
@@ -80,6 +103,7 @@ describe('validateEnv', () => {
   test('rejects a JWT_ACCESS_SECRET of 31 characters and accepts 32', () => {
     const withSecret = (length: number) => ({
       DATABASE_URL,
+      REDIS_URL,
       WEB_URL,
       JWT_ACCESS_SECRET: 's'.repeat(length),
     })
@@ -127,11 +151,13 @@ describe('validateEnv', () => {
   test('keeps the value of a variable out of the message', () => {
     const source = {
       DATABASE_URL: 'u:s3cret@localhost/atrium',
+      REDIS_URL: 'http://u:r3dis@localhost:6379',
       JWT_ACCESS_SECRET: 'sh0rt',
     }
 
     expect(() => validateEnv(source)).toThrow(/DATABASE_URL/)
     expect(() => validateEnv(source)).not.toThrow(/s3cret/)
+    expect(() => validateEnv(source)).not.toThrow(/r3dis/)
     expect(() => validateEnv(source)).not.toThrow(/sh0rt/)
   })
 })

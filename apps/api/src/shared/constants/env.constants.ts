@@ -15,3 +15,5 @@ export const MAX_PORT = 65535
 export const JWT_SECRET_MIN_LENGTH = 32
 
 export const POSTGRES_PROTOCOL_PATTERN = /^postgres(ql)?$/
+
+export const REDIS_PROTOCOL_PATTERN = /^rediss?$/
