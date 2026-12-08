@@ -107,6 +107,15 @@ const EVENT_CASES: readonly EventCase[] = [
     en: 'Left the workspace',
   },
   {
+    label: 'project_created',
+    event: buildAuditEvent(1, {
+      type: 'project_created',
+      details: { projectId: 'p-1', name: 'Сайт', key: 'SAI' },
+    }),
+    uk: 'Створено проєкт Сайт',
+    en: 'Created the project Сайт',
+  },
+  {
     label: 'password_changed',
     event: buildAuditEvent(1, { type: 'password_changed', details: null }),
     uk: 'Змінено пароль',
