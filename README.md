@@ -25,6 +25,7 @@ workspaces and audit logs; the modules are planned.
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
 - Projects in the API: an owner or admin creates one with a unique key (`WEB`), renames, archives (read-only) and restores it, the owner deletes it; members list and open them, a guest sees only the projects they were added to; each has statuses with categories (the default set or a copy of another project's), which an owner or admin adds, edits, reorders and deletes; the web screens are planned
+- Tasks in the API: a numbered task (`WEB-12`) in a project with one assignee, due date, estimate and priority, plus one level of subtasks; the web screens are planned
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
 - _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
@@ -76,6 +77,7 @@ apps/
         projects/       Projects of a workspace: create, list, open by key, guests
         sessions/       Refresh token sessions: open, rotate, close
         statuses/       Statuses of a project: list, add, edit, move, delete
+        tasks/          Tasks of a project: list, create, open, change, delete, subtasks
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
         workspaces/     Workspaces: create, rename, transfer, delete, the workspace audit log
@@ -364,6 +366,11 @@ POST /api/v1/workspaces/:slug/projects/:key/statuses
 PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id
 PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position
 DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id
+GET  /api/v1/workspaces/:slug/projects/:key/tasks
+POST /api/v1/workspaces/:slug/projects/:key/tasks
+GET  /api/v1/workspaces/:slug/projects/:key/tasks/:number
+PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number
+DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number
 GET  /api/v1/invites/:token
 POST /api/v1/invites/:token/accept
 ```
@@ -410,7 +417,9 @@ An archived project stays in the list and opens, but is read-only: a write into 
 for the `owner`, takes `{ "key" }` of the project as the confirmation (`400` otherwise) and answers `204`; the key is free again. A rename, an archive, a restore and a delete go to the workspace log.
 `POST .../projects` also takes `copyStatusesFrom`, the key of another project of the workspace (an archived one too): the new project gets its statuses instead of the default Backlog, To do, In progress, Review, Done, Canceled; an unknown or foreign key is `400` with `details` `{ "copyStatusesFrom": "INVALID" }`.
 
-`GET .../statuses` lists the statuses of a project in board order (`id`, `name`, `color`, `category`) for anyone who can open it, a guest added to the project included. `POST` (`{ "name", "category", "color"? }`, added last), `PATCH .../:id` (`{ "name"?, "color"?, "category"? }`), `PATCH .../:id/position` (`{ "afterId" }`, `null` puts it first) and `DELETE .../:id?moveTo=<id>` are for an `owner` or an `admin`. The category is `backlog`, `unstarted`, `started`, `done` or `canceled`, the colour one of eight palette keys. A project always keeps an open and a `done` status: a change that would break it is `409` `STATUS_REQUIRED`, and every write on an archived project is `409` `PROJECT_ARCHIVED`. A status of another project or workspace is `404`, a `moveTo` or `afterId` that is not another status of the project `400`.
+`GET .../statuses` lists the statuses of a project in board order (`id`, `name`, `color`, `category`) for anyone who can open it, a guest added to the project included. `POST` (`{ "name", "category", "color"? }`, added last), `PATCH .../:id` (`{ "name"?, "color"?, "category"? }`), `PATCH .../:id/position` (`{ "afterId" }`, `null` puts it first) and `DELETE .../:id?moveTo=<id>` are for an `owner` or an `admin`. The category is `backlog`, `unstarted`, `started`, `done` or `canceled`, the colour one of eight palette keys. A project always keeps an open and a `done` status: a change that would break it is `409` `STATUS_REQUIRED`, and every write on an archived project is `409` `PROJECT_ARCHIVED`. A status of another project or workspace is `404`, a `moveTo` or `afterId` that is not another status of the project `400`. A status that holds tasks is deleted only with `moveTo`: without it `400` `{ "moveTo": "REQUIRED" }`; the tasks move there and their closing time follows its category.
+
+`GET .../tasks` lists the tasks of a project (`id`, `number`, `key`, `title`, `description`, `statusId`, `assigneeId`, `creatorId`, `dueDate`, `estimateMinutes`, `priority`, `parentId`, `closedAt`, `subtaskProgress`) for anyone who can open it; `GET .../tasks/:number` opens one by its integer number. `POST` (`{ "title", "description"?, "assigneeId"?, "dueDate"?, "estimateMinutes"?, "priority"?, "parentId"? }`) is for an `owner`, `admin` or `member`: the task gets the next number of the project, which a deleted task never gives back, and the first open status. `PATCH` takes any of those fields and `statusId`; a guest may send only `statusId` for a task assigned to them. `DELETE` is for an `owner`, an `admin` and the member who created the task; subtasks go with their parent. A subtask is a task with a `parentId` of a task of the same project, one level only; any other parent is `422` `INVALID_PARENT`, an assignee who cannot see the project `422` `INVALID_ASSIGNEE`. Removing a member, a member leaving, a demotion to guest and removing a guest from a project clear their assignments. Writes on an archived project are `409` `PROJECT_ARCHIVED`.
 
 `GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
 with the role of the link, spends one use and answers `200` with `{ "workspaceSlug" }`; a person who is already a member gets the slug and keeps their role, and no use is spent.
@@ -474,7 +483,7 @@ Every error is answered in one envelope:
 ```
 
 `code` is one of `VALIDATION_FAILED`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `OWNER_CANNOT_LEAVE`, `NOT_A_GUEST`,
-`INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`, `WRONG_PASSWORD`), for a failed validation, a taken email or slug and a wrong current password. A
+`INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `INVALID_PARENT`, `INVALID_ASSIGNEE`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE` and `INTERNAL`; an optional `details` maps a field to its field error code (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `INVALID_EMAIL`, `INVALID`, `EMAIL_TAKEN`, `SLUG_TAKEN`, `WRONG_PASSWORD`), for a failed validation, a taken email or slug and a wrong current password. A
 client error without a code of its own, such as a body over the size limit, keeps its status and
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the
