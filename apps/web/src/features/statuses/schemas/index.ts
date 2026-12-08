@@ -1,1 +1,1 @@
-export { statusFormSchema } from './statuses.schemas'
+export { deleteStatusFormSchema, statusFormSchema } from './statuses.schemas'

@@ -127,5 +127,5 @@ export function stubStatusesApi(
     areStatusesFailing = isFailing
   }
 
-  return { fetchMock, failStatuses }
+  return { fetchMock, failStatuses, failTasks: tasksApi.failTasks }
 }

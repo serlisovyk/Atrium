@@ -431,11 +431,21 @@ export const en = {
       name: 'Name',
       color: 'Color',
       category: 'Category',
+      moveTo: 'Move the tasks to',
+    },
+    delete: {
+      title: 'Delete the status?',
+      withTasks: 'Tasks in the status: {{count}}. Choose where to move them.',
+      withoutTasks: 'The status "{{name}}" will be deleted.',
+      loading: 'Loading the tasks',
+      loadError: 'Could not load the tasks of the project',
+      submit: 'Delete',
     },
     actions: {
       moveUp: 'Move the status {{name}} up',
       moveDown: 'Move the status {{name}} down',
       edit: 'Edit the status {{name}}',
+      remove: 'Delete the status {{name}}',
     },
     options: {
       category: {

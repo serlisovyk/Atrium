@@ -427,11 +427,21 @@ export const uk = {
       name: 'Назва',
       color: 'Колір',
       category: 'Категорія',
+      moveTo: 'Перенести задачі до',
+    },
+    delete: {
+      title: 'Видалити статус?',
+      withTasks: 'Задач у статусі: {{count}}. Оберіть, куди їх перенести.',
+      withoutTasks: 'Статус «{{name}}» буде видалено.',
+      loading: 'Завантаження задач',
+      loadError: 'Не вдалося завантажити задачі проєкту',
+      submit: 'Видалити',
     },
     actions: {
       moveUp: 'Підняти статус {{name}}',
       moveDown: 'Опустити статус {{name}}',
       edit: 'Змінити статус {{name}}',
+      remove: 'Видалити статус {{name}}',
     },
     options: {
       category: {

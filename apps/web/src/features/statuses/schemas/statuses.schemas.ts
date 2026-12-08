@@ -8,3 +8,5 @@ export const statusFormSchema = z.object({
   color: color.unwrap(),
   category,
 })
+
+export const deleteStatusFormSchema = z.object({ moveTo: z.string() })

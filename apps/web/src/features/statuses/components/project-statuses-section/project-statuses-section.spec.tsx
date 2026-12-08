@@ -13,6 +13,10 @@ import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import {
+  BACKLOG_STATUS,
+  CONTACT_TASK,
+  DONE_STATUS,
+  FOOTER_TASK,
   IN_PROGRESS_STATUS,
   STATUSES,
   TODO_STATUS,
@@ -367,6 +371,108 @@ describe('ProjectStatusesSection', () => {
         ]),
       )
       await expect(sentPositions(fetchMock)).resolves.toHaveLength(1)
+    })
+  })
+
+  describe('deleting', () => {
+    async function openDeleteDialog(name: string) {
+      const api = stubStatusesApi(WORKSPACE, [PROJECT], {
+        tasks: [FOOTER_TASK, CONTACT_TASK],
+      })
+
+      const result = await renderSection()
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: `Видалити статус ${name}` }),
+      )
+
+      return { ...api, ...result, dialog: within(await screen.findByRole('dialog')) }
+    }
+
+    function getDeletes(fetchMock: ReturnType<typeof stubStatusesApi>['fetchMock']) {
+      return fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ method }) => method === 'DELETE')
+    }
+
+    test('deletes a status without tasks right away', async () => {
+      const { fetchMock, dialog, section } = await openDeleteDialog('Backlog')
+
+      expect(dialog.getByRole('heading', { name: 'Видалити статус?' })).toBeVisible()
+      expect(await dialog.findByText(/Статус «Backlog» буде видалено/)).toBeVisible()
+      expect(dialog.queryByLabelText('Перенести задачі до')).toBeNull()
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
+
+      await waitFor(() => expect(section.queryByText('Backlog')).toBeNull())
+
+      const [request] = getDeletes(fetchMock)
+
+      expect(new URL(request?.url ?? '').search).toBe('')
+    })
+
+    test('asks where to move the tasks and sends the chosen status', async () => {
+      const { fetchMock, dialog, section } = await openDeleteDialog('To do')
+
+      const select = await dialog.findByLabelText('Перенести задачі до')
+
+      expect(dialog.getByText(/Задач у статусі: 2/)).toBeVisible()
+      expect(
+        within(select)
+          .getAllByRole('option')
+          .map(({ textContent }) => textContent),
+      ).toEqual(['Backlog', 'In progress', 'Done'])
+      expect(select).toHaveValue(BACKLOG_STATUS.id)
+
+      fireEvent.change(select, { target: { value: DONE_STATUS.id } })
+      fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
+
+      await waitFor(() => expect(section.queryByText('To do')).toBeNull())
+
+      const [request] = getDeletes(fetchMock)
+
+      expect(new URL(request?.url ?? '').searchParams.get('moveTo')).toBe(
+        DONE_STATUS.id,
+      )
+    })
+
+    test('keeps the dialog open with the message when the last done status is deleted', async () => {
+      const { dialog } = await openDeleteDialog('Done')
+
+      await dialog.findByText(/Статус «Done» буде видалено/)
+      fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        'У проєкті має лишитися хоча б один відкритий статус і хоча б один зі статусом «Виконано»',
+      )
+      expect(screen.getByRole('dialog')).toBeVisible()
+    })
+
+    test('sends nothing when the dialog is closed', async () => {
+      const { fetchMock, dialog } = await openDeleteDialog('Backlog')
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Закрити' }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+      expect(getDeletes(fetchMock)).toHaveLength(0)
+    })
+
+    test('shows a load error in the dialog when the tasks do not load', async () => {
+      const api = stubStatusesApi(WORKSPACE, [PROJECT])
+
+      const { section } = await renderSection()
+
+      api.failTasks(true)
+      fireEvent.click(
+        await section.findByRole('button', { name: 'Видалити статус Backlog' }),
+      )
+
+      expect(
+        await within(await screen.findByRole('dialog')).findByText(
+          'Не вдалося завантажити задачі проєкту',
+        ),
+      ).toBeVisible()
     })
   })
 })

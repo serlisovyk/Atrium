@@ -4,7 +4,7 @@ import {
   type StatusPositionRequest,
   type UpdateStatusRequest,
 } from '@atrium/shared'
-import { BaseService } from '@shared/api'
+import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class StatusesService extends BaseService {
@@ -29,6 +29,14 @@ class StatusesService extends BaseService {
       API_ROUTES.projectStatusPosition(slug, key, statusId),
       statusResponseSchema,
       request,
+    )
+  }
+
+  remove(slug: string, key: string, statusId: string, moveTo: string | undefined) {
+    return this.delete(
+      API_ROUTES.projectStatus(slug, key, statusId),
+      emptyResponseSchema,
+      { params: { moveTo } },
     )
   }
 }

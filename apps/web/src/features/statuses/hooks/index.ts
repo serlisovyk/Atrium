@@ -1,4 +1,6 @@
 export { useCreateStatus } from './use-create-status'
+export { useDeleteStatus } from './use-delete-status'
+export { useDeleteStatusOptions } from './use-delete-status-options'
 export { useMoveStatus } from './use-move-status'
 export { useProjectStatuses } from './use-project-statuses'
 export { useUpdateStatus } from './use-update-status'
