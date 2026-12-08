@@ -7,6 +7,16 @@ const tokensCss = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8')
 const SURFACES = ['surface', 'surface-raised', 'surface-sunken']
 const TEXT_ROLES = ['text', 'text-muted', 'accent-text', 'success', 'danger']
 const BOUNDARY_ROLES = ['border', 'focus-ring']
+const STATUS_ROLES = [
+  'gray',
+  'blue',
+  'green',
+  'yellow',
+  'orange',
+  'red',
+  'purple',
+  'pink',
+].map((color) => `status-${color}`)
 const SCHEMES = ['light', 'dark'] as const
 
 const readToken = (name: string, scheme: (typeof SCHEMES)[number]) => {
@@ -61,6 +71,14 @@ describe('tokens.css', () => {
     })
 
     test.each(BOUNDARY_ROLES)('%s is visible (3:1) on every surface', (role) => {
+      for (const surface of SURFACES) {
+        expect(
+          contrast(readToken(role, scheme), readToken(surface, scheme)),
+        ).toBeGreaterThanOrEqual(3)
+      }
+    })
+
+    test.each(STATUS_ROLES)('%s is visible (3:1) on every surface', (role) => {
       for (const surface of SURFACES) {
         expect(
           contrast(readToken(role, scheme), readToken(surface, scheme)),
