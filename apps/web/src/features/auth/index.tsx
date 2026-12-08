@@ -5,7 +5,7 @@ export {
   LoginNotice,
   RegisterForm,
   SessionsSection,
-  UserMenu,
+  UserLink,
 } from './components'
 export { useServerAdminQuery, useSessionQuery } from './queries'
 export { loginSearchSchema, registerSearchSchema } from './schemas'

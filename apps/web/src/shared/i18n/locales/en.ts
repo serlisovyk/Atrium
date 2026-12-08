@@ -66,7 +66,6 @@ export const en = {
     },
   },
   account: {
-    title: 'Account',
     loading: 'Loading',
     loadError: 'Could not load the profile',
     profile: {
@@ -109,7 +108,7 @@ export const en = {
     logout: 'Log out',
     sessions: {
       title: 'Sessions',
-      hint: 'End the sessions on all your devices, this one included.',
+      hint: 'Log out on this device or end the sessions on all of them.',
       logoutAll: 'Log out on all devices',
       dialogTitle: 'Log out on all devices?',
       question:
@@ -233,7 +232,6 @@ export const en = {
     },
     users: {
       title: 'Users',
-      menu: 'Users',
       loading: 'Loading',
       loadError: 'Could not load the users',
       empty: 'Nobody found',

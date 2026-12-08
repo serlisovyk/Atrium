@@ -17,6 +17,8 @@ const SIGNED_OUT = { isSignedIn: false }
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
 
+const SECURITY_PATH = '/account/security'
+
 interface StubApiOptions {
   hasCookie?: boolean
   workspaces?: readonly Workspace[]
@@ -350,7 +352,7 @@ describe('router', () => {
       expect(router.state.location.search).toEqual({ redirect: '/account' })
     })
 
-    test('opens from the user menu', async () => {
+    test('opens from the user link in the header', async () => {
       stubFetchHandler((request) =>
         new URL(request.url).pathname === '/api/v1/account'
           ? Response.json({ user: AUTH_RESPONSE.user })
@@ -360,7 +362,7 @@ describe('router', () => {
 
       const { router } = await renderRoute('/')
 
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Акаунт', hidden: true }))
+      fireEvent.click(await screen.findByRole('link', { name: 'Ada' }))
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Загальне' }),
@@ -566,15 +568,15 @@ describe('router', () => {
     )
   })
 
-  describe('logout', () => {
+  describe('logout from the security page', () => {
     function logOut() {
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Вийти', hidden: true }))
+      fireEvent.click(screen.getByRole('button', { name: 'Вийти' }))
     }
 
     test('opens the login without a redirect', async () => {
       stubApi()
 
-      const { router } = await renderRoute('/')
+      const { router } = await renderRoute(SECURITY_PATH)
 
       logOut()
 
@@ -591,7 +593,7 @@ describe('router', () => {
 
       const { router } = await renderRoute('/nope')
 
-      await router.navigate({ to: '/' })
+      await router.navigate({ to: SECURITY_PATH })
 
       logOut()
 
@@ -610,7 +612,7 @@ describe('router', () => {
     test('removes the cached queries of the user', async () => {
       stubApi()
 
-      const { queryClient } = await renderRoute('/')
+      const { queryClient } = await renderRoute(SECURITY_PATH)
 
       queryClient.setQueryData(['tasks'], ['a task'])
 

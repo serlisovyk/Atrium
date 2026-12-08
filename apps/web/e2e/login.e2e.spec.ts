@@ -26,15 +26,19 @@ test('a registered user signs in, stays signed in after a reload and logs out', 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Створіть простір' }),
   ).toBeVisible()
-  await expect(page.getByRole('button', { name })).toBeVisible()
+  await expect(page.getByRole('link', { name })).toBeVisible()
 
   await page.reload()
 
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('button', { name })).toBeVisible()
+  await expect(page.getByRole('link', { name })).toBeVisible()
 
-  await page.getByRole('button', { name }).click()
-  await page.getByRole('menuitem', { name: 'Вийти' }).click()
+  await page.getByRole('link', { name }).click()
+
+  await expect(page).toHaveURL('/account')
+
+  await page.getByRole('link', { name: 'Безпека' }).click()
+  await page.getByRole('button', { name: 'Вийти', exact: true }).click()
 
   await expect(page).toHaveURL('/login')
   await expect(page.getByRole('heading', { level: 1, name: 'Вхід' })).toBeVisible()

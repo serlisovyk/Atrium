@@ -277,17 +277,6 @@ describe('ShortcutsHost', () => {
       )
     })
 
-    test('opens from the item of the user menu', async () => {
-      await renderAt(WORKSPACE_PATH)
-
-      fireEvent.click(await screen.findByRole('button', { name: 'Ada' }))
-      fireEvent.click(screen.getByRole('menuitem', { name: DIALOG_NAME }))
-
-      expect(
-        await screen.findByRole('dialog', { name: DIALOG_NAME }),
-      ).toBeInTheDocument()
-    })
-
     test('lists the keys of a manager, with settings and log', async () => {
       await renderAt(WORKSPACE_PATH)
 

@@ -165,14 +165,12 @@ describe('AdminAuditPage', () => {
     expect(countAuditRequests(fetchMock)).toBe(1)
   })
 
-  test('has its entry in the user menu of the admin', async () => {
+  test('has its entry in the account sidebar of the admin', async () => {
     stubAuditApi()
 
     const { router } = await renderRoute('/account', { isServerAdmin: true })
 
-    fireEvent.click(
-      await screen.findByRole('menuitem', { name: TITLE, hidden: true }),
-    )
+    fireEvent.click(await screen.findByRole('link', { name: TITLE, hidden: true }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe(PATH))
   })
@@ -185,13 +183,13 @@ describe('AdminAuditPage', () => {
     expect(within(screen.getByRole('main')).queryByRole('link')).toBeNull()
   })
 
-  test('keeps the menu entry from another account', async () => {
+  test('keeps the sidebar entry from another account', async () => {
     stubAuditApi()
 
     await renderRoute('/account', { isServerAdmin: false })
 
-    await screen.findByRole('menuitem', { name: 'Акаунт', hidden: true })
+    await screen.findByRole('link', { name: 'Безпека', hidden: true })
 
-    expect(screen.queryByRole('menuitem', { name: TITLE, hidden: true })).toBeNull()
+    expect(screen.queryByRole('link', { name: TITLE, hidden: true })).toBeNull()
   })
 })

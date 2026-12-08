@@ -61,7 +61,7 @@ describe('AdminUsersPage', () => {
     expect(countUsersRequests(fetchMock)).toBe(0)
   })
 
-  test('has its entry in the user menu of the admin', async () => {
+  test('has its entry in the account sidebar of the admin', async () => {
     stubAdminApi({ isServerAdmin: true })
 
     const { router } = await renderRoute(`${PATH}?searchTerm=grace`, {
@@ -70,9 +70,7 @@ describe('AdminUsersPage', () => {
 
     await screen.findByRole('listitem')
 
-    fireEvent.click(
-      screen.getByRole('menuitem', { name: 'Користувачі', hidden: true }),
-    )
+    fireEvent.click(screen.getByRole('link', { name: 'Користувачі', hidden: true }))
 
     await waitFor(() => expect(router.state.location.search).toEqual({}))
 
@@ -89,15 +87,15 @@ describe('AdminUsersPage', () => {
     expect(within(screen.getByRole('main')).queryByRole('link')).toBeNull()
   })
 
-  test('keeps the menu item from another account', async () => {
+  test('keeps the sidebar entry from another account', async () => {
     stubAdminApi({ isServerAdmin: false })
 
     await renderRoute(PATH, { isServerAdmin: false })
 
-    await screen.findByRole('menuitem', { name: 'Акаунт', hidden: true })
+    await screen.findByRole('link', { name: 'Безпека', hidden: true })
 
     expect(
-      screen.queryByRole('menuitem', { name: 'Користувачі', hidden: true }),
+      screen.queryByRole('link', { name: 'Користувачі', hidden: true }),
     ).toBeNull()
   })
 })

@@ -34,7 +34,7 @@ function stubApi(workspaces: Workspace[] = [WORKSPACE, SECOND_WORKSPACE]) {
 }
 
 describe('Header', () => {
-  test('holds the menu button, the workspace, language, theme and user menus', async () => {
+  test('holds the menu button, the workspace, language and theme menus and the user link', async () => {
     stubApi()
 
     await renderWithRouter(
@@ -53,7 +53,11 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Простори' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Тема' })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Ada' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Ada' })).toHaveAttribute(
+      'href',
+      '/account',
+    )
+    expect(screen.queryByRole('button', { name: 'Ada' })).not.toBeInTheDocument()
   })
 
   test('has no menu button without a sidebar', async () => {
