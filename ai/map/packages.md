@@ -20,7 +20,7 @@
 
 ## UI package (`packages/ui`)
 
-- `src/components/<name>/`: `button`, `badge`, `card` (section with a heading, optional `footer` row), `visually-hidden`, `empty-state`, `load-error`, `spinner`,
+- `src/components/<name>/`: `button`, `badge`, `card` (section with a heading, optional `footer` row), `visually-hidden`, `empty-state`, `load-error`, `spinner`, `skeleton` and `skeleton-list` (grey placeholders in a labelled `status`),
   `menu` (Popover API, Floating UI; grows from its `data-placement` side), `text-field`, `password-field`, `select-field`, `segmented-switch` (radio group, sliding highlight), `dialog` (native `<dialog>`, fades and scales; the body stays until the exit ends), `confirm-dialog`, `avatar`, `highlight` (`<mark>` around the matches of a query), `toast` (slides in and out; `hidden` is its closed state, `onExited` unmounts it), `tooltip` (manual popover on hover and focus, optional `hint`); icons: `lucide-react`.
 - `src/constants/` (`ICON_STROKE_WIDTH`), `types/` props, `hooks/` (`usePopoverPlacement`), `utils/` (`wrap-index`, `place-popover` (writes `data-placement`), `has-transition`), `styles/` tokens (colours, sizes, motion: `--duration-state`, `--duration-base`, `--ease-standard`, `--scale-enter`) and the reset; `vitest.setup.ts` at the root.
 - Entries: `.`, `./styles.css`, `./testing`; `dist/` is the build. No i18n, router, query or `@atrium/shared`; `@ui/*` is its `src`.

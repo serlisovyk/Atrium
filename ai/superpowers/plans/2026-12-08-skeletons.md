@@ -46,7 +46,8 @@ Commits on `my-485-skeletons`; each one with its tests (written first, seen red)
    (5) and admin log (5) show the labelled status with that many rows and no list items; the overview shows 3
    member rows, 3 event rows and one line for invites. Then the row placeholders, the screens and the
    counts (`feat:`).
-4. **Docs.** `ai/map/packages.md`, the two indexes (`docs:`).
+4. **Docs.** `ai/map/packages.md`, the loading-state rule in `ai/rules/react.md` (`docs:`); the two indexes
+   went in with the plan.
 
 ## Verification
 

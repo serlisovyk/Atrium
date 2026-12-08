@@ -39,6 +39,8 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - A component that reads a query renders every state: pending, error, empty and filled. A failed
   request shows an error state, never a blank screen; a failed load of a list or a section is the
   `LoadError` of `@atrium/ui` with a retry, never a hand-made block.
+- A list that loads shows `SkeletonList` with a placeholder row of its own shape (`SKELETON_LIST_ROWS`, or
+  `SKELETON_OVERVIEW_ROWS` in an overview block), never a `Spinner`; a `Spinner` stays where the content has no shape.
 
 ## Forms
 
