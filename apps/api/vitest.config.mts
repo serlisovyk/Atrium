@@ -18,7 +18,10 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          setupFiles: ['tests/support/setup-env.ts'],
+          setupFiles: [
+            'tests/support/setup-env.ts',
+            'tests/support/setup-argon2.ts',
+          ],
           testTimeout: 15_000,
           include: ['tests/unit/**/*.spec.ts', 'tests/e2e/**/*.spec.ts'],
         },
@@ -27,7 +30,10 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'integration',
-          setupFiles: ['tests/support/setup-integration-env.ts'],
+          setupFiles: [
+            'tests/support/setup-integration-env.ts',
+            'tests/support/setup-argon2.ts',
+          ],
           include: ['tests/integration/**/*.spec.ts'],
         },
       },

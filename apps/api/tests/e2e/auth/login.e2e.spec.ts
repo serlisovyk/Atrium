@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
 import { verify } from 'argon2'
+import type * as argon2 from 'argon2'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import {
@@ -27,7 +28,8 @@ import { banUser, refreshTokenOf, userByEmail } from '../../support/seed'
 import { createTestApp, throttlerStorage } from '../../support/test-app'
 
 vi.mock('argon2', async (importOriginal) => {
-  const actual = await importOriginal<{ verify: typeof verify }>()
+  const { withCheapArgon2 } = await import('../../support/cheap-argon2')
+  const actual = withCheapArgon2(await importOriginal<typeof argon2>())
 
   return { ...actual, verify: vi.fn(actual.verify) }
 })

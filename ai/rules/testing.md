@@ -109,7 +109,10 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - An API test that calls a rate-limited route gives the app its own throttler storage
   (`overrideProvider(ThrottlerStorage)`) and empties it before each test; the window is crossed by
   faking only `Date`, never by waiting.
-- The API `unit` project allows 15 s per test: argon2 hashing is slow under the parallel root `pnpm test`.
+- API tests hash with the cheapest argon2 parameters (`setup-argon2.ts` wraps `hash` in both projects;
+  a spec that mocks `argon2` itself wraps the real module with `withCheapArgon2`): the production
+  defaults starve the CPU when several test runs share a machine. The services keep the library
+  defaults; a timeout is never the fix for a slow test.
 - A test never depends on `.env`: it passes the values it needs.
 - An integration test runs against the database it was pointed at through `DATABASE_URL`, never the
   author's dev data by accident; data for a test is created by the test, not by a shared dump.
