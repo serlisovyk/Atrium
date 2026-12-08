@@ -1,0 +1,20 @@
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  width: 40%;
+}
+
+.category {
+  width: 25%;
+  font-size: var(--font-size-sm);
+}

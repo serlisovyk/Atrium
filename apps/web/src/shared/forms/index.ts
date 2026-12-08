@@ -3,6 +3,7 @@ export type {
   FormErrorKind,
   FormFieldConfig,
   FormFieldOption,
+  FormFieldOptionKey,
   FormFieldSelectOption,
   FormFieldTextOption,
 } from './types'

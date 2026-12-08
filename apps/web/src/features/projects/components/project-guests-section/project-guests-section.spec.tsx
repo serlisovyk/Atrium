@@ -221,7 +221,11 @@ describe('ProjectGuestsSection', () => {
     expect(await screen.findByText('Не вдалося завантажити гостей')).toBeVisible()
 
     api.failGuests(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Гості' })).getByRole('button', {
+        name: 'Спробувати ще раз',
+      }),
+    )
 
     expect(
       await screen.findByRole('button', { name: REMOVE_MARGARET }),

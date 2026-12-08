@@ -1,0 +1,39 @@
+.swatch {
+  flex-shrink: 0;
+  width: var(--space-3);
+  height: var(--space-3);
+  background: var(--color-status-gray);
+  border-radius: var(--radius-full);
+
+  &[data-color='gray'] {
+    background: var(--color-status-gray);
+  }
+
+  &[data-color='blue'] {
+    background: var(--color-status-blue);
+  }
+
+  &[data-color='green'] {
+    background: var(--color-status-green);
+  }
+
+  &[data-color='yellow'] {
+    background: var(--color-status-yellow);
+  }
+
+  &[data-color='orange'] {
+    background: var(--color-status-orange);
+  }
+
+  &[data-color='red'] {
+    background: var(--color-status-red);
+  }
+
+  &[data-color='purple'] {
+    background: var(--color-status-purple);
+  }
+
+  &[data-color='pink'] {
+    background: var(--color-status-pink);
+  }
+}

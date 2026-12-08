@@ -413,6 +413,31 @@ export const en = {
       submit: 'Delete',
     },
   },
+  statuses: {
+    title: 'Statuses',
+    loading: 'Loading the statuses',
+    loadError: 'Could not load the statuses',
+    archived: 'The project is archived: restore it to change the statuses',
+    options: {
+      category: {
+        backlog: 'Backlog',
+        unstarted: 'Not started',
+        started: 'In progress',
+        done: 'Done',
+        canceled: 'Canceled',
+      },
+      color: {
+        gray: 'Gray',
+        blue: 'Blue',
+        green: 'Green',
+        yellow: 'Yellow',
+        orange: 'Orange',
+        red: 'Red',
+        purple: 'Purple',
+        pink: 'Pink',
+      },
+    },
+  },
   tasks: {
     loading: 'Loading tasks',
     loadError: 'Could not load the tasks',

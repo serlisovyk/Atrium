@@ -5,11 +5,8 @@ import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
 import { fillField } from '@shared/testing/fill-field'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
-import {
-  ARCHIVED_PROJECT,
-  PROJECT,
-  stubProjectsApi,
-} from '@features/projects/testing'
+import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import { stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECT_PATH = '/api/v1/workspaces/ada-lab/projects/WEB'
@@ -29,7 +26,7 @@ const RESTORE_BUTTON = 'Відновити проєкт'
 const DELETE_BUTTON = 'Видалити проєкт'
 
 async function renderSettings(role: WorkspaceRole = 'owner', url = SETTINGS_URL) {
-  const api = stubProjectsApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT])
+  const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT])
 
   const result = await renderRoute(url)
 
@@ -37,7 +34,7 @@ async function renderSettings(role: WorkspaceRole = 'owner', url = SETTINGS_URL)
 }
 
 function getRequestsOfMethod(
-  fetchMock: ReturnType<typeof stubProjectsApi>['fetchMock'],
+  fetchMock: ReturnType<typeof stubTasksApi>['fetchMock'],
   requestMethod: string,
 ) {
   return fetchMock.mock.calls
@@ -64,7 +61,7 @@ describe('ProjectSettingsPage', () => {
   })
 
   test.each(['owner', 'admin'] as const)(
-    'shows %s one heading, the three sections and the current values',
+    'shows %s one heading, the four sections and the current values',
     async (role) => {
       await renderSettings(role)
 
@@ -79,7 +76,7 @@ describe('ProjectSettingsPage', () => {
         screen
           .getAllByRole('heading', { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual(['Загальне', 'Гості', 'Архів і видалення'])
+      ).toEqual(['Загальне', 'Статуси', 'Гості', 'Архів і видалення'])
       expect(screen.getByLabelText(NAME_LABEL)).toHaveValue('Website')
       expect(screen.getByLabelText(DESCRIPTION_LABEL)).toHaveValue(
         'The public site and its blog',
