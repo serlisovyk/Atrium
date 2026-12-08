@@ -171,3 +171,4 @@ only the plan of the feature you change.
 - [Card border](2026-12-08-card-border.md): MY-540, a subtle border on `Card` so the overview cards keep
   their edge in the dark scheme.
 - [Overlay motion](2026-12-08-overlay-motion.md): MY-482, animated open and close of dialogs, menus, tooltips and the toast.
+- [Skeletons](2026-12-08-skeletons.md): MY-485, `Skeleton` in `ui` and placeholder rows instead of spinners in the lists.
