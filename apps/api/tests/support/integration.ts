@@ -33,7 +33,7 @@ export async function createIntegrationApp() {
   const app: INestApplication = moduleRef.createNestApplication()
   app.useLogger(false)
   setupApp(app)
-  await app.init()
+  await app.listen(0, '127.0.0.1')
 
   return { app, prisma: app.get(PrismaService), server: app.getHttpServer() as App }
 }

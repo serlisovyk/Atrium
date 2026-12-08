@@ -21,6 +21,7 @@ export default defineConfig({
           setupFiles: [
             'tests/support/setup-env.ts',
             'tests/support/setup-argon2.ts',
+            'tests/support/setup-keep-alive.ts',
           ],
           testTimeout: 15_000,
           include: ['tests/unit/**/*.spec.ts', 'tests/e2e/**/*.spec.ts'],
@@ -33,6 +34,7 @@ export default defineConfig({
           setupFiles: [
             'tests/support/setup-integration-env.ts',
             'tests/support/setup-argon2.ts',
+            'tests/support/setup-keep-alive.ts',
           ],
           include: ['tests/integration/**/*.spec.ts'],
         },

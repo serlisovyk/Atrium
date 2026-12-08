@@ -53,7 +53,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const app = moduleRef.createNestApplication()
   app.useLogger(false)
   setupApp(app)
-  await app.init()
+  await app.listen(0, '127.0.0.1')
 
   return {
     app,

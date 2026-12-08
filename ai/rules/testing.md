@@ -36,7 +36,9 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   (`validateEnv`, `toErrorCode`). The other packages keep their tests next to the code.
 - An API e2e test builds the app from `AppModule` with the same prefix, filter and pipes as the real
   entry, replaces what is outside the process (the database service) with the shared fake and calls it
-  over HTTP in-process. No listening port.
+  over HTTP in-process. The helpers listen on one loopback port (`0`) per app and `setup-keep-alive.ts`
+  makes `supertest` reuse its connection: a connection per request exhausts the ports of the machine
+  (Windows keeps each closed one for minutes) when several runs share it.
 - **API test helpers live in `apps/api/tests/support/`**, never in a spec: `createTestApp` builds the app
   over the one in-memory fake Prisma (`fake-prisma/`: its rows are `db`, `resetFakePrisma` empties them),
   `setupFiles` stub the env, `requests`, `seed` and `integration` hold the request, seeding and
