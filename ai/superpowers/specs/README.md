@@ -101,3 +101,5 @@ of the feature you change.
 - [Project statuses](2026-12-07-project-statuses.md): MY-497, the status fields, routes, rights, reorder, delete
   and the invariant.
 - [Smooth transitions](2026-12-07-smooth-transitions.md): MY-481, smooth state changes and the theme cross-fade.
+- [Tasks and subtasks](2026-12-08-tasks.md): MY-498, the task fields, subtasks, the assignee, routes, rights and how
+  statuses meet tasks.

@@ -165,3 +165,5 @@ only the plan of the feature you change.
   text, a long value is cut before it.
 - [Smooth transitions](2026-12-07-smooth-transitions.md): MY-481, motion tokens, smooth state changes and a theme cross-fade.
 - [Flaky API tests](2026-12-08-flaky-api-tests.md): MY-539, cheap argon2 in tests so parallel runs stop timing out, an audit test reads only its own event.
+- [Tasks and subtasks](2026-12-08-tasks.md): MY-498, the tasks table with a per-project number counter, subtask and assignee
+  rules, the task routes, the closing time.
