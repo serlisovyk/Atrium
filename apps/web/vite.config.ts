@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
 import babel from '@rolldown/plugin-babel'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
@@ -7,10 +7,10 @@ const API_PROXY_PATH = '/api'
 
 export default defineConfig(({ mode }) => {
   const { API_URL: apiUrl } = loadEnv(mode, '.', '')
-  const proxy: Record<string, string> = {}
+  const proxy: Record<string, ProxyOptions> = {}
 
   if (apiUrl) {
-    proxy[API_PROXY_PATH] = apiUrl
+    proxy[API_PROXY_PATH] = { target: apiUrl, ws: true }
   }
 
   return {
