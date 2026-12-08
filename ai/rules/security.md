@@ -1,8 +1,7 @@
 # Security Rules
 
 What every change keeps safe: the data of a user and of a workspace, the secrets and the logs. Why
-the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-time gateway is still planned (`ai/map.md`); code written before it lands
-still follows these rules.
+the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-time gateway is decision `socket-io-with-redis-adapter`.
 
 ## Isolation
 
@@ -21,6 +20,17 @@ still follows these rules.
 - The personal planner belongs to its user: no other member of a workspace reads it _(proposed)_.
 - Every module with user or workspace data has a test where a second user gets `404` on the first
   user's records (`ai/rules/testing.md`).
+
+## Real-time
+
+- The handshake checks the access token like the guard does, then the database: the session is open and the
+  account is not banned. Every refusal is the same `UNAUTHORIZED`, never a reason.
+- A room is joined only by a client's event, and the access is read from the database each time with the
+  API's own rules: a non-guest member for a workspace room, `toVisibleProjectsWhere` for a project room, so a
+  guest gets only their projects and never a workspace room. A refusal is `{ ok: false }`, the same for an
+  unknown id, a stranger's id and a malformed payload. A room name is built from the checked id, never from the client's text.
+- A service sends only through `RealtimeService`, after the change is saved, and puts nothing in an event that
+  the readers of that room cannot read from the API.
 
 ## Workspace routes
 

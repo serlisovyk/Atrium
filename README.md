@@ -10,10 +10,10 @@ workspaces and audit logs; the modules are planned.
 
 ## ✨ Features
 
-- REST API under `/api/v1` with a generated OpenAPI document and Swagger UI
+- REST API under `/api/v1` with a generated OpenAPI document and Swagger UI, and a Socket.IO gateway (`/api/socket.io`, Redis adapter) whose rooms of a user, a workspace and a project check access like the API
 - Environment validation on startup: an invalid env stops the API and names every bad variable
 - One error envelope for every failure, with stable codes the web app can branch on
-- Health check that queries the database and answers `503` when it is down
+- Health check that queries the database and Redis and answers `503` when one is down
 - Floor-plan logo, favicons, a web manifest and Open Graph tags; `public/` holds the icons and `robots.txt`
 - Web app shell with a sidebar that folds to icons (button or `Ctrl+B`, remembered) and a header, in Ukrainian and English, with a light, a dark and a system theme
 - Keyboard shortcuts: `G` then `O`, `P`, `M`, `S` or `L` opens a workspace section (settings and log for managers), `?` on any layout lists the keys of your role
@@ -38,6 +38,7 @@ workspaces and audit logs; the modules are planned.
 - NestJS 11
 - PostgreSQL 16
 - Redis 7
+- Socket.IO, ioredis
 - Prisma 7
 - zod, nestjs-zod
 - Swagger / OpenAPI
@@ -63,6 +64,7 @@ apps/
         jwt/            JwtModule: the access token secret, lifetime and algorithm
         throttler/      ThrottlerModule, the RateLimit decorator of a route, FailureLimiter
         prisma/         PrismaService, PrismaModule, generated client
+        redis/          RedisService (ioredis) and its module
       shared/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
@@ -76,6 +78,7 @@ apps/
         members/        Members of a workspace: list, change a role, remove, leave
         password-reset/ Reset links: public check and reset
         projects/       Projects of a workspace: create, list, open by key, guests
+        realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService
         sessions/       Refresh token sessions: open, rotate, close
         statuses/       Statuses of a project: list, add, edit, move, delete
         tasks/          Tasks of a project: list, create, open, change, delete, subtasks
@@ -470,7 +473,18 @@ GET /api/v1/health
 ```
 
 `GET /api/v1/health` answers `200` with `{ "status": "ok", "timestamp": "<ISO>" }` when the database
-answers and `503` when it does not.
+and Redis answer and `503` when one does not.
+
+### Real-time
+
+A Socket.IO server on the same port, at the path `/api/socket.io` (the dev server proxies it with the rest of
+`/api`). The client connects with `io({ path: '/api/socket.io', auth: { token } })`, the access token of the
+REST API; a missing, invalid or expired token, a closed session and a banned account are refused with the
+`connect_error` message `UNAUTHORIZED`, and after a refresh the client connects again with the new token. A
+connected client is in its personal room and asks for the others with an acknowledged event: `workspace:join`
+`{ workspaceId }` (owner, admin or member) and `project:join` `{ projectId }` (a member, or a guest added to
+that project); the answer is `{ ok: true }` or `{ ok: false }`, the same for a stranger's room and an unknown one.
+Several API instances share the rooms through Redis. No event is sent yet.
 
 ## ❌ Error Format
 

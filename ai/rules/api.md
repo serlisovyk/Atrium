@@ -23,8 +23,8 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   OpenAPI document is generated from them. Swagger UI is at `/docs`, the document at `/openapi.json`.
 - The public API lives under `/api/v1`, the system endpoints included; `/docs` and `/openapi.json`
   stay outside it.
-- `GET /api/v1/health` checks the database with `SELECT 1`: `200` when it answers, `503`
-  `SERVICE_UNAVAILABLE` when not (decision `health-checks-database`). An unauthenticated endpoint
+- `GET /api/v1/health` checks the database (`SELECT 1`) and Redis (`PING`): `200` when both answer, `503`
+  `SERVICE_UNAVAILABLE` when not (decision `health-checks-database-and-redis`). An unauthenticated endpoint
   tells nothing about the setup: no version, environment, host or connection details.
 - The OpenAPI decorators of a module's routes live in its `<name>.swagger.ts` as one decorator per
   route (`SystemHealthDocs()`), built with `applyDecorators` from `ApiOperation` and `ZodResponse`.

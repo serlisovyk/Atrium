@@ -13,8 +13,9 @@ its routes and its guard.
 | `src/common/jwt/`               | `JwtModule` of the access token: secret, `ACCESS_TOKEN_TTL`       |
 | `src/common/throttler/`         | `ThrottlerModule` (in-memory), `RateLimit`, `FailureLimiter`      |
 | `src/common/prisma/`            | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`        |
+| `src/common/redis/`             | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`             |
 | `src/shared/`                   | `setup/` (`setupApp`, `setupSwagger`), `constants/`, `utils/`     |
-| `src/modules/system/`           | `GET /api/v1`, `/health`: controller, service, DTOs, Swagger      |
+| `src/modules/system/`           | `GET /api/v1`, `/health` (database, Redis): controller, service   |
 | `src/modules/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public`    |
 | `src/modules/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`           |
 | `src/modules/admin/`            | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit        |
@@ -27,6 +28,7 @@ its routes and its guard.
 | `src/modules/statuses/`         | statuses of a project: list, add, edit, move, delete              |
 | `src/modules/tasks/`            | tasks of a project: list, create, open, change, delete, subtasks  |
 | `src/modules/task-history/`     | `TaskHistoryService`: `record` events in the change's transaction |
+| `src/modules/realtime/`         | Socket.IO gateway, `RedisIoAdapter`, `RealtimeService`, rooms     |
 | `src/modules/password-reset/`   | reset links: public check and reset; the admin makes the link     |
 | `src/modules/{users,sessions}/` | `UsersService`, `SessionsService` (refresh tokens); no routes     |
 | `prisma/`                       | `schema.prisma`, `models/` (a file per model), `migrations/`      |

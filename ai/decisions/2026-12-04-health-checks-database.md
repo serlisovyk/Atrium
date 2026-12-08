@@ -1,6 +1,6 @@
 # The health check queries the database
 
-Date: 2026-12-04 · Status: accepted
+Date: 2026-12-04 · Status: superseded by 2026-12-08-health-checks-database-and-redis.md
 
 ## Context
 
