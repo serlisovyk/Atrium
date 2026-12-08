@@ -79,3 +79,89 @@ describe('Toast', () => {
     expect(secondOnClose).toHaveBeenCalledOnce()
   })
 })
+
+describe('Toast exit', () => {
+  beforeEach(() => vi.useFakeTimers())
+
+  afterEach(() => vi.useRealTimers())
+
+  const getToast = () => screen.getByRole('status', { hidden: true })
+
+  const renderClosing = (transitionDuration: string, onExited = vi.fn()) => {
+    const props = {
+      message: 'Saved',
+      closeLabel: 'Close',
+      onClose: vi.fn(),
+      onExited,
+    }
+    const { rerender } = render(<Toast {...props} />)
+
+    getToast().style.transitionDuration = transitionDuration
+    rerender(<Toast {...props} isOpen={false} />)
+  }
+
+  test('is hidden from the page and the accessibility tree when closed', () => {
+    renderClosing('0.2s')
+
+    expect(getToast()).toHaveAttribute('hidden')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  test('does not start its timer while closed', () => {
+    const onClose = vi.fn()
+    render(
+      <Toast message="Saved" closeLabel="Close" isOpen={false} onClose={onClose} />,
+    )
+
+    advance(5000)
+
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  test('starts its timer again when it opens again', () => {
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <Toast message="Saved" closeLabel="Close" isOpen={false} onClose={onClose} />,
+    )
+
+    rerender(<Toast message="Saved" closeLabel="Close" onClose={onClose} />)
+    advance(5000)
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  test('reports the exit when its transition has ended', () => {
+    const onExited = vi.fn()
+    renderClosing('0.2s, 0.2s', onExited)
+
+    expect(onExited).not.toHaveBeenCalled()
+
+    fireEvent.transitionEnd(getToast())
+
+    expect(onExited).toHaveBeenCalled()
+  })
+
+  test('reports the exit at once when nothing animates', () => {
+    const onExited = vi.fn()
+    renderClosing('0s, 0s', onExited)
+
+    expect(onExited).toHaveBeenCalledOnce()
+  })
+
+  test('does not report an exit while it is open', () => {
+    const onExited = vi.fn()
+    render(
+      <Toast
+        message="Saved"
+        closeLabel="Close"
+        onClose={vi.fn()}
+        onExited={onExited}
+      />,
+    )
+    getToast().style.transitionDuration = '0.2s'
+
+    fireEvent.transitionEnd(getToast())
+
+    expect(onExited).not.toHaveBeenCalled()
+  })
+})

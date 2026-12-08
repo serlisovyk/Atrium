@@ -25,6 +25,7 @@ describe('motion tokens', () => {
     expect(tokensCss).toMatch(/--duration-state: *140ms;/)
     expect(tokensCss).toMatch(/--duration-base: *200ms;/)
     expect(tokensCss).toMatch(/--ease-standard: *[^;]+;/)
+    expect(tokensCss).toMatch(/--scale-enter: *0[.]96;/)
   })
 
   test('are zero under reduced motion', () => {
@@ -76,6 +77,109 @@ describe('transitions', () => {
       expect(transition).not.toMatch(/\ball\b/)
       expect(transition).not.toMatch(/\d(ms|s)\b/)
       expect(transition).not.toMatch(/\b(ease|linear|ease-in|ease-out)\b/)
+    }
+  })
+})
+
+const ENTER_SCALE = 'var(--scale-enter)'
+
+const SIDES = [
+  ['top', 'bottom'],
+  ['bottom', 'top'],
+  ['left', 'right'],
+  ['right', 'left'],
+] as const
+
+const readBaseDeclarations = (css: string, selector: string) => {
+  const start = css.indexOf(`${selector} {`)
+  const body = css.slice(start + selector.length + 2)
+  const nested = body.search(/\n {2}[&@]/)
+
+  return nested === -1 ? body : body.slice(0, nested)
+}
+
+describe('overlay motion', () => {
+  const dialogCss = readModule('dialog')
+  const menuCss = readModule('menu')
+  const tooltipCss = readModule('tooltip')
+  const toastCss = readModule('toast')
+
+  test.each([
+    ['dialog', dialogCss, 'base'],
+    ['menu', menuCss, 'state'],
+    ['tooltip', tooltipCss, 'state'],
+  ] as const)(
+    '%s fades and scales through the tokens and keeps itself displayed while it leaves',
+    (_name, css, duration) => {
+      const declared = readTransitions(css).join(' ')
+
+      for (const property of ['opacity', 'scale']) {
+        expect(declared).toMatch(
+          new RegExp(
+            `${property} var[(]--duration-${duration}[)] var[(]--ease-standard[)]`,
+          ),
+        )
+      }
+
+      for (const property of ['display', 'overlay']) {
+        expect(declared).toMatch(
+          new RegExp(`${property} var[(]--duration-${duration}[)] allow-discrete`),
+        )
+      }
+
+      expect(css).toContain('@starting-style')
+      expect(css).toContain(`scale: ${ENTER_SCALE}`)
+    },
+  )
+
+  test('the dialog backdrop fades with the dialog', () => {
+    expect(dialogCss).toMatch(/&::backdrop {[^}]*transition:[^;]*opacity/)
+    expect(dialogCss).toMatch(/::backdrop {[^}]*opacity: 1/)
+  })
+
+  test('a closed dialog is not displayed once its exit has ended', () => {
+    expect(readBaseDeclarations(dialogCss, '.dialog')).not.toMatch(/\bdisplay:/)
+    expect(dialogCss).toMatch(/&\[open\] {[^}]*display: grid/)
+  })
+
+  test.each([
+    ['menu', menuCss],
+    ['tooltip', tooltipCss],
+  ] as const)('%s grows from the side that faces its trigger', (_name, css) => {
+    for (const [placement, origin] of SIDES) {
+      expect(css).toMatch(
+        new RegExp(
+          `\\[data-placement\\^='${placement}'\\] {[^}]*transform-origin: ${origin}`,
+        ),
+      )
+    }
+  })
+
+  test('the toast slides in from the bottom through the tokens', () => {
+    const declared = readTransitions(toastCss).join(' ')
+
+    for (const property of ['opacity', 'translate']) {
+      expect(declared).toMatch(
+        new RegExp(`${property} var[(]--duration-base[)] var[(]--ease-standard[)]`),
+      )
+    }
+
+    expect(toastCss).toMatch(/@starting-style {[^}]*translate: 0 var[(]--space-/)
+  })
+
+  test('the toast leaves the same way and is displayed until its exit ends', () => {
+    expect(readTransitions(toastCss).join(' ')).toMatch(
+      /display var[(]--duration-base[)] allow-discrete/,
+    )
+    expect(toastCss).toMatch(
+      /&\[hidden\] {[^}]*display: none;[^}]*opacity: 0;[^}]*translate: 0 var[(]--space-/,
+    )
+    expect(readBaseDeclarations(toastCss, '.toast')).toMatch(/display: flex/)
+  })
+
+  test('no overlay module adds a reduced-motion block of its own', () => {
+    for (const css of [dialogCss, menuCss, tooltipCss, toastCss]) {
+      expect(css).not.toContain('prefers-reduced-motion')
     }
   })
 })

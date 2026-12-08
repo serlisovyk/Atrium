@@ -46,4 +46,31 @@ describe('ToastHost', () => {
 
     expect(screen.queryByRole('status')).toBeNull()
   })
+
+  test('keeps the message on screen until its exit transition has ended', () => {
+    useToastStore.getState().show('Saved')
+    render(<ToastHost />)
+    screen.getByRole('status').style.transitionDuration = '0.2s'
+
+    fireEvent.click(screen.getByRole('button', { name: 'Закрити' }))
+
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status', { hidden: true })).toHaveTextContent('Saved')
+
+    fireEvent.transitionEnd(screen.getByRole('status', { hidden: true }))
+
+    expect(screen.queryByRole('status', { hidden: true })).toBeNull()
+  })
+
+  test('shows a new message that arrives during the exit', () => {
+    useToastStore.getState().show('Saved')
+    render(<ToastHost />)
+    screen.getByRole('status').style.transitionDuration = '0.2s'
+
+    fireEvent.click(screen.getByRole('button', { name: 'Закрити' }))
+    act(() => useToastStore.getState().show('Deleted'))
+    fireEvent.transitionEnd(screen.getByRole('status'))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Deleted')
+  })
 })

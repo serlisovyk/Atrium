@@ -96,6 +96,7 @@
   --duration-state: 140ms;
   --duration-base: 200ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --scale-enter: 0.96;
 
   --opacity-disabled: 0.6;
 

@@ -8,15 +8,42 @@
   color: var(--color-text);
   background-color: var(--color-surface-raised);
   box-shadow: var(--shadow-popover);
+  opacity: 0;
+  scale: var(--scale-enter);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    scale var(--duration-base) var(--ease-standard),
+    display var(--duration-base) allow-discrete,
+    overlay var(--duration-base) allow-discrete;
 
   &::backdrop {
     background-color: var(--color-backdrop);
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      display var(--duration-base) allow-discrete,
+      overlay var(--duration-base) allow-discrete;
   }
 
   &[open] {
     display: grid;
     gap: var(--space-4);
     grid-template-rows: auto minmax(0, 1fr);
+    opacity: 1;
+    scale: 1;
+
+    &::backdrop {
+      opacity: 1;
+    }
+
+    @starting-style {
+      opacity: 0;
+      scale: var(--scale-enter);
+
+      &::backdrop {
+        opacity: 0;
+      }
+    }
   }
 }
 

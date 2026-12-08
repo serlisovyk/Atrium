@@ -19,6 +19,39 @@
   box-shadow: var(--shadow-popover);
   pointer-events: none;
   z-index: var(--z-popover);
+  opacity: 0;
+  scale: var(--scale-enter);
+  transition:
+    opacity var(--duration-state) var(--ease-standard),
+    scale var(--duration-state) var(--ease-standard),
+    display var(--duration-state) allow-discrete,
+    overlay var(--duration-state) allow-discrete;
+
+  &[data-placement^='top'] {
+    transform-origin: bottom;
+  }
+
+  &[data-placement^='bottom'] {
+    transform-origin: top;
+  }
+
+  &[data-placement^='left'] {
+    transform-origin: right;
+  }
+
+  &[data-placement^='right'] {
+    transform-origin: left;
+  }
+
+  &:popover-open {
+    opacity: 1;
+    scale: 1;
+
+    @starting-style {
+      opacity: 0;
+      scale: var(--scale-enter);
+    }
+  }
 
   &:not(:popover-open) {
     display: none;
