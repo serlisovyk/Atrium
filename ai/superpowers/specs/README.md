@@ -110,3 +110,4 @@ of the feature you change.
 - [Project settings](2026-12-08-project-settings.md): MY-495, the settings page of a project: rename, guests, archive, delete by key.
 - [List rows motion](2026-12-08-list-rows-motion.md): MY-484, rows slide in when a screen opens, a new row is highlighted.
 - [Page transitions](2026-12-08-page-transitions.md): MY-483, the content column fades when the path changes; search-only changes and reduced motion do not animate.
+- [Project tasks](2026-12-08-project-tasks.md): MY-501, creating tasks, the temporary list in the project page, the estimate input, the key `C`.

@@ -176,3 +176,4 @@ only the plan of the feature you change.
 - [Project settings](2026-12-08-project-settings.md): MY-495, the project settings page, guests, archive strip, the two error messages.
 - [List rows motion](2026-12-08-list-rows-motion.md): MY-484, rows of four lists slide in on opening, a new row is highlighted.
 - [Page transitions](2026-12-08-page-transitions.md): MY-483, a fade of the content column when the path changes.
+- [Project tasks](2026-12-08-project-tasks.md): MY-501, the `tasks` feature of the web app: the create dialog, the key `C`, the temporary list grouped by status, the estimate input.
