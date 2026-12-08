@@ -429,6 +429,8 @@ export const uk = {
       category: 'Категорія',
     },
     actions: {
+      moveUp: 'Підняти статус {{name}}',
+      moveDown: 'Опустити статус {{name}}',
       edit: 'Змінити статус {{name}}',
     },
     options: {

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { CreateStatusRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { statusesService } from '../statuses-service'
-import type { UpdateStatusVariables } from '../types'
+import type { MoveStatusVariables, UpdateStatusVariables } from '../types'
 
 export function useCreateStatusMutation(slug: string, key: string) {
   const { mutateAsync: createStatus, isPending } = useMutation({
@@ -24,4 +24,19 @@ export function useUpdateStatusMutation(slug: string, key: string) {
   })
 
   return { updateStatus, isPending }
+}
+
+export function useMoveStatusMutation(slug: string, key: string) {
+  const {
+    mutate: moveStatus,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: ({ statusId, request }: MoveStatusVariables) => {
+      return statusesService.move(slug, key, statusId, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectStatuses(slug, key)] },
+  })
+
+  return { moveStatus, isPending, isError }
 }

@@ -1,10 +1,23 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+  type BoundFunctions,
+  type queries,
+} from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
+import { errorResponse } from '@shared/testing/error-response'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
-import { STATUSES, stubTasksApi } from '@features/tasks/testing'
+import {
+  IN_PROGRESS_STATUS,
+  STATUSES,
+  TODO_STATUS,
+  stubTasksApi,
+} from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { stubStatusesApi } from '../../testing'
 
@@ -215,6 +228,145 @@ describe('ProjectStatusesSection', () => {
         'У проєкті має лишитися хоча б один відкритий статус і хоча б один зі статусом «Виконано»',
       )
       expect(screen.getByRole('dialog')).toBeVisible()
+    })
+  })
+
+  describe('reordering', () => {
+    async function renderStatuses() {
+      const api = stubStatusesApi(WORKSPACE, [PROJECT])
+
+      const result = await renderSection()
+
+      await result.section.findByText('Backlog')
+
+      return { ...api, ...result }
+    }
+
+    function namesOf(section: BoundFunctions<typeof queries>) {
+      return section.getAllByRole('listitem').map((row) => {
+        return within(row).getAllByText(/./)[0]?.textContent
+      })
+    }
+
+    async function sentPositions(
+      fetchMock: ReturnType<typeof stubStatusesApi>['fetchMock'],
+    ) {
+      const requests = fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ url }) => url.endsWith('/position'))
+
+      return Promise.all(requests.map((request) => request.clone().json()))
+    }
+
+    test('disables up on the first row and down on the last one', async () => {
+      const { section } = await renderStatuses()
+
+      expect(
+        section.getByRole('button', { name: 'Підняти статус Backlog' }),
+      ).toBeDisabled()
+      expect(
+        section.getByRole('button', { name: 'Опустити статус Done' }),
+      ).toBeDisabled()
+      expect(
+        section.getByRole('button', { name: 'Підняти статус To do' }),
+      ).toBeEnabled()
+      expect(
+        section.getByRole('button', { name: 'Опустити статус Backlog' }),
+      ).toBeEnabled()
+    })
+
+    test('moves a status down after the next one', async () => {
+      const { fetchMock, section } = await renderStatuses()
+
+      fireEvent.click(section.getByRole('button', { name: 'Опустити статус To do' }))
+
+      await waitFor(() =>
+        expect(namesOf(section)).toEqual([
+          'Backlog',
+          'In progress',
+          'To do',
+          'Done',
+        ]),
+      )
+      await expect(sentPositions(fetchMock)).resolves.toEqual([
+        { afterId: IN_PROGRESS_STATUS.id },
+      ])
+    })
+
+    test('moves a status up after the one two rows above', async () => {
+      const { fetchMock, section } = await renderStatuses()
+
+      fireEvent.click(section.getByRole('button', { name: 'Підняти статус Done' }))
+
+      await waitFor(() =>
+        expect(namesOf(section)).toEqual([
+          'Backlog',
+          'To do',
+          'Done',
+          'In progress',
+        ]),
+      )
+      await expect(sentPositions(fetchMock)).resolves.toEqual([
+        { afterId: TODO_STATUS.id },
+      ])
+    })
+
+    test('moves the second status to the first place with a null afterId', async () => {
+      const { fetchMock, section } = await renderStatuses()
+
+      fireEvent.click(section.getByRole('button', { name: 'Підняти статус To do' }))
+
+      await waitFor(() =>
+        expect(namesOf(section)).toEqual([
+          'To do',
+          'Backlog',
+          'In progress',
+          'Done',
+        ]),
+      )
+      await expect(sentPositions(fetchMock)).resolves.toEqual([{ afterId: null }])
+    })
+
+    test('shows an alert when the move fails', async () => {
+      const { fetchMock, section } = await renderStatuses()
+
+      fetchMock.mockImplementationOnce(() =>
+        Promise.resolve(errorResponse(500, 'INTERNAL')),
+      )
+      fireEvent.click(section.getByRole('button', { name: 'Опустити статус To do' }))
+
+      expect(await section.findByRole('alert')).toHaveTextContent(
+        'Щось пішло не так',
+      )
+    })
+
+    test('ignores a second move until the first one is saved', async () => {
+      const { fetchMock, section } = await renderStatuses()
+
+      const release = holdRequests(
+        fetchMock,
+        `${STATUSES_PATH}/${TODO_STATUS.id}/position`,
+      )
+
+      fireEvent.click(section.getByRole('button', { name: 'Опустити статус To do' }))
+
+      await waitFor(async () =>
+        expect(await sentPositions(fetchMock)).toHaveLength(1),
+      )
+
+      fireEvent.click(section.getByRole('button', { name: 'Підняти статус Done' }))
+
+      release()
+
+      await waitFor(() =>
+        expect(namesOf(section)).toEqual([
+          'Backlog',
+          'In progress',
+          'To do',
+          'Done',
+        ]),
+      )
+      await expect(sentPositions(fetchMock)).resolves.toHaveLength(1)
     })
   })
 })

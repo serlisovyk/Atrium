@@ -1,1 +1,5 @@
-export { useCreateStatusMutation, useUpdateStatusMutation } from './statuses.queries'
+export {
+  useCreateStatusMutation,
+  useMoveStatusMutation,
+  useUpdateStatusMutation,
+} from './statuses.queries'

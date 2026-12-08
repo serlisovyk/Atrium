@@ -433,6 +433,8 @@ export const en = {
       category: 'Category',
     },
     actions: {
+      moveUp: 'Move the status {{name}} up',
+      moveDown: 'Move the status {{name}} down',
       edit: 'Edit the status {{name}}',
     },
     options: {

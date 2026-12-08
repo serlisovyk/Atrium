@@ -44,6 +44,24 @@ describe('statusesService', () => {
     await expect(request?.json()).resolves.toEqual({ name: 'Doing' })
   })
 
+  test('move patches the position of one status', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ status: IN_PROGRESS_STATUS }),
+    )
+
+    await statusesService.move('ada-lab', 'WEB', IN_PROGRESS_STATUS.id, {
+      afterId: null,
+    })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(
+      countRequests(fetchMock, `${STATUSES_PATH}/${IN_PROGRESS_STATUS.id}/position`),
+    ).toBe(1)
+    expect(request?.method).toBe('PATCH')
+    await expect(request?.json()).resolves.toEqual({ afterId: null })
+  })
+
   test('create throws on a non-2xx answer', async () => {
     stubFetchHandler(() => errorResponse(409, 'PROJECT_ARCHIVED'))
 

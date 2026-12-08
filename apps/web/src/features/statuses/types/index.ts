@@ -1,5 +1,6 @@
 export type { CreateStatusFormProps } from './create-status-form.types'
 export type { EditStatusControlProps } from './edit-status-control.types'
+export type { MoveStatusVariables } from './move-status-variables.types'
 export type { StatusActionButtonProps } from './status-action-button.types'
 export type { StatusFormValues } from './status-form-values.types'
 export type { StatusListProps } from './status-list.types'
