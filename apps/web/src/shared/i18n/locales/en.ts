@@ -430,6 +430,7 @@ export const en = {
       KEY_TAKEN: 'This key is already taken',
       WRONG_PASSWORD: 'The current password is wrong',
       MISMATCH: 'The passwords do not match',
+      ESTIMATE_STEP: 'The step is 15 minutes',
     },
     form: {
       INVALID_CREDENTIALS: 'Wrong email or password',

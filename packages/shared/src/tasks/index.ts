@@ -1,4 +1,9 @@
-export { TASK_EVENT_TYPE, TASK_PRIORITY } from './constants'
+export {
+  TASK_ESTIMATE_MAX_MINUTES,
+  TASK_ESTIMATE_STEP_MINUTES,
+  TASK_EVENT_TYPE,
+  TASK_PRIORITY,
+} from './constants'
 export {
   createTaskRequestSchema,
   taskEventChangeSchema,

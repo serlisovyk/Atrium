@@ -143,6 +143,8 @@ export {
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export {
   createTaskRequestSchema,
+  TASK_ESTIMATE_MAX_MINUTES,
+  TASK_ESTIMATE_STEP_MINUTES,
   TASK_EVENT_TYPE,
   TASK_PRIORITY,
   taskEventChangeSchema,

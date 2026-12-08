@@ -426,6 +426,7 @@ export const uk = {
       KEY_TAKEN: 'Цей ключ уже зайнятий',
       WRONG_PASSWORD: 'Поточний пароль невірний',
       MISMATCH: 'Паролі не збігаються',
+      ESTIMATE_STEP: 'Крок — 15 хвилин',
     },
     form: {
       INVALID_CREDENTIALS: 'Невірна пошта або пароль',

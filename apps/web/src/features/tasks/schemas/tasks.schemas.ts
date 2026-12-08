@@ -1,0 +1,20 @@
+import { z } from 'zod'
+import { createTaskRequestSchema } from '@atrium/shared'
+import { parseEstimate } from '../utils'
+
+const { title, priority } = createTaskRequestSchema.shape
+
+export const createTaskFormSchema = z.object({
+  title,
+  statusId: z.uuid(),
+  assigneeId: z.union([z.literal(''), z.uuid()]),
+  priority: priority.unwrap(),
+  dueDate: z.union([z.literal(''), z.iso.date()]),
+  estimate: z.string().superRefine((value, context) => {
+    const parsed = parseEstimate(value)
+
+    if (parsed.isValid) return
+
+    context.addIssue({ code: 'custom', message: parsed.code })
+  }),
+})
