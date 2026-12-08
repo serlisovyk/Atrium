@@ -1,5 +1,6 @@
 import { createZodDto } from 'nestjs-zod'
 import {
+  createTaskRequestSchema,
   projectParamsSchema,
   taskParamsSchema,
   taskResponseSchema,
@@ -9,6 +10,8 @@ import {
 export class TasksParamsDto extends createZodDto(projectParamsSchema) {}
 
 export class TaskParamsDto extends createZodDto(taskParamsSchema) {}
+
+export class CreateTaskRequestDto extends createZodDto(createTaskRequestSchema) {}
 
 export class TaskResponseDto extends createZodDto(taskResponseSchema) {}
 

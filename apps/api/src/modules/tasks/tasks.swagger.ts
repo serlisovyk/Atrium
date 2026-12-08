@@ -2,11 +2,14 @@ import { applyDecorators, HttpStatus } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
+  ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
@@ -32,8 +35,13 @@ const NUMBER_PARAM = {
 
 const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
 
+const ARCHIVED_DESCRIPTION = 'The project is archived: `PROJECT_ARCHIVED`.'
+
 const PROJECT_NOT_FOUND_DESCRIPTION =
   'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see: the same answer for all.'
+
+const PARENT_OR_ASSIGNEE_DESCRIPTION =
+  'The parent is not a task of this project, is a subtask itself or would make a task with subtasks a subtask: `INVALID_PARENT`. Or the assignee cannot see the project: `INVALID_ASSIGNEE`.'
 
 const TASK_NOT_FOUND_DESCRIPTION = `${PROJECT_NOT_FOUND_DESCRIPTION} Or the project has no task with this number.`
 
@@ -97,6 +105,49 @@ export function TasksOpenDocs() {
     }),
     ApiNotFoundResponse({
       description: TASK_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function TasksCreateDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiOperation({
+      summary: 'Create a task',
+      description:
+        'For an owner, an admin or a member. The task gets the next number of the project (never reused) and the first status of the category `backlog` or `unstarted`, and goes last. A `parentId` makes it a subtask.',
+    }),
+    ZodResponse({
+      status: HttpStatus.CREATED,
+      description: 'The new task.',
+      type: TaskResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'A field is missing or not valid: the title, the estimate (a multiple of 15 minutes up to 2400), the date, the priority or an id; `details` maps the field to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a guest of the workspace.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: PROJECT_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: ARCHIVED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiUnprocessableEntityResponse({
+      description: PARENT_OR_ASSIGNEE_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )

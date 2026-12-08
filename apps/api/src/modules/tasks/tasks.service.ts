@@ -1,21 +1,36 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
 import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common'
+import {
+  ERROR_CODE,
+  OPEN_STATUS_CATEGORIES,
+  rankBetween,
   STATUS_CATEGORY,
+  WORKSPACE_ROLE,
+  type CreateTaskRequest,
   type Task,
   type TaskResponse,
   type TasksResponse,
 } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import type { WorkspaceContext } from '@modules/workspaces'
+import { STATUS_ORDER } from '@shared/constants'
 import {
+  INVALID_ASSIGNEE_MESSAGE,
+  INVALID_PARENT_MESSAGE,
+  NEW_TASK_CATEGORIES,
+  NO_OPEN_STATUS_MESSAGE,
   NO_SUBTASKS,
   TASK_NOT_FOUND_MESSAGE,
   TASK_ORDER,
   TASK_SELECT,
 } from './tasks.constants'
 import type { SubtaskProgress, TaskRow } from './tasks.types'
-import { toTask } from './tasks.utils'
+import { toDueDate, toTask } from './tasks.utils'
 
 @Injectable()
 export class TasksService {
@@ -64,6 +79,137 @@ export class TasksService {
     if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
     return { task: await this.presentTask(key, row) }
+  }
+
+  async create(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    { parentId, assigneeId, dueDate, ...fields }: CreateTaskRequest,
+  ): Promise<TaskResponse> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    if (assigneeId) await this.assertAssignee(context, projectId, assigneeId)
+
+    if (parentId) await this.assertParent(this.prisma, projectId, parentId)
+
+    const row = await this.prisma.$transaction(async (transaction) => {
+      const { taskCounter } = await transaction.project.update({
+        where: { id: projectId },
+        data: { taskCounter: { increment: 1 } },
+        select: { taskCounter: true },
+      })
+
+      const lastTask = await transaction.task.findFirst({
+        where: { projectId },
+        select: { rank: true },
+        orderBy: [{ rank: 'desc' }, { id: 'desc' }],
+      })
+
+      const statusId = await this.findNewTaskStatusId(transaction, projectId)
+
+      return transaction.task.create({
+        data: {
+          ...fields,
+          projectId,
+          number: taskCounter,
+          creatorId: userId,
+          statusId,
+          assigneeId,
+          parentId,
+          dueDate: toDueDate(dueDate),
+          rank: rankBetween(lastTask?.rank ?? null, null),
+        },
+        select: TASK_SELECT,
+      })
+    })
+
+    return { task: await this.presentTask(key, row) }
+  }
+
+  private async findNewTaskStatusId(
+    transaction: Pick<Prisma.TransactionClient, 'status'>,
+    projectId: string,
+  ): Promise<string> {
+    const newTaskStatus = await transaction.status.findFirst({
+      where: { projectId, category: { in: [...NEW_TASK_CATEGORIES] } },
+      select: { id: true },
+      orderBy: [...STATUS_ORDER],
+    })
+
+    if (newTaskStatus) return newTaskStatus.id
+
+    const openStatus = await transaction.status.findFirst({
+      where: { projectId, category: { in: [...OPEN_STATUS_CATEGORIES] } },
+      select: { id: true },
+      orderBy: [...STATUS_ORDER],
+    })
+
+    if (openStatus) return openStatus.id
+
+    throw new ConflictException({
+      message: NO_OPEN_STATUS_MESSAGE,
+      code: ERROR_CODE.STATUS_REQUIRED,
+    })
+  }
+
+  private async assertAssignee(
+    context: WorkspaceContext,
+    projectId: string,
+    assigneeId: string,
+  ): Promise<void> {
+    const canSeeProject = await this.canSeeProject(context, projectId, assigneeId)
+
+    if (canSeeProject) return
+
+    throw new UnprocessableEntityException({
+      message: INVALID_ASSIGNEE_MESSAGE,
+      code: ERROR_CODE.INVALID_ASSIGNEE,
+    })
+  }
+
+  private async canSeeProject(
+    { workspace }: WorkspaceContext,
+    projectId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const membership = await this.prisma.membership.findUnique({
+      where: { userId_workspaceId: { userId, workspaceId: workspace.id } },
+      select: { id: true, role: true },
+    })
+
+    if (!membership) return false
+
+    if (membership.role !== WORKSPACE_ROLE.GUEST) return true
+
+    const addedGuest = await this.prisma.projectGuest.findFirst({
+      where: { projectId, membershipId: membership.id },
+      select: { id: true },
+    })
+
+    return addedGuest !== null
+  }
+
+  private async assertParent(
+    client: Pick<Prisma.TransactionClient, 'task'>,
+    projectId: string,
+    parentId: string,
+  ): Promise<void> {
+    const parentTask = await client.task.findFirst({
+      where: { id: parentId, projectId },
+      select: { parentId: true },
+    })
+
+    if (parentTask?.parentId === null) return
+
+    throw new UnprocessableEntityException({
+      message: INVALID_PARENT_MESSAGE,
+      code: ERROR_CODE.INVALID_PARENT,
+    })
   }
 
   private async presentTask(key: string, row: TaskRow): Promise<Task> {

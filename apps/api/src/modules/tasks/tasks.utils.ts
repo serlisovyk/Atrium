@@ -17,3 +17,9 @@ export function toTask(
     updatedAt: updatedAt.toISOString(),
   }
 }
+
+export function toDueDate(dueDate: string | null | undefined) {
+  if (dueDate === null || dueDate === undefined) return dueDate
+
+  return new Date(dueDate)
+}
