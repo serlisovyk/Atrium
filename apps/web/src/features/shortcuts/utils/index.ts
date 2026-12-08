@@ -1,5 +1,6 @@
 export { findShortcut } from './find-shortcut'
 export { formatStep } from './format-step'
+export { getShortcutNoteKey } from './get-shortcut-note-key'
 export { getShortcutVisibility } from './get-shortcut-visibility'
 export { hasOpenDialog } from './has-open-dialog'
 export { matchShortcut } from './match-shortcut'

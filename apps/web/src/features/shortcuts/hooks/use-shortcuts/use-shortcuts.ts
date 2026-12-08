@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
+import { useOpenCreateTask } from '@features/tasks'
 import { useOpenWorkspace } from '@features/workspaces'
 import { isEditableTarget } from '@shared/utils/is-editable-target'
 import { SEQUENCE_TIMEOUT_MS } from '../../constants'
@@ -13,6 +14,7 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
   const workspace = useOpenWorkspace()
   const shortcuts = useAvailableShortcuts()
   const openShortcuts = useOpenShortcuts()
+  const openCreateTask = useOpenCreateTask()
 
   const pendingRef = useRef<PendingKey | null>(null)
 
@@ -23,6 +25,8 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
       if (action.kind === 'toggleSidebar') onToggleSidebar()
 
       if (action.kind === 'openShortcuts') openShortcuts()
+
+      if (action.kind === 'newTask') openCreateTask()
 
       if (action.kind === 'navigate' && workspace) {
         void navigate({ to: action.route, params: { slug: workspace.slug } })
@@ -66,5 +70,13 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
     window.addEventListener('keydown', handleKeyDown)
 
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isEnabled, workspace, shortcuts, navigate, onToggleSidebar, openShortcuts])
+  }, [
+    isEnabled,
+    workspace,
+    shortcuts,
+    navigate,
+    onToggleSidebar,
+    openShortcuts,
+    openCreateTask,
+  ])
 }

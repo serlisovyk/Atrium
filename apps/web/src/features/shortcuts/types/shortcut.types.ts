@@ -7,6 +7,7 @@ export type ShortcutId =
   | 'goMembers'
   | 'goSettings'
   | 'goLog'
+  | 'newTask'
   | 'toggleSidebar'
   | 'openShortcuts'
 
@@ -17,7 +18,7 @@ export type ShortcutRoute =
   | typeof ROUTES.SETTINGS
   | typeof ROUTES.LOG
 
-export type ShortcutGroup = 'navigation' | 'interface'
+export type ShortcutGroup = 'navigation' | 'tasks' | 'interface'
 
 export type ShortcutLabelKey = Extract<
   ParseKeys,
@@ -29,6 +30,7 @@ export type ShortcutStep =
 
 export type ShortcutAction =
   | { kind: 'navigate'; route: ShortcutRoute; isManagerOnly: boolean }
+  | { kind: 'newTask' }
   | { kind: 'toggleSidebar' }
   | { kind: 'openShortcuts' }
 

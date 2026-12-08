@@ -36,6 +36,18 @@ export function useProjectQuery(slug: string, key: string) {
   return { project: data.project }
 }
 
+export function useOpenedProjectQuery(
+  slug: string | undefined,
+  key: string | undefined,
+) {
+  const { data } = useQuery({
+    ...projectQueryOptions(slug ?? '', key ?? ''),
+    enabled: false,
+  })
+
+  return { project: data?.project }
+}
+
 export function useCreateProjectMutation(slug: string) {
   const { mutateAsync: createProject, isPending } = useMutation({
     mutationFn: (request: CreateProjectRequest) => {

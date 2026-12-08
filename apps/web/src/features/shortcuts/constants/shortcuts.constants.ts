@@ -3,7 +3,11 @@ import type { Shortcut, ShortcutGroup } from '../types'
 
 export const SEQUENCE_TIMEOUT_MS = 1000
 
-export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = ['navigation', 'interface']
+export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
+  'navigation',
+  'tasks',
+  'interface',
+]
 
 export const SHORTCUTS: readonly Shortcut[] = [
   {
@@ -56,6 +60,13 @@ export const SHORTCUTS: readonly Shortcut[] = [
       route: ROUTES.LOG,
       isManagerOnly: true,
     },
+  },
+  {
+    id: 'newTask',
+    steps: [{ code: 'KeyC' }],
+    labelKey: 'shortcuts.actions.newTask',
+    group: 'tasks',
+    action: { kind: 'newTask' },
   },
   {
     id: 'toggleSidebar',

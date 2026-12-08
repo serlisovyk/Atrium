@@ -1,5 +1,6 @@
 export { useCreateProject } from './use-create-project'
 export { useDeleteProject } from './use-delete-project'
+export { useOpenProject } from './use-open-project'
 export { useProject } from './use-project'
 export { useProjectArchive } from './use-project-archive'
 export { useProjectGroups } from './use-project-groups'

@@ -39,11 +39,14 @@ export const en = {
   shortcuts: {
     title: 'Keyboard shortcuts',
     workspaceOnly: 'In a workspace',
+    projectOnly: 'On a project page',
     groups: {
       navigation: 'Navigation',
+      tasks: 'Tasks',
       interface: 'Interface',
     },
     actions: {
+      newTask: 'New task',
       toggleSidebar: 'Collapse or expand the sidebar',
       openShortcuts: 'Show the keyboard shortcuts',
     },

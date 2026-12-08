@@ -4,6 +4,7 @@ export {
   useArchiveProjectMutation,
   useCreateProjectMutation,
   useDeleteProjectMutation,
+  useOpenedProjectQuery,
   useProjectGuestsQuery,
   useProjectQuery,
   useProjectsQuery,

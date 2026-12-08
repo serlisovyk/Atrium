@@ -1,13 +1,17 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
-import { stubWorkspacesApi } from '@features/workspaces/testing'
+import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import { stubTasksApi } from '@features/tasks/testing'
+import { WORKSPACE, stubWorkspacesApi } from '@features/workspaces/testing'
 import { useSidebarStore } from '@app/layout/sidebar-store'
 import { useShortcutsStore } from '../../shortcuts-store'
 
 const WORKSPACE_PATH = '/workspaces/ada-lab'
 const MEMBER_PATH = '/workspaces/study-group'
+const PROJECT_PATH = '/workspaces/ada-lab/projects/WEB'
 
 const DIALOG_NAME = 'Гарячі клавіші'
 
@@ -314,5 +318,119 @@ describe('ShortcutsHost', () => {
         expect(useShortcutsStore.getState().isDialogOpen).toBe(false),
       )
     })
+  })
+})
+
+describe('ShortcutsHost new task key', () => {
+  const NEW_TASK_DIALOG = { name: 'Нова задача' }
+
+  async function renderProject(path: string, role: WorkspaceRole = 'owner') {
+    stubTasksApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT])
+
+    await renderRoute(path)
+
+    await screen.findByRole('heading', { level: 1 })
+  }
+
+  async function openList() {
+    fireEvent.keyDown(document.body, QUESTION_MARK)
+
+    return within(await screen.findByRole('dialog', { name: DIALOG_NAME }))
+  }
+
+  beforeEach(() => stubMatchMedia(true))
+
+  afterEach(() => useShortcutsStore.setState({ isDialogOpen: false }))
+
+  test.each(['owner', 'admin', 'member'] as const)(
+    'C opens the dialog of a new task on an active project for a %s',
+    async (role) => {
+      await renderProject(PROJECT_PATH, role)
+
+      press('KeyC')
+
+      expect(await screen.findByRole('dialog', NEW_TASK_DIALOG)).toBeInTheDocument()
+    },
+  )
+
+  test('C does nothing for a guest', async () => {
+    await renderProject(PROJECT_PATH, 'guest')
+
+    press('KeyC')
+
+    expect(screen.queryByRole('dialog', NEW_TASK_DIALOG)).toBeNull()
+  })
+
+  test('C does nothing on an archived project', async () => {
+    await renderProject('/workspaces/ada-lab/projects/OLD')
+
+    press('KeyC')
+
+    expect(screen.queryByRole('dialog', NEW_TASK_DIALOG)).toBeNull()
+  })
+
+  test('C does nothing with a modifier held or in a field', async () => {
+    await renderProject(PROJECT_PATH)
+
+    const field = document.createElement('input')
+
+    document.body.append(field)
+
+    press('KeyC', { ctrlKey: true })
+    press('KeyC', { metaKey: true })
+    press('KeyC', {}, field)
+
+    field.remove()
+
+    expect(screen.queryByRole('dialog', NEW_TASK_DIALOG)).toBeNull()
+  })
+
+  test('lists the key under tasks, available on an active project', async () => {
+    await renderProject(PROJECT_PATH)
+
+    const list = await openList()
+
+    const row = list.getByText('Нова задача').closest('div')
+
+    expect(list.getByText('Задачі')).toBeInTheDocument()
+    expect(row).toHaveAttribute('data-muted', 'false')
+    expect(row).toHaveTextContent('C')
+    expect(row).not.toHaveTextContent('На сторінці проєкту')
+  })
+
+  test.each([
+    ['an archived project', '/workspaces/ada-lab/projects/OLD'],
+    ['the overview of the workspace', WORKSPACE_PATH],
+  ])('mutes the key with a note on %s', async (_name, path) => {
+    stubTasksApi(WORKSPACE, [PROJECT, ARCHIVED_PROJECT])
+
+    await renderRoute(path)
+
+    const list = await openList()
+
+    const row = list.getByText('Нова задача').closest('div')
+
+    expect(row).toHaveAttribute('data-muted', 'true')
+    expect(row).toHaveTextContent('На сторінці проєкту')
+  })
+
+  test('mutes the key on the account pages', async () => {
+    await renderRoute('/account')
+
+    const list = await openList()
+
+    expect(list.getByText('Нова задача').closest('div')).toHaveAttribute(
+      'data-muted',
+      'true',
+    )
+  })
+
+  test('hides the key from a guest', async () => {
+    await renderProject(PROJECT_PATH, 'guest')
+
+    const list = await openList()
+
+    expect(list.queryByText('Нова задача')).toBeNull()
+    expect(list.queryByText('Задачі')).toBeNull()
   })
 })

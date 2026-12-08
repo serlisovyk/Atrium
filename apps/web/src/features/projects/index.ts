@@ -6,5 +6,5 @@ export {
   ProjectSettingsHeader,
   ProjectsScreen,
 } from './components'
-export { useProjectGroups } from './hooks'
+export { useOpenProject, useProjectGroups } from './hooks'
 export { loadProject } from './utils'
