@@ -3,13 +3,13 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 
 const sidebarCss = readFileSync(
-  join(import.meta.dirname, 'sidebar.module.css'),
+  join(import.meta.dirname, 'sidebar-shell.module.css'),
   'utf8',
 )
 
 const LIST_RULE = /\.list\s*\{([^}]*)\}/
 
-describe('Sidebar styles', () => {
+describe('SidebarShell styles', () => {
   test('holds the list in one shrinkable track, so a long project name ends with an ellipsis', () => {
     const listRule = LIST_RULE.exec(sidebarCss)?.[1] ?? ''
 

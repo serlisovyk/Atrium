@@ -11,5 +11,6 @@ export type {
   SidebarProjectsProps,
 } from './sidebar-projects.types'
 export type { SidebarProps } from './sidebar.types'
+export type { SidebarShellProps } from './sidebar-shell.types'
 export type { SidebarState } from './sidebar-state.types'
 export type { SidebarToggleProps } from './sidebar-toggle.types'
