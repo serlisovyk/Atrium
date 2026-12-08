@@ -238,13 +238,17 @@ describe('the audit log on PostgreSQL', () => {
 
     await postAs(ada.token, '/api/v1/account/logout-all')
 
+    const event = await prisma.auditEvent.findFirstOrThrow({
+      where: { actorId: ada.id, type: AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE },
+    })
+
     await prisma.user.delete({ where: { id: ada.id } })
 
     const response = await getAudit(admin.token)
 
     const { events } = auditEventsResponseSchema.parse(response.body)
 
-    const orphan = events.find(({ type }) => type === 'logged_out_everywhere')
+    const orphan = events.find(({ id }) => id === event.id)
 
     expect(orphan).toMatchObject({ actor: null, target: null })
   })
