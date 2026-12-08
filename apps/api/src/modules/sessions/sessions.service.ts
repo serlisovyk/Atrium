@@ -15,6 +15,14 @@ export class SessionsService {
     return this.issue(this.prisma, userId, randomUUID())
   }
 
+  async isOpen(userId: string, sessionId: string): Promise<boolean> {
+    const count = await this.prisma.refreshToken.count({
+      where: { userId, sessionId, expiresAt: { gt: new Date() } },
+    })
+
+    return count > 0
+  }
+
   async rotate(refreshToken: string): Promise<RotatedSession> {
     const tokenHash = hashToken(refreshToken)
 

@@ -7,4 +7,5 @@ export const SOCKET_EVENT = {
 
 export const SOCKET_ERROR_CODE = {
   UNAUTHORIZED: 'UNAUTHORIZED',
+  INTERNAL: 'INTERNAL',
 } as const

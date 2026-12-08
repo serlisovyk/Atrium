@@ -1,0 +1,358 @@
+import type { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { io, type Socket } from 'socket.io-client'
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import {
+  projectResponseSchema,
+  roomJoinResponseSchema,
+  SOCKET_ERROR_CODE,
+  SOCKET_EVENT,
+  SOCKET_PATH,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import type { PrismaService } from '@common/prisma'
+import { RealtimeService } from '@modules/realtime'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from '../support/integration'
+import { WORKSPACES_PATH } from '../support/requests'
+
+const EMAIL_DOMAIN = '@realtime-integration.test'
+
+const EVENT = 'test:event'
+
+const WAIT_MS = 2000
+
+const SILENCE_MS = 300
+
+let app: INestApplication
+let secondApp: INestApplication
+let prisma: PrismaService
+let server: App
+
+const sockets: Socket[] = []
+
+const { registerUser, createTeam, addMember, deleteTestData } =
+  createIntegrationHelpers(
+    () => server,
+    () => prisma,
+    EMAIL_DOMAIN,
+  )
+
+async function connectWith(auth: object, target = app): Promise<Socket> {
+  const socket = io(await target.getUrl(), {
+    path: SOCKET_PATH,
+    auth,
+    transports: ['websocket'],
+    reconnection: false,
+    forceNew: true,
+  })
+
+  sockets.push(socket)
+
+  return new Promise((resolve, reject) => {
+    socket.once('connect', () => resolve(socket))
+    socket.once('connect_error', reject)
+  })
+}
+
+function connect(token?: string, target = app) {
+  return connectWith(token === undefined ? {} : { token }, target)
+}
+
+async function connectError(auth: object): Promise<Error & { data?: unknown }> {
+  const error: unknown = await connectWith(auth).then(
+    () => undefined,
+    (reason: unknown) => reason,
+  )
+
+  return error as Error & { data?: unknown }
+}
+
+function receive(socket: Socket): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('no event')), WAIT_MS)
+
+    socket.once(EVENT, (payload: unknown) => {
+      clearTimeout(timer)
+      resolve(payload)
+    })
+  })
+}
+
+async function receivesNothing(socket: Socket): Promise<boolean> {
+  let isReceived = false
+
+  const listener = () => {
+    isReceived = true
+  }
+
+  socket.on(EVENT, listener)
+  await new Promise((resolve) => setTimeout(resolve, SILENCE_MS))
+  socket.off(EVENT, listener)
+
+  return !isReceived
+}
+
+async function join(socket: Socket, event: string, payload: unknown) {
+  const answer: unknown = await socket.timeout(WAIT_MS).emitWithAck(event, payload)
+
+  return roomJoinResponseSchema.parse(answer).ok
+}
+
+function joinWorkspace(socket: Socket, { id }: Pick<Team, 'id'>) {
+  return join(socket, SOCKET_EVENT.JOIN_WORKSPACE, { workspaceId: id })
+}
+
+function joinProject(socket: Socket, projectId: string) {
+  return join(socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
+}
+
+async function createProject(team: Team, key: string) {
+  const response = await request(server)
+    .post(`${WORKSPACES_PATH}/${team.slug}/projects`)
+    .set('Authorization', `Bearer ${team.owner.token}`)
+    .send({ name: `Project ${key}`, key })
+
+  return projectResponseSchema.parse(response.body).project
+}
+
+async function addGuest(team: Team, key: string, guest: Session) {
+  await request(server)
+    .post(`${WORKSPACES_PATH}/${team.slug}/projects/${key}/guests`)
+    .set('Authorization', `Bearer ${team.owner.token}`)
+    .send({ userId: guest.id })
+}
+
+function sessionIdOf(token: string) {
+  const payload = app
+    .get(JwtService, { strict: false })
+    .decode<{ sid: string }>(token)
+
+  return payload.sid
+}
+
+beforeAll(async () => {
+  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app: secondApp } = await createIntegrationApp())
+})
+
+afterEach(() => {
+  for (const socket of sockets.splice(0)) socket.disconnect()
+})
+
+afterAll(async () => {
+  await deleteTestData()
+  await secondApp.close()
+  await app.close()
+})
+
+describe('the handshake', () => {
+  test('connects a client with a fresh access token', async () => {
+    const user = await registerUser()
+
+    const socket = await connect(user.token)
+
+    expect(socket.connected).toBe(true)
+  })
+
+  test('puts a connected client into its personal room', async () => {
+    const user = await registerUser()
+    const other = await registerUser()
+    const socket = await connect(user.token)
+    const otherSocket = await connect(other.token)
+    const realtime = app.get(RealtimeService)
+
+    const received = receive(socket)
+    realtime.toUser(user.id, EVENT, { n: 1 })
+
+    await expect(received).resolves.toEqual({ n: 1 })
+    expect(await receivesNothing(otherSocket)).toBe(true)
+  })
+
+  test.each([
+    ['no token', undefined],
+    ['an empty token', ''],
+    ['a garbage token', 'not.a.token'],
+  ])('refuses %s with UNAUTHORIZED', async (_name, token) => {
+    const error = await connectError({ token })
+
+    expect(error.message).toBe(SOCKET_ERROR_CODE.UNAUTHORIZED)
+    expect(error.data).toEqual({ code: SOCKET_ERROR_CODE.UNAUTHORIZED })
+  })
+
+  test('refuses an expired access token', async () => {
+    const user = await registerUser()
+    const expired = app
+      .get(JwtService, { strict: false })
+      .sign({ sub: user.id, sid: sessionIdOf(user.token) }, { expiresIn: -10 })
+
+    const error = await connectError({ token: expired })
+
+    expect(error.message).toBe(SOCKET_ERROR_CODE.UNAUTHORIZED)
+  })
+
+  test('refuses a token whose session is closed', async () => {
+    const user = await registerUser()
+    await prisma.refreshToken.deleteMany({ where: { userId: user.id } })
+
+    const error = await connectError({ token: user.token })
+
+    expect(error.message).toBe(SOCKET_ERROR_CODE.UNAUTHORIZED)
+  })
+
+  test('refuses a banned user', async () => {
+    const user = await registerUser()
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { bannedAt: new Date(), banReason: 'test' },
+    })
+
+    const error = await connectError({ token: user.token })
+
+    expect(error.message).toBe(SOCKET_ERROR_CODE.UNAUTHORIZED)
+  })
+
+  test.each([[{ token: 42 }], [{ token: { value: 'x' } }], [{}]])(
+    'refuses the auth %j',
+    async (auth) => {
+      const error = await connectError(auth)
+
+      expect(error.message).toBe(SOCKET_ERROR_CODE.UNAUTHORIZED)
+    },
+  )
+})
+
+describe('joining a workspace room', () => {
+  test('lets a member in and delivers what is sent to the workspace', async () => {
+    const team = await createTeam()
+    const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
+    const socket = await connect(member.token)
+    const outsider = await connect((await registerUser()).token)
+
+    expect(await joinWorkspace(socket, team)).toBe(true)
+
+    const received = receive(socket)
+    app.get(RealtimeService).toWorkspace(team.id, EVENT, { n: 2 })
+
+    await expect(received).resolves.toEqual({ n: 2 })
+    expect(await receivesNothing(outsider)).toBe(true)
+  })
+
+  test('refuses a user who is not in the workspace', async () => {
+    const team = await createTeam()
+    const stranger = await connect((await registerUser()).token)
+
+    expect(await joinWorkspace(stranger, team)).toBe(false)
+
+    app.get(RealtimeService).toWorkspace(team.id, EVENT, { n: 3 })
+
+    expect(await receivesNothing(stranger)).toBe(true)
+  })
+
+  test('refuses a guest of the workspace', async () => {
+    const team = await createTeam()
+    const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
+    const socket = await connect(guest.token)
+
+    expect(await joinWorkspace(socket, team)).toBe(false)
+  })
+
+  test.each([
+    ['an unknown workspace', { workspaceId: crypto.randomUUID() }],
+    ['a slug instead of an id', { workspaceId: 'acme' }],
+    ['no payload', undefined],
+    ['a payload that is not an object', 'text'],
+  ])('refuses %s without saying more', async (_name, payload) => {
+    const socket = await connect((await registerUser()).token)
+
+    expect(await join(socket, SOCKET_EVENT.JOIN_WORKSPACE, payload)).toBe(false)
+  })
+})
+
+describe('joining a project room', () => {
+  test('lets the owner into their project and delivers its events', async () => {
+    const team = await createTeam()
+    const project = await createProject(team, 'ONE')
+    const socket = await connect(team.owner.token)
+
+    expect(await joinProject(socket, project.id)).toBe(true)
+
+    const received = receive(socket)
+    app.get(RealtimeService).toProject(project.id, EVENT, { n: 4 })
+
+    await expect(received).resolves.toEqual({ n: 4 })
+  })
+
+  test('lets a member into any project of their workspace', async () => {
+    const team = await createTeam()
+    const project = await createProject(team, 'TWO')
+    const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
+    const socket = await connect(member.token)
+
+    expect(await joinProject(socket, project.id)).toBe(true)
+  })
+
+  test('refuses a project of another workspace', async () => {
+    const team = await createTeam()
+    const project = await createProject(team, 'TRE')
+    const otherTeam = await createTeam()
+    const socket = await connect(otherTeam.owner.token)
+
+    expect(await joinProject(socket, project.id)).toBe(false)
+
+    app.get(RealtimeService).toProject(project.id, EVENT, { n: 5 })
+
+    expect(await receivesNothing(socket)).toBe(true)
+  })
+
+  test('lets a guest into their project only', async () => {
+    const team = await createTeam()
+    const own = await createProject(team, 'OWN')
+    const other = await createProject(team, 'OTH')
+    const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
+    await addGuest(team, 'OWN', guest)
+    const socket = await connect(guest.token)
+
+    expect(await joinProject(socket, other.id)).toBe(false)
+    expect(await joinProject(socket, own.id)).toBe(true)
+  })
+
+  test.each([
+    ['an unknown project', { projectId: crypto.randomUUID() }],
+    ['a key instead of an id', { projectId: 'ONE' }],
+    ['a workspace id as the key', { workspaceId: crypto.randomUUID() }],
+    ['no payload', undefined],
+  ])('refuses %s without saying more', async (_name, payload) => {
+    const socket = await connect((await registerUser()).token)
+
+    expect(await join(socket, SOCKET_EVENT.JOIN_PROJECT, payload)).toBe(false)
+  })
+})
+
+describe('several API instances on one Redis', () => {
+  test('delivers a send of one instance to a client of the other', async () => {
+    const team = await createTeam()
+    const project = await createProject(team, 'RED')
+    const socket = await connect(team.owner.token)
+    await joinProject(socket, project.id)
+
+    const received = receive(socket)
+    secondApp.get(RealtimeService).toProject(project.id, EVENT, { n: 6 })
+
+    await expect(received).resolves.toEqual({ n: 6 })
+  })
+})
+
+describe('GET /api/v1/health', () => {
+  test('answers ok while the database and Redis are up', async () => {
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(200)
+  })
+})

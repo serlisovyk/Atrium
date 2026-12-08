@@ -6,6 +6,7 @@ import type { App } from 'supertest/types'
 import { authResponseSchema, type WorkspaceRole } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { PrismaService } from '@common/prisma'
+import { RedisIoAdapter } from '@modules/realtime'
 import { setupApp } from '@shared/setup'
 import { PASSWORD, REGISTER_PATH, WORKSPACES_PATH } from './requests'
 
@@ -33,6 +34,7 @@ export async function createIntegrationApp() {
   const app: INestApplication = moduleRef.createNestApplication()
   app.useLogger(false)
   setupApp(app)
+  app.useWebSocketAdapter(new RedisIoAdapter(app))
   await app.listen(0, '127.0.0.1')
 
   return { app, prisma: app.get(PrismaService), server: app.getHttpServer() as App }

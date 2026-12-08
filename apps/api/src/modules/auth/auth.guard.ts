@@ -12,8 +12,8 @@ import {
   IS_OPTIONAL_AUTH_KEY,
   IS_PUBLIC_KEY,
 } from './auth.constants'
-import { accessTokenPayloadSchema } from './auth.schema'
 import type { AuthRequest, AuthUser } from './auth.types'
+import { verifyAccessToken } from './auth.utils'
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -23,6 +23,8 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    if (context.getType() !== 'http') return true
+
     const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(
       IS_PUBLIC_KEY,
       [context.getHandler(), context.getClass()],
@@ -71,15 +73,7 @@ export class AuthGuard implements CanActivate {
     return token
   }
 
-  private async readUser(token: string): Promise<AuthUser> {
-    try {
-      const payload = await this.jwtService.verifyAsync<object>(token)
-
-      const { sub, sid } = accessTokenPayloadSchema.parse(payload)
-
-      return { id: sub, sessionId: sid }
-    } catch {
-      throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
-    }
+  private readUser(token: string): Promise<AuthUser> {
+    return verifyAccessToken(this.jwtService, token)
   }
 }

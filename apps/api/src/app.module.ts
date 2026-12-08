@@ -10,6 +10,7 @@ import { InvitesModule } from '@modules/invites'
 import { MembersModule } from '@modules/members'
 import { PasswordResetModule } from '@modules/password-reset'
 import { ProjectsModule } from '@modules/projects'
+import { RealtimeModule } from '@modules/realtime'
 import { SessionsModule } from '@modules/sessions'
 import { StatusesModule } from '@modules/statuses'
 import { SystemModule } from '@modules/system'
@@ -35,6 +36,7 @@ import { WorkspacesModule } from '@modules/workspaces'
     ProjectsModule,
     StatusesModule,
     TasksModule,
+    RealtimeModule,
     PasswordResetModule,
   ],
 })
