@@ -37,6 +37,7 @@ workspaces and audit logs; the modules are planned.
 - TypeScript
 - NestJS 11
 - PostgreSQL 16
+- Redis 7
 - Prisma 7
 - zod, nestjs-zod
 - Swagger / OpenAPI
@@ -118,7 +119,7 @@ packages/
   ui/                   Own components, design tokens and both themes (CSS Modules)
   shared/               zod schemas, their types and constants: the API contract
 ai/                     Agent docs: repo maps, rules, decisions, workflow, plans
-docker-compose.dev.yml  Dev PostgreSQL
+docker-compose.dev.yml  Dev PostgreSQL and Redis
 ```
 
 ## ⚙️ Environment Variables
@@ -128,11 +129,12 @@ description as its value; create the file with real values:
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium
+REDIS_URL=redis://localhost:6379
 WEB_URL=http://localhost:5173
 JWT_ACCESS_SECRET=<at least 32 random characters>
 ```
 
-That URL points at the database of `pnpm db:up`; `WEB_URL` is the address of the web app (the `admin:reset-link` script builds its link from it); `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
+Those URLs point at the database and the Redis of `pnpm db:up`; `WEB_URL` is the address of the web app (the `admin:reset-link` script builds its link from it); `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
 (default `3000`) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
@@ -142,8 +144,8 @@ describes it.
 
 ## 🐳 Docker
 
-Docker runs only the dev database: PostgreSQL 16 on port `5432`, with the user, the password and the
-database all `atrium`, and its data in a named volume.
+Docker runs only the dev services: PostgreSQL 16 on port `5432`, with the user, the password and the
+database all `atrium`, and Redis 7 on port `6379`, each with its data in a named volume.
 
 ```bash
 pnpm db:up
@@ -243,22 +245,23 @@ each package's `coverage/`:
 pnpm test:coverage
 ```
 
-Integration tests on the database of `DATABASE_URL`:
+Integration tests on the database of `DATABASE_URL` (and the Redis of `REDIS_URL`, default `redis://localhost:6379`):
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api test:integration
 ```
 
-The tests do not read `apps/api/.env`: the variable comes from the shell.
+The tests do not read `apps/api/.env`: the variables come from the shell.
 
 Browser tests (Playwright: login, and inviting and joining by a link), outside `pnpm test`:
 
 ```bash
 pnpm --filter @atrium/web exec playwright install chromium   # once
 docker run -d --rm --name atrium-pg-e2e -e POSTGRES_USER=atrium -e POSTGRES_PASSWORD=atrium -e POSTGRES_DB=atrium -p 54320:5432 postgres:16-alpine
+docker run -d --rm --name atrium-redis-e2e -p 63790:6379 redis:7-alpine
 pnpm build
-DATABASE_URL=postgresql://atrium:atrium@localhost:54320/atrium JWT_ACCESS_SECRET=<32+ characters> pnpm test:e2e
-docker stop atrium-pg-e2e
+DATABASE_URL=postgresql://atrium:atrium@localhost:54320/atrium REDIS_URL=redis://localhost:63790 JWT_ACCESS_SECRET=<32+ characters> pnpm test:e2e
+docker stop atrium-pg-e2e atrium-redis-e2e
 ```
 
 The run migrates that database, starts the built API and the web dev server on ports of its own
@@ -270,7 +273,7 @@ server. Use a throwaway database: nothing is cleaned up. `playwright-report/` an
 ## 🔄 CI
 
 GitHub Actions runs on every push: lint, Stylelint, the format check, the build, the typecheck and
-the tests, and in a second job the integration tests against a PostgreSQL 16 service. The pre-commit
+the tests, and in a second job the integration tests against PostgreSQL 16 and Redis 7 services. The pre-commit
 hook runs ESLint, Stylelint and Prettier on the staged files via Husky and lint-staged.
 
 ## 🔌 API Endpoints

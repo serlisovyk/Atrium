@@ -145,7 +145,7 @@ pnpm lint            # ESLint (lint:fix to auto-fix)
 pnpm lint:css        # Stylelint on every CSS file
 pnpm format          # apply Prettier (format:check to verify only)
 pnpm test            # Vitest once, in every package that has tests
-pnpm db:up           # the dev PostgreSQL in Docker (db:down stops it)
+pnpm db:up           # the dev PostgreSQL and Redis in Docker (db:down stops them)
 ```
 
 One package: `pnpm --filter @atrium/<name> <script>`.
@@ -183,14 +183,15 @@ pnpm test
 ### Manual API check
 
 It applies once `apps/api` exists (`ai/map/api.md`). Every task runs its own server on its own port
-and its own throwaway Postgres container, with its own name and host port; never the author's
-server, database, `.env` or compose stack:
+and its own throwaway Postgres and Redis containers, with their own names and host ports; never the
+author's server, database, `.env` or compose stack:
 
 ```bash
 docker run -d --rm --name atrium-pg-my-<n> -e POSTGRES_USER=atrium -e POSTGRES_PASSWORD=atrium -e POSTGRES_DB=atrium -p <db-port>:5432 postgres:16-alpine
-PORT=<port> DATABASE_URL=postgresql://atrium:atrium@localhost:<db-port>/atrium pnpm --filter @atrium/api dev
-docker stop atrium-pg-my-<n>
+docker run -d --rm --name atrium-redis-my-<n> -p <redis-port>:6379 redis:7-alpine
+PORT=<port> DATABASE_URL=postgresql://atrium:atrium@localhost:<db-port>/atrium REDIS_URL=redis://localhost:<redis-port> pnpm --filter @atrium/api dev
+docker stop atrium-pg-my-<n> atrium-redis-my-<n>
 ```
 
 Call the endpoints with curl, the happy path and the error cases, then stop the server and the
-container.
+containers.

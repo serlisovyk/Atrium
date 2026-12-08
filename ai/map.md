@@ -23,7 +23,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 - `ai/` — agent docs: this map and `map/`, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
 - `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch): git-ignored.
-- `docker-compose.dev.yml` — the dev PostgreSQL 16 (`db:up`, `db:down`).
+- `docker-compose.dev.yml` — the dev PostgreSQL 16 and Redis 7 (`db:up`, `db:down`).
 - `.github/workflows/ci.yml` — CI per push: `check`, `integration`.
 
 ## Packages
@@ -49,7 +49,7 @@ Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, repea
 ## Environment
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
-Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`,
+Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABASE_URL`, `REDIS_URL` (`redis://` or `rediss://`, required),
 `WEB_URL` (the web app's address, no default), `JWT_ACCESS_SECRET` (32+ chars), `ADMIN_EMAIL` (empty: no admin); read in camelCase: `getEnv(configService, 'app.port')`.
 `apps/web/.env.sample`: `API_URL` (unset: nothing is proxied).
 
