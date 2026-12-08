@@ -31,15 +31,15 @@ export function SystemHealthDocs() {
     ApiOperation({
       summary: 'Health check',
       description:
-        'A public endpoint that confirms the process answers and the database runs `SELECT 1`.',
+        'A public endpoint that confirms the process answers and the database and Redis answer: `SELECT 1` and `PING`.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
-      description: 'The API and its database are up.',
+      description: 'The API, its database and Redis are up.',
       type: SystemHealthResponseDto,
     }),
     ApiServiceUnavailableResponse({
-      description: 'The database is down.',
+      description: 'The database or Redis is down.',
       type: ErrorResponseDto,
     }),
   )

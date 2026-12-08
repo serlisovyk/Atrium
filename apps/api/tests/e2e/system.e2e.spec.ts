@@ -6,9 +6,19 @@ import {
 } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 import { errorResponseSchema, healthResponseSchema } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { RedisService } from '@common/redis'
 import { createTestApp } from '../support/test-app'
 
 const OVERSIZED_BODY_LENGTH = 200_000
@@ -22,11 +32,17 @@ function mockDatabase(isUp: boolean) {
   vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockResolvedValue(isUp)
 }
 
+function mockRedis(isUp: boolean) {
+  vi.spyOn(app.get(RedisService), 'isUp').mockResolvedValue(isUp)
+}
+
 beforeAll(async () => {
   ;({ app, server } = await createTestApp({ hasFakeDatabase: false }))
 })
 
 afterAll(() => app.close())
+
+beforeEach(() => mockRedis(true))
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -76,6 +92,28 @@ describe('GET /api/v1/health', () => {
     expect(response.body).toEqual({
       error: { code: 'SERVICE_UNAVAILABLE', message: 'Database is unavailable' },
     })
+  })
+
+  test('answers 503 naming Redis when only Redis is down', async () => {
+    mockDatabase(true)
+    mockRedis(false)
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(503)
+    expect(response.body).toEqual({
+      error: { code: 'SERVICE_UNAVAILABLE', message: 'Redis is unavailable' },
+    })
+  })
+
+  test('names the database when both the database and Redis are down', async () => {
+    mockDatabase(false)
+    mockRedis(false)
+
+    const response = await request(server).get('/api/v1/health')
+
+    expect(response.status).toBe(503)
+    expect(response.body.error.message).toBe('Database is unavailable')
   })
 
   test('answers ok when the database answers the probe query', async () => {

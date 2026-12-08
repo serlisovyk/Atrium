@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@common/config'
 import { PrismaModule } from '@common/prisma'
+import { RedisModule } from '@common/redis'
 import { AccountModule } from '@modules/account'
 import { AdminModule } from '@modules/admin'
 import { AuditModule } from '@modules/audit'
@@ -20,6 +21,7 @@ import { WorkspacesModule } from '@modules/workspaces'
   imports: [
     ConfigModule,
     PrismaModule,
+    RedisModule,
     SystemModule,
     UsersModule,
     SessionsModule,
