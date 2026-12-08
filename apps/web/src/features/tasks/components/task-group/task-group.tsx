@@ -4,7 +4,7 @@ import type { TaskGroupProps } from '../../types'
 import { TaskRow } from '../task-row'
 import styles from './task-group.module.css'
 
-export function TaskGroup({ group }: TaskGroupProps) {
+export function TaskGroup({ group, projectKey }: TaskGroupProps) {
   const { status, items } = group
 
   const headingId = useId()
@@ -19,7 +19,7 @@ export function TaskGroup({ group }: TaskGroupProps) {
       </div>
       <ul className={styles.list}>
         {items.map((item) => (
-          <TaskRow key={item.task.id} item={item} />
+          <TaskRow key={item.task.id} item={item} projectKey={projectKey} />
         ))}
       </ul>
     </section>

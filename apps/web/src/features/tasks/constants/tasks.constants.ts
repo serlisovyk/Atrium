@@ -13,6 +13,10 @@ export const TASK_EDITOR_ROLES: readonly WorkspaceRole[] = [
   WORKSPACE_ROLE.MEMBER,
 ]
 
+export const TASK_NUMBER_PATTERN = /^[1-9]\d*$/
+
+export const TASK_DIALOG_SKELETON_ROWS = 6
+
 export const UNASSIGNED_VALUE = ''
 
 export const TASK_PRIORITY_OPTIONS = Object.values(

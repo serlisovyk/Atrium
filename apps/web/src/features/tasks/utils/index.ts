@@ -1,4 +1,5 @@
 export { buildCreateTaskFields } from './build-create-task-fields'
+export { findTask } from './find-task'
 export { formatDueDate } from './format-due-date'
 export { formatEstimate } from './format-estimate'
 export { getDefaultStatusId } from './get-default-status-id'

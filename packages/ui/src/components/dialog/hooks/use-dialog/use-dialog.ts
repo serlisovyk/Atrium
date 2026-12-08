@@ -7,6 +7,7 @@ export function useDialog(isOpen: boolean, onClose: () => void) {
 
   const dialogRef = useRef<HTMLDialogElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
+  const openerRef = useRef<Element | null>(null)
 
   const [isBodyShown, setIsBodyShown] = useState(isOpen)
 
@@ -17,20 +18,32 @@ export function useDialog(isOpen: boolean, onClose: () => void) {
 
     if (!dialog) return
 
-    if (!isOpen && dialog.open) {
-      dialog.close()
+    if (!isOpen) {
+      if (dialog.open) dialog.close()
+
+      return
     }
 
-    if (!isOpen || dialog.open) return
+    if (!dialog.open) {
+      openerRef.current = document.activeElement
 
-    dialog.showModal()
+      dialog.showModal()
 
-    const target =
-      bodyRef.current?.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR) ??
-      bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
-      dialog
+      const target =
+        bodyRef.current?.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR) ??
+        bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
+        dialog
 
-    target.focus()
+      target.focus()
+    }
+
+    return () => {
+      const opener = openerRef.current
+
+      if (dialog.open && opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus()
+      }
+    }
   }, [isOpen])
 
   const handleCloseClick = () => dialogRef.current?.close()

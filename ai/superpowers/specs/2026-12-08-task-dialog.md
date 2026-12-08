@@ -8,8 +8,8 @@ hides what a role cannot do; the API still answers `403`.
 
 - `/workspaces/<slug>/projects/<KEY>/tasks/<n>` shows the project page with the dialog of task `<KEY>-<n>` over
   it. Opened by a link in a fresh tab or from the list, the page and the dialog are the same.
-- A row of the list is a link to it: the key and the title are one link, so a task opens with the mouse and
-  with the keyboard (Tab, Enter), and a link opens in a new tab.
+- A row of the list is a link to it: the title is the link and the whole row is its click area, so a task
+  opens with the mouse and with the keyboard (Tab, Enter), and a link opens in a new tab.
 - Escape and the close button close the dialog; the browser's back does too. The address returns to the
   project page and the focus returns to the row that was opened (a fresh load has no focus to restore). Going
   from a task to another (a subtask, the parent) replaces the address, so back and Escape always leave the

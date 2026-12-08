@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
 import { ROUTES } from '@shared/config'
@@ -35,6 +35,7 @@ export function ProjectScreen() {
       {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
       <TaskList projectKey={key} />
+      <Outlet />
     </div>
   )
 }

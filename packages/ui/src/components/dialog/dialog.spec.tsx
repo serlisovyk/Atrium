@@ -97,7 +97,8 @@ describe('Dialog', () => {
         <p>Body</p>
       </Dialog>,
     )
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    screen.getByRole('dialog').focus()
+    expect(screen.getByRole('dialog')).toHaveFocus()
 
     rerender(
       <Dialog
@@ -123,6 +124,39 @@ describe('Dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(opener).toHaveFocus()
+  })
+
+  test('returns the focus to the opener when it unmounts while open', () => {
+    const opener = <button type="button">Open</button>
+
+    const { rerender } = render(
+      <>
+        {opener}
+        {null}
+      </>,
+      { reactStrictMode: true },
+    )
+    screen.getByRole('button', { name: 'Open' }).focus()
+
+    rerender(
+      <>
+        {opener}
+        <Dialog title="Task" closeLabel="Close" isOpen onClose={vi.fn()}>
+          <p>Body</p>
+        </Dialog>
+      </>,
+    )
+    screen.getByRole('dialog').focus()
+    expect(screen.getByRole('dialog')).toHaveFocus()
+
+    rerender(
+      <>
+        {opener}
+        {null}
+      </>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus()
   })
 
   test('focuses the first control of the body, not the close button', () => {

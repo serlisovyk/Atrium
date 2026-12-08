@@ -32,6 +32,7 @@ export async function renderRoute(
         <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>,
+    { reactStrictMode: true },
   )
 
   return { ...result, router, queryClient }

@@ -44,7 +44,7 @@ export function TaskList({ projectKey }: TaskListProps) {
   return (
     <div className={styles.groups}>
       {groups.map((group) => (
-        <TaskGroup key={group.status.id} group={group} />
+        <TaskGroup key={group.status.id} group={group} projectKey={projectKey} />
       ))}
     </div>
   )

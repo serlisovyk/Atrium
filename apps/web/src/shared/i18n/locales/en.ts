@@ -478,6 +478,11 @@ export const en = {
     empty: {
       title: 'Tasks will appear here',
     },
+    dialog: {
+      title: 'Task',
+      loading: 'Loading the task',
+      notFound: 'Task not found',
+    },
     create: {
       title: 'New task',
       submit: 'Create',

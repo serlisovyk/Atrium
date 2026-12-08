@@ -1,0 +1,27 @@
+import { getRouteApi } from '@tanstack/react-router'
+import { useTasksQuery } from '../../queries'
+import { findTask } from '../../utils'
+import { useCloseTaskDialog } from '../use-close-task-dialog'
+
+const taskRoute = getRouteApi(
+  '/_shell/workspaces/$slug/projects/$key/_project/tasks/$number',
+)
+
+export function useTaskDialog() {
+  const { slug, key, number } = taskRoute.useParams()
+
+  const { tasks, isError, refetch } = useTasksQuery(slug, key)
+
+  const close = useCloseTaskDialog()
+
+  const task = tasks && findTask(tasks, number)
+
+  const isFailed = isError && tasks === undefined
+  const isPending = !isFailed && tasks === undefined
+
+  const retry = () => {
+    void refetch()
+  }
+
+  return { task, isPending, isFailed, retry, close }
+}

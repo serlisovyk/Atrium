@@ -474,6 +474,11 @@ export const uk = {
     empty: {
       title: "Задачі з'являться тут",
     },
+    dialog: {
+      title: 'Задача',
+      loading: 'Завантаження задачі',
+      notFound: 'Задачу не знайдено',
+    },
     create: {
       title: 'Нова задача',
       submit: 'Створити',
