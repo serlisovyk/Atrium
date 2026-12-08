@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Workspace } from '@atrium/shared'
 import {
   SECOND_WORKSPACE,
@@ -621,6 +621,86 @@ describe('router', () => {
       await screen.findByRole('heading', { level: 1, name: 'Вхід' })
 
       expect(queryClient.getQueryData(['tasks'])).toBeUndefined()
+    })
+  })
+
+  describe('page transitions', () => {
+    const MEMBERS = { to: '/workspaces/$slug/members', params: { slug: 'ada-lab' } }
+
+    function stubViewTransition(supportsTypes = true) {
+      const startViewTransition = vi.fn(
+        (options: { update: () => Promise<void> | void; types: string[] }) => ({
+          updateCallbackDone: Promise.resolve(options.update()),
+        }),
+      )
+
+      vi.stubGlobal('CSS', { supports: () => supportsTypes })
+      document.startViewTransition = startViewTransition as never
+
+      return startViewTransition
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'startViewTransition')
+    })
+
+    test('fades the page when the path changes', async () => {
+      stubApi()
+
+      const startViewTransition = stubViewTransition()
+      const { router } = await renderRoute('/workspaces/ada-lab')
+
+      await router.navigate(MEMBERS)
+
+      expect(startViewTransition).toHaveBeenCalledTimes(1)
+      expect(startViewTransition).toHaveBeenCalledWith(
+        expect.objectContaining({ types: ['page'] }),
+      )
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Учасники' }),
+      ).toBeVisible()
+    })
+
+    test('runs no transition when only the search changes', async () => {
+      stubApi()
+
+      const startViewTransition = stubViewTransition()
+      const { router } = await renderRoute('/workspaces/ada-lab/log')
+
+      await router.navigate({
+        to: '/workspaces/$slug/log',
+        params: { slug: 'ada-lab' },
+        search: { page: 2 },
+      })
+
+      expect(router.state.location.search).toEqual({ page: 2 })
+      expect(startViewTransition).not.toHaveBeenCalled()
+    })
+
+    test('runs no transition where the browser cannot tell the types apart', async () => {
+      stubApi()
+
+      const startViewTransition = stubViewTransition(false)
+      const { router } = await renderRoute('/workspaces/ada-lab')
+
+      await router.navigate(MEMBERS)
+
+      expect(startViewTransition).not.toHaveBeenCalled()
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Учасники' }),
+      ).toBeVisible()
+    })
+
+    test('navigates without View Transitions', async () => {
+      stubApi()
+
+      const { router } = await renderRoute('/workspaces/ada-lab')
+
+      await router.navigate(MEMBERS)
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Учасники' }),
+      ).toBeVisible()
     })
   })
 })

@@ -1,3 +1,4 @@
+export { REDUCED_MOTION_QUERY } from './constants'
 export { applyTheme } from './apply-theme'
 export { LanguageMenu, PreferencesSection, ThemeMenu } from './components'
 export { useThemeStore } from './theme-store'

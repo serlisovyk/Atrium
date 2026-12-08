@@ -1,5 +1,6 @@
 export type { BaseLayoutProps } from './base-layout.types'
 export type { HeaderProps } from './header.types'
+export type { LocationChange } from './page-transition.types'
 export type { RenderRouteOptions } from './render-route.types'
 export type { RouterContext } from './router-context.types'
 export type {
