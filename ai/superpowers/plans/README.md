@@ -173,3 +173,4 @@ only the plan of the feature you change.
 - [Overlay motion](2026-12-08-overlay-motion.md): MY-482, animated open and close of dialogs, menus, tooltips and the toast.
 - [Skeletons](2026-12-08-skeletons.md): MY-485, `Skeleton` in `ui` and placeholder rows instead of spinners in the lists.
 - [Account section](2026-12-08-account-section.md): MY-490, a shared sidebar shell, the account layout and pages, the avatar link instead of the user menu.
+- [Project settings](2026-12-08-project-settings.md): MY-495, the project settings page, guests, archive strip, the two error messages.
