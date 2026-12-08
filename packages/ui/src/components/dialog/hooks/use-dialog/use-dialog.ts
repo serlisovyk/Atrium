@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type TransitionEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type SyntheticEvent,
+  type TransitionEvent,
+} from 'react'
 import { hasTransition } from '@ui/utils/has-transition'
 import { AUTOFOCUS_SELECTOR, FOCUSABLE_SELECTOR } from '../../constants'
 
@@ -48,7 +55,9 @@ export function useDialog(isOpen: boolean, onClose: () => void) {
 
   const handleCloseClick = () => dialogRef.current?.close()
 
-  const handleClose = () => {
+  const handleClose = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (event.target !== event.currentTarget) return
+
     const dialog = dialogRef.current
 
     if (dialog && !hasTransition(dialog)) setIsBodyShown(false)

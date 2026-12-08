@@ -89,6 +89,23 @@ describe('Dialog', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  test('does not close when a dialog inside it closes', () => {
+    const onClose = vi.fn()
+
+    render(
+      <Dialog title="Outer" closeLabel="Close outer" isOpen onClose={onClose}>
+        <Dialog title="Inner" closeLabel="Close inner" isOpen onClose={vi.fn()}>
+          <p>Inner body</p>
+        </Dialog>
+      </Dialog>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close inner' }))
+
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: 'Outer' })).toBeInTheDocument()
+  })
+
   test('opens and closes when isOpen changes', () => {
     const { rerender } = renderDialog(false)
 
