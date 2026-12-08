@@ -168,3 +168,5 @@ only the plan of the feature you change.
 - [Tasks and subtasks](2026-12-08-tasks.md): MY-498, the tasks table with a per-project number counter, subtask and assignee
   rules, the task routes, the closing time.
 - [Projects in the web app](2026-12-08-projects-web.md): MY-494, the `projects` feature, the sidebar section, key suggestion in `shared/forms`, `G P`.
+- [Card border](2026-12-08-card-border.md): MY-540, a subtle border on `Card` so the overview cards keep
+  their edge in the dark scheme.
