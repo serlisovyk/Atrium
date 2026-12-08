@@ -64,6 +64,7 @@ export const createTaskRequestSchema = z.object({
   estimateMinutes: taskEstimateSchema.nullable().default(null),
   priority: taskPrioritySchema.default(DEFAULT_TASK_PRIORITY),
   parentId: z.uuid().nullable().default(null),
+  statusId: z.uuid().optional(),
 })
 
 export const updateTaskRequestSchema = z

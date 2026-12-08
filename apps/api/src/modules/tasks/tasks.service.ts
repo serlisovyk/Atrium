@@ -41,7 +41,12 @@ import {
   TASK_ORDER,
   TASK_SELECT,
 } from './tasks.constants'
-import type { SubtaskProgress, TaskAccessRow, TaskRow } from './tasks.types'
+import type {
+  NewTaskStatus,
+  SubtaskProgress,
+  TaskAccessRow,
+  TaskRow,
+} from './tasks.types'
 import {
   canDeleteTask,
   canUpdateTask,
@@ -105,7 +110,13 @@ export class TasksService {
     context: WorkspaceContext,
     userId: string,
     key: string,
-    { parentId, assigneeId, dueDate, ...fields }: CreateTaskRequest,
+    {
+      statusId: requestedStatusId,
+      parentId,
+      assigneeId,
+      dueDate,
+      ...fields
+    }: CreateTaskRequest,
   ): Promise<TaskResponse> {
     const { id: projectId } = await this.projectsService.findForWrite(
       context,
@@ -118,6 +129,17 @@ export class TasksService {
     if (parentId) await this.assertParent(this.prisma, projectId, parentId)
 
     const row = await this.prisma.$transaction(async (transaction) => {
+      const { statusId, category } = requestedStatusId
+        ? {
+            statusId: requestedStatusId,
+            category: await this.findStatusCategory(
+              transaction,
+              projectId,
+              requestedStatusId,
+            ),
+          }
+        : await this.findNewTaskStatus(transaction, projectId)
+
       const { taskCounter } = await transaction.project.update({
         where: { id: projectId },
         data: { taskCounter: { increment: 1 } },
@@ -130,8 +152,6 @@ export class TasksService {
         orderBy: [{ rank: 'desc' }, { id: 'desc' }],
       })
 
-      const statusId = await this.findNewTaskStatusId(transaction, projectId)
-
       const created = await transaction.task.create({
         data: {
           ...fields,
@@ -141,6 +161,7 @@ export class TasksService {
           statusId,
           assigneeId,
           parentId,
+          closedAt: toClosedAt(category, null, new Date()),
           dueDate: toDueDate(dueDate),
           rank: rankBetween(lastTask?.rank ?? null, null),
         },
@@ -291,25 +312,27 @@ export class TasksService {
     return status.category
   }
 
-  private async findNewTaskStatusId(
+  private async findNewTaskStatus(
     transaction: Pick<Prisma.TransactionClient, 'status'>,
     projectId: string,
-  ): Promise<string> {
+  ): Promise<NewTaskStatus> {
     const newTaskStatus = await transaction.status.findFirst({
       where: { projectId, category: { in: [...NEW_TASK_CATEGORIES] } },
-      select: { id: true },
+      select: { id: true, category: true },
       orderBy: [...STATUS_ORDER],
     })
 
-    if (newTaskStatus) return newTaskStatus.id
+    if (newTaskStatus) {
+      return { statusId: newTaskStatus.id, category: newTaskStatus.category }
+    }
 
     const openStatus = await transaction.status.findFirst({
       where: { projectId, category: { in: [...OPEN_STATUS_CATEGORIES] } },
-      select: { id: true },
+      select: { id: true, category: true },
       orderBy: [...STATUS_ORDER],
     })
 
-    if (openStatus) return openStatus.id
+    if (openStatus) return { statusId: openStatus.id, category: openStatus.category }
 
     throw new ConflictException({
       message: NO_OPEN_STATUS_MESSAGE,

@@ -108,6 +108,55 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     })
   })
 
+  test('puts the task in the status it names, whatever the default is', async () => {
+    const { users, statuses } = seedTaskProject()
+
+    const response = await create(users[OWNER].id, {
+      ...TITLE,
+      statusId: statuses[2]?.id,
+    })
+
+    const { task } = taskResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(201)
+    expect(task).toMatchObject({ statusId: statuses[2]?.id, closedAt: null })
+  })
+
+  test('sets the closing time of a task created in a done status', async () => {
+    const { users, statuses } = seedTaskProject()
+
+    const response = await create(users[OWNER].id, {
+      ...TITLE,
+      statusId: statuses[3]?.id,
+    })
+
+    const { task } = taskResponseSchema.parse(response.body)
+
+    expect(task.statusId).toBe(statuses[3]?.id)
+    expect(task.closedAt).not.toBeNull()
+  })
+
+  test.each([
+    ['a status of another project', 'other'],
+    ['a status that does not exist', 'unknown'],
+  ])('answers 400 for %s, and stores nothing', async (_label, where) => {
+    const { teamId, users } = seedTaskProject()
+
+    const otherProject = addProject(teamId, 'OTH')
+
+    const [otherStatus] = addStatuses(otherProject.id, ['backlog'])
+
+    const statusId = where === 'other' ? otherStatus?.id : UNKNOWN_ID
+
+    const response = await create(users[OWNER].id, { ...TITLE, statusId })
+
+    const { error } = errorResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(400)
+    expect(error.details).toEqual({ statusId: 'INVALID' })
+    expect(db.tasks).toHaveLength(0)
+  })
+
   test('never sends the rank', async () => {
     const { users } = seedTaskProject()
 

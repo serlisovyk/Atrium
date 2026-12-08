@@ -119,7 +119,7 @@ export function TasksCreateDocs() {
     ApiOperation({
       summary: 'Create a task',
       description:
-        'For an owner, an admin or a member. The task gets the next number of the project (never reused) and the first status of the category `backlog` or `unstarted`, and goes last. A `parentId` makes it a subtask.',
+        'For an owner, an admin or a member. The task gets the next number of the project (never reused) and goes last. Its status is the optional `statusId` (a status of this project; a `done` or `canceled` one sets `closedAt`), or else the first status of the category `backlog` or `unstarted`. A `parentId` makes it a subtask.',
     }),
     ZodResponse({
       status: HttpStatus.CREATED,
@@ -128,7 +128,7 @@ export function TasksCreateDocs() {
     }),
     ApiBadRequestResponse({
       description:
-        'A field is missing or not valid: the title, the estimate (a multiple of 15 minutes up to 2400), the date, the priority or an id; `details` maps the field to its code.',
+        'A field is missing or not valid: the title, the estimate (a multiple of 15 minutes up to 2400), the date, the priority or an id; `statusId` is not a status of this project (`INVALID`); `details` maps the field to its code.',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

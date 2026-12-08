@@ -156,9 +156,23 @@ describe('createTaskRequestSchema', () => {
       estimateMinutes: 150,
       priority: 'urgent',
       parentId: TASK_ID,
+      statusId: OTHER_ID,
     }
 
     expect(createTaskRequestSchema.parse(body)).toEqual(body)
+  })
+
+  test('leaves the status out when it is not sent', () => {
+    expect(createTaskRequestSchema.parse({ title: 'Fix it' })).not.toHaveProperty(
+      'statusId',
+    )
+  })
+
+  test('rejects a status that is not a uuid', () => {
+    expect(
+      createTaskRequestSchema.safeParse({ title: 'Fix it', statusId: 'one' })
+        .success,
+    ).toBe(false)
   })
 
   test('trims the title and the description', () => {
@@ -213,7 +227,6 @@ describe('createTaskRequestSchema', () => {
       number: 5,
       rank: 'V',
       creatorId: OTHER_ID,
-      statusId: OTHER_ID,
       closedAt: '2026-12-09T10:00:00.000Z',
     })
 
