@@ -229,6 +229,51 @@ export function TasksUpdateDocs() {
   )
 }
 
+export function TasksMoveDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiParam(NUMBER_PARAM),
+    ApiOperation({
+      summary: 'Move a task to a column and a place',
+      description:
+        'For an owner, an admin or a member; a guest only for a task assigned to them. `statusId` is the column; `beforeId` is the task that stays above the card and `afterId` the one that stays below it (both optional; neither puts the card last). The server computes the rank and puts the card right after `beforeId`, or right before `afterId`, so cards put into one place get different ranks. A change of status sets or clears `closedAt` and writes a `status_changed` event to the history; a move inside the column writes none.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The moved task.',
+      type: TaskResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'A field is not valid or `statusId` is missing; `statusId` is not a status of this project (`details` is `{ "statusId": "INVALID" }`).',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a guest and the task is not assigned to them.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: TASK_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: ARCHIVED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiUnprocessableEntityResponse({
+      description:
+        'A neighbour is not a task of this project in the target status, is the card itself, or the one above does not stand above the one below: `INVALID_NEIGHBOUR`.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
 export function TasksDeleteDocs() {
   return applyDecorators(
     ApiBearerAuth(),

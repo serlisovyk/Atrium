@@ -31,6 +31,13 @@ export const TASK_ACCESS_SELECT = {
   closedAt: true,
 } as const
 
+export const RANKED_TASK_SELECT = { id: true, rank: true } as const
+
+export const TASK_RANK_MAX_LENGTH = 24
+
+export const INVALID_NEIGHBOUR_MESSAGE =
+  'A neighbour must be another task of this project in the target status, with the one above standing above the one below'
+
 export const TASK_ORDER = [{ rank: 'asc' }, { id: 'asc' }] as const
 
 export const BOARD_CLOSED_DAYS = 14

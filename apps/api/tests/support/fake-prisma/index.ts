@@ -266,6 +266,7 @@ function restoreRows(snapshot: ReturnType<typeof snapshotRows>) {
 
 export const fakePrisma = {
   ...models,
+  $queryRaw: vi.fn(() => Promise.resolve([])),
   $transaction: vi.fn(async (run: (client: unknown) => Promise<unknown>) => {
     const snapshot = snapshotRows()
 

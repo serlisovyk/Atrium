@@ -2,7 +2,11 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
+import {
+  boardResponseSchema,
+  projectResponseSchema,
+  taskResponseSchema,
+} from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
@@ -17,6 +21,8 @@ const EMAIL_DOMAIN = '@tasks-integration.test'
 const WEBSITE = { name: 'Website', key: 'WEB' }
 
 const PARALLEL_CREATES = 12
+
+const PARALLEL_MOVES = 8
 
 let app: INestApplication
 let prisma: PrismaService
@@ -249,5 +255,84 @@ describe('the tasks of a project on PostgreSQL', () => {
       .send({ title: 'In another project' })
 
     expect(taskResponseSchema.parse(response.body).task.key).toBe('MOB-1')
+  })
+
+  test('cards moved into the same place at the same moment get different ranks', async () => {
+    const team = await createTeam()
+
+    const project = await createProject(team.owner, team)
+
+    for (let index = 0; index < PARALLEL_MOVES + 2; index++) {
+      await createTask(team.owner, team, `Task ${index}`)
+    }
+
+    const first = await prisma.status.findFirstOrThrow({
+      where: { projectId: project.id },
+      orderBy: { rank: 'asc' },
+      select: { id: true },
+    })
+
+    const [above, below] = await prisma.task.findMany({
+      where: { projectId: project.id, number: { in: [1, 2] } },
+      orderBy: { number: 'asc' },
+      select: { id: true },
+    })
+
+    const slot = { statusId: first.id, beforeId: above?.id, afterId: below?.id }
+
+    const moves = Array.from({ length: PARALLEL_MOVES }, (_, index) =>
+      request(server)
+        .post(`${tasksPath(team)}/${index + 3}/move`)
+        .set('Authorization', `Bearer ${team.owner.token}`)
+        .send(slot),
+    )
+
+    const responses = await Promise.all(moves)
+
+    const column = await prisma.task.findMany({
+      where: { projectId: project.id, statusId: first.id },
+      select: { number: true, rank: true },
+      orderBy: [{ rank: 'asc' }, { id: 'asc' }],
+    })
+
+    expect(responses.map(({ status }) => status)).toEqual(
+      Array.from({ length: PARALLEL_MOVES }, () => 200),
+    )
+    expect(new Set(column.map(({ rank }) => rank)).size).toBe(PARALLEL_MOVES + 2)
+    expect(column.at(0)?.number).toBe(1)
+    expect(column.at(-1)?.number).toBe(2)
+  })
+
+  test('a move writes a status change, sets closedAt and the board and the list agree', async () => {
+    const team = await createTeam()
+
+    const project = await createProject(team.owner, team)
+
+    await createTask(team.owner, team, 'First')
+
+    const done = await prisma.status.findFirstOrThrow({
+      where: { projectId: project.id, category: 'done' },
+      select: { id: true },
+    })
+
+    const moved = await request(server)
+      .post(`${tasksPath(team)}/1/move`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ statusId: done.id })
+
+    const board = await request(server)
+      .get(`${projectsPath(team)}/WEB/board`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const events = await prisma.taskEvent.findMany({
+      where: { task: { projectId: project.id } },
+      select: { type: true },
+      orderBy: { createdAt: 'asc' },
+    })
+
+    expect(moved.status).toBe(200)
+    expect(taskResponseSchema.parse(moved.body).task.closedAt).not.toBeNull()
+    expect(boardResponseSchema.parse(board.body).tasks).toHaveLength(1)
+    expect(events.map(({ type }) => type)).toEqual(['created', 'status_changed'])
   })
 })

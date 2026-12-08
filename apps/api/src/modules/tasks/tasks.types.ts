@@ -1,12 +1,25 @@
 import type { StatusCategory, Task } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
-import type { TASK_ACCESS_SELECT, TASK_SELECT } from './tasks.constants'
+import type {
+  RANKED_TASK_SELECT,
+  TASK_ACCESS_SELECT,
+  TASK_SELECT,
+} from './tasks.constants'
 
 export type TaskRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_SELECT>>
 
 export type TaskAccessRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_ACCESS_SELECT>
 >
+
+export type RankedTask = Prisma.TaskGetPayload<
+  SelectQuery<typeof RANKED_TASK_SELECT>
+>
+
+export interface TaskMovePlan {
+  rank: string
+  renumbered: RankedTask[]
+}
 
 export type SubtaskProgress = Task['subtaskProgress']
 

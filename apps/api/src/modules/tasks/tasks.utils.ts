@@ -1,4 +1,5 @@
 import {
+  rankBetween,
   TASK_EVENT_TYPE,
   WORKSPACE_ROLE,
   type StatusCategory,
@@ -7,9 +8,16 @@ import {
   type UpdateTaskRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
-import { DATE_ONLY_LENGTH, GUEST_TASK_FIELD } from './tasks.constants'
+import { withInitialRanks } from '@shared/utils'
+import {
+  DATE_ONLY_LENGTH,
+  GUEST_TASK_FIELD,
+  TASK_RANK_MAX_LENGTH,
+} from './tasks.constants'
 import type {
+  RankedTask,
   SubtaskProgress,
+  TaskMovePlan,
   TaskAccessRow,
   TaskRow,
   TaskSnapshot,
@@ -135,17 +143,81 @@ export function toTaskChanges(
   return changes
 }
 
-export function canUpdateTask(
+export function canMoveTask(
   role: WorkspaceRole,
   userId: string,
   { assigneeId }: TaskAccessRow,
+): boolean {
+  return role !== WORKSPACE_ROLE.GUEST || assigneeId === userId
+}
+
+export function canUpdateTask(
+  role: WorkspaceRole,
+  userId: string,
+  task: TaskAccessRow,
   body: UpdateTaskRequest,
 ): boolean {
   if (role !== WORKSPACE_ROLE.GUEST) return true
 
   const isStatusOnly = Object.keys(body).every((field) => field === GUEST_TASK_FIELD)
 
-  return isStatusOnly && assigneeId === userId
+  return isStatusOnly && canMoveTask(role, userId, task)
+}
+
+function rankAt(items: readonly RankedTask[], slot: number): string | null {
+  const previous = items[slot - 1]?.rank ?? null
+  const next = items[slot]?.rank ?? null
+
+  if (previous !== null && next !== null && previous >= next) return null
+
+  const rank = rankBetween(previous, next)
+
+  return rank.length > TASK_RANK_MAX_LENGTH ? null : rank
+}
+
+function slotOf(
+  others: readonly RankedTask[],
+  beforeIndex: number,
+  afterIndex: number,
+): number {
+  if (beforeIndex !== -1) return beforeIndex + 1
+
+  return afterIndex === -1 ? others.length : afterIndex
+}
+
+export function planTaskMove(
+  column: readonly RankedTask[],
+  id: string,
+  beforeId: string | null,
+  afterId: string | null,
+): TaskMovePlan | null {
+  const others = column.filter((task) => task.id !== id)
+
+  const beforeIndex = others.findIndex((task) => task.id === beforeId)
+  const afterIndex = others.findIndex((task) => task.id === afterId)
+
+  const isBeforeMissing = beforeId !== null && beforeIndex === -1
+  const isAfterMissing = afterId !== null && afterIndex === -1
+  const isMisordered =
+    beforeId !== null && afterId !== null && beforeIndex >= afterIndex
+
+  if (isBeforeMissing || isAfterMissing || isMisordered) return null
+
+  const slot = slotOf(others, beforeIndex, afterIndex)
+
+  const rank = rankAt(others, slot)
+
+  if (rank !== null) return { rank, renumbered: [] }
+
+  const renumbered = withInitialRanks(others)
+
+  return {
+    rank: rankBetween(
+      renumbered[slot - 1]?.rank ?? null,
+      renumbered[slot]?.rank ?? null,
+    ),
+    renumbered,
+  }
 }
 
 export function canDeleteTask(

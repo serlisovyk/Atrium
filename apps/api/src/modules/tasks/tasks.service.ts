@@ -16,6 +16,7 @@ import {
   WORKSPACE_ROLE,
   type BoardResponse,
   type CreateTaskRequest,
+  type MoveTaskRequest,
   type StatusCategory,
   type Task,
   type TaskResponse,
@@ -31,10 +32,12 @@ import { toClosedAt } from '@shared/utils'
 import {
   BOARD_CLOSED_DAYS,
   INVALID_ASSIGNEE_MESSAGE,
+  INVALID_NEIGHBOUR_MESSAGE,
   INVALID_PARENT_MESSAGE,
   NEW_TASK_CATEGORIES,
   NO_OPEN_STATUS_MESSAGE,
   NO_SUBTASKS,
+  RANKED_TASK_SELECT,
   STATUS_INVALID_MESSAGE,
   TASK_ACCESS_SELECT,
   TASK_FORBIDDEN_MESSAGE,
@@ -51,7 +54,9 @@ import type {
 } from './tasks.types'
 import {
   canDeleteTask,
+  canMoveTask,
   canUpdateTask,
+  planTaskMove,
   toDueDate,
   toTask,
   toTaskChanges,
@@ -271,6 +276,88 @@ export class TasksService {
             ? toClosedAt(category, task.closedAt, new Date())
             : undefined,
           dueDate: toDueDate(dueDate),
+        },
+        select: TASK_SELECT,
+      })
+
+      const changes = toTaskChanges(
+        toTaskSnapshot(prior, prior.status.category),
+        toTaskSnapshot(updated, category),
+      )
+
+      await this.taskHistoryService.record(
+        changes.map((change) => ({ ...change, taskId: task.id, actorId: userId })),
+        transaction,
+      )
+
+      return updated
+    })
+
+    return { task: await this.presentTask(key, row) }
+  }
+
+  async move(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+    { statusId, beforeId, afterId }: MoveTaskRequest,
+  ): Promise<TaskResponse> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const task = await this.findAccessRow(projectId, number)
+
+    if (!canMoveTask(context.role, userId, task)) {
+      throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
+    }
+
+    const row = await this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
+
+      const prior = await transaction.task.findFirst({
+        where: { id: task.id, projectId },
+        select: TASK_HISTORY_SELECT,
+      })
+
+      if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+      const category = await this.findStatusCategory(
+        transaction,
+        projectId,
+        statusId,
+      )
+
+      const column = await transaction.task.findMany({
+        where: { projectId, statusId },
+        select: RANKED_TASK_SELECT,
+        orderBy: [...TASK_ORDER],
+      })
+
+      const plan = planTaskMove(column, task.id, beforeId, afterId)
+
+      if (!plan) {
+        throw new UnprocessableEntityException({
+          message: INVALID_NEIGHBOUR_MESSAGE,
+          code: ERROR_CODE.INVALID_NEIGHBOUR,
+        })
+      }
+
+      await Promise.all(
+        plan.renumbered.map(({ id, rank }) =>
+          transaction.task.update({ where: { id, projectId }, data: { rank } }),
+        ),
+      )
+
+      const updated = await transaction.task.update({
+        where: { id: task.id, projectId },
+        data: {
+          statusId,
+          rank: plan.rank,
+          closedAt: toClosedAt(category, prior.closedAt, new Date()),
         },
         select: TASK_SELECT,
       })

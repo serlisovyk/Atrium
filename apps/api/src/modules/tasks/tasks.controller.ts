@@ -18,6 +18,7 @@ import {
 import { TASK_EDITOR_ROLES } from './tasks.constants'
 import {
   CreateTaskRequestDto,
+  MoveTaskRequestDto,
   TaskParamsDto,
   TasksParamsDto,
   UpdateTaskRequestDto,
@@ -27,6 +28,7 @@ import {
   TasksCreateDocs,
   TasksDeleteDocs,
   TasksListDocs,
+  TasksMoveDocs,
   TasksOpenDocs,
   TasksTagDocs,
   TasksUpdateDocs,
@@ -81,6 +83,19 @@ export class TasksController {
     @Body() body: UpdateTaskRequestDto,
   ) {
     return this.tasksService.update(context, user.id, key, number, body)
+  }
+
+  @TasksMoveDocs()
+  @WorkspaceMember()
+  @HttpCode(HttpStatus.OK)
+  @Post(':number/move')
+  move(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key, number }: TaskParamsDto,
+    @Body() body: MoveTaskRequestDto,
+  ) {
+    return this.tasksService.move(context, user.id, key, number, body)
   }
 
   @TasksDeleteDocs()
