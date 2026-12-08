@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { stubWorkspacesApi } from '@features/workspaces/testing'
-import { useSidebarStore } from '../../../layout/sidebar-store'
+import { useSidebarStore } from '@app/layout/sidebar-store'
 import { useShortcutsStore } from '../../shortcuts-store'
 
 const WORKSPACE_PATH = '/workspaces/ada-lab'

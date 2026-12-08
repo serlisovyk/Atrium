@@ -1,4 +1,4 @@
-import { useOpenWorkspace } from '@app/layout/hooks'
+import { useOpenWorkspace } from '@features/workspaces'
 import { SHORTCUTS } from '../../constants'
 import { getShortcutVisibility } from '../../utils'
 

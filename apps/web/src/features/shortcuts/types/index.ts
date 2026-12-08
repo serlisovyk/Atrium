@@ -10,5 +10,6 @@ export type {
   ShortcutStep,
   ShortcutVisibility,
 } from './shortcut.types'
+export type { ShortcutsHostProps } from './shortcuts-host.types'
 export type { ShortcutsGroupProps } from './shortcuts-group.types'
 export type { ShortcutsState } from './shortcuts-state.types'

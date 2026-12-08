@@ -1,5 +1,5 @@
 import type { ParseKeys } from 'i18next'
-import type { SidebarLinkProps } from '@app/types'
+import type { ROUTES } from '@shared/config'
 
 export type ShortcutId =
   | 'goOverview'
@@ -9,6 +9,13 @@ export type ShortcutId =
   | 'goLog'
   | 'toggleSidebar'
   | 'openShortcuts'
+
+export type ShortcutRoute =
+  | typeof ROUTES.WORKSPACE
+  | typeof ROUTES.PROJECTS
+  | typeof ROUTES.MEMBERS
+  | typeof ROUTES.SETTINGS
+  | typeof ROUTES.LOG
 
 export type ShortcutGroup = 'navigation' | 'interface'
 
@@ -21,7 +28,7 @@ export type ShortcutStep =
   { code: string; withMod?: boolean } | { key: string; code: string }
 
 export type ShortcutAction =
-  | { kind: 'navigate'; route: SidebarLinkProps['to']; isManagerOnly: boolean }
+  | { kind: 'navigate'; route: ShortcutRoute; isManagerOnly: boolean }
   | { kind: 'toggleSidebar' }
   | { kind: 'openShortcuts' }
 

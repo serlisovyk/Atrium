@@ -7,7 +7,6 @@
 | `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css`                            |
 | `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                          |
 | `src/app/layout/`                 | `components/` (`BaseLayout`, `ContentColumn`, ...), `hooks/`, `sidebar-store/` |
-| `src/app/shortcuts/`              | the shortcut list (`constants/`), the key handler, the `?` dialog              |
 | `src/pages/`                      | the pages the routes render, `types/` their props                              |
 | `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)                     |
 | `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils                 |
@@ -28,4 +27,4 @@
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 - Content column: `ContentColumn` wraps the `Outlet` of both shell layouts (`--content-width`); a page asks for the narrow one (`--content-width-narrow`) with `data-content-width="narrow"`. The overview shows members, recent events and invites.
 - Projects: `features/projects` holds the list, the create dialog and the project page; the sidebar section (`SidebarProjects`) is in `app/layout` and reads the list through `useProjectGroups`; `loadProject` turns an unknown or malformed key into not-found.
-- Shortcuts: `?` also fires on `Shift` + `Slash`; `ShortcutsList` lists the keys of the role, muted outside a workspace.
+- Shortcuts: `features/shortcuts` holds the list, the key handler and the `?` dialog; `BaseLayout` passes `ShortcutsHost` the desktop flag and the sidebar toggle. `?` also fires on `Shift` + `Slash`; `ShortcutsList` lists the keys of the role, muted outside a workspace.

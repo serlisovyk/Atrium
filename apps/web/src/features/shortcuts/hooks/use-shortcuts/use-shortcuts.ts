@@ -1,28 +1,26 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
-import { useIsDesktop, useOpenWorkspace, useToggleSidebar } from '@app/layout/hooks'
-import { isEditableTarget } from '@app/layout/utils'
+import { useOpenWorkspace } from '@features/workspaces'
+import { isEditableTarget } from '@shared/utils/is-editable-target'
 import { SEQUENCE_TIMEOUT_MS } from '../../constants'
-import type { PendingKey, Shortcut } from '../../types'
+import type { PendingKey, Shortcut, ShortcutsHostProps } from '../../types'
 import { hasOpenDialog, matchShortcut, startsSequence } from '../../utils'
 import { useAvailableShortcuts } from '../use-available-shortcuts'
 import { useOpenShortcuts } from '../use-open-shortcuts'
 
-export function useShortcuts() {
+export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps) {
   const navigate = useNavigate()
   const workspace = useOpenWorkspace()
   const shortcuts = useAvailableShortcuts()
-  const isDesktop = useIsDesktop()
-  const toggleSidebar = useToggleSidebar()
   const openShortcuts = useOpenShortcuts()
 
   const pendingRef = useRef<PendingKey | null>(null)
 
   useEffect(() => {
-    if (!isDesktop) return
+    if (!isEnabled) return
 
     const run = ({ action }: Shortcut) => {
-      if (action.kind === 'toggleSidebar') toggleSidebar()
+      if (action.kind === 'toggleSidebar') onToggleSidebar()
 
       if (action.kind === 'openShortcuts') openShortcuts()
 
@@ -68,5 +66,5 @@ export function useShortcuts() {
     window.addEventListener('keydown', handleKeyDown)
 
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isDesktop, workspace, shortcuts, navigate, toggleSidebar, openShortcuts])
+  }, [isEnabled, workspace, shortcuts, navigate, onToggleSidebar, openShortcuts])
 }

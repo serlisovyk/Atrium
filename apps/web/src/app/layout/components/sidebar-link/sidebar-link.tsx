@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ICON_STROKE_WIDTH, Tooltip } from '@atrium/ui'
-import { ShortcutKeys } from '@app/shortcuts'
+import { ShortcutKeys } from '@features/shortcuts'
 import type { SidebarLinkProps } from '@app/types'
 import styles from './sidebar-link.module.css'
 

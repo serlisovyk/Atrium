@@ -1,5 +1,5 @@
 import { useMatch } from '@tanstack/react-router'
-import { useOpenedWorkspaceQuery } from '@features/workspaces'
+import { useOpenedWorkspaceQuery } from '../../queries'
 
 export function useOpenWorkspace() {
   const slug = useMatch({

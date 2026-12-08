@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
-import type { ShortcutId } from '@app/shortcuts'
+import type { ShortcutId } from '@features/shortcuts'
 
 export type SidebarLabelKey = Extract<ParseKeys, `shell.nav.${string}`>
 

@@ -1,10 +1,16 @@
 import { Outlet } from '@tanstack/react-router'
-import { ShortcutsHost } from '@app/shortcuts'
+import { ShortcutsHost } from '@features/shortcuts'
+import { useOpenWorkspace } from '@features/workspaces'
 import { ContentColumn } from '../content-column'
 import { Header } from '../header'
 import { Sidebar } from '../sidebar'
 import { ToastHost } from '../toast-host'
-import { useIsSidebarCollapsed, useOpenWorkspace, useSidebar } from '../../hooks'
+import {
+  useIsDesktop,
+  useIsSidebarCollapsed,
+  useSidebar,
+  useToggleSidebar,
+} from '../../hooks'
 import styles from './base-layout.module.css'
 
 export function BaseLayout() {
@@ -17,6 +23,8 @@ export function BaseLayout() {
   } = useSidebar()
 
   const workspace = useOpenWorkspace()
+  const isDesktop = useIsDesktop()
+  const toggleSidebar = useToggleSidebar()
   const isSidebarCollapsed = useIsSidebarCollapsed()
 
   const hasSidebar = workspace !== undefined
@@ -47,7 +55,7 @@ export function BaseLayout() {
           <Outlet />
         </ContentColumn>
       </main>
-      <ShortcutsHost />
+      <ShortcutsHost isEnabled={isDesktop} onToggleSidebar={toggleSidebar} />
       <ToastHost />
     </div>
   )
