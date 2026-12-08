@@ -15,7 +15,7 @@ export const en = {
   shell: {
     nav: {
       overview: 'Overview',
-      tasks: 'Tasks',
+      projects: 'Projects',
       planner: 'Planner',
       documents: 'Documents',
       chat: 'Chat',

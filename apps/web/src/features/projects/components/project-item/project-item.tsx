@@ -10,7 +10,7 @@ export function ProjectItem({ slug, project }: ProjectItemProps) {
   return (
     <li>
       <Link to={ROUTES.PROJECT} params={{ slug, key }} className={styles.item}>
-        <Badge>{key}</Badge>
+        <Badge>{key}</Badge>{' '}
         <span className={styles.body}>
           <span className={styles.name}>{name}</span>
           {description && <span className={styles.description}>{description}</span>}

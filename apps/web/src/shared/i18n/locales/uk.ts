@@ -12,7 +12,7 @@ export const uk = {
   shell: {
     nav: {
       overview: 'Огляд',
-      tasks: 'Задачі',
+      projects: 'Проєкти',
       planner: 'Планувальник',
       documents: 'Документи',
       chat: 'Чат',

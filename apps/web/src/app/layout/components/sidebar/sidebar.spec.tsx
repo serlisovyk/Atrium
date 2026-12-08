@@ -1,13 +1,27 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { renderRoute } from '@app/testing/render-route'
+import { countRequests } from '@shared/testing/count-requests'
 import { renderWithRouter } from '@shared/testing/render-with-router'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import {
+  ARCHIVED_PROJECT,
+  PROJECT,
+  SECOND_PROJECT,
+  stubProjectsApi,
+} from '@features/projects/testing'
 import { useSidebarStore } from '../../sidebar-store'
 import { Sidebar } from './sidebar'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 
-const MODULE_NAMES = ['Задачі', 'Планувальник', 'Документи', 'Чат']
+const MODULE_NAMES = ['Планувальник', 'Документи', 'Чат']
+
+const PROJECT_NAMES = ['WEB Website', 'MOB Mobile app']
+
+const PROJECTS = [PROJECT, SECOND_PROJECT]
+
+const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
 
 const COLLAPSE = { name: 'Згорнути панель', hidden: true }
 const EXPAND = { name: 'Розгорнути панель', hidden: true }
@@ -43,6 +57,8 @@ async function renderSidebar() {
 }
 
 describe('Sidebar', () => {
+  beforeEach(() => stubProjectsApi())
+
   afterEach(() => {
     localStorage.clear()
     useSidebarStore.setState({ isCollapsed: false })
@@ -53,16 +69,25 @@ describe('Sidebar', () => {
 
     const navigation = screen.getByRole('navigation', { hidden: true })
 
-    expect(screen.queryByRole('link', { name: 'Задачі', hidden: true })).toBeNull()
-    expect(within(navigation).getByText('Задачі')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: 'Планувальник', hidden: true }),
+    ).toBeNull()
     expect(within(navigation).getByText('Планувальник')).toBeInTheDocument()
     expect(within(navigation).getByText('Документи')).toBeInTheDocument()
     expect(within(navigation).getByText('Чат')).toBeInTheDocument()
-    expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
+    expect(within(navigation).getAllByText('скоро')).toHaveLength(3)
   })
 
-  test('lists the items in the order of the design', async () => {
+  test('has no coming-soon item for the tasks, the projects replace it', async () => {
     await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role="owner" />)
+
+    expect(screen.queryByText('Задачі')).toBeNull()
+  })
+
+  test('lists the items in the order of the design, the active projects under Projects', async () => {
+    await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role="owner" />)
+
+    await screen.findByRole('link', { name: /Website/, hidden: true })
 
     const navigation = screen.getByRole('navigation', { hidden: true })
 
@@ -70,7 +95,15 @@ describe('Sidebar', () => {
       within(navigation)
         .getAllByRole('listitem', { hidden: true })
         .map((item) => itemName(item)),
-    ).toEqual(['Огляд', ...MODULE_NAMES, 'Учасники', 'Налаштування', 'Журнал'])
+    ).toEqual([
+      'Огляд',
+      'Проєкти',
+      ...PROJECT_NAMES,
+      ...MODULE_NAMES,
+      'Учасники',
+      'Налаштування',
+      'Журнал',
+    ])
   })
 
   test.each(['owner', 'admin'] as const)(
@@ -89,7 +122,7 @@ describe('Sidebar', () => {
       expect(
         within(navigation).getByRole('link', { name: 'Журнал', hidden: true }),
       ).toHaveAttribute('href', '/workspaces/ada-lab/log')
-      expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
+      expect(within(navigation).getAllByText('скоро')).toHaveLength(3)
     },
   )
 
@@ -105,7 +138,7 @@ describe('Sidebar', () => {
       ).toHaveAttribute('href', '/workspaces/ada-lab/members')
       expect(within(navigation).queryByText('Налаштування')).toBeNull()
       expect(within(navigation).queryByText('Журнал')).toBeNull()
-      expect(within(navigation).getAllByText('скоро')).toHaveLength(4)
+      expect(within(navigation).getAllByText('скоро')).toHaveLength(3)
     },
   )
 
@@ -134,7 +167,7 @@ describe('Sidebar', () => {
   })
 
   describe('shortcuts', () => {
-    test.each(['Огляд', 'Учасники', 'Налаштування', 'Журнал'])(
+    test.each(['Огляд', 'Проєкти', 'Учасники', 'Налаштування', 'Журнал'])(
       'gives the %s link no aria-keyshortcuts, a space would read as alternatives',
       async (name) => {
         await renderSidebar()
@@ -176,7 +209,7 @@ describe('Sidebar', () => {
 
       expect(
         screen
-          .getByText('Задачі', { selector: 'span' })
+          .getByText('Планувальник', { selector: 'span' })
           .closest('li')
           ?.querySelector('kbd'),
       ).toBeNull()
@@ -224,7 +257,13 @@ describe('Sidebar', () => {
     test('keeps the accessible name of every link when collapsed', async () => {
       await renderCollapsed()
 
-      for (const name of ['Огляд', 'Учасники', 'Налаштування', 'Журнал']) {
+      for (const name of [
+        'Огляд',
+        'Проєкти',
+        'Учасники',
+        'Налаштування',
+        'Журнал',
+      ]) {
         expect(screen.getByRole('link', { name, hidden: true })).toBeInTheDocument()
       }
     })
@@ -244,7 +283,7 @@ describe('Sidebar', () => {
     test('shows the name of a coming-soon item as a tooltip on hover', async () => {
       await renderCollapsed()
 
-      const tooltip = screen.getByText('Задачі', { selector: TOOLTIP })
+      const tooltip = screen.getByText('Планувальник', { selector: TOOLTIP })
 
       fireEvent.mouseEnter(tooltip.previousElementSibling ?? tooltip)
 
@@ -256,7 +295,7 @@ describe('Sidebar', () => {
 
       await renderSidebar()
 
-      expect(screen.queryByText('Задачі', { selector: TOOLTIP })).toBeNull()
+      expect(screen.queryByText('Планувальник', { selector: TOOLTIP })).toBeNull()
     })
 
     test('stays expanded below the desktop width whatever is stored', async () => {
@@ -265,6 +304,154 @@ describe('Sidebar', () => {
       await renderSidebar()
 
       expect(screen.getByRole('button', COLLAPSE)).toBeInTheDocument()
+    })
+  })
+
+  describe('projects', () => {
+    const PROJECTS_LINK = { name: 'Проєкти', hidden: true }
+
+    const WEBSITE_LINK = { name: /WEB\s*Website/, hidden: true }
+
+    test('links Projects to the list and each active project to its page', async () => {
+      await renderSidebar()
+
+      expect(screen.getByRole('link', PROJECTS_LINK)).toHaveAttribute(
+        'href',
+        '/workspaces/ada-lab/projects',
+      )
+      expect(await screen.findByRole('link', WEBSITE_LINK)).toHaveAttribute(
+        'href',
+        '/workspaces/ada-lab/projects/WEB',
+      )
+    })
+
+    test('gives a long project name its full text as the title', async () => {
+      await renderSidebar()
+
+      expect(await screen.findByRole('link', WEBSITE_LINK)).toHaveAttribute(
+        'title',
+        'Website',
+      )
+    })
+
+    test('lists no archived project', async () => {
+      stubProjectsApi(undefined, [...PROJECTS, ARCHIVED_PROJECT])
+
+      await renderSidebar()
+
+      await screen.findByRole('link', WEBSITE_LINK)
+
+      expect(
+        screen.queryByRole('link', { name: /Old site/, hidden: true }),
+      ).toBeNull()
+    })
+
+    test('lists every project of the workspace, with no cap', async () => {
+      const projects = Array.from({ length: 12 }, (_, index) => ({
+        ...PROJECT,
+        id: crypto.randomUUID(),
+        key: `P${String.fromCharCode(65 + index)}`,
+        name: `Project ${index}`,
+      }))
+
+      stubProjectsApi(undefined, projects)
+
+      await renderSidebar()
+
+      expect(
+        await screen.findAllByRole('link', { name: /Project \d+/, hidden: true }),
+      ).toHaveLength(12)
+    })
+
+    test('adds no row under Projects when the workspace has none', async () => {
+      const { fetchMock } = stubProjectsApi(undefined, [])
+
+      await renderSidebar()
+      await waitFor(() => expect(countRequests(fetchMock, PROJECTS_PATH)).toBe(1))
+
+      const navigation = screen.getByRole('navigation', { hidden: true })
+
+      expect(
+        within(navigation)
+          .getAllByRole('listitem', { hidden: true })
+          .map((item) => itemName(item)),
+      ).toEqual([
+        'Огляд',
+        'Проєкти',
+        ...MODULE_NAMES,
+        'Учасники',
+        'Налаштування',
+        'Журнал',
+      ])
+    })
+
+    test('shows an error with a retry under Projects when the list fails', async () => {
+      const { failList } = stubProjectsApi()
+
+      failList(true)
+
+      await renderSidebar()
+
+      expect(await screen.findByRole('alert', { hidden: true })).toHaveTextContent(
+        'Не вдалося завантажити проєкти',
+      )
+
+      failList(false)
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Спробувати ще раз', hidden: true }),
+      )
+
+      expect(await screen.findByRole('link', WEBSITE_LINK)).toBeInTheDocument()
+      expect(screen.queryByRole('alert', { hidden: true })).toBeNull()
+    })
+
+    test('keeps only the Projects icon with its keys when collapsed', async () => {
+      stubMatchMedia(true)
+      useSidebarStore.setState({ isCollapsed: true })
+
+      const { fetchMock } = stubProjectsApi()
+
+      await renderSidebar()
+      await waitFor(() => expect(countRequests(fetchMock, PROJECTS_PATH)).toBe(1))
+
+      expect(screen.queryByRole('link', WEBSITE_LINK)).toBeNull()
+
+      const tooltip = tooltipOf('Проєкти')
+
+      expect(tooltip).toHaveTextContent(/^ПроєктиGP$/)
+      expect(keysOf(tooltip)).toEqual(['G', 'P'])
+    })
+
+    test('marks the list as the current item on the list only', async () => {
+      stubMatchMedia(true)
+
+      await renderRoute('/workspaces/ada-lab/projects')
+
+      const navigation = within(
+        await screen.findByRole('navigation', { hidden: true }),
+      )
+
+      expect(await navigation.findByRole('link', PROJECTS_LINK)).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+      expect(await navigation.findByRole('link', WEBSITE_LINK)).not.toHaveAttribute(
+        'aria-current',
+      )
+    })
+
+    test('marks the open project as the current item, not Projects', async () => {
+      stubMatchMedia(true)
+
+      await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+      expect(await screen.findByRole('link', WEBSITE_LINK)).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+      expect(screen.getByRole('link', PROJECTS_LINK)).not.toHaveAttribute(
+        'aria-current',
+      )
     })
   })
 })

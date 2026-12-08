@@ -26,6 +26,8 @@ export function answerWorkspaces(
 
   if (!workspace) return errorResponse(404, 'NOT_FOUND')
 
+  if (child === 'projects') return Response.json({ projects: [] })
+
   if (child) return Response.json({ members: [], invites: [] })
 
   return Response.json({ workspace })

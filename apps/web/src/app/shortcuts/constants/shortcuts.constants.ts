@@ -14,6 +14,17 @@ export const SHORTCUTS: readonly Shortcut[] = [
     action: { kind: 'navigate', route: ROUTES.WORKSPACE, isManagerOnly: false },
   },
   {
+    id: 'goProjects',
+    steps: [{ code: 'KeyG' }, { code: 'KeyP' }],
+    labelKey: 'shell.nav.projects',
+    group: 'navigation',
+    action: {
+      kind: 'navigate',
+      route: ROUTES.PROJECTS,
+      isManagerOnly: false,
+    },
+  },
+  {
     id: 'goMembers',
     steps: [{ code: 'KeyG' }, { code: 'KeyM' }],
     labelKey: 'shell.nav.members',

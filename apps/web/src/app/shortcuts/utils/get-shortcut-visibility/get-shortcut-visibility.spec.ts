@@ -23,6 +23,7 @@ describe('getShortcutVisibility', () => {
       expect(visibility('goSettings', role)).toBe('hidden')
       expect(visibility('goLog', role)).toBe('hidden')
       expect(visibility('goOverview', role)).toBe('available')
+      expect(visibility('goProjects', role)).toBe('available')
       expect(visibility('goMembers', role)).toBe('available')
       expect(visibility('toggleSidebar', role)).toBe('available')
       expect(visibility('openShortcuts', role)).toBe('available')
@@ -31,6 +32,7 @@ describe('getShortcutVisibility', () => {
 
   test('mutes the workspace keys and hides the manager keys outside a workspace', () => {
     expect(visibility('goOverview')).toBe('muted')
+    expect(visibility('goProjects')).toBe('muted')
     expect(visibility('goMembers')).toBe('muted')
     expect(visibility('toggleSidebar')).toBe('muted')
     expect(visibility('goSettings')).toBe('hidden')

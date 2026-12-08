@@ -3,6 +3,7 @@ import type { SidebarLinkProps } from '@app/types'
 
 export type ShortcutId =
   | 'goOverview'
+  | 'goProjects'
   | 'goMembers'
   | 'goSettings'
   | 'goLog'

@@ -13,6 +13,7 @@ export interface SidebarSoonItemProps {
 export interface SidebarLinkProps extends SidebarSoonItemProps {
   to:
     | '/workspaces/$slug'
+    | '/workspaces/$slug/projects'
     | '/workspaces/$slug/members'
     | '/workspaces/$slug/settings'
     | '/workspaces/$slug/log'

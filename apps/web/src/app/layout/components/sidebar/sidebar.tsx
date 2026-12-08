@@ -7,6 +7,7 @@ import { MODULES } from '@shared/constants'
 import { LINK_SELECTOR } from '../../constants'
 import { useIsSidebarCollapsed, useToggleSidebar } from '../../hooks'
 import { SidebarLink } from '../sidebar-link'
+import { SidebarProjects } from '../sidebar-projects'
 import { SidebarSoonItem } from '../sidebar-soon-item'
 import { SidebarToggle } from '../sidebar-toggle'
 import styles from './sidebar.module.css'
@@ -44,6 +45,7 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
           isCollapsed={isCollapsed}
           isExact
         />
+        <SidebarProjects slug={slug} isCollapsed={isCollapsed} />
         {MODULES.map(({ id: moduleId, labelKey, icon }) => (
           <SidebarSoonItem
             key={moduleId}
