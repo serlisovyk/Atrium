@@ -50,6 +50,9 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
   `<feature>.<form>.submit` for the button). `Form` translates them, so a typo is a type error.
   A hint key ends with `Hint` (`auth.register.passwordHint`): `FormFieldHint` accepts only those, so a text
   that takes other variables (`{{name}}`) never meets the hint's `values`.
+- A field of the array may `normalize` what is typed (the key is upper-cased) and `suggestFrom` another
+  field (`toProjectKey` follows the name until the key is typed in by hand): `useFormController` does it
+  in the change handler, a feature never watches fields or sets values itself.
 - A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
   feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
   knows no form library, schema or i18n, and `FormField` binds it to the form.

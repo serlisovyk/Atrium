@@ -16,7 +16,7 @@ workspaces and audit logs; the modules are planned.
 - Health check that queries the database and answers `503` when it is down
 - Floor-plan logo, favicons, a web manifest and Open Graph tags; `public/` holds the icons and `robots.txt`
 - Web app shell with a sidebar that folds to icons (button or `Ctrl+B`, remembered) and a header, in Ukrainian and English, with a light, a dark and a system theme
-- Keyboard shortcuts: `G` then `O`, `M`, `S` or `L` opens a workspace section (settings and log for managers), `?` on any layout or the user menu lists the keys of your role
+- Keyboard shortcuts: `G` then `O`, `P`, `M`, `S` or `L` opens a workspace section (settings and log for managers), `?` on any layout or the user menu lists the keys of your role
 - Every screen sits in one centered content column; the workspace overview shows the first five members with their total, the five latest log events and the number of active invites (owner and admin)
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
@@ -24,10 +24,10 @@ workspaces and audit logs; the modules are planned.
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
-- Projects in the API: an owner or admin creates one with a unique key (`WEB`), renames, archives (read-only) and restores it, the owner deletes it; members list and open them, a guest sees only the projects they were added to; each has statuses with categories (the default set or a copy of another project's), which an owner or admin adds, edits, reorders and deletes; the web screens are planned
+- Projects in the API: an owner or admin creates one with a unique key (`WEB`), renames, archives (read-only) and restores it, the owner deletes it; members list and open them, a guest sees only the projects they were added to; each has statuses with categories (the default set or a copy of another project's), which an owner or admin adds, edits, reorders and deletes; in the web app the sidebar lists the active projects, `/workspaces/<slug>/projects` lists them with an Archive and lets an owner or admin create one (the key follows the name), and `/workspaces/<slug>/projects/<KEY>` opens one
 - Tasks in the API: a numbered task (`WEB-12`) in a project with one assignee, due date, estimate and priority, plus one level of subtasks; the web screens are planned
 - An account page with the name and an avatar; the language and theme are kept on the account and follow it to every device
-- _Planned:_ projects and a real-time kanban board, a personal planner that schedules tasks on a
+- _Planned:_ tasks on a real-time kanban board in the projects, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
 
 ## 🧰 Tech Stack
