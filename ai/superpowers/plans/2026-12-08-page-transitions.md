@@ -41,14 +41,16 @@ Checked against the installed `@tanstack/router-core` 1.171 (`startViewTransitio
 
 CSS (the type `page` scopes all of it, so the theme cross-fade keeps using the root as before):
 
-- `ContentColumn` module: `view-transition-name: content` while a `page` transition is active
+- `ContentColumn` module: `view-transition-name: page-content` while a `page` transition is active
   (`:global(:root):active-view-transition-type(page) &`). The name is not permanent: an element with a
-  name is a stacking context, and the column should not become one outside a transition.
+  name is a stacking context, and the column should not become one outside a transition. The name is
+  `page-content`, not `content`: Stylelint reads `::view-transition-group(content)` as the deprecated
+  HTML element.
 - `reset.css` (the one place of global styles, next to the `::view-transition-group(root)` rule): in a
   `page` transition the old root image is hidden and the new one has no animation, so the header and
-  the sidebar show the new page at once; `::view-transition-group(content)` has no animation (the
+  the sidebar show the new page at once; `::view-transition-group(page-content)` has no animation (the
   column's height is the page's, a morph would stretch the old image); the old and new images of
-  `content` fade with `--duration-base` and `--ease-standard`. Under `reduce` the token is `0ms`.
+  `page-content` fade with `--duration-base` and `--ease-standard`. Under `reduce` the token is `0ms`.
 - Focus and scroll are untouched: the transition only paints snapshots, and the DOM is committed as
   before.
 
@@ -67,7 +69,7 @@ CSS (the type `page` scopes all of it, so the theme cross-fade keeps using the r
    (`CSS.supports` false) runs no transition on a path change. Then the function, the constant,
    `getPageViewTransition` and `defaultViewTransition` in `createAppRouter` (`feat:`).
 3. **Fade of the column.** Test first (CSS specs): the `ContentColumn` module names the column
-   `content` under the `page` type; `reset.css` turns the root off and fades `content` through the
+   `page-content` under the `page` type; `reset.css` turns the root off and fades `page-content` through the
    tokens. Then the CSS (`feat:`).
 4. **Docs.** `ai/map/web.md`, the rule in `ai/rules/css.md` where the theme view transition is
    described (`docs:`).

@@ -112,6 +112,31 @@ describe('transitions', () => {
     )
   })
 
+  describe('the page transition', () => {
+    const pageBlock =
+      /:root:active-view-transition-type[(]page[)] *{([\s\S]*)}\s*$/.exec(
+        resetCss,
+      )?.[1]
+
+    test('leaves the root still and the content group unmoved', () => {
+      expect(pageBlock).toMatch(
+        /&::view-transition-old[(]root[)] *{[^}]*display: none/,
+      )
+      expect(pageBlock).toMatch(
+        /&::view-transition-new[(]root[)] *{[^}]*animation: none/,
+      )
+      expect(pageBlock).toMatch(
+        /&::view-transition-group[(]page-content[)] *{[^}]*animation: none/,
+      )
+    })
+
+    test('fades the content for the base duration', () => {
+      expect(pageBlock).toMatch(
+        /&::view-transition-old[(]page-content[)],\s*&::view-transition-new[(]page-content[)] *{[^}]*animation-duration: *var[(]--duration-base[)];[^}]*animation-timing-function: *var[(]--ease-standard[)]/,
+      )
+    })
+  })
+
   test('no module transitions everything or sets its own duration or easing', () => {
     const files = readdirSync(COMPONENTS_DIR)
       .filter((name) => existsSync(join(COMPONENTS_DIR, name, `${name}.module.css`)))

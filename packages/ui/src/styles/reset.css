@@ -48,3 +48,23 @@ a:where(:hover, :focus-visible) {
   animation-duration: var(--duration-base);
   animation-timing-function: var(--ease-standard);
 }
+
+:root:active-view-transition-type(page) {
+  &::view-transition-old(root) {
+    display: none;
+  }
+
+  &::view-transition-new(root) {
+    animation: none;
+  }
+
+  &::view-transition-group(page-content) {
+    animation: none;
+  }
+
+  &::view-transition-old(page-content),
+  &::view-transition-new(page-content) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-standard);
+  }
+}

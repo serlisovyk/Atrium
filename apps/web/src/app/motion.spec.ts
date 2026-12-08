@@ -20,6 +20,16 @@ describe('transitions of the app', () => {
     expect(declared).toMatch(/background-color var[(]--duration-state[)]/)
   })
 
+  test('the content column takes its view transition name only during a page transition', () => {
+    const column = modules.find(({ path }) =>
+      path.endsWith('content-column.module.css'),
+    )
+
+    expect(column?.css).toMatch(
+      /:global[(]:root[)]:active-view-transition-type[(]page[)] *& *{[^}]*view-transition-name: *page-content;/,
+    )
+  })
+
   test('no module transitions everything or sets its own duration or easing', () => {
     const transitions = modules.flatMap(({ css }) => readTransitions(css))
 
