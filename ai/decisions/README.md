@@ -76,6 +76,7 @@ with the record that replaced it.
 - [The audit log is append-only in the database, and holds no foreign keys](2026-12-06-audit-log-append-only-trigger.md)
 - [Audit events carry a details object and may have no target](2026-12-06-audit-event-details.md)
 - [Statuses with categories, one set per project](2026-12-07-statuses-with-categories.md)
+- [Task history is its own table, apart from the audit log](2026-12-08-task-history-apart-from-audit.md)
 
 ### Web app
 
