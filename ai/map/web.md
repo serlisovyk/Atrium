@@ -23,6 +23,7 @@
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios                    |
 
 - Audit log: every row of `features/audit` shows a lucide icon in a coloured circle (`danger`, `people`, `settings`); the type to icon and category map is `AUDIT_EVENT_ICONS` in its `constants/`, an unknown type gets a neutral default.
+- Rows motion: `useRowMotion` (`shared/hooks`) marks the rows of the first load `enter` and later ones `new` (`data-row-motion`); a `scope` change re-bases it. Four lists, not the overview.
 - Routes: `_shell` (a session): `/`, `workspaces/$slug` (overview, `members`, `settings`, `log`, `projects`, `projects/$key`, `projects/$key/settings`), `$`, `w/$` (redirects the old `/w/...` paths); `_account` (a session): `/account`, `/account/security`, `/account/shortcuts`, `/admin/users`, `/admin/audit`; `_auth` (guests): `/login`, `/register`, `/reset/$token`; `_open` (any): `/invite/$token`; `route-tree.gen.ts` committed.
 - Scripts: `dev` (port 5173, proxies `/api` to `API_URL`), `build`, `typecheck`, `test`, `test:watch`, `test:e2e`.
 - Content column: `ContentColumn` wraps the `Outlet` of `BaseLayout` (`--content-width`); a page asks for the narrow one (`--content-width-narrow`) with `data-content-width="narrow"`. The overview shows members, recent events and invites.

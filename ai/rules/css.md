@@ -67,6 +67,7 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   `<dialog>`, no timers, no `reduce` block (the tokens do it). A component outside the top layer (the
   toast) takes the native `hidden` attribute as its closed state. One that must stay mounted for the
   exit drops its content on `transitionend`, or at once when `hasTransition` is false.
+- **A list row's motion is the `data-row-motion` attribute** (`enter`, `new`), styled once in `row-motion.css` of `ui`; a feature sets it from `useRowMotion` and never animates a row itself.
 - The theme is written to the document only by `applyTheme`, which cross-fades with a view transition
   where the browser has one and motion is not reduced.
 - **Fonts come in through CSS** (`@import` in the app's stylesheet), not a JS import.
