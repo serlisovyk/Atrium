@@ -116,6 +116,62 @@ const EVENT_CASES: readonly EventCase[] = [
     en: 'Created the project Сайт',
   },
   {
+    label: 'project_renamed',
+    event: buildAuditEvent(1, {
+      type: 'project_renamed',
+      details: { projectId: 'p-1', key: 'SAI', from: 'Сайт', to: 'Лендінг' },
+    }),
+    uk: 'Перейменовано проєкт: «Сайт» → «Лендінг»',
+    en: 'Renamed the project: “Сайт” → “Лендінг”',
+  },
+  {
+    label: 'project_archived',
+    event: buildAuditEvent(1, {
+      type: 'project_archived',
+      details: { projectId: 'p-1', name: 'Сайт', key: 'SAI' },
+    }),
+    uk: 'Проєкт Сайт архівовано',
+    en: 'Archived the project Сайт',
+  },
+  {
+    label: 'project_restored',
+    event: buildAuditEvent(1, {
+      type: 'project_restored',
+      details: { projectId: 'p-1', name: 'Сайт', key: 'SAI' },
+    }),
+    uk: 'Проєкт Сайт відновлено',
+    en: 'Restored the project Сайт',
+  },
+  {
+    label: 'project_deleted',
+    event: buildAuditEvent(1, {
+      type: 'project_deleted',
+      details: { projectId: 'p-1', name: 'Сайт', key: 'SAI' },
+    }),
+    uk: 'Видалено проєкт Сайт',
+    en: 'Deleted the project Сайт',
+  },
+  {
+    label: 'project_guest_added',
+    event: buildAuditEvent(1, {
+      type: 'project_guest_added',
+      target: GRACE,
+      details: { projectId: 'p-1', name: 'Сайт', key: 'SAI' },
+    }),
+    uk: 'Гостя Grace додано до проєкту Сайт',
+    en: 'Added the guest Grace to the project Сайт',
+  },
+  {
+    label: 'project_guest_removed',
+    event: buildAuditEvent(1, {
+      type: 'project_guest_removed',
+      target: GRACE,
+      details: { projectId: 'p-1', name: 'Сайт', key: 'SAI' },
+    }),
+    uk: 'Гостя Grace прибрано з проєкту Сайт',
+    en: 'Removed the guest Grace from the project Сайт',
+  },
+  {
     label: 'password_changed',
     event: buildAuditEvent(1, { type: 'password_changed', details: null }),
     uk: 'Змінено пароль',
