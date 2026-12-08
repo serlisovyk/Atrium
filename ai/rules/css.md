@@ -59,6 +59,14 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   (layout, the theme fade) and `--ease-standard`; no literal time or easing in a module. Under
   `prefers-reduced-motion: reduce` the tokens are `0ms`, so a module adds no `reduce` block of its own
   for a transition. A focus ring is not transitioned.
+- **An overlay animates with CSS alone.** A `<dialog>` or popover takes its closed look (`opacity: 0`,
+  `scale: var(--scale-enter)`) on the base rule, its open look on `[open]` / `:popover-open` with an `@starting-style`
+  block for the first frame, and lists `display` and `overlay` with `allow-discrete` in its `transition`,
+  so the exit is painted before it leaves the top layer. A popover grows from the side Floating UI put it
+  on (`[data-placement^='top']` and the others set `transform-origin`). No `display` on the base rule of a
+  `<dialog>`, no timers, no `reduce` block (the tokens do it). A component outside the top layer (the
+  toast) takes the native `hidden` attribute as its closed state. One that must stay mounted for the
+  exit drops its content on `transitionend`, or at once when `hasTransition` is false.
 - The theme is written to the document only by `applyTheme`, which cross-fades with a view transition
   where the browser has one and motion is not reduced.
 - **Fonts come in through CSS** (`@import` in the app's stylesheet), not a JS import.
