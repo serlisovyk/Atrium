@@ -1,11 +1,14 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common'
 import {
   ERROR_CODE,
+  FIELD_ERROR_CODE,
   OPEN_STATUS_CATEGORIES,
   rankBetween,
   STATUS_CATEGORY,
@@ -14,23 +17,28 @@ import {
   type Task,
   type TaskResponse,
   type TasksResponse,
+  type UpdateTaskRequest,
 } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { STATUS_ORDER } from '@shared/constants'
+import { toClosedAt } from '@shared/utils'
 import {
   INVALID_ASSIGNEE_MESSAGE,
   INVALID_PARENT_MESSAGE,
   NEW_TASK_CATEGORIES,
   NO_OPEN_STATUS_MESSAGE,
   NO_SUBTASKS,
+  STATUS_INVALID_MESSAGE,
+  TASK_ACCESS_SELECT,
+  TASK_FORBIDDEN_MESSAGE,
   TASK_NOT_FOUND_MESSAGE,
   TASK_ORDER,
   TASK_SELECT,
 } from './tasks.constants'
-import type { SubtaskProgress, TaskRow } from './tasks.types'
-import { toDueDate, toTask } from './tasks.utils'
+import type { SubtaskProgress, TaskAccessRow, TaskRow } from './tasks.types'
+import { canDeleteTask, canUpdateTask, toDueDate, toTask } from './tasks.utils'
 
 @Injectable()
 export class TasksService {
@@ -131,6 +139,111 @@ export class TasksService {
     return { task: await this.presentTask(key, row) }
   }
 
+  async update(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+    body: UpdateTaskRequest,
+  ): Promise<TaskResponse> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const task = await this.findAccessRow(projectId, number)
+
+    if (!canUpdateTask(context.role, userId, task, body)) {
+      throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
+    }
+
+    const { statusId, assigneeId, parentId, dueDate, ...fields } = body
+
+    if (assigneeId) await this.assertAssignee(context, projectId, assigneeId)
+
+    const row = await this.prisma.$transaction(async (transaction) => {
+      if (parentId) {
+        await this.assertParent(transaction, projectId, parentId, task.id)
+      }
+
+      const closedAt = statusId
+        ? await this.findClosedAt(transaction, projectId, statusId, task.closedAt)
+        : undefined
+
+      return transaction.task.update({
+        where: { id: task.id, projectId },
+        data: {
+          ...fields,
+          statusId,
+          assigneeId,
+          parentId,
+          closedAt,
+          dueDate: toDueDate(dueDate),
+        },
+        select: TASK_SELECT,
+      })
+    })
+
+    return { task: await this.presentTask(key, row) }
+  }
+
+  async remove(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+  ): Promise<void> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const task = await this.findAccessRow(projectId, number)
+
+    if (!canDeleteTask(context.role, userId, task)) {
+      throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
+    }
+
+    await this.prisma.task.deleteMany({ where: { id: task.id, projectId } })
+  }
+
+  private async findAccessRow(
+    projectId: string,
+    number: number,
+  ): Promise<TaskAccessRow> {
+    const task = await this.prisma.task.findFirst({
+      where: { projectId, number },
+      select: TASK_ACCESS_SELECT,
+    })
+
+    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return task
+  }
+
+  private async findClosedAt(
+    transaction: Pick<Prisma.TransactionClient, 'status'>,
+    projectId: string,
+    statusId: string,
+    closedAt: Date | null,
+  ): Promise<Date | null> {
+    const status = await transaction.status.findFirst({
+      where: { id: statusId, projectId },
+      select: { category: true },
+    })
+
+    if (!status) {
+      throw new BadRequestException({
+        message: STATUS_INVALID_MESSAGE,
+        details: { statusId: FIELD_ERROR_CODE.INVALID },
+      })
+    }
+
+    return toClosedAt(status.category, closedAt, new Date())
+  }
+
   private async findNewTaskStatusId(
     transaction: Pick<Prisma.TransactionClient, 'status'>,
     projectId: string,
@@ -198,13 +311,22 @@ export class TasksService {
     client: Pick<Prisma.TransactionClient, 'task'>,
     projectId: string,
     parentId: string,
+    taskId?: string,
   ): Promise<void> {
     const parentTask = await client.task.findFirst({
       where: { id: parentId, projectId },
       select: { parentId: true },
     })
 
-    if (parentTask?.parentId === null) return
+    const subtaskCount =
+      taskId === undefined
+        ? 0
+        : await client.task.count({ where: { parentId: taskId } })
+
+    const isTopLevel = parentTask?.parentId === null
+    const isOwnParent = parentId === taskId
+
+    if (isTopLevel && !isOwnParent && subtaskCount === 0) return
 
     throw new UnprocessableEntityException({
       message: INVALID_PARENT_MESSAGE,

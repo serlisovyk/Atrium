@@ -4,6 +4,7 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOperation,
   ApiParam,
@@ -148,6 +149,87 @@ export function TasksCreateDocs() {
     }),
     ApiUnprocessableEntityResponse({
       description: PARENT_OR_ASSIGNEE_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function TasksUpdateDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiParam(NUMBER_PARAM),
+    ApiOperation({
+      summary: 'Change a task',
+      description:
+        'At least one field. An owner, an admin and a member change any field; `assigneeId`, `dueDate`, `estimateMinutes` and `parentId` take `null` to clear. Going into a `done` or `canceled` status sets `closedAt`, going back to an open one clears it. A guest may send only `statusId`, and only for a task assigned to them.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The changed task.',
+      type: TaskResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'No field is sent, or a field is not valid; `statusId` is not a status of this project (`details` is `{ "statusId": "INVALID" }`).',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description:
+        'The caller is a guest who sends a field other than `statusId`, or whose task is not assigned to them.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: TASK_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: ARCHIVED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiUnprocessableEntityResponse({
+      description: PARENT_OR_ASSIGNEE_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function TasksDeleteDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiParam(NUMBER_PARAM),
+    ApiOperation({
+      summary: 'Delete a task',
+      description:
+        'For an owner or an admin, and for a member only a task they created. The subtasks are deleted with it; its number is never used again.',
+    }),
+    ApiNoContentResponse({ description: 'The task is deleted.' }),
+    ApiBadRequestResponse({
+      description:
+        'The key is not 2 to 5 Latin capital letters, or the number is not a positive integer.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: 'The caller is a guest, or a member who did not create the task.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: TASK_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: ARCHIVED_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )

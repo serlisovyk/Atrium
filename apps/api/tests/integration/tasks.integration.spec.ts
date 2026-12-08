@@ -93,6 +93,82 @@ describe('the tasks of a project on PostgreSQL', () => {
     expect(new Set(ranks).size).toBe(PARALLEL_CREATES)
   })
 
+  test('a deleted number is never handed out again', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+    await createTask(team.owner, team, 'First')
+    await createTask(team.owner, team, 'Second')
+
+    const deleted = await request(server)
+      .delete(`${tasksPath(team)}/2`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const response = await createTask(team.owner, team, 'Third')
+
+    expect(deleted.status).toBe(204)
+    expect(taskResponseSchema.parse(response.body).task.key).toBe('WEB-3')
+  })
+
+  test('a due date is a calendar date and an estimate comes back as sent', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const response = await request(server)
+      .post(tasksPath(team))
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ title: 'Plan', dueDate: '2026-12-31', estimateMinutes: 2400 })
+
+    const patched = await request(server)
+      .patch(`${tasksPath(team)}/1`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ dueDate: '2027-02-28' })
+
+    expect(taskResponseSchema.parse(response.body).task).toMatchObject({
+      dueDate: '2026-12-31',
+      estimateMinutes: 2400,
+    })
+    expect(taskResponseSchema.parse(patched.body).task.dueDate).toBe('2027-02-28')
+  })
+
+  test('deleting a parent deletes its subtasks, and a project goes with its tasks', async () => {
+    const team = await createTeam()
+
+    const project = await createProject(team.owner, team)
+
+    const parent = await createTask(team.owner, team, 'Parent')
+
+    const { id: parentId } = taskResponseSchema.parse(parent.body).task
+
+    await request(server)
+      .post(tasksPath(team))
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ title: 'Child', parentId })
+
+    await createTask(team.owner, team, 'Lone')
+
+    await request(server)
+      .delete(`${tasksPath(team)}/1`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const remaining = await prisma.task.findMany({
+      where: { projectId: project.id },
+      select: { title: true },
+    })
+
+    const deletedProject = await request(server)
+      .delete(`${projectsPath(team)}/WEB`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ key: 'WEB' })
+
+    const left = await prisma.task.count({ where: { projectId: project.id } })
+
+    expect(remaining.map(({ title }) => title)).toEqual(['Lone'])
+    expect(deletedProject.status).toBe(204)
+    expect(left).toBe(0)
+  })
+
   test('the numbers of two projects are counted apart', async () => {
     const team = await createTeam()
 

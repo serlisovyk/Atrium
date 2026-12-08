@@ -149,6 +149,8 @@ export function createError(code: string, message: string) {
 
 export function applyData(row: Row, data: Row) {
   for (const [key, value] of Object.entries(data)) {
+    if (value === undefined) continue
+
     row[key] =
       isRow(value) && 'increment' in value
         ? (row[key] as number) + (value.increment as number)

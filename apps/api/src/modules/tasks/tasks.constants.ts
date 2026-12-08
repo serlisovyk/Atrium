@@ -19,6 +19,13 @@ export const TASK_SELECT = {
   updatedAt: true,
 } as const
 
+export const TASK_ACCESS_SELECT = {
+  id: true,
+  creatorId: true,
+  assigneeId: true,
+  closedAt: true,
+} as const
+
 export const TASK_ORDER = [{ rank: 'asc' }, { id: 'asc' }] as const
 
 export const NO_SUBTASKS = { done: 0, total: 0 } as const
@@ -35,6 +42,13 @@ export const NEW_TASK_CATEGORIES = [
   STATUS_CATEGORY.BACKLOG,
   STATUS_CATEGORY.UNSTARTED,
 ] as const
+
+export const GUEST_TASK_FIELD = 'statusId'
+
+export const TASK_FORBIDDEN_MESSAGE =
+  'The role of the caller may not do this to the task'
+
+export const STATUS_INVALID_MESSAGE = 'The status is not a status of this project'
 
 export const INVALID_PARENT_MESSAGE =
   'The parent must be a task of this project that is not a subtask, and a task with subtasks cannot become one'

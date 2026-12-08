@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/auth'
 import {
   CurrentWorkspace,
@@ -6,13 +16,20 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces'
 import { TASK_EDITOR_ROLES } from './tasks.constants'
-import { CreateTaskRequestDto, TaskParamsDto, TasksParamsDto } from './tasks.dto'
+import {
+  CreateTaskRequestDto,
+  TaskParamsDto,
+  TasksParamsDto,
+  UpdateTaskRequestDto,
+} from './tasks.dto'
 import { TasksService } from './tasks.service'
 import {
   TasksCreateDocs,
+  TasksDeleteDocs,
   TasksListDocs,
   TasksOpenDocs,
   TasksTagDocs,
+  TasksUpdateDocs,
 } from './tasks.swagger'
 
 @TasksTagDocs()
@@ -52,5 +69,29 @@ export class TasksController {
     @Param() { key, number }: TaskParamsDto,
   ) {
     return this.tasksService.open(context, user.id, key, number)
+  }
+
+  @TasksUpdateDocs()
+  @WorkspaceMember()
+  @Patch(':number')
+  update(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key, number }: TaskParamsDto,
+    @Body() body: UpdateTaskRequestDto,
+  ) {
+    return this.tasksService.update(context, user.id, key, number, body)
+  }
+
+  @TasksDeleteDocs()
+  @WorkspaceMember(...TASK_EDITOR_ROLES)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':number')
+  remove(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key, number }: TaskParamsDto,
+  ) {
+    return this.tasksService.remove(context, user.id, key, number)
   }
 }
