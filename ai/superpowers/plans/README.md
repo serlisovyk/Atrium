@@ -175,3 +175,4 @@ only the plan of the feature you change.
 - [Account section](2026-12-08-account-section.md): MY-490, a shared sidebar shell, the account layout and pages, the avatar link instead of the user menu.
 - [Project settings](2026-12-08-project-settings.md): MY-495, the project settings page, guests, archive strip, the two error messages.
 - [List rows motion](2026-12-08-list-rows-motion.md): MY-484, rows of four lists slide in on opening, a new row is highlighted.
+- [Page transitions](2026-12-08-page-transitions.md): MY-483, a fade of the content column when the path changes.

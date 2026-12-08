@@ -109,3 +109,4 @@ of the feature you change.
 - [Account section](2026-12-08-account-section.md): MY-490, `/account` with its own sidebar: general, security, shortcuts, the admin pages for a server admin.
 - [Project settings](2026-12-08-project-settings.md): MY-495, the settings page of a project: rename, guests, archive, delete by key.
 - [List rows motion](2026-12-08-list-rows-motion.md): MY-484, rows slide in when a screen opens, a new row is highlighted.
+- [Page transitions](2026-12-08-page-transitions.md): MY-483, the content column fades when the path changes; search-only changes and reduced motion do not animate.
