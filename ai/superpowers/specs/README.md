@@ -104,3 +104,4 @@ of the feature you change.
 - [Tasks and subtasks](2026-12-08-tasks.md): MY-498, the task fields, subtasks, the assignee, routes, rights and how
   statuses meet tasks.
 - [Projects in the web app](2026-12-08-projects-web.md): MY-494, the sidebar section, the list, the create dialog, the project page, `G P`.
+- [Overlay motion](2026-12-08-overlay-motion.md): MY-482, animated open and close of dialogs, menus, tooltips and the toast.
