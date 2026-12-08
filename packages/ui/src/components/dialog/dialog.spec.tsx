@@ -178,3 +178,39 @@ describe('Dialog', () => {
     )
   })
 })
+
+describe('Dialog exit animation', () => {
+  const getDialog = () => screen.getByRole('dialog', { hidden: true })
+
+  const openAndClose = (transitionDuration: string) => {
+    render(<OpenerHarness />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    getDialog().style.transitionDuration = transitionDuration
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  }
+
+  test('keeps the body until the exit transition has ended', () => {
+    openAndClose('0.2s, 0.2s')
+
+    expect(screen.getByText('Body')).toBeInTheDocument()
+
+    fireEvent.transitionEnd(getDialog())
+
+    expect(screen.queryByText('Body')).not.toBeInTheDocument()
+  })
+
+  test('removes the body at once when nothing animates', () => {
+    openAndClose('0s, 0s')
+
+    expect(screen.queryByText('Body')).not.toBeInTheDocument()
+  })
+
+  test('keeps the body when it is opened again during the exit', () => {
+    openAndClose('0.2s')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open', hidden: true }))
+    fireEvent.transitionEnd(getDialog())
+
+    expect(screen.getByText('Body')).toBeInTheDocument()
+  })
+})

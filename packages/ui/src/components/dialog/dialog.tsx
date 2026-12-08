@@ -8,7 +8,15 @@ import { useDialog } from './hooks'
 export function Dialog(props: DialogProps) {
   const { title, closeLabel, isOpen, onClose, children } = props
 
-  const { titleId, dialogRef, bodyRef, handleCloseClick } = useDialog(isOpen)
+  const {
+    titleId,
+    dialogRef,
+    bodyRef,
+    isBodyShown,
+    handleCloseClick,
+    handleClose,
+    handleTransitionEnd,
+  } = useDialog(isOpen, onClose)
 
   return (
     <dialog
@@ -16,7 +24,8 @@ export function Dialog(props: DialogProps) {
       className={styles.dialog}
       aria-labelledby={titleId}
       tabIndex={-1}
-      onClose={onClose}
+      onClose={handleClose}
+      onTransitionEnd={handleTransitionEnd}
     >
       <header className={styles.header}>
         <h2 id={titleId} className={styles.title}>
@@ -36,7 +45,7 @@ export function Dialog(props: DialogProps) {
         </Button>
       </header>
       <div ref={bodyRef} className={styles.body}>
-        {isOpen && children}
+        {isBodyShown && children}
       </div>
     </dialog>
   )
