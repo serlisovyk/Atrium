@@ -61,6 +61,14 @@ class ApiRoutes {
     return `${this.invites(slug)}/${encodeURIComponent(inviteId)}`
   }
 
+  projects(slug: string) {
+    return `${this.workspace(slug)}/projects`
+  }
+
+  project(slug: string, key: string) {
+    return `${this.projects(slug)}/${encodeURIComponent(key)}`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

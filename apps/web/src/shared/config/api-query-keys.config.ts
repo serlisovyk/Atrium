@@ -32,6 +32,14 @@ class ApiQueryKeys {
     return [...this.workspace(slug), 'invites']
   }
 
+  projects(slug: string) {
+    return [...this.workspace(slug), 'projects']
+  }
+
+  project(slug: string, key: string) {
+    return [...this.projects(slug), key]
+  }
+
   workspaceAudit(slug: string, page: number, pageSize?: number) {
     return [...this.workspace(slug), 'audit', { page, pageSize }]
   }

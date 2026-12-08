@@ -1,0 +1,67 @@
+import { screen } from '@testing-library/react'
+import { beforeEach, describe, expect, test } from 'vitest'
+import { renderRoute } from '@app/testing/render-route'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import {
+  ARCHIVED_PROJECT,
+  PROJECT,
+  stubProjectsApi,
+} from '@features/projects/testing'
+import { WORKSPACE } from '@features/workspaces/testing'
+
+function stubProjects() {
+  return stubProjectsApi(WORKSPACE, [PROJECT, ARCHIVED_PROJECT])
+}
+
+describe('ProjectPage', () => {
+  beforeEach(() => stubMatchMedia(true))
+
+  test('shows the name, the key, the description and the empty state', async () => {
+    stubProjects()
+
+    await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      'Website',
+    )
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByText('WEB', { selector: 'main span' })).toBeVisible()
+    expect(screen.getByText('The public site and its blog')).toBeVisible()
+    expect(
+      screen.getByRole('heading', { level: 2, name: "Задачі з'являться тут" }),
+    ).toBeVisible()
+    expect(screen.queryByText('Архів')).toBeNull()
+  })
+
+  test('marks an archived project', async () => {
+    stubProjects()
+
+    await renderRoute('/workspaces/ada-lab/projects/OLD')
+
+    expect(await screen.findByText('Архів')).toBeVisible()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Old site')
+  })
+
+  test('has no description line for a project without one', async () => {
+    stubProjectsApi(WORKSPACE, [{ ...PROJECT, description: '' }])
+
+    await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+    await screen.findByRole('heading', { level: 1 })
+
+    expect(screen.getByRole('main').querySelectorAll('p')).toHaveLength(0)
+  })
+
+  test.each([
+    ['an unknown key', 'NOPE'],
+    ['a malformed key', 'web'],
+  ])('shows the not-found page for %s', async (_name, key) => {
+    stubProjects()
+
+    await renderRoute(`/workspaces/ada-lab/projects/${key}`)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Сторінку не знайдено' }),
+    ).toBeVisible()
+  })
+})

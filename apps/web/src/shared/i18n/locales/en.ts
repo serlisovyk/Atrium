@@ -344,6 +344,12 @@ export const en = {
       confirmName: 'Workspace name',
     },
   },
+  projects: {
+    archive: 'Archive',
+    page: {
+      empty: 'Tasks will appear here',
+    },
+  },
   forms: {
     pending: 'Please wait',
     showPassword: 'Show',

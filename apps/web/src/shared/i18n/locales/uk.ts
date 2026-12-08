@@ -340,6 +340,12 @@ export const uk = {
       confirmName: 'Назва простору',
     },
   },
+  projects: {
+    archive: 'Архів',
+    page: {
+      empty: "Задачі з'являться тут",
+    },
+  },
   forms: {
     pending: 'Зачекайте',
     showPassword: 'Показати',
