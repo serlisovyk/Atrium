@@ -8,3 +8,8 @@ export const createProjectFormSchema = z.object({
   key,
   description: description.unwrap(),
 })
+
+export const updateProjectFormSchema = createProjectFormSchema.pick({
+  name: true,
+  description: true,
+})

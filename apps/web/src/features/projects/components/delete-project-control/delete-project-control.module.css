@@ -1,0 +1,9 @@
+.control {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}

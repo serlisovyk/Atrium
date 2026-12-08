@@ -1,1 +1,1 @@
-export { createProjectFormSchema } from './projects.schemas'
+export { createProjectFormSchema, updateProjectFormSchema } from './projects.schemas'

@@ -34,6 +34,8 @@ import { Route as ShellWorkspacesSlugMembersRouteImport } from './routes/_shell/
 import { Route as ShellWorkspacesSlugSettingsRouteImport } from './routes/_shell/workspaces/$slug/settings'
 import { Route as ShellWorkspacesSlugProjectsIndexRouteImport } from './routes/_shell/workspaces/$slug/projects/index'
 import { Route as ShellWorkspacesSlugProjectsKeyRouteImport } from './routes/_shell/workspaces/$slug/projects/$key'
+import { Route as ShellWorkspacesSlugProjectsKeyIndexRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/index'
+import { Route as ShellWorkspacesSlugProjectsKeySettingsRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/settings'
 
 const AccountRoute = AccountRouteImport.update({
   id: '/_account',
@@ -121,28 +123,29 @@ const ShellWorkspacesSlugRoute = ShellWorkspacesSlugRouteImport.update({
   path: '/workspaces/$slug',
   getParentRoute: () => ShellRoute,
 } as any)
-const ShellWorkspacesSlugIndexRoute = ShellWorkspacesSlugIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ShellWorkspacesSlugRoute,
-} as any)
-const ShellWorkspacesSlugSplatRoute = ShellWorkspacesSlugSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => ShellWorkspacesSlugRoute,
-} as any)
+const ShellWorkspacesSlugIndexRoute =
+  ShellWorkspacesSlugIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ShellWorkspacesSlugRoute,
+  } as any)
+const ShellWorkspacesSlugSplatRoute =
+  ShellWorkspacesSlugSplatRouteImport.update({
+    id: '/$',
+    path: '/$',
+    getParentRoute: () => ShellWorkspacesSlugRoute,
+  } as any)
 const ShellWorkspacesSlugLogRoute = ShellWorkspacesSlugLogRouteImport.update({
   id: '/log',
   path: '/log',
   getParentRoute: () => ShellWorkspacesSlugRoute,
 } as any)
-const ShellWorkspacesSlugMembersRoute = ShellWorkspacesSlugMembersRouteImport.update(
-  {
+const ShellWorkspacesSlugMembersRoute =
+  ShellWorkspacesSlugMembersRouteImport.update({
     id: '/members',
     path: '/members',
     getParentRoute: () => ShellWorkspacesSlugRoute,
-  } as any,
-)
+  } as any)
 const ShellWorkspacesSlugSettingsRoute =
   ShellWorkspacesSlugSettingsRouteImport.update({
     id: '/settings',
@@ -160,6 +163,18 @@ const ShellWorkspacesSlugProjectsKeyRoute =
     id: '/projects/$key',
     path: '/projects/$key',
     getParentRoute: () => ShellWorkspacesSlugRoute,
+  } as any)
+const ShellWorkspacesSlugProjectsKeyIndexRoute =
+  ShellWorkspacesSlugProjectsKeyIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ShellWorkspacesSlugProjectsKeyRoute,
+  } as any)
+const ShellWorkspacesSlugProjectsKeySettingsRoute =
+  ShellWorkspacesSlugProjectsKeySettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => ShellWorkspacesSlugProjectsKeyRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -182,8 +197,10 @@ export interface FileRoutesByFullPath {
   '/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
   '/workspaces/$slug/settings': typeof ShellWorkspacesSlugSettingsRoute
   '/workspaces/$slug/': typeof ShellWorkspacesSlugIndexRoute
-  '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRoute
+  '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
   '/workspaces/$slug/projects/': typeof ShellWorkspacesSlugProjectsIndexRoute
+  '/workspaces/$slug/projects/$key/settings': typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  '/workspaces/$slug/projects/$key/': typeof ShellWorkspacesSlugProjectsKeyIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof ShellIndexRoute
@@ -204,8 +221,9 @@ export interface FileRoutesByTo {
   '/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
   '/workspaces/$slug/settings': typeof ShellWorkspacesSlugSettingsRoute
   '/workspaces/$slug': typeof ShellWorkspacesSlugIndexRoute
-  '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRoute
   '/workspaces/$slug/projects': typeof ShellWorkspacesSlugProjectsIndexRoute
+  '/workspaces/$slug/projects/$key/settings': typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -232,8 +250,10 @@ export interface FileRoutesById {
   '/_shell/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
   '/_shell/workspaces/$slug/settings': typeof ShellWorkspacesSlugSettingsRoute
   '/_shell/workspaces/$slug/': typeof ShellWorkspacesSlugIndexRoute
-  '/_shell/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRoute
+  '/_shell/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
   '/_shell/workspaces/$slug/projects/': typeof ShellWorkspacesSlugProjectsIndexRoute
+  '/_shell/workspaces/$slug/projects/$key/settings': typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  '/_shell/workspaces/$slug/projects/$key/': typeof ShellWorkspacesSlugProjectsKeyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -259,6 +279,8 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/'
     | '/workspaces/$slug/projects/$key'
     | '/workspaces/$slug/projects/'
+    | '/workspaces/$slug/projects/$key/settings'
+    | '/workspaces/$slug/projects/$key/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -279,8 +301,9 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/members'
     | '/workspaces/$slug/settings'
     | '/workspaces/$slug'
-    | '/workspaces/$slug/projects/$key'
     | '/workspaces/$slug/projects'
+    | '/workspaces/$slug/projects/$key/settings'
+    | '/workspaces/$slug/projects/$key'
   id:
     | '__root__'
     | '/_account'
@@ -308,6 +331,8 @@ export interface FileRouteTypes {
     | '/_shell/workspaces/$slug/'
     | '/_shell/workspaces/$slug/projects/$key'
     | '/_shell/workspaces/$slug/projects/'
+    | '/_shell/workspaces/$slug/projects/$key/settings'
+    | '/_shell/workspaces/$slug/projects/$key/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -494,6 +519,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeyRouteImport
       parentRoute: typeof ShellWorkspacesSlugRoute
     }
+    '/_shell/workspaces/$slug/projects/$key/': {
+      id: '/_shell/workspaces/$slug/projects/$key/'
+      path: '/'
+      fullPath: '/workspaces/$slug/projects/$key/'
+      preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeyIndexRouteImport
+      parentRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
+    }
+    '/_shell/workspaces/$slug/projects/$key/settings': {
+      id: '/_shell/workspaces/$slug/projects/$key/settings'
+      path: '/settings'
+      fullPath: '/workspaces/$slug/projects/$key/settings'
+      preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeySettingsRouteImport
+      parentRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
+    }
   }
 }
 
@@ -525,7 +564,8 @@ const AccountRouteChildren: AccountRouteChildren = {
   AccountAccountIndexRoute: AccountAccountIndexRoute,
 }
 
-const AccountRouteWithChildren = AccountRoute._addFileChildren(AccountRouteChildren)
+const AccountRouteWithChildren =
+  AccountRoute._addFileChildren(AccountRouteChildren)
 
 interface AuthRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
@@ -551,13 +591,31 @@ const OpenRouteChildren: OpenRouteChildren = {
 
 const OpenRouteWithChildren = OpenRoute._addFileChildren(OpenRouteChildren)
 
+interface ShellWorkspacesSlugProjectsKeyRouteChildren {
+  ShellWorkspacesSlugProjectsKeySettingsRoute: typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  ShellWorkspacesSlugProjectsKeyIndexRoute: typeof ShellWorkspacesSlugProjectsKeyIndexRoute
+}
+
+const ShellWorkspacesSlugProjectsKeyRouteChildren: ShellWorkspacesSlugProjectsKeyRouteChildren =
+  {
+    ShellWorkspacesSlugProjectsKeySettingsRoute:
+      ShellWorkspacesSlugProjectsKeySettingsRoute,
+    ShellWorkspacesSlugProjectsKeyIndexRoute:
+      ShellWorkspacesSlugProjectsKeyIndexRoute,
+  }
+
+const ShellWorkspacesSlugProjectsKeyRouteWithChildren =
+  ShellWorkspacesSlugProjectsKeyRoute._addFileChildren(
+    ShellWorkspacesSlugProjectsKeyRouteChildren,
+  )
+
 interface ShellWorkspacesSlugRouteChildren {
   ShellWorkspacesSlugSplatRoute: typeof ShellWorkspacesSlugSplatRoute
   ShellWorkspacesSlugLogRoute: typeof ShellWorkspacesSlugLogRoute
   ShellWorkspacesSlugMembersRoute: typeof ShellWorkspacesSlugMembersRoute
   ShellWorkspacesSlugSettingsRoute: typeof ShellWorkspacesSlugSettingsRoute
   ShellWorkspacesSlugIndexRoute: typeof ShellWorkspacesSlugIndexRoute
-  ShellWorkspacesSlugProjectsKeyRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
+  ShellWorkspacesSlugProjectsKeyRoute: typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
   ShellWorkspacesSlugProjectsIndexRoute: typeof ShellWorkspacesSlugProjectsIndexRoute
 }
 
@@ -567,7 +625,8 @@ const ShellWorkspacesSlugRouteChildren: ShellWorkspacesSlugRouteChildren = {
   ShellWorkspacesSlugMembersRoute: ShellWorkspacesSlugMembersRoute,
   ShellWorkspacesSlugSettingsRoute: ShellWorkspacesSlugSettingsRoute,
   ShellWorkspacesSlugIndexRoute: ShellWorkspacesSlugIndexRoute,
-  ShellWorkspacesSlugProjectsKeyRoute: ShellWorkspacesSlugProjectsKeyRoute,
+  ShellWorkspacesSlugProjectsKeyRoute:
+    ShellWorkspacesSlugProjectsKeyRouteWithChildren,
   ShellWorkspacesSlugProjectsIndexRoute: ShellWorkspacesSlugProjectsIndexRoute,
 }
 

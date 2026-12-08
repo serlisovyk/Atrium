@@ -5,6 +5,8 @@ import { Badge, EmptyState, ICON_STROKE_WIDTH } from '@atrium/ui'
 import { ROUTES } from '@shared/config'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
+import { ArchivedBanner } from '../archived-banner'
+import { ProjectSettingsLink } from '../project-settings-link'
 import styles from './project-screen.module.css'
 
 export function ProjectScreen() {
@@ -25,7 +27,9 @@ export function ProjectScreen() {
         <h1 className={styles.title}>{name}</h1>
         <Badge>{key}</Badge>
         {isArchived && <Badge>{t('projects.archive')}</Badge>}
+        <ProjectSettingsLink />
       </header>
+      {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
       <EmptyState
         icon={<ListChecks strokeWidth={ICON_STROKE_WIDTH} />}

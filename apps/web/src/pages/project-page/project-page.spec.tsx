@@ -53,6 +53,47 @@ describe('ProjectPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Old site')
   })
 
+  test('shows the read-only strip only for an archived project', async () => {
+    stubProjects()
+
+    await renderRoute('/workspaces/ada-lab/projects/OLD')
+
+    expect(await screen.findByText('Архів, тільки читання')).toBeVisible()
+  })
+
+  test('has no strip for an active project', async () => {
+    stubProjects()
+
+    await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+    await screen.findByRole('heading', { level: 1 })
+
+    expect(screen.queryByText('Архів, тільки читання')).toBeNull()
+  })
+
+  test.each(['owner', 'admin'] as const)(
+    'offers %s the settings of the project',
+    async (role) => {
+      stubProjectsApi({ ...WORKSPACE, role }, [PROJECT])
+
+      await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+      expect(
+        await screen.findByRole('link', { name: 'Налаштування проєкту' }),
+      ).toHaveAttribute('href', '/workspaces/ada-lab/projects/WEB/settings')
+    },
+  )
+
+  test.each(['member', 'guest'] as const)('offers %s no settings', async (role) => {
+    stubProjectsApi({ ...WORKSPACE, role }, [PROJECT])
+
+    await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+    await screen.findByRole('heading', { level: 1 })
+
+    expect(screen.queryByRole('link', { name: 'Налаштування проєкту' })).toBeNull()
+  })
+
   test('has no description line for a project without one', async () => {
     stubProjectsApi(WORKSPACE, [{ ...PROJECT, description: '' }])
 

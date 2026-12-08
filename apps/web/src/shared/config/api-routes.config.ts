@@ -69,6 +69,14 @@ class ApiRoutes {
     return `${this.projects(slug)}/${encodeURIComponent(key)}`
   }
 
+  archiveProject(slug: string, key: string) {
+    return `${this.project(slug, key)}/archive`
+  }
+
+  restoreProject(slug: string, key: string) {
+    return `${this.project(slug, key)}/restore`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

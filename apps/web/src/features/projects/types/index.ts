@@ -1,5 +1,7 @@
 export type { CreateProjectDialogProps } from './create-project-dialog.types'
 export type { CreateProjectFormProps } from './create-project-form.types'
 export type { CreateProjectFormValues } from './create-project-form-values.types'
+export type { DeleteProjectDialogProps } from './delete-project-dialog.types'
 export type { ProjectItemProps } from './project-item.types'
 export type { ProjectListProps } from './project-list.types'
+export type { UpdateProjectFormValues } from './update-project-form-values.types'

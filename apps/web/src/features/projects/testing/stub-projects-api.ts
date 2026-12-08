@@ -1,27 +1,51 @@
 import {
   createProjectRequestSchema,
+  deleteProjectRequestSchema,
   projectParamsSchema,
+  updateProjectRequestSchema,
+  type Member,
   type Project,
   type Workspace,
 } from '@atrium/shared'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { MEMBERS } from '@features/members/testing'
 import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
 import { PROJECT, SECOND_PROJECT } from './project.fixture'
 
 const PROJECTS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+))?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+)(?:\/(archive|restore))?)?$/
+
+const MEMBERS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/members$/
+
+interface StubProjectsApiOptions {
+  members?: readonly Member[]
+}
 
 export function stubProjectsApi(
   workspace: Workspace = WORKSPACE,
   initialProjects: readonly Project[] = [PROJECT, SECOND_PROJECT],
+  options: StubProjectsApiOptions = {},
 ) {
-  const projects = [...initialProjects]
+  const { members = MEMBERS } = options
+
+  let projects = [...initialProjects]
 
   let isListFailing = false
 
+  const replaceProject = (project: Project) => {
+    projects = projects.map((candidate) =>
+      candidate.id === project.id ? project : candidate,
+    )
+  }
+
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
+
+    if (request.method === 'GET' && MEMBERS_PATH_PATTERN.test(pathname)) {
+      return Response.json({ members })
+    }
+
     const match = PROJECTS_PATH_PATTERN.exec(pathname)
 
     if (!match) {
@@ -30,9 +54,9 @@ export function stubProjectsApi(
       )
     }
 
-    const [, encodedKey] = match
+    const [, encodedKey, action] = match
 
-    if (request.method === 'POST') {
+    if (request.method === 'POST' && encodedKey === undefined) {
       const body = createProjectRequestSchema.parse(await request.clone().json())
 
       if (projects.some(({ key }) => key === body.key)) {
@@ -67,7 +91,39 @@ export function stubProjectsApi(
 
     if (!project) return errorResponse(404, 'NOT_FOUND')
 
-    return Response.json({ project })
+    if (request.method === 'GET') return Response.json({ project })
+
+    if (request.method === 'DELETE') {
+      const body = deleteProjectRequestSchema.parse(await request.clone().json())
+
+      if (body.key !== project.key) {
+        return errorResponse(400, 'VALIDATION_FAILED', { key: 'INVALID' })
+      }
+
+      projects = projects.filter((candidate) => candidate.id !== project.id)
+
+      return new Response(null, { status: 204 })
+    }
+
+    if (action) {
+      const archivedAt = action === 'archive' ? new Date().toISOString() : null
+      const changed = { ...project, archivedAt }
+
+      replaceProject(changed)
+
+      return Response.json({ project: changed })
+    }
+
+    if (project.archivedAt !== null) {
+      return errorResponse(409, 'PROJECT_ARCHIVED')
+    }
+
+    const changes = updateProjectRequestSchema.parse(await request.clone().json())
+    const changed = { ...project, ...changes }
+
+    replaceProject(changed)
+
+    return Response.json({ project: changed })
   })
 
   const failList = (isFailing: boolean) => {

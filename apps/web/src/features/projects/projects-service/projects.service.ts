@@ -2,8 +2,10 @@ import {
   projectResponseSchema,
   projectsResponseSchema,
   type CreateProjectRequest,
+  type DeleteProjectRequest,
+  type UpdateProjectRequest,
 } from '@atrium/shared'
-import { BaseService } from '@shared/api'
+import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class ProjectsService extends BaseService {
@@ -17,6 +19,24 @@ class ProjectsService extends BaseService {
 
   create(slug: string, request: CreateProjectRequest) {
     return this.post(API_ROUTES.projects(slug), projectResponseSchema, request)
+  }
+
+  update(slug: string, key: string, request: UpdateProjectRequest) {
+    return this.patch(API_ROUTES.project(slug, key), projectResponseSchema, request)
+  }
+
+  archive(slug: string, key: string) {
+    return this.post(API_ROUTES.archiveProject(slug, key), projectResponseSchema)
+  }
+
+  restore(slug: string, key: string) {
+    return this.post(API_ROUTES.restoreProject(slug, key), projectResponseSchema)
+  }
+
+  remove(slug: string, key: string, request: DeleteProjectRequest) {
+    return this.delete(API_ROUTES.project(slug, key), emptyResponseSchema, {
+      data: request,
+    })
   }
 }
 

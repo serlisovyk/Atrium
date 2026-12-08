@@ -369,9 +369,34 @@ export const en = {
       name: 'Name',
       key: 'Key',
       description: 'Description',
+      confirmKey: 'Project key',
     },
     page: {
       empty: 'Tasks will appear here',
+    },
+    archivedBanner: 'Archived, read-only',
+    settings: {
+      title: 'Project settings',
+    },
+    update: {
+      title: 'General',
+      submit: 'Save',
+    },
+    archiveSection: {
+      title: 'Archive and deletion',
+      archive: 'Archive the project',
+      archiveHint:
+        'The project becomes read-only and leaves the sidebar. You can restore it.',
+      restore: 'Restore the project',
+      restoreHint: 'The project becomes active again and returns to the sidebar.',
+    },
+    delete: {
+      hint: 'The project and all its tasks will be deleted for good.',
+      label: 'Delete project',
+      title: 'Delete the project?',
+      description:
+        'The project "{{name}}" and all its tasks will be deleted for good. To confirm, type its key.',
+      submit: 'Delete',
     },
   },
   forms: {

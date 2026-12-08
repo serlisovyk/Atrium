@@ -1,2 +1,5 @@
+export { ProjectArchiveSection } from './project-archive-section'
+export { ProjectDetailsSection } from './project-details-section'
 export { ProjectScreen } from './project-screen'
+export { ProjectSettingsHeader } from './project-settings-header'
 export { ProjectsScreen } from './projects-screen'

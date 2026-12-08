@@ -62,6 +62,56 @@ describe('projectsService', () => {
     })
   })
 
+  test('update patches the name and the description', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ project: PROJECT }))
+
+    await expect(
+      projectsService.update('ada-lab', 'WEB', {
+        name: 'Site',
+        description: 'A site',
+      }),
+    ).resolves.toEqual({ project: PROJECT })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('PATCH')
+    expect(new URL(request?.url ?? '').pathname).toBe(`${PROJECTS_PATH}/WEB`)
+    await expect(request?.json()).resolves.toEqual({
+      name: 'Site',
+      description: 'A site',
+    })
+  })
+
+  test.each(['archive', 'restore'] as const)(
+    '%s posts to its own path and returns the project',
+    async (action) => {
+      const fetchMock = stubFetchHandler(() => Response.json({ project: PROJECT }))
+
+      await expect(projectsService[action]('ada-lab', 'WEB')).resolves.toEqual({
+        project: PROJECT,
+      })
+
+      const [request] = fetchMock.mock.calls[0] ?? []
+
+      expect(request?.method).toBe('POST')
+      expect(new URL(request?.url ?? '').pathname).toBe(
+        `${PROJECTS_PATH}/WEB/${action}`,
+      )
+    },
+  )
+
+  test('remove deletes the project with its key as the confirmation', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await projectsService.remove('ada-lab', 'WEB', { key: 'WEB' })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('DELETE')
+    expect(new URL(request?.url ?? '').pathname).toBe(`${PROJECTS_PATH}/WEB`)
+    await expect(request?.json()).resolves.toEqual({ key: 'WEB' })
+  })
+
   test('rejects an answer that fails its schema', async () => {
     stubFetchHandler(() => Response.json({ project: { name: 'Website' } }))
 

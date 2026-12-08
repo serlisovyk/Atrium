@@ -4,7 +4,11 @@ import {
   useQuery,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import type { CreateProjectRequest } from '@atrium/shared'
+import type {
+  CreateProjectRequest,
+  DeleteProjectRequest,
+  UpdateProjectRequest,
+} from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { projectsService } from '../projects-service'
 
@@ -40,4 +44,51 @@ export function useCreateProjectMutation(slug: string) {
   })
 
   return { createProject, isPending }
+}
+
+export function useUpdateProjectMutation(slug: string, key: string) {
+  const { mutateAsync: updateProject, isPending } = useMutation({
+    mutationFn: (request: UpdateProjectRequest) => {
+      return projectsService.update(slug, key, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projects(slug)] },
+  })
+
+  return { updateProject, isPending }
+}
+
+export function useArchiveProjectMutation(slug: string, key: string) {
+  const {
+    mutate: archiveProject,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: () => projectsService.archive(slug, key),
+    meta: { invalidates: [API_QUERY_KEYS.projects(slug)] },
+  })
+
+  return { archiveProject, isPending, isError }
+}
+
+export function useRestoreProjectMutation(slug: string, key: string) {
+  const {
+    mutate: restoreProject,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: () => projectsService.restore(slug, key),
+    meta: { invalidates: [API_QUERY_KEYS.projects(slug)] },
+  })
+
+  return { restoreProject, isPending, isError }
+}
+
+export function useDeleteProjectMutation(slug: string, key: string) {
+  const { mutateAsync: deleteProject, isPending } = useMutation({
+    mutationFn: (request: DeleteProjectRequest) => {
+      return projectsService.remove(slug, key, request)
+    },
+  })
+
+  return { deleteProject, isPending }
 }
