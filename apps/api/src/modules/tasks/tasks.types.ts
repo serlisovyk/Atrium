@@ -1,4 +1,4 @@
-import type { Task } from '@atrium/shared'
+import type { StatusCategory, Task } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type { TASK_ACCESS_SELECT, TASK_SELECT } from './tasks.constants'
 
@@ -9,3 +9,20 @@ export type TaskAccessRow = Prisma.TaskGetPayload<
 >
 
 export type SubtaskProgress = Task['subtaskProgress']
+
+export type TaskSnapshotSource = Pick<
+  TaskRow,
+  | 'title'
+  | 'description'
+  | 'statusId'
+  | 'assigneeId'
+  | 'dueDate'
+  | 'estimateMinutes'
+  | 'priority'
+  | 'parentId'
+>
+
+export type TaskSnapshot = Omit<TaskSnapshotSource, 'dueDate'> & {
+  dueDate: string | null
+  category: StatusCategory
+}

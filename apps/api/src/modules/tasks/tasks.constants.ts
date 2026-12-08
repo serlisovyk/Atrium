@@ -19,6 +19,11 @@ export const TASK_SELECT = {
   updatedAt: true,
 } as const
 
+export const TASK_HISTORY_SELECT = {
+  ...TASK_SELECT,
+  status: { select: { category: true } },
+} as const
+
 export const TASK_ACCESS_SELECT = {
   id: true,
   creatorId: true,

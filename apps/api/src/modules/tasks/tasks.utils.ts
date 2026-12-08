@@ -1,11 +1,24 @@
 import {
+  TASK_EVENT_TYPE,
   WORKSPACE_ROLE,
+  type StatusCategory,
   type Task,
+  type TaskEventChange,
   type UpdateTaskRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
 import { DATE_ONLY_LENGTH, GUEST_TASK_FIELD } from './tasks.constants'
-import type { SubtaskProgress, TaskAccessRow, TaskRow } from './tasks.types'
+import type {
+  SubtaskProgress,
+  TaskAccessRow,
+  TaskRow,
+  TaskSnapshot,
+  TaskSnapshotSource,
+} from './tasks.types'
+
+function toDateOnly(date: Date | null): string | null {
+  return date?.toISOString().slice(0, DATE_ONLY_LENGTH) ?? null
+}
 
 export function toTask(
   { dueDate, closedAt, createdAt, updatedAt, ...task }: TaskRow,
@@ -15,12 +28,111 @@ export function toTask(
   return {
     ...task,
     key: `${projectKey}-${task.number}`,
-    dueDate: dueDate?.toISOString().slice(0, DATE_ONLY_LENGTH) ?? null,
+    dueDate: toDateOnly(dueDate),
     subtaskProgress,
     closedAt: closedAt?.toISOString() ?? null,
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   }
+}
+
+export function toTaskSnapshot(
+  {
+    title,
+    description,
+    statusId,
+    assigneeId,
+    dueDate,
+    estimateMinutes,
+    priority,
+    parentId,
+  }: TaskSnapshotSource,
+  category: StatusCategory,
+): TaskSnapshot {
+  return {
+    title,
+    description,
+    statusId,
+    category,
+    assigneeId,
+    dueDate: toDateOnly(dueDate),
+    estimateMinutes,
+    priority,
+    parentId,
+  }
+}
+
+export function toTaskChanges(
+  before: TaskSnapshot,
+  after: TaskSnapshot,
+): TaskEventChange[] {
+  const changes: TaskEventChange[] = []
+
+  if (before.statusId !== after.statusId) {
+    changes.push({
+      type: TASK_EVENT_TYPE.STATUS_CHANGED,
+      before: { statusId: before.statusId, category: before.category },
+      after: { statusId: after.statusId, category: after.category },
+    })
+  }
+
+  if (before.assigneeId !== after.assigneeId) {
+    changes.push({
+      type: TASK_EVENT_TYPE.ASSIGNEE_CHANGED,
+      before: { assigneeId: before.assigneeId },
+      after: { assigneeId: after.assigneeId },
+    })
+  }
+
+  if (before.priority !== after.priority) {
+    changes.push({
+      type: TASK_EVENT_TYPE.PRIORITY_CHANGED,
+      before: { priority: before.priority },
+      after: { priority: after.priority },
+    })
+  }
+
+  if (before.dueDate !== after.dueDate) {
+    changes.push({
+      type: TASK_EVENT_TYPE.DUE_DATE_CHANGED,
+      before: { dueDate: before.dueDate },
+      after: { dueDate: after.dueDate },
+    })
+  }
+
+  if (before.estimateMinutes !== after.estimateMinutes) {
+    changes.push({
+      type: TASK_EVENT_TYPE.ESTIMATE_CHANGED,
+      before: { estimateMinutes: before.estimateMinutes },
+      after: { estimateMinutes: after.estimateMinutes },
+    })
+  }
+
+  if (before.parentId !== after.parentId) {
+    changes.push({
+      type: TASK_EVENT_TYPE.PARENT_CHANGED,
+      before: { parentId: before.parentId },
+      after: { parentId: after.parentId },
+    })
+  }
+
+  if (before.title !== after.title) {
+    changes.push({
+      type: TASK_EVENT_TYPE.TITLE_CHANGED,
+      before: { title: before.title },
+      after: { title: after.title },
+    })
+  }
+
+  if (before.description !== after.description) {
+    changes.push({
+      type: TASK_EVENT_TYPE.DESCRIPTION_CHANGED,
+      before: null,
+      after: null,
+    })
+  }
+
+  return changes
 }
 
 export function canUpdateTask(

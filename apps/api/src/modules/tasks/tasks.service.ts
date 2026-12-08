@@ -15,6 +15,7 @@ import {
   TASK_EVENT_TYPE,
   WORKSPACE_ROLE,
   type CreateTaskRequest,
+  type StatusCategory,
   type Task,
   type TaskResponse,
   type TasksResponse,
@@ -35,12 +36,20 @@ import {
   STATUS_INVALID_MESSAGE,
   TASK_ACCESS_SELECT,
   TASK_FORBIDDEN_MESSAGE,
+  TASK_HISTORY_SELECT,
   TASK_NOT_FOUND_MESSAGE,
   TASK_ORDER,
   TASK_SELECT,
 } from './tasks.constants'
 import type { SubtaskProgress, TaskAccessRow, TaskRow } from './tasks.types'
-import { canDeleteTask, canUpdateTask, toDueDate, toTask } from './tasks.utils'
+import {
+  canDeleteTask,
+  canUpdateTask,
+  toDueDate,
+  toTask,
+  toTaskChanges,
+  toTaskSnapshot,
+} from './tasks.utils'
 
 @Injectable()
 export class TasksService {
@@ -185,22 +194,43 @@ export class TasksService {
         await this.assertParent(transaction, projectId, parentId, task.id)
       }
 
-      const closedAt = statusId
-        ? await this.findClosedAt(transaction, projectId, statusId, task.closedAt)
-        : undefined
+      const prior = await transaction.task.findFirst({
+        where: { id: task.id, projectId },
+        select: TASK_HISTORY_SELECT,
+      })
 
-      return transaction.task.update({
+      if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+      const category = statusId
+        ? await this.findStatusCategory(transaction, projectId, statusId)
+        : prior.status.category
+
+      const updated = await transaction.task.update({
         where: { id: task.id, projectId },
         data: {
           ...fields,
           statusId,
           assigneeId,
           parentId,
-          closedAt,
+          closedAt: statusId
+            ? toClosedAt(category, task.closedAt, new Date())
+            : undefined,
           dueDate: toDueDate(dueDate),
         },
         select: TASK_SELECT,
       })
+
+      const changes = toTaskChanges(
+        toTaskSnapshot(prior, prior.status.category),
+        toTaskSnapshot(updated, category),
+      )
+
+      await this.taskHistoryService.record(
+        changes.map((change) => ({ ...change, taskId: task.id, actorId: userId })),
+        transaction,
+      )
+
+      return updated
     })
 
     return { task: await this.presentTask(key, row) }
@@ -241,12 +271,11 @@ export class TasksService {
     return task
   }
 
-  private async findClosedAt(
+  private async findStatusCategory(
     transaction: Pick<Prisma.TransactionClient, 'status'>,
     projectId: string,
     statusId: string,
-    closedAt: Date | null,
-  ): Promise<Date | null> {
+  ): Promise<StatusCategory> {
     const status = await transaction.status.findFirst({
       where: { id: statusId, projectId },
       select: { category: true },
@@ -259,7 +288,7 @@ export class TasksService {
       })
     }
 
-    return toClosedAt(status.category, closedAt, new Date())
+    return status.category
   }
 
   private async findNewTaskStatusId(

@@ -115,6 +115,108 @@ describe('the task history on PostgreSQL', () => {
     expect(taskCounter).toBe(1)
   })
 
+  test('a change writes one event for each changed field and none when nothing changed', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const { task } = taskResponseSchema.parse(
+      (await createTask(team.owner, team, 'Plan')).body,
+    )
+
+    const patch = (body: object) =>
+      request(server)
+        .patch(`${tasksPath(team)}/1`)
+        .set('Authorization', `Bearer ${team.owner.token}`)
+        .send(body)
+
+    const changed = await patch({
+      title: 'Renamed',
+      priority: 'high',
+      dueDate: '2026-12-31',
+      assigneeId: team.owner.id,
+    })
+
+    const repeated = await patch({ title: 'Renamed', priority: 'high' })
+
+    const events = await eventsOf(task.id)
+
+    expect(changed.status).toBe(200)
+    expect(repeated.status).toBe(200)
+    expect(events.map(({ type }) => type)).toEqual([
+      'created',
+      'assignee_changed',
+      'priority_changed',
+      'due_date_changed',
+      'title_changed',
+    ])
+    expect(events.at(2)).toMatchObject({
+      before: { priority: 'none' },
+      after: { priority: 'high' },
+    })
+    expect(events.at(3)).toMatchObject({
+      before: { dueDate: null },
+      after: { dueDate: '2026-12-31' },
+    })
+  })
+
+  test('a status change keeps the category of both statuses in the event', async () => {
+    const team = await createTeam()
+
+    const project = await createProject(team.owner, team)
+
+    const { task } = taskResponseSchema.parse(
+      (await createTask(team.owner, team, 'Plan')).body,
+    )
+
+    const done = await prisma.status.findFirstOrThrow({
+      where: { projectId: project.id, category: 'done' },
+      select: { id: true },
+    })
+
+    await request(server)
+      .patch(`${tasksPath(team)}/1`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ statusId: done.id })
+
+    const events = await eventsOf(task.id)
+
+    expect(events.at(1)).toEqual({
+      type: 'status_changed',
+      actorId: team.owner.id,
+      before: { statusId: task.statusId, category: 'backlog' },
+      after: { statusId: done.id, category: 'done' },
+    })
+  })
+
+  test('a change whose event cannot be written is not kept', async () => {
+    const team = await createTeam()
+
+    await createProject(team.owner, team)
+
+    const { task } = taskResponseSchema.parse(
+      (await createTask(team.owner, team, 'Plan')).body,
+    )
+
+    vi.spyOn(app.get(TaskHistoryService), 'record').mockRejectedValueOnce(
+      new Error('the history is down'),
+    )
+
+    const failed = await request(server)
+      .patch(`${tasksPath(team)}/1`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ title: 'Renamed' })
+
+    const stored = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      select: { title: true },
+    })
+
+    expect(failed.status).toBe(500)
+    expect(stored.title).toBe('Plan')
+    expect(await eventsOf(task.id)).toHaveLength(1)
+  })
+
   test('deleting a task deletes its events', async () => {
     const team = await createTeam()
 
