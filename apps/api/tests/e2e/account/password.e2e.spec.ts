@@ -329,8 +329,8 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('lets the client in again once the window has passed, and not a moment earlier', async () => {
-    const { accessToken } = await startSession(register)
     vi.useFakeTimers({ toFake: ['Date'] })
+    const { accessToken } = await startSession(register)
 
     for (let attempt = 0; attempt < PASSWORD_LIMIT; attempt += 1) {
       await changePassword(accessToken, {})
