@@ -9,7 +9,15 @@ import type { FormProps } from '../../types'
 import styles from './form.module.css'
 
 export function Form<Values extends FieldValues>(props: FormProps<Values>) {
-  const { schema, defaultValues, fields, submitLabel, onSubmit, onSuccess } = props
+  const {
+    schema,
+    defaultValues,
+    fields,
+    submitLabel,
+    onSubmit,
+    onSuccess,
+    isResetOnSuccess,
+  } = props
 
   const { t } = useTranslation()
 
@@ -21,6 +29,7 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
       parseError: parseApiError,
       onSubmit,
       onSuccess,
+      isResetOnSuccess,
     })
 
   const isReadOnly =

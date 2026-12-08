@@ -4,15 +4,29 @@ import { Form } from '@shared/forms'
 import { useTaskDetails } from '../../hooks'
 import { taskFormSchema } from '../../schemas'
 import type { TaskDetailsProps } from '../../types'
+import { DeleteTaskButton } from '../delete-task-button'
+import { ParentTaskLink } from '../parent-task-link'
 import { TaskDialogSkeleton } from '../task-dialog-skeleton'
+import { TaskSubtasks } from '../task-subtasks'
+import styles from './task-details.module.css'
 
 export function TaskDetails(props: TaskDetailsProps) {
-  const { task } = props
+  const { task, projectKey } = props
 
   const { t } = useTranslation()
 
-  const { defaultValues, fields, isPending, isFailed, refetch, update } =
-    useTaskDetails(props)
+  const {
+    access,
+    statuses,
+    subtasks,
+    parent,
+    defaultValues,
+    fields,
+    isPending,
+    isFailed,
+    refetch,
+    update,
+  } = useTaskDetails(props)
 
   if (isFailed) {
     return (
@@ -27,16 +41,6 @@ export function TaskDetails(props: TaskDetailsProps) {
   if (isPending) return <TaskDialogSkeleton />
 
   return (
-<<<<<<< HEAD
-    <Form
-      key={task.updatedAt}
-      schema={taskFormSchema}
-      defaultValues={defaultValues}
-      fields={fields}
-      submitLabel="tasks.dialog.submit"
-      onSubmit={update}
-    />
-=======
     <div className={styles.details}>
       {parent && <ParentTaskLink parent={parent} projectKey={projectKey} />}
       <Form
@@ -64,6 +68,5 @@ export function TaskDetails(props: TaskDetailsProps) {
         />
       )}
     </div>
->>>>>>> 9193aeb (fixup! feat: edit a task in its dialog)
   )
 }

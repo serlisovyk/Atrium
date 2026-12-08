@@ -15,7 +15,15 @@ import { useRestoreFocus } from '../use-restore-focus'
 export function useFormController<Values extends FieldValues>(
   props: UseFormControllerProps<Values>,
 ) {
-  const { schema, defaultValues, fields, parseError, onSubmit, onSuccess } = props
+  const {
+    schema,
+    defaultValues,
+    fields,
+    parseError,
+    onSubmit,
+    onSuccess,
+    isResetOnSuccess = false,
+  } = props
 
   const {
     register: registerField,
@@ -23,6 +31,7 @@ export function useFormController<Values extends FieldValues>(
     setError,
     getFieldState,
     getValues,
+    reset,
     setValue,
     formState,
   } = useForm<Values>({
@@ -99,7 +108,11 @@ export function useFormController<Values extends FieldValues>(
     try {
       const isSent = await send(values)
 
-      if (isSent) await onSuccess?.(values)
+      if (isSent) {
+        if (isResetOnSuccess) reset()
+
+        await onSuccess?.(values)
+      }
     } finally {
       isSubmittingRef.current = false
     }

@@ -1,7 +1,7 @@
 import { useSessionQuery } from '@features/auth'
 import { useWorkspace } from '@features/workspaces'
-import { useUpdateTaskMutation } from '../../queries'
-import type { TaskFormValues, TaskDetailsProps } from '../../types'
+import { useTasksQuery, useUpdateTaskMutation } from '../../queries'
+import type { TaskDetailsProps, TaskFormValues } from '../../types'
 import {
   buildTaskFields,
   getTaskAccess,
@@ -16,6 +16,8 @@ export function useTaskDetails({ task, projectKey, isArchived }: TaskDetailsProp
 
   const { user } = useSessionQuery()
 
+  const { tasks = [] } = useTasksQuery(slug, projectKey)
+
   const { statuses, assignees, isPending, isFailed, refetch } = useTaskOptions(
     projectKey,
     task.assigneeId,
@@ -27,6 +29,9 @@ export function useTaskDetails({ task, projectKey, isArchived }: TaskDetailsProp
 
   const access = getTaskAccess(role, user?.id, task, isArchived)
 
+  const subtasks = tasks.filter(({ parentId }) => parentId === task.id)
+  const parent = tasks.find(({ id }) => id === task.parentId)
+
   const update = async (values: TaskFormValues) => {
     const request = toUpdateTaskRequest(values, task)
 
@@ -37,6 +42,9 @@ export function useTaskDetails({ task, projectKey, isArchived }: TaskDetailsProp
 
   return {
     access,
+    statuses,
+    subtasks,
+    parent,
     defaultValues: toTaskFormValues(task, units),
     fields: buildTaskFields(statuses, assignees, access),
     isPending,

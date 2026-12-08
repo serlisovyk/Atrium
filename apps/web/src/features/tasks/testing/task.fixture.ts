@@ -88,6 +88,25 @@ export const IDEA_TASK: Task = {
   statusId: BACKLOG_STATUS.id,
 }
 
+export const SUBTASK: Task = {
+  ...CONTACT_TASK,
+  id: 'b0000000-0000-4000-8000-000000000005',
+  number: 5,
+  key: 'WEB-5',
+  title: 'Sketch the links',
+  statusId: TODO_STATUS.id,
+  parentId: FOOTER_TASK.id,
+}
+
+export const DONE_SUBTASK: Task = {
+  ...SUBTASK,
+  id: 'b0000000-0000-4000-8000-000000000006',
+  number: 6,
+  key: 'WEB-6',
+  title: 'Pick the colors',
+  statusId: DONE_STATUS.id,
+}
+
 export const TASKS: readonly Task[] = [
   FOOTER_TASK,
   CONTACT_TASK,

@@ -1,1 +1,5 @@
-export { createTaskFormSchema, taskFormSchema } from './tasks.schemas'
+export {
+  createTaskFormSchema,
+  subtaskFormSchema,
+  taskFormSchema,
+} from './tasks.schemas'

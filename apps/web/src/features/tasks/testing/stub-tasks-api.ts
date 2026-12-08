@@ -44,8 +44,21 @@ export function stubTasksApi(
   let isUpdateFailing = false
   let isRemoveFailing = false
 
+  const withProgress = (task: Task): Task => {
+    const children = tasks.filter((item) => item.parentId === task.id)
+
+    const done = children.filter(({ statusId }) => {
+      return statuses.find(({ id }) => id === statusId)?.category === 'done'
+    })
+
+    return {
+      ...task,
+      subtaskProgress: { done: done.length, total: children.length },
+    }
+  }
+
   const tasksOf = (key: string) =>
-    tasks.filter((task) => task.key.startsWith(`${key}-`))
+    tasks.filter((task) => task.key.startsWith(`${key}-`)).map(withProgress)
 
   const canUpdate = (task: Task, fields: string[]) => {
     if (workspace.role !== WORKSPACE_ROLE.GUEST) return true

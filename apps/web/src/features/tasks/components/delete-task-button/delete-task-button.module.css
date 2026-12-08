@@ -1,0 +1,9 @@
+.delete {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.error {
+  color: var(--color-danger);
+}

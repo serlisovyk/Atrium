@@ -480,6 +480,21 @@ export const uk = {
       notFound: 'Задачу не знайдено',
       submit: 'Зберегти',
     },
+    subtasks: {
+      title: 'Підзадачі',
+      progress: '{{done}} з {{total}}',
+      parent: 'Підзадача задачі {{key}}: {{title}}',
+      submit: 'Додати підзадачу',
+    },
+    delete: {
+      label: 'Видалити задачу',
+      title: 'Видалити задачу?',
+      description: 'Задачу {{key}} буде видалено назавжди.',
+      withSubtasks:
+        'Задачу {{key}} і її підзадачі ({{count}}) буде видалено назавжди.',
+      confirm: 'Видалити',
+      error: 'Не вдалося видалити задачу',
+    },
     create: {
       title: 'Нова задача',
       submit: 'Створити',
@@ -490,6 +505,7 @@ export const uk = {
     fields: {
       title: 'Назва',
       description: 'Опис',
+      subtaskTitle: 'Нова підзадача',
       status: 'Статус',
       assignee: 'Виконавець',
       priority: 'Пріоритет',

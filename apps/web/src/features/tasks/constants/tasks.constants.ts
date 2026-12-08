@@ -1,6 +1,6 @@
 import { TASK_PRIORITY, WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
-import type { FormFieldOption } from '@shared/forms'
-import type { CreateTaskFormValues } from '../types'
+import type { FormFieldConfig, FormFieldOption } from '@shared/forms'
+import type { CreateTaskFormValues, SubtaskFormValues } from '../types'
 
 export const MINUTES_PER_HOUR = 60
 
@@ -25,6 +25,17 @@ export const TASK_PRIORITY_OPTIONS = Object.values(
   value: priority,
   label: `tasks.options.priority.${priority}`,
 }))
+
+export const SUBTASK_DEFAULT_VALUES: SubtaskFormValues = { title: '' }
+
+export const SUBTASK_FIELDS: readonly FormFieldConfig<SubtaskFormValues>[] = [
+  {
+    name: 'title',
+    type: 'text',
+    label: 'tasks.fields.subtaskTitle',
+    autoComplete: 'off',
+  },
+]
 
 export const CREATE_TASK_DEFAULT_VALUES: CreateTaskFormValues = {
   title: '',

@@ -5,7 +5,7 @@ import {
   type CreateTaskRequest,
   type UpdateTaskRequest,
 } from '@atrium/shared'
-import { BaseService } from '@shared/api'
+import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class TasksService extends BaseService {
@@ -22,6 +22,13 @@ class TasksService extends BaseService {
       API_ROUTES.projectTask(slug, key, number),
       taskResponseSchema,
       request,
+    )
+  }
+
+  remove(slug: string, key: string, number: number) {
+    return this.delete(
+      API_ROUTES.projectTask(slug, key, number),
+      emptyResponseSchema,
     )
   }
 

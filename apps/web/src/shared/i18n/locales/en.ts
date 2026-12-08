@@ -484,6 +484,20 @@ export const en = {
       notFound: 'Task not found',
       submit: 'Save',
     },
+    subtasks: {
+      title: 'Subtasks',
+      progress: '{{done}} of {{total}}',
+      parent: 'Subtask of {{key}}: {{title}}',
+      submit: 'Add subtask',
+    },
+    delete: {
+      label: 'Delete task',
+      title: 'Delete the task?',
+      description: '{{key}} will be deleted for good.',
+      withSubtasks: '{{key}} and its subtasks ({{count}}) will be deleted for good.',
+      confirm: 'Delete',
+      error: 'Could not delete the task',
+    },
     create: {
       title: 'New task',
       submit: 'Create',
@@ -494,6 +508,7 @@ export const en = {
     fields: {
       title: 'Title',
       description: 'Description',
+      subtaskTitle: 'New subtask',
       status: 'Status',
       assignee: 'Assignee',
       priority: 'Priority',

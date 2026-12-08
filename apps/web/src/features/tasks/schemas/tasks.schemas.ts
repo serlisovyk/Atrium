@@ -22,3 +22,5 @@ export const createTaskFormSchema = z.object({
 export const taskFormSchema = createTaskFormSchema.extend({
   description: description.unwrap(),
 })
+
+export const subtaskFormSchema = z.object({ title })

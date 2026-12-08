@@ -10,4 +10,5 @@ export interface UseFormControllerProps<Values extends FieldValues> {
   parseError: (error: unknown) => ParsedFormError
   onSubmit: (values: Values) => Promise<unknown>
   onSuccess?: (values: Values) => unknown
+  isResetOnSuccess?: boolean
 }

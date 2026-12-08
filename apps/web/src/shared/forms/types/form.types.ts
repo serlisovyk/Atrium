@@ -12,4 +12,5 @@ export interface FormProps<Values extends FieldValues> {
   submitLabel: FormSubmitLabelKey
   onSubmit: (values: Values) => Promise<unknown>
   onSuccess?: (values: Values) => unknown
+  isResetOnSuccess?: boolean
 }

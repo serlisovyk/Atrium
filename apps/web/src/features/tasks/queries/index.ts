@@ -1,5 +1,6 @@
 export {
   useCreateTaskMutation,
+  useDeleteTaskMutation,
   useStatusesQuery,
   useTasksQuery,
   useUpdateTaskMutation,

@@ -1,13 +1,11 @@
-import { Link } from '@tanstack/react-router'
 import { CalendarDays, Clock, Flag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TASK_PRIORITY } from '@atrium/shared'
 import { Avatar, Badge, ICON_STROKE_WIDTH } from '@atrium/ui'
-import { ROUTES } from '@shared/config'
-import { useWorkspace } from '@features/workspaces'
 import { useFormatEstimate } from '../../hooks'
 import type { TaskRowProps } from '../../types'
 import { formatDueDate } from '../../utils'
+import { TaskLink } from '../task-link'
 import styles from './task-row.module.css'
 
 export function TaskRow({ item, projectKey }: TaskRowProps) {
@@ -15,8 +13,6 @@ export function TaskRow({ item, projectKey }: TaskRowProps) {
   const { key, number, title, priority, dueDate, estimateMinutes } = task
 
   const { t, i18n } = useTranslation()
-
-  const { slug } = useWorkspace()
 
   const formatEstimate = useFormatEstimate()
 
@@ -28,13 +24,9 @@ export function TaskRow({ item, projectKey }: TaskRowProps) {
         <Badge>{key}</Badge>
       </span>
       <p className={styles.title}>
-        <Link
-          to={ROUTES.TASK}
-          params={{ slug, key: projectKey, number: String(number) }}
-          className={styles.link}
-        >
+        <TaskLink projectKey={projectKey} number={number} className={styles.link}>
           {title}
-        </Link>
+        </TaskLink>
       </p>
       <div className={styles.meta}>
         {hasPriority && (

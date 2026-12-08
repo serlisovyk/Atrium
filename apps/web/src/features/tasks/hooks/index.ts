@@ -1,6 +1,8 @@
 export { useCloseCreateTask } from './use-close-create-task'
 export { useCloseTaskDialog } from './use-close-task-dialog'
+export { useCreateSubtask } from './use-create-subtask'
 export { useCreateTask } from './use-create-task'
+export { useDeleteTask } from './use-delete-task'
 export { useEstimateUnits } from './use-estimate-units'
 export { useFormatEstimate } from './use-format-estimate'
 export { useIsCreateTaskOpen } from './use-is-create-task-open'

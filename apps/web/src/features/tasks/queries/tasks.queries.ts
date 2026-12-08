@@ -33,6 +33,19 @@ export function useUpdateTaskMutation(slug: string, key: string) {
   return { updateTask, isPending }
 }
 
+export function useDeleteTaskMutation(slug: string, key: string) {
+  const {
+    mutate: deleteTask,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: (number: number) => tasksService.remove(slug, key, number),
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { deleteTask, isPending, isError }
+}
+
 export function useCreateTaskMutation(slug: string, key: string) {
   const { mutateAsync: createTask, isPending } = useMutation({
     mutationFn: (request: CreateTaskRequest) => {
