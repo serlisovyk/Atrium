@@ -1,0 +1,34 @@
+.skeleton {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-sunken);
+  animation: pulse var(--duration-pulse) var(--ease-standard) infinite;
+
+  &[data-shape='line'] {
+    height: 1lh;
+    padding-block: 0.25lh;
+    background-clip: content-box;
+  }
+
+  &[data-shape='circle'] {
+    flex: none;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: var(--radius-full);
+  }
+
+  &[data-shape='block'] {
+    height: var(--control-compact-height);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

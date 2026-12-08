@@ -93,6 +93,7 @@
   --focus-ring-width: 2px;
 
   --duration-spin: 0.8s;
+  --duration-pulse: 1.6s;
   --duration-state: 140ms;
   --duration-base: 200ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);

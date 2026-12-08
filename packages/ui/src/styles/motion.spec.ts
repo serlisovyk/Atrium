@@ -81,6 +81,20 @@ describe('transitions', () => {
   })
 })
 
+describe('skeleton pulse', () => {
+  const skeletonCss = readModule('skeleton')
+
+  test('runs for the pulse token and stops under reduced motion', () => {
+    expect(tokensCss).toMatch(/--duration-pulse: *[\d.]+m?s;/)
+    expect(skeletonCss).toMatch(
+      /animation: *pulse var[(]--duration-pulse[)] var[(]--ease-standard[)] infinite/,
+    )
+    expect(skeletonCss).toMatch(
+      /@media [(]prefers-reduced-motion: *reduce[)] *{[^}]*animation: none/,
+    )
+  })
+})
+
 const ENTER_SCALE = 'var(--scale-enter)'
 
 const SIDES = [
