@@ -1,4 +1,9 @@
 export {
+  taskEventChangeSchema,
+  taskEventSchema,
+  taskEventTypeSchema,
+} from './task-event.schemas'
+export {
   createTaskRequestSchema,
   taskParamsSchema,
   taskPrioritySchema,

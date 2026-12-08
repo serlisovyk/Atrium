@@ -1,3 +1,4 @@
+export type { TaskEvent, TaskEventChange, TaskEventType } from './task-event.types'
 export type {
   CreateTaskRequest,
   Task,

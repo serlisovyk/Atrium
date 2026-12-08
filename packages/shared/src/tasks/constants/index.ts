@@ -8,3 +8,4 @@ export {
   TASK_TITLE_MAX_LENGTH,
   TASK_TITLE_MIN_LENGTH,
 } from './task.constants'
+export { TASK_EVENT_TYPE } from './task-event.constants'
