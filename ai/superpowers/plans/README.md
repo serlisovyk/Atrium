@@ -177,3 +177,4 @@ only the plan of the feature you change.
 - [List rows motion](2026-12-08-list-rows-motion.md): MY-484, rows of four lists slide in on opening, a new row is highlighted.
 - [Page transitions](2026-12-08-page-transitions.md): MY-483, a fade of the content column when the path changes.
 - [Project tasks](2026-12-08-project-tasks.md): MY-501, the `tasks` feature of the web app: the create dialog, the key `C`, the temporary list grouped by status, the estimate input.
+- [Redis environment](2026-12-08-redis-environment.md): MY-506, Redis in the dev compose, CI and the manual check; `REDIS_URL` required and validated.
