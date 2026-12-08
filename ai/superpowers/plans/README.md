@@ -164,3 +164,4 @@ only the plan of the feature you change.
 - [Select arrow](2026-12-07-select-arrow.md): MY-487, a lucide chevron inside `SelectField` with the same inset as the
   text, a long value is cut before it.
 - [Smooth transitions](2026-12-07-smooth-transitions.md): MY-481, motion tokens, smooth state changes and a theme cross-fade.
+- [Flaky API tests](2026-12-08-flaky-api-tests.md): MY-539, cheap argon2 in tests so parallel runs stop timing out, an audit test reads only its own event.
