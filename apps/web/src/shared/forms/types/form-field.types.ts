@@ -1,5 +1,5 @@
 import type { ParseKeys } from 'i18next'
-import type { FieldValues, Path } from 'react-hook-form'
+import type { FieldValues, Path, PathValue } from 'react-hook-form'
 
 export type FormFieldType = 'text' | 'email' | 'password' | 'select'
 
@@ -24,6 +24,16 @@ export interface FormFieldHint {
   values: FormFieldHintValues
 }
 
+export type FormFieldValue<Values extends FieldValues> = PathValue<
+  Values,
+  Path<Values>
+>
+
+export interface FormFieldSuggestion<Values extends FieldValues> {
+  name: Path<Values>
+  derive: (value: FormFieldValue<Values>) => FormFieldValue<Values>
+}
+
 export interface FormFieldConfig<Values extends FieldValues> {
   name: Path<Values>
   type: FormFieldType
@@ -32,4 +42,6 @@ export interface FormFieldConfig<Values extends FieldValues> {
   hint?: FormFieldHint
   autoComplete?: string
   options?: readonly FormFieldOption[]
+  normalize?: (value: FormFieldValue<Values>) => FormFieldValue<Values>
+  suggestFrom?: FormFieldSuggestion<Values>
 }

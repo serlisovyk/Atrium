@@ -13,13 +13,11 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
 
   const { t } = useTranslation()
 
-  const fieldNames = fields.map(({ name }) => name)
-
   const { register, getFieldError, formError, isSubmitting, submit } =
     useFormController({
       schema,
       defaultValues,
-      fieldNames,
+      fields,
       parseError: parseApiError,
       onSubmit,
       onSuccess,

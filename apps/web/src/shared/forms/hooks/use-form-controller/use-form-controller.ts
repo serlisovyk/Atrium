@@ -1,27 +1,62 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef, useState, type BaseSyntheticEvent } from 'react'
-import { useForm, type FieldValues, type Path } from 'react-hook-form'
+import {
+  useForm,
+  type ChangeHandler,
+  type FieldValues,
+  type Path,
+} from 'react-hook-form'
 import { ZOD_RESOLVER_OPTIONS } from '../../constants'
 import type { FormErrorKind, UseFormControllerProps } from '../../types'
 import { applyFieldErrors, toFormErrorKind } from '../../utils'
+import { useLinkedFields } from '../use-linked-fields'
 
 export function useFormController<Values extends FieldValues>(
   props: UseFormControllerProps<Values>,
 ) {
-  const { schema, defaultValues, fieldNames, parseError, onSubmit, onSuccess } =
-    props
+  const { schema, defaultValues, fields, parseError, onSubmit, onSuccess } = props
 
-  const { register, handleSubmit, setError, getFieldState, formState } =
-    useForm<Values>({
-      resolver: zodResolver(schema, ZOD_RESOLVER_OPTIONS),
-      defaultValues,
-    })
+  const {
+    register: registerField,
+    handleSubmit,
+    setError,
+    getFieldState,
+    getValues,
+    setValue,
+    formState,
+  } = useForm<Values>({
+    resolver: zodResolver(schema, ZOD_RESOLVER_OPTIONS),
+    defaultValues,
+  })
 
   const isSubmittingRef = useRef(false)
 
   const [formError, setFormError] = useState<FormErrorKind>()
 
-  const { isSubmitting } = formState
+  const { isSubmitting, isSubmitted } = formState
+
+  const { linkChange } = useLinkedFields({
+    fields,
+    getValues,
+    setValue,
+    isSubmitted,
+  })
+
+  const fieldNames = fields.map(({ name }) => name)
+
+  const register = (name: Path<Values>) => {
+    const registration = registerField(name)
+
+    const handleChange: ChangeHandler = (event) => {
+      const result = registration.onChange(event)
+
+      linkChange(name)
+
+      return result
+    }
+
+    return { ...registration, onChange: handleChange }
+  }
 
   const getFieldError = (name: Path<Values>) => {
     return getFieldState(name, formState).error?.message

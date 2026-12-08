@@ -340,3 +340,97 @@ describe('Form select field', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ role: 'guest' }))
   })
 })
+
+describe('Form linked fields', () => {
+  const LINKED_SCHEMA = z.object({ name: z.string(), email: z.string() })
+
+  type LinkedValues = z.infer<typeof LINKED_SCHEMA>
+
+  const NAME_LABEL = "Ім'я"
+
+  const LINKED_FIELDS: readonly FormFieldConfig<LinkedValues>[] = [
+    { name: 'name', type: 'text', label: 'auth.fields.name' },
+    {
+      name: 'email',
+      type: 'text',
+      label: 'auth.fields.email',
+      normalize: (value) => value.toUpperCase(),
+      suggestFrom: { name: 'name', derive: (value) => value.slice(0, 3) },
+    },
+  ]
+
+  function renderLinkedForm(
+    onSubmit: (values: LinkedValues) => Promise<unknown> = () => Promise.resolve(),
+  ) {
+    return render(
+      <Form
+        schema={LINKED_SCHEMA}
+        defaultValues={{ name: '', email: '' }}
+        fields={LINKED_FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={onSubmit}
+      />,
+    )
+  }
+
+  test('normalizes a field as it is typed', () => {
+    renderLinkedForm()
+
+    fillField(EMAIL_LABEL, 'ada')
+
+    expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue('ADA')
+  })
+
+  test('sends the normalized value', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderLinkedForm(onSubmit)
+
+    fillField(EMAIL_LABEL, 'ada')
+    submit()
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ name: '', email: 'ADA' }),
+    )
+  })
+
+  test('suggests a value from another field until the field is typed in', () => {
+    renderLinkedForm()
+
+    fillField(NAME_LABEL, 'Lovelace')
+
+    expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue('Lov')
+
+    fillField(NAME_LABEL, 'Babbage')
+
+    expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue('Bab')
+
+    fillField(EMAIL_LABEL, 'own')
+    fillField(NAME_LABEL, 'Turing')
+
+    expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue('OWN')
+  })
+
+  test('follows the other field again once the typed value is cleared', () => {
+    renderLinkedForm()
+
+    fillField(EMAIL_LABEL, 'own')
+    fillField(EMAIL_LABEL, '')
+    fillField(NAME_LABEL, 'Turing')
+
+    expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue('Tur')
+  })
+
+  test('sends the suggested value', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderLinkedForm(onSubmit)
+
+    fillField(NAME_LABEL, 'Lovelace')
+    submit()
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ name: 'Lovelace', email: 'Lov' }),
+    )
+  })
+})
