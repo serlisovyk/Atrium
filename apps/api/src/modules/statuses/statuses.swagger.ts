@@ -126,7 +126,7 @@ export function StatusesUpdateDocs() {
     ApiOperation({
       summary: 'Change the name, colour or category of a status',
       description:
-        'For an owner or an admin; at least one field. A category change that would leave the project without an open status (`backlog`, `unstarted`, `started`) or without a `done` one is refused.',
+        'For an owner or an admin; at least one field. A category change that would leave the project without an open status (`backlog`, `unstarted`, `started`) or without a `done` one is refused; one that crosses between open and closed sets or clears the closing time of the status tasks.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -207,17 +207,17 @@ export function StatusesDeleteDocs() {
       name: 'moveTo',
       required: false,
       description:
-        'The id of the status that takes the tasks of the deleted one: another status of the project. Optional while a project has no tasks.',
+        'The id of the status that takes the tasks of the deleted one: another status of the project. Required when the status holds tasks.',
     }),
     ApiOperation({
       summary: 'Delete a status',
       description:
-        'For an owner or an admin. The last open (`backlog`, `unstarted`, `started`) status and the last `done` status cannot be deleted.',
+        'For an owner or an admin. The last open (`backlog`, `unstarted`, `started`) status and the last `done` status cannot be deleted. The tasks of the status move to `moveTo`, and their closing time follows its category.',
     }),
     ApiNoContentResponse({ description: 'The status is deleted.' }),
     ApiBadRequestResponse({
       description:
-        'The id or `moveTo` is not a uuid, or `moveTo` is the status itself or not a status of this project (`details` is `{ "moveTo": "INVALID" }`).',
+        'The id or `moveTo` is not a uuid, `moveTo` is the status itself or not a status of this project (`details` is `{ "moveTo": "INVALID" }`), or the status holds tasks and `moveTo` is missing (`{ "moveTo": "REQUIRED" }`).',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

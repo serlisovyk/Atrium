@@ -117,6 +117,11 @@ export class ProjectGuestsService {
 
       if (count === 0) return false
 
+      await transaction.task.updateMany({
+        where: { projectId: project.id, assigneeId: userId },
+        data: { assigneeId: null },
+      })
+
       await this.auditService.record(
         {
           type: AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED,

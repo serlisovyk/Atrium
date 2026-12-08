@@ -22,7 +22,7 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { createTeam, deleteTestData } = createIntegrationHelpers(
+const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   () => server,
   () => prisma,
   EMAIL_DOMAIN,
@@ -167,6 +167,68 @@ describe('the tasks of a project on PostgreSQL', () => {
     expect(remaining.map(({ title }) => title)).toEqual(['Lone'])
     expect(deletedProject.status).toBe(204)
     expect(left).toBe(0)
+  })
+
+  test('a status that holds tasks is deleted through moveTo, and the tasks follow', async () => {
+    const team = await createTeam()
+
+    const project = await createProject(team.owner, team)
+
+    await createTask(team.owner, team, 'First')
+
+    const statuses = await prisma.status.findMany({
+      where: { projectId: project.id },
+      orderBy: { rank: 'asc' },
+      select: { id: true, name: true },
+    })
+
+    const statusIdOf = (name: string) =>
+      statuses.find((status) => status.name === name)?.id ?? ''
+
+    const path = `${projectsPath(team)}/WEB/statuses/${statusIdOf('Backlog')}`
+
+    const refused = await request(server)
+      .delete(path)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const moved = await request(server)
+      .delete(`${path}?moveTo=${statusIdOf('Done')}`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const task = await prisma.task.findFirstOrThrow({
+      where: { projectId: project.id },
+      select: { statusId: true, closedAt: true },
+    })
+
+    expect(refused.status).toBe(400)
+    expect(moved.status).toBe(204)
+    expect(task.statusId).toBe(statusIdOf('Done'))
+    expect(task.closedAt).toBeInstanceOf(Date)
+  })
+
+  test('a member removed from the workspace is cleared as the assignee', async () => {
+    const team = await createTeam()
+
+    const member = await addMember(team, 'member')
+
+    const project = await createProject(team.owner, team)
+
+    await request(server)
+      .post(tasksPath(team))
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ title: 'Assigned', assigneeId: member.id })
+
+    const removed = await request(server)
+      .delete(`${WORKSPACES_PATH}/${team.slug}/members/${member.id}`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const task = await prisma.task.findFirstOrThrow({
+      where: { projectId: project.id },
+      select: { assigneeId: true },
+    })
+
+    expect(removed.status).toBe(204)
+    expect(task.assigneeId).toBeNull()
   })
 
   test('the numbers of two projects are counted apart', async () => {

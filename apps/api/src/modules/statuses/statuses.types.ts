@@ -1,4 +1,10 @@
 import type { StatusCategory } from '@atrium/shared'
+import type { Prisma, SelectQuery } from '@common/prisma'
+import type { MOVE_TARGET_SELECT } from './statuses.constants'
+
+export type MoveTarget = Prisma.StatusGetPayload<
+  SelectQuery<typeof MOVE_TARGET_SELECT>
+>
 
 export interface RequiredStatusCounts {
   openCount: number

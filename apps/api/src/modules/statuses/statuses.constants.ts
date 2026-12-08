@@ -6,6 +6,11 @@ export const STATUS_REQUIRED_MESSAGE =
 export const MOVE_TO_INVALID_MESSAGE =
   'The status to move the tasks to is not another status of this project'
 
+export const MOVE_TO_REQUIRED_MESSAGE =
+  'The status holds tasks: name the status to move them to'
+
+export const MOVE_TARGET_SELECT = { id: true, category: true } as const
+
 export const AFTER_INVALID_MESSAGE =
   'The status to put this one after is not another status of this project'
 

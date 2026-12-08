@@ -21,14 +21,18 @@ import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { STATUS_ORDER } from '@shared/constants'
+import { isClosedCategory } from '@shared/utils'
 import {
   AFTER_INVALID_MESSAGE,
+  MOVE_TARGET_SELECT,
   MOVE_TO_INVALID_MESSAGE,
+  MOVE_TO_REQUIRED_MESSAGE,
   RANKED_STATUS_SELECT,
   STATUS_NOT_FOUND_MESSAGE,
   STATUS_REQUIRED_MESSAGE,
   STATUS_SELECT,
 } from './statuses.constants'
+import type { MoveTarget } from './statuses.types'
 import { hasRequiredStatuses, planMove } from './statuses.utils'
 
 @Injectable()
@@ -103,15 +107,24 @@ export class StatusesService {
 
       const { category } = body
 
-      if (category && category !== currentStatus.category) {
+      const isCategoryChanged =
+        category !== undefined && category !== currentStatus.category
+
+      if (isCategoryChanged) {
         await this.assertRequiredStatuses(transaction, projectId, id, category)
       }
 
-      return transaction.status.update({
+      const updatedStatus = await transaction.status.update({
         where: { id, projectId },
         data: body,
         select: STATUS_SELECT,
       })
+
+      if (isCategoryChanged) {
+        await this.syncClosedAt(transaction, id, category)
+      }
+
+      return updatedStatus
     })
 
     return { status }
@@ -182,13 +195,60 @@ export class StatusesService {
 
       if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
 
-      if (moveTo !== undefined) {
-        await this.assertMoveTo(transaction, projectId, id, moveTo)
-      }
+      const targetStatus =
+        moveTo === undefined
+          ? null
+          : await this.findMoveTarget(transaction, projectId, id, moveTo)
 
       await this.assertRequiredStatuses(transaction, projectId, id, null)
 
+      const taskCount = await transaction.task.count({ where: { statusId: id } })
+
+      if (taskCount > 0) {
+        await this.moveTasks(transaction, id, targetStatus)
+      }
+
       await transaction.status.delete({ where: { id, projectId } })
+    })
+  }
+
+  private async moveTasks(
+    transaction: Pick<Prisma.TransactionClient, 'task'>,
+    id: string,
+    targetStatus: MoveTarget | null,
+  ): Promise<void> {
+    if (!targetStatus) {
+      throw new BadRequestException({
+        message: MOVE_TO_REQUIRED_MESSAGE,
+        details: { moveTo: FIELD_ERROR_CODE.REQUIRED },
+      })
+    }
+
+    await transaction.task.updateMany({
+      where: { statusId: id },
+      data: { statusId: targetStatus.id },
+    })
+
+    await this.syncClosedAt(transaction, targetStatus.id, targetStatus.category)
+  }
+
+  private async syncClosedAt(
+    transaction: Pick<Prisma.TransactionClient, 'task'>,
+    statusId: string,
+    category: StatusCategory,
+  ): Promise<void> {
+    if (isClosedCategory(category)) {
+      await transaction.task.updateMany({
+        where: { statusId, closedAt: null },
+        data: { closedAt: new Date() },
+      })
+
+      return
+    }
+
+    await transaction.task.updateMany({
+      where: { statusId, closedAt: { not: null } },
+      data: { closedAt: null },
     })
   }
 
@@ -202,21 +262,21 @@ export class StatusesService {
     return id
   }
 
-  private async assertMoveTo(
+  private async findMoveTarget(
     transaction: Pick<Prisma.TransactionClient, 'status'>,
     projectId: string,
     id: string,
     moveTo: string,
-  ): Promise<void> {
+  ): Promise<MoveTarget> {
     const targetStatus =
       moveTo === id
         ? null
         : await transaction.status.findFirst({
             where: { id: moveTo, projectId },
-            select: { id: true },
+            select: MOVE_TARGET_SELECT,
           })
 
-    if (targetStatus) return
+    if (targetStatus) return targetStatus
 
     throw new BadRequestException({
       message: MOVE_TO_INVALID_MESSAGE,

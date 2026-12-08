@@ -14,7 +14,7 @@ import {
   type MembersResponse,
   type UpdateMemberRequest,
 } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
@@ -73,6 +73,10 @@ export class MembersService {
         })
       }
 
+      if (role === WORKSPACE_ROLE.GUEST) {
+        await this.clearAssignee(transaction, workspace.id, userId)
+      }
+
       await this.auditService.record(
         {
           type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
@@ -122,6 +126,8 @@ export class MembersService {
 
       if (count === 0) return false
 
+      await this.clearAssignee(transaction, workspace.id, userId)
+
       await this.auditService.record(
         { type, actorId, targetId: userId, workspaceId: workspace.id },
         transaction,
@@ -131,6 +137,17 @@ export class MembersService {
     })
 
     if (!isRemoved) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+  }
+
+  private async clearAssignee(
+    transaction: Pick<Prisma.TransactionClient, 'task'>,
+    workspaceId: string,
+    userId: string,
+  ): Promise<void> {
+    await transaction.task.updateMany({
+      where: { assigneeId: userId, project: { workspaceId } },
+      data: { assigneeId: null },
+    })
   }
 
   private async find(workspaceId: string, userId: string) {
