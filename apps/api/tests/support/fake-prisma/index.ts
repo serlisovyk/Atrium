@@ -12,6 +12,7 @@ import type {
   StoredRefreshToken,
   StoredResetLink,
   StoredStatus,
+  StoredTask,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -25,6 +26,7 @@ export type {
   StoredRefreshToken,
   StoredResetLink,
   StoredStatus,
+  StoredTask,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -40,6 +42,7 @@ export const db = {
   projects: [] as StoredProject[],
   projectGuests: [] as StoredProjectGuest[],
   statuses: [] as StoredStatus[],
+  tasks: [] as StoredTask[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
@@ -63,6 +66,7 @@ function withMembership(guest: Row): Row {
 function removeProjects(isRemoved: (project: StoredProject) => boolean) {
   const removedIds = db.projects.filter(isRemoved).map(({ id }) => id)
 
+  removeWhere(db.tasks, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.statuses, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.projects, isRemoved)
 }
@@ -147,6 +151,7 @@ const models = {
     defaults: () => ({
       id: randomUUID(),
       description: '',
+      taskCounter: 0,
       archivedAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -159,6 +164,7 @@ const models = {
     }),
     onDelete: (row) => {
       removeWhere(db.projectGuests, ({ projectId }) => projectId === row.id)
+      removeWhere(db.tasks, ({ projectId }) => projectId === row.id)
       removeWhere(db.statuses, ({ projectId }) => projectId === row.id)
     },
   }),
@@ -172,6 +178,30 @@ const models = {
     rows: db.statuses,
     unique: [],
     defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
+  }),
+  task: createModel({
+    rows: db.tasks,
+    unique: [['projectId', 'number']],
+    defaults: () => ({
+      id: randomUUID(),
+      description: '',
+      assigneeId: null,
+      dueDate: null,
+      estimateMinutes: null,
+      priority: 'none',
+      parentId: null,
+      closedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }),
+    enrich: (row) => ({
+      ...row,
+      status: db.statuses.find(({ id }) => id === row.statusId),
+      project: db.projects.find(({ id }) => id === row.projectId),
+    }),
+    onDelete: (row) => {
+      removeWhere(db.tasks, ({ parentId }) => parentId === row.id)
+    },
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

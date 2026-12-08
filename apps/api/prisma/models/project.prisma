@@ -5,6 +5,7 @@ model Project {
   key         String
   description String    @default("")
   archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  taskCounter Int       @default(0) @map("task_counter")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -12,6 +13,7 @@ model Project {
   workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   guests    ProjectGuest[]
   statuses  Status[]
+  tasks     Task[]
 
   @@unique([workspaceId, key])
   @@map("projects")

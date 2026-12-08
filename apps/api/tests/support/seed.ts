@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
+  rankBetween,
   WORKSPACE_ROLE,
   type StatusCategory,
   type WorkspaceRole,
@@ -10,6 +11,7 @@ import {
   type StoredProject,
   type StoredProjectGuest,
   type StoredStatus,
+  type StoredTask,
   type StoredUser,
 } from './fake-prisma'
 
@@ -61,6 +63,7 @@ export function addProject(
     key,
     description: '',
     archivedAt: null,
+    taskCounter: 0,
     createdAt: new Date(latest + ONE_SECOND_MS),
     updatedAt: new Date(latest + ONE_SECOND_MS),
     ...changes,
@@ -102,6 +105,45 @@ export function listStatuses(projectId: string) {
   return db.statuses
     .filter((status) => status.projectId === projectId)
     .toSorted((first, second) => (first.rank < second.rank ? -1 : 1))
+}
+
+export function addTask(
+  project: StoredProject,
+  statusId: string,
+  creatorId: string,
+  changes: Partial<StoredTask> = {},
+) {
+  const number = project.taskCounter + 1
+
+  const lastTask = db.tasks
+    .filter(({ projectId }) => projectId === project.id)
+    .toSorted((first, second) => (first.rank < second.rank ? -1 : 1))
+    .at(-1)
+
+  const task: StoredTask = {
+    id: randomUUID(),
+    projectId: project.id,
+    number,
+    title: `Task ${number}`,
+    description: '',
+    statusId,
+    assigneeId: null,
+    creatorId,
+    dueDate: null,
+    estimateMinutes: null,
+    priority: 'none',
+    parentId: null,
+    rank: rankBetween(lastTask?.rank ?? null, null),
+    closedAt: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...changes,
+  }
+
+  project.taskCounter = Math.max(project.taskCounter, task.number)
+  db.tasks.push(task)
+
+  return task
 }
 
 export function join(userId: string, workspaceId: string, role: WorkspaceRole) {

@@ -91,6 +91,23 @@ export function createModel(options: ModelOptions) {
       return Promise.resolve(page.map((row) => read(row, select)))
     }),
     count: vi.fn(({ where }: Args) => Promise.resolve(find(where).length)),
+    groupBy: vi.fn(({ where, by = [] }: Args) => {
+      const groups = new Map<string, { values: Row; count: number }>()
+
+      for (const row of find(where)) {
+        const values = Object.fromEntries(by.map((field) => [field, row[field]]))
+        const name = JSON.stringify(values)
+
+        groups.set(name, { values, count: (groups.get(name)?.count ?? 0) + 1 })
+      }
+
+      return Promise.resolve(
+        [...groups.values()].map(({ values, count }) => ({
+          ...values,
+          _count: { _all: count },
+        })),
+      )
+    }),
     update: vi.fn(({ where, data = {}, select }: Args) => {
       const [row] = find(where)
 

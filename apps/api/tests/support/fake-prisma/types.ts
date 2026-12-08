@@ -2,6 +2,7 @@ import type {
   AuditEventType,
   StatusCategory,
   StatusColor,
+  TaskPriority,
   WorkspaceRole,
 } from '@atrium/shared'
 
@@ -15,6 +16,7 @@ export interface Args {
   skip?: number
   take?: number
   skipDuplicates?: boolean
+  by?: string[]
 }
 
 export interface StoredUser {
@@ -75,6 +77,7 @@ export interface StoredProject {
   key: string
   description: string
   archivedAt: Date | null
+  taskCounter: number
   createdAt: Date
   updatedAt: Date
 }
@@ -94,6 +97,25 @@ export interface StoredStatus {
   category: StatusCategory
   rank: string
   createdAt: Date
+}
+
+export interface StoredTask {
+  id: string
+  projectId: string
+  number: number
+  title: string
+  description: string
+  statusId: string
+  assigneeId: string | null
+  creatorId: string
+  dueDate: Date | null
+  estimateMinutes: number | null
+  priority: TaskPriority
+  parentId: string | null
+  rank: string
+  closedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
 }
 
 export interface StoredResetLink {

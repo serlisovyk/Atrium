@@ -19,6 +19,8 @@ model User {
   memberships        Membership[]
   invites            Invite[]
   passwordResetLinks PasswordResetLink[]
+  assignedTasks      Task[]              @relation("TaskAssignee")
+  createdTasks       Task[]              @relation("TaskCreator")
 
   @@index([lastWorkspaceId])
   @@map("users")

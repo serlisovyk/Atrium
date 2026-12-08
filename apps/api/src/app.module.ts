@@ -12,6 +12,7 @@ import { ProjectsModule } from '@modules/projects'
 import { SessionsModule } from '@modules/sessions'
 import { StatusesModule } from '@modules/statuses'
 import { SystemModule } from '@modules/system'
+import { TasksModule } from '@modules/tasks'
 import { UsersModule } from '@modules/users'
 import { WorkspacesModule } from '@modules/workspaces'
 
@@ -31,6 +32,7 @@ import { WorkspacesModule } from '@modules/workspaces'
     InvitesModule,
     ProjectsModule,
     StatusesModule,
+    TasksModule,
     PasswordResetModule,
   ],
 })
