@@ -14,6 +14,7 @@ import {
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { TaskHistoryService } from '@modules/task-history'
 import { MEMBER_NOT_FOUND_MESSAGE, type WorkspaceContext } from '@modules/workspaces'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
@@ -31,6 +32,7 @@ export class ProjectGuestsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly taskHistoryService: TaskHistoryService,
   ) {}
 
   async list(
@@ -117,10 +119,12 @@ export class ProjectGuestsService {
 
       if (count === 0) return false
 
-      await transaction.task.updateMany({
-        where: { projectId: project.id, assigneeId: userId },
-        data: { assigneeId: null },
-      })
+      await this.taskHistoryService.clearAssignee(
+        userId,
+        { projectId: project.id },
+        actorId,
+        transaction,
+      )
 
       await this.auditService.record(
         {

@@ -21,7 +21,7 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { createTeam, deleteTestData } = createIntegrationHelpers(
+const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   () => server,
   () => prisma,
   EMAIL_DOMAIN,
@@ -215,6 +215,117 @@ describe('the task history on PostgreSQL', () => {
     expect(failed.status).toBe(500)
     expect(stored.title).toBe('Plan')
     expect(await eventsOf(task.id)).toHaveLength(1)
+  })
+
+  test('a status deleted with moveTo writes a status event for every task that moved', async () => {
+    const team = await createTeam()
+
+    const project = await createProject(team.owner, team)
+
+    const first = taskResponseSchema.parse(
+      (await createTask(team.owner, team, 'First')).body,
+    ).task
+
+    const second = taskResponseSchema.parse(
+      (await createTask(team.owner, team, 'Second')).body,
+    ).task
+
+    const done = await prisma.status.findFirstOrThrow({
+      where: { projectId: project.id, category: 'done' },
+      select: { id: true },
+    })
+
+    const moved = await request(server)
+      .delete(
+        `${projectsPath(team)}/WEB/statuses/${first.statusId}?moveTo=${done.id}`,
+      )
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const expected = {
+      type: 'status_changed',
+      actorId: team.owner.id,
+      before: { statusId: first.statusId, category: 'backlog' },
+      after: { statusId: done.id, category: 'done' },
+    }
+
+    expect(moved.status).toBe(204)
+    expect(await eventsOf(first.id)).toEqual([
+      expect.objectContaining({ type: 'created' }),
+      expected,
+    ])
+    expect(await eventsOf(second.id)).toEqual([
+      expect.objectContaining({ type: 'created' }),
+      expected,
+    ])
+  })
+
+  test('removing a guest from a project writes an assignee event for each of their tasks there', async () => {
+    const team = await createTeam()
+
+    const guest = await addMember(team, 'guest')
+
+    await createProject(team.owner, team)
+
+    await request(server)
+      .post(`${projectsPath(team)}/WEB/guests`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+      .send({ userId: guest.id })
+
+    const { task } = taskResponseSchema.parse(
+      (
+        await request(server)
+          .post(tasksPath(team))
+          .set('Authorization', `Bearer ${team.owner.token}`)
+          .send({ title: 'Review', assigneeId: guest.id })
+      ).body,
+    )
+
+    const removed = await request(server)
+      .delete(`${projectsPath(team)}/WEB/guests/${guest.id}`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    expect(removed.status).toBe(204)
+    expect(await eventsOf(task.id)).toEqual([
+      expect.objectContaining({ type: 'created' }),
+      {
+        type: 'assignee_changed',
+        actorId: team.owner.id,
+        before: { assigneeId: guest.id },
+        after: { assigneeId: null },
+      },
+    ])
+  })
+
+  test('a member who leaves the workspace is the actor of the cleared assignee', async () => {
+    const team = await createTeam()
+
+    const member = await addMember(team, 'member')
+
+    await createProject(team.owner, team)
+
+    const { task } = taskResponseSchema.parse(
+      (
+        await request(server)
+          .post(tasksPath(team))
+          .set('Authorization', `Bearer ${team.owner.token}`)
+          .send({ title: 'Review', assigneeId: member.id })
+      ).body,
+    )
+
+    const left = await request(server)
+      .delete(`${WORKSPACES_PATH}/${team.slug}/members/me`)
+      .set('Authorization', `Bearer ${member.token}`)
+
+    expect(left.status).toBe(204)
+    expect(await eventsOf(task.id)).toEqual([
+      expect.objectContaining({ type: 'created' }),
+      {
+        type: 'assignee_changed',
+        actorId: member.id,
+        before: { assigneeId: member.id },
+        after: { assigneeId: null },
+      },
+    ])
   })
 
   test('deleting a task deletes its events', async () => {

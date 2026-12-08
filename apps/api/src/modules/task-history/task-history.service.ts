@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import { TASK_EVENT_TYPE } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
 import type { TaskEventInput } from './task-history.types'
 
@@ -19,5 +20,35 @@ export class TaskHistoryService {
         ...(after && { after }),
       })),
     })
+  }
+
+  async clearAssignee(
+    userId: string,
+    scope: Prisma.TaskWhereInput,
+    actorId: string,
+    client: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'>,
+  ): Promise<void> {
+    const tasks = await client.task.findMany({
+      where: { ...scope, assigneeId: userId },
+      select: { id: true },
+    })
+
+    if (tasks.length === 0) return
+
+    await client.task.updateMany({
+      where: { id: { in: tasks.map(({ id }) => id) } },
+      data: { assigneeId: null },
+    })
+
+    await this.record(
+      tasks.map(({ id }) => ({
+        taskId: id,
+        actorId,
+        type: TASK_EVENT_TYPE.ASSIGNEE_CHANGED,
+        before: { assigneeId: userId },
+        after: { assigneeId: null },
+      })),
+      client,
+    )
   }
 }

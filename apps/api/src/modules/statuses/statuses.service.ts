@@ -10,6 +10,7 @@ import {
   OPEN_STATUS_CATEGORIES,
   rankBetween,
   STATUS_CATEGORY,
+  TASK_EVENT_TYPE,
   type CreateStatusRequest,
   type StatusCategory,
   type StatusPositionRequest,
@@ -19,6 +20,7 @@ import {
 } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
+import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { STATUS_ORDER } from '@shared/constants'
 import { isClosedCategory } from '@shared/utils'
@@ -40,6 +42,7 @@ export class StatusesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectsService: ProjectsService,
+    private readonly taskHistoryService: TaskHistoryService,
   ) {}
 
   async list(
@@ -190,7 +193,7 @@ export class StatusesService {
     await this.prisma.$transaction(async (transaction) => {
       const currentStatus = await transaction.status.findFirst({
         where: { id, projectId },
-        select: { id: true },
+        select: MOVE_TARGET_SELECT,
       })
 
       if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
@@ -202,10 +205,19 @@ export class StatusesService {
 
       await this.assertRequiredStatuses(transaction, projectId, id, null)
 
-      const taskCount = await transaction.task.count({ where: { statusId: id } })
+      const tasks = await transaction.task.findMany({
+        where: { statusId: id },
+        select: { id: true },
+      })
 
-      if (taskCount > 0) {
-        await this.moveTasks(transaction, id, targetStatus)
+      if (tasks.length > 0) {
+        await this.moveTasks(
+          transaction,
+          tasks.map(({ id: taskId }) => taskId),
+          currentStatus,
+          targetStatus,
+          userId,
+        )
       }
 
       await transaction.status.delete({ where: { id, projectId } })
@@ -213,9 +225,11 @@ export class StatusesService {
   }
 
   private async moveTasks(
-    transaction: Pick<Prisma.TransactionClient, 'task'>,
-    id: string,
+    transaction: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'>,
+    taskIds: readonly string[],
+    source: MoveTarget,
     targetStatus: MoveTarget | null,
+    actorId: string,
   ): Promise<void> {
     if (!targetStatus) {
       throw new BadRequestException({
@@ -225,11 +239,22 @@ export class StatusesService {
     }
 
     await transaction.task.updateMany({
-      where: { statusId: id },
+      where: { statusId: source.id },
       data: { statusId: targetStatus.id },
     })
 
     await this.syncClosedAt(transaction, targetStatus.id, targetStatus.category)
+
+    await this.taskHistoryService.record(
+      taskIds.map((taskId) => ({
+        taskId,
+        actorId,
+        type: TASK_EVENT_TYPE.STATUS_CHANGED,
+        before: { statusId: source.id, category: source.category },
+        after: { statusId: targetStatus.id, category: targetStatus.category },
+      })),
+      transaction,
+    )
   }
 
   private async syncClosedAt(

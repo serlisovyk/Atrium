@@ -16,6 +16,7 @@ import {
 } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { TaskHistoryService } from '@modules/task-history'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
@@ -33,6 +34,7 @@ export class MembersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly taskHistoryService: TaskHistoryService,
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
@@ -74,7 +76,7 @@ export class MembersService {
       }
 
       if (role === WORKSPACE_ROLE.GUEST) {
-        await this.clearAssignee(transaction, workspace.id, userId)
+        await this.clearAssignee(transaction, workspace.id, userId, actorId)
       }
 
       await this.auditService.record(
@@ -126,7 +128,7 @@ export class MembersService {
 
       if (count === 0) return false
 
-      await this.clearAssignee(transaction, workspace.id, userId)
+      await this.clearAssignee(transaction, workspace.id, userId, actorId)
 
       await this.auditService.record(
         { type, actorId, targetId: userId, workspaceId: workspace.id },
@@ -139,15 +141,18 @@ export class MembersService {
     if (!isRemoved) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
   }
 
-  private async clearAssignee(
-    transaction: Pick<Prisma.TransactionClient, 'task'>,
+  private clearAssignee(
+    transaction: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'>,
     workspaceId: string,
     userId: string,
+    actorId: string,
   ): Promise<void> {
-    await transaction.task.updateMany({
-      where: { assigneeId: userId, project: { workspaceId } },
-      data: { assigneeId: null },
-    })
+    return this.taskHistoryService.clearAssignee(
+      userId,
+      { project: { workspaceId } },
+      actorId,
+      transaction,
+    )
   }
 
   private async find(workspaceId: string, userId: string) {
