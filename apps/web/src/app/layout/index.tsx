@@ -1,1 +1,1 @@
-export { AuthLayout, BaseLayout, PlainLayout } from './components'
+export { AccountLayout, AuthLayout, ShellLayout } from './components'

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { stubAdminApi } from '@features/admin/testing'
@@ -79,14 +79,14 @@ describe('AdminUsersPage', () => {
     expect(router.state.location.pathname).toBe(PATH)
   })
 
-  test('links to the log of the accounts', async () => {
+  test('has no links of its own, the account sidebar holds them', async () => {
     stubAdminApi({ isServerAdmin: true })
 
     await renderRoute(PATH, { isServerAdmin: true })
 
-    expect(
-      await screen.findByRole('link', { name: 'Журнал акаунтів' }),
-    ).toHaveAttribute('href', '/admin/audit')
+    await screen.findAllByRole('listitem')
+
+    expect(within(screen.getByRole('main')).queryByRole('link')).toBeNull()
   })
 
   test('keeps the menu item from another account', async () => {

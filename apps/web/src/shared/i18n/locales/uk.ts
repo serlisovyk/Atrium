@@ -19,6 +19,11 @@ export const uk = {
       members: 'Учасники',
       settings: 'Налаштування',
       log: 'Журнал',
+      general: 'Загальне',
+      security: 'Безпека',
+      shortcuts: 'Гарячі клавіші',
+      adminUsers: 'Користувачі',
+      adminAudit: 'Журнал акаунтів',
     },
     sidebar: {
       collapse: 'Згорнути панель',
@@ -59,7 +64,6 @@ export const uk = {
   },
   account: {
     title: 'Акаунт',
-    home: 'На головну',
     loading: 'Завантаження',
     loadError: 'Не вдалося завантажити профіль',
     profile: {

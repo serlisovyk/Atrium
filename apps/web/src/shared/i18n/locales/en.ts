@@ -22,6 +22,11 @@ export const en = {
       members: 'Members',
       settings: 'Settings',
       log: 'Audit log',
+      general: 'General',
+      security: 'Security',
+      shortcuts: 'Keyboard shortcuts',
+      adminUsers: 'Users',
+      adminAudit: 'Account log',
     },
     sidebar: {
       collapse: 'Collapse sidebar',
@@ -62,7 +67,6 @@ export const en = {
   },
   account: {
     title: 'Account',
-    home: 'Go home',
     loading: 'Loading',
     loadError: 'Could not load the profile',
     profile: {

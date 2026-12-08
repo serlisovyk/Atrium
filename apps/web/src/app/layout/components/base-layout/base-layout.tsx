@@ -1,9 +1,8 @@
 import { Outlet } from '@tanstack/react-router'
+import type { BaseLayoutProps } from '@app/types'
 import { ShortcutsHost } from '@features/shortcuts'
-import { useOpenWorkspace } from '@features/workspaces'
 import { ContentColumn } from '../content-column'
 import { Header } from '../header'
-import { Sidebar } from '../sidebar'
 import { ToastHost } from '../toast-host'
 import {
   useIsDesktop,
@@ -13,7 +12,7 @@ import {
 } from '../../hooks'
 import styles from './base-layout.module.css'
 
-export function BaseLayout() {
+export function BaseLayout({ renderSidebar }: BaseLayoutProps) {
   const {
     sidebarId,
     sidebarRef,
@@ -22,12 +21,11 @@ export function BaseLayout() {
     handleSidebarToggle,
   } = useSidebar()
 
-  const workspace = useOpenWorkspace()
   const isDesktop = useIsDesktop()
   const toggleSidebar = useToggleSidebar()
   const isSidebarCollapsed = useIsSidebarCollapsed()
 
-  const hasSidebar = workspace !== undefined
+  const hasSidebar = renderSidebar !== undefined
 
   return (
     <div
@@ -41,15 +39,11 @@ export function BaseLayout() {
         isSidebarOpen={isSidebarOpen}
         onMenuClick={handleMenuClick}
       />
-      {hasSidebar && (
-        <Sidebar
-          id={sidebarId}
-          slug={workspace.slug}
-          role={workspace.role}
-          ref={sidebarRef}
-          onToggle={handleSidebarToggle}
-        />
-      )}
+      {renderSidebar?.({
+        id: sidebarId,
+        ref: sidebarRef,
+        onToggle: handleSidebarToggle,
+      })}
       <main className={styles.main}>
         <ContentColumn>
           <Outlet />

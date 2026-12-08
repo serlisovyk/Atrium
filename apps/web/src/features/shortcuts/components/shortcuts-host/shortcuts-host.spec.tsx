@@ -258,7 +258,7 @@ describe('ShortcutsHost', () => {
         'data-muted',
         'true',
       )
-      expect(within(dialog).getAllByText('У просторі')).toHaveLength(4)
+      expect(within(dialog).getAllByText('У просторі')).toHaveLength(3)
       expect(within(dialog).queryByText('Налаштування')).toBeNull()
       expect(within(dialog).queryByText('Журнал')).toBeNull()
     })

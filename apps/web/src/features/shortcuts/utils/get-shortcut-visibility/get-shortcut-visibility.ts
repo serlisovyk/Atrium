@@ -6,9 +6,9 @@ export function getShortcutVisibility(
   { action }: Shortcut,
   workspace: Workspace | undefined,
 ): ShortcutVisibility {
-  if (action.kind === 'openShortcuts') return 'available'
+  if (action.kind !== 'navigate') return 'available'
 
-  const isManagerOnly = action.kind === 'navigate' && action.isManagerOnly
+  const { isManagerOnly } = action
 
   if (!workspace) return isManagerOnly ? 'hidden' : 'muted'
 

@@ -1,6 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
 
-const auditRoute = getRouteApi('/_plain/admin/audit')
+const auditRoute = getRouteApi('/_account/admin/audit')
 
 export function useAccountAuditPage() {
   const navigate = auditRoute.useNavigate()

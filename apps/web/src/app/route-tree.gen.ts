@@ -9,20 +9,22 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AccountRouteImport } from './routes/_account'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as OpenRouteImport } from './routes/_open'
-import { Route as PlainRouteImport } from './routes/_plain'
 import { Route as ShellRouteImport } from './routes/_shell'
+import { Route as AccountAdminRouteImport } from './routes/_account/admin'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
-import { Route as PlainAccountRouteImport } from './routes/_plain/account'
-import { Route as PlainAdminRouteImport } from './routes/_plain/admin'
 import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellSplatRouteImport } from './routes/_shell/$'
+import { Route as AccountAccountIndexRouteImport } from './routes/_account/account/index'
+import { Route as AccountAccountSecurityRouteImport } from './routes/_account/account/security'
+import { Route as AccountAccountShortcutsRouteImport } from './routes/_account/account/shortcuts'
+import { Route as AccountAdminAuditRouteImport } from './routes/_account/admin/audit'
+import { Route as AccountAdminUsersRouteImport } from './routes/_account/admin/users'
 import { Route as AuthResetTokenRouteImport } from './routes/_auth/reset.$token'
 import { Route as OpenInviteTokenRouteImport } from './routes/_open/invite.$token'
-import { Route as PlainAdminAuditRouteImport } from './routes/_plain/admin/audit'
-import { Route as PlainAdminUsersRouteImport } from './routes/_plain/admin/users'
 import { Route as ShellWSplatRouteImport } from './routes/_shell/w/$'
 import { Route as ShellWorkspacesSlugRouteImport } from './routes/_shell/workspaces/$slug'
 import { Route as ShellWorkspacesSlugIndexRouteImport } from './routes/_shell/workspaces/$slug/index'
@@ -33,6 +35,10 @@ import { Route as ShellWorkspacesSlugSettingsRouteImport } from './routes/_shell
 import { Route as ShellWorkspacesSlugProjectsIndexRouteImport } from './routes/_shell/workspaces/$slug/projects/index'
 import { Route as ShellWorkspacesSlugProjectsKeyRouteImport } from './routes/_shell/workspaces/$slug/projects/$key'
 
+const AccountRoute = AccountRouteImport.update({
+  id: '/_account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
@@ -41,13 +47,14 @@ const OpenRoute = OpenRouteImport.update({
   id: '/_open',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlainRoute = PlainRouteImport.update({
-  id: '/_plain',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ShellRoute = ShellRouteImport.update({
   id: '/_shell',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AccountAdminRoute = AccountAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AccountRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
@@ -59,16 +66,6 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => AuthRoute,
 } as any)
-const PlainAccountRoute = PlainAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => PlainRoute,
-} as any)
-const PlainAdminRoute = PlainAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => PlainRoute,
-} as any)
 const ShellIndexRoute = ShellIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -79,6 +76,31 @@ const ShellSplatRoute = ShellSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => ShellRoute,
 } as any)
+const AccountAccountIndexRoute = AccountAccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountAccountSecurityRoute = AccountAccountSecurityRouteImport.update({
+  id: '/account/security',
+  path: '/account/security',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountAccountShortcutsRoute = AccountAccountShortcutsRouteImport.update({
+  id: '/account/shortcuts',
+  path: '/account/shortcuts',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountAdminAuditRoute = AccountAdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AccountAdminRoute,
+} as any)
+const AccountAdminUsersRoute = AccountAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AccountAdminRoute,
+} as any)
 const AuthResetTokenRoute = AuthResetTokenRouteImport.update({
   id: '/reset/$token',
   path: '/reset/$token',
@@ -88,16 +110,6 @@ const OpenInviteTokenRoute = OpenInviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
   getParentRoute: () => OpenRoute,
-} as any)
-const PlainAdminAuditRoute = PlainAdminAuditRouteImport.update({
-  id: '/audit',
-  path: '/audit',
-  getParentRoute: () => PlainAdminRoute,
-} as any)
-const PlainAdminUsersRoute = PlainAdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => PlainAdminRoute,
 } as any)
 const ShellWSplatRoute = ShellWSplatRouteImport.update({
   id: '/w/$',
@@ -152,17 +164,19 @@ const ShellWorkspacesSlugProjectsKeyRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof ShellIndexRoute
+  '/admin': typeof AccountAdminRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
-  '/account': typeof PlainAccountRoute
-  '/admin': typeof PlainAdminRouteWithChildren
   '/$': typeof ShellSplatRoute
+  '/account/security': typeof AccountAccountSecurityRoute
+  '/account/shortcuts': typeof AccountAccountShortcutsRoute
+  '/admin/audit': typeof AccountAdminAuditRoute
+  '/admin/users': typeof AccountAdminUsersRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
-  '/admin/audit': typeof PlainAdminAuditRoute
-  '/admin/users': typeof PlainAdminUsersRoute
   '/w/$': typeof ShellWSplatRoute
   '/workspaces/$slug': typeof ShellWorkspacesSlugRouteWithChildren
+  '/account/': typeof AccountAccountIndexRoute
   '/workspaces/$slug/$': typeof ShellWorkspacesSlugSplatRoute
   '/workspaces/$slug/log': typeof ShellWorkspacesSlugLogRoute
   '/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
@@ -173,16 +187,18 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof ShellIndexRoute
+  '/admin': typeof AccountAdminRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
-  '/account': typeof PlainAccountRoute
-  '/admin': typeof PlainAdminRouteWithChildren
   '/$': typeof ShellSplatRoute
+  '/account/security': typeof AccountAccountSecurityRoute
+  '/account/shortcuts': typeof AccountAccountShortcutsRoute
+  '/admin/audit': typeof AccountAdminAuditRoute
+  '/admin/users': typeof AccountAdminUsersRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
-  '/admin/audit': typeof PlainAdminAuditRoute
-  '/admin/users': typeof PlainAdminUsersRoute
   '/w/$': typeof ShellWSplatRoute
+  '/account': typeof AccountAccountIndexRoute
   '/workspaces/$slug/$': typeof ShellWorkspacesSlugSplatRoute
   '/workspaces/$slug/log': typeof ShellWorkspacesSlugLogRoute
   '/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
@@ -193,22 +209,24 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_account': typeof AccountRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/_open': typeof OpenRouteWithChildren
-  '/_plain': typeof PlainRouteWithChildren
   '/_shell': typeof ShellRouteWithChildren
+  '/_account/admin': typeof AccountAdminRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
-  '/_plain/account': typeof PlainAccountRoute
-  '/_plain/admin': typeof PlainAdminRouteWithChildren
   '/_shell/$': typeof ShellSplatRoute
   '/_shell/': typeof ShellIndexRoute
+  '/_account/account/security': typeof AccountAccountSecurityRoute
+  '/_account/account/shortcuts': typeof AccountAccountShortcutsRoute
+  '/_account/admin/audit': typeof AccountAdminAuditRoute
+  '/_account/admin/users': typeof AccountAdminUsersRoute
   '/_auth/reset/$token': typeof AuthResetTokenRoute
   '/_open/invite/$token': typeof OpenInviteTokenRoute
-  '/_plain/admin/audit': typeof PlainAdminAuditRoute
-  '/_plain/admin/users': typeof PlainAdminUsersRoute
   '/_shell/w/$': typeof ShellWSplatRoute
   '/_shell/workspaces/$slug': typeof ShellWorkspacesSlugRouteWithChildren
+  '/_account/account/': typeof AccountAccountIndexRoute
   '/_shell/workspaces/$slug/$': typeof ShellWorkspacesSlugSplatRoute
   '/_shell/workspaces/$slug/log': typeof ShellWorkspacesSlugLogRoute
   '/_shell/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
@@ -221,17 +239,19 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/login'
     | '/register'
-    | '/account'
-    | '/admin'
     | '/$'
-    | '/reset/$token'
-    | '/invite/$token'
+    | '/account/security'
+    | '/account/shortcuts'
     | '/admin/audit'
     | '/admin/users'
+    | '/reset/$token'
+    | '/invite/$token'
     | '/w/$'
     | '/workspaces/$slug'
+    | '/account/'
     | '/workspaces/$slug/$'
     | '/workspaces/$slug/log'
     | '/workspaces/$slug/members'
@@ -242,16 +262,18 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/login'
     | '/register'
-    | '/account'
-    | '/admin'
     | '/$'
-    | '/reset/$token'
-    | '/invite/$token'
+    | '/account/security'
+    | '/account/shortcuts'
     | '/admin/audit'
     | '/admin/users'
+    | '/reset/$token'
+    | '/invite/$token'
     | '/w/$'
+    | '/account'
     | '/workspaces/$slug/$'
     | '/workspaces/$slug/log'
     | '/workspaces/$slug/members'
@@ -261,22 +283,24 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/projects'
   id:
     | '__root__'
+    | '/_account'
     | '/_auth'
     | '/_open'
-    | '/_plain'
     | '/_shell'
+    | '/_account/admin'
     | '/_auth/login'
     | '/_auth/register'
-    | '/_plain/account'
-    | '/_plain/admin'
     | '/_shell/$'
     | '/_shell/'
+    | '/_account/account/security'
+    | '/_account/account/shortcuts'
+    | '/_account/admin/audit'
+    | '/_account/admin/users'
     | '/_auth/reset/$token'
     | '/_open/invite/$token'
-    | '/_plain/admin/audit'
-    | '/_plain/admin/users'
     | '/_shell/w/$'
     | '/_shell/workspaces/$slug'
+    | '/_account/account/'
     | '/_shell/workspaces/$slug/$'
     | '/_shell/workspaces/$slug/log'
     | '/_shell/workspaces/$slug/members'
@@ -287,14 +311,21 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AccountRoute: typeof AccountRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   OpenRoute: typeof OpenRouteWithChildren
-  PlainRoute: typeof PlainRouteWithChildren
   ShellRoute: typeof ShellRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_account': {
+      id: '/_account'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -309,19 +340,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_plain': {
-      id: '/_plain'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof PlainRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_shell': {
       id: '/_shell'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof ShellRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_account/admin': {
+      id: '/_account/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AccountAdminRouteImport
+      parentRoute: typeof AccountRoute
     }
     '/_auth/login': {
       id: '/_auth/login'
@@ -337,20 +368,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRegisterRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_plain/account': {
-      id: '/_plain/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof PlainAccountRouteImport
-      parentRoute: typeof PlainRoute
-    }
-    '/_plain/admin': {
-      id: '/_plain/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof PlainAdminRouteImport
-      parentRoute: typeof PlainRoute
-    }
     '/_shell/': {
       id: '/_shell/'
       path: '/'
@@ -365,6 +382,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSplatRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_account/account/': {
+      id: '/_account/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountAccountIndexRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/_account/account/security': {
+      id: '/_account/account/security'
+      path: '/account/security'
+      fullPath: '/account/security'
+      preLoaderRoute: typeof AccountAccountSecurityRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/_account/account/shortcuts': {
+      id: '/_account/account/shortcuts'
+      path: '/account/shortcuts'
+      fullPath: '/account/shortcuts'
+      preLoaderRoute: typeof AccountAccountShortcutsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/_account/admin/audit': {
+      id: '/_account/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AccountAdminAuditRouteImport
+      parentRoute: typeof AccountAdminRoute
+    }
+    '/_account/admin/users': {
+      id: '/_account/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AccountAdminUsersRouteImport
+      parentRoute: typeof AccountAdminRoute
+    }
     '/_auth/reset/$token': {
       id: '/_auth/reset/$token'
       path: '/reset/$token'
@@ -378,20 +430,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/invite/$token'
       preLoaderRoute: typeof OpenInviteTokenRouteImport
       parentRoute: typeof OpenRoute
-    }
-    '/_plain/admin/audit': {
-      id: '/_plain/admin/audit'
-      path: '/audit'
-      fullPath: '/admin/audit'
-      preLoaderRoute: typeof PlainAdminAuditRouteImport
-      parentRoute: typeof PlainAdminRoute
-    }
-    '/_plain/admin/users': {
-      id: '/_plain/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof PlainAdminUsersRouteImport
-      parentRoute: typeof PlainAdminRoute
     }
     '/_shell/w/$': {
       id: '/_shell/w/$'
@@ -459,6 +497,36 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AccountAdminRouteChildren {
+  AccountAdminAuditRoute: typeof AccountAdminAuditRoute
+  AccountAdminUsersRoute: typeof AccountAdminUsersRoute
+}
+
+const AccountAdminRouteChildren: AccountAdminRouteChildren = {
+  AccountAdminAuditRoute: AccountAdminAuditRoute,
+  AccountAdminUsersRoute: AccountAdminUsersRoute,
+}
+
+const AccountAdminRouteWithChildren = AccountAdminRoute._addFileChildren(
+  AccountAdminRouteChildren,
+)
+
+interface AccountRouteChildren {
+  AccountAdminRoute: typeof AccountAdminRouteWithChildren
+  AccountAccountSecurityRoute: typeof AccountAccountSecurityRoute
+  AccountAccountShortcutsRoute: typeof AccountAccountShortcutsRoute
+  AccountAccountIndexRoute: typeof AccountAccountIndexRoute
+}
+
+const AccountRouteChildren: AccountRouteChildren = {
+  AccountAdminRoute: AccountAdminRouteWithChildren,
+  AccountAccountSecurityRoute: AccountAccountSecurityRoute,
+  AccountAccountShortcutsRoute: AccountAccountShortcutsRoute,
+  AccountAccountIndexRoute: AccountAccountIndexRoute,
+}
+
+const AccountRouteWithChildren = AccountRoute._addFileChildren(AccountRouteChildren)
+
 interface AuthRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
@@ -482,32 +550,6 @@ const OpenRouteChildren: OpenRouteChildren = {
 }
 
 const OpenRouteWithChildren = OpenRoute._addFileChildren(OpenRouteChildren)
-
-interface PlainAdminRouteChildren {
-  PlainAdminAuditRoute: typeof PlainAdminAuditRoute
-  PlainAdminUsersRoute: typeof PlainAdminUsersRoute
-}
-
-const PlainAdminRouteChildren: PlainAdminRouteChildren = {
-  PlainAdminAuditRoute: PlainAdminAuditRoute,
-  PlainAdminUsersRoute: PlainAdminUsersRoute,
-}
-
-const PlainAdminRouteWithChildren = PlainAdminRoute._addFileChildren(
-  PlainAdminRouteChildren,
-)
-
-interface PlainRouteChildren {
-  PlainAccountRoute: typeof PlainAccountRoute
-  PlainAdminRoute: typeof PlainAdminRouteWithChildren
-}
-
-const PlainRouteChildren: PlainRouteChildren = {
-  PlainAccountRoute: PlainAccountRoute,
-  PlainAdminRoute: PlainAdminRouteWithChildren,
-}
-
-const PlainRouteWithChildren = PlainRoute._addFileChildren(PlainRouteChildren)
 
 interface ShellWorkspacesSlugRouteChildren {
   ShellWorkspacesSlugSplatRoute: typeof ShellWorkspacesSlugSplatRoute
@@ -549,9 +591,9 @@ const ShellRouteChildren: ShellRouteChildren = {
 const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  AccountRoute: AccountRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   OpenRoute: OpenRouteWithChildren,
-  PlainRoute: PlainRouteWithChildren,
   ShellRoute: ShellRouteWithChildren,
 }
 export const routeTree = rootRouteImport

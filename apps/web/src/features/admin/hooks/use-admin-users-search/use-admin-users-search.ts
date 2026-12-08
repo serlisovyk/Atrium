@@ -4,7 +4,7 @@ import { ROUTES } from '@shared/config'
 export function useAdminUsersSearch() {
   const navigate = useNavigate()
 
-  const { searchTerm, page = 1 } = useSearch({ from: '/_plain/admin/users' })
+  const { searchTerm, page = 1 } = useSearch({ from: '/_account/admin/users' })
 
   const search = (nextSearchTerm: string | undefined) => {
     void navigate({

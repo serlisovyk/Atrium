@@ -17,7 +17,12 @@ export interface SidebarLinkProps extends SidebarSoonItemProps {
     | '/workspaces/$slug/members'
     | '/workspaces/$slug/settings'
     | '/workspaces/$slug/log'
-  slug: string
+    | '/account'
+    | '/account/security'
+    | '/account/shortcuts'
+    | '/admin/users'
+    | '/admin/audit'
+  slug?: string
   shortcutId?: ShortcutId
   isExact?: boolean
 }

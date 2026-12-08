@@ -280,7 +280,7 @@ describe('router', () => {
   })
 
   describe('the account page', () => {
-    test('shows the account inside the header, without the sidebar', async () => {
+    test('shows the general page inside the header, next to the account sidebar', async () => {
       stubFetchHandler((request) =>
         new URL(request.url).pathname === '/api/v1/account'
           ? Response.json({ user: AUTH_RESPONSE.user })
@@ -290,20 +290,26 @@ describe('router', () => {
       await renderRoute('/account')
 
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-      expect(screen.getByRole('heading', { level: 1, name: 'Акаунт' })).toBeVisible()
-      expect(screen.getByRole('banner')).toBeVisible()
       expect(
-        screen.queryByRole('navigation', { hidden: true }),
-      ).not.toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'На головну' })).toHaveAttribute(
-        'href',
-        '/',
-      )
+        screen.getByRole('heading', { level: 1, name: 'Загальне' }),
+      ).toBeVisible()
+      expect(screen.getByRole('banner')).toBeVisible()
+      expect(screen.getByRole('navigation', { hidden: true })).toBeInTheDocument()
       expect(await screen.findByLabelText("Ім'я")).toHaveValue('Ada')
       expect(
         screen.getByRole('heading', { level: 2, name: 'Мова й тема' }),
       ).toBeVisible()
+      expect(screen.queryByRole('heading', { level: 2, name: 'Пароль' })).toBeNull()
+    })
+
+    test('shows the password and the sessions on the security page', async () => {
+      await renderRoute('/account/security')
+
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Безпека' }),
+      ).toBeVisible()
       expect(screen.getByRole('heading', { level: 2, name: 'Пароль' })).toBeVisible()
+      expect(screen.getByRole('heading', { level: 2, name: 'Сеанси' })).toBeVisible()
     })
 
     test('logs out on every device after a confirmation and shows the login', async () => {
@@ -319,14 +325,14 @@ describe('router', () => {
           : Response.json({}, { status: 401 })
       })
 
-      const { router } = await renderRoute('/account')
-
-      expect(screen.getByRole('heading', { level: 2, name: 'Сеанси' })).toBeVisible()
+      const { router } = await renderRoute('/account/security')
 
       fireEvent.click(
         screen.getByRole('button', { name: 'Вийти на всіх пристроях' }),
       )
-      fireEvent.click(screen.getByRole('button', { name: 'Вийти' }))
+      fireEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Вийти' }),
+      )
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Вхід' }),
@@ -357,7 +363,7 @@ describe('router', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Акаунт', hidden: true }))
 
       expect(
-        await screen.findByRole('heading', { level: 1, name: 'Акаунт' }),
+        await screen.findByRole('heading', { level: 1, name: 'Загальне' }),
       ).toBeVisible()
       expect(router.state.location.pathname).toBe('/account')
     })

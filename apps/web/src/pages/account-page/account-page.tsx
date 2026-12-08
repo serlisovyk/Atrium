@@ -1,9 +1,6 @@
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { PasswordSection, ProfileSection } from '@features/account'
-import { SessionsSection } from '@features/auth'
+import { ProfileSection } from '@features/account'
 import { PreferencesSection } from '@features/preferences'
-import { ROUTES } from '@shared/config'
 import styles from './account-page.module.css'
 
 export function AccountPage() {
@@ -11,14 +8,9 @@ export function AccountPage() {
 
   return (
     <div className={styles.page} data-content-width="narrow">
-      <div className={styles.head}>
-        <h1 className={styles.title}>{t('account.title')}</h1>
-        <Link to={ROUTES.HOME}>{t('account.home')}</Link>
-      </div>
+      <h1 className={styles.title}>{t('shell.nav.general')}</h1>
       <ProfileSection />
       <PreferencesSection />
-      <PasswordSection />
-      <SessionsSection />
     </div>
   )
 }

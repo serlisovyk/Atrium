@@ -30,11 +30,11 @@ describe('getShortcutVisibility', () => {
     },
   )
 
-  test('mutes the workspace keys and hides the manager keys outside a workspace', () => {
+  test('mutes the workspace keys, hides the manager keys and keeps the interface keys outside a workspace', () => {
     expect(visibility('goOverview')).toBe('muted')
     expect(visibility('goProjects')).toBe('muted')
     expect(visibility('goMembers')).toBe('muted')
-    expect(visibility('toggleSidebar')).toBe('muted')
+    expect(visibility('toggleSidebar')).toBe('available')
     expect(visibility('goSettings')).toBe('hidden')
     expect(visibility('goLog')).toBe('hidden')
     expect(visibility('openShortcuts')).toBe('available')

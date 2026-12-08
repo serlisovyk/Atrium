@@ -177,13 +177,12 @@ describe('AdminAuditPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(PATH))
   })
 
-  test('links to the users page', async () => {
+  test('has no links of its own, the account sidebar holds them', async () => {
     await renderAuditPage()
 
-    expect(await screen.findByRole('link', { name: 'Користувачі' })).toHaveAttribute(
-      'href',
-      '/admin/users',
-    )
+    await screen.findByRole('heading', { level: 1 })
+
+    expect(within(screen.getByRole('main')).queryByRole('link')).toBeNull()
   })
 
   test('keeps the menu entry from another account', async () => {

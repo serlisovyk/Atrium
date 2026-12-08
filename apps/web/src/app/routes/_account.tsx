@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { PlainLayout } from '@app/layout'
+import { AccountLayout } from '@app/layout'
 import { requireSession } from '@features/auth'
 
-export const Route = createFileRoute('/_plain')({
+export const Route = createFileRoute('/_account')({
   beforeLoad: ({ context, location }) => {
     return requireSession(context.queryClient, location.href)
   },
-  component: PlainLayout,
+  component: AccountLayout,
 })

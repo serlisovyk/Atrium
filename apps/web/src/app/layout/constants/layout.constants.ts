@@ -1,3 +1,6 @@
+import { Keyboard, ScrollText, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { ROUTES } from '@shared/config'
+
 export const LINK_SELECTOR = 'a'
 
 export const OPEN_STATE = 'open'
@@ -5,3 +8,14 @@ export const OPEN_STATE = 'open'
 export const DESKTOP_QUERY = '(width >= 48rem)'
 
 export const SIDEBAR_STORAGE_KEY = 'atrium.sidebar'
+
+export const ACCOUNT_LINKS = [
+  { to: ROUTES.ACCOUNT, labelKey: 'shell.nav.general', icon: UserRound },
+  { to: ROUTES.ACCOUNT_SECURITY, labelKey: 'shell.nav.security', icon: ShieldCheck },
+  { to: ROUTES.ACCOUNT_SHORTCUTS, labelKey: 'shell.nav.shortcuts', icon: Keyboard },
+] as const
+
+export const ADMIN_LINKS = [
+  { to: ROUTES.ADMIN_USERS, labelKey: 'shell.nav.adminUsers', icon: Users },
+  { to: ROUTES.ADMIN_AUDIT, labelKey: 'shell.nav.adminAudit', icon: ScrollText },
+] as const

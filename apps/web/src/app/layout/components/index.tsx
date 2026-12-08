@@ -1,3 +1,3 @@
+export { AccountLayout } from './account-layout'
 export { AuthLayout } from './auth-layout'
-export { BaseLayout } from './base-layout'
-export { PlainLayout } from './plain-layout'
+export { ShellLayout } from './shell-layout'
