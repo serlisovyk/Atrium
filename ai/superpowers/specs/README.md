@@ -106,3 +106,4 @@ of the feature you change.
 - [Projects in the web app](2026-12-08-projects-web.md): MY-494, the sidebar section, the list, the create dialog, the project page, `G P`.
 - [Overlay motion](2026-12-08-overlay-motion.md): MY-482, animated open and close of dialogs, menus, tooltips and the toast.
 - [Skeletons](2026-12-08-skeletons.md): MY-485, grey placeholders of the row shape while a list loads.
+- [Account section](2026-12-08-account-section.md): MY-490, `/account` with its own sidebar: general, security, shortcuts, the admin pages for a server admin.
