@@ -119,6 +119,17 @@ export {
   type ProjectsResponse,
   type UpdateProjectRequest,
 } from './projects'
+export {
+  joinProjectRoomRequestSchema,
+  joinWorkspaceRoomRequestSchema,
+  roomJoinResponseSchema,
+  SOCKET_ERROR_CODE,
+  SOCKET_EVENT,
+  SOCKET_PATH,
+  type JoinProjectRoomRequest,
+  type JoinWorkspaceRoomRequest,
+  type RoomJoinResponse,
+} from './realtime'
 export { initialRanks, rankBetween } from './ranks'
 export {
   CLOSED_STATUS_CATEGORIES,
