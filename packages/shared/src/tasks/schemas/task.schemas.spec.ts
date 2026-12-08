@@ -1,0 +1,289 @@
+import { describe, expect, test } from 'vitest'
+import {
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_ESTIMATE_MAX_MINUTES,
+  TASK_NUMBER_MAX,
+  TASK_TITLE_MAX_LENGTH,
+} from '../constants'
+import {
+  createTaskRequestSchema,
+  subtaskProgressSchema,
+  taskParamsSchema,
+  taskPrioritySchema,
+  taskResponseSchema,
+  taskSchema,
+  tasksResponseSchema,
+  updateTaskRequestSchema,
+} from './task.schemas'
+
+const TASK_ID = 'a1d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d12'
+
+const OTHER_ID = '0195d6c0-0000-7000-8000-000000000001'
+
+const TASK = {
+  id: TASK_ID,
+  number: 12,
+  key: 'WEB-12',
+  title: 'Fix the login',
+  description: '',
+  statusId: OTHER_ID,
+  assigneeId: null,
+  creatorId: OTHER_ID,
+  dueDate: '2026-12-31',
+  estimateMinutes: 90,
+  priority: 'high',
+  parentId: null,
+  subtaskProgress: { done: 1, total: 3 },
+  closedAt: null,
+  createdAt: '2026-12-08T10:00:00.000Z',
+  updatedAt: '2026-12-08T10:00:00.000Z',
+}
+
+describe('taskPrioritySchema', () => {
+  test.each(['none', 'low', 'medium', 'high', 'urgent'])(
+    'accepts %s',
+    (priority) => {
+      expect(taskPrioritySchema.parse(priority)).toBe(priority)
+    },
+  )
+
+  test.each(['normal', 'High', '', 'critical'])('rejects %s', (priority) => {
+    expect(taskPrioritySchema.safeParse(priority).success).toBe(false)
+  })
+})
+
+describe('subtaskProgressSchema', () => {
+  test('accepts the counts of a task with and without subtasks', () => {
+    expect(subtaskProgressSchema.parse({ done: 0, total: 0 })).toEqual({
+      done: 0,
+      total: 0,
+    })
+    expect(subtaskProgressSchema.parse({ done: 2, total: 5 })).toEqual({
+      done: 2,
+      total: 5,
+    })
+  })
+
+  test.each([
+    ['a negative count', { done: -1, total: 2 }],
+    ['a fraction', { done: 0.5, total: 2 }],
+    ['a missing total', { done: 1 }],
+  ])('rejects %s', (_label, progress) => {
+    expect(subtaskProgressSchema.safeParse(progress).success).toBe(false)
+  })
+})
+
+describe('taskSchema', () => {
+  test('accepts a task', () => {
+    expect(taskSchema.parse(TASK)).toEqual(TASK)
+  })
+
+  test('accepts a task with an assignee, a parent and a closing time', () => {
+    const task = {
+      ...TASK,
+      assigneeId: OTHER_ID,
+      parentId: OTHER_ID,
+      closedAt: '2026-12-09T10:00:00.000Z',
+    }
+
+    expect(taskSchema.parse(task)).toEqual(task)
+  })
+
+  test.each([
+    ['an id that is not a uuid', { id: 'one' }],
+    ['a zero number', { number: 0 }],
+    ['an unknown priority', { priority: 'normal' }],
+    ['a due date with a time', { dueDate: '2026-12-31T10:00:00.000Z' }],
+    ['a missing progress', { subtaskProgress: undefined }],
+    ['a creation time that is not a date', { createdAt: 'yesterday' }],
+  ])('rejects %s', (_label, change) => {
+    expect(taskSchema.safeParse({ ...TASK, ...change }).success).toBe(false)
+  })
+})
+
+describe('taskParamsSchema', () => {
+  test('reads the number of the path as an integer', () => {
+    expect(
+      taskParamsSchema.parse({ slug: 'my-team', key: 'WEB', number: '12' }),
+    ).toEqual({ slug: 'my-team', key: 'WEB', number: 12 })
+  })
+
+  test('accepts the largest number', () => {
+    const params = { slug: 'my-team', key: 'WEB', number: `${TASK_NUMBER_MAX}` }
+
+    expect(taskParamsSchema.parse(params).number).toBe(TASK_NUMBER_MAX)
+  })
+
+  test.each([
+    ['zero', '0'],
+    ['a negative number', '-1'],
+    ['a fraction', '1.5'],
+    ['a word', 'one'],
+    ['an empty string', ''],
+    ['a number over the largest', `${TASK_NUMBER_MAX + 1}`],
+  ])('rejects %s as the number', (_label, number) => {
+    const params = { slug: 'my-team', key: 'WEB', number }
+
+    expect(taskParamsSchema.safeParse(params).success).toBe(false)
+  })
+
+  test('rejects a lowercase key', () => {
+    const params = { slug: 'my-team', key: 'web', number: '1' }
+
+    expect(taskParamsSchema.safeParse(params).success).toBe(false)
+  })
+})
+
+describe('createTaskRequestSchema', () => {
+  test('defaults every optional field', () => {
+    expect(createTaskRequestSchema.parse({ title: 'Fix it' })).toEqual({
+      title: 'Fix it',
+      description: '',
+      assigneeId: null,
+      dueDate: null,
+      estimateMinutes: null,
+      priority: 'none',
+      parentId: null,
+    })
+  })
+
+  test('accepts every field', () => {
+    const body = {
+      title: 'Fix it',
+      description: '# Steps',
+      assigneeId: OTHER_ID,
+      dueDate: '2026-12-31',
+      estimateMinutes: 150,
+      priority: 'urgent',
+      parentId: TASK_ID,
+    }
+
+    expect(createTaskRequestSchema.parse(body)).toEqual(body)
+  })
+
+  test('trims the title and the description', () => {
+    const parsed = createTaskRequestSchema.parse({
+      title: '  Fix it  ',
+      description: '  text  ',
+    })
+
+    expect(parsed).toMatchObject({ title: 'Fix it', description: 'text' })
+  })
+
+  test('accepts the longest title, description and estimate', () => {
+    const result = createTaskRequestSchema.safeParse({
+      title: 't'.repeat(TASK_TITLE_MAX_LENGTH),
+      description: 'd'.repeat(TASK_DESCRIPTION_MAX_LENGTH),
+      estimateMinutes: TASK_ESTIMATE_MAX_MINUTES,
+    })
+
+    expect(result.success).toBe(true)
+  })
+
+  test.each([
+    ['a missing title', { title: undefined }],
+    ['a blank title', { title: '   ' }],
+    ['a title over the limit', { title: 't'.repeat(TASK_TITLE_MAX_LENGTH + 1) }],
+    [
+      'a description over the limit',
+      { description: 'd'.repeat(TASK_DESCRIPTION_MAX_LENGTH + 1) },
+    ],
+    ['an assignee that is not a uuid', { assigneeId: 'one' }],
+    ['a parent that is not a uuid', { parentId: 'one' }],
+    ['a due date that is not a date', { dueDate: '31.12.2026' }],
+    ['an impossible due date', { dueDate: '2026-02-30' }],
+    ['an estimate of zero', { estimateMinutes: 0 }],
+    ['an estimate that is not a multiple of 15', { estimateMinutes: 20 }],
+    [
+      'an estimate over 40 hours',
+      { estimateMinutes: TASK_ESTIMATE_MAX_MINUTES + 15 },
+    ],
+    ['a fractional estimate', { estimateMinutes: 22.5 }],
+    ['an unknown priority', { priority: 'normal' }],
+  ])('rejects %s', (_label, change) => {
+    expect(
+      createTaskRequestSchema.safeParse({ title: 'Fix it', ...change }).success,
+    ).toBe(false)
+  })
+
+  test('drops the fields a client may not send', () => {
+    const parsed = createTaskRequestSchema.parse({
+      title: 'Fix it',
+      id: TASK_ID,
+      number: 5,
+      rank: 'V',
+      creatorId: OTHER_ID,
+      statusId: OTHER_ID,
+      closedAt: '2026-12-09T10:00:00.000Z',
+    })
+
+    expect(Object.keys(parsed).toSorted()).toEqual([
+      'assigneeId',
+      'description',
+      'dueDate',
+      'estimateMinutes',
+      'parentId',
+      'priority',
+      'title',
+    ])
+  })
+})
+
+describe('updateTaskRequestSchema', () => {
+  test.each([
+    { title: 'New title' },
+    { description: '' },
+    { statusId: OTHER_ID },
+    { assigneeId: OTHER_ID },
+    { assigneeId: null },
+    { dueDate: '2026-12-31' },
+    { dueDate: null },
+    { estimateMinutes: 15 },
+    { estimateMinutes: null },
+    { priority: 'low' },
+    { parentId: TASK_ID },
+    { parentId: null },
+    { title: 'New title', statusId: OTHER_ID, priority: 'none' },
+  ])('accepts %j', (body) => {
+    expect(updateTaskRequestSchema.parse(body)).toEqual(body)
+  })
+
+  test.each([
+    ['an empty body', {}],
+    ['a blank title', { title: ' ' }],
+    ['a status that is not a uuid', { statusId: 'one' }],
+    ['a null status', { statusId: null }],
+    ['a null title', { title: null }],
+    ['an estimate that is not a multiple of 15', { estimateMinutes: 10 }],
+    [
+      'an estimate over 40 hours',
+      { estimateMinutes: TASK_ESTIMATE_MAX_MINUTES + 15 },
+    ],
+    ['an unknown priority', { priority: 'normal' }],
+    ['a due date with a time', { dueDate: '2026-12-31T10:00:00.000Z' }],
+  ])('rejects %s', (_label, body) => {
+    expect(updateTaskRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  test('drops the fields a client may not send', () => {
+    const parsed = updateTaskRequestSchema.parse({
+      title: 'New title',
+      number: 5,
+      creatorId: OTHER_ID,
+      closedAt: null,
+    })
+
+    expect(parsed).toEqual({ title: 'New title' })
+  })
+})
+
+describe('the response schemas', () => {
+  test('wrap one task and a list of tasks', () => {
+    expect(taskResponseSchema.parse({ task: TASK })).toEqual({ task: TASK })
+    expect(tasksResponseSchema.parse({ tasks: [TASK] })).toEqual({ tasks: [TASK] })
+  })
+
+  test('accept an empty list', () => {
+    expect(tasksResponseSchema.parse({ tasks: [] })).toEqual({ tasks: [] })
+  })
+})

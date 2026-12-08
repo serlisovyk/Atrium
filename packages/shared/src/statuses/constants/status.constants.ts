@@ -12,6 +12,11 @@ export const OPEN_STATUS_CATEGORIES = [
   STATUS_CATEGORY.STARTED,
 ] as const
 
+export const CLOSED_STATUS_CATEGORIES = [
+  STATUS_CATEGORY.DONE,
+  STATUS_CATEGORY.CANCELED,
+] as const
+
 export const STATUS_COLOR = {
   GRAY: 'gray',
   BLUE: 'blue',

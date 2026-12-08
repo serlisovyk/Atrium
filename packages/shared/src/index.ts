@@ -121,6 +121,7 @@ export {
 } from './projects'
 export { initialRanks, rankBetween } from './ranks'
 export {
+  CLOSED_STATUS_CATEGORIES,
   createStatusRequestSchema,
   deleteStatusQuerySchema,
   OPEN_STATUS_CATEGORIES,
@@ -140,6 +141,21 @@ export {
   type UpdateStatusRequest,
 } from './statuses'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
+export {
+  createTaskRequestSchema,
+  TASK_PRIORITY,
+  taskParamsSchema,
+  taskResponseSchema,
+  taskSchema,
+  tasksResponseSchema,
+  updateTaskRequestSchema,
+  type CreateTaskRequest,
+  type Task,
+  type TaskPriority,
+  type TaskResponse,
+  type TasksResponse,
+  type UpdateTaskRequest,
+} from './tasks'
 export {
   DEFAULT_LANGUAGE,
   DEFAULT_THEME,

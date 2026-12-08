@@ -1,0 +1,84 @@
+import { z } from 'zod'
+import { projectParamsSchema } from '@/projects/schemas'
+import {
+  DEFAULT_TASK_PRIORITY,
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_ESTIMATE_MAX_MINUTES,
+  TASK_ESTIMATE_STEP_MINUTES,
+  TASK_NUMBER_MAX,
+  TASK_PRIORITY,
+  TASK_TITLE_MAX_LENGTH,
+  TASK_TITLE_MIN_LENGTH,
+} from '../constants'
+
+export const taskPrioritySchema = z.enum(TASK_PRIORITY)
+
+const taskTitleSchema = z
+  .string()
+  .trim()
+  .min(TASK_TITLE_MIN_LENGTH)
+  .max(TASK_TITLE_MAX_LENGTH)
+
+const taskDescriptionSchema = z.string().trim().max(TASK_DESCRIPTION_MAX_LENGTH)
+
+const taskEstimateSchema = z
+  .number()
+  .int()
+  .min(TASK_ESTIMATE_STEP_MINUTES)
+  .max(TASK_ESTIMATE_MAX_MINUTES)
+  .multipleOf(TASK_ESTIMATE_STEP_MINUTES)
+
+export const subtaskProgressSchema = z.object({
+  done: z.number().int().min(0),
+  total: z.number().int().min(0),
+})
+
+export const taskSchema = z.object({
+  id: z.uuid(),
+  number: z.number().int().min(1),
+  key: z.string(),
+  title: z.string(),
+  description: z.string(),
+  statusId: z.uuid(),
+  assigneeId: z.uuid().nullable(),
+  creatorId: z.uuid(),
+  dueDate: z.iso.date().nullable(),
+  estimateMinutes: z.number().int().nullable(),
+  priority: taskPrioritySchema,
+  parentId: z.uuid().nullable(),
+  subtaskProgress: subtaskProgressSchema,
+  closedAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+})
+
+export const taskParamsSchema = projectParamsSchema.extend({
+  number: z.coerce.number().int().min(1).max(TASK_NUMBER_MAX),
+})
+
+export const createTaskRequestSchema = z.object({
+  title: taskTitleSchema,
+  description: taskDescriptionSchema.default(''),
+  assigneeId: z.uuid().nullable().default(null),
+  dueDate: z.iso.date().nullable().default(null),
+  estimateMinutes: taskEstimateSchema.nullable().default(null),
+  priority: taskPrioritySchema.default(DEFAULT_TASK_PRIORITY),
+  parentId: z.uuid().nullable().default(null),
+})
+
+export const updateTaskRequestSchema = z
+  .object({
+    title: taskTitleSchema.optional(),
+    description: taskDescriptionSchema.optional(),
+    statusId: z.uuid().optional(),
+    assigneeId: z.uuid().nullable().optional(),
+    dueDate: z.iso.date().nullable().optional(),
+    estimateMinutes: taskEstimateSchema.nullable().optional(),
+    priority: taskPrioritySchema.optional(),
+    parentId: z.uuid().nullable().optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0)
+
+export const taskResponseSchema = z.object({ task: taskSchema })
+
+export const tasksResponseSchema = z.object({ tasks: z.array(taskSchema) })
