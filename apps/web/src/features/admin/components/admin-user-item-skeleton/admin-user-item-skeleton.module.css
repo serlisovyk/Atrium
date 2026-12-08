@@ -1,0 +1,28 @@
+.item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  width: 35%;
+}
+
+.email,
+.registered {
+  font-size: var(--font-size-sm);
+}
+
+.email {
+  width: 55%;
+}
+
+.registered {
+  width: 40%;
+}

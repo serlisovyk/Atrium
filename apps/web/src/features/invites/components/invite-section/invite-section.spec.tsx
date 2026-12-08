@@ -4,6 +4,7 @@ import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
+import { holdRequests } from '@shared/testing/hold-requests'
 import {
   INVITES,
   SINGLE_USE_INVITE,
@@ -112,26 +113,20 @@ describe('InviteSection', () => {
     expect(section.queryByRole('listitem')).toBeNull()
   })
 
-  test('shows a spinner while the invites load', async () => {
+  test('shows five placeholder rows while the invites load', async () => {
     const api = stubMembersApi(WORKSPACE, MEMBERS, INVITES)
-    const answer = api.fetchMock.getMockImplementation()
-    let openGate: () => void = () => undefined
-    const gate = new Promise<void>((resolve) => {
-      openGate = resolve
-    })
+    const release = holdRequests(api.fetchMock, INVITES_PATH)
 
-    api.fetchMock.mockImplementation(async (request) => {
-      if (new URL(request.url).pathname === INVITES_PATH) await gate
-
-      return answer?.(request) ?? new Response(null, { status: 500 })
-    })
     await renderRoute('/workspaces/ada-lab/members')
 
     const section = await findSection()
+    const list = section.getByRole('status', { name: 'Завантаження' })
 
-    expect(section.getByRole('status', { name: 'Завантаження' })).toBeVisible()
+    expect(list).toBeVisible()
+    expect(list.children).toHaveLength(5)
+    expect(section.queryByRole('listitem')).toBeNull()
 
-    openGate()
+    release()
 
     await section.findAllByRole('listitem')
     expect(section.queryByRole('status', { name: 'Завантаження' })).toBeNull()

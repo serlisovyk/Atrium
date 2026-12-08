@@ -1,0 +1,33 @@
+.item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.badge {
+  flex: none;
+  width: 5rem;
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+}
+
+.expires {
+  width: 55%;
+}
+
+.uses,
+.author {
+  font-size: var(--font-size-sm);
+}
+
+.uses {
+  width: 40%;
+}
+
+.author {
+  width: 50%;
+}

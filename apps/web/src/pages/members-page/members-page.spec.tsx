@@ -3,11 +3,14 @@ import { describe, expect, test } from 'vitest'
 import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { errorResponse } from '@shared/testing/error-response'
+import { holdRequests } from '@shared/testing/hold-requests'
 import { REGULAR_MEMBER } from '@features/members/testing'
 import { stubMembersApi } from '@features/invites/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'
+
+const INVITES_PATH = '/api/v1/workspaces/ada-lab/invites'
 
 const ROLE_MENU = /Змінити роль/
 
@@ -63,6 +66,26 @@ describe('MembersPage', () => {
     expect(
       getRow('Margaret').getByText('Гість', { ignore: MENU_ITEMS }),
     ).toBeVisible()
+  })
+
+  test('shows five placeholder rows in place of the members and the invites while they load', async () => {
+    const { fetchMock } = stubMembersApi(WORKSPACE)
+    const release = holdRequests(fetchMock, MEMBERS_PATH, INVITES_PATH)
+
+    await renderRoute('/workspaces/ada-lab/members')
+
+    const lists = screen.getAllByRole('status', { name: 'Завантаження' })
+
+    expect(lists).toHaveLength(2)
+
+    for (const list of lists) expect(list.children).toHaveLength(5)
+
+    expect(screen.queryByRole('listitem')).toBeNull()
+
+    release()
+
+    expect(await screen.findByRole('img', { name: 'Grace' })).toBeVisible()
+    expect(screen.queryByRole('status', { name: 'Завантаження' })).toBeNull()
   })
 
   test('gives the owner a role menu and a remove button on every other row', async () => {

@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { holdRequests } from '@shared/testing/hold-requests'
 import { buildAuditEvent, stubAuditApi } from '@features/audit/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
@@ -64,6 +65,23 @@ describe('WorkspaceLogPage', () => {
       expect(rows[2]).toHaveTextContent('Створено простір «Ada Lab» (ada-lab)')
     },
   )
+
+  test('shows five placeholder rows while the events load', async () => {
+    const { fetchMock } = stubAuditApi()
+    const release = holdRequests(fetchMock, AUDIT_PATH)
+
+    await renderRoute(PATH)
+
+    const list = await screen.findByRole('status', { name: 'Завантаження' })
+
+    expect(list.children).toHaveLength(5)
+    expect(within(screen.getByRole('main')).queryByRole('listitem')).toBeNull()
+
+    release()
+
+    expect(await screen.findByText(ROLE_CHANGE)).toBeVisible()
+    expect(screen.queryByRole('status', { name: 'Завантаження' })).toBeNull()
+  })
 
   test('names the actor of an event and dates it', async () => {
     await renderLogPage()

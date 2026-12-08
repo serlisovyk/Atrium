@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
+import { holdRequests } from '@shared/testing/hold-requests'
 import { buildAuditEvent, stubAuditApi } from '@features/audit/testing'
 
 const PATH = '/admin/audit'
@@ -56,6 +57,23 @@ describe('AdminAuditPage', () => {
     expect(rows[0]).toHaveTextContent(BAN_TEXT)
     expect(rows[1]).toHaveTextContent('Змінено пароль')
     expect(rows[1]).toHaveTextContent('grace@example.com')
+  })
+
+  test('shows five placeholder rows while the events load', async () => {
+    const { fetchMock } = stubAuditApi()
+    const release = holdRequests(fetchMock, AUDIT_PATH)
+
+    await renderRoute(PATH, { isServerAdmin: true })
+
+    const list = await screen.findByRole('status', { name: 'Завантаження' })
+
+    expect(list.children).toHaveLength(5)
+    expect(within(screen.getByRole('main')).queryByRole('listitem')).toBeNull()
+
+    release()
+
+    expect(await screen.findByText(BAN_TEXT)).toBeVisible()
+    expect(screen.queryByRole('status', { name: 'Завантаження' })).toBeNull()
   })
 
   test('answers like an unknown page to another account and asks for no events', async () => {

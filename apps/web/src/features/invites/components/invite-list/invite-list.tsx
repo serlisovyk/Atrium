@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { LoadError, Spinner } from '@atrium/ui'
+import { LoadError, SkeletonList } from '@atrium/ui'
+import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { useWorkspace } from '@features/workspaces'
 import { useInvitesQuery, useRevokeInviteMutation } from '../../queries'
 import { InviteItem } from '../invite-item'
+import { InviteItemSkeleton } from '../invite-item-skeleton'
 import styles from './invite-list.module.css'
 
 export function InviteList() {
@@ -17,7 +19,11 @@ export function InviteList() {
   return (
     <>
       {isRevokeFailed && <p role="alert">{t('invites.actionError')}</p>}
-      {isPending && <Spinner label={t('invites.loading')} />}
+      {isPending && (
+        <SkeletonList label={t('invites.loading')} count={SKELETON_LIST_ROWS}>
+          <InviteItemSkeleton />
+        </SkeletonList>
+      )}
       {invites?.length === 0 && <p>{t('invites.empty')}</p>}
       {invites && invites.length > 0 && (
         <ul className={styles.list}>

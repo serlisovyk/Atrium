@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
+import { holdRequests } from '@shared/testing/hold-requests'
 import { fillField } from '@shared/testing/fill-field'
 import { formatDate } from '@shared/utils/format-date'
 import {
@@ -69,6 +70,24 @@ describe('AdminUsersScreen', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(ADMIN_USERS.length)
     expect(screen.getByText('grace@example.com')).toBeVisible()
     expect(screen.getByText('linus@example.com')).toBeVisible()
+  })
+
+  test('shows five placeholder rows while the accounts load', async () => {
+    const { fetchMock } = stubAdminApi()
+    const release = holdRequests(fetchMock, '/api/v1/admin/users')
+
+    await renderRoute(PATH, { isServerAdmin: true })
+
+    const list = await screen.findByRole('status', { name: 'Завантаження' })
+
+    expect(list.children).toHaveLength(5)
+    expect(screen.queryByRole('listitem')).toBeNull()
+    expect(screen.getByRole('searchbox', { name: SEARCH_LABEL })).toBeVisible()
+
+    release()
+
+    expect(await screen.findByText('linus@example.com')).toBeVisible()
+    expect(screen.queryByRole('status', { name: 'Завантаження' })).toBeNull()
   })
 
   test('shows the reason of a banned account in the list', async () => {

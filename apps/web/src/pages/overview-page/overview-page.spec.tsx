@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import type { AuditEvent, Invite, Member, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
+import { holdRequests } from '@shared/testing/hold-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import {
   answerWorkspaceAudit,
@@ -106,17 +107,31 @@ describe('OverviewPage', () => {
     },
   )
 
-  test('shows a spinner while the members load', async () => {
-    stubOverviewApi()
+  test.each([
+    ['Учасники', 3],
+    ['Останні події', 3],
+    ['Запрошення', 1],
+  ])(
+    'shows the %s block with %i placeholder rows while it loads',
+    async (name, rows) => {
+      const { fetchMock } = stubOverviewApi()
+      const release = holdRequests(fetchMock, MEMBERS_PATH, AUDIT_PATH, INVITES_PATH)
 
-    await renderRoute('/workspaces/ada-lab')
+      await renderRoute('/workspaces/ada-lab')
 
-    const section = within(screen.getByRole('region', { name: 'Учасники' }))
+      const section = within(screen.getByRole('region', { name }))
+      const list = section.getByRole('status', { name: 'Завантаження' })
 
-    expect(section.getByRole('status', { name: 'Завантаження' })).toBeVisible()
-    expect(await section.findByRole('img', { name: 'Grace' })).toBeVisible()
-    expect(section.queryByRole('status', { name: 'Завантаження' })).toBeNull()
-  })
+      expect(list.children).toHaveLength(rows)
+      expect(section.queryByRole('listitem')).toBeNull()
+
+      release()
+
+      await waitFor(() => {
+        expect(section.queryByRole('status', { name: 'Завантаження' })).toBeNull()
+      })
+    },
+  )
 
   test('shows an alert with a retry when the members fail to load', async () => {
     const { fetchMock, setIsListFailing } = stubOverviewApi()

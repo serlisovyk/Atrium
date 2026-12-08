@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { EmptyState, LoadError, Spinner } from '@atrium/ui'
+import { EmptyState, LoadError, SkeletonList } from '@atrium/ui'
 import { Pager } from '@shared/components/pager'
+import { SKELETON_LIST_ROWS } from '@shared/constants'
+import { AuditItemSkeleton } from '../audit-item-skeleton'
 import { AuditList } from '../audit-list'
 import type { AuditLogProps } from '../../types'
 import styles from './audit-log.module.css'
@@ -13,7 +15,11 @@ export function AuditLog(props: AuditLogProps) {
 
   return (
     <div className={styles.log}>
-      {isPending && <Spinner label={t('audit.loading')} />}
+      {isPending && (
+        <SkeletonList label={t('audit.loading')} count={SKELETON_LIST_ROWS}>
+          <AuditItemSkeleton />
+        </SkeletonList>
+      )}
       {events?.length === 0 && <EmptyState title={t('audit.empty')} />}
       {events && events.length > 0 && <AuditList events={events} />}
       {isError && !events && (

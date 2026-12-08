@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { LoadError, Spinner } from '@atrium/ui'
+import { LoadError, SkeletonList } from '@atrium/ui'
+import { SKELETON_LIST_ROWS, SKELETON_OVERVIEW_ROWS } from '@shared/constants'
 import { useWorkspace } from '@features/workspaces'
 import { useMemberActions, useMembersQuery } from '../../queries'
 import { MemberActions } from '../member-actions'
 import { MemberItem } from '../member-item'
+import { MemberItemSkeleton } from '../member-item-skeleton'
 import type { MemberListProps } from '../../types'
 import styles from './member-list.module.css'
 
@@ -17,11 +19,17 @@ export function MemberList({ hasActions = false, limit }: MemberListProps) {
   const { isFailed, changeRole, removeMember } = useMemberActions(slug)
 
   const shownMembers = members?.slice(0, limit)
+  const skeletonRows =
+    limit === undefined ? SKELETON_LIST_ROWS : SKELETON_OVERVIEW_ROWS
 
   return (
     <>
       {isFailed && <p role="alert">{t('members.actionError')}</p>}
-      {isPending && <Spinner label={t('members.loading')} />}
+      {isPending && (
+        <SkeletonList label={t('members.loading')} count={skeletonRows}>
+          <MemberItemSkeleton />
+        </SkeletonList>
+      )}
       {members?.length === 0 && <p>{t('members.empty')}</p>}
       {shownMembers && shownMembers.length > 0 && (
         <ul className={styles.list}>

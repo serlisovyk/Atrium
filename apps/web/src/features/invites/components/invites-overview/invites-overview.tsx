@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Card, LoadError, Spinner } from '@atrium/ui'
+import { Card, LoadError, Skeleton, SkeletonList } from '@atrium/ui'
 import { useWorkspace } from '@features/workspaces'
 import { ROUTES } from '@shared/config'
 import { useInvitesQuery } from '../../queries'
@@ -21,7 +21,11 @@ export function InvitesOverview() {
         </Link>
       }
     >
-      {isPending && <Spinner label={t('invites.loading')} />}
+      {isPending && (
+        <SkeletonList label={t('invites.loading')} count={1}>
+          <Skeleton />
+        </SkeletonList>
+      )}
       {invites?.length === 0 && <p>{t('invites.empty')}</p>}
       {invites && invites.length > 0 && (
         <p>{t('invites.overview.active', { count: invites.length })}</p>
