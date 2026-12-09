@@ -25,7 +25,7 @@ workspaces and audit logs; the modules are planned.
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page
 - Projects in the API: an owner or admin creates one with a unique key (`WEB`), renames, archives (read-only) and restores it, the owner deletes it; members list and open them, a guest sees only the projects they were added to; each has statuses with categories (the default set or a copy of another project's), which an owner or admin adds, edits, reorders and deletes; in the web app the sidebar lists the active projects, `/workspaces/<slug>/projects` lists them with an Archive and lets an owner or admin create one (the key follows the name; the statuses are the default set or a copy of another project's, an archived one too), and `/workspaces/<slug>/projects/<KEY>` opens one, with a gear to its settings page (`.../settings`, owner and admin): rename, manage the statuses (add, edit, reorder with up and down buttons, delete moving the tasks), add or remove guests, archive and restore, and delete by typing the key (owner)
-- Tasks in the API: a numbered task (`WEB-12`) in a project with one assignee, due date, estimate and priority, plus one level of subtasks; in the web app a project page is a kanban board with a column per status and cards (key, title, assignee, priority, deadline, subtasks), a task opens in a dialog at its own address, and a member, admin or owner creates one in a dialog (button, `C` or the plus of a column) with a title, status, assignee, priority, due date and an estimate like `1h 30m`; dragging cards is planned
+- Tasks in the API: a numbered task (`WEB-12`) in a project with one assignee, due date, estimate and priority, plus one level of subtasks and markdown comments (API only for now); in the web app a project page is a kanban board with a column per status and cards (key, title, assignee, priority, deadline, subtasks), a task opens in a dialog at its own address, and a member, admin or owner creates one in a dialog (button, `C` or the plus of a column) with a title, status, assignee, priority, due date and an estimate like `1h 30m`; dragging cards is planned
 - An account section with its own sidebar: the name and an avatar, the language and theme (kept on the account, they follow it to every device), the password, log out and the shortcuts; a server admin sees the admin pages there too
 - _Planned:_ tasks on a real-time kanban board in the projects, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, chat
@@ -81,6 +81,7 @@ apps/
         realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService
         sessions/       Refresh token sessions: open, rotate, close
         statuses/       Statuses of a project: list, add, edit, move, delete
+        task-comments/  Comments of a task: list, add, change, delete
         tasks/          Tasks of a project: list, create, open, change, delete, subtasks
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
@@ -378,6 +379,10 @@ GET  /api/v1/workspaces/:slug/projects/:key/tasks/:number
 PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number
 POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move
 DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number
+GET  /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments
+POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments
+PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:commentId
+DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:commentId
 GET  /api/v1/workspaces/:slug/projects/:key/board
 GET  /api/v1/invites/:token
 POST /api/v1/invites/:token/accept
@@ -430,6 +435,8 @@ for the `owner`, takes `{ "key" }` of the project as the confirmation (`400` oth
 `GET .../tasks` lists the tasks of a project (`id`, `number`, `key`, `title`, `description`, `statusId`, `assigneeId`, `creatorId`, `dueDate`, `estimateMinutes`, `priority`, `parentId`, `closedAt`, `subtaskProgress`) for anyone who can open it; `GET .../tasks/:number` opens one by its integer number. `POST` (`{ "title", "description"?, "assigneeId"?, "dueDate"?, "estimateMinutes"?, "priority"?, "parentId"?, "statusId"? }`) is for an `owner`, `admin` or `member`: the task gets the next number of the project, which a deleted task never gives back, and the status in `statusId` (a status of the project, else `400`) or the first open status. `PATCH` takes any of those fields and `statusId`; a guest may send only `statusId` for a task assigned to them. `DELETE` is for an `owner`, an `admin` and the member who created the task; subtasks go with their parent. A subtask is a task with a `parentId` of a task of the same project, one level only; any other parent is `422` `INVALID_PARENT`, an assignee who cannot see the project `422` `INVALID_ASSIGNEE`. Removing a member, a member leaving, a demotion to guest and removing a guest from a project clear their assignments. Every change of a task is written to its history (one event per changed field, made by the caller); no route reads it yet. Writes on an archived project are `409` `PROJECT_ARCHIVED`.
 
 `GET .../board` gives `{ statuses, tasks }` in one call, the statuses in board order and the tasks by rank, for anyone who can open the project; a `done` or `canceled` task closed more than 14 days ago is left out (the list still has it). `POST .../tasks/:number/move` (`{ "statusId", "beforeId"?, "afterId"? }`) puts a card into a column and between two neighbours, the task above and the task below; the server computes the rank, so cards put into one place never share it. A change of status sets or clears `closedAt` and writes a history event. An `owner`, `admin` or `member` moves any card, a guest only a task assigned to them (`403`). A neighbour that is not another task of the project in that column, or stands in the wrong order, is `422` `INVALID_NEIGHBOUR`; a `statusId` of another project is `400`.
+
+`GET .../tasks/:number/comments` lists the comments of a task, the oldest first, `page` and `pageSize` (50 by default, at most 100) like the audit log, for anyone who can open the project. `POST` (`{ "body" }`, markdown of 1 to 10 000 characters) is for everyone who can open it: a guest comments in the projects they were added to. `PATCH .../:commentId` is for the author only and marks the comment edited (`editedAt`) when the text changed; `DELETE` is for the author and for an `owner` or an `admin`, and deletes for good. Another member's comment answers `403`, a comment of another task or workspace `404`, a write on an archived project `409` `PROJECT_ARCHIVED`. The author is a bare `authorId`: it stays when the account goes.
 
 `GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
 with the role of the link, spends one use and answers `200` with `{ "workspaceSlug" }`; a person who is already a member gets the slug and keeps their role, and no use is spent.
@@ -493,7 +500,7 @@ Several API instances share the rooms through Redis.
 After a change is saved, the API sends an event with the entity of the REST response: `project:created`,
 `project:updated`, `project:archived`, `project:restored` and `project:deleted` to the room of the workspace;
 `status:created`, `status:updated`, `status:moved`, `status:deleted`, `task:created`, `task:updated`,
-`task:moved` and `task:deleted` to the room of the project; `project:resync` when a change touches many tasks
+`task:moved`, `task:deleted`, `comment:created`, `comment:updated` and `comment:deleted` to the room of the project; `project:resync` when a change touches many tasks
 (the client refetches the board). Every payload has `originId`, the tab id the request carried in the header
 `X-Tab-Id` (a UUID the tab makes once; `null` without one), so the tab that made the change can skip the event.
 A person who loses access (removed, demoted to guest, a guest removed from a project, a deleted project or

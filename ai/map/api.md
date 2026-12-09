@@ -28,6 +28,7 @@ its routes and its guard.
 | `src/modules/projects/`         | projects: CRUD, archive, guests, default or copied statuses             |
 | `src/modules/statuses/`         | statuses of a project: list, add, edit, move, delete                    |
 | `src/modules/tasks/`            | tasks: list, create, open, change, move, delete, subtasks; board        |
+| `src/modules/task-comments/`    | comments of a task: list, add, change, delete                           |
 | `src/modules/task-history/`     | `TaskHistoryService`: `record` events in the change's transaction       |
 | `src/modules/realtime/`         | Socket.IO gateway, `RedisIoAdapter`, `RealtimeService`: events, revoke  |
 | `src/modules/password-reset/`   | reset links: public check and reset; the admin makes the link           |
