@@ -11,6 +11,7 @@ export {
   Dialog,
   EmptyState,
   Highlight,
+  LabelChip,
   LoadError,
   Menu,
   MenuItem,

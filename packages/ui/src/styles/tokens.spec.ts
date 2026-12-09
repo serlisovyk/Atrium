@@ -31,6 +31,22 @@ const readToken = (name: string, scheme: (typeof SCHEMES)[number]) => {
   return value.trim().toLowerCase()
 }
 
+const readChipRole = (property: 'color' | 'background-color') => {
+  const chipCss = readFileSync(
+    join(import.meta.dirname, '../components/label-chip/label-chip.module.css'),
+    'utf8',
+  )
+  const rule = /\.chip *{([^}]*)}/.exec(chipCss)?.[1] ?? ''
+  const pattern = new RegExp(`(?:^|[\\s;])${property}: *var[(]--color-([a-z-]+)[)]`)
+  const role = pattern.exec(rule)?.[1]
+
+  if (!role) {
+    throw new Error(`the chip has no ${property} token`)
+  }
+
+  return role
+}
+
 const toChannel = (hex: string, index: number) => {
   const value = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255
 
@@ -108,6 +124,18 @@ describe('tokens.css', () => {
       const ratio = contrast(
         readToken('text', scheme),
         readToken('highlight', scheme),
+      )
+
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    })
+
+    test('the label chip text is readable on the chip background', () => {
+      const textRole = readChipRole('color')
+      const backgroundRole = readChipRole('background-color')
+
+      const ratio = contrast(
+        readToken(textRole, scheme),
+        readToken(backgroundRole, scheme),
       )
 
       expect(ratio).toBeGreaterThanOrEqual(4.5)
