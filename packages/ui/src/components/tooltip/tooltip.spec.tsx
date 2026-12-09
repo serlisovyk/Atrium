@@ -1,11 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, test } from 'vitest'
+import type { TooltipPlacement } from '../../types'
 import { Tooltip } from './tooltip'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 
-function renderTooltip(props: { hint?: ReactNode } = {}) {
+function renderTooltip(
+  props: { hint?: ReactNode; placement?: TooltipPlacement } = {},
+) {
   render(
     <Tooltip label="Overview" {...props}>
       <a href="/">Go</a>
@@ -36,6 +39,22 @@ describe('Tooltip', () => {
     fireEvent.mouseLeave(trigger)
 
     expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
+  test('opens to the right by default', async () => {
+    const { trigger, tooltip } = renderTooltip()
+
+    fireEvent.mouseEnter(trigger)
+
+    await waitFor(() => expect(tooltip).toHaveAttribute('data-placement', 'right'))
+  })
+
+  test('opens where the placement prop says', async () => {
+    const { trigger, tooltip } = renderTooltip({ placement: 'bottom' })
+
+    fireEvent.mouseEnter(trigger)
+
+    await waitFor(() => expect(tooltip).toHaveAttribute('data-placement', 'bottom'))
   })
 
   test('shows on keyboard focus and hides on blur', () => {

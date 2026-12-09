@@ -6,10 +6,11 @@ export function Tooltip({
   label,
   hint,
   isDisabled = false,
+  placement = 'right',
   children,
 }: TooltipProps) {
   const { tooltipId, anchorRef, tooltipRef, handleShow, handleHide, handleKeyDown } =
-    useTooltip(isDisabled)
+    useTooltip(isDisabled, placement)
 
   return (
     <>

@@ -1,14 +1,15 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
 import { usePopoverPlacement } from '@ui/hooks'
+import type { TooltipPlacement } from '@ui/types'
 import { TOOLTIP_OPTIONS } from '../../constants'
 
-export function useTooltip(isDisabled: boolean) {
+export function useTooltip(isDisabled: boolean, placement: TooltipPlacement) {
   const tooltipId = useId()
 
   const anchorRef = useRef<HTMLSpanElement>(null)
   const tooltipRef = useRef<HTMLSpanElement>(null)
 
-  const { start, stop } = usePopoverPlacement(TOOLTIP_OPTIONS)
+  const { start, stop } = usePopoverPlacement({ ...TOOLTIP_OPTIONS, placement })
 
   useEffect(() => {
     if (isDisabled) stop()

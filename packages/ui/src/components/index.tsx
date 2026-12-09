@@ -1,4 +1,5 @@
 export { Avatar } from './avatar'
+export { AvatarStack } from './avatar-stack'
 export { Badge } from './badge'
 export { Button } from './button'
 export { Card } from './card'

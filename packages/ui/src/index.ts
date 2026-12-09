@@ -4,6 +4,7 @@ import './styles/row-motion.css'
 
 export {
   Avatar,
+  AvatarStack,
   Badge,
   Button,
   Card,

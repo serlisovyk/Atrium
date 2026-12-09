@@ -1,0 +1,32 @@
+.stack {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.item {
+  display: flex;
+  flex: none;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 calc(var(--border-width) * 2) var(--color-surface-raised);
+}
+
+.more {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--avatar-size);
+  height: var(--avatar-size);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-sunken);
+  user-select: none;
+}
+
+.names {
+  display: grid;
+  gap: var(--space-1);
+}
