@@ -9,7 +9,7 @@
   `types`); the topic and each role have an `index.ts`; a file per resource, not a folder per
   schema (`schemas/error.schemas.ts`, its test beside it):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
-  - `audit` (event types), `auth` (register, login, me), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs`, `projects` (`toProjectKey`), `statuses` (categories, colour palette, `OPEN_STATUS_CATEGORIES`, `CLOSED_STATUS_CATEGORIES`), `tasks` (task, create and update bodies, priorities, limits, history event kinds, comments, feed), `realtime` (socket path, event names, `X-Tab-Id` and its schema, join and event schemas).
+  - `audit` (event types), `auth` (register, login, me), `users` (`userSchema`, `emailSchema`, languages, themes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs`, `projects` (`toProjectKey`), `statuses` (categories, colour palette, `OPEN_STATUS_CATEGORIES`, `CLOSED_STATUS_CATEGORIES`), `labels` (label, name limits), `tasks` (task, create and update bodies, priorities, limits, history event kinds, comments, feed), `realtime` (socket path, event names, `X-Tab-Id` and its schema, join and event schemas).
   - `ranks` (`rankBetween`, `initialRanks`: base-62 fractional ranks, plain-string order, `COLLATE "C"` in the database).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests; each app repeats it to typecheck the source.

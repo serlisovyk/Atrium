@@ -27,6 +27,7 @@ its routes and its guard.
 | `src/modules/invites/`          | invite links: create, list, revoke, preview, join; hash only            |
 | `src/modules/projects/`         | projects: CRUD, archive, guests, default or copied statuses             |
 | `src/modules/statuses/`         | statuses of a project: list, add, edit, move, delete                    |
+| `src/modules/labels/`           | labels of a project: list, add, edit, delete                            |
 | `src/modules/tasks/`            | tasks: list, create, open, change, move, delete, subtasks; board        |
 | `src/modules/task-comments/`    | comments of a task: list, add, change, delete                           |
 | `src/modules/task-feed/`        | the feed of a task: events and comments merged by time, a cursor        |

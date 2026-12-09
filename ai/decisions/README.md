@@ -80,6 +80,7 @@ with the record that replaced it.
 - [Statuses with categories, one set per project](2026-12-07-statuses-with-categories.md)
 - [Task history is its own table, apart from the audit log](2026-12-08-task-history-apart-from-audit.md)
 - [The task feed resolves ids when it is read](2026-12-09-task-feed-resolves-ids-on-read.md)
+- [Labels of a task are replaced as a whole and leave no history when a label is deleted](2026-12-09-task-labels.md)
 
 ### Web app
 
