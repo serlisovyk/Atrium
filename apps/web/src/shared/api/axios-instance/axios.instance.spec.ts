@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, test } from 'vitest'
+import { TAB_ID_HEADER } from '@atrium/shared'
 import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { TAB_ID } from '../constants'
 import { API } from './axios.instance'
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
@@ -35,6 +37,14 @@ describe('API', () => {
     expect(fetchMock.mock.calls[0]?.[0].headers.get('Authorization')).toBe(
       'Bearer token-1',
     )
+  })
+
+  test('sends the id of the tab in the tab header', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({}))
+
+    await API.get('/item')
+
+    expect(fetchMock.mock.calls[0]?.[0].headers.get(TAB_ID_HEADER)).toBe(TAB_ID)
   })
 
   test('sends no Authorization header without a token', async () => {

@@ -1,1 +1,1 @@
-export { API_CONFIG, BEARER_PREFIX } from './api.constants'
+export { API_CONFIG, BEARER_PREFIX, TAB_ID } from './api.constants'

@@ -1,4 +1,5 @@
 export { BaseService } from './base-service'
+export { TAB_ID } from './constants'
 export { createQueryClient } from './query-client'
 export { refreshAccessToken } from './refresh-access-token'
 export { emptyResponseSchema } from './schemas'
