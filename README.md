@@ -10,7 +10,7 @@ workspaces and audit logs; the modules are planned.
 
 ## ✨ Features
 
-- REST API under `/api/v1` with a generated OpenAPI document and Swagger UI, and a Socket.IO gateway (`/api/socket.io`, Redis adapter) whose rooms of a user, a workspace and a project check access like the API; the web app keeps one connection per tab and refreshes what is open when someone else changes it, and shows a «no connection» mark in the header when it drops
+- REST API under `/api/v1` with a generated OpenAPI document and Swagger UI, and a Socket.IO gateway (`/api/socket.io`, Redis adapter) whose rooms of a user, a workspace and a project check access like the API; the web app keeps one connection per tab and refreshes what is open when someone else changes it, and shows a «no connection» mark in the header when it drops; the project header shows who else has the project open
 - Environment validation on startup: an invalid env stops the API and names every bad variable
 - One error envelope for every failure, with stable codes the web app can branch on
 - Health check that queries the database and Redis and answers `503` when one is down
@@ -507,7 +507,8 @@ REST API; a missing, invalid or expired token, a closed session and a banned acc
 connected client is in its personal room and asks for the others with an acknowledged event: `workspace:join`
 `{ workspaceId }` (owner, admin or member) and `project:join` `{ projectId }` (a member, or a guest added to
 that project); the answer is `{ ok: true }` or `{ ok: false }`, the same for a stranger's room and an unknown one.
-Several API instances share the rooms through Redis.
+Several API instances share the rooms through Redis. A tab leaves a project room with `project:leave` `{ projectId }`.
+Whenever a socket joins a project room, leaves it or disconnects, the room gets `project:presence` `{ projectId, users: [{ id, name }] }`: everyone with a live socket in it, one entry per person. The project header shows the others as a stack of avatars.
 
 After a change is saved, the API sends an event with the entity of the REST response: `project:created`,
 `project:updated`, `project:archived`, `project:restored` and `project:deleted` to the room of the workspace;

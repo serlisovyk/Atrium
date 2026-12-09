@@ -67,6 +67,7 @@ with the record that replaced it.
 - [Socket.IO with a Redis adapter](2026-12-08-socket-io-with-redis-adapter.md)
 - [Real-time events after saving, with the tab id](2026-12-09-realtime-events-after-saving.md)
 - [Sockets end with the session](2026-12-09-sockets-end-with-the-session.md)
+- [Presence is read from the live sockets of the room](2026-12-09-presence-from-live-sockets.md)
 - [API tests live outside `src`, by kind](2026-12-05-api-tests-outside-src.md)
 - [Errors are translated by code, in the web app](2026-12-05-errors-translated-by-code.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md)
