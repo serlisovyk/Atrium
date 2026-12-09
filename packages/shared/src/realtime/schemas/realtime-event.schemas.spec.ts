@@ -6,6 +6,7 @@ import {
   projectDeletedEventSchema,
   projectEventSchema,
   projectResyncEventSchema,
+  sessionEndedEventSchema,
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,
@@ -178,6 +179,22 @@ describe('accessRevokedEventSchema', () => {
       false,
     )
   })
+})
+
+describe('sessionEndedEventSchema', () => {
+  test.each([['token-expired'], ['session-revoked']])(
+    'accepts the reason %s',
+    (reason) => {
+      expect(sessionEndedEventSchema.safeParse({ reason }).success).toBe(true)
+    },
+  )
+
+  test.each([[{}], [{ reason: 'banned' }], [{ reason: 1 }]])(
+    'rejects %j',
+    (payload) => {
+      expect(sessionEndedEventSchema.safeParse(payload).success).toBe(false)
+    },
+  )
 })
 
 describe('the comment events', () => {

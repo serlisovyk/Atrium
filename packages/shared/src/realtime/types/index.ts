@@ -5,6 +5,7 @@ export type {
   ProjectDeletedEvent,
   ProjectEvent,
   ProjectResyncEvent,
+  SessionEndedEvent,
   StatusDeletedEvent,
   StatusEvent,
   StatusMovedEvent,

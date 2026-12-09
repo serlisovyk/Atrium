@@ -1,5 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common'
-import { SOCKET_EVENT, type AccessRevokedEvent } from '@atrium/shared'
+import {
+  SOCKET_DISCONNECT_REASON,
+  SOCKET_EVENT,
+  type AccessRevokedEvent,
+  type SessionEndedEvent,
+} from '@atrium/shared'
 import { getTabId } from '@common/request-context'
 import { RealtimeGateway } from './realtime.gateway'
 import type { ProjectEventData, WorkspaceEventData } from './realtime.types'
@@ -63,6 +68,18 @@ export class RealtimeService {
     this.revoke(userIds, [toProjectRoom(projectId)], {
       workspaceId,
       projectId,
+    })
+  }
+
+  disconnectUser(userId: string): void {
+    const event: SessionEndedEvent = {
+      reason: SOCKET_DISCONNECT_REASON.SESSION_REVOKED,
+    }
+
+    this.toUser(userId, SOCKET_EVENT.SESSION_ENDED, event)
+
+    this.run(() => {
+      this.gateway.server.in(toUserRoom(userId)).disconnectSockets()
     })
   }
 

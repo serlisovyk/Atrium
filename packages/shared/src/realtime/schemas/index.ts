@@ -5,6 +5,7 @@ export {
   projectDeletedEventSchema,
   projectEventSchema,
   projectResyncEventSchema,
+  sessionEndedEventSchema,
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,

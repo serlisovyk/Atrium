@@ -26,9 +26,15 @@ export const SOCKET_EVENT = {
   COMMENT_UPDATED: 'comment:updated',
   COMMENT_DELETED: 'comment:deleted',
   ACCESS_REVOKED: 'access:revoked',
+  SESSION_ENDED: 'session:ended',
 } as const
 
 export const SOCKET_ERROR_CODE = {
   UNAUTHORIZED: 'UNAUTHORIZED',
   INTERNAL: 'INTERNAL',
+} as const
+
+export const SOCKET_DISCONNECT_REASON = {
+  TOKEN_EXPIRED: 'token-expired',
+  SESSION_REVOKED: 'session-revoked',
 } as const

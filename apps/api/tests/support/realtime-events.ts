@@ -31,7 +31,8 @@ export const ALL_EVENTS = Object.values(SOCKET_EVENT).filter(
   (event) =>
     event !== SOCKET_EVENT.JOIN_PROJECT &&
     event !== SOCKET_EVENT.JOIN_WORKSPACE &&
-    event !== SOCKET_EVENT.ACCESS_REVOKED,
+    event !== SOCKET_EVENT.ACCESS_REVOKED &&
+    event !== SOCKET_EVENT.SESSION_ENDED,
 )
 
 export interface Scene {
@@ -73,6 +74,17 @@ export function next<T extends z.ZodType>(
     socket.once(event, (payload: unknown) => {
       clearTimeout(timer)
       resolve(schema.parse(payload))
+    })
+  })
+}
+
+export function whenClosed(socket: Socket): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('still connected')), WAIT_MS)
+
+    socket.once('disconnect', (reason: string) => {
+      clearTimeout(timer)
+      resolve(reason)
     })
   })
 }

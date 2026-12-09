@@ -7,6 +7,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   projectResponseSchema,
   roomJoinResponseSchema,
+  sessionEndedEventSchema,
+  SOCKET_DISCONNECT_REASON,
   SOCKET_ERROR_CODE,
   SOCKET_EVENT,
   SOCKET_PATH,
@@ -20,6 +22,7 @@ import {
   type Session,
   type Team,
 } from '../support/integration'
+import { next, whenClosed } from '../support/realtime-events'
 import { WORKSPACES_PATH } from '../support/requests'
 
 const EMAIL_DOMAIN = '@realtime-integration.test'
@@ -346,6 +349,38 @@ describe('several API instances on one Redis', () => {
     secondApp.get(RealtimeService).toProject(project.id, EVENT, { n: 6 })
 
     await expect(received).resolves.toEqual({ n: 6 })
+  })
+})
+
+describe('disconnectUser', () => {
+  test('says why, then closes every socket of the user and no other', async () => {
+    const user = await registerUser()
+    const other = await registerUser()
+    const first = await connect(user.token)
+    const second = await connect(user.token)
+    const otherSocket = await connect(other.token)
+
+    const ended = next(first, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
+    const closed = Promise.all([whenClosed(first), whenClosed(second)])
+
+    app.get(RealtimeService).disconnectUser(user.id)
+
+    expect(await ended).toEqual({
+      reason: SOCKET_DISCONNECT_REASON.SESSION_REVOKED,
+    })
+    expect(await closed).toEqual(['io server disconnect', 'io server disconnect'])
+    expect(otherSocket.connected).toBe(true)
+  })
+
+  test('closes the sockets that are held by another API instance', async () => {
+    const user = await registerUser()
+    const socket = await connect(user.token, secondApp)
+
+    const closed = whenClosed(socket)
+
+    app.get(RealtimeService).disconnectUser(user.id)
+
+    expect(await closed).toBe('io server disconnect')
   })
 })
 

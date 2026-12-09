@@ -1,4 +1,5 @@
 export {
+  SOCKET_DISCONNECT_REASON,
   SOCKET_ERROR_CODE,
   SOCKET_EVENT,
   SOCKET_PATH,
@@ -14,6 +15,7 @@ export {
   projectEventSchema,
   projectResyncEventSchema,
   roomJoinResponseSchema,
+  sessionEndedEventSchema,
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,
@@ -34,6 +36,7 @@ export type {
   ProjectEvent,
   ProjectResyncEvent,
   RoomJoinResponse,
+  SessionEndedEvent,
   StatusDeletedEvent,
   StatusEvent,
   StatusMovedEvent,
