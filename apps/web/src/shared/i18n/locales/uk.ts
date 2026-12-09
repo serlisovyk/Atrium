@@ -472,6 +472,19 @@ export const uk = {
     label: 'Дошка задач',
     add: 'Додати задачу: {{status}}',
     empty: 'Немає задач',
+    moveError: 'Не вдалося перемістити задачу. {{reason}}',
+    moveColumnError: 'Не вдалося перемістити колонку. {{reason}}',
+    drag: {
+      instructions:
+        'Щоб узяти, натисніть пробіл. Стрілки переміщують, пробіл кладе на місце, Escape скасовує.',
+      pickedUp: 'Взято «{{title}}».',
+      over: '«{{title}}» над «{{target}}».',
+      dropped:
+        '«{{title}}» покладено: колонка «{{status}}», позиція {{position}} з {{total}}.',
+      droppedColumn:
+        'Колонку «{{title}}» покладено: позиція {{position}} з {{total}}.',
+      cancelled: 'Переміщення «{{title}}» скасовано.',
+    },
     card: {
       subtask: 'Підзадача',
       subtaskOf: 'Підзадача {{key}}',

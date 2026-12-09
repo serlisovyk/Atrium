@@ -1,85 +1,40 @@
-import { CalendarDays, Flag, ListChecks } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-import { TASK_PRIORITY } from '@atrium/shared'
-import { Avatar, Badge, ICON_STROKE_WIDTH, VisuallyHidden } from '@atrium/ui'
-import { TaskLink, formatDueDate } from '@features/tasks'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import type { BoardCardProps } from '../../types'
+import { BoardCardContent } from '../board-card-content'
 import styles from './board-card.module.css'
 
-export function BoardCard({ card, projectKey }: BoardCardProps) {
-  const { task, assignee, parentKey, isOverdue } = card
-  const { key, number, title, priority, dueDate, parentId, subtaskProgress } = task
-
-  const { t, i18n } = useTranslation()
-
-  const hasPriority = priority !== TASK_PRIORITY.NONE
-  const priorityLabel = t(`tasks.options.priority.${priority}`)
-  const dueLabel = dueDate ? formatDueDate(dueDate, i18n.language) : ''
-  const { done, total } = subtaskProgress
+export function BoardCard({ card, projectKey, isDraggable }: BoardCardProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    isSorting,
+    isDragging,
+  } = useSortable({
+    id: card.task.id,
+    transition: null,
+    disabled: { draggable: !isDraggable },
+  })
 
   return (
-    <li className={styles.card}>
-      <div className={styles.top}>
-        <Badge>{key}</Badge>
-        {parentId && (
-          <span className={styles.parent}>
-            {parentKey
-              ? t('board.card.subtaskOf', { key: parentKey })
-              : t('board.card.subtask')}
-          </span>
-        )}
-        {assignee && (
-          <span className={styles.assignee}>
-            <Avatar id={assignee.userId} name={assignee.name} />
-          </span>
-        )}
-      </div>
-      <p className={styles.title}>
-        <TaskLink projectKey={projectKey} number={number} className={styles.link}>
-          {title}
-        </TaskLink>
-      </p>
-      <div className={styles.meta}>
-        {hasPriority && (
-          <span
-            className={styles.metaItem}
-            data-priority={priority}
-            title={priorityLabel}
-          >
-            <Flag
-              className={styles.icon}
-              strokeWidth={ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
-            <span className={styles.label}>{priorityLabel}</span>
-          </span>
-        )}
-        {dueDate && (
-          <span
-            className={styles.metaItem}
-            data-overdue={isOverdue}
-            title={dueLabel}
-          >
-            <CalendarDays
-              className={styles.icon}
-              strokeWidth={ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
-            <span className={styles.label}>{dueLabel}</span>
-            {isOverdue && <VisuallyHidden>{t('board.card.overdue')}</VisuallyHidden>}
-          </span>
-        )}
-        {total > 0 && (
-          <span className={styles.metaItem} title={t('tasks.subtasks.title')}>
-            <ListChecks
-              className={styles.icon}
-              strokeWidth={ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
-            {t('board.card.progress', { done, total })}
-          </span>
-        )}
-      </div>
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform) }}
+      className={styles.item}
+      data-sorting={isSorting}
+      data-dragging={isDragging}
+      data-draggable={isDraggable}
+      {...listeners}
+    >
+      <BoardCardContent
+        card={card}
+        projectKey={projectKey}
+        linkRef={isDraggable ? setActivatorNodeRef : undefined}
+        aria-describedby={isDraggable ? attributes['aria-describedby'] : undefined}
+      />
     </li>
   )
 }

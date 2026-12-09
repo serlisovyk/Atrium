@@ -1,0 +1,306 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { Task, WorkspaceRole } from '@atrium/shared'
+import { renderRoute } from '@app/testing/render-route'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { OWNER_MEMBER } from '@features/members/testing'
+import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import {
+  CONTACT_TASK,
+  DONE_STATUS,
+  FOOTER_TASK,
+  IN_PROGRESS_STATUS,
+  MENU_TASK,
+  TODO_STATUS,
+  stubTasksApi,
+} from '@features/tasks/testing'
+import { WORKSPACE } from '@features/workspaces/testing'
+import { stubBoardLayout } from '../../testing'
+
+const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
+
+const MOVE_PATH_PATTERN =
+  /^\/api\/v1\/workspaces\/ada-lab\/projects\/WEB\/tasks\/\d+\/move$/
+
+const SPACE = { code: 'Space', key: ' ' }
+const ARROW_DOWN = { code: 'ArrowDown', key: 'ArrowDown' }
+const ARROW_RIGHT = { code: 'ArrowRight', key: 'ArrowRight' }
+const ESCAPE = { code: 'Escape', key: 'Escape' }
+
+const OVER_CONTACT = '«Draw the footer» над «Write the contact page».'
+
+const TASKS = [FOOTER_TASK, CONTACT_TASK, MENU_TASK]
+
+interface RenderBoardOptions {
+  role?: WorkspaceRole
+  tasks?: readonly Task[]
+}
+
+async function renderBoard({
+  role = 'member',
+  tasks = TASKS,
+}: RenderBoardOptions = {}) {
+  const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT], {
+    tasks,
+  })
+
+  const result = await renderRoute(PROJECT_URL)
+
+  await screen.findByRole('heading', { level: 2, name: 'To do' })
+
+  return { ...api, ...result }
+}
+
+async function findColumn(name: string) {
+  const heading = await screen.findByRole('heading', { level: 2, name })
+
+  const column = heading.closest('section')
+
+  if (!column) throw new Error(`No column ${name}`)
+
+  return within(column)
+}
+
+async function titlesIn(name: string) {
+  const column = await findColumn(name)
+
+  return column.queryAllByRole('link').map((link) => link.textContent)
+}
+
+function press(key: { code: string; key: string }) {
+  fireEvent.keyDown(document, key)
+}
+
+function settle() {
+  return act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+}
+
+async function pickUp(title: string) {
+  const link = await screen.findByRole('link', { name: title })
+
+  link.focus()
+
+  fireEvent.keyDown(link, SPACE)
+
+  await screen.findByText(new RegExp(`«${title}»`))
+
+  await settle()
+}
+
+type FetchMock = Awaited<ReturnType<typeof renderBoard>>['fetchMock']
+
+function moveRequests(fetchMock: FetchMock) {
+  return fetchMock.mock.calls
+    .map(([request]) => request)
+    .filter(({ method, url }) => {
+      return method === 'POST' && MOVE_PATH_PATTERN.test(new URL(url).pathname)
+    })
+}
+
+describe('Board drag and drop', () => {
+  beforeEach(() => {
+    stubMatchMedia(true)
+    stubBoardLayout()
+  })
+
+  afterEach(() => vi.restoreAllMocks())
+
+  test('puts a card in its new place before the server answers and keeps it there', async () => {
+    const { fetchMock, holdMove } = await renderBoard()
+
+    const release = holdMove()
+
+    await pickUp('Draw the footer')
+
+    press(ARROW_DOWN)
+
+    await screen.findByText(OVER_CONTACT)
+
+    press(SPACE)
+
+    await waitFor(() => expect(moveRequests(fetchMock)).toHaveLength(1))
+
+    expect(await titlesIn('To do')).toEqual([
+      'Write the contact page',
+      'Draw the footer',
+    ])
+    await expect(moveRequests(fetchMock)[0]?.clone().json()).resolves.toEqual({
+      statusId: TODO_STATUS.id,
+      beforeId: CONTACT_TASK.id,
+      afterId: null,
+    })
+
+    release()
+
+    await waitFor(async () =>
+      expect(await titlesIn('To do')).toEqual([
+        'Write the contact page',
+        'Draw the footer',
+      ]),
+    )
+  })
+
+  test('moves a card to another column, above the card it reaches', async () => {
+    const { fetchMock } = await renderBoard()
+
+    await pickUp('Draw the footer')
+
+    press(ARROW_RIGHT)
+
+    await waitFor(async () =>
+      expect(await titlesIn('In progress')).toEqual([
+        'Draw the footer',
+        'Fix the menu',
+      ]),
+    )
+
+    press(SPACE)
+
+    await waitFor(() => expect(moveRequests(fetchMock)).toHaveLength(1))
+    await expect(moveRequests(fetchMock)[0]?.clone().json()).resolves.toEqual({
+      statusId: IN_PROGRESS_STATUS.id,
+      beforeId: null,
+      afterId: MENU_TASK.id,
+    })
+    expect(await titlesIn('To do')).toEqual(['Write the contact page'])
+  })
+
+  test('moves a card into an empty column', async () => {
+    const { fetchMock } = await renderBoard()
+
+    await pickUp('Fix the menu')
+
+    press(ARROW_RIGHT)
+
+    await waitFor(async () =>
+      expect(await titlesIn('Done')).toEqual(['Fix the menu']),
+    )
+
+    press(SPACE)
+
+    await waitFor(() => expect(moveRequests(fetchMock)).toHaveLength(1))
+    expect(moveRequests(fetchMock)[0]?.url).toContain('/tasks/3/move')
+    await expect(moveRequests(fetchMock)[0]?.clone().json()).resolves.toEqual({
+      statusId: DONE_STATUS.id,
+      beforeId: null,
+      afterId: null,
+    })
+    expect((await findColumn('In progress')).getByText('Немає задач')).toBeVisible()
+  })
+
+  test('returns the card and says why when the server refuses', async () => {
+    const { failMove, fetchMock } = await renderBoard()
+
+    failMove(true)
+
+    await pickUp('Draw the footer')
+
+    press(ARROW_DOWN)
+
+    await screen.findByText(OVER_CONTACT)
+
+    press(SPACE)
+
+    expect(
+      await screen.findByText(
+        'Не вдалося перемістити задачу. Щось пішло не так. Спробуйте ще раз',
+      ),
+    ).toBeVisible()
+    expect(moveRequests(fetchMock)).toHaveLength(1)
+    expect(await titlesIn('To do')).toEqual([
+      'Draw the footer',
+      'Write the contact page',
+    ])
+  })
+
+  test('sends nothing when the card is dropped where it was', async () => {
+    const { fetchMock } = await renderBoard()
+
+    await pickUp('Draw the footer')
+
+    press(SPACE)
+
+    await screen.findByText(/покладено/)
+
+    expect(moveRequests(fetchMock)).toHaveLength(0)
+  })
+
+  test('puts the card back on Escape and sends nothing', async () => {
+    const { fetchMock } = await renderBoard()
+
+    await pickUp('Draw the footer')
+
+    press(ARROW_DOWN)
+
+    await screen.findByText(OVER_CONTACT)
+
+    press(ESCAPE)
+
+    expect(
+      await screen.findByText('Переміщення «Draw the footer» скасовано.'),
+    ).toBeVisible()
+    expect(await titlesIn('To do')).toEqual([
+      'Draw the footer',
+      'Write the contact page',
+    ])
+    expect(moveRequests(fetchMock)).toHaveLength(0)
+  })
+
+  test('announces where the card is over and where it was dropped', async () => {
+    await renderBoard()
+
+    await pickUp('Draw the footer')
+
+    press(ARROW_DOWN)
+
+    expect(
+      await screen.findByText('«Draw the footer» над «Write the contact page».'),
+    ).toBeVisible()
+
+    press(SPACE)
+
+    expect(
+      await screen.findByText(
+        '«Draw the footer» покладено: колонка «To do», позиція 2 з 2.',
+      ),
+    ).toBeVisible()
+  })
+
+  test('lets a guest take only the tasks assigned to them', async () => {
+    const own: Task = { ...CONTACT_TASK, assigneeId: OWNER_MEMBER.userId }
+
+    await renderBoard({ role: 'guest', tasks: [FOOTER_TASK, own] })
+
+    const foreign = await screen.findByRole('link', { name: 'Draw the footer' })
+
+    foreign.focus()
+
+    fireEvent.keyDown(foreign, SPACE)
+
+    expect(foreign).not.toHaveAttribute('aria-describedby')
+    await settle()
+
+    expect(screen.queryByText(/«/)).toBeNull()
+
+    await pickUp('Write the contact page')
+  })
+
+  test('has no dragging on an archived project', async () => {
+    stubTasksApi(WORKSPACE, [ARCHIVED_PROJECT], {
+      tasks: [{ ...FOOTER_TASK, key: 'OLD-1' }],
+    })
+
+    await renderRoute('/workspaces/ada-lab/projects/OLD')
+
+    const link = await screen.findByRole('link', { name: 'Draw the footer' })
+
+    link.focus()
+
+    fireEvent.keyDown(link, SPACE)
+
+    expect(link).not.toHaveAttribute('aria-describedby')
+    await settle()
+
+    expect(screen.queryByText(/«/)).toBeNull()
+  })
+})

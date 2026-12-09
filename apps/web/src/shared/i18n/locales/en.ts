@@ -476,6 +476,19 @@ export const en = {
     label: 'Task board',
     add: 'Add a task: {{status}}',
     empty: 'No tasks',
+    moveError: 'Could not move the task. {{reason}}',
+    moveColumnError: 'Could not move the column. {{reason}}',
+    drag: {
+      instructions:
+        'To pick it up, press space. Arrows move it, space drops it, Escape cancels.',
+      pickedUp: 'Picked up "{{title}}".',
+      over: '"{{title}}" is over "{{target}}".',
+      dropped:
+        '"{{title}}" dropped: column "{{status}}", position {{position}} of {{total}}.',
+      droppedColumn:
+        'Column "{{title}}" dropped: position {{position}} of {{total}}.',
+      cancelled: 'Moving "{{title}}" cancelled.',
+    },
     card: {
       subtask: 'Subtask',
       subtaskOf: 'Subtask of {{key}}',

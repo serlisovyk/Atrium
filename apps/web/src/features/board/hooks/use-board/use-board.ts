@@ -1,12 +1,15 @@
 import { useState } from 'react'
-import { useCanCreateTask } from '@features/tasks'
+import type { Task } from '@atrium/shared'
+import { useSessionQuery } from '@features/auth'
+import { getTaskAccess, useCanCreateTask } from '@features/tasks'
 import { useMembersQuery } from '@features/members'
 import { useWorkspace } from '@features/workspaces'
 import { useBoardQuery } from '../../queries'
-import { groupBoard } from '../../utils'
 
 export function useBoard(projectKey: string, isArchived: boolean) {
-  const { slug } = useWorkspace()
+  const { slug, role } = useWorkspace()
+
+  const { user } = useSessionQuery()
 
   const boardQuery = useBoardQuery(slug, projectKey)
   const membersQuery = useMembersQuery(slug)
@@ -21,9 +24,8 @@ export function useBoard(projectKey: string, isArchived: boolean) {
   const isFailed = boardQuery.isError && board === undefined
   const isPending = !isFailed && board === undefined
 
-  const columns = board
-    ? groupBoard(board.statuses, board.tasks, members ?? [], now)
-    : []
+  const statuses = board?.statuses ?? []
+  const tasks = board?.tasks ?? []
 
   const refetch = () => {
     void refetchBoard()
@@ -32,5 +34,19 @@ export function useBoard(projectKey: string, isArchived: boolean) {
 
   const canCreate = canCreateTask && !isArchived
 
-  return { columns, canCreate, isPending, isFailed, refetch }
+  const canMoveCard = (task: Task) => {
+    return getTaskAccess(role, user?.id, task, isArchived).canChangeStatus
+  }
+
+  return {
+    statuses,
+    tasks,
+    members: members ?? [],
+    now,
+    canCreate,
+    canMoveCard,
+    isPending,
+    isFailed,
+    refetch,
+  }
 }

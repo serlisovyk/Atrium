@@ -1,98 +1,21 @@
-.card {
-  position: relative;
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--color-border-subtle);
+.item {
   border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  container-type: inline-size;
-  transition: background-color var(--duration-state) var(--ease-standard);
+  -webkit-touch-callout: none;
 
-  &:hover {
-    background-color: var(--color-surface-sunken);
+  &[data-draggable='true'] {
+    user-select: none;
   }
 
-  &:has(.link:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--color-focus-ring);
-    outline-offset: var(--focus-ring-width);
-  }
-}
-
-.top {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  min-width: 0;
-}
-
-.parent {
-  min-width: 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  overflow-wrap: anywhere;
-}
-
-.assignee {
-  display: inline-flex;
-  margin-inline-start: auto;
-}
-
-.title {
-  font-weight: var(--font-weight-medium);
-  overflow-wrap: anywhere;
-}
-
-.link {
-  color: inherit;
-  text-decoration: none;
-
-  &:focus-visible {
-    outline: none;
+  &[data-sorting='true'] {
+    transition: transform var(--duration-base) var(--ease-standard);
   }
 
-  &::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    content: '';
-  }
-}
+  &[data-dragging='true'] {
+    outline: var(--border-width) dashed var(--color-border);
+    outline-offset: calc(-1 * var(--border-width));
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  align-items: center;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.metaItem {
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-
-  &[data-priority='urgent'],
-  &[data-overdue='true'] {
-    color: var(--color-danger);
-  }
-}
-
-.icon {
-  flex: none;
-  width: var(--icon-size-sm);
-  height: var(--icon-size-sm);
-}
-
-.label {
-  @container (width < 14rem) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    white-space: nowrap;
-    clip-path: inset(50%);
+    > * {
+      visibility: hidden;
+    }
   }
 }

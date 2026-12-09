@@ -1,8 +1,10 @@
+import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
 import { BOARD_SKELETON_COLUMNS } from '../../constants'
-import { useBoard } from '../../hooks'
+import { useBoard, useBoardDrag, useDropAnimation } from '../../hooks'
 import type { BoardProps } from '../../types'
+import { BoardCardOverlay } from '../board-card-overlay'
 import { BoardColumn } from '../board-column'
 import { BoardColumnSkeleton } from '../board-column-skeleton'
 import styles from './board.module.css'
@@ -10,10 +12,31 @@ import styles from './board.module.css'
 export function Board({ projectKey, isArchived }: BoardProps) {
   const { t } = useTranslation()
 
-  const { columns, canCreate, isPending, isFailed, refetch } = useBoard(
-    projectKey,
-    isArchived,
-  )
+  const dropAnimation = useDropAnimation()
+
+  const {
+    statuses,
+    tasks,
+    members,
+    now,
+    canCreate,
+    canMoveCard,
+    isPending,
+    isFailed,
+    refetch,
+  } = useBoard(projectKey, isArchived)
+
+  const {
+    columns,
+    activeCard,
+    sensors,
+    collisionDetection,
+    announcements,
+    handleDragStart,
+    handleDragOver,
+    handleDragEnd,
+    handleDragCancel,
+  } = useBoardDrag({ projectKey, statuses, tasks, members, now })
 
   if (isPending) {
     return (
@@ -38,20 +61,39 @@ export function Board({ projectKey, isArchived }: BoardProps) {
   }
 
   return (
-    <div
-      role="region"
-      aria-label={t('board.label')}
-      tabIndex={0}
-      className={styles.board}
+    <DndContext
+      sensors={sensors}
+      collisionDetection={collisionDetection}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: { draggable: t('board.drag.instructions') },
+      }}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
     >
-      {columns.map((column) => (
-        <BoardColumn
-          key={column.status.id}
-          column={column}
-          projectKey={projectKey}
-          canCreate={canCreate}
-        />
-      ))}
-    </div>
+      <div
+        role="region"
+        aria-label={t('board.label')}
+        tabIndex={0}
+        className={styles.board}
+      >
+        {columns.map((column) => (
+          <BoardColumn
+            key={column.status.id}
+            column={column}
+            projectKey={projectKey}
+            canCreate={canCreate}
+            canMoveCard={canMoveCard}
+          />
+        ))}
+      </div>
+      <DragOverlay dropAnimation={dropAnimation}>
+        {activeCard && (
+          <BoardCardOverlay card={activeCard} projectKey={projectKey} />
+        )}
+      </DragOverlay>
+    </DndContext>
   )
 }

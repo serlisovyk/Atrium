@@ -1,5 +1,7 @@
 import {
   createTaskRequestSchema,
+  moveTaskRequestSchema,
+  statusPositionRequestSchema,
   updateTaskRequestSchema,
   WORKSPACE_ROLE,
   type Member,
@@ -19,6 +21,12 @@ import { STATUSES } from './task.fixture'
 const TASKS_PATH_PATTERN =
   /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses|board)(?:\/(\d+))?$/
 
+const MOVE_PATH_PATTERN =
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/tasks\/(\d+)\/move$/
+
+const POSITION_PATH_PATTERN =
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/statuses\/([^/]+)\/position$/
+
 const NEW_TASK_CATEGORIES: readonly string[] = ['backlog', 'unstarted']
 
 interface StubTasksApiOptions {
@@ -32,18 +40,25 @@ export function stubTasksApi(
   projects: readonly Project[] = [PROJECT, SECOND_PROJECT],
   options: StubTasksApiOptions = {},
 ) {
-  const { tasks: initialTasks = [], statuses = STATUSES, members } = options
+  const {
+    tasks: initialTasks = [],
+    statuses: initialStatuses = STATUSES,
+    members,
+  } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
 
   let tasks = [...initialTasks]
+  let statuses = [...initialStatuses]
 
   let areTasksFailing = false
   let boardGate: Promise<undefined> | undefined
+  let moveGate: Promise<undefined> | undefined
   let areStatusesFailing = false
   let isCreateFailing = false
   let isUpdateFailing = false
   let isRemoveFailing = false
+  let isMoveFailing = false
 
   const withProgress = (task: Task): Task => {
     const children = tasks.filter((item) => item.parentId === task.id)
@@ -80,8 +95,93 @@ export function stubTasksApi(
     )
   }
 
+  const moveTask = async (request: Request, project: Project, number: number) => {
+    if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
+
+    await moveGate
+
+    if (isMoveFailing) return errorResponse(500, 'INTERNAL')
+
+    const task = tasks.find((item) => {
+      return item.key === `${project.key}-${number}`
+    })
+
+    if (!task) return errorResponse(404, 'NOT_FOUND')
+
+    const isForeignTask = task.assigneeId !== AUTH_RESPONSE.user.id
+
+    if (workspace.role === WORKSPACE_ROLE.GUEST && isForeignTask) {
+      return errorResponse(403, 'FORBIDDEN')
+    }
+
+    const { statusId, beforeId, afterId } = moveTaskRequestSchema.parse(
+      await request.clone().json(),
+    )
+
+    const rest = tasks.filter((item) => item.id !== task.id)
+    const beforeIndex = rest.findIndex(({ id }) => id === beforeId)
+    const afterIndex = rest.findIndex(({ id }) => id === afterId)
+
+    const findIndex = () => {
+      if (beforeIndex >= 0) return beforeIndex + 1
+
+      if (afterIndex >= 0) return afterIndex
+
+      return rest.length
+    }
+
+    const index = findIndex()
+
+    const moved: Task = { ...task, statusId }
+
+    tasks = [...rest.slice(0, index), moved, ...rest.slice(index)]
+
+    return Response.json({ task: moved })
+  }
+
+  const moveStatus = async (
+    request: Request,
+    project: Project,
+    statusId: string,
+  ) => {
+    if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
+
+    if (isMoveFailing) return errorResponse(500, 'INTERNAL')
+
+    const current = statuses.find(({ id }) => id === statusId)
+
+    if (!current) return errorResponse(404, 'NOT_FOUND')
+
+    const { afterId } = statusPositionRequestSchema.parse(
+      await request.clone().json(),
+    )
+
+    const rest = statuses.filter(({ id }) => id !== current.id)
+    const index =
+      afterId === null ? 0 : rest.findIndex(({ id }) => id === afterId) + 1
+
+    statuses = [...rest.slice(0, index), current, ...rest.slice(index)]
+
+    return Response.json({ status: current })
+  }
+
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
+
+    const moveMatch = MOVE_PATH_PATTERN.exec(pathname)
+    const positionMatch = POSITION_PATH_PATTERN.exec(pathname)
+
+    if (moveMatch || positionMatch) {
+      const [, key = '', target = ''] = moveMatch ?? positionMatch ?? []
+
+      const project = projects.find((candidate) => candidate.key === key)
+
+      if (!project) return errorResponse(404, 'NOT_FOUND')
+
+      if (moveMatch) return moveTask(request, project, Number(target))
+
+      return moveStatus(request, project, target)
+    }
 
     const match = TASKS_PATH_PATTERN.exec(pathname)
 
@@ -199,6 +299,20 @@ export function stubTasksApi(
     }
   }
 
+  const holdMove = () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>()
+
+    moveGate = promise
+
+    return () => {
+      resolve(undefined)
+    }
+  }
+
+  const failMove = (isFailing: boolean) => {
+    isMoveFailing = isFailing
+  }
+
   const failTasks = (isFailing: boolean) => {
     areTasksFailing = isFailing
   }
@@ -222,6 +336,8 @@ export function stubTasksApi(
   return {
     fetchMock,
     holdBoard,
+    holdMove,
+    failMove,
     failTasks,
     failStatuses,
     failCreate,

@@ -4,7 +4,14 @@ import { useWorkspace } from '@features/workspaces'
 import type { TaskLinkProps } from '../../types'
 
 export function TaskLink(props: TaskLinkProps) {
-  const { projectKey, number, isReplace = false, className, children } = props
+  const {
+    projectKey,
+    number,
+    isReplace = false,
+    className,
+    children,
+    ...anchorProps
+  } = props
 
   const { slug } = useWorkspace()
 
@@ -14,6 +21,7 @@ export function TaskLink(props: TaskLinkProps) {
       params={{ slug, key: projectKey, number: String(number) }}
       replace={isReplace}
       className={className}
+      {...anchorProps}
     >
       {children}
     </Link>
