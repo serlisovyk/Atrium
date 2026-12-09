@@ -93,6 +93,10 @@ class ApiRoutes {
     return `${this.projectTasks(slug, key)}/${number}`
   }
 
+  projectBoard(slug: string, key: string) {
+    return `${this.project(slug, key)}/board`
+  }
+
   projectStatuses(slug: string, key: string) {
     return `${this.project(slug, key)}/statuses`
   }

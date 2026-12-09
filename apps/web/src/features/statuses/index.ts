@@ -1,1 +1,1 @@
-export { ProjectStatusesSection } from './components'
+export { ProjectStatusesSection, StatusSwatch } from './components'

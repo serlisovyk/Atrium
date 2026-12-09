@@ -16,7 +16,7 @@ export type {
   SegmentedSwitchStyle,
 } from './segmented-switch.types'
 export type { SelectFieldOption, SelectFieldProps } from './select-field.types'
-export type { SkeletonListProps } from './skeleton-list.types'
+export type { SkeletonListDirection, SkeletonListProps } from './skeleton-list.types'
 export type { SkeletonProps, SkeletonShape } from './skeleton.types'
 export type { SpinnerProps } from './spinner.types'
 export type { TextFieldProps } from './text-field.types'

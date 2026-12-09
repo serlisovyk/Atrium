@@ -472,12 +472,13 @@ export const en = {
       },
     },
   },
+  board: {
+    label: 'Task board',
+    empty: 'No tasks',
+  },
   tasks: {
     loading: 'Loading tasks',
     loadError: 'Could not load the tasks',
-    empty: {
-      title: 'Tasks will appear here',
-    },
     dialog: {
       title: 'Task',
       loading: 'Loading the task',

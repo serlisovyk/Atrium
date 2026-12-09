@@ -2,7 +2,8 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
 import { ROUTES } from '@shared/config'
-import { CreateTaskButton, TaskList } from '@features/tasks'
+import { Board } from '@features/board'
+import { CreateTaskButton } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
 import { ArchivedBanner } from '../archived-banner'
@@ -34,7 +35,7 @@ export function ProjectScreen() {
       </header>
       {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
-      <TaskList projectKey={key} />
+      <Board projectKey={key} />
       <Outlet />
     </div>
   )

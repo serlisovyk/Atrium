@@ -29,4 +29,22 @@ describe('SkeletonList', () => {
     expect(rows).toHaveLength(5)
     expect(rows[4]).toHaveAttribute('data-shape', 'circle')
   })
+
+  test('lays its rows out in a column unless told to use a row', () => {
+    const { rerender } = render(
+      <SkeletonList label="Loading" count={2}>
+        <Skeleton />
+      </SkeletonList>,
+    )
+
+    expect(screen.getByRole('status')).toHaveAttribute('data-direction', 'column')
+
+    rerender(
+      <SkeletonList label="Loading" count={2} direction="row">
+        <Skeleton />
+      </SkeletonList>,
+    )
+
+    expect(screen.getByRole('status')).toHaveAttribute('data-direction', 'row')
+  })
 })

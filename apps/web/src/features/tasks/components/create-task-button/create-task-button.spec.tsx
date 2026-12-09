@@ -36,6 +36,7 @@ async function renderProject({
   })
 
   api.failStatuses(areStatusesFailing)
+  api.failTasks(areStatusesFailing)
 
   const result = await renderRoute(url)
 
@@ -47,7 +48,11 @@ async function renderProject({
 async function openDialog() {
   fireEvent.click(await screen.findByRole('button', NEW_TASK))
 
-  return within(await screen.findByRole('dialog', NEW_TASK))
+  const dialog = within(await screen.findByRole('dialog', NEW_TASK))
+
+  await waitFor(() => expect(dialog.queryByRole('status')).toBeNull())
+
+  return dialog
 }
 
 type FetchMock = Awaited<ReturnType<typeof renderProject>>['fetchMock']
@@ -149,9 +154,8 @@ describe('CreateTaskButton', () => {
 
     if (!group) throw new Error('No group')
 
-    expect(within(group).getByText('WEB-1')).toBeVisible()
+    expect(await within(group).findByText('WEB-1')).toBeVisible()
     expect(within(group).getByText('Draw the footer')).toBeVisible()
-    expect(within(group).getByText('1г 30хв')).toBeVisible()
 
     const [created] = await bodiesOf(fetchMock, 'POST')
 
@@ -187,7 +191,7 @@ describe('CreateTaskButton', () => {
 
     if (!group) throw new Error('No group')
 
-    expect(within(group).getByText('Fix the menu')).toBeVisible()
+    expect(await within(group).findByText('Fix the menu')).toBeVisible()
 
     const [created] = await bodiesOf(fetchMock, 'POST')
 
@@ -211,7 +215,7 @@ describe('CreateTaskButton', () => {
     fillField('Назва', 'An idea')
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
-    await screen.findByRole('heading', { level: 2, name: 'To do' })
+    await screen.findByText('An idea')
 
     const [created] = await bodiesOf(fetchMock, 'POST')
 

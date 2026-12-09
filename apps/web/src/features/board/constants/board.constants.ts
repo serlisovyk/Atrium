@@ -1,0 +1,3 @@
+export const BOARD_SKELETON_COLUMNS = 3
+
+export const BOARD_SKELETON_CARDS = 3

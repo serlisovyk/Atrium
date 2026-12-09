@@ -1,0 +1,23 @@
+.column {
+  display: grid;
+  flex: none;
+  gap: var(--space-3);
+  align-content: start;
+  inline-size: calc(100% - var(--board-column-peek));
+
+  @media (width >= 48rem) {
+    inline-size: var(--board-column-width);
+  }
+}
+
+.header {
+  padding-block-end: var(--space-1);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}

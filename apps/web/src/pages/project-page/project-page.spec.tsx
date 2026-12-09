@@ -25,11 +25,9 @@ describe('ProjectPage', () => {
     expect(screen.getByText('WEB', { selector: 'main span' })).toBeVisible()
     expect(screen.getByText('The public site and its blog')).toBeVisible()
     expect(
-      await screen.findByRole('heading', {
-        level: 2,
-        name: "Задачі з'являться тут",
-      }),
+      await screen.findByRole('heading', { level: 2, name: 'Backlog' }),
     ).toBeVisible()
+    expect(screen.getAllByText('Немає задач')).toHaveLength(4)
     expect(screen.queryByText('Архів')).toBeNull()
   })
 

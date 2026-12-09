@@ -3,4 +3,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   width: 100%;
+
+  &[data-direction='row'] {
+    display: flex;
+    align-items: flex-start;
+    overflow: hidden;
+  }
 }

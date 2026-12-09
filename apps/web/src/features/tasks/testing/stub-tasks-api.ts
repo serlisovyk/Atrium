@@ -17,7 +17,7 @@ import { WORKSPACE } from '@features/workspaces/testing'
 import { STATUSES } from './task.fixture'
 
 const TASKS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses)(?:\/(\d+))?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses|board)(?:\/(\d+))?$/
 
 const NEW_TASK_CATEGORIES: readonly string[] = ['backlog', 'unstarted']
 
@@ -39,6 +39,7 @@ export function stubTasksApi(
   let tasks = [...initialTasks]
 
   let areTasksFailing = false
+  let boardGate: Promise<undefined> | undefined
   let areStatusesFailing = false
   let isCreateFailing = false
   let isUpdateFailing = false
@@ -91,6 +92,14 @@ export function stubTasksApi(
     const project = projects.find((candidate) => candidate.key === key)
 
     if (!project) return errorResponse(404, 'NOT_FOUND')
+
+    if (resource === 'board') {
+      await boardGate
+
+      if (areTasksFailing) return errorResponse(500, 'INTERNAL')
+
+      return Response.json({ statuses, tasks: tasksOf(key) })
+    }
 
     if (resource === 'statuses') {
       if (areStatusesFailing) return errorResponse(500, 'INTERNAL')
@@ -180,6 +189,16 @@ export function stubTasksApi(
     return errorResponse(404, 'NOT_FOUND')
   })
 
+  const holdBoard = () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>()
+
+    boardGate = promise
+
+    return () => {
+      resolve(undefined)
+    }
+  }
+
   const failTasks = (isFailing: boolean) => {
     areTasksFailing = isFailing
   }
@@ -200,5 +219,13 @@ export function stubTasksApi(
     isRemoveFailing = isFailing
   }
 
-  return { fetchMock, failTasks, failStatuses, failCreate, failUpdate, failRemove }
+  return {
+    fetchMock,
+    holdBoard,
+    failTasks,
+    failStatuses,
+    failCreate,
+    failUpdate,
+    failRemove,
+  }
 }

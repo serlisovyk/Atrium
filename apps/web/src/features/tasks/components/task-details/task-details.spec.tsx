@@ -182,7 +182,7 @@ describe('TaskDetails', () => {
 
     if (!group) throw new Error('No group')
 
-    expect(within(group).getByText('Draw the footer')).toBeVisible()
+    expect(await within(group).findByText('Draw the footer')).toBeVisible()
   })
 
   test('sends nothing when nothing changed', async () => {
