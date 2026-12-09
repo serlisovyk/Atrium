@@ -1,1 +1,5 @@
-export { useLabelsQuery } from './labels.queries'
+export {
+  useCreateLabelMutation,
+  useLabelsQuery,
+  useUpdateLabelMutation,
+} from './labels.queries'

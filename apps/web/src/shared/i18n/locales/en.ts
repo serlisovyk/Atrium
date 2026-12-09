@@ -481,6 +481,22 @@ export const en = {
     loadError: 'Could not load the labels',
     archived: 'The project is archived: restore it to change the labels',
     empty: 'No labels yet',
+    create: {
+      label: 'Add a label',
+      title: 'New label',
+      submit: 'Add',
+    },
+    update: {
+      title: 'Edit the label',
+      submit: 'Save',
+    },
+    fields: {
+      name: 'Name',
+      color: 'Color',
+    },
+    actions: {
+      edit: 'Edit the label {{name}}',
+    },
   },
   board: {
     label: 'Task board',

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { SOCKET_EVENT, type WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { fakeSocket } from '@shared/testing/fake-socket'
+import { fillField } from '@shared/testing/fill-field'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
@@ -52,9 +53,9 @@ describe('ProjectLabelsSection', () => {
     const rows = await section.findAllByRole('listitem')
 
     expect(rows.map(({ textContent }) => textContent)).toEqual([
-      'bug',
-      'design',
-      'docs',
+      expect.stringMatching(/^bug/),
+      expect.stringMatching(/^design/),
+      expect.stringMatching(/^docs/),
     ])
   })
 
@@ -201,5 +202,124 @@ describe('ProjectLabelsSection', () => {
 
     expect(await section.findByText('defect')).toBeVisible()
     expect(section.queryByText('bug')).toBeNull()
+  })
+
+  describe('adding', () => {
+    async function openAddDialog(role: WorkspaceRole = 'member') {
+      const result = await renderSection(role)
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Додати мітку' }))
+
+      return { ...result, dialog: within(await screen.findByRole('dialog')) }
+    }
+
+    test.each(['owner', 'admin', 'member'] as const)(
+      'offers %s the button',
+      async (role) => {
+        await renderSection(role)
+
+        expect(screen.getByRole('button', { name: 'Додати мітку' })).toBeVisible()
+      },
+    )
+
+    test('creates a label from the dialog and lists it', async () => {
+      const { fetchMock, dialog, section } = await openAddDialog()
+
+      expect(dialog.getByRole('heading', { name: 'Нова мітка' })).toBeVisible()
+      expect(dialog.getByLabelText('Колір')).toHaveValue('gray')
+
+      fillField('Назва', ' ops ')
+      fireEvent.change(dialog.getByLabelText('Колір'), {
+        target: { value: 'green' },
+      })
+      fireEvent.click(dialog.getByRole('button', { name: 'Додати' }))
+
+      expect(await section.findByText('ops')).toBeVisible()
+
+      const [post] = fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ method }) => method === 'POST')
+
+      expect(new URL(post?.url ?? '').pathname).toBe(LABELS_PATH)
+      await expect(post?.json()).resolves.toEqual({ name: 'ops', color: 'green' })
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+
+    test('stops a blank name at the field and sends nothing', async () => {
+      const { fetchMock, dialog } = await openAddDialog()
+
+      fillField('Назва', '   ')
+      fireEvent.click(dialog.getByRole('button', { name: 'Додати' }))
+
+      await waitFor(() => expect(dialog.getByLabelText('Назва')).toBeInvalid())
+
+      expect(
+        fetchMock.mock.calls.filter(([{ method }]) => method === 'POST'),
+      ).toHaveLength(0)
+    })
+
+    test('shows a name taken in the project, whatever its case, at the field', async () => {
+      const { dialog } = await openAddDialog()
+
+      fillField('Назва', 'BUG')
+      fireEvent.click(dialog.getByRole('button', { name: 'Додати' }))
+
+      await waitFor(() => expect(dialog.getByLabelText('Назва')).toBeInvalid())
+
+      expect(dialog.getByLabelText('Назва')).toHaveAccessibleDescription(
+        'Ця назва вже зайнята',
+      )
+      expect(screen.getByRole('dialog')).toBeVisible()
+    })
+  })
+
+  describe('editing', () => {
+    async function openEditDialog(name: string) {
+      const result = await renderSection('member')
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: `Змінити мітку ${name}` }),
+      )
+
+      return { ...result, dialog: within(await screen.findByRole('dialog')) }
+    }
+
+    test('opens with the current values and saves the change', async () => {
+      const { fetchMock, dialog, section } = await openEditDialog('bug')
+
+      expect(dialog.getByRole('heading', { name: 'Змінити мітку' })).toBeVisible()
+      expect(dialog.getByLabelText('Назва')).toHaveValue('bug')
+      expect(dialog.getByLabelText('Колір')).toHaveValue('red')
+
+      fillField('Назва', 'defect')
+      fireEvent.change(dialog.getByLabelText('Колір'), { target: { value: 'blue' } })
+      fireEvent.click(dialog.getByRole('button', { name: 'Зберегти' }))
+
+      expect(await section.findByText('defect')).toBeVisible()
+      expect(section.queryByText('bug')).toBeNull()
+
+      const [patch] = fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ method }) => method === 'PATCH')
+
+      expect(new URL(patch?.url ?? '').pathname).toBe(
+        `${LABELS_PATH}/${BUG_LABEL.id}`,
+      )
+      await expect(patch?.json()).resolves.toEqual({ name: 'defect', color: 'blue' })
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+
+    test('shows a name that another label has at the field', async () => {
+      const { dialog } = await openEditDialog('bug')
+
+      fillField('Назва', 'Docs')
+      fireEvent.click(dialog.getByRole('button', { name: 'Зберегти' }))
+
+      await waitFor(() => expect(dialog.getByLabelText('Назва')).toBeInvalid())
+
+      expect(dialog.getByLabelText('Назва')).toHaveAccessibleDescription(
+        'Ця назва вже зайнята',
+      )
+    })
   })
 })

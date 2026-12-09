@@ -10,3 +10,10 @@
   flex: 1;
   min-width: 0;
 }
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  align-items: center;
+}

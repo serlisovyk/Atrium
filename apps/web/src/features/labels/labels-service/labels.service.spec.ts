@@ -22,4 +22,34 @@ describe('labelsService', () => {
 
     await expect(labelsService.list('ada-lab', 'WEB')).rejects.toThrow()
   })
+
+  test('create posts the label and returns it', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ label: BUG_LABEL }, { status: 201 }),
+    )
+
+    const request = { name: 'bug', color: 'red' } as const
+
+    await expect(labelsService.create('ada-lab', 'WEB', request)).resolves.toEqual({
+      label: BUG_LABEL,
+    })
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(countRequests(fetchMock, LABELS_PATH)).toBe(1)
+    expect(sent?.method).toBe('POST')
+    await expect(sent?.json()).resolves.toEqual(request)
+  })
+
+  test('update patches one label by its id', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ label: BUG_LABEL }))
+
+    await labelsService.update('ada-lab', 'WEB', BUG_LABEL.id, { name: 'defect' })
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(countRequests(fetchMock, `${LABELS_PATH}/${BUG_LABEL.id}`)).toBe(1)
+    expect(sent?.method).toBe('PATCH')
+    await expect(sent?.json()).resolves.toEqual({ name: 'defect' })
+  })
 })

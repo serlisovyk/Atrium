@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
 import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { useProjectLabels } from '../../hooks'
+import { CreateLabelControl } from '../create-label-control'
 import { LabelList } from '../label-list'
 import { LabelRowSkeleton } from '../label-row-skeleton'
 import styles from './project-labels-section.module.css'
@@ -22,6 +23,7 @@ export function ProjectLabelsSection() {
         {t('labels.title')}
       </h2>
       {isArchived && <p>{t('labels.archived')}</p>}
+      {!isArchived && <CreateLabelControl />}
       {isPending && (
         <SkeletonList label={t('labels.loading')} count={SKELETON_LIST_ROWS}>
           <LabelRowSkeleton />

@@ -1,2 +1,7 @@
+export type { CreateLabelFormProps } from './create-label-form.types'
+export type { EditLabelControlProps } from './edit-label-control.types'
+export type { LabelFormValues } from './label-form-values.types'
 export type { LabelListProps } from './label-list.types'
 export type { LabelRowProps } from './label-row.types'
+export type { UpdateLabelFormProps } from './update-label-form.types'
+export type { UpdateLabelVariables } from './update-label-variables.types'
