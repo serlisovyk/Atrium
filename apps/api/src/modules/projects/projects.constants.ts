@@ -30,6 +30,12 @@ export const STATUS_SEED_SELECT = {
   category: true,
 } as const
 
+export const LABEL_SEED_SELECT = {
+  name: true,
+  nameKey: true,
+  color: true,
+} as const
+
 export const DEFAULT_STATUSES = [
   { name: 'Backlog', color: STATUS_COLOR.GRAY, category: STATUS_CATEGORY.BACKLOG },
   { name: 'To do', color: STATUS_COLOR.BLUE, category: STATUS_CATEGORY.UNSTARTED },

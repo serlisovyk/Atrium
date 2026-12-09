@@ -48,10 +48,11 @@ function send(
     .send(body)
 }
 
-async function createProject(team: Team, key: string) {
+async function createProject(team: Team, key: string, body: object = {}) {
   const response = await send('post', team.owner, projectsPath(team), {
     name: `Project ${key}`,
     key,
+    ...body,
   })
 
   expect(response.status).toBe(201)
@@ -155,6 +156,29 @@ describe('the labels of a project on PostgreSQL', () => {
     expect(clash.status).toBe(409)
     expect(other.status).toBe(201)
     expect(await namesOf(team)).toEqual(['bug', 'design'])
+  })
+
+  test('a project created from another gets its labels, and the source keeps its own', async () => {
+    const team = await createTeam()
+
+    await createProject(team, 'WEB')
+    await send('post', team.owner, labelsPath(team), { name: 'bug', color: 'red' })
+    await send('post', team.owner, labelsPath(team), {
+      name: 'Design',
+      color: 'purple',
+    })
+
+    await createProject(team, 'NEW', { copyStatusesFrom: 'WEB' })
+    await createProject(team, 'BLK')
+
+    const copied = await send('get', team.owner, labelsPath(team, 'NEW'))
+
+    expect(labelsResponseSchema.parse(copied.body).labels).toMatchObject([
+      { name: 'bug', color: 'red' },
+      { name: 'Design', color: 'purple' },
+    ])
+    expect(await namesOf(team, 'WEB')).toEqual(['bug', 'Design'])
+    expect(await namesOf(team, 'BLK')).toEqual([])
   })
 
   test('the labels go with a deleted project', async () => {

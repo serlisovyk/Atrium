@@ -20,11 +20,12 @@ import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/pri
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import type { WorkspaceContext } from '@modules/workspaces'
-import { STATUS_ORDER } from '@shared/constants'
+import { LABEL_ORDER, STATUS_ORDER } from '@shared/constants'
 import { toVisibleProjectsWhere, withInitialRanks } from '@shared/utils'
 import {
   DEFAULT_STATUSES,
   KEY_TAKEN_MESSAGE,
+  LABEL_SEED_SELECT,
   PROJECT_ARCHIVED_MESSAGE,
   PROJECT_KEY_MISMATCH_MESSAGE,
   PROJECT_NOT_FOUND_MESSAGE,
@@ -33,7 +34,7 @@ import {
   STATUS_SEED_SELECT,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
-import type { ProjectRow, StatusSeed } from './projects.types'
+import type { ProjectRow, ProjectSeeds } from './projects.types'
 import { toProject } from './projects.utils'
 
 @Injectable()
@@ -71,7 +72,7 @@ export class ProjectsService {
   ): Promise<ProjectResponse> {
     try {
       const row = await this.prisma.$transaction(async (transaction) => {
-        const statusSeeds = await this.findStatusSeeds(
+        const { statusSeeds, labelSeeds } = await this.findSeeds(
           transaction,
           workspace.id,
           copyStatusesFrom,
@@ -87,6 +88,10 @@ export class ProjectsService {
             ...status,
             projectId: created.id,
           })),
+        })
+
+        await transaction.label.createMany({
+          data: labelSeeds.map((label) => ({ ...label, projectId: created.id })),
         })
 
         await this.auditService.record(
@@ -315,12 +320,12 @@ export class ProjectsService {
     return { project: updated }
   }
 
-  private async findStatusSeeds(
-    transaction: Pick<Prisma.TransactionClient, 'project' | 'status'>,
+  private async findSeeds(
+    transaction: Pick<Prisma.TransactionClient, 'project' | 'status' | 'label'>,
     workspaceId: string,
     copyStatusesFrom: string | undefined,
-  ): Promise<readonly StatusSeed[]> {
-    if (!copyStatusesFrom) return DEFAULT_STATUSES
+  ): Promise<ProjectSeeds> {
+    if (!copyStatusesFrom) return { statusSeeds: DEFAULT_STATUSES, labelSeeds: [] }
 
     const source = await transaction.project.findFirst({
       where: { workspaceId, key: copyStatusesFrom },
@@ -334,10 +339,19 @@ export class ProjectsService {
       })
     }
 
-    return transaction.status.findMany({
-      where: { projectId: source.id },
-      select: STATUS_SEED_SELECT,
-      orderBy: [...STATUS_ORDER],
-    })
+    const [statusSeeds, labelSeeds] = await Promise.all([
+      transaction.status.findMany({
+        where: { projectId: source.id },
+        select: STATUS_SEED_SELECT,
+        orderBy: [...STATUS_ORDER],
+      }),
+      transaction.label.findMany({
+        where: { projectId: source.id },
+        select: LABEL_SEED_SELECT,
+        orderBy: [...LABEL_ORDER],
+      }),
+    ])
+
+    return { statusSeeds, labelSeeds }
   }
 }
