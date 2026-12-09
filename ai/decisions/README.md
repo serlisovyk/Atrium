@@ -79,6 +79,7 @@ with the record that replaced it.
 - [Audit events carry a details object and may have no target](2026-12-06-audit-event-details.md)
 - [Statuses with categories, one set per project](2026-12-07-statuses-with-categories.md)
 - [Task history is its own table, apart from the audit log](2026-12-08-task-history-apart-from-audit.md)
+- [The task feed resolves ids when it is read](2026-12-09-task-feed-resolves-ids-on-read.md)
 
 ### Web app
 
