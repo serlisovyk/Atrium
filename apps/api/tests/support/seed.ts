@@ -12,6 +12,7 @@ import {
   type StoredProjectGuest,
   type StoredStatus,
   type StoredTask,
+  type StoredTaskComment,
   type StoredUser,
 } from './fake-prisma'
 
@@ -144,6 +145,26 @@ export function addTask(
   db.tasks.push(task)
 
   return task
+}
+
+export function addComment(
+  taskId: string,
+  authorId: string,
+  changes: Partial<StoredTaskComment> = {},
+) {
+  const comment: StoredTaskComment = {
+    id: randomUUID(),
+    taskId,
+    authorId,
+    body: 'A comment',
+    createdAt: new Date(),
+    editedAt: null,
+    ...changes,
+  }
+
+  db.taskComments.push(comment)
+
+  return comment
 }
 
 export function join(userId: string, workspaceId: string, role: WorkspaceRole) {

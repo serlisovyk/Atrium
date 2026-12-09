@@ -119,6 +119,15 @@ export interface StoredTask {
   updatedAt: Date
 }
 
+export interface StoredTaskComment {
+  id: string
+  taskId: string
+  authorId: string
+  body: string
+  createdAt: Date
+  editedAt: Date | null
+}
+
 export type StoredTaskEvent = TaskEventChange & {
   id: string
   taskId: string

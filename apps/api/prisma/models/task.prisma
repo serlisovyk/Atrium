@@ -24,6 +24,7 @@ model Task {
   parent   Task?       @relation("Subtasks", fields: [parentId], references: [id], onDelete: Cascade)
   subtasks Task[]      @relation("Subtasks")
   events   TaskEvent[]
+  comments TaskComment[]
 
   @@unique([projectId, number])
   @@index([projectId, rank])

@@ -13,6 +13,7 @@ import type {
   StoredResetLink,
   StoredStatus,
   StoredTask,
+  StoredTaskComment,
   StoredTaskEvent,
   StoredUser,
   StoredWorkspace,
@@ -28,6 +29,7 @@ export type {
   StoredResetLink,
   StoredStatus,
   StoredTask,
+  StoredTaskComment,
   StoredTaskEvent,
   StoredUser,
   StoredWorkspace,
@@ -46,6 +48,7 @@ export const db = {
   statuses: [] as StoredStatus[],
   tasks: [] as StoredTask[],
   taskEvents: [] as StoredTaskEvent[],
+  taskComments: [] as StoredTaskComment[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
@@ -70,6 +73,7 @@ function removeTasks(isRemoved: (task: StoredTask) => boolean) {
   const removedIds = db.tasks.filter(isRemoved).map(({ id }) => id)
 
   removeWhere(db.taskEvents, ({ taskId }) => removedIds.includes(taskId))
+  removeWhere(db.taskComments, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.tasks, isRemoved)
 }
 
@@ -211,6 +215,7 @@ const models = {
     }),
     onDelete: (row) => {
       removeWhere(db.taskEvents, ({ taskId }) => taskId === row.id)
+      removeWhere(db.taskComments, ({ taskId }) => taskId === row.id)
       removeTasks(({ parentId }) => parentId === row.id)
     },
   }),
@@ -223,6 +228,11 @@ const models = {
       after: null,
       createdAt: new Date(),
     }),
+  }),
+  taskComment: createModel({
+    rows: db.taskComments,
+    unique: [],
+    defaults: () => ({ id: randomUUID(), editedAt: null, createdAt: new Date() }),
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

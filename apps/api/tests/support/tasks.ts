@@ -1,5 +1,6 @@
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { db } from './fake-prisma'
-import { addProject, addStatuses, seedTeam } from './seed'
+import { addProject, addStatuses, addTask, seedTeam } from './seed'
 
 export const TEAM_SLUG = 'team'
 
@@ -9,10 +10,31 @@ export function tasksPath(key = 'WEB', slug = TEAM_SLUG, suffix = '') {
   return `/api/v1/workspaces/${slug}/projects/${key}/tasks${suffix}`
 }
 
+export function commentsPath(
+  number = 1,
+  suffix = '',
+  key = 'WEB',
+  slug = TEAM_SLUG,
+) {
+  return tasksPath(key, slug, `/${number}/comments${suffix}`)
+}
+
 export function taskEventsOf(taskId: string) {
   return db.taskEvents
     .filter((event) => event.taskId === taskId)
     .map(({ type, actorId, before, after }) => ({ type, actorId, before, after }))
+}
+
+export function seedCommentedTask() {
+  const seeded = seedTaskProject()
+
+  const task = addTask(
+    seeded.project,
+    seeded.statuses[0]?.id ?? '',
+    seeded.users[WORKSPACE_ROLE.OWNER].id,
+  )
+
+  return { ...seeded, task }
 }
 
 export function seedTaskProject() {
