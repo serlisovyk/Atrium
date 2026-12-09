@@ -376,7 +376,7 @@ export const en = {
       key: 'Key',
       description: 'Description',
       confirmKey: 'Project key',
-      copyStatusesFrom: 'Copy the statuses from a project',
+      copyStatusesFrom: 'Copy the statuses and labels from a project',
     },
     options: {
       defaultStatuses: 'Default set',

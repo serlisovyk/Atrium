@@ -372,7 +372,7 @@ export const uk = {
       key: 'Ключ',
       description: 'Опис',
       confirmKey: 'Ключ проєкту',
-      copyStatusesFrom: 'Скопіювати статуси з проєкту',
+      copyStatusesFrom: 'Скопіювати статуси та мітки з проєкту',
     },
     options: {
       defaultStatuses: 'Стандартний набір',

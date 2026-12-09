@@ -222,7 +222,7 @@ describe('ProjectsPage', () => {
     })
 
     describe('copying the statuses', () => {
-      const COPY_LABEL = 'Скопіювати статуси з проєкту'
+      const COPY_LABEL = 'Скопіювати статуси та мітки з проєкту'
 
       test('offers the default set and every project, an archived one too', async () => {
         const { dialog } = await openDialog()
