@@ -28,6 +28,10 @@ function toDateOnly(date: Date | null): string | null {
   return date?.toISOString().slice(0, DATE_ONLY_LENGTH) ?? null
 }
 
+function toLabelIds(labels: TaskRow['labels']): string[] {
+  return labels.map(({ labelId }) => labelId).toSorted()
+}
+
 export function toTask(
   { dueDate, closedAt, createdAt, updatedAt, labels, ...task }: TaskRow,
   projectKey: string,
@@ -38,7 +42,7 @@ export function toTask(
     key: `${projectKey}-${task.number}`,
     dueDate: toDateOnly(dueDate),
     subtaskProgress,
-    labelIds: labels.map(({ labelId }) => labelId).toSorted(),
+    labelIds: toLabelIds(labels),
     closedAt: closedAt?.toISOString() ?? null,
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
@@ -55,6 +59,7 @@ export function toTaskSnapshot(
     estimateMinutes,
     priority,
     parentId,
+    labels,
   }: TaskSnapshotSource,
   category: StatusCategory,
 ): TaskSnapshot {
@@ -68,6 +73,7 @@ export function toTaskSnapshot(
     estimateMinutes,
     priority,
     parentId,
+    labelIds: toLabelIds(labels),
   }
 }
 
@@ -138,6 +144,14 @@ export function toTaskChanges(
       type: TASK_EVENT_TYPE.DESCRIPTION_CHANGED,
       before: null,
       after: null,
+    })
+  }
+
+  if (before.labelIds.join() !== after.labelIds.join()) {
+    changes.push({
+      type: TASK_EVENT_TYPE.LABELS_CHANGED,
+      before: { labelIds: before.labelIds },
+      after: { labelIds: after.labelIds },
     })
   }
 

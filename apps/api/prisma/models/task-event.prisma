@@ -24,6 +24,7 @@ enum TASK_EVENT_TYPE {
   parent_changed
   title_changed
   description_changed
+  labels_changed
 
   @@map("task_event_type")
 }

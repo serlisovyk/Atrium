@@ -55,6 +55,11 @@ const CHANGES = [
     after: { title: 'New' },
   },
   { type: 'description_changed', before: null, after: null },
+  {
+    type: 'labels_changed',
+    before: { labelIds: [ID] },
+    after: { labelIds: [ID, OTHER_ID] },
+  },
 ]
 
 describe('taskEventTypeSchema', () => {
@@ -77,6 +82,8 @@ describe('taskEventChangeSchema', () => {
     ['a due date with a time', 'due_date_changed', { dueDate: '2026-12-31T10:00Z' }],
     ['a fractional estimate', 'estimate_changed', { estimateMinutes: 1.5 }],
     ['a bare title', 'title_changed', 'New'],
+    ['label ids that are not uuids', 'labels_changed', { labelIds: ['bug'] }],
+    ['a null set of labels', 'labels_changed', { labelIds: null }],
   ])('rejects %s', (_label, type, value) => {
     expect(
       taskEventChangeSchema.safeParse({ type, before: value, after: value }).success,

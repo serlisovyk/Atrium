@@ -3,6 +3,7 @@ import {
   TASK_FEED_CURSOR_SEPARATOR,
   TASK_FEED_ITEM_KIND,
   taskEventChangeSchema,
+  type Label,
   type Status,
   type TaskEventChange,
   type TaskFeedCursor,
@@ -94,6 +95,7 @@ function referencesOfChange(change: TaskEventChange): FeedReferences {
       return {
         userIds: [],
         statusIds: [change.before.statusId, change.after.statusId],
+        labelIds: [],
       }
     case TASK_EVENT_TYPE.ASSIGNEE_CHANGED:
       return {
@@ -101,20 +103,27 @@ function referencesOfChange(change: TaskEventChange): FeedReferences {
           (id) => id !== null,
         ),
         statusIds: [],
+        labelIds: [],
+      }
+    case TASK_EVENT_TYPE.LABELS_CHANGED:
+      return {
+        userIds: [],
+        statusIds: [],
+        labelIds: [...change.before.labelIds, ...change.after.labelIds],
       }
     default:
-      return { userIds: [], statusIds: [] }
+      return { userIds: [], statusIds: [], labelIds: [] }
   }
 }
 
 function referencesOf(entry: FeedEntry): FeedReferences {
   if (entry.kind === TASK_FEED_ITEM_KIND.COMMENT) {
-    return { userIds: [entry.authorId], statusIds: [] }
+    return { userIds: [entry.authorId], statusIds: [], labelIds: [] }
   }
 
-  const { userIds, statusIds } = referencesOfChange(entry.change)
+  const { userIds, ...rest } = referencesOfChange(entry.change)
 
-  return { userIds: [entry.actorId, ...userIds], statusIds }
+  return { userIds: [entry.actorId, ...userIds], ...rest }
 }
 
 export function collectReferences(entries: readonly FeedEntry[]): FeedReferences {
@@ -123,6 +132,7 @@ export function collectReferences(entries: readonly FeedEntry[]): FeedReferences
   return {
     userIds: [...new Set(references.flatMap(({ userIds }) => userIds))],
     statusIds: [...new Set(references.flatMap(({ statusIds }) => statusIds))],
+    labelIds: [...new Set(references.flatMap(({ labelIds }) => labelIds))],
   }
 }
 
@@ -136,10 +146,19 @@ export function toFeedStatuses(rows: readonly FeedStatusRow[]) {
   return new Map<string, Status>(rows.map((row) => [row.id, row]))
 }
 
+export function toFeedLabels(rows: readonly Label[]) {
+  return new Map<string, Label>(rows.map((row) => [row.id, row]))
+}
+
+function toLabels(ids: readonly string[], labels: Map<string, Label>): Label[] {
+  return ids.flatMap((id) => labels.get(id) ?? [])
+}
+
 function resolveChange(
   change: TaskEventChange,
   users: Map<string, TaskFeedUser>,
   statuses: Map<string, Status>,
+  labels: Map<string, Label>,
 ) {
   switch (change.type) {
     case TASK_EVENT_TYPE.STATUS_CHANGED:
@@ -166,6 +185,12 @@ function resolveChange(
           assignee: users.get(change.after.assigneeId ?? '') ?? null,
         },
       }
+    case TASK_EVENT_TYPE.LABELS_CHANGED:
+      return {
+        type: change.type,
+        before: { labels: toLabels(change.before.labelIds, labels) },
+        after: { labels: toLabels(change.after.labelIds, labels) },
+      }
     default:
       return change
   }
@@ -175,6 +200,7 @@ export function toFeedItem(
   entry: FeedEntry,
   users: Map<string, TaskFeedUser>,
   statuses: Map<string, Status>,
+  labels: Map<string, Label>,
 ): TaskFeedItem {
   const createdAt = entry.createdAt.toISOString()
 
@@ -194,6 +220,6 @@ export function toFeedItem(
     id: entry.id,
     createdAt,
     actor: users.get(entry.actorId) ?? null,
-    ...resolveChange(entry.change, users, statuses),
+    ...resolveChange(entry.change, users, statuses, labels),
   }
 }

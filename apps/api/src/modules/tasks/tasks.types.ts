@@ -38,9 +38,11 @@ export type TaskSnapshotSource = Pick<
   | 'estimateMinutes'
   | 'priority'
   | 'parentId'
+  | 'labels'
 >
 
-export type TaskSnapshot = Omit<TaskSnapshotSource, 'dueDate'> & {
+export type TaskSnapshot = Omit<TaskSnapshotSource, 'dueDate' | 'labels'> & {
   dueDate: string | null
+  labelIds: string[]
   category: StatusCategory
 }

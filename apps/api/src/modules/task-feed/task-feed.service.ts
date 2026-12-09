@@ -4,6 +4,7 @@ import { PrismaService } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { UsersService } from '@modules/users'
+import { LABEL_SELECT } from '@shared/constants'
 import {
   FEED_ORDER,
   FEED_STATUS_SELECT,
@@ -20,6 +21,7 @@ import {
   toCommentEntry,
   toEventEntry,
   toFeedItem,
+  toFeedLabels,
   toFeedStatuses,
   toFeedUsers,
   toOlderThan,
@@ -59,13 +61,17 @@ export class TaskFeedService {
     const nextCursor =
       lastEntry && entries.length > limit ? encodeFeedCursor(lastEntry) : null
 
-    const { userIds, statusIds } = collectReferences(page)
+    const { userIds, statusIds, labelIds } = collectReferences(page)
 
-    const [userRows, statusRows] = await Promise.all([
+    const [userRows, statusRows, labelRows] = await Promise.all([
       this.usersService.findSummariesByIds(userIds),
       this.prisma.status.findMany({
         where: { id: { in: statusIds }, projectId },
         select: FEED_STATUS_SELECT,
+      }),
+      this.prisma.label.findMany({
+        where: { id: { in: labelIds }, projectId },
+        select: LABEL_SELECT,
       }),
     ])
 
@@ -73,7 +79,9 @@ export class TaskFeedService {
 
     const statuses = toFeedStatuses(statusRows)
 
-    const items = page.map((entry) => toFeedItem(entry, users, statuses))
+    const labels = toFeedLabels(labelRows)
+
+    const items = page.map((entry) => toFeedItem(entry, users, statuses, labels))
 
     return { items, nextCursor }
   }

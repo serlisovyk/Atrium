@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { labelSchema } from '@/labels/schemas'
 import { statusCategorySchema, statusSchema } from '@/statuses/schemas'
 import {
   TASK_EVENT_TYPE,
@@ -49,6 +50,10 @@ const taskFeedEventChangeSchema = z.discriminatedUnion('type', [
       assigneeId: z.uuid().nullable(),
       assignee: taskFeedUserSchema.nullable(),
     }),
+  ),
+  changeOf(
+    TASK_EVENT_TYPE.LABELS_CHANGED,
+    z.object({ labels: z.array(labelSchema) }),
   ),
   ...plainChangeSchemas,
 ])

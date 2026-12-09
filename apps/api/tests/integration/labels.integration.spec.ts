@@ -6,6 +6,7 @@ import {
   errorResponseSchema,
   labelResponseSchema,
   labelsResponseSchema,
+  taskFeedResponseSchema,
   taskResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
@@ -283,6 +284,53 @@ describe('the labels of a project on PostgreSQL', () => {
     expect(removed.status).toBe(204)
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([design.id])
     expect(await prisma.taskLabel.count({ where: { labelId: bug.id } })).toBe(0)
+  })
+
+  test('writes one labels_changed event and the feed resolves it, a deleted label dropped', async () => {
+    const team = await createTeam()
+
+    await createProject(team, 'WEB')
+
+    const bug = await addLabel(team, 'bug')
+    const design = await addLabel(team, 'design')
+    const task = await addTask(team, 'Task')
+
+    const same = [bug.id, design.id]
+
+    await send('patch', team.owner, tasksPath(team, `/${task.number}`), {
+      labelIds: same,
+    })
+    await send('patch', team.owner, tasksPath(team, `/${task.number}`), {
+      labelIds: same.toReversed(),
+    })
+
+    const feedPath = tasksPath(team, `/${task.number}/feed`)
+
+    const first = await send('get', team.owner, feedPath)
+
+    const events = taskFeedResponseSchema
+      .parse(first.body)
+      .items.filter(
+        (item) => item.kind === 'event' && item.type === 'labels_changed',
+      )
+
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      before: { labels: [] },
+      after: { labels: expect.arrayContaining([bug, design]) as unknown },
+    })
+
+    await send('delete', team.owner, labelsPath(team, 'WEB', `/${bug.id}`))
+
+    const second = await send('get', team.owner, feedPath)
+
+    expect(
+      taskFeedResponseSchema
+        .parse(second.body)
+        .items.find(
+          (item) => item.kind === 'event' && item.type === 'labels_changed',
+        ),
+    ).toMatchObject({ after: { labels: [design] } })
   })
 
   test('the labels go with a deleted project', async () => {

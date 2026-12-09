@@ -8,4 +8,5 @@ export const TASK_EVENT_TYPE = {
   PARENT_CHANGED: 'parent_changed',
   TITLE_CHANGED: 'title_changed',
   DESCRIPTION_CHANGED: 'description_changed',
+  LABELS_CHANGED: 'labels_changed',
 } as const

@@ -14,6 +14,10 @@ const OTHER_STATUS_ID = '0195d6c0-0000-7000-8000-000000000002'
 
 const USER_ID = '0195d6c0-0000-7000-8000-000000000003'
 
+const FIRST_LABEL_ID = '0195d6c0-0000-7000-8000-000000000004'
+
+const SECOND_LABEL_ID = '0195d6c0-0000-7000-8000-000000000005'
+
 const SNAPSHOT = {
   title: 'Plan',
   description: 'Text',
@@ -24,6 +28,7 @@ const SNAPSHOT = {
   estimateMinutes: null,
   priority: 'none',
   parentId: null,
+  labelIds: [] as string[],
 } as const
 
 describe('toTaskSnapshot', () => {
@@ -37,17 +42,37 @@ describe('toTaskSnapshot', () => {
       estimateMinutes: 90,
       priority: 'high',
       parentId: null,
+      labels: [] as { labelId: string }[],
     } as const
 
+    const { labels, ...fields } = row
+
     expect(toTaskSnapshot(row, 'done')).toEqual({
-      ...row,
+      ...fields,
+      labelIds: labels,
       dueDate: '2026-12-31',
       category: 'done',
     })
   })
 
+  test('lists the label ids in ascending order', () => {
+    const snapshot = toTaskSnapshot(
+      {
+        ...SNAPSHOT,
+        dueDate: null,
+        labels: [{ labelId: SECOND_LABEL_ID }, { labelId: FIRST_LABEL_ID }],
+      },
+      'started',
+    )
+
+    expect(snapshot.labelIds).toEqual([FIRST_LABEL_ID, SECOND_LABEL_ID])
+  })
+
   test('keeps an empty due date empty', () => {
-    const snapshot = toTaskSnapshot({ ...SNAPSHOT, dueDate: null }, 'started')
+    const snapshot = toTaskSnapshot(
+      { ...SNAPSHOT, dueDate: null, labels: [] },
+      'started',
+    )
 
     expect(snapshot.dueDate).toBeNull()
   })
@@ -102,6 +127,32 @@ describe('toTaskChanges', () => {
     ])
   })
 
+  test('writes one labels_changed event with both sets', () => {
+    expect(
+      toTaskChanges(
+        { ...SNAPSHOT, labelIds: [FIRST_LABEL_ID] },
+        { ...SNAPSHOT, labelIds: [FIRST_LABEL_ID, SECOND_LABEL_ID] },
+      ),
+    ).toEqual([
+      {
+        type: 'labels_changed',
+        before: { labelIds: [FIRST_LABEL_ID] },
+        after: { labelIds: [FIRST_LABEL_ID, SECOND_LABEL_ID] },
+      },
+    ])
+  })
+
+  test('writes no labels_changed event for the same set', () => {
+    const labelIds = [FIRST_LABEL_ID, SECOND_LABEL_ID]
+
+    expect(
+      toTaskChanges(
+        { ...SNAPSHOT, labelIds },
+        { ...SNAPSHOT, labelIds: [...labelIds] },
+      ),
+    ).toEqual([])
+  })
+
   test('writes the description event without the text', () => {
     expect(toTaskChanges(SNAPSHOT, { ...SNAPSHOT, description: 'New' })).toEqual([
       { type: 'description_changed', before: null, after: null },
@@ -131,6 +182,7 @@ describe('toTaskChanges', () => {
       priority: 'high',
       assigneeId: USER_ID,
       statusId: OTHER_STATUS_ID,
+      labelIds: [FIRST_LABEL_ID],
     })
 
     expect(changes.map(({ type }) => type)).toEqual([
@@ -139,6 +191,7 @@ describe('toTaskChanges', () => {
       'priority_changed',
       'title_changed',
       'description_changed',
+      'labels_changed',
     ])
   })
 

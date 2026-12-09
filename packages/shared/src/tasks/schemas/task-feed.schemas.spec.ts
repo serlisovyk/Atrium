@@ -104,6 +104,11 @@ describe('taskFeedItemSchema', () => {
     },
     { type: 'title_changed', before: { title: 'A' }, after: { title: 'B' } },
     { type: 'description_changed', before: null, after: null },
+    {
+      type: 'labels_changed',
+      before: { labels: [] },
+      after: { labels: [{ id: ID, name: 'bug', color: 'red' }] },
+    },
   ])('accepts an event of the kind $type', (change) => {
     const event = { ...EVENT, ...change }
 

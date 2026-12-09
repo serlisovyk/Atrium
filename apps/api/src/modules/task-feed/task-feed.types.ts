@@ -41,4 +41,5 @@ export type FeedEntry = EventFeedEntry | CommentFeedEntry
 export interface FeedReferences {
   userIds: string[]
   statusIds: string[]
+  labelIds: string[]
 }
