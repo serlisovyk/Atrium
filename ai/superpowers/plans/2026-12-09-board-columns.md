@@ -34,7 +34,8 @@ Nothing is left to decide in the plan.
   nested under `projectTasks`, so every task mutation that invalidates the tasks list refreshes the board too:
   no change to the mutations. The dialog keeps reading the task from the tasks list query, since the board
   leaves out old closed tasks and a direct link to one must still open. The board query stays on a project page;
-  the tasks list is fetched when a dialog opens.
+  the tasks list is fetched when a dialog opens. The board query also writes the statuses of its answer into the
+  statuses cache, so the create dialog (statuses from there) opens ready and takes the focus on its title.
 - **Columns.** `groupBoard(statuses, tasks, members)` is a pure function: a group for every status (empty ones
   included), the cards in the answer's order, the assignee member, the parent key of a subtask. It replaces
   `groupTasks`.
@@ -48,8 +49,9 @@ Nothing is left to decide in the plan.
   dialog and a link opens in a new tab; the focus ring is drawn on the card. Priority and due date reuse
   `formatDueDate` and the priority labels; the estimate is not shown.
 - **Skeleton.** `SkeletonList` of `@atrium/ui` stacks its rows in a column, so the board skeleton is one
-  `role="status"` group like it, laid out as columns. If that duplicates `SkeletonList`, a direction option is
-  added there, in one place, not a second copy.
+  `role="status"` group like it, laid out as columns: `SkeletonList` got a `direction` option (`column`, `row`).
+  `VisuallyHidden` (the overdue text) is exported from `@atrium/ui`; the board tokens (`--board-column-width`,
+  `--board-column-peek`) are in its tokens file.
 - **Strings.** `board.*` in both locales; the shared words (`tasks.options.priority`, `common.retry`) are reused.
 - **Test stub.** `stubTasksApi` answers `GET .../board` (the 14-day rule is the API's, so the stub only filters
   what a test marks closed).
