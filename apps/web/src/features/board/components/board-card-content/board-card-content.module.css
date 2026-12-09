@@ -13,6 +13,11 @@
     background-color: var(--color-surface-sunken);
   }
 
+  &[data-lifted='true'] {
+    box-shadow: var(--shadow-popover);
+    rotate: 2deg;
+  }
+
   &:has(.link:focus-visible) {
     outline: var(--focus-ring-width) solid var(--color-focus-ring);
     outline-offset: var(--focus-ring-width);
