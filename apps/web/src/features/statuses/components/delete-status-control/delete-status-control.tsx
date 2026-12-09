@@ -2,9 +2,9 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '@atrium/ui'
+import { ActionButton } from '@shared/components/action-button'
 import type { DeleteStatusControlProps } from '../../types'
 import { DeleteStatusDialogContent } from '../delete-status-dialog-content'
-import { StatusActionButton } from '../status-action-button'
 
 export function DeleteStatusControl({ status }: DeleteStatusControlProps) {
   const { t } = useTranslation()
@@ -13,7 +13,7 @@ export function DeleteStatusControl({ status }: DeleteStatusControlProps) {
 
   return (
     <>
-      <StatusActionButton
+      <ActionButton
         icon={Trash2}
         label={t('statuses.actions.remove', { name: status.name })}
         onClick={() => setIsOpen(true)}

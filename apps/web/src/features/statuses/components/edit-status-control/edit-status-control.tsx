@@ -2,8 +2,8 @@ import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '@atrium/ui'
+import { ActionButton } from '@shared/components/action-button'
 import type { EditStatusControlProps } from '../../types'
-import { StatusActionButton } from '../status-action-button'
 import { UpdateStatusForm } from '../update-status-form'
 
 export function EditStatusControl({ status }: EditStatusControlProps) {
@@ -13,7 +13,7 @@ export function EditStatusControl({ status }: EditStatusControlProps) {
 
   return (
     <>
-      <StatusActionButton
+      <ActionButton
         icon={Pencil}
         label={t('statuses.actions.edit', { name: status.name })}
         onClick={() => setIsOpen(true)}

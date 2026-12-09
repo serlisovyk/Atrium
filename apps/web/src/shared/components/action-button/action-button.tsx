@@ -1,8 +1,8 @@
 import { ICON_STROKE_WIDTH, Button, Tooltip } from '@atrium/ui'
-import type { StatusActionButtonProps } from '../../types'
-import styles from './status-action-button.module.css'
+import type { ActionButtonProps } from '../types'
+import styles from './action-button.module.css'
 
-export function StatusActionButton(props: StatusActionButtonProps) {
+export function ActionButton(props: ActionButtonProps) {
   const { icon: Icon, label, isDisabled, onClick } = props
 
   return (
