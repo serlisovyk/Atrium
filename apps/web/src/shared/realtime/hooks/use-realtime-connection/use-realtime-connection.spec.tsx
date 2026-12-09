@@ -5,6 +5,7 @@ import { SOCKET_ERROR_CODE } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 import { API_QUERY_KEYS } from '@shared/config'
 import { useAuthStore } from '@shared/session'
+import { useToastStore } from '@shared/toast'
 import { countRequests } from '@shared/testing/count-requests'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
@@ -15,9 +16,13 @@ import { useRealtimeConnection } from './use-realtime-connection'
 
 const REFRESH_PATH = '/api/v1/auth/refresh'
 
+const onSessionEnded = vi.fn()
+
 afterEach(() => {
   vi.useRealTimers()
+  onSessionEnded.mockClear()
   useRealtimeStore.getState().setOffline(false)
+  useToastStore.getState().close()
 })
 
 function signIn(token = 'token-1') {
@@ -32,7 +37,7 @@ function advance(milliseconds: number) {
 
 function renderConnection(counters = { data: 0, session: 0 }) {
   return renderHookWithQuery(() => {
-    useRealtimeConnection()
+    useRealtimeConnection(onSessionEnded)
 
     useQuery({
       queryKey: ['data'],
@@ -161,13 +166,41 @@ describe('useRealtimeConnection', () => {
     expect(counters.session).toBe(1)
   })
 
-  test('connects again when the server closed the socket', () => {
-    signIn()
+  test('refreshes the token and connects again when the server closed the socket, then refetches', async () => {
+    const counters = { data: 0, session: 0 }
+    const fetchMock = stubFetchHandler(() => Response.json(AUTH_RESPONSE))
+
+    signIn('old-token')
+    renderConnection(counters)
+
+    await waitFor(() => expect(counters.data).toBe(1))
+
+    act(() => fakeSocket.serverDisconnects('io server disconnect'))
+
+    await waitFor(() => expect(fakeSocket.connect).toHaveBeenCalledTimes(2))
+
+    expect(countRequests(fetchMock, REFRESH_PATH)).toBe(1)
+    expect(fakeSocket.readToken()).toBe(AUTH_RESPONSE.accessToken)
+
+    act(() => fakeSocket.serverConnects())
+
+    await waitFor(() => expect(counters.data).toBe(2))
+
+    expect(useToastStore.getState().message).toBeNull()
+    expect(onSessionEnded).not.toHaveBeenCalled()
+  })
+
+  test('ends the session with a toast when the refresh fails after the server closed the socket', async () => {
+    signIn('old-token')
     renderConnection()
 
     act(() => fakeSocket.serverDisconnects('io server disconnect'))
 
-    expect(fakeSocket.connect).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(useAuthStore.getState().accessToken).toBeNull())
+
+    expect(useToastStore.getState().message).toBe('Сеанс завершено')
+    expect(onSessionEnded).toHaveBeenCalledTimes(1)
+    expect(fakeSocket.connect).toHaveBeenCalledTimes(1)
   })
 
   test('refreshes the token once and connects again when the handshake is refused as unauthorized', async () => {
@@ -198,5 +231,7 @@ describe('useRealtimeConnection', () => {
 
     expect(fakeSocket.connect).toHaveBeenCalledTimes(1)
     expect(fakeSocket.disconnect).toHaveBeenCalled()
+    expect(useToastStore.getState().message).toBe('Сеанс завершено')
+    expect(onSessionEnded).toHaveBeenCalledTimes(1)
   })
 })

@@ -33,6 +33,7 @@ export const uk = {
     menu: 'Меню',
     close: 'Закрити',
     offline: "Немає з'єднання",
+    sessionEnded: 'Сеанс завершено',
   },
   shortcuts: {
     title: 'Гарячі клавіші',

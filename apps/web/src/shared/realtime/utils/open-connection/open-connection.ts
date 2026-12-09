@@ -1,6 +1,8 @@
 import { matchQuery, type Query, type QueryClient } from '@tanstack/react-query'
 import { refreshAccessToken } from '@shared/api'
 import { API_QUERY_KEYS } from '@shared/config'
+import { i18n } from '@shared/i18n'
+import { useToastStore } from '@shared/toast'
 import {
   OFFLINE_DELAY_MS,
   SERVER_DISCONNECT_REASON,
@@ -16,7 +18,10 @@ function isDataQuery(query: Query) {
   return !matchQuery({ queryKey: API_QUERY_KEYS.SESSION }, query)
 }
 
-export function openConnection(queryClient: QueryClient) {
+export function openConnection(
+  queryClient: QueryClient,
+  onSessionEnded: () => void,
+) {
   const { setOffline } = useRealtimeStore.getState()
 
   let isClosed = false
@@ -41,10 +46,23 @@ export function openConnection(queryClient: QueryClient) {
     void queryClient.invalidateQueries({ predicate: isDataQuery })
   }
 
+  // The server closed the socket or refused the handshake because the token is no longer good: a refresh
+  // tells a lapsed token (connect again) from a closed session (the refresh fails and the tab signs out).
+  const renewSession = () => {
+    void refreshAccessToken()
+      .then(() => {
+        if (!isClosed) socket.connect()
+      })
+      .catch(() => {
+        useToastStore.getState().show(i18n.t('shell.sessionEnded'))
+        onSessionEnded()
+      })
+  }
+
   const handleDisconnect = (reason: string) => {
     markLost()
 
-    if (reason === SERVER_DISCONNECT_REASON) socket.connect()
+    if (reason === SERVER_DISCONNECT_REASON) renewSession()
   }
 
   const handleConnectError = (error: unknown) => {
@@ -54,11 +72,7 @@ export function openConnection(queryClient: QueryClient) {
 
     hasRefreshed = true
 
-    void refreshAccessToken()
-      .then(() => {
-        if (!isClosed) socket.connect()
-      })
-      .catch(() => undefined)
+    renewSession()
   }
 
   socket.on(SOCKET_CONNECT_EVENT, handleConnect)

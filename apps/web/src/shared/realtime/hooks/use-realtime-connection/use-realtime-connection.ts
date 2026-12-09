@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { useAccessToken } from '@shared/session'
 import { openConnection } from '../../utils'
 
-export function useRealtimeConnection() {
+export function useRealtimeConnection(onSessionEnded: () => void) {
   const queryClient = useQueryClient()
   const accessToken = useAccessToken()
 
@@ -12,6 +12,6 @@ export function useRealtimeConnection() {
   useEffect(() => {
     if (!isSignedIn) return
 
-    return openConnection(queryClient)
-  }, [isSignedIn, queryClient])
+    return openConnection(queryClient, onSessionEnded)
+  }, [isSignedIn, queryClient, onSessionEnded])
 }

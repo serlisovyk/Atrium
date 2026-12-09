@@ -36,6 +36,7 @@ export const en = {
     menu: 'Menu',
     close: 'Close',
     offline: 'No connection',
+    sessionEnded: 'Session ended',
   },
   shortcuts: {
     title: 'Keyboard shortcuts',
