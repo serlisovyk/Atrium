@@ -6,6 +6,8 @@ export {
 } from './constants'
 export {
   accessRevokedEventSchema,
+  labelDeletedEventSchema,
+  labelEventSchema,
   joinProjectRoomRequestSchema,
   joinWorkspaceRoomRequestSchema,
   projectDeletedEventSchema,
@@ -26,6 +28,8 @@ export type {
   AccessRevokedEvent,
   JoinProjectRoomRequest,
   JoinWorkspaceRoomRequest,
+  LabelDeletedEvent,
+  LabelEvent,
   ProjectDeletedEvent,
   ProjectEvent,
   ProjectResyncEvent,

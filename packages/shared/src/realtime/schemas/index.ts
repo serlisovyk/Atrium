@@ -1,5 +1,7 @@
 export {
   accessRevokedEventSchema,
+  labelDeletedEventSchema,
+  labelEventSchema,
   projectDeletedEventSchema,
   projectEventSchema,
   projectResyncEventSchema,

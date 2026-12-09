@@ -6,6 +6,7 @@ import type {
   Row,
   StoredAuditEvent,
   StoredInvite,
+  StoredLabel,
   StoredMembership,
   StoredProject,
   StoredProjectGuest,
@@ -22,6 +23,7 @@ import type {
 export type {
   StoredAuditEvent,
   StoredInvite,
+  StoredLabel,
   StoredMembership,
   StoredProject,
   StoredProjectGuest,
@@ -46,6 +48,7 @@ export const db = {
   projects: [] as StoredProject[],
   projectGuests: [] as StoredProjectGuest[],
   statuses: [] as StoredStatus[],
+  labels: [] as StoredLabel[],
   tasks: [] as StoredTask[],
   taskEvents: [] as StoredTaskEvent[],
   taskComments: [] as StoredTaskComment[],
@@ -82,6 +85,7 @@ function removeProjects(isRemoved: (project: StoredProject) => boolean) {
 
   removeTasks(({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.statuses, ({ projectId }) => removedIds.includes(projectId))
+  removeWhere(db.labels, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.projects, isRemoved)
 }
 
@@ -180,6 +184,7 @@ const models = {
       removeWhere(db.projectGuests, ({ projectId }) => projectId === row.id)
       removeTasks(({ projectId }) => projectId === row.id)
       removeWhere(db.statuses, ({ projectId }) => projectId === row.id)
+      removeWhere(db.labels, ({ projectId }) => projectId === row.id)
     },
   }),
   projectGuest: createModel({
@@ -191,6 +196,11 @@ const models = {
   status: createModel({
     rows: db.statuses,
     unique: [],
+    defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
+  }),
+  label: createModel({
+    rows: db.labels,
+    unique: [['projectId', 'nameKey']],
     defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
   }),
   task: createModel({

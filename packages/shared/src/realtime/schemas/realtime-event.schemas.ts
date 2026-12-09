@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { labelSchema } from '@/labels/schemas'
 import { projectSchema } from '@/projects/schemas'
 import { statusSchema } from '@/statuses/schemas'
 import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
@@ -76,4 +77,16 @@ export const taskCommentDeletedEventSchema = z.object({
 export const accessRevokedEventSchema = z.object({
   workspaceId: idSchema,
   projectId: idSchema.nullable(),
+})
+
+export const labelEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  label: labelSchema,
+})
+
+export const labelDeletedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  labelId: idSchema,
 })

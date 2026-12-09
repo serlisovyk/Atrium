@@ -100,6 +100,15 @@ export interface StoredStatus {
   createdAt: Date
 }
 
+export interface StoredLabel {
+  id: string
+  projectId: string
+  name: string
+  nameKey: string
+  color: StatusColor
+  createdAt: Date
+}
+
 export interface StoredTask {
   id: string
   projectId: string

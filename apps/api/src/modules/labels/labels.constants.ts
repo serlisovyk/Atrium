@@ -1,0 +1,11 @@
+import { WORKSPACE_ROLE } from '@atrium/shared'
+
+export const LABEL_NOT_FOUND_MESSAGE = 'Label not found'
+
+export const LABEL_NAME_TAKEN_MESSAGE = 'A label with this name already exists'
+
+export const LABEL_EDITOR_ROLES = [
+  WORKSPACE_ROLE.OWNER,
+  WORKSPACE_ROLE.ADMIN,
+  WORKSPACE_ROLE.MEMBER,
+] as const

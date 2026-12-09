@@ -1,6 +1,8 @@
 import type { z } from 'zod'
 import type {
   accessRevokedEventSchema,
+  labelDeletedEventSchema,
+  labelEventSchema,
   projectDeletedEventSchema,
   projectEventSchema,
   projectResyncEventSchema,
@@ -35,5 +37,9 @@ export type TaskDeletedEvent = z.infer<typeof taskDeletedEventSchema>
 export type TaskCommentEvent = z.infer<typeof taskCommentEventSchema>
 
 export type TaskCommentDeletedEvent = z.infer<typeof taskCommentDeletedEventSchema>
+
+export type LabelEvent = z.infer<typeof labelEventSchema>
+
+export type LabelDeletedEvent = z.infer<typeof labelDeletedEventSchema>
 
 export type AccessRevokedEvent = z.infer<typeof accessRevokedEventSchema>

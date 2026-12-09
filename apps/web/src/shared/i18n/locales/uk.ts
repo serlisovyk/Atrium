@@ -570,6 +570,7 @@ export const uk = {
       EMAIL_TAKEN: 'Ця пошта вже зареєстрована',
       SLUG_TAKEN: 'Ця адреса вже зайнята',
       KEY_TAKEN: 'Цей ключ уже зайнятий',
+      NAME_TAKEN: 'Ця назва вже зайнята',
       WRONG_PASSWORD: 'Поточний пароль невірний',
       MISMATCH: 'Паролі не збігаються',
       ESTIMATE_STEP: 'Крок — 15 хвилин',

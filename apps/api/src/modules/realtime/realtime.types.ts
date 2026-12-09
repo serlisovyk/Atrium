@@ -2,6 +2,8 @@ import type { DefaultEventsMap, Socket } from 'socket.io'
 import type {
   ProjectDeletedEvent,
   ProjectEvent,
+  LabelDeletedEvent,
+  LabelEvent,
   ProjectResyncEvent,
   SOCKET_ERROR_CODE,
   SOCKET_EVENT,
@@ -54,6 +56,9 @@ export interface ProjectEventData {
   [SOCKET_EVENT.STATUS_UPDATED]: EventData<StatusEvent>
   [SOCKET_EVENT.STATUS_MOVED]: EventData<StatusMovedEvent>
   [SOCKET_EVENT.STATUS_DELETED]: EventData<StatusDeletedEvent>
+  [SOCKET_EVENT.LABEL_CREATED]: EventData<LabelEvent>
+  [SOCKET_EVENT.LABEL_UPDATED]: EventData<LabelEvent>
+  [SOCKET_EVENT.LABEL_DELETED]: EventData<LabelDeletedEvent>
   [SOCKET_EVENT.TASK_CREATED]: EventData<TaskChangedEvent>
   [SOCKET_EVENT.TASK_UPDATED]: EventData<TaskChangedEvent>
   [SOCKET_EVENT.TASK_MOVED]: EventData<TaskMovedEvent>

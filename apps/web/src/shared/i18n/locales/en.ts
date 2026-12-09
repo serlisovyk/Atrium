@@ -573,6 +573,7 @@ export const en = {
       EMAIL_TAKEN: 'This email is already registered',
       SLUG_TAKEN: 'This address is already taken',
       KEY_TAKEN: 'This key is already taken',
+      NAME_TAKEN: 'This name is already taken',
       WRONG_PASSWORD: 'The current password is wrong',
       MISMATCH: 'The passwords do not match',
       ESTIMATE_STEP: 'The step is 15 minutes',

@@ -58,6 +58,10 @@ export function statusesUrl({ team, key }: Scene, suffix = '') {
   return `${basePath(team)}/projects/${key}/statuses${suffix}`
 }
 
+export function labelsUrl({ team, key }: Scene, suffix = '') {
+  return `${basePath(team)}/projects/${key}/labels${suffix}`
+}
+
 export function next<T extends z.ZodType>(
   socket: Socket,
   event: string,

@@ -123,6 +123,8 @@ export {
   accessRevokedEventSchema,
   joinProjectRoomRequestSchema,
   joinWorkspaceRoomRequestSchema,
+  labelDeletedEventSchema,
+  labelEventSchema,
   projectDeletedEventSchema,
   projectEventSchema,
   projectResyncEventSchema,
@@ -143,6 +145,8 @@ export {
   type AccessRevokedEvent,
   type JoinProjectRoomRequest,
   type JoinWorkspaceRoomRequest,
+  type LabelDeletedEvent,
+  type LabelEvent,
   type ProjectDeletedEvent,
   type ProjectEvent,
   type ProjectResyncEvent,
@@ -157,6 +161,21 @@ export {
   type TaskMovedEvent,
 } from './realtime'
 export { initialRanks, rankBetween } from './ranks'
+export {
+  createLabelRequestSchema,
+  LABEL_NAME_MAX_LENGTH,
+  LABEL_NAME_MIN_LENGTH,
+  labelParamsSchema,
+  labelResponseSchema,
+  labelSchema,
+  labelsResponseSchema,
+  updateLabelRequestSchema,
+  type CreateLabelRequest,
+  type Label,
+  type LabelResponse,
+  type LabelsResponse,
+  type UpdateLabelRequest,
+} from './labels'
 export {
   CLOSED_STATUS_CATEGORIES,
   createStatusRequestSchema,

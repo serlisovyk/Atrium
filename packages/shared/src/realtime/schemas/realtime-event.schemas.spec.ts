@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import {
   accessRevokedEventSchema,
+  labelDeletedEventSchema,
+  labelEventSchema,
   projectDeletedEventSchema,
   projectEventSchema,
   projectResyncEventSchema,
@@ -202,6 +204,28 @@ describe('the comment events', () => {
     expect(taskCommentDeletedEventSchema.safeParse(event).success).toBe(true)
     expect(
       taskCommentDeletedEventSchema.safeParse({ ...event, commentId: 'x' }).success,
+    ).toBe(false)
+  })
+})
+
+describe('the label events', () => {
+  const label = { id: ID, name: 'bug', color: 'red' }
+
+  test('carry the project and the label', () => {
+    expect(
+      labelEventSchema.safeParse({ originId: null, projectId: ID, label }).success,
+    ).toBe(true)
+    expect(
+      labelEventSchema.safeParse({ originId: null, projectId: ID }).success,
+    ).toBe(false)
+  })
+
+  test('a deleted label carries its id only', () => {
+    const event = { originId: ID, projectId: ID, labelId: OTHER_ID }
+
+    expect(labelDeletedEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      labelDeletedEventSchema.safeParse({ ...event, labelId: 'x' }).success,
     ).toBe(false)
   })
 })

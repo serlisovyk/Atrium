@@ -1,0 +1,14 @@
+model Label {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  projectId String       @map("project_id") @db.Uuid
+  name      String
+  nameKey   String       @map("name_key")
+  color     STATUS_COLOR
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, nameKey])
+  @@map("labels")
+}

@@ -9,6 +9,7 @@ import {
 import { hashToken, withInitialRanks } from '@shared/utils'
 import {
   db,
+  type StoredLabel,
   type StoredProject,
   type StoredProjectGuest,
   type StoredStatus,
@@ -102,6 +103,26 @@ export function addStatuses(projectId: string, categories: StatusCategory[]) {
   return withInitialRanks(
     categories.map((category, index) => ({ category, name: `Status ${index}` })),
   ).map(({ rank, ...changes }) => addStatus(projectId, rank, changes))
+}
+
+export function addLabel(
+  projectId: string,
+  name: string,
+  changes: Partial<StoredLabel> = {},
+) {
+  const label: StoredLabel = {
+    id: randomUUID(),
+    projectId,
+    name,
+    nameKey: name.toLowerCase(),
+    color: 'gray',
+    createdAt: new Date(),
+    ...changes,
+  }
+
+  db.labels.push(label)
+
+  return label
 }
 
 export function listStatuses(projectId: string) {

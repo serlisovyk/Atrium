@@ -13,6 +13,7 @@ model Project {
   workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   guests    ProjectGuest[]
   statuses  Status[]
+  labels    Label[]
   tasks     Task[]
 
   @@unique([workspaceId, key])

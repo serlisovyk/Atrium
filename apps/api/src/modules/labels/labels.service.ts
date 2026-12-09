@@ -1,0 +1,153 @@
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  FIELD_ERROR_CODE,
+  SOCKET_EVENT,
+  type CreateLabelRequest,
+  type LabelResponse,
+  type LabelsResponse,
+  type UpdateLabelRequest,
+} from '@atrium/shared'
+import {
+  isNotFoundError,
+  isUniqueConstraintError,
+  PrismaService,
+} from '@common/prisma'
+import { ProjectsService } from '@modules/projects'
+import { RealtimeService } from '@modules/realtime'
+import type { WorkspaceContext } from '@modules/workspaces'
+import { LABEL_ORDER, LABEL_SELECT } from '@shared/constants'
+import {
+  LABEL_NAME_TAKEN_MESSAGE,
+  LABEL_NOT_FOUND_MESSAGE,
+} from './labels.constants'
+import { toNameKey } from './labels.utils'
+
+@Injectable()
+export class LabelsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly projectsService: ProjectsService,
+    private readonly realtimeService: RealtimeService,
+  ) {}
+
+  async list(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+  ): Promise<LabelsResponse> {
+    const { id: projectId } = await this.projectsService.findVisible(
+      context,
+      userId,
+      key,
+    )
+
+    const labels = await this.prisma.label.findMany({
+      where: { projectId },
+      select: LABEL_SELECT,
+      orderBy: [...LABEL_ORDER],
+    })
+
+    return { labels }
+  }
+
+  async create(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    { name, color }: CreateLabelRequest,
+  ): Promise<LabelResponse> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    try {
+      const label = await this.prisma.label.create({
+        data: { projectId, name, nameKey: toNameKey(name), color },
+        select: LABEL_SELECT,
+      })
+
+      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_CREATED, {
+        projectId,
+        label,
+      })
+
+      return { label }
+    } catch (error) {
+      this.rethrowNameTaken(error)
+    }
+  }
+
+  async update(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    id: string,
+    { name, color }: UpdateLabelRequest,
+  ): Promise<LabelResponse> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    try {
+      const label = await this.prisma.label.update({
+        where: { id, projectId },
+        data: {
+          name,
+          nameKey: name === undefined ? undefined : toNameKey(name),
+          color,
+        },
+        select: LABEL_SELECT,
+      })
+
+      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_UPDATED, {
+        projectId,
+        label,
+      })
+
+      return { label }
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
+      }
+
+      this.rethrowNameTaken(error)
+    }
+  }
+
+  async remove(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    id: string,
+  ): Promise<void> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const { count } = await this.prisma.label.deleteMany({
+      where: { id, projectId },
+    })
+
+    if (count === 0) throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_DELETED, {
+      projectId,
+      labelId: id,
+    })
+  }
+
+  private rethrowNameTaken(error: unknown): never {
+    if (!isUniqueConstraintError(error)) throw error
+
+    throw new ConflictException({
+      message: LABEL_NAME_TAKEN_MESSAGE,
+      details: { name: FIELD_ERROR_CODE.NAME_TAKEN },
+    })
+  }
+}

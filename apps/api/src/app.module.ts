@@ -7,6 +7,7 @@ import { AdminModule } from '@modules/admin'
 import { AuditModule } from '@modules/audit'
 import { AuthModule } from '@modules/auth'
 import { InvitesModule } from '@modules/invites'
+import { LabelsModule } from '@modules/labels'
 import { MembersModule } from '@modules/members'
 import { PasswordResetModule } from '@modules/password-reset'
 import { ProjectsModule } from '@modules/projects'
@@ -37,6 +38,7 @@ import { WorkspacesModule } from '@modules/workspaces'
     InvitesModule,
     ProjectsModule,
     StatusesModule,
+    LabelsModule,
     TasksModule,
     TaskCommentsModule,
     TaskFeedModule,

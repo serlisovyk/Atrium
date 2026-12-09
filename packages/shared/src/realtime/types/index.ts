@@ -1,5 +1,7 @@
 export type {
   AccessRevokedEvent,
+  LabelDeletedEvent,
+  LabelEvent,
   ProjectDeletedEvent,
   ProjectEvent,
   ProjectResyncEvent,
