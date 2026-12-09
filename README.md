@@ -10,7 +10,7 @@ workspaces and audit logs; the modules are planned.
 
 ## ✨ Features
 
-- REST API under `/api/v1` with a generated OpenAPI document and Swagger UI, and a Socket.IO gateway (`/api/socket.io`, Redis adapter) whose rooms of a user, a workspace and a project check access like the API
+- REST API under `/api/v1` with a generated OpenAPI document and Swagger UI, and a Socket.IO gateway (`/api/socket.io`, Redis adapter) whose rooms of a user, a workspace and a project check access like the API; the web app keeps one connection per tab and refreshes what is open when someone else changes it, and shows a «no connection» mark in the header when it drops
 - Environment validation on startup: an invalid env stops the API and names every bad variable
 - One error envelope for every failure, with stable codes the web app can branch on
 - Health check that queries the database and Redis and answers `503` when one is down
@@ -110,12 +110,13 @@ apps/
         workspaces/     Workspaces: service, create and settings forms, header switcher
       shared/
         api/            axios instance, BaseService, token refresh
-        components/     Pager, ButtonLink, Logo
+        components/     Pager, ButtonLink, Logo, the no-connection mark
         config/         ROUTES, API_ROUTES, API_QUERY_KEYS
         constants/      App name, modules, icon constants
         forms/          Form: a zod schema and a field array
         hooks/          Shared hooks: copy text, redirect to the last page
         i18n/           i18next setup, the uk and en locales
+        realtime/       The socket, room hooks, event hooks, the connection flag
         session/        The access token store
         toast/          One toast message store, shown in the base layout
         testing/        Test helpers

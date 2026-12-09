@@ -10,7 +10,7 @@ secrets. Why the repo has this shape: decisions `monorepo-with-backend-inside` a
 
 - Dependencies point one way: `apps/*` → `packages/*`, through `workspace:*`. A package never imports
   from an app, and an app never imports from another app.
-- `apps/web` and `apps/api` meet only over HTTP (and over WebSocket once real-time lands). The shape
+- `apps/web` and `apps/api` meet only over HTTP and over WebSocket. The shape
   of what they exchange lives in `@atrium/shared`: both sides import the same schema.
 - `packages/shared` holds zod schemas, the types inferred from them and constants. It imports no
   framework: no React, no NestJS, no Prisma, nothing that needs a browser or a server.

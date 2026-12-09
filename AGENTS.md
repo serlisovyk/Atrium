@@ -31,7 +31,7 @@ on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is s
 | Database            | PostgreSQL + Prisma 7                                                         |
 | Frontend            | Vite, React 19, React Compiler                                                |
 | Router              | TanStack Router, file-based routes with the Vite plugin                       |
-| Server state        | TanStack Query; WebSocket events patch its cache                              |
+| Server state        | TanStack Query; WebSocket events invalidate its cache                         |
 | UI state            | Zustand, small UI state only                                                  |
 | Styles              | own components + CSS Modules, no utility framework, no UI kit                 |
 | Overlays            | native `<dialog>` and Popover API; Floating UI for positioning                |

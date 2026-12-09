@@ -83,7 +83,7 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   test helpers stay in `testing/`.
 - Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
   `fetch` stub (`stubFetchHandler` answers by request; `errorResponse`, `fillField`), the `Request` origin stub
-  that `vitest.setup.ts` installs; it also stubs `fetch` with an anonymous `401` before each test, so
+  that `vitest.setup.ts` installs, and `fakeSocket`, which replaces `socket.io-client` there (`serverConnects`, `serverEmits`); it also stubs `fetch` with an anonymous `401` before each test, so
   the session restore of `Providers` never reaches the network. A helper that needs the app's router (`renderRoute`) lives in `src/app/testing/`,
   because `shared` must not import from `app`.
 - The stubs and fixtures of one feature live in `features/<name>/testing/`, exported through its
