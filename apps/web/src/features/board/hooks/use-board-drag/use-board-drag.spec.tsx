@@ -303,4 +303,142 @@ describe('Board drag and drop', () => {
 
     expect(screen.queryByText(/«/)).toBeNull()
   })
+
+  describe('columns', () => {
+    const POSITION_PATH_PATTERN =
+      /^\/api\/v1\/workspaces\/ada-lab\/projects\/WEB\/statuses\/[^/]+\/position$/
+
+    function columnNames() {
+      return screen
+        .getAllByRole('heading', { level: 2 })
+        .map(({ textContent }) => textContent)
+    }
+
+    function positionRequests(fetchMock: FetchMock) {
+      return fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ method, url }) => {
+          return (
+            method === 'PATCH' && POSITION_PATH_PATTERN.test(new URL(url).pathname)
+          )
+        })
+    }
+
+    async function pickUpColumn(name: string) {
+      const handle = await screen.findByRole('button', { name })
+
+      handle.focus()
+
+      fireEvent.keyDown(handle, SPACE)
+
+      await screen.findByText(new RegExp(`«${name}»`))
+
+      await settle()
+    }
+
+    test('moves a column before the server answers and sends the column before it', async () => {
+      const { fetchMock, holdMove } = await renderBoard({ role: 'owner' })
+
+      const release = holdMove()
+
+      await pickUpColumn('To do')
+
+      press(ARROW_RIGHT)
+
+      await screen.findByText('«To do» над «In progress».')
+
+      press(SPACE)
+
+      await waitFor(() => expect(positionRequests(fetchMock)).toHaveLength(1))
+
+      expect(columnNames()).toEqual(['Backlog', 'In progress', 'To do', 'Done'])
+      expect(positionRequests(fetchMock)[0]?.url).toContain(
+        `/statuses/${TODO_STATUS.id}/`,
+      )
+      await expect(positionRequests(fetchMock)[0]?.clone().json()).resolves.toEqual({
+        afterId: IN_PROGRESS_STATUS.id,
+      })
+
+      release()
+
+      await waitFor(() =>
+        expect(columnNames()).toEqual(['Backlog', 'In progress', 'To do', 'Done']),
+      )
+    })
+
+    test('announces where the column was dropped', async () => {
+      await renderBoard({ role: 'admin' })
+
+      await pickUpColumn('To do')
+
+      press(ARROW_RIGHT)
+
+      await screen.findByText('«To do» над «In progress».')
+
+      press(SPACE)
+
+      expect(
+        await screen.findByText('Колонку «To do» покладено: позиція 3 з 4.'),
+      ).toBeVisible()
+    })
+
+    test('returns the column and says why when the server refuses', async () => {
+      const { failMove, fetchMock } = await renderBoard({ role: 'owner' })
+
+      failMove(true)
+
+      await pickUpColumn('To do')
+
+      press(ARROW_RIGHT)
+
+      await screen.findByText('«To do» над «In progress».')
+
+      press(SPACE)
+
+      expect(
+        await screen.findByText(
+          'Не вдалося перемістити колонку. Щось пішло не так. Спробуйте ще раз',
+        ),
+      ).toBeVisible()
+      expect(positionRequests(fetchMock)).toHaveLength(1)
+      expect(columnNames()).toEqual(['Backlog', 'To do', 'In progress', 'Done'])
+    })
+
+    test('sends nothing when the column is dropped where it was', async () => {
+      const { fetchMock } = await renderBoard({ role: 'owner' })
+
+      await pickUpColumn('To do')
+
+      press(SPACE)
+
+      await screen.findByText(/покладено/)
+
+      expect(positionRequests(fetchMock)).toHaveLength(0)
+    })
+
+    test.each(['member', 'guest'] as const)(
+      'is not offered to a %s',
+      async (role) => {
+        await renderBoard({ role })
+
+        expect(screen.queryByRole('button', { name: 'To do' })).toBeNull()
+        expect(
+          screen.getByRole('heading', { level: 2, name: 'To do' }),
+        ).toBeVisible()
+      },
+    )
+
+    test('is not offered on an archived project', async () => {
+      stubTasksApi(WORKSPACE, [ARCHIVED_PROJECT], {
+        tasks: [{ ...FOOTER_TASK, key: 'OLD-1' }],
+      })
+
+      await renderRoute('/workspaces/ada-lab/projects/OLD')
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'To do' }),
+      ).toBeVisible()
+      expect(screen.queryByRole('button', { name: 'To do' })).toBeNull()
+    })
+  })
 })

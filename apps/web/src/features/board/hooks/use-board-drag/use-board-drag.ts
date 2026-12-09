@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { parseApiError } from '@shared/api'
 import { toFormErrorKind } from '@shared/forms'
 import { useShowToast } from '@shared/toast'
+import { useMoveStatusMutation } from '@features/statuses'
 import { useWorkspace } from '@features/workspaces'
 import {
   DRAG_KEYBOARD_CODES,
@@ -24,6 +25,7 @@ import { useMoveCardMutation } from '../../queries'
 import type { BoardPlacement, UseBoardDragProps } from '../../types'
 import {
   detectBoardCollisions,
+  getColumnAfterId,
   getPlacement,
   groupBoard,
   isBelowOver,
@@ -42,6 +44,7 @@ export function useBoardDrag(props: UseBoardDragProps) {
   const showToast = useShowToast()
 
   const { moveCard } = useMoveCardMutation(slug, projectKey)
+  const { moveStatus } = useMoveStatusMutation(slug, projectKey)
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: MOUSE_ACTIVATION }),
@@ -78,35 +81,37 @@ export function useBoardDrag(props: UseBoardDragProps) {
     )
   }
 
-  const showMoveError = (error: unknown) => {
-    const kind = toFormErrorKind(parseApiError(error).code)
-
-    showToast(t('board.moveError', { reason: t(`errors.form.${kind}`) }))
+  const isColumnId = (id: string) => {
+    return statuses.some((status) => status.id === id)
   }
 
-  const handleDragStart = ({ active }: DragStartEvent) => {
-    setActiveId(String(active.id))
+  const showMoveError = (key: 'board.moveError' | 'board.moveColumnError') => {
+    return (error: unknown) => {
+      const kind = toFormErrorKind(parseApiError(error).code)
+
+      showToast(t(key, { reason: t(`errors.form.${kind}`) }))
+    }
   }
 
-  const handleDragOver = (event: DragOverEvent) => {
-    const next = findPlacement(event)
+  const dropColumn = ({ active, over }: DragEndEvent) => {
+    if (!over) return
 
-    const current = columns.find(({ cards }) => {
-      return cards.some(({ task }) => task.id === event.active.id)
-    })
+    const statusId = String(active.id)
+    const afterId = getColumnAfterId(statuses, statusId, String(over.id))
 
-    if (!next || next.statusId === current?.status.id) return
+    if (afterId === undefined) return
 
-    setPlacement(next)
+    moveStatus(
+      { statusId, request: { afterId } },
+      { onError: showMoveError('board.moveColumnError') },
+    )
   }
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const dropCard = (event: DragEndEvent) => {
     const taskId = String(event.active.id)
 
     const task = tasks.find(({ id }) => id === taskId)
     const final = event.over && (findPlacement(event) ?? placement)
-
-    setActiveId(null)
 
     if (!task || !final || isSamePlace(tasks, final)) {
       setPlacement(null)
@@ -119,12 +124,42 @@ export function useBoardDrag(props: UseBoardDragProps) {
     moveCard(
       { number: task.number, placement: final },
       {
-        onError: showMoveError,
+        onError: showMoveError('board.moveError'),
         onSettled: () => {
           setPlacement((current) => (current?.taskId === taskId ? null : current))
         },
       },
     )
+  }
+
+  const handleDragStart = ({ active }: DragStartEvent) => {
+    setActiveId(String(active.id))
+  }
+
+  const handleDragOver = (event: DragOverEvent) => {
+    if (isColumnId(String(event.active.id))) return
+
+    const next = findPlacement(event)
+
+    const current = columns.find(({ cards }) => {
+      return cards.some(({ task }) => task.id === event.active.id)
+    })
+
+    if (!next || next.statusId === current?.status.id) return
+
+    setPlacement(next)
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    setActiveId(null)
+
+    if (isColumnId(String(event.active.id))) {
+      dropColumn(event)
+
+      return
+    }
+
+    dropCard(event)
   }
 
   const handleDragCancel = () => {

@@ -5,5 +5,6 @@ export interface BoardColumnProps {
   column: BoardColumnData
   projectKey: string
   canCreate: boolean
+  canReorder: boolean
   canMoveCard: (task: Task) => boolean
 }

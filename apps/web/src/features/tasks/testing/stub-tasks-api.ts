@@ -146,6 +146,8 @@ export function stubTasksApi(
   ) => {
     if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
 
+    await moveGate
+
     if (isMoveFailing) return errorResponse(500, 'INTERNAL')
 
     const current = statuses.find(({ id }) => id === statusId)

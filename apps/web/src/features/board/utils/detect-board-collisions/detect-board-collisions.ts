@@ -4,6 +4,7 @@ import {
   pointerWithin,
   rectIntersection,
   type CollisionDetection,
+  type UniqueIdentifier,
 } from '@dnd-kit/core'
 import type { BoardColumnData } from '../../types'
 
@@ -11,6 +12,19 @@ export function detectBoardCollisions(
   columns: readonly BoardColumnData[],
 ): CollisionDetection {
   return (args) => {
+    const isColumnId = (id: UniqueIdentifier) => {
+      return columns.some(({ status }) => status.id === id)
+    }
+
+    if (isColumnId(args.active.id)) {
+      return closestCenter({
+        ...args,
+        droppableContainers: args.droppableContainers.filter(({ id }) =>
+          isColumnId(id),
+        ),
+      })
+    }
+
     const pointerCollisions = pointerWithin(args)
 
     const collisions =

@@ -1,4 +1,5 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core'
+import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
 import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
 import { BOARD_SKELETON_COLUMNS } from '../../constants'
@@ -20,6 +21,7 @@ export function Board({ projectKey, isArchived }: BoardProps) {
     members,
     now,
     canCreate,
+    canReorder,
     canMoveCard,
     isPending,
     isFailed,
@@ -37,6 +39,8 @@ export function Board({ projectKey, isArchived }: BoardProps) {
     handleDragEnd,
     handleDragCancel,
   } = useBoardDrag({ projectKey, statuses, tasks, members, now })
+
+  const columnIds = columns.map(({ status }) => status.id)
 
   if (isPending) {
     return (
@@ -73,22 +77,25 @@ export function Board({ projectKey, isArchived }: BoardProps) {
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div
-        role="region"
-        aria-label={t('board.label')}
-        tabIndex={0}
-        className={styles.board}
-      >
-        {columns.map((column) => (
-          <BoardColumn
-            key={column.status.id}
-            column={column}
-            projectKey={projectKey}
-            canCreate={canCreate}
-            canMoveCard={canMoveCard}
-          />
-        ))}
-      </div>
+      <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
+        <div
+          role="region"
+          aria-label={t('board.label')}
+          tabIndex={0}
+          className={styles.board}
+        >
+          {columns.map((column) => (
+            <BoardColumn
+              key={column.status.id}
+              column={column}
+              projectKey={projectKey}
+              canCreate={canCreate}
+              canReorder={canReorder}
+              canMoveCard={canMoveCard}
+            />
+          ))}
+        </div>
+      </SortableContext>
       <DragOverlay dropAnimation={dropAnimation}>
         {activeCard && (
           <BoardCardOverlay card={activeCard} projectKey={projectKey} />

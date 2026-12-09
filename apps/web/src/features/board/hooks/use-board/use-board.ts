@@ -3,7 +3,7 @@ import type { Task } from '@atrium/shared'
 import { useSessionQuery } from '@features/auth'
 import { getTaskAccess, useCanCreateTask } from '@features/tasks'
 import { useMembersQuery } from '@features/members'
-import { useWorkspace } from '@features/workspaces'
+import { MANAGER_ROLES, useWorkspace } from '@features/workspaces'
 import { useBoardQuery } from '../../queries'
 
 export function useBoard(projectKey: string, isArchived: boolean) {
@@ -34,6 +34,8 @@ export function useBoard(projectKey: string, isArchived: boolean) {
 
   const canCreate = canCreateTask && !isArchived
 
+  const canReorder = MANAGER_ROLES.includes(role) && !isArchived
+
   const canMoveCard = (task: Task) => {
     return getTaskAccess(role, user?.id, task, isArchived).canChangeStatus
   }
@@ -44,6 +46,7 @@ export function useBoard(projectKey: string, isArchived: boolean) {
     members: members ?? [],
     now,
     canCreate,
+    canReorder,
     canMoveCard,
     isPending,
     isFailed,

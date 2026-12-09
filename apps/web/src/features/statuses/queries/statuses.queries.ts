@@ -1,5 +1,9 @@
-import { useMutation } from '@tanstack/react-query'
-import type { CreateStatusRequest } from '@atrium/shared'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type {
+  BoardResponse,
+  CreateStatusRequest,
+  StatusesResponse,
+} from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { statusesService } from '../statuses-service'
 import type {
@@ -7,6 +11,7 @@ import type {
   MoveStatusVariables,
   UpdateStatusVariables,
 } from '../types'
+import { moveStatusAfter } from '../utils'
 
 export function useCreateStatusMutation(slug: string, key: string) {
   const { mutateAsync: createStatus, isPending } = useMutation({
@@ -47,6 +52,8 @@ export function useDeleteStatusMutation(slug: string, key: string) {
 }
 
 export function useMoveStatusMutation(slug: string, key: string) {
+  const queryClient = useQueryClient()
+
   const {
     mutate: moveStatus,
     isPending,
@@ -55,7 +62,51 @@ export function useMoveStatusMutation(slug: string, key: string) {
     mutationFn: ({ statusId, request }: MoveStatusVariables) => {
       return statusesService.move(slug, key, statusId, request)
     },
-    meta: { invalidates: [API_QUERY_KEYS.projectStatuses(slug, key)] },
+    onMutate: async ({ statusId, request }) => {
+      const statusesKey = API_QUERY_KEYS.projectStatuses(slug, key)
+      const boardKey = API_QUERY_KEYS.projectBoard(slug, key)
+
+      await queryClient.cancelQueries({ queryKey: statusesKey })
+      await queryClient.cancelQueries({ queryKey: boardKey })
+
+      const previousStatuses =
+        queryClient.getQueryData<StatusesResponse>(statusesKey)
+      const previousBoard = queryClient.getQueryData<BoardResponse>(boardKey)
+
+      queryClient.setQueryData<StatusesResponse>(statusesKey, (data) => {
+        return (
+          data && {
+            statuses: moveStatusAfter(data.statuses, statusId, request.afterId),
+          }
+        )
+      })
+      queryClient.setQueryData<BoardResponse>(boardKey, (board) => {
+        return (
+          board && {
+            ...board,
+            statuses: moveStatusAfter(board.statuses, statusId, request.afterId),
+          }
+        )
+      })
+
+      return { previousStatuses, previousBoard }
+    },
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData<StatusesResponse>(
+        API_QUERY_KEYS.projectStatuses(slug, key),
+        context?.previousStatuses,
+      )
+      queryClient.setQueryData<BoardResponse>(
+        API_QUERY_KEYS.projectBoard(slug, key),
+        context?.previousBoard,
+      )
+    },
+    meta: {
+      invalidates: [
+        API_QUERY_KEYS.projectStatuses(slug, key),
+        API_QUERY_KEYS.projectBoard(slug, key),
+      ],
+    },
   })
 
   return { moveStatus, isPending, isError }
