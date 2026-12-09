@@ -24,6 +24,24 @@ export function useCreateLabelMutation(slug: string, key: string) {
   return { createLabel, isPending }
 }
 
+export function useDeleteLabelMutation(slug: string, key: string) {
+  const {
+    mutate: deleteLabel,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: (labelId: string) => labelsService.remove(slug, key, labelId),
+    meta: {
+      invalidates: [
+        API_QUERY_KEYS.projectLabels(slug, key),
+        API_QUERY_KEYS.projectTasks(slug, key),
+      ],
+    },
+  })
+
+  return { deleteLabel, isPending, isError }
+}
+
 export function useUpdateLabelMutation(slug: string, key: string) {
   const { mutateAsync: updateLabel, isPending } = useMutation({
     mutationFn: ({ labelId, request }: UpdateLabelVariables) => {

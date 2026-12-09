@@ -494,8 +494,14 @@ export const en = {
       name: 'Name',
       color: 'Color',
     },
+    delete: {
+      title: 'Delete the label?',
+      description: 'The label "{{name}}" will be deleted and taken off all tasks.',
+      confirm: 'Delete',
+    },
     actions: {
       edit: 'Edit the label {{name}}',
+      remove: 'Delete the label {{name}}',
     },
   },
   board: {

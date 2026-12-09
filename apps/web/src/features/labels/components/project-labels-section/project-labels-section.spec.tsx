@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { SOCKET_EVENT, type WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { errorResponse } from '@shared/testing/error-response'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { fillField } from '@shared/testing/fill-field'
 import { holdRequests } from '@shared/testing/hold-requests'
@@ -320,6 +321,72 @@ describe('ProjectLabelsSection', () => {
       expect(dialog.getByLabelText('Назва')).toHaveAccessibleDescription(
         'Ця назва вже зайнята',
       )
+    })
+  })
+
+  describe('deleting', () => {
+    async function openDeleteDialog(role: WorkspaceRole = 'member') {
+      const result = await renderSection(role)
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Видалити мітку bug' }),
+      )
+
+      return { ...result, dialog: within(await screen.findByRole('dialog')) }
+    }
+
+    function getDeleteRequests(
+      fetchMock: Awaited<ReturnType<typeof renderSection>>['fetchMock'],
+    ) {
+      return fetchMock.mock.calls
+        .map(([request]) => request)
+        .filter(({ method }) => method === 'DELETE')
+    }
+
+    test('asks first, says the label leaves the tasks and sends nothing on opening', async () => {
+      const { dialog, fetchMock } = await openDeleteDialog()
+
+      expect(dialog.getByRole('heading', { name: 'Видалити мітку?' })).toBeVisible()
+      expect(
+        dialog.getByText('Мітку «bug» буде видалено і знято з усіх задач.'),
+      ).toBeVisible()
+      expect(getDeleteRequests(fetchMock)).toHaveLength(0)
+    })
+
+    test('deletes the label on confirming and drops it from the list', async () => {
+      const { dialog, fetchMock, section } = await openDeleteDialog()
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
+
+      await waitFor(() => expect(section.queryByText('bug')).toBeNull())
+
+      const [request] = getDeleteRequests(fetchMock)
+
+      expect(new URL(request?.url ?? '').pathname).toBe(
+        `${LABELS_PATH}/${BUG_LABEL.id}`,
+      )
+      expect(section.getByText('design')).toBeVisible()
+    })
+
+    test('keeps the label when the dialog is cancelled', async () => {
+      const { dialog, fetchMock, section } = await openDeleteDialog()
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Скасувати' }))
+
+      expect(getDeleteRequests(fetchMock)).toHaveLength(0)
+      expect(section.getByText('bug')).toBeVisible()
+    })
+
+    test('shows an alert when the delete fails and keeps the label', async () => {
+      const { dialog, fetchMock, section } = await openDeleteDialog()
+
+      fetchMock.mockImplementationOnce(() =>
+        Promise.resolve(errorResponse(500, 'INTERNAL')),
+      )
+      fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Щось пішло не так')
+      expect(section.getByText('bug')).toBeVisible()
     })
   })
 })

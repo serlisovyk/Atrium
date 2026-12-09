@@ -4,7 +4,7 @@ import {
   type CreateLabelRequest,
   type UpdateLabelRequest,
 } from '@atrium/shared'
-import { BaseService } from '@shared/api'
+import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class LabelsService extends BaseService {
@@ -25,6 +25,13 @@ class LabelsService extends BaseService {
       API_ROUTES.projectLabel(slug, key, labelId),
       labelResponseSchema,
       request,
+    )
+  }
+
+  remove(slug: string, key: string, labelId: string) {
+    return this.delete(
+      API_ROUTES.projectLabel(slug, key, labelId),
+      emptyResponseSchema,
     )
   }
 }

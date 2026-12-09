@@ -41,6 +41,17 @@ describe('labelsService', () => {
     await expect(sent?.json()).resolves.toEqual(request)
   })
 
+  test('remove deletes one label by its id', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await labelsService.remove('ada-lab', 'WEB', BUG_LABEL.id)
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(countRequests(fetchMock, `${LABELS_PATH}/${BUG_LABEL.id}`)).toBe(1)
+    expect(sent?.method).toBe('DELETE')
+  })
+
   test('update patches one label by its id', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({ label: BUG_LABEL }))
 

@@ -490,8 +490,14 @@ export const uk = {
       name: 'Назва',
       color: 'Колір',
     },
+    delete: {
+      title: 'Видалити мітку?',
+      description: 'Мітку «{{name}}» буде видалено і знято з усіх задач.',
+      confirm: 'Видалити',
+    },
     actions: {
       edit: 'Змінити мітку {{name}}',
+      remove: 'Видалити мітку {{name}}',
     },
   },
   board: {

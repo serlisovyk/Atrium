@@ -1,4 +1,5 @@
 export type { CreateLabelFormProps } from './create-label-form.types'
+export type { DeleteLabelControlProps } from './delete-label-control.types'
 export type { EditLabelControlProps } from './edit-label-control.types'
 export type { LabelFormValues } from './label-form-values.types'
 export type { LabelListProps } from './label-list.types'
