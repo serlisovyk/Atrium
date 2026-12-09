@@ -47,7 +47,11 @@ async function renderTask({
   return { ...api, ...result, dialog }
 }
 
-type FetchMock = Awaited<ReturnType<typeof renderTask>>['fetchMock']
+type RenderedTask = Awaited<ReturnType<typeof renderTask>>
+
+type FetchMock = RenderedTask['fetchMock']
+
+type Dialog = RenderedTask['dialog']
 
 async function patchesOf(fetchMock: FetchMock) {
   const bodies: unknown[] = []
@@ -57,6 +61,16 @@ async function patchesOf(fetchMock: FetchMock) {
   }
 
   return bodies
+}
+
+function descriptionPreview(dialog: Dialog) {
+  const form = dialog
+    .getByLabelText('Опис', { selector: 'textarea' })
+    .closest('form')
+
+  if (!form) throw new Error('No task form')
+
+  return within(form).getByRole('radio', { name: 'Перегляд' })
 }
 
 describe('TaskDetails', () => {
@@ -218,7 +232,7 @@ describe('TaskDetails', () => {
     const { dialog, fetchMock } = await renderTask()
 
     fillField('Опис', '# Plan\n\n- one\n- two')
-    fireEvent.click(dialog.getByRole('radio', { name: 'Перегляд' }))
+    fireEvent.click(descriptionPreview(dialog))
 
     expect(dialog.getByRole('heading', { level: 1, name: 'Plan' })).toBeVisible()
     expect(dialog.getAllByRole('listitem')).toHaveLength(2)
@@ -242,7 +256,7 @@ describe('TaskDetails', () => {
       ],
     })
 
-    fireEvent.click(dialog.getByRole('radio', { name: 'Перегляд' }))
+    fireEvent.click(descriptionPreview(dialog))
 
     expect(
       dialog.getByText('<script>window.hacked = 1</script> <b>x</b>'),

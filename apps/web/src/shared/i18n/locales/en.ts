@@ -552,6 +552,17 @@ export const en = {
       edited: 'edited',
       editedAt: 'Edited {{date}}',
       submit: 'Send',
+      edit: {
+        label: 'Edit comment',
+        submit: 'Save',
+      },
+      delete: {
+        label: 'Delete comment',
+        title: 'Delete the comment?',
+        description: 'The comment will be deleted for good.',
+        confirm: 'Delete',
+        error: 'Could not delete the comment',
+      },
       events: {
         created: 'created the task',
         statusChanged: 'changed the status: {{from}} → {{to}}',

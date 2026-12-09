@@ -1,0 +1,295 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, describe, expect, test } from 'vitest'
+import type { WorkspaceRole } from '@atrium/shared'
+import { renderRoute } from '@app/testing/render-route'
+import { fillField } from '@shared/testing/fill-field'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import { WORKSPACE } from '@features/workspaces/testing'
+import { FEED, FOOTER_TASK, OWN_COMMENT, TASKS, stubTasksApi } from '../../testing'
+
+const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
+
+const COMMENTS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks/1/comments'
+
+const ARCHIVED_TASK = { ...FOOTER_TASK, key: 'OLD-1' }
+
+interface RenderFeedOptions {
+  role?: WorkspaceRole
+  isArchived?: boolean
+}
+
+async function renderFeed({ role = 'member', isArchived }: RenderFeedOptions = {}) {
+  const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT], {
+    tasks: isArchived ? [ARCHIVED_TASK] : TASKS,
+    feed: FEED,
+  })
+
+  const result = await renderRoute(
+    isArchived ? '/workspaces/ada-lab/projects/OLD/tasks/1' : TASK_URL,
+  )
+
+  const dialog = within(await screen.findByRole('dialog'))
+
+  const section = within(await dialog.findByRole('region', { name: 'Активність' }))
+
+  await section.findByRole('list', { name: 'Записи задачі' })
+
+  return { ...api, ...result, dialog, section }
+}
+
+function cardOf(text: string) {
+  const card = screen.getByText(text).closest('li')
+
+  if (!card) throw new Error(`No card for ${text}`)
+
+  return within(card)
+}
+
+type FetchMock = Awaited<ReturnType<typeof renderFeed>>['fetchMock']
+
+async function bodiesOf(fetchMock: FetchMock, method: string) {
+  const bodies: unknown[] = []
+
+  for (const [request] of fetchMock.mock.calls) {
+    const { pathname } = new URL(request.url)
+
+    if (request.method === method && pathname.startsWith(COMMENTS_PATH)) {
+      bodies.push(await request.clone().json())
+    }
+  }
+
+  return bodies
+}
+
+describe('The comment form', () => {
+  beforeEach(() => stubMatchMedia(true))
+
+  test('sends a comment, shows it at the end of the feed and empties the form', async () => {
+    const { section, fetchMock } = await renderFeed()
+
+    fillField('Коментар', '  Done **today**  ')
+    fireEvent.click(section.getByRole('button', { name: 'Надіслати' }))
+
+    expect(await section.findByText('today')).toBeVisible()
+
+    const entries = section.getAllByRole('listitem')
+
+    expect(entries).toHaveLength(5)
+    expect(entries[4]).toHaveTextContent('Done today')
+    expect(section.getByLabelText('Коментар')).toHaveValue('')
+    await expect(bodiesOf(fetchMock, 'POST')).resolves.toEqual([
+      { body: 'Done **today**' },
+    ])
+  })
+
+  test('sends the comment with Ctrl+Enter', async () => {
+    const { section, fetchMock } = await renderFeed()
+
+    fillField('Коментар', 'From the keyboard')
+    fireEvent.keyDown(section.getByLabelText('Коментар'), {
+      key: 'Enter',
+      ctrlKey: true,
+    })
+
+    expect(await section.findByText('From the keyboard')).toBeVisible()
+    await expect(bodiesOf(fetchMock, 'POST')).resolves.toHaveLength(1)
+  })
+
+  test('previews the text with the markdown renderer', async () => {
+    const { section } = await renderFeed()
+
+    fillField('Коментар', 'A **bold** word')
+    fireEvent.click(section.getByRole('radio', { name: 'Перегляд' }))
+
+    expect(section.getByText('bold').tagName).toBe('STRONG')
+  })
+
+  test('sends nothing for an empty text', async () => {
+    const { section, fetchMock } = await renderFeed()
+
+    fillField('Коментар', '   ')
+    fireEvent.click(section.getByRole('button', { name: 'Надіслати' }))
+
+    expect(await section.findByRole('alert')).toBeVisible()
+    await expect(bodiesOf(fetchMock, 'POST')).resolves.toEqual([])
+  })
+
+  test('keeps the text and says so when the send fails', async () => {
+    const { section, failComment } = await renderFeed()
+
+    failComment(true)
+    fillField('Коментар', 'Will fail')
+    fireEvent.click(section.getByRole('button', { name: 'Надіслати' }))
+
+    expect(await section.findByRole('alert')).toHaveTextContent(
+      'Щось пішло не так. Спробуйте ще раз',
+    )
+    expect(section.getByLabelText('Коментар')).toHaveValue('Will fail')
+  })
+
+  test('is not shown in an archived project', async () => {
+    const { section } = await renderFeed({ isArchived: true })
+
+    expect(section.queryByLabelText('Коментар')).not.toBeInTheDocument()
+    expect(
+      section.queryByRole('button', { name: 'Надіслати' }),
+    ).not.toBeInTheDocument()
+    expect(section.getByText('Looks')).toBeVisible()
+  })
+})
+
+describe('A comment', () => {
+  beforeEach(() => stubMatchMedia(true))
+
+  test('is edited in place by its author', async () => {
+    const { section, fetchMock } = await renderFeed()
+
+    const own = cardOf('Looks')
+
+    fireEvent.click(own.getByRole('button', { name: 'Редагувати коментар' }))
+
+    const textarea = own.getByLabelText('Коментар')
+
+    expect(textarea).toHaveValue(OWN_COMMENT.body)
+
+    fireEvent.change(textarea, { target: { value: 'Looks great' } })
+    fireEvent.click(own.getByRole('button', { name: 'Зберегти' }))
+
+    expect(await section.findByText('Looks great')).toBeVisible()
+    expect(await section.findByText('змінено')).toBeVisible()
+    expect(
+      section.queryByRole('button', { name: 'Скасувати' }),
+    ).not.toBeInTheDocument()
+    await expect(bodiesOf(fetchMock, 'PATCH')).resolves.toEqual([
+      { body: 'Looks great' },
+    ])
+  })
+
+  test('keeps its text when the edit is cancelled', async () => {
+    const { section, fetchMock } = await renderFeed()
+
+    const own = cardOf('Looks')
+
+    fireEvent.click(own.getByRole('button', { name: 'Редагувати коментар' }))
+    fireEvent.change(own.getByLabelText('Коментар'), { target: { value: 'Other' } })
+    fireEvent.click(own.getByRole('button', { name: 'Скасувати' }))
+
+    expect(section.getByText('Looks')).toBeVisible()
+    expect(section.queryByText('Other')).not.toBeInTheDocument()
+    await expect(bodiesOf(fetchMock, 'PATCH')).resolves.toEqual([])
+  })
+
+  test('cannot be edited by someone else, whatever their role', async () => {
+    await renderFeed({ role: 'owner' })
+
+    const other = cardOf('Please add a test')
+
+    expect(
+      other.queryByRole('button', { name: 'Редагувати коментар' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('is deleted by its author after a confirmation', async () => {
+    const { section, fetchMock } = await renderFeed()
+
+    fireEvent.click(
+      cardOf('Looks').getByRole('button', { name: 'Видалити коментар' }),
+    )
+
+    const confirm = within(
+      await screen.findByRole('dialog', { name: 'Видалити коментар?' }),
+    )
+
+    expect(section.getByText('Looks')).toBeVisible()
+
+    fireEvent.click(confirm.getByRole('button', { name: 'Видалити' }))
+
+    await waitFor(() => expect(section.queryByText('Looks')).not.toBeInTheDocument())
+
+    const deletes = fetchMock.mock.calls.filter(([request]) => {
+      return request.method === 'DELETE'
+    })
+
+    expect(deletes).toHaveLength(1)
+  })
+
+  test('stays when the deletion is cancelled', async () => {
+    const { section } = await renderFeed()
+
+    fireEvent.click(
+      cardOf('Looks').getByRole('button', { name: 'Видалити коментар' }),
+    )
+
+    const confirm = within(
+      await screen.findByRole('dialog', { name: 'Видалити коментар?' }),
+    )
+
+    fireEvent.click(confirm.getByRole('button', { name: 'Скасувати' }))
+
+    expect(section.getByText('Looks')).toBeVisible()
+  })
+
+  test.each(['owner', 'admin'] as const)(
+    'of another person is deleted by an %s',
+    async (role) => {
+      const { section } = await renderFeed({ role })
+
+      fireEvent.click(
+        cardOf('Please add a test').getByRole('button', {
+          name: 'Видалити коментар',
+        }),
+      )
+      fireEvent.click(
+        within(
+          await screen.findByRole('dialog', { name: 'Видалити коментар?' }),
+        ).getByRole('button', { name: 'Видалити' }),
+      )
+
+      await waitFor(() =>
+        expect(section.queryByText('Please add a test')).not.toBeInTheDocument(),
+      )
+    },
+  )
+
+  test.each(['member', 'guest'] as const)(
+    'of another person cannot be deleted by a %s',
+    async (role) => {
+      await renderFeed({ role })
+
+      expect(
+        cardOf('Please add a test').queryByRole('button', {
+          name: 'Видалити коментар',
+        }),
+      ).not.toBeInTheDocument()
+    },
+  )
+
+  test('says so when the deletion fails', async () => {
+    const { section, failComment } = await renderFeed()
+
+    failComment(true)
+    fireEvent.click(
+      cardOf('Looks').getByRole('button', { name: 'Видалити коментар' }),
+    )
+    fireEvent.click(
+      within(
+        await screen.findByRole('dialog', { name: 'Видалити коментар?' }),
+      ).getByRole('button', { name: 'Видалити' }),
+    )
+
+    expect(await section.findByText('Не вдалося видалити коментар')).toBeVisible()
+    expect(section.getByText('Looks')).toBeVisible()
+  })
+
+  test('has no actions in an archived project', async () => {
+    const { section } = await renderFeed({ role: 'owner', isArchived: true })
+
+    expect(
+      section.queryByRole('button', { name: 'Редагувати коментар' }),
+    ).not.toBeInTheDocument()
+    expect(
+      section.queryByRole('button', { name: 'Видалити коментар' }),
+    ).not.toBeInTheDocument()
+  })
+})

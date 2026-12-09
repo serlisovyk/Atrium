@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createTaskFormSchema } from './tasks.schemas'
+import { commentFormSchema, createTaskFormSchema } from './tasks.schemas'
 
 const STATUS_ID = '3f9c1b7e-2d4a-4e8f-9a6b-1c5d7e9f0a11'
 const ASSIGNEE_ID = '4c3f2e69-8d2a-4c3b-9f2d-2eab8c3a2d04'
@@ -59,5 +59,18 @@ describe('createTaskFormSchema', () => {
     ['soon', 'estimate:INVALID'],
   ])('names the error of the estimate %s', (estimate, message) => {
     expect(messagesOf({ estimate })).toEqual([message])
+  })
+})
+
+describe('commentFormSchema', () => {
+  test('trims the text', () => {
+    expect(commentFormSchema.parse({ body: '  Done  ' })).toEqual({ body: 'Done' })
+  })
+
+  test('rejects a text that is empty or over 10 000 characters', () => {
+    expect(commentFormSchema.safeParse({ body: '   ' }).success).toBe(false)
+    expect(commentFormSchema.safeParse({ body: 'a'.repeat(10_001) }).success).toBe(
+      false,
+    )
   })
 })

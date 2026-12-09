@@ -20,7 +20,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-2);
-  align-items: baseline;
+  align-items: center;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -28,4 +28,30 @@
 .author {
   font-weight: var(--font-weight-medium);
   color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+.action {
+  --button-padding-inline: var(--space-2);
+  --button-min-height: var(--control-compact-height);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.editor {
+  grid-column: 1 / -1;
+  min-width: 0;
 }

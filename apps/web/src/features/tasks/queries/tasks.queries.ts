@@ -1,9 +1,9 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
-import type { CreateTaskRequest } from '@atrium/shared'
+import type { CreateTaskRequest, TaskCommentRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
-import type { UpdateTaskVariables } from '../types'
+import type { UpdateCommentVariables, UpdateTaskVariables } from '../types'
 
 export function useTasksQuery(slug: string, key: string) {
   const { data, isPending, isError, refetch } = useQuery({
@@ -81,4 +81,37 @@ export function useTaskFeedQuery(slug: string, key: string, number: number) {
   }
 
   return { items, hasOlder, isFetchingOlder, isPending, isError, loadOlder, refetch }
+}
+
+export function useCreateCommentMutation(slug: string, key: string, number: number) {
+  const { mutateAsync: createComment } = useMutation({
+    mutationFn: (request: TaskCommentRequest) => {
+      return tasksService.createComment(slug, key, number, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.taskFeed(slug, key, number)] },
+  })
+
+  return { createComment }
+}
+
+export function useUpdateCommentMutation(slug: string, key: string, number: number) {
+  const { mutateAsync: updateComment } = useMutation({
+    mutationFn: ({ commentId, request }: UpdateCommentVariables) => {
+      return tasksService.updateComment(slug, key, number, commentId, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.taskFeed(slug, key, number)] },
+  })
+
+  return { updateComment }
+}
+
+export function useDeleteCommentMutation(slug: string, key: string, number: number) {
+  const { mutate: deleteComment, isError } = useMutation({
+    mutationFn: (commentId: string) => {
+      return tasksService.removeComment(slug, key, number, commentId)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.taskFeed(slug, key, number)] },
+  })
+
+  return { deleteComment, isError }
 }

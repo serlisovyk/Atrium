@@ -4,6 +4,7 @@ import { Button, LoadError, Skeleton, SkeletonList, Spinner } from '@atrium/ui'
 import { TASK_FEED_SKELETON_ROWS } from '../../constants'
 import { useTaskFeed } from '../../hooks'
 import type { TaskFeedProps } from '../../types'
+import { CommentForm } from '../comment-form'
 import { TaskFeedEntry } from '../task-feed-entry'
 import styles from './task-feed.module.css'
 
@@ -59,6 +60,7 @@ export function TaskFeed(props: TaskFeedProps) {
           ))}
         </ol>
       )}
+      {!isArchived && <CommentForm task={task} projectKey={projectKey} />}
     </section>
   )
 }

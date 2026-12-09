@@ -6,6 +6,7 @@ import {
 } from '@atrium/shared'
 import type { FormFieldConfig, FormFieldOption } from '@shared/forms'
 import type {
+  CommentFormValues,
   CreateTaskFormValues,
   RelativeTimeUnit,
   SubtaskFormValues,
@@ -58,6 +59,12 @@ export const SUBTASK_FIELDS: readonly FormFieldConfig<SubtaskFormValues>[] = [
     label: 'tasks.fields.subtaskTitle',
     autoComplete: 'off',
   },
+]
+
+export const COMMENT_DEFAULT_VALUES: CommentFormValues = { body: '' }
+
+export const COMMENT_FIELDS: readonly FormFieldConfig<CommentFormValues>[] = [
+  { name: 'body', type: 'markdown', label: 'tasks.fields.comment' },
 ]
 
 export const CREATE_TASK_DEFAULT_VALUES: CreateTaskFormValues = {

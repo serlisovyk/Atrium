@@ -549,6 +549,17 @@ export const uk = {
       edited: 'змінено',
       editedAt: 'Змінено {{date}}',
       submit: 'Надіслати',
+      edit: {
+        label: 'Редагувати коментар',
+        submit: 'Зберегти',
+      },
+      delete: {
+        label: 'Видалити коментар',
+        title: 'Видалити коментар?',
+        description: 'Коментар буде видалено назавжди.',
+        confirm: 'Видалити',
+        error: 'Не вдалося видалити коментар',
+      },
       events: {
         created: 'створено задачу',
         statusChanged: 'змінено статус: {{from}} → {{to}}',

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createTaskRequestSchema } from '@atrium/shared'
+import { createTaskRequestSchema, taskCommentRequestSchema } from '@atrium/shared'
 import { parseEstimate } from '../utils'
 
 const { title, priority, description } = createTaskRequestSchema.shape
@@ -24,3 +24,7 @@ export const taskFormSchema = createTaskFormSchema.extend({
 })
 
 export const subtaskFormSchema = z.object({ title })
+
+export const commentFormSchema = z.object({
+  body: taskCommentRequestSchema.shape.body,
+})

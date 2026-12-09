@@ -1,4 +1,5 @@
 export {
+  commentFormSchema,
   createTaskFormSchema,
   subtaskFormSchema,
   taskFormSchema,
