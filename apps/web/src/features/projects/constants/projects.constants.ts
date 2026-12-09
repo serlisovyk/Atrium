@@ -1,5 +1,7 @@
 import {
   ERROR_CODE,
+  labelDeletedEventSchema,
+  labelEventSchema,
   PROJECT_KEY_MIN_LENGTH,
   projectResyncEventSchema,
   SOCKET_EVENT,
@@ -90,6 +92,13 @@ export const DELETE_PROJECT_FIELDS: readonly FormFieldConfig<DeleteProjectReques
   ]
 
 export const DELETE_PROJECT_DEFAULT_VALUES: DeleteProjectRequest = { key: '' }
+
+export const LABEL_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =
+  [
+    { name: SOCKET_EVENT.LABEL_CREATED, schema: labelEventSchema },
+    { name: SOCKET_EVENT.LABEL_UPDATED, schema: labelEventSchema },
+    { name: SOCKET_EVENT.LABEL_DELETED, schema: labelDeletedEventSchema },
+  ]
 
 export const PROJECT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =
   [

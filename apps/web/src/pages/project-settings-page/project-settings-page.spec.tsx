@@ -61,7 +61,7 @@ describe('ProjectSettingsPage', () => {
   })
 
   test.each(['owner', 'admin'] as const)(
-    'shows %s one heading, the four sections and the current values',
+    'shows %s one heading, the five sections and the current values',
     async (role) => {
       await renderSettings(role)
 
@@ -76,7 +76,7 @@ describe('ProjectSettingsPage', () => {
         screen
           .getAllByRole('heading', { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual(['Загальне', 'Статуси', 'Гості', 'Архів і видалення'])
+      ).toEqual(['Загальне', 'Статуси', 'Мітки', 'Гості', 'Архів і видалення'])
       expect(screen.getByLabelText(NAME_LABEL)).toHaveValue('Website')
       expect(screen.getByLabelText(DESCRIPTION_LABEL)).toHaveValue(
         'The public site and its blog',
@@ -94,7 +94,7 @@ describe('ProjectSettingsPage', () => {
     )
   })
 
-  test('shows a member the heading and none of the manager sections', async () => {
+  test('shows a member the heading and the labels only', async () => {
     await renderSettings('member')
 
     expect(
@@ -103,9 +103,12 @@ describe('ProjectSettingsPage', () => {
         name: 'Налаштування проєкту',
       }),
     ).toBeVisible()
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Мітки'])
     expect(screen.queryByLabelText(NAME_LABEL)).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Статуси' })).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Гості' })).toBeNull()
     expect(screen.queryByRole('button', { name: ARCHIVE_BUTTON })).toBeNull()
   })
 

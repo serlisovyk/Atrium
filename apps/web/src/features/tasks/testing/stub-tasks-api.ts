@@ -4,6 +4,7 @@ import {
   statusPositionRequestSchema,
   updateTaskRequestSchema,
   WORKSPACE_ROLE,
+  type Label,
   type Member,
   type Project,
   type Status,
@@ -21,7 +22,7 @@ import { stubTaskFeed } from './stub-task-feed'
 import { STATUSES } from './task.fixture'
 
 const TASKS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses|board)(?:\/(\d+))?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/(tasks|statuses|board|labels)(?:\/(\d+))?$/
 
 const MOVE_PATH_PATTERN =
   /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/tasks\/(\d+)\/move$/
@@ -36,6 +37,7 @@ interface StubTasksApiOptions {
   statuses?: readonly Status[]
   members?: readonly Member[]
   feed?: readonly TaskFeedItem[]
+  labels?: readonly Label[]
 }
 
 export function stubTasksApi(
@@ -48,6 +50,7 @@ export function stubTasksApi(
     statuses: initialStatuses = STATUSES,
     members,
     feed: initialFeed = [],
+    labels = [],
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
@@ -211,6 +214,12 @@ export function stubTasksApi(
       if (areTasksFailing) return errorResponse(500, 'INTERNAL')
 
       return Response.json({ statuses, tasks: tasksOf(key) })
+    }
+
+    if (resource === 'labels') {
+      if (request.method !== 'GET') return errorResponse(404, 'NOT_FOUND')
+
+      return Response.json({ labels })
     }
 
     if (resource === 'statuses') {

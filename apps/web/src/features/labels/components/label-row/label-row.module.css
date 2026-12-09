@@ -1,0 +1,12 @@
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}

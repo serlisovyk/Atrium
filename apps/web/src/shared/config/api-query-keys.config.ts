@@ -62,6 +62,10 @@ class ApiQueryKeys {
     return [...this.project(slug, key), 'statuses']
   }
 
+  projectLabels(slug: string, key: string) {
+    return [...this.project(slug, key), 'labels']
+  }
+
   workspaceAudit(slug: string, page: number, pageSize?: number) {
     return [...this.workspace(slug), 'audit', { page, pageSize }]
   }

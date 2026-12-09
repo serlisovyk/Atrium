@@ -475,6 +475,13 @@ export const en = {
       },
     },
   },
+  labels: {
+    title: 'Labels',
+    loading: 'Loading the labels',
+    loadError: 'Could not load the labels',
+    archived: 'The project is archived: restore it to change the labels',
+    empty: 'No labels yet',
+  },
   board: {
     label: 'Task board',
     add: 'Add a task: {{status}}',

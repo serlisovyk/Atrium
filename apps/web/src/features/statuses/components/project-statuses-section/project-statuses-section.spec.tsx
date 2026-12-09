@@ -63,7 +63,7 @@ describe('ProjectStatusesSection', () => {
     expect(within(rows[3] ?? document.body).getByText('Виконано')).toBeVisible()
   })
 
-  test('is in the settings of the project only after the details and before the guests', async () => {
+  test('is in the settings of the project after the details and before the labels', async () => {
     stubTasksApi(WORKSPACE, [PROJECT])
 
     await renderSection()
@@ -72,7 +72,13 @@ describe('ProjectStatusesSection', () => {
       .getAllByRole('heading', { level: 2 })
       .map(({ textContent }) => textContent)
 
-    expect(headings).toEqual(['Загальне', 'Статуси', 'Гості', 'Архів і видалення'])
+    expect(headings).toEqual([
+      'Загальне',
+      'Статуси',
+      'Мітки',
+      'Гості',
+      'Архів і видалення',
+    ])
   })
 
   test('shows placeholder rows while the statuses load', async () => {

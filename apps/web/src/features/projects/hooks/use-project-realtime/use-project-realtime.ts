@@ -8,7 +8,10 @@ import {
   useSocketEvents,
 } from '@shared/realtime'
 import { useShowToast } from '@shared/toast'
-import { PROJECT_ROOM_SUBSCRIPTIONS } from '../../constants'
+import {
+  LABEL_ROOM_SUBSCRIPTIONS,
+  PROJECT_ROOM_SUBSCRIPTIONS,
+} from '../../constants'
 import { useProject } from '../use-project'
 
 const projectRoute = getRouteApi('/_shell/workspaces/$slug/projects/$key')
@@ -34,6 +37,14 @@ export function useProjectRealtime() {
     })
     void queryClient.invalidateQueries({
       queryKey: API_QUERY_KEYS.projectStatuses(slug, key),
+    })
+  })
+
+  useSocketEvents(LABEL_ROOM_SUBSCRIPTIONS, (event) => {
+    if (event.projectId !== projectId) return
+
+    void queryClient.invalidateQueries({
+      queryKey: API_QUERY_KEYS.projectLabels(slug, key),
     })
   })
 

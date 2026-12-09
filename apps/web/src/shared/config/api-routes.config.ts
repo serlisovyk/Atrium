@@ -125,6 +125,14 @@ class ApiRoutes {
     return `${this.projectStatus(slug, key, statusId)}/position`
   }
 
+  projectLabels(slug: string, key: string) {
+    return `${this.project(slug, key)}/labels`
+  }
+
+  projectLabel(slug: string, key: string, labelId: string) {
+    return `${this.projectLabels(slug, key)}/${encodeURIComponent(labelId)}`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

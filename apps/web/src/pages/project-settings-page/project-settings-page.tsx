@@ -1,3 +1,4 @@
+import { ProjectLabelsSection } from '@features/labels'
 import {
   ProjectArchiveSection,
   ProjectDetailsSection,
@@ -17,6 +18,7 @@ export function ProjectSettingsPage() {
           <ProjectDetailsSection />
           <ProjectStatusesSection />
         </WorkspaceManagerOnly>
+        <ProjectLabelsSection />
         <WorkspaceManagerOnly>
           <ProjectGuestsSection />
           <ProjectArchiveSection />
