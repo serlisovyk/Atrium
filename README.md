@@ -517,6 +517,7 @@ After a change is saved, the API sends an event with the entity of the REST resp
 `X-Tab-Id` (a UUID the tab makes once; `null` without one), so the tab that made the change can skip the event.
 A person who loses access (removed, demoted to guest, a guest removed from a project, a deleted project or
 workspace) leaves the rooms they lost and gets `access:revoked` `{ workspaceId, projectId }` in the personal room.
+A ban, log out everywhere, a password change or reset and the expiry of the access token end the sockets of the user: `session:ended` `{ reason }` (`session-revoked` or `token-expired`) arrives first, then the server disconnects the client, which refreshes its token and connects again.
 
 ## ❌ Error Format
 

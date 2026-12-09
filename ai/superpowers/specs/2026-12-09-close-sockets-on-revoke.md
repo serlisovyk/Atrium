@@ -24,7 +24,7 @@ are built in.
   (the reconnect path). On failure the session ends as for any request: the access token is cleared, the tab goes to the login screen, and a toast says «Сеанс завершено» («Session ended»).
 - A handshake refused as `UNAUTHORIZED` (the token expired while offline) takes the same path.
 - The tab that changed its own password keeps its session: the refresh succeeds and it reconnects.
-- A tab that signs out itself shows no toast.
+- A tab that logs out normally shows no toast (no server disconnect). A tab that logs out everywhere may show it, because its own sockets are closed by the same call.
 - The reasons are not read by the client.
 
 ## Not in this change
