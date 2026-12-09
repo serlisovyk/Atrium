@@ -29,6 +29,12 @@ export const MANAGER_ROLES: readonly WorkspaceRole[] = [
   WORKSPACE_ROLE.ADMIN,
 ]
 
+export const EDITOR_ROLES: readonly WorkspaceRole[] = [
+  WORKSPACE_ROLE.OWNER,
+  WORKSPACE_ROLE.ADMIN,
+  WORKSPACE_ROLE.MEMBER,
+]
+
 export const CREATE_WORKSPACE_FIELDS: readonly FormFieldConfig<CreateWorkspaceRequest>[] =
   [
     {

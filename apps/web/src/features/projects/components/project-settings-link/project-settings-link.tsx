@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ICON_STROKE_WIDTH, Tooltip } from '@atrium/ui'
 import { ButtonLink } from '@shared/components/button-link'
 import { ROUTES } from '@shared/config'
-import { MANAGER_ROLES, useWorkspace } from '@features/workspaces'
+import { EDITOR_ROLES, useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
 import styles from './project-settings-link.module.css'
 
@@ -16,7 +16,7 @@ export function ProjectSettingsLink() {
 
   const label = t('projects.settings.title')
 
-  if (!MANAGER_ROLES.includes(role)) return
+  if (!EDITOR_ROLES.includes(role)) return
 
   return (
     <Tooltip label={label}>

@@ -82,7 +82,7 @@ describe('ProjectPage', () => {
     expect(screen.queryByText('Архів, тільки читання')).toBeNull()
   })
 
-  test.each(['owner', 'admin'] as const)(
+  test.each(['owner', 'admin', 'member'] as const)(
     'offers %s the settings of the project',
     async (role) => {
       stubTasksApi({ ...WORKSPACE, role }, [PROJECT])
@@ -95,8 +95,8 @@ describe('ProjectPage', () => {
     },
   )
 
-  test.each(['member', 'guest'] as const)('offers %s no settings', async (role) => {
-    stubTasksApi({ ...WORKSPACE, role }, [PROJECT])
+  test('offers a guest no settings', async () => {
+    stubTasksApi({ ...WORKSPACE, role: 'guest' }, [PROJECT])
 
     await renderRoute('/workspaces/ada-lab/projects/WEB')
 

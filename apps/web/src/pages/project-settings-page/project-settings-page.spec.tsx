@@ -94,20 +94,32 @@ describe('ProjectSettingsPage', () => {
     )
   })
 
-  test.each(['member', 'guest'] as const)(
-    'shows a %s the not-found screen instead of the settings',
-    async (role) => {
-      await renderSettings(role)
+  test('shows a member the heading and none of the manager sections', async () => {
+    await renderSettings('member')
 
-      expect(
-        await screen.findByRole('heading', {
-          level: 1,
-          name: 'Сторінку не знайдено',
-        }),
-      ).toBeVisible()
-      expect(screen.queryByLabelText(NAME_LABEL)).toBeNull()
-    },
-  )
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Налаштування проєкту',
+      }),
+    ).toBeVisible()
+    expect(screen.queryByLabelText(NAME_LABEL)).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Статуси' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Гості' })).toBeNull()
+    expect(screen.queryByRole('button', { name: ARCHIVE_BUTTON })).toBeNull()
+  })
+
+  test('shows a guest the not-found screen instead of the settings', async () => {
+    await renderSettings('guest')
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Сторінку не знайдено',
+      }),
+    ).toBeVisible()
+    expect(screen.queryByLabelText(NAME_LABEL)).toBeNull()
+  })
 
   test.each([
     ['an unknown key', '/workspaces/ada-lab/projects/NOPE/settings'],

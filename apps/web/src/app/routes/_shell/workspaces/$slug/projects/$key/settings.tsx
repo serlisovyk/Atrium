@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { loadWorkspace, requireWorkspaceManager } from '@features/workspaces'
+import { loadWorkspace, requireWorkspaceEditor } from '@features/workspaces'
 import { ProjectSettingsPage } from '@pages/project-settings-page'
 
 export const Route = createFileRoute(
@@ -8,7 +8,7 @@ export const Route = createFileRoute(
   loader: async ({ context, params }) => {
     const workspace = await loadWorkspace(context.queryClient, params.slug)
 
-    requireWorkspaceManager(workspace)
+    requireWorkspaceEditor(workspace)
   },
   component: ProjectSettingsPage,
 })

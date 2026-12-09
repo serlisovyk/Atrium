@@ -5,19 +5,23 @@ import {
   ProjectSettingsHeader,
 } from '@features/projects'
 import { ProjectStatusesSection } from '@features/statuses'
-import { WorkspaceManagerGuard } from '@features/workspaces'
+import { WorkspaceEditorGuard, WorkspaceManagerOnly } from '@features/workspaces'
 import styles from './project-settings-page.module.css'
 
 export function ProjectSettingsPage() {
   return (
-    <WorkspaceManagerGuard>
+    <WorkspaceEditorGuard>
       <div className={styles.page} data-content-width="narrow">
         <ProjectSettingsHeader />
-        <ProjectDetailsSection />
-        <ProjectStatusesSection />
-        <ProjectGuestsSection />
-        <ProjectArchiveSection />
+        <WorkspaceManagerOnly>
+          <ProjectDetailsSection />
+          <ProjectStatusesSection />
+        </WorkspaceManagerOnly>
+        <WorkspaceManagerOnly>
+          <ProjectGuestsSection />
+          <ProjectArchiveSection />
+        </WorkspaceManagerOnly>
       </div>
-    </WorkspaceManagerGuard>
+    </WorkspaceEditorGuard>
   )
 }
