@@ -474,6 +474,7 @@ export const en = {
   },
   board: {
     label: 'Task board',
+    add: 'Add a task: {{status}}',
     empty: 'No tasks',
     card: {
       subtask: 'Subtask',

@@ -7,10 +7,13 @@ import { BoardColumn } from '../board-column'
 import { BoardColumnSkeleton } from '../board-column-skeleton'
 import styles from './board.module.css'
 
-export function Board({ projectKey }: BoardProps) {
+export function Board({ projectKey, isArchived }: BoardProps) {
   const { t } = useTranslation()
 
-  const { columns, isPending, isFailed, refetch } = useBoard(projectKey)
+  const { columns, canCreate, isPending, isFailed, refetch } = useBoard(
+    projectKey,
+    isArchived,
+  )
 
   if (isPending) {
     return (
@@ -46,6 +49,7 @@ export function Board({ projectKey }: BoardProps) {
           key={column.status.id}
           column={column}
           projectKey={projectKey}
+          canCreate={canCreate}
         />
       ))}
     </div>

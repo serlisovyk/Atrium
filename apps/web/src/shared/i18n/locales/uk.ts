@@ -470,6 +470,7 @@ export const uk = {
   },
   board: {
     label: 'Дошка задач',
+    add: 'Додати задачу: {{status}}',
     empty: 'Немає задач',
     card: {
       subtask: 'Підзадача',

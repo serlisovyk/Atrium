@@ -1,3 +1,4 @@
+export type { BoardAddButtonProps } from './board-add-button.types'
 export type { BoardCardProps } from './board-card.types'
 export type { BoardColumnProps } from './board-column.types'
 export type { BoardCardData, BoardColumnData } from './board-column-data.types'

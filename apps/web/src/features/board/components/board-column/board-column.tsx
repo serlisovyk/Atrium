@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
 import { StatusSwatch } from '@features/statuses'
 import type { BoardColumnProps } from '../../types'
+import { BoardAddButton } from '../board-add-button'
 import { BoardCard } from '../board-card'
 import styles from './board-column.module.css'
 
-export function BoardColumn({ column, projectKey }: BoardColumnProps) {
+export function BoardColumn(props: BoardColumnProps) {
+  const { column, projectKey, canCreate } = props
   const { status, cards } = column
 
   const { t } = useTranslation()
@@ -21,6 +23,7 @@ export function BoardColumn({ column, projectKey }: BoardColumnProps) {
           {status.name}
         </h2>
         <Badge>{cards.length}</Badge>
+        {canCreate && <BoardAddButton status={status} />}
       </div>
       {cards.length === 0 && <p className={styles.empty}>{t('board.empty')}</p>}
       {cards.length > 0 && (

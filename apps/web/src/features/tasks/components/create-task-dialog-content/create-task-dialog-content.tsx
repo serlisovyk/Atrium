@@ -2,10 +2,15 @@ import { useTranslation } from 'react-i18next'
 import { LoadError, Spinner } from '@atrium/ui'
 import { Form } from '@shared/forms'
 import { CREATE_TASK_DEFAULT_VALUES } from '../../constants'
-import { useCloseCreateTask, useCreateTask, useTaskOptions } from '../../hooks'
+import {
+  useCloseCreateTask,
+  useCreateTask,
+  useCreateTaskStatusId,
+  useTaskOptions,
+} from '../../hooks'
 import { createTaskFormSchema } from '../../schemas'
 import type { CreateTaskDialogContentProps } from '../../types'
-import { buildCreateTaskFields, getDefaultStatusId } from '../../utils'
+import { buildCreateTaskFields, getInitialStatusId } from '../../utils'
 
 export function CreateTaskDialogContent({
   projectKey,
@@ -18,6 +23,7 @@ export function CreateTaskDialogContent({
   const { create } = useCreateTask(projectKey)
 
   const close = useCloseCreateTask()
+  const presetStatusId = useCreateTaskStatusId()
 
   if (isFailed) {
     return (
@@ -36,7 +42,7 @@ export function CreateTaskDialogContent({
       schema={createTaskFormSchema}
       defaultValues={{
         ...CREATE_TASK_DEFAULT_VALUES,
-        statusId: getDefaultStatusId(statuses),
+        statusId: getInitialStatusId(statuses, presetStatusId),
       }}
       fields={buildCreateTaskFields(statuses, assignees)}
       submitLabel="tasks.create.submit"

@@ -1,5 +1,6 @@
 export interface CreateTaskState {
   isOpen: boolean
-  open: () => void
+  statusId: string | null
+  open: (statusId?: string) => void
   close: () => void
 }

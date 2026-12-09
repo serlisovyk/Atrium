@@ -1,14 +1,17 @@
 import { useState } from 'react'
+import { useCanCreateTask } from '@features/tasks'
 import { useMembersQuery } from '@features/members'
 import { useWorkspace } from '@features/workspaces'
 import { useBoardQuery } from '../../queries'
 import { groupBoard } from '../../utils'
 
-export function useBoard(projectKey: string) {
+export function useBoard(projectKey: string, isArchived: boolean) {
   const { slug } = useWorkspace()
 
   const boardQuery = useBoardQuery(slug, projectKey)
   const membersQuery = useMembersQuery(slug)
+
+  const canCreateTask = useCanCreateTask()
 
   const [now] = useState(() => new Date())
 
@@ -27,5 +30,7 @@ export function useBoard(projectKey: string) {
     void refetchMembers()
   }
 
-  return { columns, isPending, isFailed, refetch }
+  const canCreate = canCreateTask && !isArchived
+
+  return { columns, canCreate, isPending, isFailed, refetch }
 }

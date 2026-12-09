@@ -1,0 +1,12 @@
+.button {
+  --button-padding-inline: var(--space-2);
+  --button-min-height: var(--control-compact-height);
+
+  margin-inline-start: auto;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
