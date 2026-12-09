@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser'
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod'
 import type { AppEnv } from '@common/config'
 import { AllExceptionsFilter } from '@common/errors'
+import { requestContextMiddleware } from '@common/request-context'
 import { API_PREFIX } from '@shared/constants'
 import { setupSwagger } from './swagger.setup'
 
@@ -14,6 +15,8 @@ export function setupApp(app: INestApplication): ConfigService<AppEnv, true> {
   app.setGlobalPrefix(API_PREFIX)
 
   app.use(cookieParser())
+
+  app.use(requestContextMiddleware)
 
   app.useGlobalFilters(new AllExceptionsFilter(app.getHttpAdapter()))
 
