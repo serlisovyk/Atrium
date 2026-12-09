@@ -5,6 +5,7 @@ import { createAppRouter } from '@app/router'
 import { AuthProvider, openSession } from '@features/auth'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 import { API_QUERY_KEYS } from '@shared/config'
+import { RealtimeConnection } from '@shared/realtime'
 import { createTestQueryClient } from '@shared/testing/create-test-query-client'
 import type { RenderRouteOptions } from '../types'
 
@@ -29,6 +30,7 @@ export async function renderRoute(
   const result = render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <RealtimeConnection />
         <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>,
