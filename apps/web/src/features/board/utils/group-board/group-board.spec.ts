@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import type { Member, Task } from '@atrium/shared'
+import type { Label, Member, Task } from '@atrium/shared'
+import { BUG_LABEL, DOCS_LABEL, LABELS } from '@features/labels/testing'
 import { OWNER_MEMBER, REGULAR_MEMBER } from '@features/members/testing'
 import {
   CONTACT_TASK,
@@ -20,13 +21,14 @@ function cardsOf(
   index: number,
   tasks: readonly Task[],
   members: readonly Member[] = MEMBERS,
+  labels: readonly Label[] = LABELS,
 ) {
-  return groupBoard(STATUSES, tasks, members, NOW)[index]?.cards ?? []
+  return groupBoard(STATUSES, tasks, members, labels, NOW)[index]?.cards ?? []
 }
 
 describe('groupBoard', () => {
   test('makes a column for every status, in the order of the statuses', () => {
-    const columns = groupBoard(STATUSES, [FOOTER_TASK], MEMBERS, NOW)
+    const columns = groupBoard(STATUSES, [FOOTER_TASK], MEMBERS, [], NOW)
 
     expect(columns.map(({ status }) => status.name)).toEqual([
       'Backlog',
@@ -37,7 +39,7 @@ describe('groupBoard', () => {
   })
 
   test('keeps an empty column', () => {
-    const columns = groupBoard(STATUSES, [IDEA_TASK], MEMBERS, NOW)
+    const columns = groupBoard(STATUSES, [IDEA_TASK], MEMBERS, [], NOW)
 
     expect(
       columns.find(({ status }) => status.id === DONE_STATUS.id)?.cards,
@@ -58,6 +60,26 @@ describe('groupBoard', () => {
   test('leaves the assignee empty for an unassigned task or an unknown member', () => {
     expect(cardsOf(1, [CONTACT_TASK])[0]?.assignee).toBeUndefined()
     expect(cardsOf(1, [FOOTER_TASK], [])[0]?.assignee).toBeUndefined()
+  })
+
+  test('attaches the labels of a card in the order of its label ids', () => {
+    const task = { ...FOOTER_TASK, labelIds: [DOCS_LABEL.id, BUG_LABEL.id] }
+
+    const [card] = cardsOf(1, [task])
+
+    expect(card?.labels).toEqual([DOCS_LABEL, BUG_LABEL])
+  })
+
+  test('skips a label id that is not in the list of labels', () => {
+    const task = { ...FOOTER_TASK, labelIds: ['gone', BUG_LABEL.id] }
+
+    const [card] = cardsOf(1, [task])
+
+    expect(card?.labels).toEqual([BUG_LABEL])
+  })
+
+  test('gives a task without labels an empty list', () => {
+    expect(cardsOf(1, [FOOTER_TASK])[0]?.labels).toEqual([])
   })
 
   test('attaches the key of the parent of a subtask', () => {

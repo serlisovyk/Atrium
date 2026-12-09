@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Task } from '@atrium/shared'
 import { useSessionQuery } from '@features/auth'
+import { useLabelsQuery } from '@features/labels'
 import { getTaskAccess, useCanCreateTask } from '@features/tasks'
 import { useMembersQuery } from '@features/members'
 import { MANAGER_ROLES, useWorkspace } from '@features/workspaces'
@@ -13,6 +14,7 @@ export function useBoard(projectKey: string, isArchived: boolean) {
 
   const boardQuery = useBoardQuery(slug, projectKey)
   const membersQuery = useMembersQuery(slug)
+  const { labels } = useLabelsQuery(slug, projectKey)
 
   const canCreateTask = useCanCreateTask()
 
@@ -44,6 +46,7 @@ export function useBoard(projectKey: string, isArchived: boolean) {
     statuses,
     tasks,
     members: members ?? [],
+    labels: labels ?? [],
     now,
     canCreate,
     canReorder,

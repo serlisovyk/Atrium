@@ -13,6 +13,7 @@ const COLUMNS = groupBoard(
   STATUSES,
   [FOOTER_TASK, CONTACT_TASK],
   [OWNER_MEMBER],
+  [],
   new Date(2026, 11, 9),
 )
 

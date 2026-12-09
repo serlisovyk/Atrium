@@ -35,7 +35,7 @@ import {
 import { useBoardAnnouncements } from '../use-board-announcements'
 
 export function useBoardDrag(props: UseBoardDragProps) {
-  const { projectKey, statuses, tasks, members, now } = props
+  const { projectKey, statuses, tasks, members, labels, now } = props
 
   const { t } = useTranslation()
 
@@ -59,7 +59,7 @@ export function useBoardDrag(props: UseBoardDragProps) {
   const [placement, setPlacement] = useState<BoardPlacement | null>(null)
 
   const previewTasks = placement ? placeTask(tasks, placement) : tasks
-  const columns = groupBoard(statuses, previewTasks, members, now)
+  const columns = groupBoard(statuses, previewTasks, members, labels, now)
 
   const activeCard = columns
     .flatMap(({ cards }) => cards)

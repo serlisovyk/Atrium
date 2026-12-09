@@ -1,4 +1,4 @@
-import type { Member, Status, Task } from '@atrium/shared'
+import type { Label, Member, Status, Task } from '@atrium/shared'
 import type { BoardColumnData } from '../../types'
 import { isOverdue } from '../is-overdue'
 
@@ -6,6 +6,7 @@ export function groupBoard(
   statuses: readonly Status[],
   tasks: readonly Task[],
   members: readonly Member[],
+  labels: readonly Label[],
   now: Date,
 ): BoardColumnData[] {
   return statuses.map((status) => ({
@@ -15,6 +16,9 @@ export function groupBoard(
       .map((task) => ({
         task,
         assignee: members.find(({ userId }) => userId === task.assigneeId),
+        labels: task.labelIds.flatMap((labelId) => {
+          return labels.filter(({ id }) => id === labelId)
+        }),
         parentKey: tasks.find(({ id }) => id === task.parentId)?.key,
         isOverdue: isOverdue(task.dueDate, task.closedAt, now),
       })),

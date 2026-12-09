@@ -1,5 +1,7 @@
 import type { KeyboardCodes } from '@dnd-kit/core'
 
+export const BOARD_CARD_VISIBLE_LABELS = 2
+
 export const BOARD_SKELETON_COLUMNS = 3
 
 export const BOARD_SKELETON_CARDS = 3

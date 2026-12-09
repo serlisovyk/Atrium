@@ -1,5 +1,6 @@
 export type { BoardAddButtonProps } from './board-add-button.types'
 export type { BoardCardContentProps } from './board-card-content.types'
+export type { BoardCardLabelsProps } from './board-card-labels.types'
 export type { BoardCardOverlayProps } from './board-card-overlay.types'
 export type { BoardCardProps } from './board-card.types'
 export type { BoardColumnProps } from './board-column.types'

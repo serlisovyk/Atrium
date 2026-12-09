@@ -4,6 +4,7 @@ import { TASK_PRIORITY } from '@atrium/shared'
 import { Avatar, Badge, ICON_STROKE_WIDTH, VisuallyHidden } from '@atrium/ui'
 import { TaskLink, formatDueDate } from '@features/tasks'
 import type { BoardCardContentProps } from '../../types'
+import { BoardCardLabels } from '../board-card-labels'
 import styles from './board-card-content.module.css'
 
 export function BoardCardContent(props: BoardCardContentProps) {
@@ -14,7 +15,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
     linkRef,
     'aria-describedby': describedBy,
   } = props
-  const { task, assignee, parentKey, isOverdue } = card
+  const { task, assignee, labels, parentKey, isOverdue } = card
   const { key, number, title, priority, dueDate, parentId, subtaskProgress } = task
 
   const { t, i18n } = useTranslation()
@@ -52,6 +53,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
           {title}
         </TaskLink>
       </p>
+      {labels.length > 0 && <BoardCardLabels labels={labels} />}
       <div className={styles.meta}>
         {hasPriority && (
           <span

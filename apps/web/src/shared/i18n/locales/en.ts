@@ -526,6 +526,8 @@ export const en = {
       subtaskOf: 'Subtask of {{key}}',
       progress: '{{done}}/{{total}}',
       overdue: 'overdue',
+      labels: 'Labels',
+      moreLabels: '+{{count}}',
     },
   },
   tasks: {

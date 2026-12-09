@@ -19,6 +19,7 @@ export function Board({ projectKey, isArchived }: BoardProps) {
     statuses,
     tasks,
     members,
+    labels,
     now,
     canCreate,
     canReorder,
@@ -38,7 +39,7 @@ export function Board({ projectKey, isArchived }: BoardProps) {
     handleDragOver,
     handleDragEnd,
     handleDragCancel,
-  } = useBoardDrag({ projectKey, statuses, tasks, members, now })
+  } = useBoardDrag({ projectKey, statuses, tasks, members, labels, now })
 
   const columnIds = columns.map(({ status }) => status.id)
 

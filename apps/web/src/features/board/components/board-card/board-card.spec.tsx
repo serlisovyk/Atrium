@@ -1,8 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Task } from '@atrium/shared'
+import type { Label, Task } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import {
+  BUG_LABEL,
+  DESIGN_LABEL,
+  DOCS_LABEL,
+  LABELS,
+} from '@features/labels/testing'
 import { PROJECT } from '@features/projects/testing'
 import {
   CONTACT_TASK,
@@ -16,8 +22,12 @@ import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
 
-async function renderCard(task: Task, otherTasks: readonly Task[] = []) {
-  stubTasksApi(WORKSPACE, [PROJECT], { tasks: [task, ...otherTasks] })
+async function renderCard(
+  task: Task,
+  otherTasks: readonly Task[] = [],
+  labels: readonly Label[] = LABELS,
+) {
+  stubTasksApi(WORKSPACE, [PROJECT], { tasks: [task, ...otherTasks], labels })
 
   const result = await renderRoute(PROJECT_URL)
 
@@ -111,6 +121,87 @@ describe('BoardCard', () => {
     const { card } = await renderCard(FOOTER_TASK, [SUBTASK])
 
     expect(card.getByText('0/1')).toBeVisible()
+  })
+
+  test('shows the labels of a task as chips', async () => {
+    const { card } = await renderCard({
+      ...FOOTER_TASK,
+      labelIds: [BUG_LABEL.id, DOCS_LABEL.id],
+    })
+
+    const labels = await card.findByRole('list', { name: 'Мітки' })
+
+    expect(within(labels).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(labels).getByText('bug')).toBeVisible()
+    expect(within(labels).getByText('docs')).toBeVisible()
+    expect(card.queryByText(/^\+\d/)).toBeNull()
+  })
+
+  test('shows two labels and the count of the rest, with every name in a tooltip', async () => {
+    const { card } = await renderCard({
+      ...FOOTER_TASK,
+      labelIds: [BUG_LABEL.id, DESIGN_LABEL.id, DOCS_LABEL.id],
+    })
+
+    const labels = await card.findByRole('list', { name: 'Мітки' })
+
+    expect(within(labels).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(labels).getByText('bug')).toBeVisible()
+    expect(within(labels).getByText('design')).toBeVisible()
+    expect(within(labels).getByText('+1')).toBeVisible()
+    expect(card.getByRole('tooltip', { hidden: true })).toHaveTextContent(
+      'bug, design, docs',
+    )
+  })
+
+  test('shows no tooltip when every label is visible', async () => {
+    const { card } = await renderCard({
+      ...FOOTER_TASK,
+      labelIds: [BUG_LABEL.id, DOCS_LABEL.id],
+    })
+
+    await card.findByRole('list', { name: 'Мітки' })
+
+    expect(card.queryByRole('tooltip', { hidden: true })).toBeNull()
+  })
+
+  test('names the labels that did not fit for assistive technology', async () => {
+    const { card } = await renderCard({
+      ...FOOTER_TASK,
+      labelIds: [BUG_LABEL.id, DESIGN_LABEL.id, DOCS_LABEL.id],
+    })
+
+    const labels = await card.findByRole('list', { name: 'Мітки' })
+
+    expect(within(labels).getByText('docs')).toBeInTheDocument()
+  })
+
+  test('shows no labels line for a task without labels', async () => {
+    const { card } = await renderCard(FOOTER_TASK)
+
+    expect(card.queryByRole('list', { name: 'Мітки' })).toBeNull()
+  })
+
+  test('skips a label that is not in the list of the project', async () => {
+    const { card } = await renderCard({
+      ...FOOTER_TASK,
+      labelIds: ['c0000000-0000-4000-8000-0000000000ff', BUG_LABEL.id],
+    })
+
+    const labels = await card.findByRole('list', { name: 'Мітки' })
+
+    expect(within(labels).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(labels).getByText('bug')).toBeVisible()
+  })
+
+  test('shows no labels while the label list is empty', async () => {
+    const { card } = await renderCard(
+      { ...FOOTER_TASK, labelIds: [BUG_LABEL.id] },
+      [],
+      [],
+    )
+
+    expect(card.queryByRole('list', { name: 'Мітки' })).toBeNull()
   })
 
   test('labels a subtask with the key of its parent', async () => {

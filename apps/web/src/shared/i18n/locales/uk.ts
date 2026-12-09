@@ -522,6 +522,8 @@ export const uk = {
       subtaskOf: 'Підзадача {{key}}',
       progress: '{{done}}/{{total}}',
       overdue: 'прострочено',
+      labels: 'Мітки',
+      moreLabels: '+{{count}}',
     },
   },
   tasks: {
