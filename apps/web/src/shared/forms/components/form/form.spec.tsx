@@ -587,6 +587,36 @@ describe('Form markdown and disabled fields', () => {
     )
   })
 
+  test.each([
+    ['Ctrl', { ctrlKey: true }],
+    ['Cmd', { metaKey: true }],
+  ])('sends from the text area on %s + Enter', async (_name, modifier) => {
+    const onSubmit = renderNote()
+
+    fillField('Опис', '# Plan')
+    fireEvent.keyDown(screen.getByLabelText('Опис', { selector: 'textarea' }), {
+      key: 'Enter',
+      ...modifier,
+    })
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        title: 'Draw',
+        description: '# Plan',
+      }),
+    )
+  })
+
+  test('does not send from the text area on a plain Enter', () => {
+    const onSubmit = renderNote()
+
+    fireEvent.keyDown(screen.getByLabelText('Опис', { selector: 'textarea' }), {
+      key: 'Enter',
+    })
+
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   test('disables the fields that are flagged and keeps the rest enabled', () => {
     renderNote([DISABLED_TITLE_FIELD, MARKDOWN_FIELD])
 
