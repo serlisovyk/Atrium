@@ -30,7 +30,9 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - A mutation names the queries it invalidates or removes in its `meta` (`invalidates`, `removes`:
   keys from `API_QUERY_KEYS`); the client of `createQueryClient` does it, and a mutation that is
   awaited resolves after the refetch. No `useQueryClient` and `onSuccess` for that: `onSuccess` is for
-  patching the cache (`setQueryData`). An optimistic update restores the previous cache on failure.
+  patching the cache (`setQueryData`). An optimistic update cancels the running queries, saves the previous cache in the
+  `onMutate` context, patches it with `setQueryData` and restores it in `onError`; the `meta` refetch
+  settles it.
 - A query is retried only without an answer or on `5xx`, at most twice, never on `4xx`: a hook sets
   no `retry` of its own. A test client built by `createTestQueryClient` retries nothing.
 - A component reads what a route loads through its query (`useWorkspace`), never `useLoaderData`: the
