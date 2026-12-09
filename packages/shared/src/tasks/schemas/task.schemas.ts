@@ -47,6 +47,7 @@ export const taskSchema = z.object({
   estimateMinutes: z.number().int().nullable(),
   priority: taskPrioritySchema,
   parentId: z.uuid().nullable(),
+  parentKey: z.string().nullable(),
   subtaskProgress: subtaskProgressSchema,
   labelIds: z.array(z.uuid()),
   closedAt: z.iso.datetime().nullable(),
@@ -91,4 +92,7 @@ export const moveTaskRequestSchema = z.object({
 
 export const taskResponseSchema = z.object({ task: taskSchema })
 
-export const tasksResponseSchema = z.object({ tasks: z.array(taskSchema) })
+export const tasksResponseSchema = z.object({
+  tasks: z.array(taskSchema),
+  total: z.number().int().min(0),
+})

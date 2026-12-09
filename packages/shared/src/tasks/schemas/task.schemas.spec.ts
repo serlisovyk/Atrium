@@ -35,6 +35,7 @@ const TASK = {
   estimateMinutes: 90,
   priority: 'high',
   parentId: null,
+  parentKey: null,
   subtaskProgress: { done: 1, total: 3 },
   labelIds: [OTHER_ID],
   closedAt: null,
@@ -86,6 +87,7 @@ describe('taskSchema', () => {
       ...TASK,
       assigneeId: OTHER_ID,
       parentId: OTHER_ID,
+      parentKey: 'WEB-3',
       closedAt: '2026-12-09T10:00:00.000Z',
     }
 
@@ -98,6 +100,8 @@ describe('taskSchema', () => {
     ['an unknown priority', { priority: 'normal' }],
     ['a due date with a time', { dueDate: '2026-12-31T10:00:00.000Z' }],
     ['a missing progress', { subtaskProgress: undefined }],
+    ['a missing parent key', { parentKey: undefined }],
+    ['a parent key that is not text', { parentKey: 3 }],
     ['missing label ids', { labelIds: undefined }],
     ['label ids that are not uuids', { labelIds: ['bug'] }],
     ['a creation time that is not a date', { createdAt: 'yesterday' }],
@@ -338,10 +342,16 @@ describe('moveTaskRequestSchema', () => {
 describe('the response schemas', () => {
   test('wrap one task and a list of tasks', () => {
     expect(taskResponseSchema.parse({ task: TASK })).toEqual({ task: TASK })
-    expect(tasksResponseSchema.parse({ tasks: [TASK] })).toEqual({ tasks: [TASK] })
+    expect(tasksResponseSchema.parse({ tasks: [TASK], total: 1 })).toEqual({
+      tasks: [TASK],
+      total: 1,
+    })
   })
 
   test('accept an empty list', () => {
-    expect(tasksResponseSchema.parse({ tasks: [] })).toEqual({ tasks: [] })
+    expect(tasksResponseSchema.parse({ tasks: [], total: 0 })).toEqual({
+      tasks: [],
+      total: 0,
+    })
   })
 })

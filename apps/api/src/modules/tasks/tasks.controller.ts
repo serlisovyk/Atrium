@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/auth'
 import {
@@ -21,6 +22,7 @@ import {
   MoveTaskRequestDto,
   TaskParamsDto,
   TasksParamsDto,
+  TasksQueryDto,
   UpdateTaskRequestDto,
 } from './tasks.dto'
 import { TasksService } from './tasks.service'
@@ -58,8 +60,9 @@ export class TasksController {
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { key }: TasksParamsDto,
+    @Query() query: TasksQueryDto,
   ) {
-    return this.tasksService.list(context, user.id, key)
+    return this.tasksService.list(context, user.id, key, query)
   }
 
   @TasksOpenDocs()

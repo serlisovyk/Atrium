@@ -1,10 +1,22 @@
-import { WORKSPACE_ROLE } from '@atrium/shared'
+import { TASK_PRIORITY, WORKSPACE_ROLE } from '@atrium/shared'
 import { Prisma } from '@common/prisma'
 import type { Args, Row } from './types'
 
-const OPERATORS = ['equals', 'not', 'in', 'gt', 'gte', 'lt', 'lte']
+const OPERATORS = [
+  'equals',
+  'not',
+  'in',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'contains',
+  'mode',
+]
 
 const ROLE_ORDER: string[] = Object.values(WORKSPACE_ROLE)
+
+const PRIORITY_ORDER: string[] = Object.values(TASK_PRIORITY)
 
 export function isRow(value: unknown): value is Row {
   return typeof value === 'object' && value !== null && !(value instanceof Date)
@@ -31,7 +43,21 @@ function matchesOperator(
       ? row[wanted.fieldReference as string]
       : wanted
 
+  const isComparison = ['gt', 'gte', 'lt', 'lte'].includes(operator)
+
+  if (isComparison && (actual === null || actual === undefined)) return false
+
   switch (operator) {
+    case 'mode':
+      return true
+    case 'contains':
+      return String(actual)
+        .toLowerCase()
+        .includes(
+          String(expected)
+            .toLowerCase()
+            .replaceAll(/\\([\\%_])/g, '$1'),
+        )
     case 'equals':
       return toComparable(actual) === toComparable(expected)
     case 'not':
@@ -77,6 +103,10 @@ export function matches(row: Row, where: Row): boolean {
 
     if (key === 'OR') return (condition as Row[]).some((part) => matches(row, part))
 
+    if (key === 'AND') {
+      return (condition as Row[]).every((part) => matches(row, part))
+    }
+
     return matchesField(row, key, condition)
   })
 }
@@ -120,18 +150,50 @@ export function project(row: Row, select?: Row): Row {
   )
 }
 
-function compare(field: string, direction: unknown, first: Row, second: Row) {
-  const [one, two] =
-    field === 'role'
-      ? [
-          ROLE_ORDER.indexOf(first[field] as string),
-          ROLE_ORDER.indexOf(second[field] as string),
-        ]
-      : [toComparable(first[field]), toComparable(second[field])]
+function isEmpty(value: unknown) {
+  return value === null || value === undefined
+}
+
+function weightOf(field: string, row: Row) {
+  if (field === 'role') return ROLE_ORDER.indexOf(row[field] as string)
+
+  if (field === 'priority') return PRIORITY_ORDER.indexOf(row[field] as string)
+
+  return toComparable(row[field])
+}
+
+function compare(
+  field: string,
+  direction: unknown,
+  first: Row,
+  second: Row,
+): number {
+  if (isRow(direction) && !('sort' in direction)) {
+    const [nested = '', nestedDirection] = Object.entries(direction)[0] ?? []
+
+    return compare(
+      nested,
+      nestedDirection,
+      first[field] as Row,
+      second[field] as Row,
+    )
+  }
+
+  const { sort, nulls } = isRow(direction)
+    ? direction
+    : { sort: direction, nulls: '' }
+
+  if (nulls && (isEmpty(first[field]) || isEmpty(second[field]))) {
+    const order = Number(isEmpty(first[field])) - Number(isEmpty(second[field]))
+
+    return nulls === 'last' ? order : -order
+  }
+
+  const [one, two] = [weightOf(field, first), weightOf(field, second)]
 
   const order = one < two ? -1 : Number(one > two)
 
-  if (direction === 'desc') return -order
+  if (sort === 'desc') return -order
 
   return order
 }

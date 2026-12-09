@@ -6,6 +6,7 @@ import {
   projectParamsSchema,
   taskParamsSchema,
   taskResponseSchema,
+  tasksQuerySchema,
   tasksResponseSchema,
   updateTaskRequestSchema,
 } from '@atrium/shared'
@@ -23,5 +24,7 @@ export class UpdateTaskRequestDto extends createZodDto(updateTaskRequestSchema) 
 export class BoardResponseDto extends createZodDto(boardResponseSchema) {}
 
 export class TaskResponseDto extends createZodDto(taskResponseSchema) {}
+
+export class TasksQueryDto extends createZodDto(tasksQuerySchema) {}
 
 export class TasksResponseDto extends createZodDto(tasksResponseSchema) {}

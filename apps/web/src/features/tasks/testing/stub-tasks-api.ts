@@ -74,6 +74,7 @@ export function stubTasksApi(
 
     return {
       ...task,
+      parentKey: tasks.find(({ id }) => id === task.parentId)?.key ?? null,
       subtaskProgress: { done: done.length, total: children.length },
     }
   }
@@ -265,7 +266,9 @@ export function stubTasksApi(
     if (request.method === 'GET') {
       if (areTasksFailing) return errorResponse(500, 'INTERNAL')
 
-      return Response.json({ tasks: tasksOf(key) })
+      const listed = tasksOf(key)
+
+      return Response.json({ tasks: listed, total: listed.length })
     }
 
     if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
@@ -286,6 +289,7 @@ export function stubTasksApi(
         key: `${key}-${nextNumber}`,
         statusId: body.statusId ?? status?.id ?? '',
         creatorId: OWNER_MEMBER.userId,
+        parentKey: tasks.find(({ id }) => id === body.parentId)?.key ?? null,
         subtaskProgress: { done: 0, total: 0 },
         labelIds: [],
         closedAt: null,

@@ -249,7 +249,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(taskResponseSchema.parse(response.body).task.parentId).toBe(task.id)
+    expect(taskResponseSchema.parse(response.body).task).toMatchObject({
+      parentId: task.id,
+      parentKey: 'WEB-1',
+    })
   })
 
   test('makes a subtask a plain task again with a null parent', async () => {
@@ -265,7 +268,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       tasksPath('WEB', 'team', `/${subtask.number}`),
     )
 
-    expect(taskResponseSchema.parse(response.body).task.parentId).toBeNull()
+    expect(taskResponseSchema.parse(response.body).task).toMatchObject({
+      parentId: null,
+      parentKey: null,
+    })
   })
 
   test('moves a subtask to another parent', async () => {

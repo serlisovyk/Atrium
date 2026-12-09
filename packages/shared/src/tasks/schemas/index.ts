@@ -29,3 +29,9 @@ export {
   tasksResponseSchema,
   updateTaskRequestSchema,
 } from './task.schemas'
+export {
+  sortDirectionSchema,
+  taskDeadlineFilterSchema,
+  taskSortSchema,
+  tasksQuerySchema,
+} from './task-list.schemas'

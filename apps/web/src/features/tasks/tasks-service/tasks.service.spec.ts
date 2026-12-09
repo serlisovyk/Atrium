@@ -9,10 +9,13 @@ const PROJECT_PATH = '/api/v1/workspaces/ada-lab/projects/WEB'
 
 describe('tasksService', () => {
   test('list gets the tasks of a project', async () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ tasks: [FOOTER_TASK] }))
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ tasks: [FOOTER_TASK], total: 1 }),
+    )
 
     await expect(tasksService.list('ada-lab', 'WEB')).resolves.toEqual({
       tasks: [FOOTER_TASK],
+      total: 1,
     })
     expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks`)).toBe(1)
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
@@ -117,7 +120,7 @@ describe('tasksService', () => {
   })
 
   test('list encodes the key into one path segment', async () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ tasks: [] }))
+    const fetchMock = stubFetchHandler(() => Response.json({ tasks: [], total: 0 }))
 
     await tasksService.list('ada-lab', '../me')
 

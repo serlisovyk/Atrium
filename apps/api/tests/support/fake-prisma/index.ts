@@ -235,6 +235,7 @@ const models = {
       status: db.statuses.find(({ id }) => id === row.statusId),
       project: db.projects.find(({ id }) => id === row.projectId),
       labels: db.taskLabels.filter(({ taskId }) => taskId === row.id),
+      parent: db.tasks.find(({ id }) => id === row.parentId) ?? null,
     }),
     onDelete: (row) => {
       removeWhere(db.taskEvents, ({ taskId }) => taskId === row.id)

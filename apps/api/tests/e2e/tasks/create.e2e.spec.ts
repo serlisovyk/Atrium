@@ -278,7 +278,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     const { task } = taskResponseSchema.parse(response.body)
 
     expect(response.status).toBe(201)
-    expect(task).toMatchObject({ number: 2, parentId: parent.id })
+    expect(task).toMatchObject({
+      number: 2,
+      parentId: parent.id,
+      parentKey: 'WEB-1',
+    })
   })
 
   test('answers 422 INVALID_PARENT for a subtask of a subtask', async () => {

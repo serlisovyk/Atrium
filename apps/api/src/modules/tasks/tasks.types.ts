@@ -46,3 +46,9 @@ export type TaskSnapshot = Omit<TaskSnapshotSource, 'dueDate' | 'labels'> & {
   labelIds: string[]
   category: StatusCategory
 }
+
+export interface TaskListScope {
+  projectId: string
+  key: string
+  userId: string
+}

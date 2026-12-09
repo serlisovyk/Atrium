@@ -21,6 +21,7 @@ import {
   type StatusCategory,
   type Task,
   type TaskResponse,
+  type TasksQuery,
   type TasksResponse,
   type UpdateTaskRequest,
 } from '@atrium/shared'
@@ -65,6 +66,7 @@ import {
   toTaskChanges,
   toTaskSnapshot,
 } from './tasks.utils'
+import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
 
 @Injectable()
 export class TasksService {
@@ -79,6 +81,7 @@ export class TasksService {
     context: WorkspaceContext,
     userId: string,
     key: string,
+    query: TasksQuery,
   ): Promise<TasksResponse> {
     const { id: projectId } = await this.projectsService.findVisible(
       context,
@@ -86,13 +89,23 @@ export class TasksService {
       key,
     )
 
-    const rows = await this.prisma.task.findMany({
-      where: { projectId },
-      select: TASK_SELECT,
-      orderBy: [...TASK_ORDER],
-    })
+    const { sort, direction, page, pageSize } = query
 
-    return { tasks: await this.presentTasks(key, rows) }
+    const where = toTaskListWhere({ projectId, key, userId }, query)
+
+    const [rows, total] = await Promise.all([
+      this.prisma.task.findMany({
+        where,
+        select: TASK_SELECT,
+        orderBy: toTaskListOrder(sort, direction),
+        ...(page === undefined
+          ? {}
+          : { skip: (page - 1) * pageSize, take: pageSize }),
+      }),
+      this.prisma.task.count({ where }),
+    ])
+
+    return { tasks: await this.presentTasks(key, rows), total }
   }
 
   async board(

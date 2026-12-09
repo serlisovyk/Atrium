@@ -23,3 +23,9 @@ export type {
   TasksResponse,
   UpdateTaskRequest,
 } from './task.types'
+export type {
+  SortDirection,
+  TaskDeadlineFilter,
+  TaskSort,
+  TasksQuery,
+} from './task-list.types'

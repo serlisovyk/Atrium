@@ -33,13 +33,14 @@ function toLabelIds(labels: TaskRow['labels']): string[] {
 }
 
 export function toTask(
-  { dueDate, closedAt, createdAt, updatedAt, labels, ...task }: TaskRow,
+  { dueDate, closedAt, createdAt, updatedAt, labels, parent, ...task }: TaskRow,
   projectKey: string,
   subtaskProgress: SubtaskProgress,
 ): Task {
   return {
     ...task,
     key: `${projectKey}-${task.number}`,
+    parentKey: parent ? `${projectKey}-${parent.number}` : null,
     dueDate: toDateOnly(dueDate),
     subtaskProgress,
     labelIds: toLabelIds(labels),

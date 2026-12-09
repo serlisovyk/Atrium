@@ -18,6 +18,7 @@ export const TASK_SELECT = {
   createdAt: true,
   updatedAt: true,
   labels: { select: { labelId: true } },
+  parent: { select: { number: true } },
 } as const
 
 export const TASK_HISTORY_SELECT = {
@@ -75,3 +76,15 @@ export const INVALID_ASSIGNEE_MESSAGE =
   'The assignee must be someone who can see this project'
 
 export const NO_OPEN_STATUS_MESSAGE = 'The project has no open status for a new task'
+
+export const TASK_TIE_BREAK = { number: 'asc' } as const
+
+export const DAYS_IN_WEEK = 7
+
+export const SUNDAY = 0
+
+export const MONDAY_OFFSET_OF_SUNDAY = 6
+
+export const NUMBER_PATTERN = /^\d+$/
+
+export const LIKE_WILDCARD_PATTERN = /[\\%_]/g

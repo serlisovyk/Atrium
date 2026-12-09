@@ -1,0 +1,179 @@
+import {
+  SORT_DIRECTION,
+  TASK_ASSIGNEE_FILTER,
+  TASK_DEADLINE_FILTER,
+  TASK_NUMBER_MAX,
+  TASK_SORT,
+  type SortDirection,
+  type TaskDeadlineFilter,
+  type TaskSort,
+  type TasksQuery,
+} from '@atrium/shared'
+import type { Prisma } from '@common/prisma'
+import { MS_PER_DAY } from '@shared/constants'
+import {
+  DAYS_IN_WEEK,
+  LIKE_WILDCARD_PATTERN,
+  MONDAY_OFFSET_OF_SUNDAY,
+  NUMBER_PATTERN,
+  SUNDAY,
+  TASK_ORDER,
+  TASK_TIE_BREAK,
+} from './tasks.constants'
+import type { TaskListScope } from './tasks.types'
+
+export function weekOf(today: string): { start: Date; end: Date } {
+  const day = new Date(today)
+
+  const daysSinceMonday =
+    day.getUTCDay() === SUNDAY ? MONDAY_OFFSET_OF_SUNDAY : day.getUTCDay() - 1
+
+  const start = new Date(day.getTime() - daysSinceMonday * MS_PER_DAY)
+
+  return { start, end: new Date(start.getTime() + (DAYS_IN_WEEK - 1) * MS_PER_DAY) }
+}
+
+export function parseTaskNumber(search: string, projectKey: string): number | null {
+  const prefix = `${projectKey}-`.toLowerCase()
+
+  const text = search.trim().toLowerCase()
+
+  const digits = text.startsWith(prefix) ? text.slice(prefix.length) : text
+
+  if (!NUMBER_PATTERN.test(digits)) return null
+
+  const number = Number(digits)
+
+  return number >= 1 && number <= TASK_NUMBER_MAX ? number : null
+}
+
+export function toTaskListOrder(
+  sort?: TaskSort,
+  direction: SortDirection = SORT_DIRECTION.ASC,
+): Prisma.TaskOrderByWithRelationInput[] {
+  switch (sort) {
+    case TASK_SORT.NUMBER:
+      return [{ number: direction }]
+    case TASK_SORT.STATUS:
+      return [{ status: { rank: direction } }, TASK_TIE_BREAK]
+    case TASK_SORT.DUE_DATE:
+      return [{ dueDate: { sort: direction, nulls: 'last' } }, TASK_TIE_BREAK]
+    case TASK_SORT.ESTIMATE:
+      return [
+        { estimateMinutes: { sort: direction, nulls: 'last' } },
+        TASK_TIE_BREAK,
+      ]
+    case TASK_SORT.TITLE:
+      return [{ title: direction }, TASK_TIE_BREAK]
+    case TASK_SORT.PRIORITY:
+      return [{ priority: direction }, TASK_TIE_BREAK]
+    case TASK_SORT.CREATED_AT:
+      return [{ createdAt: direction }, TASK_TIE_BREAK]
+    case TASK_SORT.UPDATED_AT:
+      return [{ updatedAt: direction }, TASK_TIE_BREAK]
+    default:
+      return [...TASK_ORDER]
+  }
+}
+
+function toAssigneeWhere(
+  values: readonly string[],
+  userId: string,
+): Prisma.TaskWhereInput {
+  const ids = values
+    .filter((value) => value !== TASK_ASSIGNEE_FILTER.NONE)
+    .map((value) => (value === TASK_ASSIGNEE_FILTER.ME ? userId : value))
+
+  const parts: Prisma.TaskWhereInput[] = []
+
+  if (ids.length > 0) parts.push({ assigneeId: { in: [...new Set(ids)] } })
+
+  if (values.includes(TASK_ASSIGNEE_FILTER.NONE)) parts.push({ assigneeId: null })
+
+  return { OR: parts }
+}
+
+function toDeadlinePart(
+  deadline: TaskDeadlineFilter,
+  today: string | undefined,
+): Prisma.TaskWhereInput | null {
+  switch (deadline) {
+    case TASK_DEADLINE_FILTER.OVERDUE:
+      if (today === undefined) return null
+
+      return { dueDate: { lt: new Date(today) }, closedAt: null }
+    case TASK_DEADLINE_FILTER.THIS_WEEK: {
+      if (today === undefined) return null
+
+      const { start, end } = weekOf(today)
+
+      return { dueDate: { gte: start, lte: end } }
+    }
+    case TASK_DEADLINE_FILTER.NONE:
+      return { dueDate: null }
+    default:
+      return null
+  }
+}
+
+function toDeadlineWhere(
+  deadline: readonly TaskDeadlineFilter[],
+  today: string | undefined,
+): Prisma.TaskWhereInput {
+  return {
+    OR: deadline
+      .map((value) => toDeadlinePart(value, today))
+      .filter((part) => part !== null),
+  }
+}
+
+function toSearchWhere(search: string, key: string): Prisma.TaskWhereInput {
+  const number = parseTaskNumber(search, key)
+
+  const byTitle: Prisma.TaskWhereInput = {
+    title: {
+      contains: search.replace(LIKE_WILDCARD_PATTERN, String.raw`\$&`),
+      mode: 'insensitive',
+    },
+  }
+
+  return { OR: number === null ? [byTitle] : [byTitle, { number }] }
+}
+
+export function toTaskListWhere(
+  { projectId, key, userId }: TaskListScope,
+  query: TasksQuery,
+): Prisma.TaskWhereInput {
+  const {
+    statusId,
+    category,
+    assignee,
+    labelId,
+    priority,
+    deadline,
+    today,
+    search,
+  } = query
+
+  const filters: Prisma.TaskWhereInput[] = []
+
+  if (statusId?.length) filters.push({ statusId: { in: statusId } })
+
+  if (category?.length) filters.push({ status: { category: { in: category } } })
+
+  if (assignee?.length) filters.push(toAssigneeWhere(assignee, userId))
+
+  if (labelId?.length) {
+    filters.push({ labels: { some: { labelId: { in: labelId } } } })
+  }
+
+  if (priority?.length) filters.push({ priority: { in: priority } })
+
+  if (deadline?.length) {
+    filters.push(toDeadlineWhere(deadline, today))
+  }
+
+  if (search !== undefined) filters.push(toSearchWhere(search, key))
+
+  return filters.length > 0 ? { projectId, AND: filters } : { projectId }
+}

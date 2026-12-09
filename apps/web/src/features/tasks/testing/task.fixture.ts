@@ -49,6 +49,7 @@ const TASK: Task = {
   estimateMinutes: 90,
   priority: 'high',
   parentId: null,
+  parentKey: null,
   subtaskProgress: { done: 0, total: 0 },
   labelIds: [],
   closedAt: null,
@@ -97,6 +98,7 @@ export const SUBTASK: Task = {
   title: 'Sketch the links',
   statusId: TODO_STATUS.id,
   parentId: FOOTER_TASK.id,
+  parentKey: FOOTER_TASK.key,
 }
 
 export const DONE_SUBTASK: Task = {

@@ -47,6 +47,7 @@ const task = {
   estimateMinutes: null,
   priority: 'none',
   parentId: null,
+  parentKey: null,
   subtaskProgress: { done: 0, total: 0 },
   labelIds: [],
   closedAt: null,

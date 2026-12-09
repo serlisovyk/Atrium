@@ -72,6 +72,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
         estimateMinutes: 90,
         priority: 'high',
         parentId: null,
+        parentKey: null,
         subtaskProgress: { done: 0, total: 0 },
         labelIds: [],
         closedAt: null,
@@ -114,7 +115,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     const response = await list(users[OWNER].id)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ tasks: [] })
+    expect(response.body).toEqual({ tasks: [], total: 0 })
   })
 
   test('counts the subtasks of a parent and those that are done', async () => {
@@ -149,6 +150,28 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
       parent.id,
       parent.id,
       null,
+    ])
+  })
+
+  test('answers the key of the parent of a subtask, even from another page', async () => {
+    const { users, project, statuses } = seedTaskProject()
+
+    const statusId = statuses[0]?.id ?? ''
+
+    const parent = addTask(project, statusId, users[OWNER].id)
+
+    addTask(project, statusId, users[OWNER].id, { parentId: parent.id })
+
+    const response = await list(users[OWNER].id, `${tasksPath()}?page=2&pageSize=1`)
+
+    const { tasks } = tasksResponseSchema.parse(response.body)
+
+    expect(tasks).toEqual([
+      expect.objectContaining({
+        key: 'WEB-2',
+        parentId: parent.id,
+        parentKey: 'WEB-1',
+      }),
     ])
   })
 

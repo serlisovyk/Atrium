@@ -1,10 +1,17 @@
 export {
+  SORT_DIRECTION,
+  TASK_ASSIGNEE_FILTER,
   TASK_COMMENT_MAX_LENGTH,
+  TASK_DEADLINE_FILTER,
+  TASK_SORT,
+  TASKS_PAGE_SIZE_DEFAULT,
+  TASKS_PAGE_SIZE_MAX,
   TASK_ESTIMATE_MAX_MINUTES,
   TASK_ESTIMATE_STEP_MINUTES,
   TASK_EVENT_TYPE,
   TASK_FEED_CURSOR_SEPARATOR,
   TASK_FEED_ITEM_KIND,
+  TASK_NUMBER_MAX,
   TASK_PRIORITY,
 } from './constants'
 export {
@@ -24,6 +31,7 @@ export {
   taskParamsSchema,
   taskResponseSchema,
   taskSchema,
+  tasksQuerySchema,
   tasksResponseSchema,
   updateTaskRequestSchema,
 } from './schemas'
@@ -31,7 +39,11 @@ export type {
   BoardResponse,
   CreateTaskRequest,
   MoveTaskRequest,
+  SortDirection,
   Task,
+  TaskDeadlineFilter,
+  TaskSort,
+  TasksQuery,
   TaskComment,
   TaskCommentRequest,
   TaskCommentResponse,

@@ -84,7 +84,7 @@ export function createModel(options: ModelOptions) {
       return Promise.resolve(read(row, select))
     }),
     findMany: vi.fn(({ where, select, orderBy, skip = 0, take }: Args) => {
-      const sorted = sortRows(find(where), orderBy)
+      const sorted = sortRows(find(where).map(withRelations), orderBy)
 
       const page = sorted.slice(skip, take === undefined ? undefined : skip + take)
 
