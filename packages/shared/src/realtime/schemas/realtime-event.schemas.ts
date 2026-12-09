@@ -26,6 +26,16 @@ export const projectResyncEventSchema = z.object({
   projectId: idSchema,
 })
 
+export const presenceUserSchema = z.object({
+  id: idSchema,
+  name: z.string(),
+})
+
+export const projectPresenceEventSchema = z.object({
+  projectId: idSchema,
+  users: z.array(presenceUserSchema),
+})
+
 export const statusEventSchema = z.object({
   ...originSchema,
   projectId: idSchema,

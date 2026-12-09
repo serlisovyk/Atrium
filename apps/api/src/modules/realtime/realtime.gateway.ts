@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common'
+import { Logger, type OnModuleDestroy } from '@nestjs/common'
 import {
   ConnectedSocket,
   MessageBody,
@@ -16,15 +16,18 @@ import {
   SOCKET_ERROR_CODE,
   SOCKET_EVENT,
   SOCKET_PATH,
+  type ProjectPresenceEvent,
   type RoomJoinResponse,
   type SessionEndedEvent,
 } from '@atrium/shared'
 import { RealtimeAccessService } from './realtime-access.service'
 import { RealtimeAuthService } from './realtime-auth.service'
-import { JOINED, REFUSED } from './realtime.constants'
-import type { AuthSocket } from './realtime.types'
+import { JOINED, PRESENCE_DISCONNECT_DELAY_MS, REFUSED } from './realtime.constants'
+import type { AuthSocket, SocketData } from './realtime.types'
 import {
   readHandshakeToken,
+  readProjectId,
+  toPresenceUsers,
   toProjectRoom,
   toSocketError,
   toUserRoom,
@@ -32,8 +35,14 @@ import {
 } from './realtime.utils'
 
 @WebSocketGateway({ path: SOCKET_PATH })
-export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
+export class RealtimeGateway
+  implements OnGatewayInit, OnGatewayConnection, OnModuleDestroy
+{
   private readonly logger = new Logger(RealtimeGateway.name)
+
+  private readonly queues = new WeakMap<AuthSocket, Promise<void>>()
+
+  private readonly announcements = new Map<string, NodeJS.Timeout>()
 
   @WebSocketServer()
   server!: Server
@@ -56,7 +65,50 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
 
     if (expiresAt !== undefined) this.endAtExpiry(socket, expiresAt)
 
+    socket.on('disconnecting', () => {
+      for (const room of socket.rooms) {
+        const projectId = readProjectId(room)
+
+        if (projectId) this.announceAfterDelay(projectId)
+      }
+    })
+
     await socket.join(toUserRoom(user.id))
+  }
+
+  onModuleDestroy(): void {
+    for (const timer of this.announcements.values()) clearTimeout(timer)
+
+    this.announcements.clear()
+  }
+
+  async broadcastPresence(
+    projectId: string,
+    excludedUserIds: readonly string[] = [],
+  ): Promise<void> {
+    try {
+      const room = toProjectRoom(projectId)
+
+      const sockets = await this.server.in(room).fetchSockets()
+
+      const people = sockets.map(({ data }) => {
+        const { user, name } = data as SocketData
+
+        return { id: user?.id, name }
+      })
+
+      const event: ProjectPresenceEvent = {
+        projectId,
+        users: toPresenceUsers(people, excludedUserIds),
+      }
+
+      this.server
+        .to(room)
+        .except(excludedUserIds.map(toUserRoom))
+        .emit(SOCKET_EVENT.PROJECT_PRESENCE, event)
+    } catch (error) {
+      this.logger.error(error)
+    }
   }
 
   @SubscribeMessage(SOCKET_EVENT.JOIN_WORKSPACE)
@@ -85,16 +137,46 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
     @ConnectedSocket() socket: AuthSocket,
     @MessageBody() body: unknown,
   ): Promise<RoomJoinResponse> {
-    return this.join(socket, async (userId) => {
-      const request = joinProjectRoomRequestSchema.safeParse(body)
+    const request = joinProjectRoomRequestSchema.safeParse(body)
 
-      if (!request.success) return null
+    if (!request.success) return Promise.resolve(REFUSED)
 
-      const { projectId } = request.data
+    const { projectId } = request.data
 
-      const isAllowed = await this.accessService.canJoinProject(userId, projectId)
+    return this.inOrder(socket, () =>
+      this.join(
+        socket,
+        async (userId) => {
+          const isAllowed = await this.accessService.canJoinProject(
+            userId,
+            projectId,
+          )
 
-      return isAllowed ? toProjectRoom(projectId) : null
+          return isAllowed ? toProjectRoom(projectId) : null
+        },
+        () => this.broadcastPresence(projectId),
+      ),
+    )
+  }
+
+  @SubscribeMessage(SOCKET_EVENT.LEAVE_PROJECT)
+  leaveProject(
+    @ConnectedSocket() socket: AuthSocket,
+    @MessageBody() body: unknown,
+  ): Promise<void> {
+    const request = joinProjectRoomRequestSchema.safeParse(body)
+
+    if (!request.success) return Promise.resolve()
+
+    const { projectId } = request.data
+
+    return this.inOrder(socket, async () => {
+      const room = toProjectRoom(projectId)
+
+      if (!socket.rooms.has(room)) return
+
+      await socket.leave(room)
+      await this.broadcastPresence(projectId)
     })
   }
 
@@ -109,6 +191,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
 
       if (authenticated) {
         socket.data.user = authenticated.user
+        socket.data.name = authenticated.name
         socket.data.expiresAt = authenticated.expiresAt
 
         next()
@@ -138,9 +221,39 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
     socket.once('disconnect', () => clearTimeout(timer))
   }
 
+  private announceAfterDelay(projectId: string): void {
+    if (this.announcements.has(projectId)) return
+
+    const timer = setTimeout(() => {
+      this.announcements.delete(projectId)
+      void this.broadcastPresence(projectId)
+    }, PRESENCE_DISCONNECT_DELAY_MS)
+
+    timer.unref()
+    this.announcements.set(projectId, timer)
+  }
+
+  private inOrder<Result>(
+    socket: AuthSocket,
+    task: () => Promise<Result>,
+  ): Promise<Result> {
+    const run = (this.queues.get(socket) ?? Promise.resolve()).then(task)
+
+    this.queues.set(
+      socket,
+      run.then(
+        () => undefined,
+        () => undefined,
+      ),
+    )
+
+    return run
+  }
+
   private async join(
     socket: AuthSocket,
     findRoom: (userId: string) => Promise<string | null>,
+    afterJoin?: () => Promise<void>,
   ): Promise<RoomJoinResponse> {
     const user = socket.data.user
 
@@ -152,6 +265,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
       if (!room) return REFUSED
 
       await socket.join(room)
+      void afterJoin?.()
 
       return JOINED
     } catch (error) {

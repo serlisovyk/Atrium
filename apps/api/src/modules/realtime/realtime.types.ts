@@ -31,11 +31,13 @@ export interface SocketError extends Error {
 
 export interface SocketData {
   user?: AuthUser
+  name?: string
   expiresAt?: number
 }
 
 export interface AuthenticatedUser {
   user: AuthUser
+  name: string
   expiresAt: number
 }
 

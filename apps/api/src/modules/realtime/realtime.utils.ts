@@ -1,5 +1,5 @@
 import type { JwtService } from '@nestjs/jwt'
-import { SOCKET_ERROR_CODE } from '@atrium/shared'
+import { SOCKET_ERROR_CODE, type PresenceUser } from '@atrium/shared'
 import { MS_PER_SECOND } from '@shared/constants'
 import {
   PROJECT_ROOM_PREFIX,
@@ -18,6 +18,29 @@ export function toWorkspaceRoom(workspaceId: string): string {
 
 export function toProjectRoom(projectId: string): string {
   return `${PROJECT_ROOM_PREFIX}:${projectId}`
+}
+
+export function readProjectId(room: string): string | null {
+  const prefix = `${PROJECT_ROOM_PREFIX}:`
+
+  return room.startsWith(prefix) ? room.slice(prefix.length) : null
+}
+
+export function toPresenceUsers(
+  people: readonly Partial<PresenceUser>[],
+  excludedIds: readonly string[] = [],
+): PresenceUser[] {
+  const byId = new Map<string, PresenceUser>()
+
+  for (const { id, name } of people) {
+    if (id === undefined || name === undefined || excludedIds.includes(id)) continue
+
+    byId.set(id, { id, name })
+  }
+
+  return [...byId.values()].sort(
+    (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+  )
 }
 
 export function toSocketError(

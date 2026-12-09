@@ -28,6 +28,10 @@ export class RealtimeAuthService {
 
     if (!isSessionOpen || !account) return null
 
-    return { user, expiresAt: readTokenExpiry(this.jwtService, token) }
+    return {
+      user,
+      name: account.name,
+      expiresAt: readTokenExpiry(this.jwtService, token),
+    }
   }
 }

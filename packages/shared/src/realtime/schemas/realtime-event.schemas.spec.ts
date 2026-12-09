@@ -5,6 +5,7 @@ import {
   labelEventSchema,
   projectDeletedEventSchema,
   projectEventSchema,
+  projectPresenceEventSchema,
   projectResyncEventSchema,
   sessionEndedEventSchema,
   statusDeletedEventSchema,
@@ -245,6 +246,30 @@ describe('the label events', () => {
     expect(labelDeletedEventSchema.safeParse(event).success).toBe(true)
     expect(
       labelDeletedEventSchema.safeParse({ ...event, labelId: 'x' }).success,
+    ).toBe(false)
+  })
+})
+
+describe('the presence event', () => {
+  const user = { id: ID, name: 'Anna' }
+
+  test('carries the project and the people in it', () => {
+    expect(
+      projectPresenceEventSchema.safeParse({ projectId: ID, users: [user] }).success,
+    ).toBe(true)
+    expect(
+      projectPresenceEventSchema.safeParse({ projectId: ID, users: [] }).success,
+    ).toBe(true)
+  })
+
+  test('rejects a person without an id or a name and a project that is not an id', () => {
+    expect(
+      projectPresenceEventSchema.safeParse({ projectId: ID, users: [{ id: ID }] })
+        .success,
+    ).toBe(false)
+    expect(
+      projectPresenceEventSchema.safeParse({ projectId: 'x', users: [user] })
+        .success,
     ).toBe(false)
   })
 })

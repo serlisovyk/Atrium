@@ -57,6 +57,7 @@ export class RealtimeService {
       userIds,
       [toWorkspaceRoom(workspaceId), ...projectIds.map(toProjectRoom)],
       { workspaceId, projectId: null },
+      projectIds,
     )
   }
 
@@ -65,10 +66,9 @@ export class RealtimeService {
     workspaceId: string,
     projectId: string,
   ): void {
-    this.revoke(userIds, [toProjectRoom(projectId)], {
-      workspaceId,
+    this.revoke(userIds, [toProjectRoom(projectId)], { workspaceId, projectId }, [
       projectId,
-    })
+    ])
   }
 
   disconnectUser(userId: string): void {
@@ -87,6 +87,7 @@ export class RealtimeService {
     userIds: readonly string[],
     rooms: readonly string[],
     payload: AccessRevokedEvent,
+    projectIds: readonly string[],
   ): void {
     for (const userId of userIds) {
       this.run(() => {
@@ -94,6 +95,10 @@ export class RealtimeService {
       })
 
       this.toUser(userId, SOCKET_EVENT.ACCESS_REVOKED, payload)
+    }
+
+    for (const projectId of projectIds) {
+      void this.gateway.broadcastPresence(projectId, userIds)
     }
   }
 

@@ -3,7 +3,9 @@ import type {
   accessRevokedEventSchema,
   labelDeletedEventSchema,
   labelEventSchema,
+  presenceUserSchema,
   projectDeletedEventSchema,
+  projectPresenceEventSchema,
   projectEventSchema,
   projectResyncEventSchema,
   sessionEndedEventSchema,
@@ -16,6 +18,10 @@ import type {
   taskCommentEventSchema,
   taskMovedEventSchema,
 } from '@/realtime/schemas'
+
+export type PresenceUser = z.infer<typeof presenceUserSchema>
+
+export type ProjectPresenceEvent = z.infer<typeof projectPresenceEventSchema>
 
 export type ProjectEvent = z.infer<typeof projectEventSchema>
 

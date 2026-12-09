@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
+  readProjectId,
+  toPresenceUsers,
   toProjectRoom,
   toUserRoom,
   toWorkspaceRoom,
@@ -18,5 +20,33 @@ describe('the room names', () => {
     const names = new Set([toUserRoom(ID), toWorkspaceRoom(ID), toProjectRoom(ID)])
 
     expect(names.size).toBe(3)
+  })
+})
+
+describe('toPresenceUsers', () => {
+  const ada = { id: 'u1', name: 'Ada' }
+  const bob = { id: 'u2', name: 'Bob' }
+
+  test('makes one entry per person, whatever the number of sockets', () => {
+    expect(toPresenceUsers([ada, bob, ada])).toEqual([ada, bob])
+  })
+
+  test('orders by name, then id', () => {
+    const other = { id: 'u0', name: 'Ada' }
+
+    expect(toPresenceUsers([bob, ada, other])).toEqual([other, ada, bob])
+  })
+
+  test('leaves out the excluded people and sockets without an account', () => {
+    expect(toPresenceUsers([ada, bob, {}], ['u1'])).toEqual([bob])
+  })
+})
+
+describe('readProjectId', () => {
+  test('takes the id out of a project room only', () => {
+    expect(readProjectId(toProjectRoom(ID))).toBe(ID)
+    expect(readProjectId(toWorkspaceRoom(ID))).toBeNull()
+    expect(readProjectId(toUserRoom(ID))).toBeNull()
+    expect(readProjectId('socket-id')).toBeNull()
   })
 })

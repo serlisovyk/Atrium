@@ -31,6 +31,8 @@ export const ALL_EVENTS = Object.values(SOCKET_EVENT).filter(
   (event) =>
     event !== SOCKET_EVENT.JOIN_PROJECT &&
     event !== SOCKET_EVENT.JOIN_WORKSPACE &&
+    event !== SOCKET_EVENT.LEAVE_PROJECT &&
+    event !== SOCKET_EVENT.PROJECT_PRESENCE &&
     event !== SOCKET_EVENT.ACCESS_REVOKED &&
     event !== SOCKET_EVENT.SESSION_ENDED,
 )

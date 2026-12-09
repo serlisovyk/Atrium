@@ -5,6 +5,8 @@ export const TAB_ID_HEADER = 'x-tab-id'
 export const SOCKET_EVENT = {
   JOIN_WORKSPACE: 'workspace:join',
   JOIN_PROJECT: 'project:join',
+  LEAVE_PROJECT: 'project:leave',
+  PROJECT_PRESENCE: 'project:presence',
   PROJECT_CREATED: 'project:created',
   PROJECT_UPDATED: 'project:updated',
   PROJECT_ARCHIVED: 'project:archived',
