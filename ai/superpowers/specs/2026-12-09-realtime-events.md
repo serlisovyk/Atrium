@@ -55,8 +55,9 @@ Room, event, data (besides `originId`). `Task`, `Status` and `Project` are the e
 ## Access revoked
 
 Whoever loses access has their live sockets (on every API instance) leave the rooms they lost, then
-`access:revoked` goes to their personal room, so the client can leave the screen. Rooms are left first, so
-no event of the lost room can follow the notice.
+`access:revoked` goes to their personal room, so the client can leave the screen. The rooms are left first and the
+notice follows; with several API instances the two travel on different Redis channels, so a client may see
+the notice a moment before the last room is left.
 
 | Change                         | Who                       | Leaves                                          | `projectId`      |
 | ------------------------------ | ------------------------- | ----------------------------------------------- | ---------------- |

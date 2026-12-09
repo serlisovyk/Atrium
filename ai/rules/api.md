@@ -37,6 +37,13 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   or input that fails its schema, `401` no or bad token, `403` a member whose role the route does not allow, `404` a missing record or one of another
   user or workspace, `409` conflict, `429` a client over a rate limit, `503` a dependency the API
   needs is down.
+- **An event after saving.** A service that changes a project, a status or a task sends the event of the
+  change through `RealtimeService` (`publishToWorkspace`, `publishToProject`) as the statement after the
+  `await` of the write or its `$transaction`, never inside the callback and never before the commit. It sends
+  the entity it already built for the response, nothing when nothing changed and nothing for a failed request;
+  a failed send is logged by `RealtimeService` and never fails the request. The payload carries `originId`,
+  the `X-Tab-Id` of the request (decision `realtime-events-after-saving`); a change that touches many rows
+  sends `project:resync`. A new module sends its own events the same way, with their schemas in `@atrium/shared`.
 - A response carries only public fields: never a password hash, a token hash or data of a workspace
   the caller does not belong to.
 - Dates go out as ISO 8601 strings; JSON keys are camelCase.

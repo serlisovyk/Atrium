@@ -29,6 +29,10 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
   API's own rules: a non-guest member for a workspace room, `toVisibleProjectsWhere` for a project room, so a
   guest gets only their projects and never a workspace room. A refusal is `{ ok: false }`, the same for an
   unknown id, a stranger's id and a malformed payload. A room name is built from the checked id, never from the client's text.
+- A change that takes an access away (a removed or demoted member, a guest removed from a project, a deleted
+  project or workspace) calls `revokeWorkspaceAccess` or `revokeProjectAccess` of `RealtimeService` after it is
+  saved: the sockets of that user leave the rooms they lost, then `access:revoked` reaches their personal room.
+  A change that widens access revokes nothing.
 - A service sends only through `RealtimeService`, after the change is saved, and puts nothing in an event that
   the readers of that room cannot read from the API.
 

@@ -65,6 +65,7 @@ with the record that replaced it.
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
 - [The health check queries the database and Redis](2026-12-08-health-checks-database-and-redis.md)
 - [Socket.IO with a Redis adapter](2026-12-08-socket-io-with-redis-adapter.md)
+- [Real-time events after saving, with the tab id](2026-12-09-realtime-events-after-saving.md)
 - [API tests live outside `src`, by kind](2026-12-05-api-tests-outside-src.md)
 - [Errors are translated by code, in the web app](2026-12-05-errors-translated-by-code.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md)

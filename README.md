@@ -488,7 +488,16 @@ REST API; a missing, invalid or expired token, a closed session and a banned acc
 connected client is in its personal room and asks for the others with an acknowledged event: `workspace:join`
 `{ workspaceId }` (owner, admin or member) and `project:join` `{ projectId }` (a member, or a guest added to
 that project); the answer is `{ ok: true }` or `{ ok: false }`, the same for a stranger's room and an unknown one.
-Several API instances share the rooms through Redis. No event is sent yet.
+Several API instances share the rooms through Redis.
+
+After a change is saved, the API sends an event with the entity of the REST response: `project:created`,
+`project:updated`, `project:archived`, `project:restored` and `project:deleted` to the room of the workspace;
+`status:created`, `status:updated`, `status:moved`, `status:deleted`, `task:created`, `task:updated`,
+`task:moved` and `task:deleted` to the room of the project; `project:resync` when a change touches many tasks
+(the client refetches the board). Every payload has `originId`, the tab id the request carried in the header
+`X-Tab-Id` (a UUID the tab makes once; `null` without one), so the tab that made the change can skip the event.
+A person who loses access (removed, demoted to guest, a guest removed from a project, a deleted project or
+workspace) leaves the rooms they lost and gets `access:revoked` `{ workspaceId, projectId }` in the personal room.
 
 ## ❌ Error Format
 
