@@ -1,0 +1,126 @@
+import type { TFunction } from 'i18next'
+import { TASK_EVENT_TYPE } from '@atrium/shared'
+import type { TaskFeedEvent } from '../../types'
+import { formatDueDate } from '../format-due-date'
+import { formatEstimate } from '../format-estimate'
+import { getChangeContext } from '../get-change-context'
+
+function formatOrEmpty<Value>(
+  value: Value | null,
+  format: (present: Value) => string,
+) {
+  if (value === null) return ''
+
+  return format(value)
+}
+
+function joinNames(labels: readonly { name: string }[]) {
+  return labels.map(({ name }) => name).join(', ')
+}
+
+function getLabelsContext(addedCount: number, removedCount: number) {
+  if (addedCount > 0 && removedCount > 0) return 'both'
+  if (addedCount > 0) return 'added'
+  if (removedCount > 0) return 'removed'
+
+  return 'none'
+}
+
+export function getFeedEventText(
+  event: TaskFeedEvent,
+  t: TFunction,
+  language: string,
+) {
+  const units = { hours: t('tasks.units.hours'), minutes: t('tasks.units.minutes') }
+
+  const statusName = (status: { name: string } | null) => {
+    return status?.name ?? t('tasks.feed.deletedStatus')
+  }
+
+  const personName = (person: { name: string } | null) => {
+    return person?.name ?? t('tasks.feed.deletedUser')
+  }
+
+  switch (event.type) {
+    case TASK_EVENT_TYPE.STATUS_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.statusChanged', {
+        from: statusName(before.status),
+        to: statusName(after.status),
+      })
+    }
+    case TASK_EVENT_TYPE.ASSIGNEE_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.assignee', {
+        context: getChangeContext(before.assigneeId, after.assigneeId),
+        from: formatOrEmpty(before.assigneeId, () => personName(before.assignee)),
+        to: formatOrEmpty(after.assigneeId, () => personName(after.assignee)),
+      })
+    }
+    case TASK_EVENT_TYPE.PRIORITY_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.priorityChanged', {
+        from: t(`tasks.options.priority.${before.priority}`),
+        to: t(`tasks.options.priority.${after.priority}`),
+      })
+    }
+    case TASK_EVENT_TYPE.DUE_DATE_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.dueDate', {
+        context: getChangeContext(before.dueDate, after.dueDate),
+        from: formatOrEmpty(before.dueDate, (date) => formatDueDate(date, language)),
+        to: formatOrEmpty(after.dueDate, (date) => formatDueDate(date, language)),
+      })
+    }
+    case TASK_EVENT_TYPE.ESTIMATE_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.estimate', {
+        context: getChangeContext(before.estimateMinutes, after.estimateMinutes),
+        from: formatOrEmpty(before.estimateMinutes, (minutes) => {
+          return formatEstimate(minutes, units)
+        }),
+        to: formatOrEmpty(after.estimateMinutes, (minutes) => {
+          return formatEstimate(minutes, units)
+        }),
+      })
+    }
+    case TASK_EVENT_TYPE.PARENT_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.parent', {
+        context: getChangeContext(before.parentId, after.parentId),
+      })
+    }
+    case TASK_EVENT_TYPE.TITLE_CHANGED:
+      return t('tasks.feed.events.titleChanged', {
+        from: event.before.title,
+        to: event.after.title,
+      })
+    case TASK_EVENT_TYPE.CREATED:
+      return t('tasks.feed.events.created')
+    case TASK_EVENT_TYPE.DESCRIPTION_CHANGED:
+      return t('tasks.feed.events.descriptionChanged')
+    case TASK_EVENT_TYPE.LABELS_CHANGED: {
+      const before = event.before.labels
+      const after = event.after.labels
+
+      const added = after.filter(
+        ({ id }) => !before.some((label) => label.id === id),
+      )
+      const removed = before.filter(
+        ({ id }) => !after.some((label) => label.id === id),
+      )
+
+      return t('tasks.feed.events.labels', {
+        context: getLabelsContext(added.length, removed.length),
+        added: joinNames(added),
+        removed: joinNames(removed),
+      })
+    }
+  }
+}

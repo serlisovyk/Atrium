@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { FOOTER_TASK, STATUSES } from '../testing'
+import { FEED_ADA, FOOTER_TASK, OWN_COMMENT, STATUSES } from '../testing'
 import { tasksService } from './tasks.service'
 
 const PROJECT_PATH = '/api/v1/workspaces/ada-lab/projects/WEB'
@@ -39,6 +39,81 @@ describe('tasksService', () => {
     expect(request?.method).toBe('PATCH')
     expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1`)).toBe(1)
     await expect(request?.clone().json()).resolves.toEqual({ title: 'New' })
+  })
+
+  test('feed gets a page of the feed, after a cursor when there is one', async () => {
+    const page = { items: [OWN_COMMENT], nextCursor: null }
+
+    const fetchMock = stubFetchHandler(() => Response.json(page))
+
+    await expect(tasksService.feed('ada-lab', 'WEB', 1, undefined)).resolves.toEqual(
+      page,
+    )
+
+    const cursor = `${OWN_COMMENT.createdAt}_${OWN_COMMENT.id}` as const
+
+    await tasksService.feed('ada-lab', 'WEB', 1, cursor)
+
+    const [first, second] = fetchMock.mock.calls.map(
+      ([request]) => new URL(request.url),
+    )
+
+    expect(first?.pathname).toBe(`${PROJECT_PATH}/tasks/1/feed`)
+    expect(first?.search).toBe('')
+    expect(second?.searchParams.get('cursor')).toBe(cursor)
+  })
+
+  test('createComment posts the text to the comments of the task', async () => {
+    const comment = {
+      id: OWN_COMMENT.id,
+      taskId: FOOTER_TASK.id,
+      authorId: FEED_ADA.id,
+      body: 'Done',
+      createdAt: OWN_COMMENT.createdAt,
+      editedAt: null,
+    }
+
+    const fetchMock = stubFetchHandler(() => Response.json({ comment }))
+
+    await expect(
+      tasksService.createComment('ada-lab', 'WEB', 1, { body: 'Done' }),
+    ).resolves.toEqual({ comment })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('POST')
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1/comments`)).toBe(1)
+    await expect(request?.clone().json()).resolves.toEqual({ body: 'Done' })
+  })
+
+  test('updateComment patches one comment and removeComment deletes it', async () => {
+    const comment = {
+      id: OWN_COMMENT.id,
+      taskId: FOOTER_TASK.id,
+      authorId: FEED_ADA.id,
+      body: 'Fixed',
+      createdAt: OWN_COMMENT.createdAt,
+      editedAt: OWN_COMMENT.createdAt,
+    }
+
+    const fetchMock = stubFetchHandler((request) => {
+      if (request.method === 'DELETE') return new Response(null, { status: 204 })
+
+      return Response.json({ comment })
+    })
+
+    await tasksService.updateComment('ada-lab', 'WEB', 1, OWN_COMMENT.id, {
+      body: 'Fixed',
+    })
+    await tasksService.removeComment('ada-lab', 'WEB', 1, OWN_COMMENT.id)
+
+    const path = `${PROJECT_PATH}/tasks/1/comments/${OWN_COMMENT.id}`
+
+    expect(fetchMock.mock.calls.map(([request]) => request.method)).toEqual([
+      'PATCH',
+      'DELETE',
+    ])
+    expect(countRequests(fetchMock, path)).toBe(2)
   })
 
   test('list encodes the key into one path segment', async () => {

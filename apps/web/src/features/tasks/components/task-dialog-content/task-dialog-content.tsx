@@ -3,6 +3,8 @@ import { LoadError } from '@atrium/ui'
 import type { TaskDialogContentProps } from '../../types'
 import { TaskDetails } from '../task-details'
 import { TaskDialogSkeleton } from '../task-dialog-skeleton'
+import { TaskFeed } from '../task-feed'
+import styles from './task-dialog-content.module.css'
 
 export function TaskDialogContent(props: TaskDialogContentProps) {
   const { task, projectKey, isArchived, isPending, isFailed, onRetry } = props
@@ -23,5 +25,10 @@ export function TaskDialogContent(props: TaskDialogContentProps) {
 
   if (!task) return <p>{t('tasks.dialog.notFound')}</p>
 
-  return <TaskDetails task={task} projectKey={projectKey} isArchived={isArchived} />
+  return (
+    <div className={styles.content}>
+      <TaskDetails task={task} projectKey={projectKey} isArchived={isArchived} />
+      <TaskFeed task={task} projectKey={projectKey} isArchived={isArchived} />
+    </div>
+  )
 }

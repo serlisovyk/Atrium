@@ -97,6 +97,18 @@ class ApiRoutes {
     return `${this.projectTask(slug, key, number)}/move`
   }
 
+  projectTaskFeed(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/feed`
+  }
+
+  projectTaskComments(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/comments`
+  }
+
+  projectTaskComment(slug: string, key: string, number: number, commentId: string) {
+    return `${this.projectTaskComments(slug, key, number)}/${encodeURIComponent(commentId)}`
+  }
+
   projectBoard(slug: string, key: string) {
     return `${this.project(slug, key)}/board`
   }

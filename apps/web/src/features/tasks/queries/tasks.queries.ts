@@ -1,6 +1,7 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
 import type { CreateTaskRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
+import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
 import type { UpdateTaskVariables } from '../types'
 
@@ -55,4 +56,29 @@ export function useCreateTaskMutation(slug: string, key: string) {
   })
 
   return { createTask, isPending }
+}
+
+export function useTaskFeedQuery(slug: string, key: string, number: number) {
+  const {
+    data,
+    isPending,
+    isError,
+    hasNextPage: hasOlder,
+    isFetchingNextPage: isFetchingOlder,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: API_QUERY_KEYS.taskFeed(slug, key, number),
+    queryFn: ({ pageParam }) => tasksService.feed(slug, key, number, pageParam),
+    initialPageParam: FEED_FIRST_PAGE,
+    getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
+  })
+
+  const items = data?.pages.flatMap((page) => page.items).reverse()
+
+  const loadOlder = () => {
+    void fetchNextPage()
+  }
+
+  return { items, hasOlder, isFetchingOlder, isPending, isError, loadOlder, refetch }
 }

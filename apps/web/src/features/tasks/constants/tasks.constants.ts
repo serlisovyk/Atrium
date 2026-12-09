@@ -1,6 +1,15 @@
-import { TASK_PRIORITY, WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
+import {
+  TASK_PRIORITY,
+  WORKSPACE_ROLE,
+  type TaskFeedCursor,
+  type WorkspaceRole,
+} from '@atrium/shared'
 import type { FormFieldConfig, FormFieldOption } from '@shared/forms'
-import type { CreateTaskFormValues, SubtaskFormValues } from '../types'
+import type {
+  CreateTaskFormValues,
+  RelativeTimeUnit,
+  SubtaskFormValues,
+} from '../types'
 
 export const MINUTES_PER_HOUR = 60
 
@@ -18,6 +27,20 @@ export const TASK_NUMBER_PATTERN = /^[1-9]\d*$/
 export const TASK_DIALOG_SKELETON_ROWS = 6
 
 export const UNASSIGNED_VALUE = ''
+
+export const TASK_FEED_SKELETON_ROWS = 3
+
+export const FEED_FIRST_PAGE: TaskFeedCursor | undefined = undefined
+
+export const MILLISECONDS_PER_SECOND = 1000
+
+export const RELATIVE_TIME_UNITS: readonly RelativeTimeUnit[] = [
+  { unit: 'year', seconds: 31_536_000 },
+  { unit: 'month', seconds: 2_592_000 },
+  { unit: 'day', seconds: 86_400 },
+  { unit: 'hour', seconds: 3600 },
+  { unit: 'minute', seconds: 60 },
+]
 
 export const TASK_PRIORITY_OPTIONS = Object.values(
   TASK_PRIORITY,

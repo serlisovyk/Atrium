@@ -8,6 +8,7 @@ import {
   type Project,
   type Status,
   type Task,
+  type TaskFeedItem,
   type Workspace,
 } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
@@ -16,6 +17,7 @@ import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { OWNER_MEMBER } from '@features/members/testing'
 import { PROJECT, SECOND_PROJECT, stubProjectsApi } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
+import { stubTaskFeed } from './stub-task-feed'
 import { STATUSES } from './task.fixture'
 
 const TASKS_PATH_PATTERN =
@@ -33,6 +35,7 @@ interface StubTasksApiOptions {
   tasks?: readonly Task[]
   statuses?: readonly Status[]
   members?: readonly Member[]
+  feed?: readonly TaskFeedItem[]
 }
 
 export function stubTasksApi(
@@ -44,9 +47,11 @@ export function stubTasksApi(
     tasks: initialTasks = [],
     statuses: initialStatuses = STATUSES,
     members,
+    feed: initialFeed = [],
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
+  const taskFeed = stubTaskFeed(workspace, projects, initialFeed)
 
   let tasks = [...initialTasks]
   let statuses = [...initialStatuses]
@@ -169,6 +174,10 @@ export function stubTasksApi(
 
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
+
+    const feedResponse = await taskFeed.handle(request)
+
+    if (feedResponse) return feedResponse
 
     const moveMatch = MOVE_PATH_PATTERN.exec(pathname)
     const positionMatch = POSITION_PATH_PATTERN.exec(pathname)
@@ -351,5 +360,8 @@ export function stubTasksApi(
     failCreate,
     failUpdate,
     failRemove,
+    addFeedItem: taskFeed.addFeedItem,
+    failFeed: taskFeed.failFeed,
+    failComment: taskFeed.failComment,
   }
 }

@@ -80,6 +80,21 @@ describe('API_QUERY_KEYS', () => {
     expect(key.slice(0, 1)).toEqual(API_QUERY_KEYS.ADMIN_USERS)
   })
 
+  test('nests the feed of a task under the tasks of its project', () => {
+    const key = API_QUERY_KEYS.taskFeed('ada-lab', 'WEB', 3)
+
+    expect(key).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'tasks',
+      3,
+      'feed',
+    ])
+    expect(key.slice(0, 5)).toEqual(API_QUERY_KEYS.projectTasks('ada-lab', 'WEB'))
+  })
+
   test('nests the keys of a workspace under its own key', () => {
     const workspace = API_QUERY_KEYS.workspace('ada-lab')
 

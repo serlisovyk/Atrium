@@ -12,4 +12,13 @@ export {
   TASKS,
   TODO_STATUS,
 } from './task.fixture'
+export {
+  CREATED_EVENT,
+  FEED,
+  FEED_ADA,
+  FEED_GRACE,
+  OTHER_COMMENT,
+  OWN_COMMENT,
+  STATUS_EVENT,
+} from './task-feed.fixture'
 export { stubTasksApi } from './stub-tasks-api'
