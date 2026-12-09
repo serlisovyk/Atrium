@@ -15,6 +15,7 @@ import { SessionsModule } from '@modules/sessions'
 import { StatusesModule } from '@modules/statuses'
 import { SystemModule } from '@modules/system'
 import { TaskCommentsModule } from '@modules/task-comments'
+import { TaskFeedModule } from '@modules/task-feed'
 import { TasksModule } from '@modules/tasks'
 import { UsersModule } from '@modules/users'
 import { WorkspacesModule } from '@modules/workspaces'
@@ -38,6 +39,7 @@ import { WorkspacesModule } from '@modules/workspaces'
     StatusesModule,
     TasksModule,
     TaskCommentsModule,
+    TaskFeedModule,
     RealtimeModule,
     PasswordResetModule,
   ],

@@ -3,6 +3,7 @@ import {
   rankBetween,
   WORKSPACE_ROLE,
   type StatusCategory,
+  type TaskEventChange,
   type WorkspaceRole,
 } from '@atrium/shared'
 import { hashToken, withInitialRanks } from '@shared/utils'
@@ -13,6 +14,7 @@ import {
   type StoredStatus,
   type StoredTask,
   type StoredTaskComment,
+  type StoredTaskEvent,
   type StoredUser,
 } from './fake-prisma'
 
@@ -165,6 +167,20 @@ export function addComment(
   db.taskComments.push(comment)
 
   return comment
+}
+
+export function addTaskEvent(
+  taskId: string,
+  actorId: string,
+  change: TaskEventChange,
+  createdAt = new Date(),
+  id: string = randomUUID(),
+) {
+  const event: StoredTaskEvent = { id, taskId, actorId, createdAt, ...change }
+
+  db.taskEvents.push(event)
+
+  return event
 }
 
 export function join(userId: string, workspaceId: string, role: WorkspaceRole) {

@@ -1,0 +1,28 @@
+import { Controller, Get, Param, Query } from '@nestjs/common'
+import { CurrentUser, type AuthUser } from '@modules/auth'
+import {
+  CurrentWorkspace,
+  WorkspaceMember,
+  type WorkspaceContext,
+} from '@modules/workspaces'
+import { TaskFeedParamsDto, TaskFeedQueryDto } from './task-feed.dto'
+import { TaskFeedService } from './task-feed.service'
+import { TaskFeedListDocs, TaskFeedTagDocs } from './task-feed.swagger'
+
+@TaskFeedTagDocs()
+@Controller('workspaces/:slug/projects/:key/tasks/:number/feed')
+export class TaskFeedController {
+  constructor(private readonly taskFeedService: TaskFeedService) {}
+
+  @TaskFeedListDocs()
+  @WorkspaceMember()
+  @Get()
+  list(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() { key, number }: TaskFeedParamsDto,
+    @Query() query: TaskFeedQueryDto,
+  ) {
+    return this.taskFeedService.list(context, user.id, key, number, query)
+  }
+}

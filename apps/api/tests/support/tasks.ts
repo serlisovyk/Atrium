@@ -19,6 +19,10 @@ export function commentsPath(
   return tasksPath(key, slug, `/${number}/comments${suffix}`)
 }
 
+export function feedPath(number = 1, suffix = '', key = 'WEB', slug = TEAM_SLUG) {
+  return tasksPath(key, slug, `/${number}/feed${suffix}`)
+}
+
 export function taskEventsOf(taskId: string) {
   return db.taskEvents
     .filter((event) => event.taskId === taskId)

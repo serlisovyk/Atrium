@@ -33,7 +33,7 @@ function matchesOperator(
 
   switch (operator) {
     case 'equals':
-      return actual === expected
+      return toComparable(actual) === toComparable(expected)
     case 'not':
       return actual !== expected
     case 'in':
