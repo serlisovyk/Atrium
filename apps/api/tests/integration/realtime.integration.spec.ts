@@ -352,6 +352,34 @@ describe('several API instances on one Redis', () => {
   })
 })
 
+describe('the expiry of the access token', () => {
+  function signFor(user: Session, expiresIn: number) {
+    return app
+      .get(JwtService, { strict: false })
+      .sign({ sub: user.id, sid: sessionIdOf(user.token) }, { expiresIn })
+  }
+
+  test('says why and closes the socket when its token expires', async () => {
+    const user = await registerUser()
+    const socket = await connect(signFor(user, 1))
+
+    const ended = next(socket, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
+    const closed = whenClosed(socket)
+
+    expect(await ended).toEqual({ reason: SOCKET_DISCONNECT_REASON.TOKEN_EXPIRED })
+    expect(await closed).toBe('io server disconnect')
+  })
+
+  test('leaves a socket with a token that is still valid', async () => {
+    const user = await registerUser()
+    const socket = await connect(signFor(user, 60))
+
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+
+    expect(socket.connected).toBe(true)
+  })
+})
+
 describe('disconnectUser', () => {
   test('says why, then closes every socket of the user and no other', async () => {
     const user = await registerUser()

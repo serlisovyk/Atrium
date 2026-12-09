@@ -31,6 +31,12 @@ export interface SocketError extends Error {
 
 export interface SocketData {
   user?: AuthUser
+  expiresAt?: number
+}
+
+export interface AuthenticatedUser {
+  user: AuthUser
+  expiresAt: number
 }
 
 export type AuthSocket = Socket<

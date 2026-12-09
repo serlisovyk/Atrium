@@ -12,10 +12,12 @@ import type { Server } from 'socket.io'
 import {
   joinProjectRoomRequestSchema,
   joinWorkspaceRoomRequestSchema,
+  SOCKET_DISCONNECT_REASON,
   SOCKET_ERROR_CODE,
   SOCKET_EVENT,
   SOCKET_PATH,
   type RoomJoinResponse,
+  type SessionEndedEvent,
 } from '@atrium/shared'
 import { RealtimeAccessService } from './realtime-access.service'
 import { RealtimeAuthService } from './realtime-auth.service'
@@ -48,9 +50,13 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
   }
 
   async handleConnection(socket: AuthSocket): Promise<void> {
-    const user = socket.data.user
+    const { user, expiresAt } = socket.data
 
-    if (user) await socket.join(toUserRoom(user.id))
+    if (!user || socket.disconnected) return
+
+    if (expiresAt !== undefined) this.endAtExpiry(socket, expiresAt)
+
+    await socket.join(toUserRoom(user.id))
   }
 
   @SubscribeMessage(SOCKET_EVENT.JOIN_WORKSPACE)
@@ -99,10 +105,11 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
     try {
       const token = readHandshakeToken(socket.handshake.auth)
 
-      const user = await this.authService.authenticate(token)
+      const authenticated = await this.authService.authenticate(token)
 
-      if (user) {
-        socket.data.user = user
+      if (authenticated) {
+        socket.data.user = authenticated.user
+        socket.data.expiresAt = authenticated.expiresAt
 
         next()
       } else {
@@ -113,6 +120,22 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
 
       next(toSocketError(SOCKET_ERROR_CODE.INTERNAL))
     }
+  }
+
+  private endAtExpiry(socket: AuthSocket, expiresAt: number): void {
+    const timer = setTimeout(
+      () => {
+        const event: SessionEndedEvent = {
+          reason: SOCKET_DISCONNECT_REASON.TOKEN_EXPIRED,
+        }
+
+        socket.emit(SOCKET_EVENT.SESSION_ENDED, event)
+        socket.disconnect()
+      },
+      Math.max(expiresAt - Date.now(), 0),
+    )
+
+    socket.once('disconnect', () => clearTimeout(timer))
   }
 
   private async join(
