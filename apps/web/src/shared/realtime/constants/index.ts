@@ -5,3 +5,4 @@ export {
   SOCKET_CONNECT_EVENT,
   SOCKET_DISCONNECT_EVENT,
 } from './realtime.constants'
+export { ACCESS_REVOKED_SUBSCRIPTIONS } from './subscriptions.constants'

@@ -8,6 +8,8 @@ class ApiQueryKeys {
 
   readonly WORKSPACES = ['workspaces']
 
+  readonly DELETE_PROJECT = ['delete-project']
+
   adminUsers(searchTerm: string | undefined, page: number) {
     return [...this.ADMIN_USERS, { searchTerm, page }]
   }

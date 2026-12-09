@@ -335,8 +335,13 @@ export function stubTasksApi(
     isRemoveFailing = isFailing
   }
 
+  const replaceTask = (replacement: Task) => {
+    tasks = tasks.map((task) => (task.id === replacement.id ? replacement : task))
+  }
+
   return {
     fetchMock,
+    replaceTask,
     holdBoard,
     holdMove,
     failMove,

@@ -1,5 +1,5 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { loadProject } from '@features/projects'
+import { createFileRoute } from '@tanstack/react-router'
+import { loadProject, ProjectLayer } from '@features/projects'
 import { NotFoundPage } from '@pages/not-found-page'
 
 export const Route = createFileRoute('/_shell/workspaces/$slug/projects/$key')({
@@ -7,5 +7,5 @@ export const Route = createFileRoute('/_shell/workspaces/$slug/projects/$key')({
     project: await loadProject(context.queryClient, params.slug, params.key),
   }),
   notFoundComponent: NotFoundPage,
-  component: Outlet,
+  component: ProjectLayer,
 })

@@ -1,11 +1,24 @@
 import {
   ERROR_CODE,
   PROJECT_KEY_MIN_LENGTH,
+  projectResyncEventSchema,
+  SOCKET_EVENT,
+  statusDeletedEventSchema,
+  statusEventSchema,
+  statusMovedEventSchema,
+  taskChangedEventSchema,
+  taskDeletedEventSchema,
+  taskMovedEventSchema,
   toProjectKey,
   type DeleteProjectRequest,
 } from '@atrium/shared'
 import type { FormFieldConfig } from '@shared/forms'
-import type { CreateProjectFormValues, UpdateProjectFormValues } from '../types'
+import type { SocketSubscription } from '@shared/realtime'
+import type {
+  CreateProjectFormValues,
+  ProjectRoomEvent,
+  UpdateProjectFormValues,
+} from '../types'
 
 export const MISSING_PROJECT_ERROR_CODES: readonly string[] = [
   ERROR_CODE.NOT_FOUND,
@@ -77,3 +90,16 @@ export const DELETE_PROJECT_FIELDS: readonly FormFieldConfig<DeleteProjectReques
   ]
 
 export const DELETE_PROJECT_DEFAULT_VALUES: DeleteProjectRequest = { key: '' }
+
+export const PROJECT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =
+  [
+    { name: SOCKET_EVENT.STATUS_CREATED, schema: statusEventSchema },
+    { name: SOCKET_EVENT.STATUS_UPDATED, schema: statusEventSchema },
+    { name: SOCKET_EVENT.STATUS_MOVED, schema: statusMovedEventSchema },
+    { name: SOCKET_EVENT.STATUS_DELETED, schema: statusDeletedEventSchema },
+    { name: SOCKET_EVENT.TASK_CREATED, schema: taskChangedEventSchema },
+    { name: SOCKET_EVENT.TASK_UPDATED, schema: taskChangedEventSchema },
+    { name: SOCKET_EVENT.TASK_MOVED, schema: taskMovedEventSchema },
+    { name: SOCKET_EVENT.TASK_DELETED, schema: taskDeletedEventSchema },
+    { name: SOCKET_EVENT.PROJECT_RESYNC, schema: projectResyncEventSchema },
+  ]

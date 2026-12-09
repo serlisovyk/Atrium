@@ -1,6 +1,7 @@
 export { ProjectArchiveSection } from './project-archive-section'
 export { ProjectDetailsSection } from './project-details-section'
 export { ProjectGuestsSection } from './project-guests-section'
+export { ProjectLayer } from './project-layer'
 export { ProjectScreen } from './project-screen'
 export { ProjectSettingsHeader } from './project-settings-header'
 export { ProjectsScreen } from './projects-screen'

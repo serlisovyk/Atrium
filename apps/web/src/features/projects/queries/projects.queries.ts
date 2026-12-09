@@ -129,6 +129,7 @@ export function useRestoreProjectMutation(slug: string, key: string) {
 
 export function useDeleteProjectMutation(slug: string, key: string) {
   const { mutateAsync: deleteProject, isPending } = useMutation({
+    mutationKey: API_QUERY_KEYS.DELETE_PROJECT,
     mutationFn: (request: DeleteProjectRequest) => {
       return projectsService.remove(slug, key, request)
     },

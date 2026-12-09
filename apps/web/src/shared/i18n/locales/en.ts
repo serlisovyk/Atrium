@@ -355,6 +355,7 @@ export const en = {
   },
   projects: {
     title: 'Projects',
+    lost: 'You no longer have access to this project',
     archive: 'Archive',
     back: 'All projects',
     loading: 'Loading projects',

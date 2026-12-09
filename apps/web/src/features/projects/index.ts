@@ -2,6 +2,7 @@ export {
   ProjectArchiveSection,
   ProjectDetailsSection,
   ProjectGuestsSection,
+  ProjectLayer,
   ProjectScreen,
   ProjectSettingsHeader,
   ProjectsScreen,

@@ -1,8 +1,9 @@
 import { Outlet } from '@tanstack/react-router'
-import { useLeaveLostWorkspace } from '../../hooks'
+import { useLeaveLostWorkspace, useWorkspaceRealtime } from '../../hooks'
 
 export function WorkspaceLayer() {
   useLeaveLostWorkspace()
+  useWorkspaceRealtime()
 
   return <Outlet />
 }
