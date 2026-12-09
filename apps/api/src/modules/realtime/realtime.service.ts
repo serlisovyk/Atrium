@@ -39,6 +39,10 @@ export class RealtimeService {
     this.toProject(projectId, event, { originId: getTabId(), ...data })
   }
 
+  publishResync(projectId: string): void {
+    this.publishToProject(projectId, SOCKET_EVENT.PROJECT_RESYNC, { projectId })
+  }
+
   revokeWorkspaceAccess(
     userIds: readonly string[],
     workspaceId: string,

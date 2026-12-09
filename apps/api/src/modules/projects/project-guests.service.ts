@@ -7,7 +7,6 @@ import {
 import {
   AUDIT_EVENT_TYPE,
   ERROR_CODE,
-  SOCKET_EVENT,
   WORKSPACE_ROLE,
   type AddProjectGuestRequest,
   type ProjectGuestResponse,
@@ -145,11 +144,7 @@ export class ProjectGuestsService {
 
     if (!resyncIds) throw new NotFoundException(GUEST_NOT_IN_PROJECT_MESSAGE)
 
-    for (const projectId of resyncIds) {
-      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.PROJECT_RESYNC, {
-        projectId,
-      })
-    }
+    for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
 
     this.realtimeService.revokeProjectAccess([userId], workspace.id, project.id)
   }

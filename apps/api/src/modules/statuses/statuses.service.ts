@@ -144,7 +144,7 @@ export class StatusesService {
       status,
     })
 
-    if (isCategoryChanged) this.publishResync(projectId)
+    if (isCategoryChanged) this.realtimeService.publishResync(projectId)
 
     return { status }
   }
@@ -253,13 +253,7 @@ export class StatusesService {
       moveTo: moveTo ?? null,
     })
 
-    if (movedCount > 0) this.publishResync(projectId)
-  }
-
-  private publishResync(projectId: string): void {
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.PROJECT_RESYNC, {
-      projectId,
-    })
+    if (movedCount > 0) this.realtimeService.publishResync(projectId)
   }
 
   private async moveTasks(

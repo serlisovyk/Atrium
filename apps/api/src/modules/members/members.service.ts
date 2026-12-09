@@ -9,7 +9,6 @@ import {
   canChangeMemberRole,
   canRemoveMember,
   ERROR_CODE,
-  SOCKET_EVENT,
   WORKSPACE_ROLE,
   type Member,
   type MembersResponse,
@@ -99,7 +98,7 @@ export class MembersService {
 
     if (!resyncIds) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-    this.publishRemoval(resyncIds)
+    for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
 
     if (role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST) {
       await this.revokeAccess(workspace.id, userId)
@@ -155,16 +154,9 @@ export class MembersService {
 
     if (!resyncIds) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-    this.publishRemoval(resyncIds)
-    await this.revokeAccess(workspace.id, userId)
-  }
+    for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
 
-  private publishRemoval(projectIds: readonly string[]): void {
-    for (const projectId of projectIds) {
-      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.PROJECT_RESYNC, {
-        projectId,
-      })
-    }
+    await this.revokeAccess(workspace.id, userId)
   }
 
   private async revokeAccess(workspaceId: string, userId: string): Promise<void> {
