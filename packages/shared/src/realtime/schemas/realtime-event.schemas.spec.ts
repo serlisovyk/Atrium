@@ -47,6 +47,7 @@ const task = {
   priority: 'none',
   parentId: null,
   subtaskProgress: { done: 0, total: 0 },
+  labelIds: [],
   closedAt: null,
   createdAt: DATE,
   updatedAt: DATE,

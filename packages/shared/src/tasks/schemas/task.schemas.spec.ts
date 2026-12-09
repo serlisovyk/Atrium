@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   TASK_DESCRIPTION_MAX_LENGTH,
   TASK_ESTIMATE_MAX_MINUTES,
+  TASK_LABELS_MAX,
   TASK_NUMBER_MAX,
   TASK_TITLE_MAX_LENGTH,
 } from '../constants'
@@ -35,6 +36,7 @@ const TASK = {
   priority: 'high',
   parentId: null,
   subtaskProgress: { done: 1, total: 3 },
+  labelIds: [OTHER_ID],
   closedAt: null,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',
@@ -96,6 +98,8 @@ describe('taskSchema', () => {
     ['an unknown priority', { priority: 'normal' }],
     ['a due date with a time', { dueDate: '2026-12-31T10:00:00.000Z' }],
     ['a missing progress', { subtaskProgress: undefined }],
+    ['missing label ids', { labelIds: undefined }],
+    ['label ids that are not uuids', { labelIds: ['bug'] }],
     ['a creation time that is not a date', { createdAt: 'yesterday' }],
   ])('rejects %s', (_label, change) => {
     expect(taskSchema.safeParse({ ...TASK, ...change }).success).toBe(false)
@@ -257,6 +261,8 @@ describe('updateTaskRequestSchema', () => {
     { priority: 'low' },
     { parentId: TASK_ID },
     { parentId: null },
+    { labelIds: [OTHER_ID, TASK_ID] },
+    { labelIds: [] },
     { title: 'New title', statusId: OTHER_ID, priority: 'none' },
   ])('accepts %j', (body) => {
     expect(updateTaskRequestSchema.parse(body)).toEqual(body)
@@ -275,6 +281,12 @@ describe('updateTaskRequestSchema', () => {
     ],
     ['an unknown priority', { priority: 'normal' }],
     ['a due date with a time', { dueDate: '2026-12-31T10:00:00.000Z' }],
+    ['label ids that are not uuids', { labelIds: ['bug'] }],
+    ['null label ids', { labelIds: null }],
+    [
+      'more label ids than the limit',
+      { labelIds: Array.from({ length: TASK_LABELS_MAX + 1 }, () => OTHER_ID) },
+    ],
   ])('rejects %s', (_label, body) => {
     expect(updateTaskRequestSchema.safeParse(body).success).toBe(false)
   })

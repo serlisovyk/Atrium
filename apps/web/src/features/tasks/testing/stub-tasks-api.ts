@@ -278,6 +278,7 @@ export function stubTasksApi(
         statusId: body.statusId ?? status?.id ?? '',
         creatorId: OWNER_MEMBER.userId,
         subtaskProgress: { done: 0, total: 0 },
+        labelIds: [],
         closedAt: null,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

@@ -109,6 +109,11 @@ export interface StoredLabel {
   createdAt: Date
 }
 
+export interface StoredTaskLabel {
+  taskId: string
+  labelId: string
+}
+
 export interface StoredTask {
   id: string
   projectId: string

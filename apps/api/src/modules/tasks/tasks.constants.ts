@@ -17,6 +17,7 @@ export const TASK_SELECT = {
   closedAt: true,
   createdAt: true,
   updatedAt: true,
+  labels: { select: { labelId: true } },
 } as const
 
 export const TASK_HISTORY_SELECT = {
@@ -62,6 +63,8 @@ export const GUEST_TASK_FIELD = 'statusId'
 
 export const TASK_FORBIDDEN_MESSAGE =
   'The role of the caller may not do this to the task'
+
+export const LABELS_INVALID_MESSAGE = 'Every label must be a label of this project'
 
 export const STATUS_INVALID_MESSAGE = 'The status is not a status of this project'
 

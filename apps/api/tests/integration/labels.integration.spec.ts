@@ -6,6 +6,7 @@ import {
   errorResponseSchema,
   labelResponseSchema,
   labelsResponseSchema,
+  taskResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import {
@@ -56,6 +57,22 @@ async function createProject(team: Team, key: string, body: object = {}) {
   })
 
   expect(response.status).toBe(201)
+}
+
+function tasksPath(team: Pick<Team, 'slug'>, suffix = '') {
+  return projectsPath(team, `/WEB/tasks${suffix}`)
+}
+
+async function addLabel(team: Team, name: string) {
+  const response = await send('post', team.owner, labelsPath(team), { name })
+
+  return labelResponseSchema.parse(response.body).label
+}
+
+async function addTask(team: Team, title: string) {
+  const response = await send('post', team.owner, tasksPath(team), { title })
+
+  return taskResponseSchema.parse(response.body).task
 }
 
 async function namesOf(team: Team, key = 'WEB') {
@@ -179,6 +196,93 @@ describe('the labels of a project on PostgreSQL', () => {
     ])
     expect(await namesOf(team, 'WEB')).toEqual(['bug', 'Design'])
     expect(await namesOf(team, 'BLK')).toEqual([])
+  })
+
+  test('sets, replaces and clears the labels of a task', async () => {
+    const team = await createTeam()
+
+    await createProject(team, 'WEB')
+
+    const bug = await addLabel(team, 'bug')
+    const design = await addLabel(team, 'design')
+    const task = await addTask(team, 'Task')
+
+    const patch = (body: object) =>
+      send('patch', team.owner, tasksPath(team, `/${task.number}`), body)
+
+    const both = await patch({ labelIds: [design.id, bug.id, bug.id] })
+    const one = await patch({ labelIds: [design.id] })
+    const open = await send('get', team.owner, tasksPath(team, `/${task.number}`))
+    const none = await patch({ labelIds: [] })
+
+    expect(taskResponseSchema.parse(both.body).task.labelIds).toEqual(
+      [bug.id, design.id].toSorted(),
+    )
+    expect(taskResponseSchema.parse(one.body).task.labelIds).toEqual([design.id])
+    expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([design.id])
+    expect(taskResponseSchema.parse(none.body).task.labelIds).toEqual([])
+  })
+
+  test('refuses a label of another project with 400 and keeps the old set', async () => {
+    const team = await createTeam()
+
+    await createProject(team, 'WEB')
+    await createProject(team, 'OTH')
+
+    const bug = await addLabel(team, 'bug')
+    const foreign = await send('post', team.owner, labelsPath(team, 'OTH'), {
+      name: 'foreign',
+    })
+    const task = await addTask(team, 'Task')
+
+    const path = tasksPath(team, `/${task.number}`)
+
+    await send('patch', team.owner, path, { labelIds: [bug.id] })
+
+    const response = await send('patch', team.owner, path, {
+      labelIds: [labelResponseSchema.parse(foreign.body).label.id],
+    })
+
+    const open = await send('get', team.owner, path)
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.details).toEqual({
+      labelIds: 'INVALID',
+    })
+    expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([bug.id])
+  })
+
+  test('deleting a label takes it off the tasks, and deleting a task keeps the label', async () => {
+    const team = await createTeam()
+
+    await createProject(team, 'WEB')
+
+    const bug = await addLabel(team, 'bug')
+    const design = await addLabel(team, 'design')
+    const first = await addTask(team, 'First')
+    const second = await addTask(team, 'Second')
+
+    for (const task of [first, second]) {
+      await send('patch', team.owner, tasksPath(team, `/${task.number}`), {
+        labelIds: [bug.id, design.id],
+      })
+    }
+
+    await send('delete', team.owner, tasksPath(team, `/${second.number}`))
+
+    expect(await namesOf(team)).toEqual(['bug', 'design'])
+
+    const removed = await send(
+      'delete',
+      team.owner,
+      labelsPath(team, 'WEB', `/${bug.id}`),
+    )
+
+    const open = await send('get', team.owner, tasksPath(team, `/${first.number}`))
+
+    expect(removed.status).toBe(204)
+    expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([design.id])
+    expect(await prisma.taskLabel.count({ where: { labelId: bug.id } })).toBe(0)
   })
 
   test('the labels go with a deleted project', async () => {

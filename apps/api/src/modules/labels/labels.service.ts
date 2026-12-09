@@ -130,16 +130,29 @@ export class LabelsService {
       key,
     )
 
-    const { count } = await this.prisma.label.deleteMany({
-      where: { id, projectId },
-    })
+    const taskCount = await this.prisma.$transaction(async (transaction) => {
+      const label = await transaction.label.findFirst({
+        where: { id, projectId },
+        select: { id: true },
+      })
 
-    if (count === 0) throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
+      if (!label) throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
+
+      const attachedCount = await transaction.taskLabel.count({
+        where: { labelId: id },
+      })
+
+      await transaction.label.delete({ where: { id, projectId } })
+
+      return attachedCount
+    })
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_DELETED, {
       projectId,
       labelId: id,
     })
+
+    if (taskCount > 0) this.realtimeService.publishResync(projectId)
   }
 
   private rethrowNameTaken(error: unknown): never {

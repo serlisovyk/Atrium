@@ -91,6 +91,18 @@ export function flattenCompoundKeys(where: Row = {}): Row {
   )
 }
 
+function projectRelation(value: unknown, nested: unknown): unknown {
+  if (!isRow(nested)) return value
+
+  if (Array.isArray(value)) {
+    const items: unknown[] = value
+
+    return items.map((item) => (isRow(item) ? project(item, nested) : item))
+  }
+
+  return isRow(value) ? project(value, nested) : value
+}
+
 export function project(row: Row, select?: Row): Row {
   if (!select) return row
 
@@ -101,8 +113,7 @@ export function project(row: Row, select?: Row): Row {
         const value = row[key]
         const nested = isRow(wanted) ? wanted.select : undefined
 
-        const projected =
-          isRow(nested) && isRow(value) ? project(value, nested) : value
+        const projected = projectRelation(value, nested)
 
         return [key, projected]
       }),

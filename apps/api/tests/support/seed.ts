@@ -16,6 +16,7 @@ import {
   type StoredTask,
   type StoredTaskComment,
   type StoredTaskEvent,
+  type StoredTaskLabel,
   type StoredUser,
 } from './fake-prisma'
 
@@ -123,6 +124,14 @@ export function addLabel(
   db.labels.push(label)
 
   return label
+}
+
+export function addTaskLabel(taskId: string, labelId: string) {
+  const taskLabel: StoredTaskLabel = { taskId, labelId }
+
+  db.taskLabels.push(taskLabel)
+
+  return taskLabel
 }
 
 export function listStatuses(projectId: string) {

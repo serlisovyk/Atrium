@@ -4,8 +4,10 @@ import {
   labelDeletedEventSchema,
   labelEventSchema,
   labelResponseSchema,
+  projectResyncEventSchema,
   SOCKET_EVENT,
   TAB_ID_HEADER,
+  taskChangedEventSchema,
 } from '@atrium/shared'
 import {
   ALL_EVENTS,
@@ -15,6 +17,7 @@ import {
   next,
   receivesNothing,
   TAB_ID,
+  tasksUrl,
 } from '../../support/realtime-events'
 
 const h = createRealtimeHarness('@realtime-label-events-integration.test')
@@ -80,6 +83,84 @@ describe('label events', () => {
       labelId: label.id,
     })
     expect(await receivesNothing(scene.workspaceSocket, ...ALL_EVENTS)).toBe(true)
+  })
+
+  test('setting the labels of a task sends one task:updated with them', async () => {
+    const scene = await h.createScene()
+
+    const created = await as(
+      scene.team.owner,
+      request(h.server).post(labelsUrl(scene)),
+    ).send({ name: 'bug' })
+
+    const { label } = labelResponseSchema.parse(created.body)
+    const task = await h.createTask(scene)
+
+    const received = next(
+      scene.projectSocket,
+      SOCKET_EVENT.TASK_UPDATED,
+      taskChangedEventSchema,
+    )
+
+    const response = await as(
+      scene.team.owner,
+      request(h.server).patch(tasksUrl(scene, `/${task.number}`)),
+    ).send({ labelIds: [label.id] })
+
+    expect(response.status).toBe(200)
+    expect((await received).task).toMatchObject({
+      id: task.id,
+      labelIds: [label.id],
+    })
+  })
+
+  test('deleting a label that is on a task asks the room to resync, one that is not does not', async () => {
+    const scene = await h.createScene()
+
+    const attached = labelResponseSchema.parse(
+      (
+        await as(scene.team.owner, request(h.server).post(labelsUrl(scene))).send({
+          name: 'attached',
+        })
+      ).body,
+    ).label
+
+    const free = labelResponseSchema.parse(
+      (
+        await as(scene.team.owner, request(h.server).post(labelsUrl(scene))).send({
+          name: 'free',
+        })
+      ).body,
+    ).label
+
+    const task = await h.createTask(scene)
+
+    await as(
+      scene.team.owner,
+      request(h.server).patch(tasksUrl(scene, `/${task.number}`)),
+    ).send({ labelIds: [attached.id] })
+
+    const silent = receivesNothing(scene.projectSocket, SOCKET_EVENT.PROJECT_RESYNC)
+
+    await as(
+      scene.team.owner,
+      request(h.server).delete(labelsUrl(scene, `/${free.id}`)),
+    )
+
+    expect(await silent).toBe(true)
+
+    const resync = next(
+      scene.projectSocket,
+      SOCKET_EVENT.PROJECT_RESYNC,
+      projectResyncEventSchema,
+    )
+
+    await as(
+      scene.team.owner,
+      request(h.server).delete(labelsUrl(scene, `/${attached.id}`)),
+    )
+
+    expect((await resync).projectId).toBe(scene.projectId)
   })
 
   test('a refused label sends nothing', async () => {

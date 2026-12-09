@@ -5,6 +5,7 @@ import {
   TASK_DESCRIPTION_MAX_LENGTH,
   TASK_ESTIMATE_MAX_MINUTES,
   TASK_ESTIMATE_STEP_MINUTES,
+  TASK_LABELS_MAX,
   TASK_NUMBER_MAX,
   TASK_PRIORITY,
   TASK_TITLE_MAX_LENGTH,
@@ -47,6 +48,7 @@ export const taskSchema = z.object({
   priority: taskPrioritySchema,
   parentId: z.uuid().nullable(),
   subtaskProgress: subtaskProgressSchema,
+  labelIds: z.array(z.uuid()),
   closedAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -77,6 +79,7 @@ export const updateTaskRequestSchema = z
     estimateMinutes: taskEstimateSchema.nullable().optional(),
     priority: taskPrioritySchema.optional(),
     parentId: z.uuid().nullable().optional(),
+    labelIds: z.array(z.uuid()).max(TASK_LABELS_MAX).optional(),
   })
   .refine((body) => Object.keys(body).length > 0)
 

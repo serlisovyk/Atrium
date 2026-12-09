@@ -50,6 +50,7 @@ const TASK: Task = {
   priority: 'high',
   parentId: null,
   subtaskProgress: { done: 0, total: 0 },
+  labelIds: [],
   closedAt: null,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',

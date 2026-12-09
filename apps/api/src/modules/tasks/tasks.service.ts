@@ -36,6 +36,7 @@ import {
   INVALID_ASSIGNEE_MESSAGE,
   INVALID_NEIGHBOUR_MESSAGE,
   INVALID_PARENT_MESSAGE,
+  LABELS_INVALID_MESSAGE,
   NEW_TASK_CATEGORIES,
   NO_OPEN_STATUS_MESSAGE,
   NO_SUBTASKS,
@@ -257,7 +258,7 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const { statusId, assigneeId, parentId, dueDate, ...fields } = body
+    const { statusId, assigneeId, parentId, dueDate, labelIds, ...fields } = body
 
     if (assigneeId) await this.assertAssignee(context, projectId, assigneeId)
 
@@ -276,6 +277,10 @@ export class TasksService {
       const category = statusId
         ? await this.findStatusCategory(transaction, projectId, statusId)
         : prior.status.category
+
+      if (labelIds) {
+        await this.replaceLabels(transaction, projectId, task.id, labelIds)
+      }
 
       const updated = await transaction.task.update({
         where: { id: task.id, projectId },
@@ -506,6 +511,32 @@ export class TasksService {
     }
 
     return status.category
+  }
+
+  private async replaceLabels(
+    transaction: Pick<Prisma.TransactionClient, 'label' | 'taskLabel'>,
+    projectId: string,
+    taskId: string,
+    labelIds: readonly string[],
+  ): Promise<void> {
+    const uniqueIds = [...new Set(labelIds)]
+
+    const knownCount = await transaction.label.count({
+      where: { id: { in: uniqueIds }, projectId },
+    })
+
+    if (knownCount !== uniqueIds.length) {
+      throw new BadRequestException({
+        message: LABELS_INVALID_MESSAGE,
+        details: { labelIds: FIELD_ERROR_CODE.INVALID },
+      })
+    }
+
+    await transaction.taskLabel.deleteMany({ where: { taskId } })
+
+    await transaction.taskLabel.createMany({
+      data: uniqueIds.map((labelId) => ({ taskId, labelId })),
+    })
   }
 
   private async findNewTaskStatus(

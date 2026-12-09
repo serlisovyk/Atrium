@@ -73,6 +73,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
         priority: 'high',
         parentId: null,
         subtaskProgress: { done: 0, total: 0 },
+        labelIds: [],
         closedAt: null,
         createdAt: first.createdAt.toISOString(),
         updatedAt: first.updatedAt.toISOString(),

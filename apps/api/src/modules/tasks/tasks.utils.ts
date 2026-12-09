@@ -29,7 +29,7 @@ function toDateOnly(date: Date | null): string | null {
 }
 
 export function toTask(
-  { dueDate, closedAt, createdAt, updatedAt, ...task }: TaskRow,
+  { dueDate, closedAt, createdAt, updatedAt, labels, ...task }: TaskRow,
   projectKey: string,
   subtaskProgress: SubtaskProgress,
 ): Task {
@@ -38,6 +38,7 @@ export function toTask(
     key: `${projectKey}-${task.number}`,
     dueDate: toDateOnly(dueDate),
     subtaskProgress,
+    labelIds: labels.map(({ labelId }) => labelId).toSorted(),
     closedAt: closedAt?.toISOString() ?? null,
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),

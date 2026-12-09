@@ -16,6 +16,7 @@ import type {
   StoredTask,
   StoredTaskComment,
   StoredTaskEvent,
+  StoredTaskLabel,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -33,6 +34,7 @@ export type {
   StoredTask,
   StoredTaskComment,
   StoredTaskEvent,
+  StoredTaskLabel,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -52,6 +54,7 @@ export const db = {
   tasks: [] as StoredTask[],
   taskEvents: [] as StoredTaskEvent[],
   taskComments: [] as StoredTaskComment[],
+  taskLabels: [] as StoredTaskLabel[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
@@ -77,6 +80,7 @@ function removeTasks(isRemoved: (task: StoredTask) => boolean) {
 
   removeWhere(db.taskEvents, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.taskComments, ({ taskId }) => removedIds.includes(taskId))
+  removeWhere(db.taskLabels, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.tasks, isRemoved)
 }
 
@@ -202,6 +206,14 @@ const models = {
     rows: db.labels,
     unique: [['projectId', 'nameKey']],
     defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
+    onDelete: (row) => {
+      removeWhere(db.taskLabels, ({ labelId }) => labelId === row.id)
+    },
+  }),
+  taskLabel: createModel({
+    rows: db.taskLabels,
+    unique: [['taskId', 'labelId']],
+    defaults: () => ({}),
   }),
   task: createModel({
     rows: db.tasks,
@@ -222,10 +234,12 @@ const models = {
       ...row,
       status: db.statuses.find(({ id }) => id === row.statusId),
       project: db.projects.find(({ id }) => id === row.projectId),
+      labels: db.taskLabels.filter(({ taskId }) => taskId === row.id),
     }),
     onDelete: (row) => {
       removeWhere(db.taskEvents, ({ taskId }) => taskId === row.id)
       removeWhere(db.taskComments, ({ taskId }) => taskId === row.id)
+      removeWhere(db.taskLabels, ({ taskId }) => taskId === row.id)
       removeTasks(({ parentId }) => parentId === row.id)
     },
   }),
