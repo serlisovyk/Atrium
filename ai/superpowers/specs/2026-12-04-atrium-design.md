@@ -1,9 +1,10 @@
 # Atrium: project design
 
-Date: 2026-12-04 · Status: approved by the author on 2026-12-04
+Date: 2026-12-04 · Status: approved by the author on 2026-12-04, revised on 2026-12-09
 
 Marks: **[author]** is a decision the author made. **[proposed]** is Claude's call that the author
-has not discussed and may change.
+has not discussed and may change. A choice that has a record in `ai/decisions/` names it; the record
+is the source of why.
 
 ## Intent
 
@@ -28,7 +29,7 @@ cover about 80% of what a separate pet project would.
 - Phases 1–5 done by the end of May 2027, phase 6 by the end of June.
 - Two mathematical parts for section 2.2 of the thesis guidelines: the auto-scheduling algorithm
   (primary, hand-written) and the force-directed layout of the note graph (secondary).
-- Real-time wherever it is natural: board, documents, chat, presence.
+- Real-time wherever it is natural: board, documents, chat, presence, notifications.
 - A clean monorepo with shared packages.
 
 ## Non-goals
@@ -36,9 +37,14 @@ cover about 80% of what a separate pet project would.
 - Offline mode and local-first storage **[author]**.
 - A mobile app (responsive web only).
 - Own WebRTC. Calls are phase 7 through LiveKit.
-- External calendar sync, AI features, billing, SSO.
+- External calendar sync (Google Calendar and the like): built only if someone asks for it
+  **[author]**.
+- AI features inside the product. The one exception is the backlog stage that exposes Atrium as an
+  MCP server to AI clients; it needs its own decision record before it starts **[author]**.
+- Billing, SSO and corporate identity providers. Sign-in through GitHub and Google is in the backlog
+  **[author]**.
+- Email sending: links are shown in the app instead (decision `no-email-links-instead`).
 - A WYSIWYG editor in the Notion style: the editor is markdown-first **[author]**.
-- A public demo deployment: postponed by the author, local Docker Compose only for now **[author]**.
 - The thesis paper and the presentation: prepared separately, outside this project **[author]**.
 
 ## Anti-goals
@@ -54,8 +60,7 @@ cover about 80% of what a separate pet project would.
 - One developer, about 15 hours a week, about 360 hours of code until the end of May.
 - No thesis topic and no supervisor yet **[author]**. This is a base sketch: once the topic is
   agreed, the emphasis (for example, the weight of the planner) may shift.
-- All code is written from scratch. Practices, rules and the AI scaffolding come from the author's
-  other projects **[author]**.
+- All code is written from scratch **[author]**.
 - Thesis guidelines that shape the code: information-security requirements (1.5.2), mathematical
   methods with formulas (2.2), system structure and database structure (2.4), a commented code
   listing of 10–25 pages in an appendix. The interface must be available in Ukrainian.
@@ -85,106 +90,98 @@ Editor: CodeMirror 6 (markdown as text with live preview) over Tiptap (WYSIWYG) 
 apps/
   web       Vite + React 19 SPA
   api       NestJS: REST + OpenAPI, auth, roles, WebSocket gateway, background workers
-  collab    Hocuspocus server for collaborative documents (Yjs)
+  collab    Hocuspocus server for collaborative documents (Yjs)            [planned, phase 5]
+  backup    Nest app without HTTP: nightly pg_dump to S3 and its checks    [planned, backlog]
 packages/
   shared    zod schemas, types and constants used by web and api
-  ui        own components with CSS Modules
-  planner   the scheduling algorithm as a pure function, with its tests   [proposed]
+  ui        own components with CSS Modules, tokens and themes
+  planner   the scheduling algorithm as a pure function, with its tests   [proposed, phase 4]
 ai/         agent docs: map, workflow, rules, decisions, prompts, skills, plans and specs
 ```
 
-Tooling configs (ESLint, Prettier, lint-staged, base tsconfig) live once in the repo root, as in
-ljsf **[proposed]**.
+What exists today is in `ai/map.md`. Conventions (process, commits, formatting, TypeScript, the API
+and web layers) live in `AGENTS.md` and `ai/rules/`, not here.
 
 ### Stack
 
-| Area                | Choice                                                                          | Mark       |
-| ------------------- | ------------------------------------------------------------------------------- | ---------- |
-| Monorepo            | pnpm workspaces, no task runner                                                 | [author]   |
-| Backend location    | `apps/api` in the same repo (one language and runtime everywhere, unlike Shelf) | [author]   |
-| API                 | REST + OpenAPI                                                                  | [author]   |
-| Validation          | zod schemas in `packages/shared`, used by forms and endpoints                   | [author]   |
-| Database            | PostgreSQL + Prisma 7                                                           | [author]   |
-| Frontend            | Vite, React 19, React Compiler                                                  | [author]   |
-| Router              | TanStack Router, file-based routes with the Vite plugin (over React Router)     | [author]   |
-| Server state        | TanStack Query; WebSocket events patch its cache                                | [author]   |
-| UI state            | Zustand, small UI state only                                                    | [proposed] |
-| Styles              | own components + CSS Modules, no Tailwind, no UI kit                            | [author]   |
-| Overlays            | native `<dialog>` and Popover API; Floating UI for positioning only             | [proposed] |
-| Tests               | Vitest with TDD; four or five Playwright scenarios                              | [author]   |
-| Real-time transport | Socket.IO gateway in `api`, Redis adapter                                       | [proposed] |
-| Queues              | BullMQ on Redis: schedule recalculation, notifications                          | [proposed] |
-| Documents           | Yjs + Hocuspocus, state stored in Postgres, a markdown snapshot on save         | [proposed] |
-| Drag-and-drop       | dnd-kit                                                                         | [proposed] |
-| Note graph          | d3-force                                                                        | [proposed] |
-| Interface languages | Ukrainian (primary) and English                                                 | [proposed] |
-| Runtime             | Node 24 or newer, pnpm pinned in `packageManager`                               | [author]   |
+| Area                | Choice                                                                        | Mark                             |
+| ------------------- | ----------------------------------------------------------------------------- | -------------------------------- |
+| Monorepo            | pnpm workspaces, no task runner                                               | [author]                         |
+| Backend location    | `apps/api` in the same repo, one language and runtime everywhere              | [author]                         |
+| API                 | REST + OpenAPI                                                                | [author]                         |
+| Validation          | zod schemas in `packages/shared`, used by forms and endpoints                 | [author]                         |
+| Database            | PostgreSQL + Prisma 7                                                         | [author]                         |
+| Frontend            | Vite, React 19, React Compiler                                                | [author]                         |
+| Router              | TanStack Router, file-based routes with the Vite plugin                       | [author]                         |
+| Server state        | TanStack Query; WebSocket events invalidate its cache                         | `events-invalidate-the-cache`    |
+| UI state            | Zustand, small UI state only                                                  | [proposed]                       |
+| Forms and i18n      | React Hook Form; i18next in Ukrainian (primary) and English                   | `react-hook-form-and-i18next`    |
+| Styles              | own components + CSS Modules, no utility framework, no UI kit                 | [author]                         |
+| Overlays            | native `<dialog>` and Popover API; Floating UI for positioning only           | [proposed]                       |
+| Tests               | Vitest with TDD; four or five Playwright scenarios                            | [author]                         |
+| Real-time transport | Socket.IO gateway in `api`, Redis adapter                                     | `socket-io-with-redis-adapter`   |
+| Internal events     | `@nestjs/event-emitter`; history and audit stay in the transaction            | [author]                         |
+| Queues              | BullMQ on Redis: scheduled jobs, notifications, planner recalculation         | [author]                         |
+| Files               | S3-compatible storage (AWS S3 in production), presigned upload, server checks | [author]                         |
+| Search              | PostgreSQL full-text search and `pg_trgm`, no separate search engine          | [author]                         |
+| Documents           | Yjs + Hocuspocus, state stored in Postgres, a markdown snapshot on save       | [proposed]                       |
+| Drag-and-drop       | dnd-kit                                                                       | `dnd-kit-for-drag-and-drop`      |
+| Markdown rendering  | react-markdown, no raw HTML; one renderer for tasks, documents and chat       | `react-markdown-single-renderer` |
+| Note graph          | d3-force                                                                      | [proposed]                       |
+| Runtime             | Node 24 or newer, pnpm pinned in `packageManager`                             | [author]                         |
 
-### Conventions carried over from the author's projects
-
-- Process: Linear (team MY), branches `my-<n>-<slug>`, a worktree per task, plan and spec in one
-  commit before code, a stop at the author's approval, local rebase and fast-forward into `main`,
-  no pull requests.
-- Commits: Conventional Commits without a scope.
-- Formatting and linting: the author's Prettier config (`singleQuote`, no semicolons, width 85),
-  ESLint flat config with `strictTypeChecked`, Husky + lint-staged.
-- TypeScript: `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, no `any`, no `as`,
-  aliases instead of `../`, named exports only, kebab-case files, a singular role suffix
-  (`task.service.ts`), no comments in code.
-- Backend: modules by feature, a thin controller, a service without HTTP, one error envelope
-  `{ error: { code, message, details } }` with `AppError` classes, env read only through a validated
-  `config/`, `.env.sample` with descriptions.
-- Docker and CI as in Quotes: `node:24-alpine`, multi-stage builds, a non-root user, healthchecks,
-  a separate dev compose file, GitHub Actions on push.
-
-Known friction for the builder: NestJS dependency injection needs `emitDecoratorMetadata`, which
-conflicts with `verbatimModuleSyntax` and with the `consistent-type-imports` lint rule for injected
-classes. The `api` tsconfig and lint config need an explicit, documented exception.
+The [author] rows of internal events, queues, files and search were chosen on 2026-12-09; each gets
+its decision record in the first task of its stage.
 
 ## Security (guidelines section 1.5.2)
 
-- Own JWT as in Shelf-Backend: access token in memory, refresh token in an httpOnly cookie, only its
-  hash stored, rotation and reuse detection; argon2 password hashes **[author]**.
-- Workspace roles: owner, admin, member, guest. A guest sees only the projects they were added to
-  **[proposed]**.
-- Another user's or another workspace's record answers `404`, never `403` **[author's convention]**.
+- Own JWT: access token in memory, refresh token in an httpOnly cookie, only its hash stored,
+  rotation and reuse detection; argon2 password hashes (decision `own-jwt-auth`).
+- Sign-in through GitHub and Google (backlog): authorization code with PKCE in our own code, a
+  provider account is linked only by an email the provider has verified **[author]**.
+- Workspace roles: owner, admin, member, guest; a guest sees only the projects they were added to.
+- Another user's or another workspace's record answers `404`, never `403` **[author]**.
 - Access is checked on every API request, on joining a WebSocket room and on opening a document in
   `collab`.
-- Rate limiting on auth endpoints, an audit log of key actions, scheduled `pg_dump` backups
-  **[proposed]**.
+- Rate limiting on auth endpoints (decision `auth-rate-limits`), an append-only audit log of key
+  actions (decision `audit-log-append-only-trigger`).
+- Nightly `pg_dump` backups to S3 with a weekly restore check (backlog) **[author]**.
+- No cookie banner: the only cookie is the refresh token, the rest is what the user chose
+  (language, theme); a privacy page says so (backlog) **[author]**.
 - The detailed access model for documents and chat channels is deferred to phases 5 and 6
   **[author]**.
 
 ## Phases
 
-A phase closes only when it can be shown. Hour estimates are rough.
+A phase closes only when it can be shown. Hour estimates are rough. In Linear a phase is a set of
+numbered milestones, each holding small issues (decision `small-issues-one-branch`).
 
 ### Phase 1. Foundation (done)
 
 - Monorepo, root tooling, `ai/` scaffolding, `AGENTS.md`, CI.
 - The shared package, the API and web skeletons, the dev database.
 
-### Phase 2. Account and workspaces (about 100 h, December to January)
+### Phase 2. Account and workspaces (done)
 
 - `packages/ui` base: tokens, themes (light and dark), the components.
 - Registration, login, logout, refresh, the account page.
 - Workspaces with roles, invite links, a server admin, an audit log.
-- App shell: sidebar, header, workspace switcher, language and theme.
+- App shell: sidebar, header, workspace switcher, language and theme, keyboard shortcuts.
 
-Details: `2026-12-04-account-and-workspaces-design.md`. In Linear the phase is milestones 2 to 7, one
-per slice, each holding small issues (decision `small-issues-one-branch`).
+Details: `2026-12-04-account-and-workspaces-design.md`.
 
-### Phase 3. Tasks (about 100 h, December to early February)
+### Phase 3. Tasks (in progress, until early February)
 
-- Projects inside a workspace.
-- Kanban: configurable columns, drag-and-drop of cards and columns, order by fractional indexes.
-- Task: title, markdown description, assignee, deadline, time estimate, priority, labels, comments.
-- Board changes reach everyone in real time; optimistic updates.
-- A list view with filters.
-- Grown on 2026-12-07 **[author]**: statuses with categories, subtasks, task history, sprints with
-  story points, velocity and burndown, time tracking, task templates.
+- Projects inside a workspace, with guests.
+- Statuses with categories; tasks with a markdown description, assignee, deadline, estimate,
+  priority and subtasks.
+- Kanban: a column per status, drag-and-drop of cards and columns, order by fractional ranks.
+- Real-time board, presence; optimistic updates.
+- Comments, labels and the task feed (comments and history together).
+- A list view with filters, "My tasks".
+- Sprints with story points, velocity and burndown; time tracking; task templates.
 
-Details: `2026-12-07-tasks-design.md`. In Linear the phase is milestones 9 to 17.
+Details: `2026-12-07-tasks-design.md`.
 
 ### Phase 4. Personal planner (about 55 h, March to mid-April)
 
@@ -225,17 +222,46 @@ The algorithm, hand-written without solver libraries **[author]**; its shape is 
 - Channels per workspace and per project, direct messages.
 - Threads, mentions, unread counters.
 - Messages in markdown, rendered by the same renderer as documents.
-- In-app notifications: mentions, task assignments, thread replies.
+- Chat notifications (mentions, thread replies) on top of the notifications stage of the backlog.
 
-### Phase 7. Extensions (after the defense, or if time remains)
+Each of phases 4–6 also brings its own help section, search results and saved items.
 
-Calls through LiveKit, global search, file attachments, Google Calendar sync, a project analytics
-dashboard, GitHub OAuth, a public demo deployment, showing availability to teammates.
+### Phase 7. Extensions (after the defense)
+
+Calls through LiveKit, a project analytics dashboard, showing availability to teammates; a public
+demo deployment comes last **[author]**.
+
+## Backlog
+
+Undated stages taken in between phases, each a Linear milestone without a number **[author]**.
+A stage is planned and approved like any other before it starts.
+
+- API infrastructure: request logs with a request id, security headers, rate limits behind a proxy,
+  CORS for production, internal events instead of direct real-time calls, demo seed data, Playwright
+  in CI.
+- Queues and scheduled jobs on BullMQ, with a server-admin screen of background jobs.
+- Task trash: soft delete, restore, undo, purge after 30 days.
+- Backups: the `apps/backup` app, nightly dumps to S3 with 7 daily, 4 weekly and 6 monthly copies,
+  a weekly restore check.
+- Files: avatars, workspace and project icons, task attachments, images in markdown.
+- An MCP server for AI clients with personal access tokens.
+- Web resilience: an own error screen, a reload on a stale bundle, tab titles.
+- Accessibility: a skip link and focus on navigation, lint and axe checks, forced colours, an
+  accessibility settings panel (text size, contrast, underlined links, less motion), a screen-reader
+  audit.
+- Help and privacy: an in-app help section in Ukrainian and English, a privacy page.
+- Notifications, pulled forward from phase 6: in-app notifications delivered in real time, task
+  watchers, mentions in comments, settings per type.
+- Saved items: starred tasks and projects, favourite projects in the sidebar.
+- Sign-in through GitHub and Google, with sign-in methods in the account.
+- Global search across tasks, projects and comments, with a `Ctrl+K` palette.
+
+Later, without a stage yet: deployment with Docker, observability (metrics, tracing, error tracking
+in the API and the web app).
 
 ## Testing
 
-- Vitest, test-first: the planner algorithm, the link parser, fractional indexes, utilities,
-  services.
+- Vitest, test-first: the planner algorithm, the link parser, fractional ranks, utilities, services.
 - API integration tests against Postgres in Docker.
 - Playwright for the few flows that unit tests cannot cover: login, moving a card on the board,
   auto-scheduling, collaborative editing in two tabs.
@@ -251,5 +277,5 @@ dashboard, GitHub OAuth, a public demo deployment, showing availability to teamm
 
 - The thesis topic and supervisor, and whether the supervisor accepts the planner algorithm as the
   method for section 2.2.
-- A public demo deployment.
 - The access model for documents and channels.
+- When the public demo goes up, and with it deployment and the production setup of files and CORS.
