@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import type { Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
@@ -8,6 +8,7 @@ import {
   answerWorkspaces,
 } from '@features/workspaces/testing'
 import { AUTH_RESPONSE } from '@features/auth/testing'
+import { useRealtimeStore } from '@shared/realtime'
 import { countRequests } from '@shared/testing/count-requests'
 import { fillField } from '@shared/testing/fill-field'
 import { renderWithRouter } from '@shared/testing/render-with-router'
@@ -58,6 +59,28 @@ describe('Header', () => {
       '/account',
     )
     expect(screen.queryByRole('button', { name: 'Ada' })).not.toBeInTheDocument()
+  })
+
+  test('shows the lost connection before the language and theme buttons, and only while it is lost', async () => {
+    stubApi()
+
+    await renderWithRouter(<Header />)
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+
+    act(() => useRealtimeStore.getState().setOffline(true))
+
+    const status = screen.getByRole('status')
+    const language = screen.getByRole('button', { name: 'Мова' })
+
+    expect(status).toHaveTextContent("Немає з'єднання")
+    expect(status.compareDocumentPosition(language)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+
+    act(() => useRealtimeStore.getState().setOffline(false))
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   test('has no menu button without a sidebar', async () => {

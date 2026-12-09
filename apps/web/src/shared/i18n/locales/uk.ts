@@ -32,6 +32,7 @@ export const uk = {
     soon: 'скоро',
     menu: 'Меню',
     close: 'Закрити',
+    offline: "Немає з'єднання",
   },
   shortcuts: {
     title: 'Гарячі клавіші',

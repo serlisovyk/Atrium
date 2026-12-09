@@ -6,6 +6,7 @@ import type { HeaderProps } from '@app/types'
 import { UserLink } from '@features/auth'
 import { LanguageMenu, ThemeMenu } from '@features/preferences'
 import { WorkspaceSwitcher } from '@features/workspaces'
+import { ConnectionStatus } from '@shared/components/connection-status'
 import { Logo } from '@shared/components/logo'
 import styles from './header.module.css'
 
@@ -42,6 +43,7 @@ export function Header(props: HeaderProps) {
       <Logo />
       <WorkspaceSwitcher />
       <div className={styles.actions}>
+        <ConnectionStatus />
         <LanguageMenu />
         <ThemeMenu />
         <UserLink />
