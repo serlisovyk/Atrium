@@ -1,0 +1,82 @@
+import { z } from 'zod'
+import { statusCategorySchema, statusSchema } from '@/statuses/schemas'
+import {
+  TASK_EVENT_TYPE,
+  TASK_FEED_CURSOR_SEPARATOR,
+  TASK_FEED_ITEM_KIND,
+  TASK_FEED_LIMIT_DEFAULT,
+  TASK_FEED_LIMIT_MAX,
+} from '../constants'
+import {
+  changeOf,
+  createdChangeSchema,
+  plainChangeSchemas,
+} from './task-event.schemas'
+
+export const taskFeedCursorSchema = z.templateLiteral([
+  z.iso.datetime(),
+  TASK_FEED_CURSOR_SEPARATOR,
+  z.uuid(),
+])
+
+export const taskFeedQuerySchema = z.object({
+  cursor: taskFeedCursorSchema.optional(),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(TASK_FEED_LIMIT_MAX)
+    .default(TASK_FEED_LIMIT_DEFAULT),
+})
+
+export const taskFeedUserSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+})
+
+const taskFeedEventChangeSchema = z.discriminatedUnion('type', [
+  createdChangeSchema,
+  changeOf(
+    TASK_EVENT_TYPE.STATUS_CHANGED,
+    z.object({
+      category: statusCategorySchema,
+      status: statusSchema.nullable(),
+    }),
+  ),
+  changeOf(
+    TASK_EVENT_TYPE.ASSIGNEE_CHANGED,
+    z.object({
+      assigneeId: z.uuid().nullable(),
+      assignee: taskFeedUserSchema.nullable(),
+    }),
+  ),
+  ...plainChangeSchemas,
+])
+
+const taskFeedEventSchema = z
+  .object({
+    kind: z.literal(TASK_FEED_ITEM_KIND.EVENT),
+    id: z.uuid(),
+    createdAt: z.iso.datetime(),
+    actor: taskFeedUserSchema.nullable(),
+  })
+  .and(taskFeedEventChangeSchema)
+
+const taskFeedCommentSchema = z.object({
+  kind: z.literal(TASK_FEED_ITEM_KIND.COMMENT),
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  editedAt: z.iso.datetime().nullable(),
+  author: taskFeedUserSchema.nullable(),
+  body: z.string(),
+})
+
+export const taskFeedItemSchema = z.union([
+  taskFeedEventSchema,
+  taskFeedCommentSchema,
+])
+
+export const taskFeedResponseSchema = z.object({
+  items: z.array(taskFeedItemSchema),
+  nextCursor: taskFeedCursorSchema.nullable(),
+})

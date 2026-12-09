@@ -4,6 +4,13 @@ export {
   taskEventTypeSchema,
 } from './task-event.schemas'
 export {
+  taskFeedCursorSchema,
+  taskFeedItemSchema,
+  taskFeedQuerySchema,
+  taskFeedResponseSchema,
+  taskFeedUserSchema,
+} from './task-feed.schemas'
+export {
   taskCommentParamsSchema,
   taskCommentRequestSchema,
   taskCommentResponseSchema,

@@ -1,5 +1,12 @@
 export type { TaskEvent, TaskEventChange, TaskEventType } from './task-event.types'
 export type {
+  TaskFeedCursor,
+  TaskFeedItem,
+  TaskFeedQuery,
+  TaskFeedResponse,
+  TaskFeedUser,
+} from './task-feed.types'
+export type {
   TaskComment,
   TaskCommentRequest,
   TaskCommentResponse,

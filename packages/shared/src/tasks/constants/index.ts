@@ -16,3 +16,9 @@ export {
   TASK_COMMENTS_PAGE_SIZE_MAX,
 } from './task-comment.constants'
 export { TASK_EVENT_TYPE } from './task-event.constants'
+export {
+  TASK_FEED_CURSOR_SEPARATOR,
+  TASK_FEED_ITEM_KIND,
+  TASK_FEED_LIMIT_DEFAULT,
+  TASK_FEED_LIMIT_MAX,
+} from './task-feed.constants'
