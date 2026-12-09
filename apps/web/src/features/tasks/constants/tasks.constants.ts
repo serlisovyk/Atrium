@@ -1,15 +1,20 @@
 import {
+  SOCKET_EVENT,
+  taskCommentDeletedEventSchema,
+  taskCommentEventSchema,
   TASK_PRIORITY,
   WORKSPACE_ROLE,
   type TaskFeedCursor,
   type WorkspaceRole,
 } from '@atrium/shared'
 import type { FormFieldConfig, FormFieldOption } from '@shared/forms'
+import type { SocketSubscription } from '@shared/realtime'
 import type {
   CommentFormValues,
   CreateTaskFormValues,
   RelativeTimeUnit,
   SubtaskFormValues,
+  TaskCommentRoomEvent,
 } from '../types'
 
 export const MINUTES_PER_HOUR = 60
@@ -32,6 +37,13 @@ export const UNASSIGNED_VALUE = ''
 export const TASK_FEED_SKELETON_ROWS = 3
 
 export const FEED_FIRST_PAGE: TaskFeedCursor | undefined = undefined
+
+export const TASK_COMMENT_SUBSCRIPTIONS: readonly SocketSubscription<TaskCommentRoomEvent>[] =
+  [
+    { name: SOCKET_EVENT.COMMENT_CREATED, schema: taskCommentEventSchema },
+    { name: SOCKET_EVENT.COMMENT_UPDATED, schema: taskCommentEventSchema },
+    { name: SOCKET_EVENT.COMMENT_DELETED, schema: taskCommentDeletedEventSchema },
+  ]
 
 export const MILLISECONDS_PER_SECOND = 1000
 

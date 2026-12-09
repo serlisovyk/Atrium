@@ -153,8 +153,8 @@ export function stubTaskFeed(
     return writeComment(request, project, commentId)
   }
 
-  const addFeedItem = (item: TaskFeedItem) => {
-    items = [...items, item]
+  const setFeed = (replacement: readonly TaskFeedItem[]) => {
+    items = [...replacement]
   }
 
   const failFeed = (isFailing: boolean) => {
@@ -165,5 +165,5 @@ export function stubTaskFeed(
     isCommentFailing = isFailing
   }
 
-  return { handle, addFeedItem, failFeed, failComment }
+  return { handle, setFeed, failFeed, failComment }
 }

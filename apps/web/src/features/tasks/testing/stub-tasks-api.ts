@@ -360,7 +360,7 @@ export function stubTasksApi(
     failCreate,
     failUpdate,
     failRemove,
-    addFeedItem: taskFeed.addFeedItem,
+    setFeed: taskFeed.setFeed,
     failFeed: taskFeed.failFeed,
     failComment: taskFeed.failComment,
   }

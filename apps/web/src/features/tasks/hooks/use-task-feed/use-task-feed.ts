@@ -1,9 +1,12 @@
 import { useWorkspace } from '@features/workspaces'
 import { useTaskFeedQuery } from '../../queries'
 import type { TaskFeedProps } from '../../types'
+import { useTaskFeedRealtime } from '../use-task-feed-realtime'
 
 export function useTaskFeed({ task, projectKey }: TaskFeedProps) {
   const { slug } = useWorkspace()
+
+  useTaskFeedRealtime(task, projectKey)
 
   const { items, hasOlder, isFetchingOlder, isError, loadOlder, refetch } =
     useTaskFeedQuery(slug, projectKey, task.number)
