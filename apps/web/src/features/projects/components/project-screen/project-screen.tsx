@@ -20,7 +20,7 @@ export function ProjectScreen() {
   const isArchived = archivedAt !== null
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-content-width="wide">
       <Link to={ROUTES.PROJECTS} params={{ slug }} className={styles.back}>
         {t('projects.back')}
       </Link>

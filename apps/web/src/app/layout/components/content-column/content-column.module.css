@@ -7,6 +7,10 @@
     max-inline-size: var(--content-width-narrow);
   }
 
+  &:has([data-content-width='wide']) {
+    max-inline-size: none;
+  }
+
   :global(:root):active-view-transition-type(page) & {
     view-transition-name: page-content;
   }

@@ -31,6 +31,19 @@ describe('ProjectPage', () => {
     expect(screen.queryByText('Архів')).toBeNull()
   })
 
+  test('asks for the wide content column', async () => {
+    stubProjects()
+
+    await renderRoute('/workspaces/ada-lab/projects/WEB')
+
+    const title = await screen.findByRole('heading', { level: 1 })
+
+    expect(title.closest('[data-content-width]')).toHaveAttribute(
+      'data-content-width',
+      'wide',
+    )
+  })
+
   test('links back to the list of projects', async () => {
     stubProjects()
 
