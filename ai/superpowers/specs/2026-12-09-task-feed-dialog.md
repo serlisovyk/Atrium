@@ -25,7 +25,7 @@ In progress».
 | Kind                  | Text (uk)                                                                                    |
 | --------------------- | -------------------------------------------------------------------------------------------- |
 | `created`             | створено задачу                                                                              |
-| `status_changed`      | змінено статус: A → B (a deleted status: «видалений статус»)                                 |
+| `status_changed`      | змінено статус: A → B (a deleted status: «Видалений статус»)                                 |
 | `assignee_changed`    | призначено виконавця: X; знято виконавця; змінено виконавця: X → Y                           |
 | `priority_changed`    | змінено пріоритет: A → B (the same names as the field)                                       |
 | `due_date_changed`    | встановлено дедлайн: D; знято дедлайн; змінено дедлайн: D → E                                |
@@ -33,9 +33,10 @@ In progress».
 | `parent_changed`      | задачу зроблено підзадачею; задачу відокремлено від батьківської; змінено батьківську задачу |
 | `title_changed`       | змінено назву: «A» → «B»                                                                     |
 | `description_changed` | оновлено опис                                                                                |
+| `labels_changed`      | додано мітки: A; прибрано: B (one side only when the other is empty)                         |
 
 The English texts say the same (`changed the status: A → B`). An assignee who is `null` in an event that
-still has an id is «видалений користувач». The labels kind arrives with its own change.
+still has an id is «Видалений користувач».
 
 ## Comments
 
@@ -69,5 +70,5 @@ still has an id is «видалений користувач». The labels kind 
 
 ## Not in this change
 
-The event text for labels (MY-517), photos in avatars (MY-554), mentions, reactions, replies, a live "n minutes
+Photos in avatars (MY-554), mentions, reactions, replies, a live "n minutes
 ago" tick, scrolling to the new entry, unread marks.

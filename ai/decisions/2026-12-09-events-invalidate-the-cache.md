@@ -14,7 +14,7 @@ touch as stale and let them refetch.
   does not call `setQueryData`; the REST response stays the one source of a shape and an order.
 - A tab skips an event whose `originId` is its own tab id: its request already refreshed the data.
 - After a reconnect every open query is refetched, the session query excepted; events of the gap are lost.
-- Comment events are not heard until the task feed has a screen.
+- Comment events are heard by the task feed of the open dialog only, and only for that task.
 - Patching an entity by the event comes later, for one event type at a time, if a refetch is noticeable.
 
 ## Consequences

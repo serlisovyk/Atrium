@@ -16,7 +16,7 @@ hooks). No change to `apps/api`, `packages/shared` or `shared/realtime`.
 - Editing one's own comment in place with the same form; deleting through a confirm dialog; an owner and an admin
   delete any.
 - Avatar: initials. `comment:*` and `task:updated` of the task invalidate its feed. Event texts for every kind
-  that exists now; the labels line comes after MY-517 is merged.
+  that exists, the labels line included.
 
 Nothing is left to decide in the plan.
 
