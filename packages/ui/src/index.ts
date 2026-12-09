@@ -25,5 +25,6 @@ export {
   TextareaField,
   Toast,
   Tooltip,
+  VisuallyHidden,
 } from './components'
 export { ICON_STROKE_WIDTH } from './constants'

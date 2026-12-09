@@ -471,6 +471,12 @@ export const uk = {
   board: {
     label: 'Дошка задач',
     empty: 'Немає задач',
+    card: {
+      subtask: 'Підзадача',
+      subtaskOf: 'Підзадача {{key}}',
+      progress: '{{done}}/{{total}}',
+      overdue: 'прострочено',
+    },
   },
   tasks: {
     loading: 'Завантаження задач',

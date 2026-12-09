@@ -475,6 +475,12 @@ export const en = {
   board: {
     label: 'Task board',
     empty: 'No tasks',
+    card: {
+      subtask: 'Subtask',
+      subtaskOf: 'Subtask of {{key}}',
+      progress: '{{done}}/{{total}}',
+      overdue: 'overdue',
+    },
   },
   tasks: {
     loading: 'Loading tasks',
