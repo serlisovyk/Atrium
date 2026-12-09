@@ -20,6 +20,7 @@ import { getEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { PasswordResetService } from '@modules/password-reset'
+import { RealtimeService } from '@modules/realtime'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { isServerAdminEmail } from '@shared/utils'
@@ -44,6 +45,7 @@ export class AdminService {
     private readonly sessionsService: SessionsService,
     private readonly passwordResetService: PasswordResetService,
     private readonly auditService: AuditService,
+    private readonly realtimeService: RealtimeService,
   ) {
     this.adminEmail = getEnv(configService, 'auth.adminEmail')
   }
@@ -101,6 +103,8 @@ export class AdminService {
     })
 
     if (!user) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
+
+    this.realtimeService.disconnectUser(id)
 
     return { user: toAdminUser(user) }
   }

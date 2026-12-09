@@ -10,6 +10,7 @@ import { Prisma, PrismaService } from '@common/prisma'
 import { FailureLimiter } from '@common/throttler'
 import { AuditService } from '@modules/audit'
 import { toLoginEmailKey } from '@modules/auth'
+import { RealtimeService } from '@modules/realtime'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { generateToken, hashToken } from '@shared/utils'
@@ -27,6 +28,7 @@ export class PasswordResetService {
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
     private readonly failureLimiter: FailureLimiter,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async createLink(
@@ -89,7 +91,7 @@ export class PasswordResetService {
   async resetPassword(token: string, password: string): Promise<void> {
     const passwordHash = await hash(password)
 
-    const email = await this.prisma.$transaction(async (transaction) => {
+    const { email, userId } = await this.prisma.$transaction(async (transaction) => {
       const link = await transaction.passwordResetLink.findFirst({
         where: this.usable(token),
         select: { userId: true },
@@ -125,10 +127,12 @@ export class PasswordResetService {
         transaction,
       )
 
-      return user.email
+      return { email: user.email, userId: link.userId }
     })
 
     this.failureLimiter.clear(toLoginEmailKey(email))
+
+    this.realtimeService.disconnectUser(userId)
   }
 
   private usable(token: string) {

@@ -13,6 +13,7 @@ import {
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { RealtimeService } from '@modules/realtime'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
@@ -25,6 +26,7 @@ export class AccountService {
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async getAccount(userId: string): Promise<AccountResponse> {
@@ -80,6 +82,8 @@ export class AccountService {
         transaction,
       )
     })
+
+    this.realtimeService.disconnectUser(userId)
   }
 
   async logOutAll(userId: string): Promise<void> {
@@ -95,5 +99,7 @@ export class AccountService {
         transaction,
       )
     })
+
+    this.realtimeService.disconnectUser(userId)
   }
 }
