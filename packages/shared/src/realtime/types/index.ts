@@ -1,4 +1,16 @@
 export type {
+  AccessRevokedEvent,
+  ProjectDeletedEvent,
+  ProjectEvent,
+  ProjectResyncEvent,
+  StatusDeletedEvent,
+  StatusEvent,
+  StatusMovedEvent,
+  TaskDeletedEvent,
+  TaskChangedEvent,
+  TaskMovedEvent,
+} from './realtime-event.types'
+export type {
   JoinProjectRoomRequest,
   JoinWorkspaceRoomRequest,
   RoomJoinResponse,

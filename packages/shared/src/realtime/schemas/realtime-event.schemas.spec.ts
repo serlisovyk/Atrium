@@ -1,0 +1,176 @@
+import { describe, expect, test } from 'vitest'
+import {
+  accessRevokedEventSchema,
+  projectDeletedEventSchema,
+  projectEventSchema,
+  projectResyncEventSchema,
+  statusDeletedEventSchema,
+  statusEventSchema,
+  statusMovedEventSchema,
+  tabIdSchema,
+  taskDeletedEventSchema,
+  taskChangedEventSchema,
+  taskMovedEventSchema,
+} from './realtime-event.schemas'
+
+const ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
+const OTHER_ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2c'
+const DATE = '2026-12-09T10:00:00.000Z'
+
+const project = {
+  id: ID,
+  name: 'Site',
+  key: 'WEB',
+  description: '',
+  archivedAt: null,
+  createdAt: DATE,
+  updatedAt: DATE,
+}
+
+const status = { id: ID, name: 'Todo', color: 'gray', category: 'unstarted' }
+
+const task = {
+  id: ID,
+  number: 3,
+  key: 'WEB-3',
+  title: 'Task',
+  description: '',
+  statusId: OTHER_ID,
+  assigneeId: null,
+  creatorId: ID,
+  dueDate: null,
+  estimateMinutes: null,
+  priority: 'none',
+  parentId: null,
+  subtaskProgress: { done: 0, total: 0 },
+  closedAt: null,
+  createdAt: DATE,
+  updatedAt: DATE,
+}
+
+describe('tabIdSchema', () => {
+  test.each([[ID], [crypto.randomUUID()]])('accepts the UUID %s', (value) => {
+    expect(tabIdSchema.safeParse(value).success).toBe(true)
+  })
+
+  test.each([[undefined], [''], ['tab-1'], [42], [[ID]]])('rejects %j', (value) => {
+    expect(tabIdSchema.safeParse(value).success).toBe(false)
+  })
+})
+
+describe('the project events', () => {
+  test('carry the project and the origin tab', () => {
+    expect(projectEventSchema.parse({ originId: ID, project }).project.key).toBe(
+      'WEB',
+    )
+    expect(projectEventSchema.safeParse({ originId: null, project }).success).toBe(
+      true,
+    )
+  })
+
+  test('reject a missing origin and a malformed one', () => {
+    expect(projectEventSchema.safeParse({ project }).success).toBe(false)
+    expect(projectEventSchema.safeParse({ originId: 'tab', project }).success).toBe(
+      false,
+    )
+  })
+
+  test('a deleted project carries its id', () => {
+    expect(
+      projectDeletedEventSchema.safeParse({ originId: null, projectId: ID }).success,
+    ).toBe(true)
+    expect(projectDeletedEventSchema.safeParse({ originId: null }).success).toBe(
+      false,
+    )
+  })
+
+  test('a resync carries the project id', () => {
+    expect(
+      projectResyncEventSchema.safeParse({ originId: ID, projectId: ID }).success,
+    ).toBe(true)
+  })
+})
+
+describe('the status events', () => {
+  test('carry the project and the status', () => {
+    expect(
+      statusEventSchema.safeParse({ originId: null, projectId: ID, status }).success,
+    ).toBe(true)
+  })
+
+  test('a move carries the neighbour above, or null for the first place', () => {
+    const base = { originId: null, projectId: ID, status }
+
+    expect(
+      statusMovedEventSchema.safeParse({ ...base, afterId: null }).success,
+    ).toBe(true)
+    expect(
+      statusMovedEventSchema.safeParse({ ...base, afterId: OTHER_ID }).success,
+    ).toBe(true)
+    expect(statusMovedEventSchema.safeParse(base).success).toBe(false)
+  })
+
+  test('a delete carries where its tasks went, or null', () => {
+    const base = { originId: null, projectId: ID, statusId: ID }
+
+    expect(
+      statusDeletedEventSchema.safeParse({ ...base, moveTo: null }).success,
+    ).toBe(true)
+    expect(
+      statusDeletedEventSchema.safeParse({ ...base, moveTo: OTHER_ID }).success,
+    ).toBe(true)
+    expect(statusDeletedEventSchema.safeParse(base).success).toBe(false)
+  })
+})
+
+describe('the task events', () => {
+  test('carry the project and the task', () => {
+    expect(
+      taskChangedEventSchema.safeParse({ originId: ID, projectId: ID, task })
+        .success,
+    ).toBe(true)
+    expect(
+      taskChangedEventSchema.safeParse({ originId: ID, projectId: ID }).success,
+    ).toBe(false)
+  })
+
+  test('a move carries both neighbours', () => {
+    const base = { originId: null, projectId: ID, task }
+
+    expect(
+      taskMovedEventSchema.safeParse({ ...base, beforeId: null, afterId: OTHER_ID })
+        .success,
+    ).toBe(true)
+    expect(taskMovedEventSchema.safeParse({ ...base, beforeId: null }).success).toBe(
+      false,
+    )
+  })
+
+  test('a delete carries the task and its subtasks', () => {
+    const base = { originId: null, projectId: ID, taskId: ID }
+
+    expect(
+      taskDeletedEventSchema.safeParse({ ...base, subtaskIds: [OTHER_ID] }).success,
+    ).toBe(true)
+    expect(taskDeletedEventSchema.safeParse(base).success).toBe(false)
+    expect(
+      taskDeletedEventSchema.safeParse({ ...base, subtaskIds: ['x'] }).success,
+    ).toBe(false)
+  })
+})
+
+describe('accessRevokedEventSchema', () => {
+  test('names the workspace and the project, or null for the whole workspace', () => {
+    expect(
+      accessRevokedEventSchema.safeParse({ workspaceId: ID, projectId: null })
+        .success,
+    ).toBe(true)
+    expect(
+      accessRevokedEventSchema.safeParse({ workspaceId: ID, projectId: OTHER_ID })
+        .success,
+    ).toBe(true)
+    expect(accessRevokedEventSchema.safeParse({ workspaceId: ID }).success).toBe(
+      false,
+    )
+  })
+})

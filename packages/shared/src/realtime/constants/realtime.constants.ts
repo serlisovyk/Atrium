@@ -1,8 +1,25 @@
 export const SOCKET_PATH = '/api/socket.io'
 
+export const TAB_ID_HEADER = 'x-tab-id'
+
 export const SOCKET_EVENT = {
   JOIN_WORKSPACE: 'workspace:join',
   JOIN_PROJECT: 'project:join',
+  PROJECT_CREATED: 'project:created',
+  PROJECT_UPDATED: 'project:updated',
+  PROJECT_ARCHIVED: 'project:archived',
+  PROJECT_RESTORED: 'project:restored',
+  PROJECT_DELETED: 'project:deleted',
+  PROJECT_RESYNC: 'project:resync',
+  STATUS_CREATED: 'status:created',
+  STATUS_UPDATED: 'status:updated',
+  STATUS_MOVED: 'status:moved',
+  STATUS_DELETED: 'status:deleted',
+  TASK_CREATED: 'task:created',
+  TASK_UPDATED: 'task:updated',
+  TASK_MOVED: 'task:moved',
+  TASK_DELETED: 'task:deleted',
+  ACCESS_REVOKED: 'access:revoked',
 } as const
 
 export const SOCKET_ERROR_CODE = {

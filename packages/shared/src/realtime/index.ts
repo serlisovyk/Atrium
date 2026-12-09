@@ -1,11 +1,37 @@
-export { SOCKET_ERROR_CODE, SOCKET_EVENT, SOCKET_PATH } from './constants'
 export {
+  SOCKET_ERROR_CODE,
+  SOCKET_EVENT,
+  SOCKET_PATH,
+  TAB_ID_HEADER,
+} from './constants'
+export {
+  accessRevokedEventSchema,
   joinProjectRoomRequestSchema,
   joinWorkspaceRoomRequestSchema,
+  projectDeletedEventSchema,
+  projectEventSchema,
+  projectResyncEventSchema,
   roomJoinResponseSchema,
+  statusDeletedEventSchema,
+  statusEventSchema,
+  statusMovedEventSchema,
+  tabIdSchema,
+  taskDeletedEventSchema,
+  taskChangedEventSchema,
+  taskMovedEventSchema,
 } from './schemas'
 export type {
+  AccessRevokedEvent,
   JoinProjectRoomRequest,
   JoinWorkspaceRoomRequest,
+  ProjectDeletedEvent,
+  ProjectEvent,
+  ProjectResyncEvent,
   RoomJoinResponse,
+  StatusDeletedEvent,
+  StatusEvent,
+  StatusMovedEvent,
+  TaskDeletedEvent,
+  TaskChangedEvent,
+  TaskMovedEvent,
 } from './types'

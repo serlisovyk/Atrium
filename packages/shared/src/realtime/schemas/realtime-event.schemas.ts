@@ -1,0 +1,65 @@
+import { z } from 'zod'
+import { projectSchema } from '@/projects/schemas'
+import { statusSchema } from '@/statuses/schemas'
+import { taskSchema } from '@/tasks/schemas'
+
+const idSchema = z.uuid()
+
+export const tabIdSchema = z.uuid()
+
+const originSchema = { originId: tabIdSchema.nullable() }
+
+export const projectEventSchema = z.object({
+  ...originSchema,
+  project: projectSchema,
+})
+
+export const projectDeletedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+})
+
+export const projectResyncEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+})
+
+export const statusEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  status: statusSchema,
+})
+
+export const statusMovedEventSchema = statusEventSchema.extend({
+  afterId: idSchema.nullable(),
+})
+
+export const statusDeletedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  statusId: idSchema,
+  moveTo: idSchema.nullable(),
+})
+
+export const taskChangedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  task: taskSchema,
+})
+
+export const taskMovedEventSchema = taskChangedEventSchema.extend({
+  beforeId: idSchema.nullable(),
+  afterId: idSchema.nullable(),
+})
+
+export const taskDeletedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  taskId: idSchema,
+  subtaskIds: z.array(idSchema),
+})
+
+export const accessRevokedEventSchema = z.object({
+  workspaceId: idSchema,
+  projectId: idSchema.nullable(),
+})
