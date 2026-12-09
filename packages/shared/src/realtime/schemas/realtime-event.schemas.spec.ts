@@ -10,6 +10,8 @@ import {
   tabIdSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
+  taskCommentDeletedEventSchema,
+  taskCommentEventSchema,
   taskMovedEventSchema,
 } from './realtime-event.schemas'
 
@@ -172,5 +174,34 @@ describe('accessRevokedEventSchema', () => {
     expect(accessRevokedEventSchema.safeParse({ workspaceId: ID }).success).toBe(
       false,
     )
+  })
+})
+
+describe('the comment events', () => {
+  const comment = {
+    id: ID,
+    taskId: OTHER_ID,
+    authorId: ID,
+    body: 'Hi',
+    createdAt: DATE,
+    editedAt: null,
+  }
+
+  test('carry the comment with its project and task', () => {
+    const event = { originId: null, projectId: ID, taskId: OTHER_ID, comment }
+
+    expect(taskCommentEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      taskCommentEventSchema.safeParse({ ...event, comment: undefined }).success,
+    ).toBe(false)
+  })
+
+  test('a deleted comment carries the ids only', () => {
+    const event = { originId: ID, projectId: ID, taskId: OTHER_ID, commentId: ID }
+
+    expect(taskCommentDeletedEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      taskCommentDeletedEventSchema.safeParse({ ...event, commentId: 'x' }).success,
+    ).toBe(false)
   })
 })

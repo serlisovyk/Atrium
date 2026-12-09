@@ -18,6 +18,8 @@ export {
   tabIdSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
+  taskCommentDeletedEventSchema,
+  taskCommentEventSchema,
   taskMovedEventSchema,
 } from './schemas'
 export type {
@@ -33,5 +35,7 @@ export type {
   StatusMovedEvent,
   TaskDeletedEvent,
   TaskChangedEvent,
+  TaskCommentDeletedEvent,
+  TaskCommentEvent,
   TaskMovedEvent,
 } from './types'

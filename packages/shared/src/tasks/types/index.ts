@@ -1,4 +1,11 @@
 export type { TaskEvent, TaskEventChange, TaskEventType } from './task-event.types'
+export type {
+  TaskComment,
+  TaskCommentRequest,
+  TaskCommentResponse,
+  TaskCommentsQuery,
+  TaskCommentsResponse,
+} from './task-comment.types'
 export type { BoardResponse } from './board.types'
 export type {
   CreateTaskRequest,

@@ -1,0 +1,9 @@
+export const TASK_COMMENT_MIN_LENGTH = 1
+
+export const TASK_COMMENT_MAX_LENGTH = 10_000
+
+export const TASK_COMMENTS_PAGE_MAX = 10_000
+
+export const TASK_COMMENTS_PAGE_SIZE_DEFAULT = 50
+
+export const TASK_COMMENTS_PAGE_SIZE_MAX = 100

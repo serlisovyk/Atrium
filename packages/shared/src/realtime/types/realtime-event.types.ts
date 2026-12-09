@@ -9,6 +9,8 @@ import type {
   statusMovedEventSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
+  taskCommentDeletedEventSchema,
+  taskCommentEventSchema,
   taskMovedEventSchema,
 } from '@/realtime/schemas'
 
@@ -29,5 +31,9 @@ export type TaskChangedEvent = z.infer<typeof taskChangedEventSchema>
 export type TaskMovedEvent = z.infer<typeof taskMovedEventSchema>
 
 export type TaskDeletedEvent = z.infer<typeof taskDeletedEventSchema>
+
+export type TaskCommentEvent = z.infer<typeof taskCommentEventSchema>
+
+export type TaskCommentDeletedEvent = z.infer<typeof taskCommentDeletedEventSchema>
 
 export type AccessRevokedEvent = z.infer<typeof accessRevokedEventSchema>

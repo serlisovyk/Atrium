@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { projectSchema } from '@/projects/schemas'
 import { statusSchema } from '@/statuses/schemas'
-import { taskSchema } from '@/tasks/schemas'
+import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
 
 const idSchema = z.uuid()
 
@@ -57,6 +57,20 @@ export const taskDeletedEventSchema = z.object({
   projectId: idSchema,
   taskId: idSchema,
   subtaskIds: z.array(idSchema),
+})
+
+export const taskCommentEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  taskId: idSchema,
+  comment: taskCommentSchema,
+})
+
+export const taskCommentDeletedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  taskId: idSchema,
+  commentId: idSchema,
 })
 
 export const accessRevokedEventSchema = z.object({

@@ -19,6 +19,9 @@ export const SOCKET_EVENT = {
   TASK_UPDATED: 'task:updated',
   TASK_MOVED: 'task:moved',
   TASK_DELETED: 'task:deleted',
+  COMMENT_CREATED: 'comment:created',
+  COMMENT_UPDATED: 'comment:updated',
+  COMMENT_DELETED: 'comment:deleted',
   ACCESS_REVOKED: 'access:revoked',
 } as const
 

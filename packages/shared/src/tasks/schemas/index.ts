@@ -3,6 +3,14 @@ export {
   taskEventSchema,
   taskEventTypeSchema,
 } from './task-event.schemas'
+export {
+  taskCommentParamsSchema,
+  taskCommentRequestSchema,
+  taskCommentResponseSchema,
+  taskCommentSchema,
+  taskCommentsQuerySchema,
+  taskCommentsResponseSchema,
+} from './task-comment.schemas'
 export { boardResponseSchema } from './board.schemas'
 export {
   createTaskRequestSchema,

@@ -8,4 +8,11 @@ export {
   TASK_TITLE_MAX_LENGTH,
   TASK_TITLE_MIN_LENGTH,
 } from './task.constants'
+export {
+  TASK_COMMENT_MAX_LENGTH,
+  TASK_COMMENT_MIN_LENGTH,
+  TASK_COMMENTS_PAGE_MAX,
+  TASK_COMMENTS_PAGE_SIZE_DEFAULT,
+  TASK_COMMENTS_PAGE_SIZE_MAX,
+} from './task-comment.constants'
 export { TASK_EVENT_TYPE } from './task-event.constants'

@@ -9,6 +9,8 @@ export {
   tabIdSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
+  taskCommentDeletedEventSchema,
+  taskCommentEventSchema,
   taskMovedEventSchema,
 } from './realtime-event.schemas'
 export {

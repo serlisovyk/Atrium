@@ -8,6 +8,8 @@ export type {
   StatusMovedEvent,
   TaskDeletedEvent,
   TaskChangedEvent,
+  TaskCommentDeletedEvent,
+  TaskCommentEvent,
   TaskMovedEvent,
 } from './realtime-event.types'
 export type {
