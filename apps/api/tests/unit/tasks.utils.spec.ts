@@ -153,7 +153,13 @@ describe('toTaskChanges', () => {
 })
 
 describe('canMoveTask', () => {
-  const TASK = { id: 'a', creatorId: 'owner', assigneeId: USER_ID, closedAt: null }
+  const TASK = {
+    id: 'a',
+    creatorId: 'owner',
+    assigneeId: USER_ID,
+    parentId: null,
+    closedAt: null,
+  }
 
   test.each([
     [WORKSPACE_ROLE.OWNER, 'someone', true],

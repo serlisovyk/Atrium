@@ -8,6 +8,8 @@ import {
   AUDIT_EVENT_TYPE,
   ERROR_CODE,
   FIELD_ERROR_CODE,
+  SOCKET_EVENT,
+  WORKSPACE_ROLE,
   type CreateProjectRequest,
   type DeleteProjectRequest,
   type ProjectResponse,
@@ -16,9 +18,10 @@ import {
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { RealtimeService } from '@modules/realtime'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { STATUS_ORDER } from '@shared/constants'
-import { withInitialRanks } from '@shared/utils'
+import { toVisibleProjectsWhere, withInitialRanks } from '@shared/utils'
 import {
   DEFAULT_STATUSES,
   KEY_TAKEN_MESSAGE,
@@ -31,13 +34,14 @@ import {
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
 import type { ProjectRow, StatusSeed } from './projects.types'
-import { toProject, toVisibleProjectsWhere } from './projects.utils'
+import { toProject } from './projects.utils'
 
 @Injectable()
 export class ProjectsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
@@ -98,7 +102,15 @@ export class ProjectsService {
         return created
       })
 
-      return { project: toProject(row) }
+      const project = toProject(row)
+
+      this.realtimeService.publishToWorkspace(
+        workspace.id,
+        SOCKET_EVENT.PROJECT_CREATED,
+        { project },
+      )
+
+      return { project }
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -176,7 +188,15 @@ export class ProjectsService {
       return updatedProject
     })
 
-    return { project: toProject(row) }
+    const updated = toProject(row)
+
+    this.realtimeService.publishToWorkspace(
+      context.workspace.id,
+      SOCKET_EVENT.PROJECT_UPDATED,
+      { project: updated },
+    )
+
+    return { project: updated }
   }
 
   archive(
@@ -210,7 +230,18 @@ export class ProjectsService {
       })
     }
 
-    await this.prisma.$transaction(async (transaction) => {
+    const userIds = await this.prisma.$transaction(async (transaction) => {
+      const viewers = await transaction.membership.findMany({
+        where: {
+          workspaceId: context.workspace.id,
+          OR: [
+            { role: { not: WORKSPACE_ROLE.GUEST } },
+            { projects: { some: { projectId: project.id } } },
+          ],
+        },
+        select: { userId: true },
+      })
+
       await transaction.project.delete({ where: { id: project.id } })
 
       await this.auditService.record(
@@ -222,7 +253,21 @@ export class ProjectsService {
         },
         transaction,
       )
+
+      return viewers.map(({ userId }) => userId)
     })
+
+    this.realtimeService.publishToWorkspace(
+      context.workspace.id,
+      SOCKET_EVENT.PROJECT_DELETED,
+      { projectId: project.id },
+    )
+
+    this.realtimeService.revokeProjectAccess(
+      userIds,
+      context.workspace.id,
+      project.id,
+    )
   }
 
   private async setArchived(
@@ -259,8 +304,17 @@ export class ProjectsService {
       return updatedProject
     })
 
-    return { project: toProject(row) }
+    const updated = toProject(row)
+
+    this.realtimeService.publishToWorkspace(
+      context.workspace.id,
+      isArchived ? SOCKET_EVENT.PROJECT_ARCHIVED : SOCKET_EVENT.PROJECT_RESTORED,
+      { project: updated },
+    )
+
+    return { project: updated }
   }
+
   private async findStatusSeeds(
     transaction: Pick<Prisma.TransactionClient, 'project' | 'status'>,
     workspaceId: string,

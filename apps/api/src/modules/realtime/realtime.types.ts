@@ -1,5 +1,17 @@
 import type { DefaultEventsMap, Socket } from 'socket.io'
-import type { SOCKET_ERROR_CODE } from '@atrium/shared'
+import type {
+  ProjectDeletedEvent,
+  ProjectEvent,
+  ProjectResyncEvent,
+  SOCKET_ERROR_CODE,
+  SOCKET_EVENT,
+  StatusDeletedEvent,
+  StatusEvent,
+  StatusMovedEvent,
+  TaskChangedEvent,
+  TaskDeletedEvent,
+  TaskMovedEvent,
+} from '@atrium/shared'
 import type { AuthUser } from '@modules/auth'
 
 export type SocketErrorCode =
@@ -23,3 +35,25 @@ export type AuthSocket = Socket<
   DefaultEventsMap,
   SocketData
 >
+
+type EventData<Event> = Omit<Event, 'originId'>
+
+export interface WorkspaceEventData {
+  [SOCKET_EVENT.PROJECT_CREATED]: EventData<ProjectEvent>
+  [SOCKET_EVENT.PROJECT_UPDATED]: EventData<ProjectEvent>
+  [SOCKET_EVENT.PROJECT_ARCHIVED]: EventData<ProjectEvent>
+  [SOCKET_EVENT.PROJECT_RESTORED]: EventData<ProjectEvent>
+  [SOCKET_EVENT.PROJECT_DELETED]: EventData<ProjectDeletedEvent>
+}
+
+export interface ProjectEventData {
+  [SOCKET_EVENT.PROJECT_RESYNC]: EventData<ProjectResyncEvent>
+  [SOCKET_EVENT.STATUS_CREATED]: EventData<StatusEvent>
+  [SOCKET_EVENT.STATUS_UPDATED]: EventData<StatusEvent>
+  [SOCKET_EVENT.STATUS_MOVED]: EventData<StatusMovedEvent>
+  [SOCKET_EVENT.STATUS_DELETED]: EventData<StatusDeletedEvent>
+  [SOCKET_EVENT.TASK_CREATED]: EventData<TaskChangedEvent>
+  [SOCKET_EVENT.TASK_UPDATED]: EventData<TaskChangedEvent>
+  [SOCKET_EVENT.TASK_MOVED]: EventData<TaskMovedEvent>
+  [SOCKET_EVENT.TASK_DELETED]: EventData<TaskDeletedEvent>
+}

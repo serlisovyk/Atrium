@@ -11,6 +11,7 @@ import {
   FIELD_ERROR_CODE,
   OPEN_STATUS_CATEGORIES,
   rankBetween,
+  SOCKET_EVENT,
   STATUS_CATEGORY,
   TASK_EVENT_TYPE,
   WORKSPACE_ROLE,
@@ -25,6 +26,7 @@ import {
 } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
+import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { MS_PER_DAY, STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
@@ -69,6 +71,7 @@ export class TasksService {
     private readonly prisma: PrismaService,
     private readonly projectsService: ProjectsService,
     private readonly taskHistoryService: TaskHistoryService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async list(
@@ -223,7 +226,16 @@ export class TasksService {
       return created
     })
 
-    return { task: await this.presentTask(key, row) }
+    const task = await this.presentTask(key, row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_CREATED, {
+      projectId,
+      task,
+    })
+
+    if (row.parentId) await this.publishParent(key, projectId, row.parentId)
+
+    return { task }
   }
 
   async update(
@@ -249,7 +261,7 @@ export class TasksService {
 
     if (assigneeId) await this.assertAssignee(context, projectId, assigneeId)
 
-    const row = await this.prisma.$transaction(async (transaction) => {
+    const { row, prior } = await this.prisma.$transaction(async (transaction) => {
       if (parentId) {
         await this.assertParent(transaction, projectId, parentId, task.id)
       }
@@ -290,10 +302,25 @@ export class TasksService {
         transaction,
       )
 
-      return updated
+      return { row: updated, prior }
     })
 
-    return { task: await this.presentTask(key, row) }
+    const changedTask = await this.presentTask(key, row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
+      projectId,
+      task: changedTask,
+    })
+
+    if (parentId !== undefined || statusId !== undefined) {
+      const parentIds = new Set([prior.parentId, row.parentId])
+
+      for (const id of parentIds) {
+        if (id) await this.publishParent(key, projectId, id)
+      }
+    }
+
+    return { task: changedTask }
   }
 
   async move(
@@ -315,7 +342,7 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const row = await this.prisma.$transaction(async (transaction) => {
+    const { row, prior } = await this.prisma.$transaction(async (transaction) => {
       await transaction.$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
 
       const prior = await transaction.task.findFirst({
@@ -372,10 +399,23 @@ export class TasksService {
         transaction,
       )
 
-      return updated
+      return { row: updated, prior }
     })
 
-    return { task: await this.presentTask(key, row) }
+    const movedTask = await this.presentTask(key, row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_MOVED, {
+      projectId,
+      task: movedTask,
+      beforeId: beforeId ?? null,
+      afterId: afterId ?? null,
+    })
+
+    if (row.parentId && statusId !== prior.statusId) {
+      await this.publishParent(key, projectId, row.parentId)
+    }
+
+    return { task: movedTask }
   }
 
   async remove(
@@ -396,7 +436,42 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    await this.prisma.task.deleteMany({ where: { id: task.id, projectId } })
+    const subtasks = await this.prisma.task.findMany({
+      where: { parentId: task.id, projectId },
+      select: { id: true },
+    })
+
+    const { count } = await this.prisma.task.deleteMany({
+      where: { id: task.id, projectId },
+    })
+
+    if (count === 0) return
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_DELETED, {
+      projectId,
+      taskId: task.id,
+      subtaskIds: subtasks.map(({ id }) => id),
+    })
+
+    if (task.parentId) await this.publishParent(key, projectId, task.parentId)
+  }
+
+  private async publishParent(
+    key: string,
+    projectId: string,
+    parentId: string,
+  ): Promise<void> {
+    const row = await this.prisma.task.findFirst({
+      where: { id: parentId, projectId },
+      select: TASK_SELECT,
+    })
+
+    if (!row) return
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
+      projectId,
+      task: await this.presentTask(key, row),
+    })
   }
 
   private async findAccessRow(

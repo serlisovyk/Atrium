@@ -27,13 +27,13 @@ export class TaskHistoryService {
     scope: Prisma.TaskWhereInput,
     actorId: string,
     client: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'>,
-  ): Promise<void> {
+  ): Promise<string[]> {
     const tasks = await client.task.findMany({
       where: { ...scope, assigneeId: userId },
-      select: { id: true },
+      select: { id: true, projectId: true },
     })
 
-    if (tasks.length === 0) return
+    if (tasks.length === 0) return []
 
     await client.task.updateMany({
       where: { id: { in: tasks.map(({ id }) => id) } },
@@ -50,5 +50,7 @@ export class TaskHistoryService {
       })),
       client,
     )
+
+    return [...new Set(tasks.map(({ projectId }) => projectId))]
   }
 }

@@ -7,6 +7,7 @@ import {
 import {
   AUDIT_EVENT_TYPE,
   ERROR_CODE,
+  SOCKET_EVENT,
   WORKSPACE_ROLE,
   type AddProjectGuestRequest,
   type ProjectGuestResponse,
@@ -14,6 +15,7 @@ import {
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
 import { MEMBER_NOT_FOUND_MESSAGE, type WorkspaceContext } from '@modules/workspaces'
 import {
@@ -33,6 +35,7 @@ export class ProjectGuestsService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly taskHistoryService: TaskHistoryService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async list(
@@ -109,7 +112,7 @@ export class ProjectGuestsService {
   ): Promise<void> {
     const project = await this.findProject(workspace.id, key)
 
-    const isRemoved = await this.prisma.$transaction(async (transaction) => {
+    const resyncIds = await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.projectGuest.deleteMany({
         where: {
           projectId: project.id,
@@ -117,9 +120,9 @@ export class ProjectGuestsService {
         },
       })
 
-      if (count === 0) return false
+      if (count === 0) return null
 
-      await this.taskHistoryService.clearAssignee(
+      const projectIds = await this.taskHistoryService.clearAssignee(
         userId,
         { projectId: project.id },
         actorId,
@@ -137,10 +140,18 @@ export class ProjectGuestsService {
         transaction,
       )
 
-      return true
+      return projectIds
     })
 
-    if (!isRemoved) throw new NotFoundException(GUEST_NOT_IN_PROJECT_MESSAGE)
+    if (!resyncIds) throw new NotFoundException(GUEST_NOT_IN_PROJECT_MESSAGE)
+
+    for (const projectId of resyncIds) {
+      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.PROJECT_RESYNC, {
+        projectId,
+      })
+    }
+
+    this.realtimeService.revokeProjectAccess([userId], workspace.id, project.id)
   }
 
   private async findProject(workspaceId: string, key: string) {

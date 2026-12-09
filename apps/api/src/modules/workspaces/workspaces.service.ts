@@ -21,6 +21,7 @@ import {
 } from '@atrium/shared'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { RealtimeService } from '@modules/realtime'
 import { UsersService } from '@modules/users'
 import {
   FIRST_SLUG_ATTEMPT,
@@ -43,6 +44,7 @@ export class WorkspacesService {
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
     private readonly auditService: AuditService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async create(
@@ -141,7 +143,17 @@ export class WorkspacesService {
       })
     }
 
-    await this.prisma.$transaction(async (transaction) => {
+    const audience = await this.prisma.$transaction(async (transaction) => {
+      const members = await transaction.membership.findMany({
+        where: { workspaceId: workspace.id },
+        select: { userId: true },
+      })
+
+      const projects = await transaction.project.findMany({
+        where: { workspaceId: workspace.id },
+        select: { id: true },
+      })
+
       await transaction.workspace.delete({ where: { id: workspace.id } })
 
       await this.auditService.record(
@@ -153,7 +165,18 @@ export class WorkspacesService {
         },
         transaction,
       )
+
+      return {
+        userIds: members.map(({ userId: memberId }) => memberId),
+        projectIds: projects.map(({ id }) => id),
+      }
     })
+
+    this.realtimeService.revokeWorkspaceAccess(
+      audience.userIds,
+      workspace.id,
+      audience.projectIds,
+    )
   }
 
   async transfer(

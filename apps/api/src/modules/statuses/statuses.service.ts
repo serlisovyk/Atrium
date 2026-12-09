@@ -9,6 +9,7 @@ import {
   FIELD_ERROR_CODE,
   OPEN_STATUS_CATEGORIES,
   rankBetween,
+  SOCKET_EVENT,
   STATUS_CATEGORY,
   TASK_EVENT_TYPE,
   type CreateStatusRequest,
@@ -20,6 +21,7 @@ import {
 } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
+import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
@@ -42,6 +44,7 @@ export class StatusesService {
     private readonly prisma: PrismaService,
     private readonly projectsService: ProjectsService,
     private readonly taskHistoryService: TaskHistoryService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async list(
@@ -87,6 +90,11 @@ export class StatusesService {
       select: STATUS_SELECT,
     })
 
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_CREATED, {
+      projectId,
+      status,
+    })
+
     return { status }
   }
 
@@ -99,35 +107,44 @@ export class StatusesService {
   ): Promise<StatusResponse> {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
-    const status = await this.prisma.$transaction(async (transaction) => {
-      const currentStatus = await transaction.status.findFirst({
-        where: { id, projectId },
-        select: { category: true },
-      })
+    const { status, isCategoryChanged } = await this.prisma.$transaction(
+      async (transaction) => {
+        const currentStatus = await transaction.status.findFirst({
+          where: { id, projectId },
+          select: { category: true },
+        })
 
-      if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
+        if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
 
-      const { category } = body
+        const { category } = body
 
-      const isCategoryChanged =
-        category !== undefined && category !== currentStatus.category
+        const isCategoryChanged =
+          category !== undefined && category !== currentStatus.category
 
-      if (isCategoryChanged) {
-        await this.assertRequiredStatuses(transaction, projectId, id, category)
-      }
+        if (isCategoryChanged) {
+          await this.assertRequiredStatuses(transaction, projectId, id, category)
+        }
 
-      const updatedStatus = await transaction.status.update({
-        where: { id, projectId },
-        data: body,
-        select: STATUS_SELECT,
-      })
+        const updatedStatus = await transaction.status.update({
+          where: { id, projectId },
+          data: body,
+          select: STATUS_SELECT,
+        })
 
-      if (isCategoryChanged) {
-        await this.syncClosedAt(transaction, id, category)
-      }
+        if (isCategoryChanged) {
+          await this.syncClosedAt(transaction, id, category)
+        }
 
-      return updatedStatus
+        return { status: updatedStatus, isCategoryChanged }
+      },
+    )
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_UPDATED, {
+      projectId,
+      status,
     })
+
+    if (isCategoryChanged) this.publishResync(projectId)
 
     return { status }
   }
@@ -177,6 +194,12 @@ export class StatusesService {
       })
     })
 
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_MOVED, {
+      projectId,
+      status,
+      afterId,
+    })
+
     return { status }
   }
 
@@ -189,7 +212,7 @@ export class StatusesService {
   ): Promise<void> {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
-    await this.prisma.$transaction(async (transaction) => {
+    const movedCount = await this.prisma.$transaction(async (transaction) => {
       const currentStatus = await transaction.status.findFirst({
         where: { id, projectId },
         select: MOVE_TARGET_SELECT,
@@ -220,6 +243,22 @@ export class StatusesService {
       }
 
       await transaction.status.delete({ where: { id, projectId } })
+
+      return tasks.length
+    })
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_DELETED, {
+      projectId,
+      statusId: id,
+      moveTo: moveTo ?? null,
+    })
+
+    if (movedCount > 0) this.publishResync(projectId)
+  }
+
+  private publishResync(projectId: string): void {
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.PROJECT_RESYNC, {
+      projectId,
     })
   }
 

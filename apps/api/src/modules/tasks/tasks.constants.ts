@@ -28,6 +28,7 @@ export const TASK_ACCESS_SELECT = {
   id: true,
   creatorId: true,
   assigneeId: true,
+  parentId: true,
   closedAt: true,
 } as const
 

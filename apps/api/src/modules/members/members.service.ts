@@ -9,6 +9,7 @@ import {
   canChangeMemberRole,
   canRemoveMember,
   ERROR_CODE,
+  SOCKET_EVENT,
   WORKSPACE_ROLE,
   type Member,
   type MembersResponse,
@@ -16,6 +17,7 @@ import {
 } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
@@ -35,6 +37,7 @@ export class MembersService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly taskHistoryService: TaskHistoryService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
@@ -61,13 +64,13 @@ export class MembersService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const isChanged = await this.prisma.$transaction(async (transaction) => {
+    const resyncIds = await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.membership.updateMany({
         where: { userId, workspaceId: workspace.id, role: target.role },
         data: { role },
       })
 
-      if (count === 0) return false
+      if (count === 0) return null
 
       if (target.role === WORKSPACE_ROLE.GUEST && role !== WORKSPACE_ROLE.GUEST) {
         await transaction.projectGuest.deleteMany({
@@ -75,9 +78,10 @@ export class MembersService {
         })
       }
 
-      if (role === WORKSPACE_ROLE.GUEST) {
-        await this.clearAssignee(transaction, workspace.id, userId, actorId)
-      }
+      const projectIds =
+        role === WORKSPACE_ROLE.GUEST
+          ? await this.clearAssignee(transaction, workspace.id, userId, actorId)
+          : []
 
       await this.auditService.record(
         {
@@ -90,10 +94,16 @@ export class MembersService {
         transaction,
       )
 
-      return true
+      return projectIds
     })
 
-    if (!isChanged) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!resyncIds) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+
+    this.publishRemoval(resyncIds)
+
+    if (role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST) {
+      await this.revokeAccess(workspace.id, userId)
+    }
 
     return toMember({ ...target, role })
   }
@@ -121,24 +131,53 @@ export class MembersService {
         ? AUDIT_EVENT_TYPE.MEMBER_LEFT
         : AUDIT_EVENT_TYPE.MEMBER_REMOVED
 
-    const isRemoved = await this.prisma.$transaction(async (transaction) => {
+    const resyncIds = await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.membership.deleteMany({
         where: { userId, workspaceId: workspace.id, role: target.role },
       })
 
-      if (count === 0) return false
+      if (count === 0) return null
 
-      await this.clearAssignee(transaction, workspace.id, userId, actorId)
+      const projectIds = await this.clearAssignee(
+        transaction,
+        workspace.id,
+        userId,
+        actorId,
+      )
 
       await this.auditService.record(
         { type, actorId, targetId: userId, workspaceId: workspace.id },
         transaction,
       )
 
-      return true
+      return projectIds
     })
 
-    if (!isRemoved) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!resyncIds) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+
+    this.publishRemoval(resyncIds)
+    await this.revokeAccess(workspace.id, userId)
+  }
+
+  private publishRemoval(projectIds: readonly string[]): void {
+    for (const projectId of projectIds) {
+      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.PROJECT_RESYNC, {
+        projectId,
+      })
+    }
+  }
+
+  private async revokeAccess(workspaceId: string, userId: string): Promise<void> {
+    const projects = await this.prisma.project.findMany({
+      where: { workspaceId },
+      select: { id: true },
+    })
+
+    this.realtimeService.revokeWorkspaceAccess(
+      [userId],
+      workspaceId,
+      projects.map(({ id }) => id),
+    )
   }
 
   private clearAssignee(
@@ -146,7 +185,7 @@ export class MembersService {
     workspaceId: string,
     userId: string,
     actorId: string,
-  ): Promise<void> {
+  ): Promise<string[]> {
     return this.taskHistoryService.clearAssignee(
       userId,
       { project: { workspaceId } },

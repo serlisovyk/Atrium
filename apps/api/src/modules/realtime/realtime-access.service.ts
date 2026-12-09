@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
-import { toVisibleProjectsWhere } from '@modules/projects'
+import { toVisibleProjectsWhere } from '@shared/utils'
 
 @Injectable()
 export class RealtimeAccessService {

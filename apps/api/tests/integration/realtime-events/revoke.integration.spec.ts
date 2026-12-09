@@ -1,0 +1,296 @@
+import request from 'supertest'
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import {
+  accessRevokedEventSchema,
+  projectEventSchema,
+  projectResyncEventSchema,
+  SOCKET_EVENT,
+  taskChangedEventSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import {
+  ALL_EVENTS,
+  as,
+  basePath,
+  createRealtimeHarness,
+  next,
+  receivesNothing,
+  SILENCE_MS,
+  type Scene,
+} from '../../support/realtime-events'
+
+const h = createRealtimeHarness('@realtime-revoke-integration.test')
+
+const {
+  registerUser,
+  addMember,
+  connect,
+  joinWorkspace,
+  joinProject,
+  createProject,
+  createScene,
+  createTask,
+} = h
+
+beforeAll(h.start)
+
+afterEach(h.disconnectAll)
+
+afterAll(h.stop)
+
+describe('access revoked', () => {
+  async function addMemberWithSockets(
+    scene: Scene,
+    role: 'member' | 'guest',
+    target = h.app,
+  ) {
+    const member = await addMember(scene.team, role)
+    const personal = await connect(member, target)
+    const workspaceSocket = await connect(member, target)
+    const projectSocket = await connect(member, target)
+
+    if (role === 'member') {
+      await joinWorkspace(workspaceSocket, scene.team.id)
+      await joinProject(projectSocket, scene.projectId)
+    }
+
+    return { member, personal, workspaceSocket, projectSocket }
+  }
+
+  test('a removed member leaves the workspace and project rooms on every instance and is told', async () => {
+    const scene = await createScene()
+    const { member, personal, workspaceSocket, projectSocket } =
+      await addMemberWithSockets(scene, 'member', h.secondApp)
+    const revoked = next(
+      personal,
+      SOCKET_EVENT.ACCESS_REVOKED,
+      accessRevokedEventSchema,
+    )
+
+    const response = await as(
+      scene.team.owner,
+      request(h.server).delete(`${basePath(scene.team)}/members/${member.id}`),
+    )
+
+    expect(response.status).toBe(204)
+    expect(await revoked).toEqual({ workspaceId: scene.team.id, projectId: null })
+
+    await new Promise((resolve) => setTimeout(resolve, SILENCE_MS))
+
+    const quiet = Promise.all([
+      receivesNothing(workspaceSocket, ...ALL_EVENTS),
+      receivesNothing(projectSocket, ...ALL_EVENTS),
+    ])
+
+    await createProject(scene.team, 'AFT')
+    await createTask(scene)
+
+    expect(await quiet).toEqual([true, true])
+  })
+
+  test('a member who leaves is cut out too', async () => {
+    const scene = await createScene()
+    const { member, personal } = await addMemberWithSockets(scene, 'member')
+    const revoked = next(
+      personal,
+      SOCKET_EVENT.ACCESS_REVOKED,
+      accessRevokedEventSchema,
+    )
+
+    await as(member, request(h.server).delete(`${basePath(scene.team)}/members/me`))
+
+    expect((await revoked).projectId).toBeNull()
+  })
+
+  test('a member demoted to guest is cut out of the workspace and the project', async () => {
+    const scene = await createScene()
+    const { member, personal, projectSocket } = await addMemberWithSockets(
+      scene,
+      'member',
+    )
+    const revoked = next(
+      personal,
+      SOCKET_EVENT.ACCESS_REVOKED,
+      accessRevokedEventSchema,
+    )
+
+    const response = await as(
+      scene.team.owner,
+      request(h.server).patch(`${basePath(scene.team)}/members/${member.id}`),
+    ).send({ role: WORKSPACE_ROLE.GUEST })
+
+    expect(response.status).toBe(200)
+    expect((await revoked).projectId).toBeNull()
+
+    const quiet = receivesNothing(projectSocket, ...ALL_EVENTS)
+
+    await createTask(scene)
+
+    expect(await quiet).toBe(true)
+  })
+
+  test('a promotion revokes nothing', async () => {
+    const scene = await createScene()
+    const { member, personal, workspaceSocket } = await addMemberWithSockets(
+      scene,
+      'member',
+    )
+    const quiet = Promise.all([
+      receivesNothing(personal, SOCKET_EVENT.ACCESS_REVOKED),
+      receivesNothing(workspaceSocket, SOCKET_EVENT.ACCESS_REVOKED),
+    ])
+
+    await as(
+      scene.team.owner,
+      request(h.server).patch(`${basePath(scene.team)}/members/${member.id}`),
+    ).send({ role: WORKSPACE_ROLE.ADMIN })
+
+    expect(await quiet).toEqual([true, true])
+
+    const received = next(
+      workspaceSocket,
+      SOCKET_EVENT.PROJECT_CREATED,
+      projectEventSchema,
+    )
+
+    await createProject(scene.team, 'PRM')
+
+    expect((await received).project.key).toBe('PRM')
+  })
+
+  test('a guest removed from a project leaves that project room only', async () => {
+    const scene = await createScene()
+    const other = await createProject(scene.team, 'OTH')
+    const guest = await addMember(scene.team, WORKSPACE_ROLE.GUEST)
+
+    for (const key of [scene.key, 'OTH']) {
+      await as(
+        scene.team.owner,
+        request(h.server).post(`${basePath(scene.team)}/projects/${key}/guests`),
+      ).send({ userId: guest.id })
+    }
+
+    const personal = await connect(guest)
+    const ownSocket = await connect(guest)
+    const otherSocket = await connect(guest)
+
+    await joinProject(ownSocket, scene.projectId)
+    await joinProject(otherSocket, other.id)
+
+    const revoked = next(
+      personal,
+      SOCKET_EVENT.ACCESS_REVOKED,
+      accessRevokedEventSchema,
+    )
+
+    const response = await as(
+      scene.team.owner,
+      request(h.server).delete(
+        `${basePath(scene.team)}/projects/${scene.key}/guests/${guest.id}`,
+      ),
+    )
+
+    expect(response.status).toBe(204)
+    expect(await revoked).toEqual({
+      workspaceId: scene.team.id,
+      projectId: scene.projectId,
+    })
+
+    const quiet = receivesNothing(ownSocket, ...ALL_EVENTS)
+    const stillIn = next(
+      otherSocket,
+      SOCKET_EVENT.TASK_CREATED,
+      taskChangedEventSchema,
+    )
+
+    await createTask(scene)
+    await as(
+      scene.team.owner,
+      request(h.server).post(`${basePath(scene.team)}/projects/OTH/tasks`),
+    ).send({ title: 'Other' })
+
+    expect(await quiet).toBe(true)
+    expect((await stillIn).projectId).toBe(other.id)
+  })
+
+  test('removing an assignee from a project resyncs the room', async () => {
+    const scene = await createScene()
+    const member = await addMember(scene.team, WORKSPACE_ROLE.MEMBER)
+    await createTask(scene, { assigneeId: member.id })
+    const resync = next(
+      scene.projectSocket,
+      SOCKET_EVENT.PROJECT_RESYNC,
+      projectResyncEventSchema,
+    )
+
+    await as(
+      scene.team.owner,
+      request(h.server).delete(`${basePath(scene.team)}/members/${member.id}`),
+    )
+
+    expect((await resync).projectId).toBe(scene.projectId)
+  })
+
+  test('a deleted project takes everyone who saw it out of its room', async () => {
+    const scene = await createScene()
+    const { personal } = await addMemberWithSockets(scene, 'member')
+    const revoked = next(
+      personal,
+      SOCKET_EVENT.ACCESS_REVOKED,
+      accessRevokedEventSchema,
+    )
+
+    await as(
+      scene.team.owner,
+      request(h.server).delete(`${basePath(scene.team)}/projects/${scene.key}`),
+    ).send({ key: scene.key })
+
+    expect(await revoked).toEqual({
+      workspaceId: scene.team.id,
+      projectId: scene.projectId,
+    })
+  })
+
+  test('a deleted workspace takes every member out of it', async () => {
+    const scene = await createScene()
+    const { personal } = await addMemberWithSockets(scene, 'member')
+    const ownerPersonal = await connect(scene.team.owner)
+    const revoked = next(
+      personal,
+      SOCKET_EVENT.ACCESS_REVOKED,
+      accessRevokedEventSchema,
+    )
+    const ownerRevoked = next(
+      ownerPersonal,
+      SOCKET_EVENT.ACCESS_REVOKED,
+      accessRevokedEventSchema,
+    )
+
+    const response = await as(
+      scene.team.owner,
+      request(h.server).delete(basePath(scene.team)),
+    ).send({ name: 'Team' })
+
+    expect(response.status).toBe(204)
+    expect(await revoked).toEqual({ workspaceId: scene.team.id, projectId: null })
+    expect((await ownerRevoked).projectId).toBeNull()
+  })
+
+  test('a stranger gets no notice', async () => {
+    const scene = await createScene()
+    const { member } = await addMemberWithSockets(scene, 'member')
+    const stranger = await connect(await registerUser())
+    const quiet = receivesNothing(
+      stranger,
+      ...ALL_EVENTS,
+      SOCKET_EVENT.ACCESS_REVOKED,
+    )
+
+    await as(
+      scene.team.owner,
+      request(h.server).delete(`${basePath(scene.team)}/members/${member.id}`),
+    )
+
+    expect(await quiet).toBe(true)
+  })
+})

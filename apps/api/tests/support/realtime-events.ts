@@ -1,0 +1,219 @@
+import type { INestApplication } from '@nestjs/common'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { io, type Socket } from 'socket.io-client'
+import type { z } from 'zod'
+import {
+  projectResponseSchema,
+  roomJoinResponseSchema,
+  SOCKET_EVENT,
+  SOCKET_PATH,
+  statusesResponseSchema,
+  TAB_ID_HEADER,
+  taskResponseSchema,
+} from '@atrium/shared'
+import type { PrismaService } from '@common/prisma'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from './integration'
+import { WORKSPACES_PATH } from './requests'
+
+export const WAIT_MS = 2000
+
+export const SILENCE_MS = 300
+
+export const TAB_ID = crypto.randomUUID()
+
+export const ALL_EVENTS = Object.values(SOCKET_EVENT).filter(
+  (event) =>
+    event !== SOCKET_EVENT.JOIN_PROJECT &&
+    event !== SOCKET_EVENT.JOIN_WORKSPACE &&
+    event !== SOCKET_EVENT.ACCESS_REVOKED,
+)
+
+export interface Scene {
+  team: Team
+  key: string
+  projectId: string
+  workspaceSocket: Socket
+  projectSocket: Socket
+}
+
+export function basePath(team: Team) {
+  return `${WORKSPACES_PATH}/${team.slug}`
+}
+
+export function as(session: Session, call: request.Test) {
+  return call.set('Authorization', `Bearer ${session.token}`)
+}
+
+export function tasksUrl({ team, key }: Scene, suffix = '') {
+  return `${basePath(team)}/projects/${key}/tasks${suffix}`
+}
+
+export function statusesUrl({ team, key }: Scene, suffix = '') {
+  return `${basePath(team)}/projects/${key}/statuses${suffix}`
+}
+
+export function next<T extends z.ZodType>(
+  socket: Socket,
+  event: string,
+  schema: T,
+): Promise<z.infer<T>> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`no ${event}`)), WAIT_MS)
+
+    socket.once(event, (payload: unknown) => {
+      clearTimeout(timer)
+      resolve(schema.parse(payload))
+    })
+  })
+}
+
+export async function receivesNothing(socket: Socket, ...events: string[]) {
+  let isReceived = false
+
+  const listener = () => {
+    isReceived = true
+  }
+
+  for (const event of events) socket.on(event, listener)
+
+  await new Promise((resolve) => setTimeout(resolve, SILENCE_MS))
+
+  for (const event of events) socket.off(event, listener)
+
+  return !isReceived
+}
+
+export function createRealtimeHarness(emailDomain: string) {
+  let app: INestApplication
+  let secondApp: INestApplication
+  let prisma: PrismaService
+  let server: App
+
+  const sockets: Socket[] = []
+
+  const { registerUser, createTeam, addMember, deleteTestData } =
+    createIntegrationHelpers(
+      () => server,
+      () => prisma,
+      emailDomain,
+    )
+
+  async function connect(session: Session, target = app): Promise<Socket> {
+    const socket = io(await target.getUrl(), {
+      path: SOCKET_PATH,
+      auth: { token: session.token },
+      transports: ['websocket'],
+      reconnection: false,
+      forceNew: true,
+    })
+
+    sockets.push(socket)
+
+    return new Promise((resolve, reject) => {
+      socket.once('connect', () => resolve(socket))
+      socket.once('connect_error', reject)
+    })
+  }
+
+  async function join(socket: Socket, event: string, payload: object) {
+    const answer: unknown = await socket.timeout(WAIT_MS).emitWithAck(event, payload)
+
+    return roomJoinResponseSchema.parse(answer).ok
+  }
+
+  function joinWorkspace(socket: Socket, workspaceId: string) {
+    return join(socket, SOCKET_EVENT.JOIN_WORKSPACE, { workspaceId })
+  }
+
+  function joinProject(socket: Socket, projectId: string) {
+    return join(socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
+  }
+
+  async function createProject(team: Team, key: string) {
+    const response = await as(
+      team.owner,
+      request(server).post(`${basePath(team)}/projects`),
+    ).send({ name: `Project ${key}`, key })
+
+    return projectResponseSchema.parse(response.body).project
+  }
+
+  async function createScene(): Promise<Scene> {
+    const team = await createTeam('Team')
+    const key = `K${crypto.randomUUID().slice(0, 4).toUpperCase().replaceAll(/\d/g, 'Z')}`
+    const project = await createProject(team, key)
+    const workspaceSocket = await connect(team.owner)
+    const projectSocket = await connect(team.owner)
+
+    await joinWorkspace(workspaceSocket, team.id)
+    await joinProject(projectSocket, project.id)
+
+    return { team, key, projectId: project.id, workspaceSocket, projectSocket }
+  }
+
+  async function createTask(scene: Scene, body: object = {}) {
+    const response = await as(
+      scene.team.owner,
+      request(server).post(tasksUrl(scene)),
+    )
+      .set(TAB_ID_HEADER, TAB_ID)
+      .send({ title: 'Task', ...body })
+
+    return taskResponseSchema.parse(response.body).task
+  }
+
+  async function listStatuses(scene: Scene) {
+    const response = await as(
+      scene.team.owner,
+      request(server).get(statusesUrl(scene)),
+    )
+
+    return statusesResponseSchema.parse(response.body).statuses
+  }
+
+  async function start() {
+    ;({ app, prisma, server } = await createIntegrationApp())
+    ;({ app: secondApp } = await createIntegrationApp())
+  }
+
+  function disconnectAll() {
+    for (const socket of sockets.splice(0)) socket.disconnect()
+  }
+
+  async function stop() {
+    await deleteTestData()
+    await secondApp.close()
+    await app.close()
+  }
+
+  return {
+    get server() {
+      return server
+    },
+    get app() {
+      return app
+    },
+    get secondApp() {
+      return secondApp
+    },
+    registerUser,
+    createTeam,
+    addMember,
+    connect,
+    joinWorkspace,
+    joinProject,
+    createProject,
+    createScene,
+    createTask,
+    listStatuses,
+    start,
+    disconnectAll,
+    stop,
+  }
+}
