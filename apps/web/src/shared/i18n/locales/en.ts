@@ -357,6 +357,7 @@ export const en = {
   projects: {
     title: 'Projects',
     lost: 'You no longer have access to this project',
+    presence: 'Now in the project: {{names}}',
     archive: 'Archive',
     back: 'All projects',
     loading: 'Loading projects',

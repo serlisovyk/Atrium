@@ -353,6 +353,7 @@ export const uk = {
   projects: {
     title: 'Проєкти',
     lost: 'Ви більше не маєте доступу до цього проєкту',
+    presence: 'Зараз у проєкті: {{names}}',
     archive: 'Архів',
     back: 'Усі проєкти',
     loading: 'Завантаження проєктів',

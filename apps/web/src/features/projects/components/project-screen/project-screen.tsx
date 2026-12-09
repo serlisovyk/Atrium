@@ -7,6 +7,7 @@ import { CreateTaskButton } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
 import { ArchivedBanner } from '../archived-banner'
+import { ProjectPresence } from '../project-presence'
 import { ProjectSettingsLink } from '../project-settings-link'
 import styles from './project-screen.module.css'
 
@@ -29,6 +30,7 @@ export function ProjectScreen() {
         <Badge>{key}</Badge>
         {isArchived && <Badge>{t('projects.archive')}</Badge>}
         <div className={styles.actions}>
+          <ProjectPresence />
           <ProjectSettingsLink />
           {!isArchived && <CreateTaskButton projectKey={key} />}
         </div>

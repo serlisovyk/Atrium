@@ -21,4 +21,30 @@ describe('useProjectRoom', () => {
 
     expect(fakeSocket.emit).toHaveBeenCalledTimes(2)
   })
+
+  test('leaves the room when the page is left, so the others stop seeing the tab', () => {
+    fakeSocket.connected = true
+
+    const { unmount } = renderHook(() => useProjectRoom(ID))
+
+    fakeSocket.emit.mockClear()
+    unmount()
+
+    expect(fakeSocket.emit).toHaveBeenCalledWith(SOCKET_EVENT.LEAVE_PROJECT, {
+      projectId: ID,
+    })
+  })
+
+  test('does not join again on a reconnect once it has left', () => {
+    fakeSocket.connected = true
+
+    const { unmount } = renderHook(() => useProjectRoom(ID))
+
+    unmount()
+    fakeSocket.emit.mockClear()
+    fakeSocket.serverDisconnects()
+    fakeSocket.serverConnects()
+
+    expect(fakeSocket.emit).not.toHaveBeenCalled()
+  })
 })
