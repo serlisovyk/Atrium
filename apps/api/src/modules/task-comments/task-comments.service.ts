@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import {
+  SOCKET_EVENT,
   type TaskCommentRequest,
   type TaskCommentResponse,
   type TaskCommentsQuery,
@@ -7,6 +8,7 @@ import {
 } from '@atrium/shared'
 import { isNotFoundError, PrismaService } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
+import { RealtimeService } from '@modules/realtime'
 import type { WorkspaceContext } from '@modules/workspaces'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
@@ -23,6 +25,7 @@ export class TaskCommentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectsService: ProjectsService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async list(
@@ -76,6 +79,12 @@ export class TaskCommentsService {
 
     const comment = toTaskComment(row)
 
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_CREATED, {
+      projectId,
+      taskId,
+      comment,
+    })
+
     return { comment }
   }
 
@@ -107,6 +116,12 @@ export class TaskCommentsService {
 
     const comment = toTaskComment(row)
 
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_UPDATED, {
+      projectId,
+      taskId,
+      comment,
+    })
+
     return { comment }
   }
 
@@ -131,8 +146,16 @@ export class TaskCommentsService {
       throw new ForbiddenException(COMMENT_FORBIDDEN_MESSAGE)
     }
 
-    await this.prisma.taskComment.deleteMany({
+    const { count } = await this.prisma.taskComment.deleteMany({
       where: { id: commentId, taskId },
+    })
+
+    if (count === 0) return
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_DELETED, {
+      projectId,
+      taskId,
+      commentId,
     })
   }
 

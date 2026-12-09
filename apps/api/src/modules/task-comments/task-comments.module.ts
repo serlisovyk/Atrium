@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common'
 import { ProjectsModule } from '@modules/projects'
+import { RealtimeModule } from '@modules/realtime'
 import { TaskCommentsController } from './task-comments.controller'
 import { TaskCommentsService } from './task-comments.service'
 
 @Module({
-  imports: [ProjectsModule],
+  imports: [RealtimeModule, ProjectsModule],
   controllers: [TaskCommentsController],
   providers: [TaskCommentsService],
 })
