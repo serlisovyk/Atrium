@@ -3,11 +3,11 @@ import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskFeedResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
-import { resetFakePrisma } from '../../support/fake-prisma'
-import { sendAs } from '../../support/requests'
-import { addComment, addTaskEvent } from '../../support/seed'
-import { feedPath, seedCommentedTask } from '../../support/tasks'
-import { createTestApp } from '../../support/test-app'
+import { resetFakePrisma } from '../../../support/fake-prisma'
+import { sendAs } from '../../../support/requests'
+import { addComment, addTaskEvent } from '../../../support/seed'
+import { feedPath, seedCommentedTask } from '../../../support/tasks'
+import { createTestApp } from '../../../support/test-app'
 
 const { OWNER } = WORKSPACE_ROLE
 

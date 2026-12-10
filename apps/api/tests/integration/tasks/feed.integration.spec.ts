@@ -14,8 +14,8 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../support/integration'
-import { WORKSPACES_PATH } from '../support/requests'
+} from '../../support/integration'
+import { WORKSPACES_PATH } from '../../support/requests'
 
 const { MEMBER } = WORKSPACE_ROLE
 

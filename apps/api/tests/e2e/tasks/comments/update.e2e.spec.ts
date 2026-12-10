@@ -8,11 +8,11 @@ import {
   taskCommentResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { db, resetFakePrisma } from '../../support/fake-prisma'
-import { sendAs } from '../../support/requests'
-import { addComment, addProjectGuest, addTask, addUser } from '../../support/seed'
-import { commentsPath, seedCommentedTask, UNKNOWN_ID } from '../../support/tasks'
-import { createTestApp } from '../../support/test-app'
+import { db, resetFakePrisma } from '../../../support/fake-prisma'
+import { sendAs } from '../../../support/requests'
+import { addComment, addProjectGuest, addTask, addUser } from '../../../support/seed'
+import { commentsPath, seedCommentedTask, UNKNOWN_ID } from '../../../support/tasks'
+import { createTestApp } from '../../../support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
