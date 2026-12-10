@@ -10,12 +10,12 @@ import { ProjectsService } from '@modules/projects'
 import { RealtimeService } from '@modules/realtime'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { isNotFoundError, PrismaService } from '@common/prisma'
+import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,
   TASK_COMMENT_ORDER,
   TASK_COMMENT_SELECT,
-  TASK_NOT_FOUND_MESSAGE,
 } from './task-comments.constants'
 import type { TaskCommentRow } from './task-comments.types'
 import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'

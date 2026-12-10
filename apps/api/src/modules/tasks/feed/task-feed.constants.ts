@@ -23,5 +23,3 @@ export const FEED_STATUS_SELECT = {
 } as const
 
 export const FEED_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
-
-export const TASK_NOT_FOUND_MESSAGE = 'Task not found'

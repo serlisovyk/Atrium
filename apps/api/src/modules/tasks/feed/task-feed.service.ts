@@ -5,12 +5,12 @@ import { UsersService } from '@modules/users'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { PrismaService } from '@common/prisma'
 import { LABEL_SELECT } from '@shared/constants'
+import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
 import {
   FEED_ORDER,
   FEED_STATUS_SELECT,
   TASK_COMMENT_FEED_SELECT,
   TASK_EVENT_FEED_SELECT,
-  TASK_NOT_FOUND_MESSAGE,
 } from './task-feed.constants'
 import type { FeedCursor, FeedEntry } from './task-feed.types'
 import {

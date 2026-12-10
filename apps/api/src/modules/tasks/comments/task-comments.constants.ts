@@ -9,8 +9,6 @@ export const TASK_COMMENT_SELECT = {
 
 export const TASK_COMMENT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
 
-export const TASK_NOT_FOUND_MESSAGE = 'Task not found'
-
 export const COMMENT_NOT_FOUND_MESSAGE = 'Comment not found'
 
 export const COMMENT_FORBIDDEN_MESSAGE =
