@@ -1,0 +1,148 @@
+import { describe, expect, test } from 'vitest'
+import { tasksQuerySchema } from '@atrium/shared'
+import {
+  parseTaskNumber,
+  toTaskListOrder,
+  toTaskListWhere,
+  weekOf,
+} from '@modules/tracker/tasks/tasks-list.utils'
+
+const PROJECT_ID = '0195d6c0-0000-7000-8000-000000000001'
+
+const USER_ID = '0195d6c0-0000-7000-8000-000000000002'
+
+function whereOf(query: Record<string, string> = {}) {
+  return toTaskListWhere(
+    { projectId: PROJECT_ID, key: 'WEB', userId: USER_ID },
+    tasksQuerySchema.parse(query),
+  )
+}
+
+describe('weekOf', () => {
+  test.each([
+    ['2026-12-07', '2026-12-07', '2026-12-13'],
+    ['2026-12-09', '2026-12-07', '2026-12-13'],
+    ['2026-12-13', '2026-12-07', '2026-12-13'],
+    ['2026-12-14', '2026-12-14', '2026-12-20'],
+    ['2027-01-01', '2026-12-28', '2027-01-03'],
+    ['2028-03-01', '2028-02-28', '2028-03-05'],
+  ])('puts %s in the week from %s to %s', (today, monday, sunday) => {
+    const { start, end } = weekOf(today)
+
+    expect(start.toISOString().slice(0, 10)).toBe(monday)
+    expect(end.toISOString().slice(0, 10)).toBe(sunday)
+  })
+})
+
+describe('parseTaskNumber', () => {
+  test.each([
+    ['12', 12],
+    ['WEB-12', 12],
+    ['web-12', 12],
+    [' 7 ', 7],
+  ])('reads %s as the number %s', (search, number) => {
+    expect(parseTaskNumber(search, 'WEB')).toBe(number)
+  })
+
+  test.each(['WEB-', 'API-12', 'WEB-12-3', 'fix 12', '1.5', '-3', 'WEB 12', '0'])(
+    'reads %s as no number',
+    (search) => {
+      expect(parseTaskNumber(search, 'WEB')).toBeNull()
+    },
+  )
+
+  test('reads a number past the database integer as no number', () => {
+    expect(parseTaskNumber('2147483648', 'WEB')).toBeNull()
+    expect(parseTaskNumber('2147483647', 'WEB')).toBe(2_147_483_647)
+  })
+})
+
+describe('toTaskListOrder', () => {
+  test('keeps the order of the board without a sort', () => {
+    expect(toTaskListOrder()).toEqual([{ rank: 'asc' }, { id: 'asc' }])
+    expect(toTaskListOrder(undefined, 'desc')).toEqual([
+      { rank: 'asc' },
+      { id: 'asc' },
+    ])
+  })
+
+  test('breaks the ties by the task number, ascending in both directions', () => {
+    expect(toTaskListOrder('priority')).toEqual([
+      { priority: 'asc' },
+      { number: 'asc' },
+    ])
+    expect(toTaskListOrder('priority', 'desc')).toEqual([
+      { priority: 'desc' },
+      { number: 'asc' },
+    ])
+  })
+
+  test('puts an empty deadline and estimate last in either direction', () => {
+    expect(toTaskListOrder('dueDate', 'desc')[0]).toEqual({
+      dueDate: { sort: 'desc', nulls: 'last' },
+    })
+    expect(toTaskListOrder('estimate')[0]).toEqual({
+      estimateMinutes: { sort: 'asc', nulls: 'last' },
+    })
+  })
+
+  test('orders by status through its rank', () => {
+    expect(toTaskListOrder('status', 'desc')).toEqual([
+      { status: { rank: 'desc' } },
+      { number: 'asc' },
+    ])
+  })
+
+  test('sorts the number alone', () => {
+    expect(toTaskListOrder('number', 'desc')).toEqual([{ number: 'desc' }])
+  })
+
+  test.each([
+    ['title', 'title'],
+    ['createdAt', 'createdAt'],
+    ['updatedAt', 'updatedAt'],
+  ] as const)('sorts by %s', (sort, field) => {
+    expect(toTaskListOrder(sort)[0]).toEqual({ [field]: 'asc' })
+  })
+})
+
+describe('toTaskListWhere', () => {
+  test('scopes the list to the project and nothing else without a filter', () => {
+    expect(whereOf()).toEqual({ projectId: PROJECT_ID })
+  })
+
+  test('scopes the list to the project whatever the filters', () => {
+    expect(whereOf({ priority: 'high', search: 'x' })).toMatchObject({
+      projectId: PROJECT_ID,
+    })
+  })
+
+  test('ignores a filter with no values', () => {
+    expect(whereOf({ priority: '', assignee: ',' })).toEqual({
+      projectId: PROJECT_ID,
+    })
+  })
+
+  test('reads me as the caller', () => {
+    expect(whereOf({ assignee: 'me' })).toEqual({
+      projectId: PROJECT_ID,
+      AND: [{ OR: [{ assigneeId: { in: [USER_ID] } }] }],
+    })
+  })
+
+  test('escapes the wildcards of a search so they match themselves', () => {
+    expect(whereOf({ search: '50%_a\\b' })).toEqual({
+      projectId: PROJECT_ID,
+      AND: [
+        { OR: [{ title: { contains: '50\\%\\_a\\\\b', mode: 'insensitive' } }] },
+      ],
+    })
+  })
+
+  test('reads none as the unassigned tasks', () => {
+    expect(whereOf({ assignee: 'none' })).toEqual({
+      projectId: PROJECT_ID,
+      AND: [{ OR: [{ assigneeId: null }] }],
+    })
+  })
+})

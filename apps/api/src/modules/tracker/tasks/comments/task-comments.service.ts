@@ -1,0 +1,207 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  SOCKET_EVENT,
+  type TaskCommentRequest,
+  type TaskCommentResponse,
+  type TaskCommentsQuery,
+  type TaskCommentsResponse,
+} from '@atrium/shared'
+import { RealtimeService } from '@modules/realtime'
+import { ProjectsService } from '@modules/tracker/projects'
+import type { WorkspaceContext } from '@modules/workspaces/workspaces'
+import { isNotFoundError, PrismaService } from '@common/prisma'
+import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
+import {
+  COMMENT_FORBIDDEN_MESSAGE,
+  COMMENT_NOT_FOUND_MESSAGE,
+  TASK_COMMENT_ORDER,
+  TASK_COMMENT_SELECT,
+} from './task-comments.constants'
+import type { TaskCommentRow } from './task-comments.types'
+import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
+
+@Injectable()
+export class TaskCommentsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly projectsService: ProjectsService,
+    private readonly realtimeService: RealtimeService,
+  ) {}
+
+  async list(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+    { page, pageSize }: TaskCommentsQuery,
+  ): Promise<TaskCommentsResponse> {
+    const { id: projectId } = await this.projectsService.findVisible(
+      context,
+      userId,
+      key,
+    )
+
+    const taskId = await this.findTaskId(projectId, number)
+
+    const [rows, total] = await Promise.all([
+      this.prisma.taskComment.findMany({
+        where: { taskId },
+        select: TASK_COMMENT_SELECT,
+        orderBy: [...TASK_COMMENT_ORDER],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.taskComment.count({ where: { taskId } }),
+    ])
+
+    return { comments: rows.map(toTaskComment), total, page, pageSize }
+  }
+
+  async create(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+    { body }: TaskCommentRequest,
+  ): Promise<TaskCommentResponse> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const taskId = await this.findTaskId(projectId, number)
+
+    const row = await this.prisma.taskComment.create({
+      data: { taskId, authorId: userId, body },
+      select: TASK_COMMENT_SELECT,
+    })
+
+    const comment = toTaskComment(row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_CREATED, {
+      projectId,
+      taskId,
+      comment,
+    })
+
+    return { comment }
+  }
+
+  async update(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+    commentId: string,
+    { body }: TaskCommentRequest,
+  ): Promise<TaskCommentResponse> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const taskId = await this.findTaskId(projectId, number)
+
+    const prior = await this.findComment(taskId, commentId)
+
+    if (prior.authorId !== userId) {
+      throw new ForbiddenException(COMMENT_FORBIDDEN_MESSAGE)
+    }
+
+    if (prior.body === body) return { comment: toTaskComment(prior) }
+
+    const row = await this.saveBody(taskId, commentId, userId, body)
+
+    const comment = toTaskComment(row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_UPDATED, {
+      projectId,
+      taskId,
+      comment,
+    })
+
+    return { comment }
+  }
+
+  async remove(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+    commentId: string,
+  ): Promise<void> {
+    const { id: projectId } = await this.projectsService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const taskId = await this.findTaskId(projectId, number)
+
+    const comment = await this.findComment(taskId, commentId)
+
+    if (!canDeleteTaskComment(context.role, userId, comment)) {
+      throw new ForbiddenException(COMMENT_FORBIDDEN_MESSAGE)
+    }
+
+    const { count } = await this.prisma.taskComment.deleteMany({
+      where: { id: commentId, taskId },
+    })
+
+    if (count === 0) return
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_DELETED, {
+      projectId,
+      taskId,
+      commentId,
+    })
+  }
+
+  private async saveBody(
+    taskId: string,
+    commentId: string,
+    authorId: string,
+    body: string,
+  ): Promise<TaskCommentRow> {
+    try {
+      return await this.prisma.taskComment.update({
+        where: { id: commentId, taskId, authorId },
+        data: { body, editedAt: new Date() },
+        select: TASK_COMMENT_SELECT,
+      })
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        throw new NotFoundException(COMMENT_NOT_FOUND_MESSAGE)
+      }
+
+      throw error
+    }
+  }
+
+  private async findTaskId(projectId: string, number: number): Promise<string> {
+    const task = await this.prisma.task.findFirst({
+      where: { projectId, number },
+      select: { id: true },
+    })
+
+    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return task.id
+  }
+
+  private async findComment(
+    taskId: string,
+    commentId: string,
+  ): Promise<TaskCommentRow> {
+    const comment = await this.prisma.taskComment.findFirst({
+      where: { id: commentId, taskId },
+      select: TASK_COMMENT_SELECT,
+    })
+
+    if (!comment) throw new NotFoundException(COMMENT_NOT_FOUND_MESSAGE)
+
+    return comment
+  }
+}

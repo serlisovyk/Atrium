@@ -16,7 +16,7 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
-import { TaskHistoryService } from '@modules/tasks/history'
+import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
