@@ -169,7 +169,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   `@modules/*`, `@common/*`, `@shared/*`. The `./` siblings go by the role of the file: `module`,
   `controller`, `generated` (a path into a `generated/` folder), `gateway`, `service`, `dto`, `decorator`,
   `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `config`, `constants`, `types`,
-  `utils`; a sibling of another role or with none comes after them, alphabetically. An `import type` line is
+  `utils`; a sibling of another role or with none comes after them, alphabetically. The `../` imports
+  form levels by the number of `../`, the farthest first, and inside each level go by the same roles
+  (without `generated`), the others after them. An `import type` line is
   ordered by its path like a value import.
 - **Names inside an import:** the values first, then the `type` names together at the end:
   `import { Catch, HttpStatus, type ArgumentsHost, type HttpServer } from '@nestjs/common'`. A module

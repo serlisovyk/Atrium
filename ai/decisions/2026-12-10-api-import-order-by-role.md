@@ -11,8 +11,8 @@ the controller first, the constants and utilities last) and a linter that holds 
 ## Decision
 
 - `eslint-plugin-perfectionist` (`sort-imports`) is enabled for `apps/api/**/*.ts` only; the order itself is in
-  `ai/rules/style.md`. The roles are matched by the file suffix with `customGroups`, so a new role is one more
-  entry in `eslint.config.js`.
+  `ai/rules/style.md`. The roles are matched by the file suffix with `customGroups`, for `./` siblings and for
+  `../` imports at each level, so a new role is one more entry in `eslint.config.js`.
 - `apps/web`, `packages/shared` and `packages/ui` keep the order by review: this record changes nothing there
   and does not touch `relative-imports-inside-a-feature`.
 - The rule moves whole lines. It does not sort the names inside braces, split or merge an import, or change

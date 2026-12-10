@@ -11,27 +11,56 @@ const TEST_FILES = '**/*.spec.{ts,tsx}'
 const API_FILES = 'apps/api/**/*.ts'
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 
-const apiRoleGroup = (...roles) => ({
-  groupName: `api-${roles.join('-')}`,
-  elementNamePattern: `^\\./[^/]+\\.(${roles.join('|')})$`,
+const API_ROLES = [
+  ['module'],
+  ['controller'],
+  ['gateway'],
+  ['service'],
+  ['dto'],
+  ['decorator'],
+  ['guard'],
+  ['filter', 'middleware', 'exception'],
+  ['schema'],
+  ['swagger'],
+  ['config'],
+  ['constants'],
+  ['types'],
+  ['utils'],
+]
+const PARENT_LEVELS = [4, 3, 2, 1]
+
+const roleGroup = (groupName, path, roles) => ({
+  groupName: `${groupName}-${roles.join('-')}`,
+  elementNamePattern: String.raw`^${path}[^/]+\.(${roles.join('|')})$`,
 })
 
+const parentPath = (level) => String.raw`(\.\./){${level}}(?!\.)(?:[^/]+/)*`
+
+const parentGroups = PARENT_LEVELS.flatMap((level) => [
+  ...API_ROLES.map((roles) =>
+    roleGroup(`api-parent${level}`, parentPath(level), roles),
+  ),
+  {
+    groupName: `api-parent${level}-other`,
+    elementNamePattern: String.raw`^(\.\./){${level}}(?!\.)`,
+  },
+])
+
+const generatedGroup = {
+  groupName: 'api-generated',
+  elementNamePattern: String.raw`^\./generated(/|$)`,
+}
+
+const [moduleGroup, controllerGroup, ...otherSiblingGroups] = API_ROLES.map(
+  (roles) => roleGroup('api-sibling', String.raw`\./`, roles),
+)
+
 const apiImportGroups = [
-  apiRoleGroup('module'),
-  apiRoleGroup('controller'),
-  { groupName: 'api-generated', elementNamePattern: '^\\./generated(/|$)' },
-  apiRoleGroup('gateway'),
-  apiRoleGroup('service'),
-  apiRoleGroup('dto'),
-  apiRoleGroup('decorator'),
-  apiRoleGroup('guard'),
-  apiRoleGroup('filter', 'middleware', 'exception'),
-  apiRoleGroup('schema'),
-  apiRoleGroup('swagger'),
-  apiRoleGroup('config'),
-  apiRoleGroup('constants'),
-  apiRoleGroup('types'),
-  apiRoleGroup('utils'),
+  ...parentGroups,
+  moduleGroup,
+  controllerGroup,
+  generatedGroup,
+  ...otherSiblingGroups,
 ]
 
 export default defineConfig([
