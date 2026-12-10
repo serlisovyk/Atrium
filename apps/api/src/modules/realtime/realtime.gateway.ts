@@ -20,7 +20,8 @@ import {
   type RoomJoinResponse,
   type SessionEndedEvent,
 } from '@atrium/shared'
-import { RealtimeAccessService } from './realtime-access.service'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { RealtimeAuthService } from './realtime-auth.service'
 import { JOINED, PRESENCE_DISCONNECT_DELAY_MS, REFUSED } from './realtime.constants'
 import type { AuthServer, AuthSocket } from './realtime.types'
@@ -49,7 +50,8 @@ export class RealtimeGateway
 
   constructor(
     private readonly authService: RealtimeAuthService,
-    private readonly accessService: RealtimeAccessService,
+    private readonly workspaceAccessService: WorkspaceAccessService,
+    private readonly projectAccessService: ProjectAccessService,
   ) {}
 
   afterInit(server: Server): void {
@@ -123,7 +125,7 @@ export class RealtimeGateway
 
       const { workspaceId } = request.data
 
-      const isAllowed = await this.accessService.canJoinWorkspace(
+      const isAllowed = await this.workspaceAccessService.isFullMember(
         userId,
         workspaceId,
       )
@@ -147,10 +149,7 @@ export class RealtimeGateway
       this.join(
         socket,
         async (userId) => {
-          const isAllowed = await this.accessService.canJoinProject(
-            userId,
-            projectId,
-          )
+          const isAllowed = await this.projectAccessService.canSee(userId, projectId)
 
           return isAllowed ? toProjectRoom(projectId) : null
         },
