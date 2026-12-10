@@ -46,6 +46,14 @@ secrets. Why the repo has this shape: decisions `monorepo-with-backend-inside` a
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
   `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of the API are not in
   `src`: they live in `apps/api/tests/` (`ai/rules/testing.md`).
+- **A sub-feature** is a part of a feature with routes or providers of its own (`tasks/comments/`,
+  `projects/guests/`): a folder inside the feature, flat like any other, with its own `index.ts`
+  (decision `api-subfeatures-in-the-parent-folder`). It keeps its file names (`task-comments.service.ts`)
+  and, when it is a Nest module, its own module. The index of the feature does not re-export its
+  sub-features: another feature imports `@modules/tasks/history`, never `@modules/tasks`, so that
+  `projects` and `tasks` do not import each other's index. A sub-feature belongs to its feature, so it
+  imports the feature's files relatively (`../tasks.constants`), never the feature's index or alias,
+  and the feature imports the sub-feature by its index (`./history`), never a file inside.
 - **Indexes.** A topic, a feature, a role folder, a unit folder, and a folder of `apps/api` that
   other code imports each have an `index.ts` (`index.tsx` when it re-exports only components) with named
   re-exports of what the folder offers. Code

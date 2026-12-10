@@ -25,13 +25,15 @@ its routes and its guard.
 | `src/modules/workspaces/`       | CRUD, `transfer`, `audit`; `@WorkspaceMember`, `CurrentWorkspace`                |
 | `src/modules/members/`          | members of a workspace: list, change a role, remove, leave                       |
 | `src/modules/invites/`          | invite links: create, list, revoke, preview, join; hash only                     |
-| `src/modules/projects/`         | projects: CRUD, archive, guests, default or copied statuses                      |
+| `src/modules/projects/`         | projects: CRUD, archive, default or copied statuses                              |
+| `src/modules/projects/guests/`  | guests of a project: list, add, remove; part of `ProjectsModule`                 |
 | `src/modules/statuses/`         | statuses of a project: list, add, edit, move, delete                             |
 | `src/modules/labels/`           | labels of a project: list, add, edit, delete                                     |
-| `src/modules/tasks/`            | tasks: filtered list, create, open, change, move, delete, subtasks; board        |
-| `src/modules/task-comments/`    | comments of a task: list, add, change, delete                                    |
-| `src/modules/task-feed/`        | the feed of a task: events and comments merged by time, a cursor                 |
-| `src/modules/task-history/`     | `TaskHistoryService`: `record` events in the change's transaction                |
+| `src/modules/tasks/`            | tasks: filtered list, create, open, change, move, delete, subtasks               |
+| `src/modules/tasks/board/`      | the board of a project: `BoardController`, a controller of `TasksModule`         |
+| `src/modules/tasks/comments/`   | comments of a task: list, add, change, delete                                    |
+| `src/modules/tasks/feed/`       | the feed of a task: events and comments merged by time, a cursor                 |
+| `src/modules/tasks/history/`    | `TaskHistoryService`: `record` events in the change's transaction                |
 | `src/modules/realtime/`         | Socket.IO gateway, `RedisIoAdapter`, `RealtimeService`: events, revoke, presence |
 | `src/modules/password-reset/`   | reset links: public check and reset; the admin makes the link                    |
 | `src/modules/{users,sessions}/` | `UsersService`, `SessionsService` (refresh tokens); no routes                    |

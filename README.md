@@ -82,9 +82,7 @@ apps/
         sessions/       Refresh token sessions: open, rotate, close
         labels/         Labels of a project: list, add, edit, delete
         statuses/       Statuses of a project: list, add, edit, move, delete
-        task-comments/  Comments of a task: list, add, change, delete
-        task-feed/      The feed of a task: its history events and comments by time
-        tasks/          Tasks of a project: list, create, open, change, delete, subtasks
+        tasks/          Tasks of a project: list, create, open, change, delete, subtasks, board; comments, feed, history inside
         system/         Welcome and health endpoints
         users/          User queries: create, find, update
         workspaces/     Workspaces: create, rename, transfer, delete, the workspace audit log
@@ -546,7 +544,7 @@ client.
   app parses responses with the same ones. An app never imports from another app.
 - In the API, `common/` holds what NestJS instantiates (modules, providers, the filter) with what
   belongs to it; `shared/` holds code without DI. Features live in `modules/<name>/` as flat files
-  with role suffixes.
+  with role suffixes, a part of a feature in a sub-folder of its own.
 - Services throw NestJS's own HTTP exceptions; the global `AllExceptionsFilter` maps their status to
   a code of the envelope.
 - The web app keeps server state in TanStack Query and styles in CSS Modules with design tokens: no

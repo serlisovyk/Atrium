@@ -64,6 +64,7 @@ with the record that replaced it.
 - [Decorator metadata and CommonJS output in the API](2026-12-04-nest-decorator-metadata.md)
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
 - [The import order of the API is checked by ESLint, by the role of the file](2026-12-10-api-import-order-by-role.md)
+- [The parts of a feature of the API live in sub-folders of the feature](2026-12-10-api-subfeatures-in-the-parent-folder.md)
 - [The health check queries the database and Redis](2026-12-08-health-checks-database-and-redis.md)
 - [Socket.IO with a Redis adapter](2026-12-08-socket-io-with-redis-adapter.md)
 - [Real-time events after saving, with the tab id](2026-12-09-realtime-events-after-saving.md)
