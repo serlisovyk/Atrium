@@ -49,7 +49,6 @@ export function toSocketError(
   return Object.assign(new Error(code), { data: { code } })
 }
 
-// The token is already verified: a missing `exp` counts as expired, so the socket closes at once.
 export function readTokenExpiry(jwtService: JwtService, token: string): number {
   const payload = jwtService.decode<{ exp?: number } | null>(token)
 
@@ -57,7 +56,9 @@ export function readTokenExpiry(jwtService: JwtService, token: string): number {
 }
 
 export function readHandshakeToken(auth: unknown): unknown {
-  if (typeof auth !== 'object' || auth === null) return undefined
+  if (typeof auth !== 'object' || auth === null || !('token' in auth)) {
+    return undefined
+  }
 
-  return (auth as Record<string, unknown>).token
+  return auth.token
 }

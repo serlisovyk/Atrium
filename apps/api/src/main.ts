@@ -1,7 +1,6 @@
 import { NestFactory } from '@nestjs/core'
-import { RedisIoAdapter } from '@modules/realtime'
 import { getEnv } from '@common/config'
-import { setupApp } from '@shared/setup'
+import { setupApp, setupSocketAdapter } from '@shared/setup'
 import { AppModule } from './app.module'
 
 async function bootstrap(): Promise<void> {
@@ -9,7 +8,7 @@ async function bootstrap(): Promise<void> {
 
   const configService = setupApp(app)
 
-  app.useWebSocketAdapter(new RedisIoAdapter(app))
+  setupSocketAdapter(app)
 
   const port = getEnv(configService, 'app.port')
 

@@ -1,4 +1,4 @@
-import type { DefaultEventsMap, Socket } from 'socket.io'
+import type { DefaultEventsMap, Server, Socket } from 'socket.io'
 import type {
   ProjectDeletedEvent,
   ProjectEvent,
@@ -42,6 +42,13 @@ export interface AuthenticatedUser {
 }
 
 export type AuthSocket = Socket<
+  DefaultEventsMap,
+  DefaultEventsMap,
+  DefaultEventsMap,
+  SocketData
+>
+
+export type AuthServer = Server<
   DefaultEventsMap,
   DefaultEventsMap,
   DefaultEventsMap,

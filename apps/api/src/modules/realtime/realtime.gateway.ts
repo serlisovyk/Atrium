@@ -23,7 +23,7 @@ import {
 import { RealtimeAccessService } from './realtime-access.service'
 import { RealtimeAuthService } from './realtime-auth.service'
 import { JOINED, PRESENCE_DISCONNECT_DELAY_MS, REFUSED } from './realtime.constants'
-import type { AuthSocket, SocketData } from './realtime.types'
+import type { AuthServer, AuthSocket } from './realtime.types'
 import {
   readHandshakeToken,
   readProjectId,
@@ -45,7 +45,7 @@ export class RealtimeGateway
   private readonly announcements = new Map<string, NodeJS.Timeout>()
 
   @WebSocketServer()
-  server!: Server
+  server!: AuthServer
 
   constructor(
     private readonly authService: RealtimeAuthService,
@@ -92,7 +92,7 @@ export class RealtimeGateway
       const sockets = await this.server.in(room).fetchSockets()
 
       const people = sockets.map(({ data }) => {
-        const { user, name } = data as SocketData
+        const { user, name } = data
 
         return { id: user?.id, name }
       })

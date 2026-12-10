@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  readHandshakeToken,
   readProjectId,
   toPresenceUsers,
   toProjectRoom,
@@ -48,5 +49,18 @@ describe('readProjectId', () => {
     expect(readProjectId(toWorkspaceRoom(ID))).toBeNull()
     expect(readProjectId(toUserRoom(ID))).toBeNull()
     expect(readProjectId('socket-id')).toBeNull()
+  })
+})
+
+describe('readHandshakeToken', () => {
+  test('reads the token of the auth object', () => {
+    expect(readHandshakeToken({ token: 'abc' })).toBe('abc')
+  })
+
+  test('gives nothing for a missing token or a non-object auth', () => {
+    expect(readHandshakeToken({})).toBeUndefined()
+    expect(readHandshakeToken(null)).toBeUndefined()
+    expect(readHandshakeToken(undefined)).toBeUndefined()
+    expect(readHandshakeToken('token')).toBeUndefined()
   })
 })

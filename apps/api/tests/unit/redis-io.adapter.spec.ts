@@ -1,9 +1,8 @@
 import { ConfigService } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
 import { afterEach, describe, expect, test } from 'vitest'
-import { RedisIoAdapter } from '@modules/realtime'
 import { validateEnv, type AppEnv } from '@common/config'
-import { RedisService } from '@common/redis'
+import { RedisIoAdapter, RedisService } from '@common/redis'
 
 const UNREACHABLE_REDIS_URL = 'redis://localhost:1'
 

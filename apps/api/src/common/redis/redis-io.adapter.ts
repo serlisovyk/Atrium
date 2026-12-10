@@ -2,12 +2,10 @@ import { Logger, type INestApplicationContext } from '@nestjs/common'
 import { IoAdapter } from '@nestjs/platform-socket.io'
 import { createAdapter } from '@socket.io/redis-adapter'
 import type { Redis } from 'ioredis'
-import type { Server, ServerOptions } from 'socket.io'
-import { RedisService } from '@common/redis'
-import { ADAPTER_CLIENT_OPTIONS } from './realtime.constants'
+import { Server, type ServerOptions } from 'socket.io'
+import { RedisService } from './redis.service'
+import { ADAPTER_CLIENT_OPTIONS } from './redis.constants'
 
-// The adapter sends its (p)subscribe commands and drops the promises, so one that is rejected (the
-// client is closed while Redis is down) would be an unhandled rejection that ends the process.
 function ignoreDroppedRejections(client: Redis): void {
   const sendCommand = client.sendCommand.bind(client)
 
@@ -42,8 +40,12 @@ export class RedisIoAdapter extends IoAdapter {
     }
   }
 
-  override createIOServer(port: number, options?: ServerOptions): Server {
-    const server = super.createIOServer(port, options) as Server
+  override createIOServer(port: number, options?: ServerOptions) {
+    const server: unknown = super.createIOServer(port, options)
+
+    if (!(server instanceof Server)) {
+      throw new TypeError('The Socket.IO server was not created')
+    }
 
     server.adapter(createAdapter(this.publisher, this.subscriber))
 
