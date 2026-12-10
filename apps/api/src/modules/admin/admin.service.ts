@@ -16,13 +16,13 @@ import {
   type BanUserRequest,
   type PasswordResetLinkResponse,
 } from '@atrium/shared'
-import { getEnv, type AppEnv } from '@common/config'
-import { PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { PasswordResetService } from '@modules/password-reset'
 import { RealtimeService } from '@modules/realtime'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
+import { getEnv, type AppEnv } from '@common/config'
+import { PrismaService } from '@common/prisma'
 import { isServerAdminEmail } from '@shared/utils'
 import {
   ADMIN_ACCOUNT_MISSING_MESSAGE,

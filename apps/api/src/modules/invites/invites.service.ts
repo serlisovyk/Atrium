@@ -5,12 +5,12 @@ import {
   type CreateInviteResponse,
   type InvitesResponse,
 } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
 } from '@modules/workspaces'
+import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
 import {
   INVITE_NOT_FOUND_MESSAGE,

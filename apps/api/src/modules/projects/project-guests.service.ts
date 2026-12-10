@@ -12,11 +12,11 @@ import {
   type ProjectGuestResponse,
   type ProjectGuestsResponse,
 } from '@atrium/shared'
-import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
 import { MEMBER_NOT_FOUND_MESSAGE, type WorkspaceContext } from '@modules/workspaces'
+import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
   GUEST_NOT_IN_PROJECT_MESSAGE,
@@ -25,8 +25,8 @@ import {
   PROJECT_GUEST_ORDER,
   PROJECT_GUEST_SELECT,
 } from './project-guests.constants'
-import { toProjectGuest } from './project-guests.utils'
 import { PROJECT_NOT_FOUND_MESSAGE } from './projects.constants'
+import { toProjectGuest } from './project-guests.utils'
 
 @Injectable()
 export class ProjectGuestsService {

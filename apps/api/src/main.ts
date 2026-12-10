@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core'
-import { getEnv } from '@common/config'
 import { RedisIoAdapter } from '@modules/realtime'
+import { getEnv } from '@common/config'
 import { setupApp } from '@shared/setup'
 import { AppModule } from './app.module'
 

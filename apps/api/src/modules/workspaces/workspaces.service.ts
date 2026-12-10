@@ -19,10 +19,10 @@ import {
   type WorkspaceRole,
   type WorkspacesResponse,
 } from '@atrium/shared'
-import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { UsersService } from '@modules/users'
+import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import {
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,

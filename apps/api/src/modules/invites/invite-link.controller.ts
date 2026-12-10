@@ -1,5 +1,4 @@
 import { Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common'
-import { RateLimit } from '@common/throttler'
 import {
   CurrentUser,
   OptionalAuth,
@@ -7,17 +6,18 @@ import {
   Public,
   type AuthUser,
 } from '@modules/auth'
+import { RateLimit } from '@common/throttler'
 import { InviteLinkService } from './invite-link.service'
 import { InviteTokenParamsDto } from './invites.dto'
-import {
-  INVITE_ACCEPT_RATE_LIMIT,
-  INVITE_PREVIEW_RATE_LIMIT,
-} from './invites.constants'
 import {
   InviteLinkAcceptDocs,
   InviteLinkPreviewDocs,
   InvitesTagDocs,
 } from './invites.swagger'
+import {
+  INVITE_ACCEPT_RATE_LIMIT,
+  INVITE_PREVIEW_RATE_LIMIT,
+} from './invites.constants'
 
 @InvitesTagDocs()
 @Controller('invites/:token')

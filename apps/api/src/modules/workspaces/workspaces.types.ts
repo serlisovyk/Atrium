@@ -1,6 +1,6 @@
 import type { WorkspaceRole } from '@atrium/shared'
-import type { Prisma, SelectQuery } from '@common/prisma'
 import type { AuthRequest } from '@modules/auth'
+import type { Prisma, SelectQuery } from '@common/prisma'
 import type { WORKSPACE_SELECT } from './workspaces.constants'
 
 export type WorkspaceRow = Prisma.WorkspaceGetPayload<

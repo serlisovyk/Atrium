@@ -18,18 +18,10 @@ import {
   RateLimit,
   TooManyFailuresException,
 } from '@common/throttler'
-import {
-  LOGIN_RATE_LIMIT,
-  REFRESH_RATE_LIMIT,
-  REGISTER_RATE_LIMIT,
-} from './auth.constants'
-import {
-  clearRefreshCookie,
-  readRefreshToken,
-  setRefreshCookie,
-} from './auth.cookie'
-import { LoginRequestDto, RegisterRequestDto } from './auth.dto'
 import { AuthService } from './auth.service'
+import { LoginRequestDto, RegisterRequestDto } from './auth.dto'
+import { CurrentUser } from './current-user.decorator'
+import { Public } from './public.decorator'
 import {
   AuthLoginDocs,
   AuthLogoutDocs,
@@ -38,9 +30,17 @@ import {
   AuthRegisterDocs,
   AuthTagDocs,
 } from './auth.swagger'
+import {
+  LOGIN_RATE_LIMIT,
+  REFRESH_RATE_LIMIT,
+  REGISTER_RATE_LIMIT,
+} from './auth.constants'
 import type { AuthResult, AuthUser } from './auth.types'
-import { CurrentUser } from './current-user.decorator'
-import { Public } from './public.decorator'
+import {
+  clearRefreshCookie,
+  readRefreshToken,
+  setRefreshCookie,
+} from './auth.cookie'
 
 @AuthTagDocs()
 @Controller('auth')

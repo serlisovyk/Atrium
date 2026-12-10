@@ -10,12 +10,13 @@ import {
 } from '@nestjs/common'
 import { AuditEventsQueryDto } from '@modules/audit'
 import { CurrentUser, type AuthUser } from '@modules/auth'
+import { AdminService } from './admin.service'
 import {
   AdminUserParamsDto,
   AdminUsersQueryDto,
   BanUserRequestDto,
 } from './admin.dto'
-import { AdminService } from './admin.service'
+import { ServerAdmin } from './server-admin.decorator'
 import {
   AdminBanUserDocs,
   AdminListAuditDocs,
@@ -24,7 +25,6 @@ import {
   AdminTagDocs,
   AdminUnbanUserDocs,
 } from './admin.swagger'
-import { ServerAdmin } from './server-admin.decorator'
 
 @AdminTagDocs()
 @ServerAdmin()

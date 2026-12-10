@@ -1,7 +1,4 @@
 import { Module } from '@nestjs/common'
-import { ConfigModule } from '@common/config'
-import { PrismaModule } from '@common/prisma'
-import { RedisModule } from '@common/redis'
 import { AccountModule } from '@modules/account'
 import { AdminModule } from '@modules/admin'
 import { AuditModule } from '@modules/audit'
@@ -20,6 +17,9 @@ import { TaskFeedModule } from '@modules/task-feed'
 import { TasksModule } from '@modules/tasks'
 import { UsersModule } from '@modules/users'
 import { WorkspacesModule } from '@modules/workspaces'
+import { ConfigModule } from '@common/config'
+import { PrismaModule } from '@common/prisma'
+import { RedisModule } from '@common/redis'
 
 @Module({
   imports: [

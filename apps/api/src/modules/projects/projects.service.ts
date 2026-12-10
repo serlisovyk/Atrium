@@ -16,10 +16,10 @@ import {
   type ProjectsResponse,
   type UpdateProjectRequest,
 } from '@atrium/shared'
-import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import type { WorkspaceContext } from '@modules/workspaces'
+import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { LABEL_ORDER, STATUS_ORDER } from '@shared/constants'
 import { toVisibleProjectsWhere, withInitialRanks } from '@shared/utils'
 import {

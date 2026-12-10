@@ -3,8 +3,8 @@ import { JwtService } from '@nestjs/jwt'
 import { verifyAccessToken } from '@modules/auth'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
-import { readTokenExpiry } from './realtime.utils'
 import type { AuthenticatedUser } from './realtime.types'
+import { readTokenExpiry } from './realtime.utils'
 
 @Injectable()
 export class RealtimeAuthService {

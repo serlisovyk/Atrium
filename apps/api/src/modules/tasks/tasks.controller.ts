@@ -16,7 +16,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
-import { TASK_EDITOR_ROLES } from './tasks.constants'
+import { TasksService } from './tasks.service'
 import {
   CreateTaskRequestDto,
   MoveTaskRequestDto,
@@ -25,7 +25,6 @@ import {
   TasksQueryDto,
   UpdateTaskRequestDto,
 } from './tasks.dto'
-import { TasksService } from './tasks.service'
 import {
   TasksCreateDocs,
   TasksDeleteDocs,
@@ -35,6 +34,7 @@ import {
   TasksTagDocs,
   TasksUpdateDocs,
 } from './tasks.swagger'
+import { TASK_EDITOR_ROLES } from './tasks.constants'
 
 @TasksTagDocs()
 @Controller('workspaces/:slug/projects/:key/tasks')

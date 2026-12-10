@@ -3,8 +3,8 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
-import type { PrismaService } from '@common/prisma'
 import { TaskHistoryService } from '@modules/task-history'
+import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
   createIntegrationHelpers,

@@ -19,11 +19,11 @@ import {
   type StatusResponse,
   type UpdateStatusRequest,
 } from '@atrium/shared'
-import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
 import { isClosedCategory } from '@shared/utils'
 import {

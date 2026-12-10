@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common'
 import { AuditEventsQueryDto } from '@modules/audit'
+import { WorkspacesService } from './workspaces.service'
 import { CurrentWorkspace } from './current-workspace.decorator'
 import { WorkspaceMember } from './workspace-member.decorator'
 import { WorkspacesAuditDocs, WorkspacesTagDocs } from './workspaces.swagger'
-import { WorkspacesService } from './workspaces.service'
 import type { WorkspaceContext } from './workspaces.types'
 
 @WorkspacesTagDocs()

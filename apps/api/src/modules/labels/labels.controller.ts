@@ -15,14 +15,13 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
-import { LABEL_EDITOR_ROLES } from './labels.constants'
+import { LabelsService } from './labels.service'
 import {
   CreateLabelRequestDto,
   LabelParamsDto,
   LabelsParamsDto,
   UpdateLabelRequestDto,
 } from './labels.dto'
-import { LabelsService } from './labels.service'
 import {
   LabelsCreateDocs,
   LabelsDeleteDocs,
@@ -30,6 +29,7 @@ import {
   LabelsTagDocs,
   LabelsUpdateDocs,
 } from './labels.swagger'
+import { LABEL_EDITOR_ROLES } from './labels.constants'
 
 @LabelsTagDocs()
 @Controller('workspaces/:slug/projects/:key/labels')

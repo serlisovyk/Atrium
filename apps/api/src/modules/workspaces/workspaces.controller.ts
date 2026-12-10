@@ -10,16 +10,15 @@ import {
 } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { CurrentUser, type AuthUser } from '@modules/auth'
-import { CurrentWorkspace } from './current-workspace.decorator'
-import { WorkspaceMember } from './workspace-member.decorator'
+import { WorkspacesService } from './workspaces.service'
 import {
   CreateWorkspaceRequestDto,
   DeleteWorkspaceRequestDto,
   TransferWorkspaceRequestDto,
   UpdateWorkspaceRequestDto,
 } from './workspaces.dto'
-import { WORKSPACE_EDITOR_ROLES } from './workspaces.constants'
-import { WorkspacesService } from './workspaces.service'
+import { CurrentWorkspace } from './current-workspace.decorator'
+import { WorkspaceMember } from './workspace-member.decorator'
 import {
   WorkspacesCreateDocs,
   WorkspacesDeleteDocs,
@@ -29,6 +28,7 @@ import {
   WorkspacesTransferDocs,
   WorkspacesUpdateDocs,
 } from './workspaces.swagger'
+import { WORKSPACE_EDITOR_ROLES } from './workspaces.constants'
 import type { WorkspaceContext } from './workspaces.types'
 
 @WorkspacesTagDocs()

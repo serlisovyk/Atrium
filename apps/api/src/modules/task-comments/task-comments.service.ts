@@ -6,10 +6,10 @@ import {
   type TaskCommentsQuery,
   type TaskCommentsResponse,
 } from '@atrium/shared'
-import { isNotFoundError, PrismaService } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import { RealtimeService } from '@modules/realtime'
 import type { WorkspaceContext } from '@modules/workspaces'
+import { isNotFoundError, PrismaService } from '@common/prisma'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,

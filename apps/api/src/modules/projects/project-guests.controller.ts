@@ -15,18 +15,18 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
+import { ProjectGuestsService } from './project-guests.service'
 import {
   AddProjectGuestRequestDto,
   ProjectGuestParamsDto,
 } from './project-guests.dto'
-import { ProjectGuestsService } from './project-guests.service'
+import { ProjectParamsDto } from './projects.dto'
 import {
   ProjectGuestsAddDocs,
   ProjectGuestsListDocs,
   ProjectGuestsRemoveDocs,
   ProjectGuestsTagDocs,
 } from './project-guests.swagger'
-import { ProjectParamsDto } from './projects.dto'
 
 @ProjectGuestsTagDocs()
 @Controller('workspaces/:slug/projects/:key/guests')

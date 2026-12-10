@@ -1,5 +1,5 @@
-import request from 'supertest'
 import type { Socket } from 'socket.io-client'
+import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   projectPresenceEventSchema,

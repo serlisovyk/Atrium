@@ -9,10 +9,10 @@ import {
   type RegisterRequest,
   type User,
 } from '@atrium/shared'
-import { getEnv, type AppEnv } from '@common/config'
-import { FailureLimiter } from '@common/throttler'
 import { SessionsService, type SessionToken } from '@modules/sessions'
 import { UsersService } from '@modules/users'
+import { getEnv, type AppEnv } from '@common/config'
+import { FailureLimiter } from '@common/throttler'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { isServerAdminEmail } from '@shared/utils'
 import {

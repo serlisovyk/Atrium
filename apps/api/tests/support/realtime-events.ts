@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
+import { io, type Socket } from 'socket.io-client'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { io, type Socket } from 'socket.io-client'
 import type { z } from 'zod'
 import {
   projectResponseSchema,

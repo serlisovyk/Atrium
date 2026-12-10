@@ -5,9 +5,9 @@ import {
   type ExecutionContext,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { getEnv, type AppEnv } from '@common/config'
 import { getCurrentUser, type AuthRequest } from '@modules/auth'
 import { UsersService } from '@modules/users'
+import { getEnv, type AppEnv } from '@common/config'
 import { isServerAdminEmail } from '@shared/utils'
 import { ADMIN_NOT_FOUND_MESSAGE } from './admin.constants'
 

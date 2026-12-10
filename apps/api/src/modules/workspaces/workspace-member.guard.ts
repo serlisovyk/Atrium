@@ -7,8 +7,8 @@ import {
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { workspaceParamsSchema, type WorkspaceRole } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
 import { getCurrentUser } from '@modules/auth'
+import { PrismaService } from '@common/prisma'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,

@@ -10,12 +10,11 @@ import {
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import type { Response } from 'express'
+import { clearRefreshCookie, CurrentUser, type AuthUser } from '@modules/auth'
 import { getEnv, type AppEnv } from '@common/config'
 import { RateLimit } from '@common/throttler'
-import { clearRefreshCookie, CurrentUser, type AuthUser } from '@modules/auth'
-import { PASSWORD_CHANGE_RATE_LIMIT } from './account.constants'
-import { ChangePasswordRequestDto, UpdateAccountRequestDto } from './account.dto'
 import { AccountService } from './account.service'
+import { ChangePasswordRequestDto, UpdateAccountRequestDto } from './account.dto'
 import {
   AccountChangePasswordDocs,
   AccountGetDocs,
@@ -23,6 +22,7 @@ import {
   AccountTagDocs,
   AccountUpdateDocs,
 } from './account.swagger'
+import { PASSWORD_CHANGE_RATE_LIMIT } from './account.constants'
 
 @AccountTagDocs()
 @Controller('account')

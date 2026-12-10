@@ -11,11 +11,11 @@ import {
   type ChangePasswordRequest,
   type UpdateAccountRequest,
 } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { SessionsService } from '@modules/sessions'
 import { UsersService } from '@modules/users'
+import { PrismaService } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { WRONG_PASSWORD_MESSAGE } from './account.constants'
 

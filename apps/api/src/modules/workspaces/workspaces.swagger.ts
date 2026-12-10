@@ -12,8 +12,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
-import { ErrorResponseDto } from '@common/errors'
 import { AuditEventsResponseDto } from '@modules/audit'
+import { ErrorResponseDto } from '@common/errors'
 import { WorkspaceResponseDto, WorkspacesResponseDto } from './workspaces.dto'
 
 export function WorkspacesTagDocs() {

@@ -10,9 +10,9 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
-import { ErrorResponseDto } from '@common/errors'
 import { AuditEventsResponseDto } from '@modules/audit'
 import { PasswordResetLinkResponseDto } from '@modules/password-reset'
+import { ErrorResponseDto } from '@common/errors'
 import { AdminUserResponseDto, AdminUsersResponseDto } from './admin.dto'
 
 const NOT_ADMIN_DESCRIPTION =

@@ -17,6 +17,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
+import { StatusesService } from './statuses.service'
 import {
   CreateStatusRequestDto,
   DeleteStatusQueryDto,
@@ -25,7 +26,6 @@ import {
   StatusPositionRequestDto,
   UpdateStatusRequestDto,
 } from './statuses.dto'
-import { StatusesService } from './statuses.service'
 import {
   StatusesCreateDocs,
   StatusesDeleteDocs,

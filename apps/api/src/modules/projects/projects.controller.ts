@@ -17,13 +17,13 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
+import { ProjectsService } from './projects.service'
 import {
   CreateProjectRequestDto,
   DeleteProjectRequestDto,
   ProjectParamsDto,
   UpdateProjectRequestDto,
 } from './projects.dto'
-import { ProjectsService } from './projects.service'
 import {
   ProjectsArchiveDocs,
   ProjectsCreateDocs,

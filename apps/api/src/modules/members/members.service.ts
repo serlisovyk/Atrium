@@ -14,7 +14,6 @@ import {
   type MembersResponse,
   type UpdateMemberRequest,
 } from '@atrium/shared'
-import { PrismaService, type Prisma } from '@common/prisma'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
@@ -23,6 +22,7 @@ import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
 } from '@modules/workspaces'
+import { PrismaService, type Prisma } from '@common/prisma'
 import {
   MEMBER_ORDER,
   MEMBER_SELECT,

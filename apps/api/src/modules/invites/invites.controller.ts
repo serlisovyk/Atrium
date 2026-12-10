@@ -15,8 +15,8 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
-import { CreateInviteRequestDto, InviteParamsDto } from './invites.dto'
 import { InvitesService } from './invites.service'
+import { CreateInviteRequestDto, InviteParamsDto } from './invites.dto'
 import {
   InvitesCreateDocs,
   InvitesListDocs,

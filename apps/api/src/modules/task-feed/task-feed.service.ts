@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import type { TaskFeedQuery, TaskFeedResponse } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
-import type { WorkspaceContext } from '@modules/workspaces'
 import { UsersService } from '@modules/users'
+import type { WorkspaceContext } from '@modules/workspaces'
+import { PrismaService } from '@common/prisma'
 import { LABEL_SELECT } from '@shared/constants'
 import {
   FEED_ORDER,

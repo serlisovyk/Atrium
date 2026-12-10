@@ -25,11 +25,11 @@ import {
   type TasksResponse,
   type UpdateTaskRequest,
 } from '@atrium/shared'
-import { PrismaService, type Prisma } from '@common/prisma'
 import { ProjectsService } from '@modules/projects'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { MS_PER_DAY, STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
 import { toClosedAt } from '@shared/utils'
 import {
@@ -56,6 +56,7 @@ import type {
   TaskAccessRow,
   TaskRow,
 } from './tasks.types'
+import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
 import {
   canDeleteTask,
   canMoveTask,
@@ -66,7 +67,6 @@ import {
   toTaskChanges,
   toTaskSnapshot,
 } from './tasks.utils'
-import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
 
 @Injectable()
 export class TasksService {

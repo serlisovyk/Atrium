@@ -4,8 +4,8 @@ import {
   type AcceptInviteResponse,
   type InvitePreviewResponse,
 } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
 import { AuditService } from '@modules/audit'
+import { PrismaService } from '@common/prisma'
 import { hashToken } from '@shared/utils'
 import {
   INVITE_LINK_INVALID_MESSAGE,

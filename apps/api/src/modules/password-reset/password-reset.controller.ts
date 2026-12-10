@@ -7,19 +7,19 @@ import {
   Param,
   Post,
 } from '@nestjs/common'
-import { RateLimit } from '@common/throttler'
 import { Public } from '@modules/auth'
-import { PASSWORD_RESET_RATE_LIMIT } from './password-reset.constants'
+import { RateLimit } from '@common/throttler'
+import { PasswordResetService } from './password-reset.service'
 import {
   PasswordResetTokenParamsDto,
   ResetPasswordRequestDto,
 } from './password-reset.dto'
-import { PasswordResetService } from './password-reset.service'
 import {
   PasswordResetResetDocs,
   PasswordResetStatusDocs,
   PasswordResetTagDocs,
 } from './password-reset.swagger'
+import { PASSWORD_RESET_RATE_LIMIT } from './password-reset.constants'
 
 @PasswordResetTagDocs()
 @Controller('password-reset/:token')

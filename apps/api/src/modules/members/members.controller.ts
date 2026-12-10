@@ -14,8 +14,8 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
-import { MemberParamsDto, UpdateMemberRequestDto } from './members.dto'
 import { MembersService } from './members.service'
+import { MemberParamsDto, UpdateMemberRequestDto } from './members.dto'
 import {
   MembersLeaveDocs,
   MembersListDocs,
