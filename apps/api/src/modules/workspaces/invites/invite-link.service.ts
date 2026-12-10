@@ -5,6 +5,7 @@ import {
   type InvitePreviewResponse,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { hashToken } from '@shared/utils'
 import {
@@ -24,6 +25,7 @@ export class InviteLinkService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly workspaceAccessService: WorkspaceAccessService,
   ) {}
 
   async preview(token: string, userId?: string): Promise<InvitePreviewResponse> {
@@ -99,10 +101,10 @@ export class InviteLinkService {
 
     if (!invite) return
 
-    const membership = await this.prisma.membership.findUnique({
-      where: { userId_workspaceId: { userId, workspaceId: invite.workspaceId } },
-      select: { userId: true },
-    })
+    const membership = await this.workspaceAccessService.findMember(
+      userId,
+      invite.workspaceId,
+    )
 
     if (!membership) return
 

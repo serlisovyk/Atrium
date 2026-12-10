@@ -9,11 +9,8 @@ import {
   WORKSPACE_ROLE,
   workspaceResponseSchema,
 } from '@atrium/shared'
-import {
-  CurrentWorkspace,
-  WorkspaceMember,
-  type WorkspaceContext,
-} from '@modules/workspaces/workspaces'
+import type { WorkspaceContext } from '@modules/workspaces/access'
+import { CurrentWorkspace, WorkspaceMember } from '@modules/workspaces/workspaces'
 import { db, fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
 import { bearerOf, WORKSPACES_PATH } from '../../../../support/requests'
 import { addUser, addWorkspace, join } from '../../../../support/seed'

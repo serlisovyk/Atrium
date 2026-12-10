@@ -16,9 +16,10 @@ import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import {
-  MEMBER_NOT_FOUND_MESSAGE,
+  WorkspaceAccessService,
   type WorkspaceContext,
-} from '@modules/workspaces/workspaces'
+} from '@modules/workspaces/access'
+import { MEMBER_NOT_FOUND_MESSAGE } from '@modules/workspaces/workspaces'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import {
@@ -38,6 +39,7 @@ export class ProjectGuestsService {
     private readonly auditService: AuditService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly realtimeService: RealtimeService,
+    private readonly workspaceAccessService: WorkspaceAccessService,
   ) {}
 
   async list(
@@ -63,10 +65,10 @@ export class ProjectGuestsService {
   ): Promise<ProjectGuestResponse> {
     const project = await this.findProject(workspace.id, key)
 
-    const membership = await this.prisma.membership.findUnique({
-      where: { userId_workspaceId: { userId, workspaceId: workspace.id } },
-      select: { id: true, role: true },
-    })
+    const membership = await this.workspaceAccessService.findMember(
+      userId,
+      workspace.id,
+    )
 
     if (!membership) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 

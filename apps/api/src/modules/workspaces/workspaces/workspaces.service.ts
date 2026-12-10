@@ -22,6 +22,11 @@ import {
 import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/identity/users'
 import { RealtimeService } from '@modules/realtime'
+import {
+  WORKSPACE_SELECT,
+  type WorkspaceContext,
+  type WorkspaceRow,
+} from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import {
   FIRST_SLUG_ATTEMPT,
@@ -33,9 +38,7 @@ import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,
-  WORKSPACE_SELECT,
 } from './workspaces.constants'
-import type { WorkspaceContext, WorkspaceRow } from './workspaces.types'
 import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 
 @Injectable()

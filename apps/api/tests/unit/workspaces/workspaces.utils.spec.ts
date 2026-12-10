@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common'
 import { describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import type { WorkspaceContext } from '@modules/workspaces/workspaces'
+import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
   getCurrentWorkspace,
   toSlugBase,

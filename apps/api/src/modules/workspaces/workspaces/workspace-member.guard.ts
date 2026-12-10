@@ -8,12 +8,11 @@ import {
 import { Reflector } from '@nestjs/core'
 import { workspaceParamsSchema, type WorkspaceRole } from '@atrium/shared'
 import { getCurrentUser } from '@modules/identity/auth'
-import { PrismaService } from '@common/prisma'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,
   WORKSPACE_ROLES_KEY,
-  WORKSPACE_SELECT,
 } from './workspaces.constants'
 import type { WorkspaceRequest } from './workspaces.types'
 
@@ -21,7 +20,7 @@ import type { WorkspaceRequest } from './workspaces.types'
 export class WorkspaceMemberGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly prisma: PrismaService,
+    private readonly workspaceAccessService: WorkspaceAccessService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -33,10 +32,10 @@ export class WorkspaceMemberGuard implements CanActivate {
 
     if (!params.success) throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE)
 
-    const membership = await this.prisma.membership.findFirst({
-      where: { userId, workspace: { slug: params.data.slug } },
-      select: { role: true, workspace: { select: WORKSPACE_SELECT } },
-    })
+    const membership = await this.workspaceAccessService.findContext(
+      userId,
+      params.data.slug,
+    )
 
     if (!membership) throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE)
 

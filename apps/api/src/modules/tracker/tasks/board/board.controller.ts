@@ -1,10 +1,7 @@
 import { Controller, Get, Param } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
-import {
-  CurrentWorkspace,
-  WorkspaceMember,
-  type WorkspaceContext,
-} from '@modules/workspaces/workspaces'
+import type { WorkspaceContext } from '@modules/workspaces/access'
+import { CurrentWorkspace, WorkspaceMember } from '@modules/workspaces/workspaces'
 import { TasksService } from '../tasks.service'
 import { TasksParamsDto } from '../tasks.dto'
 import { BoardReadDocs, TasksTagDocs } from '../tasks.swagger'

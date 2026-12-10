@@ -27,7 +27,7 @@ import {
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
-import type { WorkspaceContext } from '@modules/workspaces/workspaces'
+import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { MS_PER_DAY, STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
 import { toClosedAt } from '@shared/utils'

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
+import type { WorkspaceContext } from '@modules/workspaces/access'
 import { WorkspacesService } from './workspaces.service'
 import {
   CreateWorkspaceRequestDto,
@@ -29,7 +30,6 @@ import {
   WorkspacesUpdateDocs,
 } from './workspaces.swagger'
 import { WORKSPACE_EDITOR_ROLES } from './workspaces.constants'
-import type { WorkspaceContext } from './workspaces.types'
 
 @WorkspacesTagDocs()
 @Controller('workspaces')

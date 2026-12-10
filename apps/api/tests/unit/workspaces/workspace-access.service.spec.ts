@@ -1,0 +1,134 @@
+import { Test } from '@nestjs/testing'
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { WORKSPACE_ROLE } from '@atrium/shared'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { PrismaService } from '@common/prisma'
+import { fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
+import { addUser, addWorkspace, join, seedTeam } from '../../support/seed'
+
+let service: WorkspaceAccessService
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      WorkspaceAccessService,
+      { provide: PrismaService, useValue: fakePrisma },
+    ],
+  }).compile()
+
+  service = moduleRef.get(WorkspaceAccessService)
+})
+
+beforeEach(() => resetFakePrisma())
+
+describe('WorkspaceAccessService', () => {
+  describe('findMember', () => {
+    test('returns the id and the role of a member', async () => {
+      const { teamId, users } = seedTeam('team')
+
+      const member = await service.findMember(users.member.id, teamId)
+
+      expect(member).toEqual({ id: expect.any(String), role: WORKSPACE_ROLE.MEMBER })
+    })
+
+    test('returns the guest role of a guest', async () => {
+      const { teamId, users } = seedTeam('team')
+
+      const member = await service.findMember(users.guest.id, teamId)
+
+      expect(member?.role).toBe(WORKSPACE_ROLE.GUEST)
+    })
+
+    test('returns null for a stranger', async () => {
+      const { teamId } = seedTeam('team')
+      const stranger = addUser('Sam')
+
+      expect(await service.findMember(stranger.id, teamId)).toBeNull()
+    })
+
+    test('returns null for a member of another workspace', async () => {
+      const { users } = seedTeam('team')
+      const other = addWorkspace('other')
+
+      expect(await service.findMember(users.member.id, other.id)).toBeNull()
+    })
+
+    test('returns null for an unknown workspace id', async () => {
+      const { users } = seedTeam('team')
+
+      expect(await service.findMember(users.owner.id, 'missing')).toBeNull()
+    })
+  })
+
+  describe('findContext', () => {
+    test('returns the role and the workspace of a member by slug', async () => {
+      const { teamId, users } = seedTeam('team', 'Team')
+
+      const context = await service.findContext(users.admin.id, 'team')
+
+      expect(context).toEqual({
+        role: WORKSPACE_ROLE.ADMIN,
+        workspace: {
+          id: teamId,
+          name: 'Team',
+          slug: 'team',
+          createdAt: expect.any(Date),
+        },
+      })
+    })
+
+    test('returns the guest role of a guest', async () => {
+      const { users } = seedTeam('team')
+
+      const context = await service.findContext(users.guest.id, 'team')
+
+      expect(context?.role).toBe(WORKSPACE_ROLE.GUEST)
+    })
+
+    test('returns null for an unknown slug', async () => {
+      const { users } = seedTeam('team')
+
+      expect(await service.findContext(users.owner.id, 'missing')).toBeNull()
+    })
+
+    test('returns null for a member of another workspace', async () => {
+      const { users } = seedTeam('team')
+      addWorkspace('other')
+
+      expect(await service.findContext(users.owner.id, 'other')).toBeNull()
+    })
+  })
+
+  describe('isFullMember', () => {
+    test.each([WORKSPACE_ROLE.OWNER, WORKSPACE_ROLE.ADMIN, WORKSPACE_ROLE.MEMBER])(
+      'is true for the role %s',
+      async (role) => {
+        const { teamId } = seedTeam('team')
+        const person = addUser('Pat')
+        join(person.id, teamId, role)
+
+        expect(await service.isFullMember(person.id, teamId)).toBe(true)
+      },
+    )
+
+    test('is false for a guest', async () => {
+      const { teamId, users } = seedTeam('team')
+
+      expect(await service.isFullMember(users.guest.id, teamId)).toBe(false)
+    })
+
+    test('is false for a stranger', async () => {
+      const { teamId } = seedTeam('team')
+      const stranger = addUser('Sam')
+
+      expect(await service.isFullMember(stranger.id, teamId)).toBe(false)
+    })
+
+    test('is false for a member of another workspace', async () => {
+      const { users } = seedTeam('team')
+      const other = addWorkspace('other')
+
+      expect(await service.isFullMember(users.owner.id, other.id)).toBe(false)
+    })
+  })
+})

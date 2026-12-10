@@ -6,16 +6,13 @@ import {
   type Workspace,
   type WorkspaceRole,
 } from '@atrium/shared'
+import type { WorkspaceContext, WorkspaceRow } from '@modules/workspaces/access'
 import {
   DEFAULT_SLUG,
   FIRST_SLUG_ATTEMPT,
   WORKSPACE_NOT_FOUND_MESSAGE,
 } from './workspaces.constants'
-import type {
-  WorkspaceContext,
-  WorkspaceRequest,
-  WorkspaceRow,
-} from './workspaces.types'
+import type { WorkspaceRequest } from './workspaces.types'
 
 export function toSlugBase(name: string): string {
   return toSlug(name) || DEFAULT_SLUG

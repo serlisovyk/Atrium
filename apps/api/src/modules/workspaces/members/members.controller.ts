@@ -9,11 +9,8 @@ import {
   Patch,
 } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
-import {
-  CurrentWorkspace,
-  WorkspaceMember,
-  type WorkspaceContext,
-} from '@modules/workspaces/workspaces'
+import type { WorkspaceContext } from '@modules/workspaces/access'
+import { CurrentWorkspace, WorkspaceMember } from '@modules/workspaces/workspaces'
 import { MembersService } from './members.service'
 import { MemberParamsDto, UpdateMemberRequestDto } from './members.dto'
 import {

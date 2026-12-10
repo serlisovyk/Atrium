@@ -17,10 +17,10 @@ import {
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
-  type WorkspaceContext,
 } from '@modules/workspaces/workspaces'
 import { PrismaService, type Prisma } from '@common/prisma'
 import {

@@ -8,13 +8,6 @@ export const MAX_SLUG_ATTEMPTS = 100
 
 export const SLUG_TAKEN_MESSAGE = 'Slug is already taken'
 
-export const WORKSPACE_SELECT = {
-  id: true,
-  name: true,
-  slug: true,
-  createdAt: true,
-} as const
-
 export const WORKSPACE_EDITOR_ROLES = [
   WORKSPACE_ROLE.OWNER,
   WORKSPACE_ROLE.ADMIN,

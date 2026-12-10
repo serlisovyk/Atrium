@@ -11,11 +11,11 @@ import {
 } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
+import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
   CurrentWorkspace,
   WORKSPACE_EDITOR_ROLES,
   WorkspaceMember,
-  type WorkspaceContext,
 } from '@modules/workspaces/workspaces'
 import { ProjectsService } from './projects.service'
 import {

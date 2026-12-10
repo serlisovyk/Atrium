@@ -8,7 +8,7 @@ import {
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
-import type { WorkspaceContext } from '@modules/workspaces/workspaces'
+import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isNotFoundError, PrismaService } from '@common/prisma'
 import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
 import {
