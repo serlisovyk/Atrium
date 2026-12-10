@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import type { TaskFeedQuery, TaskFeedResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
-import { ProjectsService } from '@modules/tracker/projects'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { LABEL_SELECT } from '@shared/constants'
@@ -31,7 +31,7 @@ import {
 export class TaskFeedService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly projectsService: ProjectsService,
+    private readonly projectAccessService: ProjectAccessService,
     private readonly usersService: UsersService,
   ) {}
 
@@ -42,7 +42,7 @@ export class TaskFeedService {
     number: number,
     { cursor, limit }: TaskFeedQuery,
   ): Promise<TaskFeedResponse> {
-    const { id: projectId } = await this.projectsService.findVisible(
+    const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
       key,

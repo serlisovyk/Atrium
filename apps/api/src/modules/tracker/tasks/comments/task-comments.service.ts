@@ -7,7 +7,7 @@ import {
   type TaskCommentsResponse,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { ProjectsService } from '@modules/tracker/projects'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isNotFoundError, PrismaService } from '@common/prisma'
 import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
@@ -24,7 +24,7 @@ import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
 export class TaskCommentsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly projectsService: ProjectsService,
+    private readonly projectAccessService: ProjectAccessService,
     private readonly realtimeService: RealtimeService,
   ) {}
 
@@ -35,7 +35,7 @@ export class TaskCommentsService {
     number: number,
     { page, pageSize }: TaskCommentsQuery,
   ): Promise<TaskCommentsResponse> {
-    const { id: projectId } = await this.projectsService.findVisible(
+    const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
       key,
@@ -64,7 +64,7 @@ export class TaskCommentsService {
     number: number,
     { body }: TaskCommentRequest,
   ): Promise<TaskCommentResponse> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
@@ -96,7 +96,7 @@ export class TaskCommentsService {
     commentId: string,
     { body }: TaskCommentRequest,
   ): Promise<TaskCommentResponse> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
@@ -132,7 +132,7 @@ export class TaskCommentsService {
     number: number,
     commentId: string,
   ): Promise<void> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,

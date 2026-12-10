@@ -180,6 +180,11 @@ const models = {
     }),
     enrich: (row) => ({
       ...row,
+      workspace: {
+        memberships: db.memberships.filter(
+          ({ workspaceId }) => workspaceId === row.workspaceId,
+        ),
+      },
       guests: db.projectGuests
         .filter(({ projectId }) => projectId === row.id)
         .map((guest) => withMembership({ ...guest })),

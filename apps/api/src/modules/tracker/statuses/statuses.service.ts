@@ -20,7 +20,7 @@ import {
   type UpdateStatusRequest,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { ProjectsService } from '@modules/tracker/projects'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
@@ -42,7 +42,7 @@ import { hasRequiredStatuses, planMove } from './statuses.utils'
 export class StatusesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly projectsService: ProjectsService,
+    private readonly projectAccessService: ProjectAccessService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly realtimeService: RealtimeService,
   ) {}
@@ -52,7 +52,7 @@ export class StatusesService {
     userId: string,
     key: string,
   ): Promise<StatusesResponse> {
-    const { id: projectId } = await this.projectsService.findVisible(
+    const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
       key,
@@ -314,7 +314,7 @@ export class StatusesService {
     userId: string,
     key: string,
   ): Promise<string> {
-    const { id } = await this.projectsService.findForWrite(context, userId, key)
+    const { id } = await this.projectAccessService.findForWrite(context, userId, key)
 
     return id
   }

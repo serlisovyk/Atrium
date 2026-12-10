@@ -1,0 +1,59 @@
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { ERROR_CODE } from '@atrium/shared'
+import type { WorkspaceContext } from '@modules/workspaces/access'
+import { PrismaService } from '@common/prisma'
+import {
+  PROJECT_ARCHIVED_MESSAGE,
+  PROJECT_NOT_FOUND_MESSAGE,
+  PROJECT_SELECT,
+} from '../projects.constants'
+import type { ProjectRow } from '../projects.types'
+import {
+  toProjectsOfUserWhere,
+  toVisibleProjectsWhere,
+} from './project-access.utils'
+
+@Injectable()
+export class ProjectAccessService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findVisible(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+  ): Promise<ProjectRow> {
+    const row = await this.prisma.project.findFirst({
+      where: { ...toVisibleProjectsWhere(context, userId), key },
+      select: PROJECT_SELECT,
+    })
+
+    if (!row) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
+
+    return row
+  }
+
+  async findForWrite(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+  ): Promise<ProjectRow> {
+    const row = await this.findVisible(context, userId, key)
+
+    if (row.archivedAt) {
+      throw new ConflictException({
+        message: PROJECT_ARCHIVED_MESSAGE,
+        code: ERROR_CODE.PROJECT_ARCHIVED,
+      })
+    }
+
+    return row
+  }
+
+  async canSee(userId: string, projectId: string): Promise<boolean> {
+    const count = await this.prisma.project.count({
+      where: { id: projectId, ...toProjectsOfUserWhere(userId) },
+    })
+
+    return count > 0
+  }
+}

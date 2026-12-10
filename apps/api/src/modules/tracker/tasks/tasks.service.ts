@@ -14,7 +14,6 @@ import {
   SOCKET_EVENT,
   STATUS_CATEGORY,
   TASK_EVENT_TYPE,
-  WORKSPACE_ROLE,
   type BoardResponse,
   type CreateTaskRequest,
   type MoveTaskRequest,
@@ -26,7 +25,7 @@ import {
   type UpdateTaskRequest,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { ProjectsService } from '@modules/tracker/projects'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { MS_PER_DAY, STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
@@ -72,7 +71,7 @@ import { TaskHistoryService } from './history'
 export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly projectsService: ProjectsService,
+    private readonly projectAccessService: ProjectAccessService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly realtimeService: RealtimeService,
   ) {}
@@ -83,7 +82,7 @@ export class TasksService {
     key: string,
     query: TasksQuery,
   ): Promise<TasksResponse> {
-    const { id: projectId } = await this.projectsService.findVisible(
+    const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
       key,
@@ -113,7 +112,7 @@ export class TasksService {
     userId: string,
     key: string,
   ): Promise<BoardResponse> {
-    const { id: projectId } = await this.projectsService.findVisible(
+    const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
       key,
@@ -146,7 +145,7 @@ export class TasksService {
     key: string,
     number: number,
   ): Promise<TaskResponse> {
-    const { id: projectId } = await this.projectsService.findVisible(
+    const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
       key,
@@ -174,13 +173,13 @@ export class TasksService {
       ...fields
     }: CreateTaskRequest,
   ): Promise<TaskResponse> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
     )
 
-    if (assigneeId) await this.assertAssignee(context, projectId, assigneeId)
+    if (assigneeId) await this.assertAssignee(projectId, assigneeId)
 
     if (parentId) await this.assertParent(this.prisma, projectId, parentId)
 
@@ -259,7 +258,7 @@ export class TasksService {
     number: number,
     body: UpdateTaskRequest,
   ): Promise<TaskResponse> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
@@ -273,7 +272,7 @@ export class TasksService {
 
     const { statusId, assigneeId, parentId, dueDate, labelIds, ...fields } = body
 
-    if (assigneeId) await this.assertAssignee(context, projectId, assigneeId)
+    if (assigneeId) await this.assertAssignee(projectId, assigneeId)
 
     const { row, prior } = await this.prisma.$transaction(async (transaction) => {
       if (parentId) {
@@ -348,7 +347,7 @@ export class TasksService {
     number: number,
     { statusId, beforeId, afterId }: MoveTaskRequest,
   ): Promise<TaskResponse> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
@@ -442,7 +441,7 @@ export class TasksService {
     key: string,
     number: number,
   ): Promise<void> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
@@ -581,11 +580,13 @@ export class TasksService {
   }
 
   private async assertAssignee(
-    context: WorkspaceContext,
     projectId: string,
     assigneeId: string,
   ): Promise<void> {
-    const canSeeProject = await this.canSeeProject(context, projectId, assigneeId)
+    const canSeeProject = await this.projectAccessService.canSee(
+      assigneeId,
+      projectId,
+    )
 
     if (canSeeProject) return
 
@@ -593,28 +594,6 @@ export class TasksService {
       message: INVALID_ASSIGNEE_MESSAGE,
       code: ERROR_CODE.INVALID_ASSIGNEE,
     })
-  }
-
-  private async canSeeProject(
-    { workspace }: WorkspaceContext,
-    projectId: string,
-    userId: string,
-  ): Promise<boolean> {
-    const membership = await this.prisma.membership.findUnique({
-      where: { userId_workspaceId: { userId, workspaceId: workspace.id } },
-      select: { id: true, role: true },
-    })
-
-    if (!membership) return false
-
-    if (membership.role !== WORKSPACE_ROLE.GUEST) return true
-
-    const addedGuest = await this.prisma.projectGuest.findFirst({
-      where: { projectId, membershipId: membership.id },
-      select: { id: true },
-    })
-
-    return addedGuest !== null
   }
 
   private async assertParent(

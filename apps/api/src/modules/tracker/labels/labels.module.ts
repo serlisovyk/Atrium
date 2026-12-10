@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common'
 import { RealtimeModule } from '@modules/realtime'
-import { ProjectsModule } from '@modules/tracker/projects'
+import { ProjectAccessModule } from '@modules/tracker/projects/access'
 import { LabelsController } from './labels.controller'
 import { LabelsService } from './labels.service'
 
 @Module({
-  imports: [RealtimeModule, ProjectsModule],
+  imports: [RealtimeModule, ProjectAccessModule],
   controllers: [LabelsController],
   providers: [LabelsService],
 })

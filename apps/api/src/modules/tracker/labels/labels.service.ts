@@ -8,7 +8,7 @@ import {
   type UpdateLabelRequest,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { ProjectsService } from '@modules/tracker/projects'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
   isNotFoundError,
@@ -26,7 +26,7 @@ import { toNameKey } from './labels.utils'
 export class LabelsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly projectsService: ProjectsService,
+    private readonly projectAccessService: ProjectAccessService,
     private readonly realtimeService: RealtimeService,
   ) {}
 
@@ -35,7 +35,7 @@ export class LabelsService {
     userId: string,
     key: string,
   ): Promise<LabelsResponse> {
-    const { id: projectId } = await this.projectsService.findVisible(
+    const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
       key,
@@ -56,7 +56,7 @@ export class LabelsService {
     key: string,
     { name, color }: CreateLabelRequest,
   ): Promise<LabelResponse> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
@@ -86,7 +86,7 @@ export class LabelsService {
     id: string,
     { name, color }: UpdateLabelRequest,
   ): Promise<LabelResponse> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
@@ -124,7 +124,7 @@ export class LabelsService {
     key: string,
     id: string,
   ): Promise<void> {
-    const { id: projectId } = await this.projectsService.findForWrite(
+    const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
