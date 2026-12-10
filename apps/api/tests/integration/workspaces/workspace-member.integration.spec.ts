@@ -9,8 +9,8 @@ import {
   createIntegrationHelpers,
   throttlerStorage,
   type Session,
-} from '../../../support/integration'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '../../support/integration'
+import { WORKSPACES_PATH } from '../../support/requests'
 
 const EMAIL_DOMAIN = '@workspace-member-integration.test'
 

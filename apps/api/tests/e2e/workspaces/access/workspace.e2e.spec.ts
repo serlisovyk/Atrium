@@ -9,12 +9,15 @@ import {
   WORKSPACE_ROLE,
   workspaceResponseSchema,
 } from '@atrium/shared'
-import type { WorkspaceContext } from '@modules/workspaces/access'
-import { CurrentWorkspace, WorkspaceMember } from '@modules/workspaces/workspaces'
-import { db, fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
-import { bearerOf, WORKSPACES_PATH } from '../../../../support/requests'
-import { addUser, addWorkspace, join } from '../../../../support/seed'
-import { createTestApp } from '../../../../support/test-app'
+import {
+  CurrentWorkspace,
+  WorkspaceMember,
+  type WorkspaceContext,
+} from '@modules/workspaces/access'
+import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { bearerOf, WORKSPACES_PATH } from '../../../support/requests'
+import { addUser, addWorkspace, join } from '../../../support/seed'
+import { createTestApp } from '../../../support/test-app'
 
 const ADA_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 

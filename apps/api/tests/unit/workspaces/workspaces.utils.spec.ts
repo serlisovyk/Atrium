@@ -1,9 +1,5 @@
-import { NotFoundException } from '@nestjs/common'
 import { describe, expect, test } from 'vitest'
-import { WORKSPACE_ROLE } from '@atrium/shared'
-import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
-  getCurrentWorkspace,
   toSlugBase,
   toSlugCandidate,
 } from '@modules/workspaces/workspaces/workspaces.utils'
@@ -47,24 +43,5 @@ describe('toSlugCandidate', () => {
     const base = `${'a'.repeat(45)}-bc`
 
     expect(toSlugCandidate(base, 2)).toBe(`${'a'.repeat(45)}-2`)
-  })
-})
-
-describe('getCurrentWorkspace', () => {
-  test('answers the workspace the guard put on the request', () => {
-    const context: WorkspaceContext = {
-      workspace: { id: 'id', name: 'Team', slug: 'team', createdAt: new Date() },
-      role: WORKSPACE_ROLE.OWNER,
-    }
-
-    expect(
-      getCurrentWorkspace({ headers: {}, params: {}, workspace: context }),
-    ).toBe(context)
-  })
-
-  test('answers 404 when the request has no workspace', () => {
-    expect(() => getCurrentWorkspace({ headers: {}, params: {} })).toThrow(
-      NotFoundException,
-    )
   })
 })

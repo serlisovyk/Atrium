@@ -24,6 +24,9 @@ import { UsersService } from '@modules/identity/users'
 import { RealtimeService } from '@modules/realtime'
 import {
   WORKSPACE_SELECT,
+  WORKSPACE_EDITOR_ROLES,
+  WORKSPACE_FORBIDDEN_MESSAGE,
+  WORKSPACE_NOT_FOUND_MESSAGE,
   type WorkspaceContext,
   type WorkspaceRow,
 } from '@modules/workspaces/access'
@@ -34,10 +37,7 @@ import {
   MEMBER_NOT_FOUND_MESSAGE,
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   SLUG_TAKEN_MESSAGE,
-  WORKSPACE_EDITOR_ROLES,
-  WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
-  WORKSPACE_NOT_FOUND_MESSAGE,
 } from './workspaces.constants'
 import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 

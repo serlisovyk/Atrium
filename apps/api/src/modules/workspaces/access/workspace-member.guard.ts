@@ -8,13 +8,13 @@ import {
 import { Reflector } from '@nestjs/core'
 import { workspaceParamsSchema, type WorkspaceRole } from '@atrium/shared'
 import { getCurrentUser } from '@modules/identity/auth'
-import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { WorkspaceAccessService } from './workspace-access.service'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,
   WORKSPACE_ROLES_KEY,
-} from './workspaces.constants'
-import type { WorkspaceRequest } from './workspaces.types'
+} from './workspace-access.constants'
+import type { WorkspaceRequest } from './workspace-access.types'
 
 @Injectable()
 export class WorkspaceMemberGuard implements CanActivate {

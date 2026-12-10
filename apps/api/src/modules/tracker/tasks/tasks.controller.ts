@@ -11,8 +11,11 @@ import {
   Query,
 } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
-import type { WorkspaceContext } from '@modules/workspaces/access'
-import { CurrentWorkspace, WorkspaceMember } from '@modules/workspaces/workspaces'
+import {
+  CurrentWorkspace,
+  WorkspaceMember,
+  type WorkspaceContext,
+} from '@modules/workspaces/access'
 import { TasksService } from './tasks.service'
 import {
   CreateTaskRequestDto,

@@ -5,12 +5,15 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
-import type { WorkspaceContext } from '@modules/workspaces/access'
-import { CurrentWorkspace, WorkspaceMember } from '@modules/workspaces/workspaces'
-import { fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
-import { bearerOf } from '../../../../support/requests'
-import { addUser, addWorkspace, join } from '../../../../support/seed'
-import { createTestApp } from '../../../../support/test-app'
+import {
+  CurrentWorkspace,
+  WorkspaceMember,
+  type WorkspaceContext,
+} from '@modules/workspaces/access'
+import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { bearerOf } from '../../../support/requests'
+import { addUser, addWorkspace, join } from '../../../support/seed'
+import { createTestApp } from '../../../support/test-app'
 
 const PROBE_PATH = '/api/v1/probe'
 

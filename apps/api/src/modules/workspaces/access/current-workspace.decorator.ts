@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common'
-import type { WorkspaceRequest } from './workspaces.types'
-import { getCurrentWorkspace } from './workspaces.utils'
+import type { WorkspaceRequest } from './workspace-access.types'
+import { getCurrentWorkspace } from './workspace-access.utils'
 
 export const CurrentWorkspace = createParamDecorator(
   (_data: unknown, context: ExecutionContext) =>

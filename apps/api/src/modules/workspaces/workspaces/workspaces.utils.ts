@@ -1,4 +1,3 @@
-import { NotFoundException } from '@nestjs/common'
 import {
   SLUG_MAX_LENGTH,
   toSlug,
@@ -6,13 +5,8 @@ import {
   type Workspace,
   type WorkspaceRole,
 } from '@atrium/shared'
-import type { WorkspaceContext, WorkspaceRow } from '@modules/workspaces/access'
-import {
-  DEFAULT_SLUG,
-  FIRST_SLUG_ATTEMPT,
-  WORKSPACE_NOT_FOUND_MESSAGE,
-} from './workspaces.constants'
-import type { WorkspaceRequest } from './workspaces.types'
+import type { WorkspaceRow } from '@modules/workspaces/access'
+import { DEFAULT_SLUG, FIRST_SLUG_ATTEMPT } from './workspaces.constants'
 
 export function toSlugBase(name: string): string {
   return toSlug(name) || DEFAULT_SLUG
@@ -31,12 +25,4 @@ export function toWorkspace(
   role: WorkspaceRole,
 ): Workspace {
   return { ...workspace, role, createdAt: createdAt.toISOString() }
-}
-
-export function getCurrentWorkspace({
-  workspace,
-}: WorkspaceRequest): WorkspaceContext {
-  if (!workspace) throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE)
-
-  return workspace
 }

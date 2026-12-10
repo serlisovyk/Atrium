@@ -6,8 +6,10 @@ import {
   type InvitesResponse,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
-import type { WorkspaceContext } from '@modules/workspaces/access'
-import { WORKSPACE_FORBIDDEN_MESSAGE } from '@modules/workspaces/workspaces'
+import {
+  WORKSPACE_FORBIDDEN_MESSAGE,
+  type WorkspaceContext,
+} from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
 import {

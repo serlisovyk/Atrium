@@ -1,4 +1,5 @@
 import type { WorkspaceRole } from '@atrium/shared'
+import type { AuthRequest } from '@modules/identity/auth'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   MEMBERSHIP_SELECT,
@@ -16,4 +17,9 @@ export type WorkspaceMembership = Prisma.MembershipGetPayload<
 export interface WorkspaceContext {
   workspace: WorkspaceRow
   role: WorkspaceRole
+}
+
+export interface WorkspaceRequest extends AuthRequest {
+  params: Record<string, unknown>
+  workspace?: WorkspaceContext
 }

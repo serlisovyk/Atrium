@@ -11,12 +11,12 @@ import {
   Query,
 } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
-import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
   CurrentWorkspace,
   WORKSPACE_EDITOR_ROLES,
   WorkspaceMember,
-} from '@modules/workspaces/workspaces'
+  type WorkspaceContext,
+} from '@modules/workspaces/access'
 import { StatusesService } from './statuses.service'
 import {
   CreateStatusRequestDto,
