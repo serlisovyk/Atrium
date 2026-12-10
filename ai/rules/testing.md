@@ -35,7 +35,8 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   several specs, a file named after it when one (`unit/identity/auth.utils.spec.ts`); the specs of `system`,
   `audit`, `realtime` and `common` stay outside the groups. A service, a guard, a filter or
   a controller is tested through HTTP in e2e, not as a unit; a unit test is for a pure function
-  (`validateEnv`, `toErrorCode`). The other packages keep their tests next to the code.
+  (`validateEnv`, `toErrorCode`) or for a service without routes of its own (`WorkspaceAccessService`),
+  built over the shared fake. The other packages keep their tests next to the code.
 - An API e2e test builds the app from `AppModule` with the same prefix, filter and pipes as the real
   entry, replaces what is outside the process (the database service) with the shared fake and calls it
   over HTTP in-process. The helpers listen on one loopback port (`0`) per app and `setup-keep-alive.ts`

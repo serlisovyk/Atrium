@@ -12,7 +12,9 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
 - An update or a delete filters by the record id **and** its owner or workspace in the same
   statement; it never loads by id first and checks the owner afterwards.
 - Access is checked in three places: on every API request, on joining a WebSocket room and on
-  opening a document in the collaboration server.
+  opening a document in the collaboration server, each through `WorkspaceAccessService` and
+  `ProjectAccessService`: the membership of a user and the visibility of a project are read nowhere else, and a
+  new module asks them instead of copying the condition.
 - The auth guard is global: every route needs a valid access token unless it is marked `@Public()`.
   A public route is public on purpose, and says so in its OpenAPI summary. A public route that
   may know the caller is also `@OptionalAuth()`: a valid token fills `@OptionalUser()`, a missing or
@@ -26,7 +28,7 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
 - The handshake checks the access token like the guard does, then the database: the session is open and the
   account is not banned. Every refusal is the same `UNAUTHORIZED`, never a reason.
 - A room is joined only by a client's event, and the access is read from the database each time with the
-  API's own rules: a non-guest member for a workspace room, `toVisibleProjectsWhere` for a project room, so a
+  API's own rules: `isFullMember` for a workspace room, `canSee` for a project room, so a
   guest gets only their projects and never a workspace room. A refusal is `{ ok: false }`, the same for an
   unknown id, a stranger's id and a malformed payload. A room name is built from the checked id, never from the client's text.
 - A change that takes an access away (a removed or demoted member, a guest removed from a project, a deleted
@@ -42,10 +44,11 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
 ## Workspace routes
 
 - A route under `workspaces/:slug` (every later module's too) uses `@WorkspaceMember(...roles)` of
-  `modules/workspaces/workspaces`: one decorator for the guard and the roles. The guard validates `:slug` with `workspaceParamsSchema`, finds the membership of the
-  auth user in that workspace in one query and puts the workspace and the role on the request; the
-  handler reads them with `@CurrentWorkspace()` and scopes its queries by that workspace id, never by the
-  slug or an id from the client. A route with it but without `:slug` answers `404`.
+  `modules/workspaces/access`: one decorator for the guard and the roles. The guard validates `:slug` with
+  `workspaceParamsSchema`, finds the membership of the auth user in that workspace through
+  `WorkspaceAccessService` in one query and puts the workspace and the role on the request; the handler
+  reads them with `@CurrentWorkspace()` and scopes its queries by that workspace id, never by the slug or
+  an id from the client. A route with it but without `:slug` answers `404`.
 - No workspace, a malformed slug and no membership are the same `404`. A member whose role is not allowed
   is `403` `FORBIDDEN`: they can see the workspace, so it reveals nothing (the audit log is the exception, below).
 - The roles passed to `@WorkspaceMember` are the ones the route allows (`WORKSPACE_EDITOR_ROLES` is owner
@@ -81,8 +84,8 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
 ## Roles
 
 - A workspace has four roles: owner, admin, member, guest. A guest sees only the projects they were
-  added to (`project_guests`): the list and the open filter by it in the one `where` the projects
-  service builds, and any other project is the same `404` as a missing one. Only a guest can be added;
+  added to (`project_guests`): the list and the open filter by it in the one `where` of
+  `ProjectAccessService`, and any other project is the same `404` as a missing one. Only a guest can be added;
   a promotion, leaving and removal delete the rows, a demotion starts with none.
 - Who may change or remove whom is one pure function (`canChangeRole`, `canRemove` of `modules/workspaces/members`, over `MANAGEABLE_ROLES` of `@atrium/shared`, which invite links use too): nobody touches the
   owner or an equal role, nobody is given `owner`, so a workspace always has exactly one owner.

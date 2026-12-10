@@ -109,7 +109,10 @@ Each part has one job:
   failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
   sets a status or builds a response.
 - A module uses another module only through what its `index.ts` exports: a service, or a decorator
-  such as `Public` of `modules/identity/auth`; never through its controller.
+  such as `Public` of `modules/identity/auth`; never through its controller. Who a person is in a workspace and
+  which project they see is asked of the leaf modules `WorkspaceAccessModule` (`modules/workspaces/access`, global)
+  and `ProjectAccessModule` (`modules/tracker/projects/access`), never read through a Prisma call of one's own
+  (decision `leaf-access-services`).
 - Modules are imported explicitly: the features in their group module, the groups in `AppModule`; no
   auto-discovery.
 

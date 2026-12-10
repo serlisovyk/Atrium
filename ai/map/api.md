@@ -17,17 +17,19 @@ its routes and its guard.
 | `src/common/prisma/`                     | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`                          |
 | `src/common/redis/`                      | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`, `RedisIoAdapter`             |
 | `src/common/request-context/`            | the `X-Tab-Id` of a request in an `AsyncLocalStorage`: `getTabId`                   |
-| `src/shared/`                            | `setup/` (the app, Swagger, the socket adapter), `constants/`, `types/`, `utils/`   |
+| `src/shared/`                            | `setup/` (the app, Swagger, the socket adapter), `constants/`, `utils/`             |
 | `src/modules/system/`                    | `GET /api/v1`, `/health` (database, Redis): controller, service                     |
 | `src/modules/identity/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public`                      |
 | `src/modules/identity/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`                             |
 | `src/modules/identity/admin/`            | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit                          |
 | `src/scripts/`                           | `admin-reset-link.ts`: the console reset link of the admin                          |
 | `src/modules/audit/`                     | `AuditService`: `record` in the action's transaction, reads                         |
-| `src/modules/workspaces/workspaces/`     | CRUD, `transfer`, `audit`; `@WorkspaceMember`, `CurrentWorkspace`                   |
+| `src/modules/workspaces/access/`         | `WorkspaceAccessService` (leaf, global), `@WorkspaceMember`, `CurrentWorkspace`     |
+| `src/modules/workspaces/workspaces/`     | CRUD, `transfer`, `audit`                                                           |
 | `src/modules/workspaces/members/`        | members of a workspace: list, change a role, remove, leave                          |
 | `src/modules/workspaces/invites/`        | invite links: create, list, revoke, preview, join; hash only                        |
 | `src/modules/tracker/projects/`          | projects: CRUD, archive, default or copied statuses                                 |
+| `src/modules/tracker/projects/access/`   | `ProjectAccessService`: `findVisible`, `findForWrite`, `canSee`; a leaf             |
 | `src/modules/tracker/projects/guests/`   | guests of a project: list, add, remove; part of `ProjectsModule`                    |
 | `src/modules/tracker/statuses/`          | statuses of a project: list, add, edit, move, delete                                |
 | `src/modules/tracker/labels/`            | labels of a project: list, add, edit, delete                                        |
