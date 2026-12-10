@@ -6,7 +6,7 @@ its routes and its guard.
 
 | Folder / file                            | Holds                                                                               |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
-| `src/main.ts`                            | the entry: the app, `setupApp`, the port from `getEnv`                              |
+| `src/main.ts`                            | the entry: the app, `setupApp`, `setupSocketAdapter`, the port                      |
 | `src/app.module.ts`                      | the root module: `ConfigModule`, the three groups, the cross-cutting modules        |
 | `src/modules/<group>/`                   | `identity`, `workspaces`, `tracker`: a folder per feature and `<group>.module.ts`   |
 | `src/common/config/`                     | `ConfigModule`, `validateEnv`, env schema, `AppEnv`, `getEnv`                       |
@@ -15,9 +15,9 @@ its routes and its guard.
 | `src/common/throttler/`                  | `ThrottlerModule` (in-memory), `RateLimit`, `RateLimitDocs`: the request limit      |
 | `src/common/failure-limiter/`            | `FailureLimiterModule`, `FailureLimiter`, `TooManyFailuresException`: failed logins |
 | `src/common/prisma/`                     | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`                          |
-| `src/common/redis/`                      | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`                               |
+| `src/common/redis/`                      | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`, `RedisIoAdapter`             |
 | `src/common/request-context/`            | the `X-Tab-Id` of a request in an `AsyncLocalStorage`: `getTabId`                   |
-| `src/shared/`                            | `setup/` (`setupApp`, `setupSwagger`), `constants/`, `types/`, `utils/`             |
+| `src/shared/`                            | `setup/` (the app, Swagger, the socket adapter), `constants/`, `types/`, `utils/`   |
 | `src/modules/system/`                    | `GET /api/v1`, `/health` (database, Redis): controller, service                     |
 | `src/modules/identity/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public`                      |
 | `src/modules/identity/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`                             |
@@ -36,7 +36,7 @@ its routes and its guard.
 | `src/modules/tracker/tasks/comments/`    | comments of a task: list, add, change, delete                                       |
 | `src/modules/tracker/tasks/feed/`        | the feed of a task: events and comments merged by time, a cursor                    |
 | `src/modules/tracker/tasks/history/`     | `TaskHistoryService`: `record` events in the change's transaction                   |
-| `src/modules/realtime/`                  | Socket.IO gateway, `RedisIoAdapter`, `RealtimeService`: events, revoke, presence    |
+| `src/modules/realtime/`                  | Socket.IO gateway, `RealtimeService`: events, revoke, presence                      |
 | `src/modules/identity/password-reset/`   | reset links: public check and reset; the admin makes the link                       |
 | `src/modules/identity/{users,sessions}/` | `UsersService`, `SessionsService` (refresh tokens); no routes                       |
 | `prisma/`                                | `schema.prisma`, `models/` (a file per model), `migrations/`                        |

@@ -81,7 +81,7 @@ Each part has one job:
 
 | Layer                                         | Owns                                                     | Must not                                            |
 | --------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
-| `main.ts`                                     | starting the server: `setupApp`, then the port           | hold routes or logic                                |
+| `main.ts`                                     | the start: `setupApp`, `setupSocketAdapter`, the port    | hold routes or logic                                |
 | `app.module.ts`                               | `ConfigModule`, the group and cross-cutting modules      | hold a feature's providers                          |
 | `modules/<group>/<group>.module.ts`           | the list of the feature modules of the group             | hold controllers, providers, logic                  |
 | `common/<name>/`                              | a NestJS module or filter and what only it uses          | know about a feature                                |
