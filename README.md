@@ -62,7 +62,8 @@ apps/
         config/         ConfigModule, the flat env schema, validateEnv, getEnv
         errors/         Global exception filter, error envelope
         jwt/            JwtModule: the access token secret, lifetime and algorithm
-        throttler/      ThrottlerModule, the RateLimit decorator of a route, FailureLimiter
+        throttler/      ThrottlerModule, the RateLimit decorator of a route
+        failure-limiter/ FailureLimiter: the counter of failed logins per email
         prisma/         PrismaService, PrismaModule, generated client
         redis/          RedisService (ioredis) and its module
       shared/
