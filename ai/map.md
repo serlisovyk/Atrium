@@ -15,7 +15,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 - `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`, `test:coverage`; `test:e2e`, `lint`, `format`, `db:up`).
 - `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`).
 - `tsconfig.base.json` — the strict flags, bundler resolution; packages extend it.
-- `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, Prettier.
+- `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, import order for the API (`eslint-plugin-perfectionist`), Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase classes) and Prettier.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook.
 - `README.md` — for people: features, stack, env, scripts, endpoints.

@@ -162,7 +162,15 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   siblings, then styles. Inside the packages, the package of the framework or the tool comes first
   (`react`, `vite`, `@nestjs/*`), then the rest alphabetically.
   The imports are one block: no blank line between the groups, one blank line after the last
-  import. Nothing enforces it, so a review checks it.
+  import. In `apps/web` and the packages nothing enforces it, so a review checks it.
+- **Import order in `apps/api`** is checked by ESLint (`perfectionist/sort-imports`, `pnpm lint:fix` applies
+  it; decision `api-import-order-by-role`). The groups are the ones above, with the Node built-ins
+  (`node:*`) first, then `@nestjs/*`, then the other packages, and the aliases in the order `@app/module`,
+  `@modules/*`, `@common/*`, `@shared/*`. The `./` siblings go by the role of the file: `module`,
+  `controller`, `generated` (a path into a `generated/` folder), `gateway`, `service`, `dto`, `decorator`,
+  `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `config`, `constants`, `types`,
+  `utils`; a sibling of another role or with none comes after them, alphabetically. An `import type` line is
+  ordered by its path like a value import.
 - **Names inside an import:** the values first, then the `type` names together at the end:
   `import { Catch, HttpStatus, type ArgumentsHost, type HttpServer } from '@nestjs/common'`. A module
   is imported once per file; when every name is a type, the import is `import type { … }`. Nothing
