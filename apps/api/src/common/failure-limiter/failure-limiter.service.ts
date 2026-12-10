@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { MS_PER_MINUTE, MS_PER_SECOND } from '@shared/constants'
 import { TooManyFailuresException } from './too-many-failures.exception'
-import type { RateLimitOptions } from './throttler.types'
+import type { FailureLimitOptions } from './failure-limiter.types'
 
 @Injectable()
 export class FailureLimiter {
@@ -9,7 +9,7 @@ export class FailureLimiter {
 
   private nextSweepAt = 0
 
-  assertBelowLimit(key: string, { limit, ttl }: RateLimitOptions): void {
+  assertBelowLimit(key: string, { limit, ttl }: FailureLimitOptions): void {
     const failures = this.recentFailures(key, ttl)
 
     if (failures.length < limit) return
@@ -21,7 +21,7 @@ export class FailureLimiter {
     throw new TooManyFailuresException(Math.max(secondsLeft, 1))
   }
 
-  recordFailure(key: string, { ttl }: RateLimitOptions): void {
+  recordFailure(key: string, { ttl }: FailureLimitOptions): void {
     const now = Date.now()
 
     this.sweep(now, ttl)

@@ -1,5 +1,5 @@
 import { ThrottlerException } from '@nestjs/throttler'
-import { RATE_LIMIT_ERROR_MESSAGE } from './throttler.constants'
+import { RATE_LIMIT_ERROR_MESSAGE } from '@shared/constants'
 
 export class TooManyFailuresException extends ThrottlerException {
   constructor(readonly retryAfterSeconds: number) {

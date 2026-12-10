@@ -13,11 +13,9 @@ import { ConfigService } from '@nestjs/config'
 import type { Request, Response } from 'express'
 import type { AuthResponse } from '@atrium/shared'
 import { getEnv, type AppEnv } from '@common/config'
-import {
-  RATE_LIMIT_RETRY_AFTER_HEADER,
-  RateLimit,
-  TooManyFailuresException,
-} from '@common/throttler'
+import { TooManyFailuresException } from '@common/failure-limiter'
+import { RateLimit } from '@common/throttler'
+import { RATE_LIMIT_RETRY_AFTER_HEADER } from '@shared/constants'
 import { AuthService } from './auth.service'
 import { LoginRequestDto, RegisterRequestDto } from './auth.dto'
 import { CurrentUser } from './current-user.decorator'

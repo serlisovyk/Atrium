@@ -14,7 +14,7 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
-import { FailureLimiter } from '@common/throttler'
+import { FailureLimiter } from '@common/failure-limiter'
 import { resetFakePrisma } from '../../../support/fake-prisma'
 import {
   LOGIN_PATH,

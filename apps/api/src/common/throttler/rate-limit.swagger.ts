@@ -1,6 +1,6 @@
 import { ApiTooManyRequestsResponse } from '@nestjs/swagger'
 import { ErrorResponseDto } from '@common/errors'
-import { RATE_LIMIT_RETRY_AFTER_HEADER } from './throttler.constants'
+import { RATE_LIMIT_RETRY_AFTER_HEADER } from '@shared/constants'
 
 export function RateLimitDocs() {
   return ApiTooManyRequestsResponse({

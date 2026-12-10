@@ -11,8 +11,8 @@ import { toLoginEmailKey } from '@modules/identity/auth'
 import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
 import { RealtimeService } from '@modules/realtime'
+import { FailureLimiter } from '@common/failure-limiter'
 import { Prisma, PrismaService } from '@common/prisma'
-import { FailureLimiter } from '@common/throttler'
 import { generateToken, hashToken } from '@shared/utils'
 import {
   RESET_LINK_NOT_FOUND_MESSAGE,

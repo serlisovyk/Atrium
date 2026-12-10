@@ -1,9 +1,6 @@
 import type { ThrottlerModuleOptions } from '@nestjs/throttler'
-import {
-  DEFAULT_RATE_LIMIT,
-  NO_BLOCK_DURATION,
-  RATE_LIMIT_ERROR_MESSAGE,
-} from './throttler.constants'
+import { RATE_LIMIT_ERROR_MESSAGE } from '@shared/constants'
+import { DEFAULT_RATE_LIMIT, NO_BLOCK_DURATION } from './throttler.constants'
 
 export function getThrottlerConfig(): ThrottlerModuleOptions {
   return {

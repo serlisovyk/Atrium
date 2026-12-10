@@ -1,3 +1,4 @@
+import type { FailureLimitOptions } from '@common/failure-limiter'
 import type { RateLimitOptions } from '@common/throttler'
 import { API_PREFIX, MS_PER_HOUR, MS_PER_MINUTE } from '@shared/constants'
 
@@ -22,7 +23,7 @@ export const LOGIN_RATE_LIMIT: RateLimitOptions = {
   ttl: 15 * MS_PER_MINUTE,
 }
 
-export const LOGIN_EMAIL_FAILURE_LIMIT: RateLimitOptions = {
+export const LOGIN_EMAIL_FAILURE_LIMIT: FailureLimitOptions = {
   limit: 10,
   ttl: MS_PER_HOUR,
 }
