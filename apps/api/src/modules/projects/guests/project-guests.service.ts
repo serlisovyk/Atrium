@@ -15,7 +15,10 @@ import {
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/tasks/history'
-import { MEMBER_NOT_FOUND_MESSAGE, type WorkspaceContext } from '@modules/workspaces'
+import {
+  MEMBER_NOT_FOUND_MESSAGE,
+  type WorkspaceContext,
+} from '@modules/workspaces/workspaces'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import {

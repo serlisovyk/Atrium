@@ -4,7 +4,7 @@ import {
   CurrentWorkspace,
   WorkspaceMember,
   type WorkspaceContext,
-} from '@modules/workspaces'
+} from '@modules/workspaces/workspaces'
 import { TaskFeedService } from './task-feed.service'
 import { TaskFeedParamsDto, TaskFeedQueryDto } from './task-feed.dto'
 import { TaskFeedListDocs, TaskFeedTagDocs } from './task-feed.swagger'

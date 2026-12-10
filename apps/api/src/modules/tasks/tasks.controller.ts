@@ -15,7 +15,7 @@ import {
   CurrentWorkspace,
   WorkspaceMember,
   type WorkspaceContext,
-} from '@modules/workspaces'
+} from '@modules/workspaces/workspaces'
 import { TasksService } from './tasks.service'
 import {
   CreateTaskRequestDto,

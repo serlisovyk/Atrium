@@ -14,7 +14,7 @@ import {
   WORKSPACE_EDITOR_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
-} from '@modules/workspaces'
+} from '@modules/workspaces/workspaces'
 import { ProjectParamsDto } from '../projects.dto'
 import { ProjectGuestsService } from './project-guests.service'
 import {

@@ -22,7 +22,7 @@ import {
 import { ProjectsService } from '@modules/projects'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/tasks/history'
-import type { WorkspaceContext } from '@modules/workspaces'
+import type { WorkspaceContext } from '@modules/workspaces/workspaces'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
 import { isClosedCategory } from '@shared/utils'

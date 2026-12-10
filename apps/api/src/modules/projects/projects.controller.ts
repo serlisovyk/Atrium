@@ -16,7 +16,7 @@ import {
   WORKSPACE_EDITOR_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
-} from '@modules/workspaces'
+} from '@modules/workspaces/workspaces'
 import { ProjectsService } from './projects.service'
 import {
   CreateProjectRequestDto,

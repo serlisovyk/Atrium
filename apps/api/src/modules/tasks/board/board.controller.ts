@@ -4,7 +4,7 @@ import {
   CurrentWorkspace,
   WorkspaceMember,
   type WorkspaceContext,
-} from '@modules/workspaces'
+} from '@modules/workspaces/workspaces'
 import { TasksService } from '../tasks.service'
 import { TasksParamsDto } from '../tasks.dto'
 import { BoardReadDocs, TasksTagDocs } from '../tasks.swagger'

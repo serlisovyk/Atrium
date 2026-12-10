@@ -14,7 +14,7 @@ import {
   CurrentWorkspace,
   WorkspaceMember,
   type WorkspaceContext,
-} from '@modules/workspaces'
+} from '@modules/workspaces/workspaces'
 import { LabelsService } from './labels.service'
 import {
   CreateLabelRequestDto,
