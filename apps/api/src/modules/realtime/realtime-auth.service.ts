@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import { verifyAccessToken } from '@modules/auth'
-import { SessionsService } from '@modules/sessions'
-import { UsersService } from '@modules/users'
+import { verifyAccessToken } from '@modules/identity/auth'
+import { SessionsService } from '@modules/identity/sessions'
+import { UsersService } from '@modules/identity/users'
 import type { AuthenticatedUser } from './realtime.types'
 import { readTokenExpiry } from './realtime.utils'
 

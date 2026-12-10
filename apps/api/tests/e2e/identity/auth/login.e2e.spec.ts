@@ -1,0 +1,247 @@
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import { verify } from 'argon2'
+import type * as argon2 from 'argon2'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
+import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
+import { resetFakePrisma } from '../../../support/fake-prisma'
+import {
+  findRefreshCookie,
+  LOGIN_PATH,
+  logInUser,
+  readRefreshToken,
+  REGISTER_PATH,
+  REGISTRATION,
+} from '../../../support/requests'
+import { banUser, refreshTokenOf, userByEmail } from '../../../support/seed'
+import { createTestApp, throttlerStorage } from '../../../support/test-app'
+
+vi.mock('argon2', async (importOriginal) => {
+  const { withCheapArgon2 } = await import('../../../support/cheap-argon2')
+  const actual = withCheapArgon2(await importOriginal<typeof argon2>())
+
+  return { ...actual, verify: vi.fn(actual.verify) }
+})
+
+const ACCESS_TOKEN_LIFETIME_SECONDS = 900
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+
+beforeAll(async () => {
+  ;({ app, jwtService, server } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(() => {
+  resetFakePrisma()
+  throttlerStorage.onApplicationShutdown()
+})
+
+afterEach(() => vi.useRealTimers())
+
+describe('POST /api/v1/auth/login', () => {
+  beforeEach(async () => {
+    await request(server).post(REGISTER_PATH).send(REGISTRATION)
+    vi.mocked(verify).mockClear()
+  })
+
+  test('answers 200 with an access token and the public fields of the user', async () => {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+
+    const { accessToken, user } = authResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(200)
+    expect(accessToken.split('.')).toHaveLength(3)
+    expect(user).toMatchObject({
+      email: REGISTRATION.email,
+      name: REGISTRATION.name,
+    })
+    expect(Object.keys(response.body.user)).toEqual([
+      'id',
+      'email',
+      'name',
+      'language',
+      'theme',
+    ])
+    expect(response.text).not.toContain('argon2')
+  })
+
+  test('answers the language and the theme stored on the account', async () => {
+    const stored = userByEmail(REGISTRATION.email)
+
+    if (stored) Object.assign(stored, { language: 'en', theme: 'dark' })
+
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+
+    expect(response.body.user).toMatchObject({ language: 'en', theme: 'dark' })
+  })
+
+  test('signs a token of the user id that lives 15 minutes', async () => {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+
+    const payload = await jwtService.verifyAsync<{
+      sub: string
+      iat: number
+      exp: number
+    }>(response.body.accessToken)
+
+    expect(payload.sub).toBe(response.body.user.id)
+    expect(payload.exp - payload.iat).toBe(ACCESS_TOKEN_LIFETIME_SECONDS)
+  })
+
+  test('signs the id of the session of the new refresh token into the token', async () => {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+
+    const payload = await jwtService.verifyAsync<{ sid: string }>(
+      response.body.accessToken,
+    )
+
+    const session = refreshTokenOf(readRefreshToken(response))
+
+    expect(payload.sid).toBe(session?.sessionId)
+  })
+
+  test('accepts the email in another case and with spaces', async () => {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: '  ADA@Example.com ', password: REGISTRATION.password })
+
+    expect(response.status).toBe(200)
+  })
+
+  test('answers an unknown email and a wrong password with the same 401', async () => {
+    const wrongPassword = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: 'wrong password' })
+    const unknownEmail = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: 'nobody@example.com', password: REGISTRATION.password })
+
+    expect(wrongPassword.status).toBe(401)
+    expect(unknownEmail.status).toBe(401)
+    expect(unknownEmail.body).toEqual(wrongPassword.body)
+    expect(wrongPassword.body).toEqual({
+      error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
+    })
+    expect(errorResponseSchema.safeParse(wrongPassword.body).success).toBe(true)
+  })
+
+  test('answers a banned account the same 401 as a wrong password, with no cookie', async () => {
+    const wrongPassword = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: 'wrong password' })
+    banUser(REGISTRATION.email)
+
+    const response = await logInUser(server)
+
+    expect(response.status).toBe(401)
+    expect(response.body).toEqual(wrongPassword.body)
+    expect(findRefreshCookie(response)).toBeUndefined()
+  })
+
+  test('verifies the password of a banned account before it refuses', async () => {
+    banUser(REGISTRATION.email)
+    vi.mocked(verify).mockClear()
+
+    await logInUser(server)
+
+    expect(verify).toHaveBeenCalledTimes(1)
+    expect(verify).toHaveBeenCalledWith(
+      userByEmail(REGISTRATION.email)?.passwordHash,
+      REGISTRATION.password,
+    )
+  })
+
+  test('signs no token for a banned account', async () => {
+    banUser(REGISTRATION.email)
+    const signAsync = vi.spyOn(jwtService, 'signAsync')
+
+    const response = await logInUser(server)
+
+    expect(signAsync).not.toHaveBeenCalled()
+    expect(response.body).not.toHaveProperty('accessToken')
+    signAsync.mockRestore()
+  })
+
+  test('verifies a dummy argon2 hash for an unknown email', async () => {
+    await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: 'nobody@example.com', password: REGISTRATION.password })
+
+    expect(verify).toHaveBeenCalledTimes(1)
+    expect(verify).toHaveBeenCalledWith(
+      expect.stringMatching(/^\$argon2id\$/),
+      REGISTRATION.password,
+    )
+    expect(verify).not.toHaveBeenCalledWith(
+      userByEmail(REGISTRATION.email)?.passwordHash,
+      expect.anything(),
+    )
+  })
+
+  test('signs no token when the credentials are wrong', async () => {
+    const signAsync = vi.spyOn(jwtService, 'signAsync')
+
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: 'wrong password' })
+
+    expect(signAsync).not.toHaveBeenCalled()
+    expect(response.body).not.toHaveProperty('accessToken')
+    signAsync.mockRestore()
+  })
+
+  test('does not apply the registration minimum to the password', async () => {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: 'x' })
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('INVALID_CREDENTIALS')
+  })
+
+  test('answers 400 with every missing field', async () => {
+    const response = await request(server).post(LOGIN_PATH).send({})
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(response.body.error.details).toEqual({
+      email: 'REQUIRED',
+      password: 'REQUIRED',
+    })
+  })
+
+  test('answers 400 for an empty password and an email that is not an email', async () => {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: 'ada', password: '' })
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.details).toEqual({
+      email: 'INVALID_EMAIL',
+      password: 'REQUIRED',
+    })
+  })
+})

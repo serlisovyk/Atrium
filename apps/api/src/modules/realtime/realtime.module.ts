@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
-import { SessionsModule } from '@modules/sessions'
-import { UsersModule } from '@modules/users'
+import { SessionsModule } from '@modules/identity/sessions'
+import { UsersModule } from '@modules/identity/users'
 import { JwtModule } from '@common/jwt'
 import { RealtimeGateway } from './realtime.gateway'
 import { RealtimeAccessService } from './realtime-access.service'

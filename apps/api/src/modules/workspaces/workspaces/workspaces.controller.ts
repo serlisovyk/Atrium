@@ -9,7 +9,7 @@ import {
   Post,
 } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { CurrentUser, type AuthUser } from '@modules/auth'
+import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import { WorkspacesService } from './workspaces.service'
 import {
   CreateWorkspaceRequestDto,

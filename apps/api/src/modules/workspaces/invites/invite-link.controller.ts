@@ -5,7 +5,7 @@ import {
   OptionalUser,
   Public,
   type AuthUser,
-} from '@modules/auth'
+} from '@modules/identity/auth'
 import { RateLimit } from '@common/throttler'
 import { InviteLinkService } from './invite-link.service'
 import { InviteTokenParamsDto } from './invites.dto'

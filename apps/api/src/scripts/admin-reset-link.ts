@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from '@app/module'
-import { createAdminResetUrl } from '@modules/admin'
+import { createAdminResetUrl } from '@modules/identity/admin'
 
 async function run(): Promise<void> {
   Logger.overrideLogger(['error'])

@@ -10,7 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common'
-import { CurrentUser, type AuthUser } from '@modules/auth'
+import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
   CurrentWorkspace,
   WorkspaceMember,

@@ -1,5 +1,5 @@
 import type { WorkspaceRole } from '@atrium/shared'
-import type { AuthRequest } from '@modules/auth'
+import type { AuthRequest } from '@modules/identity/auth'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type { WORKSPACE_SELECT } from './workspaces.constants'
 

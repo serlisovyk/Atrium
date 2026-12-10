@@ -10,7 +10,7 @@ import {
   type TaskFeedItem,
   type TaskFeedUser,
 } from '@atrium/shared'
-import type { UserSummaryRow } from '@modules/users'
+import type { UserSummaryRow } from '@modules/identity/users'
 import type {
   CommentFeedEntry,
   EventFeedEntry,

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
+import { UsersModule } from '@modules/identity/users'
 import { ProjectsModule } from '@modules/projects'
-import { UsersModule } from '@modules/users'
 import { TaskFeedController } from './task-feed.controller'
 import { TaskFeedService } from './task-feed.service'
 

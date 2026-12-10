@@ -1,0 +1,349 @@
+import type { INestApplication } from '@nestjs/common'
+import { verify } from 'argon2'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
+import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
+import { db, resetFakePrisma } from '../../../support/fake-prisma'
+import {
+  LOGIN_PATH,
+  logInUser,
+  ONE_SECOND_MS,
+  REGISTRATION,
+  registerUser,
+  RETRY_AFTER_PATTERN,
+} from '../../../support/requests'
+import { createTestApp, throttlerStorage } from '../../../support/test-app'
+
+const PASSWORD_PATH = '/api/v1/account/password'
+
+const PASSWORD_LIMIT = 5
+
+const PASSWORD_WINDOW_MS = 15 * 60 * 1000
+
+const NEW_PASSWORD = 'battery staple correct'
+
+let app: INestApplication
+let server: App
+
+function register(email = REGISTRATION.email) {
+  return registerUser(server, { ...REGISTRATION, email })
+}
+
+function logIn() {
+  return logInUser(server)
+}
+
+function userOf(id: string) {
+  return db.users.find((user) => user.id === id)
+}
+
+function removeUser(id: string) {
+  db.users.splice(
+    db.users.findIndex((user) => user.id === id),
+    1,
+  )
+}
+
+async function startSession(open = logIn) {
+  const knownSessionIds = new Set(db.refreshTokens.map((row) => row.sessionId))
+
+  const response = await open()
+
+  const { accessToken, user } = authResponseSchema.parse(response.body)
+
+  const sessionId = db.refreshTokens.find(
+    (row) => !knownSessionIds.has(row.sessionId),
+  )?.sessionId
+
+  return { accessToken, user, sessionId }
+}
+
+function changePassword(accessToken?: string, body: object = {}) {
+  const call = request(server).post(PASSWORD_PATH)
+
+  return (
+    accessToken ? call.set('Authorization', `Bearer ${accessToken}`) : call
+  ).send(body)
+}
+
+function validChange() {
+  return { currentPassword: REGISTRATION.password, newPassword: NEW_PASSWORD }
+}
+
+function sessionIdsOf(userId: string) {
+  return db.refreshTokens
+    .filter((row) => row.userId === userId)
+    .map((row) => row.sessionId)
+}
+
+beforeAll(async () => {
+  ;({ app, server } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(() => {
+  resetFakePrisma()
+  throttlerStorage.onApplicationShutdown()
+})
+
+afterEach(() => vi.useRealTimers())
+
+describe('POST /api/v1/account/password', () => {
+  test('answers 204 without a body and stores a hash of the new password', async () => {
+    const { accessToken, user } = await startSession(register)
+
+    const response = await changePassword(accessToken, validChange())
+
+    const { passwordHash } = userOf(user.id) ?? { passwordHash: '' }
+
+    expect(response.status).toBe(204)
+    expect(response.text).toBe('')
+    expect(await verify(passwordHash, NEW_PASSWORD)).toBe(true)
+    expect(await verify(passwordHash, REGISTRATION.password)).toBe(false)
+    expect(passwordHash).not.toContain(NEW_PASSWORD)
+  })
+
+  test('lets the user log in with the new password and not with the old one', async () => {
+    const { accessToken } = await startSession(register)
+
+    await changePassword(accessToken, validChange())
+
+    const withNew = await request(server)
+      .post(LOGIN_PATH)
+      .send({ email: REGISTRATION.email, password: NEW_PASSWORD })
+    const withOld = await logIn()
+
+    expect(withNew.status).toBe(200)
+    expect(withOld.status).toBe(401)
+  })
+
+  test('closes the other sessions of the user and keeps the session of the token', async () => {
+    const own = await startSession(register)
+    const other = await startSession()
+
+    const response = await changePassword(own.accessToken, validChange())
+
+    expect(response.status).toBe(204)
+    expect(own.sessionId).toBeDefined()
+    expect(other.sessionId).toBeDefined()
+    expect(sessionIdsOf(own.user.id)).toEqual([own.sessionId])
+  })
+
+  test('leaves the cookie alone', async () => {
+    const { accessToken } = await startSession(register)
+
+    const response = await changePassword(accessToken, validChange())
+
+    expect(response.get('Set-Cookie')).toBeUndefined()
+  })
+
+  test('leaves the sessions of other users alone', async () => {
+    const own = await startSession(register)
+    const stranger = await startSession(() => register('grace@example.com'))
+
+    await changePassword(own.accessToken, validChange())
+
+    expect(sessionIdsOf(stranger.user.id)).toEqual([stranger.sessionId])
+  })
+
+  test('accepts a new password equal to the current one', async () => {
+    const { accessToken } = await startSession(register)
+
+    const response = await changePassword(accessToken, {
+      currentPassword: REGISTRATION.password,
+      newPassword: REGISTRATION.password,
+    })
+
+    expect(response.status).toBe(204)
+  })
+
+  test('answers 400 with the currentPassword field for a wrong current password and changes nothing', async () => {
+    const own = await startSession(register)
+    await startSession()
+    const hashBefore = userOf(own.user.id)?.passwordHash
+
+    const response = await changePassword(own.accessToken, {
+      currentPassword: 'wrong password',
+      newPassword: NEW_PASSWORD,
+    })
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({
+      error: {
+        code: 'VALIDATION_FAILED',
+        message: expect.any(String),
+        details: { currentPassword: 'WRONG_PASSWORD' },
+      },
+    })
+    expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
+    expect(userOf(own.user.id)?.passwordHash).toBe(hashBefore)
+    expect(sessionIdsOf(own.user.id)).toHaveLength(2)
+  })
+
+  test.each([
+    ['currentPassword', 7, 'TOO_SHORT'],
+    ['currentPassword', 129, 'TOO_LONG'],
+    ['newPassword', 7, 'TOO_SHORT'],
+    ['newPassword', 129, 'TOO_LONG'],
+  ])('answers 400 when %s has %i characters', async (field, length, code) => {
+    const { accessToken, user } = await startSession(register)
+    const hashBefore = userOf(user.id)?.passwordHash
+
+    const response = await changePassword(accessToken, {
+      ...validChange(),
+      [field]: 'x'.repeat(length),
+    })
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.details).toEqual({ [field]: code })
+    expect(userOf(user.id)?.passwordHash).toBe(hashBefore)
+  })
+
+  test('accepts a new password of 8 and of 128 characters', async () => {
+    const { accessToken } = await startSession(register)
+
+    const short = await changePassword(accessToken, {
+      currentPassword: REGISTRATION.password,
+      newPassword: 'x'.repeat(8),
+    })
+    const long = await changePassword(accessToken, {
+      currentPassword: 'x'.repeat(8),
+      newPassword: 'y'.repeat(128),
+    })
+
+    expect([short.status, long.status]).toEqual([204, 204])
+  })
+
+  test('checks a current password of 128 characters against the hash, not the length', async () => {
+    const { accessToken } = await startSession(register)
+
+    const response = await changePassword(accessToken, {
+      currentPassword: 'x'.repeat(128),
+      newPassword: NEW_PASSWORD,
+    })
+
+    expect(response.body.error.details).toEqual({
+      currentPassword: 'WRONG_PASSWORD',
+    })
+  })
+
+  test('answers 400 with every missing or empty field', async () => {
+    const { accessToken } = await startSession(register)
+
+    const missing = await changePassword(accessToken)
+    const empty = await changePassword(accessToken, {
+      currentPassword: '',
+      newPassword: '',
+    })
+
+    expect(missing.status).toBe(400)
+    expect(missing.body.error.details).toEqual({
+      currentPassword: 'REQUIRED',
+      newPassword: 'REQUIRED',
+    })
+    expect(empty.body.error.details).toEqual(missing.body.error.details)
+  })
+
+  test('does not check the current password of a request that fails validation', async () => {
+    const { accessToken } = await startSession(register)
+
+    const response = await changePassword(accessToken, {
+      currentPassword: 'wrong password',
+      newPassword: 'short',
+    })
+
+    expect(response.body.error.details).toEqual({ newPassword: 'TOO_SHORT' })
+  })
+
+  test.each([
+    ['no token', undefined],
+    ['a garbage token', 'not-a-jwt'],
+  ])('answers 401 with %s and changes nothing', async (_label, token) => {
+    const { user } = await startSession(register)
+    const hashBefore = userOf(user.id)?.passwordHash
+
+    const response = await changePassword(token, validChange())
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(userOf(user.id)?.passwordHash).toBe(hashBefore)
+  })
+
+  test('answers 401 when the user of the token no longer exists', async () => {
+    const { accessToken, user } = await startSession(register)
+    removeUser(user.id)
+
+    const response = await changePassword(accessToken, validChange())
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  test('refuses the sixth request from one address with 429 and Retry-After', async () => {
+    const { accessToken } = await startSession(register)
+    const statuses: number[] = []
+
+    for (let attempt = 0; attempt <= PASSWORD_LIMIT; attempt += 1) {
+      const response = await changePassword(accessToken, {
+        currentPassword: 'wrong password',
+        newPassword: NEW_PASSWORD,
+      })
+
+      statuses.push(response.status)
+    }
+
+    const refused = await changePassword(accessToken, validChange())
+
+    expect(statuses).toEqual([400, 400, 400, 400, 400, 429])
+    expect(refused.status).toBe(429)
+    expect(refused.body.error.code).toBe('TOO_MANY_REQUESTS')
+    expect(refused.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
+  })
+
+  test('refuses even the right password over the limit and changes nothing', async () => {
+    const { accessToken, user } = await startSession(register)
+    const hashBefore = userOf(user.id)?.passwordHash
+
+    for (let attempt = 0; attempt < PASSWORD_LIMIT; attempt += 1) {
+      await changePassword(accessToken, {
+        currentPassword: 'wrong password',
+        newPassword: NEW_PASSWORD,
+      })
+    }
+
+    const response = await changePassword(accessToken, validChange())
+
+    expect(response.status).toBe(429)
+    expect(userOf(user.id)?.passwordHash).toBe(hashBefore)
+  })
+
+  test('lets the client in again once the window has passed, and not a moment earlier', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const { accessToken } = await startSession(register)
+
+    for (let attempt = 0; attempt < PASSWORD_LIMIT; attempt += 1) {
+      await changePassword(accessToken, {})
+    }
+
+    vi.setSystemTime(Date.now() + PASSWORD_WINDOW_MS - ONE_SECOND_MS)
+    const almost = await changePassword(accessToken, validChange())
+
+    vi.setSystemTime(Date.now() + 2 * ONE_SECOND_MS)
+    const fresh = await startSession()
+    const later = await changePassword(fresh.accessToken, validChange())
+
+    expect(almost.status).toBe(429)
+    expect(later.status).toBe(204)
+  })
+})

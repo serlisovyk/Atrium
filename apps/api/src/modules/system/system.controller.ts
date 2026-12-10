@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common'
-import { Public } from '@modules/auth'
+import { Public } from '@modules/identity/auth'
 import { SystemService } from './system.service'
 import { SystemHealthDocs, SystemHelloDocs, SystemTagDocs } from './system.swagger'
 

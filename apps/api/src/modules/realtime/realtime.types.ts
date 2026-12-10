@@ -16,7 +16,7 @@ import type {
   TaskDeletedEvent,
   TaskMovedEvent,
 } from '@atrium/shared'
-import type { AuthUser } from '@modules/auth'
+import type { AuthUser } from '@modules/identity/auth'
 
 export type SocketErrorCode =
   (typeof SOCKET_ERROR_CODE)[keyof typeof SOCKET_ERROR_CODE]

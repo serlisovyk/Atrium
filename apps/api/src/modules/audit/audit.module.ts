@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { UsersModule } from '@modules/users'
+import { UsersModule } from '@modules/identity/users'
 import { AuditService } from './audit.service'
 
 @Module({
