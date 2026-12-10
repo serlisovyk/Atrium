@@ -27,7 +27,6 @@ import {
 } from '@atrium/shared'
 import { ProjectsService } from '@modules/projects'
 import { RealtimeService } from '@modules/realtime'
-import { TaskHistoryService } from '@modules/task-history'
 import type { WorkspaceContext } from '@modules/workspaces'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { MS_PER_DAY, STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
@@ -67,6 +66,7 @@ import {
   toTaskChanges,
   toTaskSnapshot,
 } from './tasks.utils'
+import { TaskHistoryService } from './history'
 
 @Injectable()
 export class TasksService {

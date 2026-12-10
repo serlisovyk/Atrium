@@ -3,15 +3,15 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
-import { TaskHistoryService } from '@modules/task-history'
+import { TaskHistoryService } from '@modules/tasks/history'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../support/integration'
-import { WORKSPACES_PATH } from '../support/requests'
+} from '../../support/integration'
+import { WORKSPACES_PATH } from '../../support/requests'
 
 const EMAIL_DOMAIN = '@task-history-integration.test'
 

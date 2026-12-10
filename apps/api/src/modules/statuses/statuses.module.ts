@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common'
 import { ProjectsModule } from '@modules/projects'
 import { RealtimeModule } from '@modules/realtime'
-import { TaskHistoryModule } from '@modules/task-history'
+import { TaskHistoryModule } from '@modules/tasks/history'
 import { StatusesController } from './statuses.controller'
 import { StatusesService } from './statuses.service'
 
