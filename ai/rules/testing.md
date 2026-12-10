@@ -30,8 +30,10 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 | Browser     | `apps/web/e2e/*.e2e.spec.ts`  | `test:e2e`, not `pnpm test` | the few flows listed below        |
 
 - `pnpm test` needs no database and no Docker: integration tests are excluded from it.
-- **API tests live in `apps/api/tests/`, never in `src`**, by kind: `e2e/<feature>.e2e.spec.ts`,
-  `integration/<feature>.integration.spec.ts`, `unit/<name>.spec.ts`. A service, a guard, a filter or
+- **API tests live in `apps/api/tests/`, never in `src`**, by kind, mirroring `src/modules`:
+  `e2e/<group>/<feature>/`, `integration/<group>/<feature>/`, `unit/<group>/`: a folder when the feature has
+  several specs, a file named after it when one (`unit/identity/auth.utils.spec.ts`); the specs of `system`,
+  `audit`, `realtime` and `common` stay outside the groups. A service, a guard, a filter or
   a controller is tested through HTTP in e2e, not as a unit; a unit test is for a pure function
   (`validateEnv`, `toErrorCode`). The other packages keep their tests next to the code.
 - An API e2e test builds the app from `AppModule` with the same prefix, filter and pipes as the real

@@ -6,7 +6,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 
 ## Maps
 
-- `ai/map/api.md` — `apps/api`: modules, folders, scripts, where the OpenAPI document lives.
+- `ai/map/api.md` — `apps/api`: modules by domain group, folders, scripts, where the OpenAPI document lives.
 - `ai/map/web.md` — `apps/web`: folders, routes, scripts.
 - `ai/map/packages.md` — `packages/shared` and `packages/ui`.
 

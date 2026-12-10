@@ -42,7 +42,7 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
 ## Workspace routes
 
 - A route under `workspaces/:slug` (every later module's too) uses `@WorkspaceMember(...roles)` of
-  `modules/workspaces`: one decorator for the guard and the roles. The guard validates `:slug` with `workspaceParamsSchema`, finds the membership of the
+  `modules/workspaces/workspaces`: one decorator for the guard and the roles. The guard validates `:slug` with `workspaceParamsSchema`, finds the membership of the
   auth user in that workspace in one query and puts the workspace and the role on the request; the
   handler reads them with `@CurrentWorkspace()` and scopes its queries by that workspace id, never by the
   slug or an id from the client. A route with it but without `:slug` answers `404`.
@@ -60,7 +60,7 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
 ## Server admin
 
 - The server admin is the account whose email is `ADMIN_EMAIL`; empty means none (decision
-  `server-admin-by-env`). A route under `/admin` uses `@ServerAdmin()` of `modules/admin`: a caller who is
+  `server-admin-by-env`). A route under `/admin` uses `@ServerAdmin()` of `modules/identity/admin`: a caller who is
   not the admin, with no admin configured too, gets `404`, so the area does not announce itself.
 - The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
   path into one. The admin cannot ban themself, and no reset link is made for the admin's account
@@ -84,7 +84,7 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
   added to (`project_guests`): the list and the open filter by it in the one `where` the projects
   service builds, and any other project is the same `404` as a missing one. Only a guest can be added;
   a promotion, leaving and removal delete the rows, a demotion starts with none.
-- Who may change or remove whom is one pure function (`canChangeRole`, `canRemove` of `modules/members`, over `MANAGEABLE_ROLES` of `@atrium/shared`, which invite links use too): nobody touches the
+- Who may change or remove whom is one pure function (`canChangeRole`, `canRemove` of `modules/workspaces/members`, over `MANAGEABLE_ROLES` of `@atrium/shared`, which invite links use too): nobody touches the
   owner or an equal role, nobody is given `owner`, so a workspace always has exactly one owner.
 - A role is read from the membership of the auth context on the server; the web app hides what a
   role cannot do, but the API is what enforces it.

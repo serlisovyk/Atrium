@@ -46,11 +46,17 @@ secrets. Why the repo has this shape: decisions `monorepo-with-backend-inside` a
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
   `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of the API are not in
   `src`: they live in `apps/api/tests/` (`ai/rules/testing.md`).
+- **A domain group** is a folder of `src/modules/` that holds the features of one domain: `identity`,
+  `workspaces`, `tracker` (decision `api-domain-groups`); `system`, `audit` and `realtime` are
+  cross-cutting and stay outside. A group has no `index.ts`: code imports the feature folder
+  (`@modules/identity/auth`), never the group, or `identity` ↔ `realtime` ↔ `workspaces` become import
+  cycles. The one file import is the group module in `AppModule`.
 - **A sub-feature** is a part of a feature with routes or providers of its own (`tasks/comments/`,
   `projects/guests/`): a folder inside the feature, flat like any other, with its own `index.ts`
   (decision `api-subfeatures-in-the-parent-folder`). It keeps its file names (`task-comments.service.ts`)
   and, when it is a Nest module, its own module. The index of the feature does not re-export its
-  sub-features: another feature imports `@modules/tasks/history`, never `@modules/tasks`, so that
+  sub-features: another feature imports `@modules/tracker/tasks/history`, never
+  `@modules/tracker/tasks`, so that
   `projects` and `tasks` do not import each other's index. A sub-feature belongs to its feature, so it
   imports the feature's files relatively (`../tasks.constants`), never the feature's index or alias,
   and the feature imports the sub-feature by its index (`./history`), never a file inside.
@@ -73,16 +79,17 @@ errors/
 A request flows one way: global filter and pipes → controller → zod validation → service → Prisma.
 Each part has one job:
 
-| Layer                                 | Owns                                                     | Must not                                            |
-| ------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
-| `main.ts`                             | starting the server: `setupApp`, then the port           | hold routes or logic                                |
-| `app.module.ts`                       | `ConfigModule` and the list of imported modules          | hold a feature's providers                          |
-| `common/<name>/`                      | a NestJS module or filter and what only it uses          | know about a feature                                |
-| `shared/`                             | code without DI: `setup*`, constants, types, utils       | hold a module or a provider                         |
-| `modules/<name>/<name>.module.ts`     | wiring the feature's controller and providers            | hold logic                                          |
-| `modules/<name>/<name>.controller.ts` | routes: validated input in, the service's result out     | query the database; hold business logic             |
-| `modules/<name>/<name>.service.ts`    | the feature logic and its Prisma queries                 | know about HTTP: request, response, status, headers |
-| `modules/<name>/<name>.swagger.ts`    | the OpenAPI decorators of the routes (`<Name>HelloDocs`) | hold logic                                          |
+| Layer                                         | Owns                                                     | Must not                                            |
+| --------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| `main.ts`                                     | starting the server: `setupApp`, then the port           | hold routes or logic                                |
+| `app.module.ts`                               | `ConfigModule`, the group and cross-cutting modules      | hold a feature's providers                          |
+| `modules/<group>/<group>.module.ts`           | the list of the feature modules of the group             | hold controllers, providers, logic                  |
+| `common/<name>/`                              | a NestJS module or filter and what only it uses          | know about a feature                                |
+| `shared/`                                     | code without DI: `setup*`, constants, types, utils       | hold a module or a provider                         |
+| `modules/<group>/<name>/<name>.module.ts`     | wiring the feature's controller and providers            | hold logic                                          |
+| `modules/<group>/<name>/<name>.controller.ts` | routes: validated input in, the service's result out     | query the database; hold business logic             |
+| `modules/<group>/<name>/<name>.service.ts`    | the feature logic and its Prisma queries                 | know about HTTP: request, response, status, headers |
+| `modules/<group>/<name>/<name>.swagger.ts`    | the OpenAPI decorators of the routes (`<Name>HelloDocs`) | hold logic                                          |
 
 - `common/` or `shared/` is decided by DI: a NestJS module or the filter goes to `common/<name>/`
   with everything that belongs to it, DI-free or not: `common/config` keeps the env schemas,
@@ -95,14 +102,16 @@ Each part has one job:
   `AppModule` lists modules and no options; `JwtModule` of `common/jwt` wraps `NestJwtModule` alike.
 - A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
   changes the app and is the only kind that takes it.
-- One feature, one folder: `src/modules/<name>/`. A file appears only when the module needs it.
+- One feature, one folder: `src/modules/<group>/<name>/` (`src/modules/<name>/` for `system`, `audit`,
+  `realtime`). A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
 - A service takes plain values (the user id, the validated body) and returns plain data. It signals a
   failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
   sets a status or builds a response.
 - A module uses another module only through what its `index.ts` exports: a service, or a decorator
-  such as `Public` of `modules/auth`; never through its controller.
-- Modules are imported explicitly in `AppModule`; no auto-discovery.
+  such as `Public` of `modules/identity/auth`; never through its controller.
+- Modules are imported explicitly: the features in their group module, the groups in `AppModule`; no
+  auto-discovery.
 
 ## Data access
 

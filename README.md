@@ -70,22 +70,12 @@ apps/
         setup/          setupApp (prefix, filter, pipes), setupSwagger
         utils/          Random tokens and their SHA-256 hash
       modules/
-        account/        Read and change the account, password change, log out everywhere
-        admin/          Server admin routes: users, ban, unban, the account audit log
+        identity/       Users, sessions, auth, account, password reset, server admin
+        workspaces/     Workspaces, members, invite links
+        tracker/        Projects (guests), statuses, labels, tasks (board, comments, feed, history)
         audit/          AuditService: events written in the action's transaction, and their reads
-        auth/           Registration, login, refresh, logout, the auth guard
-        invites/        Invite links: create, list, revoke, preview and join by token
-        members/        Members of a workspace: list, change a role, remove, leave
-        password-reset/ Reset links: public check and reset
-        projects/       Projects of a workspace: create, list, open by key, guests
         realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService
-        sessions/       Refresh token sessions: open, rotate, close
-        labels/         Labels of a project: list, add, edit, delete
-        statuses/       Statuses of a project: list, add, edit, move, delete
-        tasks/          Tasks of a project: list, create, open, change, delete, subtasks, board; comments, feed, history inside
         system/         Welcome and health endpoints
-        users/          User queries: create, find, update
-        workspaces/     Workspaces: create, rename, transfer, delete, the workspace audit log
       scripts/          Console scripts: the admin's reset link
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
@@ -543,7 +533,8 @@ client.
 - `packages/shared` is the contract: the API validates and documents with its zod schemas, the web
   app parses responses with the same ones. An app never imports from another app.
 - In the API, `common/` holds what NestJS instantiates (modules, providers, the filter) with what
-  belongs to it; `shared/` holds code without DI. Features live in `modules/<name>/` as flat files
+  belongs to it; `shared/` holds code without DI. Features live in `modules/<group>/<name>/` (groups
+  `identity`, `workspaces`, `tracker`) as flat files
   with role suffixes, a part of a feature in a sub-folder of its own.
 - Services throw NestJS's own HTTP exceptions; the global `AllExceptionsFilter` maps their status to
   a code of the envelope.
