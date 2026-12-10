@@ -17,6 +17,7 @@ import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/tasks/history'
 import { MEMBER_NOT_FOUND_MESSAGE, type WorkspaceContext } from '@modules/workspaces'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
   GUEST_NOT_IN_PROJECT_MESSAGE,
@@ -25,7 +26,6 @@ import {
   PROJECT_GUEST_ORDER,
   PROJECT_GUEST_SELECT,
 } from './project-guests.constants'
-import { PROJECT_NOT_FOUND_MESSAGE } from './projects.constants'
 import { toProjectGuest } from './project-guests.utils'
 
 @Injectable()

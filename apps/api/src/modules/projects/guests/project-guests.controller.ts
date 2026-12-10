@@ -15,12 +15,12 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces'
+import { ProjectParamsDto } from '../projects.dto'
 import { ProjectGuestsService } from './project-guests.service'
 import {
   AddProjectGuestRequestDto,
   ProjectGuestParamsDto,
 } from './project-guests.dto'
-import { ProjectParamsDto } from './projects.dto'
 import {
   ProjectGuestsAddDocs,
   ProjectGuestsListDocs,
