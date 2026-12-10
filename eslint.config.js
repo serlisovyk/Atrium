@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import prettier from 'eslint-config-prettier'
+import perfectionist from 'eslint-plugin-perfectionist'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
@@ -9,6 +10,29 @@ const TS_FILES = '**/*.{ts,tsx,mts}'
 const TEST_FILES = '**/*.spec.{ts,tsx}'
 const API_FILES = 'apps/api/**/*.ts'
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
+
+const apiRoleGroup = (...roles) => ({
+  groupName: `api-${roles.join('-')}`,
+  elementNamePattern: `^\\./[^/]+\\.(${roles.join('|')})$`,
+})
+
+const apiImportGroups = [
+  apiRoleGroup('module'),
+  apiRoleGroup('controller'),
+  { groupName: 'api-generated', elementNamePattern: '^\\./generated(/|$)' },
+  apiRoleGroup('gateway'),
+  apiRoleGroup('service'),
+  apiRoleGroup('dto'),
+  apiRoleGroup('decorator'),
+  apiRoleGroup('guard'),
+  apiRoleGroup('filter', 'middleware', 'exception'),
+  apiRoleGroup('schema'),
+  apiRoleGroup('swagger'),
+  apiRoleGroup('config'),
+  apiRoleGroup('constants'),
+  apiRoleGroup('types'),
+  apiRoleGroup('utils'),
+]
 
 export default defineConfig([
   globalIgnores([
@@ -81,6 +105,42 @@ export default defineConfig([
       '@typescript-eslint/no-extraneous-class': [
         'error',
         { allowWithDecorator: true },
+      ],
+    },
+  },
+  {
+    files: [API_FILES],
+    plugins: { perfectionist },
+    rules: {
+      'perfectionist/sort-imports': [
+        'error',
+        {
+          type: 'natural',
+          newlinesBetween: 0,
+          customGroups: [
+            { groupName: 'nestjs', elementNamePattern: '^@nestjs/' },
+            { groupName: 'atrium', elementNamePattern: '^@atrium/' },
+            { groupName: 'alias-app', elementNamePattern: '^@app/' },
+            { groupName: 'alias-modules', elementNamePattern: '^@modules/' },
+            { groupName: 'alias-common', elementNamePattern: '^@common/' },
+            { groupName: 'alias-shared', elementNamePattern: '^@shared/' },
+            ...apiImportGroups,
+          ],
+          groups: [
+            'builtin',
+            'nestjs',
+            'external',
+            'atrium',
+            'alias-app',
+            'alias-modules',
+            'alias-common',
+            'alias-shared',
+            'parent',
+            ...apiImportGroups.map(({ groupName }) => groupName),
+            ['sibling', 'index'],
+            'unknown',
+          ],
+        },
       ],
     },
   },
