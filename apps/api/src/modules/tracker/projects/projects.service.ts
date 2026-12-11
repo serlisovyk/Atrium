@@ -18,6 +18,7 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
+import { toProject } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
   PROJECT_KEY_MISMATCH_MESSAGE,
@@ -25,7 +26,6 @@ import {
   PROJECT_SELECT,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
-import { toProject } from './projects.utils'
 import { ProjectAccessService, toVisibleProjectsWhere } from './access'
 
 @Injectable()

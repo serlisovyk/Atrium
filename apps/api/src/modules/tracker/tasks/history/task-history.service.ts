@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService, type Prisma } from '@common/prisma'
+import { toOlderThan } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
-import { toOlderThan } from '../tasks.utils'
 import { TASK_EVENT_FEED_SELECT } from './task-history.constants'
 import type { TaskEventFeedRow, TaskEventInput } from './task-history.types'
 

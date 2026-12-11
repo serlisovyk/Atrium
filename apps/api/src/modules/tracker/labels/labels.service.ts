@@ -16,6 +16,7 @@ import {
   PrismaService,
   type Prisma,
 } from '@common/prisma'
+import { toNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
@@ -24,7 +25,6 @@ import {
   LABEL_SELECT,
 } from './labels.constants'
 import type { LabelRow } from './labels.types'
-import { toNameKey } from './labels.utils'
 
 @Injectable()
 export class LabelsService {

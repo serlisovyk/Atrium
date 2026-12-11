@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common'
 import type { AuditEventsQuery, AuditEventsResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { Prisma, PrismaService } from '@common/prisma'
+import { toAuditEvent } from './audit.utils'
 import { AUDIT_EVENT_SELECT } from './audit.constants'
 import type { AuditEventInput } from './audit.types'
-import { toAuditEvent } from './audit.utils'
 
 @Injectable()
 export class AuditService {

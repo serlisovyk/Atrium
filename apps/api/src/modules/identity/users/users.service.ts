@@ -6,6 +6,7 @@ import {
   Prisma,
   PrismaService,
 } from '@common/prisma'
+import { toSearchFilter } from './users.utils'
 import {
   ADMIN_USER_SELECT,
   EMAIL_TAKEN_MESSAGE,
@@ -19,7 +20,6 @@ import type {
   UserChanges,
   UserSummaryRow,
 } from './users.types'
-import { toSearchFilter } from './users.utils'
 
 @Injectable()
 export class UsersService {

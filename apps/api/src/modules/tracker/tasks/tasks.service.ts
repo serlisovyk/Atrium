@@ -32,6 +32,17 @@ import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { toClosedAt } from '@shared/utils'
+import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
+import {
+  canDeleteTask,
+  canMoveTask,
+  canUpdateTask,
+  planTaskMove,
+  toDueDate,
+  toTask,
+  toTaskChanges,
+  toTaskSnapshot,
+} from './tasks.utils'
 import {
   BOARD_CLOSED_DAYS,
   INVALID_ASSIGNEE_MESSAGE,
@@ -50,17 +61,6 @@ import {
   TASK_SELECT,
 } from './tasks.constants'
 import type { SubtaskProgress, TaskAccessRow, TaskRow } from './tasks.types'
-import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
-import {
-  canDeleteTask,
-  canMoveTask,
-  canUpdateTask,
-  planTaskMove,
-  toDueDate,
-  toTask,
-  toTaskChanges,
-  toTaskSnapshot,
-} from './tasks.utils'
 import { TaskHistoryService } from './history'
 
 @Injectable()

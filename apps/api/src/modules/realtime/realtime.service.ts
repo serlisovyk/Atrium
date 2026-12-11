@@ -7,8 +7,8 @@ import {
 } from '@atrium/shared'
 import { getTabId } from '@common/request-context'
 import { RealtimeGateway } from './realtime.gateway'
-import type { ProjectEventData, WorkspaceEventData } from './realtime.types'
 import { toProjectRoom, toUserRoom, toWorkspaceRoom } from './realtime.utils'
+import type { ProjectEventData, WorkspaceEventData } from './realtime.types'
 
 @Injectable()
 export class RealtimeService {

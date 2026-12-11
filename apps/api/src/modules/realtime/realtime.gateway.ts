@@ -23,8 +23,6 @@ import {
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { RealtimeAuthService } from './realtime-auth.service'
-import { JOINED, PRESENCE_DISCONNECT_DELAY_MS, REFUSED } from './realtime.constants'
-import type { AuthServer, AuthSocket } from './realtime.types'
 import {
   readHandshakeToken,
   readProjectId,
@@ -34,6 +32,8 @@ import {
   toUserRoom,
   toWorkspaceRoom,
 } from './realtime.utils'
+import { JOINED, PRESENCE_DISCONNECT_DELAY_MS, REFUSED } from './realtime.constants'
+import type { AuthServer, AuthSocket } from './realtime.types'
 
 @WebSocketGateway({ path: SOCKET_PATH })
 export class RealtimeGateway

@@ -24,6 +24,7 @@ import { RealtimeService } from '@modules/realtime'
 import { getEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
 import { isServerAdminEmail } from '@shared/utils'
+import { toAdminUser } from './admin.utils'
 import {
   ADMIN_ACCOUNT_MISSING_MESSAGE,
   ADMIN_EMAIL_NOT_SET_MESSAGE,
@@ -32,7 +33,6 @@ import {
   CONSOLE_AUDIT_DETAILS,
   USER_NOT_FOUND_MESSAGE,
 } from './admin.constants'
-import { toAdminUser } from './admin.utils'
 
 @Injectable()
 export class AdminService {

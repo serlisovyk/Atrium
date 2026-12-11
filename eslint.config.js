@@ -22,10 +22,10 @@ const API_ROLES = [
   ['filter', 'middleware', 'exception'],
   ['schema'],
   ['swagger'],
+  ['utils'],
   ['config'],
   ['constants'],
   ['types'],
-  ['utils'],
 ]
 const PARENT_LEVELS = [4, 3, 2, 1]
 

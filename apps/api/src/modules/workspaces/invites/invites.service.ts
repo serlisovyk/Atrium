@@ -13,16 +13,16 @@ import {
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
 import {
-  INVITE_NOT_FOUND_MESSAGE,
-  INVITE_ORDER,
-  INVITE_SELECT,
-} from './invites.constants'
-import {
   canInvite,
   toActiveInviteWhere,
   toExpiresAt,
   toInvite,
 } from './invites.utils'
+import {
+  INVITE_NOT_FOUND_MESSAGE,
+  INVITE_ORDER,
+  INVITE_SELECT,
+} from './invites.constants'
 
 @Injectable()
 export class InvitesService {

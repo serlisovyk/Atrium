@@ -11,9 +11,10 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isNotFoundError, PrismaService } from '@common/prisma'
 import { TasksService } from '../tasks.service'
+import { toOlderThan } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
-import { toOlderThan } from '../tasks.utils'
+import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,
@@ -22,7 +23,6 @@ import {
   TASK_COMMENT_FEED_SELECT,
 } from './task-comments.constants'
 import type { TaskCommentFeedRow, TaskCommentRow } from './task-comments.types'
-import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
 
 @Injectable()
 export class TaskCommentsService {

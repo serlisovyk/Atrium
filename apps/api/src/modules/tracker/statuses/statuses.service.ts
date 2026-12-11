@@ -24,6 +24,7 @@ import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { withInitialRanks } from '@shared/utils'
+import { hasRequiredStatuses, planMove } from './statuses.utils'
 import {
   AFTER_INVALID_MESSAGE,
   DEFAULT_STATUSES,
@@ -45,7 +46,6 @@ import type {
   StatusRow,
   StatusSeed,
 } from './statuses.types'
-import { hasRequiredStatuses, planMove } from './statuses.utils'
 
 @Injectable()
 export class StatusesService {

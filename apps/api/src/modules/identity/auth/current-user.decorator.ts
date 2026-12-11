@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common'
-import type { AuthRequest } from './auth.types'
 import { getCurrentUser } from './auth.utils'
+import type { AuthRequest } from './auth.types'
 
 export const CurrentUser = createParamDecorator(
   (_data: unknown, context: ExecutionContext) =>

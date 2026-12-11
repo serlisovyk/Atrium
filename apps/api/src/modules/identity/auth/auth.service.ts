@@ -15,13 +15,13 @@ import { getEnv, type AppEnv } from '@common/config'
 import { FailureLimiter } from '@common/failure-limiter'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { isServerAdminEmail } from '@shared/utils'
+import { toLoginEmailKey } from './auth.utils'
 import {
   DUMMY_PASSWORD,
   INVALID_CREDENTIALS_MESSAGE,
   LOGIN_EMAIL_FAILURE_LIMIT,
 } from './auth.constants'
 import type { AuthResult, AuthUser } from './auth.types'
-import { toLoginEmailKey } from './auth.utils'
 
 @Injectable()
 export class AuthService {

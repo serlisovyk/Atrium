@@ -9,7 +9,6 @@ import { TasksService } from '../tasks.service'
 import type { FeedCursor } from '../tasks.types'
 import { TaskCommentsService } from '../comments'
 import { TaskHistoryService } from '../history'
-import type { FeedEntry } from './task-feed.types'
 import {
   collectReferences,
   decodeFeedCursor,
@@ -22,6 +21,7 @@ import {
   toFeedStatuses,
   toFeedUsers,
 } from './task-feed.utils'
+import type { FeedEntry } from './task-feed.types'
 
 @Injectable()
 export class TaskFeedService {

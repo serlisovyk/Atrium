@@ -7,13 +7,13 @@ import {
   type HttpServer,
 } from '@nestjs/common'
 import type { ErrorResponse } from '@atrium/shared'
-import { INTERNAL_ERROR_RESPONSE } from './errors.constants'
 import {
   toErrorCode,
   toErrorDetails,
   toExceptionCode,
   toHttpError,
 } from './errors.utils'
+import { INTERNAL_ERROR_RESPONSE } from './errors.constants'
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {

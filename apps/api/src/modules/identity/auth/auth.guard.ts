@@ -7,13 +7,13 @@ import {
 import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { verifyAccessToken } from './auth.utils'
 import {
   BEARER_TOKEN_PATTERN,
   IS_OPTIONAL_AUTH_KEY,
   IS_PUBLIC_KEY,
 } from './auth.constants'
 import type { AuthRequest, AuthUser } from './auth.types'
-import { verifyAccessToken } from './auth.utils'
 
 @Injectable()
 export class AuthGuard implements CanActivate {

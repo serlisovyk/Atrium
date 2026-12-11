@@ -34,6 +34,7 @@ import {
 } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
+import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 import {
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,
@@ -41,7 +42,6 @@ import {
   SLUG_TAKEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
 } from './workspaces.constants'
-import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 
 @Injectable()
 export class WorkspacesService {

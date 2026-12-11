@@ -25,6 +25,7 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
+import { toMember } from './members.utils'
 import {
   MEMBER_ORDER,
   MEMBER_SELECT,
@@ -32,7 +33,6 @@ import {
   OWNER_CANNOT_LEAVE_MESSAGE,
 } from './members.constants'
 import type { MemberWorkspaceRow } from './members.types'
-import { toMember } from './members.utils'
 
 @Injectable()
 export class MembersService {

@@ -22,6 +22,7 @@ import {
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
+import { toProjectGuest } from './project-guests.utils'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
   GUEST_NOT_IN_PROJECT_MESSAGE,
@@ -30,7 +31,6 @@ import {
   PROJECT_GUEST_ORDER,
   PROJECT_GUEST_SELECT,
 } from './project-guests.constants'
-import { toProjectGuest } from './project-guests.utils'
 
 @Injectable()
 export class ProjectGuestsService {
