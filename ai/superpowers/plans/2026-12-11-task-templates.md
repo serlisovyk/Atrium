@@ -40,8 +40,8 @@ template in one request. Behavior is in `../specs/2026-12-11-task-templates.md`.
 
 ## Changes
 
-- `packages/shared`: topic `task-templates` (constants, schemas, types); `taskEstimateSchema` exported from the tasks
-  schemas for reuse.
+- `packages/shared`: topic `task-templates` (constants, schemas, types); `taskTitleSchema`, `taskDescriptionSchema`,
+  `taskEstimateSchema` and `taskPointsSchema` exported from the tasks schemas, and `TASK_TITLE_MAX_LENGTH` from the package, for reuse.
 - `apps/api`: Prisma models `TaskTemplate`, `TaskTemplateLabel` and two migrations; module `task-templates`
   (controller, service, create-task service, swagger, dto, utils); `TasksModule` exports `TasksService`; `TrackerModule`
   imports the new module; the fake Prisma gets the two models.
@@ -50,10 +50,10 @@ template in one request. Behavior is in `../specs/2026-12-11-task-templates.md`.
 ## Commits (each with its test, written first and seen red)
 
 1. `docs:` this plan and the spec.
-2. `feat:` templates of a project: shared contract, models and migrations, the module with CRUD; e2e for CRUD, name,
-   labels, roles, archived, isolation, validation.
-3. `feat:` a task from a template: the route and the merge; e2e.
-4. `docs:` README and maps.
+2. `feat:` task templates of a project and a task made from one: shared contract, models and migrations, the module (CRUD
+   and the route that makes a task), e2e, unit and integration tests. One commit: the route of the task shares the
+   service, the controller and the contract with the CRUD.
+3. `docs:` README and maps.
 
 ## Verification
 
