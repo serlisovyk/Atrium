@@ -54,6 +54,10 @@ describe('index.html', () => {
     expect(publicFileExists('/og-image.png')).toBe(true)
   })
 
+  test('leaves the title of the tab to the routes', () => {
+    expect(html).not.toMatch(/<title>/)
+  })
+
   test('colors the browser bar for both color schemes', () => {
     expect(html).toMatch(
       /content="#e8e8e5"\s+media="\(prefers-color-scheme: light\)"/,

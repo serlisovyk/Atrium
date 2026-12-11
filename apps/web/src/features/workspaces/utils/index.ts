@@ -1,3 +1,4 @@
+export { getWorkspaceName } from './get-workspace-name'
 export { loadWorkspace } from './load-workspace'
 export { redirectToWorkspace } from './redirect-to-workspace'
 export { requireWorkspaceEditor } from './require-workspace-editor'

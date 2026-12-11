@@ -6,5 +6,7 @@ export {
   formatEstimate,
   getLocalDate,
   getTaskAccess,
+  getTaskTitle,
   isOverdue,
+  loadTasks,
 } from './utils'

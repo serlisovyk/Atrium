@@ -4,6 +4,7 @@ export {
   useDeleteCommentMutation,
   useDeleteTaskMutation,
   useStatusesQuery,
+  tasksQueryOptions,
   useTaskFeedQuery,
   useTasksQuery,
   useUpdateCommentMutation,

@@ -1,15 +1,26 @@
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+} from '@tanstack/react-query'
 import type { CreateTaskRequest, TaskCommentRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
 import type { UpdateCommentVariables, UpdateTaskVariables } from '../types'
 
-export function useTasksQuery(slug: string, key: string) {
-  const { data, isPending, isError, refetch } = useQuery({
+export function tasksQueryOptions(slug: string, key: string) {
+  return queryOptions({
     queryKey: API_QUERY_KEYS.projectTasks(slug, key),
     queryFn: () => tasksService.list(slug, key),
   })
+}
+
+export function useTasksQuery(slug: string, key: string) {
+  const { data, isPending, isError, refetch } = useQuery(
+    tasksQueryOptions(slug, key),
+  )
 
   return { tasks: data?.tasks, isPending, isError, refetch }
 }
