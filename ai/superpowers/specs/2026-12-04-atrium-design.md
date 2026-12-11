@@ -247,13 +247,23 @@ A stage is planned and approved like any other before it starts.
   audit.
 - Help and privacy: an in-app help section in Ukrainian and English, a privacy page.
 - Notifications: in-app notifications delivered in real time, task watchers, mentions in comments,
-  settings per type.
+  settings per type, reminders of a due date tomorrow and of an overdue task **[author]**.
 - Saved items: starred tasks and projects, favourite projects in the sidebar.
 - Sign-in through GitHub and Google, with sign-in methods in the account.
-- Global search across tasks, projects and comments, with a `Ctrl+K` palette.
+- Global search across tasks, projects and comments, with a `Ctrl+K` palette that also runs commands
+  (create a task, go to a project, switch the theme) **[author]**.
 - Project analytics **[author]**: a project dashboard (tasks by status and priority, overdue,
   throughput, cycle time, time tracked, velocity and burndown); the breakdown by person is seen only
   by the owner and admins **[proposed]**.
+- Task links **[author]**: blocks and blocked by, related, duplicate, between tasks of one
+  workspace; a blocked task is marked on the board and in the list.
+- Account deletion **[author]**: a person deletes their own account with their password; their tasks,
+  comments and history stay under "Deleted user"; an owner of a workspace with other members hands
+  it over first. No data export **[author]**.
+- Small improvements **[author]**: clickable checkboxes in a task description, drafts of comments
+  and descriptions, first steps in a new workspace with a sample project.
+- Tooling and CI **[author]**: dependency updates by a bot, a vulnerability audit and a bundle size
+  budget in CI, a showcase page of `packages/ui` without Storybook.
 
 Later, without a stage yet: observability beyond error tracking (metrics, tracing).
 
