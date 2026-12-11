@@ -42,6 +42,7 @@ import {
   toTask,
   toTaskChanges,
   toTaskSnapshot,
+  toUpdateClosedAt,
 } from './tasks.utils'
 import {
   BOARD_CLOSED_DAYS,
@@ -295,9 +296,7 @@ export class TasksService {
           statusId,
           assigneeId,
           parentId,
-          closedAt: statusId
-            ? toClosedAt(category, task.closedAt, new Date())
-            : undefined,
+          closedAt: toUpdateClosedAt(statusId, category, prior, new Date()),
           dueDate: toDueDate(dueDate),
         },
         select: TASK_SELECT,

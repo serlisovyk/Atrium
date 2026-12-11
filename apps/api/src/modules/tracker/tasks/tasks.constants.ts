@@ -31,7 +31,6 @@ export const TASK_ACCESS_SELECT = {
   creatorId: true,
   assigneeId: true,
   parentId: true,
-  closedAt: true,
 } as const
 
 export const RANKED_TASK_SELECT = { id: true, rank: true } as const

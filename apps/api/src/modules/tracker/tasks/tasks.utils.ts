@@ -8,7 +8,7 @@ import {
   type UpdateTaskRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
-import { withInitialRanks } from '@shared/utils'
+import { toClosedAt, withInitialRanks } from '@shared/utils'
 import {
   DATE_ONLY_LENGTH,
   GUEST_TASK_FIELD,
@@ -251,6 +251,17 @@ export function canDeleteTask(
     default:
       return false
   }
+}
+
+export function toUpdateClosedAt(
+  statusId: string | undefined,
+  category: StatusCategory,
+  prior: Pick<TaskRow, 'closedAt'>,
+  now: Date,
+): Date | null | undefined {
+  if (statusId === undefined) return undefined
+
+  return toClosedAt(category, prior.closedAt, now)
 }
 
 export function toDueDate(dueDate: string | null | undefined) {
