@@ -9,6 +9,7 @@ model Task {
   creatorId       String        @map("creator_id") @db.Uuid
   dueDate         DateTime?     @map("due_date") @db.Date
   estimateMinutes Int?          @map("estimate_minutes")
+  points          Int?
   priority        TASK_PRIORITY @default(none)
   parentId        String?       @map("parent_id") @db.Uuid
   rank            String

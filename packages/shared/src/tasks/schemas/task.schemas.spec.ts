@@ -34,6 +34,7 @@ const TASK = {
   dueDate: '2026-12-31',
   estimateMinutes: 90,
   priority: 'high',
+  points: 5,
   parentId: null,
   parentKey: null,
   subtaskProgress: { done: 1, total: 3 },
@@ -98,6 +99,8 @@ describe('taskSchema', () => {
     ['an id that is not a uuid', { id: 'one' }],
     ['a zero number', { number: 0 }],
     ['an unknown priority', { priority: 'normal' }],
+    ['fractional points', { points: 2.5 }],
+    ['missing points', { points: undefined }],
     ['a due date with a time', { dueDate: '2026-12-31T10:00:00.000Z' }],
     ['a missing progress', { subtaskProgress: undefined }],
     ['a missing parent key', { parentKey: undefined }],
@@ -152,6 +155,7 @@ describe('createTaskRequestSchema', () => {
       dueDate: null,
       estimateMinutes: null,
       priority: 'none',
+      points: null,
       parentId: null,
     })
   })
@@ -164,6 +168,7 @@ describe('createTaskRequestSchema', () => {
       dueDate: '2026-12-31',
       estimateMinutes: 150,
       priority: 'urgent',
+      points: 13,
       parentId: TASK_ID,
       statusId: OTHER_ID,
     }
@@ -245,6 +250,7 @@ describe('createTaskRequestSchema', () => {
       'dueDate',
       'estimateMinutes',
       'parentId',
+      'points',
       'priority',
       'title',
     ])
@@ -353,5 +359,23 @@ describe('the response schemas', () => {
       tasks: [],
       total: 0,
     })
+  })
+})
+
+describe('the points of a task', () => {
+  test.each([1, 2, 3, 5, 8, 13])('accepts %i in a request', (points) => {
+    expect(createTaskRequestSchema.parse({ title: 'A', points }).points).toBe(points)
+    expect(updateTaskRequestSchema.parse({ points }).points).toBe(points)
+  })
+
+  test('accepts null in an update to clear them', () => {
+    expect(updateTaskRequestSchema.parse({ points: null })).toEqual({ points: null })
+  })
+
+  test.each([0, 4, 6, 14, -1, 2.5, '5'])('rejects %j', (points) => {
+    expect(createTaskRequestSchema.safeParse({ title: 'A', points }).success).toBe(
+      false,
+    )
+    expect(updateTaskRequestSchema.safeParse({ points }).success).toBe(false)
   })
 })

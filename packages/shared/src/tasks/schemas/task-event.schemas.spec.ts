@@ -60,6 +60,11 @@ const CHANGES = [
     before: { labelIds: [ID] },
     after: { labelIds: [ID, OTHER_ID] },
   },
+  {
+    type: 'points_changed',
+    before: { points: null },
+    after: { points: 8 },
+  },
 ]
 
 describe('taskEventTypeSchema', () => {

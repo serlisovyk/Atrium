@@ -15,6 +15,7 @@ import {
   LABELS_INVALID_MESSAGE,
   NO_OPEN_STATUS_MESSAGE,
   STATUS_INVALID_MESSAGE,
+  SUBTASK_POINTS_MESSAGE,
 } from './tasks.constants'
 
 @Injectable()
@@ -94,6 +95,18 @@ export class TasksRelationsService {
     throw new ConflictException({
       message: NO_OPEN_STATUS_MESSAGE,
       code: ERROR_CODE.STATUS_REQUIRED,
+    })
+  }
+
+  assertPointsFit(
+    points: number | null | undefined,
+    parentId: string | null | undefined,
+  ): void {
+    if (points === null || points === undefined || !parentId) return
+
+    throw new UnprocessableEntityException({
+      message: SUBTASK_POINTS_MESSAGE,
+      code: ERROR_CODE.NOT_FOR_SUBTASK,
     })
   }
 

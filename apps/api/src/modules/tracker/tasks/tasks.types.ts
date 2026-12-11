@@ -36,6 +36,7 @@ export type TaskSnapshotSource = Pick<
   | 'assigneeId'
   | 'dueDate'
   | 'estimateMinutes'
+  | 'points'
   | 'priority'
   | 'parentId'
   | 'labels'

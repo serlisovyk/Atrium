@@ -12,6 +12,7 @@ export const TASK_SELECT = {
   creatorId: true,
   dueDate: true,
   estimateMinutes: true,
+  points: true,
   priority: true,
   parentId: true,
   closedAt: true,
@@ -68,6 +69,8 @@ export const INVALID_PARENT_MESSAGE =
 
 export const INVALID_ASSIGNEE_MESSAGE =
   'The assignee must be someone who can see this project'
+
+export const SUBTASK_POINTS_MESSAGE = 'A subtask has no points of its own'
 
 export const NO_OPEN_STATUS_MESSAGE = 'The project has no open status for a new task'
 

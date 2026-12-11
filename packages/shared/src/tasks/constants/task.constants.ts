@@ -18,6 +18,8 @@ export const TASK_ESTIMATE_STEP_MINUTES = 15
 
 export const TASK_ESTIMATE_MAX_MINUTES = 2400
 
+export const TASK_POINTS = [1, 2, 3, 5, 8, 13] as const
+
 export const TASK_LABELS_MAX = 100
 
 export const TASK_NUMBER_MAX = 2147483647

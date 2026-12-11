@@ -7,12 +7,15 @@ import {
   TASK_ESTIMATE_STEP_MINUTES,
   TASK_LABELS_MAX,
   TASK_NUMBER_MAX,
+  TASK_POINTS,
   TASK_PRIORITY,
   TASK_TITLE_MAX_LENGTH,
   TASK_TITLE_MIN_LENGTH,
 } from '../constants'
 
 export const taskPrioritySchema = z.enum(TASK_PRIORITY)
+
+export const taskPointsSchema = z.literal(TASK_POINTS)
 
 const taskTitleSchema = z
   .string()
@@ -46,6 +49,7 @@ export const taskSchema = z.object({
   dueDate: z.iso.date().nullable(),
   estimateMinutes: z.number().int().nullable(),
   priority: taskPrioritySchema,
+  points: z.number().int().nullable(),
   parentId: z.uuid().nullable(),
   parentKey: z.string().nullable(),
   subtaskProgress: subtaskProgressSchema,
@@ -66,6 +70,7 @@ export const createTaskRequestSchema = z.object({
   dueDate: z.iso.date().nullable().default(null),
   estimateMinutes: taskEstimateSchema.nullable().default(null),
   priority: taskPrioritySchema.default(DEFAULT_TASK_PRIORITY),
+  points: taskPointsSchema.nullable().default(null),
   parentId: z.uuid().nullable().default(null),
   statusId: z.uuid().optional(),
 })
@@ -79,6 +84,7 @@ export const updateTaskRequestSchema = z
     dueDate: z.iso.date().nullable().optional(),
     estimateMinutes: taskEstimateSchema.nullable().optional(),
     priority: taskPrioritySchema.optional(),
+    points: taskPointsSchema.nullable().optional(),
     parentId: z.uuid().nullable().optional(),
     labelIds: z.array(z.uuid()).max(TASK_LABELS_MAX).optional(),
   })

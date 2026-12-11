@@ -66,6 +66,7 @@ export function toTaskSnapshot(
     assigneeId,
     dueDate,
     estimateMinutes,
+    points,
     priority,
     parentId,
     labels,
@@ -79,6 +80,7 @@ export function toTaskSnapshot(
     assigneeId,
     dueDate: toDateOnly(dueDate),
     estimateMinutes,
+    points,
     priority,
     parentId,
     labelIds: toLabelIds(labels),
@@ -160,6 +162,14 @@ export function toTaskChanges(
       type: TASK_EVENT_TYPE.LABELS_CHANGED,
       before: { labelIds: before.labelIds },
       after: { labelIds: after.labelIds },
+    })
+  }
+
+  if (before.points !== after.points) {
+    changes.push({
+      type: TASK_EVENT_TYPE.POINTS_CHANGED,
+      before: { points: before.points },
+      after: { points: after.points },
     })
   }
 
@@ -272,6 +282,24 @@ export function toUpdateClosedAt(
   if (statusId === undefined) return undefined
 
   return toClosedAt(category, prior.closedAt, now)
+}
+
+export function toPoints(
+  points: Task['points'] | undefined,
+  parentId: string | null | undefined,
+): Task['points'] | undefined {
+  if (parentId) return null
+
+  return points
+}
+
+export function toParentId(
+  requested: string | null | undefined,
+  current: string | null,
+): string | null {
+  if (requested === undefined) return current
+
+  return requested
 }
 
 export function toDueDate(dueDate: string | null | undefined) {

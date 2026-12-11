@@ -25,6 +25,7 @@ enum TASK_EVENT_TYPE {
   title_changed
   description_changed
   labels_changed
+  points_changed
 
   @@map("task_event_type")
 }

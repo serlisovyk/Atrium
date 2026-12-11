@@ -16,6 +16,7 @@ const TASK = {
   creatorId: ID,
   dueDate: '2026-12-20',
   estimateMinutes: 90,
+  points: 5,
   priority: 'high',
   parentId: null,
   parentKey: null,

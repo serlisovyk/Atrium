@@ -129,6 +129,7 @@ export interface StoredTask {
   creatorId: string
   dueDate: Date | null
   estimateMinutes: number | null
+  points: number | null
   priority: TaskPriority
   parentId: string | null
   rank: string

@@ -48,6 +48,7 @@ const TASK: Task = {
   dueDate: '2026-12-31',
   estimateMinutes: 90,
   priority: 'high',
+  points: null,
   parentId: null,
   parentKey: null,
   subtaskProgress: { done: 0, total: 0 },

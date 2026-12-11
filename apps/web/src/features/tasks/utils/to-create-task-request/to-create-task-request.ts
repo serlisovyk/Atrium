@@ -19,6 +19,7 @@ export function toCreateTaskRequest(
     dueDate: dueDate === '' ? null : dueDate,
     estimateMinutes,
     priority,
+    points: null,
     parentId: null,
   }
 }

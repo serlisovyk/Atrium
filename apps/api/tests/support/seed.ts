@@ -165,6 +165,7 @@ export function addTask(
     dueDate: null,
     estimateMinutes: null,
     priority: 'none',
+    points: null,
     parentId: null,
     rank: rankBetween(lastTask?.rank ?? null, null),
     closedAt: null,

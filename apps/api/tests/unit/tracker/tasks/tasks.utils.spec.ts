@@ -28,6 +28,7 @@ const SNAPSHOT = {
   dueDate: null,
   estimateMinutes: null,
   priority: 'none',
+  points: null,
   parentId: null,
   labelIds: [] as string[],
 } as const
@@ -41,6 +42,7 @@ describe('toTaskSnapshot', () => {
       assigneeId: USER_ID,
       dueDate: new Date('2026-12-31T00:00:00.000Z'),
       estimateMinutes: 90,
+      points: 5,
       priority: 'high',
       parentId: null,
       labels: [] as { labelId: string }[],
@@ -122,6 +124,7 @@ describe('toTaskChanges', () => {
       { parentId: OTHER_STATUS_ID },
     ],
     ['title_changed', { title: 'Renamed' }, { title: 'Plan' }, { title: 'Renamed' }],
+    ['points_changed', { points: 8 }, { points: null }, { points: 8 }],
   ] as const)('writes one %s event', (type, changes, before, after) => {
     expect(toTaskChanges(SNAPSHOT, { ...SNAPSHOT, ...changes })).toEqual([
       { type, before, after },

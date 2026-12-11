@@ -27,6 +27,7 @@ function row(seed: Seed = {}): MyTask {
       creatorId: ID,
       dueDate: seed.dueDate ?? null,
       estimateMinutes: null,
+      points: null,
       priority: seed.priority ?? 'none',
       parentId: null,
       parentKey: null,

@@ -47,6 +47,7 @@ const task = {
   dueDate: null,
   estimateMinutes: null,
   priority: 'none',
+  points: null,
   parentId: null,
   parentKey: null,
   subtaskProgress: { done: 0, total: 0 },

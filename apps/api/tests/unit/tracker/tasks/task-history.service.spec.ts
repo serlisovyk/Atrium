@@ -86,6 +86,7 @@ describe('TaskHistoryService', () => {
       dueDate: null,
       estimateMinutes: null,
       priority: 'none',
+      points: null,
       parentId: null,
       labels: [] as { labelId: string }[],
     } as const

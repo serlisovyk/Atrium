@@ -20,6 +20,10 @@ export const plainChangeSchemas = [
     z.object({ priority: taskPrioritySchema }),
   ),
   changeOf(
+    TASK_EVENT_TYPE.POINTS_CHANGED,
+    z.object({ points: z.number().int().nullable() }),
+  ),
+  changeOf(
     TASK_EVENT_TYPE.DUE_DATE_CHANGED,
     z.object({ dueDate: z.iso.date().nullable() }),
   ),

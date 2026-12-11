@@ -9,4 +9,5 @@ export const TASK_EVENT_TYPE = {
   TITLE_CHANGED: 'title_changed',
   DESCRIPTION_CHANGED: 'description_changed',
   LABELS_CHANGED: 'labels_changed',
+  POINTS_CHANGED: 'points_changed',
 } as const

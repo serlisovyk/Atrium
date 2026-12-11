@@ -47,7 +47,7 @@ const PROJECT_NOT_FOUND_DESCRIPTION =
   'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see: the same answer for all.'
 
 const PARENT_OR_ASSIGNEE_DESCRIPTION =
-  'The parent is not a task of this project, is a subtask itself or would make a task with subtasks a subtask: `INVALID_PARENT`. Or the assignee cannot see the project: `INVALID_ASSIGNEE`.'
+  'The parent is not a task of this project, is a subtask itself or would make a task with subtasks a subtask: `INVALID_PARENT`. Or the assignee cannot see the project: `INVALID_ASSIGNEE`. Or the points are for a subtask: `NOT_FOR_SUBTASK`.'
 
 const TASK_NOT_FOUND_DESCRIPTION = `${PROJECT_NOT_FOUND_DESCRIPTION} Or the project has no task with this number.`
 

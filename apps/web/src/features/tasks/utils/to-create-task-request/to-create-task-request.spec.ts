@@ -23,6 +23,7 @@ describe('toCreateTaskRequest', () => {
       estimateMinutes: null,
       priority: 'none',
       parentId: null,
+      points: null,
     })
   })
 

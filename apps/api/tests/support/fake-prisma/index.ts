@@ -222,6 +222,7 @@ const models = {
       dueDate: null,
       estimateMinutes: null,
       priority: 'none',
+      points: null,
       parentId: null,
       closedAt: null,
       createdAt: new Date(),

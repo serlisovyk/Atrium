@@ -15,6 +15,7 @@ describe('toCreateSubtaskRequest', () => {
       estimateMinutes: null,
       priority: 'none',
       parentId: FOOTER_TASK.id,
+      points: null,
     })
   })
 })

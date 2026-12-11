@@ -21,6 +21,8 @@ import {
   canDeleteTask,
   canUpdateTask,
   toDueDate,
+  toParentId,
+  toPoints,
   toUpdateClosedAt,
 } from './tasks.utils'
 import { TASK_FORBIDDEN_MESSAGE, TASK_SELECT } from './tasks.constants'
@@ -51,6 +53,7 @@ export class TasksService {
       parentId,
       assigneeId,
       dueDate,
+      points,
       ...fields
     } = request
 
@@ -63,6 +66,8 @@ export class TasksService {
     if (assigneeId) {
       await this.tasksRelationsService.assertAssignee(projectId, assigneeId)
     }
+
+    this.tasksRelationsService.assertPointsFit(points, parentId)
 
     if (parentId) {
       await this.tasksRelationsService.assertParent(this.prisma, projectId, parentId)
@@ -90,6 +95,7 @@ export class TasksService {
       const created = await transaction.task.create({
         data: {
           ...fields,
+          points,
           projectId,
           number: taskNumber,
           creatorId: userId,
@@ -150,7 +156,13 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const { statusId, assigneeId, parentId, dueDate, labelIds, ...fields } = body
+    const { statusId, assigneeId, parentId, dueDate, labelIds, points, ...fields } =
+      body
+
+    this.tasksRelationsService.assertPointsFit(
+      points,
+      toParentId(parentId, task.parentId),
+    )
 
     if (assigneeId) {
       await this.tasksRelationsService.assertAssignee(projectId, assigneeId)
@@ -195,6 +207,7 @@ export class TasksService {
           statusId,
           assigneeId,
           parentId,
+          points: toPoints(points, parentId),
           closedAt: toUpdateClosedAt(statusId, category, prior, new Date()),
           dueDate: toDueDate(dueDate),
         },
