@@ -33,6 +33,7 @@ its routes and its guard.
 | `src/modules/tracker/projects/guests/`   | guests of a project: list, add, remove; part of `ProjectsModule`                    |
 | `src/modules/tracker/statuses/`          | statuses of a project: list, add, edit, move, delete                                |
 | `src/modules/tracker/labels/`            | labels of a project: list, add, edit, delete                                        |
+| `src/modules/tracker/sprints/`           | sprints of a project: CRUD, start, complete                                         |
 | `src/modules/tracker/tasks/`             | tasks: `TasksService`, `TasksMoveService` write; `TasksReadService` reads           |
 | `src/modules/tracker/tasks/board/`       | the board of a project: `BoardController`, `BoardService` of `TasksModule`          |
 | `src/modules/tracker/tasks/my/`          | my tasks of a workspace: `MyTasksController`, `MyTasksService` of `TasksModule`     |
@@ -62,6 +63,7 @@ Each model has one owner; other modules go through its service (`ai/rules/archit
 | `project`, `projectGuest`  | `tracker/projects` (and `guests`) | `tracker/projects/access`               |
 | `status`                   | `tracker/statuses`                |                                         |
 | `label`, `taskLabel`       | `tracker/labels`                  |                                         |
+| `sprint`                   | `tracker/sprints`                 |                                         |
 | `task`                     | `tracker/tasks`                   | `tasks/cascade` writes the bulk changes |
 | `taskEvent`, `taskComment` | `tasks/history`, `tasks/comments` |                                         |
 

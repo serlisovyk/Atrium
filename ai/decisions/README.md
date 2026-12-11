@@ -90,6 +90,7 @@ with the record that replaced it.
 - [Task history is its own table, apart from the audit log](2026-12-08-task-history-apart-from-audit.md)
 - [The task feed resolves ids when it is read](2026-12-09-task-feed-resolves-ids-on-read.md)
 - [Labels of a task are replaced as a whole and leave no history when a label is deleted](2026-12-09-task-labels.md)
+- [Sprints live inside a project and are switched on in its settings](2026-12-11-sprints-inside-the-project.md)
 
 ### Web app
 
