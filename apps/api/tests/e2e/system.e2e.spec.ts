@@ -255,6 +255,57 @@ describe('the error envelope', () => {
   })
 })
 
+describe('security headers', () => {
+  test('marks an answer nosniff and not framable, without X-Powered-By', async () => {
+    const response = await request(server).get('/api/v1')
+
+    expect(response.headers['x-content-type-options']).toBe('nosniff')
+    expect(response.headers['x-frame-options']).toBe('SAMEORIGIN')
+    expect(response.headers['x-powered-by']).toBeUndefined()
+  })
+
+  test('marks an error answer the same way', async () => {
+    const notFound = await request(server).get('/api/v1/missing')
+    const malformed = await request(server)
+      .post('/api/v1/health')
+      .set('Content-Type', 'application/json')
+      .send('{"broken"')
+
+    for (const response of [notFound, malformed]) {
+      expect(response.headers['x-content-type-options']).toBe('nosniff')
+      expect(response.headers['x-powered-by']).toBeUndefined()
+    }
+  })
+
+  test('sends a content security policy with Swagger UI', async () => {
+    const response = await request(server).get('/docs')
+
+    expect(response.status).toBe(200)
+    expect(response.headers['content-security-policy']).toContain(
+      "default-src 'self'",
+    )
+  })
+
+  test('does not send Strict-Transport-Security outside production', async () => {
+    const response = await request(server).get('/api/v1')
+
+    expect(response.headers['strict-transport-security']).toBeUndefined()
+  })
+
+  test('sends Strict-Transport-Security in production', async () => {
+    const { app: productionApp, server: productionServer } = await createTestApp({
+      config: { 'app.isProduction': true },
+      hasFakeDatabase: false,
+    })
+
+    const response = await request(productionServer).get('/api/v1')
+
+    await productionApp.close()
+
+    expect(response.headers['strict-transport-security']).toContain('max-age=')
+  })
+})
+
 describe('the OpenAPI document', () => {
   test('describes the answers of the system endpoints', async () => {
     const response = await request(server).get('/openapi.json')

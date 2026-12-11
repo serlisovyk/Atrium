@@ -3,13 +3,18 @@ import { ConfigService } from '@nestjs/config'
 import { Reflector } from '@nestjs/core'
 import cookieParser from 'cookie-parser'
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod'
-import type { AppEnv } from '@common/config'
+import { getEnv, type AppEnv } from '@common/config'
 import { AllExceptionsFilter } from '@common/errors'
 import { requestContextMiddleware } from '@common/request-context'
 import { API_PREFIX } from '@shared/constants'
+import { setupSecurityHeaders } from './security-headers.setup'
 import { setupSwagger } from './swagger.setup'
 
 export function setupApp(app: INestApplication): ConfigService<AppEnv, true> {
+  const configService = app.get<ConfigService<AppEnv, true>>(ConfigService)
+
+  setupSecurityHeaders(app, getEnv(configService, 'app.isProduction'))
+
   app.enableShutdownHooks()
 
   app.setGlobalPrefix(API_PREFIX)
@@ -26,5 +31,5 @@ export function setupApp(app: INestApplication): ConfigService<AppEnv, true> {
 
   setupSwagger(app)
 
-  return app.get<ConfigService<AppEnv, true>>(ConfigService)
+  return configService
 }
