@@ -249,7 +249,7 @@ DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atr
 
 The tests do not read `apps/api/.env`: the variables come from the shell.
 
-Browser tests (Playwright: login, and inviting and joining by a link), outside `pnpm test`:
+Browser tests (Playwright: login, inviting and joining by a link, a card moved on the board seen in a second browser), outside `pnpm test`:
 
 ```bash
 pnpm --filter @atrium/web exec playwright install chromium   # once
