@@ -60,24 +60,24 @@ checks and writes of related things (`findStatusCategory`, `replaceLabels`, `fin
 Splitting only the reads leaves about 500 lines. With the checks moved out as well and the history block and the
 publishing deduplicated, `TasksService` comes to roughly 280 lines.
 
-## 5. Open question for the author
+## 5. Author's answer (2026-12-11)
 
-Reading is split as decided, but that alone does not bring `TasksService` under 300 lines. Proposed: also move the
-five related-thing helpers to `TasksRelationsService` (`tasks/tasks-relations.service.ts`: `findStatusCategory`,
-`findNewTaskStatus`, `replaceLabels`, `assertAssignee`, `assertParent`; each takes the transaction client where it
-has one today, so no query leaves its transaction). Alternatives: keep them in `TasksService` and accept about 500
-lines (the «Готово когда» point is missed), or a different place for them (for example free functions taking the
-services). **Implementation waits for the answer.**
+The related-thing helpers move to `TasksRelationsService` (`tasks/tasks-relations.service.ts`: `findStatusCategory`,
+`findNewTaskStatus`, `replaceLabels`, `assertAssignee`, `assertParent`), each keeping its transaction client
+parameter. `findId` in `TasksReadService` is accepted. Also moved for the same reason: `findPrior` and
+`recordChanges` are private helpers of `TasksService`, and `TaskHistoryRow` joins `tasks.types.ts`.
+
+**Result.** `TasksService` ended at 428 lines, not 280: `create`, `update`, `move` and `remove` are 93, 86, 82 and 38
+lines and the header 60. The «about 300» point is not met; the next cut would split the changing scenarios
+themselves (for example `move` into its own service), which the answers above do not cover.
 
 ## 6. Steps
 
 1. This plan (no spec: nothing observable changes).
 2. `fix:` the `closedAt` function and its test, `update` uses it.
-3. `refactor:` `TasksReadService` and `BoardService`; the controllers, the module, the index, `findId` callers and
-   the `findId` spec follow.
-4. `refactor:` `TasksRelationsService` (once the question is answered).
-5. `refactor:` `recordChanges` and `publishParents` in `TasksService`.
-6. `docs:` `ai/rules/architecture.md` (a service that grows past about 300 lines splits by scenario, reading and
+3. `refactor:` one commit: `TasksReadService`, `BoardService`, `TasksRelationsService`, `recordChanges`,
+   `findPrior` and `publishParents`; the controllers, the module, the index, `findId` callers and the `findId` spec follow.
+4. `docs:` `ai/rules/architecture.md` (a service that grows past about 300 lines splits by scenario, reading and
    changing, not by layer); `ai/map/api.md` (the board and read services, the relations service).
 
 ## Verification

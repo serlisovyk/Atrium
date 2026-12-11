@@ -105,6 +105,9 @@ Each part has one job:
 - One feature, one folder: `src/modules/<group>/<name>/` (`src/modules/<name>/` for `system`, `audit`,
   `realtime`). A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
+- A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
+  things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` changes,
+  `TasksRelationsService` checks what a task points at.
 - A service takes plain values (the user id, the validated body) and returns plain data. It signals a
   failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
   sets a status or builds a response.

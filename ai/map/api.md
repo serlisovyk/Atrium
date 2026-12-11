@@ -33,8 +33,8 @@ its routes and its guard.
 | `src/modules/tracker/projects/guests/`   | guests of a project: list, add, remove; part of `ProjectsModule`                    |
 | `src/modules/tracker/statuses/`          | statuses of a project: list, add, edit, move, delete                                |
 | `src/modules/tracker/labels/`            | labels of a project: list, add, edit, delete                                        |
-| `src/modules/tracker/tasks/`             | tasks: filtered list, create, open, change, move, delete, subtasks                  |
-| `src/modules/tracker/tasks/board/`       | the board of a project: `BoardController`, a controller of `TasksModule`            |
+| `src/modules/tracker/tasks/`             | tasks: `TasksService` writes, `TasksReadService` list and open, relations           |
+| `src/modules/tracker/tasks/board/`       | the board of a project: `BoardController`, `BoardService` of `TasksModule`          |
 | `src/modules/tracker/tasks/comments/`    | comments of a task: list, add, change, delete                                       |
 | `src/modules/tracker/tasks/feed/`        | the feed of a task: events and comments merged by time, a cursor                    |
 | `src/modules/tracker/tasks/history/`     | `TaskHistoryService`: `record` events in the change's transaction, a feed page      |
