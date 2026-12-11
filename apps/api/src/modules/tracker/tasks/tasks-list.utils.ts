@@ -141,9 +141,11 @@ function toSearchWhere(search: string, key: string): Prisma.TaskWhereInput {
 }
 
 export function toTaskListWhere(
-  { projectId, key, userId }: TaskListScope,
+  scope: TaskListScope,
   query: TasksQuery,
 ): Prisma.TaskWhereInput {
+  const { projectId, key, userId } = scope
+
   const {
     statusId,
     category,

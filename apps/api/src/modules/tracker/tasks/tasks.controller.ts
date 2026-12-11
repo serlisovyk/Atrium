@@ -77,8 +77,10 @@ export class TasksController {
   open(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number }: TaskParamsDto,
+    @Param() params: TaskParamsDto,
   ) {
+    const { key, number } = params
+
     return this.tasksReadService.open(context, user.id, key, number)
   }
 
@@ -88,9 +90,11 @@ export class TasksController {
   update(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number }: TaskParamsDto,
+    @Param() params: TaskParamsDto,
     @Body() body: UpdateTaskRequestDto,
   ) {
+    const { key, number } = params
+
     return this.tasksService.update(context, user.id, key, number, body)
   }
 
@@ -101,9 +105,11 @@ export class TasksController {
   move(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number }: TaskParamsDto,
+    @Param() params: TaskParamsDto,
     @Body() body: MoveTaskRequestDto,
   ) {
+    const { key, number } = params
+
     return this.tasksMoveService.move(context, user.id, key, number, body)
   }
 
@@ -114,8 +120,10 @@ export class TasksController {
   remove(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number }: TaskParamsDto,
+    @Param() params: TaskParamsDto,
   ) {
+    const { key, number } = params
+
     return this.tasksService.remove(context, user.id, key, number)
   }
 }

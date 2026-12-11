@@ -14,9 +14,11 @@ export class AuditService {
   ) {}
 
   async record(
-    { type, actorId, targetId, workspaceId, reason, details }: AuditEventInput,
+    event: AuditEventInput,
     client: DbClient<'auditEvent'> = this.prisma,
   ): Promise<void> {
+    const { type, actorId, targetId, workspaceId, reason, details } = event
+
     await client.auditEvent.create({
       data: {
         type,
@@ -42,8 +44,10 @@ export class AuditService {
 
   private async list(
     where: Prisma.AuditEventWhereInput,
-    { page, pageSize }: AuditEventsQuery,
+    query: AuditEventsQuery,
   ): Promise<AuditEventsResponse> {
+    const { page, pageSize } = query
+
     const [rows, total] = await Promise.all([
       this.prisma.auditEvent.findMany({
         where,

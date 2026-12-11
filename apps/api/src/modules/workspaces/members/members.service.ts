@@ -128,11 +128,13 @@ export class MembersService {
   }
 
   async changeRole(
-    { workspace, role: actorRole }: WorkspaceContext,
+    context: WorkspaceContext,
     actorId: string,
     userId: string,
     { role }: UpdateMemberRequest,
   ): Promise<Member> {
+    const { workspace, role: actorRole } = context
+
     const target = await this.find(workspace.id, userId)
 
     if (!canChangeMemberRole(actorRole, target.role, role)) {
@@ -186,10 +188,12 @@ export class MembersService {
   }
 
   async remove(
-    { workspace, role: actorRole }: WorkspaceContext,
+    context: WorkspaceContext,
     actorId: string,
     userId: string,
   ): Promise<void> {
+    const { workspace, role: actorRole } = context
+
     const target = await this.find(workspace.id, userId)
 
     if (userId === actorId) {

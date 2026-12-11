@@ -20,9 +20,11 @@ export class TaskFeedController {
   list(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number }: TaskFeedParamsDto,
+    @Param() params: TaskFeedParamsDto,
     @Query() query: TaskFeedQueryDto,
   ) {
+    const { key, number } = params
+
     return this.taskFeedService.list(context, user.id, key, number, query)
   }
 }

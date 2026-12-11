@@ -131,10 +131,9 @@ export class AuthController {
     return this.authService.me(user)
   }
 
-  private startSession(
-    response: Response,
-    { refreshToken, ...authResponse }: AuthResult,
-  ): AuthResponse {
+  private startSession(response: Response, result: AuthResult): AuthResponse {
+    const { refreshToken, ...authResponse } = result
+
     setRefreshCookie(response, refreshToken, this.isCookieSecure)
 
     return authResponse

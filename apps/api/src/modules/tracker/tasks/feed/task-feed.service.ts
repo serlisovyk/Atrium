@@ -40,8 +40,10 @@ export class TaskFeedService {
     userId: string,
     key: string,
     number: number,
-    { cursor, limit }: TaskFeedQuery,
+    query: TaskFeedQuery,
   ): Promise<TaskFeedResponse> {
+    const { cursor, limit } = query
+
     const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,

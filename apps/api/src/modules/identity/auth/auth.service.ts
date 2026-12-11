@@ -39,7 +39,9 @@ export class AuthService {
     this.adminEmail = getEnv(configService, 'auth.adminEmail')
   }
 
-  async register({ email, name, password }: RegisterRequest): Promise<AuthResult> {
+  async register(request: RegisterRequest): Promise<AuthResult> {
+    const { email, name, password } = request
+
     const passwordHash = await hash(password)
 
     const user = await this.usersService.create({ email, name, passwordHash })
@@ -49,7 +51,9 @@ export class AuthService {
     return this.buildResult(user, session)
   }
 
-  async login({ email, password }: LoginRequest): Promise<AuthResult> {
+  async login(request: LoginRequest): Promise<AuthResult> {
+    const { email, password } = request
+
     const failureKey = toLoginEmailKey(email)
 
     this.failureLimiter.assertBelowLimit(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
@@ -110,10 +114,9 @@ export class AuthService {
     return { user, isServerAdmin }
   }
 
-  private async buildResult(
-    user: User,
-    { sessionId, refreshToken }: SessionToken,
-  ): Promise<AuthResult> {
+  private async buildResult(user: User, session: SessionToken): Promise<AuthResult> {
+    const { sessionId, refreshToken } = session
+
     const accessToken = await this.jwtService.signAsync({
       sub: user.id,
       sid: sessionId,

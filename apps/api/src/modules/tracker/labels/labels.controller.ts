@@ -65,9 +65,11 @@ export class LabelsController {
   update(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, id }: LabelParamsDto,
+    @Param() params: LabelParamsDto,
     @Body() body: UpdateLabelRequestDto,
   ) {
+    const { key, id } = params
+
     return this.labelsService.update(context, user.id, key, id, body)
   }
 
@@ -78,8 +80,10 @@ export class LabelsController {
   remove(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, id }: LabelParamsDto,
+    @Param() params: LabelParamsDto,
   ) {
+    const { key, id } = params
+
     return this.labelsService.remove(context, user.id, key, id)
   }
 }

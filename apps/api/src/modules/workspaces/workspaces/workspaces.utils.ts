@@ -20,9 +20,8 @@ export function toSlugCandidate(baseSlug: string, attempt: number): string {
   return `${truncateSlug(baseSlug, SLUG_MAX_LENGTH - suffix.length)}${suffix}`
 }
 
-export function toWorkspace(
-  { createdAt, ...workspace }: WorkspaceRow,
-  role: WorkspaceRole,
-): Workspace {
+export function toWorkspace(row: WorkspaceRow, role: WorkspaceRole): Workspace {
+  const { createdAt, ...workspace } = row
+
   return { ...workspace, role, createdAt: createdAt.toISOString() }
 }

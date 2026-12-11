@@ -100,8 +100,10 @@ export class ProjectsService {
   async create(
     { workspace }: WorkspaceContext,
     userId: string,
-    { name, key, description, copyStatusesFrom }: CreateProjectRequest,
+    request: CreateProjectRequest,
   ): Promise<ProjectResponse> {
+    const { name, key, description, copyStatusesFrom } = request
+
     try {
       const row = await this.prisma.$transaction(async (transaction) => {
         const sourceProjectId = await this.findSourceProjectId(

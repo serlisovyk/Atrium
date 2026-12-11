@@ -51,8 +51,10 @@ export class AccountService {
   async changePassword(
     userId: string,
     sessionId: string,
-    { currentPassword, newPassword }: ChangePasswordRequest,
+    request: ChangePasswordRequest,
   ): Promise<void> {
+    const { currentPassword, newPassword } = request
+
     const user = await this.usersService.findById(userId)
 
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)

@@ -62,8 +62,10 @@ export class ProjectGuestsController {
   async remove(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, userId }: ProjectGuestParamsDto,
+    @Param() params: ProjectGuestParamsDto,
   ) {
+    const { key, userId } = params
+
     await this.projectGuestsService.remove(context, user.id, key, userId)
   }
 }

@@ -38,8 +38,10 @@ export class TaskCommentsService {
     userId: string,
     key: string,
     number: number,
-    { page, pageSize }: TaskCommentsQuery,
+    query: TaskCommentsQuery,
   ): Promise<TaskCommentsResponse> {
+    const { page, pageSize } = query
+
     const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,

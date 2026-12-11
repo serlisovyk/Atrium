@@ -22,7 +22,9 @@ import type {
   FeedReferences,
 } from './task-feed.types'
 
-export function encodeFeedCursor({ createdAt, id }: FeedCursor): TaskFeedCursor {
+export function encodeFeedCursor(cursor: FeedCursor): TaskFeedCursor {
+  const { createdAt, id } = cursor
+
   return `${createdAt.toISOString()}${TASK_FEED_CURSOR_SEPARATOR}${id}` as const
 }
 
@@ -32,26 +34,17 @@ export function decodeFeedCursor(cursor: string): FeedCursor {
   return { createdAt: new Date(createdAt), id }
 }
 
-export function toEventEntry({
-  id,
-  actorId,
-  type,
-  before,
-  after,
-  createdAt,
-}: TaskEventFeedRow): EventFeedEntry {
+export function toEventEntry(row: TaskEventFeedRow): EventFeedEntry {
+  const { id, actorId, type, before, after, createdAt } = row
+
   const change = taskEventChangeSchema.parse({ type, before, after })
 
   return { kind: TASK_FEED_ITEM_KIND.EVENT, id, createdAt, actorId, change }
 }
 
-export function toCommentEntry({
-  id,
-  authorId,
-  body,
-  editedAt,
-  createdAt,
-}: TaskCommentFeedRow): CommentFeedEntry {
+export function toCommentEntry(row: TaskCommentFeedRow): CommentFeedEntry {
+  const { id, authorId, body, editedAt, createdAt } = row
+
   return {
     kind: TASK_FEED_ITEM_KIND.COMMENT,
     id,

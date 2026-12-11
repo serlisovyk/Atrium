@@ -13,11 +13,9 @@ export function isOpenCategory(category: StatusCategory): boolean {
   return openCategories.includes(category)
 }
 
-export function hasRequiredStatuses({
-  openCount,
-  doneCount,
-  replacement,
-}: RequiredStatusCounts): boolean {
+export function hasRequiredStatuses(counts: RequiredStatusCounts): boolean {
+  const { openCount, doneCount, replacement } = counts
+
   const hasOpen =
     openCount > 0 || (replacement !== null && isOpenCategory(replacement))
 

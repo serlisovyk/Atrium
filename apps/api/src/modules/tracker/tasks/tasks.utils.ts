@@ -34,10 +34,12 @@ function toLabelIds(labels: TaskRow['labels']): string[] {
 }
 
 export function toTask(
-  { dueDate, closedAt, createdAt, updatedAt, labels, parent, ...task }: TaskRow,
+  row: TaskRow,
   projectKey: string,
   subtaskProgress: SubtaskProgress,
 ): Task {
+  const { dueDate, closedAt, createdAt, updatedAt, labels, parent, ...task } = row
+
   return {
     ...task,
     key: `${projectKey}-${task.number}`,
@@ -52,7 +54,10 @@ export function toTask(
 }
 
 export function toTaskSnapshot(
-  {
+  source: TaskSnapshotSource,
+  category: StatusCategory,
+): TaskSnapshot {
+  const {
     title,
     description,
     statusId,
@@ -62,9 +67,8 @@ export function toTaskSnapshot(
     priority,
     parentId,
     labels,
-  }: TaskSnapshotSource,
-  category: StatusCategory,
-): TaskSnapshot {
+  } = source
+
   return {
     title,
     description,
@@ -270,7 +274,9 @@ export function toDueDate(dueDate: string | null | undefined) {
   return new Date(dueDate)
 }
 
-export function toOlderThan({ createdAt, id }: FeedCursor) {
+export function toOlderThan(cursor: FeedCursor) {
+  const { createdAt, id } = cursor
+
   return {
     OR: [
       { createdAt: { lt: createdAt } },

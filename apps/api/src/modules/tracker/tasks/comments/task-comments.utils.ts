@@ -1,11 +1,9 @@
 import { WORKSPACE_ROLE, type TaskComment, type WorkspaceRole } from '@atrium/shared'
 import type { TaskCommentRow } from './task-comments.types'
 
-export function toTaskComment({
-  createdAt,
-  editedAt,
-  ...comment
-}: TaskCommentRow): TaskComment {
+export function toTaskComment(row: TaskCommentRow): TaskComment {
+  const { createdAt, editedAt, ...comment } = row
+
   return {
     ...comment,
     createdAt: createdAt.toISOString(),

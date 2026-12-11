@@ -69,9 +69,11 @@ export class StatusesController {
   update(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, id }: StatusParamsDto,
+    @Param() params: StatusParamsDto,
     @Body() body: UpdateStatusRequestDto,
   ) {
+    const { key, id } = params
+
     return this.statusesService.update(context, user.id, key, id, body)
   }
 
@@ -81,9 +83,11 @@ export class StatusesController {
   move(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, id }: StatusParamsDto,
+    @Param() params: StatusParamsDto,
     @Body() body: StatusPositionRequestDto,
   ) {
+    const { key, id } = params
+
     return this.statusesService.move(context, user.id, key, id, body)
   }
 
@@ -94,9 +98,11 @@ export class StatusesController {
   remove(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, id }: StatusParamsDto,
+    @Param() params: StatusParamsDto,
     @Query() { moveTo }: DeleteStatusQueryDto,
   ) {
+    const { key, id } = params
+
     return this.statusesService.remove(context, user.id, key, id, moveTo)
   }
 }

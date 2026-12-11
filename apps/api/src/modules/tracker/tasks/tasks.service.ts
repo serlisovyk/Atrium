@@ -42,14 +42,16 @@ export class TasksService {
     context: WorkspaceContext,
     userId: string,
     key: string,
-    {
+    request: CreateTaskRequest,
+  ): Promise<TaskResponse> {
+    const {
       statusId: requestedStatusId,
       parentId,
       assigneeId,
       dueDate,
       ...fields
-    }: CreateTaskRequest,
-  ): Promise<TaskResponse> {
+    } = request
+
     const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,

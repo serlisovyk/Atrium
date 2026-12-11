@@ -5,9 +5,11 @@ import type { AuditEventRow } from './audit.types'
 const nullableDetailsSchema = auditDetailsSchema.nullable()
 
 export function toAuditEvent(
-  { id, type, actorId, targetId, reason, details, createdAt }: AuditEventRow,
+  row: AuditEventRow,
   accounts: Map<string, UserSummaryRow>,
 ): AuditEvent {
+  const { id, type, actorId, targetId, reason, details, createdAt } = row
+
   const target = targetId ? (accounts.get(targetId) ?? null) : null
 
   return {

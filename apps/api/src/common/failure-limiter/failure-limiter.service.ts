@@ -9,7 +9,9 @@ export class FailureLimiter {
 
   private nextSweepAt = 0
 
-  assertBelowLimit(key: string, { limit, ttl }: FailureLimitOptions): void {
+  assertBelowLimit(key: string, options: FailureLimitOptions): void {
+    const { limit, ttl } = options
+
     const failures = this.recentFailures(key, ttl)
 
     if (failures.length < limit) return

@@ -42,9 +42,11 @@ export class TaskCommentsController {
   list(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number }: TaskCommentsParamsDto,
+    @Param() params: TaskCommentsParamsDto,
     @Query() query: TaskCommentsQueryDto,
   ) {
+    const { key, number } = params
+
     return this.taskCommentsService.list(context, user.id, key, number, query)
   }
 
@@ -54,9 +56,11 @@ export class TaskCommentsController {
   create(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number }: TaskCommentsParamsDto,
+    @Param() params: TaskCommentsParamsDto,
     @Body() body: TaskCommentRequestDto,
   ) {
+    const { key, number } = params
+
     return this.taskCommentsService.create(context, user.id, key, number, body)
   }
 
@@ -66,9 +70,11 @@ export class TaskCommentsController {
   update(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number, commentId }: TaskCommentParamsDto,
+    @Param() params: TaskCommentParamsDto,
     @Body() body: TaskCommentRequestDto,
   ) {
+    const { key, number, commentId } = params
+
     return this.taskCommentsService.update(
       context,
       user.id,
@@ -86,8 +92,10 @@ export class TaskCommentsController {
   remove(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
-    @Param() { key, number, commentId }: TaskCommentParamsDto,
+    @Param() params: TaskCommentParamsDto,
   ) {
+    const { key, number, commentId } = params
+
     return this.taskCommentsService.remove(context, user.id, key, number, commentId)
   }
 }

@@ -105,8 +105,10 @@ export class LabelsService {
     context: WorkspaceContext,
     userId: string,
     key: string,
-    { name, color }: CreateLabelRequest,
+    request: CreateLabelRequest,
   ): Promise<LabelResponse> {
+    const { name, color } = request
+
     const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,
@@ -135,8 +137,10 @@ export class LabelsService {
     userId: string,
     key: string,
     id: string,
-    { name, color }: UpdateLabelRequest,
+    request: UpdateLabelRequest,
   ): Promise<LabelResponse> {
+    const { name, color } = request
+
     const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,

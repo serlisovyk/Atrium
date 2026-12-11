@@ -21,15 +21,9 @@ export function toExpiresAt(days: number, now: Date): Date {
   return new Date(now.getTime() + days * MS_PER_DAY)
 }
 
-export function toInvite({
-  id,
-  role,
-  expiresAt,
-  maxUses,
-  usedCount,
-  createdAt,
-  createdBy,
-}: InviteRow): Invite {
+export function toInvite(row: InviteRow): Invite {
+  const { id, role, expiresAt, maxUses, usedCount, createdAt, createdBy } = row
+
   return {
     id,
     role: memberRoleSchema.parse(role),
@@ -52,10 +46,9 @@ export function toActiveInviteWhere(
   }
 }
 
-export function toInvitePreview({
-  role,
-  workspace,
-}: InvitePreviewRow): InvitePreviewResponse {
+export function toInvitePreview(row: InvitePreviewRow): InvitePreviewResponse {
+  const { role, workspace } = row
+
   return { workspaceName: workspace.name, role: memberRoleSchema.parse(role) }
 }
 

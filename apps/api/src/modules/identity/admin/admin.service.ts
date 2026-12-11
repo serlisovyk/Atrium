@@ -50,11 +50,9 @@ export class AdminService {
     this.adminEmail = getEnv(configService, 'auth.adminEmail')
   }
 
-  async listUsers({
-    searchTerm,
-    page,
-    pageSize,
-  }: AdminUsersQuery): Promise<AdminUsersResponse> {
+  async listUsers(query: AdminUsersQuery): Promise<AdminUsersResponse> {
+    const { searchTerm, page, pageSize } = query
+
     const { rows, total } = await this.usersService.findPage(
       searchTerm,
       page,

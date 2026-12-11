@@ -46,8 +46,10 @@ export class TasksMoveService {
     userId: string,
     key: string,
     number: number,
-    { statusId, beforeId, afterId }: MoveTaskRequest,
+    request: MoveTaskRequest,
   ): Promise<TaskResponse> {
+    const { statusId, beforeId, afterId } = request
+
     const { id: projectId } = await this.projectAccessService.findForWrite(
       context,
       userId,

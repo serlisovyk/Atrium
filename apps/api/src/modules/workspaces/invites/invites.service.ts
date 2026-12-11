@@ -32,10 +32,13 @@ export class InvitesService {
   ) {}
 
   async create(
-    { workspace, role: actorRole }: WorkspaceContext,
+    context: WorkspaceContext,
     userId: string,
-    { role, expiresInDays, maxUses }: CreateInviteRequest,
+    request: CreateInviteRequest,
   ): Promise<CreateInviteResponse> {
+    const { workspace, role: actorRole } = context
+    const { role, expiresInDays, maxUses } = request
+
     if (!canInvite(actorRole, role)) {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
@@ -84,10 +87,12 @@ export class InvitesService {
   }
 
   async revoke(
-    { workspace, role: actorRole }: WorkspaceContext,
+    context: WorkspaceContext,
     userId: string,
     id: string,
   ): Promise<void> {
+    const { workspace, role: actorRole } = context
+
     const where = { id, ...this.active(workspace.id) }
 
     const invite = await this.prisma.invite.findFirst({

@@ -59,10 +59,9 @@ export class WorkspacesService {
     private readonly membersService: MembersService,
   ) {}
 
-  async create(
-    userId: string,
-    { name, slug }: CreateWorkspaceRequest,
-  ): Promise<Workspace> {
+  async create(userId: string, request: CreateWorkspaceRequest): Promise<Workspace> {
+    const { name, slug } = request
+
     if (!slug) return this.createFromName(userId, name)
 
     const workspace = await this.insert(userId, name, slug)
@@ -91,19 +90,20 @@ export class WorkspacesService {
     return { workspaces, lastWorkspaceSlug }
   }
 
-  async open(
-    userId: string,
-    { workspace, role }: WorkspaceContext,
-  ): Promise<Workspace> {
+  async open(userId: string, context: WorkspaceContext): Promise<Workspace> {
+    const { workspace, role } = context
+
     await this.usersService.setLastWorkspace(userId, workspace.id)
 
     return toWorkspace(workspace, role)
   }
 
   listAudit(
-    { workspace, role }: WorkspaceContext,
+    context: WorkspaceContext,
     query: AuditEventsQuery,
   ): Promise<AuditEventsResponse> {
+    const { workspace, role } = context
+
     const readerRoles: readonly WorkspaceRole[] = WORKSPACE_EDITOR_ROLES
 
     if (!readerRoles.includes(role)) {
@@ -115,9 +115,11 @@ export class WorkspacesService {
 
   async update(
     userId: string,
-    { workspace, role }: WorkspaceContext,
+    context: WorkspaceContext,
     data: UpdateWorkspaceRequest,
   ): Promise<Workspace> {
+    const { workspace, role } = context
+
     try {
       const updated = await this.prisma.$transaction(async (transaction) => {
         const row = await transaction.workspace.update({
