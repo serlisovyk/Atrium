@@ -23,7 +23,9 @@ export interface TestApp {
 
 export const throttlerStorage = new ThrottlerStorageService()
 
-function createBuilder({ controllers, hasFakeDatabase = true }: TestAppOptions) {
+function createBuilder(options: TestAppOptions) {
+  const { controllers, hasFakeDatabase = true } = options
+
   const builder = Test.createTestingModule({ imports: [AppModule], controllers })
 
   if (hasFakeDatabase) builder.overrideProvider(PrismaService).useValue(fakePrisma)

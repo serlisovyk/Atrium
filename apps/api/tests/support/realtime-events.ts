@@ -54,15 +54,21 @@ export function as(session: Session, call: request.Test) {
   return call.set('Authorization', `Bearer ${session.token}`)
 }
 
-export function tasksUrl({ team, key }: Scene, suffix = '') {
+export function tasksUrl(scene: Scene, suffix = '') {
+  const { team, key } = scene
+
   return `${basePath(team)}/projects/${key}/tasks${suffix}`
 }
 
-export function statusesUrl({ team, key }: Scene, suffix = '') {
+export function statusesUrl(scene: Scene, suffix = '') {
+  const { team, key } = scene
+
   return `${basePath(team)}/projects/${key}/statuses${suffix}`
 }
 
-export function labelsUrl({ team, key }: Scene, suffix = '') {
+export function labelsUrl(scene: Scene, suffix = '') {
+  const { team, key } = scene
+
   return `${basePath(team)}/projects/${key}/labels${suffix}`
 }
 

@@ -225,10 +225,9 @@ export function join(userId: string, workspaceId: string, role: WorkspaceRole) {
   })
 }
 
-export function addProjectGuest(
-  { id: projectId, workspaceId }: StoredProject,
-  userId: string,
-) {
+export function addProjectGuest(project: StoredProject, userId: string) {
+  const { id: projectId, workspaceId } = project
+
   const membership = db.memberships.find(
     (row) => row.userId === userId && row.workspaceId === workspaceId,
   )
