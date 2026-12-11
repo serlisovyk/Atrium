@@ -43,7 +43,9 @@ async function send(api: APIRequestContext, path: string, data: object) {
     )
   }
 
-  return response.json() as Promise<unknown>
+  const body: unknown = await response.json()
+
+  return body
 }
 
 async function post<T>(
