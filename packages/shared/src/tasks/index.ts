@@ -16,6 +16,7 @@ export {
   TASK_NUMBER_MAX,
   TASK_POINTS,
   TASK_PRIORITY,
+  TASK_TITLE_MAX_LENGTH,
   VALUE_SEPARATOR,
 } from './constants'
 export {

@@ -23,10 +23,14 @@ export { myTaskSchema, myTasksResponseSchema } from './my-tasks.schemas'
 export {
   createTaskRequestSchema,
   moveTaskRequestSchema,
+  taskDescriptionSchema,
+  taskEstimateSchema,
   taskParamsSchema,
+  taskPointsSchema,
   taskPrioritySchema,
   taskResponseSchema,
   taskSchema,
+  taskTitleSchema,
   tasksResponseSchema,
   updateTaskRequestSchema,
 } from './task.schemas'

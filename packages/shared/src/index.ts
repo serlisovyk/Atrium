@@ -173,6 +173,24 @@ export {
 } from './realtime'
 export { initialRanks, rankBetween } from './ranks'
 export {
+  createTaskFromTemplateRequestSchema,
+  createTaskTemplateRequestSchema,
+  TASK_TEMPLATE_NAME_MAX_LENGTH,
+  TASK_TEMPLATE_NAME_MIN_LENGTH,
+  TASK_TEMPLATE_TITLE_PREFIX_MAX_LENGTH,
+  taskTemplateParamsSchema,
+  taskTemplateResponseSchema,
+  taskTemplateSchema,
+  taskTemplatesResponseSchema,
+  updateTaskTemplateRequestSchema,
+  type CreateTaskFromTemplateRequest,
+  type CreateTaskTemplateRequest,
+  type TaskTemplate,
+  type TaskTemplateResponse,
+  type TaskTemplatesResponse,
+  type UpdateTaskTemplateRequest,
+} from './task-templates'
+export {
   createLabelRequestSchema,
   LABEL_NAME_MAX_LENGTH,
   LABEL_NAME_MIN_LENGTH,
@@ -267,6 +285,7 @@ export {
   TASK_NUMBER_MAX,
   TASK_POINTS,
   TASK_PRIORITY,
+  TASK_TITLE_MAX_LENGTH,
   VALUE_SEPARATOR,
   taskCommentParamsSchema,
   taskCommentRequestSchema,

@@ -18,6 +18,8 @@ import type {
   StoredTaskComment,
   StoredTaskEvent,
   StoredTaskLabel,
+  StoredTaskTemplate,
+  StoredTaskTemplateLabel,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -37,6 +39,8 @@ export type {
   StoredTaskComment,
   StoredTaskEvent,
   StoredTaskLabel,
+  StoredTaskTemplate,
+  StoredTaskTemplateLabel,
   StoredUser,
   StoredWorkspace,
 } from './types'
@@ -58,6 +62,8 @@ export const db = {
   taskEvents: [] as StoredTaskEvent[],
   taskComments: [] as StoredTaskComment[],
   taskLabels: [] as StoredTaskLabel[],
+  taskTemplates: [] as StoredTaskTemplate[],
+  taskTemplateLabels: [] as StoredTaskTemplateLabel[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
 }
@@ -87,6 +93,15 @@ function removeTasks(isRemoved: (task: StoredTask) => boolean) {
   removeWhere(db.tasks, isRemoved)
 }
 
+function removeTemplates(isRemoved: (template: StoredTaskTemplate) => boolean) {
+  const removedIds = db.taskTemplates.filter(isRemoved).map(({ id }) => id)
+
+  removeWhere(db.taskTemplateLabels, ({ templateId }) =>
+    removedIds.includes(templateId),
+  )
+  removeWhere(db.taskTemplates, isRemoved)
+}
+
 function removeProjects(isRemoved: (project: StoredProject) => boolean) {
   const removedIds = db.projects.filter(isRemoved).map(({ id }) => id)
 
@@ -94,6 +109,7 @@ function removeProjects(isRemoved: (project: StoredProject) => boolean) {
   removeWhere(db.statuses, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.labels, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.sprints, ({ projectId }) => removedIds.includes(projectId))
+  removeTemplates(({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.projects, isRemoved)
 }
 
@@ -193,6 +209,7 @@ const models = {
       removeWhere(db.statuses, ({ projectId }) => projectId === row.id)
       removeWhere(db.labels, ({ projectId }) => projectId === row.id)
       removeWhere(db.sprints, ({ projectId }) => projectId === row.id)
+      removeTemplates(({ projectId }) => projectId === row.id)
     },
   }),
   projectGuest: createModel({
@@ -212,6 +229,7 @@ const models = {
     defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
     onDelete: (row) => {
       removeWhere(db.taskLabels, ({ labelId }) => labelId === row.id)
+      removeWhere(db.taskTemplateLabels, ({ labelId }) => labelId === row.id)
     },
   }),
   sprint: createModel({
@@ -233,6 +251,34 @@ const models = {
         if (task.sprintId === row.id) task.sprintId = null
       }
     },
+  }),
+  taskTemplate: createModel({
+    rows: db.taskTemplates,
+    unique: [['projectId', 'nameKey']],
+    defaults: () => ({
+      id: randomUUID(),
+      titlePrefix: '',
+      description: '',
+      priority: 'none',
+      estimateMinutes: null,
+      points: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }),
+    enrich: (row) => ({
+      ...row,
+      labels: db.taskTemplateLabels.filter(
+        ({ templateId }) => templateId === row.id,
+      ),
+    }),
+    onDelete: (row) => {
+      removeWhere(db.taskTemplateLabels, ({ templateId }) => templateId === row.id)
+    },
+  }),
+  taskTemplateLabel: createModel({
+    rows: db.taskTemplateLabels,
+    unique: [['templateId', 'labelId']],
+    defaults: () => ({}),
   }),
   taskLabel: createModel({
     rows: db.taskLabels,

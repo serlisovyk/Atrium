@@ -131,6 +131,25 @@ export interface StoredSprint {
   updatedAt: Date
 }
 
+export interface StoredTaskTemplate {
+  id: string
+  projectId: string
+  name: string
+  nameKey: string
+  titlePrefix: string
+  description: string
+  priority: TaskPriority
+  estimateMinutes: number | null
+  points: number | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface StoredTaskTemplateLabel {
+  templateId: string
+  labelId: string
+}
+
 export interface StoredTaskLabel {
   taskId: string
   labelId: string

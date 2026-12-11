@@ -7,8 +7,9 @@ model Label {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  project Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  tasks   TaskLabel[]
+  project   Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks     TaskLabel[]
+  templates TaskTemplateLabel[]
 
   @@unique([projectId, nameKey])
   @@map("labels")

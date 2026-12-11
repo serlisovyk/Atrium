@@ -17,15 +17,18 @@ export const taskPrioritySchema = z.enum(TASK_PRIORITY)
 
 export const taskPointsSchema = z.literal(TASK_POINTS)
 
-const taskTitleSchema = z
+export const taskTitleSchema = z
   .string()
   .trim()
   .min(TASK_TITLE_MIN_LENGTH)
   .max(TASK_TITLE_MAX_LENGTH)
 
-const taskDescriptionSchema = z.string().trim().max(TASK_DESCRIPTION_MAX_LENGTH)
+export const taskDescriptionSchema = z
+  .string()
+  .trim()
+  .max(TASK_DESCRIPTION_MAX_LENGTH)
 
-const taskEstimateSchema = z
+export const taskEstimateSchema = z
   .number()
   .int()
   .min(TASK_ESTIMATE_STEP_MINUTES)

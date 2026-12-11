@@ -37,6 +37,6 @@ import { MyTasksController, MyTasksService } from './my'
     BoardService,
     MyTasksService,
   ],
-  exports: [TasksReadService],
+  exports: [TasksService, TasksReadService],
 })
 export class TasksModule {}

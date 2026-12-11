@@ -1,0 +1,11 @@
+model TaskTemplateLabel {
+  templateId String @map("template_id") @db.Uuid
+  labelId    String @map("label_id") @db.Uuid
+
+  template TaskTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  label    Label        @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([templateId, labelId])
+  @@index([labelId])
+  @@map("task_template_labels")
+}
