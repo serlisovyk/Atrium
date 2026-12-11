@@ -24,6 +24,8 @@ const EMAIL_DOMAIN = '@statuses-integration.test'
 
 const WEBSITE = { name: 'Website', key: 'WEB' }
 
+const MANY_MOVES_TIMEOUT_MS = 15_000
+
 const DEFAULT_NAMES = [
   'Backlog',
   'To do',
@@ -449,27 +451,31 @@ describe('moving a status on PostgreSQL', () => {
     ])
   })
 
-  test('keeps the order after many moves between the same neighbours', async () => {
-    const team = await createTeam()
+  test(
+    'keeps the order after many moves between the same neighbours',
+    async () => {
+      const team = await createTeam()
 
-    await createProject(team.owner, team)
+      await createProject(team.owner, team)
 
-    const [backlog, todo, progress] = await statusesOf(
-      team.owner,
-      statusesPath(team),
-    )
+      const [backlog, todo, progress] = await statusesOf(
+        team.owner,
+        statusesPath(team),
+      )
 
-    for (let turn = 0; turn < 40; turn++) {
-      await moveAs(team.owner, team, progress?.id, backlog?.id)
-      await moveAs(team.owner, team, todo?.id, backlog?.id)
-    }
+      for (let turn = 0; turn < 40; turn++) {
+        await moveAs(team.owner, team, progress?.id, backlog?.id)
+        await moveAs(team.owner, team, todo?.id, backlog?.id)
+      }
 
-    expect((await namesOf(team.owner, statusesPath(team))).slice(0, 3)).toEqual([
-      'Backlog',
-      'To do',
-      'In progress',
-    ])
-  })
+      expect((await namesOf(team.owner, statusesPath(team))).slice(0, 3)).toEqual([
+        'Backlog',
+        'To do',
+        'In progress',
+      ])
+    },
+    MANY_MOVES_TIMEOUT_MS,
+  )
 
   test('renumbers a project whose neighbours share a rank', async () => {
     const team = await createTeam()

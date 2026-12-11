@@ -11,7 +11,6 @@ import {
   basePath,
   createRealtimeHarness,
   receivesNothing,
-  SILENCE_MS,
   WAIT_MS,
 } from '../../support/realtime-events'
 
@@ -65,10 +64,6 @@ function untilPresent(
 
     socket.on(PROJECT_PRESENCE, listener)
   })
-}
-
-function settle() {
-  return new Promise((resolve) => setTimeout(resolve, SILENCE_MS))
 }
 
 function leaveProject(socket: Socket, projectId: string) {
@@ -227,8 +222,13 @@ describe('project presence', () => {
     const member = await addMember(scene.team, WORKSPACE_ROLE.MEMBER)
     const socket = await connect(member)
 
+    const joined = untilPresent(scene.projectSocket, scene.projectId, [
+      scene.team.owner.id,
+      member.id,
+    ])
+
     await joinProject(socket, scene.projectId)
-    await settle()
+    await joined
 
     const quiet = receivesNothing(scene.projectSocket, PROJECT_PRESENCE)
 
@@ -282,8 +282,12 @@ describe('project presence', () => {
     const sameWorkspaceOtherProject = await createProject(scene.team, 'OTH')
     const elsewhere = await connect(scene.team.owner)
 
+    const elsewhereJoined = untilPresent(elsewhere, sameWorkspaceOtherProject.id, [
+      scene.team.owner.id,
+    ])
+
     await joinProject(elsewhere, sameWorkspaceOtherProject.id)
-    await settle()
+    await elsewhereJoined
 
     const quiet = Promise.all([
       receivesNothing(otherScene.projectSocket, PROJECT_PRESENCE),
