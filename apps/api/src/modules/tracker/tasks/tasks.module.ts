@@ -5,6 +5,8 @@ import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
 import { StatusesModule } from '@modules/tracker/statuses'
 import { TasksController } from './tasks.controller'
+import { TasksEventsService } from './tasks-events.service'
+import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksService } from './tasks.service'
@@ -21,7 +23,14 @@ import { TaskHistoryModule } from './history'
     TaskHistoryModule,
   ],
   controllers: [TasksController, BoardController],
-  providers: [TasksService, TasksReadService, TasksRelationsService, BoardService],
+  providers: [
+    TasksService,
+    TasksMoveService,
+    TasksReadService,
+    TasksRelationsService,
+    TasksEventsService,
+    BoardService,
+  ],
   exports: [TasksReadService],
 })
 export class TasksModule {}

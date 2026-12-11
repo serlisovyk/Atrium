@@ -1,17 +1,9 @@
+import { ForbiddenException, Injectable } from '@nestjs/common'
 import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  UnprocessableEntityException,
-} from '@nestjs/common'
-import {
-  ERROR_CODE,
   rankBetween,
   SOCKET_EVENT,
   TASK_EVENT_TYPE,
   type CreateTaskRequest,
-  type MoveTaskRequest,
-  type StatusCategory,
   type TaskResponse,
   type UpdateTaskRequest,
 } from '@atrium/shared'
@@ -19,31 +11,18 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { toClosedAt } from '@shared/utils'
+import { TasksEventsService } from './tasks-events.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import {
   canDeleteTask,
-  canMoveTask,
   canUpdateTask,
-  planTaskMove,
   toDueDate,
-  toTaskChanges,
-  toTaskSnapshot,
   toUpdateClosedAt,
 } from './tasks.utils'
-import {
-  INVALID_NEIGHBOUR_MESSAGE,
-  RANKED_TASK_SELECT,
-  TASK_ACCESS_SELECT,
-  TASK_FORBIDDEN_MESSAGE,
-  TASK_HISTORY_SELECT,
-  TASK_NOT_FOUND_MESSAGE,
-  TASK_ORDER,
-  TASK_SELECT,
-} from './tasks.constants'
-import type { TaskAccessRow, TaskHistoryRow, TaskRow } from './tasks.types'
+import { TASK_FORBIDDEN_MESSAGE, TASK_SELECT } from './tasks.constants'
 import { TaskHistoryService } from './history'
 
 @Injectable()
@@ -56,6 +35,7 @@ export class TasksService {
     private readonly taskHistoryService: TaskHistoryService,
     private readonly realtimeService: RealtimeService,
     private readonly tasksReadService: TasksReadService,
+    private readonly tasksEventsService: TasksEventsService,
   ) {}
 
   async create(
@@ -146,7 +126,7 @@ export class TasksService {
       task,
     })
 
-    await this.publishParents(key, projectId, [row.parentId])
+    await this.tasksEventsService.publishParents(key, projectId, [row.parentId])
 
     return { task }
   }
@@ -164,7 +144,7 @@ export class TasksService {
       key,
     )
 
-    const task = await this.findAccessRow(projectId, number)
+    const task = await this.tasksReadService.findAccessRow(projectId, number)
 
     if (!canUpdateTask(context.role, userId, task, body)) {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
@@ -186,7 +166,11 @@ export class TasksService {
         )
       }
 
-      const prior = await this.findPrior(transaction, projectId, task.id)
+      const prior = await this.tasksReadService.findPrior(
+        transaction,
+        projectId,
+        task.id,
+      )
 
       const category = statusId
         ? await this.tasksRelationsService.findStatusCategory(
@@ -218,7 +202,13 @@ export class TasksService {
         select: TASK_SELECT,
       })
 
-      await this.recordChanges(transaction, userId, prior, updated, category)
+      await this.taskHistoryService.recordChanges(
+        userId,
+        prior,
+        updated,
+        category,
+        transaction,
+      )
 
       return { row: updated, prior }
     })
@@ -231,92 +221,13 @@ export class TasksService {
     })
 
     if (parentId !== undefined || statusId !== undefined) {
-      await this.publishParents(key, projectId, [prior.parentId, row.parentId])
+      await this.tasksEventsService.publishParents(key, projectId, [
+        prior.parentId,
+        row.parentId,
+      ])
     }
 
     return { task: changedTask }
-  }
-
-  async move(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-    number: number,
-    { statusId, beforeId, afterId }: MoveTaskRequest,
-  ): Promise<TaskResponse> {
-    const { id: projectId } = await this.projectAccessService.findForWrite(
-      context,
-      userId,
-      key,
-    )
-
-    const task = await this.findAccessRow(projectId, number)
-
-    if (!canMoveTask(context.role, userId, task)) {
-      throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
-    }
-
-    const { row, prior } = await this.prisma.$transaction(async (transaction) => {
-      await this.projectsService.lock(projectId, transaction)
-
-      const prior = await this.findPrior(transaction, projectId, task.id)
-
-      const category = await this.tasksRelationsService.findStatusCategory(
-        projectId,
-        statusId,
-        transaction,
-      )
-
-      const column = await transaction.task.findMany({
-        where: { projectId, statusId },
-        select: RANKED_TASK_SELECT,
-        orderBy: [...TASK_ORDER],
-      })
-
-      const plan = planTaskMove(column, task.id, beforeId, afterId)
-
-      if (!plan) {
-        throw new UnprocessableEntityException({
-          message: INVALID_NEIGHBOUR_MESSAGE,
-          code: ERROR_CODE.INVALID_NEIGHBOUR,
-        })
-      }
-
-      await Promise.all(
-        plan.renumbered.map(({ id, rank }) =>
-          transaction.task.update({ where: { id, projectId }, data: { rank } }),
-        ),
-      )
-
-      const updated = await transaction.task.update({
-        where: { id: task.id, projectId },
-        data: {
-          statusId,
-          rank: plan.rank,
-          closedAt: toClosedAt(category, prior.closedAt, new Date()),
-        },
-        select: TASK_SELECT,
-      })
-
-      await this.recordChanges(transaction, userId, prior, updated, category)
-
-      return { row: updated, prior }
-    })
-
-    const movedTask = await this.tasksReadService.presentTask(key, row)
-
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_MOVED, {
-      projectId,
-      task: movedTask,
-      beforeId: beforeId ?? null,
-      afterId: afterId ?? null,
-    })
-
-    if (statusId !== prior.statusId) {
-      await this.publishParents(key, projectId, [row.parentId])
-    }
-
-    return { task: movedTask }
   }
 
   async remove(
@@ -331,7 +242,7 @@ export class TasksService {
       key,
     )
 
-    const task = await this.findAccessRow(projectId, number)
+    const task = await this.tasksReadService.findAccessRow(projectId, number)
 
     if (!canDeleteTask(context.role, userId, task)) {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
@@ -354,75 +265,6 @@ export class TasksService {
       subtaskIds: subtasks.map(({ id }) => id),
     })
 
-    await this.publishParents(key, projectId, [task.parentId])
-  }
-
-  private async publishParents(
-    key: string,
-    projectId: string,
-    parentIds: readonly (string | null)[],
-  ): Promise<void> {
-    for (const parentId of new Set(parentIds)) {
-      if (parentId === null) continue
-
-      const row = await this.prisma.task.findFirst({
-        where: { id: parentId, projectId },
-        select: TASK_SELECT,
-      })
-
-      if (!row) continue
-
-      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
-        projectId,
-        task: await this.tasksReadService.presentTask(key, row),
-      })
-    }
-  }
-
-  private async findPrior(
-    transaction: Prisma.TransactionClient,
-    projectId: string,
-    taskId: string,
-  ): Promise<TaskHistoryRow> {
-    const prior = await transaction.task.findFirst({
-      where: { id: taskId, projectId },
-      select: TASK_HISTORY_SELECT,
-    })
-
-    if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
-
-    return prior
-  }
-
-  private async recordChanges(
-    transaction: Prisma.TransactionClient,
-    actorId: string,
-    prior: TaskHistoryRow,
-    updated: TaskRow,
-    category: StatusCategory,
-  ): Promise<void> {
-    const changes = toTaskChanges(
-      toTaskSnapshot(prior, prior.status.category),
-      toTaskSnapshot(updated, category),
-    )
-
-    await this.taskHistoryService.record(
-      changes.map((change) => ({ ...change, taskId: updated.id, actorId })),
-      transaction,
-    )
-  }
-
-  private async findAccessRow(
-    projectId: string,
-    number: number,
-  ): Promise<TaskAccessRow> {
-    const task = await this.prisma.task.findFirst({
-      where: { projectId, number },
-      select: TASK_ACCESS_SELECT,
-    })
-
-    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
-
-    return task
+    await this.tasksEventsService.publishParents(key, projectId, [task.parentId])
   }
 }

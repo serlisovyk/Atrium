@@ -8,11 +8,22 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService } from '@common/prisma'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
 import { toTask } from './tasks.utils'
-import { NO_SUBTASKS, TASK_NOT_FOUND_MESSAGE, TASK_SELECT } from './tasks.constants'
-import type { SubtaskProgress, TaskRow } from './tasks.types'
+import {
+  NO_SUBTASKS,
+  TASK_ACCESS_SELECT,
+  TASK_HISTORY_SELECT,
+  TASK_NOT_FOUND_MESSAGE,
+  TASK_SELECT,
+} from './tasks.constants'
+import type {
+  SubtaskProgress,
+  TaskAccessRow,
+  TaskHistoryRow,
+  TaskRow,
+} from './tasks.types'
 
 @Injectable()
 export class TasksReadService {
@@ -83,6 +94,32 @@ export class TasksReadService {
     if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
     return task.id
+  }
+
+  async findAccessRow(projectId: string, number: number): Promise<TaskAccessRow> {
+    const task = await this.prisma.task.findFirst({
+      where: { projectId, number },
+      select: TASK_ACCESS_SELECT,
+    })
+
+    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return task
+  }
+
+  async findPrior(
+    client: Pick<Prisma.TransactionClient, 'task'>,
+    projectId: string,
+    taskId: string,
+  ): Promise<TaskHistoryRow> {
+    const prior = await client.task.findFirst({
+      where: { id: taskId, projectId },
+      select: TASK_HISTORY_SELECT,
+    })
+
+    if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return prior
   }
 
   async presentTask(key: string, row: TaskRow): Promise<Task> {

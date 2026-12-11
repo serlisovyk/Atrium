@@ -1,10 +1,16 @@
 import { Injectable } from '@nestjs/common'
+import type { StatusCategory } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
-import { toOlderThan } from '../tasks.utils'
+import { toOlderThan, toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
 import { TASK_EVENT_FEED_SELECT } from './task-history.constants'
-import type { TaskEventFeedRow, TaskEventInput } from './task-history.types'
+import type {
+  TaskEventFeedRow,
+  TaskEventInput,
+  TaskUpdatedRow,
+  TaskPriorRow,
+} from './task-history.types'
 
 @Injectable()
 export class TaskHistoryService {
@@ -25,6 +31,24 @@ export class TaskHistoryService {
         ...(after && { after }),
       })),
     })
+  }
+
+  async recordChanges(
+    actorId: string,
+    prior: TaskPriorRow,
+    updated: TaskUpdatedRow,
+    category: StatusCategory,
+    client: Pick<Prisma.TransactionClient, 'taskEvent'>,
+  ): Promise<void> {
+    const changes = toTaskChanges(
+      toTaskSnapshot(prior, prior.status.category),
+      toTaskSnapshot(updated, category),
+    )
+
+    await this.record(
+      changes.map((change) => ({ ...change, taskId: updated.id, actorId })),
+      client,
+    )
   }
 
   findFeedPage(

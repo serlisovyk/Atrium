@@ -16,6 +16,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksService } from './tasks.service'
 import {
@@ -43,6 +44,7 @@ export class TasksController {
   constructor(
     private readonly tasksService: TasksService,
     private readonly tasksReadService: TasksReadService,
+    private readonly tasksMoveService: TasksMoveService,
   ) {}
 
   @TasksCreateDocs()
@@ -102,7 +104,7 @@ export class TasksController {
     @Param() { key, number }: TaskParamsDto,
     @Body() body: MoveTaskRequestDto,
   ) {
-    return this.tasksService.move(context, user.id, key, number, body)
+    return this.tasksMoveService.move(context, user.id, key, number, body)
   }
 
   @TasksDeleteDocs()

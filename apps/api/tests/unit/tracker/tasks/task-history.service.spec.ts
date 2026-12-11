@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { TASK_EVENT_TYPE } from '@atrium/shared'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { PrismaService } from '@common/prisma'
-import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
   addProject,
   addStatus,
@@ -74,6 +74,69 @@ describe('TaskHistoryService', () => {
       const events = await service.findFeedPage(task.id, 10, { createdAt, id: 'b' })
 
       expect(events.map(({ id }) => id)).toEqual([tied.id, oldest.id])
+    })
+  })
+
+  describe('recordChanges', () => {
+    const SOURCE = {
+      title: 'Plan',
+      description: '',
+      statusId: 'a',
+      assigneeId: null,
+      dueDate: null,
+      estimateMinutes: null,
+      priority: 'none',
+      parentId: null,
+      labels: [] as { labelId: string }[],
+    } as const
+
+    test('records an event for every field that differs, for the task and the actor', async () => {
+      const { user, task } = seedTasks()
+      const prior = { ...SOURCE, status: { category: 'unstarted' } } as const
+      const updated = {
+        ...SOURCE,
+        id: task.id,
+        title: 'Plan v2',
+        priority: 'high' as const,
+      }
+
+      await service.recordChanges(
+        user.id,
+        prior,
+        updated,
+        'unstarted',
+        fakePrisma as never,
+      )
+
+      expect(
+        db.taskEvents.map(({ taskId, actorId, type }) => ({
+          taskId,
+          actorId,
+          type,
+        })),
+      ).toEqual([
+        {
+          taskId: task.id,
+          actorId: user.id,
+          type: TASK_EVENT_TYPE.PRIORITY_CHANGED,
+        },
+        { taskId: task.id, actorId: user.id, type: TASK_EVENT_TYPE.TITLE_CHANGED },
+      ])
+    })
+
+    test('records nothing when nothing differs', async () => {
+      const { user, task } = seedTasks()
+      const prior = { ...SOURCE, status: { category: 'unstarted' } } as const
+
+      await service.recordChanges(
+        user.id,
+        prior,
+        { ...SOURCE, id: task.id },
+        'unstarted',
+        fakePrisma as never,
+      )
+
+      expect(db.taskEvents).toEqual([])
     })
   })
 })

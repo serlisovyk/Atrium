@@ -49,4 +49,55 @@ describe('TasksReadService', () => {
       await expect(service.findId(project.id, 7)).rejects.toThrow(NotFoundException)
     })
   })
+
+  describe('findAccessRow', () => {
+    test('returns who may touch the task with the number in the project', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const user = addUser('Owen')
+      const task = addTask(project, addStatus(project.id, 'a').id, user.id)
+
+      expect(await service.findAccessRow(project.id, task.number)).toEqual({
+        id: task.id,
+        creatorId: user.id,
+        assigneeId: null,
+        parentId: null,
+      })
+    })
+
+    test('throws 404 for a number the project does not have', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+
+      await expect(service.findAccessRow(project.id, 7)).rejects.toThrow(
+        NotFoundException,
+      )
+    })
+  })
+
+  describe('findPrior', () => {
+    test('returns the task with the category of its status', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const user = addUser('Owen')
+      const task = addTask(project, addStatus(project.id, 'a').id, user.id)
+
+      const prior = await service.findPrior(fakePrisma as never, project.id, task.id)
+
+      expect(prior.id).toBe(task.id)
+      expect(prior.status.category).toBeDefined()
+    })
+
+    test('throws 404 for a task of another project', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const otherProject = addProject(workspace.id, 'APP')
+      const user = addUser('Owen')
+      const task = addTask(project, addStatus(project.id, 'a').id, user.id)
+
+      await expect(
+        service.findPrior(fakePrisma as never, otherProject.id, task.id),
+      ).rejects.toThrow(NotFoundException)
+    })
+  })
 })
