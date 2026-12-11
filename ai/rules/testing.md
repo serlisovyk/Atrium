@@ -54,10 +54,16 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   browser, moving a card on the board, auto-scheduling, collaborative editing in two tabs. Another
   scenario needs the author's explicit yes; anything a unit or component test can prove stays out of
   the browser suite.
-- A browser scenario prepares its data through the API, never the UI. The suite's browser traffic reaches the API
-  through the Vite proxy at the IPv4 loopback and shares its per-address rate limits (registration: 3 an hour), so
-  a scenario that registers users seeds them straight at the IPv6 loopback (`seedBoard`).
-  Waits are on state: the presence of the other tab says its socket has joined, never a pause.
+- A browser scenario prepares its data through the API, never the UI, and parses each answer with its
+  shared schema. The browser's traffic reaches the API through the Vite proxy (pinned to the IPv4
+  loopback in the config) and shares its per-address rate limits (registration: 3 an hour), so a
+  scenario that registers users seeds them straight at the IPv6 loopback (`seedBoard`).
+  This split is temporary: it goes when the limits become proxy-aware (`X-Forwarded-For`) or when
+  Playwright runs in CI.
+- Waits are on state, never a pause: the presence of the other tab says its socket has joined the
+  room. The first visit to the cold Vite server may reload the page once it has optimized a
+  dependency of a lazy route and abort a navigation in flight, so a scenario retries its navigation
+  (`toPass`) and has a longer timeout.
 
 ## What to test
 

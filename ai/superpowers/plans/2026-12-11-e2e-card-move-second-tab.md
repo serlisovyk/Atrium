@@ -55,6 +55,11 @@ A helper in `e2e/support/` holds the seeding (`seedBoard`), so the spec reads as
 app, the API limits or CI. Rejected: loosening the limits for tests (decision `auth-rate-limits` rejects
 env switches for them); one shared user across scenarios (couples the scenarios).
 
+## Author's decision (2026-12-11)
+
+The IPv4 proxy and IPv6 seeding split for the registration limit is accepted as temporary: it is revisited
+with the proxy-aware limits (`X-Forwarded-For`) or with Playwright in CI.
+
 ## Steps
 
 1. This plan.
