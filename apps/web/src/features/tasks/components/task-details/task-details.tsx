@@ -7,6 +7,7 @@ import type { TaskDetailsProps } from '../../types'
 import { DeleteTaskButton } from '../delete-task-button'
 import { ParentTaskLink } from '../parent-task-link'
 import { TaskDialogSkeleton } from '../task-dialog-skeleton'
+import { TaskLabels } from '../task-labels'
 import { TaskSubtasks } from '../task-subtasks'
 import styles from './task-details.module.css'
 
@@ -51,6 +52,7 @@ export function TaskDetails(props: TaskDetailsProps) {
         submitLabel="tasks.dialog.submit"
         onSubmit={update}
       />
+      <TaskLabels task={task} projectKey={projectKey} canEdit={access.canEdit} />
       {task.parentId === null && (
         <TaskSubtasks
           task={task}

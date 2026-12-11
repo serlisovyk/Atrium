@@ -66,6 +66,7 @@ export function stubTasksApi(
   let isCreateFailing = false
   let isUpdateFailing = false
   let isRemoveFailing = false
+  let areLabelsRejected = false
   let isMoveFailing = false
 
   const withProgress = (task: Task): Task => {
@@ -242,6 +243,10 @@ export function stubTasksApi(
 
         const body = updateTaskRequestSchema.parse(await request.clone().json())
 
+        if (areLabelsRejected && body.labelIds !== undefined) {
+          return errorResponse(400, 'BAD_REQUEST', { labelIds: 'INVALID' })
+        }
+
         if (!canUpdate(task, Object.keys(body))) {
           return errorResponse(403, 'FORBIDDEN')
         }
@@ -358,6 +363,10 @@ export function stubTasksApi(
     isRemoveFailing = isFailing
   }
 
+  const rejectLabels = (isRejecting: boolean) => {
+    areLabelsRejected = isRejecting
+  }
+
   const replaceTask = (replacement: Task) => {
     tasks = tasks.map((task) => (task.id === replacement.id ? replacement : task))
   }
@@ -373,6 +382,7 @@ export function stubTasksApi(
     failCreate,
     failUpdate,
     failRemove,
+    rejectLabels,
     setFeed: taskFeed.setFeed,
     failFeed: taskFeed.failFeed,
     failComment: taskFeed.failComment,

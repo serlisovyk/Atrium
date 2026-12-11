@@ -536,6 +536,16 @@ export const uk = {
       notFound: 'Задачу не знайдено',
       submit: 'Зберегти',
     },
+    labels: {
+      add: 'Додати мітку',
+      none: 'Міток немає',
+      empty: 'Таких міток немає',
+      create: 'Створити мітку «{{name}}»',
+      remove: 'Прибрати мітку {{name}}',
+      limit: 'Найбільше {{max}} міток',
+      invalid: 'Мітку вже видалено. Оберіть мітки ще раз',
+      saveError: 'Не вдалося зберегти мітки. Спробуйте ще раз',
+    },
     subtasks: {
       title: 'Підзадачі',
       progress: '{{done}} з {{total}}',
@@ -567,6 +577,7 @@ export const uk = {
       priority: 'Пріоритет',
       dueDate: 'Дедлайн',
       estimate: 'Оцінка',
+      labels: 'Мітки',
       comment: 'Коментар',
     },
     feed: {

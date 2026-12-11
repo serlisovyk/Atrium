@@ -540,6 +540,16 @@ export const en = {
       notFound: 'Task not found',
       submit: 'Save',
     },
+    labels: {
+      add: 'Add a label',
+      none: 'No labels',
+      empty: 'No such labels',
+      create: 'Create the label “{{name}}”',
+      remove: 'Remove the label {{name}}',
+      limit: 'At most {{max}} labels',
+      invalid: 'The label was already deleted. Choose the labels again',
+      saveError: 'Could not save the labels. Try again',
+    },
     subtasks: {
       title: 'Subtasks',
       progress: '{{done}} of {{total}}',
@@ -570,6 +580,7 @@ export const en = {
       priority: 'Priority',
       dueDate: 'Due date',
       estimate: 'Estimate',
+      labels: 'Labels',
       comment: 'Comment',
     },
     feed: {

@@ -128,5 +128,12 @@ export function stubLabelsApi(
     labels = labels.map((item) => (item.id === label.id ? label : item))
   }
 
-  return { fetchMock, failLabels, addLabel, removeLabel, replaceLabel }
+  return {
+    fetchMock,
+    failLabels,
+    addLabel,
+    removeLabel,
+    replaceLabel,
+    rejectTaskLabels: tasksApi.rejectLabels,
+  }
 }
