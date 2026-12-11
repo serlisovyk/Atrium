@@ -50,6 +50,10 @@ class ApiQueryKeys {
     return [...this.project(slug, key), 'tasks']
   }
 
+  projectTaskList(slug: string, key: string, request: object) {
+    return [...this.projectTasks(slug, key), 'list', request]
+  }
+
   projectBoard(slug: string, key: string) {
     return [...this.projectTasks(slug, key), 'board']
   }

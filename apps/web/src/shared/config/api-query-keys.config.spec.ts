@@ -95,6 +95,21 @@ describe('API_QUERY_KEYS', () => {
     expect(key.slice(0, 5)).toEqual(API_QUERY_KEYS.projectTasks('ada-lab', 'WEB'))
   })
 
+  test('nests a list of the tasks of a project under its tasks', () => {
+    const key = API_QUERY_KEYS.projectTaskList('ada-lab', 'WEB', { page: 2 })
+
+    expect(key).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'tasks',
+      'list',
+      { page: 2 },
+    ])
+    expect(key.slice(0, 5)).toEqual(API_QUERY_KEYS.projectTasks('ada-lab', 'WEB'))
+  })
+
   test('nests the keys of a workspace under its own key', () => {
     const workspace = API_QUERY_KEYS.workspace('ada-lab')
 

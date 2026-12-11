@@ -1,0 +1,11 @@
+.wrapper {
+  justify-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 52rem;
+  border-collapse: collapse;
+}

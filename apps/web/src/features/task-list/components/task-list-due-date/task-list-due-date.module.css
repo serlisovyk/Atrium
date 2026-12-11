@@ -1,0 +1,7 @@
+.dueDate {
+  white-space: nowrap;
+
+  &[data-overdue='true'] {
+    color: var(--color-danger);
+  }
+}

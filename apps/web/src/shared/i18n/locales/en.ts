@@ -533,6 +533,27 @@ export const en = {
   },
   taskList: {
     label: 'Task list',
+    tasks: 'Project tasks',
+    found: 'Tasks found: {{total}}',
+    subtaskOf: 'Subtask of {{key}}',
+    overdue: 'overdue',
+    columns: {
+      key: 'Key',
+    },
+    sort: {
+      field: 'Sort by',
+      direction: 'Direction',
+      default: 'Default',
+      asc: 'Ascending',
+      desc: 'Descending',
+    },
+    empty: {
+      title: 'This project has no tasks yet',
+    },
+    notFound: {
+      title: 'Nothing found',
+      description: 'Change or reset the filters',
+    },
     view: {
       label: 'Project view',
       board: 'Board',

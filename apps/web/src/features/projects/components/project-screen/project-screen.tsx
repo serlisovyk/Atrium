@@ -47,7 +47,7 @@ export function ProjectScreen() {
       </header>
       {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
-      {isList && <TaskList />}
+      {isList && <TaskList projectKey={key} />}
       {!isList && <Board projectKey={key} isArchived={isArchived} />}
       <Outlet />
     </div>

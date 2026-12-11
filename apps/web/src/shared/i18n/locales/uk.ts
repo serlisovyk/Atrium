@@ -529,6 +529,27 @@ export const uk = {
   },
   taskList: {
     label: 'Список задач',
+    tasks: 'Задачі проєкту',
+    found: 'Знайдено задач: {{total}}',
+    subtaskOf: 'Підзадача {{key}}',
+    overdue: 'прострочено',
+    columns: {
+      key: 'Ключ',
+    },
+    sort: {
+      field: 'Сортування',
+      direction: 'Напрямок',
+      default: 'За замовчуванням',
+      asc: 'За зростанням',
+      desc: 'За спаданням',
+    },
+    empty: {
+      title: 'У проєкті ще немає задач',
+    },
+    notFound: {
+      title: 'Нічого не знайдено',
+      description: 'Змініть або скиньте фільтри',
+    },
     view: {
       label: 'Вигляд проєкту',
       board: 'Дошка',

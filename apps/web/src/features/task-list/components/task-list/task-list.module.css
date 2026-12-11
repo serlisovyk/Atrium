@@ -1,0 +1,12 @@
+.list {
+  display: grid;
+  gap: var(--space-4);
+  justify-self: stretch;
+  align-content: start;
+  min-width: 0;
+}
+
+.total {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

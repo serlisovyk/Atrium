@@ -1,1 +1,5 @@
+export { getAriaSort } from './get-aria-sort'
+export { getNextSort } from './get-next-sort'
 export { parseTaskListSearch } from './parse-task-list-search'
+export { toListRows } from './to-list-rows'
+export { toTaskListRequest } from './to-task-list-request'

@@ -18,6 +18,7 @@ import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { OWNER_MEMBER } from '@features/members/testing'
 import { PROJECT, SECOND_PROJECT, stubProjectsApi } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
+import { filterTasks } from './filter-tasks'
 import { stubTaskFeed } from './stub-task-feed'
 import { STATUSES } from './task.fixture'
 
@@ -280,9 +281,9 @@ export function stubTasksApi(
     if (request.method === 'GET') {
       if (areTasksFailing) return errorResponse(500, 'INTERNAL')
 
-      const listed = tasksOf(key)
+      const { searchParams } = new URL(request.url)
 
-      return Response.json({ tasks: listed, total: listed.length })
+      return Response.json(filterTasks(tasksOf(key), searchParams))
     }
 
     if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')

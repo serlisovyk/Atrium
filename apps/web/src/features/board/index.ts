@@ -1,1 +1,1 @@
-export { Board } from './components'
+export { Board, BoardCardLabels } from './components'

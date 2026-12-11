@@ -1,0 +1,38 @@
+import { useTranslation } from 'react-i18next'
+import { Badge } from '@atrium/ui'
+import { TaskLink } from '@features/tasks'
+import type { TaskCardProps } from '../../types'
+import { TaskListAssignee } from '../task-list-assignee'
+import { TaskListDueDate } from '../task-list-due-date'
+import { TaskListPriority } from '../task-list-priority'
+import { TaskListStatus } from '../task-list-status'
+import styles from './task-card.module.css'
+
+export function TaskCard({ row, projectKey }: TaskCardProps) {
+  const { task, status, assignee, isOverdue } = row
+  const { key, number, title, priority, dueDate, parentKey } = task
+
+  const { t } = useTranslation()
+
+  return (
+    <li className={styles.card}>
+      <div className={styles.heading}>
+        <Badge>{key}</Badge>
+        <TaskLink projectKey={projectKey} number={number} className={styles.link}>
+          {title}
+        </TaskLink>
+      </div>
+      {parentKey && (
+        <span className={styles.parent}>
+          {t('taskList.subtaskOf', { key: parentKey })}
+        </span>
+      )}
+      <div className={styles.meta}>
+        <TaskListStatus status={status} />
+        <TaskListAssignee assignee={assignee} />
+        <TaskListPriority priority={priority} />
+        <TaskListDueDate dueDate={dueDate} isOverdue={isOverdue} />
+      </div>
+    </li>
+  )
+}
