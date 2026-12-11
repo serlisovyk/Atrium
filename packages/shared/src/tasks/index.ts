@@ -14,6 +14,7 @@ export {
   TASK_LABELS_MAX,
   TASK_NUMBER_MAX,
   TASK_PRIORITY,
+  VALUE_SEPARATOR,
 } from './constants'
 export {
   boardResponseSchema,

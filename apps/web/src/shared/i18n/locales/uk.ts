@@ -536,6 +536,18 @@ export const uk = {
     columns: {
       key: 'Ключ',
     },
+    filters: {
+      search: 'Пошук',
+      me: 'Я',
+      empty: 'Нічого не знайдено',
+      remove: 'Прибрати: {{name}}',
+      reset: 'Скинути фільтри',
+      deadline: {
+        overdue: 'Прострочені',
+        thisWeek: 'На цьому тижні',
+        none: 'Без дедлайну',
+      },
+    },
     sort: {
       field: 'Сортування',
       direction: 'Напрямок',

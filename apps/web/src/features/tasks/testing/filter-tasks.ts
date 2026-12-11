@@ -1,7 +1,5 @@
-import type { Task } from '@atrium/shared'
+import { VALUE_SEPARATOR, type Task } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
-
-const VALUE_SEPARATOR = ','
 
 const PAGE_SIZE = 50
 

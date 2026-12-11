@@ -540,6 +540,18 @@ export const en = {
     columns: {
       key: 'Key',
     },
+    filters: {
+      search: 'Search',
+      me: 'Me',
+      empty: 'Nothing found',
+      remove: 'Remove: {{name}}',
+      reset: 'Reset filters',
+      deadline: {
+        overdue: 'Overdue',
+        thisWeek: 'This week',
+        none: 'No due date',
+      },
+    },
     sort: {
       field: 'Sort by',
       direction: 'Direction',

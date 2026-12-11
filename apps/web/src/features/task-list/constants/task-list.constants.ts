@@ -1,10 +1,21 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { TASK_SORT } from '@atrium/shared'
+import { TASK_DEADLINE_FILTER, TASK_SORT } from '@atrium/shared'
 
 export const PROJECT_VIEW = {
   BOARD: 'board',
   LIST: 'list',
 } as const
+
+export const SEARCH_DEBOUNCE_MS = 300
+
+export const FILTER_KEYS = [
+  'statusId',
+  'assignee',
+  'labelId',
+  'priority',
+  'deadline',
+  'search',
+] as const
 
 export const TABLE_QUERY = '(width >= 64rem)'
 
@@ -21,7 +32,27 @@ export const TASK_LIST_COLUMNS = [
   { id: 'labels', labelKey: 'tasks.fields.labels', sort: undefined },
 ] as const
 
+export const FILTER_FIELDS = [
+  { field: 'statusId', labelKey: 'tasks.fields.status' },
+  { field: 'assignee', labelKey: 'tasks.fields.assignee' },
+  { field: 'labelId', labelKey: 'tasks.fields.labels' },
+  { field: 'priority', labelKey: 'tasks.fields.priority' },
+  { field: 'deadline', labelKey: 'tasks.fields.dueDate' },
+] as const
+
 export const SORT_ICONS = {
   ascending: ArrowUp,
   descending: ArrowDown,
 } as const
+
+export const DEADLINE_OPTIONS = [
+  {
+    value: TASK_DEADLINE_FILTER.OVERDUE,
+    labelKey: 'taskList.filters.deadline.overdue',
+  },
+  {
+    value: TASK_DEADLINE_FILTER.THIS_WEEK,
+    labelKey: 'taskList.filters.deadline.thisWeek',
+  },
+  { value: TASK_DEADLINE_FILTER.NONE, labelKey: 'taskList.filters.deadline.none' },
+] as const

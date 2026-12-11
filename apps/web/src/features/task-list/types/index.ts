@@ -6,7 +6,12 @@ export type { TaskListDueDateProps } from './task-list-due-date.types'
 export type { TaskListPriorityProps } from './task-list-priority.types'
 export type { TaskListRequest } from './task-list-request.types'
 export type { TaskListRow } from './task-list-row.types'
-export type { ProjectView, TaskListSearch } from './task-list-search.types'
+export type {
+  ProjectView,
+  TaskListFilterField,
+  TaskListSearch,
+} from './task-list-search.types'
+export type { TaskListFiltersProps } from './task-list-filters.types'
 export type { TaskListSort } from './task-list-sort.types'
 export type { TaskListStatusProps } from './task-list-status.types'
 export type { TaskListProps } from './task-list.types'

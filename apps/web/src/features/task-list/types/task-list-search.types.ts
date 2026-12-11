@@ -3,6 +3,9 @@ import type { PROJECT_VIEW } from '../constants'
 
 export type ProjectView = (typeof PROJECT_VIEW)[keyof typeof PROJECT_VIEW]
 
+export type TaskListFilterField =
+  'statusId' | 'assignee' | 'labelId' | 'priority' | 'deadline'
+
 export interface TaskListSearch {
   view?: typeof PROJECT_VIEW.LIST
   statusId?: string

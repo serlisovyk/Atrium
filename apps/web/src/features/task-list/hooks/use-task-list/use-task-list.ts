@@ -12,7 +12,7 @@ import { useTaskListSearch } from '../use-task-list-search'
 export function useTaskList(projectKey: string) {
   const { slug } = useWorkspace()
 
-  const { search, change } = useTaskListSearch()
+  const { search, isFiltered, change, reset } = useTaskListSearch()
 
   const [now] = useState(() => new Date())
 
@@ -32,15 +32,6 @@ export function useTaskList(projectKey: string) {
 
   const isFailed = listQuery.isError && tasks === undefined
   const isPending = !isFailed && tasks === undefined
-
-  const isFiltered = [
-    search.statusId,
-    search.assignee,
-    search.labelId,
-    search.priority,
-    search.deadline,
-    search.search,
-  ].some((value) => value !== undefined)
 
   const rows = toListRows(
     tasks ?? [],
@@ -76,6 +67,7 @@ export function useTaskList(projectKey: string) {
     isPending,
     isFailed,
     changePage,
+    reset,
     refetch,
   }
 }

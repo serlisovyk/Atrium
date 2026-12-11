@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { EmptyState, LoadError, Skeleton, SkeletonList } from '@atrium/ui'
+import { Button, EmptyState, LoadError, Skeleton, SkeletonList } from '@atrium/ui'
 import { Pager } from '@shared/components/pager'
 import { useMediaQuery } from '@shared/hooks'
 import { TABLE_QUERY, TASK_LIST_SKELETON_ROWS } from '../../constants'
 import { useTaskList } from '../../hooks'
 import type { TaskListProps } from '../../types'
 import { TaskCards } from '../task-cards'
+import { TaskListFilters } from '../task-list-filters'
 import { TaskTable } from '../task-table'
 import styles from './task-list.module.css'
 
@@ -23,6 +24,7 @@ export function TaskList({ projectKey }: TaskListProps) {
     isPending,
     isFailed,
     changePage,
+    reset,
     refetch,
   } = useTaskList(projectKey)
 
@@ -30,6 +32,7 @@ export function TaskList({ projectKey }: TaskListProps) {
 
   return (
     <section aria-label={t('taskList.label')} className={styles.list}>
+      <TaskListFilters projectKey={projectKey} />
       {isPending && (
         <SkeletonList label={t('tasks.loading')} count={TASK_LIST_SKELETON_ROWS}>
           <Skeleton shape="block" />
@@ -47,6 +50,11 @@ export function TaskList({ projectKey }: TaskListProps) {
         <EmptyState
           title={t('taskList.notFound.title')}
           description={t('taskList.notFound.description')}
+          action={
+            <Button type="button" variant="secondary" onClick={reset}>
+              {t('taskList.filters.reset')}
+            </Button>
+          }
         />
       )}
       {total > 0 && (

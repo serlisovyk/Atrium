@@ -1,3 +1,4 @@
+export { joinFilterValue, splitFilterValue } from './filter-value'
 export { getAriaSort } from './get-aria-sort'
 export { getNextSort } from './get-next-sort'
 export { parseTaskListSearch } from './parse-task-list-search'
