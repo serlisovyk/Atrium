@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { BOARD_NAMES, seedBoard } from './support/seed-board'
+import type { Credentials } from './support/seed-board'
 
 const DRAG_STEPS = 12
 const COLD_START_TIMEOUT = 90_000
 
-// The first visit to a cold Vite dev server may reload the page once it has optimized a dependency
-// of a lazy route, which aborts a navigation in flight: the navigation is retried until it holds.
 async function goto(page: Page, path: string) {
   await expect(async () => {
     await page.goto(path)
@@ -15,7 +14,7 @@ async function goto(page: Page, path: string) {
 
 async function signInAndOpen(
   browser: Browser,
-  credentials: { email: string; password: string },
+  credentials: Credentials,
   boardPath: string,
 ): Promise<Page> {
   const context = await browser.newContext({
@@ -58,8 +57,6 @@ test('a card moved by one member lands in the new column of another member witho
     column(memberPage, from).getByRole('link', { name: task }),
   ).toBeVisible()
 
-  // The member's socket has joined the project room once the owner sees them there: an event
-  // sent earlier would be lost.
   await expect(
     ownerPage.getByRole('group', { name: `Зараз у проєкті: ${BOARD_NAMES.member}` }),
   ).toBeVisible()
