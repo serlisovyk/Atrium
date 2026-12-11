@@ -20,6 +20,7 @@ export {
 } from './env.constants'
 export {
   DATE_ONLY_LENGTH,
+  DAY_FORMAT_LOCALE,
   MS_PER_DAY,
   MS_PER_HOUR,
   MS_PER_MINUTE,

@@ -7,3 +7,5 @@ export const MS_PER_HOUR = 60 * MS_PER_MINUTE
 export const MS_PER_DAY = 24 * MS_PER_HOUR
 
 export const DATE_ONLY_LENGTH = 10
+
+export const DAY_FORMAT_LOCALE = 'en-CA'

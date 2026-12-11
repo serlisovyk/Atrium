@@ -12,12 +12,11 @@ import {
 import type { TaskChartRow } from '@modules/tracker/tasks'
 import type { TaskChartEventRow } from '@modules/tracker/tasks/history'
 import { MS_PER_DAY } from '@shared/constants'
-import { toDateOnly } from '@shared/utils'
+import { addDays, toDateOnly, toDayOf } from '@shared/utils'
 import type { SprintRow } from '../sprints.types'
 import {
   IDEAL_DECIMALS_FACTOR,
   SPRINT_COMPLETION_WINDOW_MS,
-  SPRINT_DAY_FORMAT_LOCALE,
 } from './sprint-charts.constants'
 import type {
   BurndownInput,
@@ -37,23 +36,6 @@ export function toVelocitySprint(row: SprintRow): VelocitySprint {
   const completedPoints = row.completedPoints ?? 0
 
   return { id, number, name, startPoints, completedPoints }
-}
-
-export function toDayOf(timeZone: string): (date: Date) => string {
-  const format = new Intl.DateTimeFormat(SPRINT_DAY_FORMAT_LOCALE, {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
-
-  return (date) => format.format(date)
-}
-
-export function addDays(day: string, count: number): string {
-  const shifted = new Date(Date.parse(day) + count * MS_PER_DAY)
-
-  return toDateOnly(shifted)
 }
 
 export function countDays(first: string, last: string): number {
