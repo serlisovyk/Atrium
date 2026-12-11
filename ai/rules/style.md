@@ -21,7 +21,14 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   interface does not fit there: Prisma needs an index signature, which only `SelectQuery` adds.
 - A parameter, a return value or a property of an object shape has a named `interface` (or an
   inferred type), never an inline object type literal. An object type that adds fields to another is
-  `interface X extends Y`, never `Y & { … }`.
+  `interface X extends Y`, never `Y & { … }`; when `Y` is a union, the fields are an interface of
+  their own and `type X = Y & Target`.
+- **A signature destructures at most one field** (`@Param() { id }: Dto`): two or more take a named
+  parameter (`request`, `query`, `row`, `context`) destructured on the first line of the body.
+  Callbacks keep `({ id, title }) =>`. Several destructurings at the top of the body are one run, with
+  no blank line between them.
+- **The Prisma client in a signature is `DbClient<'task'>`** (`@common/prisma`), never a `Pick` of
+  `Prisma.TransactionClient`; a returned `where` has a return type, not `satisfies`.
 - `interface` for object shapes such as props (ESLint enforces `consistent-type-definitions`); `type`
   for unions, mapped and inferred types. `interface` is also how declaration merging is done
   (i18next resources, the router `Register`).
