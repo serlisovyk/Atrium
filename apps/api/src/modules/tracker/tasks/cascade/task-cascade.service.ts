@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService, type Prisma, type DbClient } from '@common/prisma'
 import { isClosedCategory } from '@shared/utils'
 import { TaskHistoryService } from '../history'
 import type { StatusRef } from './task-cascade.types'
@@ -14,7 +14,7 @@ export class TaskCascadeService {
 
   async findIdsInStatus(
     statusId: string,
-    client: Pick<Prisma.TransactionClient, 'task'> = this.prisma,
+    client: DbClient<'task'> = this.prisma,
   ): Promise<string[]> {
     const tasks = await client.task.findMany({
       where: { statusId },
@@ -29,7 +29,7 @@ export class TaskCascadeService {
     source: StatusRef,
     target: StatusRef,
     actorId: string,
-    client: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'> = this.prisma,
+    client: DbClient<'task' | 'taskEvent'> = this.prisma,
   ): Promise<void> {
     await client.task.updateMany({
       where: { statusId: source.id },
@@ -53,7 +53,7 @@ export class TaskCascadeService {
   async syncClosedAt(
     statusId: string,
     category: StatusCategory,
-    client: Pick<Prisma.TransactionClient, 'task'> = this.prisma,
+    client: DbClient<'task'> = this.prisma,
   ): Promise<void> {
     if (isClosedCategory(category)) {
       await client.task.updateMany({
@@ -74,7 +74,7 @@ export class TaskCascadeService {
     userId: string,
     scope: Prisma.TaskWhereInput,
     actorId: string,
-    client: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'> = this.prisma,
+    client: DbClient<'task' | 'taskEvent'> = this.prisma,
   ): Promise<string[]> {
     const tasks = await client.task.findMany({
       where: { ...scope, assigneeId: userId },

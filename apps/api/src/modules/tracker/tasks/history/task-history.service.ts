@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type { StatusCategory } from '@atrium/shared'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService, type DbClient } from '@common/prisma'
 import { toOlderThan, toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
@@ -18,7 +18,7 @@ export class TaskHistoryService {
 
   async record(
     events: readonly TaskEventInput[],
-    client: Pick<Prisma.TransactionClient, 'taskEvent'>,
+    client: DbClient<'taskEvent'>,
   ): Promise<void> {
     if (events.length === 0) return
 
@@ -38,7 +38,7 @@ export class TaskHistoryService {
     prior: TaskPriorRow,
     updated: TaskUpdatedRow,
     category: StatusCategory,
-    client: Pick<Prisma.TransactionClient, 'taskEvent'> = this.prisma,
+    client: DbClient<'taskEvent'> = this.prisma,
   ): Promise<void> {
     const changes = toTaskChanges(
       toTaskSnapshot(prior, prior.status.category),

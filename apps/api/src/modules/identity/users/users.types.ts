@@ -20,3 +20,8 @@ export interface AdminUserPage {
 }
 
 export type UserChanges = Partial<Pick<User, 'name' | 'language' | 'theme'>>
+
+export interface UserBanChanges {
+  bannedAt: Date | null
+  banReason: string | null
+}

@@ -24,7 +24,7 @@ import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService, type DbClient } from '@common/prisma'
 import { toMember } from './members.utils'
 import {
   MEMBER_ORDER,
@@ -67,7 +67,7 @@ export class MembersService {
 
   async findUserIds(
     workspaceId: string,
-    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+    client: DbClient<'membership'> = this.prisma,
   ): Promise<string[]> {
     const members = await client.membership.findMany({
       where: { workspaceId },
@@ -80,7 +80,7 @@ export class MembersService {
   async promoteToOwner(
     workspaceId: string,
     userId: string,
-    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+    client: DbClient<'membership'> = this.prisma,
   ): Promise<boolean> {
     const { count } = await client.membership.updateMany({
       where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.OWNER } },
@@ -93,7 +93,7 @@ export class MembersService {
   async demoteOwner(
     workspaceId: string,
     userId: string,
-    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+    client: DbClient<'membership'> = this.prisma,
   ): Promise<boolean> {
     const { count } = await client.membership.updateMany({
       where: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
@@ -106,7 +106,7 @@ export class MembersService {
   async addOwner(
     workspaceId: string,
     userId: string,
-    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+    client: DbClient<'membership'> = this.prisma,
   ): Promise<void> {
     await client.membership.create({
       data: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
@@ -117,7 +117,7 @@ export class MembersService {
     workspaceId: string,
     userId: string,
     role: WorkspaceRole,
-    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+    client: DbClient<'membership'> = this.prisma,
   ): Promise<boolean> {
     const { count } = await client.membership.createMany({
       data: [{ userId, workspaceId, role }],
@@ -244,7 +244,7 @@ export class MembersService {
   }
 
   private clearAssignee(
-    transaction: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'>,
+    transaction: DbClient<'task' | 'taskEvent'>,
     workspaceId: string,
     userId: string,
     actorId: string,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService, type DbClient } from '@common/prisma'
 import {
   MEMBERSHIP_SELECT,
   WORKSPACE_CONTEXT_SELECT,
@@ -39,7 +39,7 @@ export class WorkspaceAccessService {
   async findProjectViewerIds(
     workspaceId: string,
     projectId: string,
-    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+    client: DbClient<'membership'> = this.prisma,
   ): Promise<string[]> {
     const viewers = await client.membership.findMany({
       where: {

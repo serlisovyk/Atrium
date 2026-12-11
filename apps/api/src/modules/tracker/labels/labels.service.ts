@@ -14,7 +14,7 @@ import {
   isNotFoundError,
   isUniqueConstraintError,
   PrismaService,
-  type Prisma,
+  type DbClient,
 } from '@common/prisma'
 import { toNameKey } from './labels.utils'
 import {
@@ -64,7 +64,7 @@ export class LabelsService {
   async areInProject(
     projectId: string,
     labelIds: readonly string[],
-    client: Pick<Prisma.TransactionClient, 'label'> = this.prisma,
+    client: DbClient<'label'> = this.prisma,
   ): Promise<boolean> {
     const knownCount = await client.label.count({
       where: { id: { in: [...labelIds] }, projectId },
@@ -76,7 +76,7 @@ export class LabelsService {
   async replaceTaskLabels(
     taskId: string,
     labelIds: readonly string[],
-    client: Pick<Prisma.TransactionClient, 'taskLabel'> = this.prisma,
+    client: DbClient<'taskLabel'> = this.prisma,
   ): Promise<void> {
     await client.taskLabel.deleteMany({ where: { taskId } })
 
@@ -88,7 +88,7 @@ export class LabelsService {
   async copy(
     sourceProjectId: string,
     projectId: string,
-    client: Pick<Prisma.TransactionClient, 'label'> = this.prisma,
+    client: DbClient<'label'> = this.prisma,
   ): Promise<void> {
     const seeds = await client.label.findMany({
       where: { projectId: sourceProjectId },

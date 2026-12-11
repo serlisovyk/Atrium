@@ -8,7 +8,7 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService, type DbClient } from '@common/prisma'
 import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
 import { toTask } from './tasks.utils'
 import {
@@ -110,7 +110,7 @@ export class TasksReadService {
   async findPrior(
     projectId: string,
     taskId: string,
-    client: Pick<Prisma.TransactionClient, 'task'> = this.prisma,
+    client: DbClient<'task'> = this.prisma,
   ): Promise<TaskHistoryRow> {
     const prior = await client.task.findFirst({
       where: { id: taskId, projectId },

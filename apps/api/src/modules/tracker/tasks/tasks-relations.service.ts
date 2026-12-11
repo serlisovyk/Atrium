@@ -8,7 +8,7 @@ import { ERROR_CODE, FIELD_ERROR_CODE, type StatusCategory } from '@atrium/share
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService, type NewTaskStatus } from '@modules/tracker/statuses'
-import type { Prisma } from '@common/prisma'
+import type { Prisma, DbClient } from '@common/prisma'
 import {
   INVALID_ASSIGNEE_MESSAGE,
   INVALID_PARENT_MESSAGE,
@@ -100,7 +100,7 @@ export class TasksRelationsService {
   }
 
   async assertParent(
-    client: Pick<Prisma.TransactionClient, 'task'>,
+    client: DbClient<'task'>,
     projectId: string,
     parentId: string,
     taskId?: string,

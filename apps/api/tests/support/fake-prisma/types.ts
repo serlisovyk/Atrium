@@ -20,6 +20,10 @@ export interface Args {
   by?: string[]
 }
 
+export interface CreateManyArgs extends Omit<Args, 'data'> {
+  data?: Row[]
+}
+
 export interface StoredUser {
   id: string
   email: string
@@ -142,12 +146,14 @@ export interface StoredTaskComment {
   editedAt: Date | null
 }
 
-export type StoredTaskEvent = TaskEventChange & {
+export interface StoredTaskEventBase {
   id: string
   taskId: string
   actorId: string
   createdAt: Date
 }
+
+export type StoredTaskEvent = TaskEventChange & StoredTaskEventBase
 
 export interface StoredResetLink {
   id: string

@@ -20,9 +20,9 @@ import {
   TASK_ORDER,
   TASK_TIE_BREAK,
 } from './tasks.constants'
-import type { TaskListScope } from './tasks.types'
+import type { TaskListScope, WeekRange } from './tasks.types'
 
-export function weekOf(today: string): { start: Date; end: Date } {
+export function weekOf(today: string): WeekRange {
   const day = new Date(today)
 
   const daysSinceMonday =

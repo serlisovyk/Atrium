@@ -76,7 +76,7 @@ export class PasswordResetService {
 
   async getStatus(token: string): Promise<PasswordResetStatusResponse> {
     const link = await this.prisma.passwordResetLink.findFirst({
-      where: this.usable(token),
+      where: this.toUsableLinkWhere(token),
       select: RESET_LINK_SELECT,
     })
 
@@ -90,7 +90,7 @@ export class PasswordResetService {
 
     const { email, userId } = await this.prisma.$transaction(async (transaction) => {
       const link = await transaction.passwordResetLink.findFirst({
-        where: this.usable(token),
+        where: this.toUsableLinkWhere(token),
         select: { userId: true },
       })
 
@@ -101,7 +101,7 @@ export class PasswordResetService {
       if (!user) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
       const { count } = await transaction.passwordResetLink.updateMany({
-        where: this.usable(token),
+        where: this.toUsableLinkWhere(token),
         data: { usedAt: new Date() },
       })
 
@@ -132,11 +132,11 @@ export class PasswordResetService {
     this.realtimeService.disconnectUser(userId)
   }
 
-  private usable(token: string) {
+  private toUsableLinkWhere(token: string): Prisma.PasswordResetLinkWhereInput {
     return {
       tokenHash: hashToken(token),
       usedAt: null,
       expiresAt: { gt: new Date() },
-    } satisfies Prisma.PasswordResetLinkWhereInput
+    }
   }
 }

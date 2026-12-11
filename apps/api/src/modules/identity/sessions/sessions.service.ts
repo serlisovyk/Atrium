@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
-import { Prisma, PrismaService } from '@common/prisma'
+import { PrismaService, type DbClient } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { generateToken, hashToken } from '@shared/utils'
 import { isOutsideReuseWindow } from './sessions.utils'
@@ -84,7 +84,7 @@ export class SessionsService {
   async closeOthers(
     userId: string,
     sessionId: string,
-    client: Pick<Prisma.TransactionClient, 'refreshToken'> = this.prisma,
+    client: DbClient<'refreshToken'> = this.prisma,
   ): Promise<void> {
     await client.refreshToken.deleteMany({
       where: { userId, sessionId: { not: sessionId } },
@@ -93,13 +93,13 @@ export class SessionsService {
 
   async closeAll(
     userId: string,
-    client: Pick<Prisma.TransactionClient, 'refreshToken'> = this.prisma,
+    client: DbClient<'refreshToken'> = this.prisma,
   ): Promise<void> {
     await client.refreshToken.deleteMany({ where: { userId } })
   }
 
   private async issue(
-    client: Pick<Prisma.TransactionClient, 'refreshToken'>,
+    client: DbClient<'refreshToken'>,
     userId: string,
     sessionId: string,
   ): Promise<SessionToken> {

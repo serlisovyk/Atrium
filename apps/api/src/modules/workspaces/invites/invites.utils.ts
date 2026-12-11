@@ -44,12 +44,12 @@ export function toInvite({
 export function toActiveInviteWhere(
   maxUsesField: Prisma.InviteFieldRefs['maxUses'],
   now: Date,
-) {
+): Prisma.InviteWhereInput {
   return {
     revokedAt: null,
     expiresAt: { gt: now },
     OR: [{ maxUses: null }, { usedCount: { lt: maxUsesField } }],
-  } satisfies Prisma.InviteWhereInput
+  }
 }
 
 export function toInvitePreview({

@@ -41,7 +41,10 @@ export type TaskSnapshotSource = Pick<
   | 'labels'
 >
 
-export type TaskSnapshot = Omit<TaskSnapshotSource, 'dueDate' | 'labels'> & {
+export interface TaskSnapshot extends Omit<
+  TaskSnapshotSource,
+  'dueDate' | 'labels'
+> {
   dueDate: string | null
   labelIds: string[]
   category: StatusCategory
@@ -56,4 +59,9 @@ export interface TaskListScope {
 export interface FeedCursor {
   createdAt: Date
   id: string
+}
+
+export interface WeekRange {
+  start: Date
+  end: Date
 }

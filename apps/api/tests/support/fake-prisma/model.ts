@@ -7,7 +7,7 @@ import {
   project,
   sortRows,
 } from './query'
-import type { Args, ModelOptions, Row } from './types'
+import type { Args, CreateManyArgs, ModelOptions, Row } from './types'
 
 export function createModel(options: ModelOptions) {
   const { unique, defaults, enrich, onDelete } = options
@@ -55,17 +55,15 @@ export function createModel(options: ModelOptions) {
 
       return Promise.resolve(read(row, select))
     }),
-    createMany: vi.fn(
-      ({ data = [], skipDuplicates }: Omit<Args, 'data'> & { data?: Row[] }) => {
-        const added = data
-          .map((item) => ({ ...defaults(), ...item }))
-          .filter((row) => !skipDuplicates || !isTaken(row))
+    createMany: vi.fn(({ data = [], skipDuplicates }: CreateManyArgs) => {
+      const added = data
+        .map((item) => ({ ...defaults(), ...item }))
+        .filter((row) => !skipDuplicates || !isTaken(row))
 
-        rows.push(...added)
+      rows.push(...added)
 
-        return Promise.resolve({ count: added.length })
-      },
-    ),
+      return Promise.resolve({ count: added.length })
+    }),
     findUnique: vi.fn(({ where, select }: Args) => {
       const [row] = find(where)
 

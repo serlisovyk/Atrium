@@ -3,10 +3,12 @@ import type { Prisma, SelectQuery } from '@common/prisma'
 import type { TaskHistoryRow, TaskRow, TaskSnapshotSource } from '../tasks.types'
 import type { TASK_EVENT_FEED_SELECT } from './task-history.constants'
 
-export type TaskEventInput = TaskEventChange & {
+export interface TaskEventTarget {
   taskId: string
   actorId: string
 }
+
+export type TaskEventInput = TaskEventChange & TaskEventTarget
 
 export type TaskEventFeedRow = Prisma.TaskEventGetPayload<
   SelectQuery<typeof TASK_EVENT_FEED_SELECT>

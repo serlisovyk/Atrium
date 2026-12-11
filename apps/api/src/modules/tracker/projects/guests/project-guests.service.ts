@@ -20,7 +20,11 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
+import {
+  isUniqueConstraintError,
+  PrismaService,
+  type DbClient,
+} from '@common/prisma'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import { toProjectGuest } from './project-guests.utils'
 import {
@@ -157,7 +161,7 @@ export class ProjectGuestsService {
   async removeFromAll(
     workspaceId: string,
     userId: string,
-    client: Pick<Prisma.TransactionClient, 'projectGuest'> = this.prisma,
+    client: DbClient<'projectGuest'> = this.prisma,
   ): Promise<void> {
     await client.projectGuest.deleteMany({
       where: { membership: { userId, workspaceId } },

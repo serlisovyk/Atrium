@@ -17,7 +17,12 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
+import {
+  isUniqueConstraintError,
+  PrismaService,
+  type Prisma,
+  type DbClient,
+} from '@common/prisma'
 import { toProject } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
@@ -52,7 +57,7 @@ export class ProjectsService {
 
   async nextTaskNumber(
     projectId: string,
-    client: Pick<Prisma.TransactionClient, 'project'> = this.prisma,
+    client: DbClient<'project'> = this.prisma,
   ): Promise<number> {
     const { taskCounter } = await client.project.update({
       where: { id: projectId },
@@ -65,14 +70,14 @@ export class ProjectsService {
 
   async lock(
     projectId: string,
-    client: Pick<Prisma.TransactionClient, '$queryRaw'> = this.prisma,
+    client: DbClient<'$queryRaw'> = this.prisma,
   ): Promise<void> {
     await client.$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
   }
 
   async findIds(
     workspaceId: string,
-    client: Pick<Prisma.TransactionClient, 'project'> = this.prisma,
+    client: DbClient<'project'> = this.prisma,
   ): Promise<string[]> {
     const projects = await client.project.findMany({
       where: { workspaceId },

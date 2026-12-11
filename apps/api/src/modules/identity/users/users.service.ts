@@ -3,8 +3,8 @@ import { FIELD_ERROR_CODE, type User } from '@atrium/shared'
 import {
   isNotFoundError,
   isUniqueConstraintError,
-  Prisma,
   PrismaService,
+  type DbClient,
 } from '@common/prisma'
 import { toSearchFilter } from './users.utils'
 import {
@@ -17,6 +17,7 @@ import type {
   AdminUserPage,
   AdminUserRow,
   NewUser,
+  UserBanChanges,
   UserChanges,
   UserSummaryRow,
 } from './users.types'
@@ -48,7 +49,7 @@ export class UsersService {
 
   async exists(
     id: string,
-    client: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+    client: DbClient<'user'> = this.prisma,
   ): Promise<boolean> {
     const user = await client.user.findUnique({
       where: { id },
@@ -61,7 +62,7 @@ export class UsersService {
   async updatePasswordHash(
     id: string,
     passwordHash: string,
-    client: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+    client: DbClient<'user'> = this.prisma,
   ): Promise<void> {
     await client.user.update({ where: { id }, data: { passwordHash } })
   }
@@ -118,14 +119,14 @@ export class UsersService {
   ban(
     id: string,
     reason: string,
-    client: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+    client: DbClient<'user'> = this.prisma,
   ): Promise<AdminUserRow | null> {
     return this.updateBan(id, { bannedAt: new Date(), banReason: reason }, client)
   }
 
   unban(
     id: string,
-    client: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+    client: DbClient<'user'> = this.prisma,
   ): Promise<AdminUserRow | null> {
     return this.updateBan(id, { bannedAt: null, banReason: null }, client)
   }
@@ -139,8 +140,8 @@ export class UsersService {
 
   private async updateBan(
     id: string,
-    data: { bannedAt: Date | null; banReason: string | null },
-    client: Pick<Prisma.TransactionClient, 'user'>,
+    data: UserBanChanges,
+    client: DbClient<'user'>,
   ): Promise<AdminUserRow | null> {
     try {
       return await client.user.update({

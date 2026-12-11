@@ -33,7 +33,11 @@ import {
   type WorkspaceRow,
 } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
-import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
+import {
+  isUniqueConstraintError,
+  PrismaService,
+  type DbClient,
+} from '@common/prisma'
 import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 import {
   FIRST_SLUG_ATTEMPT,
@@ -284,7 +288,7 @@ export class WorkspacesService {
     userId: string,
     before: WorkspaceRow,
     after: WorkspaceRow,
-    client: Pick<Prisma.TransactionClient, 'auditEvent'>,
+    client: DbClient<'auditEvent'>,
   ) {
     if (after.name !== before.name) {
       await this.auditService.record(

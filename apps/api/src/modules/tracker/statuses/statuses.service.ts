@@ -22,7 +22,7 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService, type Prisma, type DbClient } from '@common/prisma'
 import { withInitialRanks } from '@shared/utils'
 import { hasRequiredStatuses, planMove } from './statuses.utils'
 import {
@@ -90,7 +90,7 @@ export class StatusesService {
   async findCategory(
     projectId: string,
     statusId: string,
-    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+    client: DbClient<'status'> = this.prisma,
   ): Promise<StatusCategory | null> {
     const status = await client.status.findFirst({
       where: { id: statusId, projectId },
@@ -102,7 +102,7 @@ export class StatusesService {
 
   async findNewTaskStatus(
     projectId: string,
-    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+    client: DbClient<'status'> = this.prisma,
   ): Promise<NewTaskStatus | null> {
     const newTaskStatus =
       (await this.findFirstOf(client, projectId, NEW_TASK_CATEGORIES)) ??
@@ -115,7 +115,7 @@ export class StatusesService {
 
   async createDefaults(
     projectId: string,
-    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+    client: DbClient<'status'> = this.prisma,
   ): Promise<void> {
     await this.createRanked(client, projectId, DEFAULT_STATUSES)
   }
@@ -123,7 +123,7 @@ export class StatusesService {
   async copy(
     sourceProjectId: string,
     projectId: string,
-    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+    client: DbClient<'status'> = this.prisma,
   ): Promise<void> {
     const seeds = await client.status.findMany({
       where: { projectId: sourceProjectId },
@@ -344,7 +344,7 @@ export class StatusesService {
   }
 
   private findFirstOf(
-    client: Pick<Prisma.TransactionClient, 'status'>,
+    client: DbClient<'status'>,
     projectId: string,
     categories: readonly StatusCategory[],
   ) {
@@ -356,7 +356,7 @@ export class StatusesService {
   }
 
   private async createRanked(
-    client: Pick<Prisma.TransactionClient, 'status'>,
+    client: DbClient<'status'>,
     projectId: string,
     seeds: readonly StatusSeed[],
   ): Promise<void> {
@@ -376,7 +376,7 @@ export class StatusesService {
   }
 
   private async findMoveTarget(
-    transaction: Pick<Prisma.TransactionClient, 'status'>,
+    transaction: DbClient<'status'>,
     projectId: string,
     id: string,
     moveTo: string,
@@ -398,7 +398,7 @@ export class StatusesService {
   }
 
   private async assertRequiredStatuses(
-    transaction: Pick<Prisma.TransactionClient, 'status'>,
+    transaction: DbClient<'status'>,
     projectId: string,
     changedId: string,
     replacement: StatusCategory | null,
