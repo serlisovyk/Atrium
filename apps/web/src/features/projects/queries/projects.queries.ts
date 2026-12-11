@@ -137,3 +137,18 @@ export function useDeleteProjectMutation(slug: string, key: string) {
 
   return { deleteProject, isPending }
 }
+
+export function useSetSprintsEnabledMutation(slug: string, key: string) {
+  const {
+    mutate: setSprintsEnabled,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: (sprintsEnabled: boolean) => {
+      return projectsService.update(slug, key, { sprintsEnabled })
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projects(slug)] },
+  })
+
+  return { setSprintsEnabled, isPending, isError }
+}

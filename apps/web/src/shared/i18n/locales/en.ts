@@ -405,6 +405,15 @@ export const en = {
       noWorkspaceGuests: 'The workspace has no guests.',
       inviteLink: 'Invite a guest on the members page',
     },
+    sprintsSection: {
+      title: 'Sprints',
+      enable: 'Turn on sprints',
+      disable: 'Turn off sprints',
+      enableHint:
+        'Sprints add a Backlog view: the tasks of the project are planned into sprints with the sum of their points.',
+      disableHint:
+        'Sprints are on. Turning them off hides the Backlog view; the sprints and their tasks are kept.',
+    },
     archiveSection: {
       title: 'Archive and deletion',
       archive: 'Archive the project',

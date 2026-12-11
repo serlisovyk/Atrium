@@ -79,7 +79,7 @@ describe('ProjectLabelsSection', () => {
     expect(headings).toEqual(['Мітки'])
   })
 
-  test('is after the statuses and before the guests for an owner', async () => {
+  test('is after the statuses and before the sprints for an owner', async () => {
     await renderSection('owner')
 
     const headings = screen
@@ -90,6 +90,7 @@ describe('ProjectLabelsSection', () => {
       'Загальне',
       'Статуси',
       'Мітки',
+      'Спринти',
       'Гості',
       'Архів і видалення',
     ])

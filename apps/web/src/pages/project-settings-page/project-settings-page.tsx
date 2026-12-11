@@ -4,6 +4,7 @@ import {
   ProjectDetailsSection,
   ProjectGuestsSection,
   ProjectSettingsHeader,
+  ProjectSprintsSection,
 } from '@features/projects'
 import { ProjectStatusesSection } from '@features/statuses'
 import { WorkspaceEditorGuard, WorkspaceManagerOnly } from '@features/workspaces'
@@ -20,6 +21,7 @@ export function ProjectSettingsPage() {
         </WorkspaceManagerOnly>
         <ProjectLabelsSection />
         <WorkspaceManagerOnly>
+          <ProjectSprintsSection />
           <ProjectGuestsSection />
           <ProjectArchiveSection />
         </WorkspaceManagerOnly>

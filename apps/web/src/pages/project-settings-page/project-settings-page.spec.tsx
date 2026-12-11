@@ -25,6 +25,10 @@ const RESTORE_BUTTON = 'Відновити проєкт'
 
 const DELETE_BUTTON = 'Видалити проєкт'
 
+const SPRINTS_ON_BUTTON = 'Увімкнути спринти'
+
+const SPRINTS_OFF_BUTTON = 'Вимкнути спринти'
+
 async function renderSettings(role: WorkspaceRole = 'owner', url = SETTINGS_URL) {
   const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT])
 
@@ -61,7 +65,7 @@ describe('ProjectSettingsPage', () => {
   })
 
   test.each(['owner', 'admin'] as const)(
-    'shows %s one heading, the five sections and the current values',
+    'shows %s one heading, the six sections and the current values',
     async (role) => {
       await renderSettings(role)
 
@@ -76,7 +80,14 @@ describe('ProjectSettingsPage', () => {
         screen
           .getAllByRole('heading', { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual(['Загальне', 'Статуси', 'Мітки', 'Гості', 'Архів і видалення'])
+      ).toEqual([
+        'Загальне',
+        'Статуси',
+        'Мітки',
+        'Спринти',
+        'Гості',
+        'Архів і видалення',
+      ])
       expect(screen.getByLabelText(NAME_LABEL)).toHaveValue('Website')
       expect(screen.getByLabelText(DESCRIPTION_LABEL)).toHaveValue(
         'The public site and its blog',
@@ -245,6 +256,65 @@ describe('ProjectSettingsPage', () => {
       fireEvent.click(screen.getByRole('button', { name: ARCHIVE_BUTTON }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Щось пішло не так')
+    })
+  })
+
+  describe('sprints', () => {
+    test.each(['owner', 'admin'] as const)(
+      'lets %s switch sprints on, sending the flag, and then off again',
+      async (role) => {
+        const { fetchMock } = await renderSettings(role)
+
+        fireEvent.click(
+          await screen.findByRole('button', { name: SPRINTS_ON_BUTTON }),
+        )
+
+        expect(
+          await screen.findByRole('button', { name: SPRINTS_OFF_BUTTON }),
+        ).toBeVisible()
+
+        const [request] = getRequestsOfMethod(fetchMock, 'PATCH')
+
+        expect(new URL(request?.url ?? '').pathname).toBe(PROJECT_PATH)
+        await expect(request?.clone().json()).resolves.toEqual({
+          sprintsEnabled: true,
+        })
+
+        fireEvent.click(screen.getByRole('button', { name: SPRINTS_OFF_BUTTON }))
+
+        expect(
+          await screen.findByRole('button', { name: SPRINTS_ON_BUTTON }),
+        ).toBeVisible()
+      },
+    )
+
+    test('offers a member no switch', async () => {
+      await renderSettings('member')
+
+      await screen.findByRole('heading', { level: 2, name: 'Мітки' })
+
+      expect(screen.queryByRole('button', { name: SPRINTS_ON_BUTTON })).toBeNull()
+    })
+
+    test('shows an alert when switching fails', async () => {
+      const { fetchMock } = await renderSettings()
+
+      await screen.findByRole('button', { name: SPRINTS_ON_BUTTON })
+
+      fetchMock.mockImplementationOnce(() =>
+        Promise.resolve(errorResponse(500, 'INTERNAL')),
+      )
+      fireEvent.click(screen.getByRole('button', { name: SPRINTS_ON_BUTTON }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Щось пішло не так')
+    })
+
+    test('keeps the switch disabled in an archived project', async () => {
+      await renderSettings('owner', '/workspaces/ada-lab/projects/OLD/settings')
+
+      expect(
+        await screen.findByRole('button', { name: SPRINTS_ON_BUTTON }),
+      ).toBeDisabled()
     })
   })
 
