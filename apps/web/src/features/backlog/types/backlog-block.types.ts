@@ -9,6 +9,7 @@ export interface BacklogBlockProps {
   statuses: readonly Status[]
   projectKey: string
   canMove: CanMoveTask
+  canManageSprints: boolean
   movedTaskId: string | null
   onMove: MoveTaskHandler
 }

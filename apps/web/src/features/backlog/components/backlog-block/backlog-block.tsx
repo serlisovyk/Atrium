@@ -2,13 +2,23 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SPRINT_STATE } from '@atrium/shared'
 import { Badge } from '@atrium/ui'
+import { DeleteSprintControl, EditSprintControl } from '@features/sprints'
 import { formatDueDate } from '@features/tasks'
 import type { BacklogBlockProps } from '../../types'
 import { BacklogTaskRow } from '../backlog-task-row'
 import styles from './backlog-block.module.css'
 
 export function BacklogBlock(props: BacklogBlockProps) {
-  const { group, groups, statuses, projectKey, canMove, movedTaskId, onMove } = props
+  const {
+    group,
+    groups,
+    statuses,
+    projectKey,
+    canMove,
+    canManageSprints,
+    movedTaskId,
+    onMove,
+  } = props
 
   const { sprint, tasks, points } = group
 
@@ -20,6 +30,9 @@ export function BacklogBlock(props: BacklogBlockProps) {
 
   const startDate = sprint?.startDate ?? null
   const endDate = sprint?.endDate ?? null
+
+  const isPlanned = sprint?.state === SPRINT_STATE.PLANNED
+  const canChange = canManageSprints && isPlanned
 
   const emptyKey = sprint ? 'backlog.emptySprint' : 'backlog.emptyBacklog'
 
@@ -34,6 +47,12 @@ export function BacklogBlock(props: BacklogBlockProps) {
           <span className={styles.dates}>
             {formatDueDate(startDate, i18n.language)} –{' '}
             {formatDueDate(endDate, i18n.language)}
+          </span>
+        )}
+        {canChange && (
+          <span className={styles.actions}>
+            <EditSprintControl projectKey={projectKey} sprint={sprint} />
+            <DeleteSprintControl projectKey={projectKey} sprint={sprint} />
           </span>
         )}
         <span className={styles.sums}>

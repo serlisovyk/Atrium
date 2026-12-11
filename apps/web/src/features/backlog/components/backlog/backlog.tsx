@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
+import { CreateSprintControl } from '@features/sprints'
 import { BACKLOG_GROUP_KEY, BACKLOG_SKELETON_BLOCKS } from '../../constants'
 import { useBacklog } from '../../hooks'
 import type { BacklogProps } from '../../types'
@@ -14,6 +15,7 @@ export function Backlog({ projectKey, isArchived }: BacklogProps) {
     groups,
     statuses,
     canMove,
+    canManageSprints,
     moveTask,
     movedTaskId,
     isPending,
@@ -25,6 +27,11 @@ export function Backlog({ projectKey, isArchived }: BacklogProps) {
 
   return (
     <section aria-label={t('backlog.label')} className={styles.backlog}>
+      {canManageSprints && (
+        <div className={styles.toolbar}>
+          <CreateSprintControl projectKey={projectKey} />
+        </div>
+      )}
       {isPending && (
         <SkeletonList label={t('tasks.loading')} count={BACKLOG_SKELETON_BLOCKS}>
           <BacklogBlockSkeleton />
@@ -46,6 +53,7 @@ export function Backlog({ projectKey, isArchived }: BacklogProps) {
             statuses={statuses}
             projectKey={projectKey}
             canMove={canMove}
+            canManageSprints={canManageSprints}
             movedTaskId={movedTaskId}
             onMove={moveTask}
           />

@@ -786,6 +786,33 @@ export const en = {
     retry: 'Try again',
     home: 'Go home',
   },
+  sprints: {
+    create: {
+      label: 'Create sprint',
+      title: 'New sprint',
+      submit: 'Create',
+    },
+    update: {
+      title: 'Edit sprint',
+      submit: 'Save',
+    },
+    fields: {
+      name: 'Name',
+      goal: 'Goal',
+      startDate: 'Start',
+      endDate: 'End',
+    },
+    delete: {
+      title: 'Delete the sprint?',
+      description:
+        'The sprint "{{name}}" will be deleted and its tasks go back to the backlog.',
+      confirm: 'Delete',
+    },
+    actions: {
+      edit: 'Edit sprint {{name}}',
+      remove: 'Delete sprint {{name}}',
+    },
+  },
   backlog: {
     label: 'Project backlog',
     title: 'Backlog',

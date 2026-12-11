@@ -2,7 +2,7 @@ import type { Task } from '@atrium/shared'
 import { useSessionQuery } from '@features/auth'
 import { useSprintsQuery } from '@features/sprints'
 import { getTaskAccess, useStatusesQuery, useTasksQuery } from '@features/tasks'
-import { useWorkspace } from '@features/workspaces'
+import { EDITOR_ROLES, useWorkspace } from '@features/workspaces'
 import { groupBacklog } from '../../utils'
 import { useMoveTask } from '../use-move-task'
 
@@ -38,6 +38,8 @@ export function useBacklog(projectKey: string, isArchived: boolean) {
     return getTaskAccess(role, user?.id, task, isArchived).canEdit
   }
 
+  const canManageSprints = EDITOR_ROLES.includes(role) && !isArchived
+
   const refetch = () => {
     void refetchTasks()
     void refetchStatuses()
@@ -48,6 +50,7 @@ export function useBacklog(projectKey: string, isArchived: boolean) {
     groups,
     statuses: loadedStatuses,
     canMove,
+    canManageSprints,
     moveTask,
     movedTaskId,
     isPending,

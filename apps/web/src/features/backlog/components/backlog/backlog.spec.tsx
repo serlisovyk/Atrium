@@ -8,6 +8,7 @@ import {
 } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { fakeSocket } from '@shared/testing/fake-socket'
+import { fillField } from '@shared/testing/fill-field'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { useToastStore } from '@shared/toast'
@@ -333,6 +334,178 @@ describe('Backlog', () => {
       })
 
       expect(screen.queryByRole('button', { name: /Перенести/ })).toBeNull()
+    })
+  })
+
+  describe('sprints', () => {
+    async function bodiesOf(
+      fetchMock: Awaited<ReturnType<typeof renderBacklog>>['fetchMock'],
+      method: string,
+    ) {
+      const bodies: unknown[] = []
+
+      for (const [request] of fetchMock.mock.calls) {
+        if (request.method === method) bodies.push(await request.clone().json())
+      }
+
+      return bodies
+    }
+
+    test('lets an editor create a sprint with a name, a goal and dates', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Створити спринт' }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Новий спринт' })
+
+      fillField('Назва', ' Sprint 10 ')
+      fillField('Мета', 'Launch')
+      fillField('Початок', '2026-12-21')
+      fillField('Кінець', '2026-12-31')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Створити' }))
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Sprint 10' }),
+      ).toBeVisible()
+      expect(await bodiesOf(fetchMock, 'POST')).toEqual([
+        {
+          name: 'Sprint 10',
+          goal: 'Launch',
+          startDate: '2026-12-21',
+          endDate: '2026-12-31',
+        },
+      ])
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+
+    test('leaves the name to the server when it is empty', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Створити спринт' }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Новий спринт' })
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Створити' }))
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Sprint 5' }),
+      ).toBeVisible()
+      expect(await bodiesOf(fetchMock, 'POST')).toEqual([
+        { goal: '', startDate: null, endDate: null },
+      ])
+    })
+
+    test('refuses an end before the start and sends nothing', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Створити спринт' }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Новий спринт' })
+
+      fillField('Початок', '2026-12-21')
+      fillField('Кінець', '2026-12-20')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Створити' }))
+
+      expect(await within(dialog).findByText(/Некоректне значення/)).toBeVisible()
+      expect(await bodiesOf(fetchMock, 'POST')).toEqual([])
+    })
+
+    test('changes a planned sprint and shows the new name and goal', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Змінити спринт Sprint 1' }),
+      )
+
+      const dialog = await screen.findByRole('dialog', { name: 'Змінити спринт' })
+
+      expect(within(dialog).getByLabelText('Назва')).toHaveValue('Sprint 1')
+
+      fillField('Назва', 'Alpha')
+      fillField('Мета', 'Be first')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Зберегти' }))
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Alpha' }),
+      ).toBeVisible()
+      expect(screen.getByText('Be first')).toBeVisible()
+      expect(await bodiesOf(fetchMock, 'PATCH')).toEqual([
+        {
+          name: 'Alpha',
+          goal: 'Be first',
+          startDate: FIRST_SPRINT.startDate,
+          endDate: FIRST_SPRINT.endDate,
+        },
+      ])
+    })
+
+    test('deletes a planned sprint after a confirmation and returns its tasks to the backlog', async () => {
+      await renderBacklog()
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Видалити спринт Sprint 1' }),
+      )
+
+      const dialog = await screen.findByRole('dialog', { name: 'Видалити спринт?' })
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Видалити' }))
+
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('heading', { level: 2, name: 'Sprint 1' }),
+        ).toBeNull(),
+      )
+      expect(
+        blockOf('Беклог').getByRole('link', { name: 'Draw the footer' }),
+      ).toBeVisible()
+    })
+
+    test('keeps the sprint when the confirmation is cancelled', async () => {
+      await renderBacklog()
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Видалити спринт Sprint 1' }),
+      )
+
+      const dialog = await screen.findByRole('dialog', { name: 'Видалити спринт?' })
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Скасувати' }))
+
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Sprint 1' }),
+      ).toBeVisible()
+    })
+
+    test('offers no change or delete for an active sprint', async () => {
+      await renderBacklog()
+
+      expect(
+        screen.queryByRole('button', { name: 'Змінити спринт Sprint 3' }),
+      ).toBeNull()
+      expect(
+        screen.queryByRole('button', { name: 'Видалити спринт Sprint 3' }),
+      ).toBeNull()
+      expect(
+        screen.getByRole('button', { name: 'Змінити спринт Sprint 2' }),
+      ).toBeVisible()
+    })
+
+    test('offers a guest none of the sprint controls', async () => {
+      await renderBacklog({ role: 'guest' })
+
+      expect(screen.queryByRole('button', { name: 'Створити спринт' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Змінити спринт/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Видалити спринт/ })).toBeNull()
+    })
+
+    test('offers none of them in an archived project', async () => {
+      await renderBacklog({
+        role: 'owner',
+        url: '/workspaces/ada-lab/projects/OLD?view=backlog',
+      })
+
+      expect(screen.queryByRole('button', { name: 'Створити спринт' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Змінити спринт/ })).toBeNull()
     })
   })
 

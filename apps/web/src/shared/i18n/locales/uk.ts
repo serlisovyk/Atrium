@@ -783,6 +783,33 @@ export const uk = {
     retry: 'Спробувати ще раз',
     home: 'На головну',
   },
+  sprints: {
+    create: {
+      label: 'Створити спринт',
+      title: 'Новий спринт',
+      submit: 'Створити',
+    },
+    update: {
+      title: 'Змінити спринт',
+      submit: 'Зберегти',
+    },
+    fields: {
+      name: 'Назва',
+      goal: 'Мета',
+      startDate: 'Початок',
+      endDate: 'Кінець',
+    },
+    delete: {
+      title: 'Видалити спринт?',
+      description:
+        'Спринт «{{name}}» буде видалено, а його задачі повернуться до беклогу.',
+      confirm: 'Видалити',
+    },
+    actions: {
+      edit: 'Змінити спринт {{name}}',
+      remove: 'Видалити спринт {{name}}',
+    },
+  },
   backlog: {
     label: 'Беклог проєкту',
     title: 'Беклог',
