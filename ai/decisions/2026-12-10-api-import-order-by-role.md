@@ -1,6 +1,6 @@
 # The import order of the API is checked by ESLint, by the role of the file
 
-Date: 2026-12-10 · Status: accepted
+Date: 2026-12-10 · Status: superseded by 2026-12-11-api-import-order-utils-after-swagger.md
 
 ## Context
 

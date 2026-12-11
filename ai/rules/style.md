@@ -164,12 +164,12 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   The imports are one block: no blank line between the groups, one blank line after the last
   import. In `apps/web` and the packages nothing enforces it, so a review checks it.
 - **Import order in `apps/api`** is checked by ESLint (`perfectionist/sort-imports`, `pnpm lint:fix` applies
-  it; decision `api-import-order-by-role`). The groups are the ones above, with the Node built-ins
+  it; decision `api-import-order-utils-after-swagger`). The groups are the ones above, with the Node built-ins
   (`node:*`) first, then `@nestjs/*`, then the other packages, and the aliases in the order `@app/module`,
   `@modules/*`, `@common/*`, `@shared/*`. The `./` siblings go by the role of the file: `module`,
   `controller`, `generated` (a path into a `generated/` folder), `gateway`, `service`, `dto`, `decorator`,
-  `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `config`, `constants`, `types`,
-  `utils`; a sibling of another role or with none comes after them, alphabetically. The `../` imports
+  `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `utils`, `config`, `constants`,
+  `types`; a sibling of another role or with none comes after them, alphabetically. The `../` imports
   form levels by the number of `../`, the farthest first, and inside each level go by the same roles
   (without `generated`), the others after them. An `import type` line is
   ordered by its path like a value import.

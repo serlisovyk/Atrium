@@ -63,7 +63,7 @@ with the record that replaced it.
 - [Own fractional ranks, sorted with `COLLATE "C"`](2026-12-07-own-fractional-ranks.md)
 - [Decorator metadata and CommonJS output in the API](2026-12-04-nest-decorator-metadata.md)
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
-- [The import order of the API is checked by ESLint, by the role of the file](2026-12-10-api-import-order-by-role.md)
+- [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)
 - [The parts of a feature of the API live in sub-folders of the feature](2026-12-10-api-subfeatures-in-the-parent-folder.md)
 - [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md)
 - [Who a person is in a workspace and which project they see is read in two leaf services](2026-12-10-leaf-access-services.md)
@@ -118,6 +118,7 @@ with the record that replaced it.
 
 ### Superseded
 
+- [The import order of the API is checked by ESLint, by the role of the file](2026-12-10-api-import-order-by-role.md): replaced by [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)
 - [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md): replaced by [Visual style "Clarity": black, white and orange, white on dark orange buttons](2026-12-07-visual-style-white-on-dark-orange.md)
 - [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md): replaced by [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md)
 - [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md): replaced by [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md), then by [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md)
