@@ -181,3 +181,4 @@ only the plan of the feature you change.
 - [Access services](2026-12-10-api-access-services.md): MY-615, `WorkspaceAccessService` and `ProjectAccessService` as leaf modules, the visibility condition out of `shared/`.
 - [Model owner services](2026-12-11-model-owner-services.md): MY-618, every Prisma model read and written through the service of its owner module, `tasks/cascade`.
 - [API without ternaries](2026-12-11-api-no-ternaries.md): MY-621, guards instead of ternaries in returns and with `await`, `toPagination`, `leave` and `remove` of the members, a script that catches inside `run`.
+- [Split the rules](2026-12-11-split-rules.md): MY-632, the big rules files and the web map as folders of files by topic, with a README each.
