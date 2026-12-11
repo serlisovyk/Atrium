@@ -39,7 +39,7 @@
 - **The API is flat** (decision `api-layout-after-swoosh`). In `apps/api` the files of a folder lie
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
   `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of the API are not in
-  `src`: they live in `apps/api/tests/` (`ai/rules/testing.md`).
+  `src`: they live in `apps/api/tests/` (`ai/rules/testing/`).
 - **A domain group** is a folder of `src/modules/` that holds the features of one domain: `identity`,
   `workspaces`, `tracker` (decision `api-domain-groups`); `system`, `audit` and `realtime` are
   cross-cutting and stay outside. A group has no `index.ts`: code imports the feature folder

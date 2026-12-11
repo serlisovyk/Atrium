@@ -61,7 +61,7 @@ archive of past tasks: read only the plan or spec of the feature you change.
 
 - Follow the plan; commit in logical units, not one giant snapshot. Inspect `git status` and
   `git diff` before each commit.
-- **Test first (TDD, `ai/rules/testing.md`).** Write the failing test, run it and see it fail for the
+- **Test first (TDD, `ai/rules/testing/`).** Write the failing test, run it and see it fail for the
   right reason. Then the code that passes it, committed together with its test (`feat:`, `fix:`),
   then the refactor with the tests green. A bug starts with a test that reproduces it.
 - Never bypass a git hook with `--no-verify`; fix what it reports. The pre-commit hook runs ESLint,
@@ -104,7 +104,7 @@ Walk `ai/rules/definition-of-done.md` point by point. Fix what fails before movi
 ## 10. Self-review
 
 Read the whole `git diff main..HEAD` line by line against the rules of the areas it touches
-(`ai/rules/style/`, `architecture/`, `api.md`, `security.md`, `react/`, `css.md`, `testing.md`):
+(`ai/rules/style/`, `architecture/`, `api.md`, `security.md`, `react/`, `css.md`, `testing/`):
 regressions, the API contract, isolation, missing tests, accessibility, scope creep, docs drift. A
 subagent does it before it reports; the orchestrator reads the diff again before the author sees the
 branch. Fix what you find, or state plainly why a finding is being left alone.

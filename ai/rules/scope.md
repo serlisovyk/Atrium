@@ -23,7 +23,7 @@ the phases, the non-goals and the anti-goals.
 - Offline mode or local-first storage, a mobile app, WebRTC of our own
 - External calendar sync, billing; AI features other than the MCP server stage; a public demo
   deployment before phase 6
-- A broad end-to-end suite beyond the listed flows (`ai/rules/testing.md`)
+- A broad end-to-end suite beyond the listed flows (`ai/rules/testing/`)
 - Microservices; a new app or package the design spec does not name
 
 ## Phases

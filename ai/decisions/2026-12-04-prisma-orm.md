@@ -22,6 +22,6 @@ PostgreSQL with Prisma 7 as the author's choice and names no alternative.
 - A schema change is a migration in the same change as the code that needs it
   (`ai/rules/definition-of-done.md`).
 - Tests that need a real database are integration tests against PostgreSQL in Docker; unit tests
-  replace `PrismaService` with a stub (`ai/rules/testing.md`).
+  replace `PrismaService` with a stub (`ai/rules/testing/`).
 - A second ORM or a query builder next to Prisma is out of scope (`ai/rules/scope.md`): two ways to
   reach the same tables. Replacing Prisma needs the author's explicit ask and a new record.

@@ -23,7 +23,7 @@ the layout should say so.
 - A group has no `index.ts`: code imports a feature folder (`@modules/identity/auth`), never the group; group
   indexes would give import cycles between `identity`, `realtime` and `workspaces`. `AppModule` imports each group
   module by its file, the one exception to "import the folder, not a file inside".
-- The tests mirror the groups (`ai/rules/testing.md`).
+- The tests mirror the groups (`ai/rules/testing/`).
 
 ## Consequences
 

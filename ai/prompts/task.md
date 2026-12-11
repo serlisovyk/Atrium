@@ -30,7 +30,7 @@ gate. In particular:
   commit, before any code, with the author's answers in the plan. If something is still to be
   decided in the plan («решить в плане») and has no answer yet, stop after that commit and report the
   plan with the open questions: do not implement until the author approves.
-- Implement test-first (`ai/rules/testing.md`): a failing test seen red, then the code, committed
+- Implement test-first (`ai/rules/testing/`): a failing test seen red, then the code, committed
   together with its test, then the refactor; a bug starts with a test that reproduces it.
 - Implement in logical commits (Conventional Commits without a scope, English). Every commit message
   ends with a blank line and a `Co-Authored-By:` trailer naming the model you run on, in the form

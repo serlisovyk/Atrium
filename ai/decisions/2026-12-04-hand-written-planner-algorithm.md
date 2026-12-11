@@ -25,6 +25,6 @@ is the primary mathematical part of the work.
 - The algorithm can be described with formulas and compared with the greedy-only baseline on test
   sets.
 - The weights of the objective are tuned along the way and fixed in tests.
-- The algorithm is test-first like the rest of the logic (`ai/rules/testing.md`).
+- The algorithm is test-first like the rest of the logic (`ai/rules/testing/`).
 - Rejected: a constraint or optimization solver library (the algorithm itself is what the thesis
   presents; a call into a library is not a method of the author's own).

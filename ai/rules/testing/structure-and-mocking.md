@@ -1,0 +1,56 @@
+# Testing: structure, coverage and mocking
+
+## Structure
+
+- A test imports what it uses from `'vitest'` (`describe`, `test`, `expect`, `vi`, ...): there are no
+  globals.
+- A `describe` label names the unit (`validateEnv`, `HealthStatus`); a `test` label says the behavior
+  (`names every invalid variable`).
+- A package's Vitest setup file is `vitest.setup.ts` in the package root, next to `vitest.config.ts`;
+  test helpers stay in `testing/`.
+- Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
+  `fetch` stub (`stubFetchHandler` answers by request; `errorResponse`, `fillField`), the `Request` origin stub
+  that `vitest.setup.ts` installs, and `fakeSocket`, which replaces `socket.io-client` there (`serverConnects`, `serverEmits`); it also stubs `fetch` with an anonymous `401` before each test, so
+  the session restore of `Providers` never reaches the network. A helper that needs the app's router (`renderRoute`) lives in `src/app/testing/`,
+  because `shared` must not import from `app`.
+- The stubs and fixtures of one feature live in `features/<name>/testing/`, exported through its
+  `testing/index.ts` (only what is imported from outside the folder) and imported as
+  `@features/<name>/testing`. A `testing/` folder is test-only: a spec of any layer may import any
+  feature's `testing/`, production code never does, and a feature's production `index.ts` never
+  re-exports it. `shared/testing/` holds generic helpers only.
+- Query the page as a user does: `getByRole` with a name, then `getByLabelText`, then `getByText`;
+  a test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
+  timeout.
+
+## Coverage
+
+- `pnpm test:coverage` runs the suite of every package with v8 coverage of `src` (no specs, test
+  helpers, entry files or generated code); the API covers its `unit` project. A missed line or branch
+  is read in `coverage/index.html`.
+- No coverage threshold: a gap is a question of behavior, not of a number. The memo cache branches
+  React Compiler adds to components are not behavior and stay uncovered.
+
+## Mocking
+
+- Mock what is outside the unit: `fetch` in a web service test, the database service in an API e2e
+  test, timers and the clock (`vi.useFakeTimers`) for anything that depends on time. A unit test
+  never calls a real network or a real database.
+- An API test that calls a rate-limited route gives the app its own throttler storage
+  (`overrideProvider(ThrottlerStorage)`) and empties it before each test; the window is crossed by
+  faking only `Date`, never by waiting.
+- API tests hash with the cheapest argon2 parameters (`setup-argon2.ts` wraps `hash` in both projects;
+  a spec that mocks `argon2` itself wraps the real module with `withCheapArgon2`): the production
+  defaults starve the CPU when several test runs share a machine. The services keep the library
+  defaults; a timeout is never the fix for a slow test.
+- A test never depends on `.env`: it passes the values it needs.
+- An integration test runs against the database it was pointed at through `DATABASE_URL`, never the
+  author's dev data by accident; data for a test is created by the test, not by a shared dump.
+- An integration test reads and counts only its own data (`where` its user, workspace or id; never a bare
+  `count()` or a `total` over a shared table), and each integration spec has its own `EMAIL_DOMAIN`:
+  a cleanup by domain deletes the accounts of every file that shares it.
+- Integration files run one at a time (`fileParallelism: false`): they share one Redis, and its Socket.IO
+  adapter joins the apps of every file into one cluster, so a file that closes its apps stalls
+  `fetchSockets` (presence) of another for seconds.
+- Keep a mock small and explicit.
+- A test is changed only when the behavior it describes changed on purpose; none is deleted or
+  skipped to make a change pass.

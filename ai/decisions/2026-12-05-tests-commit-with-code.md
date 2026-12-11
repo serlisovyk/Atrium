@@ -21,7 +21,7 @@ failing test noise in the history.
   database.
 - Playwright covers only the flows unit tests cannot: login, moving a card on the board,
   auto-scheduling, collaborative editing in two tabs.
-- Rules of what and how to test: `ai/rules/testing.md`.
+- Rules of what and how to test: `ai/rules/testing/`.
 
 ## Consequences
 

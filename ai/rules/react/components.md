@@ -42,7 +42,7 @@
   into its own hook, `use<Name>` in `use-<name>/use-<name>.ts`, and keeps only the markup.
 - **Store selectors are named hooks** next to the store (`useTheme()`, `useSetTheme()`); a component
   never writes `useThemeStore((state) => state.theme)`.
-- A hook is tested through `renderHook` or the component that uses it (`ai/rules/testing.md`).
+- A hook is tested through `renderHook` or the component that uses it (`ai/rules/testing/`).
 - Each kind of hook call is its own paragraph: context, refs and ids, router hooks, queries and
   mutations, the `useState` block. Values derived from a hook's result form the next paragraph.
 

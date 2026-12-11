@@ -27,7 +27,7 @@
 - **Exception, the schemas of a web feature:** the same rule, one file per feature,
   `schemas/<feature>.schemas.ts` with `<feature>.schemas.spec.ts` beside it.
 - A test of `apps/web`, `packages/shared` or `packages/ui` sits next to the file it covers and repeats
-  its name: `task-card.spec.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing.md`).
+  its name: `task-card.spec.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing/`).
 - Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks
   `use<Name>`, constants `UPPER_SNAKE_CASE`, zod schemas camelCase with a `Schema` ending
   (`healthResponseSchema`) and their types without it (`HealthResponse`). A name is whole words, a
