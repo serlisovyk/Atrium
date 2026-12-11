@@ -2,7 +2,7 @@ import type { Sprint } from '@atrium/shared'
 import { DATE_ONLY_LENGTH, SPRINT_DEFAULT_NAME_PREFIX } from './sprints.constants'
 import type { SprintRow } from './sprints.types'
 
-function toDateOnly(date: Date | null): string | null {
+export function toDateOnly(date: Date | null): string | null {
   return date?.toISOString().slice(0, DATE_ONLY_LENGTH) ?? null
 }
 

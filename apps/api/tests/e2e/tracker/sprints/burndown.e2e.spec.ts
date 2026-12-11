@@ -1,0 +1,278 @@
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import {
+  burndownResponseSchema,
+  errorResponseSchema,
+  SPRINT_BURNDOWN_DAYS_MAX,
+  WORKSPACE_ROLE,
+  type StatusCategory,
+} from '@atrium/shared'
+import { resetFakePrisma } from '../../../support/fake-prisma'
+import { sendAs } from '../../../support/requests'
+import {
+  addProject,
+  addProjectGuest,
+  addSprint,
+  addStatuses,
+  addTask,
+  addTaskEvent,
+  addUser,
+  addWorkspace,
+  join,
+} from '../../../support/seed'
+import { seedSprintProject, sprintsPath } from '../../../support/sprints'
+import { UNKNOWN_ID } from '../../../support/tasks'
+import { createTestApp } from '../../../support/test-app'
+
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+const COMPLETED_AT = new Date('2026-12-04T17:00:00.000Z')
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+
+function burndown(userId: string, id: string, query = '', key = 'WEB') {
+  return sendAs(
+    server,
+    jwtService,
+    'get',
+    userId,
+    sprintsPath(`/${id}/burndown${query}`, key),
+  )
+}
+
+function lineOf(response: request.Response) {
+  return burndownResponseSchema
+    .parse(response.body)
+    .burndown.days.map(({ remaining }) => remaining)
+}
+
+function seed() {
+  const seeded = seedSprintProject()
+
+  const [todo, done] = addStatuses(seeded.project.id, ['started', 'done'])
+
+  return { ...seeded, todoId: todo?.id ?? '', doneId: done?.id ?? '' }
+}
+
+function seedCompletedSprint() {
+  const seeded = seed()
+
+  const { users, project, todoId, doneId } = seeded
+
+  const owner = users[OWNER].id
+
+  const sprint = addSprint(project, {
+    name: 'Sprint 1',
+    state: 'completed',
+    startDate: new Date('2026-12-01'),
+    endDate: new Date('2026-12-04'),
+    startPoints: 13,
+    completedPoints: 8,
+    updatedAt: COMPLETED_AT,
+  })
+
+  const five = addTask(project, doneId, owner, {
+    sprintId: sprint.id,
+    points: 5,
+  })
+
+  const three = addTask(project, doneId, owner, {
+    sprintId: sprint.id,
+    points: 3,
+  })
+
+  const open = addTask(project, todoId, owner, { points: 5 })
+
+  const status = (
+    taskId: string,
+    at: string,
+    from: StatusCategory,
+    to: StatusCategory,
+  ) =>
+    addTaskEvent(
+      taskId,
+      owner,
+      {
+        type: 'status_changed',
+        before: { statusId: todoId, category: from },
+        after: { statusId: doneId, category: to },
+      },
+      new Date(at),
+    )
+
+  status(five.id, '2026-12-02T10:00:00.000Z', 'started', 'done')
+  status(three.id, '2026-12-03T10:00:00.000Z', 'started', 'done')
+
+  addTaskEvent(
+    open.id,
+    owner,
+    {
+      type: 'sprint_changed',
+      before: { sprintId: sprint.id },
+      after: { sprintId: null },
+    },
+    new Date('2026-12-04T16:59:59.800Z'),
+  )
+
+  return { ...seeded, sprint }
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(resetFakePrisma)
+
+describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () => {
+  test('answers the burndown of a completed sprint that matches its history', async () => {
+    const { users, sprint } = seedCompletedSprint()
+
+    const response = await burndown(users[OWNER].id, sprint.id)
+
+    expect(response.status).toBe(200)
+    expect(burndownResponseSchema.parse(response.body)).toEqual({
+      burndown: {
+        sprintId: sprint.id,
+        startPoints: 13,
+        days: [
+          { date: '2026-12-01', scope: 13, remaining: 13, ideal: 9.75 },
+          { date: '2026-12-02', scope: 13, remaining: 8, ideal: 6.5 },
+          { date: '2026-12-03', scope: 13, remaining: 5, ideal: 3.25 },
+          { date: '2026-12-04', scope: 13, remaining: 5, ideal: 0 },
+        ],
+      },
+    })
+  })
+
+  test('ends on the completion day of the time zone of the client', async () => {
+    const { users, sprint } = seedCompletedSprint()
+
+    const utc = await burndown(users[OWNER].id, sprint.id, '?timeZone=UTC')
+
+    const apia = await burndown(users[OWNER].id, sprint.id, '?timeZone=Pacific/Apia')
+
+    expect(lineOf(utc)).toEqual([13, 8, 5, 5])
+    expect(lineOf(apia)).toEqual([13, 8, 5, 5, 5])
+  })
+
+  test('reads an active sprint up to today', async () => {
+    const { users, project, todoId } = seed()
+
+    const today = new Date().toISOString().slice(0, 10)
+
+    const sprint = addSprint(project, {
+      state: 'active',
+      startDate: new Date(today),
+      endDate: new Date(Date.parse(today) + 3 * 86_400_000),
+      startPoints: 3,
+    })
+
+    addTask(project, todoId, users[OWNER].id, { sprintId: sprint.id, points: 3 })
+
+    const response = await burndown(users[GUEST].id, sprint.id)
+
+    expect(response.status).toBe(404)
+
+    const owner = await burndown(users[OWNER].id, sprint.id, '?timeZone=UTC')
+
+    expect(lineOf(owner)).toEqual([3, null, null, null])
+  })
+
+  test.each([OWNER, ADMIN, MEMBER, GUEST])(
+    'lets the %s read, a guest of the project included',
+    async (role) => {
+      const { users, project, sprint } = seedCompletedSprint()
+
+      addProjectGuest(project, users[GUEST].id)
+
+      const response = await burndown(users[role].id, sprint.id)
+
+      expect(response.status).toBe(200)
+    },
+  )
+
+  test('caps the days of a sprint with a far end date', async () => {
+    const { users, project } = seed()
+
+    const sprint = addSprint(project, {
+      state: 'completed',
+      startDate: new Date('2020-01-01'),
+      endDate: new Date('2030-01-01'),
+      startPoints: 0,
+      completedPoints: 0,
+      updatedAt: COMPLETED_AT,
+    })
+
+    const response = await burndown(users[OWNER].id, sprint.id)
+
+    const { days } = burndownResponseSchema.parse(response.body).burndown
+
+    expect(days).toHaveLength(SPRINT_BURNDOWN_DAYS_MAX)
+  })
+
+  test('answers 409 SPRINT_STATE for a planned sprint', async () => {
+    const { users, project } = seed()
+
+    const sprint = addSprint(project)
+
+    const response = await burndown(users[OWNER].id, sprint.id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('SPRINT_STATE')
+  })
+
+  test('answers 404 for an unknown sprint and for one of another project', async () => {
+    const { teamId, users } = seed()
+
+    const other = addProject(teamId, 'OTH', { sprintsEnabled: true })
+
+    const foreign = addSprint(other, { state: 'completed' })
+
+    const unknown = await burndown(users[OWNER].id, UNKNOWN_ID)
+    const elsewhere = await burndown(users[OWNER].id, foreign.id)
+
+    expect(unknown.status).toBe(404)
+    expect(elsewhere.status).toBe(404)
+  })
+
+  test('answers 404 to a user of another workspace and to an unlisted guest', async () => {
+    const { users, sprint } = seedCompletedSprint()
+
+    const stranger = addUser('Stranger')
+    const other = addWorkspace('other')
+    join(stranger.id, other.id, OWNER)
+
+    const foreign = await burndown(stranger.id, sprint.id)
+    const guest = await burndown(users[GUEST].id, sprint.id)
+
+    expect(foreign.status).toBe(404)
+    expect(guest.status).toBe(404)
+  })
+
+  test('answers 400 for an unknown time zone, a malformed id and a malformed key', async () => {
+    const { users, sprint } = seedCompletedSprint()
+
+    const zone = await burndown(users[OWNER].id, sprint.id, '?timeZone=Mars/Base')
+    const id = await burndown(users[OWNER].id, 'nope')
+    const key = await burndown(users[OWNER].id, sprint.id, '', 'web')
+
+    expect(zone.status).toBe(400)
+    expect(id.status).toBe(400)
+    expect(key.status).toBe(400)
+  })
+
+  test('answers 401 without a token', async () => {
+    const { sprint } = seedCompletedSprint()
+
+    const response = await request(server).get(sprintsPath(`/${sprint.id}/burndown`))
+
+    expect(response.status).toBe(401)
+  })
+})

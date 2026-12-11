@@ -75,6 +75,13 @@ function matchesOperator(
   }
 }
 
+function readJsonPath(value: unknown, path: unknown[]): unknown {
+  return path.reduce<unknown>(
+    (current, name) => (isRow(current) ? current[String(name)] : undefined),
+    value,
+  )
+}
+
 function matchesField(row: Row, key: string, condition: unknown): boolean {
   const actual = row[key]
 
@@ -86,6 +93,12 @@ function matchesField(row: Row, key: string, condition: unknown): boolean {
     const wanted = condition.some
 
     return actual.some((item) => isRow(item) && matches(item, wanted))
+  }
+
+  if (Array.isArray(condition.path)) {
+    const found = readJsonPath(actual, condition.path)
+
+    return matchesOperator(row, found, 'equals', condition.equals)
   }
 
   const names = Object.keys(condition)

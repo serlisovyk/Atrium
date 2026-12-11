@@ -1,4 +1,12 @@
 export {
+  burndownDaySchema,
+  burndownQuerySchema,
+  burndownResponseSchema,
+  burndownSchema,
+  velocityResponseSchema,
+  velocitySprintSchema,
+} from './sprint-chart.schemas'
+export {
   completeSprintRequestSchema,
   createSprintRequestSchema,
   sprintParamsSchema,

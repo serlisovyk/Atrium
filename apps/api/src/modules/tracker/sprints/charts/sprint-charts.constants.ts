@@ -1,0 +1,5 @@
+export const SPRINT_COMPLETION_WINDOW_MS = 2000
+
+export const SPRINT_DAY_FORMAT_LOCALE = 'en-CA'
+
+export const IDEAL_DECIMALS_FACTOR = 100

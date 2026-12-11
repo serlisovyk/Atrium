@@ -28,6 +28,13 @@ export const TASK_HISTORY_SELECT = {
   status: { select: { category: true } },
 } as const
 
+export const TASK_CHART_SELECT = {
+  id: true,
+  points: true,
+  sprintId: true,
+  status: { select: { category: true } },
+} as const
+
 export const TASK_ACCESS_SELECT = {
   id: true,
   creatorId: true,

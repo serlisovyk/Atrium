@@ -14,6 +14,7 @@ import { toTask } from './tasks.utils'
 import {
   NO_SUBTASKS,
   TASK_ACCESS_SELECT,
+  TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
   TASK_NOT_FOUND_MESSAGE,
   TASK_SELECT,
@@ -21,6 +22,7 @@ import {
 import type {
   SubtaskProgress,
   TaskAccessRow,
+  TaskChartRow,
   TaskHistoryRow,
   TaskRow,
 } from './tasks.types'
@@ -124,6 +126,21 @@ export class TasksReadService {
     if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
     return prior
+  }
+
+  findChartTasks(
+    projectId: string,
+    sprintId: string,
+    taskIds: readonly string[],
+  ): Promise<TaskChartRow[]> {
+    return this.prisma.task.findMany({
+      where: {
+        projectId,
+        parentId: null,
+        OR: [{ sprintId }, { id: { in: [...taskIds] } }],
+      },
+      select: TASK_CHART_SELECT,
+    })
   }
 
   async presentTask(key: string, row: TaskRow): Promise<Task> {

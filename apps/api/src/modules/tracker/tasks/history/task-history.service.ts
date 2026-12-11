@@ -1,11 +1,17 @@
 import { Injectable } from '@nestjs/common'
-import type { StatusCategory } from '@atrium/shared'
+import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
 import { PrismaService, type DbClient } from '@common/prisma'
 import { toOlderThan, toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
-import { TASK_EVENT_FEED_SELECT } from './task-history.constants'
+import {
+  TASK_CHART_EVENT_ORDER,
+  TASK_CHART_EVENT_SELECT,
+  TASK_CHART_EVENT_TYPES,
+  TASK_EVENT_FEED_SELECT,
+} from './task-history.constants'
 import type {
+  TaskChartEventRow,
   TaskEventFeedRow,
   TaskEventInput,
   TaskPriorRow,
@@ -49,6 +55,36 @@ export class TaskHistoryService {
       changes.map((change) => ({ ...change, taskId: updated.id, actorId })),
       client,
     )
+  }
+
+  async findSprintTaskIds(sprintId: string): Promise<string[]> {
+    const events = await this.prisma.taskEvent.findMany({
+      where: {
+        type: TASK_EVENT_TYPE.SPRINT_CHANGED,
+        OR: [
+          { before: { path: ['sprintId'], equals: sprintId } },
+          { after: { path: ['sprintId'], equals: sprintId } },
+        ],
+      },
+      select: { taskId: true },
+    })
+
+    const taskIds = new Set(events.map(({ taskId }) => taskId))
+
+    const uniqueIds = [...taskIds]
+
+    return uniqueIds
+  }
+
+  findChartEvents(taskIds: readonly string[]): Promise<TaskChartEventRow[]> {
+    return this.prisma.taskEvent.findMany({
+      where: {
+        taskId: { in: [...taskIds] },
+        type: { in: [...TASK_CHART_EVENT_TYPES] },
+      },
+      select: TASK_CHART_EVENT_SELECT,
+      orderBy: [...TASK_CHART_EVENT_ORDER],
+    })
   }
 
   findFeedPage(

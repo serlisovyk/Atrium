@@ -3,6 +3,7 @@ import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   RANKED_TASK_SELECT,
   TASK_ACCESS_SELECT,
+  TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
   TASK_SELECT,
 } from './tasks.constants'
@@ -15,6 +16,10 @@ export type TaskAccessRow = Prisma.TaskGetPayload<
 
 export type TaskHistoryRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_HISTORY_SELECT>
+>
+
+export type TaskChartRow = Prisma.TaskGetPayload<
+  SelectQuery<typeof TASK_CHART_SELECT>
 >
 
 export type RankedTask = Prisma.TaskGetPayload<

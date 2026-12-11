@@ -1,10 +1,17 @@
 export {
+  SPRINT_BURNDOWN_DAYS_MAX,
   SPRINT_GOAL_MAX_LENGTH,
   SPRINT_NAME_MAX_LENGTH,
   SPRINT_NAME_MIN_LENGTH,
   SPRINT_STATE,
+  SPRINT_VELOCITY_MAX,
+  TIME_ZONE_DEFAULT,
 } from './constants'
 export {
+  burndownDaySchema,
+  burndownQuerySchema,
+  burndownResponseSchema,
+  burndownSchema,
   completeSprintRequestSchema,
   createSprintRequestSchema,
   sprintParamsSchema,
@@ -12,8 +19,14 @@ export {
   sprintSchema,
   sprintsResponseSchema,
   updateSprintRequestSchema,
+  velocityResponseSchema,
+  velocitySprintSchema,
 } from './schemas'
 export type {
+  Burndown,
+  BurndownDay,
+  BurndownQuery,
+  BurndownResponse,
   CompleteSprintRequest,
   CreateSprintRequest,
   Sprint,
@@ -21,4 +34,6 @@ export type {
   SprintsResponse,
   SprintState,
   UpdateSprintRequest,
+  VelocityResponse,
+  VelocitySprint,
 } from './types'

@@ -82,6 +82,22 @@ export class SprintsService {
     return hasActive
   }
 
+  findOne(projectId: string, id: string): Promise<SprintRow | null> {
+    return this.prisma.sprint.findFirst({
+      where: { id, projectId },
+      select: SPRINT_SELECT,
+    })
+  }
+
+  findLatestCompleted(projectId: string, size: number): Promise<SprintRow[]> {
+    return this.prisma.sprint.findMany({
+      where: { projectId, state: SPRINT_STATE.COMPLETED },
+      select: SPRINT_SELECT,
+      orderBy: [{ number: 'desc' }],
+      take: size,
+    })
+  }
+
   findRefs(
     projectId: string,
     sprintIds: readonly string[],
