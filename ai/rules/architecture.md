@@ -111,14 +111,17 @@ Each part has one job:
 - A module uses another module only through what its `index.ts` exports: a service, or a decorator
   such as `Public` of `modules/identity/auth`; never through its controller. Who a person is in a workspace and
   which project they see is asked of the leaf modules `WorkspaceAccessModule` (`modules/workspaces/access`, global)
-  and `ProjectAccessModule` (`modules/tracker/projects/access`), never read through a Prisma call of one's own
-  (decision `leaf-access-services`).
+  and `ProjectAccessModule` (`modules/tracker/projects/access`) (decision `leaf-access-services`).
 - Modules are imported explicitly: the features in their group module, the groups in `AppModule`; no
   auto-discovery.
 
 ## Data access
 
 - Services use Prisma directly through `PrismaService`; there is no repository layer.
+- Every model has one owner module (the table in `ai/map/api.md`). Another module reads or writes it only
+  through a method of the owner's service, which takes the caller's transaction client as its last
+  parameter. A relation filter and a nested `select` in a query of one's own model are fine; a nested
+  write into another model is not (decision `model-owner-services`).
 - Writes that belong together run in one transaction.
 - Aggregates are computed in the database, not by loading rows into JavaScript.
 - A list that matches nothing is not an error.

@@ -37,7 +37,8 @@ its routes and its guard.
 | `src/modules/tracker/tasks/board/`       | the board of a project: `BoardController`, a controller of `TasksModule`            |
 | `src/modules/tracker/tasks/comments/`    | comments of a task: list, add, change, delete                                       |
 | `src/modules/tracker/tasks/feed/`        | the feed of a task: events and comments merged by time, a cursor                    |
-| `src/modules/tracker/tasks/history/`     | `TaskHistoryService`: `record` events in the change's transaction                   |
+| `src/modules/tracker/tasks/history/`     | `TaskHistoryService`: `record` events in the change's transaction, a feed page      |
+| `src/modules/tracker/tasks/cascade/`     | `TaskCascadeService`: the task writes a status or a member change causes; a leaf    |
 | `src/modules/realtime/`                  | Socket.IO gateway, `RealtimeService`: events, revoke, presence                      |
 | `src/modules/identity/password-reset/`   | reset links: public check and reset; the admin makes the link                       |
 | `src/modules/identity/{users,sessions}/` | `UsersService`, `SessionsService` (refresh tokens); no routes                       |
@@ -45,6 +46,23 @@ its routes and its guard.
 | `tests/`                                 | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`                       |
 | `.swcrc`, `nest-cli.json`                | the build: SWC to CommonJS in `dist`, with decorator metadata                       |
 | `vitest.config.mts`                      | tests: SWC, path aliases, projects `unit`, `integration`                            |
+
+Each model has one owner; other modules go through its service (`ai/rules/architecture.md`, Data access):
+
+| Model                      | Owner                             | Also read by                            |
+| -------------------------- | --------------------------------- | --------------------------------------- |
+| `user`                     | `identity/users`                  |                                         |
+| `refreshToken`             | `identity/sessions`               |                                         |
+| `passwordResetLink`        | `identity/password-reset`         |                                         |
+| `auditEvent`               | `audit`                           |                                         |
+| `workspace`                | `workspaces/workspaces`           |                                         |
+| `membership`               | `workspaces/members`              | `workspaces/access`                     |
+| `invite`                   | `workspaces/invites`              |                                         |
+| `project`, `projectGuest`  | `tracker/projects` (and `guests`) | `tracker/projects/access`               |
+| `status`                   | `tracker/statuses`                |                                         |
+| `label`, `taskLabel`       | `tracker/labels`                  |                                         |
+| `task`                     | `tracker/tasks`                   | `tasks/cascade` writes the bulk changes |
+| `taskEvent`, `taskComment` | `tasks/history`, `tasks/comments` |                                         |
 
 - Scripts: `dev` (watch), `build`, `start`, `admin:reset-link` (built, needs `ADMIN_EMAIL` and `WEB_URL`), `typecheck`, `test` (unit and e2e, no
   database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated; `REDIS_URL` defaults to local).

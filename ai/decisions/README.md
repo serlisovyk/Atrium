@@ -67,6 +67,7 @@ with the record that replaced it.
 - [The parts of a feature of the API live in sub-folders of the feature](2026-12-10-api-subfeatures-in-the-parent-folder.md)
 - [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md)
 - [Who a person is in a workspace and which project they see is read in two leaf services](2026-12-10-leaf-access-services.md)
+- [A model is read and written only through the service of its owner](2026-12-11-model-owner-services.md)
 - [The health check queries the database and Redis](2026-12-08-health-checks-database-and-redis.md)
 - [Socket.IO with a Redis adapter](2026-12-08-socket-io-with-redis-adapter.md)
 - [The Socket.IO Redis adapter is common infrastructure, set by `setupSocketAdapter`](2026-12-10-socket-adapter-lives-in-common-redis.md)
