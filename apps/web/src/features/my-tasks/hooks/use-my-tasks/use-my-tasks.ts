@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { useWorkspace } from '@features/workspaces'
 import { useMyTasksQuery } from '../../queries'
 import { toMyTaskGroups } from '../../utils'
+import { useMyTasksRealtime } from '../use-my-tasks-realtime'
 
 export function useMyTasks() {
   const { slug } = useWorkspace()
 
   const [now] = useState(() => new Date())
+
+  useMyTasksRealtime(slug)
 
   const {
     myTasks,

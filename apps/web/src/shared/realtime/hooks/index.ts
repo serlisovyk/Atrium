@@ -1,6 +1,7 @@
 export { useIsOffline } from './use-is-offline'
 export { useProjectPresence } from './use-project-presence'
 export { useProjectRoom } from './use-project-room'
+export { useProjectRooms } from './use-project-rooms'
 export { useRealtimeConnection } from './use-realtime-connection'
 export { useSocketEvents } from './use-socket-events'
 export { useWorkspaceRoom } from './use-workspace-room'

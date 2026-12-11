@@ -4,6 +4,7 @@ export {
   useIsOffline,
   useProjectPresence,
   useProjectRoom,
+  useProjectRooms,
   useSocketEvents,
   useWorkspaceRoom,
 } from './hooks'
