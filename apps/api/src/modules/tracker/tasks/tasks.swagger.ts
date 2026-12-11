@@ -95,7 +95,7 @@ export function BoardReadDocs() {
     ApiOperation({
       summary: 'Read the board of a project',
       description:
-        'For everyone who can open the project, an archived one too. The statuses in board order and the tasks in rank order, subtasks included (a column is the tasks with its `statusId`). A task in a `done` or `canceled` status that was closed more than 14 days ago is left out; the list of tasks still has it.',
+        'For everyone who can open the project, an archived one too. The statuses in board order and the tasks in rank order, subtasks included (a column is the tasks with its `statusId`). A task in a `done` or `canceled` status that was closed more than 14 days ago is left out; the list of tasks still has it. `sprint` filters like the list (ids, `none`, `active`, `all`); without it a project with sprints switched on and an active sprint shows only that sprint.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

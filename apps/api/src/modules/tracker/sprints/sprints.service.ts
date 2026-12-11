@@ -72,6 +72,16 @@ export class SprintsService {
     return { sprints: rows.map(toSprint) }
   }
 
+  async hasActive(projectId: string): Promise<boolean> {
+    const count = await this.prisma.sprint.count({
+      where: { projectId, state: SPRINT_STATE.ACTIVE },
+    })
+
+    const hasActive = count > 0
+
+    return hasActive
+  }
+
   findRefs(
     projectId: string,
     sprintIds: readonly string[],

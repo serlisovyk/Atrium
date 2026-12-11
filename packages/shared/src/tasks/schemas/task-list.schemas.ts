@@ -6,6 +6,7 @@ import {
   TASK_DEADLINE_FILTER,
   DEADLINES_NEEDING_TODAY,
   TASK_SORT,
+  TASK_SPRINT_FILTER,
   TASKS_FILTER_VALUES_MAX,
   TASKS_PAGE_MAX,
   TASKS_PAGE_SIZE_DEFAULT,
@@ -29,11 +30,17 @@ function listOf<Item extends z.ZodType<unknown, string>>(item: Item) {
 
 const assigneeSchema = z.union([z.enum(TASK_ASSIGNEE_FILTER), z.uuid()])
 
+const sprintSchema = z.union([z.enum(TASK_SPRINT_FILTER), z.uuid()])
+
 export const taskSortSchema = z.enum(TASK_SORT)
 
 export const sortDirectionSchema = z.enum(SORT_DIRECTION)
 
 export const taskDeadlineFilterSchema = z.enum(TASK_DEADLINE_FILTER)
+
+export const boardQuerySchema = z.object({
+  sprint: listOf(sprintSchema).optional(),
+})
 
 export const tasksQuerySchema = z
   .object({
@@ -41,6 +48,7 @@ export const tasksQuerySchema = z
     category: listOf(statusCategorySchema).optional(),
     assignee: listOf(assigneeSchema).optional(),
     labelId: listOf(z.uuid()).optional(),
+    sprint: listOf(sprintSchema).optional(),
     priority: listOf(taskPrioritySchema).optional(),
     deadline: listOf(taskDeadlineFilterSchema).optional(),
     today: z.iso.date().optional(),

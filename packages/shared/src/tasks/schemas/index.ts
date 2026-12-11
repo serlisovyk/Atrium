@@ -34,5 +34,6 @@ export {
   sortDirectionSchema,
   taskDeadlineFilterSchema,
   taskSortSchema,
+  boardQuerySchema,
   tasksQuerySchema,
 } from './task-list.schemas'

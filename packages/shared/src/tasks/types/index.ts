@@ -28,5 +28,6 @@ export type {
   SortDirection,
   TaskDeadlineFilter,
   TaskSort,
+  BoardQuery,
   TasksQuery,
 } from './task-list.types'

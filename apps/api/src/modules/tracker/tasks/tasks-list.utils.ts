@@ -1,9 +1,11 @@
 import {
   SORT_DIRECTION,
+  SPRINT_STATE,
   TASK_ASSIGNEE_FILTER,
   TASK_DEADLINE_FILTER,
   TASK_NUMBER_MAX,
   TASK_SORT,
+  TASK_SPRINT_FILTER,
   type SortDirection,
   type TaskDeadlineFilter,
   type TaskSort,
@@ -157,6 +159,28 @@ function toSearchWhere(search: string, key: string): Prisma.TaskWhereInput {
   return { OR: [byTitle, { number }] }
 }
 
+export function toSprintWhere(
+  values: readonly string[] | undefined,
+): Prisma.TaskWhereInput | null {
+  if (!values?.length || values.includes(TASK_SPRINT_FILTER.ALL)) return null
+
+  const keywords: readonly string[] = Object.values(TASK_SPRINT_FILTER)
+
+  const ids = values.filter((value) => !keywords.includes(value))
+
+  const parts: Prisma.TaskWhereInput[] = []
+
+  if (ids.length > 0) parts.push({ sprintId: { in: ids } })
+
+  if (values.includes(TASK_SPRINT_FILTER.NONE)) parts.push({ sprintId: null })
+
+  if (values.includes(TASK_SPRINT_FILTER.ACTIVE)) {
+    parts.push({ sprint: { state: SPRINT_STATE.ACTIVE } })
+  }
+
+  return { OR: parts }
+}
+
 export function toTaskListWhere(
   scope: TaskListScope,
   query: TasksQuery,
@@ -168,6 +192,7 @@ export function toTaskListWhere(
     category,
     assignee,
     labelId,
+    sprint,
     priority,
     deadline,
     today,
@@ -185,6 +210,10 @@ export function toTaskListWhere(
   if (labelId?.length) {
     filters.push({ labels: { some: { labelId: { in: labelId } } } })
   }
+
+  const sprintWhere = toSprintWhere(sprint)
+
+  if (sprintWhere) filters.push(sprintWhere)
 
   if (priority?.length) filters.push({ priority: { in: priority } })
 

@@ -45,6 +45,14 @@ describe('tasksQuerySchema', () => {
     })
   })
 
+  test('takes sprint ids and the keywords none, active and all', () => {
+    expect(tasksQuerySchema.parse({ sprint: `${ID},none,active,all` })).toEqual({
+      ...PAGE_SIZE_DEFAULT,
+      sprint: [ID, 'none', 'active', 'all'],
+    })
+    expect(issuesOf({ sprint: 'current' })).toEqual({ 'sprint.0': 'INVALID' })
+  })
+
   test('treats an empty list as no filter', () => {
     expect(tasksQuerySchema.parse({ priority: '', labelId: ',' })).toEqual({
       ...PAGE_SIZE_DEFAULT,

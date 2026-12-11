@@ -25,6 +25,12 @@ export const TASK_ASSIGNEE_FILTER = {
   NONE: 'none',
 } as const
 
+export const TASK_SPRINT_FILTER = {
+  NONE: 'none',
+  ACTIVE: 'active',
+  ALL: 'all',
+} as const
+
 export const DEADLINES_NEEDING_TODAY: readonly string[] = [
   TASK_DEADLINE_FILTER.OVERDUE,
   TASK_DEADLINE_FILTER.THIS_WEEK,
