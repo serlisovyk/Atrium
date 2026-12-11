@@ -9,6 +9,8 @@ import type {
   projectEventSchema,
   projectResyncEventSchema,
   sessionEndedEventSchema,
+  sprintDeletedEventSchema,
+  sprintEventSchema,
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,
@@ -52,3 +54,7 @@ export type LabelDeletedEvent = z.infer<typeof labelDeletedEventSchema>
 export type AccessRevokedEvent = z.infer<typeof accessRevokedEventSchema>
 
 export type SessionEndedEvent = z.infer<typeof sessionEndedEventSchema>
+
+export type SprintEvent = z.infer<typeof sprintEventSchema>
+
+export type SprintDeletedEvent = z.infer<typeof sprintDeletedEventSchema>

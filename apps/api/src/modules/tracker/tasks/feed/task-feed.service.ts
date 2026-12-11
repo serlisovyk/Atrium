@@ -3,6 +3,7 @@ import type { TaskFeedQuery, TaskFeedResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { SprintsService } from '@modules/tracker/sprints'
 import { StatusesService } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { TasksReadService } from '../tasks-read.service'
@@ -18,6 +19,7 @@ import {
   toEventEntry,
   toFeedItem,
   toFeedLabels,
+  toFeedSprints,
   toFeedStatuses,
   toFeedUsers,
 } from './task-feed.utils'
@@ -30,6 +32,7 @@ export class TaskFeedService {
     private readonly usersService: UsersService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
+    private readonly sprintsService: SprintsService,
     private readonly tasksReadService: TasksReadService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly taskCommentsService: TaskCommentsService,
@@ -63,12 +66,13 @@ export class TaskFeedService {
     const nextCursor =
       lastEntry && entries.length > limit ? encodeFeedCursor(lastEntry) : null
 
-    const { userIds, statusIds, labelIds } = collectReferences(page)
+    const { userIds, statusIds, labelIds, sprintIds } = collectReferences(page)
 
-    const [userRows, statusRows, labelRows] = await Promise.all([
+    const [userRows, statusRows, labelRows, sprintRows] = await Promise.all([
       this.usersService.findSummariesByIds(userIds),
       this.statusesService.findByIds(projectId, statusIds),
       this.labelsService.findByIds(projectId, labelIds),
+      this.sprintsService.findRefs(projectId, sprintIds),
     ])
 
     const users = toFeedUsers(userRows)
@@ -77,7 +81,11 @@ export class TaskFeedService {
 
     const labels = toFeedLabels(labelRows)
 
-    const items = page.map((entry) => toFeedItem(entry, users, statuses, labels))
+    const sprints = toFeedSprints(sprintRows)
+
+    const items = page.map((entry) =>
+      toFeedItem(entry, users, statuses, labels, sprints),
+    )
 
     return { items, nextCursor }
   }

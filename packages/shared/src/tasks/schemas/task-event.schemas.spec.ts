@@ -65,6 +65,11 @@ const CHANGES = [
     before: { points: null },
     after: { points: 8 },
   },
+  {
+    type: 'sprint_changed',
+    before: { sprintId: null },
+    after: { sprintId: ID },
+  },
 ]
 
 describe('taskEventTypeSchema', () => {

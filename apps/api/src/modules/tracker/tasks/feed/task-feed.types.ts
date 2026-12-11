@@ -20,4 +20,5 @@ export interface FeedReferences {
   userIds: string[]
   statusIds: string[]
   labelIds: string[]
+  sprintIds: string[]
 }

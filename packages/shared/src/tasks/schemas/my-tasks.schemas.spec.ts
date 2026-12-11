@@ -17,6 +17,7 @@ const TASK = {
   dueDate: '2026-12-20',
   estimateMinutes: 90,
   points: 5,
+  sprintId: null,
   priority: 'high',
   parentId: null,
   parentKey: null,

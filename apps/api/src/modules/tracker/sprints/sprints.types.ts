@@ -1,0 +1,8 @@
+import type { Prisma, SelectQuery } from '@common/prisma'
+import type { SPRINT_REF_SELECT, SPRINT_SELECT } from './sprints.constants'
+
+export type SprintRow = Prisma.SprintGetPayload<SelectQuery<typeof SPRINT_SELECT>>
+
+export type SprintRefRow = Prisma.SprintGetPayload<
+  SelectQuery<typeof SPRINT_REF_SELECT>
+>

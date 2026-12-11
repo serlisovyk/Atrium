@@ -7,6 +7,8 @@ import type {
   ProjectResyncEvent,
   SOCKET_ERROR_CODE,
   SOCKET_EVENT,
+  SprintDeletedEvent,
+  SprintEvent,
   StatusDeletedEvent,
   StatusEvent,
   StatusMovedEvent,
@@ -74,6 +76,9 @@ export interface ProjectEventData {
   [SOCKET_EVENT.LABEL_CREATED]: EventData<LabelEvent>
   [SOCKET_EVENT.LABEL_UPDATED]: EventData<LabelEvent>
   [SOCKET_EVENT.LABEL_DELETED]: EventData<LabelDeletedEvent>
+  [SOCKET_EVENT.SPRINT_CREATED]: EventData<SprintEvent>
+  [SOCKET_EVENT.SPRINT_UPDATED]: EventData<SprintEvent>
+  [SOCKET_EVENT.SPRINT_DELETED]: EventData<SprintDeletedEvent>
   [SOCKET_EVENT.TASK_CREATED]: EventData<TaskChangedEvent>
   [SOCKET_EVENT.TASK_UPDATED]: EventData<TaskChangedEvent>
   [SOCKET_EVENT.TASK_MOVED]: EventData<TaskMovedEvent>

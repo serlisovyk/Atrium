@@ -70,6 +70,34 @@ export class TaskCascadeService {
     })
   }
 
+  async clearSprint(
+    sprintId: string,
+    actorId: string,
+    client: DbClient<'task' | 'taskEvent'> = this.prisma,
+  ): Promise<number> {
+    const tasks = await client.task.findMany({
+      where: { sprintId },
+      select: { id: true },
+    })
+
+    if (tasks.length === 0) return 0
+
+    await client.task.updateMany({ where: { sprintId }, data: { sprintId: null } })
+
+    await this.taskHistoryService.record(
+      tasks.map(({ id }) => ({
+        taskId: id,
+        actorId,
+        type: TASK_EVENT_TYPE.SPRINT_CHANGED,
+        before: { sprintId },
+        after: { sprintId: null },
+      })),
+      client,
+    )
+
+    return tasks.length
+  }
+
   async clearAssignee(
     userId: string,
     scope: Prisma.TaskWhereInput,

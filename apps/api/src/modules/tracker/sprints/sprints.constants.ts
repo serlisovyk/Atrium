@@ -1,0 +1,35 @@
+import { WORKSPACE_ROLE } from '@atrium/shared'
+
+export const SPRINT_NOT_FOUND_MESSAGE = 'Sprint not found'
+
+export const SPRINTS_DISABLED_MESSAGE = 'Sprints are switched off in this project'
+
+export const SPRINT_STATE_MESSAGE = 'The state of the sprint does not allow this'
+
+export const SPRINT_DEFAULT_NAME_PREFIX = 'Sprint'
+
+export const DATE_ONLY_LENGTH = 10
+
+export const SPRINT_EDITOR_ROLES = [
+  WORKSPACE_ROLE.OWNER,
+  WORKSPACE_ROLE.ADMIN,
+  WORKSPACE_ROLE.MEMBER,
+] as const
+
+export const SPRINT_ORDER = [{ number: 'asc' }] as const
+
+export const SPRINT_SELECT = {
+  id: true,
+  number: true,
+  name: true,
+  goal: true,
+  startDate: true,
+  endDate: true,
+  state: true,
+  startPoints: true,
+  completedPoints: true,
+  createdAt: true,
+  updatedAt: true,
+} as const
+
+export const SPRINT_REF_SELECT = { id: true, name: true } as const

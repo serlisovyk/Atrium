@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 import { UsersModule } from '@modules/identity/users'
 import { LabelsModule } from '@modules/tracker/labels'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
+import { SprintsModule } from '@modules/tracker/sprints'
 import { StatusesModule } from '@modules/tracker/statuses'
 import { TasksModule } from '../tasks.module'
 import { TaskCommentsModule } from '../comments'
@@ -15,6 +16,7 @@ import { TaskFeedService } from './task-feed.service'
     UsersModule,
     StatusesModule,
     LabelsModule,
+    SprintsModule,
     TasksModule,
     TaskHistoryModule,
     TaskCommentsModule,

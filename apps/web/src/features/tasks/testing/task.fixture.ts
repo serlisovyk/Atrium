@@ -49,6 +49,7 @@ const TASK: Task = {
   estimateMinutes: 90,
   priority: 'high',
   points: null,
+  sprintId: null,
   parentId: null,
   parentKey: null,
   subtaskProgress: { done: 0, total: 0 },

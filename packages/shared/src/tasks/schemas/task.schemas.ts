@@ -50,6 +50,7 @@ export const taskSchema = z.object({
   estimateMinutes: z.number().int().nullable(),
   priority: taskPrioritySchema,
   points: z.number().int().nullable(),
+  sprintId: z.uuid().nullable(),
   parentId: z.uuid().nullable(),
   parentKey: z.string().nullable(),
   subtaskProgress: subtaskProgressSchema,

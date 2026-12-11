@@ -8,6 +8,8 @@ import {
   projectPresenceEventSchema,
   projectResyncEventSchema,
   sessionEndedEventSchema,
+  sprintDeletedEventSchema,
+  sprintEventSchema,
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,
@@ -29,9 +31,9 @@ const project = {
   key: 'WEB',
   description: '',
   archivedAt: null,
-  createdAt: DATE,
-  archivedAt: null,
   sprintsEnabled: false,
+  createdAt: DATE,
+  updatedAt: DATE,
 }
 
 const status = { id: ID, name: 'Todo', color: 'gray', category: 'unstarted' }
@@ -49,6 +51,7 @@ const task = {
   estimateMinutes: null,
   priority: 'none',
   points: null,
+  sprintId: null,
   parentId: null,
   parentKey: null,
   subtaskProgress: { done: 0, total: 0 },
@@ -248,6 +251,40 @@ describe('the label events', () => {
     expect(labelDeletedEventSchema.safeParse(event).success).toBe(true)
     expect(
       labelDeletedEventSchema.safeParse({ ...event, labelId: 'x' }).success,
+    ).toBe(false)
+  })
+})
+
+describe('the sprint events', () => {
+  const sprint = {
+    id: ID,
+    number: 1,
+    name: 'Sprint 1',
+    goal: '',
+    startDate: null,
+    endDate: null,
+    state: 'planned',
+    startPoints: null,
+    completedPoints: null,
+    createdAt: DATE,
+    updatedAt: DATE,
+  }
+
+  test('carry the project and the sprint', () => {
+    expect(
+      sprintEventSchema.safeParse({ originId: null, projectId: ID, sprint }).success,
+    ).toBe(true)
+    expect(
+      sprintEventSchema.safeParse({ originId: null, projectId: ID }).success,
+    ).toBe(false)
+  })
+
+  test('a deleted sprint carries its id only', () => {
+    const event = { originId: ID, projectId: ID, sprintId: OTHER_ID }
+
+    expect(sprintDeletedEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      sprintDeletedEventSchema.safeParse({ ...event, sprintId: 'x' }).success,
     ).toBe(false)
   })
 })

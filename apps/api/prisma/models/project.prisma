@@ -6,6 +6,7 @@ model Project {
   description    String    @default("")
   archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
   taskCounter    Int       @default(0) @map("task_counter")
+  sprintCounter  Int       @default(0) @map("sprint_counter")
   sprintsEnabled Boolean   @default(false) @map("sprints_enabled")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -15,6 +16,7 @@ model Project {
   guests    ProjectGuest[]
   statuses  Status[]
   labels    Label[]
+  sprints   Sprint[]
   tasks     Task[]
 
   @@unique([workspaceId, key])

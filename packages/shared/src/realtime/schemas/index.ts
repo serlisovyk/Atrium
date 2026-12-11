@@ -8,6 +8,8 @@ export {
   projectEventSchema,
   projectResyncEventSchema,
   sessionEndedEventSchema,
+  sprintDeletedEventSchema,
+  sprintEventSchema,
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,

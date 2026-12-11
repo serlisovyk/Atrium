@@ -12,6 +12,7 @@ import type {
   StoredProjectGuest,
   StoredRefreshToken,
   StoredResetLink,
+  StoredSprint,
   StoredStatus,
   StoredTask,
   StoredTaskComment,
@@ -30,6 +31,7 @@ export type {
   StoredProjectGuest,
   StoredRefreshToken,
   StoredResetLink,
+  StoredSprint,
   StoredStatus,
   StoredTask,
   StoredTaskComment,
@@ -51,6 +53,7 @@ export const db = {
   projectGuests: [] as StoredProjectGuest[],
   statuses: [] as StoredStatus[],
   labels: [] as StoredLabel[],
+  sprints: [] as StoredSprint[],
   tasks: [] as StoredTask[],
   taskEvents: [] as StoredTaskEvent[],
   taskComments: [] as StoredTaskComment[],
@@ -90,6 +93,7 @@ function removeProjects(isRemoved: (project: StoredProject) => boolean) {
   removeTasks(({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.statuses, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.labels, ({ projectId }) => removedIds.includes(projectId))
+  removeWhere(db.sprints, ({ projectId }) => removedIds.includes(projectId))
   removeWhere(db.projects, isRemoved)
 }
 
@@ -168,6 +172,7 @@ const models = {
       taskCounter: 0,
       archivedAt: null,
       sprintsEnabled: false,
+      sprintCounter: 0,
       createdAt: new Date(),
       updatedAt: new Date(),
     }),
@@ -187,6 +192,7 @@ const models = {
       removeTasks(({ projectId }) => projectId === row.id)
       removeWhere(db.statuses, ({ projectId }) => projectId === row.id)
       removeWhere(db.labels, ({ projectId }) => projectId === row.id)
+      removeWhere(db.sprints, ({ projectId }) => projectId === row.id)
     },
   }),
   projectGuest: createModel({
@@ -208,6 +214,26 @@ const models = {
       removeWhere(db.taskLabels, ({ labelId }) => labelId === row.id)
     },
   }),
+  sprint: createModel({
+    rows: db.sprints,
+    unique: [['projectId', 'number']],
+    defaults: () => ({
+      id: randomUUID(),
+      goal: '',
+      startDate: null,
+      endDate: null,
+      state: 'planned',
+      startPoints: null,
+      completedPoints: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }),
+    onDelete: (row) => {
+      for (const task of db.tasks) {
+        if (task.sprintId === row.id) task.sprintId = null
+      }
+    },
+  }),
   taskLabel: createModel({
     rows: db.taskLabels,
     unique: [['taskId', 'labelId']],
@@ -224,6 +250,7 @@ const models = {
       estimateMinutes: null,
       priority: 'none',
       points: null,
+      sprintId: null,
       parentId: null,
       closedAt: null,
       createdAt: new Date(),
@@ -234,6 +261,7 @@ const models = {
       status: db.statuses.find(({ id }) => id === row.statusId),
       project: db.projects.find(({ id }) => id === row.projectId),
       labels: db.taskLabels.filter(({ taskId }) => taskId === row.id),
+      sprint: db.sprints.find(({ id }) => id === row.sprintId) ?? null,
       parent: db.tasks.find(({ id }) => id === row.parentId) ?? null,
     }),
     onDelete: (row) => {

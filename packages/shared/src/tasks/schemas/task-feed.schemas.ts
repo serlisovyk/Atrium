@@ -55,6 +55,13 @@ const taskFeedEventChangeSchema = z.discriminatedUnion('type', [
     TASK_EVENT_TYPE.LABELS_CHANGED,
     z.object({ labels: z.array(labelSchema) }),
   ),
+  changeOf(
+    TASK_EVENT_TYPE.SPRINT_CHANGED,
+    z.object({
+      sprintId: z.uuid().nullable(),
+      sprint: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+    }),
+  ),
   ...plainChangeSchemas,
 ])
 

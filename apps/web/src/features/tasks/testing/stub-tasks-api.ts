@@ -307,6 +307,7 @@ export function stubTasksApi(
         parentKey: tasks.find(({ id }) => id === body.parentId)?.key ?? null,
         subtaskProgress: { done: 0, total: 0 },
         labelIds: [],
+        sprintId: null,
         closedAt: null,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

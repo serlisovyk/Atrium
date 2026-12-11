@@ -13,6 +13,7 @@ export const TASK_SELECT = {
   dueDate: true,
   estimateMinutes: true,
   points: true,
+  sprintId: true,
   priority: true,
   parentId: true,
   closedAt: true,

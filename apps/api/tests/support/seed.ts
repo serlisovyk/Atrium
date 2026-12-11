@@ -12,6 +12,7 @@ import {
   type StoredLabel,
   type StoredProject,
   type StoredProjectGuest,
+  type StoredSprint,
   type StoredStatus,
   type StoredTask,
   type StoredTaskComment,
@@ -70,6 +71,7 @@ export function addProject(
     archivedAt: null,
     sprintsEnabled: false,
     taskCounter: 0,
+    sprintCounter: 0,
     createdAt: new Date(latest + ONE_SECOND_MS),
     updatedAt: new Date(latest + ONE_SECOND_MS),
     ...changes,
@@ -167,6 +169,7 @@ export function addTask(
     estimateMinutes: null,
     priority: 'none',
     points: null,
+    sprintId: null,
     parentId: null,
     rank: rankBetween(lastTask?.rank ?? null, null),
     closedAt: null,
@@ -179,6 +182,34 @@ export function addTask(
   db.tasks.push(task)
 
   return task
+}
+
+export function addSprint(
+  project: Pick<StoredProject, 'id' | 'sprintCounter'>,
+  changes: Partial<StoredSprint> = {},
+) {
+  const number = project.sprintCounter + 1
+
+  const sprint: StoredSprint = {
+    id: randomUUID(),
+    projectId: project.id,
+    number,
+    name: `Sprint ${number}`,
+    goal: '',
+    startDate: null,
+    endDate: null,
+    state: 'planned',
+    startPoints: null,
+    completedPoints: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...changes,
+  }
+
+  project.sprintCounter = Math.max(project.sprintCounter, sprint.number)
+  db.sprints.push(sprint)
+
+  return sprint
 }
 
 export function addComment(

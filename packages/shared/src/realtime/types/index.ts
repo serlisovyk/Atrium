@@ -8,6 +8,8 @@ export type {
   ProjectEvent,
   ProjectResyncEvent,
   SessionEndedEvent,
+  SprintDeletedEvent,
+  SprintEvent,
   StatusDeletedEvent,
   StatusEvent,
   StatusMovedEvent,

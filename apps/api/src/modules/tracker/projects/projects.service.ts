@@ -68,6 +68,19 @@ export class ProjectsService {
     return taskCounter
   }
 
+  async nextSprintNumber(
+    projectId: string,
+    client: DbClient<'project'> = this.prisma,
+  ): Promise<number> {
+    const { sprintCounter } = await client.project.update({
+      where: { id: projectId },
+      data: { sprintCounter: { increment: 1 } },
+      select: { sprintCounter: true },
+    })
+
+    return sprintCounter
+  }
+
   async lock(
     projectId: string,
     client: DbClient<'$queryRaw'> = this.prisma,

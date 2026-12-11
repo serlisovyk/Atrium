@@ -67,6 +67,7 @@ export function toTaskSnapshot(
     dueDate,
     estimateMinutes,
     points,
+    sprintId,
     priority,
     parentId,
     labels,
@@ -81,6 +82,7 @@ export function toTaskSnapshot(
     dueDate: toDateOnly(dueDate),
     estimateMinutes,
     points,
+    sprintId,
     priority,
     parentId,
     labelIds: toLabelIds(labels),
@@ -162,6 +164,14 @@ export function toTaskChanges(
       type: TASK_EVENT_TYPE.LABELS_CHANGED,
       before: { labelIds: before.labelIds },
       after: { labelIds: after.labelIds },
+    })
+  }
+
+  if (before.sprintId !== after.sprintId) {
+    changes.push({
+      type: TASK_EVENT_TYPE.SPRINT_CHANGED,
+      before: { sprintId: before.sprintId },
+      after: { sprintId: after.sprintId },
     })
   }
 

@@ -1,0 +1,13 @@
+export const SPRINT_STATE = {
+  PLANNED: 'planned',
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+} as const
+
+export const SPRINT_NAME_MIN_LENGTH = 1
+
+export const SPRINT_NAME_MAX_LENGTH = 100
+
+export const SPRINT_GOAL_MAX_LENGTH = 1000
+
+export const SPRINT_DATES_ORDER_ISSUE = { path: ['endDate'] }

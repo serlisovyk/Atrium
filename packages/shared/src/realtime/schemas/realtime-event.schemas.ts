@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { labelSchema } from '@/labels/schemas'
 import { SOCKET_DISCONNECT_REASON } from '@/realtime/constants'
 import { projectSchema } from '@/projects/schemas'
+import { sprintSchema } from '@/sprints/schemas'
 import { statusSchema } from '@/statuses/schemas'
 import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
 
@@ -100,6 +101,18 @@ export const labelDeletedEventSchema = z.object({
   ...originSchema,
   projectId: idSchema,
   labelId: idSchema,
+})
+
+export const sprintEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  sprint: sprintSchema,
+})
+
+export const sprintDeletedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  sprintId: idSchema,
 })
 
 export const sessionEndedEventSchema = z.object({

@@ -1,5 +1,6 @@
 import type {
   AuditEventType,
+  SprintState,
   StatusCategory,
   StatusColor,
   TaskEventChange,
@@ -84,6 +85,7 @@ export interface StoredProject {
   archivedAt: Date | null
   sprintsEnabled: boolean
   taskCounter: number
+  sprintCounter: number
   createdAt: Date
   updatedAt: Date
 }
@@ -114,6 +116,21 @@ export interface StoredLabel {
   createdAt: Date
 }
 
+export interface StoredSprint {
+  id: string
+  projectId: string
+  number: number
+  name: string
+  goal: string
+  startDate: Date | null
+  endDate: Date | null
+  state: SprintState
+  startPoints: number | null
+  completedPoints: number | null
+  createdAt: Date
+  updatedAt: Date
+}
+
 export interface StoredTaskLabel {
   taskId: string
   labelId: string
@@ -131,6 +148,7 @@ export interface StoredTask {
   dueDate: Date | null
   estimateMinutes: number | null
   points: number | null
+  sprintId: string | null
   priority: TaskPriority
   parentId: string | null
   rank: string

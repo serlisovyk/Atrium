@@ -37,6 +37,7 @@ export type TaskSnapshotSource = Pick<
   | 'dueDate'
   | 'estimateMinutes'
   | 'points'
+  | 'sprintId'
   | 'priority'
   | 'parentId'
   | 'labels'

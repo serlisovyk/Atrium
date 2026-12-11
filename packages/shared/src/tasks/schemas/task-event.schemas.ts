@@ -53,6 +53,10 @@ export const taskEventChangeSchema = z.discriminatedUnion('type', [
     TASK_EVENT_TYPE.LABELS_CHANGED,
     z.object({ labelIds: z.array(z.uuid()) }),
   ),
+  changeOf(
+    TASK_EVENT_TYPE.SPRINT_CHANGED,
+    z.object({ sprintId: z.uuid().nullable() }),
+  ),
   ...plainChangeSchemas,
 ])
 

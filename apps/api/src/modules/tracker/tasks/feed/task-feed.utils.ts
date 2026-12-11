@@ -11,6 +11,7 @@ import {
   type TaskFeedUser,
 } from '@atrium/shared'
 import type { UserSummaryRow } from '@modules/identity/users'
+import type { SprintRefRow } from '@modules/tracker/sprints'
 import type { StatusRow } from '@modules/tracker/statuses'
 import type { FeedCursor } from '../tasks.types'
 import type { TaskCommentFeedRow } from '../comments'
@@ -82,28 +83,42 @@ function referencesOfChange(change: TaskEventChange): FeedReferences {
         userIds: [],
         statusIds: [change.before.statusId, change.after.statusId],
         labelIds: [],
+        sprintIds: [],
       }
     case TASK_EVENT_TYPE.ASSIGNEE_CHANGED: {
       const userIds = [change.before.assigneeId, change.after.assigneeId].filter(
         (id) => id !== null,
       )
 
-      return { userIds, statusIds: [], labelIds: [] }
+      return { userIds, statusIds: [], labelIds: [], sprintIds: [] }
     }
     case TASK_EVENT_TYPE.LABELS_CHANGED:
       return {
         userIds: [],
         statusIds: [],
         labelIds: [...change.before.labelIds, ...change.after.labelIds],
+        sprintIds: [],
       }
+    case TASK_EVENT_TYPE.SPRINT_CHANGED: {
+      const sprintIds = [change.before.sprintId, change.after.sprintId].filter(
+        (id) => id !== null,
+      )
+
+      return { userIds: [], statusIds: [], labelIds: [], sprintIds }
+    }
     default:
-      return { userIds: [], statusIds: [], labelIds: [] }
+      return { userIds: [], statusIds: [], labelIds: [], sprintIds: [] }
   }
 }
 
 function referencesOf(entry: FeedEntry): FeedReferences {
   if (entry.kind === TASK_FEED_ITEM_KIND.COMMENT) {
-    return { userIds: [entry.authorId], statusIds: [], labelIds: [] }
+    return {
+      userIds: [entry.authorId],
+      statusIds: [],
+      labelIds: [],
+      sprintIds: [],
+    }
   }
 
   const { userIds, ...rest } = referencesOfChange(entry.change)
@@ -117,8 +132,9 @@ export function collectReferences(entries: readonly FeedEntry[]): FeedReferences
   const userIds = [...new Set(references.flatMap(({ userIds }) => userIds))]
   const statusIds = [...new Set(references.flatMap(({ statusIds }) => statusIds))]
   const labelIds = [...new Set(references.flatMap(({ labelIds }) => labelIds))]
+  const sprintIds = [...new Set(references.flatMap(({ sprintIds }) => sprintIds))]
 
-  return { userIds, statusIds, labelIds }
+  return { userIds, statusIds, labelIds, sprintIds }
 }
 
 export function toFeedUsers(rows: readonly UserSummaryRow[]) {
@@ -135,6 +151,10 @@ export function toFeedLabels(rows: readonly Label[]) {
   return new Map<string, Label>(rows.map((row) => [row.id, row]))
 }
 
+export function toFeedSprints(rows: readonly SprintRefRow[]) {
+  return new Map<string, SprintRefRow>(rows.map((row) => [row.id, row]))
+}
+
 function toLabels(ids: readonly string[], labels: Map<string, Label>): Label[] {
   return ids.flatMap((id) => labels.get(id) ?? [])
 }
@@ -144,6 +164,7 @@ function resolveChange(
   users: Map<string, TaskFeedUser>,
   statuses: Map<string, Status>,
   labels: Map<string, Label>,
+  sprints: Map<string, SprintRefRow>,
 ) {
   switch (change.type) {
     case TASK_EVENT_TYPE.STATUS_CHANGED:
@@ -176,6 +197,18 @@ function resolveChange(
         before: { labels: toLabels(change.before.labelIds, labels) },
         after: { labels: toLabels(change.after.labelIds, labels) },
       }
+    case TASK_EVENT_TYPE.SPRINT_CHANGED:
+      return {
+        type: change.type,
+        before: {
+          sprintId: change.before.sprintId,
+          sprint: sprints.get(change.before.sprintId ?? '') ?? null,
+        },
+        after: {
+          sprintId: change.after.sprintId,
+          sprint: sprints.get(change.after.sprintId ?? '') ?? null,
+        },
+      }
     default:
       return change
   }
@@ -186,6 +219,7 @@ export function toFeedItem(
   users: Map<string, TaskFeedUser>,
   statuses: Map<string, Status>,
   labels: Map<string, Label>,
+  sprints: Map<string, SprintRefRow>,
 ): TaskFeedItem {
   const createdAt = entry.createdAt.toISOString()
 
@@ -205,6 +239,6 @@ export function toFeedItem(
     id: entry.id,
     createdAt,
     actor: users.get(entry.actorId) ?? null,
-    ...resolveChange(entry.change, users, statuses, labels),
+    ...resolveChange(entry.change, users, statuses, labels, sprints),
   }
 }
