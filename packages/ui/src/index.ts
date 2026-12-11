@@ -17,6 +17,7 @@ export {
   Menu,
   MenuItem,
   MenuItemRadio,
+  MultiSelectField,
   PasswordField,
   SegmentedSwitch,
   SelectField,

@@ -26,3 +26,8 @@ export type { TextareaFieldProps } from './textarea-field.types'
 export type { TextSegment } from './text-segment.types'
 export type { ToastProps } from './toast.types'
 export type { TooltipPlacement, TooltipProps } from './tooltip.types'
+export type {
+  MultiSelectFieldProps,
+  MultiSelectOption,
+  MultiSelectRow,
+} from './multi-select-field.types'

@@ -56,6 +56,10 @@ function installPopoverOpenStyle() {
 export function installBrowserStubs(): void {
   installPopoverOpenStyle()
 
+  if (!Object.hasOwn(Element.prototype, 'scrollIntoView')) {
+    Element.prototype.scrollIntoView = () => undefined
+  }
+
   if (!Object.hasOwn(HTMLElement.prototype, 'showPopover')) {
     HTMLElement.prototype.showPopover = function showPopover(this: HTMLElement) {
       setPopoverOpen(this, true)

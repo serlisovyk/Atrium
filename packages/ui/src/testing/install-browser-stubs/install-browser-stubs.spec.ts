@@ -57,6 +57,12 @@ describe('installBrowserStubs', () => {
     expect(element).toHaveAttribute('data-popover-open')
   })
 
+  test('scrollIntoView exists on an element so a component may call it', () => {
+    const element = document.createElement('div')
+
+    expect(() => element.scrollIntoView({ block: 'nearest' })).not.toThrow()
+  })
+
   test('showModal sets open and close removes it', () => {
     const dialog = document.createElement('dialog')
 
