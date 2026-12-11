@@ -35,6 +35,7 @@ its routes and its guard.
 | `src/modules/tracker/labels/`            | labels of a project: list, add, edit, delete                                        |
 | `src/modules/tracker/tasks/`             | tasks: `TasksService`, `TasksMoveService` write; `TasksReadService` reads           |
 | `src/modules/tracker/tasks/board/`       | the board of a project: `BoardController`, `BoardService` of `TasksModule`          |
+| `src/modules/tracker/tasks/my/`          | my tasks of a workspace: `MyTasksController`, `MyTasksService` of `TasksModule`     |
 | `src/modules/tracker/tasks/comments/`    | comments of a task: list, add, change, delete                                       |
 | `src/modules/tracker/tasks/feed/`        | the feed of a task: events and comments merged by time, a cursor                    |
 | `src/modules/tracker/tasks/history/`     | `TaskHistoryService`: `record` events in the change's transaction, a feed page      |
