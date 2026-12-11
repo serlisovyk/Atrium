@@ -10,7 +10,7 @@ import {
 import type { Args, ModelOptions, Row } from './types'
 
 export function createModel(options: ModelOptions) {
-  const { unique, defaults, enrich, nested, onDelete } = options
+  const { unique, defaults, enrich, onDelete } = options
   const rows = options.rows as Row[]
 
   function withRelations(row: Row) {
@@ -47,14 +47,11 @@ export function createModel(options: ModelOptions) {
     create: vi.fn(({ data = {}, select }: Args) => {
       const row = { ...defaults(), ...data }
 
-      if (nested) Reflect.deleteProperty(row, nested.key)
-
       if (isTaken(row)) {
         return Promise.reject(createError('P2002', 'Unique constraint failed'))
       }
 
       rows.push(row)
-      nested?.add(row, data[nested.key] as Row)
 
       return Promise.resolve(read(row, select))
     }),

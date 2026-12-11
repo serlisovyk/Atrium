@@ -32,6 +32,7 @@ import {
   type WorkspaceContext,
   type WorkspaceRow,
 } from '@modules/workspaces/access'
+import { MembersService } from '@modules/workspaces/members'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import {
   FIRST_SLUG_ATTEMPT,
@@ -51,6 +52,7 @@ export class WorkspacesService {
     private readonly realtimeService: RealtimeService,
     private readonly projectsService: ProjectsService,
     private readonly projectGuestsService: ProjectGuestsService,
+    private readonly membersService: MembersService,
   ) {}
 
   async create(
@@ -68,11 +70,7 @@ export class WorkspacesService {
 
   async list(userId: string): Promise<WorkspacesResponse> {
     const [memberships, lastWorkspaceId] = await Promise.all([
-      this.prisma.membership.findMany({
-        where: { userId },
-        select: { role: true, workspace: { select: WORKSPACE_SELECT } },
-        orderBy: { createdAt: 'asc' },
-      }),
+      this.membersService.findWorkspacesOf(userId),
       this.usersService.findLastWorkspaceId(userId),
     ])
 
@@ -150,10 +148,10 @@ export class WorkspacesService {
     }
 
     const audience = await this.prisma.$transaction(async (transaction) => {
-      const members = await transaction.membership.findMany({
-        where: { workspaceId: workspace.id },
-        select: { userId: true },
-      })
+      const userIds = await this.membersService.findUserIds(
+        workspace.id,
+        transaction,
+      )
 
       const projectIds = await this.projectsService.findIds(
         workspace.id,
@@ -172,10 +170,7 @@ export class WorkspacesService {
         transaction,
       )
 
-      return {
-        userIds: members.map(({ userId: memberId }) => memberId),
-        projectIds,
-      }
+      return { userIds, projectIds }
     })
 
     this.realtimeService.revokeWorkspaceAccess(
@@ -198,16 +193,13 @@ export class WorkspacesService {
     }
 
     await this.prisma.$transaction(async (transaction) => {
-      const promoted = await transaction.membership.updateMany({
-        where: {
-          userId: newOwnerId,
-          workspaceId: workspace.id,
-          role: { not: WORKSPACE_ROLE.OWNER },
-        },
-        data: { role: WORKSPACE_ROLE.OWNER },
-      })
+      const isPromoted = await this.membersService.promoteToOwner(
+        workspace.id,
+        newOwnerId,
+        transaction,
+      )
 
-      if (promoted.count === 0) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+      if (!isPromoted) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
       await this.projectGuestsService.removeFromAll(
         workspace.id,
@@ -215,14 +207,13 @@ export class WorkspacesService {
         transaction,
       )
 
-      const demoted = await transaction.membership.updateMany({
-        where: { userId, workspaceId: workspace.id, role: WORKSPACE_ROLE.OWNER },
-        data: { role: WORKSPACE_ROLE.ADMIN },
-      })
+      const isDemoted = await this.membersService.demoteOwner(
+        workspace.id,
+        userId,
+        transaction,
+      )
 
-      if (demoted.count === 0) {
-        throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
-      }
+      if (!isDemoted) throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
 
       await this.auditService.record(
         {
@@ -264,13 +255,11 @@ export class WorkspacesService {
     try {
       return await this.prisma.$transaction(async (transaction) => {
         const workspace = await transaction.workspace.create({
-          data: {
-            name,
-            slug,
-            memberships: { create: { userId, role: WORKSPACE_ROLE.OWNER } },
-          },
+          data: { name, slug },
           select: WORKSPACE_SELECT,
         })
+
+        await this.membersService.addOwner(workspace.id, userId, transaction)
 
         await this.auditService.record(
           {

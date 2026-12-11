@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
+import { PrismaService, type Prisma } from '@common/prisma'
 import {
   MEMBERSHIP_SELECT,
   WORKSPACE_CONTEXT_SELECT,
@@ -34,5 +34,24 @@ export class WorkspaceAccessService {
     })
 
     return count > 0
+  }
+
+  async findProjectViewerIds(
+    workspaceId: string,
+    projectId: string,
+    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+  ): Promise<string[]> {
+    const viewers = await client.membership.findMany({
+      where: {
+        workspaceId,
+        OR: [
+          { role: { not: WORKSPACE_ROLE.GUEST } },
+          { projects: { some: { projectId } } },
+        ],
+      },
+      select: { userId: true },
+    })
+
+    return viewers.map(({ userId }) => userId)
   }
 }

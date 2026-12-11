@@ -3,7 +3,6 @@ import {
   AUDIT_EVENT_TYPE,
   FIELD_ERROR_CODE,
   SOCKET_EVENT,
-  WORKSPACE_ROLE,
   type CreateProjectRequest,
   type DeleteProjectRequest,
   type ProjectResponse,
@@ -14,7 +13,10 @@ import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { StatusesService } from '@modules/tracker/statuses'
-import type { WorkspaceContext } from '@modules/workspaces/access'
+import {
+  WorkspaceAccessService,
+  type WorkspaceContext,
+} from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import {
   KEY_TAKEN_MESSAGE,
@@ -33,6 +35,7 @@ export class ProjectsService {
     private readonly auditService: AuditService,
     private readonly realtimeService: RealtimeService,
     private readonly projectAccessService: ProjectAccessService,
+    private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
   ) {}
@@ -223,16 +226,11 @@ export class ProjectsService {
     }
 
     const userIds = await this.prisma.$transaction(async (transaction) => {
-      const viewers = await transaction.membership.findMany({
-        where: {
-          workspaceId: context.workspace.id,
-          OR: [
-            { role: { not: WORKSPACE_ROLE.GUEST } },
-            { projects: { some: { projectId: project.id } } },
-          ],
-        },
-        select: { userId: true },
-      })
+      const viewerIds = await this.workspaceAccessService.findProjectViewerIds(
+        context.workspace.id,
+        project.id,
+        transaction,
+      )
 
       await transaction.project.delete({ where: { id: project.id } })
 
@@ -246,7 +244,7 @@ export class ProjectsService {
         transaction,
       )
 
-      return viewers.map(({ userId }) => userId)
+      return viewerIds
     })
 
     this.realtimeService.publishToWorkspace(

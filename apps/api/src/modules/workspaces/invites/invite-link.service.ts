@@ -6,6 +6,7 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { MembersService } from '@modules/workspaces/members'
 import { PrismaService } from '@common/prisma'
 import { hashToken } from '@shared/utils'
 import {
@@ -26,6 +27,7 @@ export class InviteLinkService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly workspaceAccessService: WorkspaceAccessService,
+    private readonly membersService: MembersService,
   ) {}
 
   async preview(token: string, userId?: string): Promise<InvitePreviewResponse> {
@@ -57,12 +59,14 @@ export class InviteLinkService {
     const { id, role, workspaceId, workspace } = invite
 
     return this.prisma.$transaction(async (transaction) => {
-      const { count: joined } = await transaction.membership.createMany({
-        data: [{ userId, workspaceId, role }],
-        skipDuplicates: true,
-      })
+      const isJoined = await this.membersService.join(
+        workspaceId,
+        userId,
+        role,
+        transaction,
+      )
 
-      if (joined === 0) return { workspaceSlug: workspace.slug }
+      if (!isJoined) return { workspaceSlug: workspace.slug }
 
       const { count: spent } = await transaction.invite.updateMany({
         where: {

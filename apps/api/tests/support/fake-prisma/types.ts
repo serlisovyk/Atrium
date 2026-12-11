@@ -173,6 +173,5 @@ export interface ModelOptions {
   unique: string[][]
   defaults: () => Row
   enrich?: (row: Row) => Row
-  nested?: { key: string; add: (row: Row, value: Row) => void }
   onDelete?: (row: Row) => void
 }

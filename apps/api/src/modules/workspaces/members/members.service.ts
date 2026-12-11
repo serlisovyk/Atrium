@@ -13,6 +13,7 @@ import {
   type Member,
   type MembersResponse,
   type UpdateMemberRequest,
+  type WorkspaceRole,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
@@ -27,8 +28,10 @@ import { PrismaService, type Prisma } from '@common/prisma'
 import {
   MEMBER_ORDER,
   MEMBER_SELECT,
+  MEMBER_WORKSPACE_SELECT,
   OWNER_CANNOT_LEAVE_MESSAGE,
 } from './members.constants'
+import type { MemberWorkspaceRow } from './members.types'
 import { toMember } from './members.utils'
 
 @Injectable()
@@ -52,6 +55,76 @@ export class MembersService {
     const members = rows.map(toMember)
 
     return { members }
+  }
+
+  findWorkspacesOf(userId: string): Promise<MemberWorkspaceRow[]> {
+    return this.prisma.membership.findMany({
+      where: { userId },
+      select: MEMBER_WORKSPACE_SELECT,
+      orderBy: { createdAt: 'asc' },
+    })
+  }
+
+  async findUserIds(
+    workspaceId: string,
+    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+  ): Promise<string[]> {
+    const members = await client.membership.findMany({
+      where: { workspaceId },
+      select: { userId: true },
+    })
+
+    return members.map(({ userId }) => userId)
+  }
+
+  async promoteToOwner(
+    workspaceId: string,
+    userId: string,
+    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+  ): Promise<boolean> {
+    const { count } = await client.membership.updateMany({
+      where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.OWNER } },
+      data: { role: WORKSPACE_ROLE.OWNER },
+    })
+
+    return count > 0
+  }
+
+  async demoteOwner(
+    workspaceId: string,
+    userId: string,
+    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+  ): Promise<boolean> {
+    const { count } = await client.membership.updateMany({
+      where: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
+      data: { role: WORKSPACE_ROLE.ADMIN },
+    })
+
+    return count > 0
+  }
+
+  async addOwner(
+    workspaceId: string,
+    userId: string,
+    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+  ): Promise<void> {
+    await client.membership.create({
+      data: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
+    })
+  }
+
+  async join(
+    workspaceId: string,
+    userId: string,
+    role: WorkspaceRole,
+    client: Pick<Prisma.TransactionClient, 'membership'> = this.prisma,
+  ): Promise<boolean> {
+    const { count } = await client.membership.createMany({
+      data: [{ userId, workspaceId, role }],
+      skipDuplicates: true,
+    })
+
+    return count > 0
   }
 
   async changeRole(

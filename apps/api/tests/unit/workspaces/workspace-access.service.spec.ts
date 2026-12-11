@@ -4,7 +4,14 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
-import { addUser, addWorkspace, join, seedTeam } from '../../support/seed'
+import {
+  addProject,
+  addProjectGuest,
+  addUser,
+  addWorkspace,
+  join,
+  seedTeam,
+} from '../../support/seed'
 
 let service: WorkspaceAccessService
 
@@ -129,6 +136,27 @@ describe('WorkspaceAccessService', () => {
       const other = addWorkspace('other')
 
       expect(await service.isFullMember(users.owner.id, other.id)).toBe(false)
+    })
+  })
+
+  describe('findProjectViewerIds', () => {
+    test('returns the full members and the guests of the project', async () => {
+      const { teamId, users } = seedTeam('team')
+      const web = addProject(teamId, 'WEB')
+      const app = addProject(teamId, 'APP')
+      const otherGuest = addUser('Olga')
+      join(otherGuest.id, teamId, WORKSPACE_ROLE.GUEST)
+      addProjectGuest(web, users.guest.id)
+      addProjectGuest(app, otherGuest.id)
+      const other = addWorkspace('other')
+      const stranger = addUser('Sam')
+      join(stranger.id, other.id, WORKSPACE_ROLE.OWNER)
+
+      const viewerIds = await service.findProjectViewerIds(teamId, web.id)
+
+      expect(viewerIds.toSorted()).toEqual(
+        [users.owner.id, users.admin.id, users.member.id, users.guest.id].toSorted(),
+      )
     })
   })
 })

@@ -6,6 +6,7 @@ import { LabelsService } from '@modules/tracker/labels'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import { addProject, addWorkspace } from '../../../support/seed'
@@ -22,6 +23,7 @@ beforeAll(async () => {
       { provide: ProjectAccessService, useValue: {} },
       { provide: StatusesService, useValue: {} },
       { provide: LabelsService, useValue: {} },
+      { provide: WorkspaceAccessService, useValue: {} },
     ],
   }).compile()
 

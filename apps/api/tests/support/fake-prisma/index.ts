@@ -116,17 +116,6 @@ const models = {
     rows: db.workspaces,
     unique: [['slug']],
     defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
-    nested: {
-      key: 'memberships',
-      add: (row, { create }) => {
-        db.memberships.push({
-          id: randomUUID(),
-          createdAt: new Date(),
-          workspaceId: row.id as string,
-          ...(create as Row),
-        } as StoredMembership)
-      },
-    },
     onDelete: (row) => {
       removeWhere(db.memberships, ({ workspaceId }) => workspaceId === row.id)
       removeWhere(db.invites, ({ workspaceId }) => workspaceId === row.id)
@@ -144,6 +133,9 @@ const models = {
       ...row,
       user: db.users.find(({ id }) => id === row.userId),
       workspace: db.workspaces.find(({ id }) => id === row.workspaceId),
+      projects: db.projectGuests.filter(
+        ({ membershipId }) => membershipId === row.id,
+      ),
     }),
     onDelete: (row) => {
       removeWhere(db.projectGuests, ({ membershipId }) => membershipId === row.id)

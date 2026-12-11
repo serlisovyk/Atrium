@@ -10,5 +10,6 @@ import { MembersService } from './members.service'
   imports: [RealtimeModule, AuditModule, ProjectsModule, TaskCascadeModule],
   controllers: [MembersController],
   providers: [MembersService],
+  exports: [MembersService],
 })
 export class MembersModule {}

@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common'
 import { AuditModule } from '@modules/audit'
+import { MembersModule } from '@modules/workspaces/members'
 import { InviteLinkController } from './invite-link.controller'
 import { InvitesController } from './invites.controller'
 import { InviteLinkService } from './invite-link.service'
 import { InvitesService } from './invites.service'
 
 @Module({
-  imports: [AuditModule],
+  imports: [AuditModule, MembersModule],
   controllers: [InvitesController, InviteLinkController],
   providers: [InvitesService, InviteLinkService],
 })

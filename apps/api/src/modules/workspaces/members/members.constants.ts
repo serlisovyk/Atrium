@@ -1,9 +1,16 @@
+import { WORKSPACE_SELECT } from '@modules/workspaces/access'
+
 export const OWNER_CANNOT_LEAVE_MESSAGE = 'The owner cannot leave the workspace'
 
 export const MEMBER_SELECT = {
   role: true,
   createdAt: true,
   user: { select: { id: true, name: true, email: true } },
+} as const
+
+export const MEMBER_WORKSPACE_SELECT = {
+  role: true,
+  workspace: { select: WORKSPACE_SELECT },
 } as const
 
 export const MEMBER_ORDER = [
