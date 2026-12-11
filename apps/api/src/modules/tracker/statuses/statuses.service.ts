@@ -11,7 +11,6 @@ import {
   rankBetween,
   SOCKET_EVENT,
   STATUS_CATEGORY,
-  TASK_EVENT_TYPE,
   type CreateStatusRequest,
   type StatusCategory,
   type StatusPositionRequest,
@@ -21,10 +20,10 @@ import {
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
-import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
-import { isClosedCategory, withInitialRanks } from '@shared/utils'
+import { withInitialRanks } from '@shared/utils'
 import {
   AFTER_INVALID_MESSAGE,
   DEFAULT_STATUSES,
@@ -53,7 +52,7 @@ export class StatusesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
-    private readonly taskHistoryService: TaskHistoryService,
+    private readonly taskCascadeService: TaskCascadeService,
     private readonly realtimeService: RealtimeService,
   ) {}
 
@@ -200,7 +199,7 @@ export class StatusesService {
         })
 
         if (isCategoryChanged) {
-          await this.syncClosedAt(transaction, id, category)
+          await this.taskCascadeService.syncClosedAt(id, category, transaction)
         }
 
         return { status: updatedStatus, isCategoryChanged }
@@ -295,15 +294,12 @@ export class StatusesService {
 
       await this.assertRequiredStatuses(transaction, projectId, id, null)
 
-      const tasks = await transaction.task.findMany({
-        where: { statusId: id },
-        select: { id: true },
-      })
+      const taskIds = await this.taskCascadeService.findIdsInStatus(id, transaction)
 
-      if (tasks.length > 0) {
+      if (taskIds.length > 0) {
         await this.moveTasks(
           transaction,
-          tasks.map(({ id: taskId }) => taskId),
+          taskIds,
           currentStatus,
           targetStatus,
           userId,
@@ -312,7 +308,7 @@ export class StatusesService {
 
       await transaction.status.delete({ where: { id, projectId } })
 
-      return tasks.length
+      return taskIds.length
     })
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_DELETED, {
@@ -325,7 +321,7 @@ export class StatusesService {
   }
 
   private async moveTasks(
-    transaction: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'>,
+    transaction: Prisma.TransactionClient,
     taskIds: readonly string[],
     source: MoveTarget,
     targetStatus: MoveTarget | null,
@@ -338,43 +334,13 @@ export class StatusesService {
       })
     }
 
-    await transaction.task.updateMany({
-      where: { statusId: source.id },
-      data: { statusId: targetStatus.id },
-    })
-
-    await this.syncClosedAt(transaction, targetStatus.id, targetStatus.category)
-
-    await this.taskHistoryService.record(
-      taskIds.map((taskId) => ({
-        taskId,
-        actorId,
-        type: TASK_EVENT_TYPE.STATUS_CHANGED,
-        before: { statusId: source.id, category: source.category },
-        after: { statusId: targetStatus.id, category: targetStatus.category },
-      })),
+    await this.taskCascadeService.moveToStatus(
+      taskIds,
+      source,
+      targetStatus,
+      actorId,
       transaction,
     )
-  }
-
-  private async syncClosedAt(
-    transaction: Pick<Prisma.TransactionClient, 'task'>,
-    statusId: string,
-    category: StatusCategory,
-  ): Promise<void> {
-    if (isClosedCategory(category)) {
-      await transaction.task.updateMany({
-        where: { statusId, closedAt: null },
-        data: { closedAt: new Date() },
-      })
-
-      return
-    }
-
-    await transaction.task.updateMany({
-      where: { statusId, closedAt: { not: null } },
-      data: { closedAt: null },
-    })
   }
 
   private findFirstOf(

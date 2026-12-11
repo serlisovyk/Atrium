@@ -4,7 +4,7 @@ import { STATUS_CATEGORY } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
-import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
@@ -23,7 +23,7 @@ beforeAll(async () => {
       StatusesService,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
-      { provide: TaskHistoryService, useValue: {} },
+      { provide: TaskCascadeService, useValue: {} },
       { provide: RealtimeService, useValue: {} },
     ],
   }).compile()

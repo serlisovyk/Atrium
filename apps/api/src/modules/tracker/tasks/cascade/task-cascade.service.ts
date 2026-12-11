@@ -1,0 +1,104 @@
+import { Injectable } from '@nestjs/common'
+import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
+import { PrismaService, type Prisma } from '@common/prisma'
+import { isClosedCategory } from '@shared/utils'
+import { TaskHistoryService } from '../history'
+import type { StatusRef } from './task-cascade.types'
+
+@Injectable()
+export class TaskCascadeService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly taskHistoryService: TaskHistoryService,
+  ) {}
+
+  async findIdsInStatus(
+    statusId: string,
+    client: Pick<Prisma.TransactionClient, 'task'> = this.prisma,
+  ): Promise<string[]> {
+    const tasks = await client.task.findMany({
+      where: { statusId },
+      select: { id: true },
+    })
+
+    return tasks.map(({ id }) => id)
+  }
+
+  async moveToStatus(
+    taskIds: readonly string[],
+    source: StatusRef,
+    target: StatusRef,
+    actorId: string,
+    client: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'> = this.prisma,
+  ): Promise<void> {
+    await client.task.updateMany({
+      where: { statusId: source.id },
+      data: { statusId: target.id },
+    })
+
+    await this.syncClosedAt(target.id, target.category, client)
+
+    await this.taskHistoryService.record(
+      taskIds.map((taskId) => ({
+        taskId,
+        actorId,
+        type: TASK_EVENT_TYPE.STATUS_CHANGED,
+        before: { statusId: source.id, category: source.category },
+        after: { statusId: target.id, category: target.category },
+      })),
+      client,
+    )
+  }
+
+  async syncClosedAt(
+    statusId: string,
+    category: StatusCategory,
+    client: Pick<Prisma.TransactionClient, 'task'> = this.prisma,
+  ): Promise<void> {
+    if (isClosedCategory(category)) {
+      await client.task.updateMany({
+        where: { statusId, closedAt: null },
+        data: { closedAt: new Date() },
+      })
+
+      return
+    }
+
+    await client.task.updateMany({
+      where: { statusId, closedAt: { not: null } },
+      data: { closedAt: null },
+    })
+  }
+
+  async clearAssignee(
+    userId: string,
+    scope: Prisma.TaskWhereInput,
+    actorId: string,
+    client: Pick<Prisma.TransactionClient, 'task' | 'taskEvent'> = this.prisma,
+  ): Promise<string[]> {
+    const tasks = await client.task.findMany({
+      where: { ...scope, assigneeId: userId },
+      select: { id: true, projectId: true },
+    })
+
+    if (tasks.length === 0) return []
+
+    await client.task.updateMany({
+      where: { id: { in: tasks.map(({ id }) => id) } },
+      data: { assigneeId: null },
+    })
+
+    await this.taskHistoryService.record(
+      tasks.map(({ id }) => ({
+        taskId: id,
+        actorId,
+        type: TASK_EVENT_TYPE.ASSIGNEE_CHANGED,
+        before: { assigneeId: userId },
+        after: { assigneeId: null },
+      })),
+      client,
+    )
+
+    return [...new Set(tasks.map(({ projectId }) => projectId))]
+  }
+}

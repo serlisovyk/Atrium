@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService } from '@modules/tracker/projects'
-import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
@@ -24,7 +24,7 @@ beforeAll(async () => {
       ProjectGuestsService,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
-      { provide: TaskHistoryService, useValue: {} },
+      { provide: TaskCascadeService, useValue: {} },
       { provide: RealtimeService, useValue: {} },
       { provide: WorkspaceAccessService, useValue: {} },
     ],

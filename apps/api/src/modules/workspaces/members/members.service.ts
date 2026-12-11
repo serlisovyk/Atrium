@@ -17,7 +17,7 @@ import {
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
-import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
@@ -36,7 +36,7 @@ export class MembersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
-    private readonly taskHistoryService: TaskHistoryService,
+    private readonly taskCascadeService: TaskCascadeService,
     private readonly realtimeService: RealtimeService,
     private readonly projectsService: ProjectsService,
     private readonly projectGuestsService: ProjectGuestsService,
@@ -176,7 +176,7 @@ export class MembersService {
     userId: string,
     actorId: string,
   ): Promise<string[]> {
-    return this.taskHistoryService.clearAssignee(
+    return this.taskCascadeService.clearAssignee(
       userId,
       { project: { workspaceId } },
       actorId,

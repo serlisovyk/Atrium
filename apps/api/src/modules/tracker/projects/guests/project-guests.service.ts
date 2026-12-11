@@ -14,7 +14,7 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
-import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
   WorkspaceAccessService,
@@ -37,7 +37,7 @@ export class ProjectGuestsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
-    private readonly taskHistoryService: TaskHistoryService,
+    private readonly taskCascadeService: TaskCascadeService,
     private readonly realtimeService: RealtimeService,
     private readonly workspaceAccessService: WorkspaceAccessService,
   ) {}
@@ -126,7 +126,7 @@ export class ProjectGuestsService {
 
       if (count === 0) return null
 
-      const projectIds = await this.taskHistoryService.clearAssignee(
+      const projectIds = await this.taskCascadeService.clearAssignee(
         userId,
         { projectId: project.id },
         actorId,

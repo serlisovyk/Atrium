@@ -3,7 +3,7 @@ import { AuditModule } from '@modules/audit'
 import { RealtimeModule } from '@modules/realtime'
 import { LabelsModule } from '@modules/tracker/labels'
 import { StatusesModule } from '@modules/tracker/statuses'
-import { TaskHistoryModule } from '@modules/tracker/tasks/history'
+import { TaskCascadeModule } from '@modules/tracker/tasks/cascade'
 import { ProjectsController } from './projects.controller'
 import { ProjectsService } from './projects.service'
 import { ProjectAccessModule } from './access'
@@ -13,7 +13,7 @@ import { ProjectGuestsController, ProjectGuestsService } from './guests'
   imports: [
     RealtimeModule,
     AuditModule,
-    TaskHistoryModule,
+    TaskCascadeModule,
     ProjectAccessModule,
     StatusesModule,
     LabelsModule,
