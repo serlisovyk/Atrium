@@ -21,4 +21,4 @@ neighbour, and moving a folder rewrites the imports of its own files.
 - Rejected: aliases everywhere (the noise above, and it hides which imports cross a boundary).
 - Rejected: relative imports at any depth (`../../../..` is unreadable; deeper than two levels the
   alias is the clearer path).
-- Reviewed by hand: nothing enforces it (`ai/rules/style.md`).
+- Reviewed by hand: nothing enforces it (`ai/rules/style/`).

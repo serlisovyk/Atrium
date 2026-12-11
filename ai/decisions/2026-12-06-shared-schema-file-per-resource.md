@@ -23,7 +23,7 @@ three barrels.
 ## Consequences
 
 - A schema is found by its resource, and a new one is a few lines in an existing file.
-- The suffix is plural (`.schemas.ts`), the exception `style.md` already makes for files that hold
+- The suffix is plural (`.schemas.ts`), the exception `style/` already makes for files that hold
   several things.
 - A spec file holds several `describe` blocks; a fixture two schemas both need under one name is
   renamed after what it is.

@@ -25,7 +25,7 @@ invalidation without a sound.
 ## Consequences
 
 - A component reads values, not TanStack Query's result shape, and a key is checked by the compiler.
-- The queries file is an exception to one export per file (`ai/rules/style.md`).
+- The queries file is an exception to one export per file (`ai/rules/style/`).
 - Rejected: a separate top-level `data-access` layer (one more layer between the service and the
   component, with no job the queries file does not already do).
 - Rejected: hooks that return the raw `useQuery` / `useMutation` result (every component repeats the

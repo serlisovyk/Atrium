@@ -39,7 +39,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 
 ## Path aliases
 
-Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, repeated in the API `.swcrc`: `ai/rules/style.md`.
+Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, repeated in the API `.swcrc`: `ai/rules/style/`.
 
 | App        | Aliases                                                             |
 | ---------- | ------------------------------------------------------------------- |

@@ -5,7 +5,7 @@ approval.
 
 ## Code
 
-- New code follows `ai/rules/architecture.md`, `ai/rules/style.md` and the rules of its area
+- New code follows `ai/rules/architecture.md`, `ai/rules/style/` and the rules of its area
   (`api.md`, `security.md`, `react.md`, `css.md`): the package and layer that own it, aliases and no
   `../`, no `any`, no `as`, kebab-case files with a role suffix, named exports, one component per
   file.

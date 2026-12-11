@@ -31,6 +31,6 @@ as ES modules, and `nestjs-zod` supports NestJS up to 11.
   e2e test that builds the app from `AppModule` catches it.
 - `@atrium/shared` must not use top-level `await`, and is built before the API runs or is tested.
 - Rejected: ESM output for the API now (NestJS 11 tooling targets CommonJS, and Node's ESM needs file
-  extensions in imports, against `ai/rules/style.md`); `tsc` as the emitter (it needs a second tool
+  extensions in imports, against `ai/rules/style/`); `tsc` as the emitter (it needs a second tool
   to rewrite the aliases); switching `consistent-type-imports` off for the API (it would stop guarding
   the files without decorators).

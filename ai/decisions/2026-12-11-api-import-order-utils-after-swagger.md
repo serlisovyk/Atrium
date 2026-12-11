@@ -12,7 +12,7 @@ constants → types`. Everything else of that record stays.
 ## Decision
 
 - `eslint-plugin-perfectionist` (`sort-imports`) is enabled for `apps/api/**/*.ts` only; the order itself is in
-  `ai/rules/style.md`. The roles are matched by the file suffix with `customGroups`, for `./` siblings and for
+  `ai/rules/style/`. The roles are matched by the file suffix with `customGroups`, for `./` siblings and for
   `../` imports at each level, so a new role is one more entry of `API_ROLES` in `eslint.config.js`.
 - The roles go `module`, `controller`, (`generated` for siblings), `gateway`, `service`, `dto`, `decorator`,
   `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `utils`, `config`, `constants`,

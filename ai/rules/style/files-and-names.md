@@ -1,0 +1,34 @@
+# Style: files and names
+
+## Files and names
+
+- Files and folders are kebab-case.
+- A file carries its role as a suffix: `task.service.ts`, `task.controller.ts`, `task.module.ts`,
+  `task.schema.ts`, `task.query.ts`, `task.dto.ts`, `task.swagger.ts`, `all-exceptions.filter.ts`;
+  `app.setup.ts` holds `setupApp`. The suffix is singular (never `tasks.services.ts`), except the
+  three roles that hold several things in one file: `errors.constants.ts`, `env.types.ts` and
+  `env.utils.ts`, never `.constant.ts`, `.type.ts` or `.util.ts`.
+- A type has its own `<name>.types.ts` in the `types/` folder: it does not share a file with the schema
+  or the constant it is inferred from. A local alias (`type Role = Workspace['role']`) is no exception:
+  a type both apps need is exported from `packages/shared` (`WorkspaceRole`).
+- A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
+  sit next to it as `task-card.module.css`.
+- **Every unit has its own folder**: a component, a hook, a utility, a store, one exported function or
+  hook per file. The hooks of a unit live in its `hooks/<name>/` (`menu/hooks/use-menu/use-menu.ts`),
+  its pure helpers in `utils/<name>/`; a helper several units share goes to the package's `src/utils/`
+  (`packages/ui/src/utils/place-popover/`). A default value is a named constant (`DEFAULT_THEME`).
+- **Exception, the schemas of `packages/shared`:** a schema is not a unit with a folder. A topic keeps one
+  file per resource, `schemas/<resource>.schemas.ts`, with its test beside it
+  (`<resource>.schemas.spec.ts`, a `describe` per schema), and the `z.infer` types of the resource in
+  `types/<resource>.types.ts`. The suffix is plural, like `errors.constants.ts`. Constants and
+  utilities keep their folders (decision `shared-schema-file-per-resource`).
+- **Exception, the queries file of a web feature:** every hook of the feature is exported from
+  `queries/<feature>.queries.ts`, with its spec and an `index.ts`.
+- **Exception, the schemas of a web feature:** the same rule, one file per feature,
+  `schemas/<feature>.schemas.ts` with `<feature>.schemas.spec.ts` beside it.
+- A test of `apps/web`, `packages/shared` or `packages/ui` sits next to the file it covers and repeats
+  its name: `task-card.spec.tsx`. API tests live in `apps/api/tests/` by kind (`ai/rules/testing.md`).
+- Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks
+  `use<Name>`, constants `UPPER_SNAKE_CASE`, zod schemas camelCase with a `Schema` ending
+  (`healthResponseSchema`) and their types without it (`HealthResponse`). A name is whole words, a
+  query parameter too: `searchTerm`, never `q`.

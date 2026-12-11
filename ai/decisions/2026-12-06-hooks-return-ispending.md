@@ -28,7 +28,7 @@ names, and action names were set in `return`, which hid the shape of a hook.
 ## Consequences
 
 - A component reads values and `isPending` as the library documents it; a key is checked by the compiler.
-- The queries file is an exception to one export per file (`ai/rules/style.md`).
+- The queries file is an exception to one export per file (`ai/rules/style/`).
 - Rejected: a separate top-level `data-access` layer (no job the queries file does not already do).
 - Rejected: hooks that return the raw `useQuery` / `useMutation` result (every component repeats the
   picking and the renaming).
