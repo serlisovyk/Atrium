@@ -9,7 +9,7 @@ import {
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type DbClient } from '@common/prisma'
-import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
+import { toPagination, toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
 import { toTask } from './tasks.utils'
 import {
   NO_SUBTASKS,
@@ -48,19 +48,21 @@ export class TasksReadService {
 
     const where = toTaskListWhere({ projectId, key, userId }, query)
 
+    const pagination = toPagination(page, pageSize)
+
     const [rows, total] = await Promise.all([
       this.prisma.task.findMany({
         where,
         select: TASK_SELECT,
         orderBy: toTaskListOrder(sort, direction),
-        ...(page === undefined
-          ? {}
-          : { skip: (page - 1) * pageSize, take: pageSize }),
+        ...pagination,
       }),
       this.prisma.task.count({ where }),
     ])
 
-    return { tasks: await this.presentTasks(key, rows), total }
+    const tasks = await this.presentTasks(key, rows)
+
+    return { tasks, total }
   }
 
   async open(
@@ -82,7 +84,9 @@ export class TasksReadService {
 
     if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
-    return { task: await this.presentTask(key, row) }
+    const task = await this.presentTask(key, row)
+
+    return { task }
   }
 
   async findId(projectId: string, number: number): Promise<string> {

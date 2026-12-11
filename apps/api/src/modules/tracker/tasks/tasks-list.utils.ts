@@ -20,7 +20,7 @@ import {
   TASK_ORDER,
   TASK_TIE_BREAK,
 } from './tasks.constants'
-import type { TaskListScope, WeekRange } from './tasks.types'
+import type { TaskListScope, TaskPagination, WeekRange } from './tasks.types'
 
 export function weekOf(today: string): WeekRange {
   const day = new Date(today)
@@ -30,7 +30,20 @@ export function weekOf(today: string): WeekRange {
 
   const start = new Date(day.getTime() - daysSinceMonday * MS_PER_DAY)
 
-  return { start, end: new Date(start.getTime() + (DAYS_IN_WEEK - 1) * MS_PER_DAY) }
+  const end = new Date(start.getTime() + (DAYS_IN_WEEK - 1) * MS_PER_DAY)
+
+  return { start, end }
+}
+
+export function toPagination(
+  page: number | undefined,
+  pageSize: number,
+): TaskPagination {
+  if (page === undefined) return {}
+
+  const skip = (page - 1) * pageSize
+
+  return { skip, take: pageSize }
 }
 
 export function parseTaskNumber(search: string, projectKey: string): number | null {
@@ -44,7 +57,9 @@ export function parseTaskNumber(search: string, projectKey: string): number | nu
 
   const number = Number(digits)
 
-  return number >= 1 && number <= TASK_NUMBER_MAX ? number : null
+  if (number < 1 || number > TASK_NUMBER_MAX) return null
+
+  return number
 }
 
 export function toTaskListOrder(
@@ -137,7 +152,9 @@ function toSearchWhere(search: string, key: string): Prisma.TaskWhereInput {
     },
   }
 
-  return { OR: number === null ? [byTitle] : [byTitle, { number }] }
+  if (number === null) return { OR: [byTitle] }
+
+  return { OR: [byTitle, { number }] }
 }
 
 export function toTaskListWhere(
@@ -177,5 +194,7 @@ export function toTaskListWhere(
 
   if (search !== undefined) filters.push(toSearchWhere(search, key))
 
-  return filters.length > 0 ? { projectId, AND: filters } : { projectId }
+  if (filters.length === 0) return { projectId }
+
+  return { projectId, AND: filters }
 }

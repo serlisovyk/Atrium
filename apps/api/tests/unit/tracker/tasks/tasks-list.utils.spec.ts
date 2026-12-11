@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { tasksQuerySchema } from '@atrium/shared'
 import {
   parseTaskNumber,
+  toPagination,
   toTaskListOrder,
   toTaskListWhere,
   weekOf,
@@ -36,6 +37,7 @@ describe('weekOf', () => {
 
 describe('parseTaskNumber', () => {
   test.each([
+    ['1', 1],
     ['12', 12],
     ['WEB-12', 12],
     ['web-12', 12],
@@ -54,6 +56,19 @@ describe('parseTaskNumber', () => {
   test('reads a number past the database integer as no number', () => {
     expect(parseTaskNumber('2147483648', 'WEB')).toBeNull()
     expect(parseTaskNumber('2147483647', 'WEB')).toBe(2_147_483_647)
+  })
+})
+
+describe('toPagination', () => {
+  test('asks for every row without a page', () => {
+    expect(toPagination(undefined, 20)).toEqual({})
+  })
+
+  test.each([
+    [1, { skip: 0, take: 20 }],
+    [3, { skip: 40, take: 20 }],
+  ])('reads page %s as the rows to skip and take', (page, expected) => {
+    expect(toPagination(page, 20)).toEqual(expected)
   })
 })
 

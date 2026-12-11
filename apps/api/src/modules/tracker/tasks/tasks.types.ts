@@ -65,3 +65,8 @@ export interface WeekRange {
   start: Date
   end: Date
 }
+
+export interface TaskPagination {
+  skip?: number
+  take?: number
+}
