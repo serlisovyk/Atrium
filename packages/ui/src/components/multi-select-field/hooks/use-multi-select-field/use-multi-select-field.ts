@@ -22,6 +22,8 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
     isBusy = false,
     onChange,
     onCreate,
+    onBlur,
+    inputRef: forwardInputRef,
   } = props
 
   const fieldId = useId()
@@ -195,6 +197,12 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
     if (nextFocus instanceof Node && rootRef.current?.contains(nextFocus)) return
 
     close()
+    onBlur?.()
+  }
+
+  const setInputRef = (node: HTMLInputElement | null) => {
+    inputRef.current = node
+    forwardInputRef?.(node)
   }
 
   return {
@@ -202,7 +210,7 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
     rootRef,
     controlRef,
     listRef,
-    inputRef,
+    setInputRef,
     query,
     chosenOptions,
     rows,

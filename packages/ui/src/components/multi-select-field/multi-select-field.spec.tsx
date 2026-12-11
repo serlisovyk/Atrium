@@ -406,6 +406,49 @@ describe('MultiSelectField', () => {
     expect(input).toHaveAttribute('aria-expanded', 'false')
   })
 
+  test('describes the input by the element of the caller as well', () => {
+    render(
+      <>
+        <p id="note">A note</p>
+        <Harness hint="Pick some" describedBy="note" />
+      </>,
+    )
+
+    expect(
+      screen.getByRole('combobox', { name: 'Labels' }),
+    ).toHaveAccessibleDescription('A note Pick some')
+  })
+
+  test('marks the input that takes the focus of a dialog', () => {
+    const input = renderField({ isAutoFocus: true })
+
+    expect(input).toHaveAttribute('data-autofocus')
+  })
+
+  test('hands its input to the inputRef of the caller', () => {
+    const inputRef = vi.fn()
+
+    const input = renderField({ inputRef })
+
+    expect(inputRef).toHaveBeenCalledWith(input)
+  })
+
+  test('tells the caller about a blur only when the focus leaves the field', () => {
+    const onBlur = vi.fn()
+
+    const input = renderField({ value: ['bug'], onBlur })
+
+    fireEvent.blur(input, {
+      relatedTarget: screen.getByRole('button', { name: 'Remove bug' }),
+    })
+
+    expect(onBlur).not.toHaveBeenCalled()
+
+    fireEvent.blur(input, { relatedTarget: document.body })
+
+    expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
   test('shows the placeholder only while nothing is chosen', () => {
     const { unmount } = render(<Harness placeholder="Add a label" />)
 

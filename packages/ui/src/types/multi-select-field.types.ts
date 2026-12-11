@@ -22,6 +22,10 @@ export interface MultiSelectFieldProps {
   error?: string
   disabled?: boolean
   isBusy?: boolean
+  isAutoFocus?: boolean
+  describedBy?: string
+  inputRef?: (node: HTMLInputElement | null) => void
+  onBlur?: () => void
 }
 
 export interface MultiSelectOptionRow {

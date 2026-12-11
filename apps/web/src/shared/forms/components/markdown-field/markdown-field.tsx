@@ -7,6 +7,7 @@ import styles from './markdown-field.module.css'
 
 export function MarkdownField(props: MarkdownFieldProps) {
   const { registration, label, hint, error, isDisabled } = props
+  const { isAutoFocus, describedBy } = props
   const { ref, ...textareaProps } = registration
 
   const { t } = useTranslation()
@@ -38,6 +39,8 @@ export function MarkdownField(props: MarkdownFieldProps) {
         hint={hint}
         error={error}
         disabled={isDisabled}
+        aria-describedby={describedBy}
+        data-autofocus={isAutoFocus || undefined}
         isCollapsed={isPreview}
         action={
           <SegmentedSwitch

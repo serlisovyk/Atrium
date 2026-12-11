@@ -6,4 +6,6 @@ export interface MarkdownFieldProps {
   hint: string | undefined
   error: string | undefined
   isDisabled: boolean
+  isAutoFocus: boolean
+  describedBy: string | undefined
 }

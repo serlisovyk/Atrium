@@ -651,3 +651,212 @@ describe('Form markdown and disabled fields', () => {
     expect(screen.getByRole('button', { name: 'Створити' })).toBeVisible()
   })
 })
+
+interface TagValues {
+  title: string
+  labelIds: string[]
+}
+
+const TAG_SCHEMA = z.object({
+  title: z.string(),
+  labelIds: z.array(z.string()).max(2, { error: 'TOO_LONG' }),
+})
+
+const TAG_FIELDS: readonly FormFieldConfig<TagValues>[] = [
+  { name: 'title', type: 'text', label: 'tasks.fields.title' },
+  {
+    name: 'labelIds',
+    type: 'multiselect',
+    label: 'tasks.fields.labels',
+    placeholder: 'tasks.fields.labelsPlaceholder',
+    max: 2,
+    options: [
+      { value: 'bug', text: 'bug', color: 'red' },
+      { value: 'design', text: 'design', color: 'purple' },
+      { value: 'docs', text: 'docs' },
+    ],
+  },
+]
+
+function renderTags(labelIds: string[] = ['bug']) {
+  const onSubmit = vi.fn(() => Promise.resolve())
+
+  render(
+    <Form
+      schema={TAG_SCHEMA}
+      defaultValues={{ title: 'Draw', labelIds }}
+      fields={TAG_FIELDS}
+      submitLabel="tasks.create.submit"
+      onSubmit={onSubmit}
+    />,
+  )
+
+  return onSubmit
+}
+
+describe('Form multiselect fields', () => {
+  test('shows the chosen options as chips of a combobox with the label of the field', () => {
+    renderTags()
+
+    expect(screen.getByRole('combobox', { name: 'Мітки' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Прибрати bug' })).toBeVisible()
+  })
+
+  test('sends the array of the options that were chosen and removed', async () => {
+    const onSubmit = renderTags()
+
+    const input = screen.getByRole('combobox', { name: 'Мітки' })
+
+    fireEvent.click(input)
+    fireEvent.click(await screen.findByRole('option', { name: /docs/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Прибрати bug' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        title: 'Draw',
+        labelIds: ['docs'],
+      }),
+    )
+  })
+
+  test('stops at the limit of the field', () => {
+    renderTags(['bug', 'design'])
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'Мітки' }))
+
+    expect(screen.getByText('Найбільше 2')).toBeVisible()
+    expect(screen.getByRole('option', { name: /docs/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+  })
+
+  test('shows the error of the field under it and moves the focus to it', async () => {
+    renderTags(['bug', 'design', 'docs'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
+
+    expect(await screen.findByText('Занадто довге значення')).toBeVisible()
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Мітки' })).toHaveFocus(),
+    )
+  })
+
+  test('disables the input and the chips of a disabled field', () => {
+    render(
+      <Form
+        schema={TAG_SCHEMA}
+        defaultValues={{ title: 'Draw', labelIds: ['bug'] }}
+        fields={TAG_FIELDS.map((field) => ({ ...field, isDisabled: true }))}
+        submitLabel="tasks.create.submit"
+        onSubmit={() => Promise.resolve()}
+      />,
+    )
+
+    expect(screen.getByRole('combobox', { name: 'Мітки' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Прибрати bug' })).toBeNull()
+  })
+})
+
+interface AttributeValues {
+  title: string
+  description: string
+  priority: string
+  labelIds: string[]
+}
+
+const ATTRIBUTE_SCHEMA = z.object({
+  title: z.string(),
+  description: z.string(),
+  priority: z.string(),
+  labelIds: z.array(z.string()),
+})
+
+interface AttributeCase {
+  kind: string
+  role: 'textbox' | 'combobox'
+  name: string
+  field: FormFieldConfig<AttributeValues>
+}
+
+const ATTRIBUTE_CASES: readonly AttributeCase[] = [
+  {
+    kind: 'text',
+    role: 'textbox',
+    name: 'Назва',
+    field: { name: 'title', type: 'text', label: 'tasks.fields.title' },
+  },
+  {
+    kind: 'select',
+    role: 'combobox',
+    name: 'Пріоритет',
+    field: {
+      name: 'priority',
+      type: 'select',
+      label: 'tasks.fields.priority',
+      options: [{ value: 'none', text: 'none' }],
+    },
+  },
+  {
+    kind: 'markdown',
+    role: 'textbox',
+    name: 'Опис',
+    field: {
+      name: 'description',
+      type: 'markdown',
+      label: 'tasks.fields.description',
+    },
+  },
+  {
+    kind: 'multiselect',
+    role: 'combobox',
+    name: 'Мітки',
+    field: {
+      name: 'labelIds',
+      type: 'multiselect',
+      label: 'tasks.fields.labels',
+      options: [{ value: 'bug', text: 'bug' }],
+    },
+  },
+]
+
+describe.each(ATTRIBUTE_CASES)('Form field attributes of $kind', (attributeCase) => {
+  const { role, name, field } = attributeCase
+
+  function renderField(overrides: Partial<FormFieldConfig<AttributeValues>>) {
+    render(
+      <>
+        <p id="note">A note</p>
+        <Form
+          schema={ATTRIBUTE_SCHEMA}
+          defaultValues={{
+            title: '',
+            description: '',
+            priority: 'none',
+            labelIds: [],
+          }}
+          fields={[{ ...field, ...overrides }]}
+          submitLabel="tasks.create.submit"
+          onSubmit={() => Promise.resolve()}
+        />
+      </>,
+    )
+
+    return screen.getByRole(role, { name })
+  }
+
+  test('marks a field that takes the focus of a dialog', () => {
+    expect(renderField({ autoFocus: true })).toHaveAttribute('data-autofocus')
+  })
+
+  test('marks no field by default', () => {
+    expect(renderField({})).not.toHaveAttribute('data-autofocus')
+  })
+
+  test('describes a field by the element of the caller', () => {
+    expect(renderField({ describedBy: 'note' })).toHaveAccessibleDescription(
+      'A note',
+    )
+  })
+})

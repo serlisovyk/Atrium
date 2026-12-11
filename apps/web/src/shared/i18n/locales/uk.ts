@@ -661,6 +661,7 @@ export const uk = {
       points: 'Поінти',
       sprint: 'Спринт',
       labels: 'Мітки',
+      labelsPlaceholder: 'Додати мітку',
       comment: 'Коментар',
       duration: 'Тривалість',
       durationPlaceholder: 'Наприклад, 1г 30хв',
@@ -772,6 +773,11 @@ export const uk = {
       mode: 'Режим тексту',
       edit: 'Редагувати',
       preview: 'Перегляд',
+    },
+    multiSelect: {
+      empty: 'Нічого не знайдено',
+      remove: 'Прибрати {{name}}',
+      limit: 'Найбільше {{max}}',
     },
   },
   errors: {

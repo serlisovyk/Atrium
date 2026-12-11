@@ -33,6 +33,7 @@ export function useFormController<Values extends FieldValues>(
     getValues,
     reset,
     setValue,
+    control,
     formState,
   } = useForm<Values>({
     resolver: zodResolver(schema, ZOD_RESOLVER_OPTIONS),
@@ -122,5 +123,5 @@ export function useFormController<Values extends FieldValues>(
     void handleSubmit(submitValues)(event)
   }
 
-  return { register, getFieldError, formError, isSubmitting, submit }
+  return { register, control, getFieldError, formError, isSubmitting, submit }
 }

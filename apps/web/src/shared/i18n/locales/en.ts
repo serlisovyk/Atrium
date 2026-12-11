@@ -664,6 +664,7 @@ export const en = {
       points: 'Points',
       sprint: 'Sprint',
       labels: 'Labels',
+      labelsPlaceholder: 'Add a label',
       comment: 'Comment',
       duration: 'Duration',
       durationPlaceholder: 'For example, 1h 30m',
@@ -775,6 +776,11 @@ export const en = {
       mode: 'Text mode',
       edit: 'Edit',
       preview: 'Preview',
+    },
+    multiSelect: {
+      empty: 'Nothing found',
+      remove: 'Remove {{name}}',
+      limit: 'At most {{max}}',
     },
   },
   errors: {

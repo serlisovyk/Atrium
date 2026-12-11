@@ -18,6 +18,8 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
     error,
     disabled = false,
     isBusy = false,
+    isAutoFocus = false,
+    describedBy: externalDescribedBy,
   } = props
 
   const {
@@ -25,7 +27,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
     rootRef,
     controlRef,
     listRef,
-    inputRef,
+    setInputRef,
     query,
     chosenOptions,
     rows,
@@ -48,7 +50,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
   const hintId = `${fieldId}-hint`
   const errorId = `${fieldId}-error`
 
-  const describedBy = joinIds(hint && hintId, error && errorId)
+  const describedBy = joinIds(externalDescribedBy, hint && hintId, error && errorId)
 
   return (
     <div ref={rootRef} className={styles.field} onBlur={handleBlur}>
@@ -76,7 +78,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
           </span>
         ))}
         <input
-          ref={inputRef}
+          ref={setInputRef}
           id={inputId}
           className={styles.input}
           role="combobox"
@@ -93,6 +95,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
           aria-busy={isBusy}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
+          data-autofocus={isAutoFocus || undefined}
           onClick={handleInputClick}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}

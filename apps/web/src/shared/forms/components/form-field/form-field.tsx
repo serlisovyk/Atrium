@@ -3,18 +3,21 @@ import { useTranslation } from 'react-i18next'
 import { PasswordField, SelectField, TextField } from '@atrium/ui'
 import { useTranslateFieldError } from '../../hooks'
 import { MarkdownField } from '../markdown-field'
+import { MultiSelectFormField } from '../multi-select-form-field'
 import type { FormFieldProps } from '../../types'
 
 export function FormField<Values extends FieldValues>(
   props: FormFieldProps<Values>,
 ) {
-  const { field, registration, error } = props
+  const { field, registration, control, error } = props
   const {
     type,
     label,
     placeholder,
     hint,
     autoComplete,
+    autoFocus = false,
+    describedBy,
     isDisabled = false,
     options = [],
   } = field
@@ -27,6 +30,8 @@ export function FormField<Values extends FieldValues>(
     ...registration,
     autoComplete,
     disabled: isDisabled,
+    'aria-describedby': describedBy,
+    'data-autofocus': autoFocus || undefined,
     label: t(label),
     placeholder: placeholder && t(placeholder),
     hint: hint && t(hint.key, hint.values),
@@ -42,6 +47,8 @@ export function FormField<Values extends FieldValues>(
           hint={commonProps.hint}
           error={commonProps.error}
           disabled={isDisabled}
+          aria-describedby={describedBy}
+          data-autofocus={commonProps['data-autofocus']}
           options={options.map((option) => ({
             value: option.value,
             label: 'text' in option ? option.text : t(option.label),
@@ -56,8 +63,12 @@ export function FormField<Values extends FieldValues>(
           hint={commonProps.hint}
           error={commonProps.error}
           isDisabled={isDisabled}
+          isAutoFocus={autoFocus}
+          describedBy={describedBy}
         />
       )
+    case 'multiselect':
+      return <MultiSelectFormField field={field} control={control} error={error} />
     case 'password':
       return (
         <PasswordField

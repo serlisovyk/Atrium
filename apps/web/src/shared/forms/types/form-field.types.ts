@@ -1,8 +1,9 @@
 import type { ParseKeys } from 'i18next'
 import type { FieldValues, Path, PathValue } from 'react-hook-form'
+import type { StatusColor } from '@atrium/shared'
 
 export type FormFieldType =
-  'text' | 'email' | 'password' | 'select' | 'date' | 'markdown'
+  'text' | 'email' | 'password' | 'select' | 'date' | 'markdown' | 'multiselect'
 
 export type FormFieldTextKey = Extract<ParseKeys, `${string}.fields.${string}`>
 
@@ -19,6 +20,7 @@ export interface FormFieldOption {
 export interface FormFieldTextOption {
   value: string
   text: string
+  color?: StatusColor
 }
 
 export type FormFieldSelectOption = FormFieldOption | FormFieldTextOption
@@ -42,7 +44,7 @@ export interface FormFieldSuggestion<Values extends FieldValues> {
   derive: (value: FormFieldValue<Values>) => FormFieldValue<Values>
 }
 
-export interface FormFieldConfig<Values extends FieldValues> {
+export interface FormFieldBaseConfig<Values extends FieldValues> {
   name: Path<Values>
   type: FormFieldType
   label: FormFieldTextKey
@@ -51,6 +53,14 @@ export interface FormFieldConfig<Values extends FieldValues> {
   autoComplete?: string
   isDisabled?: boolean
   options?: readonly FormFieldSelectOption[]
+  max?: number
+  autoFocus?: boolean
+  describedBy?: string
+}
+
+export interface FormFieldConfig<
+  Values extends FieldValues,
+> extends FormFieldBaseConfig<Values> {
   normalize?: (value: FormFieldValue<Values>) => FormFieldValue<Values>
   suggestFrom?: FormFieldSuggestion<Values>
 }

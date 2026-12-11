@@ -23,7 +23,7 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
 
   const { t } = useTranslation()
 
-  const { register, getFieldError, formError, isSubmitting, submit } =
+  const { register, control, getFieldError, formError, isSubmitting, submit } =
     useFormController({
       schema,
       defaultValues,
@@ -53,6 +53,7 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
           key={field.name}
           field={field}
           registration={register(field.name)}
+          control={control}
           error={getFieldError(field.name)}
         />
       ))}
