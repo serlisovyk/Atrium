@@ -536,6 +536,7 @@ export const en = {
       subtaskOf: 'Subtask of {{key}}',
       progress: '{{done}}/{{total}}',
       overdue: 'overdue',
+      points: 'Points:',
       labels: 'Labels',
       moreLabels: '+{{count}}',
     },
@@ -560,6 +561,7 @@ export const en = {
     found: 'Tasks found: {{total}}',
     subtaskOf: 'Subtask of {{key}}',
     overdue: 'overdue',
+    points: 'Points:',
     columns: {
       key: 'Key',
     },
@@ -644,6 +646,7 @@ export const en = {
       priority: 'Priority',
       dueDate: 'Due date',
       estimate: 'Estimate',
+      points: 'Points',
       labels: 'Labels',
       comment: 'Comment',
     },
@@ -683,6 +686,9 @@ export const en = {
         estimate_set: 'set the estimate: {{to}}',
         estimate_cleared: 'removed the estimate',
         estimate_changed: 'changed the estimate: {{from}} → {{to}}',
+        points_set: 'set the points: {{to}}',
+        points_cleared: 'cleared the points',
+        points_changed: 'changed the points: {{from}} → {{to}}',
         parent_set: 'made the task a subtask',
         parent_cleared: 'detached the task from its parent',
         parent_changed: 'changed the parent task',
@@ -701,6 +707,7 @@ export const en = {
     },
     options: {
       unassigned: 'Unassigned',
+      noPoints: 'No points',
       priority: {
         none: 'No priority',
         low: 'Low',

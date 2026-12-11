@@ -532,6 +532,7 @@ export const uk = {
       subtaskOf: 'Підзадача {{key}}',
       progress: '{{done}}/{{total}}',
       overdue: 'прострочено',
+      points: 'Поінти:',
       labels: 'Мітки',
       moreLabels: '+{{count}}',
     },
@@ -556,6 +557,7 @@ export const uk = {
     found: 'Знайдено задач: {{total}}',
     subtaskOf: 'Підзадача {{key}}',
     overdue: 'прострочено',
+    points: 'Поінти:',
     columns: {
       key: 'Ключ',
     },
@@ -641,6 +643,7 @@ export const uk = {
       priority: 'Пріоритет',
       dueDate: 'Дедлайн',
       estimate: 'Оцінка',
+      points: 'Поінти',
       labels: 'Мітки',
       comment: 'Коментар',
     },
@@ -680,6 +683,9 @@ export const uk = {
         estimate_set: 'встановлено оцінку: {{to}}',
         estimate_cleared: 'знято оцінку',
         estimate_changed: 'змінено оцінку: {{from}} → {{to}}',
+        points_set: 'встановлено поінти: {{to}}',
+        points_cleared: 'знято поінти',
+        points_changed: 'змінено поінти: {{from}} → {{to}}',
         parent_set: 'задачу зроблено підзадачею',
         parent_cleared: 'задачу відокремлено від батьківської',
         parent_changed: 'змінено батьківську задачу',
@@ -698,6 +704,7 @@ export const uk = {
     },
     options: {
       unassigned: 'Не призначено',
+      noPoints: 'Без поінтів',
       priority: {
         none: 'Без пріоритету',
         low: 'Низький',

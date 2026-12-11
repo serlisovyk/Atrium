@@ -1,4 +1,4 @@
-import { CalendarDays, Flag, ListChecks } from 'lucide-react'
+import { CalendarDays, Flag, Gauge, ListChecks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TASK_PRIORITY } from '@atrium/shared'
 import { Avatar, Badge, ICON_STROKE_WIDTH, VisuallyHidden } from '@atrium/ui'
@@ -16,7 +16,16 @@ export function BoardCardContent(props: BoardCardContentProps) {
     'aria-describedby': describedBy,
   } = props
   const { task, assignee, labels, parentKey, isOverdue } = card
-  const { key, number, title, priority, dueDate, parentId, subtaskProgress } = task
+  const {
+    key,
+    number,
+    title,
+    priority,
+    dueDate,
+    points,
+    parentId,
+    subtaskProgress,
+  } = task
 
   const { t, i18n } = useTranslation()
 
@@ -82,6 +91,17 @@ export function BoardCardContent(props: BoardCardContentProps) {
             />
             <span className={styles.label}>{dueLabel}</span>
             {isOverdue && <VisuallyHidden>{t('board.card.overdue')}</VisuallyHidden>}
+          </span>
+        )}
+        {points !== null && (
+          <span className={styles.metaItem}>
+            <Gauge
+              className={styles.icon}
+              strokeWidth={ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+            <VisuallyHidden>{t('board.card.points')}</VisuallyHidden>
+            {points}
           </span>
         )}
         {total > 0 && (

@@ -38,6 +38,13 @@ describe('toUpdateTaskRequest', () => {
     })
   })
 
+  test('sends the points as a number and an empty choice as null', () => {
+    expect(update({ points: '5' })).toEqual({ points: 5 })
+    expect(
+      toUpdateTaskRequest({ ...VALUES, points: '' }, { ...FOOTER_TASK, points: 3 }),
+    ).toEqual({ points: null })
+  })
+
   test('sends the description', () => {
     expect(update({ description: 'Notes' })).toEqual({ description: 'Notes' })
   })

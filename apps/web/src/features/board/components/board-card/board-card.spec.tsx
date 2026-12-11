@@ -81,6 +81,19 @@ describe('BoardCard', () => {
     expect(card.queryByText(/\d\/\d/)).toBeNull()
   })
 
+  test('shows the points of a task that has them', async () => {
+    const { card } = await renderCard({ ...FOOTER_TASK, points: 5 })
+
+    expect(card.getByText('Поінти:')).toBeInTheDocument()
+    expect(card.getByText('5')).toBeVisible()
+  })
+
+  test('shows no points for a task without them', async () => {
+    const { card } = await renderCard(FOOTER_TASK)
+
+    expect(card.queryByText('Поінти:')).toBeNull()
+  })
+
   test('marks an urgent task', async () => {
     const { card } = await renderCard(MENU_TASK)
 

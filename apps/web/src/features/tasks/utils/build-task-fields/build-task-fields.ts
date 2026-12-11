@@ -1,14 +1,22 @@
-import type { Member, Status } from '@atrium/shared'
 import type { FormFieldConfig } from '@shared/forms'
-import type { TaskAccess, TaskFormValues } from '../../types'
+import { TASK_POINTS_OPTIONS } from '../../constants'
+import type { TaskFieldsContext, TaskFormValues } from '../../types'
 import { buildCreateTaskFields } from '../build-create-task-fields'
 
 export function buildTaskFields(
-  statuses: readonly Status[],
-  assignees: readonly Member[],
-  { canEdit, canChangeStatus }: TaskAccess,
+  context: TaskFieldsContext,
 ): readonly FormFieldConfig<TaskFormValues>[] {
+  const { statuses, assignees, access, hasPoints } = context
+  const { canEdit, canChangeStatus } = access
+
   const [title, ...properties] = buildCreateTaskFields(statuses, assignees)
+
+  const pointsField: FormFieldConfig<TaskFormValues> = {
+    name: 'points',
+    type: 'select',
+    label: 'tasks.fields.points',
+    options: TASK_POINTS_OPTIONS,
+  }
 
   const fields: readonly (FormFieldConfig<TaskFormValues> | undefined)[] = [
     title,
@@ -18,6 +26,7 @@ export function buildTaskFields(
       label: 'tasks.fields.description',
     },
     ...properties,
+    hasPoints ? pointsField : undefined,
   ]
 
   return fields

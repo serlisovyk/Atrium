@@ -1,6 +1,7 @@
 import type { Task, UpdateTaskRequest } from '@atrium/shared'
 import type { TaskFormValues } from '../../types'
 import { parseEstimate } from '../parse-estimate'
+import { parsePoints } from '../parse-points'
 
 const UPDATE_FIELDS = [
   'title',
@@ -10,6 +11,7 @@ const UPDATE_FIELDS = [
   'dueDate',
   'estimateMinutes',
   'priority',
+  'points',
 ] as const
 
 export function toUpdateTaskRequest(
@@ -19,7 +21,7 @@ export function toUpdateTaskRequest(
   const parsedEstimate = parseEstimate(values.estimate)
 
   const next: Required<
-    Omit<UpdateTaskRequest, 'parentId' | 'labelIds' | 'points' | 'sprintId'>
+    Omit<UpdateTaskRequest, 'parentId' | 'labelIds' | 'sprintId'>
   > = {
     title: values.title,
     description: values.description,
@@ -28,6 +30,7 @@ export function toUpdateTaskRequest(
     dueDate: values.dueDate === '' ? null : values.dueDate,
     estimateMinutes: parsedEstimate.isValid ? parsedEstimate.minutes : null,
     priority: values.priority,
+    points: parsePoints(values.points),
   }
 
   const changed = UPDATE_FIELDS.filter((field) => next[field] !== task[field])

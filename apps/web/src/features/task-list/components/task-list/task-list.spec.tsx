@@ -105,6 +105,22 @@ describe('TaskList', () => {
       expect(within(row).queryByText('1г 30хв')).toBeNull()
     })
 
+    test('shows the points of a task in a column of their own', async () => {
+      await renderList(LIST_URL, [{ ...FOOTER_TASK, points: 8 }, CONTACT_TASK])
+
+      const table = await screen.findByRole('table', TABLE)
+
+      const row = await within(table).findByRole('row', { name: /WEB-1 / })
+
+      expect(within(row).getByText('8')).toBeVisible()
+      expect(
+        within(table).getByRole('columnheader', { name: 'Поінти' }),
+      ).toBeVisible()
+      expect(
+        within(within(table).getByRole('row', { name: /WEB-2 / })).queryByText('8'),
+      ).toBeNull()
+    })
+
     test('shows the labels of a task, two chips and the rest as a count', async () => {
       const task = {
         ...FOOTER_TASK,
@@ -266,11 +282,12 @@ describe('TaskList', () => {
       expect(getHeader('Назва')).not.toHaveAttribute('aria-sort')
     })
 
-    test('offers no sort on the assignee and the labels', async () => {
+    test('offers no sort on the assignee, the points and the labels', async () => {
       await renderList()
 
       await screen.findByRole('table', TABLE)
 
+      expect(within(getHeader('Поінти')).queryByRole('button')).toBeNull()
       expect(within(getHeader('Виконавець')).queryByRole('button')).toBeNull()
       expect(within(getHeader('Мітки')).queryByRole('button')).toBeNull()
     })
@@ -417,6 +434,15 @@ describe('TaskList', () => {
       expect(within(card).getByText('Високий')).toBeVisible()
       expect(within(card).getByText(formatDueDate('2026-12-31', 'uk'))).toBeVisible()
       expect(within(card).queryByText('1г 30хв')).toBeNull()
+    })
+
+    test('shows the points of a card', async () => {
+      await renderList(LIST_URL, [{ ...FOOTER_TASK, points: 13 }], false)
+
+      const list = await screen.findByRole('list', TABLE)
+
+      expect(await within(list).findByText('13')).toBeVisible()
+      expect(within(list).getByText('Поінти:')).toBeInTheDocument()
     })
 
     test('sorts by a field and a direction chosen in selects', async () => {

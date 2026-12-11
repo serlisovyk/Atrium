@@ -205,6 +205,36 @@ const CASES: readonly [string, TaskFeedEvent, string][] = [
     'оновлено опис',
   ],
   [
+    'points set',
+    {
+      ...BASE,
+      type: 'points_changed',
+      before: { points: null },
+      after: { points: 5 },
+    },
+    'встановлено поінти: 5',
+  ],
+  [
+    'points cleared',
+    {
+      ...BASE,
+      type: 'points_changed',
+      before: { points: 5 },
+      after: { points: null },
+    },
+    'знято поінти',
+  ],
+  [
+    'points changed',
+    {
+      ...BASE,
+      type: 'points_changed',
+      before: { points: 3 },
+      after: { points: 8 },
+    },
+    'змінено поінти: 3 → 8',
+  ],
+  [
     'labels added',
     {
       ...BASE,

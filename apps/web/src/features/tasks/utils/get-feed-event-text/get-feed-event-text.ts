@@ -89,6 +89,15 @@ export function getFeedEventText(
         }),
       })
     }
+    case TASK_EVENT_TYPE.POINTS_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.points', {
+        context: getChangeContext(before.points, after.points),
+        from: formatOrEmpty(before.points, String),
+        to: formatOrEmpty(after.points, String),
+      })
+    }
     case TASK_EVENT_TYPE.PARENT_CHANGED: {
       const { before, after } = event
 

@@ -11,7 +11,16 @@ import styles from './task-table-row.module.css'
 
 export function TaskTableRow({ row, projectKey }: TaskTableRowProps) {
   const { task, status, assignee, labels, isOverdue } = row
-  const { key, number, title, priority, dueDate, estimateMinutes, parentKey } = task
+  const {
+    key,
+    number,
+    title,
+    priority,
+    dueDate,
+    estimateMinutes,
+    points,
+    parentKey,
+  } = task
 
   const { t } = useTranslation()
 
@@ -47,6 +56,7 @@ export function TaskTableRow({ row, projectKey }: TaskTableRowProps) {
       <td className={styles.cell}>
         {estimateMinutes !== null && formatEstimate(estimateMinutes, units)}
       </td>
+      <td className={styles.cell}>{points !== null && points}</td>
       <td className={styles.cell}>
         {labels.length > 0 && <BoardCardLabels labels={labels} />}
       </td>

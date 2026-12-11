@@ -29,6 +29,7 @@ export const TASK_LIST_COLUMNS = [
   { id: 'priority', labelKey: 'tasks.fields.priority', sort: TASK_SORT.PRIORITY },
   { id: 'dueDate', labelKey: 'tasks.fields.dueDate', sort: TASK_SORT.DUE_DATE },
   { id: 'estimate', labelKey: 'tasks.fields.estimate', sort: TASK_SORT.ESTIMATE },
+  { id: 'points', labelKey: 'tasks.fields.points', sort: undefined },
   { id: 'labels', labelKey: 'tasks.fields.labels', sort: undefined },
 ] as const
 

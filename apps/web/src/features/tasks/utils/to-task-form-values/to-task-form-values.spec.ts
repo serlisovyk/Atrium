@@ -14,7 +14,12 @@ describe('toTaskFormValues', () => {
       priority: 'high',
       dueDate: '2026-12-31',
       estimate: '1г 30хв',
+      points: '',
     })
+  })
+
+  test('turns the points into text', () => {
+    expect(toTaskFormValues({ ...FOOTER_TASK, points: 8 }, UNITS).points).toBe('8')
   })
 
   test('turns the missing values into empty strings', () => {

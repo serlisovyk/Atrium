@@ -29,6 +29,8 @@ export function useTaskDetails({ task, projectKey, isArchived }: TaskDetailsProp
 
   const access = getTaskAccess(role, user?.id, task, isArchived)
 
+  const hasPoints = task.parentId === null
+
   const subtasks = tasks.filter(({ parentId }) => parentId === task.id)
   const parent = tasks.find(({ id }) => id === task.parentId)
 
@@ -46,7 +48,7 @@ export function useTaskDetails({ task, projectKey, isArchived }: TaskDetailsProp
     subtasks,
     parent,
     defaultValues: toTaskFormValues(task, units),
-    fields: buildTaskFields(statuses, assignees, access),
+    fields: buildTaskFields({ statuses, assignees, access, hasPoints }),
     isPending,
     isFailed,
     refetch,

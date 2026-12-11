@@ -15,6 +15,7 @@ import {
   DONE_STATUS,
   FOOTER_TASK,
   IN_PROGRESS_STATUS,
+  SUBTASK,
   TASKS,
   stubTasksApi,
 } from '../../testing'
@@ -90,6 +91,45 @@ describe('TaskDetails', () => {
     expect(dialog.getByLabelText('Пріоритет')).toHaveValue('high')
     expect(dialog.getByLabelText('Дедлайн')).toHaveValue('2026-12-31')
     expect(dialog.getByLabelText('Оцінка')).toHaveValue('1г 30хв')
+  })
+
+  test('offers the points of the scale and shows the current one', async () => {
+    const { dialog } = await renderTask({ tasks: [{ ...FOOTER_TASK, points: 5 }] })
+
+    const select = dialog.getByLabelText('Поінти')
+
+    expect(select).toHaveValue('5')
+    expect(
+      [...select.querySelectorAll('option')].map(({ textContent }) => textContent),
+    ).toEqual(['Без поінтів', '1', '2', '3', '5', '8', '13'])
+  })
+
+  test('saves the points and clears them', async () => {
+    const { dialog, fetchMock } = await renderTask()
+
+    fillField('Поінти', '8')
+    fireEvent.click(dialog.getByRole('button', SAVE))
+
+    await waitFor(async () =>
+      expect(await patchesOf(fetchMock)).toEqual([{ points: 8 }]),
+    )
+
+    fillField('Поінти', '')
+    fireEvent.click(dialog.getByRole('button', SAVE))
+
+    await waitFor(async () =>
+      expect(await patchesOf(fetchMock)).toEqual([{ points: 8 }, { points: null }]),
+    )
+  })
+
+  test('has no points field for a subtask', async () => {
+    const { dialog } = await renderTask({
+      url: '/workspaces/ada-lab/projects/WEB/tasks/5',
+      tasks: [FOOTER_TASK, SUBTASK],
+    })
+
+    expect(dialog.getByLabelText('Пріоритет')).toBeVisible()
+    expect(dialog.queryByLabelText('Поінти')).toBeNull()
   })
 
   test('offers the members who are not guests as assignees', async () => {
@@ -291,6 +331,7 @@ describe('TaskDetails', () => {
         'Назва',
         'Виконавець',
         'Пріоритет',
+        'Поінти',
         'Дедлайн',
         'Оцінка',
       ]) {

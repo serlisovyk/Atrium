@@ -2,12 +2,18 @@ import {
   SOCKET_EVENT,
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
+  TASK_POINTS,
   TASK_PRIORITY,
   WORKSPACE_ROLE,
   type TaskFeedCursor,
   type WorkspaceRole,
 } from '@atrium/shared'
-import type { FormFieldConfig, FormFieldOption } from '@shared/forms'
+import type {
+  FormFieldConfig,
+  FormFieldOption,
+  FormFieldSelectOption,
+  FormFieldTextOption,
+} from '@shared/forms'
 import type { SocketSubscription } from '@shared/realtime'
 import type {
   CommentFormValues,
@@ -61,6 +67,21 @@ export const TASK_PRIORITY_OPTIONS = Object.values(
   value: priority,
   label: `tasks.options.priority.${priority}`,
 }))
+
+export const NO_POINTS_VALUE = ''
+
+export const TASK_POINTS_VALUES: readonly string[] = [
+  NO_POINTS_VALUE,
+  ...TASK_POINTS.map(String),
+]
+
+export const TASK_POINTS_OPTIONS: readonly FormFieldSelectOption[] = [
+  { value: NO_POINTS_VALUE, label: 'tasks.options.noPoints' },
+  ...TASK_POINTS.map<FormFieldTextOption>((points) => ({
+    value: String(points),
+    text: String(points),
+  })),
+]
 
 export const SUBTASK_DEFAULT_VALUES: SubtaskFormValues = { title: '' }
 
