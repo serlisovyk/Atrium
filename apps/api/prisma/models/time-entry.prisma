@@ -1,0 +1,16 @@
+model TimeEntry {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  taskId   String   @map("task_id") @db.Uuid
+  authorId String   @map("author_id") @db.Uuid
+  date     DateTime @db.Date
+  minutes  Int
+  note     String   @default("")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, date])
+  @@map("time_entries")
+}

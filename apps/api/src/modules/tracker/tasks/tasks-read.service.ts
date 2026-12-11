@@ -7,12 +7,15 @@ import {
   type TasksResponse,
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type DbClient } from '@common/prisma'
 import { toPagination, toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
-import { toTask } from './tasks.utils'
+import { toSpentByTask, toTask } from './tasks.utils'
 import {
+  NO_SPENT,
   NO_SUBTASKS,
+  SUBTASK_LINK_SELECT,
   TASK_ACCESS_SELECT,
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
@@ -21,6 +24,7 @@ import {
 } from './tasks.constants'
 import type {
   SubtaskProgress,
+  TaskSpent,
   TaskAccessRow,
   TaskChartRow,
   TaskHistoryRow,
@@ -32,6 +36,7 @@ export class TasksReadService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
+    private readonly timeEntriesService: TimeEntriesService,
   ) {}
 
   async list(
@@ -144,15 +149,53 @@ export class TasksReadService {
   }
 
   async presentTask(key: string, row: TaskRow): Promise<Task> {
-    const progress = await this.findProgress([row.id])
+    const [progress, spent] = await Promise.all([
+      this.findProgress([row.id]),
+      this.findSpent([row.id]),
+    ])
 
-    return toTask(row, key, progress.get(row.id) ?? NO_SUBTASKS)
+    return toTask(
+      row,
+      key,
+      progress.get(row.id) ?? NO_SUBTASKS,
+      spent.get(row.id) ?? NO_SPENT,
+    )
   }
 
   async presentTasks(key: string, rows: readonly TaskRow[]): Promise<Task[]> {
-    const progress = await this.findProgress(rows.map(({ id }) => id))
+    const taskIds = rows.map(({ id }) => id)
 
-    return rows.map((row) => toTask(row, key, progress.get(row.id) ?? NO_SUBTASKS))
+    const [progress, spent] = await Promise.all([
+      this.findProgress(taskIds),
+      this.findSpent(taskIds),
+    ])
+
+    return rows.map((row) =>
+      toTask(
+        row,
+        key,
+        progress.get(row.id) ?? NO_SUBTASKS,
+        spent.get(row.id) ?? NO_SPENT,
+      ),
+    )
+  }
+
+  private async findSpent(
+    taskIds: readonly string[],
+  ): Promise<ReadonlyMap<string, TaskSpent>> {
+    if (taskIds.length === 0) return new Map()
+
+    const subtasks = await this.prisma.task.findMany({
+      where: { parentId: { in: [...taskIds] } },
+      select: SUBTASK_LINK_SELECT,
+    })
+
+    const sums = await this.timeEntriesService.sumByTasks([
+      ...taskIds,
+      ...subtasks.map(({ id }) => id),
+    ])
+
+    return toSpentByTask(taskIds, subtasks, sums)
   }
 
   private async findProgress(

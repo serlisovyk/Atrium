@@ -12,7 +12,7 @@ import {
 import type { TaskChartRow } from '@modules/tracker/tasks'
 import type { TaskChartEventRow } from '@modules/tracker/tasks/history'
 import { MS_PER_DAY } from '@shared/constants'
-import { toDateOnly } from '../sprints.utils'
+import { toDateOnly } from '@shared/utils'
 import type { SprintRow } from '../sprints.types'
 import {
   IDEAL_DECIMALS_FACTOR,
@@ -53,9 +53,7 @@ export function toDayOf(timeZone: string): (date: Date) => string {
 export function addDays(day: string, count: number): string {
   const shifted = new Date(Date.parse(day) + count * MS_PER_DAY)
 
-  const shiftedDay = toDateOnly(shifted) ?? day
-
-  return shiftedDay
+  return toDateOnly(shifted)
 }
 
 export function countDays(first: string, last: string): number {

@@ -19,6 +19,7 @@ export {
   TRAILING_SLASHES_PATTERN,
 } from './env.constants'
 export {
+  DATE_ONLY_LENGTH,
   MS_PER_DAY,
   MS_PER_HOUR,
   MS_PER_MINUTE,

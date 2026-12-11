@@ -55,7 +55,9 @@ export const BOARD_CLOSED_DAYS = 14
 
 export const NO_SUBTASKS = { done: 0, total: 0 } as const
 
-export const DATE_ONLY_LENGTH = 10
+export const NO_SPENT = { spentMinutes: 0, spentWithSubtasksMinutes: 0 } as const
+
+export const SUBTASK_LINK_SELECT = { id: true, parentId: true } as const
 
 export const TASK_EDITOR_ROLES = [
   WORKSPACE_ROLE.OWNER,

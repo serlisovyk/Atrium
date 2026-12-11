@@ -148,6 +148,8 @@ export {
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   taskMovedEventSchema,
+  timeEntryDeletedEventSchema,
+  timeEntryEventSchema,
   type AccessRevokedEvent,
   type JoinProjectRoomRequest,
   type JoinWorkspaceRoomRequest,
@@ -170,6 +172,8 @@ export {
   type TaskCommentDeletedEvent,
   type TaskCommentEvent,
   type TaskMovedEvent,
+  type TimeEntryDeletedEvent,
+  type TimeEntryEvent,
 } from './realtime'
 export { initialRanks, rankBetween } from './ranks'
 export {
@@ -333,6 +337,18 @@ export {
   type TasksResponse,
   type UpdateTaskRequest,
 } from './tasks'
+export {
+  createTimeEntryRequestSchema,
+  timeEntriesResponseSchema,
+  timeEntryParamsSchema,
+  timeEntryResponseSchema,
+  updateTimeEntryRequestSchema,
+  type CreateTimeEntryRequest,
+  type TimeEntriesResponse,
+  type TimeEntry,
+  type TimeEntryResponse,
+  type UpdateTimeEntryRequest,
+} from './time-entries'
 export {
   DEFAULT_LANGUAGE,
   DEFAULT_THEME,

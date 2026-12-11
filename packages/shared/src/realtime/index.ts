@@ -29,6 +29,8 @@ export {
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   taskMovedEventSchema,
+  timeEntryDeletedEventSchema,
+  timeEntryEventSchema,
 } from './schemas'
 export type {
   AccessRevokedEvent,
@@ -53,4 +55,6 @@ export type {
   TaskCommentDeletedEvent,
   TaskCommentEvent,
   TaskMovedEvent,
+  TimeEntryDeletedEvent,
+  TimeEntryEvent,
 } from './types'

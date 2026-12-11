@@ -70,6 +70,8 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
         creatorId: users[OWNER].id,
         dueDate: '2026-12-31',
         estimateMinutes: 90,
+        spentMinutes: 0,
+        spentWithSubtasksMinutes: 0,
         priority: 'high',
         points: null,
         sprintId: null,

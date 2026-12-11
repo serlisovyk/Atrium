@@ -19,6 +19,8 @@ import type {
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   taskMovedEventSchema,
+  timeEntryDeletedEventSchema,
+  timeEntryEventSchema,
 } from '@/realtime/schemas'
 
 export type PresenceUser = z.infer<typeof presenceUserSchema>
@@ -58,3 +60,7 @@ export type SessionEndedEvent = z.infer<typeof sessionEndedEventSchema>
 export type SprintEvent = z.infer<typeof sprintEventSchema>
 
 export type SprintDeletedEvent = z.infer<typeof sprintDeletedEventSchema>
+
+export type TimeEntryEvent = z.infer<typeof timeEntryEventSchema>
+
+export type TimeEntryDeletedEvent = z.infer<typeof timeEntryDeletedEventSchema>

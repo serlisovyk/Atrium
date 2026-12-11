@@ -4,6 +4,7 @@ import { TASK_RANK_MAX_LENGTH } from '@modules/tracker/tasks/tasks.constants'
 import {
   canMoveTask,
   planTaskMove,
+  toSpentByTask,
   toTaskChanges,
   toTaskSnapshot,
   toUpdateClosedAt,
@@ -376,5 +377,57 @@ describe('planTaskMove', () => {
 
     expect(plan?.renumbered).toHaveLength(2)
     expect(plan?.rank.length).toBeLessThanOrEqual(TASK_RANK_MAX_LENGTH)
+  })
+})
+
+describe('toSpentByTask', () => {
+  const PARENT_ID = '0195d6c0-0000-7000-8000-000000000010'
+
+  const FIRST_SUBTASK_ID = '0195d6c0-0000-7000-8000-000000000011'
+
+  const SECOND_SUBTASK_ID = '0195d6c0-0000-7000-8000-000000000012'
+
+  const ALONE_ID = '0195d6c0-0000-7000-8000-000000000013'
+
+  const SUBTASKS = [
+    { id: FIRST_SUBTASK_ID, parentId: PARENT_ID },
+    { id: SECOND_SUBTASK_ID, parentId: PARENT_ID },
+  ]
+
+  test('adds the entries of the subtasks to the parent only', () => {
+    const sums = new Map([
+      [PARENT_ID, 90],
+      [FIRST_SUBTASK_ID, 30],
+      [SECOND_SUBTASK_ID, 15],
+    ])
+
+    const spent = toSpentByTask([PARENT_ID, ALONE_ID], SUBTASKS, sums)
+
+    expect(Object.fromEntries(spent)).toEqual({
+      [PARENT_ID]: { spentMinutes: 90, spentWithSubtasksMinutes: 135 },
+      [ALONE_ID]: { spentMinutes: 0, spentWithSubtasksMinutes: 0 },
+    })
+  })
+
+  test('counts a subtask as its own and with nothing under it', () => {
+    const sums = new Map([[FIRST_SUBTASK_ID, 30]])
+
+    const spent = toSpentByTask([FIRST_SUBTASK_ID], [], sums)
+
+    expect(spent.get(FIRST_SUBTASK_ID)).toEqual({
+      spentMinutes: 30,
+      spentWithSubtasksMinutes: 30,
+    })
+  })
+
+  test('counts a parent that has no entries of its own', () => {
+    const sums = new Map([[SECOND_SUBTASK_ID, 15]])
+
+    const spent = toSpentByTask([PARENT_ID], SUBTASKS, sums)
+
+    expect(spent.get(PARENT_ID)).toEqual({
+      spentMinutes: 0,
+      spentWithSubtasksMinutes: 15,
+    })
   })
 })

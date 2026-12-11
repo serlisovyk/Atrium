@@ -1,10 +1,8 @@
 import type { Sprint } from '@atrium/shared'
-import { DATE_ONLY_LENGTH, SPRINT_DEFAULT_NAME_PREFIX } from './sprints.constants'
+import { DATE_ONLY_LENGTH } from '@shared/constants'
+import { toDateOnly } from '@shared/utils'
+import { SPRINT_DEFAULT_NAME_PREFIX } from './sprints.constants'
 import type { SprintRow } from './sprints.types'
-
-export function toDateOnly(date: Date | null): string | null {
-  return date?.toISOString().slice(0, DATE_ONLY_LENGTH) ?? null
-}
 
 export function toSprint(row: SprintRow): Sprint {
   const { startDate, endDate, createdAt, updatedAt, ...sprint } = row

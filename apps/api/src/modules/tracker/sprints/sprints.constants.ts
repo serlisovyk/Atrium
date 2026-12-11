@@ -17,8 +17,6 @@ export const SPRINT_STATE_MESSAGE = 'The state of the sprint does not allow this
 
 export const SPRINT_DEFAULT_NAME_PREFIX = 'Sprint'
 
-export const DATE_ONLY_LENGTH = 10
-
 export const SPRINT_EDITOR_ROLES = [
   WORKSPACE_ROLE.OWNER,
   WORKSPACE_ROLE.ADMIN,

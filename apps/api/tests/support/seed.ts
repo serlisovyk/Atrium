@@ -20,6 +20,7 @@ import {
   type StoredTaskLabel,
   type StoredTaskTemplate,
   type StoredTaskTemplateLabel,
+  type StoredTimeEntry,
   type StoredUser,
 } from './fake-prisma'
 
@@ -354,4 +355,26 @@ export function setRotatedAgo(token: string, milliseconds: number) {
   const row = refreshTokenOf(token)
 
   if (row) row.rotatedAt = new Date(Date.now() - milliseconds)
+}
+
+export function addTimeEntry(
+  taskId: string,
+  authorId: string,
+  changes: Partial<StoredTimeEntry> = {},
+) {
+  const entry: StoredTimeEntry = {
+    id: randomUUID(),
+    taskId,
+    authorId,
+    date: new Date('2026-12-11'),
+    minutes: 30,
+    note: '',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...changes,
+  }
+
+  db.timeEntries.push(entry)
+
+  return entry
 }

@@ -19,6 +19,8 @@ import {
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   taskMovedEventSchema,
+  timeEntryDeletedEventSchema,
+  timeEntryEventSchema,
 } from './realtime-event.schemas'
 
 const ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
@@ -49,6 +51,8 @@ const task = {
   creatorId: ID,
   dueDate: null,
   estimateMinutes: null,
+  spentMinutes: 0,
+  spentWithSubtasksMinutes: 0,
   priority: 'none',
   points: null,
   sprintId: null,
@@ -309,6 +313,37 @@ describe('the presence event', () => {
     expect(
       projectPresenceEventSchema.safeParse({ projectId: 'x', users: [user] })
         .success,
+    ).toBe(false)
+  })
+})
+
+describe('the time entry events', () => {
+  const entry = {
+    id: ID,
+    taskId: OTHER_ID,
+    author: { id: ID, name: 'Anna' },
+    date: '2026-12-11',
+    minutes: 90,
+    note: '',
+    createdAt: DATE,
+    updatedAt: DATE,
+  }
+
+  test('carry the project, the task and the entry', () => {
+    const event = { originId: null, projectId: ID, taskId: OTHER_ID, entry }
+
+    expect(timeEntryEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      timeEntryEventSchema.safeParse({ ...event, entry: undefined }).success,
+    ).toBe(false)
+  })
+
+  test('a deleted entry carries the ids only', () => {
+    const event = { originId: ID, projectId: ID, taskId: OTHER_ID, entryId: ID }
+
+    expect(timeEntryDeletedEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      timeEntryDeletedEventSchema.safeParse({ ...event, entryId: 'x' }).success,
     ).toBe(false)
   })
 })

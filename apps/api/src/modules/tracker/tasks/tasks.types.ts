@@ -2,6 +2,7 @@ import type { StatusCategory, Task } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   RANKED_TASK_SELECT,
+  SUBTASK_LINK_SELECT,
   TASK_ACCESS_SELECT,
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
@@ -22,6 +23,10 @@ export type TaskChartRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_CHART_SELECT>
 >
 
+export type SubtaskLinkRow = Prisma.TaskGetPayload<
+  SelectQuery<typeof SUBTASK_LINK_SELECT>
+>
+
 export type RankedTask = Prisma.TaskGetPayload<
   SelectQuery<typeof RANKED_TASK_SELECT>
 >
@@ -32,6 +37,8 @@ export interface TaskMovePlan {
 }
 
 export type SubtaskProgress = Task['subtaskProgress']
+
+export type TaskSpent = Pick<Task, 'spentMinutes' | 'spentWithSubtasksMinutes'>
 
 export type TaskSnapshotSource = Pick<
   TaskRow,

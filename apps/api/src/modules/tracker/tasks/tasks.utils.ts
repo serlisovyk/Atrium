@@ -8,26 +8,20 @@ import {
   type UpdateTaskRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
-import { toClosedAt, withInitialRanks } from '@shared/utils'
-import {
-  DATE_ONLY_LENGTH,
-  GUEST_TASK_FIELD,
-  TASK_RANK_MAX_LENGTH,
-} from './tasks.constants'
+import { toClosedAt, toDateOnly, withInitialRanks } from '@shared/utils'
+import { GUEST_TASK_FIELD, TASK_RANK_MAX_LENGTH } from './tasks.constants'
 import type {
   FeedCursor,
   RankedTask,
   SubtaskProgress,
+  SubtaskLinkRow,
   TaskMovePlan,
   TaskAccessRow,
   TaskRow,
   TaskSnapshot,
   TaskSnapshotSource,
+  TaskSpent,
 } from './tasks.types'
-
-function toDateOnly(date: Date | null): string | null {
-  return date?.toISOString().slice(0, DATE_ONLY_LENGTH) ?? null
-}
 
 function toLabelIds(labels: TaskRow['labels']): string[] {
   return labels.map(({ labelId }) => labelId).toSorted()
@@ -37,6 +31,7 @@ export function toTask(
   row: TaskRow,
   projectKey: string,
   subtaskProgress: SubtaskProgress,
+  spent: TaskSpent,
 ): Task {
   const { dueDate, closedAt, createdAt, updatedAt, labels, parent, ...task } = row
 
@@ -48,11 +43,40 @@ export function toTask(
     parentKey,
     dueDate: toDateOnly(dueDate),
     subtaskProgress,
+    ...spent,
     labelIds: toLabelIds(labels),
     closedAt: closedAt?.toISOString() ?? null,
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   }
+}
+
+export function toSpentByTask(
+  taskIds: readonly string[],
+  subtasks: readonly SubtaskLinkRow[],
+  sums: ReadonlyMap<string, number>,
+): Map<string, TaskSpent> {
+  const subtaskSums = new Map<string, number>()
+
+  for (const { id, parentId } of subtasks) {
+    if (parentId === null) continue
+
+    const subtaskSpent = sums.get(id) ?? 0
+
+    subtaskSums.set(parentId, (subtaskSums.get(parentId) ?? 0) + subtaskSpent)
+  }
+
+  const spentByTask = new Map<string, TaskSpent>()
+
+  for (const taskId of taskIds) {
+    const spentMinutes = sums.get(taskId) ?? 0
+
+    const spentWithSubtasksMinutes = spentMinutes + (subtaskSums.get(taskId) ?? 0)
+
+    spentByTask.set(taskId, { spentMinutes, spentWithSubtasksMinutes })
+  }
+
+  return spentByTask
 }
 
 export function toTaskSnapshot(

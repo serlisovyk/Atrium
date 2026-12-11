@@ -18,6 +18,8 @@ export type {
   TaskCommentDeletedEvent,
   TaskCommentEvent,
   TaskMovedEvent,
+  TimeEntryDeletedEvent,
+  TimeEntryEvent,
 } from './realtime-event.types'
 export type {
   JoinProjectRoomRequest,

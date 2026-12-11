@@ -19,6 +19,7 @@ export interface Args {
   take?: number
   skipDuplicates?: boolean
   by?: string[]
+  _sum?: Row
 }
 
 export interface CreateManyArgs extends Omit<Args, 'data'> {
@@ -183,6 +184,17 @@ export interface StoredTaskComment {
   body: string
   createdAt: Date
   editedAt: Date | null
+}
+
+export interface StoredTimeEntry {
+  id: string
+  taskId: string
+  authorId: string
+  date: Date
+  minutes: number
+  note: string
+  createdAt: Date
+  updatedAt: Date
 }
 
 export interface StoredTaskEventBase {

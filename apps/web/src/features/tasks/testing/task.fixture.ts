@@ -47,6 +47,8 @@ const TASK: Task = {
   creatorId: REGULAR_MEMBER.userId,
   dueDate: '2026-12-31',
   estimateMinutes: 90,
+  spentMinutes: 0,
+  spentWithSubtasksMinutes: 0,
   priority: 'high',
   points: null,
   sprintId: null,

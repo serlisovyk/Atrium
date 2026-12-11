@@ -19,6 +19,8 @@ export {
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   taskMovedEventSchema,
+  timeEntryDeletedEventSchema,
+  timeEntryEventSchema,
 } from './realtime-event.schemas'
 export {
   joinProjectRoomRequestSchema,

@@ -1,0 +1,5 @@
+export const TIME_ENTRY_MIN_MINUTES = 1
+
+export const TIME_ENTRY_MAX_MINUTES = 1440
+
+export const TIME_ENTRY_NOTE_MAX_LENGTH = 500

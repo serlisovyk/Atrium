@@ -27,6 +27,8 @@ function row(seed: Seed = {}): MyTask {
       creatorId: ID,
       dueDate: seed.dueDate ?? null,
       estimateMinutes: null,
+      spentMinutes: 0,
+      spentWithSubtasksMinutes: 0,
       points: null,
       sprintId: null,
       priority: seed.priority ?? 'none',

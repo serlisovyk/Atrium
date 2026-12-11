@@ -86,20 +86,26 @@ export function createModel(options: ModelOptions) {
       return Promise.resolve(page.map((row) => read(row, select)))
     }),
     count: vi.fn(({ where }: Args) => Promise.resolve(find(where).length)),
-    groupBy: vi.fn(({ where, by = [] }: Args) => {
-      const groups = new Map<string, { values: Row; count: number }>()
+    groupBy: vi.fn(({ where, by = [], _sum }: Args) => {
+      const groups = new Map<string, { values: Row; rows: Row[] }>()
 
       for (const row of find(where)) {
         const values = Object.fromEntries(by.map((field) => [field, row[field]]))
         const name = JSON.stringify(values)
 
-        groups.set(name, { values, count: (groups.get(name)?.count ?? 0) + 1 })
+        groups.set(name, { values, rows: [...(groups.get(name)?.rows ?? []), row] })
       }
 
       return Promise.resolve(
-        [...groups.values()].map(({ values, count }) => ({
+        [...groups.values()].map(({ values, rows: members }) => ({
           ...values,
-          _count: { _all: count },
+          _count: { _all: members.length },
+          _sum: Object.fromEntries(
+            Object.keys(_sum ?? {}).map((field) => [
+              field,
+              members.reduce((total, row) => total + Number(row[field]), 0),
+            ]),
+          ),
         })),
       )
     }),

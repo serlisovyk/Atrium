@@ -51,6 +51,8 @@ export const taskSchema = z.object({
   creatorId: z.uuid(),
   dueDate: z.iso.date().nullable(),
   estimateMinutes: z.number().int().nullable(),
+  spentMinutes: z.number().int().min(0),
+  spentWithSubtasksMinutes: z.number().int().min(0),
   priority: taskPrioritySchema,
   points: z.number().int().nullable(),
   sprintId: z.uuid().nullable(),
