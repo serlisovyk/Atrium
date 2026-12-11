@@ -106,8 +106,9 @@ Each part has one job:
   `realtime`). A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
 - A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
-  things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` changes,
-  `TasksRelationsService` checks what a task points at.
+  things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates, changes and
+  deletes, `TasksMoveService` moves, `TasksRelationsService` checks what a task points at. A helper two
+  services need lives once, with its owner (`recordChanges` in `TaskHistoryService`), not in both.
 - A service takes plain values (the user id, the validated body) and returns plain data. It signals a
   failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
   sets a status or builds a response.

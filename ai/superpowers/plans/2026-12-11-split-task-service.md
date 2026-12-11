@@ -20,10 +20,12 @@ read service in `tasks/`; the `closedAt` discrepancy is shown by a unit test on 
 | ---------------------------------- | ----------------------- | ----------------------------------------------------------------------- |
 | `tasks/board/board.service.ts`     | `BoardService`          | `board` (the controller already lives in `board/`)                      |
 | `tasks/tasks-read.service.ts`      | `TasksReadService`      | `list`, `open`, `findId`, `presentTask`, `presentTasks`, `findProgress` |
-| `tasks/tasks.service.ts`           | `TasksService`          | `create`, `update`, `move`, `remove`, the history block, the events     |
-| `tasks/tasks-relations.service.ts` | `TasksRelationsService` | the checks and writes of what a task points at (see the open question)  |
+| `tasks/tasks.service.ts`           | `TasksService`          | `create`, `update`, `remove`                                            |
+| `tasks/tasks-move.service.ts`      | `TasksMoveService`      | `move` (after the author's answer, section 5)                           |
+| `tasks/tasks-events.service.ts`    | `TasksEventsService`    | `publishParents` (section 5)                                            |
+| `tasks/tasks-relations.service.ts` | `TasksRelationsService` | the checks and writes of what a task points at (section 5)              |
 
-- `TasksController` calls `TasksReadService` for `list` and `open`, `TasksService` for the rest;
+- `TasksController` calls `TasksReadService` for `list` and `open`, `TasksService` for the rest, `TasksMoveService` for `move`;
   `BoardController` calls `BoardService`. Nothing else in the controllers changes.
 - `findId` is a read, so it moves to `TasksReadService` with its unit spec; `TaskCommentsService` and
   `TaskFeedService` call it there. The index of `tasks/` exports `TasksReadService` instead of `TasksService`
@@ -67,9 +69,16 @@ The related-thing helpers move to `TasksRelationsService` (`tasks/tasks-relation
 parameter. `findId` in `TasksReadService` is accepted. Also moved for the same reason: `findPrior` and
 `recordChanges` are private helpers of `TasksService`, and `TaskHistoryRow` joins `tasks.types.ts`.
 
-**Result.** `TasksService` ended at 428 lines, not 280: `create`, `update`, `move` and `remove` are 93, 86, 82 and 38
-lines and the header 60. The «about 300» point is not met; the next cut would split the changing scenarios
-themselves (for example `move` into its own service), which the answers above do not cover.
+**Result of the first cut.** `TasksService` ended at 428 lines, not 280: `create`, `update`, `move` and `remove` were
+93, 86, 82 and 38 lines and the header 60.
+
+**Author's answer (2026-12-11): «Вынести move».** `move` goes to `TasksMoveService` (`tasks/tasks-move.service.ts`),
+and `POST :number/move` calls it. The helpers `update` and `move` share each get one home: `findAccessRow` and
+`findPrior` (takes the transaction client) in `TasksReadService`; `recordChanges` in `TaskHistoryService` (the
+owner of `taskEvent`; it takes the client); `publishParents` in a new `TasksEventsService` (`tasks/tasks-events.service.ts`),
+because it publishes events and fits neither the read service nor the history. Each new public method has a
+unit spec (`tasks-read`, `task-history`, `tasks-events`). The order «commit, then the event» is unchanged.
+After the cut `TasksService` is 270 lines and no file of `tasks/` except `tasks.swagger.ts` is over 280.
 
 ## 6. Steps
 
@@ -77,7 +86,8 @@ themselves (for example `move` into its own service), which the answers above do
 2. `fix:` the `closedAt` function and its test, `update` uses it.
 3. `refactor:` one commit: `TasksReadService`, `BoardService`, `TasksRelationsService`, `recordChanges`,
    `findPrior` and `publishParents`; the controllers, the module, the index, `findId` callers and the `findId` spec follow.
-4. `docs:` `ai/rules/architecture.md` (a service that grows past about 300 lines splits by scenario, reading and
+4. `refactor:` `TasksMoveService`, `TasksEventsService`, `recordChanges` and the finders moved to their owners.
+5. `docs:` `ai/rules/architecture.md` (a service that grows past about 300 lines splits by scenario, reading and
    changing, not by layer); `ai/map/api.md` (the board and read services, the relations service).
 
 ## Verification
