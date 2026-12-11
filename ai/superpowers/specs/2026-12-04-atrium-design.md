@@ -191,8 +191,8 @@ Details: `2026-12-07-tasks-design.md`.
 - Manual correction by dragging; a block moved by hand is pinned and survives rescheduling.
 - A "reschedule" button and automatic recalculation when tasks change.
 - A warning when a task does not fit before its deadline.
-- The calendar belongs to the user and is private **[proposed]**; the one exception is the
-  backlog stage Team availability.
+- The calendar belongs to the user and is private **[proposed]**; the idea Team availability would
+  be the one exception.
 - A block has a status: planned, done, skipped. Only the remainder of a task (estimate minus done
   blocks) is rescheduled. Recalculation never moves pinned, done or currently running blocks
   **[proposed]**.
@@ -229,7 +229,8 @@ The product goes up before the defense, so it can be shown by a link **[author]*
 
 ## Backlog
 
-Undated stages taken in between phases, each a Linear milestone without a number **[author]**.
+Undated stages taken in between phases, each a Linear milestone numbered in the order it is taken
+**[author]**.
 A stage is planned and approved like any other before it starts.
 
 - API infrastructure: request logs with a request id, security headers, rate limits behind a proxy,
@@ -253,9 +254,6 @@ A stage is planned and approved like any other before it starts.
 - Project analytics **[author]**: a project dashboard (tasks by status and priority, overdue,
   throughput, cycle time, time tracked, velocity and burndown); the breakdown by person is seen only
   by the owner and admins **[proposed]**.
-- Team availability: the owner and admins of a workspace see when its members are busy **[author]**.
-  Blocks of the workspace's tasks show their titles, everything else is plain "busy"; members are
-  told who sees it, cannot hide it, and guests are not shown **[proposed]**.
 
 Later, without a stage yet: observability beyond error tracking (metrics, tracing).
 
@@ -267,6 +265,15 @@ Not planned and not dated: an idea becomes a phase or a backlog stage only when 
 - Chat: channels per workspace and per project, direct messages, threads, mentions, unread counters;
   messages through the same markdown renderer; chat notifications on top of the notifications stage.
 - Calls through LiveKit.
+- Team availability, after phase 4 **[author]**: the owner and admins of a workspace see when its
+  members are busy, in a Team view and next to the assignee picker; only the owner and admins see it
+  **[author]**. Blocks of the workspace's tasks show their titles, everything else is plain "busy";
+  members are told in their planner who sees it, cannot hide it, and guests are not shown
+  **[proposed]**.
+- Infrastructure as code **[author]**: the AWS side of phase 6 (the S3 bucket with public access
+  blocked, encryption, CORS and lifecycle rules; the API's least-privilege IAM; a budget alert;
+  CloudFront later) described in Terraform under `infra/`, with remote state, instead of the AWS
+  console **[proposed]**.
 - Server panel **[author]**: the server admin's area grows, a tab at a time, into one place that
   shows what happens on the server. A tab of ours goes through the API, so it is down when the API
   is.
