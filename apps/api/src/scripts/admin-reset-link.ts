@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common'
+import { Logger, type INestApplicationContext } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from '@app/module'
 import { createAdminResetUrl } from '@modules/identity/admin'
@@ -6,18 +6,20 @@ import { createAdminResetUrl } from '@modules/identity/admin'
 async function run(): Promise<void> {
   Logger.overrideLogger(['error'])
 
-  const context = await NestFactory.createApplicationContext(AppModule)
+  let context: INestApplicationContext | undefined
 
   try {
+    context = await NestFactory.createApplicationContext(AppModule)
+
     console.log(await createAdminResetUrl(context))
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error)
+
+    console.error(message)
+    process.exitCode = 1
   } finally {
-    await context.close()
+    await context?.close()
   }
 }
 
-run().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error)
-
-  console.error(message)
-  process.exitCode = 1
-})
+void run()
