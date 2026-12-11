@@ -283,6 +283,22 @@ Not planned and not dated: an idea becomes a phase or a backlog stage only when 
   - Not ours: Grafana on its own subdomain for request, error, host and database metrics, a search
     over the logs of every app and alerts (a missed backup, a burst of errors); a tab links to it.
   - Not built: a shell in the browser.
+- Integrations with other trackers **[author]**: GitLab, GitHub, Linear and the like.
+  - Links: a task keeps links to issues and merge requests elsewhere, each a badge with the
+    provider's icon and a short name (`app!12`) that opens the item there **[author]**. The provider
+    is told by the address, with no token; a live status (open, merged) needs an OAuth app per
+    provider and webhooks **[proposed]**.
+  - Import: moving a project's tasks over from another tracker **[author]**: one source at a time,
+    from its export file, through a preview of how statuses, labels and people map, as a background
+    job; no two-way sync **[proposed]**.
+- References in markdown **[author]**: a task's key (`WEB-3`) in any markdown text links the task,
+  with its status and a card on hover, and the editor suggests keys as they are typed; someone who
+  cannot see the task gets plain text **[proposed]**. A bare key, not GitLab's `#` and `!`: in
+  markdown `#` opens a heading and `!` an image **[proposed]**. Items of a linked tracker may follow
+  the same way.
+- Meetings and time **[author]**: a Zoom room or a similar call tied to a task or a planner block and
+  joined from there. At first a link to the meeting, recognised by its address like the tracker
+  links; the Zoom API needs an OAuth app **[proposed]**. What "time" covers is still open.
 
 ## Testing
 
