@@ -42,6 +42,8 @@ export class BoardService {
       }),
     ])
 
-    return { statuses, tasks: await this.tasksReadService.presentTasks(key, rows) }
+    const tasks = await this.tasksReadService.presentTasks(key, rows)
+
+    return { statuses, tasks }
   }
 }

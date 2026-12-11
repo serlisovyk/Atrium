@@ -130,7 +130,9 @@ export class RealtimeGateway
         workspaceId,
       )
 
-      return isAllowed ? toWorkspaceRoom(workspaceId) : null
+      if (!isAllowed) return null
+
+      return toWorkspaceRoom(workspaceId)
     })
   }
 
@@ -151,7 +153,9 @@ export class RealtimeGateway
         async (userId) => {
           const isAllowed = await this.projectAccessService.canSee(userId, projectId)
 
-          return isAllowed ? toProjectRoom(projectId) : null
+          if (!isAllowed) return null
+
+          return toProjectRoom(projectId)
         },
         () => this.broadcastPresence(projectId),
       ),

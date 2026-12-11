@@ -40,10 +40,12 @@ export function toTask(
 ): Task {
   const { dueDate, closedAt, createdAt, updatedAt, labels, parent, ...task } = row
 
+  const parentKey = parent ? `${projectKey}-${parent.number}` : null
+
   return {
     ...task,
     key: `${projectKey}-${task.number}`,
-    parentKey: parent ? `${projectKey}-${parent.number}` : null,
+    parentKey,
     dueDate: toDateOnly(dueDate),
     subtaskProgress,
     labelIds: toLabelIds(labels),
@@ -193,7 +195,9 @@ function rankAt(items: readonly RankedTask[], slot: number): string | null {
 
   const rank = rankBetween(previous, next)
 
-  return rank.length > TASK_RANK_MAX_LENGTH ? null : rank
+  if (rank.length > TASK_RANK_MAX_LENGTH) return null
+
+  return rank
 }
 
 function slotOf(
@@ -203,7 +207,9 @@ function slotOf(
 ): number {
   if (beforeIndex !== -1) return beforeIndex + 1
 
-  return afterIndex === -1 ? others.length : afterIndex
+  if (afterIndex === -1) return others.length
+
+  return afterIndex
 }
 
 export function planTaskMove(

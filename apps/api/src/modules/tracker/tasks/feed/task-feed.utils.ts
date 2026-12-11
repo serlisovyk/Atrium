@@ -62,7 +62,9 @@ function compareNewestFirst(first: FeedEntry, second: FeedEntry): number {
 
   if (first.id === second.id) return 0
 
-  return first.id < second.id ? 1 : -1
+  if (first.id < second.id) return 1
+
+  return -1
 }
 
 export function mergeFeedEntries(
@@ -81,14 +83,13 @@ function referencesOfChange(change: TaskEventChange): FeedReferences {
         statusIds: [change.before.statusId, change.after.statusId],
         labelIds: [],
       }
-    case TASK_EVENT_TYPE.ASSIGNEE_CHANGED:
-      return {
-        userIds: [change.before.assigneeId, change.after.assigneeId].filter(
-          (id) => id !== null,
-        ),
-        statusIds: [],
-        labelIds: [],
-      }
+    case TASK_EVENT_TYPE.ASSIGNEE_CHANGED: {
+      const userIds = [change.before.assigneeId, change.after.assigneeId].filter(
+        (id) => id !== null,
+      )
+
+      return { userIds, statusIds: [], labelIds: [] }
+    }
     case TASK_EVENT_TYPE.LABELS_CHANGED:
       return {
         userIds: [],
@@ -113,11 +114,11 @@ function referencesOf(entry: FeedEntry): FeedReferences {
 export function collectReferences(entries: readonly FeedEntry[]): FeedReferences {
   const references = entries.map(referencesOf)
 
-  return {
-    userIds: [...new Set(references.flatMap(({ userIds }) => userIds))],
-    statusIds: [...new Set(references.flatMap(({ statusIds }) => statusIds))],
-    labelIds: [...new Set(references.flatMap(({ labelIds }) => labelIds))],
-  }
+  const userIds = [...new Set(references.flatMap(({ userIds }) => userIds))]
+  const statusIds = [...new Set(references.flatMap(({ statusIds }) => statusIds))]
+  const labelIds = [...new Set(references.flatMap(({ labelIds }) => labelIds))]
+
+  return { userIds, statusIds, labelIds }
 }
 
 export function toFeedUsers(rows: readonly UserSummaryRow[]) {

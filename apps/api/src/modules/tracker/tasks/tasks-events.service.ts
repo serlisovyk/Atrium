@@ -28,9 +28,11 @@ export class TasksEventsService {
 
       if (!row) continue
 
+      const task = await this.tasksReadService.presentTask(key, row)
+
       this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
         projectId,
-        task: await this.tasksReadService.presentTask(key, row),
+        task,
       })
     }
   }

@@ -23,7 +23,9 @@ export function toProjectRoom(projectId: string): string {
 export function readProjectId(room: string): string | null {
   const prefix = `${PROJECT_ROOM_PREFIX}:`
 
-  return room.startsWith(prefix) ? room.slice(prefix.length) : null
+  if (!room.startsWith(prefix)) return null
+
+  return room.slice(prefix.length)
 }
 
 export function toPresenceUsers(
