@@ -3,6 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
 import { ROUTES } from '@shared/config'
 import { Board } from '@features/board'
+import {
+  PROJECT_VIEW,
+  ProjectViewSwitch,
+  TaskList,
+  useProjectView,
+} from '@features/task-list'
 import { CreateTaskButton } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
@@ -18,7 +24,10 @@ export function ProjectScreen() {
 
   const { name, key, description, archivedAt } = useProject()
 
+  const { view } = useProjectView()
+
   const isArchived = archivedAt !== null
+  const isList = view === PROJECT_VIEW.LIST
 
   return (
     <div className={styles.screen} data-content-width="wide">
@@ -30,6 +39,7 @@ export function ProjectScreen() {
         <Badge>{key}</Badge>
         {isArchived && <Badge>{t('projects.archive')}</Badge>}
         <div className={styles.actions}>
+          <ProjectViewSwitch />
           <ProjectPresence />
           <ProjectSettingsLink />
           {!isArchived && <CreateTaskButton projectKey={key} />}
@@ -37,7 +47,8 @@ export function ProjectScreen() {
       </header>
       {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
-      <Board projectKey={key} isArchived={isArchived} />
+      {isList && <TaskList />}
+      {!isList && <Board projectKey={key} isArchived={isArchived} />}
       <Outlet />
     </div>
   )

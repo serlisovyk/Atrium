@@ -531,6 +531,14 @@ export const en = {
       moreLabels: '+{{count}}',
     },
   },
+  taskList: {
+    label: 'Task list',
+    view: {
+      label: 'Project view',
+      board: 'Board',
+      list: 'List',
+    },
+  },
   tasks: {
     loading: 'Loading tasks',
     loadError: 'Could not load the tasks',

@@ -19,6 +19,7 @@ export function TaskLink(props: TaskLinkProps) {
     <Link
       to={ROUTES.TASK}
       params={{ slug, key: projectKey, number: String(number) }}
+      search={(previous) => previous}
       replace={isReplace}
       className={className}
       {...anchorProps}

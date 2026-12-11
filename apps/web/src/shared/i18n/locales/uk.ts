@@ -527,6 +527,14 @@ export const uk = {
       moreLabels: '+{{count}}',
     },
   },
+  taskList: {
+    label: 'Список задач',
+    view: {
+      label: 'Вигляд проєкту',
+      board: 'Дошка',
+      list: 'Список',
+    },
+  },
   tasks: {
     loading: 'Завантаження задач',
     loadError: 'Не вдалося завантажити задачі',
