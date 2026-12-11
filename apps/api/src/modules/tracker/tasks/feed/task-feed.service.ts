@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import type { TaskFeedQuery, TaskFeedResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
+import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { StatusesService } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { LABEL_SELECT } from '@shared/constants'
 import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
 import {
   FEED_ORDER,
-  FEED_STATUS_SELECT,
   TASK_COMMENT_FEED_SELECT,
   TASK_EVENT_FEED_SELECT,
 } from './task-feed.constants'
@@ -33,6 +33,8 @@ export class TaskFeedService {
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly usersService: UsersService,
+    private readonly statusesService: StatusesService,
+    private readonly labelsService: LabelsService,
   ) {}
 
   async list(
@@ -65,14 +67,8 @@ export class TaskFeedService {
 
     const [userRows, statusRows, labelRows] = await Promise.all([
       this.usersService.findSummariesByIds(userIds),
-      this.prisma.status.findMany({
-        where: { id: { in: statusIds }, projectId },
-        select: FEED_STATUS_SELECT,
-      }),
-      this.prisma.label.findMany({
-        where: { id: { in: labelIds }, projectId },
-        select: LABEL_SELECT,
-      }),
+      this.statusesService.findByIds(projectId, statusIds),
+      this.labelsService.findByIds(projectId, labelIds),
     ])
 
     const users = toFeedUsers(userRows)

@@ -1,5 +1,3 @@
-import { STATUS_CATEGORY, STATUS_COLOR } from '@atrium/shared'
-
 export const PROJECT_NOT_FOUND_MESSAGE = 'Project not found'
 
 export const STATUS_SOURCE_NOT_FOUND_MESSAGE =
@@ -23,28 +21,3 @@ export const PROJECT_SELECT = {
 } as const
 
 export const PROJECT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
-
-export const STATUS_SEED_SELECT = {
-  name: true,
-  color: true,
-  category: true,
-} as const
-
-export const LABEL_SEED_SELECT = {
-  name: true,
-  nameKey: true,
-  color: true,
-} as const
-
-export const DEFAULT_STATUSES = [
-  { name: 'Backlog', color: STATUS_COLOR.GRAY, category: STATUS_CATEGORY.BACKLOG },
-  { name: 'To do', color: STATUS_COLOR.BLUE, category: STATUS_CATEGORY.UNSTARTED },
-  {
-    name: 'In progress',
-    color: STATUS_COLOR.YELLOW,
-    category: STATUS_CATEGORY.STARTED,
-  },
-  { name: 'Review', color: STATUS_COLOR.PURPLE, category: STATUS_CATEGORY.STARTED },
-  { name: 'Done', color: STATUS_COLOR.GREEN, category: STATUS_CATEGORY.DONE },
-  { name: 'Canceled', color: STATUS_COLOR.RED, category: STATUS_CATEGORY.CANCELED },
-] as const

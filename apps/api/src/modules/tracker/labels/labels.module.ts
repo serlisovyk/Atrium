@@ -8,5 +8,6 @@ import { LabelsService } from './labels.service'
   imports: [RealtimeModule, ProjectAccessModule],
   controllers: [LabelsController],
   providers: [LabelsService],
+  exports: [LabelsService],
 })
 export class LabelsModule {}

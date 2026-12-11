@@ -24,18 +24,28 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
-import { STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
-import { isClosedCategory } from '@shared/utils'
+import { isClosedCategory, withInitialRanks } from '@shared/utils'
 import {
   AFTER_INVALID_MESSAGE,
+  DEFAULT_STATUSES,
   MOVE_TARGET_SELECT,
   MOVE_TO_INVALID_MESSAGE,
   MOVE_TO_REQUIRED_MESSAGE,
+  NEW_TASK_CATEGORIES,
+  NEW_TASK_STATUS_SELECT,
   RANKED_STATUS_SELECT,
   STATUS_NOT_FOUND_MESSAGE,
+  STATUS_ORDER,
   STATUS_REQUIRED_MESSAGE,
+  STATUS_SEED_SELECT,
+  STATUS_SELECT,
 } from './statuses.constants'
-import type { MoveTarget } from './statuses.types'
+import type {
+  MoveTarget,
+  NewTaskStatus,
+  StatusRow,
+  StatusSeed,
+} from './statuses.types'
 import { hasRequiredStatuses, planMove } from './statuses.utils'
 
 @Injectable()
@@ -58,13 +68,71 @@ export class StatusesService {
       key,
     )
 
-    const statuses = await this.prisma.status.findMany({
+    const statuses = await this.findAll(projectId)
+
+    return { statuses }
+  }
+
+  findAll(projectId: string): Promise<StatusRow[]> {
+    return this.prisma.status.findMany({
       where: { projectId },
       select: STATUS_SELECT,
       orderBy: [...STATUS_ORDER],
     })
+  }
 
-    return { statuses }
+  findByIds(projectId: string, statusIds: readonly string[]): Promise<StatusRow[]> {
+    return this.prisma.status.findMany({
+      where: { id: { in: [...statusIds] }, projectId },
+      select: STATUS_SELECT,
+    })
+  }
+
+  async findCategory(
+    projectId: string,
+    statusId: string,
+    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+  ): Promise<StatusCategory | null> {
+    const status = await client.status.findFirst({
+      where: { id: statusId, projectId },
+      select: { category: true },
+    })
+
+    return status?.category ?? null
+  }
+
+  async findNewTaskStatus(
+    projectId: string,
+    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+  ): Promise<NewTaskStatus | null> {
+    const newTaskStatus =
+      (await this.findFirstOf(client, projectId, NEW_TASK_CATEGORIES)) ??
+      (await this.findFirstOf(client, projectId, OPEN_STATUS_CATEGORIES))
+
+    if (!newTaskStatus) return null
+
+    return { statusId: newTaskStatus.id, category: newTaskStatus.category }
+  }
+
+  async createDefaults(
+    projectId: string,
+    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+  ): Promise<void> {
+    await this.createRanked(client, projectId, DEFAULT_STATUSES)
+  }
+
+  async copy(
+    sourceProjectId: string,
+    projectId: string,
+    client: Pick<Prisma.TransactionClient, 'status'> = this.prisma,
+  ): Promise<void> {
+    const seeds = await client.status.findMany({
+      where: { projectId: sourceProjectId },
+      select: STATUS_SEED_SELECT,
+      orderBy: [...STATUS_ORDER],
+    })
+
+    await this.createRanked(client, projectId, seeds)
   }
 
   async create(
@@ -306,6 +374,28 @@ export class StatusesService {
     await transaction.task.updateMany({
       where: { statusId, closedAt: { not: null } },
       data: { closedAt: null },
+    })
+  }
+
+  private findFirstOf(
+    client: Pick<Prisma.TransactionClient, 'status'>,
+    projectId: string,
+    categories: readonly StatusCategory[],
+  ) {
+    return client.status.findFirst({
+      where: { projectId, category: { in: [...categories] } },
+      select: NEW_TASK_STATUS_SELECT,
+      orderBy: [...STATUS_ORDER],
+    })
+  }
+
+  private async createRanked(
+    client: Pick<Prisma.TransactionClient, 'status'>,
+    projectId: string,
+    seeds: readonly StatusSeed[],
+  ): Promise<void> {
+    await client.status.createMany({
+      data: withInitialRanks(seeds).map((seed) => ({ ...seed, projectId })),
     })
   }
 

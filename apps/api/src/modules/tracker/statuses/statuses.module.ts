@@ -9,5 +9,6 @@ import { StatusesService } from './statuses.service'
   imports: [RealtimeModule, ProjectAccessModule, TaskHistoryModule],
   controllers: [StatusesController],
   providers: [StatusesService],
+  exports: [StatusesService],
 })
 export class StatusesModule {}

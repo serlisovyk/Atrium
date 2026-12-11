@@ -1,10 +1,25 @@
 import type { StatusCategory } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
-import type { MOVE_TARGET_SELECT } from './statuses.constants'
+import type {
+  MOVE_TARGET_SELECT,
+  STATUS_SEED_SELECT,
+  STATUS_SELECT,
+} from './statuses.constants'
 
 export type MoveTarget = Prisma.StatusGetPayload<
   SelectQuery<typeof MOVE_TARGET_SELECT>
 >
+
+export type StatusRow = Prisma.StatusGetPayload<SelectQuery<typeof STATUS_SELECT>>
+
+export type StatusSeed = Prisma.StatusGetPayload<
+  SelectQuery<typeof STATUS_SEED_SELECT>
+>
+
+export interface NewTaskStatus {
+  statusId: string
+  category: StatusCategory
+}
 
 export interface RequiredStatusCounts {
   openCount: number

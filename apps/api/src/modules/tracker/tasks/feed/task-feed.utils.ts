@@ -11,13 +11,13 @@ import {
   type TaskFeedUser,
 } from '@atrium/shared'
 import type { UserSummaryRow } from '@modules/identity/users'
+import type { StatusRow } from '@modules/tracker/statuses'
 import type {
   CommentFeedEntry,
   EventFeedEntry,
   FeedCursor,
   FeedEntry,
   FeedReferences,
-  FeedStatusRow,
   TaskCommentFeedRow,
   TaskEventFeedRow,
 } from './task-feed.types'
@@ -142,7 +142,7 @@ export function toFeedUsers(rows: readonly UserSummaryRow[]) {
   )
 }
 
-export function toFeedStatuses(rows: readonly FeedStatusRow[]) {
+export function toFeedStatuses(rows: readonly StatusRow[]) {
   return new Map<string, Status>(rows.map((row) => [row.id, row]))
 }
 

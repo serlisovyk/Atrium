@@ -1,4 +1,4 @@
-import { STATUS_CATEGORY, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 
 export const TASK_NOT_FOUND_MESSAGE = 'Task not found'
 
@@ -53,11 +53,6 @@ export const TASK_EDITOR_ROLES = [
   WORKSPACE_ROLE.OWNER,
   WORKSPACE_ROLE.ADMIN,
   WORKSPACE_ROLE.MEMBER,
-] as const
-
-export const NEW_TASK_CATEGORIES = [
-  STATUS_CATEGORY.BACKLOG,
-  STATUS_CATEGORY.UNSTARTED,
 ] as const
 
 export const GUEST_TASK_FIELD = 'statusId'

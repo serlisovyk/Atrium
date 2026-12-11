@@ -23,11 +23,6 @@ export interface TaskMovePlan {
 
 export type SubtaskProgress = Task['subtaskProgress']
 
-export interface NewTaskStatus {
-  statusId: string
-  category: StatusCategory
-}
-
 export type TaskSnapshotSource = Pick<
   TaskRow,
   | 'title'

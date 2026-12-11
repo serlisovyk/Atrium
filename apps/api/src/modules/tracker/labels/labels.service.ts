@@ -14,12 +14,16 @@ import {
   isNotFoundError,
   isUniqueConstraintError,
   PrismaService,
+  type Prisma,
 } from '@common/prisma'
-import { LABEL_ORDER, LABEL_SELECT } from '@shared/constants'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
+  LABEL_ORDER,
+  LABEL_SEED_SELECT,
+  LABEL_SELECT,
 } from './labels.constants'
+import type { LabelRow } from './labels.types'
 import { toNameKey } from './labels.utils'
 
 @Injectable()
@@ -48,6 +52,53 @@ export class LabelsService {
     })
 
     return { labels }
+  }
+
+  findByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
+    return this.prisma.label.findMany({
+      where: { id: { in: [...labelIds] }, projectId },
+      select: LABEL_SELECT,
+    })
+  }
+
+  async areInProject(
+    projectId: string,
+    labelIds: readonly string[],
+    client: Pick<Prisma.TransactionClient, 'label'> = this.prisma,
+  ): Promise<boolean> {
+    const knownCount = await client.label.count({
+      where: { id: { in: [...labelIds] }, projectId },
+    })
+
+    return knownCount === labelIds.length
+  }
+
+  async replaceTaskLabels(
+    taskId: string,
+    labelIds: readonly string[],
+    client: Pick<Prisma.TransactionClient, 'taskLabel'> = this.prisma,
+  ): Promise<void> {
+    await client.taskLabel.deleteMany({ where: { taskId } })
+
+    await client.taskLabel.createMany({
+      data: labelIds.map((labelId) => ({ taskId, labelId })),
+    })
+  }
+
+  async copy(
+    sourceProjectId: string,
+    projectId: string,
+    client: Pick<Prisma.TransactionClient, 'label'> = this.prisma,
+  ): Promise<void> {
+    const seeds = await client.label.findMany({
+      where: { projectId: sourceProjectId },
+      select: LABEL_SEED_SELECT,
+      orderBy: [...LABEL_ORDER],
+    })
+
+    await client.label.createMany({
+      data: seeds.map((seed) => ({ ...seed, projectId })),
+    })
   }
 
   async create(

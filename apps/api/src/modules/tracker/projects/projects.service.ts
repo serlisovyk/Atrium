@@ -12,21 +12,17 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
+import { LabelsService } from '@modules/tracker/labels'
+import { StatusesService } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
-import { LABEL_ORDER, STATUS_ORDER } from '@shared/constants'
-import { withInitialRanks } from '@shared/utils'
 import {
-  DEFAULT_STATUSES,
   KEY_TAKEN_MESSAGE,
-  LABEL_SEED_SELECT,
   PROJECT_KEY_MISMATCH_MESSAGE,
   PROJECT_ORDER,
   PROJECT_SELECT,
-  STATUS_SEED_SELECT,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
-import type { ProjectSeeds } from './projects.types'
 import { toProject } from './projects.utils'
 import { ProjectAccessService, toVisibleProjectsWhere } from './access'
 
@@ -37,6 +33,8 @@ export class ProjectsService {
     private readonly auditService: AuditService,
     private readonly realtimeService: RealtimeService,
     private readonly projectAccessService: ProjectAccessService,
+    private readonly statusesService: StatusesService,
+    private readonly labelsService: LabelsService,
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
@@ -66,7 +64,7 @@ export class ProjectsService {
   ): Promise<ProjectResponse> {
     try {
       const row = await this.prisma.$transaction(async (transaction) => {
-        const { statusSeeds, labelSeeds } = await this.findSeeds(
+        const sourceProjectId = await this.findSourceProjectId(
           transaction,
           workspace.id,
           copyStatusesFrom,
@@ -77,16 +75,7 @@ export class ProjectsService {
           select: PROJECT_SELECT,
         })
 
-        await transaction.status.createMany({
-          data: withInitialRanks(statusSeeds).map((status) => ({
-            ...status,
-            projectId: created.id,
-          })),
-        })
-
-        await transaction.label.createMany({
-          data: labelSeeds.map((label) => ({ ...label, projectId: created.id })),
-        })
+        await this.seed(transaction, created.id, sourceProjectId)
 
         await this.auditService.record(
           {
@@ -286,38 +275,39 @@ export class ProjectsService {
     return { project: updated }
   }
 
-  private async findSeeds(
-    transaction: Pick<Prisma.TransactionClient, 'project' | 'status' | 'label'>,
+  private async findSourceProjectId(
+    transaction: Prisma.TransactionClient,
     workspaceId: string,
     copyStatusesFrom: string | undefined,
-  ): Promise<ProjectSeeds> {
-    if (!copyStatusesFrom) return { statusSeeds: DEFAULT_STATUSES, labelSeeds: [] }
+  ): Promise<string | null> {
+    if (!copyStatusesFrom) return null
 
     const source = await transaction.project.findFirst({
       where: { workspaceId, key: copyStatusesFrom },
       select: { id: true },
     })
 
-    if (!source) {
-      throw new BadRequestException({
-        message: STATUS_SOURCE_NOT_FOUND_MESSAGE,
-        details: { copyStatusesFrom: FIELD_ERROR_CODE.INVALID },
-      })
+    if (source) return source.id
+
+    throw new BadRequestException({
+      message: STATUS_SOURCE_NOT_FOUND_MESSAGE,
+      details: { copyStatusesFrom: FIELD_ERROR_CODE.INVALID },
+    })
+  }
+
+  private async seed(
+    transaction: Prisma.TransactionClient,
+    projectId: string,
+    sourceProjectId: string | null,
+  ): Promise<void> {
+    if (!sourceProjectId) {
+      await this.statusesService.createDefaults(projectId, transaction)
+
+      return
     }
 
-    const [statusSeeds, labelSeeds] = await Promise.all([
-      transaction.status.findMany({
-        where: { projectId: source.id },
-        select: STATUS_SEED_SELECT,
-        orderBy: [...STATUS_ORDER],
-      }),
-      transaction.label.findMany({
-        where: { projectId: source.id },
-        select: LABEL_SEED_SELECT,
-        orderBy: [...LABEL_ORDER],
-      }),
-    ])
+    await this.statusesService.copy(sourceProjectId, projectId, transaction)
 
-    return { statusSeeds, labelSeeds }
+    await this.labelsService.copy(sourceProjectId, projectId, transaction)
   }
 }

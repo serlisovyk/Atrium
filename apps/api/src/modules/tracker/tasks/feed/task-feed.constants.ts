@@ -15,11 +15,4 @@ export const TASK_COMMENT_FEED_SELECT = {
   editedAt: true,
 } as const
 
-export const FEED_STATUS_SELECT = {
-  id: true,
-  name: true,
-  color: true,
-  category: true,
-} as const
-
 export const FEED_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const

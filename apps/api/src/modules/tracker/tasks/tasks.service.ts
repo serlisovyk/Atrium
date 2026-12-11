@@ -9,7 +9,6 @@ import {
 import {
   ERROR_CODE,
   FIELD_ERROR_CODE,
-  OPEN_STATUS_CATEGORIES,
   rankBetween,
   SOCKET_EVENT,
   STATUS_CATEGORY,
@@ -25,10 +24,12 @@ import {
   type UpdateTaskRequest,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
+import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { StatusesService, type NewTaskStatus } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
-import { MS_PER_DAY, STATUS_ORDER, STATUS_SELECT } from '@shared/constants'
+import { MS_PER_DAY } from '@shared/constants'
 import { toClosedAt } from '@shared/utils'
 import {
   BOARD_CLOSED_DAYS,
@@ -36,7 +37,6 @@ import {
   INVALID_NEIGHBOUR_MESSAGE,
   INVALID_PARENT_MESSAGE,
   LABELS_INVALID_MESSAGE,
-  NEW_TASK_CATEGORIES,
   NO_OPEN_STATUS_MESSAGE,
   NO_SUBTASKS,
   RANKED_TASK_SELECT,
@@ -48,12 +48,7 @@ import {
   TASK_ORDER,
   TASK_SELECT,
 } from './tasks.constants'
-import type {
-  NewTaskStatus,
-  SubtaskProgress,
-  TaskAccessRow,
-  TaskRow,
-} from './tasks.types'
+import type { SubtaskProgress, TaskAccessRow, TaskRow } from './tasks.types'
 import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
 import {
   canDeleteTask,
@@ -72,6 +67,8 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
+    private readonly statusesService: StatusesService,
+    private readonly labelsService: LabelsService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly realtimeService: RealtimeService,
   ) {}
@@ -121,11 +118,7 @@ export class TasksService {
     const closedSince = new Date(Date.now() - BOARD_CLOSED_DAYS * MS_PER_DAY)
 
     const [statuses, rows] = await Promise.all([
-      this.prisma.status.findMany({
-        where: { projectId },
-        select: STATUS_SELECT,
-        orderBy: [...STATUS_ORDER],
-      }),
+      this.statusesService.findAll(projectId),
       this.prisma.task.findMany({
         where: {
           projectId,
@@ -188,12 +181,12 @@ export class TasksService {
         ? {
             statusId: requestedStatusId,
             category: await this.findStatusCategory(
-              transaction,
               projectId,
               requestedStatusId,
+              transaction,
             ),
           }
-        : await this.findNewTaskStatus(transaction, projectId)
+        : await this.findNewTaskStatus(projectId, transaction)
 
       const { taskCounter } = await transaction.project.update({
         where: { id: projectId },
@@ -287,11 +280,11 @@ export class TasksService {
       if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
       const category = statusId
-        ? await this.findStatusCategory(transaction, projectId, statusId)
+        ? await this.findStatusCategory(projectId, statusId, transaction)
         : prior.status.category
 
       if (labelIds) {
-        await this.replaceLabels(transaction, projectId, task.id, labelIds)
+        await this.replaceLabels(projectId, task.id, labelIds, transaction)
       }
 
       const updated = await transaction.task.update({
@@ -370,9 +363,9 @@ export class TasksService {
       if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
       const category = await this.findStatusCategory(
-        transaction,
         projectId,
         statusId,
+        transaction,
       )
 
       const column = await transaction.task.findMany({
@@ -506,72 +499,58 @@ export class TasksService {
   }
 
   private async findStatusCategory(
-    transaction: Pick<Prisma.TransactionClient, 'status'>,
     projectId: string,
     statusId: string,
+    transaction: Prisma.TransactionClient,
   ): Promise<StatusCategory> {
-    const status = await transaction.status.findFirst({
-      where: { id: statusId, projectId },
-      select: { category: true },
+    const category = await this.statusesService.findCategory(
+      projectId,
+      statusId,
+      transaction,
+    )
+
+    if (category) return category
+
+    throw new BadRequestException({
+      message: STATUS_INVALID_MESSAGE,
+      details: { statusId: FIELD_ERROR_CODE.INVALID },
     })
-
-    if (!status) {
-      throw new BadRequestException({
-        message: STATUS_INVALID_MESSAGE,
-        details: { statusId: FIELD_ERROR_CODE.INVALID },
-      })
-    }
-
-    return status.category
   }
 
   private async replaceLabels(
-    transaction: Pick<Prisma.TransactionClient, 'label' | 'taskLabel'>,
     projectId: string,
     taskId: string,
     labelIds: readonly string[],
+    transaction: Prisma.TransactionClient,
   ): Promise<void> {
     const uniqueIds = [...new Set(labelIds)]
 
-    const knownCount = await transaction.label.count({
-      where: { id: { in: uniqueIds }, projectId },
-    })
+    const areKnown = await this.labelsService.areInProject(
+      projectId,
+      uniqueIds,
+      transaction,
+    )
 
-    if (knownCount !== uniqueIds.length) {
+    if (!areKnown) {
       throw new BadRequestException({
         message: LABELS_INVALID_MESSAGE,
         details: { labelIds: FIELD_ERROR_CODE.INVALID },
       })
     }
 
-    await transaction.taskLabel.deleteMany({ where: { taskId } })
-
-    await transaction.taskLabel.createMany({
-      data: uniqueIds.map((labelId) => ({ taskId, labelId })),
-    })
+    await this.labelsService.replaceTaskLabels(taskId, uniqueIds, transaction)
   }
 
   private async findNewTaskStatus(
-    transaction: Pick<Prisma.TransactionClient, 'status'>,
     projectId: string,
+    transaction: Prisma.TransactionClient,
   ): Promise<NewTaskStatus> {
-    const newTaskStatus = await transaction.status.findFirst({
-      where: { projectId, category: { in: [...NEW_TASK_CATEGORIES] } },
-      select: { id: true, category: true },
-      orderBy: [...STATUS_ORDER],
-    })
+    const newTaskStatus = await this.statusesService.findNewTaskStatus(
+      projectId,
+      transaction,
+    )
 
-    if (newTaskStatus) {
-      return { statusId: newTaskStatus.id, category: newTaskStatus.category }
-    }
-
-    const openStatus = await transaction.status.findFirst({
-      where: { projectId, category: { in: [...OPEN_STATUS_CATEGORIES] } },
-      select: { id: true, category: true },
-      orderBy: [...STATUS_ORDER],
-    })
-
-    if (openStatus) return { statusId: openStatus.id, category: openStatus.category }
+    if (newTaskStatus) return newTaskStatus
 
     throw new ConflictException({
       message: NO_OPEN_STATUS_MESSAGE,

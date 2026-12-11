@@ -1,7 +1,6 @@
 import type { TaskEventChange } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
-  FEED_STATUS_SELECT,
   TASK_COMMENT_FEED_SELECT,
   TASK_EVENT_FEED_SELECT,
 } from './task-feed.constants'
@@ -12,10 +11,6 @@ export type TaskEventFeedRow = Prisma.TaskEventGetPayload<
 
 export type TaskCommentFeedRow = Prisma.TaskCommentGetPayload<
   SelectQuery<typeof TASK_COMMENT_FEED_SELECT>
->
-
-export type FeedStatusRow = Prisma.StatusGetPayload<
-  SelectQuery<typeof FEED_STATUS_SELECT>
 >
 
 export interface FeedCursor {
