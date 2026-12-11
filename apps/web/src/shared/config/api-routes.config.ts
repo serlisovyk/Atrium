@@ -137,6 +137,14 @@ class ApiRoutes {
     return `${this.workspace(slug)}/my-tasks`
   }
 
+  projectSprints(slug: string, key: string) {
+    return `${this.project(slug, key)}/sprints`
+  }
+
+  projectSprint(slug: string, key: string, sprintId: string) {
+    return `${this.projectSprints(slug, key)}/${encodeURIComponent(sprintId)}`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

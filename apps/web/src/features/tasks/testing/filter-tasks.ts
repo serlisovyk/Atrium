@@ -23,6 +23,16 @@ function matchesAssignee(task: Task, assignees: readonly string[]) {
   })
 }
 
+function matchesSprint(task: Task, sprints: readonly string[]) {
+  if (sprints.length === 0) return true
+
+  return sprints.some((sprint) => {
+    if (sprint === 'none') return task.sprintId === null
+
+    return task.sprintId === sprint
+  })
+}
+
 function matchesSearch(task: Task, search: string | null) {
   if (search === null) return true
 
@@ -40,6 +50,7 @@ export function filterTasks(tasks: readonly Task[], params: URLSearchParams) {
   const priorities = listOf(params, 'priority')
   const labelIds = listOf(params, 'labelId')
   const assignees = listOf(params, 'assignee')
+  const sprints = listOf(params, 'sprint')
 
   const matching = tasks.filter((task) => {
     const hasStatus = statusIds.length === 0 || statusIds.includes(task.statusId)
@@ -52,6 +63,7 @@ export function filterTasks(tasks: readonly Task[], params: URLSearchParams) {
       hasPriority &&
       hasLabel &&
       matchesAssignee(task, assignees) &&
+      matchesSprint(task, sprints) &&
       matchesSearch(task, params.get('search'))
     )
   })

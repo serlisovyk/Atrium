@@ -1,0 +1,55 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import type { CreateSprintRequest } from '@atrium/shared'
+import { API_QUERY_KEYS } from '@shared/config'
+import { sprintsService } from '../sprints-service'
+import type { UpdateSprintVariables } from '../types'
+
+export function useSprintsQuery(slug: string, key: string, isEnabled = true) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.projectSprints(slug, key),
+    queryFn: () => sprintsService.list(slug, key),
+    enabled: isEnabled,
+  })
+
+  return { sprints: data?.sprints, isPending, isError, refetch }
+}
+
+export function useCreateSprintMutation(slug: string, key: string) {
+  const { mutateAsync: createSprint, isPending } = useMutation({
+    mutationFn: (request: CreateSprintRequest) => {
+      return sprintsService.create(slug, key, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectSprints(slug, key)] },
+  })
+
+  return { createSprint, isPending }
+}
+
+export function useUpdateSprintMutation(slug: string, key: string) {
+  const { mutateAsync: updateSprint, isPending } = useMutation({
+    mutationFn: ({ sprintId, request }: UpdateSprintVariables) => {
+      return sprintsService.update(slug, key, sprintId, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectSprints(slug, key)] },
+  })
+
+  return { updateSprint, isPending }
+}
+
+export function useDeleteSprintMutation(slug: string, key: string) {
+  const {
+    mutate: deleteSprint,
+    isPending,
+    isError,
+  } = useMutation({
+    mutationFn: (sprintId: string) => sprintsService.remove(slug, key, sprintId),
+    meta: {
+      invalidates: [
+        API_QUERY_KEYS.projectSprints(slug, key),
+        API_QUERY_KEYS.projectTasks(slug, key),
+      ],
+    },
+  })
+
+  return { deleteSprint, isPending, isError }
+}

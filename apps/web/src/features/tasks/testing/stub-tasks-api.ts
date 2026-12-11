@@ -371,6 +371,14 @@ export function stubTasksApi(
     areLabelsRejected = isRejecting
   }
 
+  const releaseSprint = (sprintId: string) => {
+    tasks = tasks.map((task) => {
+      if (task.sprintId !== sprintId) return task
+
+      return { ...task, sprintId: null }
+    })
+  }
+
   const replaceTask = (replacement: Task) => {
     tasks = tasks.map((task) => (task.id === replacement.id ? replacement : task))
   }
@@ -378,6 +386,7 @@ export function stubTasksApi(
   return {
     fetchMock,
     replaceTask,
+    releaseSprint,
     holdBoard,
     holdMove,
     failMove,

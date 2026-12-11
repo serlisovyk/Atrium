@@ -46,6 +46,16 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the key of the sprints of a project under the project', () => {
+    expect(API_QUERY_KEYS.projectSprints('ada-lab', 'WEB')).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'sprints',
+    ])
+  })
+
   test('builds the keys of the audit logs from the page', () => {
     expect(API_QUERY_KEYS.workspaceAudit('ada-lab', 2)).toEqual([
       'workspace',
