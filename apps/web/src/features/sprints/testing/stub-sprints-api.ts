@@ -112,8 +112,13 @@ export function stubSprintsApi(
     areSprintsFailing = isFailing
   }
 
+  const addSprint = (sprint: Sprint) => {
+    sprints = [...sprints, sprint]
+  }
+
   return {
     fetchMock,
+    addSprint,
     failSprints,
     replaceTask: tasksApi.replaceTask,
     failUpdate: tasksApi.failUpdate,

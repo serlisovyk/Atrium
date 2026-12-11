@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import { tasksQuerySchema } from '@atrium/shared'
-import { PROJECT_VIEW } from '../../constants'
+import { SEARCH_VIEWS } from '../../constants'
 import type { TaskListSearch } from '../../types'
 
 const FIELDS = tasksQuerySchema.shape
@@ -40,10 +40,10 @@ function pickParsed<Output>(value: unknown, schema: FieldSchema<Output>) {
 }
 
 export function parseTaskListSearch(raw: Record<string, unknown>): TaskListSearch {
-  const isList = raw.view === PROJECT_VIEW.LIST
+  const view = SEARCH_VIEWS.find((value) => value === raw.view)
 
   return {
-    view: isList ? PROJECT_VIEW.LIST : undefined,
+    view,
     statusId: pickText(raw.statusId, FIELDS.statusId),
     assignee: pickText(raw.assignee, FIELDS.assignee),
     labelId: pickText(raw.labelId, FIELDS.labelId),

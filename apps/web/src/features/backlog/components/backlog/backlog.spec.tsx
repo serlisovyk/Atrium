@@ -1,0 +1,407 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import {
+  SOCKET_EVENT,
+  type Sprint,
+  type Task,
+  type WorkspaceRole,
+} from '@atrium/shared'
+import { renderRoute } from '@app/testing/render-route'
+import { fakeSocket } from '@shared/testing/fake-socket'
+import { holdRequests } from '@shared/testing/hold-requests'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { useToastStore } from '@shared/toast'
+import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import {
+  ACTIVE_SPRINT,
+  COMPLETED_SPRINT,
+  FIRST_SPRINT,
+  SECOND_SPRINT,
+  stubSprintsApi,
+} from '@features/sprints/testing'
+import {
+  CONTACT_TASK,
+  DONE_STATUS,
+  FOOTER_TASK,
+  IDEA_TASK,
+  MENU_TASK,
+  SUBTASK,
+} from '@features/tasks/testing'
+import { WORKSPACE } from '@features/workspaces/testing'
+
+const BACKLOG_URL = '/workspaces/ada-lab/projects/WEB?view=backlog'
+
+const TASKS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks'
+
+const OTHER_TAB_ID = '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b'
+
+const SPRINT_PROJECT = { ...PROJECT, sprintsEnabled: true }
+
+const IN_FIRST: Task = { ...FOOTER_TASK, points: 3, sprintId: FIRST_SPRINT.id }
+
+const IN_BACKLOG: Task = { ...CONTACT_TASK, points: 5 }
+
+const IN_ACTIVE: Task = { ...MENU_TASK, points: 8, sprintId: ACTIVE_SPRINT.id }
+
+const DONE_OUTSIDE: Task = {
+  ...CONTACT_TASK,
+  id: 'b0000000-0000-4000-8000-000000000007',
+  number: 7,
+  key: 'WEB-7',
+  title: 'Ship the old page',
+  statusId: DONE_STATUS.id,
+  points: 13,
+}
+
+const TASKS: readonly Task[] = [
+  IN_FIRST,
+  IN_BACKLOG,
+  IN_ACTIVE,
+  IDEA_TASK,
+  DONE_OUTSIDE,
+  { ...SUBTASK, sprintId: FIRST_SPRINT.id },
+]
+
+const SPRINTS: readonly Sprint[] = [
+  FIRST_SPRINT,
+  SECOND_SPRINT,
+  ACTIVE_SPRINT,
+  COMPLETED_SPRINT,
+]
+
+interface RenderBacklogOptions {
+  role?: WorkspaceRole
+  url?: string
+  tasks?: readonly Task[]
+  sprints?: readonly Sprint[]
+}
+
+async function renderBacklog(options: RenderBacklogOptions = {}) {
+  const {
+    role = 'member',
+    url = BACKLOG_URL,
+    tasks = TASKS,
+    sprints = SPRINTS,
+  } = options
+
+  const api = stubSprintsApi(
+    { ...WORKSPACE, role },
+    [SPRINT_PROJECT, { ...ARCHIVED_PROJECT, sprintsEnabled: true }],
+    { tasks, sprints },
+  )
+
+  const result = await renderRoute(url)
+
+  await screen.findByRole('heading', { level: 2, name: 'Беклог' })
+
+  return { ...api, ...result }
+}
+
+function blockOf(name: string) {
+  const section = screen.getByRole('heading', { level: 2, name }).closest('section')
+
+  if (!section) throw new Error(`No block ${name}`)
+
+  return within(section)
+}
+
+async function patchesOf(
+  fetchMock: Awaited<ReturnType<typeof renderBacklog>>['fetchMock'],
+) {
+  const bodies: unknown[] = []
+
+  for (const [request] of fetchMock.mock.calls) {
+    if (request.method === 'PATCH') bodies.push(await request.clone().json())
+  }
+
+  return bodies
+}
+
+function menuOf(key: string) {
+  return within(
+    screen.getByRole('menu', { name: `Перенести ${key} в…`, hidden: true }),
+  )
+}
+
+function moveTo(key: string, destination: string) {
+  fireEvent.click(screen.getByRole('button', { name: `Перенести ${key} в…` }))
+  fireEvent.click(
+    menuOf(key).getByRole('menuitemradio', { name: destination, hidden: true }),
+  )
+}
+
+describe('Backlog', () => {
+  beforeEach(() => stubMatchMedia(true))
+
+  afterEach(() => useToastStore.getState().close())
+
+  test('has a block per active and planned sprint by number, then the backlog', async () => {
+    await renderBacklog()
+
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Sprint 1', 'Sprint 2', 'Sprint 3', 'Беклог'])
+  })
+
+  test('names the active sprint and shows its dates and its goal', async () => {
+    await renderBacklog()
+
+    const block = blockOf('Sprint 3')
+
+    expect(block.getByText('Активний')).toBeVisible()
+    expect(block.getByText('Ship the footer')).toBeVisible()
+    expect(block.getByText(/1 груд\. 2026/)).toBeVisible()
+    expect(blockOf('Sprint 1').queryByText('Активний')).toBeNull()
+  })
+
+  test('lists the tasks of a block with their points and the sum of the block', async () => {
+    await renderBacklog()
+
+    const block = blockOf('Sprint 1')
+
+    expect(block.getByRole('link', { name: 'Draw the footer' })).toBeVisible()
+    expect(block.getByText('Поінтів: 3')).toBeVisible()
+    expect(block.getByText('Задач: 1')).toBeVisible()
+    expect(blockOf('Sprint 3').getByText('Поінтів: 8')).toBeVisible()
+  })
+
+  test('lists only the open tasks outside the sprints in the backlog', async () => {
+    await renderBacklog()
+
+    const block = blockOf('Беклог')
+
+    expect(block.getByRole('link', { name: 'Write the contact page' })).toBeVisible()
+    expect(block.getByRole('link', { name: 'An old idea' })).toBeVisible()
+    expect(block.queryByRole('link', { name: 'Ship the old page' })).toBeNull()
+    expect(block.getByText('Поінтів: 5')).toBeVisible()
+    expect(block.getByText('Задач: 2')).toBeVisible()
+  })
+
+  test('lists no subtask of its own', async () => {
+    await renderBacklog()
+
+    expect(screen.queryByRole('link', { name: 'Sketch the links' })).toBeNull()
+    expect(blockOf('Sprint 1').getByText('Задач: 1')).toBeVisible()
+  })
+
+  test('says an empty sprint and an empty backlog have no tasks', async () => {
+    await renderBacklog({ tasks: [] })
+
+    expect(blockOf('Sprint 2').getByText('У спринті поки немає задач')).toBeVisible()
+    expect(blockOf('Беклог').getByText('Беклог порожній')).toBeVisible()
+    expect(blockOf('Беклог').getByText('Поінтів: 0')).toBeVisible()
+  })
+
+  test('opens the task dialog over the backlog and returns to it', async () => {
+    const { router } = await renderBacklog()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Draw the footer' }))
+
+    expect(await screen.findByRole('dialog', { name: 'WEB-1' })).toBeVisible()
+    expect(router.state.location.search).toEqual({ view: 'backlog' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Закрити' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.getByRole('heading', { level: 2, name: 'Беклог' })).toBeVisible()
+  })
+
+  describe('moving a task', () => {
+    test('offers the backlog and every open sprint, the place of the task checked', async () => {
+      await renderBacklog()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Перенести WEB-1 в…' }))
+
+      const menu = menuOf('WEB-1')
+
+      expect(
+        menu
+          .getAllByRole('menuitemradio', { hidden: true })
+          .map(({ textContent }) => textContent),
+      ).toEqual(['Беклог', 'Sprint 1', 'Sprint 2', 'Sprint 3'])
+      expect(
+        menu.getByRole('menuitemradio', { name: 'Sprint 1', hidden: true }),
+      ).toBeChecked()
+      expect(
+        menu.getByRole('menuitemradio', { name: 'Беклог', hidden: true }),
+      ).not.toBeChecked()
+    })
+
+    test('changes the sums of both blocks at once and sends the sprint', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      moveTo('WEB-2', 'Sprint 1')
+
+      await waitFor(() =>
+        expect(blockOf('Sprint 1').getByText('Поінтів: 8')).toBeVisible(),
+      )
+      expect(blockOf('Sprint 1').getByText('Задач: 2')).toBeVisible()
+      expect(
+        blockOf('Sprint 1').getByRole('link', { name: 'Write the contact page' }),
+      ).toBeVisible()
+      expect(blockOf('Беклог').getByText('Поінтів: 0')).toBeVisible()
+      expect(
+        blockOf('Беклог').queryByRole('link', { name: 'Write the contact page' }),
+      ).toBeNull()
+      expect(await patchesOf(fetchMock)).toEqual([{ sprintId: FIRST_SPRINT.id }])
+    })
+
+    test('sends null when a task goes back to the backlog', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      moveTo('WEB-1', 'Беклог')
+
+      await waitFor(() =>
+        expect(blockOf('Беклог').getByText('Поінтів: 8')).toBeVisible(),
+      )
+      expect(await patchesOf(fetchMock)).toEqual([{ sprintId: null }])
+      expect(blockOf('Sprint 1').getByText('Поінтів: 0')).toBeVisible()
+    })
+
+    test('works from the keyboard alone', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      const trigger = screen.getByRole('button', { name: 'Перенести WEB-2 в…' })
+
+      trigger.focus()
+      fireEvent.click(trigger)
+
+      const menu = screen.getByRole('menu', {
+        name: 'Перенести WEB-2 в…',
+        hidden: true,
+      })
+
+      expect(
+        menuOf('WEB-2').getByRole('menuitemradio', { name: 'Беклог', hidden: true }),
+      ).toHaveFocus()
+
+      fireEvent.keyDown(menu, { key: 'ArrowDown' })
+
+      const sprint = menuOf('WEB-2').getByRole('menuitemradio', {
+        name: 'Sprint 1',
+        hidden: true,
+      })
+
+      expect(sprint).toHaveFocus()
+
+      fireEvent.click(sprint)
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([{ sprintId: FIRST_SPRINT.id }]),
+      )
+
+      await waitFor(() =>
+        expect(
+          blockOf('Sprint 1').getByRole('button', { name: 'Перенести WEB-2 в…' }),
+        ).toHaveFocus(),
+      )
+    })
+
+    test('says so and leaves the row where it was when the move fails', async () => {
+      const { failUpdate } = await renderBacklog()
+
+      failUpdate(true)
+
+      moveTo('WEB-2', 'Sprint 1')
+
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        'Не вдалося перенести задачу',
+      )
+      expect(
+        blockOf('Беклог').getByRole('link', { name: 'Write the contact page' }),
+      ).toBeVisible()
+      expect(blockOf('Sprint 1').getByText('Поінтів: 3')).toBeVisible()
+    })
+
+    test('offers a guest no menu', async () => {
+      await renderBacklog({ role: 'guest' })
+
+      expect(screen.getByRole('link', { name: 'Draw the footer' })).toBeVisible()
+      expect(screen.queryByRole('button', { name: /Перенести/ })).toBeNull()
+    })
+
+    test('offers nothing in an archived project', async () => {
+      await renderBacklog({
+        role: 'owner',
+        url: '/workspaces/ada-lab/projects/OLD?view=backlog',
+        tasks: TASKS.map((task) => ({
+          ...task,
+          key: task.key.replace('WEB', 'OLD'),
+        })),
+      })
+
+      expect(screen.queryByRole('button', { name: /Перенести/ })).toBeNull()
+    })
+  })
+
+  describe('states', () => {
+    test('shows a skeleton while the tasks load', async () => {
+      const api = stubSprintsApi(WORKSPACE, [SPRINT_PROJECT], {
+        tasks: TASKS,
+        sprints: SPRINTS,
+      })
+
+      const release = holdRequests(api.fetchMock, TASKS_PATH)
+
+      await renderRoute(BACKLOG_URL)
+
+      expect(
+        await screen.findByRole('status', { name: 'Завантаження задач' }),
+      ).toBeVisible()
+
+      release()
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Беклог' }),
+      ).toBeVisible()
+    })
+
+    test('shows an error with a retry when the sprints fail to load', async () => {
+      const api = stubSprintsApi(WORKSPACE, [SPRINT_PROJECT], { tasks: TASKS })
+
+      api.failSprints(true)
+
+      await renderRoute(BACKLOG_URL)
+
+      const alert = await screen.findByRole('alert')
+
+      expect(alert).toHaveTextContent('Не вдалося завантажити спринти')
+
+      api.failSprints(false)
+      fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Sprint 1' }),
+      ).toBeVisible()
+    })
+  })
+
+  describe('in real time', () => {
+    test('shows a sprint another tab created', async () => {
+      const { addSprint } = await renderBacklog()
+
+      const created: Sprint = {
+        ...SECOND_SPRINT,
+        id: crypto.randomUUID(),
+        number: 9,
+        name: 'Sprint 9',
+      }
+
+      act(() => fakeSocket.serverConnects())
+      addSprint(created)
+      act(() => {
+        fakeSocket.serverEmits(SOCKET_EVENT.SPRINT_CREATED, {
+          originId: OTHER_TAB_ID,
+          projectId: SPRINT_PROJECT.id,
+          sprint: created,
+        })
+      })
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Sprint 9' }),
+      ).toBeVisible()
+    })
+  })
+})

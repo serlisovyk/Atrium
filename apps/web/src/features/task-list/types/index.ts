@@ -1,4 +1,5 @@
 export type { ListLookups } from './list-lookups.types'
+export type { ProjectViewSwitchProps } from './project-view-switch.types'
 export type { TaskCardProps } from './task-card.types'
 export type { TaskCardsProps } from './task-cards.types'
 export type { TaskListAssigneeProps } from './task-list-assignee.types'

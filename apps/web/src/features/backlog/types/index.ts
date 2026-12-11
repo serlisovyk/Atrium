@@ -1,0 +1,7 @@
+export type { BacklogBlockProps } from './backlog-block.types'
+export type { BacklogGroup } from './backlog-group.types'
+export type { BacklogMoveMenuProps } from './backlog-move-menu.types'
+export type { BacklogTaskRowProps } from './backlog-task-row.types'
+export type { BacklogProps } from './backlog.types'
+export type { CanMoveTask } from './can-move-task.types'
+export type { MoveTaskHandler } from './move-task-handler.types'

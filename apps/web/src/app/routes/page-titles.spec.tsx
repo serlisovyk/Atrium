@@ -68,6 +68,22 @@ describe('page titles', () => {
     await expectTitle(title)
   })
 
+  test('the backlog address of a project without sprints is the board', async () => {
+    stubApi()
+
+    await renderRoute(`${PROJECT_PATH}?view=backlog`)
+
+    await expectTitle('Дошка · WEB · Atrium')
+  })
+
+  test('the backlog address of a project with sprints is the backlog', async () => {
+    stubTasksApi(WORKSPACE, [{ ...PROJECT, sprintsEnabled: true }])
+
+    await renderRoute(`${PROJECT_PATH}?view=backlog`)
+
+    await expectTitle('Беклог · WEB · Atrium')
+  })
+
   test('an open task without a list is the key alone', async () => {
     const api = stubApi()
 

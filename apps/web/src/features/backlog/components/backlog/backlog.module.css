@@ -1,0 +1,7 @@
+.backlog {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  justify-self: stretch;
+  min-width: 0;
+}

@@ -11,6 +11,7 @@ import { useShowToast } from '@shared/toast'
 import {
   LABEL_ROOM_SUBSCRIPTIONS,
   PROJECT_ROOM_SUBSCRIPTIONS,
+  SPRINT_ROOM_SUBSCRIPTIONS,
 } from '../../constants'
 import { useProject } from '../use-project'
 
@@ -45,6 +46,14 @@ export function useProjectRealtime() {
 
     void queryClient.invalidateQueries({
       queryKey: API_QUERY_KEYS.projectLabels(slug, key),
+    })
+  })
+
+  useSocketEvents(SPRINT_ROOM_SUBSCRIPTIONS, (event) => {
+    if (event.projectId !== projectId) return
+
+    void queryClient.invalidateQueries({
+      queryKey: API_QUERY_KEYS.projectSprints(slug, key),
     })
   })
 

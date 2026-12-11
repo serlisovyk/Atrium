@@ -1,0 +1,57 @@
+import type { Task } from '@atrium/shared'
+import { useSessionQuery } from '@features/auth'
+import { useSprintsQuery } from '@features/sprints'
+import { getTaskAccess, useStatusesQuery, useTasksQuery } from '@features/tasks'
+import { useWorkspace } from '@features/workspaces'
+import { groupBacklog } from '../../utils'
+import { useMoveTask } from '../use-move-task'
+
+export function useBacklog(projectKey: string, isArchived: boolean) {
+  const { slug, role } = useWorkspace()
+
+  const { user } = useSessionQuery()
+
+  const tasksQuery = useTasksQuery(slug, projectKey)
+  const statusesQuery = useStatusesQuery(slug, projectKey)
+  const sprintsQuery = useSprintsQuery(slug, projectKey)
+
+  const { moveTask, movedTaskId } = useMoveTask(projectKey)
+
+  const { tasks, refetch: refetchTasks } = tasksQuery
+  const { statuses, refetch: refetchStatuses } = statusesQuery
+  const { sprints, refetch: refetchSprints } = sprintsQuery
+
+  const isLoaded =
+    tasks !== undefined && statuses !== undefined && sprints !== undefined
+
+  const isFailed =
+    !isLoaded &&
+    (tasksQuery.isError || statusesQuery.isError || sprintsQuery.isError)
+
+  const isPending = !isLoaded && !isFailed
+
+  const loadedStatuses = statuses ?? []
+
+  const groups = groupBacklog(tasks ?? [], sprints ?? [], loadedStatuses)
+
+  const canMove = (task: Task) => {
+    return getTaskAccess(role, user?.id, task, isArchived).canEdit
+  }
+
+  const refetch = () => {
+    void refetchTasks()
+    void refetchStatuses()
+    void refetchSprints()
+  }
+
+  return {
+    groups,
+    statuses: loadedStatuses,
+    canMove,
+    moveTask,
+    movedTaskId,
+    isPending,
+    isFailed,
+    refetch,
+  }
+}

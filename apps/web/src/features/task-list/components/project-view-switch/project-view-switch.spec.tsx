@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { PROJECT } from '@features/projects/testing'
+import { stubSprintsApi } from '@features/sprints/testing'
 import { FOOTER_TASK, TASKS, stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
@@ -22,8 +23,66 @@ async function renderProject(url = PROJECT_URL) {
   return rendered
 }
 
+async function renderSprintProject(url = PROJECT_URL) {
+  stubSprintsApi(WORKSPACE, [{ ...PROJECT, sprintsEnabled: true }], { tasks: TASKS })
+
+  const rendered = await renderRoute(url)
+
+  await screen.findByRole('radiogroup', { name: 'Вигляд проєкту' })
+
+  return rendered
+}
+
 describe('ProjectViewSwitch', () => {
   beforeEach(() => stubMatchMedia(true))
+
+  describe('the backlog', () => {
+    test('is a third option when the project has sprints', async () => {
+      await renderSprintProject()
+
+      expect(screen.getAllByRole('radio')).toHaveLength(3)
+      expect(screen.getByRole('radio', { name: 'Беклог' })).not.toBeChecked()
+    })
+
+    test('is no option in a project without sprints', async () => {
+      await renderProject()
+
+      expect(screen.queryByRole('radio', { name: 'Беклог' })).toBeNull()
+    })
+
+    test('is chosen by the address and shows the backlog', async () => {
+      await renderSprintProject(`${PROJECT_URL}?view=backlog`)
+
+      expect(screen.getByRole('radio', { name: 'Беклог' })).toBeChecked()
+      expect(
+        await screen.findByRole('region', { name: 'Беклог проєкту' }),
+      ).toBeVisible()
+      expect(screen.queryByRole('region', BOARD)).toBeNull()
+    })
+
+    test('shows the board for the address of a project without sprints', async () => {
+      await renderProject(`${PROJECT_URL}?view=backlog`)
+
+      expect(screen.getByRole('radio', { name: 'Дошка' })).toBeChecked()
+      expect(await screen.findByRole('region', BOARD)).toBeVisible()
+    })
+
+    test('goes into the address and out of it again', async () => {
+      const { router } = await renderSprintProject()
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Беклог' }))
+
+      expect(
+        await screen.findByRole('region', { name: 'Беклог проєкту' }),
+      ).toBeVisible()
+      expect(router.state.location.search).toEqual({ view: 'backlog' })
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Дошка' }))
+
+      expect(await screen.findByRole('region', BOARD)).toBeVisible()
+      expect(router.state.location.search).toEqual({})
+    })
+  })
 
   test('chooses the board when the address has no view', async () => {
     await renderProject()

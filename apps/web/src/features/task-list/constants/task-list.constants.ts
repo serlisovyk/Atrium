@@ -4,7 +4,10 @@ import { TASK_DEADLINE_FILTER, TASK_SORT } from '@atrium/shared'
 export const PROJECT_VIEW = {
   BOARD: 'board',
   LIST: 'list',
+  BACKLOG: 'backlog',
 } as const
+
+export const SEARCH_VIEWS = [PROJECT_VIEW.LIST, PROJECT_VIEW.BACKLOG] as const
 
 export const SEARCH_DEBOUNCE_MS = 300
 

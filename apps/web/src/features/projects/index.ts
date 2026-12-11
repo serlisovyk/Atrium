@@ -10,4 +10,4 @@ export {
 } from './components'
 export { PROJECT_ROOM_SUBSCRIPTIONS } from './constants'
 export { useOpenProject, useProject, useProjectGroups } from './hooks'
-export { loadProject } from './utils'
+export { isSprintsEnabled, loadProject } from './utils'

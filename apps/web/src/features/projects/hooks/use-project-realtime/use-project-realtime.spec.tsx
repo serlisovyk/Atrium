@@ -10,6 +10,7 @@ import { fakeSocket } from '@shared/testing/fake-socket'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { useToastStore } from '@shared/toast'
 import { PROJECT, SECOND_PROJECT } from '@features/projects/testing'
+import { FIRST_SPRINT, stubSprintsApi } from '@features/sprints/testing'
 import {
   BACKLOG_STATUS,
   FOOTER_TASK,
@@ -21,6 +22,7 @@ import { WORKSPACE } from '@features/workspaces/testing'
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
 const BOARD_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/board'
 const STATUSES_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/statuses'
+const SPRINTS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/sprints'
 const PROJECTS_URL = '/workspaces/ada-lab/projects'
 const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
 
@@ -162,6 +164,36 @@ describe('useProjectRealtime', () => {
       expect(countRequests(fetchMock, BOARD_PATH)).toBeGreaterThan(boards)
     })
     expect(countRequests(fetchMock, STATUSES_PATH)).toBeGreaterThanOrEqual(statuses)
+  })
+
+  test.each([
+    [SOCKET_EVENT.SPRINT_CREATED, { sprint: FIRST_SPRINT }],
+    [SOCKET_EVENT.SPRINT_UPDATED, { sprint: FIRST_SPRINT }],
+    [SOCKET_EVENT.SPRINT_DELETED, { sprintId: FIRST_SPRINT.id }],
+  ])('refetches the sprints on %s', async (event, data) => {
+    const api = stubSprintsApi(WORKSPACE, [{ ...PROJECT, sprintsEnabled: true }], {
+      tasks: [FOOTER_TASK],
+    })
+
+    await renderRoute(`${PROJECT_URL}?view=backlog`)
+
+    await screen.findByRole('heading', { level: 2, name: 'Беклог' })
+
+    act(() => fakeSocket.serverConnects())
+
+    const before = countRequests(api.fetchMock, SPRINTS_PATH)
+
+    act(() => {
+      fakeSocket.serverEmits(event, {
+        originId: OTHER_TAB_ID,
+        projectId: PROJECT.id,
+        ...data,
+      })
+    })
+
+    await waitFor(() => {
+      expect(countRequests(api.fetchMock, SPRINTS_PATH)).toBeGreaterThan(before)
+    })
   })
 
   test('ignores comment events', async () => {

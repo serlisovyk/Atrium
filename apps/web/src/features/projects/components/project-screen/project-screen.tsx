@@ -2,6 +2,7 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
 import { ROUTES } from '@shared/config'
+import { Backlog } from '@features/backlog'
 import { Board } from '@features/board'
 import {
   PROJECT_VIEW,
@@ -24,10 +25,12 @@ export function ProjectScreen() {
 
   const { name, key, description, archivedAt, sprintsEnabled } = useProject()
 
-  const { view } = useProjectView()
+  const { view } = useProjectView(sprintsEnabled)
 
   const isArchived = archivedAt !== null
   const isList = view === PROJECT_VIEW.LIST
+  const isBacklog = view === PROJECT_VIEW.BACKLOG
+  const isBoard = view === PROJECT_VIEW.BOARD
 
   return (
     <div className={styles.screen} data-content-width="wide">
@@ -39,7 +42,7 @@ export function ProjectScreen() {
         <Badge>{key}</Badge>
         {isArchived && <Badge>{t('projects.archive')}</Badge>}
         <div className={styles.actions}>
-          <ProjectViewSwitch />
+          <ProjectViewSwitch hasBacklog={sprintsEnabled} />
           <ProjectPresence />
           <ProjectSettingsLink />
           {!isArchived && <CreateTaskButton projectKey={key} />}
@@ -48,7 +51,8 @@ export function ProjectScreen() {
       {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
       {isList && <TaskList projectKey={key} hasSprints={sprintsEnabled} />}
-      {!isList && <Board projectKey={key} isArchived={isArchived} />}
+      {isBacklog && <Backlog projectKey={key} isArchived={isArchived} />}
+      {isBoard && <Board projectKey={key} isArchived={isArchived} />}
       <Outlet />
     </div>
   )

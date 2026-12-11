@@ -5,6 +5,8 @@ import {
   PROJECT_KEY_MIN_LENGTH,
   projectResyncEventSchema,
   SOCKET_EVENT,
+  sprintDeletedEventSchema,
+  sprintEventSchema,
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,
@@ -98,6 +100,13 @@ export const LABEL_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEv
     { name: SOCKET_EVENT.LABEL_CREATED, schema: labelEventSchema },
     { name: SOCKET_EVENT.LABEL_UPDATED, schema: labelEventSchema },
     { name: SOCKET_EVENT.LABEL_DELETED, schema: labelDeletedEventSchema },
+  ]
+
+export const SPRINT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =
+  [
+    { name: SOCKET_EVENT.SPRINT_CREATED, schema: sprintEventSchema },
+    { name: SOCKET_EVENT.SPRINT_UPDATED, schema: sprintEventSchema },
+    { name: SOCKET_EVENT.SPRINT_DELETED, schema: sprintDeletedEventSchema },
   ]
 
 export const PROJECT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =

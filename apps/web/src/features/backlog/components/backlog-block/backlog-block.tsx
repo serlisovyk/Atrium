@@ -1,0 +1,64 @@
+import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import { SPRINT_STATE } from '@atrium/shared'
+import { Badge } from '@atrium/ui'
+import { formatDueDate } from '@features/tasks'
+import type { BacklogBlockProps } from '../../types'
+import { BacklogTaskRow } from '../backlog-task-row'
+import styles from './backlog-block.module.css'
+
+export function BacklogBlock(props: BacklogBlockProps) {
+  const { group, groups, statuses, projectKey, canMove, movedTaskId, onMove } = props
+
+  const { sprint, tasks, points } = group
+
+  const { t, i18n } = useTranslation()
+
+  const headingId = useId()
+
+  const isActive = sprint?.state === SPRINT_STATE.ACTIVE
+
+  const startDate = sprint?.startDate ?? null
+  const endDate = sprint?.endDate ?? null
+
+  const emptyKey = sprint ? 'backlog.emptySprint' : 'backlog.emptyBacklog'
+
+  return (
+    <section aria-labelledby={headingId} className={styles.block}>
+      <header className={styles.header}>
+        <h2 id={headingId} className={styles.title}>
+          {sprint?.name ?? t('backlog.title')}
+        </h2>
+        {isActive && <Badge>{t('backlog.active')}</Badge>}
+        {startDate && endDate && (
+          <span className={styles.dates}>
+            {formatDueDate(startDate, i18n.language)} –{' '}
+            {formatDueDate(endDate, i18n.language)}
+          </span>
+        )}
+        <span className={styles.sums}>
+          <span>{t('backlog.tasks', { value: tasks.length })}</span>
+          <span>{t('backlog.points', { value: points })}</span>
+        </span>
+      </header>
+      {sprint?.goal && <p className={styles.goal}>{sprint.goal}</p>}
+      {tasks.length === 0 && <p className={styles.empty}>{t(emptyKey)}</p>}
+      {tasks.length > 0 && (
+        <ul className={styles.list}>
+          {tasks.map((task) => (
+            <BacklogTaskRow
+              key={task.id}
+              task={task}
+              status={statuses.find(({ id }) => id === task.statusId)}
+              groups={groups}
+              projectKey={projectKey}
+              canMove={canMove(task)}
+              isMoved={task.id === movedTaskId}
+              onMove={onMove}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
