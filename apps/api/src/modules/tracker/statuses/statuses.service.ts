@@ -287,10 +287,12 @@ export class StatusesService {
 
       if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
 
-      const targetStatus =
-        moveTo === undefined
-          ? null
-          : await this.findMoveTarget(transaction, projectId, id, moveTo)
+      const targetStatus = await this.findMoveTarget(
+        transaction,
+        projectId,
+        id,
+        moveTo,
+      )
 
       await this.assertRequiredStatuses(transaction, projectId, id, null)
 
@@ -379,21 +381,36 @@ export class StatusesService {
     transaction: DbClient<'status'>,
     projectId: string,
     id: string,
-    moveTo: string,
-  ): Promise<MoveTarget> {
-    const targetStatus =
-      moveTo === id
-        ? null
-        : await transaction.status.findFirst({
-            where: { id: moveTo, projectId },
-            select: MOVE_TARGET_SELECT,
-          })
+    moveTo: string | undefined,
+  ): Promise<MoveTarget | null> {
+    if (moveTo === undefined) return null
+
+    const targetStatus = await this.findOtherStatus(
+      transaction,
+      projectId,
+      id,
+      moveTo,
+    )
 
     if (targetStatus) return targetStatus
 
     throw new BadRequestException({
       message: MOVE_TO_INVALID_MESSAGE,
       details: { moveTo: FIELD_ERROR_CODE.INVALID },
+    })
+  }
+
+  private async findOtherStatus(
+    transaction: DbClient<'status'>,
+    projectId: string,
+    id: string,
+    otherId: string,
+  ): Promise<MoveTarget | null> {
+    if (otherId === id) return null
+
+    return transaction.status.findFirst({
+      where: { id: otherId, projectId },
+      select: MOVE_TARGET_SELECT,
     })
   }
 

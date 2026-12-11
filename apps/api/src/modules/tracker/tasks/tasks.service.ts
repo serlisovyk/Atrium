@@ -4,6 +4,7 @@ import {
   SOCKET_EVENT,
   TASK_EVENT_TYPE,
   type CreateTaskRequest,
+  type StatusCategory,
   type TaskResponse,
   type UpdateTaskRequest,
 } from '@atrium/shared'
@@ -11,7 +12,7 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService } from '@common/prisma'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { toClosedAt } from '@shared/utils'
 import { TasksEventsService } from './tasks-events.service'
 import { TasksReadService } from './tasks-read.service'
@@ -23,6 +24,7 @@ import {
   toUpdateClosedAt,
 } from './tasks.utils'
 import { TASK_FORBIDDEN_MESSAGE, TASK_SELECT } from './tasks.constants'
+import type { TaskHistoryRow } from './tasks.types'
 import { TaskHistoryService } from './history'
 
 @Injectable()
@@ -67,16 +69,12 @@ export class TasksService {
     }
 
     const row = await this.prisma.$transaction(async (transaction) => {
-      const { statusId, category } = requestedStatusId
-        ? {
-            statusId: requestedStatusId,
-            category: await this.tasksRelationsService.findStatusCategory(
-              projectId,
-              requestedStatusId,
-              transaction,
-            ),
-          }
-        : await this.tasksRelationsService.findNewTaskStatus(projectId, transaction)
+      const { statusId, category } =
+        await this.tasksRelationsService.findInitialStatus(
+          projectId,
+          requestedStatusId,
+          transaction,
+        )
 
       const taskNumber = await this.projectsService.nextTaskNumber(
         projectId,
@@ -174,13 +172,12 @@ export class TasksService {
         transaction,
       )
 
-      const category = statusId
-        ? await this.tasksRelationsService.findStatusCategory(
-            projectId,
-            statusId,
-            transaction,
-          )
-        : prior.status.category
+      const category = await this.findCategory(
+        projectId,
+        statusId,
+        prior,
+        transaction,
+      )
 
       if (labelIds) {
         await this.tasksRelationsService.replaceLabels(
@@ -268,5 +265,20 @@ export class TasksService {
     })
 
     await this.tasksEventsService.publishParents(key, projectId, [task.parentId])
+  }
+
+  private async findCategory(
+    projectId: string,
+    statusId: string | undefined,
+    prior: TaskHistoryRow,
+    transaction: Prisma.TransactionClient,
+  ): Promise<StatusCategory> {
+    if (!statusId) return prior.status.category
+
+    return this.tasksRelationsService.findStatusCategory(
+      projectId,
+      statusId,
+      transaction,
+    )
   }
 }

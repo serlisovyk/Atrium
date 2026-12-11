@@ -68,6 +68,18 @@ export class TasksRelationsService {
     await this.labelsService.replaceTaskLabels(taskId, uniqueIds, transaction)
   }
 
+  async findInitialStatus(
+    projectId: string,
+    statusId: string | undefined,
+    transaction: Prisma.TransactionClient,
+  ): Promise<NewTaskStatus> {
+    if (!statusId) return this.findNewTaskStatus(projectId, transaction)
+
+    const category = await this.findStatusCategory(projectId, statusId, transaction)
+
+    return { statusId, category }
+  }
+
   async findNewTaskStatus(
     projectId: string,
     transaction: Prisma.TransactionClient,
@@ -110,10 +122,7 @@ export class TasksRelationsService {
       select: { parentId: true },
     })
 
-    const subtaskCount =
-      taskId === undefined
-        ? 0
-        : await client.task.count({ where: { parentId: taskId } })
+    const subtaskCount = await this.countSubtasks(client, taskId)
 
     const isTopLevel = parentTask?.parentId === null
     const isOwnParent = parentId === taskId
@@ -124,5 +133,14 @@ export class TasksRelationsService {
       message: INVALID_PARENT_MESSAGE,
       code: ERROR_CODE.INVALID_PARENT,
     })
+  }
+
+  private async countSubtasks(
+    client: DbClient<'task'>,
+    taskId?: string,
+  ): Promise<number> {
+    if (taskId === undefined) return 0
+
+    return client.task.count({ where: { parentId: taskId } })
   }
 }
