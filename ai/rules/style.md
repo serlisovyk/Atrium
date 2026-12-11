@@ -59,6 +59,13 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - **A decision between returns is a guard or a `switch`**, not a ternary of two returned values. A
   `switch` over a code or a union has one `case` per value and a `default`; inside a case, an
   `if (...) return X` guard, then `return Y`.
+- **No `await` inside a ternary, no conditional spread with a ternary.** A value that needs an `await`
+  behind a condition is a guard or a small private method (`if (!statusId) return …`, then the awaited
+  call); a spread of optional fields (`...(page === undefined ? {} : { skip, take })`) is built
+  beforehand by a function (`toPagination(page, pageSize)`), the query keeps the name. A short ternary
+  of two values in an assignment (`const type = isLeaving ? A : B`) stays.
+- **Two scenarios are two methods.** A method that branches on who calls it (leaving a workspace and
+  removing a member) is split into one method per scenario with the shared part in a private method.
 - **One-line guards:** an `if` whose body is a single `return`, `continue` or `break` is one line without
   braces: `if (storedLanguage) return storedLanguage`; a `throw` too, when it fits. An `if` whose body
   is an assignment or a call gets braces, even when it is one line, and so does every `if` whose body
@@ -78,8 +85,9 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
   next line is written with `{}`: `return` the value, or no `return` when it gives nothing back
   (`const leave = () => { mutate(…) }`). A body that fits on the line stays without braces; an inline
   callback argument follows Prettier.
-- **A clean `return`:** a name, a literal, one call or a boolean of names. A `reduce`, a `map`, a
-  comparison or a ternary is computed into a `const` first:
+- **A clean `return`:** a name, a literal, one call or a boolean of names; a field of a returned object
+  is a name, a literal or one call too. A `reduce`, a `map`, a comparison, an arithmetic expression, an
+  `await` or a ternary is computed into a `const` first:
 
   ```ts
   const taskIds = tasks.map(({ id }) => id)
@@ -111,6 +119,8 @@ are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `a
 - Parameter names say what they are (`userId`, `workspaceId`), not a bare `x` or `data`.
 - **Functions:** an exported top-level function, a component and a hook are function declarations;
   an arrow function is for a callback, a handler inside a component or a small local helper.
+- **A script catches its error inside its function** (`try` / `catch` / `finally` in `run`, which sets
+  `process.exitCode`); the file ends with `void run()`, never `.catch(...)`.
 
 ## Files and names
 
