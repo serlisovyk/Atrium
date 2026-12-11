@@ -42,7 +42,7 @@ Nothing is left to decide; no stop for approval.
   `useCloseTaskDialog` pass `search: (previous) => previous`, so opening and closing keeps the params; `history.back()`
   already returns to the same address.
 - **Table or cards is decided in JS** (`useMediaQuery` in `shared/hooks`, over `useSyncExternalStore`, the query
-  `(width >= 48rem)` as the app shell uses), not by hiding one of two copies with CSS: the DOM holds one layout,
+  `(width >= 64rem)`: eight columns do not fit a tablet), not by hiding one of two copies with CSS: the DOM holds one layout,
   so the links, headers and selects are never doubled for assistive technology or for the tests.
 - **Sorting** is a cycle in a pure util, `getNextSort(current, column)`: ascending, descending, none. The headers
   and the two mobile selects both call the same hook function.

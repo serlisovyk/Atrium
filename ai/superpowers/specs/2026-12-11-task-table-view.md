@@ -61,7 +61,7 @@ One labelled control per filter, each a multi-select with search (`MultiSelectFi
 - An id in the address that is not in the project (a deleted status, a left member) stays in the request, matches
   nothing and is not shown as a chip.
 
-### The table (from 768 px)
+### The table (from 1024 px)
 
 Columns: key, title, status, assignee, priority, due date, estimate, labels. There are no points or sprint columns
 yet (stage 16).
@@ -78,7 +78,7 @@ yet (stage 16).
 - The keyboard: filters, headers, links and the pager are in the tab order; the multi-selects follow their own
   spec (`2026-12-11-task-label-picker.md`).
 
-### The cards (below 768 px)
+### The cards (below 1024 px)
 
 The table becomes a list of cards, one per task, with the same link (the whole card is clickable):
 
