@@ -115,6 +115,7 @@ with the record that replaced it.
 
 - [A markdown-first editor](2026-12-04-markdown-first-editor.md) (not implemented)
 - [A hand-written planner algorithm](2026-12-04-hand-written-planner-algorithm.md) (not implemented)
+- [Chat and calls are ideas, not phases](2026-12-11-chat-and-calls-are-ideas.md)
 
 ### Superseded
 

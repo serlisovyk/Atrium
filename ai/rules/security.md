@@ -91,7 +91,7 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
   owner or an equal role, nobody is given `owner`, so a workspace always has exactly one owner.
 - A role is read from the membership of the auth context on the server; the web app hides what a
   role cannot do, but the API is what enforces it.
-- The detailed access model for documents and chat channels is decided with their phases; do not
+- The detailed access model for documents is decided with their phase; do not
   invent it ahead of the plan.
 
 ## Auth

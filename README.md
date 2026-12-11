@@ -1,11 +1,11 @@
 # Atrium
 
-🏛️ A workspace for work and study: tasks, documents, chat and a personal planner in one place.
+🏛️ A workspace for work and study: tasks, documents and a personal planner in one place.
 
 Atrium is a pnpm monorepo in strict TypeScript: a NestJS REST API on PostgreSQL, a Vite + React
 single-page app, and a shared package of zod schemas that both sides validate against. The shared
 base (layout, auth, utilities) is written once, and each module (kanban board, markdown editor,
-chat, planner) lives on top of it. Today the repo holds that base with accounts,
+planner) lives on top of it. Today the repo holds that base with accounts,
 workspaces and audit logs; the modules are planned.
 
 ## ✨ Features
@@ -28,7 +28,7 @@ workspaces and audit logs; the modules are planned.
 - Tasks in the API: a numbered task (`WEB-12`) in a project with one assignee, due date, estimate and priority, plus one level of subtasks and markdown comments; in the web app a project page is a kanban board with a column per status and cards (key, title, assignee, priority, deadline, subtasks), a task opens in a dialog at its own address with its history and comments as one feed (write, edit and delete a comment; another tab's changes appear by themselves), and a member, admin or owner creates one in a dialog (button, `C` or the plus of a column) with a title, status, assignee, priority, due date and an estimate like `1h 30m`; cards move between columns and inside one by mouse, touch or keyboard, and an owner or admin reorders the columns by their title
 - An account section with its own sidebar: the name and an avatar, the language and theme (kept on the account, they follow it to every device), the password, log out and the shortcuts; a server admin sees the admin pages there too
 - _Planned:_ tasks on a real-time kanban board in the projects, a personal planner that schedules tasks on a
-  calendar, collaborative markdown documents with backlinks and a note graph, chat
+  calendar, collaborative markdown documents with backlinks and a note graph, a public demo
 
 ## 🧰 Tech Stack
 

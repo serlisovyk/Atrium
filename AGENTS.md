@@ -6,10 +6,10 @@ tool.
 
 ## Project
 
-Atrium is one workspace for work and study: a team keeps tasks, documents and chat in one place, and
-each member has a personal planner that lays their tasks out on a calendar automatically. It is an
+Atrium is one workspace for work and study: a team keeps tasks and documents in one place, and each
+member has a personal planner that lays their tasks out on a calendar automatically. It is an
 umbrella project: the shared base (layout, auth, utilities) is written once, and the modules (kanban
-board, markdown editor, chat, planner) live on top of it. It is also a bachelor's qualification work
+board, markdown editor, planner) live on top of it. It is also a bachelor's qualification work
 and the author's main portfolio project. Keep the code clean, practical and proportional: one
 developer, a product that can be shown after every phase, finished modules over half-done ones.
 
@@ -40,7 +40,7 @@ on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is s
 | Queues              | BullMQ on Redis: scheduled jobs, notifications, planner recalculation         |
 | Documents           | CodeMirror 6, markdown-first; Yjs + Hocuspocus for collaboration _(proposed)_ |
 | Drag-and-drop       | dnd-kit                                                                       |
-| Markdown rendering  | react-markdown, no raw HTML; one renderer for tasks, documents and chat       |
+| Markdown rendering  | react-markdown, no raw HTML; one renderer for every markdown text             |
 | Note graph          | d3-force _(proposed)_                                                         |
 | Interface languages | Ukrainian (primary) and English                                               |
 | Runtime             | Node 24 or newer, pnpm pinned in `packageManager`                             |

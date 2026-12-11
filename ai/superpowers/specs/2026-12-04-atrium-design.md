@@ -1,6 +1,6 @@
 # Atrium: project design
 
-Date: 2026-12-04 · Status: approved by the author on 2026-12-04, revised on 2026-12-09
+Date: 2026-12-04 · Status: approved by the author on 2026-12-04, revised on 2026-12-09 and 2026-12-11
 
 Marks: **[author]** is a decision the author made. **[proposed]** is Claude's call that the author
 has not discussed and may change. A choice that has a record in `ai/decisions/` names it; the record
@@ -8,9 +8,9 @@ is the source of why.
 
 ## Intent
 
-Atrium is one workspace for work and study: a team keeps tasks, documents and chat in one place
-instead of Slack + Jira + Notion, and each member has a personal planner that lays their tasks out
-on a calendar automatically.
+Atrium is one workspace for work and study: tasks, documents and a personal planner in one place
+instead of Jira + Notion + a calendar. A team keeps its tasks and documents together, and each
+member's planner lays their tasks out on a calendar automatically.
 
 It serves two purposes at once **[author]**:
 
@@ -20,23 +20,23 @@ It serves two purposes at once **[author]**:
 
 It is also an umbrella project **[author]**: instead of several pet projects that each repeat the
 layout, auth and utilities, the shared base is written once and the modules (kanban with
-drag-and-drop, an Obsidian-like markdown editor, chat, planner) live on top of it. Each module should
+drag-and-drop, an Obsidian-like markdown editor, planner) live on top of it. Each module should
 cover about 80% of what a separate pet project would.
 
 ## Goals
 
 - A product that can be shown after every phase.
-- Phases 1–5 done by the end of May 2027, phase 6 by the end of June.
+- Phases 1–5 done by the end of May 2027, phase 6 (deployment and the public demo) by the defense.
 - Two mathematical parts for section 2.2 of the thesis guidelines: the auto-scheduling algorithm
   (primary, hand-written) and the force-directed layout of the note graph (secondary).
-- Real-time wherever it is natural: board, documents, chat, presence, notifications.
+- Real-time wherever it is natural: board, documents, presence, notifications.
 - A clean monorepo with shared packages.
 
 ## Non-goals
 
 - Offline mode and local-first storage **[author]**.
 - A mobile app (responsive web only).
-- Own WebRTC. Calls are phase 7 through LiveKit.
+- Own WebRTC. Calls, if ever built, go through LiveKit (Ideas).
 - External calendar sync (Google Calendar and the like): built only if someone asks for it
   **[author]**.
 - AI features inside the product. The one exception is the backlog stage that exposes Atrium as an
@@ -126,7 +126,7 @@ and web layers) live in `AGENTS.md` and `ai/rules/`, not here.
 | Search              | PostgreSQL full-text search and `pg_trgm`, no separate search engine          | [author]                         |
 | Documents           | Yjs + Hocuspocus, state stored in Postgres, a markdown snapshot on save       | [proposed]                       |
 | Drag-and-drop       | dnd-kit                                                                       | `dnd-kit-for-drag-and-drop`      |
-| Markdown rendering  | react-markdown, no raw HTML; one renderer for tasks, documents and chat       | `react-markdown-single-renderer` |
+| Markdown rendering  | react-markdown, no raw HTML; one renderer for every markdown text             | `react-markdown-single-renderer` |
 | Note graph          | d3-force                                                                      | [proposed]                       |
 | Runtime             | Node 24 or newer, pnpm pinned in `packageManager`                             | [author]                         |
 
@@ -148,8 +148,7 @@ its decision record in the first task of its stage.
 - Nightly `pg_dump` backups to S3 with a weekly restore check (backlog) **[author]**.
 - No cookie banner: the only cookie is the refresh token, the rest is what the user chose
   (language, theme); a privacy page says so (backlog) **[author]**.
-- The detailed access model for documents and chat channels is deferred to phases 5 and 6
-  **[author]**.
+- The detailed access model for documents is deferred to phase 5 **[author]**.
 
 ## Phases
 
@@ -192,7 +191,8 @@ Details: `2026-12-07-tasks-design.md`.
 - Manual correction by dragging; a block moved by hand is pinned and survives rescheduling.
 - A "reschedule" button and automatic recalculation when tasks change.
 - A warning when a task does not fit before its deadline.
-- The calendar belongs to the user and is private **[proposed]**.
+- The calendar belongs to the user and is private **[proposed]**; the one exception is the
+  backlog stage Team availability.
 - A block has a status: planned, done, skipped. Only the remainder of a task (estimate minus done
   blocks) is rescheduled. Recalculation never moves pinned, done or currently running blocks
   **[proposed]**.
@@ -215,21 +215,17 @@ The algorithm, hand-written without solver libraries **[author]**; its shape is 
 - A backlinks panel.
 - A note graph: global for the workspace and local around the current note.
 
+Each of phases 4 and 5 also brings its own help section, search results and saved items.
+
 **Checkpoint: phases 1–5 are the minimum for the defense.**
 
-### Phase 6. Chat (about 40 h, May)
+### Phase 6. Deployment and public demo (from about 2027-05-20 to the defense in June)
 
-- Channels per workspace and per project, direct messages.
-- Threads, mentions, unread counters.
-- Messages in markdown, rendered by the same renderer as documents.
-- Chat notifications (mentions, thread replies) on top of the notifications stage of the backlog.
+The product goes up before the defense, so it can be shown by a link **[author]**.
 
-Each of phases 4–6 also brings its own help section, search results and saved items.
-
-### Phase 7. Extensions (after the defense)
-
-Calls through LiveKit, a project analytics dashboard, showing availability to teammates; a public
-demo deployment comes last **[author]**.
+- Docker images of the apps, hosting, a production setup: secrets, CORS, S3 files, HTTPS.
+- Demo seed data, error tracking in the API and the web app.
+- A public demo address.
 
 ## Backlog
 
@@ -237,8 +233,7 @@ Undated stages taken in between phases, each a Linear milestone without a number
 A stage is planned and approved like any other before it starts.
 
 - API infrastructure: request logs with a request id, security headers, rate limits behind a proxy,
-  CORS for production, internal events instead of direct real-time calls, demo seed data, Playwright
-  in CI.
+  internal events instead of direct real-time calls, Playwright in CI.
 - Queues and scheduled jobs on BullMQ, with a server-admin screen of background jobs.
 - Task trash: soft delete, restore, undo, purge after 30 days.
 - Backups: the `apps/backup` app, nightly dumps to S3 with 7 daily, 4 weekly and 6 monthly copies,
@@ -250,14 +245,28 @@ A stage is planned and approved like any other before it starts.
   accessibility settings panel (text size, contrast, underlined links, less motion), a screen-reader
   audit.
 - Help and privacy: an in-app help section in Ukrainian and English, a privacy page.
-- Notifications, pulled forward from phase 6: in-app notifications delivered in real time, task
-  watchers, mentions in comments, settings per type.
+- Notifications: in-app notifications delivered in real time, task watchers, mentions in comments,
+  settings per type.
 - Saved items: starred tasks and projects, favourite projects in the sidebar.
 - Sign-in through GitHub and Google, with sign-in methods in the account.
 - Global search across tasks, projects and comments, with a `Ctrl+K` palette.
+- Project analytics **[author]**: a project dashboard (tasks by status and priority, overdue,
+  throughput, cycle time, time tracked, velocity and burndown); the breakdown by person is seen only
+  by the owner and admins **[proposed]**.
+- Team availability: the owner and admins of a workspace see when its members are busy **[author]**.
+  Blocks of the workspace's tasks show their titles, everything else is plain "busy"; members are
+  told who sees it, cannot hide it, and guests are not shown **[proposed]**.
 
-Later, without a stage yet: deployment with Docker, observability (metrics, tracing, error tracking
-in the API and the web app).
+Later, without a stage yet: observability beyond error tracking (metrics, tracing).
+
+## Ideas
+
+Not planned and not dated: an idea becomes a phase or a backlog stage only when the author decides so
+(decision `chat-and-calls-are-ideas`).
+
+- Chat: channels per workspace and per project, direct messages, threads, mentions, unread counters;
+  messages through the same markdown renderer; chat notifications on top of the notifications stage.
+- Calls through LiveKit.
 
 ## Testing
 
@@ -277,5 +286,4 @@ in the API and the web app).
 
 - The thesis topic and supervisor, and whether the supervisor accepts the planner algorithm as the
   method for section 2.2.
-- The access model for documents and channels.
-- When the public demo goes up, and with it deployment and the production setup of files and CORS.
+- The access model for documents.
