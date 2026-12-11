@@ -133,6 +133,10 @@ class ApiRoutes {
     return `${this.projectLabels(slug, key)}/${encodeURIComponent(labelId)}`
   }
 
+  myTasks(slug: string) {
+    return `${this.workspace(slug)}/my-tasks`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

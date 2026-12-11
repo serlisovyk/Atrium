@@ -12,6 +12,7 @@ export const uk = {
   shell: {
     nav: {
       overview: 'Огляд',
+      myTasks: 'Мої задачі',
       projects: 'Проєкти',
       planner: 'Планувальник',
       documents: 'Документи',
@@ -526,6 +527,20 @@ export const uk = {
       moreLabels: '+{{count}}',
     },
   },
+  myTasks: {
+    title: 'Мої задачі',
+    groups: {
+      started: 'В роботі',
+      unstarted: 'Не розпочаті',
+      backlog: 'Беклог',
+      closed: 'Нещодавно завершені',
+    },
+    empty: {
+      title: 'У вас немає задач',
+      description: 'Задачі, призначені вам, з’являться тут.',
+      action: 'До проєктів',
+    },
+  },
   taskList: {
     label: 'Список задач',
     tasks: 'Задачі проєкту',
@@ -755,6 +770,7 @@ export const uk = {
     log: 'Журнал',
     settings: 'Налаштування',
     projects: 'Проєкти',
+    myTasks: 'Мої задачі',
     board: 'Дошка',
     list: 'Список',
     account: 'Акаунт',

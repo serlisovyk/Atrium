@@ -1,2 +1,5 @@
 export { ProjectViewSwitch } from './project-view-switch'
 export { TaskList } from './task-list'
+export { TaskListDueDate } from './task-list-due-date'
+export { TaskListPriority } from './task-list-priority'
+export { TaskListStatus } from './task-list-status'

@@ -15,6 +15,7 @@ export const en = {
   shell: {
     nav: {
       overview: 'Overview',
+      myTasks: 'My tasks',
       projects: 'Projects',
       planner: 'Planner',
       documents: 'Documents',
@@ -530,6 +531,20 @@ export const en = {
       moreLabels: '+{{count}}',
     },
   },
+  myTasks: {
+    title: 'My tasks',
+    groups: {
+      started: 'In progress',
+      unstarted: 'Not started',
+      backlog: 'Backlog',
+      closed: 'Recently completed',
+    },
+    empty: {
+      title: 'You have no tasks',
+      description: 'Tasks assigned to you will appear here.',
+      action: 'Go to projects',
+    },
+  },
   taskList: {
     label: 'Task list',
     tasks: 'Project tasks',
@@ -758,6 +773,7 @@ export const en = {
     log: 'Log',
     settings: 'Settings',
     projects: 'Projects',
+    myTasks: 'My tasks',
     board: 'Board',
     list: 'List',
     account: 'Account',

@@ -31,6 +31,7 @@ import { Route as ShellWorkspacesSlugIndexRouteImport } from './routes/_shell/wo
 import { Route as ShellWorkspacesSlugSplatRouteImport } from './routes/_shell/workspaces/$slug/$'
 import { Route as ShellWorkspacesSlugLogRouteImport } from './routes/_shell/workspaces/$slug/log'
 import { Route as ShellWorkspacesSlugMembersRouteImport } from './routes/_shell/workspaces/$slug/members'
+import { Route as ShellWorkspacesSlugMyTasksRouteImport } from './routes/_shell/workspaces/$slug/my-tasks'
 import { Route as ShellWorkspacesSlugSettingsRouteImport } from './routes/_shell/workspaces/$slug/settings'
 import { Route as ShellWorkspacesSlugProjectsIndexRouteImport } from './routes/_shell/workspaces/$slug/projects/index'
 import { Route as ShellWorkspacesSlugProjectsKeyRouteImport } from './routes/_shell/workspaces/$slug/projects/$key'
@@ -148,6 +149,12 @@ const ShellWorkspacesSlugMembersRoute =
     path: '/members',
     getParentRoute: () => ShellWorkspacesSlugRoute,
   } as any)
+const ShellWorkspacesSlugMyTasksRoute =
+  ShellWorkspacesSlugMyTasksRouteImport.update({
+    id: '/my-tasks',
+    path: '/my-tasks',
+    getParentRoute: () => ShellWorkspacesSlugRoute,
+  } as any)
 const ShellWorkspacesSlugSettingsRoute =
   ShellWorkspacesSlugSettingsRouteImport.update({
     id: '/settings',
@@ -208,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$slug/$': typeof ShellWorkspacesSlugSplatRoute
   '/workspaces/$slug/log': typeof ShellWorkspacesSlugLogRoute
   '/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
+  '/workspaces/$slug/my-tasks': typeof ShellWorkspacesSlugMyTasksRoute
   '/workspaces/$slug/settings': typeof ShellWorkspacesSlugSettingsRoute
   '/workspaces/$slug/': typeof ShellWorkspacesSlugIndexRoute
   '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
@@ -233,6 +241,7 @@ export interface FileRoutesByTo {
   '/workspaces/$slug/$': typeof ShellWorkspacesSlugSplatRoute
   '/workspaces/$slug/log': typeof ShellWorkspacesSlugLogRoute
   '/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
+  '/workspaces/$slug/my-tasks': typeof ShellWorkspacesSlugMyTasksRoute
   '/workspaces/$slug/settings': typeof ShellWorkspacesSlugSettingsRoute
   '/workspaces/$slug': typeof ShellWorkspacesSlugIndexRoute
   '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyProjectIndexRoute
@@ -263,6 +272,7 @@ export interface FileRoutesById {
   '/_shell/workspaces/$slug/$': typeof ShellWorkspacesSlugSplatRoute
   '/_shell/workspaces/$slug/log': typeof ShellWorkspacesSlugLogRoute
   '/_shell/workspaces/$slug/members': typeof ShellWorkspacesSlugMembersRoute
+  '/_shell/workspaces/$slug/my-tasks': typeof ShellWorkspacesSlugMyTasksRoute
   '/_shell/workspaces/$slug/settings': typeof ShellWorkspacesSlugSettingsRoute
   '/_shell/workspaces/$slug/': typeof ShellWorkspacesSlugIndexRoute
   '/_shell/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/$'
     | '/workspaces/$slug/log'
     | '/workspaces/$slug/members'
+    | '/workspaces/$slug/my-tasks'
     | '/workspaces/$slug/settings'
     | '/workspaces/$slug/'
     | '/workspaces/$slug/projects/$key'
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/$'
     | '/workspaces/$slug/log'
     | '/workspaces/$slug/members'
+    | '/workspaces/$slug/my-tasks'
     | '/workspaces/$slug/settings'
     | '/workspaces/$slug'
     | '/workspaces/$slug/projects/$key'
@@ -346,6 +358,7 @@ export interface FileRouteTypes {
     | '/_shell/workspaces/$slug/$'
     | '/_shell/workspaces/$slug/log'
     | '/_shell/workspaces/$slug/members'
+    | '/_shell/workspaces/$slug/my-tasks'
     | '/_shell/workspaces/$slug/settings'
     | '/_shell/workspaces/$slug/'
     | '/_shell/workspaces/$slug/projects/$key'
@@ -519,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellWorkspacesSlugMembersRouteImport
       parentRoute: typeof ShellWorkspacesSlugRoute
     }
+    '/_shell/workspaces/$slug/my-tasks': {
+      id: '/_shell/workspaces/$slug/my-tasks'
+      path: '/my-tasks'
+      fullPath: '/workspaces/$slug/my-tasks'
+      preLoaderRoute: typeof ShellWorkspacesSlugMyTasksRouteImport
+      parentRoute: typeof ShellWorkspacesSlugRoute
+    }
     '/_shell/workspaces/$slug/settings': {
       id: '/_shell/workspaces/$slug/settings'
       path: '/settings'
@@ -666,6 +686,7 @@ interface ShellWorkspacesSlugRouteChildren {
   ShellWorkspacesSlugSplatRoute: typeof ShellWorkspacesSlugSplatRoute
   ShellWorkspacesSlugLogRoute: typeof ShellWorkspacesSlugLogRoute
   ShellWorkspacesSlugMembersRoute: typeof ShellWorkspacesSlugMembersRoute
+  ShellWorkspacesSlugMyTasksRoute: typeof ShellWorkspacesSlugMyTasksRoute
   ShellWorkspacesSlugSettingsRoute: typeof ShellWorkspacesSlugSettingsRoute
   ShellWorkspacesSlugIndexRoute: typeof ShellWorkspacesSlugIndexRoute
   ShellWorkspacesSlugProjectsKeyRoute: typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
@@ -676,6 +697,7 @@ const ShellWorkspacesSlugRouteChildren: ShellWorkspacesSlugRouteChildren = {
   ShellWorkspacesSlugSplatRoute: ShellWorkspacesSlugSplatRoute,
   ShellWorkspacesSlugLogRoute: ShellWorkspacesSlugLogRoute,
   ShellWorkspacesSlugMembersRoute: ShellWorkspacesSlugMembersRoute,
+  ShellWorkspacesSlugMyTasksRoute: ShellWorkspacesSlugMyTasksRoute,
   ShellWorkspacesSlugSettingsRoute: ShellWorkspacesSlugSettingsRoute,
   ShellWorkspacesSlugIndexRoute: ShellWorkspacesSlugIndexRoute,
   ShellWorkspacesSlugProjectsKeyRoute:

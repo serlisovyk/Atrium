@@ -70,6 +70,10 @@ class ApiQueryKeys {
     return [...this.project(slug, key), 'labels']
   }
 
+  myTasks(slug: string) {
+    return [...this.workspace(slug), 'my-tasks']
+  }
+
   workspaceAudit(slug: string, page: number, pageSize?: number) {
     return [...this.workspace(slug), 'audit', { page, pageSize }]
   }
