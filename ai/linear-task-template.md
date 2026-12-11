@@ -47,7 +47,7 @@ A numbered list of concrete steps:
   record, no token, conflict;
 - the screens: what each shows, its loading, empty and error states, keyboard and pointer, 390 px
   width, both colour schemes;
-- isolation and other security points (`ai/rules/security.md`);
+- isolation and other security points (`ai/rules/security/`);
 - the tests to write first;
 - anything to be decided in the plan: phrase it as «решить в плане»; the assignee then stops after
   the plan and waits for the author's approval.

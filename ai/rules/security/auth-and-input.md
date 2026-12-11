@@ -1,0 +1,45 @@
+# Security: auth, secrets, logs and input
+
+## Auth
+
+- Passwords are hashed with argon2; no crypto of our own.
+- The access token is short-lived and kept in the web app's memory, never in `localStorage`. The
+  refresh token lives in an `httpOnly`, `SameSite=Strict` cookie scoped to the auth routes and is
+  stored only as a hash, with rotation and reuse detection (decision `auth-tokens`).
+- Login answers the same `401` for an unknown email, a banned account and a wrong password, and spends the same time
+  (a dummy hash is verified); the guard answers the same `401` for every bad token.
+- A password reset link is a random token stored only as a hash, valid 24 hours and once (decision
+  `no-email-links-instead`): the use is marked by a conditional update in the transaction that changes
+  the password and closes every session; an unknown, expired and used link get the same `404`; the token
+  is returned once, when the admin makes the link, and never logged or put in an error.
+- A password change checks the current password and closes every other session; the access token
+  names its session (`sid`, decision `access-token-session-id`).
+- Registration, login, refresh, the password change and the invite preview and join are rate limited per client
+  address, so a password or an invite token cannot be guessed and accounts cannot be mass-created without limit (decision `auth-rate-limits`,
+  `ai/rules/api.md`).
+
+## Secrets
+
+- Secrets come from env variables through `config/` only. They are never committed, hard-coded,
+  returned in a response or written to a log; `.env.sample` names the key and describes it, without
+  a real value.
+- Nothing secret is built into the web bundle: whatever the browser receives is public.
+- Tests use their own throwaway values, never a real secret.
+
+## Logs
+
+- Never log a password, a token, a cookie, the `Authorization` header or the body of an auth request.
+- A `500` is logged with its stack on the server; the client gets only the error envelope
+  (`ai/rules/api.md`).
+
+## Input and origin
+
+- Input is bounded by its schema (lengths, ranges, page limits), so one request cannot ask for
+  unbounded work.
+- The browser talks to its own origin: the dev server proxies `/api`. If cross-origin access is ever
+  needed, CORS allows only the origins from env, never `*`.
+
+## Proposed, not built
+
+Scheduled `pg_dump` backups are proposed in the design spec. A line marked _(proposed)_ above has the
+same standing: the plan of the phase that builds it confirms it with the author first.

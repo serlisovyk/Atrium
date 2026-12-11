@@ -55,7 +55,7 @@ it in the plan of the phase that builds it.
   modules and folders live, what is still planned and what the project deliberately does **not**
   have. Read them before exploring the code from scratch.
 - The rules of the area you touch, in `ai/rules/`: `architecture/` for the workspace boundaries and
-  the layers of the API and the web app, `api.md` for validation, errors and responses, `security.md`
+  the layers of the API and the web app, `api.md` for validation, errors and responses, `security/`
   for isolation, secrets and logs, `style/` for TypeScript, naming and imports, `react/` for
   components and server state, `css.md` for styles, `testing/` for tests and the test-first way of
   working, `scope.md` for what not to add without an explicit request.
@@ -112,7 +112,7 @@ a pattern that has a playbook, update it in the same change (`ai/rules/docs.md`)
   folder of `apps/web`. An app never imports from another app.
 - The shared base is written once: a module reuses the layout, auth and utilities that exist, it does
   not bring its own copy.
-- Every query on user or workspace data is scoped by the auth context (`ai/rules/security.md`).
+- Every query on user or workspace data is scoped by the auth context (`ai/rules/security/`).
 - Follow the existing folder structure, file naming and patterns.
 - Do not add new abstractions unless they remove real duplication or clarify a boundary.
 - Do not rewrite working code just to make it look different.

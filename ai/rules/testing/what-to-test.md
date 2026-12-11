@@ -9,7 +9,7 @@
   missing record, no or bad token, a conflict; the error envelope for an unknown route, a malformed
   body and an unexpected error.
 - **Isolation**: every module with user or workspace data has a test where a second user gets `404`
-  on the first user's records (`ai/rules/security.md`).
+  on the first user's records (`ai/rules/security/`).
 - **Config**: a missing or malformed env variable stops the start and is named in the message.
 - **Web services**: the request, a non-2xx answer, a payload that fails its schema.
 - **Components**: every state that renders differently: pending, error, empty, filled, disabled.

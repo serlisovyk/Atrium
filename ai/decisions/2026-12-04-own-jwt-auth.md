@@ -16,7 +16,7 @@ API.
   refresh, with reuse detection.
 - Access is checked on every API request, on joining a WebSocket room and on opening a document in
   the collaboration server.
-- A record of another user or workspace answers `404`, never `403` (`ai/rules/security.md`).
+- A record of another user or workspace answers `404`, never `403` (`ai/rules/security/`).
 
 ## Consequences
 

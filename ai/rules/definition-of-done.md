@@ -6,7 +6,7 @@ approval.
 ## Code
 
 - New code follows `ai/rules/architecture/`, `ai/rules/style/` and the rules of its area
-  (`api.md`, `security.md`, `react/`, `css.md`): the package and layer that own it, aliases and no
+  (`api.md`, `security/`, `react/`, `css.md`): the package and layer that own it, aliases and no
   `../`, no `any`, no `as`, kebab-case files with a role suffix, named exports, one component per
   file.
 - An app imports nothing from another app; a contract both sides use lives in `packages/shared`.

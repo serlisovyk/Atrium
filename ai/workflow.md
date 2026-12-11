@@ -104,7 +104,7 @@ Walk `ai/rules/definition-of-done.md` point by point. Fix what fails before movi
 ## 10. Self-review
 
 Read the whole `git diff main..HEAD` line by line against the rules of the areas it touches
-(`ai/rules/style/`, `architecture/`, `api.md`, `security.md`, `react/`, `css.md`, `testing/`):
+(`ai/rules/style/`, `architecture/`, `api.md`, `security/`, `react/`, `css.md`, `testing/`):
 regressions, the API contract, isolation, missing tests, accessibility, scope creep, docs drift. A
 subagent does it before it reports; the orchestrator reads the diff again before the author sees the
 branch. Fix what you find, or state plainly why a finding is being left alone.
