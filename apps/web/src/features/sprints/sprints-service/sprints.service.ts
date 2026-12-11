@@ -28,6 +28,13 @@ class SprintsService extends BaseService {
     )
   }
 
+  start(slug: string, key: string, sprintId: string) {
+    return this.post(
+      API_ROUTES.projectSprintStart(slug, key, sprintId),
+      sprintResponseSchema,
+    )
+  }
+
   remove(slug: string, key: string, sprintId: string) {
     return this.delete(
       API_ROUTES.projectSprint(slug, key, sprintId),

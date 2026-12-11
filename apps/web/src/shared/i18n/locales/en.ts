@@ -825,6 +825,12 @@ export const en = {
       title: 'Edit sprint',
       submit: 'Save',
     },
+    start: {
+      label: 'Start sprint',
+      title: 'Start sprint',
+      submit: 'Start',
+      blocked: 'Complete the active sprint first',
+    },
     fields: {
       name: 'Name',
       goal: 'Goal',
@@ -838,6 +844,7 @@ export const en = {
       confirm: 'Delete',
     },
     actions: {
+      start: 'Start sprint {{name}}',
       edit: 'Edit sprint {{name}}',
       remove: 'Delete sprint {{name}}',
     },

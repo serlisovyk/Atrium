@@ -16,6 +16,7 @@ export function Backlog({ projectKey, isArchived }: BacklogProps) {
     statuses,
     canMove,
     canManageSprints,
+    today,
     moveTask,
     movedTaskId,
     isPending,
@@ -54,6 +55,7 @@ export function Backlog({ projectKey, isArchived }: BacklogProps) {
             projectKey={projectKey}
             canMove={canMove}
             canManageSprints={canManageSprints}
+            today={today}
             movedTaskId={movedTaskId}
             onMove={moveTask}
           />

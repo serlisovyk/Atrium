@@ -14,7 +14,7 @@ import { WORKSPACE } from '@features/workspaces/testing'
 import { SPRINTS } from './sprint.fixture'
 
 const SPRINTS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/sprints(?:\/([^/]+))?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/sprints(?:\/([^/]+)(?:\/(start))?)?$/
 
 interface StubSprintsApiOptions {
   sprints?: readonly Sprint[]
@@ -28,12 +28,39 @@ export function stubSprintsApi(
 ) {
   const { sprints: initialSprints = SPRINTS, tasks } = options
 
-  const tasksApi = stubTasksApi(workspace, projects, { tasks })
-
   let sprints = [...initialSprints]
+
+  const tasksApi = stubTasksApi(workspace, projects, { tasks })
 
   let areSprintsFailing = false
   let sprintCounter = Math.max(0, ...sprints.map(({ number }) => number))
+
+  const replaceSprint = (changed: Sprint) => {
+    sprints = sprints.map((sprint) => (sprint.id === changed.id ? changed : sprint))
+
+    return Response.json({ sprint: changed })
+  }
+
+  const startSprint = (current: Sprint) => {
+    if (current.state !== 'planned') return errorResponse(409, 'SPRINT_STATE')
+
+    if (sprints.some(({ state }) => state === 'active')) {
+      return errorResponse(409, 'SPRINT_ALREADY_ACTIVE')
+    }
+
+    const startPoints = tasksApi
+      .tasksOfSprint(current.id)
+      .reduce((sum, { points }) => sum + (points ?? 0), 0)
+
+    const today = new Date().toISOString().slice(0, 10)
+
+    return replaceSprint({
+      ...current,
+      state: 'active',
+      startDate: current.startDate ?? today,
+      startPoints,
+    })
+  }
 
   const fetchMock = stubFetchHandler(async (request) => {
     const { pathname } = new URL(request.url)
@@ -42,7 +69,7 @@ export function stubSprintsApi(
 
     if (!match) return tasksApi.fetchMock(request)
 
-    const [, key = '', sprintId] = match
+    const [, key = '', sprintId, action] = match
 
     const project = projects.find((candidate) => candidate.key === key)
 
@@ -60,7 +87,7 @@ export function stubSprintsApi(
 
     if (!project.sprintsEnabled) return errorResponse(409, 'SPRINTS_DISABLED')
 
-    if (request.method === 'POST') {
+    if (request.method === 'POST' && sprintId === undefined) {
       const body = createSprintRequestSchema.parse(await request.clone().json())
 
       sprintCounter += 1
@@ -89,6 +116,8 @@ export function stubSprintsApi(
     const current = sprints.find(({ id }) => id === sprintId)
 
     if (!current) return errorResponse(404, 'NOT_FOUND')
+
+    if (action === 'start') return startSprint(current)
 
     if (current.state !== 'planned') return errorResponse(409, 'SPRINT_STATE')
 

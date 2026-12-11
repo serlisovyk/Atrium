@@ -822,6 +822,12 @@ export const uk = {
       title: 'Змінити спринт',
       submit: 'Зберегти',
     },
+    start: {
+      label: 'Почати спринт',
+      title: 'Почати спринт',
+      submit: 'Почати',
+      blocked: 'Спершу завершіть активний спринт',
+    },
     fields: {
       name: 'Назва',
       goal: 'Мета',
@@ -835,6 +841,7 @@ export const uk = {
       confirm: 'Видалити',
     },
     actions: {
+      start: 'Почати спринт {{name}}',
       edit: 'Змінити спринт {{name}}',
       remove: 'Видалити спринт {{name}}',
     },

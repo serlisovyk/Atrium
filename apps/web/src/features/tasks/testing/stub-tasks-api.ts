@@ -399,6 +399,10 @@ export function stubTasksApi(
     })
   }
 
+  const tasksOfSprint = (sprintId: string) => {
+    return tasks.filter((task) => task.sprintId === sprintId)
+  }
+
   const replaceTask = (replacement: Task) => {
     tasks = tasks.map((task) => (task.id === replacement.id ? replacement : task))
   }
@@ -407,6 +411,7 @@ export function stubTasksApi(
     fetchMock,
     replaceTask,
     releaseSprint,
+    tasksOfSprint,
     holdBoard,
     holdMove,
     failMove,

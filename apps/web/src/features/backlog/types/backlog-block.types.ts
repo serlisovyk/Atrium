@@ -10,6 +10,7 @@ export interface BacklogBlockProps {
   projectKey: string
   canMove: CanMoveTask
   canManageSprints: boolean
+  today: string
   movedTaskId: string | null
   onMove: MoveTaskHandler
 }

@@ -153,6 +153,10 @@ class ApiRoutes {
     return `${this.projectSprints(slug, key)}/${encodeURIComponent(sprintId)}`
   }
 
+  projectSprintStart(slug: string, key: string, sprintId: string) {
+    return `${this.projectSprint(slug, key, sprintId)}/start`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

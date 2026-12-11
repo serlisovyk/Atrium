@@ -28,6 +28,7 @@ import {
   MENU_TASK,
   SUBTASK,
 } from '@features/tasks/testing'
+import { getLocalDate } from '@features/tasks'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const BACKLOG_URL = '/workspaces/ada-lab/projects/WEB?view=backlog'
@@ -490,6 +491,12 @@ describe('Backlog', () => {
       ).toBeVisible()
     })
 
+    test('offers a guest no start or complete', async () => {
+      await renderBacklog({ role: 'guest', sprints: [FIRST_SPRINT, ACTIVE_SPRINT] })
+
+      expect(screen.queryByRole('button', { name: /Почати спринт/ })).toBeNull()
+    })
+
     test('offers a guest none of the sprint controls', async () => {
       await renderBacklog({ role: 'guest' })
 
@@ -506,6 +513,176 @@ describe('Backlog', () => {
 
       expect(screen.queryByRole('button', { name: 'Створити спринт' })).toBeNull()
       expect(screen.queryByRole('button', { name: /Змінити спринт/ })).toBeNull()
+    })
+  })
+
+  describe('starting a sprint', () => {
+    const PLANNED_ONLY: readonly Sprint[] = [FIRST_SPRINT, SECOND_SPRINT]
+
+    const SCHEDULED: Sprint = {
+      ...FIRST_SPRINT,
+      goal: 'Be ready',
+      startDate: '2026-12-14',
+      endDate: '2026-12-28',
+    }
+
+    async function requestsOf(
+      fetchMock: Awaited<ReturnType<typeof renderBacklog>>['fetchMock'],
+      method: string,
+      suffix = '',
+    ) {
+      const bodies: unknown[] = []
+
+      for (const [request] of fetchMock.mock.calls) {
+        const { pathname } = new URL(request.url)
+
+        if (request.method === method && pathname.endsWith(suffix)) {
+          bodies.push(
+            request.method === 'PATCH' ? await request.clone().json() : null,
+          )
+        }
+      }
+
+      return bodies
+    }
+
+    test('disables the start of a planned sprint while another sprint is active and says why', async () => {
+      await renderBacklog()
+
+      const block = blockOf('Sprint 1')
+
+      const start = block.getByRole('button', { name: 'Почати спринт Sprint 1' })
+
+      expect(start).toHaveAttribute('aria-disabled', 'true')
+      expect(start).toHaveAccessibleDescription('Спершу завершіть активний спринт')
+      expect(
+        blockOf('Sprint 3').queryByRole('button', { name: /Почати спринт/ }),
+      ).toBeNull()
+    })
+
+    test('puts the reason under the header of the block, outside the buttons', async () => {
+      await renderBacklog()
+
+      const hint = blockOf('Sprint 1').getByText('Спершу завершіть активний спринт')
+      const header = screen.getByRole('heading', { level: 2, name: 'Sprint 1' })
+
+      expect(hint.tagName).toBe('P')
+      expect(header.parentElement).not.toContainElement(hint)
+    })
+
+    test('keeps the blocked start focusable and opens nothing on it', async () => {
+      await renderBacklog()
+
+      const start = blockOf('Sprint 1').getByRole('button', {
+        name: 'Почати спринт Sprint 1',
+      })
+
+      start.focus()
+      fireEvent.click(start)
+
+      expect(start).toHaveFocus()
+      expect(screen.queryByRole('dialog', { name: 'Почати спринт' })).toBeNull()
+    })
+
+    test('lets an editor start a planned sprint when none is active', async () => {
+      await renderBacklog({ sprints: PLANNED_ONLY })
+
+      expect(
+        screen.getByRole('button', { name: 'Почати спринт Sprint 1' }),
+      ).not.toHaveAttribute('aria-disabled', 'true')
+      expect(screen.queryByText('Спершу завершіть активний спринт')).toBeNull()
+    })
+
+    test('saves the goal and the dates, starts the sprint and marks it active', async () => {
+      const { fetchMock } = await renderBacklog({ sprints: PLANNED_ONLY })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Почати спринт Sprint 1' }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Почати спринт' })
+
+      expect(within(dialog).getByLabelText('Початок')).toHaveValue(
+        getLocalDate(new Date()),
+      )
+
+      fillField('Мета', 'Launch')
+      fillField('Кінець', '2099-12-31')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
+
+      await waitFor(() =>
+        expect(blockOf('Sprint 1').getByText('Активний')).toBeVisible(),
+      )
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(await requestsOf(fetchMock, 'PATCH')).toEqual([
+        {
+          goal: 'Launch',
+          startDate: getLocalDate(new Date()),
+          endDate: '2099-12-31',
+        },
+      ])
+      expect(await requestsOf(fetchMock, 'POST', '/start')).toHaveLength(1)
+      expect(
+        screen.getByRole('button', { name: 'Почати спринт Sprint 2' }),
+      ).toHaveAttribute('aria-disabled', 'true')
+    })
+
+    test('starts a sprint that has its dates and goal without a patch', async () => {
+      const { fetchMock } = await renderBacklog({
+        sprints: [SCHEDULED, SECOND_SPRINT],
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Почати спринт Sprint 1' }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Почати спринт' })
+
+      expect(within(dialog).getByLabelText('Мета')).toHaveValue('Be ready')
+      expect(within(dialog).getByLabelText('Початок')).toHaveValue('2026-12-14')
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
+
+      await waitFor(() =>
+        expect(blockOf('Sprint 1').getByText('Активний')).toBeVisible(),
+      )
+      expect(await requestsOf(fetchMock, 'PATCH')).toEqual([])
+      expect(await requestsOf(fetchMock, 'POST', '/start')).toHaveLength(1)
+    })
+
+    test('refuses an end before the start and sends nothing', async () => {
+      const { fetchMock } = await renderBacklog({ sprints: PLANNED_ONLY })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Почати спринт Sprint 1' }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Почати спринт' })
+
+      fillField('Початок', '2026-12-21')
+      fillField('Кінець', '2026-12-20')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
+
+      expect(await within(dialog).findByText(/Некоректне значення/)).toBeVisible()
+      expect(await requestsOf(fetchMock, 'POST', '/start')).toEqual([])
+    })
+
+    test('shows the general error when another member started a sprint meanwhile', async () => {
+      const { addSprint } = await renderBacklog({ sprints: PLANNED_ONLY })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Почати спринт Sprint 1' }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Почати спринт' })
+
+      addSprint(ACTIVE_SPRINT)
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
+
+      expect(await within(dialog).findByText(/Щось пішло не так/)).toBeVisible()
+      expect(blockOf('Sprint 1').queryByText('Активний')).toBeNull()
+    })
+
+    test('offers no start in an archived project', async () => {
+      await renderBacklog({
+        role: 'owner',
+        url: '/workspaces/ada-lab/projects/OLD?view=backlog',
+        sprints: PLANNED_ONLY,
+      })
+
+      expect(screen.queryByRole('button', { name: /Почати спринт/ })).toBeNull()
     })
   })
 

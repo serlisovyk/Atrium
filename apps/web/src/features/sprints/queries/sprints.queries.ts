@@ -36,6 +36,20 @@ export function useUpdateSprintMutation(slug: string, key: string) {
   return { updateSprint, isPending }
 }
 
+export function useStartSprintMutation(slug: string, key: string) {
+  const { mutateAsync: startSprint, isPending } = useMutation({
+    mutationFn: (sprintId: string) => sprintsService.start(slug, key, sprintId),
+    meta: {
+      invalidates: [
+        API_QUERY_KEYS.projectSprints(slug, key),
+        API_QUERY_KEYS.projectTasks(slug, key),
+      ],
+    },
+  })
+
+  return { startSprint, isPending }
+}
+
 export function useDeleteSprintMutation(slug: string, key: string) {
   const {
     mutate: deleteSprint,

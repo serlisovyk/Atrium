@@ -38,16 +38,17 @@
     outline-offset: var(--focus-ring-width);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     cursor: not-allowed;
     opacity: var(--opacity-disabled);
   }
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background-color: var(--color-surface-sunken);
   }
 
-  &[data-variant='primary']:hover:not(:disabled) {
+  &[data-variant='primary']:hover:not(:disabled, [aria-disabled='true']) {
     border-color: var(--color-primary-hover);
     background-color: var(--color-primary-hover);
   }

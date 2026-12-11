@@ -24,6 +24,7 @@
 .dates,
 .sums,
 .goal,
+.hint,
 .empty {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
@@ -31,6 +32,7 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   align-items: center;
 }
@@ -42,6 +44,7 @@
 }
 
 .goal,
+.hint,
 .empty {
   margin: 0;
   padding-inline: var(--space-3);

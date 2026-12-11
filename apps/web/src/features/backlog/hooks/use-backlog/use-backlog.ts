@@ -1,7 +1,13 @@
+import { useState } from 'react'
 import type { Task } from '@atrium/shared'
 import { useSessionQuery } from '@features/auth'
 import { useSprintsQuery } from '@features/sprints'
-import { getTaskAccess, useStatusesQuery, useTasksQuery } from '@features/tasks'
+import {
+  getLocalDate,
+  getTaskAccess,
+  useStatusesQuery,
+  useTasksQuery,
+} from '@features/tasks'
 import { EDITOR_ROLES, useWorkspace } from '@features/workspaces'
 import { groupBacklog } from '../../utils'
 import { useMoveTask } from '../use-move-task'
@@ -14,6 +20,8 @@ export function useBacklog(projectKey: string, isArchived: boolean) {
   const tasksQuery = useTasksQuery(slug, projectKey)
   const statusesQuery = useStatusesQuery(slug, projectKey)
   const sprintsQuery = useSprintsQuery(slug, projectKey)
+
+  const [today] = useState(() => getLocalDate(new Date()))
 
   const { moveTask, movedTaskId } = useMoveTask(projectKey)
 
@@ -51,6 +59,7 @@ export function useBacklog(projectKey: string, isArchived: boolean) {
     statuses: loadedStatuses,
     canMove,
     canManageSprints,
+    today,
     moveTask,
     movedTaskId,
     isPending,

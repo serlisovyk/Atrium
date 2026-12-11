@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
+import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { FIRST_SPRINT } from '../testing'
 import { sprintsService } from './sprints.service'
@@ -53,6 +54,31 @@ describe('sprintsService', () => {
     expect(countRequests(fetchMock, `${SPRINTS_PATH}/${FIRST_SPRINT.id}`)).toBe(1)
     expect(sent?.method).toBe('PATCH')
     await expect(sent?.json()).resolves.toEqual({ goal: 'Ship' })
+  })
+
+  test('start posts to the start of one sprint and returns it', async () => {
+    const started = { ...FIRST_SPRINT, state: 'active', startPoints: 5 }
+
+    const fetchMock = stubFetchHandler(() => Response.json({ sprint: started }))
+
+    await expect(
+      sprintsService.start('ada-lab', 'WEB', FIRST_SPRINT.id),
+    ).resolves.toEqual({ sprint: started })
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(
+      countRequests(fetchMock, `${SPRINTS_PATH}/${FIRST_SPRINT.id}/start`),
+    ).toBe(1)
+    expect(sent?.method).toBe('POST')
+  })
+
+  test('start fails on a non-2xx answer', async () => {
+    stubFetchHandler(() => errorResponse(409, 'SPRINT_ALREADY_ACTIVE'))
+
+    await expect(
+      sprintsService.start('ada-lab', 'WEB', FIRST_SPRINT.id),
+    ).rejects.toThrow()
   })
 
   test('remove deletes one sprint by its id', async () => {

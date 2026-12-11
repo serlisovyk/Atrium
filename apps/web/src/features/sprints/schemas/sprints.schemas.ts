@@ -1,9 +1,26 @@
 import { z } from 'zod'
 import { createSprintRequestSchema, FIELD_ERROR_CODE } from '@atrium/shared'
+import type { SprintDatesValues } from '../types'
 
 const { name, goal } = createSprintRequestSchema.shape
 
 const dateSchema = z.union([z.literal(''), z.iso.date()])
+
+function refineDatesOrder(values: SprintDatesValues, context: z.RefinementCtx) {
+  const { startDate, endDate } = values
+
+  const hasBoth = startDate !== '' && endDate !== ''
+
+  const isOutOfOrder = hasBoth && endDate < startDate
+
+  if (!isOutOfOrder) return
+
+  context.addIssue({
+    code: 'custom',
+    path: ['endDate'],
+    message: FIELD_ERROR_CODE.INVALID,
+  })
+}
 
 export const sprintFormSchema = z
   .object({
@@ -12,18 +29,12 @@ export const sprintFormSchema = z
     startDate: dateSchema,
     endDate: dateSchema,
   })
-  .superRefine((values, context) => {
-    const { startDate, endDate } = values
+  .superRefine(refineDatesOrder)
 
-    const hasBoth = startDate !== '' && endDate !== ''
-
-    const isOutOfOrder = hasBoth && endDate < startDate
-
-    if (!isOutOfOrder) return
-
-    context.addIssue({
-      code: 'custom',
-      path: ['endDate'],
-      message: FIELD_ERROR_CODE.INVALID,
-    })
+export const startSprintFormSchema = z
+  .object({
+    goal: goal.unwrap(),
+    startDate: dateSchema,
+    endDate: dateSchema,
   })
+  .superRefine(refineDatesOrder)

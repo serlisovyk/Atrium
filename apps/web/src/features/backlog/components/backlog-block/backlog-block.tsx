@@ -2,7 +2,11 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SPRINT_STATE } from '@atrium/shared'
 import { Badge } from '@atrium/ui'
-import { DeleteSprintControl, EditSprintControl } from '@features/sprints'
+import {
+  DeleteSprintControl,
+  EditSprintControl,
+  StartSprintControl,
+} from '@features/sprints'
 import { formatDueDate } from '@features/tasks'
 import type { BacklogBlockProps } from '../../types'
 import { BacklogTaskRow } from '../backlog-task-row'
@@ -16,6 +20,7 @@ export function BacklogBlock(props: BacklogBlockProps) {
     projectKey,
     canMove,
     canManageSprints,
+    today,
     movedTaskId,
     onMove,
   } = props
@@ -25,6 +30,7 @@ export function BacklogBlock(props: BacklogBlockProps) {
   const { t, i18n } = useTranslation()
 
   const headingId = useId()
+  const blockedHintId = useId()
 
   const isActive = sprint?.state === SPRINT_STATE.ACTIVE
 
@@ -33,6 +39,10 @@ export function BacklogBlock(props: BacklogBlockProps) {
 
   const isPlanned = sprint?.state === SPRINT_STATE.PLANNED
   const canChange = canManageSprints && isPlanned
+
+  const hasActiveSprint = groups.some(
+    ({ sprint: other }) => other?.state === SPRINT_STATE.ACTIVE,
+  )
 
   const emptyKey = sprint ? 'backlog.emptySprint' : 'backlog.emptyBacklog'
 
@@ -51,6 +61,13 @@ export function BacklogBlock(props: BacklogBlockProps) {
         )}
         {canChange && (
           <span className={styles.actions}>
+            <StartSprintControl
+              projectKey={projectKey}
+              sprint={sprint}
+              today={today}
+              isBlocked={hasActiveSprint}
+              blockedHintId={blockedHintId}
+            />
             <EditSprintControl projectKey={projectKey} sprint={sprint} />
             <DeleteSprintControl projectKey={projectKey} sprint={sprint} />
           </span>
@@ -60,6 +77,11 @@ export function BacklogBlock(props: BacklogBlockProps) {
           <span>{t('backlog.points', { value: points })}</span>
         </span>
       </header>
+      {canChange && hasActiveSprint && (
+        <p id={blockedHintId} className={styles.hint}>
+          {t('sprints.start.blocked')}
+        </p>
+      )}
       {sprint?.goal && <p className={styles.goal}>{sprint.goal}</p>}
       {tasks.length === 0 && <p className={styles.empty}>{t(emptyKey)}</p>}
       {tasks.length > 0 && (
