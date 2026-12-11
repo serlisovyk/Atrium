@@ -167,6 +167,7 @@ const models = {
       description: '',
       taskCounter: 0,
       archivedAt: null,
+      sprintsEnabled: false,
       createdAt: new Date(),
       updatedAt: new Date(),
     }),

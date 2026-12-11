@@ -30,7 +30,8 @@ const project = {
   description: '',
   archivedAt: null,
   createdAt: DATE,
-  updatedAt: DATE,
+  archivedAt: null,
+  sprintsEnabled: false,
 }
 
 const status = { id: ID, name: 'Todo', color: 'gray', category: 'unstarted' }

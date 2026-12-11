@@ -1,11 +1,12 @@
 model Project {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  workspaceId String    @map("workspace_id") @db.Uuid
-  name        String
-  key         String
-  description String    @default("")
-  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
-  taskCounter Int       @default(0) @map("task_counter")
+  id             String    @id @default(uuid(7)) @db.Uuid
+  workspaceId    String    @map("workspace_id") @db.Uuid
+  name           String
+  key            String
+  description    String    @default("")
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  taskCounter    Int       @default(0) @map("task_counter")
+  sprintsEnabled Boolean   @default(false) @map("sprints_enabled")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)

@@ -138,6 +138,7 @@ describe('ProjectAccessService', () => {
         'id',
         'key',
         'name',
+        'sprintsEnabled',
         'updatedAt',
       ])
     })

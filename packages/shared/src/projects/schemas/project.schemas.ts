@@ -32,6 +32,7 @@ export const projectSchema = z.object({
   key: projectKeySchema,
   description: z.string(),
   archivedAt: z.iso.datetime().nullable(),
+  sprintsEnabled: z.boolean(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 })
@@ -52,8 +53,9 @@ export const updateProjectRequestSchema = z
   .object({
     name: projectNameSchema.optional(),
     description: projectDescriptionSchema.optional(),
+    sprintsEnabled: z.boolean().optional(),
   })
-  .refine(({ name, description }) => name !== undefined || description !== undefined)
+  .refine((body) => Object.keys(body).length > 0)
 
 export const deleteProjectRequestSchema = z.object({ key: projectKeySchema })
 

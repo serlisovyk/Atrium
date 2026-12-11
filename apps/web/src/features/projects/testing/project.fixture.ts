@@ -7,6 +7,7 @@ export const PROJECT: Project = {
   key: 'WEB',
   description: 'The public site and its blog',
   archivedAt: null,
+  sprintsEnabled: false,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',
 }
@@ -17,6 +18,7 @@ export const SECOND_PROJECT: Project = {
   key: 'MOB',
   description: '',
   archivedAt: null,
+  sprintsEnabled: false,
   createdAt: '2026-12-08T11:00:00.000Z',
   updatedAt: '2026-12-08T11:00:00.000Z',
 }
@@ -27,6 +29,7 @@ export const ARCHIVED_PROJECT: Project = {
   key: 'OLD',
   description: 'Replaced by the new one',
   archivedAt: '2026-12-08T12:00:00.000Z',
+  sprintsEnabled: false,
   createdAt: '2026-12-07T09:00:00.000Z',
   updatedAt: '2026-12-08T12:00:00.000Z',
 }

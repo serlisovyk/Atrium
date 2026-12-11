@@ -20,6 +20,7 @@ const PROJECT = {
   key: 'WEB',
   description: '',
   archivedAt: null,
+  sprintsEnabled: false,
   createdAt: '2026-12-07T10:00:00.000Z',
   updatedAt: '2026-12-07T10:00:00.000Z',
 }
@@ -166,6 +167,18 @@ describe('updateProjectRequestSchema', () => {
         description: '  Text  ',
       }),
     ).toEqual({ name: 'Site', description: 'Text' })
+  })
+
+  test('accepts the sprints switch alone', () => {
+    expect(updateProjectRequestSchema.parse({ sprintsEnabled: true })).toEqual({
+      sprintsEnabled: true,
+    })
+  })
+
+  test('rejects a sprints switch that is not a boolean', () => {
+    expect(
+      updateProjectRequestSchema.safeParse({ sprintsEnabled: 'yes' }).success,
+    ).toBe(false)
   })
 
   test.each([

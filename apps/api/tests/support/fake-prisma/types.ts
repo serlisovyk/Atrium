@@ -82,6 +82,7 @@ export interface StoredProject {
   key: string
   description: string
   archivedAt: Date | null
+  sprintsEnabled: boolean
   taskCounter: number
   createdAt: Date
   updatedAt: Date

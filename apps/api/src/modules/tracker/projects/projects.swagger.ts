@@ -144,9 +144,10 @@ export function ProjectsUpdateDocs() {
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
     ApiOperation({
-      summary: 'Rename a project or change its description',
+      summary:
+        'Rename a project, change its description or switch sprints on or off',
       description:
-        'For an owner or an admin. Send `name`, `description` or both; the key never changes. An archived project is read-only: restore it first. A changed name is written to the workspace audit log as `project_renamed`.',
+        'For an owner or an admin. Send `name`, `description`, `sprintsEnabled` or any of them; the key never changes. Switching sprints off keeps the sprints and the sprint of every task. An archived project is read-only: restore it first. A changed name is written to the workspace audit log as `project_renamed`.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

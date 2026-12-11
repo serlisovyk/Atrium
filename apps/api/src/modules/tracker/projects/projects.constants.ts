@@ -16,6 +16,7 @@ export const PROJECT_SELECT = {
   key: true,
   description: true,
   archivedAt: true,
+  sprintsEnabled: true,
   createdAt: true,
   updatedAt: true,
 } as const

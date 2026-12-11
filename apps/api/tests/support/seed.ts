@@ -68,6 +68,7 @@ export function addProject(
     key,
     description: '',
     archivedAt: null,
+    sprintsEnabled: false,
     taskCounter: 0,
     createdAt: new Date(latest + ONE_SECOND_MS),
     updatedAt: new Date(latest + ONE_SECOND_MS),
