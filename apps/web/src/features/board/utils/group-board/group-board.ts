@@ -1,6 +1,6 @@
 import type { Label, Member, Status, Task } from '@atrium/shared'
+import { isOverdue } from '@features/tasks'
 import type { BoardColumnData } from '../../types'
-import { isOverdue } from '../is-overdue'
 
 export function groupBoard(
   statuses: readonly Status[],
