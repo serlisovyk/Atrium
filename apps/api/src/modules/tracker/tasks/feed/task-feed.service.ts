@@ -1,18 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import type { TaskFeedQuery, TaskFeedResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService } from '@common/prisma'
-import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
-import {
-  FEED_ORDER,
-  TASK_COMMENT_FEED_SELECT,
-  TASK_EVENT_FEED_SELECT,
-} from './task-feed.constants'
-import type { FeedCursor, FeedEntry } from './task-feed.types'
+import { TasksService } from '../tasks.service'
+import type { FeedCursor } from '../tasks.types'
+import { TaskCommentsService } from '../comments'
+import { TaskHistoryService } from '../history'
+import type { FeedEntry } from './task-feed.types'
 import {
   collectReferences,
   decodeFeedCursor,
@@ -24,17 +21,18 @@ import {
   toFeedLabels,
   toFeedStatuses,
   toFeedUsers,
-  toOlderThan,
 } from './task-feed.utils'
 
 @Injectable()
 export class TaskFeedService {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly usersService: UsersService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
+    private readonly tasksService: TasksService,
+    private readonly taskHistoryService: TaskHistoryService,
+    private readonly taskCommentsService: TaskCommentsService,
   ) {}
 
   async list(
@@ -50,7 +48,7 @@ export class TaskFeedService {
       key,
     )
 
-    const taskId = await this.findTaskId(projectId, number)
+    const taskId = await this.tasksService.findId(projectId, number)
 
     const before = cursor ? decodeFeedCursor(cursor) : undefined
 
@@ -87,21 +85,9 @@ export class TaskFeedService {
     size: number,
     before?: FeedCursor,
   ): Promise<FeedEntry[]> {
-    const where = { taskId, ...(before && toOlderThan(before)) }
-
     const [events, comments] = await Promise.all([
-      this.prisma.taskEvent.findMany({
-        where,
-        select: TASK_EVENT_FEED_SELECT,
-        orderBy: [...FEED_ORDER],
-        take: size,
-      }),
-      this.prisma.taskComment.findMany({
-        where,
-        select: TASK_COMMENT_FEED_SELECT,
-        orderBy: [...FEED_ORDER],
-        take: size,
-      }),
+      this.taskHistoryService.findFeedPage(taskId, size, before),
+      this.taskCommentsService.findFeedPage(taskId, size, before),
     ])
 
     return mergeFeedEntries(
@@ -109,16 +95,5 @@ export class TaskFeedService {
       comments.map(toCommentEntry),
       size,
     )
-  }
-
-  private async findTaskId(projectId: string, number: number): Promise<string> {
-    const task = await this.prisma.task.findFirst({
-      where: { projectId, number },
-      select: { id: true },
-    })
-
-    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
-
-    return task.id
   }
 }

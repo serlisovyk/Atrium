@@ -47,3 +47,8 @@ export interface TaskListScope {
   key: string
   userId: string
 }
+
+export interface FeedCursor {
+  createdAt: Date
+  id: string
+}

@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common'
-import type { Prisma } from '@common/prisma'
-import type { TaskEventInput } from './task-history.types'
+import { PrismaService, type Prisma } from '@common/prisma'
+import { FEED_ORDER } from '../tasks.constants'
+import type { FeedCursor } from '../tasks.types'
+import { toOlderThan } from '../tasks.utils'
+import { TASK_EVENT_FEED_SELECT } from './task-history.constants'
+import type { TaskEventFeedRow, TaskEventInput } from './task-history.types'
 
 @Injectable()
 export class TaskHistoryService {
+  constructor(private readonly prisma: PrismaService) {}
+
   async record(
     events: readonly TaskEventInput[],
     client: Pick<Prisma.TransactionClient, 'taskEvent'>,
@@ -18,6 +24,19 @@ export class TaskHistoryService {
         ...(before && { before }),
         ...(after && { after }),
       })),
+    })
+  }
+
+  findFeedPage(
+    taskId: string,
+    size: number,
+    before?: FeedCursor,
+  ): Promise<TaskEventFeedRow[]> {
+    return this.prisma.taskEvent.findMany({
+      where: { taskId, ...(before && toOlderThan(before)) },
+      select: TASK_EVENT_FEED_SELECT,
+      orderBy: [...FEED_ORDER],
+      take: size,
     })
   }
 }

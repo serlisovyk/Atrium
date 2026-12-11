@@ -12,14 +12,14 @@ import {
 } from '@atrium/shared'
 import type { UserSummaryRow } from '@modules/identity/users'
 import type { StatusRow } from '@modules/tracker/statuses'
+import type { FeedCursor } from '../tasks.types'
+import type { TaskCommentFeedRow } from '../comments'
+import type { TaskEventFeedRow } from '../history'
 import type {
   CommentFeedEntry,
   EventFeedEntry,
-  FeedCursor,
   FeedEntry,
   FeedReferences,
-  TaskCommentFeedRow,
-  TaskEventFeedRow,
 } from './task-feed.types'
 
 export function encodeFeedCursor({ createdAt, id }: FeedCursor): TaskFeedCursor {
@@ -30,15 +30,6 @@ export function decodeFeedCursor(cursor: string): FeedCursor {
   const [createdAt = '', id = ''] = cursor.split(TASK_FEED_CURSOR_SEPARATOR)
 
   return { createdAt: new Date(createdAt), id }
-}
-
-export function toOlderThan({ createdAt, id }: FeedCursor) {
-  return {
-    OR: [
-      { createdAt: { lt: createdAt } },
-      { createdAt: { equals: createdAt }, id: { lt: id } },
-    ],
-  }
 }
 
 export function toEventEntry({

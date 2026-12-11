@@ -7,6 +7,14 @@ export const TASK_COMMENT_SELECT = {
   editedAt: true,
 } as const
 
+export const TASK_COMMENT_FEED_SELECT = {
+  id: true,
+  authorId: true,
+  body: true,
+  createdAt: true,
+  editedAt: true,
+} as const
+
 export const TASK_COMMENT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
 
 export const COMMENT_NOT_FOUND_MESSAGE = 'Comment not found'

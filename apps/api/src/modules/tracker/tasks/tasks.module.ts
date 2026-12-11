@@ -20,5 +20,6 @@ import { TaskHistoryModule } from './history'
   ],
   controllers: [TasksController, BoardController],
   providers: [TasksService],
+  exports: [TasksService],
 })
 export class TasksModule {}

@@ -83,3 +83,5 @@ export const MONDAY_OFFSET_OF_SUNDAY = 6
 export const NUMBER_PATTERN = /^\d+$/
 
 export const LIKE_WILDCARD_PATTERN = /[\\%_]/g
+
+export const FEED_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const

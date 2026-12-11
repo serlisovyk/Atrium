@@ -10,14 +10,18 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isNotFoundError, PrismaService } from '@common/prisma'
-import { TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
+import { TasksService } from '../tasks.service'
+import { FEED_ORDER } from '../tasks.constants'
+import type { FeedCursor } from '../tasks.types'
+import { toOlderThan } from '../tasks.utils'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,
   TASK_COMMENT_ORDER,
   TASK_COMMENT_SELECT,
+  TASK_COMMENT_FEED_SELECT,
 } from './task-comments.constants'
-import type { TaskCommentRow } from './task-comments.types'
+import type { TaskCommentFeedRow, TaskCommentRow } from './task-comments.types'
 import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
 
 @Injectable()
@@ -26,6 +30,7 @@ export class TaskCommentsService {
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly realtimeService: RealtimeService,
+    private readonly tasksService: TasksService,
   ) {}
 
   async list(
@@ -41,7 +46,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.findTaskId(projectId, number)
+    const taskId = await this.tasksService.findId(projectId, number)
 
     const [rows, total] = await Promise.all([
       this.prisma.taskComment.findMany({
@@ -70,7 +75,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.findTaskId(projectId, number)
+    const taskId = await this.tasksService.findId(projectId, number)
 
     const row = await this.prisma.taskComment.create({
       data: { taskId, authorId: userId, body },
@@ -102,7 +107,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.findTaskId(projectId, number)
+    const taskId = await this.tasksService.findId(projectId, number)
 
     const prior = await this.findComment(taskId, commentId)
 
@@ -138,7 +143,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.findTaskId(projectId, number)
+    const taskId = await this.tasksService.findId(projectId, number)
 
     const comment = await this.findComment(taskId, commentId)
 
@@ -180,15 +185,17 @@ export class TaskCommentsService {
     }
   }
 
-  private async findTaskId(projectId: string, number: number): Promise<string> {
-    const task = await this.prisma.task.findFirst({
-      where: { projectId, number },
-      select: { id: true },
+  findFeedPage(
+    taskId: string,
+    size: number,
+    before?: FeedCursor,
+  ): Promise<TaskCommentFeedRow[]> {
+    return this.prisma.taskComment.findMany({
+      where: { taskId, ...(before && toOlderThan(before)) },
+      select: TASK_COMMENT_FEED_SELECT,
+      orderBy: [...FEED_ORDER],
+      take: size,
     })
-
-    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
-
-    return task.id
   }
 
   private async findComment(

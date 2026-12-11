@@ -1,0 +1,79 @@
+import { Test } from '@nestjs/testing'
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { TASK_EVENT_TYPE } from '@atrium/shared'
+import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import { PrismaService } from '@common/prisma'
+import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import {
+  addProject,
+  addStatus,
+  addTask,
+  addTaskEvent,
+  addUser,
+  addWorkspace,
+} from '../../../support/seed'
+
+const CREATED = { type: TASK_EVENT_TYPE.CREATED, before: null, after: null } as const
+
+let service: TaskHistoryService
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      TaskHistoryService,
+      { provide: PrismaService, useValue: fakePrisma },
+    ],
+  }).compile()
+
+  service = moduleRef.get(TaskHistoryService)
+})
+
+beforeEach(() => resetFakePrisma())
+
+function seedTasks() {
+  const workspace = addWorkspace('team')
+  const project = addProject(workspace.id, 'WEB')
+  const status = addStatus(project.id, 'a')
+  const user = addUser('Owen')
+  const task = addTask(project, status.id, user.id)
+  const otherTask = addTask(project, status.id, user.id)
+
+  return { user, task, otherTask }
+}
+
+describe('TaskHistoryService', () => {
+  describe('findFeedPage', () => {
+    test('returns the newest events of the task first, up to the size', async () => {
+      const { user, task, otherTask } = seedTasks()
+      addTaskEvent(task.id, user.id, CREATED, new Date('2026-01-01'))
+      const middle = addTaskEvent(task.id, user.id, CREATED, new Date('2026-01-02'))
+      const newest = addTaskEvent(task.id, user.id, CREATED, new Date('2026-01-03'))
+      addTaskEvent(otherTask.id, user.id, CREATED, new Date('2026-01-04'))
+
+      const events = await service.findFeedPage(task.id, 2)
+
+      expect(events.map(({ id }) => id)).toEqual([newest.id, middle.id])
+      expect(events[0]).toEqual({
+        id: newest.id,
+        actorId: user.id,
+        type: TASK_EVENT_TYPE.CREATED,
+        before: null,
+        after: null,
+        createdAt: newest.createdAt,
+      })
+    })
+
+    test('returns only the events older than the cursor', async () => {
+      const { user, task } = seedTasks()
+      const createdAt = new Date('2026-01-02')
+      const oldest = addTaskEvent(task.id, user.id, CREATED, new Date('2026-01-01'))
+      const tied = addTaskEvent(task.id, user.id, CREATED, createdAt, 'a')
+      addTaskEvent(task.id, user.id, CREATED, createdAt, 'b')
+      addTaskEvent(task.id, user.id, CREATED, new Date('2026-01-03'))
+
+      const events = await service.findFeedPage(task.id, 10, { createdAt, id: 'b' })
+
+      expect(events.map(({ id }) => id)).toEqual([tied.id, oldest.id])
+    })
+  })
+})

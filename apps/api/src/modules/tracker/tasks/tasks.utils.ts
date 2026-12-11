@@ -15,6 +15,7 @@ import {
   TASK_RANK_MAX_LENGTH,
 } from './tasks.constants'
 import type {
+  FeedCursor,
   RankedTask,
   SubtaskProgress,
   TaskMovePlan,
@@ -256,4 +257,13 @@ export function toDueDate(dueDate: string | null | undefined) {
   if (dueDate === null || dueDate === undefined) return dueDate
 
   return new Date(dueDate)
+}
+
+export function toOlderThan({ createdAt, id }: FeedCursor) {
+  return {
+    OR: [
+      { createdAt: { lt: createdAt } },
+      { createdAt: { equals: createdAt }, id: { lt: id } },
+    ],
+  }
 }

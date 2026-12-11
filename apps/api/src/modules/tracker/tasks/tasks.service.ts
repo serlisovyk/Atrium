@@ -485,6 +485,17 @@ export class TasksService {
     })
   }
 
+  async findId(projectId: string, number: number): Promise<string> {
+    const task = await this.prisma.task.findFirst({
+      where: { projectId, number },
+      select: { id: true },
+    })
+
+    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return task.id
+  }
+
   private async findAccessRow(
     projectId: string,
     number: number,

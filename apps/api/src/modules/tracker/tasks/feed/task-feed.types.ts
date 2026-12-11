@@ -1,22 +1,5 @@
 import type { TaskEventChange } from '@atrium/shared'
-import type { Prisma, SelectQuery } from '@common/prisma'
-import type {
-  TASK_COMMENT_FEED_SELECT,
-  TASK_EVENT_FEED_SELECT,
-} from './task-feed.constants'
-
-export type TaskEventFeedRow = Prisma.TaskEventGetPayload<
-  SelectQuery<typeof TASK_EVENT_FEED_SELECT>
->
-
-export type TaskCommentFeedRow = Prisma.TaskCommentGetPayload<
-  SelectQuery<typeof TASK_COMMENT_FEED_SELECT>
->
-
-export interface FeedCursor {
-  createdAt: Date
-  id: string
-}
+import type { FeedCursor } from '../tasks.types'
 
 export interface EventFeedEntry extends FeedCursor {
   kind: 'event'
