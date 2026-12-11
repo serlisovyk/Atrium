@@ -21,7 +21,8 @@
   file per resource, `schemas/<resource>.schemas.ts`, with its test beside it
   (`<resource>.schemas.spec.ts`, a `describe` per schema), and the `z.infer` types of the resource in
   `types/<resource>.types.ts`. The suffix is plural, like `errors.constants.ts`. Constants and
-  utilities keep their folders (decision `shared-schema-file-per-resource`).
+  utilities keep their folders (decision `shared-schema-file-per-resource`): a schemas file holds no
+  constant, a `refine` option included (`SPRINT_DATES_ORDER_ISSUE` lives in `constants/`).
 - **Exception, the queries file of a web feature:** every hook of the feature is exported from
   `queries/<feature>.queries.ts`, with its spec and an `index.ts`.
 - **Exception, the schemas of a web feature:** the same rule, one file per feature,

@@ -17,9 +17,10 @@
   never its fields typed again and never an object literal inside the angle brackets. A plain
   interface does not fit there: Prisma needs an index signature, which only `SelectQuery` adds.
 - A parameter, a return value or a property of an object shape has a named `interface` (or an
-  inferred type), never an inline object type literal. An object type that adds fields to another is
-  `interface X extends Y`, never `Y & { … }`; when `Y` is a union, the fields are an interface of
-  their own and `type X = Y & Target`.
+  inferred type), never an inline object type literal, a destructured parameter included (never
+  `({ a, b }: { a?: string })`: `(dates: SprintDates)`, destructured in the body). An object type
+  that adds fields to another is `interface X extends Y`, never `Y & { … }`; when `Y` is a union, the
+  fields are an interface of their own and `type X = Y & Target`.
 - **A signature destructures at most one field** (`@Param() { id }: Dto`): two or more take a named
   parameter (`request`, `query`, `row`, `context`) destructured on the first line of the body.
   Callbacks keep `({ id, title }) =>`. Several destructurings at the top of the body are one run, with
