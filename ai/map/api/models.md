@@ -18,3 +18,4 @@ Each model has one owner; other modules go through its service (`ai/rules/archit
 | `taskTemplate`, `taskTemplateLabel` | `tracker/task-templates`          |                                         |
 | `task`                              | `tracker/tasks`                   | `tasks/cascade` writes the bulk changes |
 | `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` |                                         |
+| `timeEntry`                         | `tracker/time-entries`            | `TasksReadService` asks for the sums    |

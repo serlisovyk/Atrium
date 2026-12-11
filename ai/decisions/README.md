@@ -91,6 +91,7 @@ with the record that replaced it.
 - [The task feed resolves ids when it is read](2026-12-09-task-feed-resolves-ids-on-read.md)
 - [Labels of a task are replaced as a whole and leave no history when a label is deleted](2026-12-09-task-labels.md)
 - [Sprints live inside a project and are switched on in its settings](2026-12-11-sprints-inside-the-project.md)
+- [Time is kept per person, by the client's calendar day, and the sums are computed](2026-12-11-time-is-kept-per-person-by-client-day.md)
 
 ### Web app
 
