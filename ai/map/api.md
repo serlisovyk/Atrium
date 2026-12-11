@@ -17,7 +17,7 @@ its routes and its guard.
 | `src/common/prisma/`                     | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`                          |
 | `src/common/redis/`                      | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`, `RedisIoAdapter`             |
 | `src/common/request-context/`            | the `X-Tab-Id` of a request in an `AsyncLocalStorage`: `getTabId`                   |
-| `src/shared/`                            | `setup/` (the app, Swagger, the socket adapter), `constants/`, `utils/`             |
+| `src/shared/`                            | `setup/` (app, security headers, Swagger, socket adapter), `constants/`, `utils/`   |
 | `src/modules/system/`                    | `GET /api/v1`, `/health` (database, Redis): controller, service                     |
 | `src/modules/identity/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public`                      |
 | `src/modules/identity/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`                             |

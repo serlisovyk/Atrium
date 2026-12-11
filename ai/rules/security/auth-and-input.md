@@ -36,6 +36,10 @@
 
 - Input is bounded by its schema (lengths, ranges, page limits), so one request cannot ask for
   unbounded work.
+- Every answer of the API carries the `helmet` security headers, set before any other middleware and
+  with its default content security policy, `/docs` included; `X-Powered-By` is never sent and
+  `Strict-Transport-Security` only in production. `Cross-Origin-Resource-Policy: same-origin` is part of
+  that default, so a web app on another origin needs it changed together with CORS.
 - The browser talks to its own origin: the dev server proxies `/api`. If cross-origin access is ever
   needed, CORS allows only the origins from env, never `*`.
 
