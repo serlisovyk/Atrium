@@ -179,3 +179,4 @@ only the plan of the feature you change.
 - [Project tasks](2026-12-08-project-tasks.md): MY-501, the `tasks` feature of the web app: the create dialog, the key `C`, the temporary list grouped by status, the estimate input.
 - [Redis environment](2026-12-08-redis-environment.md): MY-506, Redis in the dev compose, CI and the manual check; `REDIS_URL` required and validated.
 - [Access services](2026-12-10-api-access-services.md): MY-615, `WorkspaceAccessService` and `ProjectAccessService` as leaf modules, the visibility condition out of `shared/`.
+- [Model owner services](2026-12-11-model-owner-services.md): MY-618, every Prisma model read and written through the service of its owner module, `tasks/cascade`.
