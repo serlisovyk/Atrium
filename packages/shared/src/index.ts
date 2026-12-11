@@ -351,6 +351,8 @@ export {
 } from './tasks'
 export {
   createTimeEntryRequestSchema,
+  TIME_ENTRY_MAX_MINUTES,
+  TIME_ENTRY_MIN_MINUTES,
   timeEntriesResponseSchema,
   timeEntryParamsSchema,
   timeEntryResponseSchema,

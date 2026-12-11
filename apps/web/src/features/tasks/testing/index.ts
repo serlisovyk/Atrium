@@ -22,3 +22,4 @@ export {
   STATUS_EVENT,
 } from './task-feed.fixture'
 export { stubTasksApi } from './stub-tasks-api'
+export { OTHER_TIME_ENTRY, OWN_TIME_ENTRY, TIME_ENTRIES } from './time-entry.fixture'

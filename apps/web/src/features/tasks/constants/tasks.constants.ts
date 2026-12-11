@@ -30,6 +30,9 @@ export const MINUTES_PER_HOUR = 60
 export const ESTIMATE_PATTERN =
   /^(?=\d)(?:(\d+)\s*(?:h|г)\s*)?(?:(\d+)\s*(?:m|хв)\s*)?$/iu
 
+export const DURATION_PATTERN =
+  /^(?=\d)(?:(\d+(?:[.,]\d+)?)\s*(?:hours?|hrs?|h|годин[аиу]?|год|г)\s*)?(?:(\d+)\s*(?:minutes?|mins?|m|хвилин[аиу]?|хв)\s*)?$/iu
+
 export const TASK_EDITOR_ROLES: readonly WorkspaceRole[] = [
   WORKSPACE_ROLE.OWNER,
   WORKSPACE_ROLE.ADMIN,
