@@ -5,6 +5,7 @@ import { PrismaService } from '@common/prisma'
 import {
   PROJECT_ARCHIVED_MESSAGE,
   PROJECT_NOT_FOUND_MESSAGE,
+  PROJECT_ORDER,
   PROJECT_SELECT,
 } from '../projects.constants'
 import type { ProjectRow } from '../projects.types'
@@ -47,6 +48,17 @@ export class ProjectAccessService {
     }
 
     return row
+  }
+
+  findVisibleActive(
+    context: WorkspaceContext,
+    userId: string,
+  ): Promise<ProjectRow[]> {
+    return this.prisma.project.findMany({
+      where: { ...toVisibleProjectsWhere(context, userId), archivedAt: null },
+      select: PROJECT_SELECT,
+      orderBy: [...PROJECT_ORDER],
+    })
   }
 
   async canSee(userId: string, projectId: string): Promise<boolean> {

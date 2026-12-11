@@ -12,6 +12,7 @@ import { TasksRelationsService } from './tasks-relations.service'
 import { TasksService } from './tasks.service'
 import { BoardController, BoardService } from './board'
 import { TaskHistoryModule } from './history'
+import { MyTasksController, MyTasksService } from './my'
 
 @Module({
   imports: [
@@ -22,7 +23,7 @@ import { TaskHistoryModule } from './history'
     LabelsModule,
     TaskHistoryModule,
   ],
-  controllers: [TasksController, BoardController],
+  controllers: [TasksController, BoardController, MyTasksController],
   providers: [
     TasksService,
     TasksMoveService,
@@ -30,6 +31,7 @@ import { TaskHistoryModule } from './history'
     TasksRelationsService,
     TasksEventsService,
     BoardService,
+    MyTasksService,
   ],
   exports: [TasksReadService],
 })

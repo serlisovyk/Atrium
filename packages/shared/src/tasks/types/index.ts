@@ -14,6 +14,7 @@ export type {
   TaskCommentsResponse,
 } from './task-comment.types'
 export type { BoardResponse } from './board.types'
+export type { MyTask, MyTasksResponse } from './my-tasks.types'
 export type {
   CreateTaskRequest,
   MoveTaskRequest,

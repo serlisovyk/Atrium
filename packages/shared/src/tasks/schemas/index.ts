@@ -19,6 +19,7 @@ export {
   taskCommentsResponseSchema,
 } from './task-comment.schemas'
 export { boardResponseSchema } from './board.schemas'
+export { myTaskSchema, myTasksResponseSchema } from './my-tasks.schemas'
 export {
   createTaskRequestSchema,
   moveTaskRequestSchema,

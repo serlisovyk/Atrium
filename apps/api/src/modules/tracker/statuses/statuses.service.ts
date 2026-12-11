@@ -80,6 +80,13 @@ export class StatusesService {
     })
   }
 
+  findOfProjects(projectIds: readonly string[]): Promise<StatusRow[]> {
+    return this.prisma.status.findMany({
+      where: { projectId: { in: [...projectIds] } },
+      select: STATUS_SELECT,
+    })
+  }
+
   findByIds(projectId: string, statusIds: readonly string[]): Promise<StatusRow[]> {
     return this.prisma.status.findMany({
       where: { id: { in: [...statusIds] }, projectId },
