@@ -18,16 +18,17 @@ export function toUpdateTaskRequest(
 ): UpdateTaskRequest {
   const parsedEstimate = parseEstimate(values.estimate)
 
-  const next: Required<Omit<UpdateTaskRequest, 'parentId' | 'labelIds' | 'points'>> =
-    {
-      title: values.title,
-      description: values.description,
-      statusId: values.statusId,
-      assigneeId: values.assigneeId === '' ? null : values.assigneeId,
-      dueDate: values.dueDate === '' ? null : values.dueDate,
-      estimateMinutes: parsedEstimate.isValid ? parsedEstimate.minutes : null,
-      priority: values.priority,
-    }
+  const next: Required<
+    Omit<UpdateTaskRequest, 'parentId' | 'labelIds' | 'points' | 'sprintId'>
+  > = {
+    title: values.title,
+    description: values.description,
+    statusId: values.statusId,
+    assigneeId: values.assigneeId === '' ? null : values.assigneeId,
+    dueDate: values.dueDate === '' ? null : values.dueDate,
+    estimateMinutes: parsedEstimate.isValid ? parsedEstimate.minutes : null,
+    priority: values.priority,
+  }
 
   const changed = UPDATE_FIELDS.filter((field) => next[field] !== task[field])
 

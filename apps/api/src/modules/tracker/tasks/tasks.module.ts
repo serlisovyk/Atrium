@@ -3,6 +3,7 @@ import { RealtimeModule } from '@modules/realtime'
 import { LabelsModule } from '@modules/tracker/labels'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
+import { SprintsModule } from '@modules/tracker/sprints'
 import { StatusesModule } from '@modules/tracker/statuses'
 import { TasksController } from './tasks.controller'
 import { TasksEventsService } from './tasks-events.service'
@@ -11,6 +12,7 @@ import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksService } from './tasks.service'
 import { BoardController, BoardService } from './board'
+import { TaskCascadeModule } from './cascade'
 import { TaskHistoryModule } from './history'
 import { MyTasksController, MyTasksService } from './my'
 
@@ -21,6 +23,8 @@ import { MyTasksController, MyTasksService } from './my'
     ProjectsModule,
     StatusesModule,
     LabelsModule,
+    SprintsModule,
+    TaskCascadeModule,
     TaskHistoryModule,
   ],
   controllers: [TasksController, BoardController, MyTasksController],

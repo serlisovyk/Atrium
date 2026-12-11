@@ -7,6 +7,7 @@ import {
 import { ERROR_CODE, FIELD_ERROR_CODE, type StatusCategory } from '@atrium/shared'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { SprintsService, type SprintsProject } from '@modules/tracker/sprints'
 import { StatusesService, type NewTaskStatus } from '@modules/tracker/statuses'
 import type { Prisma, DbClient } from '@common/prisma'
 import {
@@ -16,6 +17,7 @@ import {
   NO_OPEN_STATUS_MESSAGE,
   STATUS_INVALID_MESSAGE,
   SUBTASK_POINTS_MESSAGE,
+  SUBTASK_SPRINT_MESSAGE,
 } from './tasks.constants'
 
 @Injectable()
@@ -24,6 +26,7 @@ export class TasksRelationsService {
     private readonly projectAccessService: ProjectAccessService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
+    private readonly sprintsService: SprintsService,
   ) {}
 
   async findStatusCategory(
@@ -108,6 +111,38 @@ export class TasksRelationsService {
       message: SUBTASK_POINTS_MESSAGE,
       code: ERROR_CODE.NOT_FOR_SUBTASK,
     })
+  }
+
+  async assertSprint(
+    project: SprintsProject,
+    sprintId: string | null | undefined,
+    parentId: string | null | undefined,
+  ): Promise<void> {
+    if (sprintId === null || sprintId === undefined) return
+
+    if (parentId) {
+      throw new UnprocessableEntityException({
+        message: SUBTASK_SPRINT_MESSAGE,
+        code: ERROR_CODE.NOT_FOR_SUBTASK,
+      })
+    }
+
+    await this.sprintsService.assertAssignable(project, sprintId)
+  }
+
+  async resolveSprintId(
+    client: DbClient<'task'>,
+    sprintId: string | null | undefined,
+    parentId: string | null | undefined,
+  ): Promise<string | null | undefined> {
+    if (!parentId) return sprintId
+
+    const parent = await client.task.findUnique({
+      where: { id: parentId },
+      select: { sprintId: true },
+    })
+
+    return parent?.sprintId ?? null
   }
 
   async assertAssignee(projectId: string, assigneeId: string): Promise<void> {

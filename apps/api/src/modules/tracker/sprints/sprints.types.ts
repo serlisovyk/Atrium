@@ -6,3 +6,8 @@ export type SprintRow = Prisma.SprintGetPayload<SelectQuery<typeof SPRINT_SELECT
 export type SprintRefRow = Prisma.SprintGetPayload<
   SelectQuery<typeof SPRINT_REF_SELECT>
 >
+
+export interface SprintsProject {
+  id: string
+  sprintsEnabled: boolean
+}

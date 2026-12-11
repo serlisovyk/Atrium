@@ -159,6 +159,7 @@ describe('createTaskRequestSchema', () => {
       estimateMinutes: null,
       priority: 'none',
       points: null,
+      sprintId: null,
       parentId: null,
     })
   })
@@ -172,6 +173,7 @@ describe('createTaskRequestSchema', () => {
       estimateMinutes: 150,
       priority: 'urgent',
       points: 13,
+      sprintId: OTHER_ID,
       parentId: TASK_ID,
       statusId: OTHER_ID,
     }
@@ -255,6 +257,7 @@ describe('createTaskRequestSchema', () => {
       'parentId',
       'points',
       'priority',
+      'sprintId',
       'title',
     ])
   })
@@ -362,6 +365,26 @@ describe('the response schemas', () => {
       tasks: [],
       total: 0,
     })
+  })
+})
+
+describe('the sprint of a task in a request', () => {
+  test('is a uuid, or null to leave the sprint', () => {
+    expect(updateTaskRequestSchema.parse({ sprintId: OTHER_ID })).toEqual({
+      sprintId: OTHER_ID,
+    })
+    expect(updateTaskRequestSchema.parse({ sprintId: null })).toEqual({
+      sprintId: null,
+    })
+  })
+
+  test('is not a name or a number', () => {
+    expect(updateTaskRequestSchema.safeParse({ sprintId: 'one' }).success).toBe(
+      false,
+    )
+    expect(
+      createTaskRequestSchema.safeParse({ title: 'A', sprintId: 1 }).success,
+    ).toBe(false)
   })
 })
 

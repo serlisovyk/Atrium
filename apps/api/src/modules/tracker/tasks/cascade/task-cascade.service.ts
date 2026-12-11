@@ -70,6 +70,40 @@ export class TaskCascadeService {
     })
   }
 
+  async setSubtasksSprint(
+    parentId: string,
+    sprintId: string | null,
+    actorId: string,
+    client: DbClient<'task' | 'taskEvent'> = this.prisma,
+  ): Promise<number> {
+    const subtasks = await client.task.findMany({
+      where: { parentId },
+      select: { id: true, sprintId: true },
+    })
+
+    const changed = subtasks.filter((subtask) => subtask.sprintId !== sprintId)
+
+    if (changed.length === 0) return 0
+
+    await client.task.updateMany({
+      where: { id: { in: changed.map(({ id }) => id) } },
+      data: { sprintId },
+    })
+
+    await this.taskHistoryService.record(
+      changed.map((subtask) => ({
+        taskId: subtask.id,
+        actorId,
+        type: TASK_EVENT_TYPE.SPRINT_CHANGED,
+        before: { sprintId: subtask.sprintId },
+        after: { sprintId },
+      })),
+      client,
+    )
+
+    return changed.length
+  }
+
   async clearSprint(
     sprintId: string,
     actorId: string,

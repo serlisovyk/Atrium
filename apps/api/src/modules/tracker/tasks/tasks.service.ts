@@ -27,6 +27,7 @@ import {
 } from './tasks.utils'
 import { TASK_FORBIDDEN_MESSAGE, TASK_SELECT } from './tasks.constants'
 import type { TaskHistoryRow } from './tasks.types'
+import { TaskCascadeService } from './cascade'
 import { TaskHistoryService } from './history'
 
 @Injectable()
@@ -40,6 +41,7 @@ export class TasksService {
     private readonly realtimeService: RealtimeService,
     private readonly tasksReadService: TasksReadService,
     private readonly tasksEventsService: TasksEventsService,
+    private readonly taskCascadeService: TaskCascadeService,
   ) {}
 
   async create(
@@ -54,20 +56,25 @@ export class TasksService {
       assigneeId,
       dueDate,
       points,
+      sprintId,
       ...fields
     } = request
 
-    const { id: projectId } = await this.projectAccessService.findForWrite(
+    const project = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
     )
+
+    const projectId = project.id
 
     if (assigneeId) {
       await this.tasksRelationsService.assertAssignee(projectId, assigneeId)
     }
 
     this.tasksRelationsService.assertPointsFit(points, parentId)
+
+    await this.tasksRelationsService.assertSprint(project, sprintId, parentId)
 
     if (parentId) {
       await this.tasksRelationsService.assertParent(this.prisma, projectId, parentId)
@@ -80,6 +87,12 @@ export class TasksService {
           requestedStatusId,
           transaction,
         )
+
+      const taskSprintId = await this.tasksRelationsService.resolveSprintId(
+        transaction,
+        sprintId,
+        parentId,
+      )
 
       const taskNumber = await this.projectsService.nextTaskNumber(
         projectId,
@@ -96,6 +109,7 @@ export class TasksService {
         data: {
           ...fields,
           points,
+          sprintId: taskSprintId,
           projectId,
           number: taskNumber,
           creatorId: userId,
@@ -144,11 +158,13 @@ export class TasksService {
     number: number,
     body: UpdateTaskRequest,
   ): Promise<TaskResponse> {
-    const { id: projectId } = await this.projectAccessService.findForWrite(
+    const project = await this.projectAccessService.findForWrite(
       context,
       userId,
       key,
     )
+
+    const projectId = project.id
 
     const task = await this.tasksReadService.findAccessRow(projectId, number)
 
@@ -156,74 +172,99 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const { statusId, assigneeId, parentId, dueDate, labelIds, points, ...fields } =
-      body
-
-    this.tasksRelationsService.assertPointsFit(
+    const {
+      statusId,
+      assigneeId,
+      parentId,
+      dueDate,
+      labelIds,
       points,
-      toParentId(parentId, task.parentId),
-    )
+      sprintId,
+      ...fields
+    } = body
+
+    const nextParentId = toParentId(parentId, task.parentId)
+
+    this.tasksRelationsService.assertPointsFit(points, nextParentId)
+
+    await this.tasksRelationsService.assertSprint(project, sprintId, nextParentId)
 
     if (assigneeId) {
       await this.tasksRelationsService.assertAssignee(projectId, assigneeId)
     }
 
-    const { row, prior } = await this.prisma.$transaction(async (transaction) => {
-      if (parentId) {
-        await this.tasksRelationsService.assertParent(
-          transaction,
+    const { row, prior, movedSubtasks } = await this.prisma.$transaction(
+      async (transaction) => {
+        if (parentId) {
+          await this.tasksRelationsService.assertParent(
+            transaction,
+            projectId,
+            parentId,
+            task.id,
+          )
+        }
+
+        const prior = await this.tasksReadService.findPrior(
           projectId,
+          task.id,
+          transaction,
+        )
+
+        const nextSprintId = await this.tasksRelationsService.resolveSprintId(
+          transaction,
+          sprintId,
           parentId,
-          task.id,
         )
-      }
 
-      const prior = await this.tasksReadService.findPrior(
-        projectId,
-        task.id,
-        transaction,
-      )
-
-      const category = await this.findCategory(
-        projectId,
-        statusId,
-        prior,
-        transaction,
-      )
-
-      if (labelIds) {
-        await this.tasksRelationsService.replaceLabels(
+        const category = await this.findCategory(
           projectId,
-          task.id,
-          labelIds,
-          transaction,
-        )
-      }
-
-      const updated = await transaction.task.update({
-        where: { id: task.id, projectId },
-        data: {
-          ...fields,
           statusId,
-          assigneeId,
-          parentId,
-          points: toPoints(points, parentId),
-          closedAt: toUpdateClosedAt(statusId, category, prior, new Date()),
-          dueDate: toDueDate(dueDate),
-        },
-        select: TASK_SELECT,
-      })
+          prior,
+          transaction,
+        )
 
-      await this.taskHistoryService.recordChanges(
-        userId,
-        prior,
-        updated,
-        category,
-        transaction,
-      )
+        if (labelIds) {
+          await this.tasksRelationsService.replaceLabels(
+            projectId,
+            task.id,
+            labelIds,
+            transaction,
+          )
+        }
 
-      return { row: updated, prior }
-    })
+        const updated = await transaction.task.update({
+          where: { id: task.id, projectId },
+          data: {
+            ...fields,
+            statusId,
+            assigneeId,
+            parentId,
+            points: toPoints(points, parentId),
+            sprintId: nextSprintId,
+            closedAt: toUpdateClosedAt(statusId, category, prior, new Date()),
+            dueDate: toDueDate(dueDate),
+          },
+          select: TASK_SELECT,
+        })
+
+        await this.taskHistoryService.recordChanges(
+          userId,
+          prior,
+          updated,
+          category,
+          transaction,
+        )
+
+        const movedSubtasks = await this.moveSubtasks(
+          task.id,
+          sprintId,
+          userId,
+          transaction,
+        )
+
+        return { row: updated, prior, movedSubtasks }
+      },
+    )
 
     const changedTask = await this.tasksReadService.presentTask(key, row)
 
@@ -231,6 +272,8 @@ export class TasksService {
       projectId,
       task: changedTask,
     })
+
+    if (movedSubtasks > 0) this.realtimeService.publishResync(projectId)
 
     if (parentId !== undefined || statusId !== undefined) {
       await this.tasksEventsService.publishParents(key, projectId, [
@@ -278,6 +321,22 @@ export class TasksService {
     })
 
     await this.tasksEventsService.publishParents(key, projectId, [task.parentId])
+  }
+
+  private async moveSubtasks(
+    taskId: string,
+    sprintId: string | null | undefined,
+    userId: string,
+    transaction: Prisma.TransactionClient,
+  ): Promise<number> {
+    if (sprintId === undefined) return 0
+
+    return this.taskCascadeService.setSubtasksSprint(
+      taskId,
+      sprintId,
+      userId,
+      transaction,
+    )
   }
 
   private async findCategory(

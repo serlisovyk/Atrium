@@ -28,13 +28,14 @@ import {
 } from './sprints.utils'
 import {
   SPRINT_NOT_FOUND_MESSAGE,
+  SPRINT_NOT_OPEN_MESSAGE,
   SPRINT_ORDER,
   SPRINT_REF_SELECT,
   SPRINT_SELECT,
   SPRINT_STATE_MESSAGE,
   SPRINTS_DISABLED_MESSAGE,
 } from './sprints.constants'
-import type { SprintRefRow, SprintRow } from './sprints.types'
+import type { SprintRefRow, SprintRow, SprintsProject } from './sprints.types'
 
 @Injectable()
 export class SprintsService {
@@ -189,6 +190,25 @@ export class SprintsService {
     if (movedCount > 0) this.realtimeService.publishResync(projectId)
   }
 
+  async assertAssignable(project: SprintsProject, sprintId: string): Promise<void> {
+    this.assertEnabled(project.sprintsEnabled)
+
+    const count = await this.prisma.sprint.count({
+      where: {
+        id: sprintId,
+        projectId: project.id,
+        state: { in: [SPRINT_STATE.PLANNED, SPRINT_STATE.ACTIVE] },
+      },
+    })
+
+    if (count > 0) return
+
+    throw new BadRequestException({
+      message: SPRINT_NOT_OPEN_MESSAGE,
+      details: { sprintId: FIELD_ERROR_CODE.INVALID },
+    })
+  }
+
   private async findWritableProjectId(
     context: WorkspaceContext,
     userId: string,
@@ -200,7 +220,13 @@ export class SprintsService {
       key,
     )
 
-    if (sprintsEnabled) return id
+    this.assertEnabled(sprintsEnabled)
+
+    return id
+  }
+
+  private assertEnabled(isEnabled: boolean): void {
+    if (isEnabled) return
 
     throw new ConflictException({
       message: SPRINTS_DISABLED_MESSAGE,

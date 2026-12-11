@@ -24,6 +24,7 @@ describe('toCreateTaskRequest', () => {
       priority: 'none',
       parentId: null,
       points: null,
+      sprintId: null,
     })
   })
 

@@ -72,6 +72,7 @@ export const createTaskRequestSchema = z.object({
   estimateMinutes: taskEstimateSchema.nullable().default(null),
   priority: taskPrioritySchema.default(DEFAULT_TASK_PRIORITY),
   points: taskPointsSchema.nullable().default(null),
+  sprintId: z.uuid().nullable().default(null),
   parentId: z.uuid().nullable().default(null),
   statusId: z.uuid().optional(),
 })
@@ -86,6 +87,7 @@ export const updateTaskRequestSchema = z
     estimateMinutes: taskEstimateSchema.nullable().optional(),
     priority: taskPrioritySchema.optional(),
     points: taskPointsSchema.nullable().optional(),
+    sprintId: z.uuid().nullable().optional(),
     parentId: z.uuid().nullable().optional(),
     labelIds: z.array(z.uuid()).max(TASK_LABELS_MAX).optional(),
   })

@@ -20,6 +20,7 @@ export function toCreateTaskRequest(
     estimateMinutes,
     priority,
     points: null,
+    sprintId: null,
     parentId: null,
   }
 }
