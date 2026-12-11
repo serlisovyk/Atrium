@@ -1,7 +1,7 @@
 # Choosing the labels of a task
 
 **Goal:** MY-611: a multi-select with search in `packages/ui` and the field «Мітки» of the task dialog on it.
-Behavior: the spec of the same name. No change to `apps/api` or `packages/shared`.
+Behavior: the spec of the same name. No change to `apps/api`; `packages/shared` only exports `TASK_LABELS_MAX`, which existed but was not public.
 
 ## Author's decisions (2026-12-11, final)
 
