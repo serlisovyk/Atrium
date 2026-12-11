@@ -2,7 +2,7 @@ import { useProject } from '@features/projects'
 import { TaskDialog } from '@features/tasks'
 
 export function TaskPage() {
-  const { archivedAt } = useProject()
+  const { archivedAt, sprintsEnabled } = useProject()
 
-  return <TaskDialog isArchived={archivedAt !== null} />
+  return <TaskDialog isArchived={archivedAt !== null} hasSprints={sprintsEnabled} />
 }

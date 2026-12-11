@@ -4,7 +4,7 @@ import { useTaskDialog } from '../../hooks'
 import type { TaskDialogProps } from '../../types'
 import { TaskDialogContent } from '../task-dialog-content'
 
-export function TaskDialog({ isArchived }: TaskDialogProps) {
+export function TaskDialog({ isArchived, hasSprints }: TaskDialogProps) {
   const { t } = useTranslation()
 
   const { task, projectKey, isPending, isFailed, retry, close } = useTaskDialog()
@@ -20,6 +20,7 @@ export function TaskDialog({ isArchived }: TaskDialogProps) {
         task={task}
         projectKey={projectKey}
         isArchived={isArchived}
+        hasSprints={hasSprints}
         isPending={isPending}
         isFailed={isFailed}
         onRetry={retry}

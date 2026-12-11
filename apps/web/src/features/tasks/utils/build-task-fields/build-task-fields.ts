@@ -6,7 +6,7 @@ import { buildCreateTaskFields } from '../build-create-task-fields'
 export function buildTaskFields(
   context: TaskFieldsContext,
 ): readonly FormFieldConfig<TaskFormValues>[] {
-  const { statuses, assignees, access, hasPoints } = context
+  const { statuses, assignees, access, hasPoints, sprintOptions } = context
   const { canEdit, canChangeStatus } = access
 
   const [title, ...properties] = buildCreateTaskFields(statuses, assignees)
@@ -18,6 +18,13 @@ export function buildTaskFields(
     options: TASK_POINTS_OPTIONS,
   }
 
+  const sprintField: FormFieldConfig<TaskFormValues> = {
+    name: 'sprintId',
+    type: 'select',
+    label: 'tasks.fields.sprint',
+    options: sprintOptions,
+  }
+
   const fields: readonly (FormFieldConfig<TaskFormValues> | undefined)[] = [
     title,
     {
@@ -27,6 +34,7 @@ export function buildTaskFields(
     },
     ...properties,
     hasPoints ? pointsField : undefined,
+    sprintOptions ? sprintField : undefined,
   ]
 
   return fields

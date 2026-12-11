@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { createTaskRequestSchema, taskCommentRequestSchema } from '@atrium/shared'
-import { TASK_POINTS_VALUES } from '../constants'
+import { NO_SPRINT_VALUE, TASK_POINTS_VALUES } from '../constants'
 import { parseEstimate } from '../utils'
 
 const { title, priority, description } = createTaskRequestSchema.shape
@@ -23,6 +23,7 @@ export const createTaskFormSchema = z.object({
 export const taskFormSchema = createTaskFormSchema.extend({
   description: description.unwrap(),
   points: z.literal(TASK_POINTS_VALUES),
+  sprintId: z.union([z.literal(NO_SPRINT_VALUE), z.uuid()]),
 })
 
 export const subtaskFormSchema = z.object({ title })

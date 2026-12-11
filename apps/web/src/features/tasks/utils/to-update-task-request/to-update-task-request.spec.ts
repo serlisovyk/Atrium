@@ -45,6 +45,15 @@ describe('toUpdateTaskRequest', () => {
     ).toEqual({ points: null })
   })
 
+  test('sends a sprint and an empty choice as the backlog', () => {
+    const sprintId = 'd0000000-0000-4000-8000-000000000001'
+
+    expect(update({ sprintId })).toEqual({ sprintId })
+    expect(
+      toUpdateTaskRequest({ ...VALUES, sprintId: '' }, { ...FOOTER_TASK, sprintId }),
+    ).toEqual({ sprintId: null })
+  })
+
   test('sends the description', () => {
     expect(update({ description: 'Notes' })).toEqual({ description: 'Notes' })
   })

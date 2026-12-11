@@ -25,6 +25,10 @@ const UI = {
   color: 'blue',
 } as const
 
+const SPRINT = { id: 'd0000000-0000-4000-8000-000000000002', name: 'Sprint 2' }
+
+const FIRST = { id: 'd0000000-0000-4000-8000-000000000001', name: 'Sprint 1' }
+
 const LINUS = { id: '4c3f2e69-8d2a-4c3b-9f2d-2eab8c3a2d04', name: 'Linus' }
 
 const ADA = { id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11', name: 'Ada' }
@@ -233,6 +237,46 @@ const CASES: readonly [string, TaskFeedEvent, string][] = [
       after: { points: 8 },
     },
     'змінено поінти: 3 → 8',
+  ],
+  [
+    'a task moved into a sprint',
+    {
+      ...BASE,
+      type: 'sprint_changed',
+      before: { sprintId: null, sprint: null },
+      after: { sprintId: SPRINT.id, sprint: SPRINT },
+    },
+    'задачу перенесено в спринт «Sprint 2»',
+  ],
+  [
+    'a task moved back to the backlog',
+    {
+      ...BASE,
+      type: 'sprint_changed',
+      before: { sprintId: SPRINT.id, sprint: SPRINT },
+      after: { sprintId: null, sprint: null },
+    },
+    'задачу повернуто до беклогу',
+  ],
+  [
+    'a task moved between sprints',
+    {
+      ...BASE,
+      type: 'sprint_changed',
+      before: { sprintId: SPRINT.id, sprint: SPRINT },
+      after: { sprintId: FIRST.id, sprint: FIRST },
+    },
+    'задачу перенесено зі спринту «Sprint 2» у «Sprint 1»',
+  ],
+  [
+    'a task moved out of a deleted sprint',
+    {
+      ...BASE,
+      type: 'sprint_changed',
+      before: { sprintId: SPRINT.id, sprint: null },
+      after: { sprintId: null, sprint: null },
+    },
+    'задачу повернуто до беклогу',
   ],
   [
     'labels added',

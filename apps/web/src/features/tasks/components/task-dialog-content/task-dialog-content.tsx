@@ -7,7 +7,8 @@ import { TaskFeed } from '../task-feed'
 import styles from './task-dialog-content.module.css'
 
 export function TaskDialogContent(props: TaskDialogContentProps) {
-  const { task, projectKey, isArchived, isPending, isFailed, onRetry } = props
+  const { task, projectKey, isArchived, hasSprints, isPending, isFailed, onRetry } =
+    props
 
   const { t } = useTranslation()
 
@@ -27,7 +28,12 @@ export function TaskDialogContent(props: TaskDialogContentProps) {
 
   return (
     <div className={styles.content}>
-      <TaskDetails task={task} projectKey={projectKey} isArchived={isArchived} />
+      <TaskDetails
+        task={task}
+        projectKey={projectKey}
+        isArchived={isArchived}
+        hasSprints={hasSprints}
+      />
       <TaskFeed task={task} projectKey={projectKey} isArchived={isArchived} />
     </div>
   )

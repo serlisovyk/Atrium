@@ -15,7 +15,14 @@ describe('toTaskFormValues', () => {
       dueDate: '2026-12-31',
       estimate: '1г 30хв',
       points: '',
+      sprintId: '',
     })
+  })
+
+  test('puts the sprint of a task into the form', () => {
+    const task = { ...FOOTER_TASK, sprintId: 'd0000000-0000-4000-8000-000000000001' }
+
+    expect(toTaskFormValues(task, UNITS).sprintId).toBe(task.sprintId)
   })
 
   test('turns the points into text', () => {

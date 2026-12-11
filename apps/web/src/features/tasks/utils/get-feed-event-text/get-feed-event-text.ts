@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { TASK_EVENT_TYPE } from '@atrium/shared'
+import { TASK_EVENT_TYPE, type Sprint } from '@atrium/shared'
 import type { TaskFeedEvent } from '../../types'
 import { formatDueDate } from '../format-due-date'
 import { formatEstimate } from '../format-estimate'
@@ -35,6 +35,12 @@ export function getFeedEventText(
 
   const statusName = (status: { name: string } | null) => {
     return status?.name ?? t('tasks.feed.deletedStatus')
+  }
+
+  const sprintName = (sprint: Pick<Sprint, 'name'> | null) => {
+    const name = sprint?.name ?? t('tasks.feed.deletedSprint')
+
+    return name
   }
 
   const personName = (person: { name: string } | null) => {
@@ -87,6 +93,15 @@ export function getFeedEventText(
         to: formatOrEmpty(after.estimateMinutes, (minutes) => {
           return formatEstimate(minutes, units)
         }),
+      })
+    }
+    case TASK_EVENT_TYPE.SPRINT_CHANGED: {
+      const { before, after } = event
+
+      return t('tasks.feed.events.sprint', {
+        context: getChangeContext(before.sprintId, after.sprintId),
+        from: formatOrEmpty(before.sprintId, () => sprintName(before.sprint)),
+        to: formatOrEmpty(after.sprintId, () => sprintName(after.sprint)),
       })
     }
     case TASK_EVENT_TYPE.POINTS_CHANGED: {

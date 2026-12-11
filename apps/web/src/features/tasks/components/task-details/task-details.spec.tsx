@@ -10,6 +10,13 @@ import {
   REGULAR_MEMBER,
 } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import {
+  SPRINTS,
+  SECOND_SPRINT,
+  ACTIVE_SPRINT,
+  COMPLETED_SPRINT,
+  stubSprintsApi,
+} from '@features/sprints/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import {
   DONE_STATUS,
@@ -74,8 +81,101 @@ function descriptionPreview(dialog: Dialog) {
   return within(form).getByRole('radio', { name: 'Перегляд' })
 }
 
+const SPRINT_PROJECT = { ...PROJECT, sprintsEnabled: true }
+
+async function renderSprintTask(tasks: readonly Task[], url = TASK_URL) {
+  const api = stubSprintsApi(WORKSPACE, [SPRINT_PROJECT], {
+    tasks,
+    sprints: [...SPRINTS, ACTIVE_SPRINT, COMPLETED_SPRINT],
+  })
+
+  const result = await renderRoute(url)
+
+  const dialog = within(await screen.findByRole('dialog'))
+
+  await dialog.findByLabelText('Назва')
+
+  return { ...api, ...result, dialog }
+}
+
 describe('TaskDetails', () => {
   beforeEach(() => stubMatchMedia(true))
+
+  describe('with sprints', () => {
+    test('offers the backlog and the planned and the active sprints', async () => {
+      const { dialog } = await renderSprintTask(TASKS)
+
+      const select = await dialog.findByLabelText('Спринт')
+
+      expect(select).toHaveValue('')
+      expect(
+        [...select.querySelectorAll('option')].map(({ textContent }) => textContent),
+      ).toEqual(['Беклог', 'Sprint 1', 'Sprint 2', 'Sprint 3'])
+    })
+
+    test('shows the sprint the task is in, a completed one too', async () => {
+      const { dialog } = await renderSprintTask([
+        { ...FOOTER_TASK, sprintId: COMPLETED_SPRINT.id },
+      ])
+
+      const select = await dialog.findByLabelText('Спринт')
+
+      expect(select).toHaveValue(COMPLETED_SPRINT.id)
+      expect(select).toHaveDisplayValue('Sprint 4')
+    })
+
+    test('moves the task to a sprint and back to the backlog', async () => {
+      const { dialog, fetchMock } = await renderSprintTask(TASKS)
+
+      await dialog.findByLabelText('Спринт')
+
+      fillField('Спринт', SECOND_SPRINT.id)
+      fireEvent.click(dialog.getByRole('button', SAVE))
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([{ sprintId: SECOND_SPRINT.id }]),
+      )
+
+      fillField('Спринт', '')
+      fireEvent.click(dialog.getByRole('button', SAVE))
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([
+          { sprintId: SECOND_SPRINT.id },
+          { sprintId: null },
+        ]),
+      )
+    })
+
+    test('has no sprint field for a subtask', async () => {
+      const { dialog } = await renderSprintTask(
+        [FOOTER_TASK, SUBTASK],
+        '/workspaces/ada-lab/projects/WEB/tasks/5',
+      )
+
+      expect(dialog.getByLabelText('Пріоритет')).toBeVisible()
+      expect(dialog.queryByLabelText('Спринт')).toBeNull()
+    })
+
+    test('disables the sprint for a guest', async () => {
+      stubSprintsApi({ ...WORKSPACE, role: 'guest' }, [SPRINT_PROJECT], {
+        tasks: [{ ...FOOTER_TASK, assigneeId: OWNER_MEMBER.userId }],
+      })
+
+      await renderRoute(TASK_URL)
+
+      const dialog = within(await screen.findByRole('dialog'))
+
+      expect(await dialog.findByLabelText('Спринт')).toBeDisabled()
+    })
+  })
+
+  test('has no sprint field in a project without sprints', async () => {
+    const { dialog } = await renderTask()
+
+    expect(dialog.getByLabelText('Пріоритет')).toBeVisible()
+    expect(dialog.queryByLabelText('Спринт')).toBeNull()
+  })
 
   test('shows every field of the task', async () => {
     const { dialog } = await renderTask({

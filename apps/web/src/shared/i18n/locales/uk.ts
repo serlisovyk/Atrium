@@ -572,6 +572,10 @@ export const uk = {
         thisWeek: 'На цьому тижні',
         none: 'Без дедлайну',
       },
+      sprint: {
+        none: 'Беклог',
+        active: 'Активний спринт',
+      },
     },
     sort: {
       field: 'Сортування',
@@ -644,6 +648,7 @@ export const uk = {
       dueDate: 'Дедлайн',
       estimate: 'Оцінка',
       points: 'Поінти',
+      sprint: 'Спринт',
       labels: 'Мітки',
       comment: 'Коментар',
     },
@@ -656,6 +661,7 @@ export const uk = {
       showOlder: 'Показати раніші',
       deletedUser: 'Видалений користувач',
       deletedStatus: 'Видалений статус',
+      deletedSprint: 'Видалений спринт',
       edited: 'змінено',
       editedAt: 'Змінено {{date}}',
       submit: 'Надіслати',
@@ -683,6 +689,9 @@ export const uk = {
         estimate_set: 'встановлено оцінку: {{to}}',
         estimate_cleared: 'знято оцінку',
         estimate_changed: 'змінено оцінку: {{from}} → {{to}}',
+        sprint_set: 'задачу перенесено в спринт «{{to}}»',
+        sprint_cleared: 'задачу повернуто до беклогу',
+        sprint_changed: 'задачу перенесено зі спринту «{{from}}» у «{{to}}»',
         points_set: 'встановлено поінти: {{to}}',
         points_cleared: 'знято поінти',
         points_changed: 'змінено поінти: {{from}} → {{to}}',
@@ -705,6 +714,7 @@ export const uk = {
     options: {
       unassigned: 'Не призначено',
       noPoints: 'Без поінтів',
+      backlog: 'Беклог',
       priority: {
         none: 'Без пріоритету',
         low: 'Низький',

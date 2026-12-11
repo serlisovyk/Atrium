@@ -1,10 +1,12 @@
 import {
   SOCKET_EVENT,
+  SPRINT_STATE,
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   TASK_POINTS,
   TASK_PRIORITY,
   WORKSPACE_ROLE,
+  type SprintState,
   type TaskFeedCursor,
   type WorkspaceRole,
 } from '@atrium/shared'
@@ -69,6 +71,13 @@ export const TASK_PRIORITY_OPTIONS = Object.values(
 }))
 
 export const NO_POINTS_VALUE = ''
+
+export const NO_SPRINT_VALUE = ''
+
+export const OPEN_SPRINT_STATES: readonly SprintState[] = [
+  SPRINT_STATE.PLANNED,
+  SPRINT_STATE.ACTIVE,
+]
 
 export const TASK_POINTS_VALUES: readonly string[] = [
   NO_POINTS_VALUE,

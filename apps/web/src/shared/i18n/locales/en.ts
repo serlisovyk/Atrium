@@ -576,6 +576,10 @@ export const en = {
         thisWeek: 'This week',
         none: 'No due date',
       },
+      sprint: {
+        none: 'Backlog',
+        active: 'Active sprint',
+      },
     },
     sort: {
       field: 'Sort by',
@@ -647,6 +651,7 @@ export const en = {
       dueDate: 'Due date',
       estimate: 'Estimate',
       points: 'Points',
+      sprint: 'Sprint',
       labels: 'Labels',
       comment: 'Comment',
     },
@@ -659,6 +664,7 @@ export const en = {
       showOlder: 'Show earlier',
       deletedUser: 'Deleted user',
       deletedStatus: 'Deleted status',
+      deletedSprint: 'Deleted sprint',
       edited: 'edited',
       editedAt: 'Edited {{date}}',
       submit: 'Send',
@@ -686,6 +692,9 @@ export const en = {
         estimate_set: 'set the estimate: {{to}}',
         estimate_cleared: 'removed the estimate',
         estimate_changed: 'changed the estimate: {{from}} → {{to}}',
+        sprint_set: 'moved the task to sprint "{{to}}"',
+        sprint_cleared: 'moved the task back to the backlog',
+        sprint_changed: 'moved the task from sprint "{{from}}" to "{{to}}"',
         points_set: 'set the points: {{to}}',
         points_cleared: 'cleared the points',
         points_changed: 'changed the points: {{from}} → {{to}}',
@@ -708,6 +717,7 @@ export const en = {
     options: {
       unassigned: 'Unassigned',
       noPoints: 'No points',
+      backlog: 'Backlog',
       priority: {
         none: 'No priority',
         low: 'Low',
