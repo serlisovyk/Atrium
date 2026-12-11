@@ -1,4 +1,4 @@
-import { House, ScrollText, Settings, Users } from 'lucide-react'
+import { House, ListChecks, ScrollText, Settings, Users } from 'lucide-react'
 import type { SidebarProps } from '@app/types'
 import { MANAGER_ROLES } from '@features/workspaces'
 import { ROUTES } from '@shared/config'
@@ -24,6 +24,14 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
         icon={House}
         isCollapsed={isCollapsed}
         isExact
+      />
+      <SidebarLink
+        to={ROUTES.MY_TASKS}
+        slug={slug}
+        labelKey="shell.nav.myTasks"
+        shortcutId="goMyTasks"
+        icon={ListChecks}
+        isCollapsed={isCollapsed}
       />
       <SidebarProjects slug={slug} isCollapsed={isCollapsed} />
       {MODULES.map(({ id: moduleId, labelKey, icon }) => (

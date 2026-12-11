@@ -3,6 +3,7 @@ import type { ROUTES } from '@shared/config'
 
 export type ShortcutId =
   | 'goOverview'
+  | 'goMyTasks'
   | 'goProjects'
   | 'goMembers'
   | 'goSettings'
@@ -13,6 +14,7 @@ export type ShortcutId =
 
 export type ShortcutRoute =
   | typeof ROUTES.WORKSPACE
+  | typeof ROUTES.MY_TASKS
   | typeof ROUTES.PROJECTS
   | typeof ROUTES.MEMBERS
   | typeof ROUTES.SETTINGS

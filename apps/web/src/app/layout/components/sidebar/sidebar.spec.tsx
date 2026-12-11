@@ -97,6 +97,7 @@ describe('Sidebar', () => {
         .map((item) => itemName(item)),
     ).toEqual([
       'Огляд',
+      'Мої задачі',
       'Проєкти',
       ...PROJECT_NAMES,
       ...MODULE_NAMES,
@@ -142,6 +143,17 @@ describe('Sidebar', () => {
     },
   )
 
+  test.each(['owner', 'member', 'guest'] as const)(
+    'links My tasks to its page for a %s',
+    async (role) => {
+      await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role={role} />)
+
+      expect(
+        screen.getByRole('link', { name: 'Мої задачі', hidden: true }),
+      ).toHaveAttribute('href', '/workspaces/ada-lab/my-tasks')
+    },
+  )
+
   test('links the overview to the workspace of the slug', async () => {
     await renderWithRouter(<Sidebar id="sidebar" slug="ada-lab" role="owner" />)
 
@@ -167,7 +179,14 @@ describe('Sidebar', () => {
   })
 
   describe('shortcuts', () => {
-    test.each(['Огляд', 'Проєкти', 'Учасники', 'Налаштування', 'Журнал'])(
+    test.each([
+      'Огляд',
+      'Мої задачі',
+      'Проєкти',
+      'Учасники',
+      'Налаштування',
+      'Журнал',
+    ])(
       'gives the %s link no aria-keyshortcuts, a space would read as alternatives',
       async (name) => {
         await renderSidebar()
@@ -188,8 +207,16 @@ describe('Sidebar', () => {
       fireEvent.focus(screen.getByRole('link', { name: 'Учасники', hidden: true }))
 
       expect(tooltip).toHaveAttribute(OPEN_ATTRIBUTE)
-      expect(tooltip).toHaveTextContent(/^GM$/)
-      expect(keysOf(tooltip)).toEqual(['G', 'M'])
+      expect(tooltip).toHaveTextContent(/^GU$/)
+      expect(keysOf(tooltip)).toEqual(['G', 'U'])
+    })
+
+    test('shows the keys of My tasks in its tooltip', async () => {
+      stubMatchMedia(true)
+
+      await renderSidebar()
+
+      expect(keysOf(tooltipOf('Мої задачі'))).toEqual(['G', 'M'])
     })
 
     test('shows the name and the keys in the tooltip when collapsed', async () => {
@@ -259,6 +286,7 @@ describe('Sidebar', () => {
 
       for (const name of [
         'Огляд',
+        'Мої задачі',
         'Проєкти',
         'Учасники',
         'Налаштування',
@@ -377,6 +405,7 @@ describe('Sidebar', () => {
           .map((item) => itemName(item)),
       ).toEqual([
         'Огляд',
+        'Мої задачі',
         'Проєкти',
         ...MODULE_NAMES,
         'Учасники',

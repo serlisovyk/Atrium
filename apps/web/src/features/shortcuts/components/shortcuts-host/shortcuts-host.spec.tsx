@@ -54,7 +54,8 @@ describe('ShortcutsHost', () => {
     test.each([
       ['O', `${WORKSPACE_PATH}/members`, WORKSPACE_PATH],
       ['P', WORKSPACE_PATH, `${WORKSPACE_PATH}/projects`],
-      ['M', WORKSPACE_PATH, `${WORKSPACE_PATH}/members`],
+      ['M', WORKSPACE_PATH, `${WORKSPACE_PATH}/my-tasks`],
+      ['U', WORKSPACE_PATH, `${WORKSPACE_PATH}/members`],
       ['S', WORKSPACE_PATH, `${WORKSPACE_PATH}/settings`],
       ['L', WORKSPACE_PATH, `${WORKSPACE_PATH}/log`],
     ])('G then %s goes to its screen', async (letter, from, to) => {
@@ -86,10 +87,20 @@ describe('ShortcutsHost', () => {
     test('lets a member reach the members', async () => {
       const router = await renderAt(MEMBER_PATH)
 
-      pressSequence('M')
+      pressSequence('U')
 
       await waitFor(() =>
         expect(router.state.location.pathname).toBe(`${MEMBER_PATH}/members`),
+      )
+    })
+
+    test('lets a member reach the tasks of the person', async () => {
+      const router = await renderAt(MEMBER_PATH)
+
+      pressSequence('M')
+
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe(`${MEMBER_PATH}/my-tasks`),
       )
     })
 
@@ -262,7 +273,11 @@ describe('ShortcutsHost', () => {
         'data-muted',
         'true',
       )
-      expect(within(dialog).getAllByText('У просторі')).toHaveLength(3)
+      expect(within(dialog).getByText('Мої задачі').closest('div')).toHaveAttribute(
+        'data-muted',
+        'true',
+      )
+      expect(within(dialog).getAllByText('У просторі')).toHaveLength(4)
       expect(within(dialog).queryByText('Налаштування')).toBeNull()
       expect(within(dialog).queryByText('Журнал')).toBeNull()
     })
@@ -288,7 +303,7 @@ describe('ShortcutsHost', () => {
 
       const dialog = await screen.findByRole('dialog', { name: DIALOG_NAME })
 
-      expect(within(dialog).getAllByText('G')).toHaveLength(5)
+      expect(within(dialog).getAllByText('G')).toHaveLength(6)
       expect(within(dialog).getByText('Налаштування')).toBeInTheDocument()
       expect(within(dialog).getByText('Журнал')).toBeInTheDocument()
     })
@@ -300,7 +315,7 @@ describe('ShortcutsHost', () => {
 
       const dialog = await screen.findByRole('dialog', { name: DIALOG_NAME })
 
-      expect(within(dialog).getAllByText('G')).toHaveLength(3)
+      expect(within(dialog).getAllByText('G')).toHaveLength(4)
       expect(within(dialog).queryByText('Налаштування')).toBeNull()
       expect(within(dialog).queryByText('Журнал')).toBeNull()
     })
