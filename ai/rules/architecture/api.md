@@ -1,0 +1,85 @@
+# Architecture: the API
+
+## API layers (`apps/api`)
+
+A request flows one way: global filter and pipes → controller → zod validation → service → Prisma.
+Each part has one job:
+
+| Layer                                         | Owns                                                     | Must not                                            |
+| --------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| `main.ts`                                     | the start: `setupApp`, `setupSocketAdapter`, the port    | hold routes or logic                                |
+| `app.module.ts`                               | `ConfigModule`, the group and cross-cutting modules      | hold a feature's providers                          |
+| `modules/<group>/<group>.module.ts`           | the list of the feature modules of the group             | hold controllers, providers, logic                  |
+| `common/<name>/`                              | a NestJS module or filter and what only it uses          | know about a feature                                |
+| `shared/`                                     | code without DI: `setup*`, constants, types, utils       | hold a module or a provider                         |
+| `modules/<group>/<name>/<name>.module.ts`     | wiring the feature's controller and providers            | hold logic                                          |
+| `modules/<group>/<name>/<name>.controller.ts` | routes: validated input in, the service's result out     | query the database; hold business logic             |
+| `modules/<group>/<name>/<name>.service.ts`    | the feature logic and its Prisma queries                 | know about HTTP: request, response, status, headers |
+| `modules/<group>/<name>/<name>.swagger.ts`    | the OpenAPI decorators of the routes (`<Name>HelloDocs`) | hold logic                                          |
+
+- `common/` or `shared/` is decided by DI: a NestJS module or the filter goes to `common/<name>/`
+  with everything that belongs to it, DI-free or not: `common/config` keeps the env schemas,
+  `validateEnv` and `getEnv` beside its `ConfigModule`, `common/prisma` keeps
+  `isUniqueConstraintError`, `common/jwt` keeps the lifetime and the algorithm of the access token.
+  What several parts use without DI goes to `shared/`. `shared/` never imports `common/`, except
+  `shared/setup`, which wires the app: `setupApp` registers the global filter.
+- A module of `common/` that wraps a library's module takes its name and imports the library's under
+  a `Nest` prefix: `ConfigModule` of `common/config` holds `NestConfigModule.forRoot(...)`, so
+  `AppModule` lists modules and no options; `JwtModule` of `common/jwt` wraps `NestJwtModule` alike.
+- A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
+  changes the app and is the only kind that takes it.
+- One feature, one folder: `src/modules/<group>/<name>/` (`src/modules/<name>/` for `system`, `audit`,
+  `realtime`). A file appears only when the module needs it.
+- A controller is thin: it reads the validated input, calls the service and returns its result.
+- A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
+  things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates, changes and
+  deletes, `TasksMoveService` moves, `TasksRelationsService` checks what a task points at. A helper two
+  services need lives once, with its owner (`recordChanges` in `TaskHistoryService`), not in both.
+- A service takes plain values (the user id, the validated body) and returns plain data. It signals a
+  failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
+  sets a status or builds a response.
+- A module uses another module only through what its `index.ts` exports: a service, or a decorator
+  such as `Public` of `modules/identity/auth`; never through its controller. Who a person is in a workspace and
+  which project they see is asked of the leaf modules `WorkspaceAccessModule` (`modules/workspaces/access`, global)
+  and `ProjectAccessModule` (`modules/tracker/projects/access`) (decision `leaf-access-services`).
+- Modules are imported explicitly: the features in their group module, the groups in `AppModule`; no
+  auto-discovery.
+
+## Data access
+
+- Services use Prisma directly through `PrismaService`; there is no repository layer.
+- Every model has one owner module (the table in `ai/map/api.md`). Another module reads or writes it only
+  through a method of the owner's service, which takes the caller's transaction client as its last
+  parameter. A relation filter and a nested `select` in a query of one's own model are fine; a nested
+  write into another model is not (decision `model-owner-services`).
+- Writes that belong together run in one transaction.
+- Aggregates are computed in the database, not by loading rows into JavaScript.
+- A list that matches nothing is not an error.
+- The schema changes only through a Prisma migration committed to the repo.
+- One model per file in `prisma/models/<name>.prisma`; `prisma/schema.prisma` holds only the
+  generator and the datasource (`prisma.config.ts` points `schema` at the folder).
+- Ids are `String @id @default(uuid(7)) @db.Uuid`.
+- Every `DateTime` is `@db.Timestamptz(3)`: a moment in UTC with millisecond precision.
+- Fields are camelCase and mapped with `@map` to snake_case columns; tables are plural snake_case
+  (`@@map("users")`).
+- Field groups are separated by a blank line: data, an optional reference (`lastWorkspaceId` beside
+  `lastWorkspace`), the dates, the relations, then the indexes and `@@map`.
+- An enum is named in `UPPER_SNAKE_CASE` like a constant (`WORKSPACE_ROLE`), mapped to a snake_case
+  type (`@@map("workspace_role")`), and declared below the model that uses it, in the model's file.
+
+## Configuration
+
+- Env variables are validated at startup by `validateEnv` (`ConfigModule` of `common/config`); an
+  invalid env stops the start with a message that names every offending variable, never its value.
+- The env is one flat zod schema in `common/config/env.schema.ts` that checks the real variable names,
+  so an error names what to set in `.env`; its `.transform` builds the camelCase object by domain
+  (`app`, `database`). A new variable is a key in the schema and a line in the transform. Code reads
+  it only through `getEnv(configService, 'database.url')`, never through `process.env`; the one
+  exception is `apps/api/prisma.config.ts`, which the Prisma CLI loads outside the app. A flag derived
+  from env (`app.isProduction`) is computed in the transform, never by comparing `nodeEnv` in the
+  code that uses it.
+- A value that differs per deployment (an address, a host, a URL) has no default in code: it is
+  required in env and listed in `.env.sample`.
+- Each variable's rule is written inline in the one `envSchema`; no part of it is extracted or
+  exported for reuse.
+- `.env.sample` lists every key with a description as its value; `.env*` stays out of git.

@@ -15,7 +15,7 @@ framework or at a hosted service.
   TypeScript on Node everywhere. Nothing has to be translated across the boundary, so the schemas,
   types and constants of the contract are plain workspace code in `packages/shared`.
 - Dependencies point one way, `apps/*` → `packages/*`; an app never imports from another app
-  (`ai/rules/architecture.md`).
+  (`ai/rules/architecture/`).
 - Tooling configs live once in the repo root.
 
 ## Consequences

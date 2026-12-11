@@ -31,7 +31,7 @@ and asked for the same shape. He chose flat files over the role folders that `pa
 ## Consequences
 
 - The layout rules differ by package: role and unit folders in `packages/shared` and `apps/web`, flat
-  files in `apps/api` (`ai/rules/architecture.md`).
+  files in `apps/api` (`ai/rules/architecture/`).
 - A new env variable is a line in its domain schema and in `groupEnvByDomain`, never a direct
   `process.env` read.
 - An error code without an HTTP status of its own needs a new record: the filter knows only statuses.

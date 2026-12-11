@@ -47,7 +47,7 @@ its routes and its guard.
 | `.swcrc`, `nest-cli.json`                | the build: SWC to CommonJS in `dist`, with decorator metadata                       |
 | `vitest.config.mts`                      | tests: SWC, path aliases, projects `unit`, `integration`                            |
 
-Each model has one owner; other modules go through its service (`ai/rules/architecture.md`, Data access):
+Each model has one owner; other modules go through its service (`ai/rules/architecture/`, Data access):
 
 | Model                      | Owner                             | Also read by                            |
 | -------------------------- | --------------------------------- | --------------------------------------- |

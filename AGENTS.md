@@ -54,7 +54,7 @@ it in the plan of the phase that builds it.
 - `ai/map.md` (the index) and the map of your area in `ai/map/`: where the root tooling, packages,
   modules and folders live, what is still planned and what the project deliberately does **not**
   have. Read them before exploring the code from scratch.
-- The rules of the area you touch, in `ai/rules/`: `architecture.md` for the workspace boundaries and
+- The rules of the area you touch, in `ai/rules/`: `architecture/` for the workspace boundaries and
   the layers of the API and the web app, `api.md` for validation, errors and responses, `security.md`
   for isolation, secrets and logs, `style/` for TypeScript, naming and imports, `react.md` for
   components and server state, `css.md` for styles, `testing.md` for tests and the test-first way of
@@ -107,7 +107,7 @@ a pattern that has a playbook, update it in the same change (`ai/rules/docs.md`)
 ## Working Principles
 
 - Prefer small, focused changes.
-- A feature lands where it belongs (`ai/rules/architecture.md`): a contract both sides use in
+- A feature lands where it belongs (`ai/rules/architecture/`): a contract both sides use in
   `packages/shared`, routes and logic in the feature's module of `apps/api`, screens in the feature's
   folder of `apps/web`. An app never imports from another app.
 - The shared base is written once: a module reuses the layout, auth and utilities that exist, it does

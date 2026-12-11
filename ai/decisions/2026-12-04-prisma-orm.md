@@ -14,7 +14,7 @@ PostgreSQL with Prisma 7 as the author's choice and names no alternative.
 - The schema lives in `apps/api/prisma/`, and it changes only through migrations committed to the
   repo.
 - One `PrismaService` in `src/db/` owns the client; services query through it directly, without a
-  repository layer (`ai/rules/architecture.md`).
+  repository layer (`ai/rules/architecture/`).
 
 ## Consequences
 

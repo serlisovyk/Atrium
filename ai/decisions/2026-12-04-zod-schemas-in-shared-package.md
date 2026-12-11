@@ -22,7 +22,7 @@ tool.
 - A change of the contract starts in `packages/shared` and breaks the typecheck of whichever side
   did not follow.
 - `packages/shared` stays free of React, NestJS and Prisma, so both apps can import it
-  (`ai/rules/architecture.md`).
+  (`ai/rules/architecture/`).
 - An answer of the API that does not match its schema is an error on the web side, not silently
   accepted data.
 - Rejected: `class-validator` DTOs in the API with separate validation in the forms (two descriptions

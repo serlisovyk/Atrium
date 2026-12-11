@@ -1,7 +1,7 @@
 # API Rules
 
 The contract every endpoint keeps: validation, errors and responses. Why: decisions
-`rest-and-openapi` and `zod-schemas-in-shared-package`. Layers: `ai/rules/architecture.md`.
+`rest-and-openapi` and `zod-schemas-in-shared-package`. Layers: `ai/rules/architecture/`.
 
 ## Validation
 
