@@ -32,6 +32,7 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/modules/tracker/statuses/`          | statuses of a project: list, add, edit, move, delete                                |
 | `src/modules/tracker/labels/`            | labels of a project: list, add, edit, delete                                        |
 | `src/modules/tracker/sprints/`           | sprints of a project: CRUD, start, complete                                         |
+| `src/modules/tracker/sprints/charts/`    | velocity and burndown of sprints, read from the task history: `SprintChartsModule`  |
 | `src/modules/tracker/tasks/`             | tasks: `TasksService`, `TasksMoveService` write; `TasksReadService` reads           |
 | `src/modules/tracker/tasks/board/`       | the board of a project: `BoardController`, `BoardService` of `TasksModule`          |
 | `src/modules/tracker/tasks/my/`          | my tasks of a workspace: `MyTasksController`, `MyTasksService` of `TasksModule`     |
