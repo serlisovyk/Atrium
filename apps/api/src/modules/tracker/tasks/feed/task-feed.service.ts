@@ -5,7 +5,7 @@ import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { TasksService } from '../tasks.service'
+import { TasksReadService } from '../tasks-read.service'
 import type { FeedCursor } from '../tasks.types'
 import { TaskCommentsService } from '../comments'
 import { TaskHistoryService } from '../history'
@@ -30,7 +30,7 @@ export class TaskFeedService {
     private readonly usersService: UsersService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
-    private readonly tasksService: TasksService,
+    private readonly tasksReadService: TasksReadService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly taskCommentsService: TaskCommentsService,
   ) {}
@@ -48,7 +48,7 @@ export class TaskFeedService {
       key,
     )
 
-    const taskId = await this.tasksService.findId(projectId, number)
+    const taskId = await this.tasksReadService.findId(projectId, number)
 
     const before = cursor ? decodeFeedCursor(cursor) : undefined
 

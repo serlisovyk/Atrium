@@ -5,14 +5,14 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { TasksService } from '../tasks.service'
 import { TasksParamsDto } from '../tasks.dto'
 import { BoardReadDocs, TasksTagDocs } from '../tasks.swagger'
+import { BoardService } from './board.service'
 
 @TasksTagDocs()
 @Controller('workspaces/:slug/projects/:key/board')
 export class BoardController {
-  constructor(private readonly tasksService: TasksService) {}
+  constructor(private readonly boardService: BoardService) {}
 
   @BoardReadDocs()
   @WorkspaceMember()
@@ -22,6 +22,6 @@ export class BoardController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { key }: TasksParamsDto,
   ) {
-    return this.tasksService.board(context, user.id, key)
+    return this.boardService.board(context, user.id, key)
   }
 }

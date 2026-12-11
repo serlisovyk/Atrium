@@ -1,0 +1,133 @@
+import { Injectable, NotFoundException } from '@nestjs/common'
+import {
+  STATUS_CATEGORY,
+  type Task,
+  type TaskResponse,
+  type TasksQuery,
+  type TasksResponse,
+} from '@atrium/shared'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
+import type { WorkspaceContext } from '@modules/workspaces/access'
+import { PrismaService } from '@common/prisma'
+import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
+import { toTask } from './tasks.utils'
+import { NO_SUBTASKS, TASK_NOT_FOUND_MESSAGE, TASK_SELECT } from './tasks.constants'
+import type { SubtaskProgress, TaskRow } from './tasks.types'
+
+@Injectable()
+export class TasksReadService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly projectAccessService: ProjectAccessService,
+  ) {}
+
+  async list(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    query: TasksQuery,
+  ): Promise<TasksResponse> {
+    const { id: projectId } = await this.projectAccessService.findVisible(
+      context,
+      userId,
+      key,
+    )
+
+    const { sort, direction, page, pageSize } = query
+
+    const where = toTaskListWhere({ projectId, key, userId }, query)
+
+    const [rows, total] = await Promise.all([
+      this.prisma.task.findMany({
+        where,
+        select: TASK_SELECT,
+        orderBy: toTaskListOrder(sort, direction),
+        ...(page === undefined
+          ? {}
+          : { skip: (page - 1) * pageSize, take: pageSize }),
+      }),
+      this.prisma.task.count({ where }),
+    ])
+
+    return { tasks: await this.presentTasks(key, rows), total }
+  }
+
+  async open(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+  ): Promise<TaskResponse> {
+    const { id: projectId } = await this.projectAccessService.findVisible(
+      context,
+      userId,
+      key,
+    )
+
+    const row = await this.prisma.task.findFirst({
+      where: { projectId, number },
+      select: TASK_SELECT,
+    })
+
+    if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return { task: await this.presentTask(key, row) }
+  }
+
+  async findId(projectId: string, number: number): Promise<string> {
+    const task = await this.prisma.task.findFirst({
+      where: { projectId, number },
+      select: { id: true },
+    })
+
+    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return task.id
+  }
+
+  async presentTask(key: string, row: TaskRow): Promise<Task> {
+    const progress = await this.findProgress([row.id])
+
+    return toTask(row, key, progress.get(row.id) ?? NO_SUBTASKS)
+  }
+
+  async presentTasks(key: string, rows: readonly TaskRow[]): Promise<Task[]> {
+    const progress = await this.findProgress(rows.map(({ id }) => id))
+
+    return rows.map((row) => toTask(row, key, progress.get(row.id) ?? NO_SUBTASKS))
+  }
+
+  private async findProgress(
+    parentIds: readonly string[],
+  ): Promise<ReadonlyMap<string, SubtaskProgress>> {
+    const progress = new Map<string, SubtaskProgress>()
+
+    if (parentIds.length === 0) return progress
+
+    const where = { parentId: { in: [...parentIds] } }
+
+    const [totals, doneCounts] = await Promise.all([
+      this.prisma.task.groupBy({ by: ['parentId'], where, _count: { _all: true } }),
+      this.prisma.task.groupBy({
+        by: ['parentId'],
+        where: { ...where, status: { category: STATUS_CATEGORY.DONE } },
+        _count: { _all: true },
+      }),
+    ])
+
+    const doneByParent = new Map(
+      doneCounts.map(({ parentId, _count }) => [parentId, _count._all]),
+    )
+
+    for (const { parentId, _count } of totals) {
+      if (parentId === null) continue
+
+      progress.set(parentId, {
+        done: doneByParent.get(parentId) ?? 0,
+        total: _count._all,
+      })
+    }
+
+    return progress
+  }
+}

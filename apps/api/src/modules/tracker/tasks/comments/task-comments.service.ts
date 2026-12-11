@@ -10,7 +10,7 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isNotFoundError, PrismaService } from '@common/prisma'
-import { TasksService } from '../tasks.service'
+import { TasksReadService } from '../tasks-read.service'
 import { toOlderThan } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
@@ -30,7 +30,7 @@ export class TaskCommentsService {
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly realtimeService: RealtimeService,
-    private readonly tasksService: TasksService,
+    private readonly tasksReadService: TasksReadService,
   ) {}
 
   async list(
@@ -46,7 +46,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.tasksService.findId(projectId, number)
+    const taskId = await this.tasksReadService.findId(projectId, number)
 
     const [rows, total] = await Promise.all([
       this.prisma.taskComment.findMany({
@@ -75,7 +75,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.tasksService.findId(projectId, number)
+    const taskId = await this.tasksReadService.findId(projectId, number)
 
     const row = await this.prisma.taskComment.create({
       data: { taskId, authorId: userId, body },
@@ -107,7 +107,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.tasksService.findId(projectId, number)
+    const taskId = await this.tasksReadService.findId(projectId, number)
 
     const prior = await this.findComment(taskId, commentId)
 
@@ -143,7 +143,7 @@ export class TaskCommentsService {
       key,
     )
 
-    const taskId = await this.tasksService.findId(projectId, number)
+    const taskId = await this.tasksReadService.findId(projectId, number)
 
     const comment = await this.findComment(taskId, commentId)
 

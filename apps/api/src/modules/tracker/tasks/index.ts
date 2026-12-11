@@ -1,2 +1,2 @@
 export { TasksModule } from './tasks.module'
-export { TasksService } from './tasks.service'
+export { TasksReadService } from './tasks-read.service'

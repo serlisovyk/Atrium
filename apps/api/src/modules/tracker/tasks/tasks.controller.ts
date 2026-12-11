@@ -16,6 +16,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { TasksReadService } from './tasks-read.service'
 import { TasksService } from './tasks.service'
 import {
   CreateTaskRequestDto,
@@ -39,7 +40,10 @@ import { TASK_EDITOR_ROLES } from './tasks.constants'
 @TasksTagDocs()
 @Controller('workspaces/:slug/projects/:key/tasks')
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
+  constructor(
+    private readonly tasksService: TasksService,
+    private readonly tasksReadService: TasksReadService,
+  ) {}
 
   @TasksCreateDocs()
   @WorkspaceMember(...TASK_EDITOR_ROLES)
@@ -62,7 +66,7 @@ export class TasksController {
     @Param() { key }: TasksParamsDto,
     @Query() query: TasksQueryDto,
   ) {
-    return this.tasksService.list(context, user.id, key, query)
+    return this.tasksReadService.list(context, user.id, key, query)
   }
 
   @TasksOpenDocs()
@@ -73,7 +77,7 @@ export class TasksController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { key, number }: TaskParamsDto,
   ) {
-    return this.tasksService.open(context, user.id, key, number)
+    return this.tasksReadService.open(context, user.id, key, number)
   }
 
   @TasksUpdateDocs()

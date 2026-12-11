@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
-import { TasksService } from '@modules/tracker/tasks'
+import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskCommentsService } from '@modules/tracker/tasks/comments'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
@@ -24,7 +24,7 @@ beforeAll(async () => {
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
       { provide: RealtimeService, useValue: {} },
-      { provide: TasksService, useValue: {} },
+      { provide: TasksReadService, useValue: {} },
     ],
   }).compile()
 

@@ -1,6 +1,4 @@
 import {
-  BadRequestException,
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -8,52 +6,36 @@ import {
 } from '@nestjs/common'
 import {
   ERROR_CODE,
-  FIELD_ERROR_CODE,
   rankBetween,
   SOCKET_EVENT,
-  STATUS_CATEGORY,
   TASK_EVENT_TYPE,
-  type BoardResponse,
   type CreateTaskRequest,
   type MoveTaskRequest,
   type StatusCategory,
-  type Task,
   type TaskResponse,
-  type TasksQuery,
-  type TasksResponse,
   type UpdateTaskRequest,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { LabelsService } from '@modules/tracker/labels'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
-import { StatusesService, type NewTaskStatus } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
-import { MS_PER_DAY } from '@shared/constants'
 import { toClosedAt } from '@shared/utils'
-import { toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
+import { TasksReadService } from './tasks-read.service'
+import { TasksRelationsService } from './tasks-relations.service'
 import {
   canDeleteTask,
   canMoveTask,
   canUpdateTask,
   planTaskMove,
   toDueDate,
-  toTask,
   toTaskChanges,
   toTaskSnapshot,
   toUpdateClosedAt,
 } from './tasks.utils'
 import {
-  BOARD_CLOSED_DAYS,
-  INVALID_ASSIGNEE_MESSAGE,
   INVALID_NEIGHBOUR_MESSAGE,
-  INVALID_PARENT_MESSAGE,
-  LABELS_INVALID_MESSAGE,
-  NO_OPEN_STATUS_MESSAGE,
-  NO_SUBTASKS,
   RANKED_TASK_SELECT,
-  STATUS_INVALID_MESSAGE,
   TASK_ACCESS_SELECT,
   TASK_FORBIDDEN_MESSAGE,
   TASK_HISTORY_SELECT,
@@ -61,7 +43,7 @@ import {
   TASK_ORDER,
   TASK_SELECT,
 } from './tasks.constants'
-import type { SubtaskProgress, TaskAccessRow, TaskRow } from './tasks.types'
+import type { TaskAccessRow, TaskHistoryRow, TaskRow } from './tasks.types'
 import { TaskHistoryService } from './history'
 
 @Injectable()
@@ -69,93 +51,12 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
+    private readonly tasksRelationsService: TasksRelationsService,
     private readonly projectsService: ProjectsService,
-    private readonly statusesService: StatusesService,
-    private readonly labelsService: LabelsService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly realtimeService: RealtimeService,
+    private readonly tasksReadService: TasksReadService,
   ) {}
-
-  async list(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-    query: TasksQuery,
-  ): Promise<TasksResponse> {
-    const { id: projectId } = await this.projectAccessService.findVisible(
-      context,
-      userId,
-      key,
-    )
-
-    const { sort, direction, page, pageSize } = query
-
-    const where = toTaskListWhere({ projectId, key, userId }, query)
-
-    const [rows, total] = await Promise.all([
-      this.prisma.task.findMany({
-        where,
-        select: TASK_SELECT,
-        orderBy: toTaskListOrder(sort, direction),
-        ...(page === undefined
-          ? {}
-          : { skip: (page - 1) * pageSize, take: pageSize }),
-      }),
-      this.prisma.task.count({ where }),
-    ])
-
-    return { tasks: await this.presentTasks(key, rows), total }
-  }
-
-  async board(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-  ): Promise<BoardResponse> {
-    const { id: projectId } = await this.projectAccessService.findVisible(
-      context,
-      userId,
-      key,
-    )
-
-    const closedSince = new Date(Date.now() - BOARD_CLOSED_DAYS * MS_PER_DAY)
-
-    const [statuses, rows] = await Promise.all([
-      this.statusesService.findAll(projectId),
-      this.prisma.task.findMany({
-        where: {
-          projectId,
-          OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }],
-        },
-        select: TASK_SELECT,
-        orderBy: [...TASK_ORDER],
-      }),
-    ])
-
-    return { statuses, tasks: await this.presentTasks(key, rows) }
-  }
-
-  async open(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-    number: number,
-  ): Promise<TaskResponse> {
-    const { id: projectId } = await this.projectAccessService.findVisible(
-      context,
-      userId,
-      key,
-    )
-
-    const row = await this.prisma.task.findFirst({
-      where: { projectId, number },
-      select: TASK_SELECT,
-    })
-
-    if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
-
-    return { task: await this.presentTask(key, row) }
-  }
 
   async create(
     context: WorkspaceContext,
@@ -175,21 +76,25 @@ export class TasksService {
       key,
     )
 
-    if (assigneeId) await this.assertAssignee(projectId, assigneeId)
+    if (assigneeId) {
+      await this.tasksRelationsService.assertAssignee(projectId, assigneeId)
+    }
 
-    if (parentId) await this.assertParent(this.prisma, projectId, parentId)
+    if (parentId) {
+      await this.tasksRelationsService.assertParent(this.prisma, projectId, parentId)
+    }
 
     const row = await this.prisma.$transaction(async (transaction) => {
       const { statusId, category } = requestedStatusId
         ? {
             statusId: requestedStatusId,
-            category: await this.findStatusCategory(
+            category: await this.tasksRelationsService.findStatusCategory(
               projectId,
               requestedStatusId,
               transaction,
             ),
           }
-        : await this.findNewTaskStatus(projectId, transaction)
+        : await this.tasksRelationsService.findNewTaskStatus(projectId, transaction)
 
       const taskNumber = await this.projectsService.nextTaskNumber(
         projectId,
@@ -234,14 +139,14 @@ export class TasksService {
       return created
     })
 
-    const task = await this.presentTask(key, row)
+    const task = await this.tasksReadService.presentTask(key, row)
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_CREATED, {
       projectId,
       task,
     })
 
-    if (row.parentId) await this.publishParent(key, projectId, row.parentId)
+    await this.publishParents(key, projectId, [row.parentId])
 
     return { task }
   }
@@ -267,26 +172,37 @@ export class TasksService {
 
     const { statusId, assigneeId, parentId, dueDate, labelIds, ...fields } = body
 
-    if (assigneeId) await this.assertAssignee(projectId, assigneeId)
+    if (assigneeId) {
+      await this.tasksRelationsService.assertAssignee(projectId, assigneeId)
+    }
 
     const { row, prior } = await this.prisma.$transaction(async (transaction) => {
       if (parentId) {
-        await this.assertParent(transaction, projectId, parentId, task.id)
+        await this.tasksRelationsService.assertParent(
+          transaction,
+          projectId,
+          parentId,
+          task.id,
+        )
       }
 
-      const prior = await transaction.task.findFirst({
-        where: { id: task.id, projectId },
-        select: TASK_HISTORY_SELECT,
-      })
-
-      if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+      const prior = await this.findPrior(transaction, projectId, task.id)
 
       const category = statusId
-        ? await this.findStatusCategory(projectId, statusId, transaction)
+        ? await this.tasksRelationsService.findStatusCategory(
+            projectId,
+            statusId,
+            transaction,
+          )
         : prior.status.category
 
       if (labelIds) {
-        await this.replaceLabels(projectId, task.id, labelIds, transaction)
+        await this.tasksRelationsService.replaceLabels(
+          projectId,
+          task.id,
+          labelIds,
+          transaction,
+        )
       }
 
       const updated = await transaction.task.update({
@@ -302,20 +218,12 @@ export class TasksService {
         select: TASK_SELECT,
       })
 
-      const changes = toTaskChanges(
-        toTaskSnapshot(prior, prior.status.category),
-        toTaskSnapshot(updated, category),
-      )
-
-      await this.taskHistoryService.record(
-        changes.map((change) => ({ ...change, taskId: task.id, actorId: userId })),
-        transaction,
-      )
+      await this.recordChanges(transaction, userId, prior, updated, category)
 
       return { row: updated, prior }
     })
 
-    const changedTask = await this.presentTask(key, row)
+    const changedTask = await this.tasksReadService.presentTask(key, row)
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
       projectId,
@@ -323,11 +231,7 @@ export class TasksService {
     })
 
     if (parentId !== undefined || statusId !== undefined) {
-      const parentIds = new Set([prior.parentId, row.parentId])
-
-      for (const id of parentIds) {
-        if (id) await this.publishParent(key, projectId, id)
-      }
+      await this.publishParents(key, projectId, [prior.parentId, row.parentId])
     }
 
     return { task: changedTask }
@@ -355,14 +259,9 @@ export class TasksService {
     const { row, prior } = await this.prisma.$transaction(async (transaction) => {
       await this.projectsService.lock(projectId, transaction)
 
-      const prior = await transaction.task.findFirst({
-        where: { id: task.id, projectId },
-        select: TASK_HISTORY_SELECT,
-      })
+      const prior = await this.findPrior(transaction, projectId, task.id)
 
-      if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
-
-      const category = await this.findStatusCategory(
+      const category = await this.tasksRelationsService.findStatusCategory(
         projectId,
         statusId,
         transaction,
@@ -399,20 +298,12 @@ export class TasksService {
         select: TASK_SELECT,
       })
 
-      const changes = toTaskChanges(
-        toTaskSnapshot(prior, prior.status.category),
-        toTaskSnapshot(updated, category),
-      )
-
-      await this.taskHistoryService.record(
-        changes.map((change) => ({ ...change, taskId: task.id, actorId: userId })),
-        transaction,
-      )
+      await this.recordChanges(transaction, userId, prior, updated, category)
 
       return { row: updated, prior }
     })
 
-    const movedTask = await this.presentTask(key, row)
+    const movedTask = await this.tasksReadService.presentTask(key, row)
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_MOVED, {
       projectId,
@@ -421,8 +312,8 @@ export class TasksService {
       afterId: afterId ?? null,
     })
 
-    if (row.parentId && statusId !== prior.statusId) {
-      await this.publishParent(key, projectId, row.parentId)
+    if (statusId !== prior.statusId) {
+      await this.publishParents(key, projectId, [row.parentId])
     }
 
     return { task: movedTask }
@@ -463,36 +354,62 @@ export class TasksService {
       subtaskIds: subtasks.map(({ id }) => id),
     })
 
-    if (task.parentId) await this.publishParent(key, projectId, task.parentId)
+    await this.publishParents(key, projectId, [task.parentId])
   }
 
-  private async publishParent(
+  private async publishParents(
     key: string,
     projectId: string,
-    parentId: string,
+    parentIds: readonly (string | null)[],
   ): Promise<void> {
-    const row = await this.prisma.task.findFirst({
-      where: { id: parentId, projectId },
-      select: TASK_SELECT,
-    })
+    for (const parentId of new Set(parentIds)) {
+      if (parentId === null) continue
 
-    if (!row) return
+      const row = await this.prisma.task.findFirst({
+        where: { id: parentId, projectId },
+        select: TASK_SELECT,
+      })
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
-      projectId,
-      task: await this.presentTask(key, row),
-    })
+      if (!row) continue
+
+      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
+        projectId,
+        task: await this.tasksReadService.presentTask(key, row),
+      })
+    }
   }
 
-  async findId(projectId: string, number: number): Promise<string> {
-    const task = await this.prisma.task.findFirst({
-      where: { projectId, number },
-      select: { id: true },
+  private async findPrior(
+    transaction: Prisma.TransactionClient,
+    projectId: string,
+    taskId: string,
+  ): Promise<TaskHistoryRow> {
+    const prior = await transaction.task.findFirst({
+      where: { id: taskId, projectId },
+      select: TASK_HISTORY_SELECT,
     })
 
-    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+    if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
-    return task.id
+    return prior
+  }
+
+  private async recordChanges(
+    transaction: Prisma.TransactionClient,
+    actorId: string,
+    prior: TaskHistoryRow,
+    updated: TaskRow,
+    category: StatusCategory,
+  ): Promise<void> {
+    const changes = toTaskChanges(
+      toTaskSnapshot(prior, prior.status.category),
+      toTaskSnapshot(updated, category),
+    )
+
+    await this.taskHistoryService.record(
+      changes.map((change) => ({ ...change, taskId: updated.id, actorId })),
+      transaction,
+    )
   }
 
   private async findAccessRow(
@@ -507,158 +424,5 @@ export class TasksService {
     if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
     return task
-  }
-
-  private async findStatusCategory(
-    projectId: string,
-    statusId: string,
-    transaction: Prisma.TransactionClient,
-  ): Promise<StatusCategory> {
-    const category = await this.statusesService.findCategory(
-      projectId,
-      statusId,
-      transaction,
-    )
-
-    if (category) return category
-
-    throw new BadRequestException({
-      message: STATUS_INVALID_MESSAGE,
-      details: { statusId: FIELD_ERROR_CODE.INVALID },
-    })
-  }
-
-  private async replaceLabels(
-    projectId: string,
-    taskId: string,
-    labelIds: readonly string[],
-    transaction: Prisma.TransactionClient,
-  ): Promise<void> {
-    const uniqueIds = [...new Set(labelIds)]
-
-    const areKnown = await this.labelsService.areInProject(
-      projectId,
-      uniqueIds,
-      transaction,
-    )
-
-    if (!areKnown) {
-      throw new BadRequestException({
-        message: LABELS_INVALID_MESSAGE,
-        details: { labelIds: FIELD_ERROR_CODE.INVALID },
-      })
-    }
-
-    await this.labelsService.replaceTaskLabels(taskId, uniqueIds, transaction)
-  }
-
-  private async findNewTaskStatus(
-    projectId: string,
-    transaction: Prisma.TransactionClient,
-  ): Promise<NewTaskStatus> {
-    const newTaskStatus = await this.statusesService.findNewTaskStatus(
-      projectId,
-      transaction,
-    )
-
-    if (newTaskStatus) return newTaskStatus
-
-    throw new ConflictException({
-      message: NO_OPEN_STATUS_MESSAGE,
-      code: ERROR_CODE.STATUS_REQUIRED,
-    })
-  }
-
-  private async assertAssignee(
-    projectId: string,
-    assigneeId: string,
-  ): Promise<void> {
-    const canSeeProject = await this.projectAccessService.canSee(
-      assigneeId,
-      projectId,
-    )
-
-    if (canSeeProject) return
-
-    throw new UnprocessableEntityException({
-      message: INVALID_ASSIGNEE_MESSAGE,
-      code: ERROR_CODE.INVALID_ASSIGNEE,
-    })
-  }
-
-  private async assertParent(
-    client: Pick<Prisma.TransactionClient, 'task'>,
-    projectId: string,
-    parentId: string,
-    taskId?: string,
-  ): Promise<void> {
-    const parentTask = await client.task.findFirst({
-      where: { id: parentId, projectId },
-      select: { parentId: true },
-    })
-
-    const subtaskCount =
-      taskId === undefined
-        ? 0
-        : await client.task.count({ where: { parentId: taskId } })
-
-    const isTopLevel = parentTask?.parentId === null
-    const isOwnParent = parentId === taskId
-
-    if (isTopLevel && !isOwnParent && subtaskCount === 0) return
-
-    throw new UnprocessableEntityException({
-      message: INVALID_PARENT_MESSAGE,
-      code: ERROR_CODE.INVALID_PARENT,
-    })
-  }
-
-  private async presentTask(key: string, row: TaskRow): Promise<Task> {
-    const progress = await this.findProgress([row.id])
-
-    return toTask(row, key, progress.get(row.id) ?? NO_SUBTASKS)
-  }
-
-  private async presentTasks(
-    key: string,
-    rows: readonly TaskRow[],
-  ): Promise<Task[]> {
-    const progress = await this.findProgress(rows.map(({ id }) => id))
-
-    return rows.map((row) => toTask(row, key, progress.get(row.id) ?? NO_SUBTASKS))
-  }
-
-  private async findProgress(
-    parentIds: readonly string[],
-  ): Promise<ReadonlyMap<string, SubtaskProgress>> {
-    const progress = new Map<string, SubtaskProgress>()
-
-    if (parentIds.length === 0) return progress
-
-    const where = { parentId: { in: [...parentIds] } }
-
-    const [totals, doneCounts] = await Promise.all([
-      this.prisma.task.groupBy({ by: ['parentId'], where, _count: { _all: true } }),
-      this.prisma.task.groupBy({
-        by: ['parentId'],
-        where: { ...where, status: { category: STATUS_CATEGORY.DONE } },
-        _count: { _all: true },
-      }),
-    ])
-
-    const doneByParent = new Map(
-      doneCounts.map(({ parentId, _count }) => [parentId, _count._all]),
-    )
-
-    for (const { parentId, _count } of totals) {
-      if (parentId === null) continue
-
-      progress.set(parentId, {
-        done: doneByParent.get(parentId) ?? 0,
-        total: _count._all,
-      })
-    }
-
-    return progress
   }
 }
