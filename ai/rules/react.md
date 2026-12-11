@@ -149,3 +149,6 @@ and `own-components-and-css-modules`. Layers: `ai/rules/architecture.md`; code s
 - Everything a pointer can do works from the keyboard too.
 - Images have meaningful `alt` text, or an empty one when decorative.
 - One `h1` per screen, no skipped levels.
+- The title of the tab is the route's `head` over `getPageHead` (`most specific · context · Atrium`), never
+  `document.title` in a component; a new route adds a `titles.*` key in both locales, and its context comes
+  from the query cache the loader warmed (`getWorkspaceName`, `getTaskTitle`).
