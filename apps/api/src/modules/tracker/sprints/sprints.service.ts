@@ -9,8 +9,10 @@ import {
   FIELD_ERROR_CODE,
   SOCKET_EVENT,
   SPRINT_STATE,
+  type CompleteSprintRequest,
   type CreateSprintRequest,
   type SprintResponse,
+  type SprintState,
   type SprintsResponse,
   type UpdateSprintRequest,
 } from '@atrium/shared'
@@ -25,8 +27,11 @@ import {
   toDefaultSprintName,
   toSprint,
   toSprintDate,
+  toToday,
 } from './sprints.utils'
 import {
+  SPRINT_ALREADY_ACTIVE_MESSAGE,
+  SPRINT_MOVE_TO_MESSAGE,
   SPRINT_NOT_FOUND_MESSAGE,
   SPRINT_NOT_OPEN_MESSAGE,
   SPRINT_ORDER,
@@ -127,7 +132,12 @@ export class SprintsService {
 
     const projectId = await this.findWritableProjectId(context, userId, key)
 
-    const stored = await this.findPlanned(this.prisma, projectId, id)
+    const stored = await this.findInState(
+      this.prisma,
+      projectId,
+      id,
+      SPRINT_STATE.PLANNED,
+    )
 
     const nextStart = toSprintDate(startDate)
     const nextEnd = toSprintDate(endDate)
@@ -160,6 +170,111 @@ export class SprintsService {
     return { sprint }
   }
 
+  async start(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    id: string,
+  ): Promise<SprintResponse> {
+    const projectId = await this.findWritableProjectId(context, userId, key)
+
+    const row = await this.prisma.$transaction(async (transaction) => {
+      await this.projectsService.lock(projectId, transaction)
+
+      const stored = await this.findInState(
+        transaction,
+        projectId,
+        id,
+        SPRINT_STATE.PLANNED,
+      )
+
+      const activeCount = await transaction.sprint.count({
+        where: { projectId, state: SPRINT_STATE.ACTIVE },
+      })
+
+      if (activeCount > 0) {
+        throw new ConflictException({
+          message: SPRINT_ALREADY_ACTIVE_MESSAGE,
+          code: ERROR_CODE.SPRINT_ALREADY_ACTIVE,
+        })
+      }
+
+      const startPoints = await this.taskCascadeService.sumPoints(id, transaction)
+
+      return transaction.sprint.update({
+        where: { id, projectId },
+        data: {
+          state: SPRINT_STATE.ACTIVE,
+          startPoints,
+          startDate: stored.startDate ?? toToday(new Date()),
+        },
+        select: SPRINT_SELECT,
+      })
+    })
+
+    const sprint = toSprint(row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.SPRINT_UPDATED, {
+      projectId,
+      sprint,
+    })
+
+    return { sprint }
+  }
+
+  async complete(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    id: string,
+    request: CompleteSprintRequest,
+  ): Promise<SprintResponse> {
+    const { moveTo } = request
+
+    const projectId = await this.findWritableProjectId(context, userId, key)
+
+    const { row, movedCount } = await this.prisma.$transaction(
+      async (transaction) => {
+        await this.projectsService.lock(projectId, transaction)
+
+        await this.findInState(transaction, projectId, id, SPRINT_STATE.ACTIVE)
+
+        await this.assertMoveTarget(transaction, projectId, moveTo)
+
+        const completedPoints = await this.taskCascadeService.sumDonePoints(
+          id,
+          transaction,
+        )
+
+        const movedCount = await this.taskCascadeService.moveOpenTasks(
+          id,
+          moveTo,
+          userId,
+          transaction,
+        )
+
+        const row = await transaction.sprint.update({
+          where: { id, projectId },
+          data: { state: SPRINT_STATE.COMPLETED, completedPoints },
+          select: SPRINT_SELECT,
+        })
+
+        return { row, movedCount }
+      },
+    )
+
+    const sprint = toSprint(row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.SPRINT_UPDATED, {
+      projectId,
+      sprint,
+    })
+
+    if (movedCount > 0) this.realtimeService.publishResync(projectId)
+
+    return { sprint }
+  }
+
   async remove(
     context: WorkspaceContext,
     userId: string,
@@ -169,7 +284,7 @@ export class SprintsService {
     const projectId = await this.findWritableProjectId(context, userId, key)
 
     const movedCount = await this.prisma.$transaction(async (transaction) => {
-      await this.findPlanned(transaction, projectId, id)
+      await this.findInState(transaction, projectId, id, SPRINT_STATE.PLANNED)
 
       const count = await this.taskCascadeService.clearSprint(
         id,
@@ -234,10 +349,30 @@ export class SprintsService {
     })
   }
 
-  private async findPlanned(
+  private async assertMoveTarget(
+    client: DbClient<'sprint'>,
+    projectId: string,
+    moveTo: string | null,
+  ): Promise<void> {
+    if (moveTo === null) return
+
+    const count = await client.sprint.count({
+      where: { id: moveTo, projectId, state: SPRINT_STATE.PLANNED },
+    })
+
+    if (count > 0) return
+
+    throw new BadRequestException({
+      message: SPRINT_MOVE_TO_MESSAGE,
+      details: { moveTo: FIELD_ERROR_CODE.INVALID },
+    })
+  }
+
+  private async findInState(
     client: DbClient<'sprint'>,
     projectId: string,
     id: string,
+    state: SprintState,
   ): Promise<SprintRow> {
     const row = await client.sprint.findFirst({
       where: { id, projectId },
@@ -246,7 +381,7 @@ export class SprintsService {
 
     if (!row) throw new NotFoundException(SPRINT_NOT_FOUND_MESSAGE)
 
-    if (row.state === SPRINT_STATE.PLANNED) return row
+    if (row.state === state) return row
 
     throw new ConflictException({
       message: SPRINT_STATE_MESSAGE,

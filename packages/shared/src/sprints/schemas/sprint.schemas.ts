@@ -66,6 +66,10 @@ export const updateSprintRequestSchema = z
   .refine((body) => Object.keys(body).length > 0)
   .refine(areDatesInOrder, SPRINT_DATES_ORDER_ISSUE)
 
+export const completeSprintRequestSchema = z.object({
+  moveTo: z.uuid().nullable().default(null),
+})
+
 export const sprintResponseSchema = z.object({ sprint: sprintSchema })
 
 export const sprintsResponseSchema = z.object({ sprints: z.array(sprintSchema) })

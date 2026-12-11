@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import type {
+  completeSprintRequestSchema,
   createSprintRequestSchema,
   sprintResponseSchema,
   sprintSchema,
@@ -11,6 +12,8 @@ import type { SPRINT_STATE } from '../constants'
 export type Sprint = z.infer<typeof sprintSchema>
 
 export type SprintState = (typeof SPRINT_STATE)[keyof typeof SPRINT_STATE]
+
+export type CompleteSprintRequest = z.infer<typeof completeSprintRequestSchema>
 
 export type CreateSprintRequest = z.infer<typeof createSprintRequestSchema>
 

@@ -1,4 +1,5 @@
 export type {
+  CompleteSprintRequest,
   CreateSprintRequest,
   Sprint,
   SprintDates,

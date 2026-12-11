@@ -17,15 +17,18 @@ import {
 } from '@modules/workspaces/access'
 import { SprintsService } from './sprints.service'
 import {
+  CompleteSprintRequestDto,
   CreateSprintRequestDto,
   SprintParamsDto,
   SprintsParamsDto,
   UpdateSprintRequestDto,
 } from './sprints.dto'
 import {
+  SprintsCompleteDocs,
   SprintsCreateDocs,
   SprintsDeleteDocs,
   SprintsListDocs,
+  SprintsStartDocs,
   SprintsTagDocs,
   SprintsUpdateDocs,
 } from './sprints.swagger'
@@ -71,6 +74,35 @@ export class SprintsController {
     const { key, id } = params
 
     return this.sprintsService.update(context, user.id, key, id, body)
+  }
+
+  @SprintsStartDocs()
+  @WorkspaceMember(...SPRINT_EDITOR_ROLES)
+  @HttpCode(HttpStatus.OK)
+  @Post(':id/start')
+  start(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() params: SprintParamsDto,
+  ) {
+    const { key, id } = params
+
+    return this.sprintsService.start(context, user.id, key, id)
+  }
+
+  @SprintsCompleteDocs()
+  @WorkspaceMember(...SPRINT_EDITOR_ROLES)
+  @HttpCode(HttpStatus.OK)
+  @Post(':id/complete')
+  complete(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Param() params: SprintParamsDto,
+    @Body() body: CompleteSprintRequestDto,
+  ) {
+    const { key, id } = params
+
+    return this.sprintsService.complete(context, user.id, key, id, body)
   }
 
   @SprintsDeleteDocs()

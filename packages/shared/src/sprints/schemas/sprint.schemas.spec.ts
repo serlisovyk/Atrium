@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { SPRINT_GOAL_MAX_LENGTH, SPRINT_NAME_MAX_LENGTH } from '../constants'
 import {
+  completeSprintRequestSchema,
   createSprintRequestSchema,
   sprintParamsSchema,
   sprintResponseSchema,
@@ -137,6 +138,24 @@ describe('updateSprintRequestSchema', () => {
     ['an end before the start', { startDate: '2026-12-15', endDate: '2026-12-14' }],
   ])('rejects %s', (_label, body) => {
     expect(updateSprintRequestSchema.safeParse(body).success).toBe(false)
+  })
+})
+
+describe('completeSprintRequestSchema', () => {
+  test('moves the open tasks to the backlog by default', () => {
+    expect(completeSprintRequestSchema.parse({})).toEqual({ moveTo: null })
+  })
+
+  test('accepts the id of a sprint to move them to', () => {
+    expect(completeSprintRequestSchema.parse({ moveTo: SPRINT_ID })).toEqual({
+      moveTo: SPRINT_ID,
+    })
+  })
+
+  test('rejects a sprint id that is not a uuid', () => {
+    expect(completeSprintRequestSchema.safeParse({ moveTo: 'two' }).success).toBe(
+      false,
+    )
   })
 })
 

@@ -159,6 +159,81 @@ export function SprintsUpdateDocs() {
   )
 }
 
+export function SprintsStartDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiParam(ID_PARAM),
+    ApiOperation({
+      summary: 'Start a planned sprint',
+      description:
+        'For an owner, an admin or a member. The sprint becomes active, `startPoints` is the sum of the points of its top-level tasks now, and the start date is today (UTC) when it has none. A project has one active sprint.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The started sprint.',
+      type: SprintResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: FORBIDDEN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: SPRINT_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: `${WRITE_CONFLICT_DESCRIPTION} Or ${STATE_CONFLICT_DESCRIPTION} Or the project already has an active sprint: \`SPRINT_ALREADY_ACTIVE\`.`,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function SprintsCompleteDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiParam(SLUG_PARAM),
+    ApiParam(KEY_PARAM),
+    ApiParam(ID_PARAM),
+    ApiOperation({
+      summary: 'Complete an active sprint',
+      description:
+        'For an owner, an admin or a member. `completedPoints` is the sum of the points of its done top-level tasks. The tasks that are still open, their subtasks too, move to the planned sprint `moveTo` or, without it, to the backlog, each with a history event; the done ones stay in the sprint.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The completed sprint.',
+      type: SprintResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        '`moveTo` is not a planned sprint of this project; `details` maps the field to its code.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: FORBIDDEN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: SPRINT_NOT_FOUND_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description: `${WRITE_CONFLICT_DESCRIPTION} Or the sprint is not active: \`SPRINT_STATE\`.`,
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
 export function SprintsDeleteDocs() {
   return applyDecorators(
     ApiBearerAuth(),

@@ -1,4 +1,5 @@
 export {
+  completeSprintRequestSchema,
   createSprintRequestSchema,
   sprintParamsSchema,
   sprintResponseSchema,

@@ -188,6 +188,7 @@ export {
   type UpdateLabelRequest,
 } from './labels'
 export {
+  completeSprintRequestSchema,
   createSprintRequestSchema,
   SPRINT_GOAL_MAX_LENGTH,
   SPRINT_NAME_MAX_LENGTH,
@@ -198,6 +199,7 @@ export {
   sprintSchema,
   sprintsResponseSchema,
   updateSprintRequestSchema,
+  type CompleteSprintRequest,
   type CreateSprintRequest,
   type Sprint,
   type SprintResponse,

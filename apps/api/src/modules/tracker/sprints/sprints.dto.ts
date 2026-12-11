@@ -1,5 +1,6 @@
 import { createZodDto } from 'nestjs-zod'
 import {
+  completeSprintRequestSchema,
   createSprintRequestSchema,
   projectParamsSchema,
   sprintParamsSchema,
@@ -18,6 +19,10 @@ export class CreateSprintRequestDto extends createZodDto(
 
 export class UpdateSprintRequestDto extends createZodDto(
   updateSprintRequestSchema,
+) {}
+
+export class CompleteSprintRequestDto extends createZodDto(
+  completeSprintRequestSchema,
 ) {}
 
 export class SprintResponseDto extends createZodDto(sprintResponseSchema) {}

@@ -24,6 +24,10 @@ export function toSprintDate(value: string | null | undefined) {
   return new Date(value)
 }
 
+export function toToday(now: Date): Date {
+  return new Date(now.toISOString().slice(0, DATE_ONLY_LENGTH))
+}
+
 export function toDefaultSprintName(number: number): string {
   return `${SPRINT_DEFAULT_NAME_PREFIX} ${number}`
 }

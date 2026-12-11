@@ -230,3 +230,99 @@ describe('the sprints of a project on PostgreSQL', () => {
     expect(response.status).toBe(404)
   })
 })
+
+describe('starting and completing sprints on PostgreSQL', () => {
+  test('runs a sprint: start, one active at a time, complete into the next sprint', async () => {
+    const team = await createTeam()
+
+    await createSprintProject(team)
+
+    const statuses = await send('get', team.owner, projectPath(team, '/statuses'))
+    const done = (statuses.body.statuses as { id: string; category: string }[]).find(
+      ({ category }) => category === 'done',
+    )
+
+    const first = await addSprint(team)
+    const second = await addSprint(team)
+
+    const finished = await addTask(team, 'Finished')
+    const open = await addTask(team, 'Open')
+
+    await prisma.task.update({
+      where: { id: finished.id },
+      data: { sprintId: first.id, points: 5, statusId: done?.id },
+    })
+    await prisma.task.update({
+      where: { id: open.id },
+      data: { sprintId: first.id, points: 8 },
+    })
+
+    const started = await send(
+      'post',
+      team.owner,
+      projectPath(team, `/sprints/${first.id}/start`),
+    )
+
+    expect(sprintResponseSchema.parse(started.body).sprint).toMatchObject({
+      state: 'active',
+      startPoints: 13,
+    })
+
+    const refused = await send(
+      'post',
+      team.owner,
+      projectPath(team, `/sprints/${second.id}/start`),
+    )
+
+    expect(refused.status).toBe(409)
+    expect(errorResponseSchema.parse(refused.body).error.code).toBe(
+      'SPRINT_ALREADY_ACTIVE',
+    )
+
+    const completed = await send(
+      'post',
+      team.owner,
+      projectPath(team, `/sprints/${first.id}/complete`),
+      { moveTo: second.id },
+    )
+
+    expect(sprintResponseSchema.parse(completed.body).sprint).toMatchObject({
+      state: 'completed',
+      completedPoints: 5,
+    })
+
+    const stored = await prisma.task.findMany({
+      where: { id: { in: [finished.id, open.id] } },
+      orderBy: { number: 'asc' },
+      select: { sprintId: true },
+    })
+
+    expect(stored.map(({ sprintId }) => sprintId)).toEqual([first.id, second.id])
+
+    const next = await send(
+      'post',
+      team.owner,
+      projectPath(team, `/sprints/${second.id}/start`),
+    )
+
+    expect(next.status).toBe(200)
+  })
+
+  test('the partial unique index refuses a second active sprint, even past the check', async () => {
+    const team = await createTeam()
+
+    await createSprintProject(team)
+
+    const first = await addSprint(team)
+    const second = await addSprint(team)
+
+    await prisma.sprint.update({
+      where: { id: first.id },
+      data: { state: 'active' },
+    })
+
+    await expect(
+      prisma.sprint.update({ where: { id: second.id }, data: { state: 'active' } }),
+    ).rejects.toThrow()
+  })
+})

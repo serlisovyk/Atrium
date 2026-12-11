@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
+import {
+  OPEN_STATUS_CATEGORIES,
+  STATUS_CATEGORY,
+  TASK_EVENT_TYPE,
+  type StatusCategory,
+} from '@atrium/shared'
 import { PrismaService, type Prisma, type DbClient } from '@common/prisma'
 import { isClosedCategory } from '@shared/utils'
 import { TaskHistoryService } from '../history'
@@ -68,6 +73,83 @@ export class TaskCascadeService {
       where: { statusId, closedAt: { not: null } },
       data: { closedAt: null },
     })
+  }
+
+  async sumPoints(
+    sprintId: string,
+    client: DbClient<'task'> = this.prisma,
+  ): Promise<number> {
+    const tasks = await client.task.findMany({
+      where: { sprintId, parentId: null },
+      select: { points: true },
+    })
+
+    const total = tasks.reduce((sum, { points }) => sum + (points ?? 0), 0)
+
+    return total
+  }
+
+  async sumDonePoints(
+    sprintId: string,
+    client: DbClient<'task'> = this.prisma,
+  ): Promise<number> {
+    const tasks = await client.task.findMany({
+      where: {
+        sprintId,
+        parentId: null,
+        status: { category: STATUS_CATEGORY.DONE },
+      },
+      select: { points: true },
+    })
+
+    const total = tasks.reduce((sum, { points }) => sum + (points ?? 0), 0)
+
+    return total
+  }
+
+  async moveOpenTasks(
+    sprintId: string,
+    targetSprintId: string | null,
+    actorId: string,
+    client: DbClient<'task' | 'taskEvent'> = this.prisma,
+  ): Promise<number> {
+    const parents = await client.task.findMany({
+      where: {
+        sprintId,
+        parentId: null,
+        status: { category: { in: [...OPEN_STATUS_CATEGORIES] } },
+      },
+      select: { id: true },
+    })
+
+    const parentIds = parents.map(({ id }) => id)
+
+    if (parentIds.length === 0) return 0
+
+    const subtasks = await client.task.findMany({
+      where: { sprintId, parentId: { in: parentIds } },
+      select: { id: true },
+    })
+
+    const taskIds = [...parentIds, ...subtasks.map(({ id }) => id)]
+
+    await client.task.updateMany({
+      where: { id: { in: taskIds } },
+      data: { sprintId: targetSprintId },
+    })
+
+    await this.taskHistoryService.record(
+      taskIds.map((taskId) => ({
+        taskId,
+        actorId,
+        type: TASK_EVENT_TYPE.SPRINT_CHANGED,
+        before: { sprintId },
+        after: { sprintId: targetSprintId },
+      })),
+      client,
+    )
+
+    return taskIds.length
   }
 
   async setSubtasksSprint(

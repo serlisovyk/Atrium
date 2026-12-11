@@ -5,6 +5,7 @@ export {
   SPRINT_STATE,
 } from './constants'
 export {
+  completeSprintRequestSchema,
   createSprintRequestSchema,
   sprintParamsSchema,
   sprintResponseSchema,
@@ -13,6 +14,7 @@ export {
   updateSprintRequestSchema,
 } from './schemas'
 export type {
+  CompleteSprintRequest,
   CreateSprintRequest,
   Sprint,
   SprintResponse,

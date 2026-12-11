@@ -5,6 +5,12 @@ export const SPRINT_NOT_FOUND_MESSAGE = 'Sprint not found'
 export const SPRINT_NOT_OPEN_MESSAGE =
   'The sprint is not a planned or an active sprint of this project'
 
+export const SPRINT_ALREADY_ACTIVE_MESSAGE =
+  'The project already has an active sprint: complete it first'
+
+export const SPRINT_MOVE_TO_MESSAGE =
+  'The sprint to move the open tasks to must be another planned sprint of this project'
+
 export const SPRINTS_DISABLED_MESSAGE = 'Sprints are switched off in this project'
 
 export const SPRINT_STATE_MESSAGE = 'The state of the sprint does not allow this'
