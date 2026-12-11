@@ -7,7 +7,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 ## Maps
 
 - `ai/map/api.md` — `apps/api`: modules by domain group, folders, scripts, where the OpenAPI document lives.
-- `ai/map/web.md` — `apps/web`: folders, routes, scripts.
+- `ai/map/web/` — `apps/web`: folders, routes, scripts.
 - `ai/map/packages.md` — `packages/shared` and `packages/ui`.
 
 ## Repo
@@ -32,7 +32,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 | ---------------------------------- | ---------------- | ------------------------------------------------- | -------------------- |
 | `packages/shared`                  | `@atrium/shared` | zod schemas, their types, constants: the contract | `ai/map/packages.md` |
 | `apps/api`                         | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  | `ai/map/api.md`      |
-| `apps/web`                         | `@atrium/web`    | the Vite + React SPA                              | `ai/map/web.md`      |
+| `apps/web`                         | `@atrium/web`    | the Vite + React SPA                              | `ai/map/web/`        |
 | `packages/ui`                      | `@atrium/ui`     | own components with CSS Modules, tokens, themes   | `ai/map/packages.md` |
 | `packages/planner` _(proposed)_    | —                | the scheduling algorithm as a pure function       | —                    |
 | `apps/collab` _(planned, phase 5)_ | —                | the Hocuspocus server for collaborative documents | its own file         |
