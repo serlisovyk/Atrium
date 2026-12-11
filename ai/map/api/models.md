@@ -1,0 +1,19 @@
+# Map: API, models
+
+Each model has one owner; other modules go through its service (`ai/rules/architecture/`, Data access):
+
+| Model                      | Owner                             | Also read by                            |
+| -------------------------- | --------------------------------- | --------------------------------------- |
+| `user`                     | `identity/users`                  |                                         |
+| `refreshToken`             | `identity/sessions`               |                                         |
+| `passwordResetLink`        | `identity/password-reset`         |                                         |
+| `auditEvent`               | `audit`                           |                                         |
+| `workspace`                | `workspaces/workspaces`           |                                         |
+| `membership`               | `workspaces/members`              | `workspaces/access`                     |
+| `invite`                   | `workspaces/invites`              |                                         |
+| `project`, `projectGuest`  | `tracker/projects` (and `guests`) | `tracker/projects/access`               |
+| `status`                   | `tracker/statuses`                |                                         |
+| `label`, `taskLabel`       | `tracker/labels`                  |                                         |
+| `sprint`                   | `tracker/sprints`                 |                                         |
+| `task`                     | `tracker/tasks`                   | `tasks/cascade` writes the bulk changes |
+| `taskEvent`, `taskComment` | `tasks/history`, `tasks/comments` |                                         |

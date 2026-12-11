@@ -48,7 +48,7 @@ Each part has one job:
 ## Data access
 
 - Services use Prisma directly through `PrismaService`; there is no repository layer.
-- Every model has one owner module (the table in `ai/map/api.md`). Another module reads or writes it only
+- Every model has one owner module (the table in `ai/map/api/models.md`). Another module reads or writes it only
   through a method of the owner's service, which takes the caller's transaction client as its last
   parameter. A relation filter and a nested `select` in a query of one's own model are fine; a nested
   write into another model is not (decision `model-owner-services`).

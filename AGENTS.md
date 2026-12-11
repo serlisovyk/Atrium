@@ -183,7 +183,7 @@ pnpm test
 
 ### Manual API check
 
-It applies once `apps/api` exists (`ai/map/api.md`). Every task runs its own server on its own port
+It applies once `apps/api` exists (`ai/map/api/`). Every task runs its own server on its own port
 and its own throwaway Postgres and Redis containers, with their own names and host ports; never the
 author's server, database, `.env` or compose stack:
 

@@ -1,8 +1,6 @@
-# Map: API
+# Map: API, folders
 
-`apps/api`. The index is `ai/map.md`. Paths, bodies, status codes and who may call a route are in
-the OpenAPI document: Swagger UI at `GET /docs`, the document at `/openapi.json`. A module row names
-its routes and its guard.
+What each folder and file of `apps/api` holds. A module row names its routes and its guard.
 
 | Folder / file                            | Holds                                                                               |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -48,24 +46,6 @@ its routes and its guard.
 | `tests/`                                 | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`                       |
 | `.swcrc`, `nest-cli.json`                | the build: SWC to CommonJS in `dist`, with decorator metadata                       |
 | `vitest.config.mts`                      | tests: SWC, path aliases, projects `unit`, `integration`                            |
-
-Each model has one owner; other modules go through its service (`ai/rules/architecture/`, Data access):
-
-| Model                      | Owner                             | Also read by                            |
-| -------------------------- | --------------------------------- | --------------------------------------- |
-| `user`                     | `identity/users`                  |                                         |
-| `refreshToken`             | `identity/sessions`               |                                         |
-| `passwordResetLink`        | `identity/password-reset`         |                                         |
-| `auditEvent`               | `audit`                           |                                         |
-| `workspace`                | `workspaces/workspaces`           |                                         |
-| `membership`               | `workspaces/members`              | `workspaces/access`                     |
-| `invite`                   | `workspaces/invites`              |                                         |
-| `project`, `projectGuest`  | `tracker/projects` (and `guests`) | `tracker/projects/access`               |
-| `status`                   | `tracker/statuses`                |                                         |
-| `label`, `taskLabel`       | `tracker/labels`                  |                                         |
-| `sprint`                   | `tracker/sprints`                 |                                         |
-| `task`                     | `tracker/tasks`                   | `tasks/cascade` writes the bulk changes |
-| `taskEvent`, `taskComment` | `tasks/history`, `tasks/comments` |                                         |
 
 - Scripts: `dev` (watch), `build`, `start`, `admin:reset-link` (built, needs `ADMIN_EMAIL` and `WEB_URL`), `typecheck`, `test` (unit and e2e, no
   database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated; `REDIS_URL` defaults to local).
