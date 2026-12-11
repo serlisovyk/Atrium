@@ -17,6 +17,8 @@ import type {
   TaskCommentEvent,
   TaskDeletedEvent,
   TaskMovedEvent,
+  TimeEntryDeletedEvent,
+  TimeEntryEvent,
 } from '@atrium/shared'
 import type { AuthUser } from '@modules/identity/auth'
 
@@ -86,4 +88,7 @@ export interface ProjectEventData {
   [SOCKET_EVENT.COMMENT_CREATED]: EventData<TaskCommentEvent>
   [SOCKET_EVENT.COMMENT_UPDATED]: EventData<TaskCommentEvent>
   [SOCKET_EVENT.COMMENT_DELETED]: EventData<TaskCommentDeletedEvent>
+  [SOCKET_EVENT.TIME_ENTRY_CREATED]: EventData<TimeEntryEvent>
+  [SOCKET_EVENT.TIME_ENTRY_UPDATED]: EventData<TimeEntryEvent>
+  [SOCKET_EVENT.TIME_ENTRY_DELETED]: EventData<TimeEntryDeletedEvent>
 }

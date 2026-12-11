@@ -8,6 +8,8 @@ import { TaskTemplatesModule } from '@modules/tracker/task-templates'
 import { TasksModule } from '@modules/tracker/tasks'
 import { TaskCommentsModule } from '@modules/tracker/tasks/comments'
 import { TaskFeedModule } from '@modules/tracker/tasks/feed'
+import { TaskTimeEntriesModule } from '@modules/tracker/tasks/time-entries'
+import { TimeEntriesModule } from '@modules/tracker/time-entries'
 
 @Module({
   imports: [
@@ -16,10 +18,12 @@ import { TaskFeedModule } from '@modules/tracker/tasks/feed'
     LabelsModule,
     SprintsModule,
     SprintChartsModule,
+    TimeEntriesModule,
     TasksModule,
     TaskCommentsModule,
     TaskFeedModule,
     TaskTemplatesModule,
+    TaskTimeEntriesModule,
   ],
 })
 export class TrackerModule {}

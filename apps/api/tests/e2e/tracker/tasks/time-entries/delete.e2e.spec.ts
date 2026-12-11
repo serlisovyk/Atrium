@@ -1,0 +1,179 @@
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { db, resetFakePrisma } from '../../../../support/fake-prisma'
+import { sendAs } from '../../../../support/requests'
+import {
+  addProjectGuest,
+  addTask,
+  addTimeEntry,
+  addUser,
+} from '../../../../support/seed'
+import {
+  seedCommentedTask,
+  tasksPath,
+  timeEntriesPath,
+  UNKNOWN_ID,
+} from '../../../../support/tasks'
+import { createTestApp } from '../../../../support/test-app'
+
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+
+function remove(
+  userId: string,
+  entryId: string,
+  path = timeEntriesPath(1, `/${entryId}`),
+) {
+  return sendAs(server, jwtService, 'delete', userId, path)
+}
+
+function seedEntry(author: typeof OWNER | typeof ADMIN | typeof MEMBER) {
+  const seeded = seedCommentedTask()
+
+  const entry = addTimeEntry(seeded.task.id, seeded.users[author].id)
+
+  return { ...seeded, entry }
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(resetFakePrisma)
+
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries/:entryId', () => {
+  test.each([OWNER, ADMIN, MEMBER])(
+    'lets the %s author delete their entry for good',
+    async (role) => {
+      const { users, entry } = seedEntry(role)
+
+      const response = await remove(users[role].id, entry.id)
+
+      expect(response.status).toBe(204)
+      expect(response.body).toEqual({})
+      expect(db.timeEntries).toHaveLength(0)
+    },
+  )
+
+  test.each([OWNER, ADMIN])(
+    'answers 403 to the %s who is not the author',
+    async (role) => {
+      const { users, entry } = seedEntry(MEMBER)
+
+      const response = await remove(users[role].id, entry.id)
+
+      expect(response.status).toBe(403)
+      expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+      expect(db.timeEntries).toHaveLength(1)
+    },
+  )
+
+  test('lets a guest delete their entry only while they are the assignee', async () => {
+    const { users, project, task } = seedCommentedTask()
+
+    addProjectGuest(project, users[GUEST].id)
+    task.assigneeId = users[MEMBER].id
+
+    const entry = addTimeEntry(task.id, users[GUEST].id)
+
+    const denied = await remove(users[GUEST].id, entry.id)
+
+    task.assigneeId = users[GUEST].id
+
+    const allowed = await remove(users[GUEST].id, entry.id)
+
+    expect([denied.status, allowed.status]).toEqual([403, 204])
+    expect(db.timeEntries).toHaveLength(0)
+  })
+
+  test('answers 404 for an entry that does not exist and for one of another task', async () => {
+    const { users, project, statuses } = seedEntry(MEMBER)
+
+    const other = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
+
+    const foreign = addTimeEntry(other.id, users[MEMBER].id)
+
+    const missing = await remove(users[MEMBER].id, UNKNOWN_ID)
+    const ofOtherTask = await remove(users[MEMBER].id, foreign.id)
+
+    expect([missing.status, ofOtherTask.status]).toEqual([404, 404])
+    expect(db.timeEntries).toHaveLength(2)
+  })
+
+  test('answers 404 to a stranger, to a guest who was not added and for another workspace', async () => {
+    const { users, entry } = seedEntry(MEMBER)
+
+    const stranger = await remove(addUser('Eve').id, entry.id)
+    const guest = await remove(users[GUEST].id, entry.id)
+    const foreign = await remove(
+      users[MEMBER].id,
+      entry.id,
+      timeEntriesPath(1, `/${entry.id}`, 'WEB', 'other'),
+    )
+
+    expect([stranger.status, guest.status, foreign.status]).toEqual([404, 404, 404])
+    expect(db.timeEntries).toHaveLength(1)
+  })
+
+  test('answers 400 for an entry id that is not a uuid', async () => {
+    const { users } = seedEntry(MEMBER)
+
+    const response = await remove(users[MEMBER].id, 'one')
+
+    expect(response.status).toBe(400)
+  })
+
+  test('answers 401 without a token', async () => {
+    const { entry } = seedEntry(MEMBER)
+
+    const response = await request(server).delete(timeEntriesPath(1, `/${entry.id}`))
+
+    expect(response.status).toBe(401)
+    expect(db.timeEntries).toHaveLength(1)
+  })
+
+  test('answers 409 PROJECT_ARCHIVED for an archived project', async () => {
+    const { users, project, entry } = seedEntry(MEMBER)
+
+    project.archivedAt = new Date()
+
+    const response = await remove(users[MEMBER].id, entry.id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'PROJECT_ARCHIVED',
+    )
+    expect(db.timeEntries).toHaveLength(1)
+  })
+
+  test('goes with the task, and with the subtasks of a deleted parent', async () => {
+    const { users, project, statuses, task } = seedCommentedTask()
+
+    const subtask = addTask(project, statuses[0]?.id ?? '', users[OWNER].id, {
+      parentId: task.id,
+    })
+
+    addTimeEntry(task.id, users[MEMBER].id)
+    addTimeEntry(subtask.id, users[MEMBER].id)
+
+    const response = await sendAs(
+      server,
+      jwtService,
+      'delete',
+      users[OWNER].id,
+      tasksPath('WEB', 'team', `/${task.number}`),
+    )
+
+    expect(response.status).toBe(204)
+    expect(db.timeEntries).toHaveLength(0)
+  })
+})

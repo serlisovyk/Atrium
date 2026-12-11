@@ -56,3 +56,12 @@ export function seedTaskProject() {
 
   return { teamId, users, project, statuses }
 }
+
+export function timeEntriesPath(
+  number = 1,
+  suffix = '',
+  key = 'WEB',
+  slug = TEAM_SLUG,
+) {
+  return tasksPath(key, slug, `/${number}/time-entries${suffix}`)
+}
