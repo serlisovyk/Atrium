@@ -738,6 +738,12 @@ export const en = {
     title: 'Page not found',
     home: 'Go home',
   },
+  errorPage: {
+    title: 'Something went wrong',
+    text: 'The page could not be shown. Try again or go to the home page.',
+    retry: 'Try again',
+    home: 'Go home',
+  },
   overview: {
     title: 'Overview',
   },
