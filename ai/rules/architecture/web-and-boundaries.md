@@ -21,7 +21,7 @@ The web app is feature-first. Imports point one way: `app` → `pages` → `feat
 - A feature's public entry is its `index.ts`: `app`, `pages` and other features import only from it.
 - Inside a feature, data flows one way: service → queries → component. The service makes the request
   and validates the answer, the queries file holds the hooks over TanStack Query, a component renders
-  what they return (`ai/rules/react.md`).
+  what they return (`ai/rules/react/`).
 - Something two features need moves to `src/shared/`; a feature never copies it.
 - `shared/api` is the HTTP transport (axios instance, `BaseService`, refresh, `parseApiError`);
   `shared/session` holds the access token store. `api` imports `session`, never the other way.

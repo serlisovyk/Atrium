@@ -2,7 +2,7 @@
 
 The repo maps (`ai/map.md`, `ai/map/`) say where every package and folder lives and what is still
 planned; this file says who may depend on whom. `ai/rules/api.md` covers validation, errors and
-responses, `ai/rules/react.md` components and server state, `ai/rules/security.md` isolation and
+responses, `ai/rules/react/` components and server state, `ai/rules/security.md` isolation and
 secrets. Why the repo has this shape: decisions `monorepo-with-backend-inside` and
 `zod-schemas-in-shared-package`.
 

@@ -1,0 +1,42 @@
+# React: forms and UI state
+
+## Forms
+
+- A form is one `<Form>` of `shared/forms`: a zod schema of `@atrium/shared`, `defaultValues`, a
+  `fields` array, `submitLabel`, `onSubmit` (usually the action of a mutation hook) and `onSuccess` for what follows. There is
+  no hook per form, and a form never calls `useForm` itself.
+- The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`: `name`
+  is a key of the schema, `type` is `text`, `email` or `password`, the texts are i18n keys (`<feature>.fields.<name>`;
+  `<feature>.<form>.submit` for the button). `Form` translates them, so a typo is a type error.
+  A hint key ends with `Hint` (`auth.register.passwordHint`): `FormFieldHint` accepts only those, so a text
+  that takes other variables (`{{name}}`) never meets the hint's `values`.
+- A field of the array may `normalize` what is typed (the key is upper-cased) and `suggestFrom` another
+  field (`toProjectKey` follows the name until the key is typed in by hand): `useFormController` does it
+  in the change handler, a feature never watches fields or sets values itself.
+- A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
+  feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
+  knows no form library, schema or i18n, and `FormField` binds it to the form.
+- The field error message is a field error code, never text; `Form` shows it translated. A failed
+  submit goes through `parseApiError` (`shared/api`): the field codes of `details` land on the fields
+  named in `fields`, any other error is a form-level `role="alert"` chosen by the error `code` (`errors.form.*`).
+- The submit button is disabled with a `Spinner` while the submit runs and a second submit sends
+  nothing; `onSuccess` runs only after `onSubmit` resolved.
+- The hook inside `shared/forms` imports no DOM API, axios or `@atrium/ui`, so the folder can move into
+  a package; the axios part is passed in (`parseError`).
+
+## UI state
+
+- Prefer no state: derive values during render.
+- Local interactive state stays in the component (`useState`, `useReducer`).
+- State of the interface that several distant components share (a collapsed sidebar, an open panel)
+  goes into a small Zustand store, one store per concern. A store never holds server
+  data and never calls the API. The one other thing a store holds is the access token
+  (`useAuthStore` of `shared/session`, read with `getState()` by the axios interceptors); the user stays in
+  TanStack Query.
+- What a link should restore (the open task, a filter, the active view) belongs in the URL through
+  the router (decision `tanstack-router`).
+- Who may open a route is decided by its `beforeLoad` through the `QueryClient` of the router context,
+  never by a component that watches the session (decision `route-guards-in-the-router`).
+- A route path comes from `ROUTES` and an API path from `API_ROUTES` of `@shared/config`, never from a
+  string literal. In those classes the paths of one group (one prefix, one area) stand on adjacent
+  lines; a blank line only separates groups and a prefix from its paths.

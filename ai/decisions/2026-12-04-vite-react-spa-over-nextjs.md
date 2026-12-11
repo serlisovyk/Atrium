@@ -21,6 +21,6 @@ server-rendering framework.
 - Server data on the client goes through one cache (decision `tanstack-query-for-server-state`), which
   real-time events can patch.
 - The React Compiler memoizes, so components carry no manual `useMemo`, `useCallback` or `memo`
-  (`ai/rules/react.md`).
+  (`ai/rules/react/`).
 - Rejected: Next.js App Router. It is present in most vacancies, but here it becomes a proxy layer in
   front of the API, auth lives in two places, and the live modules still need a client cache.

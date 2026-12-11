@@ -12,7 +12,7 @@ data, knows when it is stale and can be updated by a real-time event.
 
 - TanStack Query is the only owner of server state in `apps/web`.
 - A feature's service makes the request and validates the answer with the shared schema; its query
-  file wraps the service into hooks. A component never calls `fetch` (`ai/rules/react.md`).
+  file wraps the service into hooks. A component never calls `fetch` (`ai/rules/react/`).
 - A mutation invalidates or patches the queries it changes; a WebSocket event patches the same cache.
 - Zustand is kept for small UI state only and never holds server data.
 

@@ -17,7 +17,7 @@ Every web request needs the `Bearer` header, a refresh and a repeat when the acc
 - The `Bearer` header and the refresh on `401` are interceptors of that instance. The refresh runs
   under a Web Lock, is shared by every pending `401` and repeats each request once.
 - A component never calls axios; a service is reached through the feature's query hooks
-  (`ai/rules/react.md`).
+  (`ai/rules/react/`).
 
 ## Consequences
 

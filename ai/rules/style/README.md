@@ -1,7 +1,7 @@
 # Style Rules
 
 Prettier decides the formatting (`pnpm format`) and ESLint the type-aware checks (`pnpm lint`); these
-are the rules they do not. React specifics are in `ai/rules/react.md`, CSS in `ai/rules/css.md`.
+are the rules they do not. React specifics are in `ai/rules/react/`, CSS in `ai/rules/css.md`.
 
 ## Files
 

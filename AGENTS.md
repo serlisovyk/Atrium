@@ -56,7 +56,7 @@ it in the plan of the phase that builds it.
   have. Read them before exploring the code from scratch.
 - The rules of the area you touch, in `ai/rules/`: `architecture/` for the workspace boundaries and
   the layers of the API and the web app, `api.md` for validation, errors and responses, `security.md`
-  for isolation, secrets and logs, `style/` for TypeScript, naming and imports, `react.md` for
+  for isolation, secrets and logs, `style/` for TypeScript, naming and imports, `react/` for
   components and server state, `css.md` for styles, `testing.md` for tests and the test-first way of
   working, `scope.md` for what not to add without an explicit request.
 - `ai/rules/definition-of-done.md`: the gate before a change is handed over; `ai/rules/docs.md`: one

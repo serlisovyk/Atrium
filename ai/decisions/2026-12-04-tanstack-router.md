@@ -20,6 +20,6 @@ author's and names the alternative without a reason.
   typecheck.
 - Route files follow the plugin's naming and export what it requires; the task that adds the router
   writes down in `ai/rules/` where that departs from the file naming and export rules.
-- State a link should restore belongs in the URL, not in a store (`ai/rules/react.md`).
+- State a link should restore belongs in the URL, not in a store (`ai/rules/react/`).
 - Rejected: React Router (named in the design spec as the alternative the author passed over).
   Switching needs the author's explicit ask and a new record.
