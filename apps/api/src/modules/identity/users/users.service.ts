@@ -46,6 +46,18 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { id } })
   }
 
+  async exists(
+    id: string,
+    client: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<boolean> {
+    const user = await client.user.findUnique({
+      where: { id },
+      select: { id: true },
+    })
+
+    return user !== null
+  }
+
   async updatePasswordHash(
     id: string,
     passwordHash: string,

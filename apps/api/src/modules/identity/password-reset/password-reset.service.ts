@@ -39,12 +39,9 @@ export class PasswordResetService {
     const token = generateToken()
 
     const link = await this.prisma.$transaction(async (transaction) => {
-      const user = await transaction.user.findUnique({
-        where: { id: userId },
-        select: { id: true },
-      })
+      const isKnown = await this.usersService.exists(userId, transaction)
 
-      if (!user) return null
+      if (!isKnown) return null
 
       await transaction.passwordResetLink.deleteMany({
         where: { userId, usedAt: null },
