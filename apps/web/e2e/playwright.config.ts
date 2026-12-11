@@ -14,6 +14,9 @@ for (const name of REQUIRED_ENV) {
 
 const API_URL = `http://localhost:${API_PORT}`
 const WEB_URL = `http://localhost:${WEB_PORT}`
+// The browser reaches the API through the web server at the IPv4 loopback; the seeding of a scenario
+// calls it at the IPv6 one, so the per-address rate limits of the two are separate.
+const WEB_PROXY_TARGET = `http://127.0.0.1:${API_PORT}`
 
 export default defineConfig({
   testDir: '.',
@@ -44,7 +47,7 @@ export default defineConfig({
     {
       command: `pnpm --filter @atrium/web exec vite --port ${WEB_PORT} --strictPort`,
       url: WEB_URL,
-      env: { API_URL },
+      env: { API_URL: WEB_PROXY_TARGET },
       reuseExistingServer: false,
       timeout: 60_000,
     },
