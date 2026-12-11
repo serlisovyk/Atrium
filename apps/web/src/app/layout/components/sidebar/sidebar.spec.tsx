@@ -15,7 +15,7 @@ import { Sidebar } from './sidebar'
 
 const OPEN_ATTRIBUTE = 'data-popover-open'
 
-const MODULE_NAMES = ['Планувальник', 'Документи', 'Чат']
+const MODULE_NAMES = ['Планувальник', 'Документи']
 
 const PROJECT_NAMES = ['WEB Website', 'MOB Mobile app']
 
@@ -74,8 +74,8 @@ describe('Sidebar', () => {
     ).toBeNull()
     expect(within(navigation).getByText('Планувальник')).toBeInTheDocument()
     expect(within(navigation).getByText('Документи')).toBeInTheDocument()
-    expect(within(navigation).getByText('Чат')).toBeInTheDocument()
-    expect(within(navigation).getAllByText('скоро')).toHaveLength(3)
+    expect(within(navigation).queryByText('Чат')).toBeNull()
+    expect(within(navigation).getAllByText('скоро')).toHaveLength(2)
   })
 
   test('has no coming-soon item for the tasks, the projects replace it', async () => {
@@ -122,7 +122,7 @@ describe('Sidebar', () => {
       expect(
         within(navigation).getByRole('link', { name: 'Журнал', hidden: true }),
       ).toHaveAttribute('href', '/workspaces/ada-lab/log')
-      expect(within(navigation).getAllByText('скоро')).toHaveLength(3)
+      expect(within(navigation).getAllByText('скоро')).toHaveLength(2)
     },
   )
 
@@ -138,7 +138,7 @@ describe('Sidebar', () => {
       ).toHaveAttribute('href', '/workspaces/ada-lab/members')
       expect(within(navigation).queryByText('Налаштування')).toBeNull()
       expect(within(navigation).queryByText('Журнал')).toBeNull()
-      expect(within(navigation).getAllByText('скоро')).toHaveLength(3)
+      expect(within(navigation).getAllByText('скоро')).toHaveLength(2)
     },
   )
 

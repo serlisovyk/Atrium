@@ -15,7 +15,6 @@ export const uk = {
       projects: 'Проєкти',
       planner: 'Планувальник',
       documents: 'Документи',
-      chat: 'Чат',
       members: 'Учасники',
       settings: 'Налаштування',
       log: 'Журнал',

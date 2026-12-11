@@ -18,7 +18,6 @@ export const en = {
       projects: 'Projects',
       planner: 'Planner',
       documents: 'Documents',
-      chat: 'Chat',
       members: 'Members',
       settings: 'Settings',
       log: 'Audit log',
