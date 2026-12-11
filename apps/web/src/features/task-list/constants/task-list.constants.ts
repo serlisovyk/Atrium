@@ -14,6 +14,7 @@ export const FILTER_KEYS = [
   'labelId',
   'priority',
   'deadline',
+  'sprint',
   'search',
 ] as const
 
@@ -30,6 +31,7 @@ export const TASK_LIST_COLUMNS = [
   { id: 'dueDate', labelKey: 'tasks.fields.dueDate', sort: TASK_SORT.DUE_DATE },
   { id: 'estimate', labelKey: 'tasks.fields.estimate', sort: TASK_SORT.ESTIMATE },
   { id: 'points', labelKey: 'tasks.fields.points', sort: undefined },
+  { id: 'sprint', labelKey: 'tasks.fields.sprint', sort: undefined },
   { id: 'labels', labelKey: 'tasks.fields.labels', sort: undefined },
 ] as const
 
@@ -39,7 +41,12 @@ export const FILTER_FIELDS = [
   { field: 'labelId', labelKey: 'tasks.fields.labels' },
   { field: 'priority', labelKey: 'tasks.fields.priority' },
   { field: 'deadline', labelKey: 'tasks.fields.dueDate' },
+  { field: 'sprint', labelKey: 'tasks.fields.sprint' },
 ] as const
+
+export const SPRINT_COLUMN_ID = 'sprint'
+
+export const SPRINT_FILTER_FIELD = 'sprint'
 
 export const SORT_ICONS = {
   ascending: ArrowUp,

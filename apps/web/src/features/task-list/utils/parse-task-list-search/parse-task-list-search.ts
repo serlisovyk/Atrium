@@ -49,6 +49,7 @@ export function parseTaskListSearch(raw: Record<string, unknown>): TaskListSearc
     labelId: pickText(raw.labelId, FIELDS.labelId),
     priority: pickText(raw.priority, FIELDS.priority),
     deadline: pickText(raw.deadline, FIELDS.deadline),
+    sprint: pickText(raw.sprint, FIELDS.sprint),
     search: pickText(raw.search, FIELDS.search),
     sort: pickParsed(raw.sort, FIELDS.sort),
     direction: pickParsed(raw.direction, FIELDS.direction),

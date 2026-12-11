@@ -7,7 +7,13 @@ import { BUG_LABEL, LABELS } from '@features/labels/testing'
 import { ADMIN_MEMBER } from '@features/members/testing'
 import { PROJECT } from '@features/projects/testing'
 import {
+  ACTIVE_SPRINT,
+  FIRST_SPRINT,
+  stubSprintsApi,
+} from '@features/sprints/testing'
+import {
   CONTACT_TASK,
+  FOOTER_TASK,
   TASKS,
   TODO_STATUS,
   IN_PROGRESS_STATUS,
@@ -55,7 +61,82 @@ async function choose(field: string, option: string) {
   fireEvent.click(await screen.findByRole('option', { name: option }))
 }
 
+async function renderSprintFilters(url = LIST_URL, tasks: readonly Task[] = TASKS) {
+  stubMatchMedia(true)
+
+  const api = stubSprintsApi(WORKSPACE, [{ ...PROJECT, sprintsEnabled: true }], {
+    tasks,
+    sprints: [FIRST_SPRINT, ACTIVE_SPRINT],
+  })
+
+  const rendered = await renderRoute(url)
+
+  await screen.findByRole('combobox', { name: 'Спринт' })
+
+  return { ...api, ...rendered }
+}
+
 describe('TaskListFilters', () => {
+  describe('by sprint', () => {
+    test('exists only in a project with sprints', async () => {
+      await renderFilters()
+
+      expect(screen.queryByRole('combobox', { name: 'Спринт' })).toBeNull()
+    })
+
+    test('offers the backlog, the active sprint and every sprint', async () => {
+      await renderSprintFilters()
+
+      fireEvent.click(screen.getByRole('combobox', { name: 'Спринт' }))
+
+      await screen.findByRole('option', { name: 'Sprint 1' })
+
+      expect(
+        screen
+          .getAllByRole('option')
+          .map((option) => option.getAttribute('aria-label')),
+      ).toEqual(['Беклог', 'Активний спринт', 'Sprint 1', 'Sprint 3'])
+    })
+
+    test('puts the choice into the address and the request', async () => {
+      const { router, fetchMock } = await renderSprintFilters()
+
+      await choose('Спринт', 'Беклог')
+      await choose('Спринт', 'Sprint 1')
+
+      await waitFor(() =>
+        expect(router.state.location.search).toEqual({
+          view: 'list',
+          sprint: `none,${FIRST_SPRINT.id}`,
+        }),
+      )
+      await waitFor(() =>
+        expect(lastRequest(fetchMock)).toMatchObject({
+          sprint: `none,${FIRST_SPRINT.id}`,
+        }),
+      )
+    })
+
+    test('lists only the tasks of the sprint in the address and clears with the reset', async () => {
+      await renderSprintFilters(`${LIST_URL}&sprint=${FIRST_SPRINT.id}`, [
+        { ...FOOTER_TASK, sprintId: FIRST_SPRINT.id },
+        CONTACT_TASK,
+      ])
+
+      await screen.findByRole('link', { name: 'Draw the footer' })
+
+      expect(
+        screen.queryByRole('link', { name: 'Write the contact page' }),
+      ).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', RESET))
+
+      expect(
+        await screen.findByRole('link', { name: 'Write the contact page' }),
+      ).toBeVisible()
+    })
+  })
+
   test('has a control for every filter and the search', async () => {
     await renderFilters()
 

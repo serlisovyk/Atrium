@@ -1,15 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import { Button, MultiSelectField, TextField } from '@atrium/ui'
-import { FILTER_FIELDS } from '../../constants'
 import { useTaskListFilters } from '../../hooks'
 import type { TaskListFiltersProps } from '../../types'
 import styles from './task-list-filters.module.css'
 
-export function TaskListFilters({ projectKey }: TaskListFiltersProps) {
+export function TaskListFilters({ projectKey, hasSprints }: TaskListFiltersProps) {
   const { t } = useTranslation()
 
-  const { text, setText, options, isFiltered, valueOf, changeFilter, resetFilters } =
-    useTaskListFilters(projectKey)
+  const {
+    text,
+    setText,
+    fields,
+    options,
+    isFiltered,
+    valueOf,
+    changeFilter,
+    resetFilters,
+  } = useTaskListFilters(projectKey, hasSprints)
 
   return (
     <div className={styles.filters}>
@@ -20,7 +27,7 @@ export function TaskListFilters({ projectKey }: TaskListFiltersProps) {
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      {FILTER_FIELDS.map(({ field, labelKey }) => (
+      {fields.map(({ field, labelKey }) => (
         <MultiSelectField
           key={field}
           label={t(labelKey)}

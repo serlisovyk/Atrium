@@ -5,12 +5,13 @@ import type { TaskCardProps } from '../../types'
 import { TaskListAssignee } from '../task-list-assignee'
 import { TaskListDueDate } from '../task-list-due-date'
 import { TaskListPoints } from '../task-list-points'
+import { TaskListSprint } from '../task-list-sprint'
 import { TaskListPriority } from '../task-list-priority'
 import { TaskListStatus } from '../task-list-status'
 import styles from './task-card.module.css'
 
 export function TaskCard({ row, projectKey }: TaskCardProps) {
-  const { task, status, assignee, isOverdue } = row
+  const { task, status, assignee, sprint, isOverdue } = row
   const { key, number, title, priority, dueDate, points, parentKey } = task
 
   const { t } = useTranslation()
@@ -34,6 +35,7 @@ export function TaskCard({ row, projectKey }: TaskCardProps) {
         <TaskListPriority priority={priority} />
         <TaskListDueDate dueDate={dueDate} isOverdue={isOverdue} />
         <TaskListPoints points={points} />
+        <TaskListSprint sprint={sprint} />
       </div>
     </li>
   )

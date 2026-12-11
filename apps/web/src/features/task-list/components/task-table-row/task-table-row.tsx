@@ -9,8 +9,9 @@ import { TaskListPriority } from '../task-list-priority'
 import { TaskListStatus } from '../task-list-status'
 import styles from './task-table-row.module.css'
 
-export function TaskTableRow({ row, projectKey }: TaskTableRowProps) {
-  const { task, status, assignee, labels, isOverdue } = row
+export function TaskTableRow(props: TaskTableRowProps) {
+  const { row, projectKey, hasSprints } = props
+  const { task, status, assignee, labels, sprint, isOverdue } = row
   const {
     key,
     number,
@@ -57,6 +58,7 @@ export function TaskTableRow({ row, projectKey }: TaskTableRowProps) {
         {estimateMinutes !== null && formatEstimate(estimateMinutes, units)}
       </td>
       <td className={styles.cell}>{points !== null && points}</td>
+      {hasSprints && <td className={styles.cell}>{sprint?.name}</td>}
       <td className={styles.cell}>
         {labels.length > 0 && <BoardCardLabels labels={labels} />}
       </td>

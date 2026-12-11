@@ -22,7 +22,7 @@ export function ProjectScreen() {
 
   const { slug } = useWorkspace()
 
-  const { name, key, description, archivedAt } = useProject()
+  const { name, key, description, archivedAt, sprintsEnabled } = useProject()
 
   const { view } = useProjectView()
 
@@ -47,7 +47,7 @@ export function ProjectScreen() {
       </header>
       {isArchived && <ArchivedBanner />}
       {description && <p className={styles.description}>{description}</p>}
-      {isList && <TaskList projectKey={key} />}
+      {isList && <TaskList projectKey={key} hasSprints={sprintsEnabled} />}
       {!isList && <Board projectKey={key} isArchived={isArchived} />}
       <Outlet />
     </div>

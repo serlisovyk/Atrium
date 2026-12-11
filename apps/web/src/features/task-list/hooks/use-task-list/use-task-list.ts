@@ -3,25 +3,31 @@ import { TASKS_PAGE_SIZE_DEFAULT } from '@atrium/shared'
 import { useLastPageRedirect } from '@shared/hooks'
 import { useLabelsQuery } from '@features/labels'
 import { useMembersQuery } from '@features/members'
+import { useSprintsQuery } from '@features/sprints'
 import { useStatusesQuery } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { useTaskListQuery } from '../../queries'
 import { toListRows, toTaskListRequest } from '../../utils'
 import { useTaskListSearch } from '../use-task-list-search'
 
-export function useTaskList(projectKey: string) {
+export function useTaskList(projectKey: string, hasSprints: boolean) {
   const { slug } = useWorkspace()
 
   const { search, isFiltered, change, reset } = useTaskListSearch()
 
   const [now] = useState(() => new Date())
 
-  const request = toTaskListRequest(search, now)
+  const request = toTaskListRequest(search, now, hasSprints)
 
   const listQuery = useTaskListQuery(slug, projectKey, request)
   const { statuses, refetch: refetchStatuses } = useStatusesQuery(slug, projectKey)
   const { members, refetch: refetchMembers } = useMembersQuery(slug)
   const { labels, refetch: refetchLabels } = useLabelsQuery(slug, projectKey)
+  const { sprints, refetch: refetchSprints } = useSprintsQuery(
+    slug,
+    projectKey,
+    hasSprints,
+  )
 
   const { tasks, isSettled, refetch: refetchList } = listQuery
 
@@ -35,9 +41,12 @@ export function useTaskList(projectKey: string) {
 
   const rows = toListRows(
     tasks ?? [],
-    statuses ?? [],
-    members ?? [],
-    labels ?? [],
+    {
+      statuses: statuses ?? [],
+      members: members ?? [],
+      labels: labels ?? [],
+      sprints: sprints ?? [],
+    },
     now,
   )
 
@@ -54,6 +63,7 @@ export function useTaskList(projectKey: string) {
     void refetchStatuses()
     void refetchMembers()
     void refetchLabels()
+    void refetchSprints()
   }
 
   useLastPageRedirect({ page, pageCount, isSettled, replacePage })

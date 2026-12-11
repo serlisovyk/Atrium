@@ -1,3 +1,4 @@
+export type { ListLookups } from './list-lookups.types'
 export type { TaskCardProps } from './task-card.types'
 export type { TaskCardsProps } from './task-cards.types'
 export type { TaskListAssigneeProps } from './task-list-assignee.types'
@@ -14,6 +15,7 @@ export type {
 } from './task-list-search.types'
 export type { TaskListFiltersProps } from './task-list-filters.types'
 export type { TaskListSort } from './task-list-sort.types'
+export type { TaskListSprintProps } from './task-list-sprint.types'
 export type { TaskListStatusProps } from './task-list-status.types'
 export type { TaskListProps } from './task-list.types'
 export type { TaskTableHeaderProps } from './task-table-header.types'

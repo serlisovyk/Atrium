@@ -1,18 +1,28 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TASK_ASSIGNEE_FILTER, TASK_PRIORITY } from '@atrium/shared'
+import {
+  TASK_ASSIGNEE_FILTER,
+  TASK_PRIORITY,
+  TASK_SPRINT_FILTER,
+} from '@atrium/shared'
 import { LabelChip } from '@atrium/ui'
 import { useLabelsQuery } from '@features/labels'
 import { useMembersQuery } from '@features/members'
+import { useSprintsQuery } from '@features/sprints'
 import { StatusSwatch } from '@features/statuses'
 import { useStatusesQuery } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
-import { DEADLINE_OPTIONS, SEARCH_DEBOUNCE_MS } from '../../constants'
+import {
+  DEADLINE_OPTIONS,
+  SEARCH_DEBOUNCE_MS,
+  FILTER_FIELDS,
+  SPRINT_FILTER_FIELD,
+} from '../../constants'
 import type { TaskListFilterField } from '../../types'
 import { joinFilterValue, splitFilterValue } from '../../utils'
 import { useTaskListSearch } from '../use-task-list-search'
 
-export function useTaskListFilters(projectKey: string) {
+export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
   const { t } = useTranslation()
 
   const { slug } = useWorkspace()
@@ -22,6 +32,7 @@ export function useTaskListFilters(projectKey: string) {
   const { statuses } = useStatusesQuery(slug, projectKey)
   const { members } = useMembersQuery(slug)
   const { labels } = useLabelsQuery(slug, projectKey)
+  const { sprints } = useSprintsQuery(slug, projectKey, hasSprints)
 
   const [text, setText] = useState(search.search ?? '')
   const [syncedSearch, setSyncedSearch] = useState(search.search)
@@ -75,7 +86,19 @@ export function useTaskListFilters(projectKey: string) {
       value,
       text: t(labelKey),
     })),
+    sprint: [
+      { value: TASK_SPRINT_FILTER.NONE, text: t('taskList.filters.sprint.none') },
+      {
+        value: TASK_SPRINT_FILTER.ACTIVE,
+        text: t('taskList.filters.sprint.active'),
+      },
+      ...(sprints ?? []).map(({ id, name }) => ({ value: id, text: name })),
+    ],
   }
+
+  const fields = FILTER_FIELDS.filter(({ field }) => {
+    return hasSprints || field !== SPRINT_FILTER_FIELD
+  })
 
   const changeFilter = (field: TaskListFilterField, values: string[]) => {
     change({ [field]: joinFilterValue(values), page: undefined })
@@ -93,6 +116,7 @@ export function useTaskListFilters(projectKey: string) {
   return {
     text,
     setText,
+    fields,
     options,
     isFiltered,
     valueOf,

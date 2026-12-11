@@ -10,6 +10,7 @@ const CLEARED_FILTERS: TaskListSearch = {
   labelId: undefined,
   priority: undefined,
   deadline: undefined,
+  sprint: undefined,
   search: undefined,
   page: undefined,
 }

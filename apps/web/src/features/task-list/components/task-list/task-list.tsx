@@ -10,7 +10,7 @@ import { TaskListFilters } from '../task-list-filters'
 import { TaskTable } from '../task-table'
 import styles from './task-list.module.css'
 
-export function TaskList({ projectKey }: TaskListProps) {
+export function TaskList({ projectKey, hasSprints }: TaskListProps) {
   const { t } = useTranslation()
 
   const isTable = useMediaQuery(TABLE_QUERY)
@@ -26,13 +26,13 @@ export function TaskList({ projectKey }: TaskListProps) {
     changePage,
     reset,
     refetch,
-  } = useTaskList(projectKey)
+  } = useTaskList(projectKey, hasSprints)
 
   const isEmpty = !isPending && !isFailed && total === 0
 
   return (
     <section aria-label={t('taskList.label')} className={styles.list}>
-      <TaskListFilters projectKey={projectKey} />
+      <TaskListFilters projectKey={projectKey} hasSprints={hasSprints} />
       {isPending && (
         <SkeletonList label={t('tasks.loading')} count={TASK_LIST_SKELETON_ROWS}>
           <Skeleton shape="block" />
@@ -62,7 +62,9 @@ export function TaskList({ projectKey }: TaskListProps) {
           {t('taskList.found', { total })}
         </p>
       )}
-      {total > 0 && isTable && <TaskTable rows={rows} projectKey={projectKey} />}
+      {total > 0 && isTable && (
+        <TaskTable rows={rows} projectKey={projectKey} hasSprints={hasSprints} />
+      )}
       {total > 0 && !isTable && <TaskCards rows={rows} projectKey={projectKey} />}
       <Pager page={page} pageCount={pageCount} onPageChange={changePage} />
     </section>

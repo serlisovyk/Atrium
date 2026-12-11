@@ -1,22 +1,26 @@
 import { useTranslation } from 'react-i18next'
-import { TASK_LIST_COLUMNS } from '../../constants'
+import { SPRINT_COLUMN_ID, TASK_LIST_COLUMNS } from '../../constants'
 import { useTaskListSort } from '../../hooks'
 import type { TaskTableProps } from '../../types'
 import { TaskTableHeader } from '../task-table-header'
 import { TaskTableRow } from '../task-table-row'
 import styles from './task-table.module.css'
 
-export function TaskTable({ rows, projectKey }: TaskTableProps) {
+export function TaskTable({ rows, projectKey, hasSprints }: TaskTableProps) {
   const { t } = useTranslation()
 
   const { sort, direction, toggleSort } = useTaskListSort()
+
+  const columns = TASK_LIST_COLUMNS.filter(({ id }) => {
+    return hasSprints || id !== SPRINT_COLUMN_ID
+  })
 
   return (
     <div className={styles.wrapper}>
       <table aria-label={t('taskList.tasks')} className={styles.table}>
         <thead>
           <tr>
-            {TASK_LIST_COLUMNS.map((column) => (
+            {columns.map((column) => (
               <TaskTableHeader
                 key={column.id}
                 column={column}
@@ -29,7 +33,12 @@ export function TaskTable({ rows, projectKey }: TaskTableProps) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <TaskTableRow key={row.task.id} row={row} projectKey={projectKey} />
+            <TaskTableRow
+              key={row.task.id}
+              row={row}
+              projectKey={projectKey}
+              hasSprints={hasSprints}
+            />
           ))}
         </tbody>
       </table>

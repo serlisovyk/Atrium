@@ -18,6 +18,11 @@ import {
   TASKS,
   stubTasksApi,
 } from '@features/tasks/testing'
+import {
+  FIRST_SPRINT,
+  SECOND_SPRINT,
+  stubSprintsApi,
+} from '@features/sprints/testing'
 import { formatDueDate } from '@features/tasks'
 import { WORKSPACE } from '@features/workspaces/testing'
 
@@ -70,7 +75,58 @@ function makeTasks(count: number) {
   })
 }
 
+const SPRINT_PROJECT = { ...PROJECT, sprintsEnabled: true }
+
+async function renderSprintList(tasks: readonly Task[], isTable = true) {
+  stubMatchMedia(isTable)
+
+  const api = stubSprintsApi(WORKSPACE, [SPRINT_PROJECT], { tasks })
+
+  const rendered = await renderRoute(LIST_URL)
+
+  return { ...api, ...rendered }
+}
+
 describe('TaskList', () => {
+  describe('sprints', () => {
+    test('shows the sprint of a task in a column, empty for the backlog', async () => {
+      await renderSprintList([
+        { ...FOOTER_TASK, sprintId: SECOND_SPRINT.id },
+        CONTACT_TASK,
+      ])
+
+      const table = await screen.findByRole('table', TABLE)
+
+      const row = await within(table).findByRole('row', { name: /WEB-1 / })
+
+      expect(await within(row).findByText('Sprint 2')).toBeVisible()
+      expect(
+        within(table).getByRole('columnheader', { name: 'Спринт' }),
+      ).toBeVisible()
+      expect(
+        within(within(table).getByRole('row', { name: /WEB-2 / })).queryByText(
+          /Sprint/,
+        ),
+      ).toBeNull()
+    })
+
+    test('has no sprint column in a project without sprints', async () => {
+      await renderList()
+
+      await screen.findByRole('table', TABLE)
+
+      expect(screen.queryByRole('columnheader', { name: 'Спринт' })).toBeNull()
+    })
+
+    test('shows the sprint on a card', async () => {
+      await renderSprintList([{ ...FOOTER_TASK, sprintId: FIRST_SPRINT.id }], false)
+
+      const list = await screen.findByRole('list', TABLE)
+
+      expect(await within(list).findByText('Sprint 1')).toBeVisible()
+    })
+  })
+
   describe('table', () => {
     test('shows a row per task with its fields', async () => {
       await renderList()

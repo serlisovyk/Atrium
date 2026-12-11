@@ -1,14 +1,14 @@
-import type { Label, Member, Status, Task } from '@atrium/shared'
+import type { Task } from '@atrium/shared'
 import { isOverdue } from '@features/tasks'
-import type { TaskListRow } from '../../types'
+import type { ListLookups, TaskListRow } from '../../types'
 
 export function toListRows(
   tasks: readonly Task[],
-  statuses: readonly Status[],
-  members: readonly Member[],
-  labels: readonly Label[],
+  lookups: ListLookups,
   now: Date,
 ): TaskListRow[] {
+  const { statuses, members, labels, sprints } = lookups
+
   return tasks.map((task) => ({
     task,
     status: statuses.find(({ id }) => id === task.statusId),
@@ -16,6 +16,7 @@ export function toListRows(
     labels: task.labelIds.flatMap((labelId) => {
       return labels.filter(({ id }) => id === labelId)
     }),
+    sprint: sprints.find(({ id }) => id === task.sprintId),
     isOverdue: isOverdue(task.dueDate, task.closedAt, now),
   }))
 }
