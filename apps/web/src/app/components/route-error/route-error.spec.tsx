@@ -85,4 +85,46 @@ describe('RouteError', () => {
       expect(screen.getByRole('button', { name: RETRY })).toBeVisible(),
     )
   })
+
+  describe('a stale bundle', () => {
+    const reload = vi.fn()
+
+    beforeEach(() => {
+      failure = new TypeError(
+        'Failed to fetch dynamically imported module: /assets/members-3fa9.js',
+      )
+      vi.stubGlobal('location', { reload })
+      sessionStorage.clear()
+      reload.mockClear()
+    })
+
+    test('reloads the page once', async () => {
+      await renderFailingPage()
+
+      await screen.findByRole('heading', { level: 1, name: 'Щось пішло не так' })
+
+      expect(reload).toHaveBeenCalledOnce()
+    })
+
+    test('shows the screen without a second reload right after one', async () => {
+      sessionStorage.setItem('atrium.reloadedAt', String(Date.now()))
+
+      await renderFailingPage()
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Щось пішло не так' }),
+      ).toBeVisible()
+      expect(reload).not.toHaveBeenCalled()
+    })
+
+    test('is the only error that reloads the page', async () => {
+      failure = new Error(SECRET)
+
+      await renderFailingPage()
+
+      await screen.findByRole('heading', { level: 1, name: 'Щось пішло не так' })
+
+      expect(reload).not.toHaveBeenCalled()
+    })
+  })
 })
