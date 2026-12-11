@@ -10,8 +10,8 @@ the phases, the non-goals and the anti-goals.
 - A backend-as-a-service for data, auth, real-time or collaboration (decision
   `monorepo-with-backend-inside`)
 - GraphQL, tRPC or another API style next to REST (decision `rest-and-openapi`)
-- An auth library or an auth service; OAuth or SSO providers before their phase (decision
-  `own-jwt-auth`)
+- An auth library or an auth service (decision `own-jwt-auth`); OAuth providers other than GitHub
+  and Google in their backlog stage; SSO or corporate identity providers
 - A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS (decision
   `own-components-and-css-modules`)
 - A second validation library next to zod (`class-validator`, Yup); a second ORM or a query builder
@@ -21,7 +21,8 @@ the phases, the non-goals and the anti-goals.
   `hand-written-planner-algorithm`)
 - A task runner on top of pnpm (Nx, Turborepo, Lerna), a second package manager's lockfile
 - Offline mode or local-first storage, a mobile app, WebRTC of our own
-- External calendar sync, AI features, billing, a public demo deployment
+- External calendar sync, billing; AI features other than the MCP server stage; a public demo
+  deployment before phase 6
 - A broad end-to-end suite beyond the listed flows (`ai/rules/testing.md`)
 - Microservices; a new app or package the design spec does not name
 

@@ -56,4 +56,4 @@ Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `DATABAS
 ## Not in this project
 
 - A server-rendering framework, a backend-as-a-service, GraphQL or tRPC, a task runner: `ai/rules/scope.md`.
-- A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS; offline mode, a mobile app, a WYSIWYG editor, a public demo.
+- A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS; offline mode, a mobile app, a WYSIWYG editor; a public demo before phase 6.
