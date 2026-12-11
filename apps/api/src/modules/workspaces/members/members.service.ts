@@ -32,7 +32,7 @@ import {
   MEMBER_WORKSPACE_SELECT,
   OWNER_CANNOT_LEAVE_MESSAGE,
 } from './members.constants'
-import type { MemberWorkspaceRow } from './members.types'
+import type { MembershipRemoval, MemberWorkspaceRow } from './members.types'
 
 @Injectable()
 export class MembersService {
@@ -157,10 +157,13 @@ export class MembersService {
         )
       }
 
-      const projectIds =
-        role === WORKSPACE_ROLE.GUEST
-          ? await this.clearAssignee(transaction, workspace.id, userId, actorId)
-          : []
+      const projectIds = await this.clearGuestAssignee(
+        transaction,
+        role,
+        workspace.id,
+        userId,
+        actorId,
+      )
 
       await this.auditService.record(
         {
@@ -187,6 +190,25 @@ export class MembersService {
     return toMember({ ...target, role })
   }
 
+  async leave({ workspace }: WorkspaceContext, userId: string): Promise<void> {
+    const { role } = await this.find(workspace.id, userId)
+
+    if (role === WORKSPACE_ROLE.OWNER) {
+      throw new ConflictException({
+        message: OWNER_CANNOT_LEAVE_MESSAGE,
+        code: ERROR_CODE.OWNER_CANNOT_LEAVE,
+      })
+    }
+
+    await this.deleteMembership({
+      type: AUDIT_EVENT_TYPE.MEMBER_LEFT,
+      workspaceId: workspace.id,
+      userId,
+      role,
+      actorId: userId,
+    })
+  }
+
   async remove(
     context: WorkspaceContext,
     actorId: string,
@@ -194,40 +216,40 @@ export class MembersService {
   ): Promise<void> {
     const { workspace, role: actorRole } = context
 
-    const target = await this.find(workspace.id, userId)
+    const { role } = await this.find(workspace.id, userId)
 
-    if (userId === actorId) {
-      if (target.role === WORKSPACE_ROLE.OWNER) {
-        throw new ConflictException({
-          message: OWNER_CANNOT_LEAVE_MESSAGE,
-          code: ERROR_CODE.OWNER_CANNOT_LEAVE,
-        })
-      }
-    } else if (!canRemoveMember(actorRole, target.role)) {
+    if (!canRemoveMember(actorRole, role)) {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const type =
-      userId === actorId
-        ? AUDIT_EVENT_TYPE.MEMBER_LEFT
-        : AUDIT_EVENT_TYPE.MEMBER_REMOVED
+    await this.deleteMembership({
+      type: AUDIT_EVENT_TYPE.MEMBER_REMOVED,
+      workspaceId: workspace.id,
+      userId,
+      role,
+      actorId,
+    })
+  }
+
+  private async deleteMembership(removal: MembershipRemoval): Promise<void> {
+    const { type, workspaceId, userId, role, actorId } = removal
 
     const resyncIds = await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.membership.deleteMany({
-        where: { userId, workspaceId: workspace.id, role: target.role },
+        where: { userId, workspaceId, role },
       })
 
       if (count === 0) return null
 
       const projectIds = await this.clearAssignee(
         transaction,
-        workspace.id,
+        workspaceId,
         userId,
         actorId,
       )
 
       await this.auditService.record(
-        { type, actorId, targetId: userId, workspaceId: workspace.id },
+        { type, actorId, targetId: userId, workspaceId },
         transaction,
       )
 
@@ -238,13 +260,25 @@ export class MembersService {
 
     for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
 
-    await this.revokeAccess(workspace.id, userId)
+    await this.revokeAccess(workspaceId, userId)
   }
 
   private async revokeAccess(workspaceId: string, userId: string): Promise<void> {
     const projectIds = await this.projectsService.findIds(workspaceId)
 
     this.realtimeService.revokeWorkspaceAccess([userId], workspaceId, projectIds)
+  }
+
+  private async clearGuestAssignee(
+    transaction: DbClient<'task' | 'taskEvent'>,
+    role: WorkspaceRole,
+    workspaceId: string,
+    userId: string,
+    actorId: string,
+  ): Promise<string[]> {
+    if (role !== WORKSPACE_ROLE.GUEST) return []
+
+    return this.clearAssignee(transaction, workspaceId, userId, actorId)
   }
 
   private clearAssignee(

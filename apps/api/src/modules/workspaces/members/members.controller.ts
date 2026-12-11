@@ -44,7 +44,7 @@ export class MembersController {
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
   ) {
-    await this.membersService.remove(context, user.id, user.id)
+    await this.membersService.leave(context, user.id)
   }
 
   @MembersUpdateDocs()
@@ -75,6 +75,12 @@ export class MembersController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { userId }: MemberParamsDto,
   ) {
+    if (userId === user.id) {
+      await this.membersService.leave(context, user.id)
+
+      return
+    }
+
     await this.membersService.remove(context, user.id, userId)
   }
 }
