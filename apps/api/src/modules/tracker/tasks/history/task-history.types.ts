@@ -12,6 +12,7 @@ export type TaskEventFeedRow = Prisma.TaskEventGetPayload<
   SelectQuery<typeof TASK_EVENT_FEED_SELECT>
 >
 
-export type TaskPriorRow = TaskSnapshotSource & Pick<TaskHistoryRow, 'status'>
+export interface TaskPriorRow
+  extends TaskSnapshotSource, Pick<TaskHistoryRow, 'status'> {}
 
-export type TaskUpdatedRow = TaskSnapshotSource & Pick<TaskRow, 'id'>
+export interface TaskUpdatedRow extends TaskSnapshotSource, Pick<TaskRow, 'id'> {}

@@ -8,8 +8,8 @@ import { TASK_EVENT_FEED_SELECT } from './task-history.constants'
 import type {
   TaskEventFeedRow,
   TaskEventInput,
-  TaskUpdatedRow,
   TaskPriorRow,
+  TaskUpdatedRow,
 } from './task-history.types'
 
 @Injectable()
@@ -38,7 +38,7 @@ export class TaskHistoryService {
     prior: TaskPriorRow,
     updated: TaskUpdatedRow,
     category: StatusCategory,
-    client: Pick<Prisma.TransactionClient, 'taskEvent'>,
+    client: Pick<Prisma.TransactionClient, 'taskEvent'> = this.prisma,
   ): Promise<void> {
     const changes = toTaskChanges(
       toTaskSnapshot(prior, prior.status.category),

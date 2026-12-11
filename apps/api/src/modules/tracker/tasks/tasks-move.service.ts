@@ -64,9 +64,9 @@ export class TasksMoveService {
       await this.projectsService.lock(projectId, transaction)
 
       const prior = await this.tasksReadService.findPrior(
-        transaction,
         projectId,
         task.id,
+        transaction,
       )
 
       const category = await this.tasksRelationsService.findStatusCategory(

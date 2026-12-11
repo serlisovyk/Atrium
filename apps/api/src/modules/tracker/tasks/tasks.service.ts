@@ -167,9 +167,9 @@ export class TasksService {
       }
 
       const prior = await this.tasksReadService.findPrior(
-        transaction,
         projectId,
         task.id,
+        transaction,
       )
 
       const category = statusId

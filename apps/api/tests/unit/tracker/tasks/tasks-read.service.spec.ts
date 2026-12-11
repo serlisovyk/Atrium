@@ -82,7 +82,7 @@ describe('TasksReadService', () => {
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
 
-      const prior = await service.findPrior(fakePrisma as never, project.id, task.id)
+      const prior = await service.findPrior(project.id, task.id)
 
       expect(prior.id).toBe(task.id)
       expect(prior.status.category).toBeDefined()
@@ -95,9 +95,9 @@ describe('TasksReadService', () => {
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
 
-      await expect(
-        service.findPrior(fakePrisma as never, otherProject.id, task.id),
-      ).rejects.toThrow(NotFoundException)
+      await expect(service.findPrior(otherProject.id, task.id)).rejects.toThrow(
+        NotFoundException,
+      )
     })
   })
 })

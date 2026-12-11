@@ -100,13 +100,7 @@ describe('TaskHistoryService', () => {
         priority: 'high' as const,
       }
 
-      await service.recordChanges(
-        user.id,
-        prior,
-        updated,
-        'unstarted',
-        fakePrisma as never,
-      )
+      await service.recordChanges(user.id, prior, updated, 'unstarted')
 
       expect(
         db.taskEvents.map(({ taskId, actorId, type }) => ({
@@ -133,7 +127,6 @@ describe('TaskHistoryService', () => {
         prior,
         { ...SOURCE, id: task.id },
         'unstarted',
-        fakePrisma as never,
       )
 
       expect(db.taskEvents).toEqual([])

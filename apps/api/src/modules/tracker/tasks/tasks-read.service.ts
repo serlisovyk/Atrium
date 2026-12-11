@@ -108,9 +108,9 @@ export class TasksReadService {
   }
 
   async findPrior(
-    client: Pick<Prisma.TransactionClient, 'task'>,
     projectId: string,
     taskId: string,
+    client: Pick<Prisma.TransactionClient, 'task'> = this.prisma,
   ): Promise<TaskHistoryRow> {
     const prior = await client.task.findFirst({
       where: { id: taskId, projectId },
