@@ -109,19 +109,20 @@ regressions, the API contract, isolation, missing tests, accessibility, scope cr
 subagent does it before it reports; the orchestrator reads the diff again before the author sees the
 branch. Fix what you find, or state plainly why a finding is being left alone.
 
+A fix made on any review (the self-review, the orchestrator's or the author's) does not get a commit
+of its own. It is folded into the commit that introduced the code (`--fixup` + autosquash, or the
+branch is rebuilt commit by commit): the branch is not merged yet, so its history is rewritten until
+it reads as if the work had been done right the first time. Only the task branch is rewritten, never
+`main`. A new commit is for new work; a refactor gets one only when it is a part of the task in its
+own right. A rule or doc change the review caused goes into the branch's `docs:` commit, or into one
+new `docs:` commit when the branch has none.
+
 ## 11. Author approval: required stop
 
 Nothing is merged and nothing is marked done without the author's explicit approval. Hand over the
 report (step 12) and stop: silence or a neutral reply is not a yes. «Продолжай» ("carry on") is a
 neutral reply, not an approval; an approval names the branch, and a yes to one branch does not cover
 the next. Requested changes go back through steps 6 to 10.
-
-A fix made on review does not get a commit of its own. It is folded into the commit that introduced
-the code (`--fixup` + autosquash, or the branch is rebuilt commit by commit): the branch is not merged
-yet, so its history is rewritten until it reads as if the work had been done right the first time.
-Only the task branch is rewritten, never `main`. A new commit is for new work. A rule or doc change
-the review caused goes into the branch's `docs:` commit, or into one new `docs:` commit when the
-branch has none.
 
 ## 12. Report
 

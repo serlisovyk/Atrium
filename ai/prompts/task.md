@@ -43,7 +43,8 @@ gate. In particular:
   web app is used in the browser at desktop width and at 390 px, with keyboard and mouse, in the
   light and the dark scheme. Stop your servers and your container when done.
 - Walk `ai/rules/definition-of-done.md` point by point, then self-review as `ai/workflow.md` step 10
-  says: the whole diff, line by line, against `ai/rules/`.
+  says: the whole diff, line by line, against `ai/rules/`. A fix from any review is folded into the
+  commit it corrects (`--fixup` + autosquash), never a commit of its own.
 
 Constraints:
 
