@@ -58,7 +58,8 @@ it in the plan of the phase that builds it.
   the layers of the API and the web app, `api.md` for validation, errors and responses, `security/`
   for isolation, secrets and logs, `style/` for TypeScript, naming and imports, `react/` for
   components and server state, `css.md` for styles, `testing/` for tests and the test-first way of
-  working, `scope.md` for what not to add without an explicit request.
+  working, `scope.md` for what not to add without an explicit request. A folder lists its files in
+  its `README.md`: open the file of your topic.
 - `ai/rules/definition-of-done.md`: the gate before a change is handed over; `ai/rules/docs.md`: one
   fact one home, size limits, no history in docs.
 - `ai/superpowers/` is the archive of past plans and specs: read only the plan or spec of the feature
