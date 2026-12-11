@@ -267,6 +267,22 @@ Not planned and not dated: an idea becomes a phase or a backlog stage only when 
 - Chat: channels per workspace and per project, direct messages, threads, mentions, unread counters;
   messages through the same markdown renderer; chat notifications on top of the notifications stage.
 - Calls through LiveKit.
+- Server panel **[author]**: the server admin's area grows, a tab at a time, into one place that
+  shows what happens on the server. A tab of ours goes through the API, so it is down when the API
+  is.
+  - Ours: users and the audit log (built), background jobs (backlog), backups, storage, status and
+    an overview (accounts, workspaces, tasks, sign-ups per week).
+  - Backups: each copy with its date, size, kind (daily, weekly, monthly), place and last check;
+    back up now, download by a short-lived link, roll the whole database back to a copy
+    **[author]**.
+  - The rollback is run by `apps/backup` with the API in maintenance; the current database is kept
+    for an undo, everything after the copy is lost, the audit entry is written after the swap. A
+    broken API is restored from the command line instead.
+  - Storage: bytes and files in S3 per workspace, files no record points to. Status: Postgres, Redis
+    and the backup app alive, queue backlog, the version, the applied migrations.
+  - Not ours: Grafana on its own subdomain for request, error, host and database metrics, a search
+    over the logs of every app and alerts (a missed backup, a burst of errors); a tab links to it.
+  - Not built: a shell in the browser.
 
 ## Testing
 
