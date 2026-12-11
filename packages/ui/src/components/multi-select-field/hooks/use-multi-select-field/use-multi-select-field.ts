@@ -33,23 +33,24 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
 
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [requestedIndex, setRequestedIndex] = useState(0)
   const [isCreating, setIsCreating] = useState(false)
 
   const { start, stop } = usePopoverPlacement(LIST_OPTIONS)
 
-  const chosen = value.flatMap((item) => {
+  const chosenOptions = value.flatMap((item) => {
     return options.filter((option) => option.value === item)
   })
 
   const text = query.trim()
-  const isFull = max !== undefined && chosen.length >= max
+  const isFull = max !== undefined && chosenOptions.length >= max
   const isListShown = isOpen && !disabled
   const isLocked = isBusy || isCreating
 
   const hasExactMatch = options.some((option) => {
     return option.text.toLowerCase() === text.toLowerCase()
   })
+
   const canCreate =
     onCreate !== undefined && text !== '' && !hasExactMatch && !isFull && !isCreating
 
@@ -60,7 +61,7 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
     ...(canCreate ? [{ kind: 'create' as const, text }] : []),
   ]
 
-  const active = Math.min(activeIndex, rows.length - 1)
+  const activeIndex = Math.min(requestedIndex, rows.length - 1)
 
   const optionId = (index: number) => `${fieldId}-row-${index}`
 
@@ -82,7 +83,7 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
     listRef.current
       ?.querySelector('[data-active="true"]')
       ?.scrollIntoView({ block: 'nearest' })
-  }, [isListShown, active])
+  }, [isListShown, activeIndex])
 
   const open = () => setIsOpen(true)
 
@@ -98,11 +99,15 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
 
     if (!isChosen && isFull) return
 
-    onChange(isChosen ? value.filter((other) => other !== item) : [...value, item])
+    const nextValue = isChosen
+      ? value.filter((other) => other !== item)
+      : [...value, item]
+
+    onChange(nextValue)
 
     if (query !== '') {
       setQuery('')
-      setActiveIndex(0)
+      setRequestedIndex(0)
     }
   }
 
@@ -114,7 +119,7 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
     try {
       await onCreate(name)
       setQuery('')
-      setActiveIndex(0)
+      setRequestedIndex(0)
     } finally {
       setIsCreating(false)
     }
@@ -137,7 +142,7 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     setQuery(event.target.value)
-    setActiveIndex(0)
+    setRequestedIndex(0)
     open()
   }
 
@@ -150,9 +155,9 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
         if (isListShown) {
           const step = event.key === 'ArrowDown' ? 1 : -1
 
-          setActiveIndex(wrapIndex(active + step, rows.length))
+          setRequestedIndex(wrapIndex(activeIndex + step, rows.length))
         } else {
-          setActiveIndex(0)
+          setRequestedIndex(0)
           open()
         }
 
@@ -161,7 +166,7 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
       case 'Enter':
         if (!isListShown) return
 
-        act(rows[active])
+        act(rows[activeIndex])
         break
       case 'Escape':
         if (!isListShown) return
@@ -169,11 +174,11 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
         close()
         break
       case 'Backspace': {
-        const last = chosen.at(-1)
+        const lastOption = chosenOptions.at(-1)
 
-        if (query !== '' || !last || disabled) return
+        if (query !== '' || !lastOption || disabled) return
 
-        toggle(last.value)
+        toggle(lastOption.value)
 
         return
       }
@@ -185,9 +190,9 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
   }
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    const next = event.relatedTarget
+    const nextFocus = event.relatedTarget
 
-    if (next instanceof Node && rootRef.current?.contains(next)) return
+    if (nextFocus instanceof Node && rootRef.current?.contains(nextFocus)) return
 
     close()
   }
@@ -199,16 +204,16 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
     listRef,
     inputRef,
     query,
-    chosen,
+    chosenOptions,
     rows,
-    active,
+    activeIndex,
     isListShown,
     isFull,
     optionId,
     toggle,
     act,
     remove,
-    setActiveIndex,
+    setActiveIndex: setRequestedIndex,
     handleInputClick,
     handleInputChange,
     handleKeyDown,

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FIELD_ERROR_CODE } from '@atrium/shared'
+import { FIELD_ERROR_CODE, type FieldErrors } from '@atrium/shared'
 import { parseApiError } from '@shared/api'
 import { getNextLabelColor, useCreateLabel, useLabelsQuery } from '@features/labels'
 import { useWorkspace } from '@features/workspaces'
@@ -28,6 +28,7 @@ export function useTaskLabels({ task, projectKey }: TaskLabelsProps) {
   const isFailed = isError && labels === undefined
 
   const knownLabels = labels ?? []
+
   const labelIds = task.labelIds.filter((id) => {
     return knownLabels.some((label) => label.id === id)
   })
@@ -36,12 +37,8 @@ export function useTaskLabels({ task, projectKey }: TaskLabelsProps) {
     void refetchLabels()
   }
 
-  const describe = (failure: unknown) => {
-    const { fieldErrors } = parseApiError(failure)
-
+  const describe = (fieldErrors: FieldErrors) => {
     if (fieldErrors.labelIds === FIELD_ERROR_CODE.INVALID) {
-      refetch()
-
       return t('tasks.labels.invalid')
     }
 
@@ -58,7 +55,11 @@ export function useTaskLabels({ task, projectKey }: TaskLabelsProps) {
     try {
       await action()
     } catch (failure) {
-      setError(describe(failure))
+      const { fieldErrors } = parseApiError(failure)
+
+      if (fieldErrors.labelIds === FIELD_ERROR_CODE.INVALID) refetch()
+
+      setError(describe(fieldErrors))
     }
   }
 

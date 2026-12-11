@@ -11,6 +11,13 @@ export type { LoadErrorProps } from './load-error.types'
 export type { MenuProps } from './menu.types'
 export type { MenuItemProps } from './menu-item.types'
 export type { MenuItemRadioProps } from './menu-item-radio.types'
+export type {
+  MultiSelectCreateRow,
+  MultiSelectFieldProps,
+  MultiSelectOption,
+  MultiSelectOptionRow,
+  MultiSelectRow,
+} from './multi-select-field.types'
 export type { PasswordFieldProps } from './password-field.types'
 export type {
   SegmentedSwitchOption,
@@ -26,8 +33,3 @@ export type { TextareaFieldProps } from './textarea-field.types'
 export type { TextSegment } from './text-segment.types'
 export type { ToastProps } from './toast.types'
 export type { TooltipPlacement, TooltipProps } from './tooltip.types'
-export type {
-  MultiSelectFieldProps,
-  MultiSelectOption,
-  MultiSelectRow,
-} from './multi-select-field.types'

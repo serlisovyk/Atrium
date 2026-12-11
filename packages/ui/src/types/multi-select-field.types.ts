@@ -24,5 +24,14 @@ export interface MultiSelectFieldProps {
   isBusy?: boolean
 }
 
-export type MultiSelectRow =
-  { kind: 'option'; option: MultiSelectOption } | { kind: 'create'; text: string }
+export interface MultiSelectOptionRow {
+  kind: 'option'
+  option: MultiSelectOption
+}
+
+export interface MultiSelectCreateRow {
+  kind: 'create'
+  text: string
+}
+
+export type MultiSelectRow = MultiSelectOptionRow | MultiSelectCreateRow

@@ -22,3 +22,5 @@ export const CREATE_LABEL_DEFAULT_VALUES: LabelFormValues = {
   name: '',
   color: STATUS_COLOR.GRAY,
 }
+
+export const LABEL_PALETTE = Object.values(STATUS_COLOR)

@@ -27,9 +27,9 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
     listRef,
     inputRef,
     query,
-    chosen,
+    chosenOptions,
     rows,
-    active,
+    activeIndex,
     isListShown,
     isFull,
     optionId,
@@ -56,7 +56,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
         {label}
       </label>
       <div ref={controlRef} className={styles.control} aria-busy={isBusy}>
-        {chosen.map(({ value: item, text, content }) => (
+        {chosenOptions.map(({ value: item, text, content }) => (
           <span key={item} className={styles.chip}>
             {content ?? <span className={styles.chipText}>{text}</span>}
             {!disabled && (
@@ -88,7 +88,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={
-            isListShown && rows.length > 0 ? optionId(active) : undefined
+            isListShown && rows.length > 0 ? optionId(activeIndex) : undefined
           }
           aria-busy={isBusy}
           aria-invalid={error ? true : undefined}
@@ -119,7 +119,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
                 aria-selected={isOption ? isChosen : undefined}
                 aria-disabled={isLocked ? true : undefined}
                 aria-label={isOption ? row.option.text : createText?.(row.text)}
-                data-active={index === active}
+                data-active={index === activeIndex}
                 data-kind={row.kind}
                 className={styles.option}
                 onMouseDown={(event) => event.preventDefault()}

@@ -1,7 +1,6 @@
 import { STATUS_COLOR, type StatusColor } from '@atrium/shared'
-
-const PALETTE = Object.values(STATUS_COLOR)
+import { LABEL_PALETTE } from '../../constants'
 
 export function getNextLabelColor(labelCount: number): StatusColor {
-  return PALETTE[labelCount % PALETTE.length] ?? STATUS_COLOR.GRAY
+  return LABEL_PALETTE[labelCount % LABEL_PALETTE.length] ?? STATUS_COLOR.GRAY
 }
