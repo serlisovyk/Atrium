@@ -4,6 +4,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import type { z } from 'zod'
 import {
+  projectPresenceEventSchema,
   projectResponseSchema,
   roomJoinResponseSchema,
   SOCKET_EVENT,
@@ -169,8 +170,15 @@ export function createRealtimeHarness(emailDomain: string) {
     const workspaceSocket = await connect(team.owner)
     const projectSocket = await connect(team.owner)
 
+    const ownPresence = next(
+      projectSocket,
+      SOCKET_EVENT.PROJECT_PRESENCE,
+      projectPresenceEventSchema,
+    )
+
     await joinWorkspace(workspaceSocket, team.id)
     await joinProject(projectSocket, project.id)
+    await ownPresence
 
     return { team, key, projectId: project.id, workspaceSocket, projectSocket }
   }

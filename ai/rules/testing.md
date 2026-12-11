@@ -124,7 +124,10 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
   author's dev data by accident; data for a test is created by the test, not by a shared dump.
 - An integration test reads and counts only its own data (`where` its user, workspace or id; never a bare
   `count()` or a `total` over a shared table), and each integration spec has its own `EMAIL_DOMAIN`:
-  files run in parallel and a cleanup by domain deletes the accounts of every file that shares it.
+  a cleanup by domain deletes the accounts of every file that shares it.
+- Integration files run one at a time (`fileParallelism: false`): they share one Redis, and its Socket.IO
+  adapter joins the apps of every file into one cluster, so a file that closes its apps stalls
+  `fetchSockets` (presence) of another for seconds.
 - Keep a mock small and explicit.
 - A test is changed only when the behavior it describes changed on purpose; none is deleted or
   skipped to make a change pass.

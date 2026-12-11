@@ -37,6 +37,7 @@ export default defineConfig({
             'tests/support/setup-keep-alive.ts',
           ],
           include: ['tests/integration/**/*.spec.ts'],
+          fileParallelism: false,
         },
       },
     ],
