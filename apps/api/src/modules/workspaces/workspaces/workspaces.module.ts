@@ -2,12 +2,13 @@ import { Module } from '@nestjs/common'
 import { AuditModule } from '@modules/audit'
 import { UsersModule } from '@modules/identity/users'
 import { RealtimeModule } from '@modules/realtime'
+import { ProjectsModule } from '@modules/tracker/projects'
 import { WorkspaceAuditController } from './workspace-audit.controller'
 import { WorkspacesController } from './workspaces.controller'
 import { WorkspacesService } from './workspaces.service'
 
 @Module({
-  imports: [RealtimeModule, AuditModule, UsersModule],
+  imports: [RealtimeModule, AuditModule, UsersModule, ProjectsModule],
   controllers: [WorkspacesController, WorkspaceAuditController],
   providers: [WorkspacesService],
 })

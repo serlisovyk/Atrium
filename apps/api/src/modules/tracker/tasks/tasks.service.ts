@@ -25,6 +25,7 @@ import {
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
+import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService, type NewTaskStatus } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
@@ -67,6 +68,7 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
+    private readonly projectsService: ProjectsService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
     private readonly taskHistoryService: TaskHistoryService,
@@ -188,11 +190,10 @@ export class TasksService {
           }
         : await this.findNewTaskStatus(projectId, transaction)
 
-      const { taskCounter } = await transaction.project.update({
-        where: { id: projectId },
-        data: { taskCounter: { increment: 1 } },
-        select: { taskCounter: true },
-      })
+      const taskNumber = await this.projectsService.nextTaskNumber(
+        projectId,
+        transaction,
+      )
 
       const lastTask = await transaction.task.findFirst({
         where: { projectId },
@@ -204,7 +205,7 @@ export class TasksService {
         data: {
           ...fields,
           projectId,
-          number: taskCounter,
+          number: taskNumber,
           creatorId: userId,
           statusId,
           assigneeId,
@@ -353,7 +354,7 @@ export class TasksService {
     }
 
     const { row, prior } = await this.prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
+      await this.projectsService.lock(projectId, transaction)
 
       const prior = await transaction.task.findFirst({
         where: { id: task.id, projectId },

@@ -20,5 +20,6 @@ import { ProjectGuestsController, ProjectGuestsService } from './guests'
   ],
   controllers: [ProjectsController, ProjectGuestsController],
   providers: [ProjectsService, ProjectGuestsService],
+  exports: [ProjectsService, ProjectGuestsService],
 })
 export class ProjectsModule {}

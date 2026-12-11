@@ -22,7 +22,9 @@ import {
 import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/identity/users'
 import { RealtimeService } from '@modules/realtime'
+import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import {
+  MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_SELECT,
   WORKSPACE_EDITOR_ROLES,
   WORKSPACE_FORBIDDEN_MESSAGE,
@@ -34,7 +36,6 @@ import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/pri
 import {
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,
-  MEMBER_NOT_FOUND_MESSAGE,
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   SLUG_TAKEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
@@ -48,6 +49,8 @@ export class WorkspacesService {
     private readonly usersService: UsersService,
     private readonly auditService: AuditService,
     private readonly realtimeService: RealtimeService,
+    private readonly projectsService: ProjectsService,
+    private readonly projectGuestsService: ProjectGuestsService,
   ) {}
 
   async create(
@@ -152,10 +155,10 @@ export class WorkspacesService {
         select: { userId: true },
       })
 
-      const projects = await transaction.project.findMany({
-        where: { workspaceId: workspace.id },
-        select: { id: true },
-      })
+      const projectIds = await this.projectsService.findIds(
+        workspace.id,
+        transaction,
+      )
 
       await transaction.workspace.delete({ where: { id: workspace.id } })
 
@@ -171,7 +174,7 @@ export class WorkspacesService {
 
       return {
         userIds: members.map(({ userId: memberId }) => memberId),
-        projectIds: projects.map(({ id }) => id),
+        projectIds,
       }
     })
 
@@ -206,9 +209,11 @@ export class WorkspacesService {
 
       if (promoted.count === 0) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-      await transaction.projectGuest.deleteMany({
-        where: { membership: { userId: newOwnerId, workspaceId: workspace.id } },
-      })
+      await this.projectGuestsService.removeFromAll(
+        workspace.id,
+        newOwnerId,
+        transaction,
+      )
 
       const demoted = await transaction.membership.updateMany({
         where: { userId, workspaceId: workspace.id, role: WORKSPACE_ROLE.OWNER },

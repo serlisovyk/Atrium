@@ -6,8 +6,6 @@ export const MAX_SLUG_ATTEMPTS = 100
 
 export const SLUG_TAKEN_MESSAGE = 'Slug is already taken'
 
-export const MEMBER_NOT_FOUND_MESSAGE = 'Member not found'
-
 export const OWNER_TRANSFER_TO_SELF_MESSAGE =
   'The owner cannot transfer the workspace to themselves'
 

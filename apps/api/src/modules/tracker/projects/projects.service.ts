@@ -47,6 +47,38 @@ export class ProjectsService {
     return { projects: rows.map(toProject) }
   }
 
+  async nextTaskNumber(
+    projectId: string,
+    client: Pick<Prisma.TransactionClient, 'project'> = this.prisma,
+  ): Promise<number> {
+    const { taskCounter } = await client.project.update({
+      where: { id: projectId },
+      data: { taskCounter: { increment: 1 } },
+      select: { taskCounter: true },
+    })
+
+    return taskCounter
+  }
+
+  async lock(
+    projectId: string,
+    client: Pick<Prisma.TransactionClient, '$queryRaw'> = this.prisma,
+  ): Promise<void> {
+    await client.$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
+  }
+
+  async findIds(
+    workspaceId: string,
+    client: Pick<Prisma.TransactionClient, 'project'> = this.prisma,
+  ): Promise<string[]> {
+    const projects = await client.project.findMany({
+      where: { workspaceId },
+      select: { id: true },
+    })
+
+    return projects.map(({ id }) => id)
+  }
+
   async open(
     context: WorkspaceContext,
     userId: string,

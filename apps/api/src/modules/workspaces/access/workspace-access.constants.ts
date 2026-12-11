@@ -1,5 +1,7 @@
 import { WORKSPACE_ROLE } from '@atrium/shared'
 
+export const MEMBER_NOT_FOUND_MESSAGE = 'Member not found'
+
 export const WORKSPACE_SELECT = {
   id: true,
   name: true,

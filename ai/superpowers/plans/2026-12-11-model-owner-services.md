@@ -153,10 +153,12 @@ indexes form no cycle. Checked by starting the server and by the e2e suite (it b
 1. `docs: plan the owner services of the models` (this file).
 2. `refactor: read and write statuses and labels only through their services` — S1–S5, L1–L4, constants out of
    `shared/constants`.
-3. `refactor: move the task counter, the project lock and the project ids into ProjectsService` — P1–P4, G1, G2.
+3. `refactor: move the task counter, the project lock and the project ids into ProjectsService` — P1–P4, G1, G2, and
+   `MEMBER_NOT_FOUND_MESSAGE` into `workspaces/access`: members and workspaces now import `@modules/tracker/projects`,
+   so guests may no longer import the `workspaces` index.
 4. `refactor: add TaskCascadeService for the bulk task changes of other modules` — T1–T4.
 5. `refactor: let the feed and the comments ask the owners of tasks, events and comments` — T5, T6, H1, C1.
-6. `refactor: change memberships only through MembersService` — M1–M7, `MEMBER_NOT_FOUND_MESSAGE`.
+6. `refactor: change memberships only through MembersService` — M1–M7.
 7. `refactor: check the user of a reset link through UsersService` — U1.
 8. `docs: record who owns each model of the API` — the rule in `architecture.md` («Data access»), the record
    `ai/decisions/2026-12-11-model-owner-services.md` with the cascade cases, the owners table in `ai/map/api.md`,

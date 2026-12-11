@@ -1,0 +1,88 @@
+import { Test } from '@nestjs/testing'
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { AuditService } from '@modules/audit'
+import { RealtimeService } from '@modules/realtime'
+import { LabelsService } from '@modules/tracker/labels'
+import { ProjectsService } from '@modules/tracker/projects'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { StatusesService } from '@modules/tracker/statuses'
+import { PrismaService } from '@common/prisma'
+import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { addProject, addWorkspace } from '../../../support/seed'
+
+let service: ProjectsService
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      ProjectsService,
+      { provide: PrismaService, useValue: fakePrisma },
+      { provide: AuditService, useValue: {} },
+      { provide: RealtimeService, useValue: {} },
+      { provide: ProjectAccessService, useValue: {} },
+      { provide: StatusesService, useValue: {} },
+      { provide: LabelsService, useValue: {} },
+    ],
+  }).compile()
+
+  service = moduleRef.get(ProjectsService)
+})
+
+beforeEach(() => {
+  resetFakePrisma()
+  fakePrisma.$queryRaw.mockClear()
+})
+
+function counterOf(projectId: string) {
+  return db.projects.find(({ id }) => id === projectId)?.taskCounter
+}
+
+describe('ProjectsService', () => {
+  describe('nextTaskNumber', () => {
+    test('increments the task counter of the project and returns it', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB', { taskCounter: 4 })
+      const otherProject = addProject(workspace.id, 'APP', { taskCounter: 9 })
+
+      expect(await service.nextTaskNumber(project.id)).toBe(5)
+      expect(await service.nextTaskNumber(project.id)).toBe(6)
+      expect(counterOf(project.id)).toBe(6)
+      expect(counterOf(otherProject.id)).toBe(9)
+    })
+  })
+
+  describe('lock', () => {
+    test('locks the row of the project for update', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+
+      await service.lock(project.id)
+
+      expect(fakePrisma.$queryRaw).toHaveBeenCalledTimes(1)
+      expect(fakePrisma.$queryRaw).toHaveBeenCalledWith(
+        expect.arrayContaining([expect.stringContaining('FOR UPDATE')]),
+        project.id,
+      )
+    })
+  })
+
+  describe('findIds', () => {
+    test('returns the ids of every project of the workspace', async () => {
+      const workspace = addWorkspace('team')
+      const otherWorkspace = addWorkspace('other')
+      const web = addProject(workspace.id, 'WEB')
+      const archived = addProject(workspace.id, 'OLD', { archivedAt: new Date() })
+      addProject(otherWorkspace.id, 'APP')
+
+      const projectIds = await service.findIds(workspace.id)
+
+      expect(projectIds.toSorted()).toEqual([web.id, archived.id].toSorted())
+    })
+
+    test('returns an empty list for a workspace without projects', async () => {
+      const workspace = addWorkspace('team')
+
+      expect(await service.findIds(workspace.id)).toEqual([])
+    })
+  })
+})

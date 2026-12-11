@@ -16,11 +16,11 @@ import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import {
+  MEMBER_NOT_FOUND_MESSAGE,
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { MEMBER_NOT_FOUND_MESSAGE } from '@modules/workspaces/workspaces'
-import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
@@ -152,6 +152,16 @@ export class ProjectGuestsService {
     for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
 
     this.realtimeService.revokeProjectAccess([userId], workspace.id, project.id)
+  }
+
+  async removeFromAll(
+    workspaceId: string,
+    userId: string,
+    client: Pick<Prisma.TransactionClient, 'projectGuest'> = this.prisma,
+  ): Promise<void> {
+    await client.projectGuest.deleteMany({
+      where: { membership: { userId, workspaceId } },
+    })
   }
 
   private async findProject(workspaceId: string, key: string) {

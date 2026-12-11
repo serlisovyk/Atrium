@@ -16,12 +16,13 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
+import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import {
+  MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { MEMBER_NOT_FOUND_MESSAGE } from '@modules/workspaces/workspaces'
 import { PrismaService, type Prisma } from '@common/prisma'
 import {
   MEMBER_ORDER,
@@ -37,6 +38,8 @@ export class MembersService {
     private readonly auditService: AuditService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly realtimeService: RealtimeService,
+    private readonly projectsService: ProjectsService,
+    private readonly projectGuestsService: ProjectGuestsService,
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
@@ -72,9 +75,11 @@ export class MembersService {
       if (count === 0) return null
 
       if (target.role === WORKSPACE_ROLE.GUEST && role !== WORKSPACE_ROLE.GUEST) {
-        await transaction.projectGuest.deleteMany({
-          where: { membership: { userId, workspaceId: workspace.id } },
-        })
+        await this.projectGuestsService.removeFromAll(
+          workspace.id,
+          userId,
+          transaction,
+        )
       }
 
       const projectIds =
@@ -160,16 +165,9 @@ export class MembersService {
   }
 
   private async revokeAccess(workspaceId: string, userId: string): Promise<void> {
-    const projects = await this.prisma.project.findMany({
-      where: { workspaceId },
-      select: { id: true },
-    })
+    const projectIds = await this.projectsService.findIds(workspaceId)
 
-    this.realtimeService.revokeWorkspaceAccess(
-      [userId],
-      workspaceId,
-      projects.map(({ id }) => id),
-    )
+    this.realtimeService.revokeWorkspaceAccess([userId], workspaceId, projectIds)
   }
 
   private clearAssignee(
