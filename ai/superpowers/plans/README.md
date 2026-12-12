@@ -194,3 +194,4 @@ only the plan of the feature you change.
 - [Dialog sizes](2026-12-12-my-658-dialog-sizes.md): MY-658, `Dialog` gets `size` (narrow 28rem, medium 36rem by default, wide 60rem almost the window high) as `data-size`; confirms narrow, the task dialogs wide.
 - [Date field](2026-12-12-my-659-date-field.md): MY-659, `DateField` in `@atrium/ui`: a calendar popover, a `YYYY-MM-DD` string computed in UTC, texts and language by props, no date library.
 - [Combobox field](2026-12-12-my-660-combobox-field.md): MY-660, `ComboboxField` in `@atrium/ui`: a manual popover list and ARIA combobox like `MultiSelectField`, the value is the input text, parsing stays with the user.
+- [Toast over a dialog](2026-12-12-my-661-toast-over-dialog.md): MY-661, the toast host is a manual popover that goes by a portal into the open modal dialog, so its link and close button stay usable.

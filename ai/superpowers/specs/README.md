@@ -118,3 +118,4 @@ of the feature you change.
 - [Dialog sizes](2026-12-12-my-658-dialog-sizes.md): MY-658, a dialog is narrow, medium or wide; the wide one keeps its header in place while the body scrolls.
 - [Date field](2026-12-12-my-659-date-field.md): MY-659, a button and a calendar popover with a Monday-first grid, quick buttons and the WAI-ARIA date picker keys; the value is a date without a time zone.
 - [Combobox field](2026-12-12-my-660-combobox-field.md): MY-660, a text input with a list of ready values that opens on focus and filters by what is typed; own text stays without a choice.
+- [Toast over a dialog](2026-12-12-my-661-toast-over-dialog.md): MY-661, the toast stays above an open modal dialog and can be hovered, focused and clicked there.
