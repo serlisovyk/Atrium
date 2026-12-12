@@ -39,6 +39,32 @@ describe('groupBacklog', () => {
     expect(first?.points).toBe(8)
   })
 
+  test('counts the unfinished tasks of a group, subtasks included', () => {
+    const done = { ...FOOTER_TASK, statusId: DONE_STATUS.id }
+
+    const [first] = groupBacklog(
+      [
+        { ...FOOTER_TASK, sprintId: FIRST_SPRINT.id },
+        { ...done, id: 'z', sprintId: FIRST_SPRINT.id },
+        { ...SUBTASK, sprintId: FIRST_SPRINT.id },
+      ],
+      SPRINTS,
+      STATUSES,
+    )
+
+    expect(first?.openCount).toBe(2)
+  })
+
+  test('counts the open tasks of the backlog group', () => {
+    const [, , backlog] = groupBacklog(
+      [CONTACT_TASK, FOOTER_TASK],
+      SPRINTS,
+      STATUSES,
+    )
+
+    expect(backlog?.openCount).toBe(2)
+  })
+
   test('leaves the closed tasks out of the backlog but not out of a sprint', () => {
     const closed = { ...FOOTER_TASK, statusId: DONE_STATUS.id, points: 2 }
 

@@ -1,23 +1,19 @@
-import {
-  OPEN_STATUS_CATEGORIES,
-  SPRINT_STATE,
-  type Sprint,
-  type Status,
-  type StatusCategory,
-  type Task,
-} from '@atrium/shared'
+import { SPRINT_STATE, type Sprint, type Status, type Task } from '@atrium/shared'
+import { countOpenTasks, getOpenStatusIds } from '@features/sprints'
 import type { BacklogGroup } from '../../types'
 
-const OPEN_CATEGORIES: readonly StatusCategory[] = OPEN_STATUS_CATEGORIES
-
-function toGroup(sprint: Sprint | null, tasks: Task[]): BacklogGroup {
+function toGroup(
+  sprint: Sprint | null,
+  tasks: Task[],
+  openCount: number,
+): BacklogGroup {
   const points = tasks.reduce((sum, { points: taskPoints }) => {
     const total = sum + (taskPoints ?? 0)
 
     return total
   }, 0)
 
-  return { sprint, tasks, points }
+  return { sprint, tasks, points, openCount }
 }
 
 export function groupBacklog(
@@ -27,16 +23,17 @@ export function groupBacklog(
 ): BacklogGroup[] {
   const topLevel = tasks.filter(({ parentId }) => parentId === null)
 
-  const openStatusIds = statuses
-    .filter(({ category }) => OPEN_CATEGORIES.includes(category))
-    .map(({ id }) => id)
+  const openStatusIds = getOpenStatusIds(statuses)
 
   const sprintGroups = sprints
     .filter(({ state }) => state !== SPRINT_STATE.COMPLETED)
     .map((sprint) => {
+      const sprintTasks = tasks.filter(({ sprintId }) => sprintId === sprint.id)
+
       return toGroup(
         sprint,
         topLevel.filter(({ sprintId }) => sprintId === sprint.id),
+        countOpenTasks(sprintTasks, statuses),
       )
     })
 
@@ -44,5 +41,11 @@ export function groupBacklog(
     return sprintId === null && openStatusIds.includes(statusId)
   })
 
-  return [...sprintGroups, toGroup(null, backlogTasks)]
+  const backlogGroup = toGroup(
+    null,
+    backlogTasks,
+    countOpenTasks(backlogTasks, statuses),
+  )
+
+  return [...sprintGroups, backlogGroup]
 }

@@ -1,3 +1,4 @@
+export { useCompleteSprint } from './use-complete-sprint'
 export { useCreateSprint } from './use-create-sprint'
 export { useDeleteSprint } from './use-delete-sprint'
 export { useStartSprint } from './use-start-sprint'

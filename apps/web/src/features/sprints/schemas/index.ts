@@ -1,1 +1,5 @@
-export { sprintFormSchema, startSprintFormSchema } from './sprints.schemas'
+export {
+  completeSprintFormSchema,
+  sprintFormSchema,
+  startSprintFormSchema,
+} from './sprints.schemas'

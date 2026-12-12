@@ -38,3 +38,7 @@ export const startSprintFormSchema = z
     endDate: dateSchema,
   })
   .superRefine(refineDatesOrder)
+
+export const completeSprintFormSchema = z.object({
+  moveTo: z.union([z.literal(''), z.uuid()]),
+})

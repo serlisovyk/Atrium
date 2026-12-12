@@ -831,11 +831,19 @@ export const en = {
       submit: 'Start',
       blocked: 'Complete the active sprint first',
     },
+    complete: {
+      label: 'Complete sprint',
+      title: 'Complete sprint',
+      submit: 'Complete',
+      open: 'Unfinished tasks: {{value}}',
+      allDone: 'All tasks are done',
+    },
     fields: {
       name: 'Name',
       goal: 'Goal',
       startDate: 'Start',
       endDate: 'End',
+      moveTo: 'Move them to',
     },
     delete: {
       title: 'Delete the sprint?',
@@ -843,8 +851,12 @@ export const en = {
         'The sprint "{{name}}" will be deleted and its tasks go back to the backlog.',
       confirm: 'Delete',
     },
+    options: {
+      backlog: 'Backlog',
+    },
     actions: {
       start: 'Start sprint {{name}}',
+      complete: 'Complete sprint {{name}}',
       edit: 'Edit sprint {{name}}',
       remove: 'Delete sprint {{name}}',
     },

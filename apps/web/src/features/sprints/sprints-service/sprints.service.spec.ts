@@ -81,6 +81,32 @@ describe('sprintsService', () => {
     ).rejects.toThrow()
   })
 
+  test('complete posts where the open tasks go and returns the sprint', async () => {
+    const completed = { ...FIRST_SPRINT, state: 'completed', completedPoints: 3 }
+
+    const fetchMock = stubFetchHandler(() => Response.json({ sprint: completed }))
+
+    await expect(
+      sprintsService.complete('ada-lab', 'WEB', FIRST_SPRINT.id, { moveTo: null }),
+    ).resolves.toEqual({ sprint: completed })
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(
+      countRequests(fetchMock, `${SPRINTS_PATH}/${FIRST_SPRINT.id}/complete`),
+    ).toBe(1)
+    expect(sent?.method).toBe('POST')
+    await expect(sent?.json()).resolves.toEqual({ moveTo: null })
+  })
+
+  test('complete fails on a non-2xx answer', async () => {
+    stubFetchHandler(() => errorResponse(409, 'SPRINT_STATE'))
+
+    await expect(
+      sprintsService.complete('ada-lab', 'WEB', FIRST_SPRINT.id, { moveTo: null }),
+    ).rejects.toThrow()
+  })
+
   test('remove deletes one sprint by its id', async () => {
     const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
 

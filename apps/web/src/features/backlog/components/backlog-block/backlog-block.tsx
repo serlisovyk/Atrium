@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { SPRINT_STATE } from '@atrium/shared'
 import { Badge } from '@atrium/ui'
 import {
+  CompleteSprintControl,
   DeleteSprintControl,
   EditSprintControl,
   StartSprintControl,
@@ -25,7 +26,7 @@ export function BacklogBlock(props: BacklogBlockProps) {
     onMove,
   } = props
 
-  const { sprint, tasks, points } = group
+  const { sprint, tasks, points, openCount } = group
 
   const { t, i18n } = useTranslation()
 
@@ -39,6 +40,12 @@ export function BacklogBlock(props: BacklogBlockProps) {
 
   const isPlanned = sprint?.state === SPRINT_STATE.PLANNED
   const canChange = canManageSprints && isPlanned
+
+  const plannedSprints = groups.flatMap(({ sprint: other }) => {
+    if (other?.state !== SPRINT_STATE.PLANNED) return []
+
+    return [other]
+  })
 
   const hasActiveSprint = groups.some(
     ({ sprint: other }) => other?.state === SPRINT_STATE.ACTIVE,
@@ -70,6 +77,16 @@ export function BacklogBlock(props: BacklogBlockProps) {
             />
             <EditSprintControl projectKey={projectKey} sprint={sprint} />
             <DeleteSprintControl projectKey={projectKey} sprint={sprint} />
+          </span>
+        )}
+        {canManageSprints && isActive && (
+          <span className={styles.actions}>
+            <CompleteSprintControl
+              projectKey={projectKey}
+              sprint={sprint}
+              openCount={openCount}
+              plannedSprints={plannedSprints}
+            />
           </span>
         )}
         <span className={styles.sums}>

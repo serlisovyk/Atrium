@@ -1,4 +1,5 @@
 import {
+  completeSprintRequestSchema,
   createSprintRequestSchema,
   updateSprintRequestSchema,
   type Project,
@@ -14,7 +15,7 @@ import { WORKSPACE } from '@features/workspaces/testing'
 import { SPRINTS } from './sprint.fixture'
 
 const SPRINTS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/sprints(?:\/([^/]+)(?:\/(start))?)?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/sprints(?:\/([^/]+)(?:\/(start|complete))?)?$/
 
 interface StubSprintsApiOptions {
   sprints?: readonly Sprint[]
@@ -60,6 +61,20 @@ export function stubSprintsApi(
       startDate: current.startDate ?? today,
       startPoints,
     })
+  }
+
+  const completeSprint = (current: Sprint, moveTo: string | null) => {
+    if (current.state !== 'active') return errorResponse(409, 'SPRINT_STATE')
+
+    const target = sprints.find(({ id }) => id === moveTo)
+
+    if (moveTo !== null && target?.state !== 'planned') {
+      return errorResponse(400, 'BAD_REQUEST', { moveTo: 'INVALID' })
+    }
+
+    tasksApi.closeSprint(current.id, moveTo)
+
+    return replaceSprint({ ...current, state: 'completed', completedPoints: 0 })
   }
 
   const fetchMock = stubFetchHandler(async (request) => {
@@ -119,6 +134,12 @@ export function stubSprintsApi(
 
     if (action === 'start') return startSprint(current)
 
+    if (action === 'complete') {
+      const body = completeSprintRequestSchema.parse(await request.clone().json())
+
+      return completeSprint(current, body.moveTo)
+    }
+
     if (current.state !== 'planned') return errorResponse(409, 'SPRINT_STATE')
 
     if (request.method === 'DELETE') {
@@ -141,6 +162,12 @@ export function stubSprintsApi(
     areSprintsFailing = isFailing
   }
 
+  const finishSprint = (sprintId: string) => {
+    sprints = sprints.map((sprint) => {
+      return sprint.id === sprintId ? { ...sprint, state: 'completed' } : sprint
+    })
+  }
+
   const addSprint = (sprint: Sprint) => {
     sprints = [...sprints, sprint]
   }
@@ -148,6 +175,7 @@ export function stubSprintsApi(
   return {
     fetchMock,
     addSprint,
+    finishSprint,
     failSprints,
     replaceTask: tasksApi.replaceTask,
     failUpdate: tasksApi.failUpdate,

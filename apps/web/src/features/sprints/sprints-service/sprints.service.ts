@@ -1,6 +1,7 @@
 import {
   sprintResponseSchema,
   sprintsResponseSchema,
+  type CompleteSprintRequest,
   type CreateSprintRequest,
   type UpdateSprintRequest,
 } from '@atrium/shared'
@@ -32,6 +33,19 @@ class SprintsService extends BaseService {
     return this.post(
       API_ROUTES.projectSprintStart(slug, key, sprintId),
       sprintResponseSchema,
+    )
+  }
+
+  complete(
+    slug: string,
+    key: string,
+    sprintId: string,
+    request: CompleteSprintRequest,
+  ) {
+    return this.post(
+      API_ROUTES.projectSprintComplete(slug, key, sprintId),
+      sprintResponseSchema,
+      request,
     )
   }
 

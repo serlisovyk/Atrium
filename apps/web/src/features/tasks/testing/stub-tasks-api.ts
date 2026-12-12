@@ -1,6 +1,7 @@
 import {
   createTaskRequestSchema,
   moveTaskRequestSchema,
+  OPEN_STATUS_CATEGORIES,
   statusPositionRequestSchema,
   updateTaskRequestSchema,
   WORKSPACE_ROLE,
@@ -32,6 +33,8 @@ const MOVE_PATH_PATTERN =
 
 const POSITION_PATH_PATTERN =
   /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/statuses\/([^/]+)\/position$/
+
+const OPEN_CATEGORIES: readonly string[] = OPEN_STATUS_CATEGORIES
 
 const NEW_TASK_CATEGORIES: readonly string[] = ['backlog', 'unstarted']
 
@@ -403,6 +406,20 @@ export function stubTasksApi(
     return tasks.filter((task) => task.sprintId === sprintId)
   }
 
+  const closeSprint = (sprintId: string, moveTo: string | null) => {
+    const openStatusIds = statuses
+      .filter(({ category }) => OPEN_CATEGORIES.includes(category))
+      .map(({ id }) => id)
+
+    tasks = tasks.map((task) => {
+      const isOpen = openStatusIds.includes(task.statusId)
+
+      if (task.sprintId !== sprintId || !isOpen) return task
+
+      return { ...task, sprintId: moveTo }
+    })
+  }
+
   const replaceTask = (replacement: Task) => {
     tasks = tasks.map((task) => (task.id === replacement.id ? replacement : task))
   }
@@ -412,6 +429,7 @@ export function stubTasksApi(
     replaceTask,
     releaseSprint,
     tasksOfSprint,
+    closeSprint,
     holdBoard,
     holdMove,
     failMove,

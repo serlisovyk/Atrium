@@ -495,6 +495,7 @@ describe('Backlog', () => {
       await renderBacklog({ role: 'guest', sprints: [FIRST_SPRINT, ACTIVE_SPRINT] })
 
       expect(screen.queryByRole('button', { name: /Почати спринт/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Завершити спринт/ })).toBeNull()
     })
 
     test('offers a guest none of the sprint controls', async () => {
@@ -683,6 +684,162 @@ describe('Backlog', () => {
       })
 
       expect(screen.queryByRole('button', { name: /Почати спринт/ })).toBeNull()
+    })
+  })
+
+  describe('completing a sprint', () => {
+    const DONE_IN_ACTIVE: Task = {
+      ...CONTACT_TASK,
+      id: 'b0000000-0000-4000-8000-000000000008',
+      number: 8,
+      key: 'WEB-8',
+      title: 'Finished work',
+      statusId: DONE_STATUS.id,
+      points: 2,
+      sprintId: ACTIVE_SPRINT.id,
+    }
+
+    const OPEN_SUBTASK: Task = { ...SUBTASK, sprintId: ACTIVE_SPRINT.id }
+
+    const ACTIVE_TASKS: readonly Task[] = [IN_ACTIVE, DONE_IN_ACTIVE, OPEN_SUBTASK]
+
+    const COMPLETE = { name: 'Завершити спринт Sprint 3' }
+
+    async function completeRequests(
+      fetchMock: Awaited<ReturnType<typeof renderBacklog>>['fetchMock'],
+    ) {
+      const bodies: unknown[] = []
+
+      for (const [request] of fetchMock.mock.calls) {
+        const { pathname } = new URL(request.url)
+
+        if (request.method === 'POST' && pathname.endsWith('/complete')) {
+          bodies.push(await request.clone().json())
+        }
+      }
+
+      return bodies
+    }
+
+    async function openDialog() {
+      fireEvent.click(screen.getByRole('button', COMPLETE))
+
+      return screen.findByRole('dialog', { name: 'Завершити спринт' })
+    }
+
+    test('offers the end only on the active sprint', async () => {
+      await renderBacklog({ tasks: ACTIVE_TASKS })
+
+      expect(blockOf('Sprint 3').getByRole('button', COMPLETE)).toBeEnabled()
+      expect(
+        screen.getAllByRole('button', { name: /Завершити спринт/ }),
+      ).toHaveLength(1)
+    })
+
+    test('counts the unfinished tasks of the sprint, subtasks included', async () => {
+      await renderBacklog({ tasks: ACTIVE_TASKS })
+
+      const dialog = await openDialog()
+
+      expect(within(dialog).getByText('Задач, що не завершені: 2')).toBeVisible()
+      expect(within(dialog).getByLabelText('Куди перенести')).toHaveValue('')
+    })
+
+    test('offers the backlog and every planned sprint as the place for them', async () => {
+      await renderBacklog({ tasks: ACTIVE_TASKS })
+
+      const dialog = await openDialog()
+
+      expect(
+        within(dialog)
+          .getAllByRole('option')
+          .map(({ textContent }) => textContent),
+      ).toEqual(['Беклог', 'Sprint 1', 'Sprint 2'])
+    })
+
+    test('moves the unfinished tasks to the backlog by default and closes the block', async () => {
+      const { fetchMock } = await renderBacklog({ tasks: ACTIVE_TASKS })
+
+      const dialog = await openDialog()
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Завершити' }))
+
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('heading', { level: 2, name: 'Sprint 3' }),
+        ).toBeNull(),
+      )
+      expect(
+        blockOf('Беклог').getByRole('link', { name: 'Fix the menu' }),
+      ).toBeVisible()
+      expect(await completeRequests(fetchMock)).toEqual([{ moveTo: null }])
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+
+    test('moves the unfinished tasks to the chosen planned sprint', async () => {
+      const { fetchMock } = await renderBacklog({ tasks: ACTIVE_TASKS })
+
+      const dialog = await openDialog()
+
+      fillField('Куди перенести', SECOND_SPRINT.id)
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Завершити' }))
+
+      await waitFor(() =>
+        expect(
+          blockOf('Sprint 2').getByRole('link', { name: 'Fix the menu' }),
+        ).toBeVisible(),
+      )
+      expect(await completeRequests(fetchMock)).toEqual([
+        { moveTo: SECOND_SPRINT.id },
+      ])
+    })
+
+    test('says everything is done and asks for no place when nothing is left', async () => {
+      await renderBacklog({ tasks: [DONE_IN_ACTIVE] })
+
+      const dialog = await openDialog()
+
+      expect(within(dialog).getByText('Усі задачі завершено')).toBeVisible()
+      expect(within(dialog).queryByLabelText('Куди перенести')).toBeNull()
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Завершити' }))
+
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('heading', { level: 2, name: 'Sprint 3' }),
+        ).toBeNull(),
+      )
+    })
+
+    test('shows the general error when the sprint was completed meanwhile', async () => {
+      const { finishSprint } = await renderBacklog({ tasks: ACTIVE_TASKS })
+
+      const dialog = await openDialog()
+
+      finishSprint(ACTIVE_SPRINT.id)
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Завершити' }))
+
+      expect(await within(dialog).findByText(/Щось пішло не так/)).toBeVisible()
+      expect(blockOf('Sprint 3').getByText('Активний')).toBeVisible()
+    })
+
+    test('keeps the sprint active when the dialog is closed', async () => {
+      await renderBacklog({ tasks: ACTIVE_TASKS })
+
+      await openDialog()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Закрити' }))
+
+      expect(blockOf('Sprint 3').getByText('Активний')).toBeVisible()
+    })
+
+    test('offers no end in an archived project', async () => {
+      await renderBacklog({
+        role: 'owner',
+        url: '/workspaces/ada-lab/projects/OLD?view=backlog',
+      })
+
+      expect(screen.queryByRole('button', { name: /Завершити спринт/ })).toBeNull()
     })
   })
 

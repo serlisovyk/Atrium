@@ -157,6 +157,10 @@ class ApiRoutes {
     return `${this.projectSprint(slug, key, sprintId)}/start`
   }
 
+  projectSprintComplete(slug: string, key: string, sprintId: string) {
+    return `${this.projectSprint(slug, key, sprintId)}/complete`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }
