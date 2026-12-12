@@ -673,6 +673,17 @@ export const en = {
       loadError: 'Could not load the time entries',
       empty: 'No time entries yet',
       submit: 'Add',
+      edit: {
+        label: 'Edit time entry',
+        submit: 'Save',
+      },
+      delete: {
+        label: 'Delete time entry',
+        title: 'Delete the time entry?',
+        description: 'The time entry will be deleted for good.',
+        confirm: 'Delete',
+        error: 'Could not delete the time entry',
+      },
     },
     feed: {
       title: 'Activity',
