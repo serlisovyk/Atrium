@@ -90,6 +90,32 @@ describe('DeleteTaskButton', () => {
     ).toHaveLength(1)
   })
 
+  test('closes the dialog even when the slower refetches of the task land after the list', async () => {
+    const { dialog, router, fetchMock } = await renderTask()
+
+    const answer = fetchMock.getMockImplementation()
+
+    fetchMock.mockImplementation(async (request) => {
+      const { pathname } = new URL(request.url)
+
+      if (pathname.endsWith('/feed') || pathname.endsWith('/time-entries')) {
+        await new Promise((resolve) => setTimeout(resolve, 150))
+      }
+
+      return answer?.(request) ?? Promise.reject(new Error('no answer'))
+    })
+
+    fireEvent.click(dialog.getByRole('button', DELETE))
+    fireEvent.click(
+      within(await screen.findByRole('dialog', CONFIRM)).getByRole('button', {
+        name: 'Видалити',
+      }),
+    )
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe(PROJECT_URL)
+  })
+
   test('warns that the subtasks go with the task', async () => {
     const { dialog } = await renderTask({ tasks: [FOOTER_TASK, SUBTASK] })
 

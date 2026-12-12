@@ -10,8 +10,18 @@ export function useDeleteTask({ task, projectKey }: DeleteTaskButtonProps) {
 
   const close = useCloseTaskDialog()
 
+  const removeAndClose = async () => {
+    try {
+      await deleteTask(task.number)
+    } catch {
+      return
+    }
+
+    close()
+  }
+
   const remove = () => {
-    deleteTask(task.number, { onSuccess: close })
+    void removeAndClose()
   }
 
   return { isFailed, remove }

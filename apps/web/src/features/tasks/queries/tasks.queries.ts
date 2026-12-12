@@ -47,7 +47,7 @@ export function useUpdateTaskMutation(slug: string, key: string) {
 
 export function useDeleteTaskMutation(slug: string, key: string) {
   const {
-    mutate: deleteTask,
+    mutateAsync: deleteTask,
     isPending,
     isError,
   } = useMutation({
