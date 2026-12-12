@@ -16,6 +16,11 @@ export type { ChartTone } from './chart-tone.types'
 export type { LineChartProps } from './line-chart.types'
 export type { CardProps } from './card.types'
 export type { ConfirmDialogProps } from './confirm-dialog.types'
+export type {
+  DateFieldLabels,
+  DateFieldProps,
+  DateQuickAction,
+} from './date-field.types'
 export type { DialogProps, DialogSize } from './dialog.types'
 export type { EmptyStateProps } from './empty-state.types'
 export type { HighlightProps } from './highlight.types'
