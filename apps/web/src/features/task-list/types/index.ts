@@ -14,7 +14,11 @@ export type {
   TaskListFilterField,
   TaskListSearch,
 } from './task-list-search.types'
+export type { TaskListFilterChip } from './task-list-filter-chip.types'
+export type { TaskListFilterChipsProps } from './task-list-filter-chips.types'
+export type { TaskListFilterFieldView } from './task-list-filter-field-view.types'
 export type { TaskListFiltersProps } from './task-list-filters.types'
+export type { TaskListFiltersPanelProps } from './task-list-filters-panel.types'
 export type { TaskListSort } from './task-list-sort.types'
 export type { TaskListSprintProps } from './task-list-sprint.types'
 export type { TaskListStatusProps } from './task-list-status.types'

@@ -1,5 +1,5 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 import type { Task } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -12,6 +12,7 @@ import {
   stubSprintsApi,
 } from '@features/sprints/testing'
 import {
+  BACKLOG_STATUS,
   CONTACT_TASK,
   FOOTER_TASK,
   TASKS,
@@ -26,6 +27,10 @@ const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
 const LIST_URL = `${PROJECT_URL}?view=list`
 
 const RESET = { name: 'Скинути фільтри' }
+
+const FILTERS_BUTTON = { name: /^Фільтри/ }
+
+const CHIP_LIST = { name: 'Активні фільтри' }
 
 type FetchMock = ReturnType<typeof stubTasksApi>['fetchMock']
 
@@ -51,6 +56,7 @@ async function renderFilters(
 
   const rendered = await renderRoute(url)
 
+  fireEvent.click(await screen.findByRole('button', FILTERS_BUTTON))
   await screen.findByRole('combobox', { name: 'Статус' })
 
   return { ...api, ...rendered }
@@ -71,6 +77,7 @@ async function renderSprintFilters(url = LIST_URL, tasks: readonly Task[] = TASK
 
   const rendered = await renderRoute(url)
 
+  fireEvent.click(await screen.findByRole('button', FILTERS_BUTTON))
   await screen.findByRole('combobox', { name: 'Спринт' })
 
   return { ...api, ...rendered }
@@ -137,15 +144,128 @@ describe('TaskListFilters', () => {
     })
   })
 
-  test('has a control for every filter and the search', async () => {
+  test('has the search and the filters button over the table, with no chip', async () => {
+    stubMatchMedia(true)
+    stubTasksApi(WORKSPACE, [PROJECT], { tasks: TASKS, labels: LABELS })
+    await renderRoute(LIST_URL)
+
+    expect(await screen.findByRole('searchbox', { name: 'Пошук' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Фільтри' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(screen.queryByRole('list', CHIP_LIST)).toBeNull()
+    expect(screen.queryByRole('button', RESET)).toBeNull()
+    expect(
+      await screen.findByRole('table', { name: 'Задачі проєкту' }),
+    ).toBeVisible()
+  })
+
+  test('opens a popover with a control for every filter and closes it with Escape', async () => {
     await renderFilters()
+
+    const button = screen.getByRole('button', FILTERS_BUTTON)
+
+    expect(button).toHaveAttribute('aria-expanded', 'true')
 
     for (const name of ['Статус', 'Виконавець', 'Мітки', 'Пріоритет', 'Дедлайн']) {
       expect(screen.getByRole('combobox', { name })).toBeVisible()
     }
 
-    expect(screen.getByRole('searchbox', { name: 'Пошук' })).toBeVisible()
-    expect(screen.getByRole('button', RESET)).toBeDisabled()
+    fireEvent.keyDown(screen.getByRole('region', { name: 'Фільтри' }), {
+      key: 'Escape',
+    })
+
+    await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'false'))
+    expect(button).toHaveFocus()
+  })
+
+  test('keeps the popover open when Escape only closes an option list', async () => {
+    await renderFilters()
+
+    const status = screen.getByRole('combobox', { name: 'Статус' })
+
+    fireEvent.click(status)
+    await screen.findByRole('option', { name: 'Backlog' })
+    fireEvent.keyDown(status, { key: 'Escape' })
+
+    expect(screen.getByRole('button', FILTERS_BUTTON)).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+  })
+
+  test('counts the active filters, not the chosen values, and not the search', async () => {
+    await renderFilters(
+      `${LIST_URL}&statusId=${TODO_STATUS.id},${IN_PROGRESS_STATUS.id}&priority=high&search=foot`,
+    )
+
+    expect(screen.getByRole('button', { name: 'Фільтри 2' })).toBeVisible()
+  })
+
+  test('shows the count only while a filter is active', async () => {
+    await renderFilters(`${LIST_URL}&search=foot`)
+
+    expect(screen.getByRole('button', { name: 'Фільтри' })).toBeVisible()
+    expect(screen.queryByRole('list', CHIP_LIST)).toBeNull()
+  })
+
+  test('shows two chosen statuses as one chip and the count 1', async () => {
+    await renderFilters()
+
+    await choose('Статус', 'To do')
+    await choose('Статус', 'In progress')
+
+    const chips = await screen.findByRole('list', CHIP_LIST)
+
+    expect(within(chips).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(chips).getByText('Статус: To do, In progress')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Фільтри 1' })).toBeVisible()
+  })
+
+  test('shows two values of a chip and counts the rest', async () => {
+    await renderFilters(
+      `${LIST_URL}&statusId=${BACKLOG_STATUS.id},${TODO_STATUS.id},${IN_PROGRESS_STATUS.id}`,
+    )
+
+    expect(await screen.findByText('Статус: Backlog, To do +1')).toBeVisible()
+  })
+
+  test('removes a whole filter with the × of its chip', async () => {
+    const { router } = await renderFilters(
+      `${LIST_URL}&statusId=${TODO_STATUS.id},${IN_PROGRESS_STATUS.id}&priority=high&page=2`,
+    )
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Зняти фільтр: Статус' }),
+    )
+
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        view: 'list',
+        priority: 'high',
+      }),
+    )
+    expect(screen.queryByText(/^Статус: /)).toBeNull()
+    expect(screen.getByText('Пріоритет: Високий')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Фільтри 1' })).toBeVisible()
+  })
+
+  test('keeps the window where it is when a filter changes', async () => {
+    const { router } = await renderFilters(`${LIST_URL}&priority=high`)
+
+    const navigate = vi.spyOn(router, 'navigate')
+
+    await choose('Статус', 'To do')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Зняти фільтр: Пріоритет' }),
+    )
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(2))
+
+    for (const [options] of navigate.mock.calls) {
+      expect(options).toMatchObject({ resetScroll: false })
+    }
   })
 
   test('has the same filters on a narrow screen', async () => {
@@ -271,6 +391,7 @@ describe('TaskListFilters', () => {
     expect(screen.getByRole('button', { name: 'Прибрати: bug' })).toBeVisible()
     expect(screen.getByRole('searchbox', { name: 'Пошук' })).toHaveValue('foot')
     expect(screen.getAllByRole('button', RESET)[0]).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Фільтри 5' })).toBeVisible()
     expect(lastRequest(fetchMock)).toMatchObject({
       assignee: 'me',
       priority: 'high',
@@ -285,6 +406,8 @@ describe('TaskListFilters', () => {
     await renderFilters(`${LIST_URL}&statusId=a0000000-0000-4000-8000-0000000000ff`)
 
     expect(screen.queryByRole('button', { name: /^Прибрати: / })).toBeNull()
+    expect(screen.queryByRole('list', CHIP_LIST)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Фільтри' })).toBeVisible()
   })
 
   test('goes back to the first page when a filter changes', async () => {
@@ -344,9 +467,7 @@ describe('TaskListFilters', () => {
       `${LIST_URL}&priority=high&search=foot&sort=title&direction=desc&page=2`,
     )
 
-    fireEvent.click(
-      (await screen.findAllByRole('button', RESET))[0] ?? document.body,
-    )
+    fireEvent.click(await screen.findByRole('button', RESET))
 
     await waitFor(() =>
       expect(router.state.location.search).toEqual({
@@ -357,7 +478,7 @@ describe('TaskListFilters', () => {
     )
     expect(screen.getByRole('searchbox', { name: 'Пошук' })).toHaveValue('')
     expect(screen.queryByRole('button', { name: /^Прибрати: / })).toBeNull()
-    expect(screen.getByRole('button', RESET)).toBeDisabled()
+    expect(screen.queryByRole('button', RESET)).toBeNull()
   })
 
   test('offers the reset in the nothing-found state', async () => {
@@ -365,14 +486,7 @@ describe('TaskListFilters', () => {
 
     expect(await screen.findByText('Нічого не знайдено')).toBeVisible()
 
-    const buttons = screen.getAllByRole('button', RESET)
-    const emptyStateReset = buttons.at(-1)
-
-    if (!emptyStateReset) throw new Error('No reset button')
-
-    expect(buttons).toHaveLength(2)
-
-    fireEvent.click(emptyStateReset)
+    fireEvent.click(screen.getByRole('button', RESET))
 
     await waitFor(() =>
       expect(router.state.location.search).toEqual({ view: 'list' }),

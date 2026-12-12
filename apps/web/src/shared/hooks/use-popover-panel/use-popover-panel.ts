@@ -36,6 +36,8 @@ export function usePopoverPanel() {
   }
 
   const handleToggle = (event: ToggleEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return
+
     const isNowOpen = event.newState === POPOVER_OPEN_STATE
 
     if (!isNowOpen) stop()

@@ -18,8 +18,12 @@ import {
   FILTER_FIELDS,
   SPRINT_FILTER_FIELD,
 } from '../../constants'
-import type { TaskListFilterField } from '../../types'
-import { joinFilterValue, splitFilterValue } from '../../utils'
+import type {
+  TaskListFilterChip,
+  TaskListFilterField,
+  TaskListFilterFieldView,
+} from '../../types'
+import { formatFilterValues, joinFilterValue, splitFilterValue } from '../../utils'
 import { useTaskListSearch } from '../use-task-list-search'
 
 export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
@@ -27,7 +31,7 @@ export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
 
   const { slug } = useWorkspace()
 
-  const { search, isFiltered, change, reset } = useTaskListSearch()
+  const { search, change, reset } = useTaskListSearch()
 
   const { statuses } = useStatusesQuery(slug, projectKey)
   const { members } = useMembersQuery(slug)
@@ -96,17 +100,36 @@ export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
     ],
   }
 
-  const fields = FILTER_FIELDS.filter(({ field }) => {
+  const fields: TaskListFilterFieldView[] = FILTER_FIELDS.filter(({ field }) => {
     return hasSprints || field !== SPRINT_FILTER_FIELD
+  }).map(({ field, labelKey }) => ({
+    field,
+    label: t(labelKey),
+    options: options[field],
+    value: splitFilterValue(search[field]),
+  }))
+
+  const chips = fields.flatMap(({ field, label, options: fieldOptions, value }) => {
+    const texts = value.flatMap((item) => {
+      return fieldOptions.find((option) => option.value === item)?.text ?? []
+    })
+
+    if (texts.length === 0) return []
+
+    const chip: TaskListFilterChip = {
+      field,
+      label,
+      text: formatFilterValues(texts),
+    }
+
+    return [chip]
   })
 
   const changeFilter = (field: TaskListFilterField, values: string[]) => {
     change({ [field]: joinFilterValue(values), page: undefined })
   }
 
-  const valueOf = (field: TaskListFilterField) => {
-    return splitFilterValue(search[field])
-  }
+  const removeFilter = (field: TaskListFilterField) => changeFilter(field, [])
 
   const resetFilters = () => {
     setText('')
@@ -117,10 +140,9 @@ export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
     text,
     setText,
     fields,
-    options,
-    isFiltered,
-    valueOf,
+    chips,
     changeFilter,
+    removeFilter,
     resetFilters,
   }
 }

@@ -624,6 +624,10 @@ export const uk = {
     },
     filters: {
       search: 'Пошук',
+      button: 'Фільтри',
+      active: 'Активні фільтри',
+      chip: '{{label}}: {{text}}',
+      removeFilter: 'Зняти фільтр: {{label}}',
       me: 'Я',
       empty: 'Нічого не знайдено',
       remove: 'Прибрати: {{name}}',

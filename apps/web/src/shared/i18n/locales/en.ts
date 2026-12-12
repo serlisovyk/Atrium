@@ -628,6 +628,10 @@ export const en = {
     },
     filters: {
       search: 'Search',
+      button: 'Filters',
+      active: 'Active filters',
+      chip: '{{label}}: {{text}}',
+      removeFilter: 'Remove filter: {{label}}',
       me: 'Me',
       empty: 'Nothing found',
       remove: 'Remove: {{name}}',
