@@ -9,6 +9,7 @@ export {
   Badge,
   Button,
   Card,
+  ComboboxField,
   ConfirmDialog,
   DateField,
   Dialog,

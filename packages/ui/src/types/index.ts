@@ -15,6 +15,7 @@ export type { ChartSeries } from './chart-series.types'
 export type { ChartTone } from './chart-tone.types'
 export type { LineChartProps } from './line-chart.types'
 export type { CardProps } from './card.types'
+export type { ComboboxFieldOption, ComboboxFieldProps } from './combobox-field.types'
 export type { ConfirmDialogProps } from './confirm-dialog.types'
 export type {
   DateFieldLabels,
