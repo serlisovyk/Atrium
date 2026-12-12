@@ -195,3 +195,4 @@ only the plan of the feature you change.
 - [Date field](2026-12-12-my-659-date-field.md): MY-659, `DateField` in `@atrium/ui`: a calendar popover, a `YYYY-MM-DD` string computed in UTC, texts and language by props, no date library.
 - [Combobox field](2026-12-12-my-660-combobox-field.md): MY-660, `ComboboxField` in `@atrium/ui`: a manual popover list and ARIA combobox like `MultiSelectField`, the value is the input text, parsing stays with the user.
 - [Toast over a dialog](2026-12-12-my-661-toast-over-dialog.md): MY-661, the toast host is a manual popover that goes by a portal into the open modal dialog, so its link and close button stay usable.
+- [Task dialog in two columns](2026-12-12-my-662-task-dialog-columns.md): MY-662, one save path per field (`useSaveTaskField`, `useTaskField`), an optimistic `useUpdateTaskMutation`, a grid layout with a side panel.
