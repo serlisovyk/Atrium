@@ -5,6 +5,7 @@ import { TASK_TIME_SKELETON_ROWS } from '../../constants'
 import { useTaskTime } from '../../hooks'
 import type { TaskTimeProps } from '../../types'
 import { TaskTimeSummary } from '../task-time-summary'
+import { TaskTimerButton } from '../task-timer-button'
 import { TimeEntryForm } from '../time-entry-form'
 import { TimeEntryRow } from '../time-entry-row'
 import styles from './task-time.module.css'
@@ -22,9 +23,16 @@ export function TaskTime(props: TaskTimeProps) {
 
   return (
     <section aria-labelledby={headingId} className={styles.time}>
-      <h3 id={headingId} className={styles.title}>
-        {t('tasks.time.title')}
-      </h3>
+      <div className={styles.heading}>
+        <h3 id={headingId} className={styles.title}>
+          {t('tasks.time.title')}
+        </h3>
+        <TaskTimerButton
+          task={task}
+          projectKey={projectKey}
+          isArchived={isArchived}
+        />
+      </div>
       <TaskTimeSummary task={task} />
       {isFailed && (
         <LoadError

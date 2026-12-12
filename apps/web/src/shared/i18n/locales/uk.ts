@@ -728,11 +728,14 @@ export const uk = {
     },
     timer: {
       chip: 'Таймер на {{key}}',
+      start: 'Запустити таймер',
       stop: 'Стоп',
+      stopTask: 'Зупинити таймер',
       open: 'Відкрити',
       saved: 'Записано {{time}} у {{key}}',
       savedWithoutTask: 'Записано {{time}}',
       tooShort: 'Менше хвилини, не записано',
+      startError: 'Не вдалося запустити таймер',
       stopError: 'Не вдалося зупинити таймер',
     },
     feed: {

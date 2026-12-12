@@ -56,3 +56,4 @@ export type { UpdateTimeEntryVariables } from './update-time-entry-variables.typ
 export type { TimerChipContentProps } from './timer-chip-content.types'
 export type { TimerRoomEvent } from './timer-room-event.types'
 export type { TimerStopButtonProps } from './timer-stop-button.types'
+export type { TimerStartButtonProps } from './timer-start-button.types'

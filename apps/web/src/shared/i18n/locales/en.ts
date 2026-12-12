@@ -731,11 +731,14 @@ export const en = {
     },
     timer: {
       chip: 'Timer on {{key}}',
+      start: 'Start timer',
       stop: 'Stop',
+      stopTask: 'Stop timer',
       open: 'Open',
       saved: 'Logged {{time}} on {{key}}',
       savedWithoutTask: 'Logged {{time}}',
       tooShort: 'Under a minute, not logged',
+      startError: 'Could not start the timer',
       stopError: 'Could not stop the timer',
     },
     feed: {
