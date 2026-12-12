@@ -111,3 +111,4 @@ of the feature you change.
 - [List rows motion](2026-12-08-list-rows-motion.md): MY-484, rows slide in when a screen opens, a new row is highlighted.
 - [Page transitions](2026-12-08-page-transitions.md): MY-483, the content column fades when the path changes; search-only changes and reduced motion do not animate.
 - [Project tasks](2026-12-08-project-tasks.md): MY-501, creating tasks, the temporary list in the project page, the estimate input, the key `C`.
+- [Default statuses language](2026-12-12-my-654-default-statuses-language.md): MY-654, the default statuses of a new project follow the language of its author.
