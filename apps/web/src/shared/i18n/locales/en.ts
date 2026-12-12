@@ -651,6 +651,7 @@ export const en = {
       loading: 'Loading',
       loadError: 'Could not load the statuses and members',
       estimateHint: 'For example, 1h 30m or 45m. The step is {{min}} min.',
+      titlePrefix: 'The title will start with “{{prefix}}”',
     },
     fields: {
       title: 'Title',
@@ -665,6 +666,7 @@ export const en = {
       sprint: 'Sprint',
       labels: 'Labels',
       labelsPlaceholder: 'Add a label',
+      template: 'Template',
       comment: 'Comment',
       duration: 'Duration',
       durationPlaceholder: 'For example, 1h 30m',
@@ -758,6 +760,7 @@ export const en = {
     options: {
       unassigned: 'Unassigned',
       noPoints: 'No points',
+      noTemplate: 'No template',
       backlog: 'Backlog',
       priority: {
         none: 'No priority',

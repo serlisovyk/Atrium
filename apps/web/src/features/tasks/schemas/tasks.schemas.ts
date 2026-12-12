@@ -3,11 +3,24 @@ import {
   createTaskRequestSchema,
   createTimeEntryRequestSchema,
   taskCommentRequestSchema,
+  TASK_LABELS_MAX,
 } from '@atrium/shared'
 import { NO_SPRINT_VALUE, TASK_POINTS_VALUES } from '../constants'
 import { parseDuration, parseEstimate } from '../utils'
 
 const { title, priority, description } = createTaskRequestSchema.shape
+
+export const estimateFormSchema = z.string().superRefine((value, context) => {
+  const parsed = parseEstimate(value)
+
+  if (parsed.isValid) return
+
+  context.addIssue({ code: 'custom', message: parsed.code })
+})
+
+export const pointsFormSchema = z.literal(TASK_POINTS_VALUES)
+
+export const labelIdsFormSchema = z.array(z.uuid()).max(TASK_LABELS_MAX)
 
 export const createTaskFormSchema = z.object({
   title,
@@ -15,19 +28,19 @@ export const createTaskFormSchema = z.object({
   assigneeId: z.union([z.literal(''), z.uuid()]),
   priority: priority.unwrap(),
   dueDate: z.union([z.literal(''), z.iso.date()]),
-  estimate: z.string().superRefine((value, context) => {
-    const parsed = parseEstimate(value)
-
-    if (parsed.isValid) return
-
-    context.addIssue({ code: 'custom', message: parsed.code })
-  }),
+  estimate: estimateFormSchema,
 })
 
 export const taskFormSchema = createTaskFormSchema.extend({
   description: description.unwrap(),
-  points: z.literal(TASK_POINTS_VALUES),
+  points: pointsFormSchema,
   sprintId: z.union([z.literal(NO_SPRINT_VALUE), z.uuid()]),
+})
+
+export const templateTaskFormSchema = createTaskFormSchema.extend({
+  description: description.unwrap(),
+  points: pointsFormSchema,
+  labelIds: labelIdsFormSchema,
 })
 
 export const subtaskFormSchema = z.object({ title })

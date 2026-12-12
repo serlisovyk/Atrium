@@ -41,7 +41,9 @@ export function ProjectScreen() {
           <ProjectViewSwitch hasBacklog={sprintsEnabled} />
           <ProjectPresence />
           <ProjectSettingsLink />
-          {!isArchived && <CreateTaskButton projectKey={key} />}
+          {!isArchived && (
+            <CreateTaskButton projectKey={key} hasSprints={sprintsEnabled} />
+          )}
         </div>
       </header>
       {isArchived && <ArchivedBanner />}

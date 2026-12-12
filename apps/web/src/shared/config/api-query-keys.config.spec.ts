@@ -46,6 +46,16 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the key of the task templates of a project under the project', () => {
+    expect(API_QUERY_KEYS.projectTaskTemplates('ada-lab', 'WEB')).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'task-templates',
+    ])
+  })
+
   test('builds the key of the sprints of a project under the project', () => {
     expect(API_QUERY_KEYS.projectSprints('ada-lab', 'WEB')).toEqual([
       'workspace',

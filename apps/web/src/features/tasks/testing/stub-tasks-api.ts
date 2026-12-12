@@ -12,6 +12,7 @@ import {
   type Task,
   type TaskFeedItem,
   type TimeEntry,
+  type TaskTemplate,
   type Workspace,
 } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
@@ -22,6 +23,7 @@ import { PROJECT, SECOND_PROJECT, stubProjectsApi } from '@features/projects/tes
 import { WORKSPACE } from '@features/workspaces/testing'
 import { filterBoardTasks, filterTasks } from './filter-tasks'
 import { stubTaskFeed } from './stub-task-feed'
+import { stubTaskTemplates, type NewTaskFields } from './stub-task-templates'
 import { stubTimeEntries } from './stub-time-entries'
 import { STATUSES } from './task.fixture'
 
@@ -46,6 +48,7 @@ interface StubTasksApiOptions {
   labels?: readonly Label[]
   timeEntries?: readonly TimeEntry[]
   getActiveSprintId?: () => string | null
+  templates?: readonly TaskTemplate[]
 }
 
 export function stubTasksApi(
@@ -58,9 +61,10 @@ export function stubTasksApi(
     statuses: initialStatuses = STATUSES,
     members,
     feed: initialFeed = [],
-    labels = [],
+    labels: initialLabels = [],
     timeEntries: initialTimeEntries = [],
     getActiveSprintId = () => null,
+    templates: initialTemplates = [],
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
@@ -69,6 +73,7 @@ export function stubTasksApi(
   )
 
   let tasks = [...initialTasks]
+  let labels = [...initialLabels]
   let statuses = [...initialStatuses]
 
   const timeEntries = stubTimeEntries(
@@ -107,6 +112,44 @@ export function stubTasksApi(
 
   const tasksOf = (key: string) =>
     tasks.filter((task) => task.key.startsWith(`${key}-`)).map(withProgress)
+
+  const addTask = (key: string, fields: NewTaskFields): Task => {
+    const nextNumber = Math.max(0, ...tasksOf(key).map((item) => item.number)) + 1
+    const { statusId, ...rest } = fields
+
+    const status = statuses.find(({ category }) =>
+      NEW_TASK_CATEGORIES.includes(category),
+    )
+
+    const task: Task = {
+      ...rest,
+      id: crypto.randomUUID(),
+      number: nextNumber,
+      key: `${key}-${nextNumber}`,
+      statusId: statusId ?? status?.id ?? '',
+      creatorId: OWNER_MEMBER.userId,
+      parentKey: tasks.find(({ id }) => id === rest.parentId)?.key ?? null,
+      subtaskProgress: { done: 0, total: 0 },
+      spentMinutes: 0,
+      spentWithSubtasksMinutes: 0,
+      sprintId: null,
+      closedAt: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+
+    tasks = [...tasks, task]
+
+    return task
+  }
+
+  const taskTemplates = stubTaskTemplates(
+    workspace,
+    projects,
+    initialTemplates,
+    () => (areLabelsRejected ? [] : labels.map(({ id }) => id)),
+    addTask,
+  )
 
   const canUpdate = (task: Task, fields: string[]) => {
     if (workspace.role !== WORKSPACE_ROLE.GUEST) return true
@@ -209,6 +252,9 @@ export function stubTasksApi(
     const timeResponse = await timeEntries.handle(request)
 
     if (timeResponse) return timeResponse
+    const templatesResponse = await taskTemplates.handle(request)
+
+    if (templatesResponse) return templatesResponse
 
     const moveMatch = MOVE_PATH_PATTERN.exec(pathname)
     const positionMatch = POSITION_PATH_PATTERN.exec(pathname)
@@ -324,30 +370,8 @@ export function stubTasksApi(
       if (isCreateFailing) return errorResponse(500, 'INTERNAL')
 
       const body = createTaskRequestSchema.parse(await request.clone().json())
-      const nextNumber = Math.max(0, ...tasksOf(key).map((item) => item.number)) + 1
-      const status = statuses.find(({ category }) =>
-        NEW_TASK_CATEGORIES.includes(category),
-      )
 
-      const task: Task = {
-        ...body,
-        id: crypto.randomUUID(),
-        number: nextNumber,
-        key: `${key}-${nextNumber}`,
-        statusId: body.statusId ?? status?.id ?? '',
-        creatorId: OWNER_MEMBER.userId,
-        parentKey: tasks.find(({ id }) => id === body.parentId)?.key ?? null,
-        subtaskProgress: { done: 0, total: 0 },
-        spentMinutes: 0,
-        spentWithSubtasksMinutes: 0,
-        labelIds: [],
-        sprintId: null,
-        closedAt: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }
-
-      tasks = [...tasks, task]
+      const task = addTask(key, { ...body, labelIds: [] })
 
       return Response.json({ task }, { status: 201 })
     }
@@ -403,6 +427,10 @@ export function stubTasksApi(
     areLabelsRejected = isRejecting
   }
 
+  const setLabels = (replacement: readonly Label[]) => {
+    labels = [...replacement]
+  }
+
   const releaseSprint = (sprintId: string) => {
     tasks = tasks.map((task) => {
       if (task.sprintId !== sprintId) return task
@@ -451,6 +479,10 @@ export function stubTasksApi(
     setTimeEntries: timeEntries.setEntries,
     failTimeEntries: timeEntries.failEntries,
     failTimeEntryWrites: timeEntries.failWrites,
+    setLabels,
+    setTemplates: taskTemplates.setTemplates,
+    failTemplates: taskTemplates.failTemplates,
+    failTemplateSave: taskTemplates.failTemplateSave,
     setFeed: taskFeed.setFeed,
     failFeed: taskFeed.failFeed,
     failComment: taskFeed.failComment,

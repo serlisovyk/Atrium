@@ -141,6 +141,18 @@ class ApiRoutes {
     return `${this.projectLabels(slug, key)}/${encodeURIComponent(labelId)}`
   }
 
+  projectTaskTemplates(slug: string, key: string) {
+    return `${this.project(slug, key)}/task-templates`
+  }
+
+  projectTaskTemplate(slug: string, key: string, templateId: string) {
+    return `${this.projectTaskTemplates(slug, key)}/${encodeURIComponent(templateId)}`
+  }
+
+  projectTaskTemplateTasks(slug: string, key: string, templateId: string) {
+    return `${this.projectTaskTemplate(slug, key, templateId)}/tasks`
+  }
+
   myTasks(slug: string) {
     return `${this.workspace(slug)}/my-tasks`
   }

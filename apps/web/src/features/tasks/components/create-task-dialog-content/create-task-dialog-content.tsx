@@ -1,28 +1,28 @@
 import { useTranslation } from 'react-i18next'
-import { LoadError, Spinner } from '@atrium/ui'
-import { Form } from '@shared/forms'
-import { CREATE_TASK_DEFAULT_VALUES } from '../../constants'
+import { LoadError, SelectField, Spinner } from '@atrium/ui'
+import { NO_TEMPLATE_VALUE } from '../../constants'
 import {
-  useCloseCreateTask,
-  useCreateTask,
   useCreateTaskStatusId,
   useTaskOptions,
+  useTemplateChoice,
 } from '../../hooks'
-import { createTaskFormSchema } from '../../schemas'
 import type { CreateTaskDialogContentProps } from '../../types'
-import { buildCreateTaskFields, getInitialStatusId } from '../../utils'
+import { getInitialStatusId } from '../../utils'
+import { CreateTaskForm } from '../create-task-form'
+import styles from './create-task-dialog-content.module.css'
 
 export function CreateTaskDialogContent({
   projectKey,
+  hasSprints,
 }: CreateTaskDialogContentProps) {
   const { t } = useTranslation()
 
   const { statuses, assignees, isPending, isFailed, refetch } =
     useTaskOptions(projectKey)
 
-  const { create } = useCreateTask(projectKey)
+  const { templates, chosen, choiceKey, isFromTemplate, choose } =
+    useTemplateChoice(projectKey)
 
-  const close = useCloseCreateTask()
   const presetStatusId = useCreateTaskStatusId()
 
   if (isFailed) {
@@ -37,17 +37,33 @@ export function CreateTaskDialogContent({
 
   if (isPending) return <Spinner label={t('tasks.create.loading')} />
 
+  const statusId = getInitialStatusId(statuses, presetStatusId)
+
+  const templateOptions = [
+    { value: NO_TEMPLATE_VALUE, label: t('tasks.options.noTemplate') },
+    ...templates.map(({ id, name }) => ({ value: id, label: name })),
+  ]
+
   return (
-    <Form
-      schema={createTaskFormSchema}
-      defaultValues={{
-        ...CREATE_TASK_DEFAULT_VALUES,
-        statusId: getInitialStatusId(statuses, presetStatusId),
-      }}
-      fields={buildCreateTaskFields(statuses, assignees)}
-      submitLabel="tasks.create.submit"
-      onSubmit={create}
-      onSuccess={close}
-    />
+    <div className={styles.content}>
+      {templates.length > 0 && (
+        <SelectField
+          label={t('tasks.fields.template')}
+          options={templateOptions}
+          value={chosen?.id ?? NO_TEMPLATE_VALUE}
+          data-autofocus={isFromTemplate || undefined}
+          onChange={(event) => choose(event.target.value)}
+        />
+      )}
+      <CreateTaskForm
+        key={choiceKey}
+        projectKey={projectKey}
+        template={chosen}
+        statuses={statuses}
+        assignees={assignees}
+        statusId={statusId}
+        hasSprints={hasSprints}
+      />
+    </div>
   )
 }

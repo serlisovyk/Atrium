@@ -12,6 +12,23 @@ export interface InvalidEstimate {
 
 export type ParsedEstimate = ValidEstimate | InvalidEstimate
 
+export interface EstimateFieldValues {
+  estimate: string
+}
+
+export interface LabelsFieldValues {
+  labelIds: string[]
+}
+
+export interface PointsFieldValues {
+  points: string
+}
+
+export interface EstimateAndPoints {
+  estimateMinutes: number | null
+  points: number | null
+}
+
 export interface EstimateUnits {
   hours: string
   minutes: string

@@ -5,7 +5,7 @@ import { useCanCreateTask, useCloseCreateTask, useOpenCreateTask } from '../../h
 import type { CreateTaskButtonProps } from '../../types'
 import { CreateTaskDialog } from '../create-task-dialog'
 
-export function CreateTaskButton({ projectKey }: CreateTaskButtonProps) {
+export function CreateTaskButton({ projectKey, hasSprints }: CreateTaskButtonProps) {
   const { t } = useTranslation()
 
   const canCreate = useCanCreateTask()
@@ -22,7 +22,7 @@ export function CreateTaskButton({ projectKey }: CreateTaskButtonProps) {
       <Button variant="primary" onClick={() => open()}>
         {t('tasks.create.title')}
       </Button>
-      <CreateTaskDialog projectKey={projectKey} />
+      <CreateTaskDialog projectKey={projectKey} hasSprints={hasSprints} />
     </>
   )
 }

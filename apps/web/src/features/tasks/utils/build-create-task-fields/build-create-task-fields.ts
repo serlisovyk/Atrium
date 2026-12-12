@@ -1,16 +1,17 @@
-import { TASK_ESTIMATE_STEP_MINUTES, type Member, type Status } from '@atrium/shared'
+import type { Member, Status } from '@atrium/shared'
 import type {
-  FormFieldConfig,
+  FormFieldBaseConfig,
   FormFieldSelectOption,
   FormFieldTextOption,
 } from '@shared/forms'
 import { TASK_PRIORITY_OPTIONS, UNASSIGNED_VALUE } from '../../constants'
 import type { CreateTaskFormValues } from '../../types'
+import { buildEstimateField } from '../build-estimate-field'
 
 export function buildCreateTaskFields(
   statuses: readonly Status[],
   assignees: readonly Member[],
-): readonly FormFieldConfig<CreateTaskFormValues>[] {
+): readonly FormFieldBaseConfig<CreateTaskFormValues>[] {
   const statusOptions = statuses.map<FormFieldTextOption>(({ id, name }) => ({
     value: id,
     text: name,
@@ -50,15 +51,6 @@ export function buildCreateTaskFields(
       options: TASK_PRIORITY_OPTIONS,
     },
     { name: 'dueDate', type: 'date', label: 'tasks.fields.dueDate' },
-    {
-      name: 'estimate',
-      type: 'text',
-      label: 'tasks.fields.estimate',
-      hint: {
-        key: 'tasks.create.estimateHint',
-        values: { min: TASK_ESTIMATE_STEP_MINUTES },
-      },
-      autoComplete: 'off',
-    },
+    buildEstimateField(),
   ]
 }

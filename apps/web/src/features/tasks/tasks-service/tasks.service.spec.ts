@@ -3,6 +3,7 @@ import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import {
+  BUG_TEMPLATE,
   FEED_ADA,
   FOOTER_TASK,
   OWN_COMMENT,
@@ -34,6 +35,41 @@ describe('tasksService', () => {
       statuses: STATUSES,
     })
     expect(countRequests(fetchMock, `${PROJECT_PATH}/statuses`)).toBe(1)
+  })
+
+  test('listTemplates gets the task templates of a project', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ templates: [BUG_TEMPLATE] }),
+    )
+
+    await expect(tasksService.listTemplates('ada-lab', 'WEB')).resolves.toEqual({
+      templates: [BUG_TEMPLATE],
+    })
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/task-templates`)).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
+  })
+
+  test('createFromTemplate posts the task to the template', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ task: FOOTER_TASK }, { status: 201 }),
+    )
+
+    await expect(
+      tasksService.createFromTemplate('ada-lab', 'WEB', BUG_TEMPLATE.id, {
+        title: 'Login fails',
+      }),
+    ).resolves.toEqual({ task: FOOTER_TASK })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('POST')
+    expect(
+      countRequests(
+        fetchMock,
+        `${PROJECT_PATH}/task-templates/${BUG_TEMPLATE.id}/tasks`,
+      ),
+    ).toBe(1)
+    await expect(request?.clone().json()).resolves.toEqual({ title: 'Login fails' })
   })
 
   test('update patches one task by its number', async () => {

@@ -1,7 +1,7 @@
 import type { FormFieldConfig } from '@shared/forms'
-import { TASK_POINTS_OPTIONS } from '../../constants'
 import type { TaskFieldsContext, TaskFormValues } from '../../types'
 import { buildCreateTaskFields } from '../build-create-task-fields'
+import { buildPointsField } from '../build-points-field'
 
 export function buildTaskFields(
   context: TaskFieldsContext,
@@ -10,13 +10,6 @@ export function buildTaskFields(
   const { canEdit, canChangeStatus } = access
 
   const [title, ...properties] = buildCreateTaskFields(statuses, assignees)
-
-  const pointsField: FormFieldConfig<TaskFormValues> = {
-    name: 'points',
-    type: 'select',
-    label: 'tasks.fields.points',
-    options: TASK_POINTS_OPTIONS,
-  }
 
   const sprintField: FormFieldConfig<TaskFormValues> = {
     name: 'sprintId',
@@ -33,7 +26,7 @@ export function buildTaskFields(
       label: 'tasks.fields.description',
     },
     ...properties,
-    hasPoints ? pointsField : undefined,
+    hasPoints ? buildPointsField() : undefined,
     sprintOptions ? sprintField : undefined,
   ]
 

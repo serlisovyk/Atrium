@@ -1,5 +1,6 @@
 export {
   useCreateCommentMutation,
+  useCreateTaskFromTemplateMutation,
   useCreateTaskMutation,
   useCreateTimeEntryMutation,
   useDeleteCommentMutation,
@@ -8,6 +9,7 @@ export {
   useStatusesQuery,
   tasksQueryOptions,
   useTaskFeedQuery,
+  useTaskTemplatesQuery,
   useTasksQuery,
   useTimeEntriesQuery,
   useUpdateCommentMutation,

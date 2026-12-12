@@ -3,16 +3,25 @@ export type { ChangeContext } from './change-context.types'
 export type { CommentAccess } from './comment-access.types'
 export type { CommentFormProps } from './comment-form.types'
 export type { CommentFormValues } from './comment-form-values.types'
+export type { CreateTaskFromTemplateVariables } from './create-task-from-template-variables.types'
 export type { CreateTaskDialogContentProps } from './create-task-dialog-content.types'
 export type { CreateTaskDialogProps } from './create-task-dialog.types'
 export type { CreateTaskButtonProps } from './create-task-button.types'
+export type { CreateTaskFormProps } from './create-task-form.types'
 export type { CreateTaskFormValues } from './create-task-form-values.types'
 export type { CreateTaskState } from './create-task-state.types'
 export type { DeleteTaskButtonProps } from './delete-task-button.types'
 export type { EditCommentFormProps } from './edit-comment-form.types'
 export type { EditTimeEntryFormProps } from './edit-time-entry-form.types'
 export type { ParsedDuration } from './duration.types'
-export type { EstimateUnits, ParsedEstimate } from './estimate.types'
+export type {
+  EstimateAndPoints,
+  EstimateFieldValues,
+  LabelsFieldValues,
+  EstimateUnits,
+  ParsedEstimate,
+  PointsFieldValues,
+} from './estimate.types'
 export type { ParentTaskLinkProps } from './parent-task-link.types'
 export type { RelativeTimeUnit } from './relative-time-unit.types'
 export type { SubtaskFormValues } from './subtask-form-values.types'
@@ -40,6 +49,7 @@ export type { TimeEntryFormProps } from './time-entry-form.types'
 export type { TimeEntryFormValues } from './time-entry-form-values.types'
 export type { TimeEntryRowProps } from './time-entry-row.types'
 export type { TimeSummary } from './time-summary.types'
+export type { TemplateTaskFormValues } from './template-task-form-values.types'
 export type { UpdateCommentVariables } from './update-comment-variables.types'
 export type { UpdateTaskVariables } from './update-task-variables.types'
 export type { UpdateTimeEntryVariables } from './update-time-entry-variables.types'

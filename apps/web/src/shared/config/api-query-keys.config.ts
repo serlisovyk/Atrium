@@ -78,6 +78,10 @@ class ApiQueryKeys {
     return [...this.project(slug, key), 'labels']
   }
 
+  projectTaskTemplates(slug: string, key: string) {
+    return [...this.project(slug, key), 'task-templates']
+  }
+
   myTasks(slug: string) {
     return [...this.workspace(slug), 'my-tasks']
   }

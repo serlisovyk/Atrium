@@ -26,6 +26,7 @@ import type {
   SubtaskFormValues,
   TaskCommentRoomEvent,
   TaskTimeRoomEvent,
+  TemplateTaskFormValues,
   TimeEntryFormValues,
 } from '../types'
 
@@ -90,6 +91,8 @@ export const NO_POINTS_VALUE = ''
 
 export const NO_SPRINT_VALUE = ''
 
+export const NO_TEMPLATE_VALUE = ''
+
 export const OPEN_SPRINT_STATES: readonly SprintState[] = [
   SPRINT_STATE.PLANNED,
   SPRINT_STATE.ACTIVE,
@@ -144,4 +147,11 @@ export const CREATE_TASK_DEFAULT_VALUES: CreateTaskFormValues = {
   priority: TASK_PRIORITY.NONE,
   dueDate: '',
   estimate: '',
+}
+
+export const TEMPLATE_TASK_DEFAULT_VALUES: TemplateTaskFormValues = {
+  ...CREATE_TASK_DEFAULT_VALUES,
+  description: '',
+  points: NO_POINTS_VALUE,
+  labelIds: [],
 }

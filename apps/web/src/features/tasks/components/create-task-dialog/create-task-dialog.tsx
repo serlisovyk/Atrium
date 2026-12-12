@@ -1,14 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '@atrium/ui'
-import { useCloseCreateTask, useIsCreateTaskOpen } from '../../hooks'
+import {
+  useCloseCreateTask,
+  useCreateTaskOpenCount,
+  useIsCreateTaskOpen,
+} from '../../hooks'
 import type { CreateTaskDialogProps } from '../../types'
 import { CreateTaskDialogContent } from '../create-task-dialog-content'
 
-export function CreateTaskDialog({ projectKey }: CreateTaskDialogProps) {
+export function CreateTaskDialog({ projectKey, hasSprints }: CreateTaskDialogProps) {
   const { t } = useTranslation()
 
   const isOpen = useIsCreateTaskOpen()
   const close = useCloseCreateTask()
+  const openCount = useCreateTaskOpenCount()
 
   return (
     <Dialog
@@ -17,7 +22,11 @@ export function CreateTaskDialog({ projectKey }: CreateTaskDialogProps) {
       isOpen={isOpen}
       onClose={close}
     >
-      <CreateTaskDialogContent projectKey={projectKey} />
+      <CreateTaskDialogContent
+        key={openCount}
+        projectKey={projectKey}
+        hasSprints={hasSprints}
+      />
     </Dialog>
   )
 }

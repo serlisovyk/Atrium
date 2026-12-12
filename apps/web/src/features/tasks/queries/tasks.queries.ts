@@ -13,6 +13,7 @@ import { API_QUERY_KEYS } from '@shared/config'
 import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
 import type {
+  CreateTaskFromTemplateVariables,
   UpdateCommentVariables,
   UpdateTaskVariables,
   UpdateTimeEntryVariables,
@@ -40,6 +41,15 @@ export function useStatusesQuery(slug: string, key: string) {
   })
 
   return { statuses: data?.statuses, isPending, isError, refetch }
+}
+
+export function useTaskTemplatesQuery(slug: string, key: string) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.projectTaskTemplates(slug, key),
+    queryFn: () => tasksService.listTemplates(slug, key),
+  })
+
+  return { templates: data?.templates, isPending, isError, refetch }
 }
 
 export function useUpdateTaskMutation(slug: string, key: string) {
@@ -70,6 +80,17 @@ export function useCreateTaskMutation(slug: string, key: string) {
   const { mutateAsync: createTask, isPending } = useMutation({
     mutationFn: (request: CreateTaskRequest) => {
       return tasksService.create(slug, key, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { createTask, isPending }
+}
+
+export function useCreateTaskFromTemplateMutation(slug: string, key: string) {
+  const { mutateAsync: createTask, isPending } = useMutation({
+    mutationFn: ({ templateId, request }: CreateTaskFromTemplateVariables) => {
+      return tasksService.createFromTemplate(slug, key, templateId, request)
     },
     meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
   })

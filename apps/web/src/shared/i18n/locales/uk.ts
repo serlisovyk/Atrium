@@ -648,6 +648,7 @@ export const uk = {
       loading: 'Завантаження',
       loadError: 'Не вдалося завантажити статуси та учасників',
       estimateHint: 'Наприклад, 1г 30хв або 45хв. Крок — {{min}} хв.',
+      titlePrefix: 'Назва почнеться з «{{prefix}}»',
     },
     fields: {
       title: 'Назва',
@@ -662,6 +663,7 @@ export const uk = {
       sprint: 'Спринт',
       labels: 'Мітки',
       labelsPlaceholder: 'Додати мітку',
+      template: 'Шаблон',
       comment: 'Коментар',
       duration: 'Тривалість',
       durationPlaceholder: 'Наприклад, 1г 30хв',
@@ -755,6 +757,7 @@ export const uk = {
     options: {
       unassigned: 'Не призначено',
       noPoints: 'Без поінтів',
+      noTemplate: 'Без шаблону',
       backlog: 'Беклог',
       priority: {
         none: 'Без пріоритету',

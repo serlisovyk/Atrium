@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { commentFormSchema, createTaskFormSchema } from './tasks.schemas'
+import { TASK_LABELS_MAX } from '@atrium/shared'
+import {
+  commentFormSchema,
+  createTaskFormSchema,
+  estimateFormSchema,
+  templateTaskFormSchema,
+} from './tasks.schemas'
 
 const STATUS_ID = '3f9c1b7e-2d4a-4e8f-9a6b-1c5d7e9f0a11'
 const ASSIGNEE_ID = '4c3f2e69-8d2a-4c3b-9f2d-2eab8c3a2d04'
@@ -72,5 +78,66 @@ describe('commentFormSchema', () => {
     expect(commentFormSchema.safeParse({ body: 'a'.repeat(10_001) }).success).toBe(
       false,
     )
+  })
+})
+
+describe('estimateFormSchema', () => {
+  test('accepts an empty estimate and a step of 30 minutes', () => {
+    expect(estimateFormSchema.safeParse('').success).toBe(true)
+    expect(estimateFormSchema.safeParse('1г 30хв').success).toBe(true)
+  })
+
+  test('names the error of an estimate that is not valid', () => {
+    const result = estimateFormSchema.safeParse('soon')
+
+    expect(result.error?.issues.map(({ message }) => message)).toEqual(['INVALID'])
+  })
+})
+
+describe('templateTaskFormSchema', () => {
+  const TEMPLATE_VALUES = {
+    ...VALUES,
+    description: '',
+    points: '',
+    labelIds: [],
+  }
+
+  function isAccepted(values: Record<string, unknown>) {
+    return templateTaskFormSchema.safeParse({ ...TEMPLATE_VALUES, ...values })
+      .success
+  }
+
+  test('accepts the values of a template with every field empty', () => {
+    expect(isAccepted({})).toBe(true)
+  })
+
+  test('accepts a point value, the labels and the estimate', () => {
+    expect(
+      isAccepted({
+        points: '5',
+        labelIds: [ASSIGNEE_ID, STATUS_ID],
+        estimate: '1h',
+      }),
+    ).toBe(true)
+  })
+
+  test('rejects a points value that is not in the list', () => {
+    expect(isAccepted({ points: '4' })).toBe(false)
+  })
+
+  test('rejects a label that is not an id', () => {
+    expect(isAccepted({ labelIds: ['bug'] })).toBe(false)
+  })
+
+  test('accepts as many labels as a task can have and rejects one more', () => {
+    const labelIds = (count: number) =>
+      Array.from({ length: count }, () => STATUS_ID)
+
+    expect(isAccepted({ labelIds: labelIds(TASK_LABELS_MAX) })).toBe(true)
+    expect(isAccepted({ labelIds: labelIds(TASK_LABELS_MAX + 1) })).toBe(false)
+  })
+
+  test('rejects an empty title', () => {
+    expect(isAccepted({ title: '   ' })).toBe(false)
   })
 })

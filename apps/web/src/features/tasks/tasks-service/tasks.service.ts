@@ -1,11 +1,13 @@
 import {
   statusesResponseSchema,
+  taskTemplatesResponseSchema,
   taskCommentResponseSchema,
   taskFeedResponseSchema,
   taskResponseSchema,
   tasksResponseSchema,
   timeEntriesResponseSchema,
   timeEntryResponseSchema,
+  type CreateTaskFromTemplateRequest,
   type CreateTaskRequest,
   type CreateTimeEntryRequest,
   type TaskCommentRequest,
@@ -23,6 +25,26 @@ class TasksService extends BaseService {
 
   create(slug: string, key: string, request: CreateTaskRequest) {
     return this.post(API_ROUTES.projectTasks(slug, key), taskResponseSchema, request)
+  }
+
+  createFromTemplate(
+    slug: string,
+    key: string,
+    templateId: string,
+    request: CreateTaskFromTemplateRequest,
+  ) {
+    return this.post(
+      API_ROUTES.projectTaskTemplateTasks(slug, key, templateId),
+      taskResponseSchema,
+      request,
+    )
+  }
+
+  listTemplates(slug: string, key: string) {
+    return this.get(
+      API_ROUTES.projectTaskTemplates(slug, key),
+      taskTemplatesResponseSchema,
+    )
   }
 
   update(slug: string, key: string, number: number, request: UpdateTaskRequest) {

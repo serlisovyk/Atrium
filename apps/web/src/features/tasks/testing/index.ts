@@ -21,6 +21,7 @@ export {
   OWN_COMMENT,
   STATUS_EVENT,
 } from './task-feed.fixture'
+export { BUG_TEMPLATE, IDEA_TEMPLATE, TASK_TEMPLATES } from './task-template.fixture'
 export { stubTasksApi } from './stub-tasks-api'
 export { OTHER_TIME_ENTRY, OWN_TIME_ENTRY, TIME_ENTRIES } from './time-entry.fixture'
 export { valueOfTerm } from './value-of-term'

@@ -1,4 +1,5 @@
 export { useCreateLabel } from './use-create-label'
 export { useDeleteLabel } from './use-delete-label'
+export { useKnownLabelIds } from './use-known-label-ids'
 export { useProjectLabels } from './use-project-labels'
 export { useUpdateLabel } from './use-update-label'

@@ -1,4 +1,4 @@
 export { ProjectLabelsSection } from './components'
-export { useCreateLabel } from './hooks'
+export { useCreateLabel, useKnownLabelIds } from './hooks'
 export { useLabelsQuery } from './queries'
-export { getNextLabelColor } from './utils'
+export { getNextLabelColor, keepKnownLabelIds, toLabelOptions } from './utils'
