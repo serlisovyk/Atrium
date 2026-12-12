@@ -9,12 +9,18 @@ export const useSidebarStore = create<SidebarState>()(
   persist(
     (set) => ({
       isCollapsed: false,
+      isProjectsCollapsed: false,
       toggle: () => set((state) => ({ isCollapsed: !state.isCollapsed })),
+      toggleProjects: () =>
+        set((state) => ({ isProjectsCollapsed: !state.isProjectsCollapsed })),
     }),
     {
       name: SIDEBAR_STORAGE_KEY,
       storage: createJSONStorage(() => safeStorage),
-      partialize: (state) => ({ isCollapsed: state.isCollapsed }),
+      partialize: (state) => ({
+        isCollapsed: state.isCollapsed,
+        isProjectsCollapsed: state.isProjectsCollapsed,
+      }),
       merge: mergeStoredSidebar,
     },
   ),

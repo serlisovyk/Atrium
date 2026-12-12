@@ -69,4 +69,64 @@ describe('useSidebarStore', () => {
     expect(() => useSidebarStore.getState().toggle()).not.toThrow()
     expect(useSidebarStore.getState().isCollapsed).toBe(true)
   })
+
+  test('keeps the projects section expanded when nothing is stored', async () => {
+    await useSidebarStore.persist.rehydrate()
+
+    expect(useSidebarStore.getState().isProjectsCollapsed).toBe(false)
+  })
+
+  test('toggleProjects folds and unfolds the section and persists it', () => {
+    useSidebarStore.getState().toggleProjects()
+
+    expect(useSidebarStore.getState().isProjectsCollapsed).toBe(true)
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toContain(
+      '"isProjectsCollapsed":true',
+    )
+
+    useSidebarStore.getState().toggleProjects()
+
+    expect(useSidebarStore.getState().isProjectsCollapsed).toBe(false)
+  })
+
+  test('reads a folded projects section stored by an earlier visit', async () => {
+    localStorage.setItem(
+      SIDEBAR_STORAGE_KEY,
+      JSON.stringify({
+        state: { isCollapsed: false, isProjectsCollapsed: true },
+        version: 0,
+      }),
+    )
+
+    await useSidebarStore.persist.rehydrate()
+
+    expect(useSidebarStore.getState().isProjectsCollapsed).toBe(true)
+  })
+
+  test('loads a value stored before the projects field existed', async () => {
+    localStorage.setItem(
+      SIDEBAR_STORAGE_KEY,
+      JSON.stringify({ state: { isCollapsed: true }, version: 0 }),
+    )
+
+    await useSidebarStore.persist.rehydrate()
+
+    expect(useSidebarStore.getState().isCollapsed).toBe(true)
+    expect(useSidebarStore.getState().isProjectsCollapsed).toBe(false)
+  })
+
+  test('treats a projects field that is not a boolean as expanded and keeps the rest', async () => {
+    localStorage.setItem(
+      SIDEBAR_STORAGE_KEY,
+      JSON.stringify({
+        state: { isCollapsed: true, isProjectsCollapsed: 'yes' },
+        version: 0,
+      }),
+    )
+
+    await useSidebarStore.persist.rehydrate()
+
+    expect(useSidebarStore.getState().isCollapsed).toBe(true)
+    expect(useSidebarStore.getState().isProjectsCollapsed).toBe(false)
+  })
 })
