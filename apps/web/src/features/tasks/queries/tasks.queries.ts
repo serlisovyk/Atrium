@@ -4,11 +4,19 @@ import {
   useMutation,
   useQuery,
 } from '@tanstack/react-query'
-import type { CreateTaskRequest, TaskCommentRequest } from '@atrium/shared'
+import type {
+  CreateTaskRequest,
+  CreateTimeEntryRequest,
+  TaskCommentRequest,
+} from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
-import type { UpdateCommentVariables, UpdateTaskVariables } from '../types'
+import type {
+  UpdateCommentVariables,
+  UpdateTaskVariables,
+  UpdateTimeEntryVariables,
+} from '../types'
 
 export function tasksQueryOptions(slug: string, key: string) {
   return queryOptions({
@@ -125,4 +133,58 @@ export function useDeleteCommentMutation(slug: string, key: string, number: numb
   })
 
   return { deleteComment, isError }
+}
+
+export function useTimeEntriesQuery(slug: string, key: string, number: number) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.taskTimeEntries(slug, key, number),
+    queryFn: () => tasksService.timeEntries(slug, key, number),
+  })
+
+  return { entries: data?.entries, isPending, isError, refetch }
+}
+
+export function useCreateTimeEntryMutation(
+  slug: string,
+  key: string,
+  number: number,
+) {
+  const { mutateAsync: createTimeEntry } = useMutation({
+    mutationFn: (request: CreateTimeEntryRequest) => {
+      return tasksService.createTimeEntry(slug, key, number, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { createTimeEntry }
+}
+
+export function useUpdateTimeEntryMutation(
+  slug: string,
+  key: string,
+  number: number,
+) {
+  const { mutateAsync: updateTimeEntry } = useMutation({
+    mutationFn: ({ entryId, request }: UpdateTimeEntryVariables) => {
+      return tasksService.updateTimeEntry(slug, key, number, entryId, request)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { updateTimeEntry }
+}
+
+export function useDeleteTimeEntryMutation(
+  slug: string,
+  key: string,
+  number: number,
+) {
+  const { mutate: deleteTimeEntry, isError } = useMutation({
+    mutationFn: (entryId: string) => {
+      return tasksService.removeTimeEntry(slug, key, number, entryId)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { deleteTimeEntry, isError }
 }

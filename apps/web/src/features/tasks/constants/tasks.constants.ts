@@ -47,6 +47,8 @@ export const UNASSIGNED_VALUE = ''
 
 export const TASK_FEED_SKELETON_ROWS = 3
 
+export const TASK_TIME_SKELETON_ROWS = 2
+
 export const FEED_FIRST_PAGE: TaskFeedCursor | undefined = undefined
 
 export const TASK_COMMENT_SUBSCRIPTIONS: readonly SocketSubscription<TaskCommentRoomEvent>[] =

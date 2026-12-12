@@ -1,12 +1,16 @@
 export {
   useCreateCommentMutation,
   useCreateTaskMutation,
+  useCreateTimeEntryMutation,
   useDeleteCommentMutation,
   useDeleteTaskMutation,
+  useDeleteTimeEntryMutation,
   useStatusesQuery,
   tasksQueryOptions,
   useTaskFeedQuery,
   useTasksQuery,
+  useTimeEntriesQuery,
   useUpdateCommentMutation,
   useUpdateTaskMutation,
+  useUpdateTimeEntryMutation,
 } from './tasks.queries'

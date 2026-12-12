@@ -10,6 +10,7 @@ import {
   type Status,
   type Task,
   type TaskFeedItem,
+  type TimeEntry,
   type Workspace,
 } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
@@ -20,6 +21,7 @@ import { PROJECT, SECOND_PROJECT, stubProjectsApi } from '@features/projects/tes
 import { WORKSPACE } from '@features/workspaces/testing'
 import { filterTasks } from './filter-tasks'
 import { stubTaskFeed } from './stub-task-feed'
+import { stubTimeEntries } from './stub-time-entries'
 import { STATUSES } from './task.fixture'
 
 const TASKS_PATH_PATTERN =
@@ -39,6 +41,7 @@ interface StubTasksApiOptions {
   members?: readonly Member[]
   feed?: readonly TaskFeedItem[]
   labels?: readonly Label[]
+  timeEntries?: readonly TimeEntry[]
 }
 
 export function stubTasksApi(
@@ -52,13 +55,23 @@ export function stubTasksApi(
     members,
     feed: initialFeed = [],
     labels = [],
+    timeEntries: initialTimeEntries = [],
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
-  const taskFeed = stubTaskFeed(workspace, projects, initialFeed)
+  const taskFeed = stubTaskFeed(workspace, projects, initialFeed, (key, number) =>
+    tasks.some((task) => task.key === `${key}-${number}`),
+  )
 
   let tasks = [...initialTasks]
   let statuses = [...initialStatuses]
+
+  const timeEntries = stubTimeEntries(
+    workspace,
+    projects,
+    initialTimeEntries,
+    (key, number) => tasks.find((task) => task.key === `${key}-${number}`),
+  )
 
   let areTasksFailing = false
   let boardGate: Promise<undefined> | undefined
@@ -72,6 +85,7 @@ export function stubTasksApi(
 
   const withProgress = (task: Task): Task => {
     const children = tasks.filter((item) => item.parentId === task.id)
+    const childIds = children.map(({ id }) => id)
 
     const done = children.filter(({ statusId }) => {
       return statuses.find(({ id }) => id === statusId)?.category === 'done'
@@ -81,6 +95,8 @@ export function stubTasksApi(
       ...task,
       parentKey: tasks.find(({ id }) => id === task.parentId)?.key ?? null,
       subtaskProgress: { done: done.length, total: children.length },
+      spentMinutes: timeEntries.sumOf([task.id]),
+      spentWithSubtasksMinutes: timeEntries.sumOf([task.id, ...childIds]),
     }
   }
 
@@ -184,6 +200,10 @@ export function stubTasksApi(
     const feedResponse = await taskFeed.handle(request)
 
     if (feedResponse) return feedResponse
+
+    const timeResponse = await timeEntries.handle(request)
+
+    if (timeResponse) return timeResponse
 
     const moveMatch = MOVE_PATH_PATTERN.exec(pathname)
     const positionMatch = POSITION_PATH_PATTERN.exec(pathname)
@@ -396,6 +416,9 @@ export function stubTasksApi(
     failUpdate,
     failRemove,
     rejectLabels,
+    setTimeEntries: timeEntries.setEntries,
+    failTimeEntries: timeEntries.failEntries,
+    failTimeEntryWrites: timeEntries.failWrites,
     setFeed: taskFeed.setFeed,
     failFeed: taskFeed.failFeed,
     failComment: taskFeed.failComment,

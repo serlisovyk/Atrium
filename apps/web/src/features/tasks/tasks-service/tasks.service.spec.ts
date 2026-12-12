@@ -2,7 +2,13 @@ import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { FEED_ADA, FOOTER_TASK, OWN_COMMENT, STATUSES } from '../testing'
+import {
+  FEED_ADA,
+  FOOTER_TASK,
+  OWN_COMMENT,
+  OWN_TIME_ENTRY,
+  STATUSES,
+} from '../testing'
 import { tasksService } from './tasks.service'
 
 const PROJECT_PATH = '/api/v1/workspaces/ada-lab/projects/WEB'
@@ -111,6 +117,57 @@ describe('tasksService', () => {
     await tasksService.removeComment('ada-lab', 'WEB', 1, OWN_COMMENT.id)
 
     const path = `${PROJECT_PATH}/tasks/1/comments/${OWN_COMMENT.id}`
+
+    expect(fetchMock.mock.calls.map(([request]) => request.method)).toEqual([
+      'PATCH',
+      'DELETE',
+    ])
+    expect(countRequests(fetchMock, path)).toBe(2)
+  })
+
+  test('timeEntries gets the entries of a task', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ entries: [OWN_TIME_ENTRY] }),
+    )
+
+    await expect(tasksService.timeEntries('ada-lab', 'WEB', 1)).resolves.toEqual({
+      entries: [OWN_TIME_ENTRY],
+    })
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1/time-entries`)).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
+  })
+
+  test('createTimeEntry posts the day, the minutes and the note', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ entry: OWN_TIME_ENTRY }, { status: 201 }),
+    )
+
+    const request = { date: '2026-12-10', minutes: 90, note: 'Review' }
+
+    await expect(
+      tasksService.createTimeEntry('ada-lab', 'WEB', 1, request),
+    ).resolves.toEqual({ entry: OWN_TIME_ENTRY })
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(sent?.method).toBe('POST')
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1/time-entries`)).toBe(1)
+    await expect(sent?.clone().json()).resolves.toEqual(request)
+  })
+
+  test('updateTimeEntry patches one entry and removeTimeEntry deletes it', async () => {
+    const fetchMock = stubFetchHandler((request) => {
+      if (request.method === 'DELETE') return new Response(null, { status: 204 })
+
+      return Response.json({ entry: OWN_TIME_ENTRY })
+    })
+
+    await tasksService.updateTimeEntry('ada-lab', 'WEB', 1, OWN_TIME_ENTRY.id, {
+      minutes: 60,
+    })
+    await tasksService.removeTimeEntry('ada-lab', 'WEB', 1, OWN_TIME_ENTRY.id)
+
+    const path = `${PROJECT_PATH}/tasks/1/time-entries/${OWN_TIME_ENTRY.id}`
 
     expect(fetchMock.mock.calls.map(([request]) => request.method)).toEqual([
       'PATCH',

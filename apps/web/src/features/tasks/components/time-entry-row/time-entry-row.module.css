@@ -1,0 +1,32 @@
+.row {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-sunken);
+  overflow-wrap: anywhere;
+}
+
+.author {
+  font-weight: var(--font-weight-medium);
+}
+
+.date {
+  grid-column: 1;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.minutes {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: var(--font-weight-medium);
+}
+
+.note {
+  grid-column: 1 / -1;
+  margin: 0;
+}

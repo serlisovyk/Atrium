@@ -109,6 +109,14 @@ class ApiRoutes {
     return `${this.projectTaskComments(slug, key, number)}/${encodeURIComponent(commentId)}`
   }
 
+  projectTaskTimeEntries(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/time-entries`
+  }
+
+  projectTaskTimeEntry(slug: string, key: string, number: number, entryId: string) {
+    return `${this.projectTaskTimeEntries(slug, key, number)}/${encodeURIComponent(entryId)}`
+  }
+
   projectBoard(slug: string, key: string) {
     return `${this.project(slug, key)}/board`
   }

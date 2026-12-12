@@ -12,7 +12,7 @@ import { AUTH_RESPONSE } from '@features/auth/testing'
 import { errorResponse } from '@shared/testing/error-response'
 
 const FEED_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/tasks\/\d+\/(feed|comments)(?:\/([^/]+))?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/tasks\/(\d+)\/(feed|comments)(?:\/([^/]+))?$/
 
 const FEED_PAGE_SIZE = 30
 
@@ -30,6 +30,7 @@ export function stubTaskFeed(
   workspace: Workspace,
   projects: readonly Project[],
   initialItems: readonly TaskFeedItem[],
+  hasTask: (key: string, number: number) => boolean,
 ) {
   let items = [...initialItems]
 
@@ -142,11 +143,13 @@ export function stubTaskFeed(
 
     if (!match) return
 
-    const [, key, resource, commentId] = match
+    const [, key = '', number = '', resource, commentId] = match
 
     const project = projects.find((candidate) => candidate.key === key)
 
-    if (!project) return errorResponse(404, 'NOT_FOUND')
+    if (!project || !hasTask(key, Number(number))) {
+      return errorResponse(404, 'NOT_FOUND')
+    }
 
     if (resource === 'feed') return readFeed(url)
 

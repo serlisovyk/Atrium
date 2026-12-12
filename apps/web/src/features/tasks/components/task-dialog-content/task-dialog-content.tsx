@@ -4,6 +4,7 @@ import type { TaskDialogContentProps } from '../../types'
 import { TaskDetails } from '../task-details'
 import { TaskDialogSkeleton } from '../task-dialog-skeleton'
 import { TaskFeed } from '../task-feed'
+import { TaskTime } from '../task-time'
 import styles from './task-dialog-content.module.css'
 
 export function TaskDialogContent(props: TaskDialogContentProps) {
@@ -34,6 +35,7 @@ export function TaskDialogContent(props: TaskDialogContentProps) {
         isArchived={isArchived}
         hasSprints={hasSprints}
       />
+      <TaskTime task={task} projectKey={projectKey} isArchived={isArchived} />
       <TaskFeed task={task} projectKey={projectKey} isArchived={isArchived} />
     </div>
   )

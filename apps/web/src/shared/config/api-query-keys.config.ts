@@ -62,6 +62,10 @@ class ApiQueryKeys {
     return [...this.projectTasks(slug, key), number, 'feed']
   }
 
+  taskTimeEntries(slug: string, key: string, number: number) {
+    return [...this.projectTasks(slug, key), number, 'time-entries']
+  }
+
   projectStatuses(slug: string, key: string) {
     return [...this.project(slug, key), 'statuses']
   }

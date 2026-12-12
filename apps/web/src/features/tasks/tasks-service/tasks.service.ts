@@ -4,10 +4,14 @@ import {
   taskFeedResponseSchema,
   taskResponseSchema,
   tasksResponseSchema,
+  timeEntriesResponseSchema,
+  timeEntryResponseSchema,
   type CreateTaskRequest,
+  type CreateTimeEntryRequest,
   type TaskCommentRequest,
   type TaskFeedCursor,
   type UpdateTaskRequest,
+  type UpdateTimeEntryRequest,
 } from '@atrium/shared'
 import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
@@ -83,6 +87,47 @@ class TasksService extends BaseService {
   removeComment(slug: string, key: string, number: number, commentId: string) {
     return this.delete(
       API_ROUTES.projectTaskComment(slug, key, number, commentId),
+      emptyResponseSchema,
+    )
+  }
+
+  timeEntries(slug: string, key: string, number: number) {
+    return this.get(
+      API_ROUTES.projectTaskTimeEntries(slug, key, number),
+      timeEntriesResponseSchema,
+    )
+  }
+
+  createTimeEntry(
+    slug: string,
+    key: string,
+    number: number,
+    request: CreateTimeEntryRequest,
+  ) {
+    return this.post(
+      API_ROUTES.projectTaskTimeEntries(slug, key, number),
+      timeEntryResponseSchema,
+      request,
+    )
+  }
+
+  updateTimeEntry(
+    slug: string,
+    key: string,
+    number: number,
+    entryId: string,
+    request: UpdateTimeEntryRequest,
+  ) {
+    return this.patch(
+      API_ROUTES.projectTaskTimeEntry(slug, key, number, entryId),
+      timeEntryResponseSchema,
+      request,
+    )
+  }
+
+  removeTimeEntry(slug: string, key: string, number: number, entryId: string) {
+    return this.delete(
+      API_ROUTES.projectTaskTimeEntry(slug, key, number, entryId),
       emptyResponseSchema,
     )
   }
