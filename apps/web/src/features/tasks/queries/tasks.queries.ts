@@ -7,6 +7,7 @@ import {
 import type {
   CreateTaskRequest,
   CreateTimeEntryRequest,
+  StartTimerRequest,
   TaskCommentRequest,
 } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
@@ -208,4 +209,37 @@ export function useDeleteTimeEntryMutation(
   })
 
   return { deleteTimeEntry, isError }
+}
+
+export function useTimerQuery() {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.TIMER,
+    queryFn: () => tasksService.timer(),
+  })
+
+  return { timer: data?.timer, isPending, isError, refetch }
+}
+
+export function useStartTimerMutation(slug: string, key: string, number: number) {
+  const { mutateAsync: startTimer, isPending } = useMutation({
+    mutationFn: (request: StartTimerRequest) => {
+      return tasksService.startTimer(slug, key, number, request)
+    },
+    meta: {
+      invalidates: [API_QUERY_KEYS.TIMER, API_QUERY_KEYS.projectTasks(slug, key)],
+    },
+  })
+
+  return { startTimer, isPending }
+}
+
+export function useStopTimerMutation(slug: string, key: string) {
+  const { mutateAsync: stopTimer, isPending } = useMutation({
+    mutationFn: () => tasksService.stopTimer(),
+    meta: {
+      invalidates: [API_QUERY_KEYS.TIMER, API_QUERY_KEYS.projectTasks(slug, key)],
+    },
+  })
+
+  return { stopTimer, isPending }
 }

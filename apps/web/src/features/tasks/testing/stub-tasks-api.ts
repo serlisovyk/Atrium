@@ -25,6 +25,7 @@ import { filterBoardTasks, filterTasks } from './filter-tasks'
 import { stubTaskFeed } from './stub-task-feed'
 import { stubTaskTemplates, type NewTaskFields } from './stub-task-templates'
 import { stubTimeEntries } from './stub-time-entries'
+import { stubTimer } from './stub-timer'
 import { STATUSES } from './task.fixture'
 
 const TASKS_PATH_PATTERN =
@@ -81,6 +82,13 @@ export function stubTasksApi(
     projects,
     initialTimeEntries,
     (key, number) => tasks.find((task) => task.key === `${key}-${number}`),
+  )
+
+  const timer = stubTimer(
+    workspace,
+    projects,
+    (key, number) => tasks.find((task) => task.key === `${key}-${number}`),
+    timeEntries.addEntry,
   )
 
   let areTasksFailing = false
@@ -252,6 +260,11 @@ export function stubTasksApi(
     const timeResponse = await timeEntries.handle(request)
 
     if (timeResponse) return timeResponse
+
+    const timerResponse = await timer.handle(request)
+
+    if (timerResponse) return timerResponse
+
     const templatesResponse = await taskTemplates.handle(request)
 
     if (templatesResponse) return templatesResponse
@@ -479,6 +492,8 @@ export function stubTasksApi(
     setTimeEntries: timeEntries.setEntries,
     failTimeEntries: timeEntries.failEntries,
     failTimeEntryWrites: timeEntries.failWrites,
+    setTimer: timer.setTimer,
+    failTimer: timer.failTimer,
     setLabels,
     setTemplates: taskTemplates.setTemplates,
     failTemplates: taskTemplates.failTemplates,

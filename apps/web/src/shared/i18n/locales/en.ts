@@ -729,6 +729,15 @@ export const en = {
         error: 'Could not delete the time entry',
       },
     },
+    timer: {
+      chip: 'Timer on {{key}}',
+      stop: 'Stop',
+      open: 'Open',
+      saved: 'Logged {{time}} on {{key}}',
+      savedWithoutTask: 'Logged {{time}}',
+      tooShort: 'Under a minute, not logged',
+      stopError: 'Could not stop the timer',
+    },
     feed: {
       title: 'Activity',
       list: 'Entries of the task',

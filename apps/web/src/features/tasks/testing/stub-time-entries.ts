@@ -125,6 +125,25 @@ export function stubTimeEntries(
       .reduce((sum, { minutes }) => sum + minutes, 0)
   }
 
+  const addEntry = (taskId: string, date: string, minutes: number) => {
+    const now = new Date().toISOString()
+
+    const entry: TimeEntry = {
+      id: crypto.randomUUID(),
+      taskId,
+      author: { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name },
+      date,
+      minutes,
+      note: '',
+      createdAt: now,
+      updatedAt: now,
+    }
+
+    entries = [...entries, entry]
+
+    return entry
+  }
+
   const setEntries = (replacement: readonly TimeEntry[]) => {
     entries = [...replacement]
   }
@@ -137,5 +156,5 @@ export function stubTimeEntries(
     areWritesFailing = isFailing
   }
 
-  return { handle, sumOf, setEntries, failEntries, failWrites }
+  return { handle, sumOf, addEntry, setEntries, failEntries, failWrites }
 }

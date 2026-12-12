@@ -9,6 +9,7 @@ import {
   OWN_COMMENT,
   OWN_TIME_ENTRY,
   STATUSES,
+  createTimer,
 } from '../testing'
 import { tasksService } from './tasks.service'
 
@@ -210,6 +211,41 @@ describe('tasksService', () => {
       'DELETE',
     ])
     expect(countRequests(fetchMock, path)).toBe(2)
+  })
+
+  test('timer gets the timer of the caller, none when nothing runs', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ timer: null }))
+
+    await expect(tasksService.timer()).resolves.toEqual({ timer: null })
+    expect(countRequests(fetchMock, '/api/v1/timer')).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
+  })
+
+  test('startTimer posts the day to the timer of the task', async () => {
+    const timer = createTimer(FOOTER_TASK)
+
+    const fetchMock = stubFetchHandler(() => Response.json({ timer, entry: null }))
+
+    await expect(
+      tasksService.startTimer('ada-lab', 'WEB', 1, { date: '2026-12-12' }),
+    ).resolves.toEqual({ timer, entry: null })
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1/timer`)).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('POST')
+    await expect(fetchMock.mock.calls[0]?.[0].json()).resolves.toEqual({
+      date: '2026-12-12',
+    })
+  })
+
+  test('stopTimer posts the stop and returns the entry that was saved', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ entry: OWN_TIME_ENTRY }),
+    )
+
+    await expect(tasksService.stopTimer()).resolves.toEqual({
+      entry: OWN_TIME_ENTRY,
+    })
+    expect(countRequests(fetchMock, '/api/v1/timer/stop')).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('POST')
   })
 
   test('list encodes the key into one path segment', async () => {

@@ -1,5 +1,7 @@
 import {
+  startTimerResponseSchema,
   statusesResponseSchema,
+  stopTimerResponseSchema,
   taskTemplatesResponseSchema,
   taskCommentResponseSchema,
   taskFeedResponseSchema,
@@ -7,9 +9,11 @@ import {
   tasksResponseSchema,
   timeEntriesResponseSchema,
   timeEntryResponseSchema,
+  timerResponseSchema,
   type CreateTaskFromTemplateRequest,
   type CreateTaskRequest,
   type CreateTimeEntryRequest,
+  type StartTimerRequest,
   type TaskCommentRequest,
   type TaskFeedCursor,
   type UpdateTaskRequest,
@@ -152,6 +156,22 @@ class TasksService extends BaseService {
       API_ROUTES.projectTaskTimeEntry(slug, key, number, entryId),
       emptyResponseSchema,
     )
+  }
+
+  timer() {
+    return this.get(API_ROUTES.TIMER, timerResponseSchema)
+  }
+
+  startTimer(slug: string, key: string, number: number, request: StartTimerRequest) {
+    return this.post(
+      API_ROUTES.projectTaskTimer(slug, key, number),
+      startTimerResponseSchema,
+      request,
+    )
+  }
+
+  stopTimer() {
+    return this.post(API_ROUTES.TIMER_STOP, stopTimerResponseSchema)
   }
 }
 

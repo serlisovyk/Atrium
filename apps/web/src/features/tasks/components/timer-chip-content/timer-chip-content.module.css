@@ -1,0 +1,60 @@
+.chip {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-width: 0;
+}
+
+.link {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.icon {
+  display: none;
+  flex: none;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+
+  @media (width >= 48rem) {
+    display: block;
+  }
+}
+
+.stop {
+  --button-padding-inline: var(--space-1);
+  --button-min-height: var(--control-compact-height);
+
+  @media (width >= 48rem) {
+    --button-padding-inline: var(--space-4);
+    --button-min-height: var(--control-height);
+  }
+}
+
+.key {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+
+  @media (width >= 48rem) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.elapsed {
+  font-variant-numeric: tabular-nums;
+}

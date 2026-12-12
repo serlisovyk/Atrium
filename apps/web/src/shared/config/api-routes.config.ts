@@ -35,6 +35,9 @@ class ApiRoutes {
     return `/password-reset/${encodeURIComponent(token)}`
   }
 
+  readonly TIMER = '/timer'
+  readonly TIMER_STOP = `${this.TIMER}/stop`
+
   readonly WORKSPACES = '/workspaces'
 
   workspace(slug: string) {
@@ -107,6 +110,10 @@ class ApiRoutes {
 
   projectTaskComment(slug: string, key: string, number: number, commentId: string) {
     return `${this.projectTaskComments(slug, key, number)}/${encodeURIComponent(commentId)}`
+  }
+
+  projectTaskTimer(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/timer`
   }
 
   projectTaskTimeEntries(slug: string, key: string, number: number) {

@@ -726,6 +726,15 @@ export const uk = {
         error: 'Не вдалося видалити запис часу',
       },
     },
+    timer: {
+      chip: 'Таймер на {{key}}',
+      stop: 'Стоп',
+      open: 'Відкрити',
+      saved: 'Записано {{time}} у {{key}}',
+      savedWithoutTask: 'Записано {{time}}',
+      tooShort: 'Менше хвилини, не записано',
+      stopError: 'Не вдалося зупинити таймер',
+    },
     feed: {
       title: 'Активність',
       list: 'Записи задачі',

@@ -5,6 +5,8 @@ import {
   taskCommentEventSchema,
   timeEntryDeletedEventSchema,
   timeEntryEventSchema,
+  timerStartedEventSchema,
+  timerStoppedEventSchema,
   TASK_POINTS,
   TASK_PRIORITY,
   WORKSPACE_ROLE,
@@ -28,6 +30,7 @@ import type {
   TaskTimeRoomEvent,
   TemplateTaskFormValues,
   TimeEntryFormValues,
+  TimerRoomEvent,
 } from '../types'
 
 export const MINUTES_PER_HOUR = 60
@@ -71,6 +74,17 @@ export const TASK_TIME_SUBSCRIPTIONS: readonly SocketSubscription<TaskTimeRoomEv
   ]
 
 export const MILLISECONDS_PER_SECOND = 1000
+
+export const SECONDS_PER_MINUTE = 60
+
+export const CLOCK_PART_LENGTH = 2
+
+export const TICK_INTERVAL = 250
+
+export const TIMER_SUBSCRIPTIONS: readonly SocketSubscription<TimerRoomEvent>[] = [
+  { name: SOCKET_EVENT.TIMER_STARTED, schema: timerStartedEventSchema },
+  { name: SOCKET_EVENT.TIMER_STOPPED, schema: timerStoppedEventSchema },
+]
 
 export const RELATIVE_TIME_UNITS: readonly RelativeTimeUnit[] = [
   { unit: 'year', seconds: 31_536_000 },
