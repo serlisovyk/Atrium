@@ -397,6 +397,7 @@ export const en = {
       loadError: 'Could not load the statuses and labels',
     },
     archivedBanner: 'Archived, read-only',
+    descriptionButton: 'Project description',
     settings: {
       title: 'Project settings',
     },

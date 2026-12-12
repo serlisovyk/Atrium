@@ -121,3 +121,5 @@ export const PROJECT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoom
     { name: SOCKET_EVENT.TASK_DELETED, schema: taskDeletedEventSchema },
     { name: SOCKET_EVENT.PROJECT_RESYNC, schema: projectResyncEventSchema },
   ]
+
+export const POPOVER_OPEN_STATE = 'open'

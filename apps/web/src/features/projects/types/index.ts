@@ -4,6 +4,7 @@ export type { CreateProjectFieldsOptions } from './create-project-fields-options
 export type { CreateProjectFormProps } from './create-project-form.types'
 export type { CreateProjectFormValues } from './create-project-form-values.types'
 export type { DeleteProjectDialogProps } from './delete-project-dialog.types'
+export type { ProjectDescriptionProps } from './project-description.types'
 export type { ProjectGuestListProps } from './project-guest-list.types'
 export type { ProjectGuestRowProps } from './project-guest-row.types'
 export type { ProjectItemProps } from './project-item.types'

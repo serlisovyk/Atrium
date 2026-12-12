@@ -10,6 +10,7 @@ import { CreateTaskButton } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
 import { ArchivedBanner } from '../archived-banner'
+import { ProjectDescription } from '../project-description'
 import { ProjectPresence } from '../project-presence'
 import { ProjectSettingsLink } from '../project-settings-link'
 import styles from './project-screen.module.css'
@@ -30,24 +31,30 @@ export function ProjectScreen() {
 
   return (
     <div className={styles.screen} data-content-width="wide" data-fill={isBoard}>
-      <Link to={ROUTES.PROJECTS} params={{ slug }} className={styles.back}>
-        {t('projects.back')}
-      </Link>
       <header className={styles.header}>
-        <h1 className={styles.title}>{name}</h1>
-        <Badge>{key}</Badge>
-        {isArchived && <Badge>{t('projects.archive')}</Badge>}
+        <div className={styles.heading}>
+          <Link to={ROUTES.PROJECTS} params={{ slug }} className={styles.back}>
+            {t('projects.back')}
+          </Link>
+          <h1 className={styles.title}>{name}</h1>
+          <Badge>{key}</Badge>
+          {isArchived && <Badge>{t('projects.archive')}</Badge>}
+          <ProjectDescription description={description} />
+        </div>
         <div className={styles.actions}>
-          <ProjectViewSwitch hasBacklog={sprintsEnabled} />
-          <ProjectPresence />
-          <ProjectSettingsLink />
-          {!isArchived && (
-            <CreateTaskButton projectKey={key} hasSprints={sprintsEnabled} />
-          )}
+          <div className={styles.views}>
+            <ProjectPresence />
+            <ProjectViewSwitch hasBacklog={sprintsEnabled} />
+          </div>
+          <div className={styles.tools}>
+            <ProjectSettingsLink />
+            {!isArchived && (
+              <CreateTaskButton projectKey={key} hasSprints={sprintsEnabled} />
+            )}
+          </div>
         </div>
       </header>
       {isArchived && <ArchivedBanner />}
-      {description && <p className={styles.description}>{description}</p>}
       {isList && <TaskList projectKey={key} hasSprints={sprintsEnabled} />}
       {isBacklog && <Backlog projectKey={key} isArchived={isArchived} />}
       {isBoard && sprintsEnabled && (

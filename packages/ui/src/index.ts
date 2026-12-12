@@ -35,4 +35,5 @@ export {
   VisuallyHidden,
 } from './components'
 export { ICON_STROKE_WIDTH } from './constants'
+export { usePopoverPlacement } from './hooks'
 export type { ChartSeries } from './types'

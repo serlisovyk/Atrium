@@ -393,6 +393,7 @@ export const uk = {
       loadError: 'Не вдалося завантажити статуси й мітки',
     },
     archivedBanner: 'Архів, тільки читання',
+    descriptionButton: 'Опис проєкту',
     settings: {
       title: 'Налаштування проєкту',
     },

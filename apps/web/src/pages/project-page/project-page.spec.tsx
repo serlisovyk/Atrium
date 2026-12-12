@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -13,7 +13,7 @@ function stubProjects() {
 describe('ProjectPage', () => {
   beforeEach(() => stubMatchMedia(true))
 
-  test('shows the name, the key, the description and the empty state', async () => {
+  test('shows the name, the key, the description in its popover and the empty state', async () => {
     stubProjects()
 
     await renderRoute('/workspaces/ada-lab/projects/WEB')
@@ -23,7 +23,10 @@ describe('ProjectPage', () => {
     )
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByText('WEB', { selector: 'main span' })).toBeVisible()
-    expect(screen.getByText('The public site and its blog')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Опис проєкту' }))
+    expect(screen.getByRole('region', { name: 'Опис проєкту' })).toHaveTextContent(
+      'The public site and its blog',
+    )
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Backlog' }),
     ).toBeVisible()
@@ -103,16 +106,6 @@ describe('ProjectPage', () => {
     await screen.findByRole('heading', { level: 1 })
 
     expect(screen.queryByRole('link', { name: 'Налаштування проєкту' })).toBeNull()
-  })
-
-  test('has no description line for a project without one', async () => {
-    stubTasksApi(WORKSPACE, [{ ...PROJECT, description: '' }])
-
-    await renderRoute('/workspaces/ada-lab/projects/WEB')
-
-    await screen.findByRole('heading', { level: 1 })
-
-    expect(screen.getByRole('main').querySelectorAll('p')).toHaveLength(0)
   })
 
   test.each([
