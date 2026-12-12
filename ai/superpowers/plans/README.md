@@ -186,3 +186,4 @@ only the plan of the feature you change.
 - [Page transition flicker](2026-12-12-my-649-page-transition-flicker.md): MY-649, the old page no longer flashes back for a frame at the end of a page transition (fill mode of the content group).
 - [Default statuses language](2026-12-12-my-654-default-statuses-language.md): MY-654, the default statuses of a new project in the author's language (`uk` or `en`), both sets in `packages/shared`.
 - [Multi-select option layout](2026-12-12-my-652-multiselect-option-layout.md): MY-652, the option text on the left, the check at the right edge, the arrow of `MultiSelectField`.
+- [Board fills the window](2026-12-12-my-653-board-full-height.md): MY-653, the board takes the window height on a wide screen, columns scroll inside, the strip scrollbar at the bottom; dnd-kit autoscroll is enough.
