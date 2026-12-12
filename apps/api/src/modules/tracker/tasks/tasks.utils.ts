@@ -8,6 +8,7 @@ import {
   type UpdateTaskRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
+import type { Prisma } from '@common/prisma'
 import { toClosedAt, toDateOnly, withInitialRanks } from '@shared/utils'
 import { GUEST_TASK_FIELD, TASK_RANK_MAX_LENGTH } from './tasks.constants'
 import type {
@@ -350,5 +351,17 @@ export function toOlderThan(cursor: FeedCursor) {
       { createdAt: { lt: createdAt } },
       { createdAt: { equals: createdAt }, id: { lt: id } },
     ],
+  }
+}
+
+export function toSprintTasksWhere(
+  projectId: string,
+  sprintId: string,
+  taskIds: readonly string[],
+): Prisma.TaskWhereInput {
+  return {
+    projectId,
+    parentId: null,
+    OR: [{ sprintId }, { id: { in: [...taskIds] } }],
   }
 }

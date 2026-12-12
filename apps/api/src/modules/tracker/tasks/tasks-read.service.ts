@@ -11,7 +11,7 @@ import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type DbClient } from '@common/prisma'
 import { toPagination, toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
-import { toSpentByTask, toTask } from './tasks.utils'
+import { toSpentByTask, toSprintTasksWhere, toTask } from './tasks.utils'
 import {
   NO_SPENT,
   NO_SUBTASKS,
@@ -20,14 +20,17 @@ import {
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
   TASK_NOT_FOUND_MESSAGE,
+  TASK_REPORT_SELECT,
   TASK_SELECT,
 } from './tasks.constants'
 import type {
+  SubtaskLinkRow,
   SubtaskProgress,
   TaskSpent,
   TaskAccessRow,
   TaskChartRow,
   TaskHistoryRow,
+  TaskReportRow,
   TaskRow,
 } from './tasks.types'
 
@@ -139,12 +142,55 @@ export class TasksReadService {
     taskIds: readonly string[],
   ): Promise<TaskChartRow[]> {
     return this.prisma.task.findMany({
-      where: {
-        projectId,
-        parentId: null,
-        OR: [{ sprintId }, { id: { in: [...taskIds] } }],
-      },
+      where: toSprintTasksWhere(projectId, sprintId, taskIds),
       select: TASK_CHART_SELECT,
+    })
+  }
+
+  findSprintReportTasks(
+    projectId: string,
+    sprintId: string,
+    taskIds: readonly string[],
+  ): Promise<TaskReportRow[]> {
+    return this.prisma.task.findMany({
+      where: toSprintTasksWhere(projectId, sprintId, taskIds),
+      select: TASK_REPORT_SELECT,
+    })
+  }
+
+  async findReportTasks(
+    projectId: string,
+    taskIds: readonly string[],
+  ): Promise<TaskReportRow[]> {
+    if (taskIds.length === 0) return []
+
+    const rows = await this.prisma.task.findMany({
+      where: { projectId, id: { in: [...taskIds] } },
+      select: TASK_REPORT_SELECT,
+    })
+
+    const foundIds = new Set(rows.map(({ id }) => id))
+
+    const parentIds = new Set<string>()
+
+    for (const { parentId } of rows) {
+      if (parentId && !foundIds.has(parentId)) parentIds.add(parentId)
+    }
+
+    if (parentIds.size === 0) return rows
+
+    const parents = await this.prisma.task.findMany({
+      where: { projectId, id: { in: [...parentIds] } },
+      select: TASK_REPORT_SELECT,
+    })
+
+    return [...rows, ...parents]
+  }
+
+  findSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
+    return this.prisma.task.findMany({
+      where: { parentId: { in: [...parentIds] } },
+      select: SUBTASK_LINK_SELECT,
     })
   }
 
@@ -185,10 +231,7 @@ export class TasksReadService {
   ): Promise<ReadonlyMap<string, TaskSpent>> {
     if (taskIds.length === 0) return new Map()
 
-    const subtasks = await this.prisma.task.findMany({
-      where: { parentId: { in: [...taskIds] } },
-      select: SUBTASK_LINK_SELECT,
-    })
+    const subtasks = await this.findSubtaskLinks(taskIds)
 
     const sums = await this.timeEntriesService.sumByTasks([
       ...taskIds,

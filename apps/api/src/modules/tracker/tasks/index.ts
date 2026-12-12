@@ -2,4 +2,9 @@ export { TasksModule } from './tasks.module'
 export { TasksReadService } from './tasks-read.service'
 export { TasksStatsService } from './tasks-stats.service'
 export { TasksService } from './tasks.service'
-export type { TaskChartRow, TaskPriorityCount, TaskStatusCount } from './tasks.types'
+export type {
+  TaskChartRow,
+  TaskPriorityCount,
+  TaskReportRow,
+  TaskStatusCount,
+} from './tasks.types'

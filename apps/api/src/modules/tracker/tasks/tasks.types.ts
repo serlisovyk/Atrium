@@ -6,6 +6,7 @@ import type {
   TASK_ACCESS_SELECT,
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
+  TASK_REPORT_SELECT,
   TASK_SELECT,
 } from './tasks.constants'
 
@@ -21,6 +22,10 @@ export type TaskHistoryRow = Prisma.TaskGetPayload<
 
 export type TaskChartRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_CHART_SELECT>
+>
+
+export type TaskReportRow = Prisma.TaskGetPayload<
+  SelectQuery<typeof TASK_REPORT_SELECT>
 >
 
 export type SubtaskLinkRow = Prisma.TaskGetPayload<

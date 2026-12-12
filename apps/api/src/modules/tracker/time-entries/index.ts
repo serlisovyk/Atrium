@@ -1,3 +1,7 @@
 export { TimeEntriesModule } from './time-entries.module'
 export { TimeEntriesService } from './time-entries.service'
-export type { TimeEntryRow } from './time-entries.types'
+export type {
+  TimeEntryAuthorSum,
+  TimeEntryDaySum,
+  TimeEntryRow,
+} from './time-entries.types'

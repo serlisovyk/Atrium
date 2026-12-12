@@ -9,7 +9,11 @@ import { UsersService } from '@modules/identity/users'
 import { isNotFoundError, PrismaService, type DbClient } from '@common/prisma'
 import { toTimeEntry, toTimeEntryChanges } from './time-entries.utils'
 import { TIME_ENTRY_ORDER, TIME_ENTRY_SELECT } from './time-entries.constants'
-import type { TimeEntryRow } from './time-entries.types'
+import type {
+  TimeEntryAuthorSum,
+  TimeEntryDaySum,
+  TimeEntryRow,
+} from './time-entries.types'
 
 @Injectable()
 export class TimeEntriesService {
@@ -99,6 +103,45 @@ export class TimeEntriesService {
     })
 
     return _sum.minutes ?? 0
+  }
+
+  async sumByTaskAndAuthor(
+    projectId: string,
+    from: Date,
+    to: Date,
+  ): Promise<TimeEntryAuthorSum[]> {
+    const groups = await this.prisma.timeEntry.groupBy({
+      by: ['taskId', 'authorId'],
+      where: { task: { projectId }, date: { gte: from, lte: to } },
+      _sum: { minutes: true },
+    })
+
+    return groups.map(({ taskId, authorId, _sum }) => ({
+      taskId,
+      authorId,
+      minutes: _sum.minutes ?? 0,
+    }))
+  }
+
+  async sumByTaskAuthorDay(
+    taskIds: readonly string[],
+    from: Date,
+    to: Date,
+  ): Promise<TimeEntryDaySum[]> {
+    if (taskIds.length === 0) return []
+
+    const groups = await this.prisma.timeEntry.groupBy({
+      by: ['taskId', 'authorId', 'date'],
+      where: { taskId: { in: [...taskIds] }, date: { gte: from, lte: to } },
+      _sum: { minutes: true },
+    })
+
+    return groups.map(({ taskId, authorId, date, _sum }) => ({
+      taskId,
+      authorId,
+      date,
+      minutes: _sum.minutes ?? 0,
+    }))
   }
 
   async present(row: TimeEntryRow): Promise<TimeEntry> {

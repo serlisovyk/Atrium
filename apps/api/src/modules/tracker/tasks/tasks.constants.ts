@@ -35,6 +35,15 @@ export const TASK_CHART_SELECT = {
   status: { select: { category: true } },
 } as const
 
+export const TASK_REPORT_SELECT = {
+  id: true,
+  number: true,
+  title: true,
+  estimateMinutes: true,
+  parentId: true,
+  sprintId: true,
+} as const
+
 export const TASK_ACCESS_SELECT = {
   id: true,
   creatorId: true,

@@ -8,6 +8,7 @@ import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
   addProject,
+  addSprint,
   addStatus,
   addTask,
   addUser,
@@ -100,6 +101,110 @@ describe('TasksReadService', () => {
       await expect(service.findPrior(otherProject.id, task.id)).rejects.toThrow(
         NotFoundException,
       )
+    })
+  })
+  describe('findSubtaskLinks', () => {
+    test('returns the id and the parent of the subtasks of the parents asked', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const user = addUser('Owen')
+      const status = addStatus(project.id, 'a').id
+      const parent = addTask(project, status, user.id)
+      const other = addTask(project, status, user.id)
+      const subtask = addTask(project, status, user.id, { parentId: parent.id })
+
+      addTask(project, status, user.id, { parentId: other.id })
+
+      expect(await service.findSubtaskLinks([parent.id])).toEqual([
+        { id: subtask.id, parentId: parent.id },
+      ])
+    })
+  })
+
+  describe('findSprintReportTasks', () => {
+    test('returns the top-level tasks in the sprint now or listed, with what the report shows', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const user = addUser('Owen')
+      const status = addStatus(project.id, 'a').id
+      const sprint = addSprint(project)
+      const inSprint = addTask(project, status, user.id, {
+        sprintId: sprint.id,
+        estimateMinutes: 60,
+      })
+      const left = addTask(project, status, user.id)
+
+      addTask(project, status, user.id)
+      addTask(project, status, user.id, {
+        sprintId: sprint.id,
+        parentId: inSprint.id,
+      })
+
+      const rows = await service.findSprintReportTasks(project.id, sprint.id, [
+        left.id,
+      ])
+
+      expect(rows.toSorted((first, second) => first.number - second.number)).toEqual(
+        [
+          {
+            id: inSprint.id,
+            number: inSprint.number,
+            title: inSprint.title,
+            estimateMinutes: 60,
+            parentId: null,
+            sprintId: sprint.id,
+          },
+          {
+            id: left.id,
+            number: left.number,
+            title: left.title,
+            estimateMinutes: null,
+            parentId: null,
+            sprintId: null,
+          },
+        ],
+      )
+    })
+  })
+
+  describe('findReportTasks', () => {
+    test('returns the tasks asked and the parents of the subtasks among them', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const user = addUser('Owen')
+      const status = addStatus(project.id, 'a').id
+      const parent = addTask(project, status, user.id)
+      const subtask = addTask(project, status, user.id, { parentId: parent.id })
+      const single = addTask(project, status, user.id)
+
+      addTask(project, status, user.id)
+
+      const rows = await service.findReportTasks(project.id, [subtask.id, single.id])
+
+      expect(rows.map(({ id }) => id).toSorted()).toEqual(
+        [parent.id, subtask.id, single.id].toSorted(),
+      )
+    })
+
+    test('returns a parent once and skips the tasks of another project', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const other = addProject(workspace.id, 'OTH')
+      const user = addUser('Owen')
+      const parent = addTask(project, addStatus(project.id, 'a').id, user.id)
+      const foreign = addTask(other, addStatus(other.id, 'a').id, user.id)
+
+      const rows = await service.findReportTasks(project.id, [parent.id, foreign.id])
+
+      expect(rows.map(({ id }) => id)).toEqual([parent.id])
+    })
+
+    test('answers an empty list for no tasks without asking the database', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+
+      expect(await service.findReportTasks(project.id, [])).toEqual([])
+      expect(fakePrisma.task.findMany).not.toHaveBeenCalled()
     })
   })
 })

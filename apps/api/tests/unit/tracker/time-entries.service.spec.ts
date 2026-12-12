@@ -118,4 +118,86 @@ describe('TimeEntriesService', () => {
       expect(await service.sumByProject(task.projectId, FROM, TO)).toBe(0)
     })
   })
+  describe('sumByTaskAndAuthor', () => {
+    const FROM = new Date('2026-12-07')
+
+    const TO = new Date('2026-12-13')
+
+    test('adds up the entries of a task per author in the days asked', async () => {
+      const { user, task, otherTask } = seedTasks()
+      const colleague = addUser('Ada')
+
+      addTimeEntry(task.id, user.id, { minutes: 90, date: FROM })
+      addTimeEntry(task.id, user.id, { minutes: 10, date: TO })
+      addTimeEntry(task.id, colleague.id, { minutes: 30, date: FROM })
+      addTimeEntry(otherTask.id, user.id, { minutes: 5, date: FROM })
+      addTimeEntry(task.id, user.id, { minutes: 7, date: new Date('2026-12-14') })
+      addTimeEntry(task.id, user.id, { minutes: 8, date: new Date('2026-12-06') })
+
+      const sums = await service.sumByTaskAndAuthor(task.projectId, FROM, TO)
+
+      expect(sums).toHaveLength(3)
+      expect(sums).toEqual(
+        expect.arrayContaining([
+          { taskId: task.id, authorId: user.id, minutes: 100 },
+          { taskId: task.id, authorId: colleague.id, minutes: 30 },
+          { taskId: otherTask.id, authorId: user.id, minutes: 5 },
+        ]),
+      )
+    })
+
+    test('leaves out the tasks of another project', async () => {
+      const { workspace, user, task } = seedTasks()
+      const other = addProject(workspace.id, 'OTH')
+      const foreignTask = addTask(other, addStatus(other.id, 'a').id, user.id)
+
+      addTimeEntry(task.id, user.id, { minutes: 10, date: FROM })
+      addTimeEntry(foreignTask.id, user.id, { minutes: 20, date: FROM })
+
+      const sums = await service.sumByTaskAndAuthor(task.projectId, FROM, TO)
+
+      expect(sums).toEqual([{ taskId: task.id, authorId: user.id, minutes: 10 }])
+    })
+
+    test('answers an empty list for a project without entries', async () => {
+      const { task } = seedTasks()
+
+      expect(await service.sumByTaskAndAuthor(task.projectId, FROM, TO)).toEqual([])
+    })
+  })
+
+  describe('sumByTaskAuthorDay', () => {
+    const FROM = new Date('2026-12-07')
+
+    const TO = new Date('2026-12-13')
+
+    test('adds up the entries of the tasks asked per author and day', async () => {
+      const { user, task, otherTask, emptyTask } = seedTasks()
+
+      addTimeEntry(task.id, user.id, { minutes: 20, date: FROM })
+      addTimeEntry(task.id, user.id, { minutes: 25, date: FROM })
+      addTimeEntry(task.id, user.id, { minutes: 5, date: TO })
+      addTimeEntry(otherTask.id, user.id, { minutes: 9, date: FROM })
+      addTimeEntry(task.id, user.id, { minutes: 7, date: new Date('2026-12-14') })
+
+      const sums = await service.sumByTaskAuthorDay(
+        [task.id, emptyTask.id],
+        FROM,
+        TO,
+      )
+
+      expect(sums).toHaveLength(2)
+      expect(sums).toEqual(
+        expect.arrayContaining([
+          { taskId: task.id, authorId: user.id, date: FROM, minutes: 45 },
+          { taskId: task.id, authorId: user.id, date: TO, minutes: 5 },
+        ]),
+      )
+    })
+
+    test('answers an empty list for no tasks without asking the database', async () => {
+      expect(await service.sumByTaskAuthorDay([], FROM, TO)).toEqual([])
+      expect(fakePrisma.timeEntry.groupBy).not.toHaveBeenCalled()
+    })
+  })
 })
