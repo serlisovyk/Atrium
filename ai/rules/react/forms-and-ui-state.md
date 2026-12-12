@@ -6,7 +6,7 @@
   `fields` array, `submitLabel`, `onSubmit` (usually the action of a mutation hook) and `onSuccess` for what follows. There is
   no hook per form, and a form never calls `useForm` itself.
 - The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`: `name`
-  is a key of the schema, `type` is `text`, `email` or `password`, the texts are i18n keys (`<feature>.fields.<name>`;
+  is a key of the schema, `type` is `text`, `email`, `password`, `select`, `combobox` (a list of ready values, own text allowed), `date` (`YYYY-MM-DD`, a calendar), `markdown` or `multiselect`, the texts are i18n keys (`<feature>.fields.<name>`;
   `<feature>.<form>.submit` for the button). `Form` translates them, so a typo is a type error.
   A hint key ends with `Hint` (`auth.register.passwordHint`): `FormFieldHint` accepts only those, so a text
   that takes other variables (`{{name}}`) never meets the hint's `values`.

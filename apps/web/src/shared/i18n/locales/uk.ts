@@ -839,6 +839,16 @@ export const uk = {
       edit: 'Редагувати',
       preview: 'Перегляд',
     },
+    date: {
+      empty: 'Не вибрано',
+      today: 'Сьогодні',
+      tomorrow: 'Завтра',
+      nextMonday: 'Наступний понеділок',
+      inOneWeek: 'Через тиждень',
+      clear: 'Очистити',
+      previousMonth: 'Попередній місяць',
+      nextMonth: 'Наступний місяць',
+    },
     multiSelect: {
       empty: 'Нічого не знайдено',
       remove: 'Прибрати {{name}}',

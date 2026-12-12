@@ -9,6 +9,7 @@ import {
 import { renderRoute } from '@app/testing/render-route'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { fillField } from '@shared/testing/fill-field'
+import { pickDate } from '@shared/testing/pick-date'
 import { refocusWindow } from '@shared/testing/refocus-window'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { BUG_LABEL, DESIGN_LABEL, LABELS } from '@features/labels/testing'
@@ -16,6 +17,7 @@ import { REGULAR_MEMBER } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { useCreateTaskStore } from '../../create-task-store'
+import { getLocalDate } from '../../utils'
 import {
   BUG_TEMPLATE,
   FOOTER_TASK,
@@ -139,7 +141,9 @@ describe('CreateTaskButton', () => {
     expect(dialog.getByLabelText('Статус')).toHaveValue(TODO_STATUS.id)
     expect(dialog.getByLabelText('Виконавець')).toHaveValue('')
     expect(dialog.getByLabelText('Пріоритет')).toHaveValue('none')
-    expect(dialog.getByLabelText('Дедлайн')).toHaveValue('')
+    expect(dialog.getByRole('button', { name: /^Дедлайн/ })).toHaveTextContent(
+      'Не вибрано',
+    )
     expect(dialog.getByLabelText('Оцінка')).toHaveValue('')
     expect(dialog.getByRole('button', { name: 'Створити' })).toBeVisible()
   })
@@ -210,7 +214,7 @@ describe('CreateTaskButton', () => {
     fillField('Статус', IN_PROGRESS_STATUS.id)
     fillField('Виконавець', REGULAR_MEMBER.userId)
     fillField('Пріоритет', 'urgent')
-    fillField('Дедлайн', '2026-12-31')
+    pickDate('Дедлайн', 'Завтра')
     fillField('Оцінка', '2h')
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
@@ -227,11 +231,15 @@ describe('CreateTaskButton', () => {
 
     const [created] = await bodiesOf(fetchMock, 'POST')
 
+    const tomorrow = new Date()
+
+    tomorrow.setDate(tomorrow.getDate() + 1)
+
     expect(created).toMatchObject({
       title: 'Fix the menu',
       statusId: IN_PROGRESS_STATUS.id,
       assigneeId: REGULAR_MEMBER.userId,
-      dueDate: '2026-12-31',
+      dueDate: getLocalDate(tomorrow),
       estimateMinutes: 120,
       priority: 'urgent',
     })

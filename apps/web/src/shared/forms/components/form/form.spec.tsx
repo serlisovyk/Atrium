@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AxiosError, AxiosHeaders } from 'axios'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { z } from 'zod'
 import { loginRequestSchema, type LoginRequest } from '@atrium/shared'
 import { i18n } from '@shared/i18n'
 import { fillField } from '@shared/testing/fill-field'
+import { pickDate } from '@shared/testing/pick-date'
 import type { FormFieldConfig } from '../../types'
 import { Form } from './form'
 
@@ -394,7 +395,16 @@ describe('Form date field', () => {
     { name: 'dueDate', type: 'date', label: 'tasks.fields.dueDate' },
   ]
 
-  test('renders a date input and sends what was picked', async () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 12, 23, 30))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('renders a calendar field and sends the picked day as YYYY-MM-DD', async () => {
     const onSubmit = vi.fn(() => Promise.resolve())
 
     render(
@@ -407,13 +417,97 @@ describe('Form date field', () => {
       />,
     )
 
-    expect(screen.getByLabelText('Дедлайн')).toHaveAttribute('type', 'date')
-
-    fillField('Дедлайн', '2026-12-31')
+    pickDate('Дедлайн', 'Завтра')
     submit()
 
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({ dueDate: '2026-12-31' }),
+      expect(onSubmit).toHaveBeenCalledWith({ dueDate: '2026-12-13' }),
+    )
+  })
+
+  test('shows the saved day and clears it', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    render(
+      <Form
+        schema={DATE_SCHEMA}
+        defaultValues={{ dueDate: '2026-12-31' }}
+        fields={DATE_FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={onSubmit}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: /^Дедлайн/ })).toHaveTextContent('31')
+
+    fireEvent.click(screen.getByRole('button', { name: /^Дедлайн/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Очистити' }))
+    submit()
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ dueDate: '' }))
+  })
+})
+
+describe('Form combobox field', () => {
+  const COMBOBOX_SCHEMA = z.object({ estimate: z.string() })
+
+  type ComboboxValues = z.infer<typeof COMBOBOX_SCHEMA>
+
+  const COMBOBOX_FIELDS: readonly FormFieldConfig<ComboboxValues>[] = [
+    {
+      name: 'estimate',
+      type: 'combobox',
+      label: 'tasks.fields.estimate',
+      options: [
+        { value: '60', text: '1г' },
+        { value: '120', text: '2г' },
+      ],
+    },
+  ]
+
+  function renderCombobox(onSubmit: () => Promise<unknown>) {
+    render(
+      <Form
+        schema={COMBOBOX_SCHEMA}
+        defaultValues={{ estimate: '' }}
+        fields={COMBOBOX_FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={onSubmit}
+      />,
+    )
+  }
+
+  test('offers the options on focus and sends the chosen text', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderCombobox(onSubmit)
+
+    fireEvent.focus(screen.getByRole('combobox', { name: 'Оцінка' }))
+
+    expect(
+      screen
+        .getAllByRole('option', { hidden: true })
+        .map(({ textContent }) => textContent),
+    ).toEqual(['1г', '2г'])
+
+    fireEvent.click(screen.getByRole('option', { name: '2г', hidden: true }))
+    submit()
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ estimate: '2г' }))
+  })
+
+  test('sends own text as it was typed', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderCombobox(onSubmit)
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Оцінка' }), {
+      target: { value: '1г 45хв' },
+    })
+    submit()
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ estimate: '1г 45хв' }),
     )
   })
 })

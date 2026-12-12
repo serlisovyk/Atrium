@@ -2,11 +2,11 @@ import { useController, type FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { MultiSelectField } from '@atrium/ui'
 import { useTranslateFieldError } from '../../hooks'
-import type { MultiSelectFormFieldProps } from '../../types'
+import type { ControlledFormFieldProps } from '../../types'
 import { toMultiSelectOptions, toStringList } from '../../utils'
 
 export function MultiSelectFormField<Values extends FieldValues>(
-  props: MultiSelectFormFieldProps<Values>,
+  props: ControlledFormFieldProps<Values>,
 ) {
   const { field, control, error } = props
   const {

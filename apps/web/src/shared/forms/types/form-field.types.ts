@@ -4,7 +4,14 @@ import type { FieldValues, Path, PathValue } from 'react-hook-form'
 import type { StatusColor } from '@atrium/shared'
 
 export type FormFieldType =
-  'text' | 'email' | 'password' | 'select' | 'date' | 'markdown' | 'multiselect'
+  | 'text'
+  | 'email'
+  | 'password'
+  | 'select'
+  | 'combobox'
+  | 'date'
+  | 'markdown'
+  | 'multiselect'
 
 export type FormFieldTextKey = Extract<ParseKeys, `${string}.fields.${string}`>
 

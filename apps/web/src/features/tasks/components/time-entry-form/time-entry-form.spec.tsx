@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
@@ -67,6 +67,10 @@ async function bodiesOf(
 describe('TimeEntryForm', () => {
   beforeEach(() => stubMatchMedia(true))
 
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   test('logs the time, shows it in the list and in the summary and empties the form', async () => {
     const { section, fetchMock } = await renderForm()
 
@@ -84,19 +88,24 @@ describe('TimeEntryForm', () => {
     )
     expect(section.getByLabelText('Тривалість')).toHaveValue('')
     expect(section.getByLabelText('Нотатка')).toHaveValue('')
-    expect(section.getByLabelText('Дата')).toHaveValue(getLocalDate(new Date()))
     await expect(bodiesOf(fetchMock)).resolves.toEqual([
       { date: getLocalDate(new Date()), minutes: 90, note: 'Review' },
     ])
   })
 
   test('offers today as the day and takes another one', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 15, 12))
+
     const { section, fetchMock } = await renderForm()
 
-    expect(section.getByLabelText('Дата')).toHaveValue(getLocalDate(new Date()))
+    const dateButton = section.getByRole('button', { name: /^Дата/ })
+
+    expect(dateButton).toHaveTextContent('15 груд. 2026 р.')
 
     fillField('Тривалість', '45 хвилин')
-    fillField('Дата', '2026-12-01')
+    fireEvent.click(dateButton)
+    fireEvent.click(screen.getByRole('button', { name: /, 1 грудня 2026/ }))
     fireEvent.click(section.getByRole('button', { name: 'Додати' }))
 
     await section.findByRole('list', { name: 'Записи часу' })

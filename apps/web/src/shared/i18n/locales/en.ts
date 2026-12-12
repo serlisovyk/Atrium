@@ -842,6 +842,16 @@ export const en = {
       edit: 'Edit',
       preview: 'Preview',
     },
+    date: {
+      empty: 'Not set',
+      today: 'Today',
+      tomorrow: 'Tomorrow',
+      nextMonday: 'Next Monday',
+      inOneWeek: 'In a week',
+      clear: 'Clear',
+      previousMonth: 'Previous month',
+      nextMonth: 'Next month',
+    },
     multiSelect: {
       empty: 'Nothing found',
       remove: 'Remove {{name}}',

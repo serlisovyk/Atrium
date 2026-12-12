@@ -145,7 +145,9 @@ describe('A time entry', () => {
     fireEvent.click(own.getByRole('button', EDIT))
 
     expect(own.getByLabelText('Тривалість')).toHaveValue('1г 30хв')
-    expect(own.getByLabelText('Дата')).toHaveValue('2026-12-10')
+    expect(own.getByRole('button', { name: /^Дата/ })).toHaveTextContent(
+      '10 груд. 2026 р.',
+    )
     expect(own.getByLabelText('Нотатка')).toHaveValue('Review of the layout')
 
     fireEvent.change(own.getByLabelText('Тривалість'), { target: { value: '45m' } })

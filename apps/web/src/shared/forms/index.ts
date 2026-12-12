@@ -10,4 +10,4 @@ export type {
   FormFieldTextOption,
 } from './types'
 export { isSendShortcut, toFormErrorKind } from './utils'
-export { useTranslateFieldError } from './hooks'
+export { useDateFieldLabels, useTranslateFieldError } from './hooks'

@@ -11,6 +11,7 @@ import { renderRoute } from '@app/testing/render-route'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { fillField } from '@shared/testing/fill-field'
 import { holdRequests } from '@shared/testing/hold-requests'
+import { pickDate } from '@shared/testing/pick-date'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { useToastStore } from '@shared/toast'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
@@ -105,6 +106,14 @@ async function renderBacklog(options: RenderBacklogOptions = {}) {
   await screen.findByRole('heading', { level: 2, name: 'Беклог' })
 
   return { ...api, ...result }
+}
+
+function daysFromToday(days: number) {
+  const day = new Date()
+
+  day.setDate(day.getDate() + days)
+
+  return getLocalDate(day)
 }
 
 function blockOf(name: string) {
@@ -369,8 +378,8 @@ describe('Backlog', () => {
 
       fillField('Назва', ' Sprint 10 ')
       fillField('Мета', 'Launch')
-      fillField('Початок', '2026-12-21')
-      fillField('Кінець', '2026-12-31')
+      pickDate('Початок', 'Завтра')
+      pickDate('Кінець', 'Через тиждень')
       fireEvent.click(within(dialog).getByRole('button', { name: 'Створити' }))
 
       expect(
@@ -380,8 +389,8 @@ describe('Backlog', () => {
         {
           name: 'Sprint 10',
           goal: 'Launch',
-          startDate: '2026-12-21',
-          endDate: '2026-12-31',
+          startDate: daysFromToday(1),
+          endDate: daysFromToday(7),
         },
       ])
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
@@ -411,8 +420,8 @@ describe('Backlog', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Новий спринт' })
 
-      fillField('Початок', '2026-12-21')
-      fillField('Кінець', '2026-12-20')
+      pickDate('Початок', 'Через тиждень')
+      pickDate('Кінець', 'Завтра')
       fireEvent.click(within(dialog).getByRole('button', { name: 'Створити' }))
 
       expect(await within(dialog).findByText(/Некоректне значення/)).toBeVisible()
@@ -609,12 +618,8 @@ describe('Backlog', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Почати спринт' })
 
-      expect(within(dialog).getByLabelText('Початок')).toHaveValue(
-        getLocalDate(new Date()),
-      )
-
       fillField('Мета', 'Launch')
-      fillField('Кінець', '2099-12-31')
+      pickDate('Кінець', 'Через тиждень')
       fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
 
       await waitFor(() =>
@@ -625,7 +630,7 @@ describe('Backlog', () => {
         {
           goal: 'Launch',
           startDate: getLocalDate(new Date()),
-          endDate: '2099-12-31',
+          endDate: daysFromToday(7),
         },
       ])
       expect(await requestsOf(fetchMock, 'POST', '/start')).toHaveLength(1)
@@ -644,7 +649,9 @@ describe('Backlog', () => {
       const dialog = await screen.findByRole('dialog', { name: 'Почати спринт' })
 
       expect(within(dialog).getByLabelText('Мета')).toHaveValue('Be ready')
-      expect(within(dialog).getByLabelText('Початок')).toHaveValue('2026-12-14')
+      expect(
+        within(dialog).getByRole('button', { name: /^Початок/ }),
+      ).toHaveTextContent('14 груд. 2026 р.')
 
       fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
 
@@ -662,8 +669,8 @@ describe('Backlog', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Почати спринт' })
 
-      fillField('Початок', '2026-12-21')
-      fillField('Кінець', '2026-12-20')
+      pickDate('Початок', 'Через тиждень')
+      pickDate('Кінець', 'Завтра')
       fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
 
       expect(await within(dialog).findByText(/Некоректне значення/)).toBeVisible()
