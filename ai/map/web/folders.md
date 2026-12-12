@@ -7,7 +7,7 @@
 | `src/app/layout/`                 | `components/` (`BaseLayout`, `ContentColumn`, ...), `hooks/`, `sidebar-store/`, `utils/` |
 | `src/pages/`                      | the pages the routes render, `types/` their props                                        |
 | `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)                               |
-| `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils                           |
+| `src/shared/forms/`               | `Form`: a schema and a field array (`variant` title or chip); `components/`, hook, utils |
 | `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors                            |
 | `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`, `Logo`, `ConnectionStatus`          |
 | `src/shared/markdown/`            | `Markdown` (react-markdown, no raw HTML), `MarkdownLink`                                 |
