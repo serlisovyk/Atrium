@@ -1,3 +1,7 @@
+.row {
+  position: relative;
+}
+
 .icon {
   flex: none;
   width: var(--icon-size);

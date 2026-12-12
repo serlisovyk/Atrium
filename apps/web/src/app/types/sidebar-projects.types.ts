@@ -5,6 +5,11 @@ export interface SidebarProjectsProps {
   isCollapsed: boolean
 }
 
+export interface SidebarProjectsToggleProps {
+  isFolded: boolean
+  onToggle: () => void
+}
+
 export interface SidebarProjectsAllProps {
   slug: string
   count: number

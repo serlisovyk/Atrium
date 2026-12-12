@@ -12,6 +12,7 @@ export function SidebarLink(props: SidebarLinkProps) {
     labelKey,
     icon: Icon,
     shortcutId,
+    action,
     isCollapsed,
     isExact = false,
   } = props
@@ -23,7 +24,7 @@ export function SidebarLink(props: SidebarLinkProps) {
   const keys = hasShortcut && <ShortcutKeys id={shortcutId} />
 
   return (
-    <li>
+    <li className={styles.row}>
       <Tooltip
         label={isCollapsed ? t(labelKey) : keys}
         hint={isCollapsed && keys}
@@ -46,6 +47,7 @@ export function SidebarLink(props: SidebarLinkProps) {
           </span>
         </Link>
       </Tooltip>
+      {action}
     </li>
   )
 }

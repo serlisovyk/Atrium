@@ -1,0 +1,31 @@
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  transition: rotate var(--duration-state) var(--ease-standard);
+}
+
+.button {
+  --button-min-height: var(--control-compact-height);
+  --button-padding-inline: 0;
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-1);
+  width: var(--control-compact-height);
+  height: var(--control-compact-height);
+  margin-block: auto;
+  color: var(--color-text-muted);
+
+  &[aria-expanded]:not(:disabled) {
+    background-color: transparent;
+
+    &:hover {
+      background-color: var(--color-surface-sunken);
+    }
+  }
+
+  &[aria-expanded='false'] .icon {
+    rotate: -90deg;
+  }
+}

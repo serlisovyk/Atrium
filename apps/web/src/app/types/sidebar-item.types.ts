@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import type { ShortcutId } from '@features/shortcuts'
@@ -25,5 +26,6 @@ export interface SidebarLinkProps extends SidebarSoonItemProps {
     | '/admin/audit'
   slug?: string
   shortcutId?: ShortcutId
+  action?: ReactNode
   isExact?: boolean
 }

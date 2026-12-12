@@ -6,13 +6,18 @@ import type { SidebarProjectsProps } from '@app/types'
 import { ROUTES } from '@shared/config'
 import { useProjectGroups } from '@features/projects'
 import { SIDEBAR_PROJECTS_LIMIT } from '../../constants'
+import { useSidebarStore } from '../../sidebar-store'
 import { getVisibleProjects } from '../../utils'
 import { SidebarLink } from '../sidebar-link'
 import { SidebarProjectLink } from '../sidebar-project-link'
 import { SidebarProjectsAll } from '../sidebar-projects-all'
+import { SidebarProjectsToggle } from '../sidebar-projects-toggle'
 
 export function SidebarProjects({ slug, isCollapsed }: SidebarProjectsProps) {
   const { t } = useTranslation()
+
+  const isFolded = useSidebarStore((state) => state.isProjectsCollapsed)
+  const toggleProjects = useSidebarStore((state) => state.toggleProjects)
 
   const { activeProjects, isFailed, refetch } = useProjectGroups(slug)
 
@@ -21,6 +26,7 @@ export function SidebarProjects({ slug, isCollapsed }: SidebarProjectsProps) {
   const visibleProjects = getVisibleProjects(activeProjects, openKey)
 
   const hasError = isFailed && !isCollapsed
+  const hasRows = !isCollapsed && !isFolded
   const hasMore = activeProjects.length > SIDEBAR_PROJECTS_LIMIT
 
   return (
@@ -33,6 +39,11 @@ export function SidebarProjects({ slug, isCollapsed }: SidebarProjectsProps) {
         icon={FolderKanban}
         isCollapsed={isCollapsed}
         isExact
+        action={
+          !isCollapsed && (
+            <SidebarProjectsToggle isFolded={isFolded} onToggle={toggleProjects} />
+          )
+        }
       />
       {hasError && (
         <li>
@@ -43,11 +54,11 @@ export function SidebarProjects({ slug, isCollapsed }: SidebarProjectsProps) {
           />
         </li>
       )}
-      {!isCollapsed &&
+      {hasRows &&
         visibleProjects.map((project) => (
           <SidebarProjectLink key={project.id} slug={slug} project={project} />
         ))}
-      {!isCollapsed && hasMore && (
+      {hasRows && hasMore && (
         <SidebarProjectsAll slug={slug} count={activeProjects.length} />
       )}
     </>

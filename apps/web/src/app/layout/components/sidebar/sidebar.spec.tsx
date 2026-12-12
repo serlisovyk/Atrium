@@ -10,7 +10,7 @@ import {
   SECOND_PROJECT,
   stubProjectsApi,
 } from '@features/projects/testing'
-import { SIDEBAR_PROJECTS_LIMIT } from '../../constants'
+import { SIDEBAR_PROJECTS_LIMIT, SIDEBAR_STORAGE_KEY } from '../../constants'
 import { useSidebarStore } from '../../sidebar-store'
 import { Sidebar } from './sidebar'
 
@@ -452,6 +452,87 @@ describe('Sidebar', () => {
           expect.stringMatching(new RegExp(`Project ${index}$`)),
         ),
       )
+    })
+
+    describe('fold', () => {
+      const FOLD = { name: 'Згорнути проєкти', hidden: true }
+      const UNFOLD = { name: 'Розгорнути проєкти', hidden: true }
+
+      test('offers a button that names the action and reports the state', async () => {
+        await renderSidebar()
+
+        expect(screen.getByRole('button', FOLD)).toHaveAttribute(
+          'aria-expanded',
+          'true',
+        )
+      })
+
+      test('hides the project rows and the link to all, and keeps the Projects link', async () => {
+        stubProjectsApi(undefined, makeProjects(12))
+
+        await renderRoute('/workspaces/ada-lab/projects/PJ')
+        await screen.findByRole('link', { name: /Project 9/, hidden: true })
+
+        fireEvent.click(screen.getByRole('button', FOLD))
+
+        expect(
+          screen.queryByRole('link', { name: /Project \d+/, hidden: true }),
+        ).toBeNull()
+        expect(screen.queryByRole('link', SHOW_ALL_LINK)).toBeNull()
+        expect(screen.getByRole('link', PROJECTS_LINK)).toBeInTheDocument()
+        expect(screen.getByRole('button', UNFOLD)).toHaveAttribute(
+          'aria-expanded',
+          'false',
+        )
+      })
+
+      test('shows the rows again when unfolded', async () => {
+        await renderSidebar()
+
+        fireEvent.click(screen.getByRole('button', FOLD))
+        fireEvent.click(screen.getByRole('button', UNFOLD))
+
+        expect(await screen.findByRole('link', WEBSITE_LINK)).toBeInTheDocument()
+      })
+
+      test('stays folded after a reload', async () => {
+        localStorage.setItem(
+          SIDEBAR_STORAGE_KEY,
+          JSON.stringify({
+            state: { isCollapsed: false, isProjectsCollapsed: true },
+            version: 0,
+          }),
+        )
+
+        await useSidebarStore.persist.rehydrate()
+        await renderSidebar()
+
+        expect(screen.getByRole('button', UNFOLD)).toBeInTheDocument()
+        expect(screen.queryByRole('link', WEBSITE_LINK)).toBeNull()
+      })
+
+      test('still shows the load error while folded', async () => {
+        const { failList } = stubProjectsApi()
+
+        failList(true)
+        useSidebarStore.setState({ isProjectsCollapsed: true })
+
+        await renderSidebar()
+
+        expect(
+          await screen.findByRole('alert', { hidden: true }),
+        ).toBeInTheDocument()
+      })
+
+      test('has no button in the icon-only sidebar', async () => {
+        stubMatchMedia(true)
+        useSidebarStore.setState({ isCollapsed: true })
+
+        await renderSidebar()
+
+        expect(screen.queryByRole('button', FOLD)).toBeNull()
+        expect(screen.queryByRole('button', UNFOLD)).toBeNull()
+      })
     })
 
     test('adds no row under Projects when the workspace has none', async () => {
