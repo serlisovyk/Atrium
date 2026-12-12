@@ -25,7 +25,7 @@ import {
 import { WORKSPACE } from '@features/workspaces/testing'
 import { stubStatusesApi } from '../../testing'
 
-const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings'
+const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings/statuses'
 
 const STATUSES_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/statuses'
 
@@ -61,26 +61,6 @@ describe('ProjectStatusesSection', () => {
     expect(within(rows[1] ?? document.body).getByText('Не розпочато')).toBeVisible()
     expect(within(rows[2] ?? document.body).getByText('У роботі')).toBeVisible()
     expect(within(rows[3] ?? document.body).getByText('Виконано')).toBeVisible()
-  })
-
-  test('is in the settings of the project after the details and before the labels', async () => {
-    stubTasksApi(WORKSPACE, [PROJECT])
-
-    await renderSection()
-
-    const headings = screen
-      .getAllByRole('heading', { level: 2 })
-      .map(({ textContent }) => textContent)
-
-    expect(headings).toEqual([
-      'Загальне',
-      'Статуси',
-      'Мітки',
-      'Шаблони',
-      'Спринти',
-      'Гості',
-      'Архів і видалення',
-    ])
   })
 
   test('shows placeholder rows while the statuses load', async () => {
@@ -120,7 +100,7 @@ describe('ProjectStatusesSection', () => {
     stubTasksApi(WORKSPACE, [ARCHIVED_PROJECT])
 
     const { section } = await renderSection(
-      '/workspaces/ada-lab/projects/OLD/settings',
+      '/workspaces/ada-lab/projects/OLD/settings/statuses',
     )
 
     expect(await section.findByText('Backlog')).toBeVisible()

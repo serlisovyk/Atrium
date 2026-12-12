@@ -11,7 +11,7 @@ import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { BUG_LABEL, stubLabelsApi } from '../../testing'
 
-const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings'
+const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings/labels'
 
 const LABELS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/labels'
 
@@ -79,24 +79,6 @@ describe('ProjectLabelsSection', () => {
     expect(headings).toEqual(['Мітки'])
   })
 
-  test('is after the statuses and before the templates for an owner', async () => {
-    await renderSection('owner')
-
-    const headings = screen
-      .getAllByRole('heading', { level: 2 })
-      .map(({ textContent }) => textContent)
-
-    expect(headings).toEqual([
-      'Загальне',
-      'Статуси',
-      'Мітки',
-      'Шаблони',
-      'Спринти',
-      'Гості',
-      'Архів і видалення',
-    ])
-  })
-
   test('shows placeholder rows while the labels load', async () => {
     const api = stubLabelsApi(WORKSPACE, [PROJECT])
 
@@ -140,7 +122,7 @@ describe('ProjectLabelsSection', () => {
   test('lists the labels of an archived project without buttons', async () => {
     const { section } = await renderSection(
       'owner',
-      '/workspaces/ada-lab/projects/OLD/settings',
+      '/workspaces/ada-lab/projects/OLD/settings/labels',
     )
 
     expect(await section.findByText('bug')).toBeVisible()
@@ -371,16 +353,29 @@ describe('ProjectLabelsSection', () => {
     })
 
     test('asks for the templates again, because the label leaves them too', async () => {
-      const { dialog, fetchMock } = await openDeleteDialog('owner')
+      const { fetchMock } = await renderSection('owner')
 
       const countReads = () =>
         fetchMock.mock.calls.filter(([request]) => {
           return request.method === 'GET' && request.url.endsWith('/task-templates')
         }).length
 
+      fireEvent.click(screen.getByRole('link', { name: 'Шаблони' }))
+      await screen.findByRole('heading', { level: 2, name: 'Шаблони' })
+      fireEvent.click(screen.getByRole('link', { name: 'Мітки' }))
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Видалити мітку bug' }),
+      )
+
       const before = countReads()
 
-      fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
+      fireEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', {
+          name: 'Видалити',
+        }),
+      )
+      await waitFor(() => expect(getDeleteRequests(fetchMock)).toHaveLength(1))
+      fireEvent.click(screen.getByRole('link', { name: 'Шаблони' }))
 
       await waitFor(() => expect(countReads()).toBeGreaterThan(before))
     })

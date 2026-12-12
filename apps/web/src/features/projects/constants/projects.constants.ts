@@ -21,6 +21,7 @@ import type { SocketSubscription } from '@shared/realtime'
 import type {
   CreateProjectFormValues,
   ProjectRoomEvent,
+  ProjectSettingsSection,
   UpdateProjectFormValues,
 } from '../types'
 
@@ -121,3 +122,15 @@ export const PROJECT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoom
     { name: SOCKET_EVENT.TASK_DELETED, schema: taskDeletedEventSchema },
     { name: SOCKET_EVENT.PROJECT_RESYNC, schema: projectResyncEventSchema },
   ]
+
+export const PROJECT_SETTINGS_MENU_QUERY = '(width >= 48rem)'
+
+export const PROJECT_SETTINGS_SECTIONS: readonly ProjectSettingsSection[] = [
+  { id: 'general', labelKey: 'projects.update.title', isManagerOnly: true },
+  { id: 'statuses', labelKey: 'statuses.title', isManagerOnly: true },
+  { id: 'labels', labelKey: 'labels.title', isManagerOnly: false },
+  { id: 'templates', labelKey: 'taskTemplates.title', isManagerOnly: true },
+  { id: 'sprints', labelKey: 'projects.sprintsSection.title', isManagerOnly: true },
+  { id: 'access', labelKey: 'projects.guests.title', isManagerOnly: true },
+  { id: 'danger', labelKey: 'projects.archiveSection.title', isManagerOnly: true },
+]

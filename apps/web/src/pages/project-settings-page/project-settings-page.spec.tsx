@@ -1,4 +1,6 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
@@ -12,6 +14,22 @@ import { WORKSPACE } from '@features/workspaces/testing'
 const PROJECT_PATH = '/api/v1/workspaces/ada-lab/projects/WEB'
 
 const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings'
+
+const DANGER_URL = '/workspaces/ada-lab/projects/WEB/settings/danger'
+
+const SPRINTS_URL = '/workspaces/ada-lab/projects/WEB/settings/sprints'
+
+const ARCHIVED_SETTINGS_URL = '/workspaces/ada-lab/projects/OLD/settings'
+
+const MENU_LABELS = [
+  'Загальне',
+  'Статуси',
+  'Мітки',
+  'Шаблони',
+  'Спринти',
+  'Доступ',
+  'Небезпечна зона',
+]
 
 const NAME_LABEL = 'Назва'
 
@@ -35,6 +53,20 @@ async function renderSettings(role: WorkspaceRole = 'owner', url = SETTINGS_URL)
   const result = await renderRoute(url)
 
   return { ...api, ...result }
+}
+
+function getMenuLabels() {
+  const menu = screen.getByRole('navigation', { name: 'Розділи' })
+
+  return within(menu)
+    .getAllByRole('link')
+    .map(({ textContent }) => textContent)
+}
+
+function getCardTitles() {
+  return screen
+    .getAllByRole('heading', { level: 2 })
+    .map(({ textContent }) => textContent)
 }
 
 function getRequestsOfMethod(
@@ -65,7 +97,7 @@ describe('ProjectSettingsPage', () => {
   })
 
   test.each(['owner', 'admin'] as const)(
-    'shows %s one heading, the seven sections and the current values',
+    'shows %s one heading, the menu of seven sections and the general card',
     async (role) => {
       await renderSettings(role)
 
@@ -76,19 +108,8 @@ describe('ProjectSettingsPage', () => {
         }),
       ).toBeVisible()
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-      expect(
-        screen
-          .getAllByRole('heading', { level: 2 })
-          .map((heading) => heading.textContent),
-      ).toEqual([
-        'Загальне',
-        'Статуси',
-        'Мітки',
-        'Шаблони',
-        'Спринти',
-        'Гості',
-        'Архів і видалення',
-      ])
+      expect(getMenuLabels()).toEqual(MENU_LABELS)
+      expect(getCardTitles()).toEqual(['Загальне'])
       expect(screen.getByLabelText(NAME_LABEL)).toHaveValue('Website')
       expect(screen.getByLabelText(DESCRIPTION_LABEL)).toHaveValue(
         'The public site and its blog',
@@ -96,6 +117,181 @@ describe('ProjectSettingsPage', () => {
       expect(screen.queryByLabelText('Ключ')).toBeNull()
     },
   )
+
+  describe('sections', () => {
+    test.each([
+      ['general', 'Загальне'],
+      ['statuses', 'Статуси'],
+      ['labels', 'Мітки'],
+      ['templates', 'Шаблони'],
+      ['sprints', 'Спринти'],
+      ['access', 'Доступ'],
+      ['danger', 'Небезпечна зона'],
+    ])('opens only the %s card at its own address', async (section, title) => {
+      await renderSettings('owner', `${SETTINGS_URL}/${section}`)
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: title }),
+      ).toBeVisible()
+      expect(getCardTitles()).toEqual([title])
+      expect(screen.getByRole('link', { name: title })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    })
+
+    test('marks the general section on the plain settings address', async () => {
+      await renderSettings()
+
+      expect(await screen.findByRole('link', { name: 'Загальне' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+      expect(screen.getByRole('link', { name: 'Статуси' })).not.toHaveAttribute(
+        'aria-current',
+      )
+    })
+
+    test('opens a section by a click and leaves the address to share', async () => {
+      const { router } = await renderSettings()
+
+      fireEvent.click(await screen.findByRole('link', { name: 'Статуси' }))
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Статуси' }),
+      ).toBeVisible()
+      expect(getCardTitles()).toEqual(['Статуси'])
+      expect(router.state.location.pathname).toBe(`${SETTINGS_URL}/statuses`)
+    })
+
+    test('walks the sections with back and forward', async () => {
+      const { router } = await renderSettings()
+
+      fireEvent.click(await screen.findByRole('link', { name: 'Мітки' }))
+      await screen.findByRole('heading', { level: 2, name: 'Мітки' })
+
+      act(() => router.history.back())
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Загальне' }),
+      ).toBeVisible()
+
+      act(() => router.history.forward())
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Мітки' }),
+      ).toBeVisible()
+    })
+
+    test('puts the danger colour on the border and the title of the danger card', () => {
+      const css = readFileSync(
+        join(
+          import.meta.dirname,
+          '../../features/projects/components/project-archive-section/project-archive-section.module.css',
+        ),
+        'utf8',
+      )
+
+      expect(css).toMatch(/border-color: *var[(]--color-danger[)]/)
+      expect(css).toMatch(/[\s{]color: *var[(]--color-danger[)]/)
+    })
+
+    test.each([
+      ['an unknown section', `${SETTINGS_URL}/nope`],
+      ['a section with another case', `${SETTINGS_URL}/Statuses`],
+    ])('shows the not-found screen for %s', async (_name, url) => {
+      await renderSettings('owner', url)
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Сторінку не знайдено',
+        }),
+      ).toBeVisible()
+      expect(screen.queryByLabelText(NAME_LABEL)).toBeNull()
+    })
+
+    test('shows a member the not-found screen for a section the role may not see', async () => {
+      await renderSettings('member', `${SETTINGS_URL}/statuses`)
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Сторінку не знайдено',
+        }),
+      ).toBeVisible()
+    })
+
+    test('shows a guest the not-found screen for a section address', async () => {
+      await renderSettings('guest', `${SETTINGS_URL}/labels`)
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Сторінку не знайдено',
+        }),
+      ).toBeVisible()
+    })
+
+    test.each([
+      ['plain settings', SETTINGS_URL, 'Загальне · Налаштування · WEB · Atrium'],
+      [
+        'statuses',
+        `${SETTINGS_URL}/statuses`,
+        'Статуси · Налаштування · WEB · Atrium',
+      ],
+      ['danger', DANGER_URL, 'Небезпечна зона · Налаштування · WEB · Atrium'],
+    ])('titles the tab by the section for %s', async (_name, url, title) => {
+      await renderSettings('owner', url)
+
+      await screen.findByRole('heading', { level: 2 })
+
+      await waitFor(() => expect(document.title).toBe(title))
+    })
+  })
+
+  describe('menu', () => {
+    test('is a navigation of links on a wide screen', async () => {
+      await renderSettings()
+
+      const menu = await screen.findByRole('navigation', { name: 'Розділи' })
+
+      expect(within(menu).getAllByRole('link')).toHaveLength(7)
+      expect(screen.queryByRole('combobox', { name: 'Розділ' })).toBeNull()
+    })
+
+    test('is a select above the card on a narrow screen, choosing an option opens the section', async () => {
+      stubMatchMedia(false)
+
+      const { router } = await renderSettings()
+
+      const select = await screen.findByRole('combobox', { name: 'Розділ' })
+
+      expect(screen.queryByRole('navigation', { name: 'Розділи' })).toBeNull()
+      expect(select).toHaveValue('general')
+      expect(
+        within(select)
+          .getAllByRole('option')
+          .map(({ textContent }) => textContent),
+      ).toEqual(MENU_LABELS)
+
+      fireEvent.change(select, { target: { value: 'access' } })
+
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Доступ' }),
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe(`${SETTINGS_URL}/access`)
+      expect(screen.getByRole('combobox', { name: 'Розділ' })).toHaveValue('access')
+    })
+
+    test('lists only the labels for a member', async () => {
+      await renderSettings('member')
+
+      await screen.findByRole('heading', { level: 2, name: 'Мітки' })
+
+      expect(getMenuLabels()).toEqual(['Мітки'])
+    })
+  })
 
   test('links back to the project', async () => {
     await renderSettings()
@@ -115,11 +311,7 @@ describe('ProjectSettingsPage', () => {
         name: 'Налаштування проєкту',
       }),
     ).toBeVisible()
-    expect(
-      screen
-        .getAllByRole('heading', { level: 2 })
-        .map((heading) => heading.textContent),
-    ).toEqual(['Мітки'])
+    expect(getCardTitles()).toEqual(['Мітки'])
     expect(screen.queryByLabelText(NAME_LABEL)).toBeNull()
     expect(screen.queryByRole('button', { name: ARCHIVE_BUTTON })).toBeNull()
   })
@@ -189,7 +381,7 @@ describe('ProjectSettingsPage', () => {
     })
 
     test('shows the archived-project message when the project is archived', async () => {
-      await renderSettings('owner', '/workspaces/ada-lab/projects/OLD/settings')
+      await renderSettings('owner', ARCHIVED_SETTINGS_URL)
 
       await screen.findByLabelText(NAME_LABEL)
 
@@ -204,7 +396,7 @@ describe('ProjectSettingsPage', () => {
 
   describe('archiving', () => {
     test('archives the project, takes it out of the sidebar and offers to restore it', async () => {
-      const { fetchMock } = await renderSettings()
+      const { fetchMock } = await renderSettings('owner', DANGER_URL)
 
       expect(
         await screen.findByRole('link', { name: /WEB\s*Website/, hidden: true }),
@@ -227,7 +419,7 @@ describe('ProjectSettingsPage', () => {
     test('restores an archived project into the sidebar', async () => {
       const { fetchMock } = await renderSettings(
         'owner',
-        '/workspaces/ada-lab/projects/OLD/settings',
+        `${ARCHIVED_SETTINGS_URL}/danger`,
       )
 
       fireEvent.click(await screen.findByRole('button', { name: RESTORE_BUTTON }))
@@ -247,7 +439,7 @@ describe('ProjectSettingsPage', () => {
     })
 
     test('shows an alert when archiving fails', async () => {
-      const { fetchMock } = await renderSettings()
+      const { fetchMock } = await renderSettings('owner', DANGER_URL)
 
       await screen.findByRole('button', { name: ARCHIVE_BUTTON })
 
@@ -264,7 +456,7 @@ describe('ProjectSettingsPage', () => {
     test.each(['owner', 'admin'] as const)(
       'lets %s switch sprints on, sending the flag, and then off again',
       async (role) => {
-        const { fetchMock } = await renderSettings(role)
+        const { fetchMock } = await renderSettings(role, SPRINTS_URL)
 
         fireEvent.click(
           await screen.findByRole('button', { name: SPRINTS_ON_BUTTON }),
@@ -295,10 +487,11 @@ describe('ProjectSettingsPage', () => {
       await screen.findByRole('heading', { level: 2, name: 'Мітки' })
 
       expect(screen.queryByRole('button', { name: SPRINTS_ON_BUTTON })).toBeNull()
+      expect(screen.queryByRole('link', { name: 'Спринти' })).toBeNull()
     })
 
     test('shows an alert when switching fails', async () => {
-      const { fetchMock } = await renderSettings()
+      const { fetchMock } = await renderSettings('owner', SPRINTS_URL)
 
       await screen.findByRole('button', { name: SPRINTS_ON_BUTTON })
 
@@ -311,7 +504,7 @@ describe('ProjectSettingsPage', () => {
     })
 
     test('keeps the switch disabled in an archived project', async () => {
-      await renderSettings('owner', '/workspaces/ada-lab/projects/OLD/settings')
+      await renderSettings('owner', `${ARCHIVED_SETTINGS_URL}/sprints`)
 
       expect(
         await screen.findByRole('button', { name: SPRINTS_ON_BUTTON }),
@@ -321,7 +514,7 @@ describe('ProjectSettingsPage', () => {
 
   describe('deleting', () => {
     async function openDeleteDialog() {
-      const result = await renderSettings('owner')
+      const result = await renderSettings('owner', DANGER_URL)
 
       fireEvent.click(await screen.findByRole('button', { name: DELETE_BUTTON }))
 
@@ -329,7 +522,7 @@ describe('ProjectSettingsPage', () => {
     }
 
     test('offers the owner the button', async () => {
-      await renderSettings('owner')
+      await renderSettings('owner', DANGER_URL)
 
       expect(
         await screen.findByRole('button', { name: DELETE_BUTTON }),
@@ -337,9 +530,9 @@ describe('ProjectSettingsPage', () => {
     })
 
     test('hides the button from an admin', async () => {
-      await renderSettings('admin')
+      await renderSettings('admin', DANGER_URL)
 
-      await screen.findByLabelText(NAME_LABEL)
+      await screen.findByRole('button', { name: ARCHIVE_BUTTON })
 
       expect(screen.queryByRole('button', { name: DELETE_BUTTON })).toBeNull()
     })
@@ -403,7 +596,7 @@ describe('ProjectSettingsPage', () => {
 
       await waitFor(() => expect(dialog.getByLabelText(CONFIRM_LABEL)).toBeInvalid())
 
-      expect(router.state.location.pathname).toBe(SETTINGS_URL)
+      expect(router.state.location.pathname).toBe(DANGER_URL)
     })
 
     test('clears the typed key when the dialog is closed and opened again', async () => {

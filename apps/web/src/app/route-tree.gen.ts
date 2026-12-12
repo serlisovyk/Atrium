@@ -36,8 +36,8 @@ import { Route as ShellWorkspacesSlugSettingsRouteImport } from './routes/_shell
 import { Route as ShellWorkspacesSlugProjectsIndexRouteImport } from './routes/_shell/workspaces/$slug/projects/index'
 import { Route as ShellWorkspacesSlugProjectsKeyRouteImport } from './routes/_shell/workspaces/$slug/projects/$key'
 import { Route as ShellWorkspacesSlugProjectsKeyProjectRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/_project'
-import { Route as ShellWorkspacesSlugProjectsKeySettingsRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/settings'
 import { Route as ShellWorkspacesSlugProjectsKeyProjectIndexRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/_project/index'
+import { Route as ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125RouteImport } from './routes/_shell/workspaces/$slug/projects/$key/settings.{-$section}'
 import { Route as ShellWorkspacesSlugProjectsKeyProjectTasksNumberRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/_project/tasks.$number'
 
 const AccountRoute = AccountRouteImport.update({
@@ -178,18 +178,20 @@ const ShellWorkspacesSlugProjectsKeyProjectRoute =
     id: '/_project',
     getParentRoute: () => ShellWorkspacesSlugProjectsKeyRoute,
   } as any)
-const ShellWorkspacesSlugProjectsKeySettingsRoute =
-  ShellWorkspacesSlugProjectsKeySettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => ShellWorkspacesSlugProjectsKeyRoute,
-  } as any)
 const ShellWorkspacesSlugProjectsKeyProjectIndexRoute =
   ShellWorkspacesSlugProjectsKeyProjectIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => ShellWorkspacesSlugProjectsKeyProjectRoute,
   } as any)
+const ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route =
+  ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125RouteImport.update(
+    {
+      id: '/settings/{-$section}',
+      path: '/settings/{-$section}',
+      getParentRoute: () => ShellWorkspacesSlugProjectsKeyRoute,
+    } as any,
+  )
 const ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute =
   ShellWorkspacesSlugProjectsKeyProjectTasksNumberRouteImport.update({
     id: '/tasks/$number',
@@ -220,7 +222,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$slug/': typeof ShellWorkspacesSlugIndexRoute
   '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
   '/workspaces/$slug/projects/': typeof ShellWorkspacesSlugProjectsIndexRoute
-  '/workspaces/$slug/projects/$key/settings': typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  '/workspaces/$slug/projects/$key/settings/{-$section}': typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
   '/workspaces/$slug/projects/$key/': typeof ShellWorkspacesSlugProjectsKeyProjectIndexRoute
   '/workspaces/$slug/projects/$key/tasks/$number': typeof ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute
 }
@@ -246,7 +248,7 @@ export interface FileRoutesByTo {
   '/workspaces/$slug': typeof ShellWorkspacesSlugIndexRoute
   '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyProjectIndexRoute
   '/workspaces/$slug/projects': typeof ShellWorkspacesSlugProjectsIndexRoute
-  '/workspaces/$slug/projects/$key/settings': typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  '/workspaces/$slug/projects/$key/settings/{-$section}': typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
   '/workspaces/$slug/projects/$key/tasks/$number': typeof ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute
 }
 export interface FileRoutesById {
@@ -278,7 +280,7 @@ export interface FileRoutesById {
   '/_shell/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
   '/_shell/workspaces/$slug/projects/': typeof ShellWorkspacesSlugProjectsIndexRoute
   '/_shell/workspaces/$slug/projects/$key/_project': typeof ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren
-  '/_shell/workspaces/$slug/projects/$key/settings': typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  '/_shell/workspaces/$slug/projects/$key/settings/{-$section}': typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
   '/_shell/workspaces/$slug/projects/$key/_project/': typeof ShellWorkspacesSlugProjectsKeyProjectIndexRoute
   '/_shell/workspaces/$slug/projects/$key/_project/tasks/$number': typeof ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute
 }
@@ -307,7 +309,7 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/'
     | '/workspaces/$slug/projects/$key'
     | '/workspaces/$slug/projects/'
-    | '/workspaces/$slug/projects/$key/settings'
+    | '/workspaces/$slug/projects/$key/settings/{-$section}'
     | '/workspaces/$slug/projects/$key/'
     | '/workspaces/$slug/projects/$key/tasks/$number'
   fileRoutesByTo: FileRoutesByTo
@@ -333,7 +335,7 @@ export interface FileRouteTypes {
     | '/workspaces/$slug'
     | '/workspaces/$slug/projects/$key'
     | '/workspaces/$slug/projects'
-    | '/workspaces/$slug/projects/$key/settings'
+    | '/workspaces/$slug/projects/$key/settings/{-$section}'
     | '/workspaces/$slug/projects/$key/tasks/$number'
   id:
     | '__root__'
@@ -364,7 +366,7 @@ export interface FileRouteTypes {
     | '/_shell/workspaces/$slug/projects/$key'
     | '/_shell/workspaces/$slug/projects/'
     | '/_shell/workspaces/$slug/projects/$key/_project'
-    | '/_shell/workspaces/$slug/projects/$key/settings'
+    | '/_shell/workspaces/$slug/projects/$key/settings/{-$section}'
     | '/_shell/workspaces/$slug/projects/$key/_project/'
     | '/_shell/workspaces/$slug/projects/$key/_project/tasks/$number'
   fileRoutesById: FileRoutesById
@@ -567,19 +569,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeyProjectRouteImport
       parentRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
     }
-    '/_shell/workspaces/$slug/projects/$key/settings': {
-      id: '/_shell/workspaces/$slug/projects/$key/settings'
-      path: '/settings'
-      fullPath: '/workspaces/$slug/projects/$key/settings'
-      preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeySettingsRouteImport
-      parentRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
-    }
     '/_shell/workspaces/$slug/projects/$key/_project/': {
       id: '/_shell/workspaces/$slug/projects/$key/_project/'
       path: '/'
       fullPath: '/workspaces/$slug/projects/$key/'
       preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeyProjectIndexRouteImport
       parentRoute: typeof ShellWorkspacesSlugProjectsKeyProjectRoute
+    }
+    '/_shell/workspaces/$slug/projects/$key/settings/{-$section}': {
+      id: '/_shell/workspaces/$slug/projects/$key/settings/{-$section}'
+      path: '/settings/{-$section}'
+      fullPath: '/workspaces/$slug/projects/$key/settings/{-$section}'
+      preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125RouteImport
+      parentRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
     }
     '/_shell/workspaces/$slug/projects/$key/_project/tasks/$number': {
       id: '/_shell/workspaces/$slug/projects/$key/_project/tasks/$number'
@@ -666,15 +668,15 @@ const ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren =
 
 interface ShellWorkspacesSlugProjectsKeyRouteChildren {
   ShellWorkspacesSlugProjectsKeyProjectRoute: typeof ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren
-  ShellWorkspacesSlugProjectsKeySettingsRoute: typeof ShellWorkspacesSlugProjectsKeySettingsRoute
+  ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route: typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
 }
 
 const ShellWorkspacesSlugProjectsKeyRouteChildren: ShellWorkspacesSlugProjectsKeyRouteChildren =
   {
     ShellWorkspacesSlugProjectsKeyProjectRoute:
       ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren,
-    ShellWorkspacesSlugProjectsKeySettingsRoute:
-      ShellWorkspacesSlugProjectsKeySettingsRoute,
+    ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route:
+      ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route,
   }
 
 const ShellWorkspacesSlugProjectsKeyRouteWithChildren =

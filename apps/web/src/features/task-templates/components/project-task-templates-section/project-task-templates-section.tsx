@@ -1,17 +1,13 @@
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoadError, SkeletonList } from '@atrium/ui'
+import { Card, LoadError, SkeletonList } from '@atrium/ui'
 import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { useProjectTaskTemplates } from '../../hooks'
 import { CreateTaskTemplateControl } from '../create-task-template-control'
 import { TaskTemplateList } from '../task-template-list'
 import { TaskTemplateRowSkeleton } from '../task-template-row-skeleton'
-import styles from './project-task-templates-section.module.css'
 
 export function ProjectTaskTemplatesSection() {
   const { t } = useTranslation()
-
-  const headingId = useId()
 
   const { templates, labels, isArchived, isPending, isFailed, refetch } =
     useProjectTaskTemplates()
@@ -19,10 +15,7 @@ export function ProjectTaskTemplatesSection() {
   const isEmpty = !isPending && !isFailed && templates.length === 0
 
   return (
-    <section aria-labelledby={headingId} className={styles.section}>
-      <h2 id={headingId} className={styles.title}>
-        {t('taskTemplates.title')}
-      </h2>
+    <Card title={t('taskTemplates.title')}>
       {isArchived && <p>{t('taskTemplates.archived')}</p>}
       {!isArchived && <CreateTaskTemplateControl />}
       {isPending && (
@@ -45,6 +38,6 @@ export function ProjectTaskTemplatesSection() {
           isReadOnly={isArchived}
         />
       )}
-    </section>
+    </Card>
   )
 }

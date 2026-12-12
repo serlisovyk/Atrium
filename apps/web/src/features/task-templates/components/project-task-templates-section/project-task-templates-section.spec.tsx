@@ -18,7 +18,7 @@ import {
 } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
-const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings'
+const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings/templates'
 
 const TEMPLATES_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/task-templates'
 
@@ -170,7 +170,7 @@ describe('ProjectTaskTemplatesSection', () => {
 
   test('lists the templates of an archived project without buttons', async () => {
     const { section } = await renderSection({
-      url: '/workspaces/ada-lab/projects/OLD/settings',
+      url: '/workspaces/ada-lab/projects/OLD/settings/templates',
       templates: TASK_TEMPLATES,
     })
 

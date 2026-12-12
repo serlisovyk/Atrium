@@ -400,13 +400,15 @@ export const en = {
     descriptionButton: 'Project description',
     settings: {
       title: 'Project settings',
+      menuLabel: 'Sections',
+      sectionSelect: 'Section',
     },
     update: {
       title: 'General',
       submit: 'Save',
     },
     guests: {
-      title: 'Guests',
+      title: 'Access',
       loading: 'Loading the guests',
       loadError: 'Could not load the guests',
       empty: 'This project has no guests yet',
@@ -429,7 +431,7 @@ export const en = {
         'Sprints are on. Turning them off hides the Backlog view; the sprints and their tasks are kept.',
     },
     archiveSection: {
-      title: 'Archive and deletion',
+      title: 'Danger zone',
       archive: 'Archive the project',
       archiveHint:
         'The project becomes read-only and leaves the sidebar. You can restore it.',

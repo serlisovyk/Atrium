@@ -1,18 +1,14 @@
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoadError, SkeletonList } from '@atrium/ui'
+import { Card, LoadError, SkeletonList } from '@atrium/ui'
 import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { FormError } from '@shared/forms'
 import { useProjectGuestActions, useProjectGuests } from '../../hooks'
 import { AvailableGuestList } from '../available-guest-list'
 import { ProjectGuestList } from '../project-guest-list'
 import { ProjectGuestRowSkeleton } from '../project-guest-row-skeleton'
-import styles from './project-guests-section.module.css'
 
 export function ProjectGuestsSection() {
   const { t } = useTranslation()
-
-  const headingId = useId()
 
   const {
     guests,
@@ -27,10 +23,7 @@ export function ProjectGuestsSection() {
   const { errorKind, isPending: isActing, add, remove } = useProjectGuestActions()
 
   return (
-    <section aria-labelledby={headingId} className={styles.section}>
-      <h2 id={headingId} className={styles.title}>
-        {t('projects.guests.title')}
-      </h2>
+    <Card title={t('projects.guests.title')}>
       {isPending && (
         <SkeletonList
           label={t('projects.guests.loading')}
@@ -62,6 +55,6 @@ export function ProjectGuestsSection() {
           />
         </>
       )}
-    </section>
+    </Card>
   )
 }

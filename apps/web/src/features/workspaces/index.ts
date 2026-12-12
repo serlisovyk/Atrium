@@ -14,6 +14,7 @@ export { useOpenWorkspace, useWorkspace } from './hooks'
 export { useOpenedWorkspaceQuery } from './queries'
 export {
   getWorkspaceName,
+  getWorkspaceRole,
   loadWorkspace,
   redirectToWorkspace,
   requireWorkspaceEditor,

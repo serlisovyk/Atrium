@@ -1,3 +1,6 @@
 export { buildCreateProjectFields } from './build-create-project-fields'
+export { findProjectSettingsSection } from './find-project-settings-section'
+export { getProjectSettingsSections } from './get-project-settings-sections'
 export { isSprintsEnabled } from './is-sprints-enabled'
 export { loadProject } from './load-project'
+export { requireProjectSettingsSection } from './require-project-settings-section'

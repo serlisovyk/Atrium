@@ -13,7 +13,7 @@ import {
   stubProjectsApi,
 } from '../../testing'
 
-const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings'
+const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings/access'
 
 const GUESTS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/guests'
 
@@ -48,7 +48,7 @@ async function renderGuests({
 
   const result = await renderRoute(url)
 
-  const heading = await screen.findByRole('heading', { level: 2, name: 'Гості' })
+  const heading = await screen.findByRole('heading', { level: 2, name: 'Доступ' })
 
   const element = heading.closest('section')
 
@@ -173,7 +173,7 @@ describe('ProjectGuestsSection', () => {
 
   test('manages the guests of an archived project too', async () => {
     const { section } = await renderGuests({
-      url: '/workspaces/ada-lab/projects/OLD/settings',
+      url: '/workspaces/ada-lab/projects/OLD/settings/access',
     })
 
     expect(
@@ -222,7 +222,7 @@ describe('ProjectGuestsSection', () => {
 
     api.failGuests(false)
     fireEvent.click(
-      within(screen.getByRole('region', { name: 'Гості' })).getByRole('button', {
+      within(screen.getByRole('region', { name: 'Доступ' })).getByRole('button', {
         name: 'Спробувати ще раз',
       }),
     )

@@ -285,7 +285,7 @@ describe('useProjectRealtime', () => {
       return answer?.(request) ?? Promise.reject(new Error('no answer'))
     })
 
-    const { router } = await renderRoute(`${PROJECT_URL}/settings`)
+    const { router } = await renderRoute(`${PROJECT_URL}/settings/danger`)
 
     act(() => fakeSocket.serverConnects())
 

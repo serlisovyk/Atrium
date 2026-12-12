@@ -1,0 +1,24 @@
+.list {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+
+  &:where(:hover, :focus-visible) {
+    background-color: var(--color-surface-sunken);
+    text-decoration: none;
+  }
+
+  &[aria-current='page'] {
+    background-color: var(--color-surface-sunken);
+    font-weight: var(--font-weight-bold);
+  }
+}

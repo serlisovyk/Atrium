@@ -10,5 +10,9 @@ export type { ProjectGuestRowProps } from './project-guest-row.types'
 export type { ProjectItemProps } from './project-item.types'
 export type { ProjectListProps } from './project-list.types'
 export type { ProjectRoomEvent } from './project-room-event.types'
+export type {
+  ProjectSettingsSection,
+  ProjectSettingsSectionId,
+} from './project-settings-section.types'
 export type { ProjectStatusesHintProps } from './project-statuses-hint.types'
 export type { UpdateProjectFormValues } from './update-project-form-values.types'

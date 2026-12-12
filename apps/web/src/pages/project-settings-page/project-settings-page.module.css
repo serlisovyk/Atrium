@@ -5,3 +5,16 @@
   justify-items: start;
   align-content: start;
 }
+
+.layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+
+  @media (width >= 48rem) {
+    gap: var(--space-6);
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+}

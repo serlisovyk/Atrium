@@ -5,9 +5,21 @@ export {
   ProjectLayer,
   ProjectScreen,
   ProjectSettingsHeader,
+  ProjectSettingsMenu,
   ProjectSprintsSection,
   ProjectsScreen,
 } from './components'
 export { PROJECT_ROOM_SUBSCRIPTIONS } from './constants'
-export { useOpenProject, useProject, useProjectGroups } from './hooks'
-export { isSprintsEnabled, loadProject } from './utils'
+export type { ProjectSettingsSectionId } from './types'
+export {
+  useOpenProject,
+  useProject,
+  useProjectGroups,
+  useProjectSettingsSection,
+} from './hooks'
+export {
+  findProjectSettingsSection,
+  isSprintsEnabled,
+  loadProject,
+  requireProjectSettingsSection,
+} from './utils'
