@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react'
+import { Check, ChevronDown, X } from 'lucide-react'
 import { ICON_STROKE_WIDTH } from '../../constants'
 import type { MultiSelectFieldProps } from '../../types'
 import { joinIds } from '../text-field/utils'
@@ -100,6 +100,11 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
         />
+        <ChevronDown
+          className={styles.arrow}
+          strokeWidth={ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
       </div>
       <div ref={listRef} popover="manual" className={styles.list}>
         <ul
@@ -129,9 +134,11 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
                 onMouseMove={() => setActiveIndex(index)}
                 onClick={() => (isOption ? toggle(row.option.value) : act(row))}
               >
-                {isOption
-                  ? (row.option.content ?? row.option.text)
-                  : createText?.(row.text)}
+                <span className={styles.optionText}>
+                  {isOption
+                    ? (row.option.content ?? row.option.text)
+                    : createText?.(row.text)}
+                </span>
                 {isChosen && (
                   <Check
                     className={styles.check}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import type { MultiSelectFieldProps } from '../../types'
@@ -90,6 +90,42 @@ describe('MultiSelectField', () => {
         .getAllByRole('option')
         .map((option) => option.getAttribute('aria-selected')),
     ).toEqual(['false', 'true', 'false'])
+  })
+
+  test('keeps the text of an option in its own element and the check mark outside it', () => {
+    openField({ value: ['design'] })
+
+    const bug = screen.getByRole('option', { name: 'bug' })
+    const design = screen.getByRole('option', { name: 'design' })
+    const text = within(design).getByText('design')
+
+    expect(text).not.toBe(design)
+    expect(design.querySelector('svg')).not.toBeNull()
+    expect(text.querySelector('svg')).toBeNull()
+    expect(bug.querySelector('svg')).toBeNull()
+  })
+
+  test('keeps the custom content of an option in the text element, apart from the check mark', () => {
+    openField({
+      value: ['bug'],
+      options: [{ value: 'bug', text: 'bug', content: <b>Bug label</b> }],
+    })
+
+    const option = screen.getByRole('option')
+    const content = within(option).getByText('Bug label')
+    const text = content.parentElement
+
+    expect(text).not.toBe(option)
+    expect(text?.querySelector('svg')).toBeNull()
+    expect(option.querySelector('svg')).not.toBeNull()
+  })
+
+  test('shows an arrow that assistive technology skips', () => {
+    const input = renderField()
+
+    const arrow = input.parentElement?.querySelector('svg')
+
+    expect(arrow).toHaveAttribute('aria-hidden', 'true')
   })
 
   test('chooses an option on click and keeps the list open', () => {
@@ -371,7 +407,7 @@ describe('MultiSelectField', () => {
 
       expect(input).toBeDisabled()
       expect(input).toHaveAttribute('aria-expanded', 'false')
-      expect(screen.getByText('bug', { selector: 'span' })).toBeVisible()
+      expect(screen.getByText('bug', { ignore: '[role=listbox] *' })).toBeVisible()
       expect(screen.queryByRole('button')).toBeNull()
     })
   })
