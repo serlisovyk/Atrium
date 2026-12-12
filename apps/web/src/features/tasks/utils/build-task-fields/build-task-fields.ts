@@ -6,10 +6,10 @@ import { buildPointsField } from '../build-points-field'
 export function buildTaskFields(
   context: TaskFieldsContext,
 ): readonly FormFieldConfig<TaskFormValues>[] {
-  const { statuses, assignees, access, hasPoints, sprintOptions } = context
+  const { statuses, assignees, access, hasPoints, sprintOptions, units } = context
   const { canEdit, canChangeStatus } = access
 
-  const [, ...properties] = buildCreateTaskFields(statuses, assignees)
+  const [, ...properties] = buildCreateTaskFields(statuses, assignees, units)
 
   const sprintField: FormFieldConfig<TaskFormValues> = {
     name: 'sprintId',

@@ -699,7 +699,6 @@ export const en = {
       submit: 'Create',
       loading: 'Loading',
       loadError: 'Could not load the statuses and members',
-      estimateHint: 'For example, 1h 30m or 45m. The step is {{min}} min.',
       titlePrefix: 'The title will start with “{{prefix}}”',
     },
     fields: {

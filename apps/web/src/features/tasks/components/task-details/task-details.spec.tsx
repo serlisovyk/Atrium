@@ -4,6 +4,8 @@ import { SOCKET_EVENT, type Task, type WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { fillField } from '@shared/testing/fill-field'
+import { getField } from '@shared/testing/get-field'
+import { pickDate } from '@shared/testing/pick-date'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import {
   GUEST_MEMBER,
@@ -29,6 +31,7 @@ import {
   patchesOf,
   stubTasksApi,
 } from '../../testing'
+import { getLocalDate } from '../../utils'
 
 const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 
@@ -78,7 +81,7 @@ async function renderSprintTask(tasks: readonly Task[], url = TASK_URL) {
 }
 
 function blurField(label: string) {
-  fireEvent.blur(screen.getByLabelText(label))
+  fireEvent.blur(getField(label))
 }
 
 function emitForeignUpdate(task: Task) {
@@ -185,7 +188,7 @@ describe('TaskDetails', () => {
         'Дедлайн',
         'Оцінка',
       ]) {
-        expect(panel.getByLabelText(label)).toBeVisible()
+        expect(getField(label, panel)).toBeVisible()
       }
 
       expect(panel.getByText('Мітки')).toBeVisible()
@@ -262,8 +265,10 @@ describe('TaskDetails', () => {
     expect(dialog.getByLabelText('Статус')).toHaveValue(FOOTER_TASK.statusId)
     expect(dialog.getByLabelText('Виконавець')).toHaveValue(REGULAR_MEMBER.userId)
     expect(dialog.getByLabelText('Пріоритет')).toHaveValue('high')
-    expect(dialog.getByLabelText('Дедлайн')).toHaveValue('2026-12-31')
-    expect(dialog.getByLabelText('Оцінка')).toHaveValue('1г 30хв')
+    expect(dialog.getByRole('button', { name: /^Дедлайн/ })).toHaveTextContent(
+      '31 груд. 2026 р.',
+    )
+    expect(getField('Оцінка', dialog)).toHaveValue('1г 30хв')
   })
 
   test('offers the points of the scale and shows the current one', async () => {
@@ -420,47 +425,80 @@ describe('TaskDetails', () => {
   })
 
   describe('the deadline and the estimate', () => {
-    test('are saved when the focus leaves, one field each', async () => {
+    function tomorrow() {
+      const day = new Date()
+
+      day.setDate(day.getDate() + 1)
+
+      return getLocalDate(day)
+    }
+
+    test('save a picked day at once, without leaving the field', async () => {
       const { fetchMock } = await renderTask()
 
-      fillField('Дедлайн', '2027-01-15')
-      blurField('Дедлайн')
+      pickDate('Дедлайн', 'Завтра')
 
       await waitFor(async () =>
-        expect(await patchesOf(fetchMock)).toEqual([{ dueDate: '2027-01-15' }]),
-      )
-
-      fillField('Оцінка', '2h')
-      blurField('Оцінка')
-
-      await waitFor(async () =>
-        expect(await patchesOf(fetchMock)).toEqual([
-          { dueDate: '2027-01-15' },
-          { estimateMinutes: 120 },
-        ]),
+        expect(await patchesOf(fetchMock)).toEqual([{ dueDate: tomorrow() }]),
       )
     })
 
-    test('are cleared', async () => {
+    test('clear the day at once', async () => {
       const { fetchMock } = await renderTask()
 
-      fillField('Дедлайн', '')
-      blurField('Дедлайн')
-      fillField('Оцінка', '')
-      blurField('Оцінка')
+      pickDate('Дедлайн', 'Очистити')
 
       await waitFor(async () =>
-        expect(await patchesOf(fetchMock)).toEqual([
-          { dueDate: null },
-          { estimateMinutes: null },
-        ]),
+        expect(await patchesOf(fetchMock)).toEqual([{ dueDate: null }]),
       )
     })
 
-    test('are saved on Enter', async () => {
+    test('offer the ready estimates on focus', async () => {
+      const { dialog } = await renderTask()
+
+      act(() => getField('Оцінка', dialog).focus())
+
+      const list = within(
+        dialog.getByRole('listbox', { name: 'Оцінка', hidden: true }),
+      )
+
+      expect(
+        list
+          .getAllByRole('option', { hidden: true })
+          .map(({ textContent }) => textContent),
+      ).toEqual(['15хв', '30хв', '1г', '2г', '3г', '4г', '6г', '8г'])
+    })
+
+    test('save a ready estimate at once as minutes', async () => {
       const { dialog, fetchMock } = await renderTask()
 
-      const estimate = dialog.getByLabelText('Оцінка')
+      act(() => getField('Оцінка', dialog).focus())
+      fireEvent.click(dialog.getByRole('option', { name: '2г', hidden: true }))
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([{ estimateMinutes: 120 }]),
+      )
+      expect(getField('Оцінка', dialog)).toHaveValue('2г')
+    })
+
+    test('save an own estimate when the focus leaves', async () => {
+      const { fetchMock } = await renderTask()
+
+      fillField('Оцінка', '1г 45хв')
+
+      expect(await patchesOf(fetchMock)).toEqual([])
+
+      blurField('Оцінка')
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([{ estimateMinutes: 105 }]),
+      )
+    })
+
+    test('save an own estimate on Enter', async () => {
+      const { dialog, fetchMock } = await renderTask()
+
+      const estimate = getField('Оцінка', dialog)
 
       act(() => estimate.focus())
       fillField('Оцінка', '45m')
@@ -471,10 +509,21 @@ describe('TaskDetails', () => {
       )
     })
 
-    test('send nothing when the value did not change', async () => {
+    test('clear the estimate', async () => {
+      const { fetchMock } = await renderTask()
+
+      fillField('Оцінка', '')
+      blurField('Оцінка')
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([{ estimateMinutes: null }]),
+      )
+    })
+
+    test('send nothing when the estimate did not change', async () => {
       const { dialog, fetchMock } = await renderTask()
 
-      const estimate = dialog.getByLabelText('Оцінка')
+      const estimate = getField('Оцінка', dialog)
 
       act(() => estimate.focus())
       act(() => estimate.blur())
@@ -490,17 +539,24 @@ describe('TaskDetails', () => {
       blurField('Оцінка')
 
       expect(await dialog.findByText('Крок — 15 хвилин')).toBeVisible()
-      expect(dialog.getByLabelText('Оцінка')).toHaveValue('1h 10m')
+      expect(getField('Оцінка', dialog)).toHaveValue('1h 10m')
       expect(await patchesOf(fetchMock)).toEqual([])
+    })
+
+    test('has no long hint under the estimate', async () => {
+      const { dialog } = await renderTask()
+
+      expect(dialog.queryByText(/Наприклад/)).toBeNull()
     })
 
     test('drop the edit on Escape without closing the dialog', async () => {
       const { dialog, fetchMock } = await renderTask()
 
-      const estimate = dialog.getByLabelText('Оцінка')
+      const estimate = getField('Оцінка', dialog)
 
       act(() => estimate.focus())
       fillField('Оцінка', '2h')
+      fireEvent.keyDown(estimate, { key: 'Escape' })
       fireEvent.keyDown(estimate, { key: 'Escape' })
 
       expect(estimate).toHaveValue('1г 30хв')
@@ -510,7 +566,7 @@ describe('TaskDetails', () => {
       expect(await patchesOf(fetchMock)).toEqual([])
     })
 
-    test('save the unsaved edit when the dialog closes', async () => {
+    test('save the unsaved estimate when the dialog closes', async () => {
       const { fetchMock } = await renderTask()
 
       fillField('Оцінка', '3h')
@@ -538,7 +594,7 @@ describe('TaskDetails', () => {
         'Дедлайн',
         'Оцінка',
       ]) {
-        expect(dialog.getByLabelText(label)).toBeDisabled()
+        expect(getField(label, dialog)).toBeDisabled()
       }
 
       expect(dialog.getByLabelText('Назва')).toHaveAttribute('readonly')
@@ -569,7 +625,7 @@ describe('TaskDetails', () => {
     })
 
     for (const label of ['Статус', 'Виконавець', 'Пріоритет', 'Дедлайн', 'Оцінка']) {
-      expect(dialog.getByLabelText(label)).toBeDisabled()
+      expect(getField(label, dialog)).toBeDisabled()
     }
 
     expect(dialog.getByLabelText('Назва')).toHaveAttribute('readonly')

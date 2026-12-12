@@ -696,7 +696,6 @@ export const uk = {
       submit: 'Створити',
       loading: 'Завантаження',
       loadError: 'Не вдалося завантажити статуси та учасників',
-      estimateHint: 'Наприклад, 1г 30хв або 45хв. Крок — {{min}} хв.',
       titlePrefix: 'Назва почнеться з «{{prefix}}»',
     },
     fields: {

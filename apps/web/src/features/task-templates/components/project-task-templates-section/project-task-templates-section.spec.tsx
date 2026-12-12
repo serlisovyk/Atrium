@@ -5,6 +5,7 @@ import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
 import { fakeSocket } from '@shared/testing/fake-socket'
+import { getField } from '@shared/testing/get-field'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { BUG_LABEL, DESIGN_LABEL, LABELS } from '@features/labels/testing'
@@ -62,7 +63,7 @@ function requestsOf(fetchMock: FetchMock, method: string) {
 }
 
 function type(dialog: ReturnType<typeof within>, label: string, value: string) {
-  fireEvent.change(dialog.getByLabelText(label), { target: { value } })
+  fireEvent.change(getField(label, dialog), { target: { value } })
 }
 
 describe('ProjectTaskTemplatesSection', () => {
@@ -205,7 +206,7 @@ describe('ProjectTaskTemplatesSection', () => {
         'Пріоритет',
         'Оцінка',
       ]) {
-        expect(dialog.getByLabelText(label)).toBeVisible()
+        expect(getField(label, dialog)).toBeVisible()
       }
 
       expect(dialog.getByLabelText('Назва')).toHaveValue('')
@@ -370,7 +371,7 @@ describe('ProjectTaskTemplatesSection', () => {
       expect(dialog.getByLabelText('Початок назви задачі')).toHaveValue('Баг:')
       expect(dialog.getByLabelText('Опис')).toHaveValue('Кроки відтворення')
       expect(dialog.getByLabelText('Пріоритет')).toHaveValue('high')
-      expect(dialog.getByLabelText('Оцінка')).toHaveValue('1г')
+      expect(getField('Оцінка', dialog)).toHaveValue('1г')
       expect(dialog.getByLabelText('Поінти')).toHaveValue('3')
       expect(dialog.getByRole('button', { name: 'Прибрати bug' })).toBeVisible()
     })

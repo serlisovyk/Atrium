@@ -1,16 +1,18 @@
-import { TASK_ESTIMATE_STEP_MINUTES } from '@atrium/shared'
-import type { FormFieldBaseConfig } from '@shared/forms'
-import type { EstimateFieldValues } from '../../types'
+import type { FormFieldBaseConfig, FormFieldTextOption } from '@shared/forms'
+import { ESTIMATE_PRESET_MINUTES } from '../../constants'
+import type { EstimateFieldValues, EstimateUnits } from '../../types'
+import { formatEstimate } from '../format-estimate'
 
-export function buildEstimateField(): FormFieldBaseConfig<EstimateFieldValues> {
+export function buildEstimateField(
+  units: EstimateUnits,
+): FormFieldBaseConfig<EstimateFieldValues> {
   return {
     name: 'estimate',
-    type: 'text',
+    type: 'combobox',
     label: 'tasks.fields.estimate',
-    hint: {
-      key: 'tasks.create.estimateHint',
-      values: { min: TASK_ESTIMATE_STEP_MINUTES },
-    },
-    autoComplete: 'off',
+    options: ESTIMATE_PRESET_MINUTES.map<FormFieldTextOption>((minutes) => ({
+      value: String(minutes),
+      text: formatEstimate(minutes, units),
+    })),
   }
 }

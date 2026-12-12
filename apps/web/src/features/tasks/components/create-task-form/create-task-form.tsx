@@ -69,8 +69,9 @@ export function CreateTaskForm(props: CreateTaskFormProps) {
         labels,
         hasSprints,
         prefix ? prefixId : undefined,
+        units,
       )
-    : buildCreateTaskFields(statuses, assignees)
+    : buildCreateTaskFields(statuses, assignees, units)
 
   const submit = (values: TemplateTaskFormValues) => {
     if (hasTemplate) return createFromTemplate(template.id, values)

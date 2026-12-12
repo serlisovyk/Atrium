@@ -35,6 +35,10 @@ import type {
 
 export const MINUTES_PER_HOUR = 60
 
+export const ESTIMATE_PRESET_MINUTES: readonly number[] = [
+  15, 30, 60, 120, 180, 240, 360, 480,
+]
+
 export const ESTIMATE_PATTERN =
   /^(?=\d)(?:(\d+)\s*(?:h|г)\s*)?(?:(\d+)\s*(?:m|хв)\s*)?$/iu
 

@@ -3,6 +3,7 @@ import { useWorkspace } from '@features/workspaces'
 import { useTasksQuery } from '../../queries'
 import type { TaskDetailsProps } from '../../types'
 import { buildTaskFields, getSprintOptions, getTaskAccess } from '../../utils'
+import { useEstimateUnits } from '../use-estimate-units'
 import { useTaskOptions } from '../use-task-options'
 import { useTaskSprints } from '../use-task-sprints'
 
@@ -10,6 +11,8 @@ export function useTaskDetails(props: TaskDetailsProps) {
   const { task, projectKey, isArchived, hasSprints } = props
 
   const { slug, role } = useWorkspace()
+
+  const units = useEstimateUnits()
 
   const { user } = useSessionQuery()
 
@@ -51,6 +54,7 @@ export function useTaskDetails(props: TaskDetailsProps) {
       access,
       hasPoints,
       sprintOptions,
+      units,
     }),
     isPending,
     isFailed,

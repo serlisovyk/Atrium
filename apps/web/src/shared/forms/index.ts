@@ -9,5 +9,5 @@ export type {
   FormFieldSelectOption,
   FormFieldTextOption,
 } from './types'
-export { isSendShortcut, toFormErrorKind } from './utils'
+export { isSendShortcut, toComboboxOptions, toFormErrorKind } from './utils'
 export { useDateFieldLabels, useTranslateFieldError } from './hooks'

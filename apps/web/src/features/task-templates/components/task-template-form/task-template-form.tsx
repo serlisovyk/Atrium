@@ -40,7 +40,7 @@ export function TaskTemplateForm(props: TaskTemplateFormProps) {
           ? toTaskTemplateFormValues(template, units, labels)
           : CREATE_TASK_TEMPLATE_DEFAULT_VALUES
       }
-      fields={buildTaskTemplateFields(labels, hasPoints)}
+      fields={buildTaskTemplateFields(labels, hasPoints, units)}
       submitLabel={submitLabel}
       onSubmit={onSubmit}
       onSuccess={onSuccess}

@@ -5,12 +5,13 @@ import type {
   FormFieldTextOption,
 } from '@shared/forms'
 import { TASK_PRIORITY_OPTIONS, UNASSIGNED_VALUE } from '../../constants'
-import type { CreateTaskFormValues } from '../../types'
+import type { CreateTaskFormValues, EstimateUnits } from '../../types'
 import { buildEstimateField } from '../build-estimate-field'
 
 export function buildCreateTaskFields(
   statuses: readonly Status[],
   assignees: readonly Member[],
+  units: EstimateUnits,
 ): readonly FormFieldBaseConfig<CreateTaskFormValues>[] {
   const statusOptions = statuses.map<FormFieldTextOption>(({ id, name }) => ({
     value: id,
@@ -51,6 +52,6 @@ export function buildCreateTaskFields(
       options: TASK_PRIORITY_OPTIONS,
     },
     { name: 'dueDate', type: 'date', label: 'tasks.fields.dueDate' },
-    buildEstimateField(),
+    buildEstimateField(units),
   ]
 }

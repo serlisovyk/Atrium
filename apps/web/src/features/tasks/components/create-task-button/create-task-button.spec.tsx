@@ -9,6 +9,7 @@ import {
 import { renderRoute } from '@app/testing/render-route'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { fillField } from '@shared/testing/fill-field'
+import { getField } from '@shared/testing/get-field'
 import { pickDate } from '@shared/testing/pick-date'
 import { refocusWindow } from '@shared/testing/refocus-window'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -144,7 +145,7 @@ describe('CreateTaskButton', () => {
     expect(dialog.getByRole('button', { name: /^Дедлайн/ })).toHaveTextContent(
       'Не вибрано',
     )
-    expect(dialog.getByLabelText('Оцінка')).toHaveValue('')
+    expect(getField('Оцінка', dialog)).toHaveValue('')
     expect(dialog.getByRole('button', { name: 'Створити' })).toBeVisible()
   })
 
@@ -174,6 +175,51 @@ describe('CreateTaskButton', () => {
       'Alan',
       'Linus',
     ])
+  })
+
+  test('creates a task with a ready estimate as minutes', async () => {
+    const { fetchMock } = await renderProject({ url: PROJECT_URL })
+
+    const dialog = await openDialog()
+
+    fillField('Назва', 'Draw the footer')
+    fireEvent.focus(getField('Оцінка', dialog))
+    fireEvent.click(dialog.getByRole('option', { name: '2г', hidden: true }))
+    fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(async () =>
+      expect(await bodiesOf(fetchMock, 'POST')).toHaveLength(1),
+    )
+
+    const [created] = await bodiesOf(fetchMock, 'POST')
+
+    expect(created).toMatchObject({ estimateMinutes: 120 })
+  })
+
+  test('creates a task with an own estimate «1г 45хв» as 105 minutes', async () => {
+    const { fetchMock } = await renderProject({ url: PROJECT_URL })
+
+    const dialog = await openDialog()
+
+    fillField('Назва', 'Draw the footer')
+    fillField('Оцінка', '1г 45хв')
+    fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(async () =>
+      expect(await bodiesOf(fetchMock, 'POST')).toHaveLength(1),
+    )
+
+    const [created] = await bodiesOf(fetchMock, 'POST')
+
+    expect(created).toMatchObject({ estimateMinutes: 105 })
+  })
+
+  test('has no long hint under the estimate', async () => {
+    await renderProject()
+
+    const dialog = await openDialog()
+
+    expect(dialog.queryByText(/Наприклад/)).toBeNull()
   })
 
   test('creates WEB-1 with the estimate «1г 30хв» and shows it in To do', async () => {
@@ -273,7 +319,7 @@ describe('CreateTaskButton', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
     expect(await dialog.findByText('Крок — 15 хвилин')).toBeVisible()
-    expect(dialog.getByLabelText('Оцінка')).toHaveAttribute('aria-invalid', 'true')
+    expect(getField('Оцінка', dialog)).toHaveAttribute('aria-invalid', 'true')
     expect(requestsOf(fetchMock, 'POST')).toHaveLength(0)
   })
 
@@ -403,7 +449,7 @@ describe('CreateTaskButton with templates', () => {
     expect(await dialog.findByLabelText('Опис')).toHaveValue('Кроки відтворення')
     expect(dialog.getByLabelText('Назва')).toHaveValue('')
     expect(dialog.getByLabelText('Пріоритет')).toHaveValue('high')
-    expect(dialog.getByLabelText('Оцінка')).toHaveValue('1г')
+    expect(getField('Оцінка', dialog)).toHaveValue('1г')
     expect(dialog.getByLabelText('Поінти')).toHaveValue('3')
     expect(dialog.getByLabelText('Статус')).toHaveValue(TODO_STATUS.id)
     expect(dialog.getByRole('button', { name: 'Прибрати bug' })).toBeVisible()
@@ -487,7 +533,7 @@ describe('CreateTaskButton with templates', () => {
     await waitFor(() => expect(dialog.getByLabelText('Опис')).toHaveValue(''))
     expect(dialog.getByLabelText('Назва')).toHaveValue('')
     expect(dialog.getByLabelText('Пріоритет')).toHaveValue('none')
-    expect(dialog.getByLabelText('Оцінка')).toHaveValue('')
+    expect(getField('Оцінка', dialog)).toHaveValue('')
   })
 
   test('goes back to the plain form on «Без шаблону» and sends the plain request', async () => {

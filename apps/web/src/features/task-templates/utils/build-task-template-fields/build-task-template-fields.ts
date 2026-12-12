@@ -6,11 +6,13 @@ import {
   buildLabelsField,
   buildPointsField,
 } from '@features/tasks'
+import type { EstimateUnits } from '@features/tasks'
 import type { TaskTemplateFormValues } from '../../types'
 
 export function buildTaskTemplateFields(
   labels: readonly Label[],
   hasPoints: boolean,
+  units: EstimateUnits,
 ): readonly FormFieldConfig<TaskTemplateFormValues>[] {
   const fields: readonly (FormFieldConfig<TaskTemplateFormValues> | undefined)[] = [
     {
@@ -33,7 +35,7 @@ export function buildTaskTemplateFields(
       label: 'tasks.fields.priority',
       options: TASK_PRIORITY_OPTIONS,
     },
-    buildEstimateField(),
+    buildEstimateField(units),
     hasPoints ? buildPointsField() : undefined,
   ]
 
