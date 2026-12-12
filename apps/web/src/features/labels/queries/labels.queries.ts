@@ -35,6 +35,7 @@ export function useDeleteLabelMutation(slug: string, key: string) {
       invalidates: [
         API_QUERY_KEYS.projectLabels(slug, key),
         API_QUERY_KEYS.projectTasks(slug, key),
+        API_QUERY_KEYS.projectTaskTemplates(slug, key),
       ],
     },
   })

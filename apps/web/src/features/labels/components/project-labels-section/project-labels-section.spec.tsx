@@ -79,7 +79,7 @@ describe('ProjectLabelsSection', () => {
     expect(headings).toEqual(['Мітки'])
   })
 
-  test('is after the statuses and before the sprints for an owner', async () => {
+  test('is after the statuses and before the templates for an owner', async () => {
     await renderSection('owner')
 
     const headings = screen
@@ -90,6 +90,7 @@ describe('ProjectLabelsSection', () => {
       'Загальне',
       'Статуси',
       'Мітки',
+      'Шаблони',
       'Спринти',
       'Гості',
       'Архів і видалення',
@@ -367,6 +368,21 @@ describe('ProjectLabelsSection', () => {
         `${LABELS_PATH}/${BUG_LABEL.id}`,
       )
       expect(section.getByText('design')).toBeVisible()
+    })
+
+    test('asks for the templates again, because the label leaves them too', async () => {
+      const { dialog, fetchMock } = await openDeleteDialog('owner')
+
+      const countReads = () =>
+        fetchMock.mock.calls.filter(([request]) => {
+          return request.method === 'GET' && request.url.endsWith('/task-templates')
+        }).length
+
+      const before = countReads()
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Видалити' }))
+
+      await waitFor(() => expect(countReads()).toBeGreaterThan(before))
     })
 
     test('keeps the label when the dialog is cancelled', async () => {

@@ -65,7 +65,7 @@ describe('ProjectSettingsPage', () => {
   })
 
   test.each(['owner', 'admin'] as const)(
-    'shows %s one heading, the six sections and the current values',
+    'shows %s one heading, the seven sections and the current values',
     async (role) => {
       await renderSettings(role)
 
@@ -84,6 +84,7 @@ describe('ProjectSettingsPage', () => {
         'Загальне',
         'Статуси',
         'Мітки',
+        'Шаблони',
         'Спринти',
         'Гості',
         'Архів і видалення',

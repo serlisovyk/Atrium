@@ -7,6 +7,7 @@ import {
   ProjectSprintsSection,
 } from '@features/projects'
 import { ProjectStatusesSection } from '@features/statuses'
+import { ProjectTaskTemplatesSection } from '@features/task-templates'
 import { WorkspaceEditorGuard, WorkspaceManagerOnly } from '@features/workspaces'
 import styles from './project-settings-page.module.css'
 
@@ -21,6 +22,7 @@ export function ProjectSettingsPage() {
         </WorkspaceManagerOnly>
         <ProjectLabelsSection />
         <WorkspaceManagerOnly>
+          <ProjectTaskTemplatesSection />
           <ProjectSprintsSection />
           <ProjectGuestsSection />
           <ProjectArchiveSection />

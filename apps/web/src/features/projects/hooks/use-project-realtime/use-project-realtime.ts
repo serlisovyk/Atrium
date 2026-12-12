@@ -47,6 +47,9 @@ export function useProjectRealtime() {
     void queryClient.invalidateQueries({
       queryKey: API_QUERY_KEYS.projectLabels(slug, key),
     })
+    void queryClient.invalidateQueries({
+      queryKey: API_QUERY_KEYS.projectTaskTemplates(slug, key),
+    })
   })
 
   useSocketEvents(SPRINT_ROOM_SUBSCRIPTIONS, (event) => {
