@@ -15,7 +15,10 @@
   in the change handler, a feature never watches fields or sets values itself. A builder that serves
   several forms returns `FormFieldBaseConfig` (no `normalize` or `suggestFrom`), which fits a form with more
   values; `autoFocus` marks the field a dialog focuses on opening, `describedBy` ties a field to a text
-  outside the form, and every field kind renders both.
+  outside the form, and every field kind renders both. A `select` may take a `hintComponent`: `FormField`
+  renders it through `FormFieldWatchedHint`, which alone watches the field and gives the component its
+  `value`, as the hint (a field without one watches nothing), so a hint that follows the choice
+  needs no watching in a feature.
 - A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
   feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
   knows no form library, schema or i18n, and `FormField` binds it to the form.
