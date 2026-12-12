@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { Dialog } from '@atrium/ui'
 import { useToastStore } from '@shared/toast'
 import { renderWithRouter } from '@shared/testing/render-with-router'
 import { ToastHost } from './toast-host'
@@ -8,6 +9,32 @@ afterEach(() => {
   vi.useRealTimers()
   useToastStore.getState().close()
 })
+
+const POPOVER_OPEN_ATTRIBUTE = 'data-popover-open'
+
+function DialogWithToast(props: { isOpen: boolean; onClose?: () => void }) {
+  const { isOpen, onClose = () => undefined } = props
+
+  return (
+    <>
+      <Dialog
+        title="Task"
+        closeLabel="Close dialog"
+        isOpen={isOpen}
+        onClose={onClose}
+      >
+        <button type="button">Start</button>
+      </Dialog>
+      <ToastHost />
+    </>
+  )
+}
+
+async function flushObserver() {
+  await act(async () => {
+    await Promise.resolve()
+  })
+}
 
 describe('ToastHost', () => {
   test('shows nothing without a message', () => {
@@ -117,6 +144,137 @@ describe('ToastHost', () => {
 
       expect(screen.getByRole('status')).toHaveTextContent('Deleted')
       expect(screen.queryByRole('link')).toBeNull()
+    })
+  })
+
+  describe('over a modal dialog', () => {
+    const LINK = { label: 'Відкрити', href: '/workspaces/ada-lab' }
+
+    test('is a popover of the layout while no dialog is open', () => {
+      useToastStore.getState().show('Saved')
+
+      render(<DialogWithToast isOpen={false} />)
+
+      const host = screen.getByRole('status').parentElement
+
+      expect(host).toHaveAttribute('popover', 'manual')
+      expect(host).toHaveAttribute(POPOVER_OPEN_ATTRIBUTE)
+      expect(host?.closest('dialog')).toBeNull()
+    })
+
+    test('goes into the open dialog, as a shown popover', async () => {
+      useToastStore.getState().show('Saved')
+
+      render(<DialogWithToast isOpen />)
+      await flushObserver()
+
+      const host = screen.getByRole('status').parentElement
+
+      expect(host?.closest('dialog')).toBe(document.querySelector('dialog'))
+      expect(host).toHaveAttribute(POPOVER_OPEN_ATTRIBUTE)
+      expect(screen.getByRole('status')).toHaveTextContent('Saved')
+    })
+
+    test('lets the link and the close button be focused and clicked', async () => {
+      useToastStore.getState().show('Saved', LINK)
+
+      await renderWithRouter(<DialogWithToast isOpen />)
+      await flushObserver()
+
+      const link = screen.getByRole('link', { name: 'Відкрити' })
+      const close = screen.getByRole('button', { name: 'Закрити' })
+
+      expect(link.closest('dialog')).not.toBeNull()
+
+      link.focus()
+
+      expect(link).toHaveFocus()
+
+      close.focus()
+
+      expect(close).toHaveFocus()
+
+      fireEvent.click(close)
+
+      expect(useToastStore.getState().message).toBeNull()
+    })
+
+    test('keeps the message while it is hovered or focused', async () => {
+      vi.useFakeTimers()
+      useToastStore.getState().show('Saved', LINK)
+
+      await renderWithRouter(<DialogWithToast isOpen />)
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+
+      const status = screen.getByRole('status')
+
+      fireEvent.mouseEnter(status)
+      act(() => {
+        vi.advanceTimersByTime(10_000)
+      })
+
+      expect(screen.getByRole('status')).toHaveTextContent('Saved')
+
+      fireEvent.mouseLeave(status)
+      fireEvent.focus(screen.getByRole('link', { name: 'Відкрити' }))
+      act(() => {
+        vi.advanceTimersByTime(10_000)
+      })
+
+      expect(screen.getByRole('status')).toHaveTextContent('Saved')
+    })
+
+    test('does not take the focus from the dialog and leaves Escape to it', async () => {
+      const onClose = vi.fn()
+
+      render(<DialogWithToast isOpen onClose={onClose} />)
+      screen.getByRole('button', { name: 'Start' }).focus()
+      act(() => useToastStore.getState().show('Saved'))
+      await flushObserver()
+
+      expect(screen.getByRole('button', { name: 'Start' })).toHaveFocus()
+
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Закрити' }), {
+        key: 'Escape',
+      })
+
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    test('moves into a dialog that opens later and out when it closes', async () => {
+      useToastStore.getState().show('Saved')
+
+      const { rerender } = render(<DialogWithToast isOpen={false} />)
+
+      expect(screen.getByRole('status').closest('dialog')).toBeNull()
+
+      rerender(<DialogWithToast isOpen />)
+      await flushObserver()
+
+      expect(screen.getByRole('status').closest('dialog')).not.toBeNull()
+
+      rerender(<DialogWithToast isOpen={false} />)
+      await flushObserver()
+
+      expect(screen.getByRole('status').closest('dialog')).toBeNull()
+      expect(screen.getByRole('status').parentElement).toHaveAttribute(
+        POPOVER_OPEN_ATTRIBUTE,
+      )
+    })
+
+    test('is shown again for every new message', () => {
+      const showPopover = vi.spyOn(HTMLElement.prototype, 'showPopover')
+
+      render(<ToastHost />)
+
+      act(() => useToastStore.getState().show('Saved'))
+      act(() => useToastStore.getState().show('Deleted'))
+
+      expect(showPopover).toHaveBeenCalledTimes(2)
+
+      showPopover.mockRestore()
     })
   })
 })

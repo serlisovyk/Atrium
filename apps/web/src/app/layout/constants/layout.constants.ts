@@ -5,6 +5,8 @@ export const LINK_SELECTOR = 'a'
 
 export const OPEN_STATE = 'open'
 
+export const OPEN_DIALOG_SELECTOR = 'dialog[open]'
+
 export const DESKTOP_QUERY = '(width >= 48rem)'
 
 export const SIDEBAR_STORAGE_KEY = 'atrium.sidebar'

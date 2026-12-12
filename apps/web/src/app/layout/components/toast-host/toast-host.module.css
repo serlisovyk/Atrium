@@ -1,8 +1,17 @@
 .host {
   position: fixed;
   inset: auto var(--space-3) var(--space-3) auto;
-  z-index: var(--z-popover);
-  display: flex;
   justify-content: flex-end;
+  width: auto;
   max-width: calc(100% - 2 * var(--space-3));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+  background: transparent;
+
+  &:popover-open {
+    display: flex;
+  }
 }

@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Toast } from '@atrium/ui'
 import { useCloseToast, useToastLink, useToastMessage } from '@shared/toast'
+import { useModalDialog } from '../../hooks'
 import { ToastLink } from '../toast-link'
 import styles from './toast-host.module.css'
 
@@ -11,6 +13,9 @@ export function ToastHost() {
   const message = useToastMessage()
   const link = useToastLink()
   const closeToast = useCloseToast()
+  const dialog = useModalDialog()
+
+  const hostRef = useRef<HTMLDivElement>(null)
 
   const [shown, setShown] = useState({ message, link })
 
@@ -18,10 +23,19 @@ export function ToastHost() {
     setShown({ message, link })
   }
 
+  useEffect(() => {
+    const host = hostRef.current
+
+    if (!host || message === null) return
+
+    host.hidePopover()
+    host.showPopover()
+  }, [message, link, dialog])
+
   if (shown.message === null) return
 
-  return (
-    <div className={styles.host}>
+  const host = (
+    <div ref={hostRef} popover="manual" className={styles.host}>
       <Toast
         message={shown.message}
         closeLabel={t('shell.close')}
@@ -32,4 +46,6 @@ export function ToastHost() {
       />
     </div>
   )
+
+  return dialog ? createPortal(host, dialog) : host
 }
