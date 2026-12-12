@@ -191,3 +191,4 @@ only the plan of the feature you change.
 - [Sidebar projects fold](2026-12-12-my-656-sidebar-projects.md): MY-656, the fold state in `useSidebarStore`, a pure cut to seven plus the open project, a fold button in the `SidebarLink` row.
 - [Project statuses hint](2026-12-12-my-655-project-statuses-hint.md): MY-655, a hint under the statuses select of the create dialog that follows the choice (`hintComponent` in `shared/forms`).
 - [Language and theme blocks](2026-12-12-my-657-preferences-blocks.md): MY-657, language and theme in the account as two captioned groups, a row on a wide screen and a column at 390 px.
+- [Dialog sizes](2026-12-12-my-658-dialog-sizes.md): MY-658, `Dialog` gets `size` (narrow 28rem, medium 36rem by default, wide 60rem almost the window high) as `data-size`; confirms narrow, the task dialogs wide.
