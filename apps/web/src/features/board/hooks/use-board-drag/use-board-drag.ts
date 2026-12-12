@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { parseApiError } from '@shared/api'
 import { toFormErrorKind } from '@shared/forms'
 import { useShowToast } from '@shared/toast'
-import { useMoveStatusMutation } from '@features/statuses'
+import { moveStatusAfter, useMoveStatusMutation } from '@features/statuses'
 import { useWorkspace } from '@features/workspaces'
 import {
   DRAG_KEYBOARD_CODES,
@@ -22,7 +22,7 @@ import {
   TOUCH_ACTIVATION,
 } from '../../constants'
 import { useMoveCardMutation } from '../../queries'
-import type { BoardPlacement, UseBoardDragProps } from '../../types'
+import type { BoardColumnMove, BoardPlacement, UseBoardDragProps } from '../../types'
 import {
   detectBoardCollisions,
   getColumnAfterId,
@@ -57,9 +57,14 @@ export function useBoardDrag(props: UseBoardDragProps) {
 
   const [activeId, setActiveId] = useState<string | null>(null)
   const [placement, setPlacement] = useState<BoardPlacement | null>(null)
+  const [columnMove, setColumnMove] = useState<BoardColumnMove | null>(null)
+
+  const previewStatuses = columnMove
+    ? moveStatusAfter(statuses, columnMove.statusId, columnMove.afterId)
+    : statuses
 
   const previewTasks = placement ? placeTask(tasks, placement) : tasks
-  const columns = groupBoard(statuses, previewTasks, members, labels, now)
+  const columns = groupBoard(previewStatuses, previewTasks, members, labels, now)
 
   const activeCard = columns
     .flatMap(({ cards }) => cards)
@@ -101,9 +106,17 @@ export function useBoardDrag(props: UseBoardDragProps) {
 
     if (afterId === undefined) return
 
+    setColumnMove({ statusId, afterId })
+
     moveStatus(
       { statusId, request: { afterId } },
-      { onError: showMoveError('board.moveColumnError') },
+      {
+        onError: showMoveError('board.moveColumnError'),
+        onSettled: () =>
+          setColumnMove((current) =>
+            current?.statusId === statusId ? null : current,
+          ),
+      },
     )
   }
 

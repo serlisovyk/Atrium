@@ -377,6 +377,22 @@ describe('Board drag and drop', () => {
       )
     })
 
+    test('shows the new order in the very render the column is dropped in', async () => {
+      const { holdMove } = await renderBoard({ role: 'owner' })
+
+      holdMove()
+
+      await pickUpColumn('To do')
+
+      press(ARROW_RIGHT)
+
+      await screen.findByText('«To do» над «In progress».')
+
+      press(SPACE)
+
+      expect(columnNames()).toEqual(['Backlog', 'In progress', 'To do', 'Done'])
+    })
+
     test('announces where the column was dropped', async () => {
       await renderBoard({ role: 'admin' })
 
