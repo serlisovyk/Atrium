@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { usePopoverPlacement } from '@ui/hooks'
-import type { ComboboxFieldProps } from '@ui/types'
+import type { ComboboxFieldOption, ComboboxFieldProps } from '@ui/types'
 import { wrapIndex } from '@ui/utils/wrap-index'
 import {
   ACTIVE_OPTION_SELECTOR,
@@ -18,7 +18,15 @@ import {
 import { filterOptions } from '../../utils'
 
 export function useComboboxField(props: ComboboxFieldProps) {
-  const { options, value, disabled = false, onChange, onBlur } = props
+  const {
+    options,
+    value,
+    disabled = false,
+    onChange,
+    onChoose,
+    onKeyDown,
+    onBlur,
+  } = props
 
   const fieldId = useId()
 
@@ -71,8 +79,9 @@ export function useComboboxField(props: ComboboxFieldProps) {
     setRequestedIndex(NO_ACTIVE_INDEX)
   }
 
-  const choose = (label: string) => {
-    onChange(label)
+  const choose = (option: ComboboxFieldOption) => {
+    onChange(option.label)
+    onChoose?.(option)
     close()
   }
 
@@ -101,25 +110,36 @@ export function useComboboxField(props: ComboboxFieldProps) {
         break
       }
       case 'Enter': {
-        if (!isListShown) return
+        if (!isListShown) {
+          onKeyDown?.(event)
+
+          return
+        }
 
         const activeOption = visibleOptions[activeIndex]
 
         if (!activeOption) {
           close()
+          onKeyDown?.(event)
 
           return
         }
 
-        choose(activeOption.label)
+        choose(activeOption)
         break
       }
       case 'Escape':
-        if (!isListShown) return
+        if (!isListShown) {
+          onKeyDown?.(event)
+
+          return
+        }
 
         close()
         break
       default:
+        onKeyDown?.(event)
+
         return
     }
 

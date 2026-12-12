@@ -335,6 +335,63 @@ describe('ComboboxField', () => {
     expect(inputRef).toHaveBeenCalledWith(input)
   })
 
+  describe('onChoose', () => {
+    test('gets the option on a click and on Enter, not on typing', () => {
+      const onChoose = vi.fn()
+      const input = renderField({ onChoose })
+
+      type(input, '2')
+
+      expect(onChoose).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('option', { name: '2 г', hidden: true }))
+
+      expect(onChoose).toHaveBeenLastCalledWith({ value: '120', label: '2 г' })
+
+      fireEvent.focus(input)
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+
+      expect(onChoose).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('onKeyDown', () => {
+    test('gets the keys the field leaves unhandled', () => {
+      const onKeyDown = vi.fn()
+      const input = renderField({ onKeyDown })
+
+      fireEvent.keyDown(input, { key: 'Enter' })
+
+      expect(onKeyDown).toHaveBeenCalledTimes(1)
+
+      type(input, '1г 45хв')
+      fireEvent.keyDown(input, { key: 'Enter' })
+
+      expect(onKeyDown).toHaveBeenCalledTimes(2)
+
+      type(input, '3')
+      fireEvent.keyDown(input, { key: 'Escape' })
+
+      expect(onKeyDown).toHaveBeenCalledTimes(2)
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+
+      expect(onKeyDown).toHaveBeenCalledTimes(3)
+    })
+
+    test('does not get a key that chose an option', () => {
+      const onKeyDown = vi.fn()
+      const input = renderField({ onKeyDown })
+
+      fireEvent.focus(input)
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+
+      expect(onKeyDown).not.toHaveBeenCalled()
+    })
+  })
+
   describe('disabled', () => {
     test('disables the input and never opens the list', () => {
       const input = renderField({ disabled: true })

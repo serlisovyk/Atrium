@@ -87,19 +87,19 @@ export function ComboboxField(props: ComboboxFieldProps) {
         aria-label={label}
         className={styles.list}
       >
-        {visibleOptions.map(({ value: key, label: optionLabel }, index) => (
+        {visibleOptions.map((option, index) => (
           <li
-            key={key}
+            key={option.value}
             id={optionId(index)}
             role="option"
-            aria-selected={optionLabel === value}
+            aria-selected={option.label === value}
             data-active={index === activeIndex}
             className={styles.option}
             onMouseDown={(event) => event.preventDefault()}
             onMouseMove={() => setActiveIndex(index)}
-            onClick={() => choose(optionLabel)}
+            onClick={() => choose(option)}
           >
-            {optionLabel}
+            {option.label}
           </li>
         ))}
       </ul>
