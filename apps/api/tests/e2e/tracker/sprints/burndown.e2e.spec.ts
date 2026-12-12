@@ -260,10 +260,12 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
     const { users, sprint } = seedCompletedSprint()
 
     const zone = await burndown(users[OWNER].id, sprint.id, '?timeZone=Mars/Base')
+    const offset = await burndown(users[OWNER].id, sprint.id, '?timeZone=%2B02:00')
     const id = await burndown(users[OWNER].id, 'nope')
     const key = await burndown(users[OWNER].id, sprint.id, '', 'web')
 
     expect(zone.status).toBe(400)
+    expect(offset.status).toBe(400)
     expect(id.status).toBe(400)
     expect(key.status).toBe(400)
   })
