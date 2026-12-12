@@ -114,6 +114,7 @@ with the record that replaced it.
 - [Ready hooks in `queries/` return `isPending`, keys in `API_QUERY_KEYS`](2026-12-06-hooks-return-ispending.md)
 - [One toast store in `shared/toast`, shown by a host in the base layout](2026-12-06-shared-toast-store.md)
 - [react-markdown is the single markdown renderer, without raw HTML](2026-12-08-react-markdown-single-renderer.md)
+- [Charts are our own SVG components in `packages/ui`](2026-12-12-own-svg-charts.md)
 
 ### Product modules
 
