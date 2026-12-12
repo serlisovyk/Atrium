@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { i18n, LANGUAGE_STORAGE_KEY } from '@shared/i18n'
 import { useAuthStore } from '@shared/session'
@@ -33,8 +33,23 @@ describe('PreferencesSection', () => {
     expect(
       screen.getByText('Вибір зберігається в акаунті й діє на всіх пристроях.'),
     ).toBeVisible()
-    expect(screen.getByRole('radiogroup', { name: 'Мова' })).toBeInTheDocument()
-    expect(screen.getByRole('radiogroup', { name: 'Тема' })).toBeInTheDocument()
+  })
+
+  test('puts the language and the theme in separate blocks with their own captions', () => {
+    renderWithProviders(<PreferencesSection />)
+
+    const language = screen.getByRole('group', { name: 'Мова' })
+    const theme = screen.getByRole('group', { name: 'Тема' })
+
+    expect(within(language).getByText('Мова')).toBeVisible()
+    expect(within(theme).getByText('Тема')).toBeVisible()
+    expect(
+      within(language).getByRole('radio', { name: 'English' }),
+    ).toBeInTheDocument()
+    expect(
+      within(language).queryByRole('radio', { name: 'Темна' }),
+    ).not.toBeInTheDocument()
+    expect(within(theme).getByRole('radio', { name: 'Темна' })).toBeInTheDocument()
   })
 
   test('offers the languages and the themes with the current ones checked', () => {

@@ -14,8 +14,8 @@
   color: var(--color-text-muted);
 }
 
-.switches {
+.blocks {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-6) var(--space-8);
 }
