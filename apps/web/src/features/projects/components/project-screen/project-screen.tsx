@@ -29,7 +29,7 @@ export function ProjectScreen() {
   const isBoard = view === PROJECT_VIEW.BOARD
 
   return (
-    <div className={styles.screen} data-content-width="wide">
+    <div className={styles.screen} data-content-width="wide" data-fill={isBoard}>
       <Link to={ROUTES.PROJECTS} params={{ slug }} className={styles.back}>
         {t('projects.back')}
       </Link>

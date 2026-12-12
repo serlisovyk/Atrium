@@ -116,6 +116,16 @@ async function findColumn(name: string) {
 describe('Board', () => {
   beforeEach(() => stubMatchMedia(true))
 
+  test('marks the project screen to fill the window height on the board view', async () => {
+    const { rendered } = renderBoard([FOOTER_TASK])
+
+    await rendered
+
+    const board = await screen.findByRole('region', BOARD_REGION)
+
+    expect(board.closest('[data-fill]')).toHaveAttribute('data-fill', 'true')
+  })
+
   test('shows a column for every status in the order of the statuses', async () => {
     const { rendered } = renderBoard([FOOTER_TASK])
 

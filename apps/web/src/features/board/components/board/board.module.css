@@ -10,6 +10,12 @@
   scroll-snap-type: x mandatory;
 
   @media (width >= 48rem) {
+    flex: 1 1 0;
+    align-items: stretch;
+    align-self: stretch;
+    min-block-size: 20rem;
+    contain: inline-size;
+    overflow-y: hidden;
     scroll-snap-type: x proximity;
   }
 

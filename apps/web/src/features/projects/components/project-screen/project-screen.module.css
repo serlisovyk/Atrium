@@ -4,6 +4,18 @@
   justify-items: start;
   align-content: start;
   min-width: 0;
+
+  /* The board view: the window height minus the shell (header, layout and main paddings). */
+  @media (width >= 48rem) {
+    &[data-fill='true'] {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-block-size: calc(
+        100dvh - var(--header-height) - var(--space-3) - 2 * var(--space-8)
+      );
+    }
+  }
 }
 
 .back {
