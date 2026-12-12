@@ -61,6 +61,18 @@ export {
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
 export {
+  projectAnalyticsQuerySchema,
+  projectAnalyticsResponseSchema,
+  type AnalyticsCategoryCount,
+  type AnalyticsCycleTime,
+  type AnalyticsPeriod,
+  type AnalyticsPriorityCount,
+  type AnalyticsSprints,
+  type AnalyticsWeek,
+  type ProjectAnalyticsQuery,
+  type ProjectAnalyticsResponse,
+} from './analytics'
+export {
   acceptInviteResponseSchema,
   createInviteRequestSchema,
   createInviteResponseSchema,

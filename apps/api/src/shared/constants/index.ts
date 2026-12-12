@@ -21,10 +21,12 @@ export {
 export {
   DATE_ONLY_LENGTH,
   DAY_FORMAT_LOCALE,
+  DAYS_PER_WEEK,
   MS_PER_DAY,
   MS_PER_HOUR,
   MS_PER_MINUTE,
   MS_PER_SECOND,
+  SECONDS_PER_MINUTE,
 } from './time.constants'
 export {
   TOKEN_BYTES,

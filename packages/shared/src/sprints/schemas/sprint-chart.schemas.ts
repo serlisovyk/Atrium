@@ -6,7 +6,7 @@ import {
 } from '../constants'
 import { isTimeZone } from '../utils'
 
-const timeZoneSchema = z.string().refine(isTimeZone)
+export const timeZoneSchema = z.string().refine(isTimeZone)
 
 export const velocitySprintSchema = z.object({
   id: z.uuid(),

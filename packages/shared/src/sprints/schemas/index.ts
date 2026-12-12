@@ -3,6 +3,7 @@ export {
   burndownQuerySchema,
   burndownResponseSchema,
   burndownSchema,
+  timeZoneSchema,
   velocityResponseSchema,
   velocitySprintSchema,
 } from './sprint-chart.schemas'

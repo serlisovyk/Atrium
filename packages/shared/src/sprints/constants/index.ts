@@ -7,5 +7,6 @@ export {
   SPRINT_STATE,
   SPRINT_VELOCITY_MAX,
   TIME_ZONE_DEFAULT,
+  TIME_ZONE_NAME_PATTERN,
   TIME_ZONE_PROBE_LOCALE,
 } from './sprint.constants'

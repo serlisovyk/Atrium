@@ -6,7 +6,10 @@ describe('isTimeZone', () => {
     expect(isTimeZone(value)).toBe(true)
   })
 
-  test.each(['Mars/Base', '', 'UTC+2'])('rejects %j', (value) => {
-    expect(isTimeZone(value)).toBe(false)
-  })
+  test.each(['Mars/Base', '', 'UTC+2', '+02:00', '-0530', '+02'])(
+    'rejects %j',
+    (value) => {
+      expect(isTimeZone(value)).toBe(false)
+    },
+  )
 })
