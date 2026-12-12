@@ -32,6 +32,12 @@ describe('ConfirmDialog', () => {
     expect(screen.getByText('Ann will lose access.')).toBeInTheDocument()
   })
 
+  test('is a narrow dialog', () => {
+    renderConfirmDialog(true)
+
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-size', 'narrow')
+  })
+
   test('is not shown and renders no body while closed', () => {
     renderConfirmDialog(false)
 

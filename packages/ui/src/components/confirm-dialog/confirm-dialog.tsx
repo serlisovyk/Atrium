@@ -21,7 +21,13 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   }
 
   return (
-    <Dialog title={title} closeLabel={closeLabel} isOpen={isOpen} onClose={onClose}>
+    <Dialog
+      title={title}
+      size="narrow"
+      closeLabel={closeLabel}
+      isOpen={isOpen}
+      onClose={onClose}
+    >
       <div className={styles.content}>
         <p>{description}</p>
         <div className={styles.buttons}>

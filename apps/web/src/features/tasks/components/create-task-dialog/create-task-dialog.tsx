@@ -18,6 +18,7 @@ export function CreateTaskDialog({ projectKey, hasSprints }: CreateTaskDialogPro
   return (
     <Dialog
       title={t('tasks.create.title')}
+      size="wide"
       closeLabel={t('shell.close')}
       isOpen={isOpen}
       onClose={close}

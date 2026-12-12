@@ -35,6 +35,15 @@ describe('TaskDialog', () => {
     ).toBeVisible()
   })
 
+  test('is a wide dialog', async () => {
+    await renderTask()
+
+    expect(await screen.findByRole('dialog', TASK_DIALOG)).toHaveAttribute(
+      'data-size',
+      'wide',
+    )
+  })
+
   test('is a link in every row of the list', async () => {
     await renderTask(PROJECT_URL)
 

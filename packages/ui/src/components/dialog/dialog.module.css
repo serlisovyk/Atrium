@@ -1,5 +1,5 @@
 .dialog {
-  width: min(var(--dialog-width), calc(100% - var(--space-8)));
+  width: min(var(--dialog-width-medium), calc(100% - var(--space-8)));
   max-height: calc(100dvh - var(--space-8));
   margin: auto;
   padding: var(--space-6);
@@ -15,6 +15,15 @@
     scale var(--duration-base) var(--ease-standard),
     display var(--duration-base) allow-discrete,
     overlay var(--duration-base) allow-discrete;
+
+  &[data-size='narrow'] {
+    width: min(var(--dialog-width-narrow), calc(100% - var(--space-8)));
+  }
+
+  &[data-size='wide'] {
+    width: min(var(--dialog-width-wide), calc(100% - var(--space-8)));
+    block-size: calc(100dvh - var(--space-8));
+  }
 
   &::backdrop {
     background-color: var(--color-backdrop);

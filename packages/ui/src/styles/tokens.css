@@ -98,7 +98,9 @@
   --listbox-max-height: 16rem;
   --multi-select-input-min-width: 6rem;
   --text-width-narrow: 22.5rem;
-  --dialog-width: 28rem;
+  --dialog-width-narrow: 28rem;
+  --dialog-width-medium: 36rem;
+  --dialog-width-wide: 60rem;
   --toast-width: 24rem;
   --board-column-width: 18rem;
   --board-column-peek: 2rem;

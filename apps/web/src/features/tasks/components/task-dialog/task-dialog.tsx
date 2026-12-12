@@ -12,6 +12,7 @@ export function TaskDialog({ isArchived, hasSprints }: TaskDialogProps) {
   return (
     <Dialog
       title={task?.key ?? t('tasks.dialog.title')}
+      size="wide"
       closeLabel={t('shell.close')}
       isOpen
       onClose={close}

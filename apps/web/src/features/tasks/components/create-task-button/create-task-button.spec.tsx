@@ -144,6 +144,13 @@ describe('CreateTaskButton', () => {
     expect(dialog.getByRole('button', { name: 'Створити' })).toBeVisible()
   })
 
+  test('opens a wide dialog', async () => {
+    await renderProject()
+    await openDialog()
+
+    expect(screen.getByRole('dialog', NEW_TASK)).toHaveAttribute('data-size', 'wide')
+  })
+
   test('offers the statuses of the project and the members who are not guests', async () => {
     await renderProject()
 

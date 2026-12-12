@@ -61,6 +61,31 @@ describe('Dialog', () => {
     expect(screen.getByText('Body')).toBeInTheDocument()
   })
 
+  test('is medium by default', () => {
+    renderDialog(true)
+
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-size', 'medium')
+  })
+
+  test.each(['narrow', 'medium', 'wide'] as const)(
+    'writes the %s size into its markup',
+    (size) => {
+      render(
+        <Dialog
+          title="Create workspace"
+          closeLabel="Close"
+          size={size}
+          isOpen
+          onClose={vi.fn()}
+        >
+          <p>Body</p>
+        </Dialog>,
+      )
+
+      expect(screen.getByRole('dialog')).toHaveAttribute('data-size', size)
+    },
+  )
+
   test('renders the title as a level 2 heading', () => {
     renderDialog(true)
 
