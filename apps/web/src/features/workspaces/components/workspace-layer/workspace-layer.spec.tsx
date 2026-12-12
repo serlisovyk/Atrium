@@ -69,10 +69,10 @@ describe('WorkspaceLayer', () => {
     ).toBeNull()
   })
 
-  test('leaves when a resource of the workspace answers not found', async () => {
+  test('stays when a resource nested under the workspace answers not found', async () => {
     const { fetchMock } = stubWorkspaceSettingsApi({ otherWorkspaces: [] })
 
-    await renderRoute('/workspaces/ada-lab/members')
+    const { router } = await renderRoute('/workspaces/ada-lab/members')
 
     await screen.findByRole('heading', { level: 1, name: 'Учасники' })
 
@@ -87,7 +87,18 @@ describe('WorkspaceLayer', () => {
     })
     await refocusWindow()
 
-    expect(await screen.findByText(LOST_MESSAGE)).toBeVisible()
+    await waitFor(() => {
+      const paths = fetchMock.mock.calls.map(
+        ([request]) => new URL(request.url).pathname,
+      )
+
+      expect(
+        paths.filter((path) => path.endsWith('/members')).length,
+      ).toBeGreaterThan(1)
+    })
+
+    expect(router.state.location.pathname).toBe('/workspaces/ada-lab/members')
+    expect(screen.queryByText(LOST_MESSAGE)).toBeNull()
   })
 
   test('stays in the workspace when a refetch fails with a server error', async () => {

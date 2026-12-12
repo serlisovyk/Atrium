@@ -40,7 +40,7 @@ export function useLeaveLostWorkspace() {
     return queryClient.getQueryCache().subscribe((event) => {
       if (event.type !== 'updated' || event.action.type !== 'error') return
 
-      if (!matchQuery({ queryKey: workspaceKey }, event.query)) return
+      if (!matchQuery({ queryKey: workspaceKey, exact: true }, event.query)) return
 
       if (parseApiError(event.action.error).code !== ERROR_CODE.NOT_FOUND) return
 
