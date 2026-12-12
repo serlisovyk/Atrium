@@ -2,19 +2,17 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import {
   SOCKET_EVENT,
   type CreateTimeEntryRequest,
-  type TaskFeedUser,
   type TimeEntriesResponse,
-  type TimeEntry,
   type TimeEntryResponse,
   type UpdateTimeEntryRequest,
 } from '@atrium/shared'
-import { UsersService } from '@modules/identity/users'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService, type TimeEntryRow } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { TasksReadService } from '../tasks-read.service'
-import { canLogTime, isUnchanged, toTimeEntry } from './task-time-entries.utils'
+import { canMoveTask } from '../tasks.utils'
+import { isUnchanged } from './task-time-entries.utils'
 import {
   TIME_ENTRY_FORBIDDEN_MESSAGE,
   TIME_ENTRY_NOT_FOUND_MESSAGE,
@@ -28,7 +26,6 @@ export class TaskTimeEntriesService {
     private readonly realtimeService: RealtimeService,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly tasksReadService: TasksReadService,
-    private readonly usersService: UsersService,
   ) {}
 
   async list(
@@ -47,11 +44,7 @@ export class TaskTimeEntriesService {
 
     const rows = await this.timeEntriesService.findByTask(taskId)
 
-    const authors = await this.findAuthors(rows)
-
-    const entries = rows.map((row) =>
-      toTimeEntry(row, authors.get(row.authorId) ?? null),
-    )
+    const entries = await this.timeEntriesService.presentMany(rows)
 
     return { entries }
   }
@@ -72,7 +65,7 @@ export class TaskTimeEntriesService {
 
     const row = await this.timeEntriesService.create(taskId, userId, body)
 
-    const entry = await this.present(row)
+    const entry = await this.timeEntriesService.present(row)
 
     this.realtimeService.publishToProject(
       projectId,
@@ -101,7 +94,7 @@ export class TaskTimeEntriesService {
     const prior = await this.findOwnEntry(taskId, entryId, userId)
 
     if (isUnchanged(prior, body)) {
-      const unchanged = await this.present(prior)
+      const unchanged = await this.timeEntriesService.present(prior)
 
       return { entry: unchanged }
     }
@@ -110,7 +103,7 @@ export class TaskTimeEntriesService {
 
     if (!row) throw new NotFoundException(TIME_ENTRY_NOT_FOUND_MESSAGE)
 
-    const entry = await this.present(row)
+    const entry = await this.timeEntriesService.present(row)
 
     this.realtimeService.publishToProject(
       projectId,
@@ -162,7 +155,7 @@ export class TaskTimeEntriesService {
 
     const task = await this.tasksReadService.findAccessRow(projectId, number)
 
-    if (!canLogTime(context.role, userId, task)) {
+    if (!canMoveTask(context.role, userId, task)) {
       throw new ForbiddenException(TIME_ENTRY_FORBIDDEN_MESSAGE)
     }
 
@@ -183,21 +176,5 @@ export class TaskTimeEntriesService {
     }
 
     return entry
-  }
-
-  private async present(row: TimeEntryRow): Promise<TimeEntry> {
-    const authors = await this.findAuthors([row])
-
-    return toTimeEntry(row, authors.get(row.authorId) ?? null)
-  }
-
-  private async findAuthors(
-    rows: readonly TimeEntryRow[],
-  ): Promise<ReadonlyMap<string, TaskFeedUser>> {
-    const authorIds = [...new Set(rows.map(({ authorId }) => authorId))]
-
-    const users = await this.usersService.findSummariesByIds(authorIds)
-
-    return new Map(users.map(({ id, name }) => [id, { id, name }]))
   }
 }

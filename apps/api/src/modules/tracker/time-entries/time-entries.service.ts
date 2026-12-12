@@ -1,13 +1,22 @@
 import { Injectable } from '@nestjs/common'
-import type { CreateTimeEntryRequest, UpdateTimeEntryRequest } from '@atrium/shared'
+import type {
+  CreateTimeEntryRequest,
+  TaskFeedUser,
+  TimeEntry,
+  UpdateTimeEntryRequest,
+} from '@atrium/shared'
+import { UsersService } from '@modules/identity/users'
 import { isNotFoundError, PrismaService } from '@common/prisma'
-import { toTimeEntryChanges } from './time-entries.utils'
+import { toTimeEntry, toTimeEntryChanges } from './time-entries.utils'
 import { TIME_ENTRY_ORDER, TIME_ENTRY_SELECT } from './time-entries.constants'
 import type { TimeEntryRow } from './time-entries.types'
 
 @Injectable()
 export class TimeEntriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly usersService: UsersService,
+  ) {}
 
   findByTask(taskId: string): Promise<TimeEntryRow[]> {
     return this.prisma.timeEntry.findMany({
@@ -89,5 +98,31 @@ export class TimeEntriesService {
     })
 
     return _sum.minutes ?? 0
+  }
+
+  async present(row: TimeEntryRow): Promise<TimeEntry> {
+    const authors = await this.findAuthors([row])
+
+    return toTimeEntry(row, authors.get(row.authorId) ?? null)
+  }
+
+  async presentMany(rows: readonly TimeEntryRow[]): Promise<TimeEntry[]> {
+    const authors = await this.findAuthors(rows)
+
+    const entries = rows.map((row) =>
+      toTimeEntry(row, authors.get(row.authorId) ?? null),
+    )
+
+    return entries
+  }
+
+  private async findAuthors(
+    rows: readonly TimeEntryRow[],
+  ): Promise<ReadonlyMap<string, TaskFeedUser>> {
+    const authorIds = [...new Set(rows.map(({ authorId }) => authorId))]
+
+    const users = await this.usersService.findSummariesByIds(authorIds)
+
+    return new Map(users.map(({ id, name }) => [id, { id, name }]))
   }
 }
