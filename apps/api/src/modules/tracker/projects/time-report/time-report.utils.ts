@@ -1,0 +1,221 @@
+import {
+  SPRINT_STATE,
+  TASK_EVENT_TYPE,
+  type TimeReport,
+  type TimeReportPerson,
+  type TimeReportTask,
+  type WorkspaceRole,
+} from '@atrium/shared'
+import type { SprintRow } from '@modules/tracker/sprints'
+import type { ChartEvent } from '@modules/tracker/sprints/charts'
+import type { TaskReportRow } from '@modules/tracker/tasks'
+import type { TimeEntryAuthorSum } from '@modules/tracker/time-entries'
+import { WORKSPACE_EDITOR_ROLES } from '@modules/workspaces/access'
+import { toDateOnly, toDayOf } from '@shared/utils'
+import { SUM_KEY_SEPARATOR } from './time-report.constants'
+import type {
+  ParentLink,
+  ReportDays,
+  ReportViewer,
+  SprintMove,
+  SprintRowsInput,
+  SprintSumsInput,
+  SprintTimeline,
+  TimeReportInput,
+} from './time-report.types'
+
+export function toSprintTimeline(
+  task: Pick<TaskReportRow, 'sprintId'>,
+  events: readonly ChartEvent[],
+): SprintTimeline {
+  const moves = events.flatMap(({ change, day, isCompletionMove }) => {
+    if (change.type !== TASK_EVENT_TYPE.SPRINT_CHANGED) return []
+
+    return [{ day, isCompletionMove, change }]
+  })
+
+  const [first] = moves
+
+  const initial = first ? first.change.before.sprintId : task.sprintId
+
+  const steps: SprintMove[] = moves
+    .filter(({ isCompletionMove }) => !isCompletionMove)
+    .map(({ day, change }) => ({ day, sprintId: change.after.sprintId }))
+
+  return { initial, steps }
+}
+
+export function toSprintOn(timeline: SprintTimeline, day: string): string | null {
+  let sprintId = timeline.initial
+
+  for (const step of timeline.steps) {
+    if (step.day <= day) sprintId = step.sprintId
+  }
+
+  return sprintId
+}
+
+export function canSeeAllPeople(role: WorkspaceRole): boolean {
+  const roles: readonly WorkspaceRole[] = WORKSPACE_EDITOR_ROLES
+
+  return roles.includes(role)
+}
+
+export function toSprintPeriod(
+  sprint: SprintRow,
+  now: Date,
+  timeZone: string,
+): ReportDays {
+  const toDay = toDayOf(timeZone)
+
+  const today = toDay(now)
+
+  const from = toDateOnly(sprint.startDate) ?? today
+
+  const isCompleted = sprint.state === SPRINT_STATE.COMPLETED
+
+  const lastDay = isCompleted ? toDay(sprint.updatedAt) : today
+
+  const plannedTo = toDateOnly(sprint.endDate) ?? lastDay
+
+  const to = plannedTo < from ? from : plannedTo
+
+  return { from, to }
+}
+
+export function toParentMap(links: readonly ParentLink[]): Map<string, string> {
+  const parentOf = new Map<string, string>()
+
+  for (const { id, parentId } of links) {
+    if (parentId) parentOf.set(id, parentId)
+  }
+
+  return parentOf
+}
+
+export function toTopTaskId(
+  taskId: string,
+  parentOf: ReadonlyMap<string, string>,
+): string {
+  return parentOf.get(taskId) ?? taskId
+}
+
+export function toRolledSums(
+  sums: readonly TimeEntryAuthorSum[],
+  parentOf: ReadonlyMap<string, string>,
+): TimeEntryAuthorSum[] {
+  const rolled = new Map<string, TimeEntryAuthorSum>()
+
+  for (const { taskId, authorId, minutes } of sums) {
+    const topId = toTopTaskId(taskId, parentOf)
+
+    const key = [topId, authorId].join(SUM_KEY_SEPARATOR)
+
+    const stored = rolled.get(key)
+
+    rolled.set(key, {
+      taskId: topId,
+      authorId,
+      minutes: (stored?.minutes ?? 0) + minutes,
+    })
+  }
+
+  return [...rolled.values()]
+}
+
+export function toSprintSums(input: SprintSumsInput): TimeEntryAuthorSum[] {
+  const { entries, parentOf, timelines, sprintId } = input
+
+  const counted = entries.filter(({ taskId, date }) => {
+    const timeline = timelines.get(toTopTaskId(taskId, parentOf))
+
+    if (!timeline) return false
+
+    return toSprintOn(timeline, toDateOnly(date)) === sprintId
+  })
+
+  return toRolledSums(counted, parentOf)
+}
+
+export function toSprintRows(input: SprintRowsInput): TaskReportRow[] {
+  const { tasks, sums, timelines, sprintId, lastDay } = input
+
+  const timedIds = new Set(sums.map(({ taskId }) => taskId))
+
+  return tasks.filter(({ id }) => {
+    if (timedIds.has(id)) return true
+
+    const timeline = timelines.get(id)
+
+    return timeline !== undefined && toSprintOn(timeline, lastDay) === sprintId
+  })
+}
+
+export function toTimeReportTasks(
+  tasks: readonly TaskReportRow[],
+  sums: readonly TimeEntryAuthorSum[],
+  projectKey: string,
+): TimeReportTask[] {
+  const spentByTask = new Map<string, number>()
+
+  for (const { taskId, minutes } of sums) {
+    spentByTask.set(taskId, (spentByTask.get(taskId) ?? 0) + minutes)
+  }
+
+  return tasks
+    .toSorted((first, second) => first.number - second.number)
+    .map(({ id, number, title, estimateMinutes }) => {
+      const spentMinutes = spentByTask.get(id) ?? 0
+
+      const differenceMinutes =
+        estimateMinutes === null ? null : spentMinutes - estimateMinutes
+
+      return {
+        key: `${projectKey}-${number}`,
+        number,
+        title,
+        estimateMinutes,
+        spentMinutes,
+        differenceMinutes,
+      }
+    })
+}
+
+export function toTimeReportPeople(
+  sums: readonly TimeEntryAuthorSum[],
+  names: ReadonlyMap<string, string>,
+  viewer: ReportViewer,
+): TimeReportPerson[] {
+  const spentByAuthor = new Map<string, number>()
+
+  for (const { authorId, minutes } of sums) {
+    spentByAuthor.set(authorId, (spentByAuthor.get(authorId) ?? 0) + minutes)
+  }
+
+  const people = [...spentByAuthor]
+    .filter(([userId]) => viewer.canSeeAll || userId === viewer.userId)
+    .map(([userId, spentMinutes]) => ({
+      userId,
+      name: names.get(userId) ?? null,
+      spentMinutes,
+    }))
+
+  return people.toSorted((first, second) => second.spentMinutes - first.spentMinutes)
+}
+
+export function toTimeReport(input: TimeReportInput): TimeReport {
+  const { period, sprint, projectKey, tasks, sums, names, viewer } = input
+
+  const rows = toTimeReportTasks(tasks, sums, projectKey)
+
+  const people = toTimeReportPeople(sums, names, viewer)
+
+  const spentMinutes = sums.reduce((total, { minutes }) => total + minutes, 0)
+
+  const estimateMinutes = rows.reduce(
+    (total, { estimateMinutes: estimate }) => total + (estimate ?? 0),
+    0,
+  )
+
+  return { period, sprint, spentMinutes, estimateMinutes, tasks: rows, people }
+}
