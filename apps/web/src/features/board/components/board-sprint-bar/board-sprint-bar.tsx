@@ -40,6 +40,7 @@ export function BoardSprintBar({ projectKey, isArchived }: BoardSprintBarProps) 
           sprint={activeSprint}
           plannedSprints={plannedSprints}
           scope={scope}
+          today={today}
           donePoints={donePoints}
           openCount={openCount}
           canComplete={canComplete}

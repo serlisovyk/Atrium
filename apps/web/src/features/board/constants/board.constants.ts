@@ -15,3 +15,9 @@ export const DRAG_KEYBOARD_CODES: KeyboardCodes = {
   cancel: ['Escape'],
   end: ['Space'],
 }
+
+export const SPRINT_META_SEPARATOR = ' · '
+
+export const MIN_PROGRESS_MAX = 1
+
+export const MS_PER_DAY = 24 * 60 * 60 * 1000

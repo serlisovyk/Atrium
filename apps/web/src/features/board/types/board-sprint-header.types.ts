@@ -6,6 +6,7 @@ export interface BoardSprintHeaderProps {
   sprint: Sprint
   plannedSprints: readonly Sprint[]
   scope: BoardSprintScope
+  today: string
   donePoints: number
   openCount: number
   canComplete: boolean

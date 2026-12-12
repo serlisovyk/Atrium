@@ -228,8 +228,8 @@ describe('Board', () => {
       await renderSprintBoard()
 
       expect(await screen.findByText('Sprint 3')).toBeVisible()
-      expect(screen.getByText('Ship the footer')).toBeVisible()
-      expect(screen.getByText('Зроблено 2 з 5 поінтів')).toBeVisible()
+      expect(screen.getByText(/Ship the footer/)).toBeVisible()
+      expect(screen.getByText('2 / 5 поінтів')).toBeVisible()
       expect(cardTitles()).toEqual(['Fix the menu', 'Finished in the sprint'])
     })
 
@@ -275,7 +275,7 @@ describe('Board', () => {
       ])
       expect(cardTitles()).toHaveLength(3)
       expect(screen.queryByText('Ship the footer')).toBeNull()
-      expect(screen.queryByText(/Зроблено/)).toBeNull()
+      expect(screen.queryByText(/поінтів/)).toBeNull()
       expect(screen.queryByRole('button', COMPLETE)).toBeNull()
     })
 
@@ -347,7 +347,7 @@ describe('Board', () => {
 
       expect(screen.queryByRole('radiogroup', SWITCH)).toBeNull()
       expect(screen.queryByRole('link', { name: 'До беклогу' })).toBeNull()
-      expect(screen.queryByText(/Зроблено/)).toBeNull()
+      expect(screen.queryByText(/поінтів/)).toBeNull()
     })
 
     describe('completing from the board', () => {
@@ -376,7 +376,7 @@ describe('Board', () => {
       test('is not offered to a guest', async () => {
         await renderSprintBoard({ role: 'guest' })
 
-        await screen.findByText('Зроблено 2 з 5 поінтів')
+        await screen.findByText('2 / 5 поінтів')
 
         expect(screen.queryByRole('button', COMPLETE)).toBeNull()
       })
@@ -408,7 +408,7 @@ describe('Board', () => {
         })
       })
 
-      expect(await screen.findByText('Зроблено 2 з 5 поінтів')).toBeVisible()
+      expect(await screen.findByText('2 / 5 поінтів')).toBeVisible()
       await waitFor(() => expect(cardTitles()).toHaveLength(2))
     })
 
@@ -430,7 +430,7 @@ describe('Board', () => {
 
       await renderRoute(PROJECT_URL)
 
-      expect(await screen.findByText('Зроблено 4 з 5 поінтів')).toBeVisible()
+      expect(await screen.findByText('4 / 5 поінтів')).toBeVisible()
       expect(cardTitles()).toEqual(['Fix the menu'])
     })
 
