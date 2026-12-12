@@ -247,27 +247,36 @@ export class ProjectsService {
       })
     }
 
-    const userIds = await this.prisma.$transaction(async (transaction) => {
-      const viewerIds = await this.workspaceAccessService.findProjectViewerIds(
-        context.workspace.id,
-        project.id,
-        transaction,
-      )
+    const { userIds, timers } = await this.prisma.$transaction(
+      async (transaction) => {
+        const viewerIds = await this.workspaceAccessService.findProjectViewerIds(
+          context.workspace.id,
+          project.id,
+          transaction,
+        )
 
-      await transaction.project.delete({ where: { id: project.id } })
+        const running = await this.taskTimersService.findInProject(
+          project.id,
+          transaction,
+        )
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.PROJECT_DELETED,
-          actorId: userId,
-          workspaceId: context.workspace.id,
-          details: { projectId: project.id, name: project.name, key: project.key },
-        },
-        transaction,
-      )
+        await transaction.project.delete({ where: { id: project.id } })
 
-      return viewerIds
-    })
+        await this.auditService.record(
+          {
+            type: AUDIT_EVENT_TYPE.PROJECT_DELETED,
+            actorId: userId,
+            workspaceId: context.workspace.id,
+            details: { projectId: project.id, name: project.name, key: project.key },
+          },
+          transaction,
+        )
+
+        return { userIds: viewerIds, timers: running }
+      },
+    )
+
+    this.taskTimersService.publishDiscarded(timers)
 
     this.realtimeService.publishToWorkspace(
       context.workspace.id,

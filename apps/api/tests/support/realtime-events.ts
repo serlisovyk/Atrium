@@ -234,6 +234,9 @@ export function createRealtimeHarness(emailDomain: string) {
     get secondApp() {
       return secondApp
     },
+    get prisma() {
+      return prisma
+    },
     registerUser,
     createTeam,
     addMember,

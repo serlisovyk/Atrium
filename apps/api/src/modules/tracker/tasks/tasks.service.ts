@@ -11,6 +11,7 @@ import {
 import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
 import { toClosedAt } from '@shared/utils'
@@ -42,6 +43,7 @@ export class TasksService {
     private readonly tasksReadService: TasksReadService,
     private readonly tasksEventsService: TasksEventsService,
     private readonly taskCascadeService: TaskCascadeService,
+    private readonly taskTimersService: TaskTimersService,
   ) {}
 
   async create(
@@ -308,11 +310,18 @@ export class TasksService {
       select: { id: true },
     })
 
+    const timers = await this.taskTimersService.findOnTasks([
+      task.id,
+      ...subtasks.map(({ id }) => id),
+    ])
+
     const { count } = await this.prisma.task.deleteMany({
       where: { id: task.id, projectId },
     })
 
     if (count === 0) return
+
+    this.taskTimersService.publishDiscarded(timers)
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_DELETED, {
       projectId,

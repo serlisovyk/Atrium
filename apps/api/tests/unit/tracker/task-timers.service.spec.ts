@@ -199,3 +199,38 @@ describe('TaskTimersService, the stops of the server', () => {
     })
   })
 })
+
+describe('TaskTimersService, the discarded timers', () => {
+  test('finds who runs a timer on the tasks, or in the project', async () => {
+    const { project, status, user, other, task } = seed()
+    const otherTask = addTask(project, status.id, user.id)
+    addTaskTimer(task.id, user.id)
+    addTaskTimer(otherTask.id, other.id)
+
+    expect(await service.findOnTasks([task.id])).toEqual([
+      { userId: user.id, taskId: task.id },
+    ])
+    expect(await service.findOnTasks([])).toEqual([])
+    expect(await service.findInProject(project.id)).toHaveLength(2)
+  })
+
+  test('leaves the timers of other projects out', async () => {
+    const { workspace, status, user, project } = seed()
+    const elsewhere = addProject(workspace.id, 'APP')
+    addTaskTimer(addTask(elsewhere, status.id, user.id).id, user.id)
+
+    expect(await service.findInProject(project.id)).toEqual([])
+  })
+
+  test('tells those people that the timer is gone, with no entry', () => {
+    const { user, task } = seed()
+
+    service.publishDiscarded([{ userId: user.id, taskId: task.id }])
+
+    expect(realtime.toUser).toHaveBeenCalledWith(
+      user.id,
+      SOCKET_EVENT.TIMER_STOPPED,
+      { taskId: task.id, entry: null },
+    )
+  })
+})

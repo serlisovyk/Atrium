@@ -5,6 +5,7 @@ import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
 import { SprintsModule } from '@modules/tracker/sprints'
 import { StatusesModule } from '@modules/tracker/statuses'
+import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TimeEntriesModule } from '@modules/tracker/time-entries'
 import { TasksController } from './tasks.controller'
 import { TasksEventsService } from './tasks-events.service'
@@ -27,6 +28,7 @@ import { MyTasksController, MyTasksService } from './my'
     LabelsModule,
     SprintsModule,
     TimeEntriesModule,
+    TaskTimersModule,
     TaskCascadeModule,
     TaskHistoryModule,
   ],
