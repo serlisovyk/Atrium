@@ -26,6 +26,7 @@ export function useTaskListSearch() {
     void navigate({
       search: (previous) => ({ ...previous, ...changes }),
       replace: isReplace,
+      resetScroll: false,
     })
   }
 

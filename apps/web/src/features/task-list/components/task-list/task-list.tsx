@@ -3,7 +3,7 @@ import { Button, EmptyState, LoadError, Skeleton, SkeletonList } from '@atrium/u
 import { Pager } from '@shared/components/pager'
 import { useMediaQuery } from '@shared/hooks'
 import { TABLE_QUERY, TASK_LIST_SKELETON_ROWS } from '../../constants'
-import { useTaskList } from '../../hooks'
+import { useScrollToList, useTaskList } from '../../hooks'
 import type { TaskListProps } from '../../types'
 import { TaskCards } from '../task-cards'
 import { TaskListFilters } from '../task-list-filters'
@@ -23,10 +23,18 @@ export function TaskList({ projectKey, hasSprints }: TaskListProps) {
     isFiltered,
     isPending,
     isFailed,
+    isSettled,
     changePage,
     reset,
     refetch,
   } = useTaskList(projectKey, hasSprints)
+
+  const { listRef, scrollWhenSettled } = useScrollToList(page, isSettled)
+
+  const handlePageChange = (nextPage: number) => {
+    changePage(nextPage)
+    scrollWhenSettled()
+  }
 
   const isEmpty = !isPending && !isFailed && total === 0
 
@@ -62,11 +70,16 @@ export function TaskList({ projectKey, hasSprints }: TaskListProps) {
           {t('taskList.found', { total })}
         </p>
       )}
-      {total > 0 && isTable && (
-        <TaskTable rows={rows} projectKey={projectKey} hasSprints={hasSprints} />
+      {total > 0 && (
+        <div ref={listRef}>
+          {isTable ? (
+            <TaskTable rows={rows} projectKey={projectKey} hasSprints={hasSprints} />
+          ) : (
+            <TaskCards rows={rows} projectKey={projectKey} />
+          )}
+        </div>
       )}
-      {total > 0 && !isTable && <TaskCards rows={rows} projectKey={projectKey} />}
-      <Pager page={page} pageCount={pageCount} onPageChange={changePage} />
+      <Pager page={page} pageCount={pageCount} onPageChange={handlePageChange} />
     </section>
   )
 }

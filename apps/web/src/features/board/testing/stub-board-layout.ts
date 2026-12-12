@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { toRect } from '@shared/testing/to-rect'
 
 const COLUMN_STEP = 300
 const COLUMN_WIDTH = 280
@@ -6,21 +7,6 @@ const COLUMN_HEIGHT = 800
 const HEADER_HEIGHT = 60
 const CARD_STEP = 100
 const CARD_HEIGHT = 90
-
-function toRect(left: number, top: number, width: number, height: number): DOMRect {
-  const rect = {
-    x: left,
-    y: top,
-    left,
-    top,
-    width,
-    height,
-    right: left + width,
-    bottom: top + height,
-  }
-
-  return { ...rect, toJSON: () => rect }
-}
 
 function indexIn(element: Element) {
   return Array.from(element.parentElement?.children ?? []).indexOf(element)

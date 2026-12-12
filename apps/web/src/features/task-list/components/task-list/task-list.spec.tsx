@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Task } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { toRect } from '@shared/testing/to-rect'
 import {
   BUG_LABEL,
   DESIGN_LABEL,
@@ -23,6 +24,7 @@ import {
   SECOND_SPRINT,
   stubSprintsApi,
 } from '@features/sprints/testing'
+import { REDUCED_MOTION_QUERY } from '@features/preferences'
 import { formatDueDate } from '@features/tasks'
 import { WORKSPACE } from '@features/workspaces/testing'
 
@@ -394,6 +396,121 @@ describe('TaskList', () => {
 
       expect(await screen.findByText('Сторінка 3 з 3')).toBeVisible()
       expect(router.state.location.search).toEqual({ view: 'list', page: 3 })
+    })
+  })
+
+  describe('scroll', () => {
+    const scrollIntoView = vi.fn()
+    const shownAtScroll: boolean[] = []
+
+    function placeListTop(top: number) {
+      scrollIntoView.mockImplementation(() => {
+        shownAtScroll.push(Boolean(screen.queryByText('Task 51')))
+      })
+      Element.prototype.scrollIntoView = scrollIntoView
+
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+        toRect(0, top, 800, 600),
+      )
+    }
+
+    function setReducedMotion(matches: boolean) {
+      stubMatchMedia(false, { [REDUCED_MOTION_QUERY]: matches })
+    }
+
+    afterEach(() => {
+      scrollIntoView.mockReset()
+      shownAtScroll.length = 0
+      vi.restoreAllMocks()
+    })
+
+    test('keeps the window where it is when a header sorts the table', async () => {
+      const { router } = await renderList()
+
+      await screen.findByRole('table', TABLE)
+
+      const navigate = vi.spyOn(router, 'navigate')
+
+      fireEvent.click(
+        within(screen.getByRole('columnheader', { name: 'Назва' })).getByRole(
+          'button',
+        ),
+      )
+
+      await waitFor(() => expect(navigate).toHaveBeenCalled())
+      expect(navigate).toHaveBeenCalledWith(
+        expect.objectContaining({ resetScroll: false }),
+      )
+    })
+
+    test('keeps the window where it is when a card select sorts the list', async () => {
+      const { router } = await renderList(LIST_URL, TASKS, false)
+
+      await screen.findByRole('list', TABLE)
+
+      const navigate = vi.spyOn(router, 'navigate')
+
+      fireEvent.change(screen.getByLabelText('Сортування'), {
+        target: { value: 'dueDate' },
+      })
+
+      await waitFor(() => expect(navigate).toHaveBeenCalled())
+      expect(navigate).toHaveBeenCalledWith(
+        expect.objectContaining({ resetScroll: false }),
+      )
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+
+    test('scrolls smoothly to the top of the table when the pager is used below it', async () => {
+      placeListTop(-300)
+
+      const { router } = await renderList(LIST_URL, makeTasks(120))
+
+      setReducedMotion(false)
+      const navigate = vi.spyOn(router, 'navigate')
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Далі' }))
+
+      expect(await screen.findByText('Сторінка 2 з 3')).toBeVisible()
+      expect(navigate).toHaveBeenCalledWith(
+        expect.objectContaining({ resetScroll: false }),
+      )
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+      expect(shownAtScroll).toEqual([true])
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        block: 'start',
+        behavior: 'smooth',
+      })
+    })
+
+    test('scrolls to the top of the cards without animation under reduced motion', async () => {
+      placeListTop(-300)
+
+      await renderList(LIST_URL, makeTasks(120), false)
+
+      setReducedMotion(true)
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Далі' }))
+
+      expect(await screen.findByText('Сторінка 2 з 3')).toBeVisible()
+      await waitFor(() =>
+        expect(scrollIntoView).toHaveBeenCalledWith({
+          block: 'start',
+          behavior: 'auto',
+        }),
+      )
+    })
+
+    test('stays put when the pager is used with the top of the table in view', async () => {
+      placeListTop(120)
+
+      await renderList(LIST_URL, makeTasks(120))
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Далі' }))
+
+      expect(await screen.findByText('Сторінка 2 з 3')).toBeVisible()
+      expect(await screen.findByText('Task 51')).toBeVisible()
+      expect(scrollIntoView).not.toHaveBeenCalled()
     })
   })
 

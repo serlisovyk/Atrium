@@ -76,6 +76,7 @@ export function useTaskList(projectKey: string, hasSprints: boolean) {
     isFiltered,
     isPending,
     isFailed,
+    isSettled,
     changePage,
     reset,
     refetch,

@@ -1,4 +1,5 @@
 export { useProjectView } from './use-project-view'
+export { useScrollToList } from './use-scroll-to-list'
 export { useTaskList } from './use-task-list'
 export { useTaskListFilters } from './use-task-list-filters'
 export { useTaskListSearch } from './use-task-list-search'

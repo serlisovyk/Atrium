@@ -31,11 +31,14 @@ class StubMediaQueryList extends EventTarget implements MediaQueryList {
   }
 }
 
-export function stubMatchMedia(isMatching = false) {
+export function stubMatchMedia(
+  isMatching = false,
+  overrides: Readonly<Record<string, boolean>> = {},
+) {
   const queries: StubMediaQueryList[] = []
 
   window.matchMedia = (media) => {
-    const query = new StubMediaQueryList(media, isMatching)
+    const query = new StubMediaQueryList(media, overrides[media] ?? isMatching)
 
     queries.push(query)
 
