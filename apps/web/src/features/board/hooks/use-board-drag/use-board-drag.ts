@@ -8,7 +8,6 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
-import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseApiError } from '@shared/api'
@@ -25,6 +24,7 @@ import { useMoveCardMutation } from '../../queries'
 import type { BoardColumnMove, BoardPlacement, UseBoardDragProps } from '../../types'
 import {
   detectBoardCollisions,
+  detectBoardKeyboardCoordinates,
   getColumnAfterId,
   getPlacement,
   groupBoard,
@@ -46,15 +46,6 @@ export function useBoardDrag(props: UseBoardDragProps) {
   const { moveCard } = useMoveCardMutation(slug, projectKey)
   const { moveStatus } = useMoveStatusMutation(slug, projectKey)
 
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: MOUSE_ACTIVATION }),
-    useSensor(TouchSensor, { activationConstraint: TOUCH_ACTIVATION }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-      keyboardCodes: DRAG_KEYBOARD_CODES,
-    }),
-  )
-
   const [activeId, setActiveId] = useState<string | null>(null)
   const [placement, setPlacement] = useState<BoardPlacement | null>(null)
   const [columnMove, setColumnMove] = useState<BoardColumnMove | null>(null)
@@ -69,6 +60,15 @@ export function useBoardDrag(props: UseBoardDragProps) {
   const activeCard = columns
     .flatMap(({ cards }) => cards)
     .find(({ task }) => task.id === activeId)
+
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: MOUSE_ACTIVATION }),
+    useSensor(TouchSensor, { activationConstraint: TOUCH_ACTIVATION }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: detectBoardKeyboardCoordinates(columns),
+      keyboardCodes: DRAG_KEYBOARD_CODES,
+    }),
+  )
 
   const collisionDetection = detectBoardCollisions(columns)
   const announcements = useBoardAnnouncements(columns)

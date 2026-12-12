@@ -3,8 +3,9 @@ import { toRect } from '@shared/testing/to-rect'
 
 const COLUMN_STEP = 300
 const COLUMN_WIDTH = 280
-const COLUMN_HEIGHT = 800
+const COLUMN_HEIGHT = 500
 const HEADER_HEIGHT = 60
+const COLUMN_PADDING = 10
 const CARD_STEP = 100
 const CARD_HEIGHT = 90
 
@@ -16,10 +17,10 @@ function rectOf(element: Element) {
   if (element instanceof HTMLLIElement) {
     const column = element.closest('section')
 
-    const left = column ? indexIn(column) * COLUMN_STEP : 0
+    const left = (column ? indexIn(column) * COLUMN_STEP : 0) + COLUMN_PADDING
     const top = HEADER_HEIGHT + indexIn(element) * CARD_STEP
 
-    return toRect(left, top, COLUMN_WIDTH, CARD_HEIGHT)
+    return toRect(left, top, COLUMN_WIDTH - 2 * COLUMN_PADDING, CARD_HEIGHT)
   }
 
   if (element instanceof HTMLElement && element.tagName === 'SECTION') {

@@ -1,5 +1,6 @@
 export { canPlaceTask } from './can-place-task'
 export { detectBoardCollisions } from './detect-board-collisions'
+export { detectBoardKeyboardCoordinates } from './detect-board-keyboard-coordinates'
 export { findBoardItem } from './find-board-item'
 export { getColumnAfterId } from './get-column-after-id'
 export { getDonePoints } from './get-done-points'

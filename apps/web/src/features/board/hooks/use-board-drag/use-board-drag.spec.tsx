@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { QueryClient } from '@tanstack/react-query'
-import type { BoardResponse, Task, WorkspaceRole } from '@atrium/shared'
+import type { BoardResponse, Status, Task, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { API_QUERY_KEYS } from '@shared/config'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -14,6 +14,7 @@ import {
   FOOTER_TASK,
   IN_PROGRESS_STATUS,
   MENU_TASK,
+  STATUSES,
   TODO_STATUS,
   stubTasksApi,
 } from '@features/tasks/testing'
@@ -27,6 +28,7 @@ const MOVE_PATH_PATTERN =
 
 const SPACE = { code: 'Space', key: ' ' }
 const ARROW_DOWN = { code: 'ArrowDown', key: 'ArrowDown' }
+const ARROW_LEFT = { code: 'ArrowLeft', key: 'ArrowLeft' }
 const ARROW_RIGHT = { code: 'ArrowRight', key: 'ArrowRight' }
 const ESCAPE = { code: 'Escape', key: 'Escape' }
 
@@ -45,14 +47,17 @@ const SPRINT_TASKS = [IN_SPRINT, CONTACT_TASK, MENU_IN_SPRINT]
 interface RenderBoardOptions {
   role?: WorkspaceRole
   tasks?: readonly Task[]
+  statuses?: readonly Status[]
 }
 
 async function renderBoard({
   role = 'member',
   tasks = TASKS,
+  statuses = STATUSES,
 }: RenderBoardOptions = {}) {
   const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT], {
     tasks,
+    statuses,
   })
 
   const result = await renderRoute(PROJECT_URL)
@@ -375,6 +380,49 @@ describe('Board drag and drop', () => {
       await waitFor(() =>
         expect(columnNames()).toEqual(['Backlog', 'In progress', 'To do', 'Done']),
       )
+    })
+
+    test('moves a column by one place at a time on a wide board with cards in every column', async () => {
+      const review: Status = {
+        ...IN_PROGRESS_STATUS,
+        id: 'a0000000-0000-4000-8000-000000000005',
+        name: 'In review',
+      }
+
+      const cancelled: Status = {
+        ...DONE_STATUS,
+        id: 'a0000000-0000-4000-8000-000000000006',
+        name: 'Cancelled',
+      }
+
+      const statuses = [...STATUSES, review, cancelled]
+
+      const tasks = statuses.flatMap((status, column) =>
+        [0, 1, 2, 3].map((row) => ({
+          ...CONTACT_TASK,
+          id: `b1000000-0000-4000-8000-0000000${column}${row}000`,
+          number: 10 + column * 4 + row,
+          key: `WEB-${10 + column * 4 + row}`,
+          title: `${status.name} card ${row}`,
+          statusId: status.id,
+        })),
+      )
+
+      await renderBoard({ role: 'owner', statuses, tasks })
+
+      await pickUpColumn('Backlog')
+
+      press(ARROW_RIGHT)
+
+      await screen.findByText('«Backlog» над «To do».')
+
+      press(ARROW_RIGHT)
+
+      await screen.findByText('«Backlog» над «In progress».')
+
+      press(ARROW_LEFT)
+
+      await screen.findByText('«Backlog» над «To do».')
     })
 
     test('shows the new order in the very render the column is dropped in', async () => {
