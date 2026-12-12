@@ -11,6 +11,7 @@ import { TasksEventsService } from './tasks-events.service'
 import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
+import { TasksStatsService } from './tasks-stats.service'
 import { TasksService } from './tasks.service'
 import { BoardController, BoardService } from './board'
 import { TaskCascadeModule } from './cascade'
@@ -34,11 +35,12 @@ import { MyTasksController, MyTasksService } from './my'
     TasksService,
     TasksMoveService,
     TasksReadService,
+    TasksStatsService,
     TasksRelationsService,
     TasksEventsService,
     BoardService,
     MyTasksService,
   ],
-  exports: [TasksService, TasksReadService],
+  exports: [TasksService, TasksReadService, TasksStatsService],
 })
 export class TasksModule {}

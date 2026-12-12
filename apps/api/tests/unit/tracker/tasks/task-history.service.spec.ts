@@ -134,4 +134,52 @@ describe('TaskHistoryService', () => {
       expect(db.taskEvents).toEqual([])
     })
   })
+
+  describe('findCompletionsByWeek', () => {
+    const PROJECT_ID = '0195d6c0-0000-7000-8000-000000000001'
+
+    const DONE_IDS = ['0195d6c0-0000-7000-8000-000000000002']
+
+    test('answers the rows of the query and asks for the project, the done statuses, the day and the zone', async () => {
+      const rows = [{ weekStart: '2026-12-07', completed: 3 }]
+
+      fakePrisma.$queryRaw.mockResolvedValueOnce(rows)
+
+      const weeks = await service.findCompletionsByWeek(
+        PROJECT_ID,
+        DONE_IDS,
+        '2026-10-19',
+        'Europe/Kyiv',
+      )
+
+      const [query] = fakePrisma.$queryRaw.mock.calls[0] ?? []
+
+      expect(weeks).toEqual(rows)
+      expect((query as { values: unknown[] }).values).toEqual(
+        expect.arrayContaining([PROJECT_ID, DONE_IDS, '2026-10-19', 'Europe/Kyiv']),
+      )
+    })
+  })
+
+  describe('findCycleStats', () => {
+    const PROJECT_ID = '0195d6c0-0000-7000-8000-000000000001'
+
+    test('answers the one row of the query', async () => {
+      const row = { tasks: 2, averageSeconds: 5430, medianSeconds: 3600 }
+
+      fakePrisma.$queryRaw.mockResolvedValueOnce([row])
+
+      const stats = await service.findCycleStats(PROJECT_ID, [], '2026-10-19', 'UTC')
+
+      expect(stats).toEqual(row)
+    })
+
+    test('answers no cycles when the query returns nothing', async () => {
+      fakePrisma.$queryRaw.mockResolvedValueOnce([])
+
+      const stats = await service.findCycleStats(PROJECT_ID, [], '2026-10-19', 'UTC')
+
+      expect(stats).toEqual({ tasks: 0, averageSeconds: null, medianSeconds: null })
+    })
+  })
 })

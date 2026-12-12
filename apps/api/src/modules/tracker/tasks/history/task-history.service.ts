@@ -5,6 +5,7 @@ import { toOlderThan, toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
 import {
+  EMPTY_CYCLE_STATS,
   TASK_CHART_EVENT_ORDER,
   TASK_CHART_EVENT_SELECT,
   TASK_CHART_EVENT_TYPES,
@@ -12,11 +13,14 @@ import {
 } from './task-history.constants'
 import type {
   TaskChartEventRow,
+  TaskCycleStats,
   TaskEventFeedRow,
   TaskEventInput,
   TaskPriorRow,
   TaskUpdatedRow,
+  TaskWeekCompletion,
 } from './task-history.types'
+import { selectCompletionsByWeek, selectCycleStats } from './task-history.sql'
 
 @Injectable()
 export class TaskHistoryService {
@@ -85,6 +89,34 @@ export class TaskHistoryService {
       select: TASK_CHART_EVENT_SELECT,
       orderBy: [...TASK_CHART_EVENT_ORDER],
     })
+  }
+
+  findCompletionsByWeek(
+    projectId: string,
+    doneStatusIds: readonly string[],
+    from: string,
+    timeZone: string,
+  ): Promise<TaskWeekCompletion[]> {
+    const query = { projectId, doneStatusIds, from, timeZone }
+
+    return this.prisma.$queryRaw<TaskWeekCompletion[]>(
+      selectCompletionsByWeek(query),
+    )
+  }
+
+  async findCycleStats(
+    projectId: string,
+    doneStatusIds: readonly string[],
+    from: string,
+    timeZone: string,
+  ): Promise<TaskCycleStats> {
+    const query = { projectId, doneStatusIds, from, timeZone }
+
+    const [stats] = await this.prisma.$queryRaw<TaskCycleStats[]>(
+      selectCycleStats(query),
+    )
+
+    return stats ?? EMPTY_CYCLE_STATS
   }
 
   findFeedPage(

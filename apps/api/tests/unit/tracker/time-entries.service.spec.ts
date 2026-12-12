@@ -36,7 +36,7 @@ function seedTasks() {
   const otherTask = addTask(project, status.id, user.id)
   const emptyTask = addTask(project, status.id, user.id)
 
-  return { user, task, otherTask, emptyTask }
+  return { workspace, user, task, otherTask, emptyTask }
 }
 
 describe('TimeEntriesService', () => {
@@ -73,6 +73,47 @@ describe('TimeEntriesService', () => {
 
       expect(sums.size).toBe(0)
       expect(fakePrisma.timeEntry.groupBy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('sumByProject', () => {
+    const FROM = new Date('2026-12-07')
+
+    const TO = new Date('2026-12-13')
+
+    test('adds up the entries of every task of the project in the days asked', async () => {
+      const { user, task, otherTask } = seedTasks()
+
+      addTimeEntry(task.id, user.id, { minutes: 90, date: new Date('2026-12-07') })
+      addTimeEntry(otherTask.id, user.id, {
+        minutes: 30,
+        date: new Date('2026-12-13'),
+      })
+      addTimeEntry(task.id, user.id, { minutes: 5, date: new Date('2026-12-06') })
+      addTimeEntry(task.id, user.id, { minutes: 7, date: new Date('2026-12-14') })
+
+      const minutes = await service.sumByProject(task.projectId, FROM, TO)
+
+      expect(minutes).toBe(120)
+    })
+
+    test('leaves out the entries of the tasks of another project', async () => {
+      const { workspace, user, task } = seedTasks()
+      const other = addProject(workspace.id, 'OTH')
+      const otherTask = addTask(other, addStatus(other.id, 'a').id, user.id)
+
+      addTimeEntry(task.id, user.id, { minutes: 10, date: FROM })
+      addTimeEntry(otherTask.id, user.id, { minutes: 20, date: FROM })
+
+      const minutes = await service.sumByProject(task.projectId, FROM, TO)
+
+      expect(minutes).toBe(10)
+    })
+
+    test('answers zero for a project without entries', async () => {
+      const { task } = seedTasks()
+
+      expect(await service.sumByProject(task.projectId, FROM, TO)).toBe(0)
     })
   })
 })

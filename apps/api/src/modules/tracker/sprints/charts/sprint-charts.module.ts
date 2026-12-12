@@ -10,5 +10,6 @@ import { SprintChartsService } from './sprint-charts.service'
   imports: [ProjectAccessModule, SprintsModule, TasksModule, TaskHistoryModule],
   controllers: [SprintChartsController],
   providers: [SprintChartsService],
+  exports: [SprintChartsService],
 })
 export class SprintChartsModule {}

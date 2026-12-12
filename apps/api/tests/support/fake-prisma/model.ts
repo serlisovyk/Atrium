@@ -109,6 +109,22 @@ export function createModel(options: ModelOptions) {
         })),
       )
     }),
+    aggregate: vi.fn(({ where, _sum }: Args) =>
+      Promise.resolve({
+        _sum: Object.fromEntries(
+          Object.keys(_sum ?? {}).map((field) => {
+            const found = find(where)
+
+            if (found.length === 0) return [field, null]
+
+            return [
+              field,
+              found.reduce((total, row) => total + Number(row[field]), 0),
+            ]
+          }),
+        ),
+      }),
+    ),
     update: vi.fn(({ where, data = {}, select }: Args) => {
       const [row] = find(where)
 

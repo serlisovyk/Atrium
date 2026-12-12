@@ -340,6 +340,10 @@ const models = {
   timeEntry: createModel({
     rows: db.timeEntries,
     unique: [],
+    enrich: (row) => ({
+      ...row,
+      task: db.tasks.find(({ id }) => id === row.taskId),
+    }),
     defaults: () => ({
       id: randomUUID(),
       note: '',
@@ -389,7 +393,9 @@ function restoreRows(snapshot: ReturnType<typeof snapshotRows>) {
 
 export const fakePrisma = {
   ...models,
-  $queryRaw: vi.fn(() => Promise.resolve([])),
+  $queryRaw: vi.fn<(query?: unknown) => Promise<unknown[]>>(() =>
+    Promise.resolve([]),
+  ),
   $transaction: vi.fn(async (run: (client: unknown) => Promise<unknown>) => {
     const snapshot = snapshotRows()
 
@@ -409,6 +415,7 @@ export function resetFakePrisma() {
   for (const rows of stores) rows.length = 0
 
   fakePrisma.$transaction.mockClear()
+  fakePrisma.$queryRaw.mockReset()
 
   for (const model of Object.values(models)) {
     for (const method of Object.values(model)) {

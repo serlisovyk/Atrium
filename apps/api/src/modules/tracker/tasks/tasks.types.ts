@@ -1,4 +1,4 @@
-import type { StatusCategory, Task } from '@atrium/shared'
+import type { StatusCategory, Task, TaskPriority } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   RANKED_TASK_SELECT,
@@ -83,4 +83,14 @@ export interface WeekRange {
 export interface TaskPagination {
   skip?: number
   take?: number
+}
+
+export interface TaskStatusCount {
+  statusId: string
+  count: number
+}
+
+export interface TaskPriorityCount {
+  priority: TaskPriority
+  count: number
 }

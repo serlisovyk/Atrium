@@ -110,6 +110,10 @@ function toAssigneeWhere(
   return { OR: parts }
 }
 
+export function toOverdueWhere(today: string): Prisma.TaskWhereInput {
+  return { dueDate: { lt: new Date(today) }, closedAt: null }
+}
+
 function toDeadlinePart(
   deadline: TaskDeadlineFilter,
   today: string | undefined,
@@ -118,7 +122,7 @@ function toDeadlinePart(
     case TASK_DEADLINE_FILTER.OVERDUE:
       if (today === undefined) return null
 
-      return { dueDate: { lt: new Date(today) }, closedAt: null }
+      return toOverdueWhere(today)
     case TASK_DEADLINE_FILTER.THIS_WEEK: {
       if (today === undefined) return null
 

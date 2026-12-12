@@ -81,4 +81,13 @@ export class TimeEntriesService {
 
     return sums
   }
+
+  async sumByProject(projectId: string, from: Date, to: Date): Promise<number> {
+    const { _sum } = await this.prisma.timeEntry.aggregate({
+      where: { task: { projectId }, date: { gte: from, lte: to } },
+      _sum: { minutes: true },
+    })
+
+    return _sum.minutes ?? 0
+  }
 }

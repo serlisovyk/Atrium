@@ -25,3 +25,24 @@ export interface TaskPriorRow
   extends TaskSnapshotSource, Pick<TaskHistoryRow, 'status'> {}
 
 export interface TaskUpdatedRow extends TaskSnapshotSource, Pick<TaskRow, 'id'> {}
+
+export interface TaskWeekCompletion {
+  weekStart: string
+  completed: number
+}
+
+export interface TaskCycleStats {
+  tasks: number
+  averageSeconds: number | null
+  medianSeconds: number | null
+}
+
+export interface CompletionTimelineQuery {
+  projectId: string
+  doneStatusIds: readonly string[]
+}
+
+export interface CompletionsQuery extends CompletionTimelineQuery {
+  from: string
+  timeZone: string
+}

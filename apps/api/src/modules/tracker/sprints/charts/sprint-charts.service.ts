@@ -4,8 +4,10 @@ import {
   SPRINT_STATE,
   SPRINT_VELOCITY_MAX,
   type BurndownQuery,
+  type Burndown,
   type BurndownResponse,
   type VelocityResponse,
+  type VelocitySprint,
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService } from '@modules/tracker/sprints'
@@ -13,6 +15,7 @@ import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { SPRINT_NOT_FOUND_MESSAGE, SPRINT_STATE_MESSAGE } from '../sprints.constants'
+import type { SprintRow } from '../sprints.types'
 import { toBurndown, toVelocitySprint } from './sprint-charts.utils'
 
 @Injectable()
@@ -35,14 +38,18 @@ export class SprintChartsService {
       key,
     )
 
+    const sprints = await this.velocityOf(projectId)
+
+    return { sprints }
+  }
+
+  async velocityOf(projectId: string): Promise<VelocitySprint[]> {
     const rows = await this.sprintsService.findLatestCompleted(
       projectId,
       SPRINT_VELOCITY_MAX,
     )
 
-    const sprints = rows.map(toVelocitySprint).toReversed()
-
-    return { sprints }
+    return rows.map(toVelocitySprint).toReversed()
   }
 
   async burndown(
@@ -69,11 +76,21 @@ export class SprintChartsService {
       })
     }
 
-    const sprintTaskIds = await this.taskHistoryService.findSprintTaskIds(id)
+    const burndown = await this.burndownOf(projectId, sprint, query.timeZone)
+
+    return { burndown }
+  }
+
+  async burndownOf(
+    projectId: string,
+    sprint: SprintRow,
+    timeZone: string,
+  ): Promise<Burndown> {
+    const sprintTaskIds = await this.taskHistoryService.findSprintTaskIds(sprint.id)
 
     const tasks = await this.tasksReadService.findChartTasks(
       projectId,
-      id,
+      sprint.id,
       sprintTaskIds,
     )
 
@@ -81,14 +98,6 @@ export class SprintChartsService {
       tasks.map((task) => task.id),
     )
 
-    const burndown = toBurndown({
-      sprint,
-      tasks,
-      events,
-      timeZone: query.timeZone,
-      now: new Date(),
-    })
-
-    return { burndown }
+    return toBurndown({ sprint, tasks, events, timeZone, now: new Date() })
   }
 }

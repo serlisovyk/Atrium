@@ -1,4 +1,5 @@
 import { TASK_EVENT_TYPE } from '@atrium/shared'
+import type { TaskCycleStats } from './task-history.types'
 
 export const TASK_CHART_EVENT_TYPES = [
   TASK_EVENT_TYPE.CREATED,
@@ -25,3 +26,9 @@ export const TASK_EVENT_FEED_SELECT = {
   after: true,
   createdAt: true,
 } as const
+
+export const EMPTY_CYCLE_STATS: TaskCycleStats = {
+  tasks: 0,
+  averageSeconds: null,
+  medianSeconds: null,
+}
