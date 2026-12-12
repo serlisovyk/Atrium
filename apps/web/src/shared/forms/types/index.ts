@@ -1,10 +1,12 @@
 export type { FormErrorKind } from './form-error-kind.types'
 export type { FormErrorProps } from './form-error.types'
+export type { FormFieldWatchedHintProps } from './form-field-watched-hint.types'
 export type { FormFieldProps } from './form-field-props.types'
 export type {
   FormFieldBaseConfig,
   FormFieldConfig,
   FormFieldHint,
+  FormFieldHintComponentProps,
   FormFieldOption,
   FormFieldOptionKey,
   FormFieldSelectOption,

@@ -2,6 +2,7 @@ import type { FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { PasswordField, SelectField, TextField } from '@atrium/ui'
 import { useTranslateFieldError } from '../../hooks'
+import { FormFieldWatchedHint } from '../form-field-watched-hint'
 import { MarkdownField } from '../markdown-field'
 import { MultiSelectFormField } from '../multi-select-form-field'
 import type { FormFieldProps } from '../../types'
@@ -15,6 +16,7 @@ export function FormField<Values extends FieldValues>(
     label,
     placeholder,
     hint,
+    hintComponent,
     autoComplete,
     autoFocus = false,
     describedBy,
@@ -44,7 +46,17 @@ export function FormField<Values extends FieldValues>(
         <SelectField
           {...registration}
           label={commonProps.label}
-          hint={commonProps.hint}
+          hint={
+            hintComponent ? (
+              <FormFieldWatchedHint
+                control={control}
+                name={field.name}
+                component={hintComponent}
+              />
+            ) : (
+              commonProps.hint
+            )
+          }
           error={commonProps.error}
           disabled={isDisabled}
           aria-describedby={describedBy}

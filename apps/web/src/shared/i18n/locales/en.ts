@@ -377,17 +377,24 @@ export const en = {
       title: 'Create a project',
       submit: 'Create',
       keyHint: "Latin letters, at least {{min}}. It can't be changed later.",
+      sameAsProject: 'Same as project {{project}}',
     },
     fields: {
       name: 'Name',
       key: 'Key',
       description: 'Description',
       confirmKey: 'Project key',
-      copyStatusesFrom: 'Copy the statuses and labels from a project',
+      copyStatusesFrom: 'Statuses and labels',
     },
     options: {
-      defaultStatuses: 'Default set',
+      defaultStatuses: 'Default',
       archived: 'archived',
+    },
+    statusesHint: {
+      default: '{{statuses}}. No labels.',
+      project: '{{statuses}}. Labels: {{count}}.',
+      loading: 'Loading statuses and labels',
+      loadError: 'Could not load the statuses and labels',
     },
     archivedBanner: 'Archived, read-only',
     settings: {

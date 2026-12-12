@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from 'react'
+import type { ComponentPropsWithRef, ReactElement } from 'react'
 
 export interface SelectFieldOption {
   value: string
@@ -11,6 +11,6 @@ export interface SelectFieldProps extends Omit<
 > {
   label: string
   options: readonly SelectFieldOption[]
-  hint?: string
+  hint?: string | ReactElement
   error?: string
 }

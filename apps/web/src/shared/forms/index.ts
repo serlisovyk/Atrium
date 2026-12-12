@@ -3,6 +3,7 @@ export type {
   FormErrorKind,
   FormFieldBaseConfig,
   FormFieldConfig,
+  FormFieldHintComponentProps,
   FormFieldOption,
   FormFieldOptionKey,
   FormFieldSelectOption,

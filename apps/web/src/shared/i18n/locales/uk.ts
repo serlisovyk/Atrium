@@ -373,17 +373,24 @@ export const uk = {
       title: 'Створити проєкт',
       submit: 'Створити',
       keyHint: 'Латинські літери, щонайменше {{min}}. Пізніше змінити не можна.',
+      sameAsProject: 'Як у проєкті {{project}}',
     },
     fields: {
       name: 'Назва',
       key: 'Ключ',
       description: 'Опис',
       confirmKey: 'Ключ проєкту',
-      copyStatusesFrom: 'Скопіювати статуси та мітки з проєкту',
+      copyStatusesFrom: 'Статуси й мітки',
     },
     options: {
-      defaultStatuses: 'Стандартний набір',
+      defaultStatuses: 'Стандартні',
       archived: 'в архіві',
+    },
+    statusesHint: {
+      default: '{{statuses}}. Без міток.',
+      project: '{{statuses}}. Міток: {{count}}.',
+      loading: 'Завантаження статусів і міток',
+      loadError: 'Не вдалося завантажити статуси й мітки',
     },
     archivedBanner: 'Архів, тільки читання',
     settings: {

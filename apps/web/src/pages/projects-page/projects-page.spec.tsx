@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import type { WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { i18n } from '@shared/i18n'
 import { errorResponse } from '@shared/testing/error-response'
 import { fillField } from '@shared/testing/fill-field'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -11,6 +12,8 @@ import {
   SECOND_PROJECT,
   stubProjectsApi,
 } from '@features/projects/testing'
+import { LABELS } from '@features/labels/testing'
+import { stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
@@ -222,7 +225,29 @@ describe('ProjectsPage', () => {
     })
 
     describe('copying the statuses', () => {
-      const COPY_LABEL = 'Скопіювати статуси та мітки з проєкту'
+      const COPY_LABEL = 'Статуси й мітки'
+
+      async function openDialogWithStatuses() {
+        const api = stubTasksApi(
+          WORKSPACE,
+          [PROJECT, SECOND_PROJECT, ARCHIVED_PROJECT],
+          {
+            labels: LABELS,
+          },
+        )
+
+        await renderRoute('/workspaces/ada-lab/projects')
+        await screen.findByRole('heading', { level: 1, name: 'Проєкти' })
+        await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
+
+        fireEvent.click(getMain().getByRole('button', CREATE_BUTTON))
+
+        const dialog = within(
+          await screen.findByRole('dialog', { name: 'Створити проєкт' }),
+        )
+
+        return { ...api, dialog }
+      }
 
       test('offers the default set and every project, an archived one too', async () => {
         const { dialog } = await openDialog()
@@ -235,15 +260,15 @@ describe('ProjectsPage', () => {
             .getAllByRole('option')
             .map(({ textContent }) => textContent),
         ).toEqual([
-          'Стандартний набір',
-          'Website (WEB)',
-          'Mobile app (MOB)',
-          'Old site (OLD) · в архіві',
+          'Стандартні',
+          'Як у проєкті Website (WEB)',
+          'Як у проєкті Mobile app (MOB)',
+          'Як у проєкті Old site (OLD) · в архіві',
         ])
       })
 
       test('sends the key of the chosen project, an archived one included', async () => {
-        const { fetchMock, dialog } = await openDialog()
+        const { fetchMock, dialog } = await openDialogWithStatuses()
 
         fillField('Назва', 'Сайт')
         fireEvent.change(await dialog.findByLabelText(COPY_LABEL), {
@@ -290,6 +315,67 @@ describe('ProjectsPage', () => {
         await expect(request?.json()).resolves.not.toHaveProperty('copyStatusesFrom')
       })
 
+      describe('the hint', () => {
+        test('lists the default statuses in order and no labels at first', async () => {
+          const { dialog } = await openDialogWithStatuses()
+
+          expect(
+            await dialog.findByLabelText(COPY_LABEL),
+          ).toHaveAccessibleDescription(
+            'Беклог, До виконання, В роботі, На перевірці, Готово, Скасовано. Без міток.',
+          )
+        })
+
+        test('follows the chosen project: its statuses and the label count', async () => {
+          const { dialog } = await openDialogWithStatuses()
+
+          const select = await dialog.findByLabelText(COPY_LABEL)
+
+          fireEvent.change(select, { target: { value: 'MOB' } })
+
+          expect(select).toHaveAccessibleDescription('Завантаження статусів і міток')
+          await waitFor(() =>
+            expect(select).toHaveAccessibleDescription(
+              'Backlog, To do, In progress, Done. Міток: 3.',
+            ),
+          )
+
+          fireEvent.change(select, { target: { value: '' } })
+
+          expect(select).toHaveAccessibleDescription(/^Беклог, До виконання/)
+        })
+
+        test('says so when the statuses of the project fail to load', async () => {
+          const { dialog, failStatuses } = await openDialogWithStatuses()
+
+          const select = await dialog.findByLabelText(COPY_LABEL)
+
+          failStatuses(true)
+          fireEvent.change(select, { target: { value: 'WEB' } })
+
+          await waitFor(() =>
+            expect(select).toHaveAccessibleDescription(
+              'Не вдалося завантажити статуси й мітки',
+            ),
+          )
+        })
+
+        test('speaks English when the interface is English', async () => {
+          const { dialog } = await openDialogWithStatuses()
+
+          await act(() => i18n.changeLanguage('en'))
+
+          const select = await dialog.findByLabelText('Statuses and labels')
+
+          expect(select).toHaveAccessibleDescription(
+            'Backlog, To do, In progress, Review, Done, Canceled. No labels.',
+          )
+          expect(within(select).getAllByRole('option')[1]).toHaveTextContent(
+            'Same as project Website (WEB)',
+          )
+        })
+      })
+
       test('has no select while the workspace has no project', async () => {
         await renderProjects('owner', [])
 
@@ -304,12 +390,13 @@ describe('ProjectsPage', () => {
       })
 
       test('shows a project that is gone at the select', async () => {
-        const { fetchMock, dialog } = await openDialog()
+        const { fetchMock, dialog } = await openDialogWithStatuses()
+
+        const select = await dialog.findByLabelText(COPY_LABEL)
 
         fillField('Назва', 'Сайт')
-        fireEvent.change(await dialog.findByLabelText(COPY_LABEL), {
-          target: { value: 'WEB' },
-        })
+        fireEvent.change(select, { target: { value: 'WEB' } })
+        await waitFor(() => expect(select).toHaveAccessibleDescription(/Міток/))
         fetchMock.mockImplementationOnce(() =>
           Promise.resolve(
             errorResponse(400, 'VALIDATION_FAILED', {
@@ -319,7 +406,7 @@ describe('ProjectsPage', () => {
         )
         fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
-        await waitFor(() => expect(dialog.getByLabelText(COPY_LABEL)).toBeInvalid())
+        await waitFor(() => expect(select).toBeInvalid())
       })
     })
   })

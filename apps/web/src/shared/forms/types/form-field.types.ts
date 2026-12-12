@@ -1,4 +1,5 @@
 import type { ParseKeys } from 'i18next'
+import type { ComponentType } from 'react'
 import type { FieldValues, Path, PathValue } from 'react-hook-form'
 import type { StatusColor } from '@atrium/shared'
 
@@ -34,6 +35,10 @@ export interface FormFieldHint {
   values: FormFieldHintValues
 }
 
+export interface FormFieldHintComponentProps {
+  value: string
+}
+
 export type FormFieldValue<Values extends FieldValues> = PathValue<
   Values,
   Path<Values>
@@ -50,6 +55,7 @@ export interface FormFieldBaseConfig<Values extends FieldValues> {
   label: FormFieldTextKey
   placeholder?: FormFieldTextKey
   hint?: FormFieldHint
+  hintComponent?: ComponentType<FormFieldHintComponentProps>
   autoComplete?: string
   isDisabled?: boolean
   options?: readonly FormFieldSelectOption[]

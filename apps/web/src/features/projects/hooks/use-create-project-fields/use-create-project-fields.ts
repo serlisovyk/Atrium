@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useWorkspace } from '@features/workspaces'
+import { StatusesHint } from '../../components/statuses-hint'
 import { useProjectsQuery } from '../../queries'
 import { buildCreateProjectFields } from '../../utils'
 
@@ -10,5 +11,9 @@ export function useCreateProjectFields() {
 
   const { projects } = useProjectsQuery(slug)
 
-  return buildCreateProjectFields(projects ?? [], t('projects.options.archived'))
+  return buildCreateProjectFields(projects ?? [], {
+    archivedLabel: t('projects.options.archived'),
+    sameAsProject: (project) => t('projects.create.sameAsProject', { project }),
+    hintComponent: StatusesHint,
+  })
 }
