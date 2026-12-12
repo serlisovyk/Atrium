@@ -189,3 +189,4 @@ only the plan of the feature you change.
 - [Board fills the window](2026-12-12-my-653-board-full-height.md): MY-653, the board takes the window height on a wide screen, columns scroll inside, the strip scrollbar at the bottom; dnd-kit autoscroll is enough.
 - [Board column from the keyboard](2026-12-12-my-673-board-column-keyboard.md): MY-673, a column moves one place per arrow: only columns are offered to `sortableKeyboardCoordinates`, a 1px vertical step keeps the strip scroll moving it.
 - [Sidebar projects fold](2026-12-12-my-656-sidebar-projects.md): MY-656, the fold state in `useSidebarStore`, a pure cut to seven plus the open project, a fold button in the `SidebarLink` row.
+- [Project statuses hint](2026-12-12-my-655-project-statuses-hint.md): MY-655, a hint under the statuses select of the create dialog that follows the choice (`hintComponent` in `shared/forms`).
