@@ -8,6 +8,7 @@ import {
   labelsResponseSchema,
   taskFeedResponseSchema,
   taskResponseSchema,
+  tasksResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import {
@@ -251,6 +252,64 @@ describe('the labels of a project on PostgreSQL', () => {
       labelIds: 'INVALID',
     })
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([bug.id])
+  })
+
+  test('creates a task with its labels in one request, the feed holds only its creation', async () => {
+    const team = await createTeam()
+
+    await createProject(team, 'WEB')
+
+    const bug = await addLabel(team, 'bug')
+    const design = await addLabel(team, 'design')
+
+    const created = await send('post', team.owner, tasksPath(team), {
+      title: 'Fresh',
+      labelIds: [design.id, bug.id, bug.id],
+    })
+
+    const { task } = taskResponseSchema.parse(created.body)
+
+    const open = await send('get', team.owner, tasksPath(team, `/${task.number}`))
+    const feed = await send(
+      'get',
+      team.owner,
+      tasksPath(team, `/${task.number}/feed`),
+    )
+
+    const expected = [bug.id, design.id].toSorted()
+
+    expect(created.status).toBe(201)
+    expect(task.labelIds).toEqual(expected)
+    expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual(expected)
+    expect(
+      taskFeedResponseSchema
+        .parse(feed.body)
+        .items.map((item) => item.kind === 'event' && item.type),
+    ).toEqual(['created'])
+  })
+
+  test('refuses a label of another project on create with 400 and creates no task', async () => {
+    const team = await createTeam()
+
+    await createProject(team, 'WEB')
+    await createProject(team, 'OTH')
+
+    const foreign = await send('post', team.owner, labelsPath(team, 'OTH'), {
+      name: 'foreign',
+    })
+
+    const response = await send('post', team.owner, tasksPath(team), {
+      title: 'Fresh',
+      labelIds: [labelResponseSchema.parse(foreign.body).label.id],
+    })
+
+    const list = await send('get', team.owner, tasksPath(team))
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.details).toEqual({
+      labelIds: 'INVALID',
+    })
+    expect(tasksResponseSchema.parse(list.body).tasks).toEqual([])
   })
 
   test('deleting a label takes it off the tasks, and deleting a task keeps the label', async () => {

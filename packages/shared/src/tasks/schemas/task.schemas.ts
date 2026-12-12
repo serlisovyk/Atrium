@@ -80,6 +80,7 @@ export const createTaskRequestSchema = z.object({
   sprintId: z.uuid().nullable().default(null),
   parentId: z.uuid().nullable().default(null),
   statusId: z.uuid().optional(),
+  labelIds: z.array(z.uuid()).max(TASK_LABELS_MAX).optional(),
 })
 
 export const updateTaskRequestSchema = z

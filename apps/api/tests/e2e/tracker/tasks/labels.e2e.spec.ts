@@ -58,6 +58,10 @@ function update(userId: string, body: object, number = 1) {
   )
 }
 
+function create(userId: string, body: object) {
+  return sendAs(server, jwtService, 'post', userId, tasksPath(), body)
+}
+
 function storedLabelIds(taskId: string) {
   return db.taskLabels
     .filter((row) => row.taskId === taskId)
@@ -378,6 +382,142 @@ describe('the labels of a task', () => {
 
     expect(response.status).toBe(404)
     expect(db.taskLabels).toHaveLength(0)
+  })
+})
+
+describe('the labels of a new task', () => {
+  test('POST creates the task with the labels it names and answers with them', async () => {
+    const { users, bug, design } = seed()
+
+    const response = await create(users[MEMBER].id, {
+      title: 'Fresh',
+      labelIds: [design.id, bug.id],
+    })
+
+    const { task } = taskResponseSchema.parse(response.body)
+
+    const expected = [bug.id, design.id].toSorted()
+
+    expect(response.status).toBe(201)
+    expect(task.labelIds).toEqual(expected)
+    expect(storedLabelIds(task.id)).toEqual(expected)
+  })
+
+  test('a label named twice counts once', async () => {
+    const { users, bug } = seed()
+
+    const response = await create(users[OWNER].id, {
+      title: 'Fresh',
+      labelIds: [bug.id, bug.id],
+    })
+
+    const { task } = taskResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(201)
+    expect(storedLabelIds(task.id)).toEqual([bug.id])
+  })
+
+  test('an empty list or no list gives a task without labels', async () => {
+    const { users } = seed()
+
+    const empty = await create(users[OWNER].id, { title: 'A', labelIds: [] })
+    const none = await create(users[OWNER].id, { title: 'B' })
+
+    expect(taskResponseSchema.parse(empty.body).task.labelIds).toEqual([])
+    expect(taskResponseSchema.parse(none.body).task.labelIds).toEqual([])
+    expect(db.taskLabels).toHaveLength(0)
+  })
+
+  test('the open task shows the labels it was created with', async () => {
+    const { users, bug } = seed()
+
+    await create(users[OWNER].id, { title: 'Fresh', labelIds: [bug.id] })
+
+    const open = await sendAs(
+      server,
+      jwtService,
+      'get',
+      users[OWNER].id,
+      tasksPath('WEB', 'team', '/2'),
+    )
+
+    expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([bug.id])
+  })
+
+  test('the history of the new task holds only its creation', async () => {
+    const { users, bug } = seed()
+
+    const response = await create(users[OWNER].id, {
+      title: 'Fresh',
+      labelIds: [bug.id],
+    })
+
+    const { task } = taskResponseSchema.parse(response.body)
+
+    expect(taskEventsOf(task.id).map(({ type }) => type)).toEqual(['created'])
+  })
+
+  test('answers 400 for an id that is not a label, and creates nothing', async () => {
+    const { users, bug } = seed()
+
+    const response = await create(users[OWNER].id, {
+      title: 'Fresh',
+      labelIds: [bug.id, '0195d6c0-0000-7000-8000-000000000001'],
+    })
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.details).toEqual({
+      labelIds: 'INVALID',
+    })
+    expect(db.tasks).toHaveLength(1)
+    expect(db.taskLabels).toHaveLength(0)
+  })
+
+  test('answers 400 for a label of another project, and creates nothing', async () => {
+    const { teamId, users } = seed()
+
+    const foreign = addLabel(addProject(teamId, 'OTH').id, 'foreign')
+
+    const response = await create(users[OWNER].id, {
+      title: 'Fresh',
+      labelIds: [foreign.id],
+    })
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.details).toEqual({
+      labelIds: 'INVALID',
+    })
+    expect(db.tasks).toHaveLength(1)
+    expect(db.taskLabels).toHaveLength(0)
+  })
+
+  test('answers 403 to a guest, and creates nothing', async () => {
+    const { users, project, bug } = seed()
+
+    addProjectGuest(project, users[GUEST].id)
+
+    const response = await create(users[GUEST].id, {
+      title: 'Fresh',
+      labelIds: [bug.id],
+    })
+
+    expect(response.status).toBe(403)
+    expect(db.tasks).toHaveLength(1)
+    expect(db.taskLabels).toHaveLength(0)
+  })
+
+  test('answers 400 for labelIds that are not uuids', async () => {
+    const { users } = seed()
+
+    const response = await create(users[OWNER].id, {
+      title: 'Fresh',
+      labelIds: ['bug'],
+    })
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'VALIDATION_FAILED',
+    )
   })
 })
 

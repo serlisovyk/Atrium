@@ -182,9 +182,26 @@ describe('createTaskRequestSchema', () => {
       sprintId: OTHER_ID,
       parentId: TASK_ID,
       statusId: OTHER_ID,
+      labelIds: [OTHER_ID, TASK_ID],
     }
 
     expect(createTaskRequestSchema.parse(body)).toEqual(body)
+  })
+
+  test('leaves the labels out when they are not sent', () => {
+    expect(createTaskRequestSchema.parse({ title: 'Fix it' })).not.toHaveProperty(
+      'labelIds',
+    )
+  })
+
+  test.each([
+    ['ids that are not uuids', ['bug']],
+    ['null', null],
+    ['more labels than a task may carry', Array(101).fill(OTHER_ID)],
+  ])('rejects labels as %s', (_name, labelIds) => {
+    expect(
+      createTaskRequestSchema.safeParse({ title: 'Fix it', labelIds }).success,
+    ).toBe(false)
   })
 
   test('leaves the status out when it is not sent', () => {

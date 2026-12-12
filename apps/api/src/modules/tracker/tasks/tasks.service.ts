@@ -59,6 +59,7 @@ export class TasksService {
       dueDate,
       points,
       sprintId,
+      labelIds,
       ...fields
     } = request
 
@@ -125,6 +126,13 @@ export class TasksService {
         select: TASK_SELECT,
       })
 
+      const labels = await this.tasksRelationsService.addLabels(
+        projectId,
+        created.id,
+        labelIds ?? [],
+        transaction,
+      )
+
       await this.taskHistoryService.record(
         [
           {
@@ -138,7 +146,7 @@ export class TasksService {
         transaction,
       )
 
-      return created
+      return { ...created, labels }
     })
 
     const task = await this.tasksReadService.presentTask(key, row)

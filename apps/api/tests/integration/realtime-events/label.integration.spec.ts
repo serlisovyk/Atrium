@@ -114,6 +114,31 @@ describe('label events', () => {
     })
   })
 
+  test('a task created with labels sends one task:created carrying them', async () => {
+    const scene = await h.createScene()
+
+    const created = await as(
+      scene.team.owner,
+      request(h.server).post(labelsUrl(scene)),
+    ).send({ name: 'bug' })
+
+    const { label } = labelResponseSchema.parse(created.body)
+
+    const received = next(
+      scene.projectSocket,
+      SOCKET_EVENT.TASK_CREATED,
+      taskChangedEventSchema,
+    )
+
+    const task = await h.createTask(scene, { labelIds: [label.id] })
+
+    expect(task.labelIds).toEqual([label.id])
+    expect((await received).task).toMatchObject({
+      id: task.id,
+      labelIds: [label.id],
+    })
+  })
+
   test('deleting a label that is on a task asks the room to resync, one that is not does not', async () => {
     const scene = await h.createScene()
 

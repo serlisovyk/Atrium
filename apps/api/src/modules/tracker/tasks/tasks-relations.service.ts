@@ -53,7 +53,7 @@ export class TasksRelationsService {
     taskId: string,
     labelIds: readonly string[],
     transaction: Prisma.TransactionClient,
-  ): Promise<void> {
+  ): Promise<string[]> {
     const uniqueIds = [...new Set(labelIds)]
 
     const areKnown = await this.labelsService.areInProject(
@@ -70,6 +70,26 @@ export class TasksRelationsService {
     }
 
     await this.labelsService.replaceTaskLabels(taskId, uniqueIds, transaction)
+
+    return uniqueIds
+  }
+
+  async addLabels(
+    projectId: string,
+    taskId: string,
+    labelIds: readonly string[],
+    transaction: Prisma.TransactionClient,
+  ): Promise<{ labelId: string }[]> {
+    if (labelIds.length === 0) return []
+
+    const savedIds = await this.replaceLabels(
+      projectId,
+      taskId,
+      labelIds,
+      transaction,
+    )
+
+    return savedIds.map((labelId) => ({ labelId }))
   }
 
   async findInitialStatus(
