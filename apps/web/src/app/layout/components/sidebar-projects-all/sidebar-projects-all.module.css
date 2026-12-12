@@ -1,0 +1,19 @@
+.link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-compact-height);
+  padding: var(--space-1) var(--space-3);
+  padding-inline-start: calc(var(--space-3) * 2 + var(--icon-size));
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition:
+    color var(--duration-state) var(--ease-standard),
+    background-color var(--duration-state) var(--ease-standard);
+
+  &:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface-sunken);
+  }
+}

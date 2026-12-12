@@ -30,6 +30,11 @@ export const uk = {
       collapse: 'Згорнути панель',
       expand: 'Розгорнути панель',
     },
+    projects: {
+      collapse: 'Згорнути проєкти',
+      expand: 'Розгорнути проєкти',
+      showAll: 'Показати всі ({{count}})',
+    },
     soon: 'скоро',
     menu: 'Меню',
     close: 'Закрити',

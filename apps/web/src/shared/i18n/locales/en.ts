@@ -33,6 +33,11 @@ export const en = {
       collapse: 'Collapse sidebar',
       expand: 'Expand sidebar',
     },
+    projects: {
+      collapse: 'Collapse projects',
+      expand: 'Expand projects',
+      showAll: 'Show all ({{count}})',
+    },
     soon: 'soon',
     menu: 'Menu',
     close: 'Close',

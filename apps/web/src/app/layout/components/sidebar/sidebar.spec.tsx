@@ -10,6 +10,7 @@ import {
   SECOND_PROJECT,
   stubProjectsApi,
 } from '@features/projects/testing'
+import { SIDEBAR_PROJECTS_LIMIT } from '../../constants'
 import { useSidebarStore } from '../../sidebar-store'
 import { Sidebar } from './sidebar'
 
@@ -20,6 +21,15 @@ const MODULE_NAMES = ['Планувальник', 'Документи']
 const PROJECT_NAMES = ['WEB Website', 'MOB Mobile app']
 
 const PROJECTS = [PROJECT, SECOND_PROJECT]
+
+function makeProjects(count: number) {
+  return Array.from({ length: count }, (_, index) => ({
+    ...PROJECT,
+    id: crypto.randomUUID(),
+    key: `P${String.fromCharCode(65 + index)}`,
+    name: `Project ${index}`,
+  }))
+}
 
 const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
 
@@ -61,7 +71,7 @@ describe('Sidebar', () => {
 
   afterEach(() => {
     localStorage.clear()
-    useSidebarStore.setState({ isCollapsed: false })
+    useSidebarStore.setState({ isCollapsed: false, isProjectsCollapsed: false })
   })
 
   test('lists the coming-soon modules as text, not links, each with its badge', async () => {
@@ -338,6 +348,8 @@ describe('Sidebar', () => {
   describe('projects', () => {
     const PROJECTS_LINK = { name: 'Проєкти', hidden: true }
 
+    const SHOW_ALL_LINK = { name: /Показати всі/, hidden: true }
+
     const WEBSITE_LINK = { name: /WEB\s*Website/, hidden: true }
 
     test('links Projects to the list and each active project to its page', async () => {
@@ -374,21 +386,72 @@ describe('Sidebar', () => {
       ).toBeNull()
     })
 
-    test('lists every project of the workspace, with no cap', async () => {
-      const projects = Array.from({ length: 12 }, (_, index) => ({
-        ...PROJECT,
-        id: crypto.randomUUID(),
-        key: `P${String.fromCharCode(65 + index)}`,
-        name: `Project ${index}`,
-      }))
-
-      stubProjectsApi(undefined, projects)
+    test('shows the first seven projects and a link to all of them', async () => {
+      stubProjectsApi(undefined, makeProjects(12))
 
       await renderSidebar()
 
       expect(
         await screen.findAllByRole('link', { name: /Project \d+/, hidden: true }),
-      ).toHaveLength(12)
+      ).toHaveLength(SIDEBAR_PROJECTS_LIMIT)
+      expect(
+        screen.queryByRole('link', { name: /Project 7/, hidden: true }),
+      ).toBeNull()
+      expect(screen.getByRole('link', SHOW_ALL_LINK)).toHaveAttribute(
+        'href',
+        '/workspaces/ada-lab/projects',
+      )
+    })
+
+    test('counts only the active projects in the link to all of them', async () => {
+      stubProjectsApi(undefined, [...makeProjects(9), ARCHIVED_PROJECT])
+
+      await renderSidebar()
+
+      expect(
+        await screen.findByRole('link', { name: 'Показати всі (9)', hidden: true }),
+      ).toBeInTheDocument()
+    })
+
+    test('shows no link to all projects when seven or fewer', async () => {
+      stubProjectsApi(undefined, makeProjects(SIDEBAR_PROJECTS_LIMIT))
+
+      await renderSidebar()
+
+      await screen.findAllByRole('link', { name: /Project \d+/, hidden: true })
+
+      expect(screen.queryByRole('link', SHOW_ALL_LINK)).toBeNull()
+    })
+
+    test('shows the open project beyond the seventh as an eighth row', async () => {
+      stubMatchMedia(true)
+      stubProjectsApi(undefined, makeProjects(12))
+
+      await renderRoute('/workspaces/ada-lab/projects/PJ')
+
+      const openLink = await screen.findByRole('link', {
+        name: /Project 9/,
+        hidden: true,
+      })
+
+      expect(openLink).toHaveAttribute('aria-current', 'page')
+      expect(screen.getByRole('link', SHOW_ALL_LINK)).not.toHaveAttribute(
+        'aria-current',
+      )
+
+      const navigation = screen.getByRole('navigation', { hidden: true })
+
+      const names = within(navigation)
+        .getAllByRole('link', { name: /Project \d+/, hidden: true })
+        .map(({ textContent }) => textContent)
+
+      expect(names).toHaveLength(SIDEBAR_PROJECTS_LIMIT + 1)
+      expect(names.at(-1)).toMatch(/Project 9/)
+      expect(names.slice(0, SIDEBAR_PROJECTS_LIMIT)).toEqual(
+        Array.from({ length: SIDEBAR_PROJECTS_LIMIT }, (_, index) =>
+          expect.stringMatching(new RegExp(`Project ${index}$`)),
+        ),
+      )
     })
 
     test('adds no row under Projects when the workspace has none', async () => {

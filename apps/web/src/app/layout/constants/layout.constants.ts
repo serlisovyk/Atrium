@@ -9,6 +9,8 @@ export const DESKTOP_QUERY = '(width >= 48rem)'
 
 export const SIDEBAR_STORAGE_KEY = 'atrium.sidebar'
 
+export const SIDEBAR_PROJECTS_LIMIT = 7
+
 export const ACCOUNT_LINKS = [
   { to: ROUTES.ACCOUNT, labelKey: 'shell.nav.general', icon: UserRound },
   { to: ROUTES.ACCOUNT_SECURITY, labelKey: 'shell.nav.security', icon: ShieldCheck },

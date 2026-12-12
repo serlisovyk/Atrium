@@ -4,5 +4,6 @@ export {
   DESKTOP_QUERY,
   LINK_SELECTOR,
   OPEN_STATE,
+  SIDEBAR_PROJECTS_LIMIT,
   SIDEBAR_STORAGE_KEY,
 } from './layout.constants'

@@ -10,6 +10,7 @@ export type {
 } from './sidebar-item.types'
 export type {
   SidebarProjectLinkProps,
+  SidebarProjectsAllProps,
   SidebarProjectsProps,
 } from './sidebar-projects.types'
 export type { SidebarProps } from './sidebar.types'
