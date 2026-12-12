@@ -213,6 +213,48 @@ describe('the timer of a task on PostgreSQL', () => {
     expect(await prisma.taskTimer.count({ where: { taskId: first.id } })).toBe(1)
   })
 
+  test('archiving the project saves the timers that run in it as entries', async () => {
+    const { team, first } = await createScene()
+
+    const member = await addMember(team, MEMBER)
+
+    await startOn(team, member, first.number)
+    await backdate(member, 12)
+
+    const response = await callAs(
+      'post',
+      team.owner,
+      projectPath(team, `/${KEY}/archive`),
+    )
+
+    expect(response.status).toBe(200)
+    expect(await prisma.taskTimer.count({ where: { taskId: first.id } })).toBe(0)
+    expect(
+      await prisma.timeEntry.findMany({ where: { taskId: first.id } }),
+    ).toMatchObject([{ authorId: member.id, minutes: 12 }])
+  })
+
+  test('removing a member saves their timer', async () => {
+    const { team, first } = await createScene()
+
+    const member = await addMember(team, MEMBER)
+
+    await startOn(team, member, first.number)
+    await backdate(member, 3)
+
+    const response = await callAs(
+      'delete',
+      team.owner,
+      `${WORKSPACES_PATH}/${team.slug}/members/${member.id}`,
+    )
+
+    expect(response.status).toBe(204)
+    expect(await prisma.taskTimer.count({ where: { userId: member.id } })).toBe(0)
+    expect(
+      await prisma.timeEntry.findMany({ where: { taskId: first.id } }),
+    ).toMatchObject([{ authorId: member.id, minutes: 3 }])
+  })
+
   test('answers 409 for an archived project and keeps the project readable', async () => {
     const { team, first } = await createScene()
 

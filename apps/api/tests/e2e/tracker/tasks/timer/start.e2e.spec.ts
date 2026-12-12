@@ -253,6 +253,25 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     expect(db.taskTimers).toHaveLength(0)
   })
 
+  test('answers 409 and keeps no timer when the project is archived while the start runs', async () => {
+    const { users, project, task } = seedCommentedTask()
+
+    fakePrisma.taskTimer.findUnique.mockImplementationOnce(() => {
+      project.archivedAt = new Date()
+
+      return Promise.resolve(null)
+    })
+
+    const response = await start(users[MEMBER].id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'PROJECT_ARCHIVED',
+    )
+    expect(db.taskTimers).toHaveLength(0)
+    expect(task.id).toBeDefined()
+  })
+
   test('changes nothing when the timer already runs on the task', async () => {
     const { users, task } = seedCommentedTask()
 

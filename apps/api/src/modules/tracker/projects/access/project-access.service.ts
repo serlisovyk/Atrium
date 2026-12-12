@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { ERROR_CODE } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService } from '@common/prisma'
+import { PrismaService, type DbClient } from '@common/prisma'
 import {
   PROJECT_ARCHIVED_MESSAGE,
   PROJECT_NOT_FOUND_MESSAGE,
@@ -48,6 +48,25 @@ export class ProjectAccessService {
     }
 
     return row
+  }
+
+  async assertActive(
+    projectId: string,
+    client: DbClient<'project'> = this.prisma,
+  ): Promise<void> {
+    const row = await client.project.findFirst({
+      where: { id: projectId },
+      select: { archivedAt: true },
+    })
+
+    if (!row) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
+
+    if (!row.archivedAt) return
+
+    throw new ConflictException({
+      message: PROJECT_ARCHIVED_MESSAGE,
+      code: ERROR_CODE.PROJECT_ARCHIVED,
+    })
   }
 
   findVisibleActive(

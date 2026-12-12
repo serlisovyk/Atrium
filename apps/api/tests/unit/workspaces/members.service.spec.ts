@@ -4,6 +4,7 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
+import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { MembersService } from '@modules/workspaces/members'
 import { PrismaService } from '@common/prisma'
@@ -20,6 +21,7 @@ beforeAll(async () => {
       { provide: AuditService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },
       { provide: RealtimeService, useValue: {} },
+      { provide: TaskTimersService, useValue: {} },
       { provide: ProjectsService, useValue: {} },
       { provide: ProjectGuestsService, useValue: {} },
     ],

@@ -3,6 +3,7 @@ import { AuditModule } from '@modules/audit'
 import { RealtimeModule } from '@modules/realtime'
 import { LabelsModule } from '@modules/tracker/labels'
 import { StatusesModule } from '@modules/tracker/statuses'
+import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TaskCascadeModule } from '@modules/tracker/tasks/cascade'
 import { ProjectsController } from './projects.controller'
 import { ProjectsService } from './projects.service'
@@ -17,6 +18,7 @@ import { ProjectGuestsController, ProjectGuestsService } from './guests'
     ProjectAccessModule,
     StatusesModule,
     LabelsModule,
+    TaskTimersModule,
   ],
   controllers: [ProjectsController, ProjectGuestsController],
   providers: [ProjectsService, ProjectGuestsService],

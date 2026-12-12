@@ -14,6 +14,7 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
+import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
@@ -44,6 +45,7 @@ export class ProjectGuestsService {
     private readonly taskCascadeService: TaskCascadeService,
     private readonly realtimeService: RealtimeService,
     private readonly workspaceAccessService: WorkspaceAccessService,
+    private readonly taskTimersService: TaskTimersService,
   ) {}
 
   async list(
@@ -120,7 +122,7 @@ export class ProjectGuestsService {
   ): Promise<void> {
     const project = await this.findProject(workspace.id, key)
 
-    const resyncIds = await this.prisma.$transaction(async (transaction) => {
+    const removed = await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.projectGuest.deleteMany({
         where: {
           projectId: project.id,
@@ -137,6 +139,12 @@ export class ProjectGuestsService {
         transaction,
       )
 
+      const closed = await this.taskTimersService.closeOfUserInProject(
+        userId,
+        project.id,
+        transaction,
+      )
+
       await this.auditService.record(
         {
           type: AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED,
@@ -148,14 +156,18 @@ export class ProjectGuestsService {
         transaction,
       )
 
-      return projectIds
+      return { resyncIds: projectIds, closed }
     })
 
-    if (!resyncIds) throw new NotFoundException(GUEST_NOT_IN_PROJECT_MESSAGE)
+    if (!removed) throw new NotFoundException(GUEST_NOT_IN_PROJECT_MESSAGE)
 
-    for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
+    for (const projectId of removed.resyncIds) {
+      this.realtimeService.publishResync(projectId)
+    }
 
     this.realtimeService.revokeProjectAccess([userId], workspace.id, project.id)
+
+    await this.taskTimersService.announceStops(removed.closed)
   }
 
   async removeFromAll(

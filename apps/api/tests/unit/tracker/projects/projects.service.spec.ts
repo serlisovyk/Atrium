@@ -6,6 +6,7 @@ import { LabelsService } from '@modules/tracker/labels'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
+import { TaskTimersService } from '@modules/tracker/task-timers'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
@@ -20,6 +21,7 @@ beforeAll(async () => {
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
       { provide: RealtimeService, useValue: {} },
+      { provide: TaskTimersService, useValue: {} },
       { provide: ProjectAccessService, useValue: {} },
       { provide: StatusesService, useValue: {} },
       { provide: LabelsService, useValue: {} },

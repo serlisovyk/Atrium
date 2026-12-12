@@ -13,6 +13,7 @@ import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { StatusesService } from '@modules/tracker/statuses'
+import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
 import {
   WorkspaceAccessService,
   type WorkspaceContext,
@@ -43,6 +44,7 @@ export class ProjectsService {
     private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
+    private readonly taskTimersService: TaskTimersService,
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
@@ -292,7 +294,7 @@ export class ProjectsService {
       return { project: toProject(project) }
     }
 
-    const row = await this.prisma.$transaction(async (transaction) => {
+    const { row, closed } = await this.prisma.$transaction(async (transaction) => {
       const updatedProject = await transaction.project.update({
         where: { id: project.id },
         data: { archivedAt: isArchived ? new Date() : null },
@@ -311,7 +313,9 @@ export class ProjectsService {
         transaction,
       )
 
-      return updatedProject
+      const stopped = await this.closeTimers(isArchived, project.id, transaction)
+
+      return { row: updatedProject, closed: stopped }
     })
 
     const updated = toProject(row)
@@ -322,7 +326,19 @@ export class ProjectsService {
       { project: updated },
     )
 
+    await this.taskTimersService.announceStops(closed)
+
     return { project: updated }
+  }
+
+  private async closeTimers(
+    isArchived: boolean,
+    projectId: string,
+    transaction: Prisma.TransactionClient,
+  ): Promise<ClosedTimer[]> {
+    if (!isArchived) return []
+
+    return this.taskTimersService.closeInProject(projectId, transaction)
   }
 
   private async findSourceProjectId(

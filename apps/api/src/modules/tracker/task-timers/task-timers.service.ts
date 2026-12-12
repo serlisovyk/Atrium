@@ -1,31 +1,48 @@
-import { ConflictException, Injectable } from '@nestjs/common'
+import { ConflictException, Injectable, Logger } from '@nestjs/common'
 import {
   SOCKET_EVENT,
   type StartTimerResponse,
   type StopTimerResponse,
   type TimeEntry,
+  type TimeEntryEvent,
   type Timer,
   type TimerStartedEvent,
   type TimerStoppedEvent,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import {
   isUniqueConstraintError,
   PrismaService,
   type DbClient,
+  type Prisma,
 } from '@common/prisma'
 import { toDateOnly } from '@shared/utils'
-import { toTimer, toWholeMinutes } from './task-timers.utils'
-import { TASK_TIMER_SELECT, TIMER_CONFLICT_MESSAGE } from './task-timers.constants'
-import type { ClosedTimer, TaskTimerRow } from './task-timers.types'
+import { findPresented, toTimer, toWholeMinutes } from './task-timers.utils'
+import {
+  TASK_TIMER_SELECT,
+  TIMER_CONFLICT_MESSAGE,
+  TIMER_REF_SELECT,
+} from './task-timers.constants'
+import type {
+  ClosedTimer,
+  StartedTimer,
+  StopSource,
+  TaskTimerRow,
+  TimerRef,
+  TimerStart,
+} from './task-timers.types'
 
 @Injectable()
 export class TaskTimersService {
+  private readonly logger = new Logger(TaskTimersService.name)
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtimeService: RealtimeService,
     private readonly timeEntriesService: TimeEntriesService,
+    private readonly projectAccessService: ProjectAccessService,
   ) {}
 
   async findCurrent(userId: string): Promise<Timer | null> {
@@ -36,16 +53,12 @@ export class TaskTimersService {
     return toTimer(row)
   }
 
-  async start(
-    userId: string,
-    taskId: string,
-    date: string,
-  ): Promise<StartTimerResponse> {
-    const first = await this.startOnce(userId, taskId, date)
+  async start(request: TimerStart): Promise<StartTimerResponse> {
+    const first = await this.startOnce(request)
 
     if (first) return first
 
-    const second = await this.startOnce(userId, taskId, date)
+    const second = await this.startOnce(request)
 
     if (second) return second
 
@@ -65,48 +78,141 @@ export class TaskTimersService {
 
     if (!closed) return null
 
-    const entry = await this.announceStop(closed)
+    const [entry = null] = await this.announce([closed], 'request')
 
     return { entry }
   }
 
-  private async startOnce(
+  closeInProject(
+    projectId: string,
+    client: DbClient<'taskTimer' | 'timeEntry'>,
+  ): Promise<ClosedTimer[]> {
+    return this.closeWhere({ task: { projectId } }, client)
+  }
+
+  closeOfUserInWorkspace(
     userId: string,
-    taskId: string,
-    date: string,
-  ): Promise<StartTimerResponse | null> {
+    workspaceId: string,
+    client: DbClient<'taskTimer' | 'timeEntry'>,
+  ): Promise<ClosedTimer[]> {
+    return this.closeWhere({ userId, task: { project: { workspaceId } } }, client)
+  }
+
+  closeOfUserInProject(
+    userId: string,
+    projectId: string,
+    client: DbClient<'taskTimer' | 'timeEntry'>,
+  ): Promise<ClosedTimer[]> {
+    return this.closeWhere({ userId, task: { projectId } }, client)
+  }
+
+  async announceStops(closed: readonly ClosedTimer[]): Promise<void> {
+    try {
+      await this.announce(closed, 'server')
+    } catch (error) {
+      this.logger.error(error)
+    }
+  }
+
+  findOnTasks(
+    taskIds: readonly string[],
+    client: DbClient<'taskTimer'> = this.prisma,
+  ): Promise<TimerRef[]> {
+    if (taskIds.length === 0) return Promise.resolve([])
+
+    return client.taskTimer.findMany({
+      where: { taskId: { in: [...taskIds] } },
+      select: TIMER_REF_SELECT,
+    })
+  }
+
+  findInProject(
+    projectId: string,
+    client: DbClient<'taskTimer'> = this.prisma,
+  ): Promise<TimerRef[]> {
+    return client.taskTimer.findMany({
+      where: { task: { projectId } },
+      select: TIMER_REF_SELECT,
+    })
+  }
+
+  publishDiscarded(timers: readonly TimerRef[]): void {
+    for (const { userId, taskId } of timers) {
+      const event: TimerStoppedEvent = { taskId, entry: null }
+
+      this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STOPPED, event)
+    }
+  }
+
+  private async startOnce(request: TimerStart): Promise<StartTimerResponse | null> {
+    const { userId, taskId } = request
+
     const running = await this.findRow(userId)
 
     if (running?.taskId === taskId) return { timer: toTimer(running), entry: null }
 
-    const now = new Date()
+    const started = await this.createTimer(running, request, new Date())
+
+    if (!started) return null
+
+    const [entry = null] = await this.announce(started.closed, 'request')
+
+    const timer = toTimer(started.row)
+
+    const event: TimerStartedEvent = { timer }
+
+    this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STARTED, event)
+
+    return { timer, entry }
+  }
+
+  private async createTimer(
+    running: TaskTimerRow | null,
+    request: TimerStart,
+    now: Date,
+  ): Promise<StartedTimer | null> {
+    const { userId, projectId, taskId, date } = request
 
     try {
-      const { closed, row } = await this.prisma.$transaction(async (transaction) => {
-        const previous = await this.closeRunning(running, now, transaction)
+      return await this.prisma.$transaction(async (transaction) => {
+        await this.projectAccessService.assertActive(projectId, transaction)
 
-        const created = await transaction.taskTimer.create({
+        const closed = await this.closeRunning(running, now, transaction)
+
+        const row = await transaction.taskTimer.create({
           data: { userId, taskId, date: new Date(date), startedAt: now },
           select: TASK_TIMER_SELECT,
         })
 
-        return { closed: previous, row: created }
+        return { closed, row }
       })
-
-      const entry = await this.announceStop(closed)
-
-      const timer = toTimer(row)
-
-      const event: TimerStartedEvent = { timer }
-
-      this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STARTED, event)
-
-      return { timer, entry }
     } catch (error) {
       if (isUniqueConstraintError(error)) return null
 
       throw error
     }
+  }
+
+  private async closeWhere(
+    where: Prisma.TaskTimerWhereInput,
+    client: DbClient<'taskTimer' | 'timeEntry'>,
+  ): Promise<ClosedTimer[]> {
+    const rows = await client.taskTimer.findMany({
+      where,
+      select: TASK_TIMER_SELECT,
+    })
+
+    const now = new Date()
+
+    const closed: ClosedTimer[] = []
+
+    for (const row of rows) {
+      const timer = await this.close(row, now, client)
+
+      if (timer) closed.push(timer)
+    }
+
+    return closed
   }
 
   private findRow(userId: string): Promise<TaskTimerRow | null> {
@@ -120,10 +226,14 @@ export class TaskTimersService {
     running: TaskTimerRow | null,
     now: Date,
     client: DbClient<'taskTimer' | 'timeEntry'>,
-  ): Promise<ClosedTimer | null> {
-    if (!running) return null
+  ): Promise<ClosedTimer[]> {
+    if (!running) return []
 
-    return this.close(running, now, client)
+    const closed = await this.close(running, now, client)
+
+    if (!closed) return []
+
+    return [closed]
   }
 
   private async close(
@@ -149,32 +259,60 @@ export class TaskTimersService {
     return { timer, entry }
   }
 
-  private async announceStop(closed: ClosedTimer | null): Promise<TimeEntry | null> {
-    if (!closed) return null
+  private async announce(
+    closed: readonly ClosedTimer[],
+    source: StopSource,
+  ): Promise<(TimeEntry | null)[]> {
+    const rows = closed.flatMap(({ entry }) => entry ?? [])
 
-    const { timer, entry: row } = closed
-    const { userId, taskId, task } = timer
+    const presented = await this.timeEntriesService.presentMany(rows)
 
-    const entry = await this.presentEntry(row)
+    const byId = new Map(presented.map((entry) => [entry.id, entry]))
 
-    const event: TimerStoppedEvent = { taskId, entry }
+    const entries: (TimeEntry | null)[] = []
 
-    this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STOPPED, event)
+    for (const { timer, entry: row } of closed) {
+      const entry = findPresented(row, byId)
 
-    if (entry) {
-      this.realtimeService.publishToProject(
-        task.projectId,
-        SOCKET_EVENT.TIME_ENTRY_CREATED,
-        { projectId: task.projectId, taskId, entry },
-      )
+      this.publishStop(timer, entry, source)
+
+      entries.push(entry)
     }
 
-    return entry
+    return entries
   }
 
-  private async presentEntry(row: ClosedTimer['entry']): Promise<TimeEntry | null> {
-    if (!row) return null
+  private publishStop(
+    timer: TaskTimerRow,
+    entry: TimeEntry | null,
+    source: StopSource,
+  ): void {
+    const { userId, taskId, task } = timer
 
-    return this.timeEntriesService.present(row)
+    const stopped: TimerStoppedEvent = { taskId, entry }
+
+    this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STOPPED, stopped)
+
+    if (!entry) return
+
+    const { projectId } = task
+
+    if (source === 'request') {
+      this.realtimeService.publishToProject(
+        projectId,
+        SOCKET_EVENT.TIME_ENTRY_CREATED,
+        { projectId, taskId, entry },
+      )
+
+      return
+    }
+
+    const created: TimeEntryEvent = { originId: null, projectId, taskId, entry }
+
+    this.realtimeService.toProject(
+      projectId,
+      SOCKET_EVENT.TIME_ENTRY_CREATED,
+      created,
+    )
   }
 }

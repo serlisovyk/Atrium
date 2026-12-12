@@ -18,6 +18,7 @@ import {
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
+import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
@@ -43,6 +44,7 @@ export class MembersService {
     private readonly realtimeService: RealtimeService,
     private readonly projectsService: ProjectsService,
     private readonly projectGuestsService: ProjectGuestsService,
+    private readonly taskTimersService: TaskTimersService,
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
@@ -141,7 +143,10 @@ export class MembersService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const resyncIds = await this.prisma.$transaction(async (transaction) => {
+    const becomesGuest =
+      role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST
+
+    const changed = await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.membership.updateMany({
         where: { userId, workspaceId: workspace.id, role: target.role },
         data: { role },
@@ -165,6 +170,13 @@ export class MembersService {
         actorId,
       )
 
+      const closed = await this.closeGuestTimers(
+        becomesGuest,
+        workspace.id,
+        userId,
+        transaction,
+      )
+
       await this.auditService.record(
         {
           type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
@@ -176,16 +188,20 @@ export class MembersService {
         transaction,
       )
 
-      return projectIds
+      return { resyncIds: projectIds, closed }
     })
 
-    if (!resyncIds) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!changed) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-    for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
+    for (const projectId of changed.resyncIds) {
+      this.realtimeService.publishResync(projectId)
+    }
 
-    if (role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST) {
+    if (becomesGuest) {
       await this.revokeAccess(workspace.id, userId)
     }
+
+    await this.taskTimersService.announceStops(changed.closed)
 
     return toMember({ ...target, role })
   }
@@ -234,7 +250,7 @@ export class MembersService {
   private async deleteMembership(removal: MembershipRemoval): Promise<void> {
     const { type, workspaceId, userId, role, actorId } = removal
 
-    const resyncIds = await this.prisma.$transaction(async (transaction) => {
+    const removed = await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.membership.deleteMany({
         where: { userId, workspaceId, role },
       })
@@ -248,19 +264,44 @@ export class MembersService {
         actorId,
       )
 
+      const closed = await this.taskTimersService.closeOfUserInWorkspace(
+        userId,
+        workspaceId,
+        transaction,
+      )
+
       await this.auditService.record(
         { type, actorId, targetId: userId, workspaceId },
         transaction,
       )
 
-      return projectIds
+      return { resyncIds: projectIds, closed }
     })
 
-    if (!resyncIds) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!removed) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-    for (const projectId of resyncIds) this.realtimeService.publishResync(projectId)
+    for (const projectId of removed.resyncIds) {
+      this.realtimeService.publishResync(projectId)
+    }
 
     await this.revokeAccess(workspaceId, userId)
+
+    await this.taskTimersService.announceStops(removed.closed)
+  }
+
+  private async closeGuestTimers(
+    becomesGuest: boolean,
+    workspaceId: string,
+    userId: string,
+    transaction: DbClient<'taskTimer' | 'timeEntry'>,
+  ): Promise<ClosedTimer[]> {
+    if (!becomesGuest) return []
+
+    return this.taskTimersService.closeOfUserInWorkspace(
+      userId,
+      workspaceId,
+      transaction,
+    )
   }
 
   private async revokeAccess(workspaceId: string, userId: string): Promise<void> {

@@ -9,7 +9,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { TasksReadService } from '../tasks-read.service'
-import { canLogTime } from '../tasks.utils'
+import { canMoveTask } from '../tasks.utils'
 import {
   TIMER_FORBIDDEN_MESSAGE,
   TIMER_NOT_FOUND_MESSAGE,
@@ -44,11 +44,16 @@ export class TaskTimerService {
 
     const task = await this.tasksReadService.findAccessRow(projectId, number)
 
-    if (!canLogTime(context.role, userId, task)) {
+    if (!canMoveTask(context.role, userId, task)) {
       throw new ForbiddenException(TIMER_FORBIDDEN_MESSAGE)
     }
 
-    return this.taskTimersService.start(userId, task.id, body.date)
+    return this.taskTimersService.start({
+      userId,
+      projectId,
+      taskId: task.id,
+      date: body.date,
+    })
   }
 
   async stop(userId: string): Promise<StopTimerResponse> {
