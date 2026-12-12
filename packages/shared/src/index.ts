@@ -368,6 +368,19 @@ export {
   type UpdateTimeEntryRequest,
 } from './time-entries'
 export {
+  sprintTimeReportQuerySchema,
+  timeReportQuerySchema,
+  timeReportResponseSchema,
+  type SprintTimeReportQuery,
+  type TimeReport,
+  type TimeReportPeriod,
+  type TimeReportPerson,
+  type TimeReportQuery,
+  type TimeReportResponse,
+  type TimeReportSprint,
+  type TimeReportTask,
+} from './time-reports'
+export {
   startTimerRequestSchema,
   startTimerResponseSchema,
   stopTimerResponseSchema,
