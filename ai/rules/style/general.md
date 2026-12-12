@@ -6,6 +6,8 @@
   what the code does; a durable "why" goes to a rule, a map (`ai/map.md`, `ai/map/`) or a decision
   record.
 - Early `return` instead of nested `if` / `else`; no nested ternaries.
+- A fallback or default that is an object literal (`?? { … }`, a default return) is a named constant,
+  never an inline literal.
 - A function that may return nothing returns early with a bare `return` guard; never
   `return condition ? value : undefined` and never `return undefined`.
 - **Shared lines come before the branch:** what every branch uses (a destructuring, class names) is

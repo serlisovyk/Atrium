@@ -4,8 +4,8 @@
 
 - Files and folders are kebab-case.
 - A file carries its role as a suffix: `task.service.ts`, `task.controller.ts`, `task.module.ts`,
-  `task.schema.ts`, `task.query.ts`, `task.dto.ts`, `task.swagger.ts`, `all-exceptions.filter.ts`;
-  `app.setup.ts` holds `setupApp`. The suffix is singular (never `tasks.services.ts`), except the
+  `task.schema.ts`, `task.query.ts`, `task.dto.ts`, `task.swagger.ts`, `task.sql.ts`,
+  `all-exceptions.filter.ts`; `app.setup.ts` holds `setupApp`. The suffix is singular (never `tasks.services.ts`), except the
   three roles that hold several things in one file: `errors.constants.ts`, `env.types.ts` and
   `env.utils.ts`, never `.constant.ts`, `.type.ts` or `.util.ts`.
 - A type has its own `<name>.types.ts` in the `types/` folder: it does not share a file with the schema

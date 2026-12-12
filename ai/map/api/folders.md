@@ -28,6 +28,7 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/modules/workspaces/invites/`         | invite links: create, list, revoke, preview, join; hash only                        |
 | `src/modules/tracker/projects/`           | projects: CRUD, archive, default or copied statuses                                 |
 | `src/modules/tracker/projects/access/`    | `ProjectAccessService`: `findVisible`, `findForWrite`, `canSee`; a leaf             |
+| `src/modules/tracker/projects/analytics/` | analytics summary of a project: `ProjectAnalyticsModule`, owner services only       |
 | `src/modules/tracker/projects/guests/`    | guests of a project: list, add, remove; part of `ProjectsModule`                    |
 | `src/modules/tracker/statuses/`           | statuses of a project: list, add, edit, move, delete                                |
 | `src/modules/tracker/labels/`             | labels of a project: list, add, edit, delete                                        |
@@ -41,7 +42,7 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/modules/tracker/time-entries/`       | `TimeEntriesService`: entries and sums, no routes; `TasksModule` imports it         |
 | `src/modules/tracker/tasks/time-entries/` | time entries of a task: list, add, change, delete one's own                         |
 | `src/modules/tracker/tasks/feed/`         | the feed of a task: events and comments merged by time, a cursor                    |
-| `src/modules/tracker/tasks/history/`      | `TaskHistoryService`: `record` events in the change's transaction, a feed page      |
+| `src/modules/tracker/tasks/history/`      | `TaskHistoryService`: events, a feed page, completions, cycle (`*.sql.ts`)          |
 | `src/modules/tracker/tasks/cascade/`      | `TaskCascadeService`: the task writes a status or a member change causes; a leaf    |
 | `src/modules/realtime/`                   | Socket.IO gateway, `RealtimeService`: events, revoke, presence                      |
 | `src/modules/identity/password-reset/`    | reset links: public check and reset; the admin makes the link                       |

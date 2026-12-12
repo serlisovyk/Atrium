@@ -54,6 +54,10 @@ Each part has one job:
   write into another model is not (decision `model-owner-services`).
 - Writes that belong together run in one transaction.
 - Aggregates are computed in the database, not by loading rows into JavaScript.
+- A raw query (`$queryRaw` with `Prisma.sql`) longer than one statement line lives in `<name>.sql.ts` next
+  to its owner service, as functions returning `Prisma.Sql` named after what they select
+  (`selectCycleStats`); the service only runs it and maps the rows. A one-line statement
+  (`ProjectsService.lock`) may stay inline. SQL aliases are whole words, never single letters.
 - A list that matches nothing is not an error.
 - The schema changes only through a Prisma migration committed to the repo.
 - One model per file in `prisma/models/<name>.prisma`; `prisma/schema.prisma` holds only the
