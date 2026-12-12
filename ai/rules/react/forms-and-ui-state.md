@@ -27,6 +27,10 @@
   named in `fields`, any other error is a form-level `role="alert"` chosen by the error `code` (`errors.form.*`).
 - The submit button is disabled with a `Spinner` while the submit runs and a second submit sends
   nothing; `onSuccess` runs only after `onSubmit` resolved.
+- A property edited in place (a task dialog, an inspector) is not a `<Form>`: each field saves on its own
+  when it is committed (a select at once, a text on blur or Enter, Escape discards), the mutation updates
+  the cache optimistically and rolls back on error, and the value is held while the field has focus so a
+  refetch does not overwrite the typing.
 - The hook inside `shared/forms` imports no DOM API, axios or `@atrium/ui`, so the folder can move into
   a package; the axios part is passed in (`parseError`).
 

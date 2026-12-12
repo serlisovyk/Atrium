@@ -1,0 +1,10 @@
+# Map: web app, features
+
+`apps/web`, the features. The index is `ai/map.md`.
+
+## Files
+
+- [Map: web app, projects and settings](projects.md): projects, statuses, task templates, labels.
+- [Map: web app, tasks](tasks.md): the create dialog, the task dialog, task time, the timer.
+- [Map: web app, task views](views.md): board, my tasks, task list, backlog, sprints.
+- [Map: web app, shell features](shell.md): sidebars, account, shortcuts.
