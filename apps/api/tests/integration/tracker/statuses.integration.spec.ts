@@ -3,6 +3,8 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_STATUSES,
   errorResponseSchema,
   projectResponseSchema,
   statusesResponseSchema,
@@ -26,14 +28,16 @@ const WEBSITE = { name: 'Website', key: 'WEB' }
 
 const MANY_MOVES_TIMEOUT_MS = 15_000
 
-const DEFAULT_NAMES = [
-  'Backlog',
-  'To do',
-  'In progress',
-  'Review',
-  'Done',
-  'Canceled',
-]
+const DEFAULT_SET = DEFAULT_STATUSES[DEFAULT_LANGUAGE]
+
+const BACKLOG: string = DEFAULT_SET[0].name
+const TODO: string = DEFAULT_SET[1].name
+const IN_PROGRESS: string = DEFAULT_SET[2].name
+const REVIEW: string = DEFAULT_SET[3].name
+const DONE: string = DEFAULT_SET[4].name
+const CANCELED: string = DEFAULT_SET[5].name
+
+const DEFAULT_NAMES = [BACKLOG, TODO, IN_PROGRESS, REVIEW, DONE, CANCELED]
 
 let app: INestApplication
 let prisma: PrismaService
@@ -197,7 +201,7 @@ describe('the statuses of a project on PostgreSQL', () => {
       where: {
         id: (
           await prisma.status.findFirstOrThrow({
-            where: { projectId: project.id, name: 'Review' },
+            where: { projectId: project.id, name: REVIEW },
           })
         ).id,
       },
@@ -216,12 +220,12 @@ describe('the statuses of a project on PostgreSQL', () => {
 
     expect(copied.status).toBe(201)
     expect(await namesOf(team.owner, statusesPath(team))).toEqual([
-      'Backlog',
-      'To do',
-      'In progress',
+      BACKLOG,
+      TODO,
+      IN_PROGRESS,
       'QA',
-      'Done',
-      'Canceled',
+      DONE,
+      CANCELED,
     ])
   })
 
@@ -323,7 +327,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
 
     const statuses = await statusesOf(team.owner, statusesPath(team))
 
-    const removable = ['Backlog', 'To do', 'In progress', 'Canceled']
+    const removable = [BACKLOG, TODO, IN_PROGRESS, CANCELED]
 
     for (const { id } of statuses.filter(({ name }) => removable.includes(name))) {
       await writeAs('delete', team.owner, statusPath(team, id))
@@ -353,7 +357,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
     )
     expect(lastDone.status).toBe(409)
     expect(reclassified.status).toBe(409)
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual(['Review', 'Done'])
+    expect(await namesOf(team.owner, statusesPath(team))).toEqual([REVIEW, DONE])
   })
 
   test('answers 409 PROJECT_ARCHIVED to every write on an archived project', async () => {
@@ -411,7 +415,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
     expect(forbidden.status).toBe(403)
     expect(
       (await statusesOf(otherTeam.owner, statusesPath(otherTeam)))[0]?.name,
-    ).toBe('Backlog')
+    ).toBe(BACKLOG)
   })
 })
 
@@ -442,12 +446,12 @@ describe('moving a status on PostgreSQL', () => {
     await moveAs(team.owner, team, todo?.id, done?.id)
 
     expect(await namesOf(team.owner, statusesPath(team))).toEqual([
-      'Canceled',
-      'In progress',
-      'Backlog',
-      'Review',
-      'Done',
-      'To do',
+      CANCELED,
+      IN_PROGRESS,
+      BACKLOG,
+      REVIEW,
+      DONE,
+      TODO,
     ])
   })
 
@@ -469,9 +473,9 @@ describe('moving a status on PostgreSQL', () => {
       }
 
       expect((await namesOf(team.owner, statusesPath(team))).slice(0, 3)).toEqual([
-        'Backlog',
-        'To do',
-        'In progress',
+        BACKLOG,
+        TODO,
+        IN_PROGRESS,
       ])
     },
     MANY_MOVES_TIMEOUT_MS,

@@ -4,6 +4,8 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
+  DEFAULT_LANGUAGE,
+  DEFAULT_STATUSES,
   projectResponseSchema,
   taskResponseSchema,
 } from '@atrium/shared'
@@ -23,6 +25,11 @@ const WEBSITE = { name: 'Website', key: 'WEB' }
 const PARALLEL_CREATES = 12
 
 const PARALLEL_MOVES = 8
+
+const DEFAULT_SET = DEFAULT_STATUSES[DEFAULT_LANGUAGE]
+
+const BACKLOG: string = DEFAULT_SET[0].name
+const DONE: string = DEFAULT_SET[4].name
 
 let app: INestApplication
 let prisma: PrismaService
@@ -191,14 +198,14 @@ describe('the tasks of a project on PostgreSQL', () => {
     const statusIdOf = (name: string) =>
       statuses.find((status) => status.name === name)?.id ?? ''
 
-    const path = `${projectsPath(team)}/WEB/statuses/${statusIdOf('Backlog')}`
+    const path = `${projectsPath(team)}/WEB/statuses/${statusIdOf(BACKLOG)}`
 
     const refused = await request(server)
       .delete(path)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
     const moved = await request(server)
-      .delete(`${path}?moveTo=${statusIdOf('Done')}`)
+      .delete(`${path}?moveTo=${statusIdOf(DONE)}`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
     const task = await prisma.task.findFirstOrThrow({
@@ -208,7 +215,7 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     expect(refused.status).toBe(400)
     expect(moved.status).toBe(204)
-    expect(task.statusId).toBe(statusIdOf('Done'))
+    expect(task.statusId).toBe(statusIdOf(DONE))
     expect(task.closedAt).toBeInstanceOf(Date)
   })
 

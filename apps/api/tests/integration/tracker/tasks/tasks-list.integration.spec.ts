@@ -2,7 +2,12 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { tasksResponseSchema, type TaskPriority } from '@atrium/shared'
+import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_STATUSES,
+  tasksResponseSchema,
+  type TaskPriority,
+} from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
@@ -15,6 +20,13 @@ import { WORKSPACES_PATH } from '../../../support/requests'
 const EMAIL_DOMAIN = '@tasks-list-integration.test'
 
 const TODAY = '2026-12-09'
+
+const DEFAULT_SET = DEFAULT_STATUSES[DEFAULT_LANGUAGE]
+
+const BACKLOG: string = DEFAULT_SET[0].name
+const TODO: string = DEFAULT_SET[1].name
+const IN_PROGRESS: string = DEFAULT_SET[2].name
+const DONE: string = DEFAULT_SET[4].name
 
 let app: INestApplication
 let prisma: PrismaService
@@ -63,7 +75,7 @@ async function seedProject(creator: Session, team: Team, tasks: Seed[]) {
 
   for (const [index, seed] of tasks.entries()) {
     const statusId = statuses.find(
-      ({ name }) => name === (seed.statusName ?? 'Backlog'),
+      ({ name }) => name === (seed.statusName ?? BACKLOG),
     )
 
     const created = await prisma.task.create({
@@ -146,11 +158,11 @@ describe('the task list on PostgreSQL', () => {
     const team = await createTeam()
 
     await seedProject(team.owner, team, [
-      { priority: 'high', statusName: 'Done', dueDate: '2026-12-10' },
-      { priority: 'none', statusName: 'Backlog' },
-      { priority: 'urgent', statusName: 'In progress', dueDate: '2026-12-01' },
-      { priority: 'low', statusName: 'Backlog' },
-      { priority: 'high', statusName: 'To do' },
+      { priority: 'high', statusName: DONE, dueDate: '2026-12-10' },
+      { priority: 'none', statusName: BACKLOG },
+      { priority: 'urgent', statusName: IN_PROGRESS, dueDate: '2026-12-01' },
+      { priority: 'low', statusName: BACKLOG },
+      { priority: 'high', statusName: TODO },
     ])
 
     const sorted = (query: string) =>
@@ -280,7 +292,7 @@ describe('the task list on PostgreSQL', () => {
 
     const { labelId } = await seedProject(team.owner, team, [
       { labelId: 'label' },
-      { labelId: 'label', statusName: 'Done' },
+      { labelId: 'label', statusName: DONE },
       {},
     ])
 
