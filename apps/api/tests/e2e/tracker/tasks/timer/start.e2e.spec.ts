@@ -1,0 +1,361 @@
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
+import {
+  errorResponseSchema,
+  SOCKET_EVENT,
+  startTimerResponseSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import { RealtimeService } from '@modules/realtime'
+import { db, fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
+import { createError } from '../../../../support/fake-prisma/query'
+import { sendAs } from '../../../../support/requests'
+import {
+  addProjectGuest,
+  addTask,
+  addTaskTimer,
+  addUser,
+} from '../../../../support/seed'
+import { seedCommentedTask, taskTimerPath } from '../../../../support/tasks'
+import { createTestApp } from '../../../../support/test-app'
+
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+const BODY = { date: '2026-12-11' }
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+
+function start(userId: string, body: object = BODY, path = taskTimerPath()) {
+  return sendAs(server, jwtService, 'post', userId, path, body)
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(() => {
+  resetFakePrisma()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-11T10:30:00.000Z'))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () => {
+  test.each([OWNER, ADMIN, MEMBER])(
+    'lets a %s start a timer on any task of the project',
+    async (role) => {
+      const { users, project, task } = seedCommentedTask()
+
+      const response = await start(users[role].id)
+
+      expect(response.status).toBe(200)
+      expect(startTimerResponseSchema.parse(response.body)).toEqual({
+        timer: {
+          id: expect.any(String),
+          startedAt: '2026-12-11T10:30:00.000Z',
+          date: '2026-12-11',
+          task: {
+            id: task.id,
+            number: task.number,
+            title: task.title,
+            projectId: project.id,
+            projectKey: 'WEB',
+            workspaceSlug: 'team',
+          },
+        },
+        entry: null,
+      })
+      expect(db.taskTimers).toMatchObject([{ userId: users[role].id }])
+    },
+  )
+
+  test('lets a guest start it on the task they are the assignee of', async () => {
+    const { users, project, task } = seedCommentedTask()
+
+    addProjectGuest(project, users[GUEST].id)
+    task.assigneeId = users[GUEST].id
+
+    const response = await start(users[GUEST].id)
+
+    expect(response.status).toBe(200)
+  })
+
+  test('answers 403 to a guest on a task of someone else', async () => {
+    const { users, project, task } = seedCommentedTask()
+
+    addProjectGuest(project, users[GUEST].id)
+    task.assigneeId = users[MEMBER].id
+
+    const response = await start(users[GUEST].id)
+
+    expect(response.status).toBe(403)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(db.taskTimers).toHaveLength(0)
+  })
+
+  test('saves the timer of another task as an entry, and moves the timer', async () => {
+    const { users, project, statuses, task } = seedCommentedTask()
+
+    const other = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
+
+    addTaskTimer(task.id, users[MEMBER].id, {
+      startedAt: new Date('2026-12-11T10:25:00.000Z'),
+    })
+
+    const response = await start(
+      users[MEMBER].id,
+      { date: '2026-12-11' },
+      taskTimerPath(other.number),
+    )
+
+    const { timer, entry } = startTimerResponseSchema.parse(response.body)
+
+    expect(timer.task.id).toBe(other.id)
+    expect(entry).toMatchObject({ taskId: task.id, minutes: 5, note: '' })
+    expect(db.taskTimers).toMatchObject([{ taskId: other.id }])
+    expect(db.timeEntries).toMatchObject([
+      { taskId: task.id, authorId: users[MEMBER].id, minutes: 5 },
+    ])
+  })
+
+  test('tells the tabs of the person about the stop of the old task and then the start', async () => {
+    const { users, project, statuses, task } = seedCommentedTask()
+
+    const other = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
+
+    const realtime = app.get(RealtimeService)
+    const toUser = vi.spyOn(realtime, 'toUser').mockImplementation(() => undefined)
+    const toProject = vi
+      .spyOn(realtime, 'publishToProject')
+      .mockImplementation(() => undefined)
+
+    addTaskTimer(task.id, users[MEMBER].id, {
+      startedAt: new Date('2026-12-11T10:00:00.000Z'),
+    })
+
+    const response = await start(users[MEMBER].id, BODY, taskTimerPath(other.number))
+
+    const { timer, entry } = startTimerResponseSchema.parse(response.body)
+
+    expect(toUser.mock.calls).toEqual([
+      [users[MEMBER].id, SOCKET_EVENT.TIMER_STOPPED, { taskId: task.id, entry }],
+      [users[MEMBER].id, SOCKET_EVENT.TIMER_STARTED, { timer }],
+    ])
+    expect(toProject).toHaveBeenCalledWith(
+      project.id,
+      SOCKET_EVENT.TIME_ENTRY_CREATED,
+      { projectId: project.id, taskId: task.id, entry },
+    )
+  })
+
+  test('sends no event when the timer already runs on the task', async () => {
+    const { users, task } = seedCommentedTask()
+
+    const toUser = vi
+      .spyOn(app.get(RealtimeService), 'toUser')
+      .mockImplementation(() => undefined)
+
+    addTaskTimer(task.id, users[MEMBER].id)
+
+    await start(users[MEMBER].id)
+
+    expect(toUser).not.toHaveBeenCalled()
+  })
+
+  test('makes no entry for a timer under a minute, and still switches', async () => {
+    const { users, project, statuses, task } = seedCommentedTask()
+
+    const other = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
+
+    addTaskTimer(task.id, users[MEMBER].id, {
+      startedAt: new Date('2026-12-11T10:29:30.000Z'),
+    })
+
+    const response = await start(users[MEMBER].id, BODY, taskTimerPath(other.number))
+
+    expect(startTimerResponseSchema.parse(response.body).entry).toBeNull()
+    expect(db.taskTimers).toMatchObject([{ taskId: other.id }])
+    expect(db.timeEntries).toHaveLength(0)
+  })
+
+  test('answers 200 with the same timer when a concurrent start of the same task wins the race', async () => {
+    const { users, task } = seedCommentedTask()
+
+    const rival = addTaskTimer(task.id, users[MEMBER].id).id
+
+    fakePrisma.taskTimer.findUnique.mockImplementationOnce(() =>
+      Promise.resolve(null),
+    )
+
+    const response = await start(users[MEMBER].id)
+
+    expect(response.status).toBe(200)
+    expect(startTimerResponseSchema.parse(response.body).timer.id).toBe(rival)
+    expect(db.taskTimers).toHaveLength(1)
+  })
+
+  test('switches normally when a concurrent start of another task wins the race', async () => {
+    const { users, project, statuses, task } = seedCommentedTask()
+
+    const other = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
+
+    addTaskTimer(other.id, users[MEMBER].id, {
+      startedAt: new Date('2026-12-11T10:20:00.000Z'),
+    })
+
+    fakePrisma.taskTimer.findUnique.mockImplementationOnce(() =>
+      Promise.resolve(null),
+    )
+
+    const response = await start(users[MEMBER].id)
+
+    const { timer, entry } = startTimerResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(200)
+    expect(timer.task.id).toBe(task.id)
+    expect(entry).toMatchObject({ taskId: other.id, minutes: 10 })
+    expect(db.taskTimers).toHaveLength(1)
+  })
+
+  test('answers 409 CONFLICT when the start still conflicts after the retry', async () => {
+    const { users } = seedCommentedTask()
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      fakePrisma.taskTimer.create.mockImplementationOnce(() =>
+        Promise.reject(createError('P2002', 'Unique constraint failed')),
+      )
+    }
+
+    const response = await start(users[MEMBER].id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('CONFLICT')
+    expect(db.taskTimers).toHaveLength(0)
+  })
+
+  test('changes nothing when the timer already runs on the task', async () => {
+    const { users, task } = seedCommentedTask()
+
+    const running = addTaskTimer(task.id, users[MEMBER].id)
+
+    const response = await start(users[MEMBER].id)
+
+    expect(response.status).toBe(200)
+    expect(startTimerResponseSchema.parse(response.body).timer.id).toBe(running.id)
+    expect(response.body).toMatchObject({ entry: null })
+    expect(db.timeEntries).toHaveLength(0)
+  })
+
+  test('keeps the timers of two people apart', async () => {
+    const { users } = seedCommentedTask()
+
+    await start(users[MEMBER].id)
+    await start(users[ADMIN].id)
+
+    expect(db.taskTimers.map(({ userId }) => userId).toSorted()).toEqual(
+      [users[MEMBER].id, users[ADMIN].id].toSorted(),
+    )
+  })
+
+  test('answers 409 for an archived project', async () => {
+    const { users, project } = seedCommentedTask()
+
+    project.archivedAt = new Date()
+
+    const response = await start(users[MEMBER].id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'PROJECT_ARCHIVED',
+    )
+    expect(db.taskTimers).toHaveLength(0)
+  })
+
+  test.each([
+    ['the day is missing', {}],
+    ['the day is not a calendar day', { date: '2026-02-30' }],
+    ['the day has a time', { date: '2026-12-11T10:00:00Z' }],
+    ['the day is a number', { date: 5 }],
+  ])('answers 400 when %s', async (_name, body) => {
+    const { users } = seedCommentedTask()
+
+    const response = await start(users[MEMBER].id, body)
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'VALIDATION_FAILED',
+    )
+    expect(db.taskTimers).toHaveLength(0)
+  })
+
+  test('answers 400 for a malformed task number', async () => {
+    const { users } = seedCommentedTask()
+
+    const response = await start(
+      users[MEMBER].id,
+      BODY,
+      taskTimerPath(1).replace('/1/', '/abc/'),
+    )
+
+    expect(response.status).toBe(400)
+  })
+
+  test('answers 404 to a guest who was not added, and to someone outside the workspace', async () => {
+    const { users } = seedCommentedTask()
+
+    const guest = await start(users[GUEST].id)
+    const stranger = await start(addUser('Eve').id)
+
+    expect([guest.status, stranger.status]).toEqual([404, 404])
+    expect(db.taskTimers).toHaveLength(0)
+  })
+
+  test('answers 404 for a task that does not exist and for another workspace', async () => {
+    const { users } = seedCommentedTask()
+
+    const missing = await start(users[OWNER].id, BODY, taskTimerPath(99))
+    const foreign = await start(
+      users[OWNER].id,
+      BODY,
+      taskTimerPath(1, 'WEB', 'other'),
+    )
+
+    expect([missing.status, foreign.status]).toEqual([404, 404])
+  })
+
+  test('answers 404 for a task of another project', async () => {
+    const { users } = seedCommentedTask()
+
+    const response = await start(users[OWNER].id, BODY, taskTimerPath(1, 'APP'))
+
+    expect(response.status).toBe(404)
+  })
+
+  test('answers 401 without a token', async () => {
+    seedCommentedTask()
+
+    const response = await request(server).post(taskTimerPath()).send(BODY)
+
+    expect(response.status).toBe(401)
+  })
+})

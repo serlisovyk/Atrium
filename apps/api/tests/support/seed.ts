@@ -20,6 +20,7 @@ import {
   type StoredTaskLabel,
   type StoredTaskTemplate,
   type StoredTaskTemplateLabel,
+  type StoredTaskTimer,
   type StoredTimeEntry,
   type StoredUser,
 } from './fake-prisma'
@@ -377,4 +378,23 @@ export function addTimeEntry(
   db.timeEntries.push(entry)
 
   return entry
+}
+
+export function addTaskTimer(
+  taskId: string,
+  userId: string,
+  changes: Partial<StoredTaskTimer> = {},
+) {
+  const timer: StoredTaskTimer = {
+    id: randomUUID(),
+    userId,
+    taskId,
+    date: new Date('2026-12-11'),
+    startedAt: new Date('2026-12-11T10:00:00.000Z'),
+    ...changes,
+  }
+
+  db.taskTimers.push(timer)
+
+  return timer
 }

@@ -1,0 +1,13 @@
+model TaskTimer {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  taskId    String   @map("task_id") @db.Uuid
+  date      DateTime @db.Date
+  startedAt DateTime @map("started_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("task_timers")
+}

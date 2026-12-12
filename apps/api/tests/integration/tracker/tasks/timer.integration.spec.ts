@@ -1,0 +1,230 @@
+import type { INestApplication } from '@nestjs/common'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import {
+  projectResponseSchema,
+  startTimerResponseSchema,
+  stopTimerResponseSchema,
+  taskResponseSchema,
+  timerResponseSchema,
+  timeEntriesResponseSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import type { PrismaService } from '@common/prisma'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from '../../../support/integration'
+import { WORKSPACES_PATH } from '../../../support/requests'
+import { TIMER_PATH } from '../../../support/tasks'
+
+const { MEMBER } = WORKSPACE_ROLE
+
+const EMAIL_DOMAIN = '@task-timer-integration.test'
+
+const KEY = 'WEB'
+
+const DAY = '2026-12-11'
+
+const MINUTE_MS = 60_000
+
+let app: INestApplication
+let prisma: PrismaService
+let server: App
+
+const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
+  () => server,
+  () => prisma,
+  EMAIL_DOMAIN,
+)
+
+function callAs(
+  method: 'get' | 'post' | 'patch' | 'delete',
+  { token }: Session,
+  path: string,
+  body?: object,
+) {
+  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
+
+  return body ? call.send(body) : call
+}
+
+function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
+  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
+}
+
+function taskPath(team: Pick<Team, 'slug'>, number: number, suffix = '') {
+  return projectPath(team, `/${KEY}/tasks/${number}${suffix}`)
+}
+
+async function createTask(team: Team, title = 'Task') {
+  const response = await callAs(
+    'post',
+    team.owner,
+    projectPath(team, `/${KEY}/tasks`),
+    {
+      title,
+    },
+  )
+
+  return taskResponseSchema.parse(response.body).task
+}
+
+async function createScene() {
+  const team = await createTeam('Team')
+
+  await callAs('post', team.owner, projectPath(team), { name: 'Website', key: KEY })
+
+  return {
+    team,
+    first: await createTask(team, 'First'),
+    second: await createTask(team, 'Second'),
+  }
+}
+
+function startOn(team: Team, session: Session, number: number) {
+  return callAs('post', session, taskPath(team, number, '/timer'), { date: DAY })
+}
+
+async function backdate(session: Session, minutes: number) {
+  await prisma.taskTimer.update({
+    where: { userId: session.id },
+    data: { startedAt: new Date(Date.now() - minutes * MINUTE_MS - 5000) },
+  })
+}
+
+beforeAll(async () => {
+  ;({ app, prisma, server } = await createIntegrationApp())
+})
+
+afterAll(async () => {
+  await deleteTestData()
+  await app.close()
+})
+
+describe('the timer of a task on PostgreSQL', () => {
+  test('a timer on one task, five minutes later on another: the first task has a 5 minute entry and the timer runs on the second', async () => {
+    const { team, first, second } = await createScene()
+
+    const member = await addMember(team, MEMBER)
+
+    const started = await startOn(team, member, first.number)
+
+    expect(started.status).toBe(200)
+    expect(startTimerResponseSchema.parse(started.body).entry).toBeNull()
+
+    await backdate(member, 5)
+
+    const switched = await startOn(team, member, second.number)
+
+    const { timer, entry } = startTimerResponseSchema.parse(switched.body)
+
+    expect(timer.task).toMatchObject({
+      id: second.id,
+      projectKey: KEY,
+      workspaceSlug: team.slug,
+    })
+    expect(entry).toMatchObject({
+      taskId: first.id,
+      minutes: 5,
+      date: DAY,
+      author: { id: member.id },
+    })
+
+    const current = await callAs('get', member, TIMER_PATH)
+
+    expect(timerResponseSchema.parse(current.body).timer?.id).toBe(timer.id)
+
+    const entries = await callAs(
+      'get',
+      member,
+      taskPath(team, first.number, '/time-entries'),
+    )
+
+    expect(timeEntriesResponseSchema.parse(entries.body).entries).toHaveLength(1)
+    expect(
+      (await callAs('get', member, taskPath(team, first.number))).body,
+    ).toMatchObject({ task: { spentMinutes: 5 } })
+  })
+
+  test('stops the timer into an entry, and a second stop answers 404', async () => {
+    const { team, first } = await createScene()
+
+    await startOn(team, team.owner, first.number)
+    await backdate(team.owner, 90)
+
+    const stopped = await callAs('post', team.owner, `${TIMER_PATH}/stop`)
+
+    expect(stopTimerResponseSchema.parse(stopped.body).entry).toMatchObject({
+      taskId: first.id,
+      minutes: 90,
+    })
+    expect((await callAs('post', team.owner, `${TIMER_PATH}/stop`)).status).toBe(404)
+    expect((await callAs('get', team.owner, TIMER_PATH)).body).toEqual({
+      timer: null,
+    })
+  })
+
+  test('two starts at once by one person never give a 500 and leave one timer', async () => {
+    const { team, first, second } = await createScene()
+
+    const responses = await Promise.all([
+      startOn(team, team.owner, first.number),
+      startOn(team, team.owner, second.number),
+    ])
+
+    expect(responses.map(({ status }) => status)).toEqual([200, 200])
+    expect(await prisma.taskTimer.count({ where: { userId: team.owner.id } })).toBe(
+      1,
+    )
+  })
+
+  test('two starts at once on the same task answer 200 with the same timer', async () => {
+    const { team, first } = await createScene()
+
+    const responses = await Promise.all([
+      startOn(team, team.owner, first.number),
+      startOn(team, team.owner, first.number),
+    ])
+
+    const ids = responses.map(
+      ({ body }) => startTimerResponseSchema.parse(body).timer.id,
+    )
+
+    expect(responses.map(({ status }) => status)).toEqual([200, 200])
+    expect(ids[0]).toBe(ids[1])
+  })
+
+  test('answers 404 to another workspace, and never shows the timer of one person to another', async () => {
+    const { team, first } = await createScene()
+
+    await startOn(team, team.owner, first.number)
+
+    const other = await createTeam('Other')
+
+    const foreign = await startOn(team, other.owner, first.number)
+    const read = await callAs('get', other.owner, TIMER_PATH)
+
+    expect(foreign.status).toBe(404)
+    expect(read.body).toEqual({ timer: null })
+    expect(await prisma.taskTimer.count({ where: { taskId: first.id } })).toBe(1)
+  })
+
+  test('answers 409 for an archived project and keeps the project readable', async () => {
+    const { team, first } = await createScene()
+
+    await callAs('post', team.owner, projectPath(team, `/${KEY}/archive`))
+
+    const response = await startOn(team, team.owner, first.number)
+
+    expect(response.status).toBe(409)
+    expect(
+      projectResponseSchema.parse(
+        (await callAs('get', team.owner, projectPath(team, `/${KEY}`))).body,
+      ).project.archivedAt,
+    ).not.toBeNull()
+  })
+})

@@ -1,0 +1,21 @@
+export const TASK_TIMER_SELECT = {
+  id: true,
+  userId: true,
+  taskId: true,
+  date: true,
+  startedAt: true,
+  task: {
+    select: {
+      id: true,
+      number: true,
+      title: true,
+      projectId: true,
+      project: {
+        select: { key: true, workspace: { select: { slug: true } } },
+      },
+    },
+  },
+} as const
+
+export const TIMER_CONFLICT_MESSAGE =
+  'Another request has just started a timer for this person'

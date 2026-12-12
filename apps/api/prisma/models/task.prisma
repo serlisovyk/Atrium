@@ -29,6 +29,7 @@ model Task {
   events      TaskEvent[]
   comments    TaskComment[]
   timeEntries TimeEntry[]
+  timers      TaskTimer[]
   labels      TaskLabel[]
 
   @@unique([projectId, number])

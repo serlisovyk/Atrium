@@ -65,3 +65,9 @@ export function timeEntriesPath(
 ) {
   return tasksPath(key, slug, `/${number}/time-entries${suffix}`)
 }
+
+export const TIMER_PATH = '/api/v1/timer'
+
+export function taskTimerPath(number = 1, key = 'WEB', slug = TEAM_SLUG) {
+  return tasksPath(key, slug, `/${number}/timer`)
+}

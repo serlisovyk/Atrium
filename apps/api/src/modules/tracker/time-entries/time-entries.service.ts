@@ -6,7 +6,7 @@ import type {
   UpdateTimeEntryRequest,
 } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
-import { isNotFoundError, PrismaService } from '@common/prisma'
+import { isNotFoundError, PrismaService, type DbClient } from '@common/prisma'
 import { toTimeEntry, toTimeEntryChanges } from './time-entries.utils'
 import { TIME_ENTRY_ORDER, TIME_ENTRY_SELECT } from './time-entries.constants'
 import type { TimeEntryRow } from './time-entries.types'
@@ -37,8 +37,9 @@ export class TimeEntriesService {
     taskId: string,
     authorId: string,
     entry: CreateTimeEntryRequest,
+    client: DbClient<'timeEntry'> = this.prisma,
   ): Promise<TimeEntryRow> {
-    return this.prisma.timeEntry.create({
+    return client.timeEntry.create({
       data: { ...entry, date: new Date(entry.date), taskId, authorId },
       select: TIME_ENTRY_SELECT,
     })

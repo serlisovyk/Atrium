@@ -20,6 +20,7 @@ import type {
   StoredTaskLabel,
   StoredTaskTemplate,
   StoredTaskTemplateLabel,
+  StoredTaskTimer,
   StoredTimeEntry,
   StoredUser,
   StoredWorkspace,
@@ -42,6 +43,7 @@ export type {
   StoredTaskLabel,
   StoredTaskTemplate,
   StoredTaskTemplateLabel,
+  StoredTaskTimer,
   StoredTimeEntry,
   StoredUser,
   StoredWorkspace,
@@ -64,6 +66,7 @@ export const db = {
   taskEvents: [] as StoredTaskEvent[],
   taskComments: [] as StoredTaskComment[],
   timeEntries: [] as StoredTimeEntry[],
+  taskTimers: [] as StoredTaskTimer[],
   taskLabels: [] as StoredTaskLabel[],
   taskTemplates: [] as StoredTaskTemplate[],
   taskTemplateLabels: [] as StoredTaskTemplateLabel[],
@@ -93,6 +96,7 @@ function removeTasks(isRemoved: (task: StoredTask) => boolean) {
   removeWhere(db.taskEvents, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.taskComments, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.timeEntries, ({ taskId }) => removedIds.includes(taskId))
+  removeWhere(db.taskTimers, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.taskLabels, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.tasks, isRemoved)
 }
@@ -318,6 +322,7 @@ const models = {
       removeWhere(db.taskEvents, ({ taskId }) => taskId === row.id)
       removeWhere(db.taskComments, ({ taskId }) => taskId === row.id)
       removeWhere(db.timeEntries, ({ taskId }) => taskId === row.id)
+      removeWhere(db.taskTimers, ({ taskId }) => taskId === row.id)
       removeWhere(db.taskLabels, ({ taskId }) => taskId === row.id)
       removeTasks(({ parentId }) => parentId === row.id)
     },
@@ -350,6 +355,26 @@ const models = {
       createdAt: new Date(),
       updatedAt: new Date(),
     }),
+  }),
+  taskTimer: createModel({
+    rows: db.taskTimers,
+    unique: [['userId']],
+    defaults: () => ({ id: randomUUID() }),
+    enrich: (row) => {
+      const task = db.tasks.find(({ id }) => id === row.taskId)
+      const project = db.projects.find(({ id }) => id === task?.projectId)
+
+      return {
+        ...row,
+        task: task && {
+          ...task,
+          project: project && {
+            ...project,
+            workspace: db.workspaces.find(({ id }) => id === project.workspaceId),
+          },
+        },
+      }
+    },
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

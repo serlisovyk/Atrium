@@ -197,6 +197,14 @@ export interface StoredTimeEntry {
   updatedAt: Date
 }
 
+export interface StoredTaskTimer {
+  id: string
+  userId: string
+  taskId: string
+  date: Date
+  startedAt: Date
+}
+
 export interface StoredTaskEventBase {
   id: string
   taskId: string
