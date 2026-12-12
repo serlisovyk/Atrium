@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next'
 import { LoadError } from '@atrium/ui'
-import { Form } from '@shared/forms'
 import { useTaskDetails } from '../../hooks'
-import { taskFormSchema } from '../../schemas'
 import type { TaskDetailsProps } from '../../types'
 import { DeleteTaskButton } from '../delete-task-button'
 import { ParentTaskLink } from '../parent-task-link'
+import { TaskDescription } from '../task-description'
 import { TaskDialogSkeleton } from '../task-dialog-skeleton'
 import { TaskLabels } from '../task-labels'
+import { TaskProperty } from '../task-property'
 import { TaskSubtasks } from '../task-subtasks'
+import { TaskTitle } from '../task-title'
 import styles from './task-details.module.css'
 
 export function TaskDetails(props: TaskDetailsProps) {
@@ -21,12 +22,10 @@ export function TaskDetails(props: TaskDetailsProps) {
     statuses,
     subtasks,
     parent,
-    defaultValues,
     fields,
     isPending,
     isFailed,
     refetch,
-    update,
   } = useTaskDetails(props)
 
   if (isFailed) {
@@ -44,13 +43,21 @@ export function TaskDetails(props: TaskDetailsProps) {
   return (
     <div className={styles.details}>
       {parent && <ParentTaskLink parent={parent} projectKey={projectKey} />}
-      <Form
-        key={task.id}
-        schema={taskFormSchema}
-        defaultValues={defaultValues}
-        fields={fields}
-        submitLabel="tasks.dialog.submit"
-        onSubmit={update}
+      <TaskTitle task={task} projectKey={projectKey} canEdit={access.canEdit} />
+      <div className={styles.properties}>
+        {fields.map((field) => (
+          <TaskProperty
+            key={field.name}
+            task={task}
+            projectKey={projectKey}
+            field={field}
+          />
+        ))}
+      </div>
+      <TaskDescription
+        task={task}
+        projectKey={projectKey}
+        canEdit={access.canEdit}
       />
       <TaskLabels task={task} projectKey={projectKey} canEdit={access.canEdit} />
       {task.parentId === null && (

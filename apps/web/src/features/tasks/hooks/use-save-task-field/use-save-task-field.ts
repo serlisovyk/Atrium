@@ -1,0 +1,48 @@
+import { useTranslation } from 'react-i18next'
+import { FIELD_ERROR_CODE, toFieldErrorCode, type Task } from '@atrium/shared'
+import { useShowToast } from '@shared/toast'
+import { useWorkspace } from '@features/workspaces'
+import { useUpdateTaskMutation } from '../../queries'
+import { taskFormSchema } from '../../schemas'
+import type { TaskFieldName, TaskFormValues } from '../../types'
+import { toTaskFormValues, toUpdateTaskRequest } from '../../utils'
+import { useEstimateUnits } from '../use-estimate-units'
+
+export function useSaveTaskField(task: Task, projectKey: string) {
+  const { t } = useTranslation()
+
+  const { slug } = useWorkspace()
+
+  const showToast = useShowToast()
+
+  const { updateTask } = useUpdateTaskMutation(slug, projectKey)
+
+  const units = useEstimateUnits()
+
+  const saveField = async (name: TaskFieldName, value: string) => {
+    const values: TaskFormValues = {
+      ...toTaskFormValues(task, units),
+      [name]: value,
+    }
+
+    const parsed = taskFormSchema.safeParse(values, { error: toFieldErrorCode })
+
+    if (!parsed.success) {
+      const issue = parsed.error.issues.find(({ path }) => path[0] === name)
+
+      return issue?.message ?? FIELD_ERROR_CODE.INVALID
+    }
+
+    const request = toUpdateTaskRequest(parsed.data, task)
+
+    if (Object.keys(request).length === 0) return
+
+    try {
+      await updateTask({ number: task.number, request })
+    } catch {
+      showToast(t('tasks.saveError'))
+    }
+  }
+
+  return { saveField }
+}

@@ -3,3 +3,8 @@
   gap: var(--space-6);
   min-width: 0;
 }
+
+.properties {
+  display: grid;
+  gap: var(--space-3);
+}

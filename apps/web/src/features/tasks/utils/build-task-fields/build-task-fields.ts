@@ -9,7 +9,7 @@ export function buildTaskFields(
   const { statuses, assignees, access, hasPoints, sprintOptions } = context
   const { canEdit, canChangeStatus } = access
 
-  const [title, ...properties] = buildCreateTaskFields(statuses, assignees)
+  const [, ...properties] = buildCreateTaskFields(statuses, assignees)
 
   const sprintField: FormFieldConfig<TaskFormValues> = {
     name: 'sprintId',
@@ -19,12 +19,6 @@ export function buildTaskFields(
   }
 
   const fields: readonly (FormFieldConfig<TaskFormValues> | undefined)[] = [
-    title,
-    {
-      name: 'description',
-      type: 'markdown',
-      label: 'tasks.fields.description',
-    },
     ...properties,
     hasPoints ? buildPointsField() : undefined,
     sprintOptions ? sprintField : undefined,

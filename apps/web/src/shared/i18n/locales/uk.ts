@@ -658,7 +658,13 @@ export const uk = {
       title: 'Задача',
       loading: 'Завантаження задачі',
       notFound: 'Задачу не знайдено',
-      submit: 'Зберегти',
+    },
+    saveError: 'Не вдалося зберегти зміни',
+    properties: {
+      title: 'Властивості',
+    },
+    description: {
+      empty: 'Опису немає',
     },
     labels: {
       add: 'Додати мітку',

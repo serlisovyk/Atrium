@@ -662,7 +662,13 @@ export const en = {
       title: 'Task',
       loading: 'Loading the task',
       notFound: 'Task not found',
-      submit: 'Save',
+    },
+    saveError: 'Could not save the changes',
+    properties: {
+      title: 'Properties',
+    },
+    description: {
+      empty: 'No description',
     },
     labels: {
       add: 'Add a label',

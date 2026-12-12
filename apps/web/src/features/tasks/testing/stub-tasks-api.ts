@@ -94,6 +94,7 @@ export function stubTasksApi(
   let areTasksFailing = false
   let boardGate: Promise<undefined> | undefined
   let moveGate: Promise<undefined> | undefined
+  let updateGate: Promise<undefined> | undefined
   let areStatusesFailing = false
   let isCreateFailing = false
   let isUpdateFailing = false
@@ -331,6 +332,8 @@ export function stubTasksApi(
       if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
 
       if (request.method === 'PATCH') {
+        await updateGate
+
         if (isUpdateFailing) return errorResponse(500, 'INTERNAL')
 
         const body = updateTaskRequestSchema.parse(await request.clone().json())
@@ -412,6 +415,16 @@ export function stubTasksApi(
     }
   }
 
+  const holdUpdate = () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>()
+
+    updateGate = promise
+
+    return () => {
+      resolve(undefined)
+    }
+  }
+
   const failMove = (isFailing: boolean) => {
     isMoveFailing = isFailing
   }
@@ -482,6 +495,7 @@ export function stubTasksApi(
     closeSprint,
     holdBoard,
     holdMove,
+    holdUpdate,
     failMove,
     failTasks,
     failStatuses,

@@ -261,10 +261,11 @@ describe('TaskList', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'WEB-1' })
 
-      fireEvent.change(await within(dialog).findByLabelText('Назва'), {
-        target: { value: 'Draw the header' },
-      })
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Зберегти' }))
+      const title = await within(dialog).findByLabelText('Назва')
+
+      fireEvent.focus(title)
+      fireEvent.change(title, { target: { value: 'Draw the header' } })
+      fireEvent.blur(title)
 
       expect(
         await screen.findByRole('link', { name: 'Draw the header' }),
