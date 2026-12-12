@@ -121,3 +121,4 @@ of the feature you change.
 - [Toast over a dialog](2026-12-12-my-661-toast-over-dialog.md): MY-661, the toast stays above an open modal dialog and can be hovered, focused and clicked there.
 - [Task dialog in two columns](2026-12-12-my-662-task-dialog-columns.md): MY-662, properties in a side panel, every field saved at once and optimistically, title and description on blur, `Escape` drops an edit.
 - [Deadline and estimate fields](2026-12-12-my-663-deadline-estimate-fields.md): MY-663, the `date` field type shows `DateField`, a new `combobox` type shows `ComboboxField`; estimate with ready values, no long hint; a date or a preset saves at once in the task dialog.
+- [Project header](2026-12-12-my-665-project-header.md): MY-665, title, key and ℹ on the left; presence, view switcher, gear and «Нова задача» on the right; the description in a popover.
