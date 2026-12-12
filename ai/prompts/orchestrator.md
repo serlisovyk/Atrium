@@ -21,7 +21,7 @@ area.
   the milestone's name is the order of the stages.
 - A repo-wide change (Prettier, ESLint, Stylelint or TypeScript config, CI, the root `package.json`,
   file moves or renames) runs **alone**, never alongside other tasks.
-- Otherwise take up to **5** issues that `ai/workflow.md` ("Parallel work") lets run side by side. Use
+- Otherwise take up to **3** issues that `ai/workflow.md` ("Parallel work") lets run side by side. Use
   `ai/map.md`, the «Параллельно с…» line of each issue's «Порядок» section and its «Что сделать» to
   judge overlap and name the shared files up front: two tasks that change the same module, feature,
   shared schema or table do not run together. When unsure, take fewer.
@@ -101,5 +101,5 @@ When the batch is merged, go back to step 1. Keep the author posted with one sho
   issue.
 - No pull requests; never force-push `main`.
 - Never start an issue whose blockers are not `Done`.
-- Never run a repo-wide change in parallel with anything; never more than five tasks at once.
+- Never run a repo-wide change in parallel with anything; never more than three tasks at once.
 - Chat with the author in Russian; code, commits, and docs stay in English.
