@@ -2,7 +2,7 @@ import { Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, ICON_STROKE_WIDTH } from '@atrium/ui'
 import { Markdown } from '@shared/markdown'
-import { useProjectDescription } from '../../hooks'
+import { usePopoverPanel } from '@shared/hooks'
 import type { ProjectDescriptionProps } from '../../types'
 import styles from './project-description.module.css'
 
@@ -17,7 +17,7 @@ export function ProjectDescription({ description }: ProjectDescriptionProps) {
     handleTriggerClick,
     handleToggle,
     handleKeyDown,
-  } = useProjectDescription()
+  } = usePopoverPanel()
 
   if (!description) return
 

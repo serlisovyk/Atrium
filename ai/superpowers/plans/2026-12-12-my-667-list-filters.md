@@ -16,7 +16,7 @@
 - **Count = chips**, one per field with at least one known value, so the count and the row never disagree while the
   options load.
 - **Popover:** `popover="auto"` and Floating UI through `usePopoverPlacement`, as the project description of MY-665. That
-  logic (id, refs, toggle, `Escape`) moves from `useProjectDescription` to a shared `usePopoverPanel` in
+  logic (id, refs, toggle, `Escape`) moves from `useProjectDescription` (the archive keeps its name) to a shared `usePopoverPanel` in
   `shared/hooks` (a refactor commit), and `useTaskListFiltersPanel` adds the one rule of this panel: `Escape` on an
   expanded option list is only the list's (`preventDefault` so the browser does not close the panel too).
 - **Narrow screen:** the panel is `calc(100vw - 2 * var(--space-4))` wide, so Floating UI's `shift` keeps it inside the
@@ -35,7 +35,7 @@
 ## Tasks (commits)
 
 1. `docs:` this plan and the spec.
-2. `refactor:` `usePopoverPanel` in `shared/hooks`, `useProjectDescription` uses it (existing tests stay green).
+2. `refactor:` `usePopoverPanel` in `shared/hooks`, `ProjectDescription` calls it, the thin `useProjectDescription` goes (existing tests stay green).
 3. `feat:` the toolbar, the popover, the chips and the count, test first: `formatFilterValues`, the button with the
    count, the fields in the popover, the chip from the address, × on a chip, the reset, no `Прибрати` regression;
    the old grid tests move to the popover.

@@ -9,7 +9,7 @@ import {
 import { usePopoverPlacement } from '@atrium/ui'
 import { POPOVER_OPEN_STATE } from '../../constants'
 
-export function useProjectDescription() {
+export function usePopoverPanel() {
   const panelId = useId()
 
   const triggerRef = useRef<HTMLButtonElement>(null)
