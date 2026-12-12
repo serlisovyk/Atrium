@@ -198,3 +198,4 @@ only the plan of the feature you change.
 - [Task dialog in two columns](2026-12-12-my-662-task-dialog-columns.md): MY-662, one save path per field (`useSaveTaskField`, `useTaskField`), an optimistic `useUpdateTaskMutation`, a grid layout with a side panel.
 - [Deadline and estimate fields](2026-12-12-my-663-deadline-estimate-fields.md): MY-663, `DateFormField` and `ComboboxFormField` in `shared/forms`, `onChoose` and `onKeyDown` for `ComboboxField`, estimate presets from `formatEstimate` text.
 - [Project header](2026-12-12-my-665-project-header.md): MY-665, the project page puts the title on the left and the actions on the right; the description is an ℹ popover.
+- [Sprint bar](2026-12-12-my-666-sprint-bar.md): MY-666, the sprint bar of the board: name with a badge, dates and goal below, a points `<progress>` with days left, the complete button.
