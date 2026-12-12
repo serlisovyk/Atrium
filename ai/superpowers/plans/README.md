@@ -190,3 +190,4 @@ only the plan of the feature you change.
 - [Board column from the keyboard](2026-12-12-my-673-board-column-keyboard.md): MY-673, a column moves one place per arrow: only columns are offered to `sortableKeyboardCoordinates`, a 1px vertical step keeps the strip scroll moving it.
 - [Sidebar projects fold](2026-12-12-my-656-sidebar-projects.md): MY-656, the fold state in `useSidebarStore`, a pure cut to seven plus the open project, a fold button in the `SidebarLink` row.
 - [Project statuses hint](2026-12-12-my-655-project-statuses-hint.md): MY-655, a hint under the statuses select of the create dialog that follows the choice (`hintComponent` in `shared/forms`).
+- [Language and theme blocks](2026-12-12-my-657-preferences-blocks.md): MY-657, language and theme in the account as two captioned groups, a row on a wide screen and a column at 390 px.

@@ -114,3 +114,4 @@ of the feature you change.
 - [Default statuses language](2026-12-12-my-654-default-statuses-language.md): MY-654, the default statuses of a new project follow the language of its author.
 - [Sidebar projects fold](2026-12-12-my-656-sidebar-projects.md): MY-656, the Projects section folds (remembered in the sidebar store), shows the first seven and a «Показати всі (N)» link, the open project always visible.
 - [Project statuses hint](2026-12-12-my-655-project-statuses-hint.md): MY-655, the create-project dialog says what statuses and labels the new project gets, and the hint follows the chosen source.
+- [Language and theme blocks](2026-12-12-my-657-preferences-blocks.md): MY-657, the account section shows language and theme as two separate captioned blocks.
