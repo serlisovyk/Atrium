@@ -30,6 +30,7 @@ workspaces and audit logs; the modules are planned.
 - Project analytics in the API: one call gives the task counts by status category and priority, the overdue count, the tasks completed per week, the cycle time (average and median), the time spent and, with sprints on, the velocity and the burndown of the active sprint
 - Task templates in the API: a project keeps templates (name, title prefix, markdown description, labels, priority, estimate, points) that an owner or admin manages, and a member, admin or owner makes a task from one in a single request: the prefix goes before the title and the fields of the request win over the template's
 - Time entries in the API: a person logs minutes on a task for a day (the client's own calendar day), changes or deletes only their own entries, and a task shows the minutes spent on it and on it with its subtasks next to the estimate; a guest logs time only on a task assigned to them
+- Time in the web app: the task dialog has a «Час» section with the time spent against the estimate, the entries and a form for a free-form duration («1h 30m», «1.5h»); another tab's entries appear live
 - An account section with its own sidebar: the name and an avatar, the language and theme (kept on the account, they follow it to every device), the password, log out and the shortcuts; a server admin sees the admin pages there too
 - _Planned:_ tasks on a real-time kanban board in the projects, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, a public demo
