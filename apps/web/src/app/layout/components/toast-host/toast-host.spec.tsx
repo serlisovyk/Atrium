@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useToastStore } from '@shared/toast'
+import { renderWithRouter } from '@shared/testing/render-with-router'
 import { ToastHost } from './toast-host'
 
 afterEach(() => {
@@ -72,5 +73,50 @@ describe('ToastHost', () => {
     fireEvent.transitionEnd(screen.getByRole('status'))
 
     expect(screen.getByRole('status')).toHaveTextContent('Deleted')
+  })
+
+  describe('link', () => {
+    const LINK = { label: 'Відкрити', href: '/workspaces/ada-lab' }
+
+    test('shows the link of the message next to it', async () => {
+      useToastStore.getState().show('Saved', LINK)
+
+      await renderWithRouter(<ToastHost />)
+
+      expect(screen.getByRole('link', { name: 'Відкрити' })).toHaveAttribute(
+        'href',
+        '/workspaces/ada-lab',
+      )
+    })
+
+    test('has no link for a message without one', () => {
+      useToastStore.getState().show('Saved')
+
+      render(<ToastHost />)
+
+      expect(screen.queryByRole('link')).toBeNull()
+    })
+
+    test('takes a plain click to the router and leaves a modified click to the browser', async () => {
+      useToastStore.getState().show('Saved', LINK)
+
+      await renderWithRouter(<ToastHost />)
+
+      const link = screen.getByRole('link', { name: 'Відкрити' })
+
+      expect(fireEvent.click(link, { ctrlKey: true })).toBe(true)
+      expect(fireEvent.click(link)).toBe(false)
+    })
+
+    test('drops the link when the next message has none', async () => {
+      useToastStore.getState().show('Saved', LINK)
+
+      await renderWithRouter(<ToastHost />)
+
+      act(() => useToastStore.getState().show('Deleted'))
+
+      expect(screen.getByRole('status')).toHaveTextContent('Deleted')
+      expect(screen.queryByRole('link')).toBeNull()
+    })
   })
 })

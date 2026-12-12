@@ -1,5 +1,8 @@
+import type { ToastLink } from './toast-link.types'
+
 export interface ToastState {
   message: string | null
-  show: (message: string) => void
+  link: ToastLink | null
+  show: (message: string, link?: ToastLink) => void
   close: () => void
 }

@@ -43,6 +43,88 @@ describe('Toast', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  test('shows the action next to its message', () => {
+    render(
+      <Toast
+        message="Saved"
+        closeLabel="Close"
+        action={<a href="/task">Open</a>}
+        onClose={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute(
+      'href',
+      '/task',
+    )
+    expect(screen.getByRole('status')).toContainElement(
+      screen.getByRole('link', { name: 'Open' }),
+    )
+  })
+
+  describe('while it is being used', () => {
+    const renderWithAction = (onClose = vi.fn()) => {
+      render(
+        <Toast
+          message="Saved"
+          closeLabel="Close"
+          action={<a href="/task">Open</a>}
+          onClose={onClose}
+        />,
+      )
+
+      return { onClose, toast: screen.getByRole('status') }
+    }
+
+    test('stays open past its duration while the pointer is over it, and counts again after', () => {
+      const { onClose, toast } = renderWithAction()
+
+      fireEvent.mouseEnter(toast)
+      advance(20_000)
+
+      expect(onClose).not.toHaveBeenCalled()
+
+      fireEvent.mouseLeave(toast)
+      advance(4999)
+
+      expect(onClose).not.toHaveBeenCalled()
+
+      advance(1)
+
+      expect(onClose).toHaveBeenCalledOnce()
+    })
+
+    test('stays open past its duration while something inside has focus, and counts again after', () => {
+      const { onClose } = renderWithAction()
+
+      const link = screen.getByRole('link', { name: 'Open' })
+
+      fireEvent.focus(link)
+      advance(20_000)
+
+      expect(onClose).not.toHaveBeenCalled()
+
+      fireEvent.blur(link)
+      advance(5000)
+
+      expect(onClose).toHaveBeenCalledOnce()
+    })
+
+    test('keeps waiting while focus moves inside it', () => {
+      const { onClose } = renderWithAction()
+
+      const link = screen.getByRole('link', { name: 'Open' })
+
+      const close = screen.getByRole('button', { name: 'Close' })
+
+      fireEvent.focus(link)
+      fireEvent.blur(link, { relatedTarget: close })
+      advance(20_000)
+
+      expect(onClose).not.toHaveBeenCalled()
+    })
+  })
+
   test('closes from the close button', () => {
     const onClose = vi.fn()
     render(<Toast message="Saved" closeLabel="Close" onClose={onClose} />)

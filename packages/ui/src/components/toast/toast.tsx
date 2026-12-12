@@ -1,5 +1,11 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, type TransitionEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type TransitionEvent,
+} from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants'
 import type { ToastProps } from '../../types'
 import { hasTransition } from '../../utils/has-transition'
@@ -12,6 +18,7 @@ export function Toast(props: ToastProps) {
   const {
     message,
     closeLabel,
+    action,
     duration = DEFAULT_TOAST_DURATION,
     isOpen = true,
     onClose,
@@ -20,13 +27,25 @@ export function Toast(props: ToastProps) {
 
   const toastRef = useRef<HTMLDivElement>(null)
 
-  useAutoClose(duration, isOpen, onClose)
+  const [isHovered, setIsHovered] = useState(false)
+  const [isFocused, setIsFocused] = useState(false)
+
+  if (!isOpen && (isHovered || isFocused)) {
+    setIsHovered(false)
+    setIsFocused(false)
+  }
+
+  useAutoClose(duration, isOpen && !isHovered && !isFocused, onClose)
 
   useEffect(() => {
     const toast = toastRef.current
 
     if (!isOpen && toast && !hasTransition(toast)) onExited?.()
   }, [isOpen, onExited])
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false)
+  }
 
   const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && event.currentTarget.hidden) {
@@ -40,9 +59,14 @@ export function Toast(props: ToastProps) {
       role="status"
       className={styles.toast}
       hidden={!isOpen}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={handleBlur}
       onTransitionEnd={handleTransitionEnd}
     >
       <p className={styles.message}>{message}</p>
+      {action}
       <Button
         variant="ghost"
         className={styles.close}
