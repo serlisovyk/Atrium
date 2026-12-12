@@ -20,7 +20,7 @@ import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { OWNER_MEMBER } from '@features/members/testing'
 import { PROJECT, SECOND_PROJECT, stubProjectsApi } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
-import { filterTasks } from './filter-tasks'
+import { filterBoardTasks, filterTasks } from './filter-tasks'
 import { stubTaskFeed } from './stub-task-feed'
 import { stubTimeEntries } from './stub-time-entries'
 import { STATUSES } from './task.fixture'
@@ -45,6 +45,7 @@ interface StubTasksApiOptions {
   feed?: readonly TaskFeedItem[]
   labels?: readonly Label[]
   timeEntries?: readonly TimeEntry[]
+  getActiveSprintId?: () => string | null
 }
 
 export function stubTasksApi(
@@ -59,6 +60,7 @@ export function stubTasksApi(
     feed: initialFeed = [],
     labels = [],
     timeEntries: initialTimeEntries = [],
+    getActiveSprintId = () => null,
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
@@ -238,7 +240,14 @@ export function stubTasksApi(
 
       if (areTasksFailing) return errorResponse(500, 'INTERNAL')
 
-      return Response.json({ statuses, tasks: tasksOf(key) })
+      const { searchParams } = new URL(request.url)
+
+      const activeSprintId = project.sprintsEnabled ? getActiveSprintId() : null
+
+      return Response.json({
+        statuses,
+        tasks: filterBoardTasks(tasksOf(key), searchParams, activeSprintId),
+      })
     }
 
     if (resource === 'labels') {

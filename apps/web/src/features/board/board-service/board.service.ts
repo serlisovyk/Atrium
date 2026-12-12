@@ -7,8 +7,10 @@ import { BaseService } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class BoardService extends BaseService {
-  read(slug: string, key: string) {
-    return this.get(API_ROUTES.projectBoard(slug, key), boardResponseSchema)
+  read(slug: string, key: string, sprint?: string) {
+    return this.get(API_ROUTES.projectBoard(slug, key), boardResponseSchema, {
+      params: { sprint },
+    })
   }
 
   move(slug: string, key: string, number: number, request: MoveTaskRequest) {

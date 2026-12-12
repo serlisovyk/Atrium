@@ -1,18 +1,29 @@
 import { useState } from 'react'
-import type { Task } from '@atrium/shared'
+import { TASK_SPRINT_FILTER, type Task } from '@atrium/shared'
 import { useSessionQuery } from '@features/auth'
 import { useLabelsQuery } from '@features/labels'
 import { getTaskAccess, useCanCreateTask } from '@features/tasks'
 import { useMembersQuery } from '@features/members'
 import { MANAGER_ROLES, useWorkspace } from '@features/workspaces'
 import { useBoardQuery } from '../../queries'
+import { useBoardSprintScope } from '../use-board-sprint-scope'
 
-export function useBoard(projectKey: string, isArchived: boolean) {
+export function useBoard(
+  projectKey: string,
+  isArchived: boolean,
+  hasSprints: boolean,
+) {
   const { slug, role } = useWorkspace()
 
   const { user } = useSessionQuery()
 
-  const boardQuery = useBoardQuery(slug, projectKey)
+  const { scope } = useBoardSprintScope()
+
+  const isWholeProject = hasSprints && scope === TASK_SPRINT_FILTER.ALL
+
+  const sprint = isWholeProject ? TASK_SPRINT_FILTER.ALL : undefined
+
+  const boardQuery = useBoardQuery(slug, projectKey, sprint)
   const membersQuery = useMembersQuery(slug)
   const { labels } = useLabelsQuery(slug, projectKey)
 

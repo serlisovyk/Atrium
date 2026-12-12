@@ -54,8 +54,12 @@ class ApiQueryKeys {
     return [...this.projectTasks(slug, key), 'list', request]
   }
 
-  projectBoard(slug: string, key: string) {
-    return [...this.projectTasks(slug, key), 'board']
+  projectBoard(slug: string, key: string, sprint?: string) {
+    const board = [...this.projectTasks(slug, key), 'board']
+
+    if (sprint === undefined) return board
+
+    return [...board, sprint]
   }
 
   taskFeed(slug: string, key: string, number: number) {

@@ -10,7 +10,7 @@ import { BoardColumn } from '../board-column'
 import { BoardColumnSkeleton } from '../board-column-skeleton'
 import styles from './board.module.css'
 
-export function Board({ projectKey, isArchived }: BoardProps) {
+export function Board({ projectKey, isArchived, hasSprints }: BoardProps) {
   const { t } = useTranslation()
 
   const dropAnimation = useDropAnimation()
@@ -27,7 +27,7 @@ export function Board({ projectKey, isArchived }: BoardProps) {
     isPending,
     isFailed,
     refetch,
-  } = useBoard(projectKey, isArchived)
+  } = useBoard(projectKey, isArchived, hasSprints)
 
   const {
     columns,

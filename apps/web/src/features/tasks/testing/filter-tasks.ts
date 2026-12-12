@@ -3,6 +3,10 @@ import { AUTH_RESPONSE } from '@features/auth/testing'
 
 const PAGE_SIZE = 50
 
+const BOARD_CLOSED_DAYS = 14
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
 function listOf(params: URLSearchParams, name: string) {
   const value = params.get(name)
 
@@ -79,4 +83,28 @@ export function filterTasks(tasks: readonly Task[], params: URLSearchParams) {
     tasks: matching.slice(start, start + pageSize),
     total: matching.length,
   }
+}
+
+export function filterBoardTasks(
+  tasks: readonly Task[],
+  params: URLSearchParams,
+  activeSprintId: string | null,
+) {
+  const closedSince = Date.now() - BOARD_CLOSED_DAYS * MS_PER_DAY
+
+  const onBoard = tasks.filter(({ closedAt }) => {
+    return closedAt === null || Date.parse(closedAt) >= closedSince
+  })
+
+  const sprints = listOf(params, 'sprint')
+
+  if (sprints.includes('all')) return onBoard
+
+  if (sprints.length > 0) {
+    return onBoard.filter((task) => matchesSprint(task, sprints))
+  }
+
+  if (activeSprintId === null) return onBoard
+
+  return onBoard.filter(({ sprintId }) => sprintId === activeSprintId)
 }

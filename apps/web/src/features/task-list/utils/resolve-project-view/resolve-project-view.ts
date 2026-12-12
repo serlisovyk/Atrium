@@ -1,4 +1,4 @@
-import { PROJECT_VIEW } from '../../constants'
+import { PROJECT_VIEW } from '@shared/constants'
 import type { ProjectView, TaskListSearch } from '../../types'
 
 export function resolveProjectView(

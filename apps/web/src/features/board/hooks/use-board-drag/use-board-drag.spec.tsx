@@ -1,10 +1,13 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Task, WorkspaceRole } from '@atrium/shared'
+import type { QueryClient } from '@tanstack/react-query'
+import type { BoardResponse, Task, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { API_QUERY_KEYS } from '@shared/config'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { OWNER_MEMBER } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import { ACTIVE_SPRINT, stubSprintsApi } from '@features/sprints/testing'
 import {
   CONTACT_TASK,
   DONE_STATUS,
@@ -30,6 +33,14 @@ const ESCAPE = { code: 'Escape', key: 'Escape' }
 const OVER_CONTACT = '«Draw the footer» над «Write the contact page».'
 
 const TASKS = [FOOTER_TASK, CONTACT_TASK, MENU_TASK]
+
+const SPRINT_PROJECT = { ...PROJECT, sprintsEnabled: true }
+
+const IN_SPRINT = { ...FOOTER_TASK, sprintId: ACTIVE_SPRINT.id }
+
+const MENU_IN_SPRINT = { ...MENU_TASK, sprintId: ACTIVE_SPRINT.id }
+
+const SPRINT_TASKS = [IN_SPRINT, CONTACT_TASK, MENU_IN_SPRINT]
 
 interface RenderBoardOptions {
   role?: WorkspaceRole
@@ -439,6 +450,87 @@ describe('Board drag and drop', () => {
         await screen.findByRole('heading', { level: 2, name: 'To do' }),
       ).toBeVisible()
       expect(screen.queryByRole('button', { name: 'To do' })).toBeNull()
+    })
+  })
+
+  describe('with sprints', () => {
+    async function renderSprintBoard(url: string) {
+      const api = stubSprintsApi(WORKSPACE, [SPRINT_PROJECT], {
+        tasks: SPRINT_TASKS,
+        sprints: [ACTIVE_SPRINT],
+      })
+
+      const result = await renderRoute(url)
+
+      await screen.findByRole('heading', { level: 2, name: 'To do' })
+
+      return { ...api, ...result }
+    }
+
+    function cachedTitles(queryClient: QueryClient, sprint?: string) {
+      const key = API_QUERY_KEYS.projectBoard('ada-lab', 'WEB', sprint)
+
+      const board = queryClient.getQueryData<BoardResponse>(key)
+
+      return board?.tasks.map(({ title }) => title)
+    }
+
+    test('returns the card in the whole-project scope when the server refuses', async () => {
+      const { failMove } = await renderSprintBoard(`${PROJECT_URL}?sprint=all`)
+
+      failMove(true)
+
+      await pickUp('Draw the footer')
+
+      press(ARROW_DOWN)
+
+      await screen.findByText(OVER_CONTACT)
+
+      press(SPACE)
+
+      expect(
+        await screen.findByText(
+          'Не вдалося перемістити задачу. Щось пішло не так. Спробуйте ще раз',
+        ),
+      ).toBeVisible()
+      expect(await titlesIn('To do')).toEqual([
+        'Draw the footer',
+        'Write the contact page',
+      ])
+    })
+
+    test('moves the card only in the cached boards that hold it and its neighbours', async () => {
+      const { fetchMock, holdMove, queryClient } =
+        await renderSprintBoard(PROJECT_URL)
+
+      fireEvent.click(await screen.findByRole('radio', { name: 'Весь проєкт' }))
+
+      await screen.findByRole('link', { name: 'Write the contact page' })
+
+      const release = holdMove()
+
+      await pickUp('Draw the footer')
+
+      press(ARROW_DOWN)
+
+      await screen.findByText(OVER_CONTACT)
+
+      press(SPACE)
+
+      await waitFor(() => expect(moveRequests(fetchMock)).toHaveLength(1))
+
+      expect(await titlesIn('To do')).toEqual([
+        'Write the contact page',
+        'Draw the footer',
+      ])
+      expect(cachedTitles(queryClient, 'all')).toEqual([
+        'Write the contact page',
+        'Draw the footer',
+        'Fix the menu',
+      ])
+      expect(cachedTitles(queryClient)).toEqual(['Draw the footer', 'Fix the menu'])
+
+      release()
     })
   })
 })

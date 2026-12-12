@@ -1,4 +1,4 @@
-import { PROJECT_VIEW } from '../../constants'
+import { PROJECT_VIEW } from '@shared/constants'
 import type { ProjectView } from '../../types'
 import { resolveProjectView } from '../../utils'
 import { useTaskListSearch } from '../use-task-list-search'
@@ -10,12 +10,12 @@ export function useProjectView(hasBacklog: boolean) {
 
   const changeView = (nextView: ProjectView) => {
     if (nextView === PROJECT_VIEW.BOARD) {
-      change({ view: undefined })
+      change({ view: undefined, sprint: undefined })
 
       return
     }
 
-    change({ view: nextView })
+    change({ view: nextView, sprint: undefined })
   }
 
   return { view, changeView }

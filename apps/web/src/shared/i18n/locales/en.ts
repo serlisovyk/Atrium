@@ -5,6 +5,7 @@ export const en = {
   common: {
     cancel: 'Cancel',
     retry: 'Try again',
+    dateRange: '{{start}} – {{end}}',
     pager: {
       label: 'Pages',
       previous: 'Previous',
@@ -520,6 +521,15 @@ export const en = {
     empty: 'No tasks',
     moveError: 'Could not move the task. {{reason}}',
     moveColumnError: 'Could not move the column. {{reason}}',
+    sprint: {
+      scope: 'Board scope',
+      current: 'Sprint {{number}}',
+      all: 'Whole project',
+      points: '{{done}} of {{total}} points done',
+      none: 'There is no active sprint. Start one in the backlog',
+      toBacklog: 'To the backlog',
+      loadError: 'Could not load the sprint',
+    },
     drag: {
       instructions:
         'To pick it up, press space. Arrows move it, space drops it, Escape cancels.',

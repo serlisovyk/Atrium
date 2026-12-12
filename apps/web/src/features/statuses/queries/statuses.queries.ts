@@ -71,7 +71,9 @@ export function useMoveStatusMutation(slug: string, key: string) {
 
       const previousStatuses =
         queryClient.getQueryData<StatusesResponse>(statusesKey)
-      const previousBoard = queryClient.getQueryData<BoardResponse>(boardKey)
+      const previousBoards = queryClient.getQueriesData<BoardResponse>({
+        queryKey: boardKey,
+      })
 
       queryClient.setQueryData<StatusesResponse>(statusesKey, (data) => {
         return (
@@ -80,7 +82,7 @@ export function useMoveStatusMutation(slug: string, key: string) {
           }
         )
       })
-      queryClient.setQueryData<BoardResponse>(boardKey, (board) => {
+      queryClient.setQueriesData<BoardResponse>({ queryKey: boardKey }, (board) => {
         return (
           board && {
             ...board,
@@ -89,17 +91,16 @@ export function useMoveStatusMutation(slug: string, key: string) {
         )
       })
 
-      return { previousStatuses, previousBoard }
+      return { previousStatuses, previousBoards }
     },
     onError: (_error, _variables, context) => {
       queryClient.setQueryData<StatusesResponse>(
         API_QUERY_KEYS.projectStatuses(slug, key),
         context?.previousStatuses,
       )
-      queryClient.setQueryData<BoardResponse>(
-        API_QUERY_KEYS.projectBoard(slug, key),
-        context?.previousBoard,
-      )
+      context?.previousBoards.forEach(([queryKey, board]) => {
+        queryClient.setQueryData<BoardResponse>(queryKey, board)
+      })
     },
     meta: {
       invalidates: [

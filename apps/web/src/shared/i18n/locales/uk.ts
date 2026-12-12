@@ -2,6 +2,7 @@ export const uk = {
   common: {
     cancel: 'Скасувати',
     retry: 'Спробувати ще раз',
+    dateRange: '{{start}} – {{end}}',
     pager: {
       label: 'Сторінки',
       previous: 'Назад',
@@ -516,6 +517,15 @@ export const uk = {
     empty: 'Немає задач',
     moveError: 'Не вдалося перемістити задачу. {{reason}}',
     moveColumnError: 'Не вдалося перемістити колонку. {{reason}}',
+    sprint: {
+      scope: 'Область дошки',
+      current: 'Спринт {{number}}',
+      all: 'Весь проєкт',
+      points: 'Зроблено {{done}} з {{total}} поінтів',
+      none: 'Немає активного спринту. Почніть його в беклозі',
+      toBacklog: 'До беклогу',
+      loadError: 'Не вдалося завантажити спринт',
+    },
     drag: {
       instructions:
         'Щоб узяти, натисніть пробіл. Стрілки переміщують, пробіл кладе на місце, Escape скасовує.',

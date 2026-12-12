@@ -1,7 +1,7 @@
 import { Columns3, List, ListTodo } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedSwitch } from '@atrium/ui'
-import { PROJECT_VIEW } from '../../constants'
+import { PROJECT_VIEW } from '@shared/constants'
 import { useProjectView } from '../../hooks'
 import type { ProjectViewSwitchProps } from '../../types'
 

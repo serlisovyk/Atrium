@@ -62,8 +62,10 @@ export function BacklogBlock(props: BacklogBlockProps) {
         {isActive && <Badge>{t('backlog.active')}</Badge>}
         {startDate && endDate && (
           <span className={styles.dates}>
-            {formatDueDate(startDate, i18n.language)} –{' '}
-            {formatDueDate(endDate, i18n.language)}
+            {t('common.dateRange', {
+              start: formatDueDate(startDate, i18n.language),
+              end: formatDueDate(endDate, i18n.language),
+            })}
           </span>
         )}
         {canChange && (

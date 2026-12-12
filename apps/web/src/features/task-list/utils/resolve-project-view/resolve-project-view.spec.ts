@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { PROJECT_VIEW } from '../../constants'
+import { PROJECT_VIEW } from '@shared/constants'
 import { resolveProjectView } from './resolve-project-view'
 
 describe('resolveProjectView', () => {

@@ -1,5 +1,6 @@
 import type { SortDirection, TaskSort } from '@atrium/shared'
-import type { PROJECT_VIEW, SEARCH_VIEWS } from '../constants'
+import type { PROJECT_VIEW } from '@shared/constants'
+import type { SEARCH_VIEWS } from '../constants'
 
 export type ProjectView = (typeof PROJECT_VIEW)[keyof typeof PROJECT_VIEW]
 

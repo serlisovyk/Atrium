@@ -31,7 +31,12 @@ export function stubSprintsApi(
 
   let sprints = [...initialSprints]
 
-  const tasksApi = stubTasksApi(workspace, projects, { tasks })
+  const tasksApi = stubTasksApi(workspace, projects, {
+    tasks,
+    getActiveSprintId: () => {
+      return sprints.find(({ state }) => state === 'active')?.id ?? null
+    },
+  })
 
   let areSprintsFailing = false
   let sprintCounter = Math.max(0, ...sprints.map(({ number }) => number))
@@ -179,6 +184,8 @@ export function stubSprintsApi(
     failSprints,
     replaceTask: tasksApi.replaceTask,
     failUpdate: tasksApi.failUpdate,
+    holdMove: tasksApi.holdMove,
+    failMove: tasksApi.failMove,
     failTasks: tasksApi.failTasks,
   }
 }

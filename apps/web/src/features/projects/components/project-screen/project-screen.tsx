@@ -2,14 +2,10 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
 import { ROUTES } from '@shared/config'
+import { PROJECT_VIEW } from '@shared/constants'
 import { Backlog } from '@features/backlog'
-import { Board } from '@features/board'
-import {
-  PROJECT_VIEW,
-  ProjectViewSwitch,
-  TaskList,
-  useProjectView,
-} from '@features/task-list'
+import { Board, BoardSprintBar } from '@features/board'
+import { ProjectViewSwitch, TaskList, useProjectView } from '@features/task-list'
 import { CreateTaskButton } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
@@ -52,7 +48,16 @@ export function ProjectScreen() {
       {description && <p className={styles.description}>{description}</p>}
       {isList && <TaskList projectKey={key} hasSprints={sprintsEnabled} />}
       {isBacklog && <Backlog projectKey={key} isArchived={isArchived} />}
-      {isBoard && <Board projectKey={key} isArchived={isArchived} />}
+      {isBoard && sprintsEnabled && (
+        <BoardSprintBar projectKey={key} isArchived={isArchived} />
+      )}
+      {isBoard && (
+        <Board
+          projectKey={key}
+          isArchived={isArchived}
+          hasSprints={sprintsEnabled}
+        />
+      )}
       <Outlet />
     </div>
   )

@@ -3,15 +3,15 @@ import type { BoardResponse } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { boardService } from '../board-service'
 import type { MoveCardVariables } from '../types'
-import { placeTask } from '../utils'
+import { canPlaceTask, placeTask } from '../utils'
 
-export function useBoardQuery(slug: string, key: string) {
+export function useBoardQuery(slug: string, key: string, sprint?: string) {
   const queryClient = useQueryClient()
 
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: API_QUERY_KEYS.projectBoard(slug, key),
+    queryKey: API_QUERY_KEYS.projectBoard(slug, key, sprint),
     queryFn: async () => {
-      const board = await boardService.read(slug, key)
+      const board = await boardService.read(slug, key, sprint)
 
       queryClient.setQueryData(API_QUERY_KEYS.projectStatuses(slug, key), {
         statuses: board.statuses,
@@ -38,19 +38,20 @@ export function useMoveCardMutation(slug: string, key: string) {
 
       await queryClient.cancelQueries({ queryKey })
 
-      const previousBoard = queryClient.getQueryData<BoardResponse>(queryKey)
+      const previousBoards = queryClient.getQueriesData<BoardResponse>({ queryKey })
 
-      queryClient.setQueryData<BoardResponse>(queryKey, (board) => {
-        return board && { ...board, tasks: placeTask(board.tasks, placement) }
+      queryClient.setQueriesData<BoardResponse>({ queryKey }, (board) => {
+        if (!board || !canPlaceTask(board.tasks, placement)) return board
+
+        return { ...board, tasks: placeTask(board.tasks, placement) }
       })
 
-      return { previousBoard }
+      return { previousBoards }
     },
     onError: (_error, _variables, context) => {
-      queryClient.setQueryData<BoardResponse>(
-        API_QUERY_KEYS.projectBoard(slug, key),
-        context?.previousBoard,
-      )
+      context?.previousBoards.forEach(([queryKey, board]) => {
+        queryClient.setQueryData<BoardResponse>(queryKey, board)
+      })
     },
     meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
   })

@@ -1,11 +1,24 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
-import type { Task } from '@atrium/shared'
+import {
+  SOCKET_EVENT,
+  type Sprint,
+  type Task,
+  type WorkspaceRole,
+} from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { fakeSocket } from '@shared/testing/fake-socket'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import {
+  ACTIVE_SPRINT,
+  FIRST_SPRINT,
+  SECOND_SPRINT,
+  stubSprintsApi,
+} from '@features/sprints/testing'
+import {
   CONTACT_TASK,
+  DONE_STATUS,
   FOOTER_TASK,
   IDEA_TASK,
   MENU_TASK,
@@ -14,6 +27,73 @@ import {
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
+
+const BOARD_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/board'
+
+const OTHER_TAB_ID = '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b'
+
+const SPRINT_PROJECT = { ...PROJECT, sprintsEnabled: true }
+
+const IN_SPRINT: Task = { ...MENU_TASK, points: 3, sprintId: ACTIVE_SPRINT.id }
+
+const DONE_IN_SPRINT: Task = {
+  ...FOOTER_TASK,
+  id: 'b0000000-0000-4000-8000-000000000009',
+  number: 9,
+  key: 'WEB-9',
+  title: 'Finished in the sprint',
+  statusId: DONE_STATUS.id,
+  points: 2,
+  sprintId: ACTIVE_SPRINT.id,
+}
+
+const OUTSIDE: Task = { ...CONTACT_TASK, sprintId: null }
+
+const TASKS: readonly Task[] = [IN_SPRINT, DONE_IN_SPRINT, OUTSIDE]
+
+const SPRINTS: readonly Sprint[] = [FIRST_SPRINT, SECOND_SPRINT, ACTIVE_SPRINT]
+
+const BOARD_REGION = { name: 'Дошка задач' }
+
+const SWITCH = { name: 'Область дошки' }
+
+const COMPLETE = { name: 'Завершити спринт Sprint 3' }
+
+interface RenderSprintBoardOptions {
+  role?: WorkspaceRole
+  url?: string
+  sprints?: readonly Sprint[]
+}
+
+async function renderSprintBoard(options: RenderSprintBoardOptions = {}) {
+  const { role = 'member', url = PROJECT_URL, sprints = SPRINTS } = options
+
+  const api = stubSprintsApi(
+    { ...WORKSPACE, role },
+    [SPRINT_PROJECT, { ...ARCHIVED_PROJECT, sprintsEnabled: true }],
+    { tasks: TASKS, sprints },
+  )
+
+  const result = await renderRoute(url)
+
+  await screen.findByRole('region', BOARD_REGION)
+
+  return { ...api, ...result }
+}
+
+function boardRequests(
+  fetchMock: Awaited<ReturnType<typeof renderSprintBoard>>['fetchMock'],
+) {
+  return fetchMock.mock.calls
+    .map(([request]) => new URL(request.url))
+    .filter(({ pathname }) => pathname === BOARD_PATH)
+}
+
+function cardTitles() {
+  return within(screen.getByRole('region', BOARD_REGION))
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+}
 
 function renderBoard(tasks: readonly Task[] = []) {
   const api = stubTasksApi(WORKSPACE, [PROJECT], { tasks })
@@ -129,5 +209,238 @@ describe('Board', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeVisible(),
     )
+  })
+
+  describe('sprint scope', () => {
+    test('shows the active sprint with its goal and the points done', async () => {
+      await renderSprintBoard()
+
+      expect(await screen.findByText('Sprint 3')).toBeVisible()
+      expect(screen.getByText('Ship the footer')).toBeVisible()
+      expect(screen.getByText('Зроблено 2 з 5 поінтів')).toBeVisible()
+      expect(cardTitles()).toEqual(['Fix the menu', 'Finished in the sprint'])
+    })
+
+    test('names the sprint bar after the sprint, or after the whole project', async () => {
+      const { router } = await renderSprintBoard()
+
+      const bar = await screen.findByRole('region', { name: 'Sprint 3' })
+
+      expect(within(bar).getByRole('radiogroup', SWITCH)).toBeVisible()
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Весь проєкт' }))
+
+      const wholeBar = await screen.findByRole('region', { name: 'Весь проєкт' })
+
+      expect(within(wholeBar).getByRole('radiogroup', SWITCH)).toBeVisible()
+      expect(screen.queryByRole('region', { name: 'Sprint 3' })).toBeNull()
+      expect(router.state.location.search).toEqual({ sprint: 'all' })
+    })
+
+    test('asks the board for the active sprint with no param', async () => {
+      const { fetchMock } = await renderSprintBoard()
+
+      await screen.findByRole('radiogroup', SWITCH)
+
+      expect(boardRequests(fetchMock).map(({ search }) => search)).toEqual([''])
+    })
+
+    test('checks the sprint by default, the whole project by the address', async () => {
+      await renderSprintBoard()
+
+      expect(await screen.findByRole('radio', { name: 'Спринт 3' })).toBeChecked()
+      expect(screen.getByRole('radio', { name: 'Весь проєкт' })).not.toBeChecked()
+    })
+
+    test('shows the whole project when the address says sprint=all', async () => {
+      const { fetchMock } = await renderSprintBoard({
+        url: `${PROJECT_URL}?sprint=all`,
+      })
+
+      expect(await screen.findByRole('radio', { name: 'Весь проєкт' })).toBeChecked()
+      expect(boardRequests(fetchMock).map(({ search }) => search)).toEqual([
+        '?sprint=all',
+      ])
+      expect(cardTitles()).toHaveLength(3)
+      expect(screen.queryByText('Ship the footer')).toBeNull()
+      expect(screen.queryByText(/Зроблено/)).toBeNull()
+      expect(screen.queryByRole('button', COMPLETE)).toBeNull()
+    })
+
+    test('puts the choice into the address and takes it out again', async () => {
+      const { router } = await renderSprintBoard()
+
+      fireEvent.click(await screen.findByRole('radio', { name: 'Весь проєкт' }))
+
+      await waitFor(() => expect(cardTitles()).toHaveLength(3))
+      expect(router.state.location.search).toEqual({ sprint: 'all' })
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Спринт 3' }))
+
+      await waitFor(() => expect(cardTitles()).toHaveLength(2))
+      expect(router.state.location.search).toEqual({})
+    })
+
+    test('drops the scope when the view of the project changes', async () => {
+      const { router } = await renderSprintBoard({
+        url: `${PROJECT_URL}?sprint=all`,
+      })
+
+      fireEvent.click(await screen.findByRole('radio', { name: 'Список' }))
+
+      await screen.findByRole('region', { name: 'Список задач' })
+
+      expect(router.state.location.search).toEqual({ view: 'list' })
+    })
+
+    describe('without an active sprint', () => {
+      const PLANNED = [FIRST_SPRINT, SECOND_SPRINT]
+
+      test('says so and shows the whole project below', async () => {
+        await renderSprintBoard({ sprints: PLANNED })
+
+        expect(
+          await screen.findByText('Немає активного спринту. Почніть його в беклозі'),
+        ).toBeVisible()
+        expect(screen.queryByRole('radiogroup', SWITCH)).toBeNull()
+        expect(cardTitles()).toHaveLength(3)
+      })
+
+      test('links to the backlog', async () => {
+        const { router } = await renderSprintBoard({ sprints: PLANNED })
+
+        fireEvent.click(await screen.findByRole('link', { name: 'До беклогу' }))
+
+        expect(
+          await screen.findByRole('region', { name: 'Беклог проєкту' }),
+        ).toBeVisible()
+        expect(router.state.location.search).toEqual({ view: 'backlog' })
+      })
+
+      test('says the same for the whole-project address', async () => {
+        await renderSprintBoard({
+          sprints: PLANNED,
+          url: `${PROJECT_URL}?sprint=all`,
+        })
+
+        expect(await screen.findByRole('link', { name: 'До беклогу' })).toBeVisible()
+      })
+    })
+
+    test('shows no header in a project without sprints', async () => {
+      stubSprintsApi(WORKSPACE, [PROJECT], { tasks: TASKS, sprints: SPRINTS })
+
+      await renderRoute(PROJECT_URL)
+      await screen.findByRole('region', BOARD_REGION)
+
+      expect(screen.queryByRole('radiogroup', SWITCH)).toBeNull()
+      expect(screen.queryByRole('link', { name: 'До беклогу' })).toBeNull()
+      expect(screen.queryByText(/Зроблено/)).toBeNull()
+    })
+
+    describe('completing from the board', () => {
+      test('moves the open tasks and lands on the backlog', async () => {
+        const { router } = await renderSprintBoard()
+
+        fireEvent.click(await screen.findByRole('button', COMPLETE))
+
+        const dialog = await screen.findByRole('dialog', {
+          name: 'Завершити спринт',
+        })
+
+        expect(within(dialog).getByText('Задач, що не завершені: 1')).toBeVisible()
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Завершити' }))
+
+        expect(
+          await screen.findByRole('region', { name: 'Беклог проєкту' }),
+        ).toBeVisible()
+        expect(router.state.location.search).toEqual({ view: 'backlog' })
+        expect(
+          await screen.findByRole('link', { name: 'Fix the menu' }),
+        ).toBeVisible()
+      })
+
+      test('is not offered to a guest', async () => {
+        await renderSprintBoard({ role: 'guest' })
+
+        await screen.findByText('Зроблено 2 з 5 поінтів')
+
+        expect(screen.queryByRole('button', COMPLETE)).toBeNull()
+      })
+
+      test('is not offered in an archived project', async () => {
+        await renderSprintBoard({
+          role: 'owner',
+          url: '/workspaces/ada-lab/projects/OLD',
+        })
+
+        await screen.findByText('Sprint 3')
+
+        expect(screen.queryByRole('button', { name: /Завершити спринт/ })).toBeNull()
+      })
+    })
+
+    test('turns into the sprint board when another member starts a sprint', async () => {
+      const { addSprint } = await renderSprintBoard({ sprints: [FIRST_SPRINT] })
+
+      await screen.findByText('Немає активного спринту. Почніть його в беклозі')
+
+      act(() => fakeSocket.serverConnects())
+      addSprint(ACTIVE_SPRINT)
+      act(() => {
+        fakeSocket.serverEmits(SOCKET_EVENT.SPRINT_UPDATED, {
+          originId: OTHER_TAB_ID,
+          projectId: SPRINT_PROJECT.id,
+          sprint: ACTIVE_SPRINT,
+        })
+      })
+
+      expect(await screen.findByText('Зроблено 2 з 5 поінтів')).toBeVisible()
+      await waitFor(() => expect(cardTitles()).toHaveLength(2))
+    })
+
+    test('counts the points of a done task the board no longer returns', async () => {
+      const closedLongAgo: Task = {
+        ...DONE_IN_SPRINT,
+        id: 'b0000000-0000-4000-8000-00000000000a',
+        number: 10,
+        key: 'WEB-10',
+        title: 'Closed three weeks ago',
+        points: 4,
+        closedAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString(),
+      }
+
+      stubSprintsApi(WORKSPACE, [SPRINT_PROJECT], {
+        tasks: [IN_SPRINT, closedLongAgo],
+        sprints: SPRINTS,
+      })
+
+      await renderRoute(PROJECT_URL)
+
+      expect(await screen.findByText('Зроблено 4 з 5 поінтів')).toBeVisible()
+      expect(cardTitles()).toEqual(['Fix the menu'])
+    })
+
+    test('shows an error with a retry when the sprints fail to load', async () => {
+      const { failSprints } = stubSprintsApi(WORKSPACE, [SPRINT_PROJECT], {
+        tasks: TASKS,
+        sprints: SPRINTS,
+      })
+
+      failSprints(true)
+
+      await renderRoute(PROJECT_URL)
+
+      expect(await screen.findByText('Не вдалося завантажити спринт')).toBeVisible()
+      expect(screen.queryByRole('radiogroup', SWITCH)).toBeNull()
+      expect(await screen.findByRole('region', BOARD_REGION)).toBeVisible()
+
+      failSprints(false)
+      fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+
+      expect(await screen.findByRole('radiogroup', SWITCH)).toBeVisible()
+      expect(screen.queryByText('Не вдалося завантажити спринт')).toBeNull()
+    })
   })
 })

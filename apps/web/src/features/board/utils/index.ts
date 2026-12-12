@@ -1,6 +1,8 @@
+export { canPlaceTask } from './can-place-task'
 export { detectBoardCollisions } from './detect-board-collisions'
 export { findBoardItem } from './find-board-item'
 export { getColumnAfterId } from './get-column-after-id'
+export { getDonePoints } from './get-done-points'
 export { getPlacement } from './get-placement'
 export { groupBoard } from './group-board'
 export { isBelowOver } from './is-below-over'

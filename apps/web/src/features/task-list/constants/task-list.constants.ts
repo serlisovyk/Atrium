@@ -1,11 +1,6 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { TASK_DEADLINE_FILTER, TASK_SORT } from '@atrium/shared'
-
-export const PROJECT_VIEW = {
-  BOARD: 'board',
-  LIST: 'list',
-  BACKLOG: 'backlog',
-} as const
+import { PROJECT_VIEW } from '@shared/constants'
 
 export const SEARCH_VIEWS = [PROJECT_VIEW.LIST, PROJECT_VIEW.BACKLOG] as const
 

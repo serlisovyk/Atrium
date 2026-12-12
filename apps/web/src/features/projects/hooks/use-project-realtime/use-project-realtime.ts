@@ -55,6 +55,9 @@ export function useProjectRealtime() {
     void queryClient.invalidateQueries({
       queryKey: API_QUERY_KEYS.projectSprints(slug, key),
     })
+    void queryClient.invalidateQueries({
+      queryKey: API_QUERY_KEYS.projectTasks(slug, key),
+    })
   })
 
   useSocketEvents(ACCESS_REVOKED_SUBSCRIPTIONS, (event) => {
