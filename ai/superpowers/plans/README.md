@@ -183,3 +183,4 @@ only the plan of the feature you change.
 - [API without ternaries](2026-12-11-api-no-ternaries.md): MY-621, guards instead of ternaries in returns and with `await`, `toPagination`, `leave` and `remove` of the members, a script that catches inside `run`.
 - [Split the rules](2026-12-11-split-rules.md): MY-632, the big rules files and the web map as folders of files by topic, with a README each.
 - [Presence test flakes](2026-12-11-my-622-presence-flakes.md): MY-622, silence windows that wait for the list of a join, a longer timeout for one load-bound statuses test.
+- [Page transition flicker](2026-12-12-my-649-page-transition-flicker.md): MY-649, the old page no longer flashes back for a frame at the end of a page transition (fill mode of the content group).
