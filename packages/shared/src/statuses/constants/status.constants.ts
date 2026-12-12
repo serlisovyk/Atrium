@@ -33,3 +33,50 @@ export const DEFAULT_STATUS_COLOR = STATUS_COLOR.GRAY
 export const STATUS_NAME_MIN_LENGTH = 1
 
 export const STATUS_NAME_MAX_LENGTH = 50
+
+export const DEFAULT_STATUSES = {
+  en: [
+    { name: 'Backlog', color: STATUS_COLOR.GRAY, category: STATUS_CATEGORY.BACKLOG },
+    { name: 'To do', color: STATUS_COLOR.BLUE, category: STATUS_CATEGORY.UNSTARTED },
+    {
+      name: 'In progress',
+      color: STATUS_COLOR.YELLOW,
+      category: STATUS_CATEGORY.STARTED,
+    },
+    {
+      name: 'Review',
+      color: STATUS_COLOR.PURPLE,
+      category: STATUS_CATEGORY.STARTED,
+    },
+    { name: 'Done', color: STATUS_COLOR.GREEN, category: STATUS_CATEGORY.DONE },
+    {
+      name: 'Canceled',
+      color: STATUS_COLOR.RED,
+      category: STATUS_CATEGORY.CANCELED,
+    },
+  ],
+  uk: [
+    { name: 'Беклог', color: STATUS_COLOR.GRAY, category: STATUS_CATEGORY.BACKLOG },
+    {
+      name: 'До виконання',
+      color: STATUS_COLOR.BLUE,
+      category: STATUS_CATEGORY.UNSTARTED,
+    },
+    {
+      name: 'В роботі',
+      color: STATUS_COLOR.YELLOW,
+      category: STATUS_CATEGORY.STARTED,
+    },
+    {
+      name: 'На перевірці',
+      color: STATUS_COLOR.PURPLE,
+      category: STATUS_CATEGORY.STARTED,
+    },
+    { name: 'Готово', color: STATUS_COLOR.GREEN, category: STATUS_CATEGORY.DONE },
+    {
+      name: 'Скасовано',
+      color: STATUS_COLOR.RED,
+      category: STATUS_CATEGORY.CANCELED,
+    },
+  ],
+} as const

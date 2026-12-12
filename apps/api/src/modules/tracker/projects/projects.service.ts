@@ -1,15 +1,18 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common'
 import {
   AUDIT_EVENT_TYPE,
+  DEFAULT_LANGUAGE,
   FIELD_ERROR_CODE,
   SOCKET_EVENT,
   type CreateProjectRequest,
   type DeleteProjectRequest,
+  type Language,
   type ProjectResponse,
   type ProjectsResponse,
   type UpdateProjectRequest,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
+import { UsersService } from '@modules/identity/users'
 import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { StatusesService } from '@modules/tracker/statuses'
@@ -44,6 +47,7 @@ export class ProjectsService {
     private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
+    private readonly usersService: UsersService,
     private readonly taskTimersService: TaskTimersService,
   ) {}
 
@@ -132,7 +136,7 @@ export class ProjectsService {
           select: PROJECT_SELECT,
         })
 
-        await this.seed(transaction, created.id, sourceProjectId)
+        await this.seed(transaction, created.id, sourceProjectId, userId)
 
         await this.auditService.record(
           {
@@ -370,13 +374,25 @@ export class ProjectsService {
     })
   }
 
+  private async findLanguage(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<Language> {
+    const language = await this.usersService.findLanguage(userId, transaction)
+
+    return language ?? DEFAULT_LANGUAGE
+  }
+
   private async seed(
     transaction: Prisma.TransactionClient,
     projectId: string,
     sourceProjectId: string | null,
+    authorId: string,
   ): Promise<void> {
     if (!sourceProjectId) {
-      await this.statusesService.createDefaults(projectId, transaction)
+      const language = await this.findLanguage(transaction, authorId)
+
+      await this.statusesService.createDefaults(projectId, language, transaction)
 
       return
     }

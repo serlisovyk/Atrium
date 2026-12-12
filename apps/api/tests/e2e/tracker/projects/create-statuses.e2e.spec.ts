@@ -27,13 +27,22 @@ const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
 
 const WEBSITE = { name: 'Website', key: 'WEB' }
 
-const DEFAULT_STATUSES = [
+const ENGLISH_STATUSES = [
   { name: 'Backlog', color: 'gray', category: 'backlog' },
   { name: 'To do', color: 'blue', category: 'unstarted' },
   { name: 'In progress', color: 'yellow', category: 'started' },
   { name: 'Review', color: 'purple', category: 'started' },
   { name: 'Done', color: 'green', category: 'done' },
   { name: 'Canceled', color: 'red', category: 'canceled' },
+]
+
+const UKRAINIAN_STATUSES = [
+  { name: 'Беклог', color: 'gray', category: 'backlog' },
+  { name: 'До виконання', color: 'blue', category: 'unstarted' },
+  { name: 'В роботі', color: 'yellow', category: 'started' },
+  { name: 'На перевірці', color: 'purple', category: 'started' },
+  { name: 'Готово', color: 'green', category: 'done' },
+  { name: 'Скасовано', color: 'red', category: 'canceled' },
 ]
 
 let app: INestApplication
@@ -66,7 +75,7 @@ afterAll(() => app.close())
 beforeEach(resetFakePrisma)
 
 describe('the statuses of a new project', () => {
-  test('are the default set, in order, with their categories', async () => {
+  test('are the Ukrainian set for an author with the uk language', async () => {
     seedTeam()
 
     const response = await create()
@@ -74,7 +83,22 @@ describe('the statuses of a new project', () => {
     const { project } = projectResponseSchema.parse(response.body)
 
     expect(response.status).toBe(201)
-    expect(listStatuses(project.id).map(describeStatus)).toEqual(DEFAULT_STATUSES)
+    expect(listStatuses(project.id).map(describeStatus)).toEqual(UKRAINIAN_STATUSES)
+  })
+
+  test('are the English set for an author with the en language', async () => {
+    seedTeam()
+
+    const owner = db.users.find(({ id }) => id === ownerId)
+
+    if (owner) owner.language = 'en'
+
+    const response = await create()
+
+    const { project } = projectResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(201)
+    expect(listStatuses(project.id).map(describeStatus)).toEqual(ENGLISH_STATUSES)
   })
 
   test('start with ranks that sort as plain strings', async () => {

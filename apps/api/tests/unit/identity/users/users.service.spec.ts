@@ -31,4 +31,21 @@ describe('UsersService', () => {
       expect(await service.exists('missing')).toBe(false)
     })
   })
+
+  describe('findLanguage', () => {
+    test.each(['uk', 'en'] as const)(
+      'answers the language %s of the user',
+      async (language) => {
+        const user = addUser('Owen', { language })
+
+        expect(await service.findLanguage(user.id)).toBe(language)
+      },
+    )
+
+    test('answers null for an unknown user', async () => {
+      addUser('Owen')
+
+      expect(await service.findLanguage('missing')).toBeNull()
+    })
+  })
 })

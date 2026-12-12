@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common'
-import { FIELD_ERROR_CODE, type User } from '@atrium/shared'
+import { FIELD_ERROR_CODE, type Language, type User } from '@atrium/shared'
 import {
   isNotFoundError,
   isUniqueConstraintError,
@@ -57,6 +57,18 @@ export class UsersService {
     })
 
     return user !== null
+  }
+
+  async findLanguage(
+    id: string,
+    client: DbClient<'user'> = this.prisma,
+  ): Promise<Language | null> {
+    const user = await client.user.findUnique({
+      where: { id },
+      select: { language: true },
+    })
+
+    return user?.language ?? null
   }
 
   async updatePasswordHash(

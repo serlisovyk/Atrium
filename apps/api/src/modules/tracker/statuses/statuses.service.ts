@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import {
+  DEFAULT_STATUSES,
   ERROR_CODE,
   FIELD_ERROR_CODE,
   OPEN_STATUS_CATEGORIES,
@@ -12,6 +13,7 @@ import {
   SOCKET_EVENT,
   STATUS_CATEGORY,
   type CreateStatusRequest,
+  type Language,
   type StatusCategory,
   type StatusPositionRequest,
   type StatusesResponse,
@@ -27,7 +29,6 @@ import { withInitialRanks } from '@shared/utils'
 import { hasRequiredStatuses, planMove } from './statuses.utils'
 import {
   AFTER_INVALID_MESSAGE,
-  DEFAULT_STATUSES,
   MOVE_TARGET_SELECT,
   MOVE_TO_INVALID_MESSAGE,
   MOVE_TO_REQUIRED_MESSAGE,
@@ -122,9 +123,10 @@ export class StatusesService {
 
   async createDefaults(
     projectId: string,
+    language: Language,
     client: DbClient<'status'> = this.prisma,
   ): Promise<void> {
-    await this.createRanked(client, projectId, DEFAULT_STATUSES)
+    await this.createRanked(client, projectId, DEFAULT_STATUSES[language])
   }
 
   async copy(

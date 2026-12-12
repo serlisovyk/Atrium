@@ -1,4 +1,4 @@
-import { STATUS_CATEGORY, STATUS_COLOR } from '@atrium/shared'
+import { STATUS_CATEGORY } from '@atrium/shared'
 
 export const STATUS_NOT_FOUND_MESSAGE = 'Status not found'
 
@@ -38,17 +38,4 @@ export const NEW_TASK_STATUS_SELECT = { id: true, category: true } as const
 export const NEW_TASK_CATEGORIES = [
   STATUS_CATEGORY.BACKLOG,
   STATUS_CATEGORY.UNSTARTED,
-] as const
-
-export const DEFAULT_STATUSES = [
-  { name: 'Backlog', color: STATUS_COLOR.GRAY, category: STATUS_CATEGORY.BACKLOG },
-  { name: 'To do', color: STATUS_COLOR.BLUE, category: STATUS_CATEGORY.UNSTARTED },
-  {
-    name: 'In progress',
-    color: STATUS_COLOR.YELLOW,
-    category: STATUS_CATEGORY.STARTED,
-  },
-  { name: 'Review', color: STATUS_COLOR.PURPLE, category: STATUS_CATEGORY.STARTED },
-  { name: 'Done', color: STATUS_COLOR.GREEN, category: STATUS_CATEGORY.DONE },
-  { name: 'Canceled', color: STATUS_COLOR.RED, category: STATUS_CATEGORY.CANCELED },
 ] as const

@@ -155,10 +155,10 @@ describe('StatusesService', () => {
   })
 
   describe('createDefaults', () => {
-    test('gives the project the default statuses in order', async () => {
+    test('gives the project the English statuses in order for en', async () => {
       const { project } = seedProjects()
 
-      await service.createDefaults(project.id)
+      await service.createDefaults(project.id, 'en')
 
       const statuses = listStatuses(project.id)
 
@@ -169,6 +169,24 @@ describe('StatusesService', () => {
         { name: 'Review', category: STATUS_CATEGORY.STARTED },
         { name: 'Done', category: STATUS_CATEGORY.DONE },
         { name: 'Canceled', category: STATUS_CATEGORY.CANCELED },
+      ])
+      expect(new Set(statuses.map(({ rank }) => rank)).size).toBe(6)
+    })
+
+    test('gives the project the Ukrainian statuses in order for uk', async () => {
+      const { project } = seedProjects()
+
+      await service.createDefaults(project.id, 'uk')
+
+      const statuses = listStatuses(project.id)
+
+      expect(statuses.map(({ name, category }) => ({ name, category }))).toEqual([
+        { name: 'Беклог', category: STATUS_CATEGORY.BACKLOG },
+        { name: 'До виконання', category: STATUS_CATEGORY.UNSTARTED },
+        { name: 'В роботі', category: STATUS_CATEGORY.STARTED },
+        { name: 'На перевірці', category: STATUS_CATEGORY.STARTED },
+        { name: 'Готово', category: STATUS_CATEGORY.DONE },
+        { name: 'Скасовано', category: STATUS_CATEGORY.CANCELED },
       ])
       expect(new Set(statuses.map(({ rank }) => rank)).size).toBe(6)
     })

@@ -106,7 +106,7 @@ export function ProjectsCreateDocs() {
     ApiOperation({
       summary: 'Create a project',
       description:
-        'For an owner or an admin. The `key` is 2 to 5 Latin capital letters, unique in the workspace and never changed after creation; `description` is optional. The creation is written to the workspace audit log as `project_created`.',
+        'For an owner or an admin. The `key` is 2 to 5 Latin capital letters, unique in the workspace and never changed after creation; `description` is optional. Without `copyStatusesFrom` the project gets the default statuses in the language of the caller (`uk` or `en`). The creation is written to the workspace audit log as `project_created`.',
     }),
     ZodResponse({
       status: HttpStatus.CREATED,
