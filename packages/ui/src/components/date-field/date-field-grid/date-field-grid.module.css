@@ -1,0 +1,57 @@
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.weekday {
+  height: var(--control-compact-height);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.cell {
+  padding: 0;
+  text-align: center;
+}
+
+.day {
+  width: 100%;
+  height: var(--calendar-cell-size);
+  padding: 0;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--color-text);
+  background-color: transparent;
+  transition:
+    color var(--duration-state) var(--ease-standard),
+    background-color var(--duration-state) var(--ease-standard),
+    border-color var(--duration-state) var(--ease-standard);
+  cursor: pointer;
+
+  &[data-outside] {
+    color: var(--color-text-muted);
+  }
+
+  &[aria-current='date'] {
+    border-color: var(--color-border);
+  }
+
+  &:hover {
+    background-color: var(--color-surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  .cell[aria-selected='true'] & {
+    border-color: var(--color-accent-text);
+    font-weight: var(--font-weight-bold);
+    background-color: var(--color-surface-sunken);
+  }
+}

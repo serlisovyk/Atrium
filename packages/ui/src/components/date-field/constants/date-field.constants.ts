@@ -30,9 +30,17 @@ export const MONTH_FORMAT: Intl.DateTimeFormatOptions = {
   year: 'numeric',
 }
 
+export const DAY_NUMBER_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric' }
+
 export const FULL_DAY_FORMAT: Intl.DateTimeFormatOptions = {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 }
+
+export const CURSOR_DAY_SELECTOR = '[data-cursor="true"]'
+
+export const OPEN_STATE = 'open'
+
+export const SELECT_KEYS = ['Enter', ' ']

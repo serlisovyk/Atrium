@@ -10,6 +10,7 @@ export {
   Button,
   Card,
   ConfirmDialog,
+  DateField,
   Dialog,
   EmptyState,
   Highlight,
