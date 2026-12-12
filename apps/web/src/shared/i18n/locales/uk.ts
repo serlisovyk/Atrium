@@ -544,6 +544,7 @@ export const uk = {
   board: {
     label: 'Дошка задач',
     add: 'Додати задачу: {{status}}',
+    fromTemplate: 'З шаблону…',
     empty: 'Немає задач',
     moveError: 'Не вдалося перемістити задачу. {{reason}}',
     moveColumnError: 'Не вдалося перемістити колонку. {{reason}}',

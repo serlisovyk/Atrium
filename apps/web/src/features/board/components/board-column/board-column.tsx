@@ -66,7 +66,7 @@ export function BoardColumn(props: BoardColumnProps) {
           </h2>
           <Badge>{cards.length}</Badge>
         </div>
-        {canCreate && <BoardAddButton status={status} />}
+        {canCreate && <BoardAddButton status={status} projectKey={projectKey} />}
       </div>
       {cards.length === 0 && <p className={styles.empty}>{t('board.empty')}</p>}
       {cards.length > 0 && (

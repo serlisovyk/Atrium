@@ -1,4 +1,5 @@
-.button {
+.button,
+.menu {
   --button-padding-inline: var(--space-2);
   --button-min-height: var(--control-compact-height);
 

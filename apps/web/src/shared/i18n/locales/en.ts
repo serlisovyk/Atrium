@@ -548,6 +548,7 @@ export const en = {
   board: {
     label: 'Task board',
     add: 'Add a task: {{status}}',
+    fromTemplate: 'From a template…',
     empty: 'No tasks',
     moveError: 'Could not move the task. {{reason}}',
     moveColumnError: 'Could not move the column. {{reason}}',
