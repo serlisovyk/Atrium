@@ -732,6 +732,7 @@ export const uk = {
       stop: 'Стоп',
       stopTask: 'Зупинити таймер',
       open: 'Відкрити',
+      running: 'Таймер іде',
       saved: 'Записано {{time}} у {{key}}',
       savedWithoutTask: 'Записано {{time}}',
       tooShort: 'Менше хвилини, не записано',

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Label, Task } from '@atrium/shared'
+import type { Label, Task, Timer } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import {
@@ -16,6 +16,7 @@ import {
   FOOTER_TASK,
   MENU_TASK,
   SUBTASK,
+  createTimer,
   stubTasksApi,
 } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
@@ -26,8 +27,14 @@ async function renderCard(
   task: Task,
   otherTasks: readonly Task[] = [],
   labels: readonly Label[] = LABELS,
+  timer: Timer | null = null,
 ) {
-  stubTasksApi(WORKSPACE, [PROJECT], { tasks: [task, ...otherTasks], labels })
+  const api = stubTasksApi(WORKSPACE, [PROJECT], {
+    tasks: [task, ...otherTasks],
+    labels,
+  })
+
+  api.setTimer(timer)
 
   const result = await renderRoute(PROJECT_URL)
 
@@ -57,6 +64,31 @@ describe('BoardCard', () => {
     expect(await card.findByRole('img', { name: 'Linus' })).toBeVisible()
     expect(card.getByText('Високий')).toBeVisible()
     expect(card.getByText('31 груд. 2026 р.')).toBeVisible()
+  })
+
+  test('marks the card of the task that has the timer of the person', async () => {
+    const { card } = await renderCard(
+      FOOTER_TASK,
+      [],
+      LABELS,
+      createTimer(FOOTER_TASK),
+    )
+
+    expect(await card.findByText('Таймер іде')).toBeInTheDocument()
+  })
+
+  test('does not mark the card of a task without the timer', async () => {
+    const { card } = await renderCard(
+      FOOTER_TASK,
+      [CONTACT_TASK],
+      LABELS,
+      createTimer(CONTACT_TASK),
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('Таймер іде')).toBeInTheDocument()
+    })
+    expect(card.queryByText('Таймер іде')).not.toBeInTheDocument()
   })
 
   test('names the priority and the deadline in a title for a narrow card', async () => {

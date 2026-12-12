@@ -2,7 +2,7 @@ import { CalendarDays, Flag, Gauge, ListChecks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TASK_PRIORITY } from '@atrium/shared'
 import { Avatar, Badge, ICON_STROKE_WIDTH, VisuallyHidden } from '@atrium/ui'
-import { TaskLink, formatDueDate } from '@features/tasks'
+import { TaskLink, TaskTimerIcon, formatDueDate } from '@features/tasks'
 import type { BoardCardContentProps } from '../../types'
 import { BoardCardLabels } from '../board-card-labels'
 import styles from './board-card-content.module.css'
@@ -38,6 +38,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
     <div className={styles.card} data-lifted={isLifted}>
       <div className={styles.top}>
         <Badge>{key}</Badge>
+        <TaskTimerIcon taskId={task.id} />
         {parentId && (
           <span className={styles.parent}>
             {parentKey

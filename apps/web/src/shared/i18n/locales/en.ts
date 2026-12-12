@@ -735,6 +735,7 @@ export const en = {
       stop: 'Stop',
       stopTask: 'Stop timer',
       open: 'Open',
+      running: 'Timer is running',
       saved: 'Logged {{time}} on {{key}}',
       savedWithoutTask: 'Logged {{time}}',
       tooShort: 'Under a minute, not logged',

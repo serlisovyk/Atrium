@@ -1,4 +1,10 @@
-export { CreateTaskButton, TaskDialog, TaskLink, TimerChip } from './components'
+export {
+  CreateTaskButton,
+  TaskDialog,
+  TaskLink,
+  TaskTimerIcon,
+  TimerChip,
+} from './components'
 export { NO_POINTS_VALUE, TASK_PRIORITY_OPTIONS } from './constants'
 export {
   useCanCreateTask,
