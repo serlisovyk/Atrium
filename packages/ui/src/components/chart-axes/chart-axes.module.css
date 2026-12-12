@@ -1,0 +1,15 @@
+.grid {
+  stroke: var(--color-border-subtle);
+  stroke-width: var(--border-width);
+}
+
+.axis {
+  stroke: var(--color-border);
+  stroke-width: var(--border-width);
+}
+
+.tick,
+.title {
+  font-size: var(--font-size-xs);
+  fill: var(--color-text-muted);
+}

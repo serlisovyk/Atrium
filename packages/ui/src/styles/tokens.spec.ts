@@ -17,6 +17,7 @@ const STATUS_ROLES = [
   'purple',
   'pink',
 ].map((color) => `status-${color}`)
+const CHART_ROLES = ['chart-primary', 'chart-secondary']
 const SCHEMES = ['light', 'dark'] as const
 
 const readToken = (name: string, scheme: (typeof SCHEMES)[number]) => {
@@ -95,6 +96,14 @@ describe('tokens.css', () => {
     })
 
     test.each(STATUS_ROLES)('%s is visible (3:1) on every surface', (role) => {
+      for (const surface of SURFACES) {
+        expect(
+          contrast(readToken(role, scheme), readToken(surface, scheme)),
+        ).toBeGreaterThanOrEqual(3)
+      }
+    })
+
+    test.each(CHART_ROLES)('%s is visible (3:1) on every surface', (role) => {
       for (const surface of SURFACES) {
         expect(
           contrast(readToken(role, scheme), readToken(surface, scheme)),

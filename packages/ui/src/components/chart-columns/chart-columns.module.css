@@ -1,0 +1,32 @@
+.columns {
+  position: absolute;
+  inset: 0;
+}
+
+.column {
+  position: absolute;
+}
+
+.hit {
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: 0;
+  }
+}
+
+.tooltip {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.tooltipTitle {
+  font-weight: var(--font-weight-bold);
+}

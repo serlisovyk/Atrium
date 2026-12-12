@@ -1,0 +1,49 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.swatch {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  background-color: currentcolor;
+
+  &[data-shape='line'] {
+    height: 0;
+    border-block-start: var(--focus-ring-width) solid currentcolor;
+    background-color: transparent;
+
+    &[data-dashed='true'] {
+      border-block-start-style: dashed;
+    }
+  }
+
+  &[data-shape='square'] {
+    border-radius: var(--radius-sm);
+  }
+}
+
+.primary {
+  color: var(--color-chart-primary);
+}
+
+.secondary {
+  color: var(--color-chart-secondary);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

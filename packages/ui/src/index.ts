@@ -5,6 +5,7 @@ import './styles/row-motion.css'
 export {
   Avatar,
   AvatarStack,
+  BarChart,
   Badge,
   Button,
   Card,
@@ -13,6 +14,7 @@ export {
   EmptyState,
   Highlight,
   LabelChip,
+  LineChart,
   LoadError,
   Menu,
   MenuItem,
@@ -31,3 +33,4 @@ export {
   VisuallyHidden,
 } from './components'
 export { ICON_STROKE_WIDTH } from './constants'
+export type { ChartSeries } from './types'

@@ -30,6 +30,8 @@
   --color-status-red: light-dark(#dc2626, #ff7b72);
   --color-status-purple: light-dark(#7c3aed, #b794f6);
   --color-status-pink: light-dark(#c026a3, #f472b6);
+  --color-chart-primary: light-dark(#2563c9, #6ea8fe);
+  --color-chart-secondary: light-dark(#c2410c, #ff8a3d);
   --color-avatar-1: light-dark(#d9f2ec, #103b35);
   --color-avatar-1-text: light-dark(#0b5a53, #86ebdc);
   --color-avatar-2: light-dark(#dbe8fb, #17304f);
