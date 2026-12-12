@@ -655,6 +655,10 @@ export const en = {
       sprint: 'Sprint',
       labels: 'Labels',
       comment: 'Comment',
+      duration: 'Duration',
+      durationPlaceholder: 'For example, 1h 30m',
+      date: 'Date',
+      note: 'Note',
     },
     time: {
       title: 'Time',
@@ -668,6 +672,7 @@ export const en = {
       loading: 'Loading time entries',
       loadError: 'Could not load the time entries',
       empty: 'No time entries yet',
+      submit: 'Add',
     },
     feed: {
       title: 'Activity',

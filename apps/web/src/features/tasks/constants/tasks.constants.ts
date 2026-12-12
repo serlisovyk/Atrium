@@ -23,6 +23,7 @@ import type {
   RelativeTimeUnit,
   SubtaskFormValues,
   TaskCommentRoomEvent,
+  TimeEntryFormValues,
 } from '../types'
 
 export const MINUTES_PER_HOUR = 60
@@ -112,6 +113,18 @@ export const COMMENT_DEFAULT_VALUES: CommentFormValues = { body: '' }
 
 export const COMMENT_FIELDS: readonly FormFieldConfig<CommentFormValues>[] = [
   { name: 'body', type: 'markdown', label: 'tasks.fields.comment' },
+]
+
+export const TIME_ENTRY_FIELDS: readonly FormFieldConfig<TimeEntryFormValues>[] = [
+  {
+    name: 'duration',
+    type: 'text',
+    label: 'tasks.fields.duration',
+    placeholder: 'tasks.fields.durationPlaceholder',
+    autoComplete: 'off',
+  },
+  { name: 'date', type: 'date', label: 'tasks.fields.date' },
+  { name: 'note', type: 'text', label: 'tasks.fields.note', autoComplete: 'off' },
 ]
 
 export const CREATE_TASK_DEFAULT_VALUES: CreateTaskFormValues = {

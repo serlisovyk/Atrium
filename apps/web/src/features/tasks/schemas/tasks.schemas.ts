@@ -1,7 +1,11 @@
 import { z } from 'zod'
-import { createTaskRequestSchema, taskCommentRequestSchema } from '@atrium/shared'
+import {
+  createTaskRequestSchema,
+  createTimeEntryRequestSchema,
+  taskCommentRequestSchema,
+} from '@atrium/shared'
 import { NO_SPRINT_VALUE, TASK_POINTS_VALUES } from '../constants'
-import { parseEstimate } from '../utils'
+import { parseDuration, parseEstimate } from '../utils'
 
 const { title, priority, description } = createTaskRequestSchema.shape
 
@@ -30,4 +34,16 @@ export const subtaskFormSchema = z.object({ title })
 
 export const commentFormSchema = z.object({
   body: taskCommentRequestSchema.shape.body,
+})
+
+export const timeEntryFormSchema = z.object({
+  duration: z.string().superRefine((value, context) => {
+    const parsed = parseDuration(value)
+
+    if (parsed.isValid) return
+
+    context.addIssue({ code: 'custom', message: parsed.code })
+  }),
+  date: createTimeEntryRequestSchema.shape.date,
+  note: createTimeEntryRequestSchema.shape.note.unwrap(),
 })

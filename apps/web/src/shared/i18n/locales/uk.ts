@@ -652,6 +652,10 @@ export const uk = {
       sprint: 'Спринт',
       labels: 'Мітки',
       comment: 'Коментар',
+      duration: 'Тривалість',
+      durationPlaceholder: 'Наприклад, 1г 30хв',
+      date: 'Дата',
+      note: 'Нотатка',
     },
     time: {
       title: 'Час',
@@ -665,6 +669,7 @@ export const uk = {
       loading: 'Завантаження записів часу',
       loadError: 'Не вдалося завантажити записи часу',
       empty: 'Записів часу ще немає',
+      submit: 'Додати',
     },
     feed: {
       title: 'Активність',

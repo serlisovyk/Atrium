@@ -5,6 +5,7 @@ import { TASK_TIME_SKELETON_ROWS } from '../../constants'
 import { useTaskTime } from '../../hooks'
 import type { TaskTimeProps } from '../../types'
 import { TaskTimeSummary } from '../task-time-summary'
+import { TimeEntryForm } from '../time-entry-form'
 import { TimeEntryRow } from '../time-entry-row'
 import styles from './task-time.module.css'
 
@@ -15,7 +16,7 @@ export function TaskTime(props: TaskTimeProps) {
 
   const headingId = useId()
 
-  const { entries, isPending, isFailed, retry } = useTaskTime(props)
+  const { entries, canLog, isPending, isFailed, retry } = useTaskTime(props)
 
   const isEmpty = entries?.length === 0
 
@@ -54,6 +55,7 @@ export function TaskTime(props: TaskTimeProps) {
           ))}
         </ul>
       )}
+      {canLog && <TimeEntryForm task={task} projectKey={projectKey} />}
     </section>
   )
 }

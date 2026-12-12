@@ -1,17 +1,23 @@
+import { useSessionQuery } from '@features/auth'
 import { useWorkspace } from '@features/workspaces'
 import { useTimeEntriesQuery } from '../../queries'
 import type { TaskTimeProps } from '../../types'
+import { getTimeAccess } from '../../utils'
 
 export function useTaskTime(props: TaskTimeProps) {
-  const { task, projectKey } = props
+  const { task, projectKey, isArchived } = props
 
-  const { slug } = useWorkspace()
+  const { slug, role } = useWorkspace()
+
+  const { user } = useSessionQuery()
 
   const { entries, isError, refetch } = useTimeEntriesQuery(
     slug,
     projectKey,
     task.number,
   )
+
+  const canLog = getTimeAccess(role, user?.id, task, isArchived)
 
   const isFailed = isError && entries === undefined
   const isPending = !isFailed && entries === undefined
@@ -20,5 +26,5 @@ export function useTaskTime(props: TaskTimeProps) {
     void refetch()
   }
 
-  return { entries, isPending, isFailed, retry }
+  return { entries, canLog, isPending, isFailed, retry }
 }
