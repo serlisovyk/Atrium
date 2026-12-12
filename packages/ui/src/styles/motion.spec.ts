@@ -126,8 +126,17 @@ describe('transitions', () => {
         /&::view-transition-new[(]root[)] *{[^}]*animation: none/,
       )
       expect(pageBlock).toMatch(
-        /&::view-transition-group[(]page-content[)] *{[^}]*animation: none/,
+        /&::view-transition-group[(]page-content[)] *{[^}]*animation-name: none/,
       )
+    })
+
+    test('keeps the fill mode of the content group, or the old image comes back for a frame at the end', () => {
+      const group = /&::view-transition-group[(]page-content[)] *{([^}]*)}/.exec(
+        pageBlock ?? '',
+      )?.[1]
+
+      expect(group).toBeDefined()
+      expect(group).not.toMatch(/animation:/)
     })
 
     test('fades the content for the base duration', () => {

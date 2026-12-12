@@ -59,7 +59,7 @@ a:where(:hover, :focus-visible) {
   }
 
   &::view-transition-group(page-content) {
-    animation: none;
+    animation-name: none;
   }
 
   &::view-transition-old(page-content),
