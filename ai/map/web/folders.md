@@ -1,23 +1,23 @@
 # Map: web app, folders
 
-| Folder / file                     | Holds                                                                           |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css`                             |
-| `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                           |
-| `src/app/layout/`                 | `components/` (`BaseLayout`, `ContentColumn`, ...), `hooks/`, `sidebar-store/`  |
-| `src/pages/`                      | the pages the routes render, `types/` their props                               |
-| `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)                      |
-| `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils                  |
-| `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors                   |
-| `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`, `Logo`, `ConnectionStatus` |
-| `src/shared/markdown/`            | `Markdown` (react-markdown, no raw HTML), `MarkdownLink`                        |
-| `src/shared/toast/`               | `useToastStore` (a message, an optional link), its hooks; `ToastHost`           |
-| `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                                    |
-| `src/shared/realtime/`            | the socket, `RealtimeConnection`, room and event hooks, the offline flag        |
-| `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`                            |
-| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (zod), `safeStorage`, `isMacPlatform`          |
-| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                                 |
-| `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                                 |
-| `public/`, `index.html`           | favicons, manifest, `og-image.png`, `robots.txt`; the meta tags                 |
-| `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`                    |
-| `e2e/`                            | Playwright: the config (starts both servers), the scenarios                     |
+| Folder / file                     | Holds                                                                                    |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `src/main.tsx`                    | the entry: mounts the app, imports `app/styles.css`                                      |
+| `src/app/`                        | `App`, `providers/`, `router.ts`, `routes/`, `types/`                                    |
+| `src/app/layout/`                 | `components/` (`BaseLayout`, `ContentColumn`, ...), `hooks/`, `sidebar-store/`, `utils/` |
+| `src/pages/`                      | the pages the routes render, `types/` their props                                        |
+| `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)                               |
+| `src/shared/forms/`               | `Form`: a schema and a field array; `components/`, hook, utils                           |
+| `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors                            |
+| `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`, `Logo`, `ConnectionStatus`          |
+| `src/shared/markdown/`            | `Markdown` (react-markdown, no raw HTML), `MarkdownLink`                                 |
+| `src/shared/toast/`               | `useToastStore` (a message, an optional link), its hooks; `ToastHost`                    |
+| `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                                             |
+| `src/shared/realtime/`            | the socket, `RealtimeConnection`, room and event hooks, the offline flag                 |
+| `src/shared/config/`              | `ROUTES`, `API_ROUTES` (API paths), `API_QUERY_KEYS`                                     |
+| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage` (zod), `safeStorage`, `isMacPlatform`                   |
+| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales, `utils/`                                          |
+| `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                                          |
+| `public/`, `index.html`           | favicons, manifest, `og-image.png`, `robots.txt`; the meta tags                          |
+| `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`                             |
+| `e2e/`                            | Playwright: the config (starts both servers), the scenarios                              |
