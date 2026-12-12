@@ -6,6 +6,7 @@ import { sprintSchema } from '@/sprints/schemas'
 import { statusSchema } from '@/statuses/schemas'
 import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
 import { timeEntrySchema } from '@/time-entries/schemas'
+import { timerSchema } from '@/timers/schemas'
 
 const idSchema = z.uuid()
 
@@ -99,6 +100,13 @@ export const timeEntryDeletedEventSchema = z.object({
   projectId: idSchema,
   taskId: idSchema,
   entryId: idSchema,
+})
+
+export const timerStartedEventSchema = z.object({ timer: timerSchema })
+
+export const timerStoppedEventSchema = z.object({
+  taskId: idSchema,
+  entry: timeEntrySchema.nullable(),
 })
 
 export const accessRevokedEventSchema = z.object({

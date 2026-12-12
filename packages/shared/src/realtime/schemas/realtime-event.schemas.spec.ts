@@ -21,6 +21,8 @@ import {
   taskMovedEventSchema,
   timeEntryDeletedEventSchema,
   timeEntryEventSchema,
+  timerStartedEventSchema,
+  timerStoppedEventSchema,
 } from './realtime-event.schemas'
 
 const ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
@@ -345,5 +347,49 @@ describe('the time entry events', () => {
     expect(
       timeEntryDeletedEventSchema.safeParse({ ...event, entryId: 'x' }).success,
     ).toBe(false)
+  })
+})
+
+describe('the timer events', () => {
+  const timer = {
+    id: ID,
+    startedAt: DATE,
+    date: '2026-12-11',
+    task: {
+      id: OTHER_ID,
+      number: 3,
+      title: 'Task',
+      projectId: ID,
+      projectKey: 'WEB',
+      workspaceSlug: 'site',
+    },
+  }
+
+  const entry = {
+    id: ID,
+    taskId: OTHER_ID,
+    author: { id: ID, name: 'Anna' },
+    date: '2026-12-11',
+    minutes: 1800,
+    note: '',
+    createdAt: DATE,
+    updatedAt: DATE,
+  }
+
+  test('a start carries the timer, with no origin', () => {
+    expect(timerStartedEventSchema.safeParse({ timer }).success).toBe(true)
+    expect(timerStartedEventSchema.safeParse({}).success).toBe(false)
+  })
+
+  test('a stop carries the task and the entry or null', () => {
+    expect(
+      timerStoppedEventSchema.safeParse({ taskId: OTHER_ID, entry }).success,
+    ).toBe(true)
+    expect(
+      timerStoppedEventSchema.safeParse({ taskId: OTHER_ID, entry: null }).success,
+    ).toBe(true)
+    expect(timerStoppedEventSchema.safeParse({ taskId: OTHER_ID }).success).toBe(
+      false,
+    )
   })
 })
