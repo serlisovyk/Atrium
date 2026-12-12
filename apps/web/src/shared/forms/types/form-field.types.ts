@@ -13,6 +13,8 @@ export type FormFieldType =
   | 'markdown'
   | 'multiselect'
 
+export type FormFieldVariant = 'title' | 'chip'
+
 export type FormFieldTextKey = Extract<ParseKeys, `${string}.fields.${string}`>
 
 export type FormFieldOptionKey = Extract<
@@ -69,6 +71,7 @@ export interface FormFieldBaseConfig<Values extends FieldValues> {
   max?: number
   autoFocus?: boolean
   describedBy?: string
+  variant?: FormFieldVariant
 }
 
 export interface FormFieldConfig<

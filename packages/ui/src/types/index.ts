@@ -32,6 +32,7 @@ export type { LoadErrorProps } from './load-error.types'
 export type { MenuProps } from './menu.types'
 export type { MenuItemProps } from './menu-item.types'
 export type { MenuItemRadioProps } from './menu-item-radio.types'
+export type { PopoverChipProps } from './popover-chip.types'
 export type {
   MultiSelectCreateRow,
   MultiSelectFieldProps,

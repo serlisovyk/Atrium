@@ -5,7 +5,7 @@ import { renderRoute } from '@app/testing/render-route'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { PROJECT, SECOND_PROJECT } from '@features/projects/testing'
 import { TASKS } from '@features/tasks/testing'
-import { formatDueDate } from '@features/tasks'
+import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { MY_TASKS, stubMyTasksApi } from '../../testing'
 
@@ -88,7 +88,7 @@ describe('MyTasksScreen', () => {
     expect(row.getByText('WEB-1')).toBeVisible()
     expect(row.getByText('Website')).toBeVisible()
     expect(row.getByText('To do')).toBeVisible()
-    expect(row.getByText(formatDueDate('2026-12-31', 'uk'))).toBeVisible()
+    expect(row.getByText(formatCalendarDate('2026-12-31', 'uk'))).toBeVisible()
     expect(row.getByText('Високий')).toBeVisible()
     expect(row.getByText('1г 30хв')).toBeVisible()
   })

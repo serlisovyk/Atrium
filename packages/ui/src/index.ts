@@ -23,6 +23,7 @@ export {
   MenuItemRadio,
   MultiSelectField,
   PasswordField,
+  PopoverChip,
   SegmentedSwitch,
   SelectField,
   Skeleton,

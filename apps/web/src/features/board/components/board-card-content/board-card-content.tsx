@@ -2,10 +2,11 @@ import { CalendarDays, Flag, Gauge, ListChecks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TASK_PRIORITY } from '@atrium/shared'
 import { Avatar, Badge, ICON_STROKE_WIDTH, VisuallyHidden } from '@atrium/ui'
-import { TaskLink, TaskTimerIcon, formatDueDate } from '@features/tasks'
+import { TaskLink, TaskTimerIcon } from '@features/tasks'
 import type { BoardCardContentProps } from '../../types'
 import { BoardCardLabels } from '../board-card-labels'
 import styles from './board-card-content.module.css'
+import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 
 export function BoardCardContent(props: BoardCardContentProps) {
   const {
@@ -31,7 +32,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
 
   const hasPriority = priority !== TASK_PRIORITY.NONE
   const priorityLabel = t(`tasks.options.priority.${priority}`)
-  const dueLabel = dueDate ? formatDueDate(dueDate, i18n.language) : ''
+  const dueLabel = dueDate ? formatCalendarDate(dueDate, i18n.language) : ''
   const { done, total } = subtaskProgress
 
   return (

@@ -7,7 +7,7 @@ import {
   useTaskTemplatesQuery,
 } from '../../queries'
 import type { TemplateTaskFormValues } from '../../types'
-import { toCreateTaskFromTemplateRequest } from '../../utils'
+import { toCreateTaskRequest } from '../../utils'
 
 export function useCreateTaskFromTemplate(projectKey: string) {
   const { slug } = useWorkspace()
@@ -24,7 +24,7 @@ export function useCreateTaskFromTemplate(projectKey: string) {
     try {
       return await createTask({
         templateId,
-        request: toCreateTaskFromTemplateRequest({ ...values, labelIds }),
+        request: toCreateTaskRequest({ ...values, labelIds }),
       })
     } catch (error) {
       const { code } = parseApiError(error)

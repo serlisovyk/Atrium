@@ -21,6 +21,7 @@ export type {
   EstimateUnits,
   ParsedEstimate,
   PointsFieldValues,
+  SprintFieldValues,
 } from './estimate.types'
 export type { ParentTaskLinkProps } from './parent-task-link.types'
 export type { RelativeTimeUnit } from './relative-time-unit.types'

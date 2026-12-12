@@ -24,7 +24,6 @@ export {
   buildEstimateField,
   buildLabelsField,
   buildPointsField,
-  formatDueDate,
   formatEstimate,
   getLocalDate,
   getTaskAccess,

@@ -91,3 +91,20 @@ describe('TextField', () => {
     expect(screen.getByRole('button', { name: 'Go' })).toBeInTheDocument()
   })
 })
+
+describe('TextField title variant', () => {
+  test('is still found by its label and marks the field as a title', () => {
+    render(<TextField label="Title" variant="title" />)
+
+    expect(screen.getByLabelText('Title').closest('[data-variant]')).toHaveAttribute(
+      'data-variant',
+      'title',
+    )
+  })
+
+  test('has no variant by default', () => {
+    render(<TextField label="Title" />)
+
+    expect(screen.getByLabelText('Title').closest('[data-variant]')).toBeNull()
+  })
+})

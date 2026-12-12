@@ -1,5 +1,6 @@
 export type { FormErrorKind } from './form-error-kind.types'
 export type { FormErrorProps } from './form-error.types'
+export type { FormFieldChipProps } from './form-field-chip.types'
 export type { FormFieldWatchedHintProps } from './form-field-watched-hint.types'
 export type { FormFieldProps } from './form-field-props.types'
 export type {
@@ -13,6 +14,7 @@ export type {
   FormFieldTextKey,
   FormFieldTextOption,
   FormFieldType,
+  FormFieldVariant,
 } from './form-field.types'
 export type { FormProps } from './form.types'
 export type { MarkdownFieldProps } from './markdown-field.types'

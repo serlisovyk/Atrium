@@ -1,1 +1,1 @@
-export { formatDueDate } from './format-due-date'
+export { formatCalendarDate } from './format-calendar-date'

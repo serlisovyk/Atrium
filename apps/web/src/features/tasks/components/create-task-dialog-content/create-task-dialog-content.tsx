@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { LoadError, SelectField, Spinner } from '@atrium/ui'
 import { NO_TEMPLATE_VALUE } from '../../constants'
 import {
+  useCreateTaskOptions,
   useCreateTaskStatusId,
-  useTaskOptions,
   useTemplateChoice,
 } from '../../hooks'
 import type { CreateTaskDialogContentProps } from '../../types'
@@ -17,8 +17,15 @@ export function CreateTaskDialogContent({
 }: CreateTaskDialogContentProps) {
   const { t } = useTranslation()
 
-  const { statuses, assignees, isPending, isFailed, refetch } =
-    useTaskOptions(projectKey)
+  const {
+    statuses,
+    assignees,
+    labels,
+    sprintOptions,
+    isPending,
+    isFailed,
+    refetch,
+  } = useCreateTaskOptions(projectKey, hasSprints)
 
   const { templates, chosen, choiceKey, isFromTemplate, choose } =
     useTemplateChoice(projectKey)
@@ -61,8 +68,9 @@ export function CreateTaskDialogContent({
         template={chosen}
         statuses={statuses}
         assignees={assignees}
+        labels={labels}
+        sprintOptions={sprintOptions}
         statusId={statusId}
-        hasSprints={hasSprints}
       />
     </div>
   )

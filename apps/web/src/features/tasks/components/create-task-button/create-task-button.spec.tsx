@@ -16,6 +16,7 @@ import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { BUG_LABEL, DESIGN_LABEL, LABELS } from '@features/labels/testing'
 import { REGULAR_MEMBER } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import { SPRINTS, stubSprintsApi } from '@features/sprints/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { useCreateTaskStore } from '../../create-task-store'
 import { getLocalDate } from '../../utils'
@@ -43,24 +44,36 @@ interface RenderProjectOptions {
   templates?: readonly TaskTemplate[]
   areTemplatesFailing?: boolean
   hasSprints?: boolean
+  areSprintsFailing?: boolean
+}
+
+function stubProjectApi(options: RenderProjectOptions) {
+  const { role = 'member', tasks = [], templates = [], hasSprints = false } = options
+
+  const workspace = { ...WORKSPACE, role }
+
+  const data = { tasks, templates, labels: LABELS }
+
+  if (!hasSprints) return stubTasksApi(workspace, [PROJECT, ARCHIVED_PROJECT], data)
+
+  const api = stubSprintsApi(workspace, [SPRINT_PROJECT, ARCHIVED_PROJECT], {
+    ...data,
+    sprints: SPRINTS,
+  })
+
+  api.failSprints(options.areSprintsFailing ?? false)
+
+  return api
 }
 
 async function renderProject({
   role = 'member',
   url = PROJECT_URL,
-  tasks = [],
   areStatusesFailing = false,
-  templates = [],
   areTemplatesFailing = false,
-  hasSprints = false,
+  ...options
 }: RenderProjectOptions = {}) {
-  const project = hasSprints ? SPRINT_PROJECT : PROJECT
-
-  const api = stubTasksApi({ ...WORKSPACE, role }, [project, ARCHIVED_PROJECT], {
-    tasks,
-    templates,
-    labels: LABELS,
-  })
+  const api = stubProjectApi({ role, ...options })
 
   api.failStatuses(areStatusesFailing)
   api.failTasks(areStatusesFailing)
@@ -71,6 +84,17 @@ async function renderProject({
   await screen.findByRole('heading', { level: 1 })
 
   return { ...api, ...result }
+}
+
+async function chooseTemplate(
+  dialog: Awaited<ReturnType<typeof openDialog>>,
+  template: TaskTemplate,
+) {
+  fillField('Шаблон', template.id)
+
+  await waitFor(() =>
+    expect(dialog.getByLabelText('Опис')).toHaveValue(template.description),
+  )
 }
 
 async function openDialog() {
@@ -139,14 +163,44 @@ describe('CreateTaskButton', () => {
     const dialog = await openDialog()
 
     expect(dialog.getByLabelText('Назва')).toBeVisible()
-    expect(dialog.getByLabelText('Статус')).toHaveValue(TODO_STATUS.id)
-    expect(dialog.getByLabelText('Виконавець')).toHaveValue('')
-    expect(dialog.getByLabelText('Пріоритет')).toHaveValue('none')
-    expect(dialog.getByRole('button', { name: /^Дедлайн/ })).toHaveTextContent(
-      'Не вибрано',
-    )
+    expect(dialog.getByLabelText('Опис')).toHaveValue('')
+    expect(getField('Статус', dialog)).toHaveValue(TODO_STATUS.id)
+    expect(getField('Виконавець', dialog)).toHaveValue('')
+    expect(getField('Пріоритет', dialog)).toHaveValue('none')
     expect(getField('Оцінка', dialog)).toHaveValue('')
     expect(dialog.getByRole('button', { name: 'Створити' })).toBeVisible()
+  })
+
+  test('shows the properties as chips with their values and none of the sprint ones', async () => {
+    await renderProject()
+
+    const dialog = await openDialog()
+
+    expect(dialog.getByRole('button', { name: 'Статус: To do' })).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Виконавець' })).toBeVisible()
+    expect(
+      dialog.getByRole('button', { name: 'Пріоритет: Без пріоритету' }),
+    ).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Дедлайн' })).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Оцінка' })).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Мітки' })).toBeVisible()
+    expect(dialog.queryByRole('button', { name: 'Поінти' })).toBeNull()
+    expect(dialog.queryByRole('button', { name: 'Спринт' })).toBeNull()
+  })
+
+  test('opens the field of a chip in a popover and shows the choice on the chip', async () => {
+    await renderProject()
+
+    const dialog = await openDialog()
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Виконавець' }))
+    fireEvent.change(getField('Виконавець', dialog), {
+      target: { value: REGULAR_MEMBER.userId },
+    })
+
+    expect(
+      await dialog.findByRole('button', { name: 'Виконавець: Linus' }),
+    ).toHaveAttribute('aria-expanded', 'false')
   })
 
   test('opens a wide dialog', async () => {
@@ -162,10 +216,9 @@ describe('CreateTaskButton', () => {
     const dialog = await openDialog()
 
     const options = (label: string) =>
-      dialog
-        .getAllByLabelText(label)
-        .flatMap((field) => [...field.querySelectorAll('option')])
-        .map(({ textContent }) => textContent)
+      [...getField(label, dialog).querySelectorAll('option')].map(
+        ({ textContent }) => textContent,
+      )
 
     expect(options('Статус')).toEqual(['Backlog', 'To do', 'In progress', 'Done'])
     expect(options('Виконавець')).toEqual([
@@ -183,6 +236,7 @@ describe('CreateTaskButton', () => {
     const dialog = await openDialog()
 
     fillField('Назва', 'Draw the footer')
+    fireEvent.click(dialog.getByRole('button', { name: 'Оцінка' }))
     fireEvent.focus(getField('Оцінка', dialog))
     fireEvent.click(dialog.getByRole('option', { name: '2г', hidden: true }))
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
@@ -257,11 +311,16 @@ describe('CreateTaskButton', () => {
     const dialog = await openDialog()
 
     fillField('Назва', ' Fix the menu ')
+    fillField('Опис', '# Steps')
     fillField('Статус', IN_PROGRESS_STATUS.id)
     fillField('Виконавець', REGULAR_MEMBER.userId)
     fillField('Пріоритет', 'urgent')
+    fireEvent.click(dialog.getByRole('button', { name: 'Дедлайн' }))
     pickDate('Дедлайн', 'Завтра')
     fillField('Оцінка', '2h')
+    fireEvent.click(dialog.getByRole('button', { name: 'Мітки' }))
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Мітки' }))
+    fireEvent.click(await screen.findByRole('option', { name: /design/ }))
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
     const heading = await screen.findByRole('heading', {
@@ -281,13 +340,18 @@ describe('CreateTaskButton', () => {
 
     tomorrow.setDate(tomorrow.getDate() + 1)
 
-    expect(created).toMatchObject({
+    expect(created).toEqual({
       title: 'Fix the menu',
+      description: '# Steps',
       statusId: IN_PROGRESS_STATUS.id,
       assigneeId: REGULAR_MEMBER.userId,
       dueDate: getLocalDate(tomorrow),
       estimateMinutes: 120,
       priority: 'urgent',
+      points: null,
+      sprintId: null,
+      parentId: null,
+      labelIds: [DESIGN_LABEL.id],
     })
     expect(requestsOf(fetchMock, 'POST')).toHaveLength(1)
     expect(requestsOf(fetchMock, 'PATCH')).toHaveLength(0)
@@ -318,7 +382,11 @@ describe('CreateTaskButton', () => {
     fillField('Оцінка', '1h 10m')
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
-    expect(await dialog.findByText('Крок — 15 хвилин')).toBeVisible()
+    expect(await dialog.findByText('Оцінка: Крок — 15 хвилин')).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Оцінка: 1h 10m' })).toHaveAttribute(
+      'data-invalid',
+      'true',
+    )
     expect(getField('Оцінка', dialog)).toHaveAttribute('aria-invalid', 'true')
     expect(requestsOf(fetchMock, 'POST')).toHaveLength(0)
   })
@@ -356,9 +424,101 @@ describe('CreateTaskButton', () => {
     const dialog = await openDialog()
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(
-      'Не вдалося завантажити статуси та учасників',
+      'Не вдалося завантажити поля задачі',
     )
     expect(dialog.queryByLabelText('Назва')).toBeNull()
+  })
+
+  test('creates the task with Ctrl+Enter from the title and closes the dialog', async () => {
+    const { fetchMock } = await renderProject()
+
+    await openDialog()
+
+    fillField('Назва', 'Draw the footer')
+    fireEvent.keyDown(screen.getByLabelText('Назва'), {
+      key: 'Enter',
+      ctrlKey: true,
+    })
+
+    await waitFor(() => expect(screen.queryByRole('dialog', NEW_TASK)).toBeNull())
+    expect(await bodiesOf(fetchMock, 'POST')).toMatchObject([
+      { title: 'Draw the footer' },
+    ])
+  })
+
+  test('creates the task with Ctrl+Enter from the description', async () => {
+    const { fetchMock } = await renderProject()
+
+    const dialog = await openDialog()
+
+    fillField('Назва', 'Draw the footer')
+    fillField('Опис', 'Notes')
+    fireEvent.keyDown(dialog.getByLabelText('Опис'), { key: 'Enter', ctrlKey: true })
+
+    await waitFor(() => expect(screen.queryByRole('dialog', NEW_TASK)).toBeNull())
+    expect(await bodiesOf(fetchMock, 'POST')).toMatchObject([
+      { title: 'Draw the footer', description: 'Notes' },
+    ])
+  })
+
+  test('takes the status of the column that asked for it', async () => {
+    const { fetchMock } = await renderProject()
+
+    await screen.findByRole('button', NEW_TASK)
+
+    act(() => useCreateTaskStore.getState().open(IN_PROGRESS_STATUS.id))
+
+    const dialog = within(await screen.findByRole('dialog', NEW_TASK))
+
+    expect(
+      await dialog.findByRole('button', { name: 'Статус: In progress' }),
+    ).toBeVisible()
+
+    fillField('Назва', 'Fix the menu')
+    fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(async () =>
+      expect(await bodiesOf(fetchMock, 'POST')).toMatchObject([
+        { statusId: IN_PROGRESS_STATUS.id },
+      ]),
+    )
+  })
+
+  test('drops a label that was deleted after the dialog opened out of the request', async () => {
+    const { fetchMock, setLabels } = await renderProject()
+
+    const dialog = await openDialog()
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Мітки' }))
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Мітки' }))
+    fireEvent.click(await screen.findByRole('option', { name: /design/ }))
+
+    setLabels(LABELS.filter(({ id }) => id !== DESIGN_LABEL.id))
+
+    fillField('Назва', 'Fix the menu')
+    fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(async () =>
+      expect(await bodiesOf(fetchMock, 'POST')).toHaveLength(1),
+    )
+  })
+
+  test('shows a label the server refuses at the labels chip and keeps the dialog', async () => {
+    const { rejectLabels } = await renderProject()
+
+    const dialog = await openDialog()
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Мітки' }))
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Мітки' }))
+    fireEvent.click(await screen.findByRole('option', { name: /design/ }))
+
+    rejectLabels(true)
+
+    fillField('Назва', 'Fix the menu')
+    fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+    expect(await dialog.findByText('Мітки: Некоректне значення')).toBeVisible()
+    expect(dialog.getByLabelText('Назва')).toHaveValue('Fix the menu')
   })
 
   test('starts empty again after it was closed', async () => {
@@ -374,6 +534,60 @@ describe('CreateTaskButton', () => {
     const reopened = await openDialog()
 
     expect(reopened.getByLabelText('Назва')).toHaveValue('')
+  })
+})
+
+describe('CreateTaskButton with sprints', () => {
+  beforeEach(() => stubMatchMedia(true))
+
+  test('has the chips of the points and the sprint, with the backlog chosen', async () => {
+    await renderProject({ hasSprints: true })
+
+    const dialog = await openDialog()
+
+    expect(dialog.getByRole('button', { name: 'Поінти' })).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Спринт' })).toBeVisible()
+    expect(getField('Спринт', dialog)).toHaveValue('')
+  })
+
+  test('offers the backlog and the planned and the active sprints', async () => {
+    await renderProject({ hasSprints: true })
+
+    const dialog = await openDialog()
+
+    expect(
+      [...getField('Спринт', dialog).querySelectorAll('option')].map(
+        ({ textContent }) => textContent,
+      ),
+    ).toEqual(expect.arrayContaining(['Беклог', 'Sprint 1']))
+  })
+
+  test('sends the points and the sprint with the rest in one request', async () => {
+    const { fetchMock } = await renderProject({ hasSprints: true })
+
+    const dialog = await openDialog()
+
+    fillField('Назва', 'Fix the menu')
+    fillField('Поінти', '5')
+    fillField('Спринт', SPRINTS[0]?.id ?? '')
+    fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(async () =>
+      expect(await bodiesOf(fetchMock, 'POST')).toMatchObject([
+        { title: 'Fix the menu', points: 5, sprintId: SPRINTS[0]?.id },
+      ]),
+    )
+    expect(requestsOf(fetchMock, 'PATCH')).toHaveLength(0)
+  })
+
+  test('shows an error with a retry when the sprints fail to load', async () => {
+    await renderProject({ hasSprints: true, areSprintsFailing: true })
+
+    const dialog = await openDialog()
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'Не вдалося завантажити поля задачі',
+    )
   })
 })
 
@@ -417,8 +631,7 @@ describe('CreateTaskButton with templates', () => {
 
     expect(optionsOf(dialog)).toEqual(['Без шаблону', 'Баг', 'Ідея'])
     expect(dialog.getByLabelText('Шаблон')).toHaveValue('')
-    expect(dialog.queryByLabelText('Опис')).toBeNull()
-    expect(dialog.queryByLabelText('Мітки')).toBeNull()
+    expect(dialog.getByLabelText('Опис')).toHaveValue('')
   })
 
   test('puts the focus on the title, so typing it does not pick a template', async () => {
@@ -444,15 +657,15 @@ describe('CreateTaskButton with templates', () => {
   test('fills the form with the fields of the chosen template and keeps the status', async () => {
     const { dialog } = await openWithTemplates({ hasSprints: true })
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
-    expect(await dialog.findByLabelText('Опис')).toHaveValue('Кроки відтворення')
+    expect(dialog.getByLabelText('Опис')).toHaveValue('Кроки відтворення')
     expect(dialog.getByLabelText('Назва')).toHaveValue('')
-    expect(dialog.getByLabelText('Пріоритет')).toHaveValue('high')
+    expect(getField('Пріоритет', dialog)).toHaveValue('high')
     expect(getField('Оцінка', dialog)).toHaveValue('1г')
-    expect(dialog.getByLabelText('Поінти')).toHaveValue('3')
-    expect(dialog.getByLabelText('Статус')).toHaveValue(TODO_STATUS.id)
-    expect(dialog.getByRole('button', { name: 'Прибрати bug' })).toBeVisible()
+    expect(getField('Поінти', dialog)).toHaveValue('3')
+    expect(getField('Статус', dialog)).toHaveValue(TODO_STATUS.id)
+    expect(dialog.getByRole('button', { name: 'Мітки: bug' })).toBeVisible()
     expect(dialog.getByText('Назва почнеться з «Баг:»')).toBeVisible()
     expect(dialog.getByLabelText('Назва')).toHaveAccessibleDescription(
       'Назва почнеться з «Баг:»',
@@ -472,9 +685,7 @@ describe('CreateTaskButton with templates', () => {
   test('says nothing about a prefix when the template has none', async () => {
     const { dialog } = await openWithTemplates()
 
-    fillField('Шаблон', IDEA_TEMPLATE.id)
-
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, IDEA_TEMPLATE)
 
     expect(dialog.queryByText(/Назва почнеться з/)).toBeNull()
   })
@@ -482,14 +693,14 @@ describe('CreateTaskButton with templates', () => {
   test('makes the task in one request to the template with the edits kept', async () => {
     const { dialog, fetchMock } = await openWithTemplates({ hasSprints: true })
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
     fillField('Назва', 'Login fails')
     fillField('Опис', 'Open the login page')
     fillField('Пріоритет', 'urgent')
     fillField('Оцінка', '')
     fillField('Поінти', '8')
+    fireEvent.click(dialog.getByRole('button', { name: 'Мітки: bug' }))
     fireEvent.click(dialog.getByRole('button', { name: 'Прибрати bug' }))
 
     fireEvent.click(dialog.getByRole('combobox', { name: 'Мітки' }))
@@ -516,6 +727,8 @@ describe('CreateTaskButton with templates', () => {
       estimateMinutes: null,
       priority: 'urgent',
       points: 8,
+      sprintId: null,
+      parentId: null,
       labelIds: [DESIGN_LABEL.id],
     })
     await waitFor(() => expect(screen.queryByRole('dialog', NEW_TASK)).toBeNull())
@@ -524,27 +737,26 @@ describe('CreateTaskButton with templates', () => {
   test('refills the whole form when another template is chosen and loses the typed title', async () => {
     const { dialog } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
     fillField('Назва', 'Login fails')
 
     fillField('Шаблон', IDEA_TEMPLATE.id)
 
     await waitFor(() => expect(dialog.getByLabelText('Опис')).toHaveValue(''))
     expect(dialog.getByLabelText('Назва')).toHaveValue('')
-    expect(dialog.getByLabelText('Пріоритет')).toHaveValue('none')
+    expect(getField('Пріоритет', dialog)).toHaveValue('none')
     expect(getField('Оцінка', dialog)).toHaveValue('')
   })
 
   test('goes back to the plain form on «Без шаблону» and sends the plain request', async () => {
     const { dialog, fetchMock } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
     fillField('Шаблон', '')
 
-    await waitFor(() => expect(dialog.queryByLabelText('Опис')).toBeNull())
+    await waitFor(() => expect(dialog.getByLabelText('Опис')).toHaveValue(''))
+    expect(dialog.queryByText(/Назва почнеться з/)).toBeNull()
 
     fillField('Назва', 'An idea')
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
@@ -559,8 +771,7 @@ describe('CreateTaskButton with templates', () => {
   test('requires a title and sends nothing', async () => {
     const { dialog, fetchMock } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
     expect(await dialog.findByText("Обов'язкове поле")).toBeVisible()
@@ -570,23 +781,21 @@ describe('CreateTaskButton with templates', () => {
   test('shows a label that was deleted meanwhile at the labels field', async () => {
     const { dialog, rejectLabels } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
     rejectLabels(true)
 
     fillField('Назва', 'Login fails')
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
 
-    expect(await dialog.findByText('Некоректне значення')).toBeVisible()
+    expect(await dialog.findByText('Мітки: Некоректне значення')).toBeVisible()
     expect(dialog.getByLabelText('Назва')).toHaveValue('Login fails')
   })
 
   test('leaves a label that was deleted after the form opened out of the request', async () => {
     const { dialog, fetchMock, setLabels } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
     act(() => fakeSocket.serverConnects())
     setLabels(LABELS.filter(({ id }) => id !== BUG_LABEL.id))
@@ -599,7 +808,7 @@ describe('CreateTaskButton with templates', () => {
     })
 
     await waitFor(() =>
-      expect(dialog.queryByRole('button', { name: 'Прибрати bug' })).toBeNull(),
+      expect(dialog.queryByRole('button', { name: 'Мітки: bug' })).toBeNull(),
     )
 
     fillField('Назва', 'Login fails')
@@ -615,8 +824,7 @@ describe('CreateTaskButton with templates', () => {
   test('shows a title that is too long with the prefix at the title field', async () => {
     const { dialog } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
     fillField('Назва', 'x'.repeat(200))
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
@@ -628,8 +836,7 @@ describe('CreateTaskButton with templates', () => {
   test('shows the general error and keeps the dialog when the server fails', async () => {
     const { dialog, failTemplateSave } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
     failTemplateSave(true)
 
@@ -645,8 +852,7 @@ describe('CreateTaskButton with templates', () => {
   test('shows the general error for a template deleted meanwhile, falls back to «Без шаблону» and keeps what was typed', async () => {
     const { dialog, setTemplates, fetchMock } = await openWithTemplates()
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
     setTemplates([IDEA_TEMPLATE])
 
@@ -660,9 +866,9 @@ describe('CreateTaskButton with templates', () => {
 
     await waitFor(() => expect(optionsOf(dialog)).toEqual(['Без шаблону', 'Ідея']))
     expect(dialog.getByLabelText('Шаблон')).toHaveValue('')
-    expect(dialog.queryByLabelText('Опис')).toBeNull()
+    expect(dialog.queryByText(/Назва почнеться з/)).toBeNull()
     expect(dialog.getByLabelText('Назва')).toHaveValue('Login fails')
-    expect(dialog.getByLabelText('Пріоритет')).toHaveValue('urgent')
+    expect(getField('Пріоритет', dialog)).toHaveValue('urgent')
     expect(dialog.getByRole('alert')).toBeVisible()
 
     fireEvent.click(dialog.getByRole('button', { name: 'Створити' }))
@@ -735,9 +941,8 @@ describe('CreateTaskButton with templates', () => {
       ],
     })
 
-    fillField('Шаблон', BUG_TEMPLATE.id)
-    await dialog.findByLabelText('Опис')
+    await chooseTemplate(dialog, BUG_TEMPLATE)
 
-    expect(dialog.getAllByRole('button', { name: /^Прибрати / })).toHaveLength(1)
+    expect(dialog.getByRole('button', { name: 'Мітки: bug' })).toBeVisible()
   })
 })

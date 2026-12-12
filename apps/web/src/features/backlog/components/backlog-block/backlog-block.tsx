@@ -8,7 +8,7 @@ import {
   EditSprintControl,
   StartSprintControl,
 } from '@features/sprints'
-import { formatDueDate } from '@features/tasks'
+import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 import type { BacklogBlockProps } from '../../types'
 import { BacklogTaskRow } from '../backlog-task-row'
 import styles from './backlog-block.module.css'
@@ -63,8 +63,8 @@ export function BacklogBlock(props: BacklogBlockProps) {
         {startDate && endDate && (
           <span className={styles.dates}>
             {t('common.dateRange', {
-              start: formatDueDate(startDate, i18n.language),
-              end: formatDueDate(endDate, i18n.language),
+              start: formatCalendarDate(startDate, i18n.language),
+              end: formatCalendarDate(endDate, i18n.language),
             })}
           </span>
         )}

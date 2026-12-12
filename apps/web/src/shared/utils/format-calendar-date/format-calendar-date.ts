@@ -1,8 +1,7 @@
-export function formatDueDate(dueDate: string, language: string) {
-  const formatter = new Intl.DateTimeFormat(language, {
-    dateStyle: 'medium',
-    timeZone: 'UTC',
-  })
+import { CALENDAR_DATE_FORMAT } from '../../constants'
 
-  return formatter.format(new Date(dueDate))
+export function formatCalendarDate(date: string, language: string) {
+  const formatter = new Intl.DateTimeFormat(language, CALENDAR_DATE_FORMAT)
+
+  return formatter.format(new Date(date))
 }

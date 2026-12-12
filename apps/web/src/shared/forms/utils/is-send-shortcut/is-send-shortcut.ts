@@ -6,6 +6,7 @@ export function isSendShortcut(event: KeyboardEvent) {
   return (
     event.key === 'Enter' &&
     isModified &&
-    event.target instanceof HTMLTextAreaElement
+    (event.target instanceof HTMLTextAreaElement ||
+      event.target instanceof HTMLInputElement)
   )
 }

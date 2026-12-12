@@ -5,7 +5,9 @@ import {
   type Project,
   type Sprint,
   type Burndown,
+  type Label,
   type Task,
+  type TaskTemplate,
   type VelocitySprint,
   type Workspace,
 } from '@atrium/shared'
@@ -22,6 +24,8 @@ const SPRINTS_PATH_PATTERN =
 interface StubSprintsApiOptions {
   sprints?: readonly Sprint[]
   tasks?: readonly Task[]
+  labels?: readonly Label[]
+  templates?: readonly TaskTemplate[]
   velocity?: readonly VelocitySprint[]
   burndown?: Burndown
 }
@@ -34,6 +38,8 @@ export function stubSprintsApi(
   const {
     sprints: initialSprints = SPRINTS,
     tasks,
+    labels,
+    templates,
     velocity = VELOCITY_SPRINTS,
     burndown = BURNDOWN,
   } = options
@@ -42,6 +48,8 @@ export function stubSprintsApi(
 
   const tasksApi = stubTasksApi(workspace, projects, {
     tasks,
+    labels,
+    templates,
     getActiveSprintId: () => {
       return sprints.find(({ state }) => state === 'active')?.id ?? null
     },
@@ -203,15 +211,11 @@ export function stubSprintsApi(
   }
 
   return {
+    ...tasksApi,
     fetchMock,
     addSprint,
     finishSprint,
     failSprints,
     failCharts,
-    replaceTask: tasksApi.replaceTask,
-    failUpdate: tasksApi.failUpdate,
-    holdMove: tasksApi.holdMove,
-    failMove: tasksApi.failMove,
-    failTasks: tasksApi.failTasks,
   }
 }

@@ -25,7 +25,7 @@ export type NewTaskFields = Pick<
   | 'points'
   | 'parentId'
   | 'labelIds'
-> & { statusId?: string | undefined }
+> & { statusId?: string | undefined; sprintId?: string | null | undefined }
 
 type AddTask = (key: string, fields: NewTaskFields) => Task
 
@@ -182,6 +182,7 @@ export function stubTaskTemplates(
       parentId: body.parentId ?? null,
       labelIds: [...labelIds],
       statusId: body.statusId,
+      sprintId: body.sprintId,
     })
 
     return Response.json({ task }, { status: 201 })

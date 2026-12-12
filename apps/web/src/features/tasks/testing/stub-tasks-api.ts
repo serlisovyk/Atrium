@@ -141,7 +141,7 @@ export function stubTasksApi(
       subtaskProgress: { done: 0, total: 0 },
       spentMinutes: 0,
       spentWithSubtasksMinutes: 0,
-      sprintId: null,
+      sprintId: rest.sprintId ?? null,
       closedAt: null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -387,7 +387,13 @@ export function stubTasksApi(
 
       const body = createTaskRequestSchema.parse(await request.clone().json())
 
-      const task = addTask(key, { ...body, labelIds: [] })
+      const { labelIds = [], ...fields } = body
+
+      if (areLabelsRejected && labelIds.length > 0) {
+        return errorResponse(400, 'BAD_REQUEST', { labelIds: 'INVALID' })
+      }
+
+      const task = addTask(key, { ...fields, labelIds })
 
       return Response.json({ task }, { status: 201 })
     }

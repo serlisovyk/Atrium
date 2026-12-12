@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import { TASK_EVENT_TYPE, type Sprint } from '@atrium/shared'
 import type { TaskFeedEvent } from '../../types'
-import { formatDueDate } from '../format-due-date'
+import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 import { formatEstimate } from '../format-estimate'
 import { getChangeContext } from '../get-change-context'
 
@@ -78,8 +78,12 @@ export function getFeedEventText(
 
       return t('tasks.feed.events.dueDate', {
         context: getChangeContext(before.dueDate, after.dueDate),
-        from: formatOrEmpty(before.dueDate, (date) => formatDueDate(date, language)),
-        to: formatOrEmpty(after.dueDate, (date) => formatDueDate(date, language)),
+        from: formatOrEmpty(before.dueDate, (date) =>
+          formatCalendarDate(date, language),
+        ),
+        to: formatOrEmpty(after.dueDate, (date) =>
+          formatCalendarDate(date, language),
+        ),
       })
     }
     case TASK_EVENT_TYPE.ESTIMATE_CHANGED: {

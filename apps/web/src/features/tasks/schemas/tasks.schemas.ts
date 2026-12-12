@@ -40,6 +40,7 @@ export const taskFormSchema = createTaskFormSchema.extend({
 export const templateTaskFormSchema = createTaskFormSchema.extend({
   description: description.unwrap(),
   points: pointsFormSchema,
+  sprintId: z.union([z.literal(NO_SPRINT_VALUE), z.uuid()]),
   labelIds: labelIdsFormSchema,
 })
 

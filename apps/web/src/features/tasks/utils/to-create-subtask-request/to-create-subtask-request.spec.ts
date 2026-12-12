@@ -17,6 +17,7 @@ describe('toCreateSubtaskRequest', () => {
       parentId: FOOTER_TASK.id,
       points: null,
       sprintId: null,
+      labelIds: [],
     })
   })
 })

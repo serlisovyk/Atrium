@@ -25,7 +25,7 @@ import {
   stubSprintsApi,
 } from '@features/sprints/testing'
 import { REDUCED_MOTION_QUERY } from '@features/preferences'
-import { formatDueDate } from '@features/tasks'
+import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
@@ -146,7 +146,9 @@ describe('TaskList', () => {
       expect(within(row).getByText('To do')).toBeVisible()
       expect(within(row).getByText('Linus')).toBeVisible()
       expect(within(row).getByText('Високий')).toBeVisible()
-      expect(within(row).getByText(formatDueDate('2026-12-31', 'uk'))).toBeVisible()
+      expect(
+        within(row).getByText(formatCalendarDate('2026-12-31', 'uk')),
+      ).toBeVisible()
       expect(within(row).getByText('1г 30хв')).toBeVisible()
       expect(within(table).getAllByRole('row')).toHaveLength(TASKS.length + 1)
     })
@@ -606,7 +608,9 @@ describe('TaskList', () => {
       expect(within(card).getByText('To do')).toBeVisible()
       expect(within(card).getByText('Linus')).toBeVisible()
       expect(within(card).getByText('Високий')).toBeVisible()
-      expect(within(card).getByText(formatDueDate('2026-12-31', 'uk'))).toBeVisible()
+      expect(
+        within(card).getByText(formatCalendarDate('2026-12-31', 'uk')),
+      ).toBeVisible()
       expect(within(card).queryByText('1г 30хв')).toBeNull()
     })
 

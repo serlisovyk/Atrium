@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import type { TaskTemplate, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { fillField } from '@shared/testing/fill-field'
+import { getField } from '@shared/testing/get-field'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { LABELS } from '@features/labels/testing'
@@ -97,7 +98,7 @@ describe('BoardColumn', () => {
 
     const dialog = await openDialog()
 
-    expect(dialog.getByLabelText('Статус')).toHaveValue(IN_PROGRESS_STATUS.id)
+    expect(getField('Статус', dialog)).toHaveValue(IN_PROGRESS_STATUS.id)
   })
 
   test('shows the form of the dialog at once, with the title in focus', async () => {
@@ -108,7 +109,7 @@ describe('BoardColumn', () => {
     const dialog = await openDialog()
 
     expect(dialog.queryByRole('status')).toBeNull()
-    expect(dialog.getByLabelText('Статус')).toHaveValue(TODO_STATUS.id)
+    expect(getField('Статус', dialog)).toHaveValue(TODO_STATUS.id)
     await waitFor(() => expect(dialog.getByLabelText('Назва')).toHaveFocus())
   })
 
@@ -150,7 +151,7 @@ describe('BoardColumn', () => {
 
     const dialog = await openDialog()
 
-    expect(dialog.getByLabelText('Статус')).toHaveValue(TODO_STATUS.id)
+    expect(getField('Статус', dialog)).toHaveValue(TODO_STATUS.id)
   })
 
   describe('with templates', () => {
@@ -216,9 +217,9 @@ describe('BoardColumn', () => {
 
       const dialog = await openDialog()
 
-      expect(dialog.getByLabelText('Статус')).toHaveValue(IN_PROGRESS_STATUS.id)
+      expect(getField('Статус', dialog)).toHaveValue(IN_PROGRESS_STATUS.id)
       expect(dialog.getByLabelText('Шаблон')).toHaveValue('')
-      expect(dialog.queryByLabelText('Опис')).toBeNull()
+      expect(dialog.getByLabelText('Опис')).toHaveValue('')
     })
 
     test('opens the dialog with the first template chosen on the status of the column from «З шаблону…»', async () => {
@@ -234,8 +235,8 @@ describe('BoardColumn', () => {
 
       expect(await dialog.findByLabelText('Опис')).toHaveValue('Кроки відтворення')
       expect(dialog.getByLabelText('Шаблон')).toHaveValue(BUG_TEMPLATE.id)
-      expect(dialog.getByLabelText('Статус')).toHaveValue(IN_PROGRESS_STATUS.id)
-      expect(dialog.getByLabelText('Пріоритет')).toHaveValue('high')
+      expect(getField('Статус', dialog)).toHaveValue(IN_PROGRESS_STATUS.id)
+      expect(getField('Пріоритет', dialog)).toHaveValue('high')
       await waitFor(() => expect(dialog.getByLabelText('Шаблон')).toHaveFocus())
     })
 
@@ -286,7 +287,7 @@ describe('BoardColumn', () => {
       )
       await waitFor(() => expect(dialog.getByLabelText('Шаблон')).toHaveValue(''))
       expect(dialog.getByLabelText('Назва')).toHaveValue('Login fails')
-      expect(dialog.getByLabelText('Статус')).toHaveValue(IN_PROGRESS_STATUS.id)
+      expect(getField('Статус', dialog)).toHaveValue(IN_PROGRESS_STATUS.id)
     })
 
     test('works from the keyboard alone', async () => {
@@ -334,7 +335,7 @@ describe('BoardColumn', () => {
       const dialog = await openDialog()
 
       expect(dialog.getByLabelText('Шаблон')).toHaveValue('')
-      expect(dialog.getByLabelText('Статус')).toHaveValue(TODO_STATUS.id)
+      expect(getField('Статус', dialog)).toHaveValue(TODO_STATUS.id)
     })
   })
 })

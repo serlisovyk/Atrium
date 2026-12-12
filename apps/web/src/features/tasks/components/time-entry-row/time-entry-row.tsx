@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
 import { useEstimateUnits, useTimeEntryRow } from '../../hooks'
 import type { TimeEntryRowProps } from '../../types'
-import { formatDueDate, formatEstimate } from '../../utils'
+import { formatEstimate } from '../../utils'
 import { EditTimeEntryForm } from '../edit-time-entry-form'
 import styles from './time-entry-row.module.css'
+import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 
 export function TimeEntryRow(props: TimeEntryRowProps) {
   const { entry, task, projectKey } = props
@@ -35,7 +36,7 @@ export function TimeEntryRow(props: TimeEntryRowProps) {
         {author?.name ?? t('tasks.feed.deletedUser')}
       </span>
       <time dateTime={date} className={styles.date}>
-        {formatDueDate(date, i18n.language)}
+        {formatCalendarDate(date, i18n.language)}
       </time>
       <span className={styles.minutes}>{formatEstimate(minutes, units)}</span>
       {canChange && (

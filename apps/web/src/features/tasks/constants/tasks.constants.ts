@@ -171,5 +171,6 @@ export const TEMPLATE_TASK_DEFAULT_VALUES: TemplateTaskFormValues = {
   ...CREATE_TASK_DEFAULT_VALUES,
   description: '',
   points: NO_POINTS_VALUE,
+  sprintId: NO_SPRINT_VALUE,
   labelIds: [],
 }

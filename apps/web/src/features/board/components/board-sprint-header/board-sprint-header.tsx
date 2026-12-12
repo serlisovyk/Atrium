@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { TASK_SPRINT_FILTER } from '@atrium/shared'
 import { Badge, SegmentedSwitch } from '@atrium/ui'
 import { CompleteSprintControl } from '@features/sprints'
-import { formatDueDate } from '@features/tasks'
+import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 import { SPRINT_META_SEPARATOR } from '../../constants'
 import type { BoardSprintHeaderProps } from '../../types'
 import { BoardSprintProgress } from '../board-sprint-progress'
@@ -39,8 +39,8 @@ export function BoardSprintHeader(props: BoardSprintHeaderProps) {
   const dates =
     startDate && endDate
       ? t('common.dateRange', {
-          start: formatDueDate(startDate, i18n.language),
-          end: formatDueDate(endDate, i18n.language),
+          start: formatCalendarDate(startDate, i18n.language),
+          end: formatCalendarDate(endDate, i18n.language),
         })
       : ''
 

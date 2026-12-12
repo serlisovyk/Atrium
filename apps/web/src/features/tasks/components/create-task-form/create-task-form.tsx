@@ -1,9 +1,6 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoadError, Spinner } from '@atrium/ui'
 import { Form, type FormFieldConfig } from '@shared/forms'
-import { useLabelsQuery } from '@features/labels'
-import { useWorkspace } from '@features/workspaces'
 import { TEMPLATE_TASK_DEFAULT_VALUES } from '../../constants'
 import {
   useCloseCreateTask,
@@ -14,25 +11,21 @@ import {
 import { templateTaskFormSchema } from '../../schemas'
 import type { CreateTaskFormProps, TemplateTaskFormValues } from '../../types'
 import {
-  buildCreateTaskFields,
-  buildTemplateTaskFields,
+  buildNewTaskFields,
   focusTitleField,
   toTemplateTaskFormValues,
 } from '../../utils'
 import styles from './create-task-form.module.css'
 
 export function CreateTaskForm(props: CreateTaskFormProps) {
-  const { projectKey, template, statuses, assignees, statusId, hasSprints } = props
+  const { projectKey, template, statuses, assignees, labels } = props
+  const { sprintOptions, statusId } = props
 
   const { t } = useTranslation()
-
-  const { slug } = useWorkspace()
 
   const units = useEstimateUnits()
 
   const prefixId = useId()
-
-  const { labels, isError, refetch } = useLabelsQuery(slug, projectKey)
 
   const { create } = useCreateTask(projectKey)
 
@@ -40,41 +33,24 @@ export function CreateTaskForm(props: CreateTaskFormProps) {
 
   const close = useCloseCreateTask()
 
-  if (template && labels === undefined && isError) {
-    return (
-      <LoadError
-        message={t('labels.loadError')}
-        retryLabel={t('common.retry')}
-        onRetry={() => void refetch()}
-      />
-    )
-  }
-
-  if (template && labels === undefined) {
-    return <Spinner label={t('labels.loading')} />
-  }
-
   const prefix = template?.titlePrefix
 
-  const hasTemplate = template !== undefined && labels !== undefined
-
-  const defaultValues = hasTemplate
+  const defaultValues = template
     ? toTemplateTaskFormValues(template, statusId, units, labels)
     : { ...TEMPLATE_TASK_DEFAULT_VALUES, statusId }
 
-  const fields: readonly FormFieldConfig<TemplateTaskFormValues>[] = hasTemplate
-    ? buildTemplateTaskFields(
-        statuses,
-        assignees,
-        labels,
-        hasSprints,
-        prefix ? prefixId : undefined,
-        units,
-      )
-    : buildCreateTaskFields(statuses, assignees, units)
+  const fields: readonly FormFieldConfig<TemplateTaskFormValues>[] =
+    buildNewTaskFields(
+      statuses,
+      assignees,
+      labels,
+      sprintOptions,
+      prefix ? prefixId : undefined,
+      units,
+    )
 
   const submit = (values: TemplateTaskFormValues) => {
-    if (hasTemplate) return createFromTemplate(template.id, values)
+    if (template) return createFromTemplate(template.id, values)
 
     return create(values)
   }

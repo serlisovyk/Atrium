@@ -24,6 +24,10 @@ export interface PointsFieldValues {
   points: string
 }
 
+export interface SprintFieldValues {
+  sprintId: string
+}
+
 export interface EstimateAndPoints {
   estimateMinutes: number | null
   points: number | null

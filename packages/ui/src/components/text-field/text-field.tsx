@@ -9,6 +9,7 @@ export function TextField(props: TextFieldProps) {
     hint,
     error,
     action,
+    variant,
     id,
     className,
     'aria-describedby': describedBy,
@@ -25,7 +26,7 @@ export function TextField(props: TextFieldProps) {
   const inputDescribedBy = joinIds(describedBy, hint && hintId, error && errorId)
 
   return (
-    <div className={fieldClassNames}>
+    <div className={fieldClassNames} data-variant={variant}>
       <label htmlFor={inputId} className={styles.label}>
         {label}
       </label>

@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { z } from 'zod'
@@ -951,6 +958,193 @@ describe.each(ATTRIBUTE_CASES)('Form field attributes of $kind', (attributeCase)
   test('describes a field by the element of the caller', () => {
     expect(renderField({ describedBy: 'note' })).toHaveAccessibleDescription(
       'A note',
+    )
+  })
+})
+
+describe('Form chip and title fields', () => {
+  const CHIP_SCHEMA = z.object({
+    title: z.string().min(1),
+    priority: z.string(),
+    assigneeId: z.string(),
+    dueDate: z.string(),
+    labelIds: z.array(z.string()).max(1),
+  })
+
+  type ChipValues = z.infer<typeof CHIP_SCHEMA>
+
+  const CHIP_FIELDS: readonly FormFieldConfig<ChipValues>[] = [
+    { name: 'title', type: 'text', label: 'tasks.fields.title', variant: 'title' },
+    {
+      name: 'priority',
+      type: 'select',
+      label: 'tasks.fields.priority',
+      variant: 'chip',
+      options: [
+        { value: 'none', label: 'tasks.options.priority.none' },
+        { value: 'high', label: 'tasks.options.priority.high' },
+      ],
+    },
+    {
+      name: 'assigneeId',
+      type: 'select',
+      label: 'tasks.fields.assignee',
+      variant: 'chip',
+      options: [
+        { value: '', label: 'tasks.options.unassigned' },
+        { value: 'ada', text: 'Ada' },
+      ],
+    },
+    {
+      name: 'dueDate',
+      type: 'date',
+      label: 'tasks.fields.dueDate',
+      variant: 'chip',
+    },
+    {
+      name: 'labelIds',
+      type: 'multiselect',
+      label: 'tasks.fields.labels',
+      variant: 'chip',
+      max: 1,
+      options: [
+        { value: 'bug', text: 'bug' },
+        { value: 'docs', text: 'docs' },
+      ],
+    },
+  ]
+
+  function submitChips() {
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
+  }
+
+  function renderChips(
+    onSubmit: (values: ChipValues) => Promise<unknown> = () => Promise.resolve(),
+    values: Partial<ChipValues> = {},
+  ) {
+    return render(
+      <Form
+        schema={CHIP_SCHEMA}
+        defaultValues={{
+          title: 'Plan',
+          priority: 'none',
+          assigneeId: '',
+          dueDate: '',
+          labelIds: [],
+          ...values,
+        }}
+        fields={CHIP_FIELDS}
+        submitLabel="tasks.create.submit"
+        onSubmit={onSubmit}
+      />,
+    )
+  }
+
+  test('shows each chip with its value, or its name when it has none', () => {
+    renderChips(undefined, {
+      assigneeId: 'ada',
+      dueDate: '2026-12-31',
+      labelIds: ['bug'],
+    })
+
+    expect(
+      screen.getByRole('button', { name: 'Пріоритет: Без пріоритету' }),
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Виконавець: Ada' })).toBeVisible()
+    expect(screen.getByRole('button', { name: /^Дедлайн: .*2026/ })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Мітки: bug' })).toBeVisible()
+  })
+
+  test('shows the name of a property that has no value', () => {
+    renderChips()
+
+    expect(screen.getByRole('button', { name: 'Виконавець' })).toHaveTextContent(
+      'Виконавець',
+    )
+    expect(screen.getByRole('button', { name: 'Мітки' })).toHaveAttribute(
+      'data-empty',
+    )
+  })
+
+  test('keeps the title as a labelled input and the chips in one group after it', () => {
+    renderChips()
+
+    const title = screen.getByLabelText('Назва')
+    const chip = screen.getByRole('button', { name: /^Пріоритет/ })
+
+    expect(title.closest('[data-variant]')).toHaveAttribute('data-variant', 'title')
+    expect(
+      title.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(chip.parentElement).toBe(
+      screen.getByRole('button', { name: 'Виконавець' }).parentElement,
+    )
+  })
+
+  function openChip(name: RegExp) {
+    fireEvent.click(screen.getByRole('button', { name }))
+
+    return within(screen.getByRole('dialog', { name: name.source.slice(1) }))
+  }
+
+  test('puts a chosen value on the chip, closes it and sends the value', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderChips(onSubmit)
+
+    const panel = openChip(/^Пріоритет/)
+
+    fireEvent.change(panel.getByLabelText('Пріоритет'), {
+      target: { value: 'high' },
+    })
+
+    const chip = await screen.findByRole('button', { name: 'Пріоритет: Високий' })
+
+    expect(chip).toHaveAttribute('aria-expanded', 'false')
+
+    submitChips()
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ priority: 'high' }),
+    )
+  })
+
+  test('shows the day chosen in the calendar on its chip', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+
+    renderChips(onSubmit)
+
+    const panel = openChip(/^Дедлайн/)
+
+    fireEvent.click(panel.getByRole('button', { name: /^Дедлайн/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Завтра' }))
+
+    expect(
+      await screen.findByRole('button', { name: /^Дедлайн: .*2026/ }),
+    ).toBeVisible()
+
+    submitChips()
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dueDate: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) as unknown,
+        }),
+      ),
+    )
+  })
+
+  test('marks the chip of an invalid field and says why under the row', async () => {
+    renderChips(undefined, { labelIds: ['bug', 'docs'] })
+
+    submitChips()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Мітки')
+    expect(screen.getByRole('button', { name: /^Мітки/ })).toHaveAttribute(
+      'data-invalid',
+      'true',
     )
   })
 })

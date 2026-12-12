@@ -99,6 +99,7 @@ describe('templateTaskFormSchema', () => {
     ...VALUES,
     description: '',
     points: '',
+    sprintId: '',
     labelIds: [],
   }
 
@@ -123,6 +124,12 @@ describe('templateTaskFormSchema', () => {
 
   test('rejects a points value that is not in the list', () => {
     expect(isAccepted({ points: '4' })).toBe(false)
+  })
+
+  test('accepts a sprint and the backlog and rejects a sprint that is not an id', () => {
+    expect(isAccepted({ sprintId: STATUS_ID })).toBe(true)
+    expect(isAccepted({ sprintId: '' })).toBe(true)
+    expect(isAccepted({ sprintId: 'sprint' })).toBe(false)
   })
 
   test('rejects a label that is not an id', () => {

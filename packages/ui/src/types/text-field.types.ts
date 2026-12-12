@@ -5,4 +5,5 @@ export interface TextFieldProps extends ComponentPropsWithRef<'input'> {
   hint?: string
   error?: string
   action?: ReactNode
+  variant?: 'title'
 }

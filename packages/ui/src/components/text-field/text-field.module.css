@@ -11,6 +11,7 @@
 
 .control {
   display: flex;
+  min-width: 0;
   gap: var(--space-1);
   align-items: center;
   min-height: var(--control-height);
@@ -52,6 +53,30 @@
 
   &::placeholder {
     color: var(--color-text-muted);
+  }
+}
+
+.field[data-variant='title'] {
+  & .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  & .control {
+    padding-inline: 0;
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  & .input {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
   }
 }
 

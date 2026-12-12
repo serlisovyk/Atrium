@@ -1,0 +1,82 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--control-height);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  transition:
+    color var(--duration-state) var(--ease-standard),
+    background-color var(--duration-state) var(--ease-standard),
+    border-color var(--duration-state) var(--ease-standard);
+  cursor: pointer;
+
+  &[data-empty] {
+    color: var(--color-text-muted);
+  }
+
+  &[data-invalid] {
+    border-color: var(--color-danger);
+  }
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background-color: var(--color-surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-width);
+  }
+}
+
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel {
+  position: fixed;
+  inset: auto;
+  width: min(var(--popover-chip-width), calc(100% - var(--space-8)));
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-popover);
+  z-index: var(--z-popover);
+  opacity: 0;
+  scale: var(--scale-enter);
+  transition:
+    opacity var(--duration-state) var(--ease-standard),
+    scale var(--duration-state) var(--ease-standard),
+    display var(--duration-state) allow-discrete,
+    overlay var(--duration-state) allow-discrete;
+
+  &[data-placement^='top'] {
+    transform-origin: bottom;
+  }
+
+  &[data-placement^='bottom'] {
+    transform-origin: top;
+  }
+
+  &:popover-open {
+    opacity: 1;
+    scale: 1;
+
+    @starting-style {
+      opacity: 0;
+      scale: var(--scale-enter);
+    }
+  }
+}

@@ -22,6 +22,7 @@ export function FormField<Values extends FieldValues>(
     autoComplete,
     autoFocus = false,
     describedBy,
+    variant,
     isDisabled = false,
     options = [],
   } = field
@@ -96,6 +97,12 @@ export function FormField<Values extends FieldValues>(
         />
       )
     default:
-      return <TextField {...commonProps} type={type} />
+      return (
+        <TextField
+          {...commonProps}
+          type={type}
+          variant={variant === 'title' ? variant : undefined}
+        />
+      )
   }
 }

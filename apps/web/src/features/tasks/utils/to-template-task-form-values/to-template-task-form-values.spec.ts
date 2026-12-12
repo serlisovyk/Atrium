@@ -23,6 +23,7 @@ describe('toTemplateTaskFormValues', () => {
       dueDate: '',
       estimate: '1г',
       points: '3',
+      sprintId: '',
       labelIds: [BUG_LABEL.id],
     })
   })
