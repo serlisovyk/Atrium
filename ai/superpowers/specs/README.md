@@ -120,3 +120,4 @@ of the feature you change.
 - [Combobox field](2026-12-12-my-660-combobox-field.md): MY-660, a text input with a list of ready values that opens on focus and filters by what is typed; own text stays without a choice.
 - [Toast over a dialog](2026-12-12-my-661-toast-over-dialog.md): MY-661, the toast stays above an open modal dialog and can be hovered, focused and clicked there.
 - [Task dialog in two columns](2026-12-12-my-662-task-dialog-columns.md): MY-662, properties in a side panel, every field saved at once and optimistically, title and description on blur, `Escape` drops an edit.
+- [Deadline and estimate fields](2026-12-12-my-663-deadline-estimate-fields.md): MY-663, the `date` field type shows `DateField`, a new `combobox` type shows `ComboboxField`; estimate with ready values, no long hint; a date or a preset saves at once in the task dialog.
