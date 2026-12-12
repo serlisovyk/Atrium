@@ -187,3 +187,4 @@ only the plan of the feature you change.
 - [Default statuses language](2026-12-12-my-654-default-statuses-language.md): MY-654, the default statuses of a new project in the author's language (`uk` or `en`), both sets in `packages/shared`.
 - [Multi-select option layout](2026-12-12-my-652-multiselect-option-layout.md): MY-652, the option text on the left, the check at the right edge, the arrow of `MultiSelectField`.
 - [Board fills the window](2026-12-12-my-653-board-full-height.md): MY-653, the board takes the window height on a wide screen, columns scroll inside, the strip scrollbar at the bottom; dnd-kit autoscroll is enough.
+- [Board column from the keyboard](2026-12-12-my-673-board-column-keyboard.md): MY-673, a column moves one place per arrow: only columns are offered to `sortableKeyboardCoordinates`, a 1px vertical step keeps the strip scroll moving it.
