@@ -12,7 +12,10 @@
   that takes other variables (`{{name}}`) never meets the hint's `values`.
 - A field of the array may `normalize` what is typed (the key is upper-cased) and `suggestFrom` another
   field (`toProjectKey` follows the name until the key is typed in by hand): `useFormController` does it
-  in the change handler, a feature never watches fields or sets values itself.
+  in the change handler, a feature never watches fields or sets values itself. A builder that serves
+  several forms returns `FormFieldBaseConfig` (no `normalize` or `suggestFrom`), which fits a form with more
+  values; `autoFocus` marks the field a dialog focuses on opening, `describedBy` ties a field to a text
+  outside the form, and every field kind renders both.
 - A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
   feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
   knows no form library, schema or i18n, and `FormField` binds it to the form.
