@@ -4,7 +4,9 @@ import {
   updateSprintRequestSchema,
   type Project,
   type Sprint,
+  type Burndown,
   type Task,
+  type VelocitySprint,
   type Workspace,
 } from '@atrium/shared'
 import { errorResponse } from '@shared/testing/error-response'
@@ -12,14 +14,16 @@ import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { PROJECT, SECOND_PROJECT } from '@features/projects/testing'
 import { stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
-import { SPRINTS } from './sprint.fixture'
+import { BURNDOWN, SPRINTS, VELOCITY_SPRINTS } from './sprint.fixture'
 
 const SPRINTS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/sprints(?:\/([^/]+)(?:\/(start|complete))?)?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/sprints(?:\/([^/]+)(?:\/(start|complete|burndown))?)?$/
 
 interface StubSprintsApiOptions {
   sprints?: readonly Sprint[]
   tasks?: readonly Task[]
+  velocity?: readonly VelocitySprint[]
+  burndown?: Burndown
 }
 
 export function stubSprintsApi(
@@ -27,7 +31,12 @@ export function stubSprintsApi(
   projects: readonly Project[] = [PROJECT, SECOND_PROJECT],
   options: StubSprintsApiOptions = {},
 ) {
-  const { sprints: initialSprints = SPRINTS, tasks } = options
+  const {
+    sprints: initialSprints = SPRINTS,
+    tasks,
+    velocity = VELOCITY_SPRINTS,
+    burndown = BURNDOWN,
+  } = options
 
   let sprints = [...initialSprints]
 
@@ -39,6 +48,7 @@ export function stubSprintsApi(
   })
 
   let areSprintsFailing = false
+  let areChartsFailing = false
   let sprintCounter = Math.max(0, ...sprints.map(({ number }) => number))
 
   const replaceSprint = (changed: Sprint) => {
@@ -94,6 +104,17 @@ export function stubSprintsApi(
     const project = projects.find((candidate) => candidate.key === key)
 
     if (!project) return errorResponse(404, 'NOT_FOUND')
+
+    if (
+      request.method === 'GET' &&
+      (sprintId === 'velocity' || action === 'burndown')
+    ) {
+      if (areChartsFailing) return errorResponse(500, 'INTERNAL')
+
+      if (sprintId === 'velocity') return Response.json({ sprints: velocity })
+
+      return Response.json({ burndown: { ...burndown, sprintId } })
+    }
 
     if (request.method === 'GET') {
       if (areSprintsFailing) return errorResponse(500, 'INTERNAL')
@@ -167,6 +188,10 @@ export function stubSprintsApi(
     areSprintsFailing = isFailing
   }
 
+  const failCharts = (isFailing: boolean) => {
+    areChartsFailing = isFailing
+  }
+
   const finishSprint = (sprintId: string) => {
     sprints = sprints.map((sprint) => {
       return sprint.id === sprintId ? { ...sprint, state: 'completed' } : sprint
@@ -182,6 +207,7 @@ export function stubSprintsApi(
     addSprint,
     finishSprint,
     failSprints,
+    failCharts,
     replaceTask: tasksApi.replaceTask,
     failUpdate: tasksApi.failUpdate,
     holdMove: tasksApi.holdMove,

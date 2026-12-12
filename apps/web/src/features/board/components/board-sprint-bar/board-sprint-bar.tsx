@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { TASK_SPRINT_FILTER } from '@atrium/shared'
 import { LoadError } from '@atrium/ui'
+import { SprintBurndown } from '@features/sprints'
 import { useBoardSprintBar } from '../../hooks'
 import type { BoardSprintBarProps } from '../../types'
 import { BoardNoSprintHint } from '../board-no-sprint-hint'
@@ -10,6 +12,7 @@ export function BoardSprintBar({ projectKey, isArchived }: BoardSprintBarProps) 
 
   const {
     scope,
+    today,
     activeSprint,
     plannedSprints,
     donePoints,
@@ -42,6 +45,17 @@ export function BoardSprintBar({ projectKey, isArchived }: BoardSprintBarProps) 
           canComplete={canComplete}
           onScopeChange={changeScope}
           onCompleted={openBacklog}
+        />
+      )}
+      {activeSprint && scope === TASK_SPRINT_FILTER.ACTIVE && (
+        <SprintBurndown
+          projectKey={projectKey}
+          sprintId={activeSprint.id}
+          sprintName={activeSprint.name}
+          today={today}
+          title={t('sprints.burndown.title')}
+          level={2}
+          isRemembered
         />
       )}
       {hasNoActiveSprint && <BoardNoSprintHint projectKey={projectKey} />}

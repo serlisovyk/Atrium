@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { SPRINT_STATE } from '@atrium/shared'
 import { countOpenTasks, useSprintsQuery } from '@features/sprints'
-import { useStatusesQuery, useTasksQuery } from '@features/tasks'
+import { getLocalDate, useStatusesQuery, useTasksQuery } from '@features/tasks'
 import { EDITOR_ROLES, useWorkspace } from '@features/workspaces'
 import { getDonePoints } from '../../utils'
 import { useBoardSprintScope } from '../use-board-sprint-scope'
@@ -9,6 +10,8 @@ export function useBoardSprintBar(projectKey: string, isArchived: boolean) {
   const { slug, role } = useWorkspace()
 
   const { scope, changeScope, openBacklog } = useBoardSprintScope()
+
+  const [today] = useState(() => getLocalDate(new Date()))
 
   const sprintsQuery = useSprintsQuery(slug, projectKey)
   const tasksQuery = useTasksQuery(slug, projectKey)
@@ -50,6 +53,7 @@ export function useBoardSprintBar(projectKey: string, isArchived: boolean) {
 
   return {
     scope,
+    today,
     activeSprint,
     plannedSprints,
     donePoints,

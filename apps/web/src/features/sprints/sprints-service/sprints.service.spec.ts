@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { FIRST_SPRINT } from '../testing'
+import { ACTIVE_SPRINT, COMPLETED_SPRINT, FIRST_SPRINT } from '../testing'
 import { sprintsService } from './sprints.service'
 
 const SPRINTS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/sprints'
@@ -104,6 +104,65 @@ describe('sprintsService', () => {
 
     await expect(
       sprintsService.complete('ada-lab', 'WEB', FIRST_SPRINT.id, { moveTo: null }),
+    ).rejects.toThrow()
+  })
+
+  test('velocity gets the completed sprints of the project', async () => {
+    const velocity = {
+      sprints: [
+        {
+          id: COMPLETED_SPRINT.id,
+          number: 4,
+          name: 'Sprint 4',
+          startPoints: 3,
+          completedPoints: 3,
+        },
+      ],
+    }
+
+    const fetchMock = stubFetchHandler(() => Response.json(velocity))
+
+    await expect(sprintsService.velocity('ada-lab', 'WEB')).resolves.toEqual(
+      velocity,
+    )
+
+    expect(countRequests(fetchMock, `${SPRINTS_PATH}/velocity`)).toBe(1)
+  })
+
+  test('velocity rejects a payload that is not a velocity', async () => {
+    stubFetchHandler(() => Response.json({ sprints: [{ id: 1 }] }))
+
+    await expect(sprintsService.velocity('ada-lab', 'WEB')).rejects.toThrow()
+  })
+
+  test('burndown gets one sprint with the time zone', async () => {
+    const burndown = {
+      burndown: {
+        sprintId: ACTIVE_SPRINT.id,
+        startPoints: 5,
+        days: [{ date: '2026-12-01', scope: 5, remaining: 5, ideal: 2.5 }],
+      },
+    }
+
+    const fetchMock = stubFetchHandler(() => Response.json(burndown))
+
+    await expect(
+      sprintsService.burndown('ada-lab', 'WEB', ACTIVE_SPRINT.id, 'Europe/Kyiv'),
+    ).resolves.toEqual(burndown)
+
+    const [sent] = fetchMock.mock.calls[0] ?? []
+
+    expect(
+      countRequests(fetchMock, `${SPRINTS_PATH}/${ACTIVE_SPRINT.id}/burndown`),
+    ).toBe(1)
+    expect(new URL(sent?.url ?? '').searchParams.get('timeZone')).toBe('Europe/Kyiv')
+  })
+
+  test('burndown fails on a non-2xx answer', async () => {
+    stubFetchHandler(() => errorResponse(409, 'SPRINT_STATE'))
+
+    await expect(
+      sprintsService.burndown('ada-lab', 'WEB', FIRST_SPRINT.id, 'UTC'),
     ).rejects.toThrow()
   })
 

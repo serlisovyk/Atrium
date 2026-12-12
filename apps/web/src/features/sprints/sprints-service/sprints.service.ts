@@ -1,6 +1,8 @@
 import {
   sprintResponseSchema,
+  burndownResponseSchema,
   sprintsResponseSchema,
+  velocityResponseSchema,
   type CompleteSprintRequest,
   type CreateSprintRequest,
   type UpdateSprintRequest,
@@ -46,6 +48,21 @@ class SprintsService extends BaseService {
       API_ROUTES.projectSprintComplete(slug, key, sprintId),
       sprintResponseSchema,
       request,
+    )
+  }
+
+  velocity(slug: string, key: string) {
+    return this.get(
+      API_ROUTES.projectSprintVelocity(slug, key),
+      velocityResponseSchema,
+    )
+  }
+
+  burndown(slug: string, key: string, sprintId: string, timeZone: string) {
+    return this.get(
+      API_ROUTES.projectSprintBurndown(slug, key, sprintId),
+      burndownResponseSchema,
+      { params: { timeZone } },
     )
   }
 

@@ -66,6 +66,37 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the velocity key under the sprints, so a sprint event refreshes it', () => {
+    expect(API_QUERY_KEYS.projectSprintVelocity('ada-lab', 'WEB')).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'sprints',
+      'velocity',
+    ])
+  })
+
+  test('builds the burndown key under the tasks, so a task event refreshes it', () => {
+    expect(
+      API_QUERY_KEYS.projectSprintBurndown(
+        'ada-lab',
+        'WEB',
+        'sprint-1',
+        'Europe/Kyiv',
+      ),
+    ).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'tasks',
+      'burndown',
+      'sprint-1',
+      'Europe/Kyiv',
+    ])
+  })
+
   test('builds the keys of the audit logs from the page', () => {
     expect(API_QUERY_KEYS.workspaceAudit('ada-lab', 2)).toEqual([
       'workspace',

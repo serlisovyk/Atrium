@@ -42,3 +42,5 @@ export const startSprintFormSchema = z
 export const completeSprintFormSchema = z.object({
   moveTo: z.union([z.literal(''), z.uuid()]),
 })
+
+export const burndownStateSchema = z.enum(['open', 'closed'])

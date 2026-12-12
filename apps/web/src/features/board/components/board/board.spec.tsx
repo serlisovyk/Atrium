@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   SOCKET_EVENT,
   type Sprint,
@@ -27,6 +27,8 @@ import {
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
+
+const SPRINTS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/sprints'
 
 const BOARD_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/board'
 
@@ -441,6 +443,211 @@ describe('Board', () => {
 
       expect(await screen.findByRole('radiogroup', SWITCH)).toBeVisible()
       expect(screen.queryByText('Не вдалося завантажити спринт')).toBeNull()
+    })
+  })
+  describe('burndown', () => {
+    const BURNDOWN_BUTTON = { name: 'Burndown' }
+
+    const STORAGE_KEY = 'atrium.burndown.ada-lab.WEB'
+
+    function burndownRequests(
+      fetchMock: Awaited<ReturnType<typeof renderSprintBoard>>['fetchMock'],
+    ) {
+      return fetchMock.mock.calls
+        .map(([request]) => new URL(request.url))
+        .filter(({ pathname }) => pathname.endsWith('/burndown'))
+    }
+
+    afterEach(() => {
+      localStorage.clear()
+      vi.useRealTimers()
+    })
+
+    test('is closed by default and asks for nothing', async () => {
+      const { fetchMock } = await renderSprintBoard()
+
+      const button = await screen.findByRole('button', BURNDOWN_BUTTON)
+
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByRole('table', { name: /Burndown/ })).toBeNull()
+      expect(burndownRequests(fetchMock)).toHaveLength(0)
+    })
+
+    test('opens from the button with the burndown of the active sprint', async () => {
+      const { fetchMock } = await renderSprintBoard()
+
+      fireEvent.click(await screen.findByRole('button', BURNDOWN_BUTTON))
+
+      const table = await screen.findByRole('table', {
+        name: 'Burndown спринту Sprint 3',
+      })
+
+      expect(screen.getByRole('button', BURNDOWN_BUTTON)).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      )
+      expect(within(table).getAllByRole('row')).toHaveLength(4)
+      expect(
+        within(table)
+          .getAllByRole('columnheader')
+          .map(({ textContent }) => textContent),
+      ).toEqual(['День', 'Залишилось', 'Обсяг', 'Ідеальна лінія'])
+
+      const [request] = burndownRequests(fetchMock)
+
+      expect(request?.pathname).toBe(`${SPRINTS_PATH}/${ACTIVE_SPRINT.id}/burndown`)
+      expect(request?.searchParams.get('timeZone')).toBe(
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      )
+    })
+
+    test('marks today on the chart', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 2, 12))
+
+      await renderSprintBoard()
+
+      fireEvent.click(await screen.findByRole('button', BURNDOWN_BUTTON))
+
+      await screen.findByRole('table', { name: 'Burndown спринту Sprint 3' })
+
+      expect(screen.getByText('Сьогодні', { selector: 'text' })).toBeInTheDocument()
+    })
+
+    test('remembers the open state of a project in the browser', async () => {
+      const first = await renderSprintBoard()
+
+      fireEvent.click(await screen.findByRole('button', BURNDOWN_BUTTON))
+
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('open')
+
+      first.unmount()
+
+      await renderSprintBoard()
+
+      expect(await screen.findByRole('button', BURNDOWN_BUTTON)).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      )
+      expect(
+        await screen.findByRole('table', { name: 'Burndown спринту Sprint 3' }),
+      ).toBeInTheDocument()
+    })
+
+    test('remembers a closed state too', async () => {
+      localStorage.setItem(STORAGE_KEY, 'open')
+
+      await renderSprintBoard()
+
+      fireEvent.click(await screen.findByRole('button', BURNDOWN_BUTTON))
+
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('closed')
+      expect(screen.queryByRole('table', { name: /Burndown/ })).toBeNull()
+    })
+
+    test('does not take the state of another project', async () => {
+      localStorage.setItem('atrium.burndown.ada-lab.OTHER', 'open')
+
+      await renderSprintBoard()
+
+      expect(await screen.findByRole('button', BURNDOWN_BUTTON)).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
+    })
+
+    test('treats a stored value that is not expected as closed', async () => {
+      localStorage.setItem(STORAGE_KEY, 'maybe')
+
+      await renderSprintBoard()
+
+      expect(await screen.findByRole('button', BURNDOWN_BUTTON)).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
+    })
+
+    test('still toggles when the browser blocks the storage', async () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError')
+      })
+
+      await renderSprintBoard()
+
+      fireEvent.click(await screen.findByRole('button', BURNDOWN_BUTTON))
+
+      expect(
+        await screen.findByRole('table', { name: 'Burndown спринту Sprint 3' }),
+      ).toBeInTheDocument()
+
+      vi.restoreAllMocks()
+    })
+
+    test('refreshes an open burndown after a task event', async () => {
+      const { fetchMock } = await renderSprintBoard()
+
+      fireEvent.click(await screen.findByRole('button', BURNDOWN_BUTTON))
+
+      await screen.findByRole('table', { name: 'Burndown спринту Sprint 3' })
+
+      act(() => fakeSocket.serverConnects())
+      act(() => {
+        fakeSocket.serverEmits(SOCKET_EVENT.TASK_UPDATED, {
+          originId: '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b',
+          projectId: SPRINT_PROJECT.id,
+          task: IN_SPRINT,
+        })
+      })
+
+      await waitFor(() => expect(burndownRequests(fetchMock)).toHaveLength(2))
+    })
+
+    test('shows an error with a retry', async () => {
+      const { failCharts } = await renderSprintBoard()
+
+      failCharts(true)
+      fireEvent.click(await screen.findByRole('button', BURNDOWN_BUTTON))
+
+      expect(
+        await screen.findByText('Не вдалося завантажити burndown'),
+      ).toBeVisible()
+
+      failCharts(false)
+      fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+
+      expect(
+        await screen.findByRole('table', { name: 'Burndown спринту Sprint 3' }),
+      ).toBeInTheDocument()
+    })
+
+    test('is hidden for the whole project and without an active sprint', async () => {
+      const { unmount } = await renderSprintBoard({
+        url: `${PROJECT_URL}?sprint=all`,
+      })
+
+      expect(screen.queryByRole('button', BURNDOWN_BUTTON)).toBeNull()
+
+      unmount()
+
+      await renderSprintBoard({ sprints: [FIRST_SPRINT] })
+
+      expect(screen.queryByRole('button', BURNDOWN_BUTTON)).toBeNull()
+    })
+
+    test('is shown to a guest too', async () => {
+      await renderSprintBoard({ role: 'guest' })
+
+      expect(await screen.findByRole('button', BURNDOWN_BUTTON)).toBeVisible()
+    })
+
+    test('is hidden in a project without sprints', async () => {
+      stubSprintsApi(WORKSPACE, [PROJECT], { tasks: TASKS, sprints: SPRINTS })
+
+      await renderRoute(PROJECT_URL)
+
+      await screen.findByRole('region', BOARD_REGION)
+
+      expect(screen.queryByRole('button', BURNDOWN_BUTTON)).toBeNull()
     })
   })
 })

@@ -14,6 +14,26 @@ export function useSprintsQuery(slug: string, key: string, isEnabled = true) {
   return { sprints: data?.sprints, isPending, isError, refetch }
 }
 
+export function useVelocityQuery(slug: string, key: string) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.projectSprintVelocity(slug, key),
+    queryFn: () => sprintsService.velocity(slug, key),
+  })
+
+  return { sprints: data?.sprints, isPending, isError, refetch }
+}
+
+export function useBurndownQuery(slug: string, key: string, sprintId: string) {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.projectSprintBurndown(slug, key, sprintId, timeZone),
+    queryFn: () => sprintsService.burndown(slug, key, sprintId, timeZone),
+  })
+
+  return { burndown: data?.burndown, isPending, isError, refetch }
+}
+
 export function useCreateSprintMutation(slug: string, key: string) {
   const { mutateAsync: createSprint, isPending } = useMutation({
     mutationFn: (request: CreateSprintRequest) => {

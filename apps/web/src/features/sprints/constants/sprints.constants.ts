@@ -36,3 +36,7 @@ export const START_SPRINT_FORM_FIELDS: readonly FormFieldConfig<StartSprintFormV
     { name: 'startDate', type: 'date', label: 'sprints.fields.startDate' },
     { name: 'endDate', type: 'date', label: 'sprints.fields.endDate' },
   ]
+
+export const VELOCITY_AVERAGE_SPRINTS = 3
+
+export const BURNDOWN_STORAGE_PREFIX = 'atrium.burndown'

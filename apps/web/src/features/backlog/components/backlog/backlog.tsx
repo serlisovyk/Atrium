@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
-import { CreateSprintControl } from '@features/sprints'
+import { CreateSprintControl, VelocityChart } from '@features/sprints'
 import { BACKLOG_GROUP_KEY, BACKLOG_SKELETON_BLOCKS } from '../../constants'
 import { useBacklog } from '../../hooks'
 import type { BacklogProps } from '../../types'
@@ -60,6 +60,7 @@ export function Backlog({ projectKey, isArchived }: BacklogProps) {
             onMove={moveTask}
           />
         ))}
+      {isReady && <VelocityChart projectKey={projectKey} />}
     </section>
   )
 }

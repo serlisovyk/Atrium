@@ -1,4 +1,5 @@
 export {
+  burndownStateSchema,
   completeSprintFormSchema,
   sprintFormSchema,
   startSprintFormSchema,

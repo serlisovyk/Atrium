@@ -4,6 +4,7 @@ import {
   SOCKET_EVENT,
   type Sprint,
   type Task,
+  type VelocitySprint,
   type WorkspaceRole,
 } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
@@ -19,6 +20,7 @@ import {
   FIRST_SPRINT,
   SECOND_SPRINT,
   stubSprintsApi,
+  VELOCITY_SPRINTS,
 } from '@features/sprints/testing'
 import {
   CONTACT_TASK,
@@ -76,6 +78,8 @@ interface RenderBacklogOptions {
   url?: string
   tasks?: readonly Task[]
   sprints?: readonly Sprint[]
+  velocity?: readonly VelocitySprint[]
+  isChartFailing?: boolean
 }
 
 async function renderBacklog(options: RenderBacklogOptions = {}) {
@@ -84,13 +88,17 @@ async function renderBacklog(options: RenderBacklogOptions = {}) {
     url = BACKLOG_URL,
     tasks = TASKS,
     sprints = SPRINTS,
+    velocity = VELOCITY_SPRINTS,
+    isChartFailing = false,
   } = options
 
   const api = stubSprintsApi(
     { ...WORKSPACE, role },
     [SPRINT_PROJECT, { ...ARCHIVED_PROJECT, sprintsEnabled: true }],
-    { tasks, sprints },
+    { tasks, sprints, velocity },
   )
+
+  api.failCharts(isChartFailing)
 
   const result = await renderRoute(url)
 
@@ -144,7 +152,7 @@ describe('Backlog', () => {
       screen
         .getAllByRole('heading', { level: 2 })
         .map(({ textContent }) => textContent),
-    ).toEqual(['Sprint 1', 'Sprint 2', 'Sprint 3', 'Беклог'])
+    ).toEqual(['Sprint 1', 'Sprint 2', 'Sprint 3', 'Беклог', 'Velocity'])
   })
 
   test('names the active sprint and shows its dates and its goal', async () => {
@@ -909,6 +917,160 @@ describe('Backlog', () => {
       expect(
         await screen.findByRole('heading', { level: 2, name: 'Sprint 9' }),
       ).toBeVisible()
+    })
+  })
+  describe('velocity', () => {
+    function velocityBlock() {
+      const section = screen
+        .getByRole('heading', { level: 2, name: 'Velocity' })
+        .closest('section')
+
+      if (!section) throw new Error('No velocity block')
+
+      return within(section)
+    }
+
+    test('comes after the sprint blocks and the backlog', async () => {
+      await renderBacklog()
+
+      const headings = screen.getAllByRole('heading', { level: 2 })
+
+      expect(headings.at(-1)).toHaveTextContent('Velocity')
+    })
+
+    test('shows the points at the start and completed of every completed sprint', async () => {
+      await renderBacklog()
+
+      const table = await velocityBlock().findByRole('table', {
+        name: 'Velocity за спринтами',
+      })
+
+      expect(
+        within(table)
+          .getAllByRole('columnheader')
+          .map(({ textContent }) => textContent),
+      ).toEqual(['Спринт', 'На старті', 'Завершено'])
+
+      const rows = within(table).getAllByRole('row')
+
+      expect(rows[1]).toHaveTextContent('Sprint 186')
+      expect(rows[2]).toHaveTextContent('Sprint 2109')
+      expect(rows[3]).toHaveTextContent('Sprint 433')
+    })
+
+    test('shows the average of the last three sprints', async () => {
+      await renderBacklog({
+        velocity: [
+          ...VELOCITY_SPRINTS,
+          {
+            id: 'd0000000-0000-4000-8000-000000000013',
+            number: 5,
+            name: 'Sprint 5',
+            startPoints: 12,
+            completedPoints: 12,
+          },
+        ],
+      })
+
+      const table = await velocityBlock().findByRole('table', {
+        name: 'Velocity за спринтами',
+      })
+
+      expect(
+        within(table).getByRole('row', { name: /Середнє за останні 3/ }),
+      ).toHaveTextContent('8')
+    })
+
+    test('says there is no completed sprint yet', async () => {
+      await renderBacklog({ velocity: [] })
+
+      expect(
+        await velocityBlock().findByText('Завершених спринтів ще немає'),
+      ).toBeVisible()
+      expect(velocityBlock().queryByRole('table')).toBeNull()
+    })
+
+    test('shows an error with a retry', async () => {
+      await renderBacklog({ isChartFailing: true })
+
+      expect(
+        await velocityBlock().findByText('Не вдалося завантажити velocity'),
+      ).toBeVisible()
+    })
+
+    test('is shown to a guest too', async () => {
+      await renderBacklog({ role: 'guest' })
+
+      expect(
+        await velocityBlock().findByRole('table', { name: 'Velocity за спринтами' }),
+      ).toBeInTheDocument()
+    })
+
+    test('lists a closed burndown per completed sprint and opens one', async () => {
+      await renderBacklog()
+
+      const buttons = await velocityBlock().findAllByRole('button', {
+        name: /^Burndown: /,
+      })
+
+      expect(buttons.map(({ textContent }) => textContent)).toEqual([
+        'Burndown: Sprint 1',
+        'Burndown: Sprint 2',
+        'Burndown: Sprint 4',
+      ])
+
+      const button = velocityBlock().getByRole('button', {
+        name: 'Burndown: Sprint 4',
+      })
+
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+      expect(
+        screen.queryByRole('table', { name: 'Burndown спринту Sprint 4' }),
+      ).toBeNull()
+
+      fireEvent.click(button)
+
+      expect(
+        await screen.findByRole('table', { name: 'Burndown спринту Sprint 4' }),
+      ).toBeInTheDocument()
+      expect(button).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    test('does not remember the open burndown of a completed sprint', async () => {
+      await renderBacklog()
+
+      fireEvent.click(
+        await velocityBlock().findByRole('button', { name: 'Burndown: Sprint 1' }),
+      )
+
+      await screen.findByRole('table', { name: 'Burndown спринту Sprint 1' })
+
+      expect(
+        Object.keys(localStorage).filter((key) => key.startsWith('atrium.burndown')),
+      ).toEqual([])
+    })
+
+    test('refreshes after a sprint event', async () => {
+      const { fetchMock } = await renderBacklog()
+
+      await velocityBlock().findByRole('table', { name: 'Velocity за спринтами' })
+
+      act(() => fakeSocket.serverConnects())
+      act(() => {
+        fakeSocket.serverEmits(SOCKET_EVENT.SPRINT_UPDATED, {
+          originId: OTHER_TAB_ID,
+          projectId: SPRINT_PROJECT.id,
+          sprint: ACTIVE_SPRINT,
+        })
+      })
+
+      await waitFor(() =>
+        expect(
+          fetchMock.mock.calls.filter(([request]) =>
+            request.url.endsWith('/sprints/velocity'),
+          ),
+        ).toHaveLength(2),
+      )
     })
   })
 })
