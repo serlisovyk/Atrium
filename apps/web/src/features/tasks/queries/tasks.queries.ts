@@ -3,12 +3,14 @@ import {
   useInfiniteQuery,
   useMutation,
   useQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
 import type {
   CreateTaskRequest,
   CreateTimeEntryRequest,
   StartTimerRequest,
   TaskCommentRequest,
+  TasksResponse,
 } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { FEED_FIRST_PAGE } from '../constants'
@@ -19,6 +21,7 @@ import type {
   UpdateTaskVariables,
   UpdateTimeEntryVariables,
 } from '../types'
+import { patchTask } from '../utils/patch-task'
 
 export function tasksQueryOptions(slug: string, key: string) {
   return queryOptions({
@@ -54,9 +57,32 @@ export function useTaskTemplatesQuery(slug: string, key: string) {
 }
 
 export function useUpdateTaskMutation(slug: string, key: string) {
+  const queryClient = useQueryClient()
+
   const { mutateAsync: updateTask, isPending } = useMutation({
     mutationFn: ({ number, request }: UpdateTaskVariables) => {
       return tasksService.update(slug, key, number, request)
+    },
+    onMutate: async ({ number, request }) => {
+      const queryKey = API_QUERY_KEYS.projectTasks(slug, key)
+
+      await queryClient.cancelQueries({ queryKey, exact: true })
+
+      const previousList = queryClient.getQueryData<TasksResponse>(queryKey)
+
+      queryClient.setQueryData<TasksResponse>(queryKey, (list) => {
+        if (!list) return list
+
+        return { ...list, tasks: patchTask(list.tasks, number, request) }
+      })
+
+      return { previousList }
+    },
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData<TasksResponse>(
+        API_QUERY_KEYS.projectTasks(slug, key),
+        context?.previousList,
+      )
     },
     meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
   })
