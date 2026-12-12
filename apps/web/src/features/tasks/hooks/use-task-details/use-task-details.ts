@@ -40,13 +40,11 @@ export function useTaskDetails(props: TaskDetailsProps) {
   }
 
   const subtasks = tasks.filter(({ parentId }) => parentId === task.id)
-  const parent = tasks.find(({ id }) => id === task.parentId)
 
   return {
     access,
     statuses,
     subtasks,
-    parent,
     fields: buildTaskFields({
       statuses,
       assignees,

@@ -6,7 +6,8 @@ import styles from './dialog.module.css'
 import { useDialog } from './hooks'
 
 export function Dialog(props: DialogProps) {
-  const { title, size = 'medium', closeLabel, isOpen, onClose, children } = props
+  const { title, size = 'medium', headerContent, closeLabel } = props
+  const { isOpen, onClose, children } = props
 
   const {
     titleId,
@@ -32,6 +33,9 @@ export function Dialog(props: DialogProps) {
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
+        {headerContent && (
+          <div className={styles.headerContent}>{headerContent}</div>
+        )}
         <Button
           variant="ghost"
           className={styles.close}

@@ -15,6 +15,7 @@ export function useTaskDialog() {
   const close = useCloseTaskDialog()
 
   const task = tasks && findTask(tasks, number)
+  const parent = tasks?.find(({ id }) => id === task?.parentId)
 
   const isFailed = isError && tasks === undefined
   const isPending = !isFailed && tasks === undefined
@@ -23,5 +24,5 @@ export function useTaskDialog() {
     void refetch()
   }
 
-  return { task, projectKey: key, isPending, isFailed, retry, close }
+  return { task, parent, projectKey: key, isPending, isFailed, retry, close }
 }

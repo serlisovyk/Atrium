@@ -86,6 +86,27 @@ describe('Dialog', () => {
     },
   )
 
+  test('renders its header content between the title and the close button', () => {
+    render(
+      <Dialog
+        title="WEB-12"
+        headerContent={<a href="/parent">Parent task</a>}
+        closeLabel="Close"
+        isOpen
+        onClose={vi.fn()}
+      >
+        <p>Body</p>
+      </Dialog>,
+    )
+
+    const header = screen.getByRole('heading', { name: 'WEB-12' }).closest('header')
+
+    expect(header).toContainElement(
+      screen.getByRole('link', { name: 'Parent task' }),
+    )
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Close' }))
+  })
+
   test('renders the title as a level 2 heading', () => {
     renderDialog(true)
 

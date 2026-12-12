@@ -11,7 +11,7 @@
   padding: var(--space-1) var(--space-2);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   color: var(--color-text);
@@ -28,6 +28,10 @@
 
   &:not([readonly]):hover {
     border-color: var(--color-border-subtle);
+  }
+
+  @media (width >= 48rem) {
+    font-size: var(--font-size-xl);
   }
 
   &[aria-invalid='true'] {

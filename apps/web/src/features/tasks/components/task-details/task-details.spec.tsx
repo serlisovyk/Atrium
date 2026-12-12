@@ -169,6 +169,83 @@ describe('TaskDetails', () => {
     expect(dialog.queryByLabelText('Спринт')).toBeNull()
   })
 
+  describe('layout', () => {
+    test('puts the properties, the labels, the time and the delete button in the side panel', async () => {
+      const { dialog } = await renderTask({
+        role: 'owner',
+        tasks: [FOOTER_TASK, SUBTASK],
+      })
+
+      const panel = within(dialog.getByRole('region', { name: 'Властивості' }))
+
+      for (const label of [
+        'Статус',
+        'Виконавець',
+        'Пріоритет',
+        'Дедлайн',
+        'Оцінка',
+      ]) {
+        expect(panel.getByLabelText(label)).toBeVisible()
+      }
+
+      expect(panel.getByText('Мітки')).toBeVisible()
+      expect(await panel.findByRole('region', { name: 'Час' })).toBeVisible()
+      expect(panel.getByRole('button', { name: 'Видалити задачу' })).toBeVisible()
+    })
+
+    test('keeps the title, the description, the subtasks and the activity outside it', async () => {
+      const { dialog } = await renderTask()
+
+      const panel = dialog.getByRole('region', { name: 'Властивості' })
+
+      const outside = [
+        dialog.getByLabelText('Назва'),
+        dialog.getByRole('region', { name: 'Опис' }),
+        dialog.getByRole('region', { name: 'Підзадачі' }),
+        await dialog.findByRole('region', { name: 'Активність' }),
+      ]
+
+      for (const element of outside) expect(panel).not.toContainElement(element)
+    })
+
+    test('lists them in the order of a phone: title, properties, description, subtasks, activity', async () => {
+      const { dialog } = await renderTask()
+
+      const ordered = [
+        dialog.getByLabelText('Назва'),
+        dialog.getByRole('region', { name: 'Властивості' }),
+        dialog.getByRole('region', { name: 'Опис' }),
+        dialog.getByRole('region', { name: 'Підзадачі' }),
+        await dialog.findByRole('region', { name: 'Активність' }),
+      ]
+
+      const follows = ordered.slice(1).map((element, index) => {
+        const previous = ordered[index]
+
+        return previous?.compareDocumentPosition(element)
+      })
+
+      for (const position of follows) {
+        expect(position).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+      }
+    })
+
+    test('has no subtasks section for a subtask', async () => {
+      const { dialog } = await renderTask({
+        url: '/workspaces/ada-lab/projects/WEB/tasks/5',
+        tasks: [FOOTER_TASK, SUBTASK],
+      })
+
+      expect(dialog.queryByRole('region', { name: 'Підзадачі' })).toBeNull()
+    })
+
+    test('has no delete button for a guest', async () => {
+      const { dialog } = await renderTask({ role: 'guest' })
+
+      expect(dialog.queryByRole('button', { name: 'Видалити задачу' })).toBeNull()
+    })
+  })
+
   test('has no save button', async () => {
     const { dialog } = await renderTask()
 

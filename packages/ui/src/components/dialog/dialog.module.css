@@ -69,6 +69,15 @@
   line-height: var(--line-height-tight);
 }
 
+.title:has(+ .headerContent) {
+  flex: none;
+}
+
+.headerContent {
+  flex: 1;
+  min-width: 0;
+}
+
 .close {
   --button-padding-inline: var(--space-2);
   --button-min-height: var(--control-compact-height);

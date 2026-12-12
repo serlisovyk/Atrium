@@ -4,7 +4,13 @@ import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
-import { CONTACT_TASK, FOOTER_TASK, TASKS, stubTasksApi } from '../../testing'
+import {
+  CONTACT_TASK,
+  FOOTER_TASK,
+  SUBTASK,
+  TASKS,
+  stubTasksApi,
+} from '../../testing'
 
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
 
@@ -42,6 +48,55 @@ describe('TaskDialog', () => {
       'data-size',
       'wide',
     )
+  })
+
+  test('has the task key and the close button in its header', async () => {
+    await renderTask()
+
+    const dialog = await screen.findByRole('dialog', TASK_DIALOG)
+
+    const header = within(dialog)
+      .getByRole('heading', { level: 2 })
+      .closest('header')
+
+    if (!header) throw new Error('No header')
+
+    expect(within(header).getByText('WEB-1')).toBeVisible()
+    expect(within(header).getByRole('button', { name: 'Закрити' })).toBeVisible()
+    expect(within(header).queryByRole('link')).toBeNull()
+  })
+
+  test('links a subtask to its parent in the header', async () => {
+    stubTasksApi(WORKSPACE, [PROJECT], { tasks: [FOOTER_TASK, SUBTASK] })
+
+    await renderRoute(`${PROJECT_URL}/tasks/${SUBTASK.number}`)
+
+    const dialog = await screen.findByRole('dialog', { name: 'WEB-5' })
+
+    const header = within(dialog)
+      .getByRole('heading', { level: 2 })
+      .closest('header')
+
+    if (!header) throw new Error('No header')
+
+    expect(
+      await within(header).findByRole('link', {
+        name: 'Підзадача задачі WEB-1: Draw the footer',
+      }),
+    ).toHaveAttribute('href', TASK_URL)
+  })
+
+  test('focuses the body, not the title, when it opens from the list', async () => {
+    await renderTask(PROJECT_URL)
+
+    fireEvent.click(await screen.findByRole('link', { name: /Draw the footer/ }))
+
+    const dialog = await screen.findByRole('dialog', TASK_DIALOG)
+
+    const title = await within(dialog).findByLabelText('Назва')
+
+    expect(title).not.toHaveFocus()
+    expect(document.activeElement).toHaveAttribute('data-autofocus')
   })
 
   test('is a link in every row of the list', async () => {
