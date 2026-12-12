@@ -92,6 +92,7 @@ with the record that replaced it.
 - [Labels of a task are replaced as a whole and leave no history when a label is deleted](2026-12-09-task-labels.md)
 - [Sprints live inside a project and are switched on in its settings](2026-12-11-sprints-inside-the-project.md)
 - [Time is kept per person, by the client's calendar day, and the sums are computed](2026-12-11-time-is-kept-per-person-by-client-day.md)
+- [A person has one timer across workspaces, and a stop makes the time entry](2026-12-11-one-timer-per-person.md)
 
 ### Web app
 

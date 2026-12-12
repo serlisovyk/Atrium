@@ -29,7 +29,7 @@ workspaces and audit logs; the modules are planned.
 - Story points and sprints in the API: a task has points from the Fibonacci scale (1, 2, 3, 5, 8, 13) and a project can switch sprints on in its settings; a sprint is planned, started (one active at a time, its points fixed) and completed, and the open tasks move to the next sprint or the backlog; the task list and the board filter by sprint, and velocity and burndown are read from the task history; in the web app a project owner or admin switches sprints on in the settings, a task shows its points (top-level tasks only) on the board card, in the list and in the dialog, and the «Беклог» view of the project (shown only with sprints on) lists the backlog and the open sprints as blocks with their point sums, where a member creates, changes, starts and deletes a planned sprint, completes the active one (moving its open tasks to the backlog or a planned sprint) and moves a task between the blocks from a «Перенести в…» menu on its row (with a sprint active the board shows only its tasks, with a «Спринт n» / «Весь проєкт» switch and a header with the goal, the points done and the complete button; the sprint column and filter are in the task list, the sprint is in the task dialog and its history)
 - Project analytics in the API: one call gives the task counts by status category and priority, the overdue count, the tasks completed per week, the cycle time (average and median), the time spent and, with sprints on, the velocity and the burndown of the active sprint
 - Task templates in the API: a project keeps templates (name, title prefix, markdown description, labels, priority, estimate, points) that an owner or admin manages, and a member, admin or owner makes a task from one in a single request: the prefix goes before the title and the fields of the request win over the template's
-- Time entries in the API: a person logs minutes on a task for a day (the client's own calendar day), changes or deletes only their own entries, and a task shows the minutes spent on it and on it with its subtasks next to the estimate; a guest logs time only on a task assigned to them
+- Time entries in the API: a person logs minutes on a task for a day (the client's own calendar day), changes or deletes only their own entries, and a task shows the minutes spent on it and on it with its subtasks next to the estimate; a guest logs time only on a task assigned to them; a timer (one per person, across workspaces) logs the minutes as an entry when it stops
 - Time in the web app: the task dialog has a «Час» section with the time spent against the estimate, the entries and a form for a free-form duration («1h 30m», «1.5h»); another tab's entries appear live
 - An account section with its own sidebar: the name and an avatar, the language and theme (kept on the account, they follow it to every device), the password, log out and the shortcuts; a server admin sees the admin pages there too
 - _Planned:_ tasks on a real-time kanban board in the projects, a personal planner that schedules tasks on a
@@ -78,7 +78,7 @@ apps/
       modules/
         identity/       Users, sessions, auth, account, password reset, server admin
         workspaces/     Workspaces, members, invite links
-        tracker/        Projects (guests), statuses, labels, sprints, task templates, tasks (board, comments, feed, history, time entries), project analytics
+        tracker/        Projects (guests), statuses, labels, sprints, task templates, tasks (board, comments, feed, history, time entries, timer), project analytics
         audit/          AuditService: events written in the action's transaction, and their reads
         realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService
         system/         Welcome and health endpoints
@@ -402,6 +402,9 @@ GET  /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
 POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
 PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries/:entryId
 DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries/:entryId
+POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer
+GET  /api/v1/timer
+POST /api/v1/timer/stop
 GET  /api/v1/workspaces/:slug/projects/:key/tasks/:number/feed
 GET  /api/v1/workspaces/:slug/projects/:key/board
 GET  /api/v1/workspaces/:slug/my-tasks
@@ -469,6 +472,8 @@ for the `owner`, takes `{ "key" }` of the project as the confirmation (`400` oth
 
 `GET .../tasks/:number/time-entries` lists the time entries of a task, the newest day first, for anyone who can open the project (an archived one too): `id`, `taskId`, `author` (`{ id, name }`, found by account so a person who left keeps their name, `null` when the account is gone), `date`, `minutes`, `note`, `createdAt`, `updatedAt`. `POST` (`{ "date", "minutes", "note"? }`) logs time as the caller: `date` is the calendar day in the client's time zone (`YYYY-MM-DD`, stored as sent), `minutes` a whole number from 1 to 1440, `note` up to 500 characters. `PATCH .../:entryId` (at least one of the three fields; a body that changes nothing sends no event) and `DELETE` (`204`, for good) are for the author only, an owner and an admin included (`403`). An `owner`, an `admin` and a `member` log time on any task of the project, a guest only on a task assigned to them (`403`); a write on an archived project is `409` `PROJECT_ARCHIVED`, a task or entry of another workspace `404`. Every task answer has `spentMinutes` (its own entries) and `spentWithSubtasksMinutes` (with the entries of its subtasks); deleting a task deletes its entries.
 
+`POST .../tasks/:number/timer` (`{ "date" }`, the client's calendar day) starts the caller's timer and answers `200` `{ timer, entry }`, with the rights of logging time (a guest only on a task assigned to them `403`, an archived project `409`); a person has one timer across all workspaces, so a timer that runs on another task is stopped and saved first (`entry` is its entry, `null` when under a minute), and starting on the task that already has it changes nothing (two starts at once are retried, a second conflict is `409`). `GET /api/v1/timer` answers `{ timer }` (`id`, `startedAt`, `date`, and `task` with `id`, `number`, `title`, `projectId`, `projectKey`, `workspaceSlug`; `null` when nothing runs). `POST /api/v1/timer/stop` answers `{ entry }`: the whole minutes since the start as an entry of the caller on the task and `date` of the timer, with no upper limit; under a minute nothing is saved (`entry` is `null`); `404` when nothing runs. A project that is archived, a person who leaves, is removed or becomes a guest, and a guest removed from a project stop and save the timers they hold; a deleted task or project removes them with no entry. The nightly job for forgotten timers is not built yet.
+
 `GET .../tasks/:number/feed` is the history events and the comments of a task in one list, the newest first, for anyone who can open the project (an archived one too). `limit` (30 by default, at most 100) and `cursor` (the `nextCursor` of the previous page, `null` on the last one) cut the pages; nothing repeats or is skipped. A status and an assignee of an event come back as objects as they are now: a deleted status is `null` (the event keeps its `category`), and a person (`id`, `name`) is found even after they left the workspace. A change of the labels comes back as `labels` (`id`, `name`, `color`), before and after; a deleted label is missing from the list, and deleting a label writes no event. A malformed `cursor` or `limit` is `400`.
 
 `GET /api/v1/invites/:token` is public and answers `200` with `{ "workspaceName", "role" }` of the link and nothing else. `POST .../accept` is for a signed-in user: it adds them
@@ -534,8 +539,8 @@ Whenever a socket joins a project room, leaves it or disconnects, the room gets 
 After a change is saved, the API sends an event with the entity of the REST response: `project:created`,
 `project:updated`, `project:archived`, `project:restored` and `project:deleted` to the room of the workspace;
 `status:created`, `status:updated`, `status:moved`, `status:deleted`, `task:created`, `task:updated`,
-`task:moved`, `task:deleted`, `comment:created`, `comment:updated`, `comment:deleted`, `time-entry:created`, `time-entry:updated` and `time-entry:deleted` to the room of the project; `project:resync` when a change touches many tasks
-(the client refetches the board). Every payload has `originId`, the tab id the request carried in the header
+`task:moved`, `task:deleted`, `comment:created`, `comment:updated`, `comment:deleted`, `time-entry:created`, `time-entry:updated` and `time-entry:deleted` to the room of the project; `timer:started` `{ timer }` and `timer:stopped` `{ taskId, entry }` to every tab of the person (their personal room, with no `originId`); `project:resync` when a change touches many tasks
+(the client refetches the board). Every payload sent for a request has `originId`, the tab id the request carried in the header (the timer events and the entry saved by a stop of the server have none)
 `X-Tab-Id` (a UUID the tab makes once; `null` without one), so the tab that made the change can skip the event.
 A person who loses access (removed, demoted to guest, a guest removed from a project, a deleted project or
 workspace) leaves the rooms they lost and gets `access:revoked` `{ workspaceId, projectId }` in the personal room.
