@@ -3,6 +3,8 @@ import {
   SPRINT_STATE,
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
+  timeEntryDeletedEventSchema,
+  timeEntryEventSchema,
   TASK_POINTS,
   TASK_PRIORITY,
   WORKSPACE_ROLE,
@@ -23,6 +25,7 @@ import type {
   RelativeTimeUnit,
   SubtaskFormValues,
   TaskCommentRoomEvent,
+  TaskTimeRoomEvent,
   TimeEntryFormValues,
 } from '../types'
 
@@ -57,6 +60,13 @@ export const TASK_COMMENT_SUBSCRIPTIONS: readonly SocketSubscription<TaskComment
     { name: SOCKET_EVENT.COMMENT_CREATED, schema: taskCommentEventSchema },
     { name: SOCKET_EVENT.COMMENT_UPDATED, schema: taskCommentEventSchema },
     { name: SOCKET_EVENT.COMMENT_DELETED, schema: taskCommentDeletedEventSchema },
+  ]
+
+export const TASK_TIME_SUBSCRIPTIONS: readonly SocketSubscription<TaskTimeRoomEvent>[] =
+  [
+    { name: SOCKET_EVENT.TIME_ENTRY_CREATED, schema: timeEntryEventSchema },
+    { name: SOCKET_EVENT.TIME_ENTRY_UPDATED, schema: timeEntryEventSchema },
+    { name: SOCKET_EVENT.TIME_ENTRY_DELETED, schema: timeEntryDeletedEventSchema },
   ]
 
 export const MILLISECONDS_PER_SECOND = 1000

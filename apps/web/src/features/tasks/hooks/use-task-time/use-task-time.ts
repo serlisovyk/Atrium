@@ -3,6 +3,7 @@ import { useWorkspace } from '@features/workspaces'
 import { useTimeEntriesQuery } from '../../queries'
 import type { TaskTimeProps } from '../../types'
 import { getTimeAccess } from '../../utils'
+import { useTaskTimeRealtime } from '../use-task-time-realtime'
 
 export function useTaskTime(props: TaskTimeProps) {
   const { task, projectKey, isArchived } = props
@@ -10,6 +11,8 @@ export function useTaskTime(props: TaskTimeProps) {
   const { slug, role } = useWorkspace()
 
   const { user } = useSessionQuery()
+
+  useTaskTimeRealtime(task, projectKey)
 
   const { entries, isError, refetch } = useTimeEntriesQuery(
     slug,
