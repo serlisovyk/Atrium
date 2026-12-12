@@ -125,3 +125,4 @@ of the feature you change.
 - [Sprint bar](2026-12-12-my-666-sprint-bar.md): MY-666, the sprint bar shows name and badge, dates and goal on a second line, points progress and the days left.
 - [Create-task dialog with every property](2026-12-12-my-664-create-task-dialog.md): MY-664, large title, description with a mode switch, a row of property chips with popovers, one request with the labels, `Ctrl+Enter` creates.
 - [List filters](2026-12-12-my-667-list-filters.md): MY-667, search and a «Фільтри» button with the count of active filters over the table; the fields in a popover, active filters as chips («Статус: A, B +2 ×»), «Скинути фільтри» at the end of the row.
+- [Project settings sections](2026-12-12-my-668-project-settings-sections.md): MY-668, the settings page of a project shows a menu of seven sections (a select on a phone) and the card of the chosen one at its own address.

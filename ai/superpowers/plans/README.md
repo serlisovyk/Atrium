@@ -201,3 +201,4 @@ only the plan of the feature you change.
 - [Sprint bar](2026-12-12-my-666-sprint-bar.md): MY-666, the sprint bar of the board: name with a badge, dates and goal below, a points `<progress>` with days left, the complete button.
 - [Create-task dialog with every property](2026-12-12-my-664-create-task-dialog.md): MY-664, `labelIds` on create, a `PopoverChip` layer in `shared/forms` (`variant: 'chip' | 'title'`), one form and one request for both create paths.
 - [List filters](2026-12-12-my-667-list-filters.md): MY-667, a shared `usePopoverPanel`, `TaskListFiltersPanel` and `TaskListFilterChips`; the count and the chips come from the address params.
+- [Project settings sections](2026-12-12-my-668-project-settings-sections.md): MY-668, one route `settings/{-$section}`, a list of sections as data, `Card` for every section, a menu or a select.
