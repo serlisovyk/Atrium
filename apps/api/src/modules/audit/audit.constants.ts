@@ -7,3 +7,5 @@ export const AUDIT_EVENT_SELECT = {
   details: true,
   createdAt: true,
 } as const
+
+export const CONDITION_SEPARATOR = ' AND '

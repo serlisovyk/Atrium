@@ -11,6 +11,7 @@ import {
   ADMIN_USER_SELECT,
   EMAIL_TAKEN_MESSAGE,
   PUBLIC_USER_SELECT,
+  USER_ID_SELECT,
   USER_SUMMARY_SELECT,
 } from './users.constants'
 import type {
@@ -119,6 +120,15 @@ export class UsersService {
     ])
 
     return { rows, total }
+  }
+
+  async findIdsBySearchTerm(searchTerm: string): Promise<string[]> {
+    const rows = await this.prisma.user.findMany({
+      where: toSearchFilter(searchTerm),
+      select: USER_ID_SELECT,
+    })
+
+    return rows.map(({ id }) => id)
   }
 
   findSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {

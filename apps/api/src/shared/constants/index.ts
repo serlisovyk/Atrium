@@ -18,6 +18,7 @@ export {
   REDIS_PROTOCOL_PATTERN,
   TRAILING_SLASHES_PATTERN,
 } from './env.constants'
+export { LIKE_WILDCARD_PATTERN } from './like.constants'
 export {
   DATE_ONLY_LENGTH,
   DAY_FORMAT_LOCALE,

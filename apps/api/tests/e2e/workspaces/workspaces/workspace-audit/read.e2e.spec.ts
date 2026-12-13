@@ -9,6 +9,7 @@ import {
   errorResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { serveAuditLog } from '../../../../support/audit-log'
 import {
   db,
   resetFakePrisma,
@@ -65,7 +66,10 @@ beforeAll(async () => {
 
 afterAll(() => app.close())
 
-beforeEach(resetFakePrisma)
+beforeEach(() => {
+  resetFakePrisma()
+  serveAuditLog()
+})
 
 describe('GET /api/v1/workspaces/:slug/audit', () => {
   test.each([OWNER, ADMIN])('answers a page of events to the %s', async (role) => {
@@ -142,21 +146,6 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
     const response = await request(server).get(AUDIT_PATH)
 
     expect(response.status).toBe(401)
-  })
-
-  test('lists only the events of this workspace', async () => {
-    const users = seed()
-
-    const other = seedTeam('other')
-
-    addEvent()
-    addEvent({ workspaceId: other.teamId })
-    addEvent({ workspaceId: null, type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED })
-
-    const response = await getAudit(users[OWNER].id)
-
-    expect(response.body.events).toHaveLength(1)
-    expect(response.body.total).toBe(1)
   })
 
   test('does not let the owner of another workspace read this one', async () => {

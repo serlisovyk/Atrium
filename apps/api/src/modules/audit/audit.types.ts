@@ -14,3 +14,15 @@ export interface AuditEventInput {
 export type AuditEventRow = Prisma.AuditEventGetPayload<
   SelectQuery<typeof AUDIT_EVENT_SELECT>
 >
+
+export interface AuditScope {
+  workspaceId: string | null
+}
+
+export interface AuditEventIdRow {
+  id: string
+}
+
+export interface AuditEventCountRow {
+  total: number
+}

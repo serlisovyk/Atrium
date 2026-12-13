@@ -15,6 +15,8 @@ export const USER_SUMMARY_SELECT = {
   name: true,
 } as const
 
+export const USER_ID_SELECT = { id: true } as const
+
 export const PUBLIC_USER_SELECT = {
   id: true,
   email: true,
@@ -22,5 +24,3 @@ export const PUBLIC_USER_SELECT = {
   language: true,
   theme: true,
 } as const
-
-export const LIKE_WILDCARD_PATTERN = /[\\%_]/g

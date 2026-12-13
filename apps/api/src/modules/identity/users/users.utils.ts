@@ -1,12 +1,12 @@
 import type { Prisma } from '@common/prisma'
-import { LIKE_WILDCARD_PATTERN } from './users.constants'
+import { escapeLikeText } from '@shared/utils'
 
 export function toSearchFilter(
   searchTerm: string | undefined,
 ): Prisma.UserWhereInput | undefined {
   if (!searchTerm) return
 
-  const text = searchTerm.replace(LIKE_WILDCARD_PATTERN, '\\$&')
+  const text = escapeLikeText(searchTerm)
 
   return {
     OR: [

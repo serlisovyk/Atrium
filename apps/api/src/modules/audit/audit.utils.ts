@@ -1,5 +1,6 @@
 import { auditDetailsSchema, type AuditEvent } from '@atrium/shared'
 import type { UserSummaryRow } from '@modules/identity/users'
+import { escapeLikeText } from '@shared/utils'
 import type { AuditEventRow } from './audit.types'
 
 const nullableDetailsSchema = auditDetailsSchema.nullable()
@@ -32,4 +33,8 @@ export function toAuditEvent(
     details: nullableDetailsSchema.parse(details),
     createdAt: createdAt.toISOString(),
   }
+}
+
+export function toContainsPattern(text: string): string {
+  return `%${escapeLikeText(text)}%`
 }

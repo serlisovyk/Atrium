@@ -13,9 +13,9 @@ import {
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
+import { escapeLikeText } from '@shared/utils'
 import {
   DAYS_IN_WEEK,
-  LIKE_WILDCARD_PATTERN,
   MONDAY_OFFSET_OF_SUNDAY,
   NUMBER_PATTERN,
   SUNDAY,
@@ -153,7 +153,7 @@ function toSearchWhere(search: string, key: string): Prisma.TaskWhereInput {
 
   const byTitle: Prisma.TaskWhereInput = {
     title: {
-      contains: search.replace(LIKE_WILDCARD_PATTERN, String.raw`\$&`),
+      contains: escapeLikeText(search),
       mode: 'insensitive',
     },
   }

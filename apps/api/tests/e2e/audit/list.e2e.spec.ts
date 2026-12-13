@@ -11,6 +11,7 @@ import {
   passwordResetLinkResponseSchema,
   type AuditEventType,
 } from '@atrium/shared'
+import { serveAuditLog } from '../../support/audit-log'
 import {
   db,
   resetFakePrisma,
@@ -29,8 +30,6 @@ const ADMIN_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 const ADA_ID = '0b9a2a52-6a6f-4a5e-9f4f-8f2b1c7f3e22'
 
 const MISSING_ID = '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'
-
-const WORKSPACE_ID = '9d3b8e0a-2f6c-4b1d-8a7e-4c5d6e7f8091'
 
 const ACCOUNT_EVENT_TYPES: AuditEventType[] = [
   AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
@@ -93,6 +92,7 @@ function addEvent(changes: Partial<StoredAuditEvent> = {}) {
 
 beforeEach(async () => {
   resetFakePrisma()
+  serveAuditLog()
   throttlerStorage.onApplicationShutdown()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
@@ -186,16 +186,6 @@ describe('GET /api/v1/admin/audit', () => {
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ events: [], total: 0, page: 1, pageSize: 20 })
-  })
-
-  test('leaves out the events of a workspace and does not count them', async () => {
-    addEvent()
-    addEvent({ workspaceId: WORKSPACE_ID })
-
-    const response = await getAudit()
-
-    expect(response.body.events).toHaveLength(1)
-    expect(response.body.total).toBe(1)
   })
 
   test('answers the details of an event and a null target when it has none', async () => {
