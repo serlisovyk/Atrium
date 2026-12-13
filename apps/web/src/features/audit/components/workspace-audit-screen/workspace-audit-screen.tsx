@@ -1,9 +1,11 @@
+import { useMembersQuery } from '@features/members'
 import { useWorkspace } from '@features/workspaces'
 import { useLastPageRedirect } from '@shared/hooks'
 import { WORKSPACE_AUDIT_GROUPS } from '../../constants'
-import { useAuditPage, useWorkspaceAuditSearch } from '../../hooks'
+import { useAuditFilters, useAuditPage, useWorkspaceAuditSearch } from '../../hooks'
 import { useWorkspaceAuditQuery } from '../../queries'
-import { toAuditRequest } from '../../utils'
+import { hasAuditFilters, toAuditRequest } from '../../utils'
+import { AuditFilters } from '../audit-filters'
 import { AuditLog } from '../audit-log'
 
 export function WorkspaceAuditScreen() {
@@ -11,7 +13,21 @@ export function WorkspaceAuditScreen() {
 
   const { search, change } = useWorkspaceAuditSearch()
 
+  const { members } = useMembersQuery(slug)
+
   const { page, changePage, replacePage } = useAuditPage(search, change)
+
+  const actors = (members ?? []).map(({ userId, name }) => ({
+    value: userId,
+    label: name,
+  }))
+
+  const filters = useAuditFilters({
+    search,
+    groups: WORKSPACE_AUDIT_GROUPS,
+    actors,
+    onChange: change,
+  })
 
   const request = toAuditRequest(search, WORKSPACE_AUDIT_GROUPS, search.actorId)
 
@@ -27,8 +43,11 @@ export function WorkspaceAuditScreen() {
       pageCount={pageCount}
       isPending={isPending}
       isError={isError}
+      isFiltered={hasAuditFilters(request)}
+      filters={<AuditFilters filters={filters} />}
       onPageChange={changePage}
       onRetry={() => void refetch()}
+      onReset={filters.reset}
     />
   )
 }

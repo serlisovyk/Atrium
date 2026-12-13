@@ -5,6 +5,8 @@ export function useFiltersPanel() {
   const { handleKeyDown, ...panel } = usePopoverPanel()
 
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented) return
+
     const isOnOpenList =
       event.target instanceof HTMLElement &&
       event.target.getAttribute('aria-expanded') === 'true'

@@ -1,3 +1,9 @@
+export type { AuditDayField } from './audit-day-field.types'
+export type {
+  AuditFiltersProps,
+  AuditFiltersState,
+  UseAuditFiltersProps,
+} from './audit-filters.types'
 export type { AuditGroup } from './audit-group.types'
 export type { AuditItemProps } from './audit-item.types'
 export type { AuditListRequest } from './audit-list-request.types'

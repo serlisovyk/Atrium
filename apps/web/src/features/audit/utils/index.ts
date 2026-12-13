@@ -1,4 +1,6 @@
 export { findWorkspaceRole } from './find-workspace-role'
 export { getAuditEventIcon } from './get-audit-event-icon'
+export { hasAuditFilters } from './has-audit-filters'
 export { toAuditNavigation } from './to-audit-navigation'
 export { toAuditRequest } from './to-audit-request'
+export { toDaysChange } from './to-days-change'

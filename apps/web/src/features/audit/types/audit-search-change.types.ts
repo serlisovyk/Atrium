@@ -1,4 +1,4 @@
-import type { AuditSearch } from './audit-search.types'
+import type { WorkspaceAuditSearch } from './audit-search.types'
 
 export interface AuditSearchOptions {
   isReplace?: boolean
@@ -6,6 +6,6 @@ export interface AuditSearchOptions {
 }
 
 export type AuditSearchChange = (
-  changes: AuditSearch,
+  changes: WorkspaceAuditSearch,
   options?: AuditSearchOptions,
 ) => void

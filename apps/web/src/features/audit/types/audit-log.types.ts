@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { AuditEvent } from '@atrium/shared'
 
 export interface AuditLogProps {
@@ -6,6 +7,9 @@ export interface AuditLogProps {
   pageCount: number
   isPending: boolean
   isError: boolean
+  isFiltered: boolean
+  filters: ReactNode
   onPageChange: (page: number) => void
   onRetry: () => void
+  onReset: () => void
 }

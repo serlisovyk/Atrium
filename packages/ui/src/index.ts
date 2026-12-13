@@ -37,4 +37,4 @@ export {
 } from './components'
 export { ICON_STROKE_WIDTH } from './constants'
 export { usePopoverPlacement } from './hooks'
-export type { ChartSeries } from './types'
+export type { ChartSeries, MultiSelectOption, SelectFieldOption } from './types'
