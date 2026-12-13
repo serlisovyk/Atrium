@@ -679,6 +679,7 @@ export const en = {
       board: 'Board',
       list: 'List',
       backlog: 'Backlog',
+      time: 'Time',
     },
   },
   tasks: {
@@ -1034,6 +1035,7 @@ export const en = {
     board: 'Board',
     list: 'List',
     backlog: 'Backlog',
+    time: 'Time',
     account: 'Account',
     security: 'Security',
     shortcuts: 'Keyboard shortcuts',

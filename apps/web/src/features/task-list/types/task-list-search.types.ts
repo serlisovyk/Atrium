@@ -15,6 +15,8 @@ export interface TaskListSearch {
   priority?: string
   deadline?: string
   sprint?: string
+  from?: string
+  to?: string
   search?: string
   sort?: TaskSort
   direction?: SortDirection

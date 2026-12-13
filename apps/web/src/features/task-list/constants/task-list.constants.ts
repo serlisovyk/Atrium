@@ -2,7 +2,19 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { TASK_DEADLINE_FILTER, TASK_SORT } from '@atrium/shared'
 import { PROJECT_VIEW } from '@shared/constants'
 
-export const SEARCH_VIEWS = [PROJECT_VIEW.LIST, PROJECT_VIEW.BACKLOG] as const
+export const SEARCH_VIEWS = [
+  PROJECT_VIEW.LIST,
+  PROJECT_VIEW.BACKLOG,
+  PROJECT_VIEW.TIME,
+] as const
+
+export const NO_PERIOD = { from: undefined, to: undefined }
+
+export const CLEARED_VIEW_PARAMS = {
+  sprint: undefined,
+  from: undefined,
+  to: undefined,
+}
 
 export const SEARCH_DEBOUNCE_MS = 300
 

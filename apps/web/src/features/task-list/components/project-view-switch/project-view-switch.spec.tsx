@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -40,7 +40,7 @@ describe('ProjectViewSwitch', () => {
     test('is a third option when the project has sprints', async () => {
       await renderSprintProject()
 
-      expect(screen.getAllByRole('radio')).toHaveLength(3)
+      expect(screen.getAllByRole('radio')).toHaveLength(4)
       expect(screen.getByRole('radio', { name: 'Беклог' })).not.toBeChecked()
     })
 
@@ -76,6 +76,56 @@ describe('ProjectViewSwitch', () => {
         await screen.findByRole('region', { name: 'Беклог проєкту' }),
       ).toBeVisible()
       expect(router.state.location.search).toEqual({ view: 'backlog' })
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Дошка' }))
+
+      expect(await screen.findByRole('region', BOARD)).toBeVisible()
+      expect(router.state.location.search).toEqual({})
+    })
+  })
+
+  describe('the time', () => {
+    test('is an option with and without sprints', async () => {
+      await renderProject()
+
+      expect(screen.getAllByRole('radio')).toHaveLength(3)
+      expect(screen.getByRole('radio', { name: 'Час' })).not.toBeChecked()
+
+      cleanup()
+
+      await renderSprintProject()
+
+      expect(screen.getByRole('radio', { name: 'Час' })).not.toBeChecked()
+    })
+
+    test('is chosen by the address', async () => {
+      await renderProject(`${PROJECT_URL}?view=time`)
+
+      expect(screen.getByRole('radio', { name: 'Час' })).toBeChecked()
+      expect(screen.queryByRole('region', BOARD)).toBeNull()
+    })
+
+    test('goes into the address, and leaving it drops its params', async () => {
+      const { router } = await renderProject(`${PROJECT_URL}?priority=high`)
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Час' }))
+
+      await waitFor(() => {
+        expect(router.state.location.search).toEqual({
+          view: 'time',
+          priority: 'high',
+        })
+      })
+
+      router.history.push(`${PROJECT_URL}?view=time&from=2026-12-01&to=2026-12-31`)
+
+      await waitFor(() => {
+        expect(router.state.location.search).toEqual({
+          view: 'time',
+          from: '2026-12-01',
+          to: '2026-12-31',
+        })
+      })
 
       fireEvent.click(screen.getByRole('radio', { name: 'Дошка' }))
 

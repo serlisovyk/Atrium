@@ -675,6 +675,7 @@ export const uk = {
       board: 'Дошка',
       list: 'Список',
       backlog: 'Беклог',
+      time: 'Час',
     },
   },
   tasks: {
@@ -1031,6 +1032,7 @@ export const uk = {
     board: 'Дошка',
     list: 'Список',
     backlog: 'Беклог',
+    time: 'Час',
     account: 'Акаунт',
     security: 'Безпека',
     shortcuts: 'Гарячі клавіші',

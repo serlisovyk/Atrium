@@ -1,4 +1,4 @@
-import { Columns3, List, ListTodo } from 'lucide-react'
+import { Clock, Columns3, List, ListTodo } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedSwitch } from '@atrium/ui'
 import { PROJECT_VIEW } from '@shared/constants'
@@ -21,7 +21,15 @@ export function ProjectViewSwitch({ hasBacklog }: ProjectViewSwitchProps) {
     icon: ListTodo,
   }
 
-  const options = hasBacklog ? [...baseOptions, backlogOption] : baseOptions
+  const timeOption = {
+    value: PROJECT_VIEW.TIME,
+    label: t('taskList.view.time'),
+    icon: Clock,
+  }
+
+  const viewOptions = hasBacklog ? [...baseOptions, backlogOption] : baseOptions
+
+  const options = [...viewOptions, timeOption]
 
   return (
     <SegmentedSwitch

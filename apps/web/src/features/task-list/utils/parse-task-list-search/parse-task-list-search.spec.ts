@@ -66,6 +66,23 @@ describe('parseTaskListSearch', () => {
     ).toEqual({})
   })
 
+  test('keeps the time view and a valid period', () => {
+    const raw = { view: 'time', from: '2026-12-01', to: '2026-12-31' }
+
+    expect(parseTaskListSearch(raw)).toEqual(raw)
+  })
+
+  test.each([
+    { from: '2026-12-01' },
+    { to: '2026-12-31' },
+    { from: '2026-12-31', to: '2026-12-01' },
+    { from: '2026-12-1', to: '2026-12-31' },
+    { from: '2026-01-01', to: '2027-01-02' },
+    { from: 20261201, to: '2026-12-31' },
+  ])('drops both days of the period %j', (days) => {
+    expect(parseTaskListSearch({ view: 'time', ...days })).toEqual({ view: 'time' })
+  })
+
   test('never lets the date of the request into the address', () => {
     expect(parseTaskListSearch({ today: '2026-12-11', pageSize: 5 })).toEqual({})
   })

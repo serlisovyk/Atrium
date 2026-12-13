@@ -1,6 +1,6 @@
 import type { z } from 'zod'
-import { tasksQuerySchema } from '@atrium/shared'
-import { SEARCH_VIEWS } from '../../constants'
+import { tasksQuerySchema, timeReportQuerySchema } from '@atrium/shared'
+import { NO_PERIOD, SEARCH_VIEWS } from '../../constants'
 import type { TaskListSearch } from '../../types'
 
 const FIELDS = tasksQuerySchema.shape
@@ -39,6 +39,17 @@ function pickParsed<Output>(value: unknown, schema: FieldSchema<Output>) {
   return result.data
 }
 
+function pickPeriod(raw: Record<string, unknown>) {
+  const result = timeReportQuerySchema.safeParse({
+    from: toText(raw.from),
+    to: toText(raw.to),
+  })
+
+  if (!result.success) return NO_PERIOD
+
+  return result.data
+}
+
 export function parseTaskListSearch(raw: Record<string, unknown>): TaskListSearch {
   const view = SEARCH_VIEWS.find((value) => value === raw.view)
 
@@ -50,6 +61,7 @@ export function parseTaskListSearch(raw: Record<string, unknown>): TaskListSearc
     priority: pickText(raw.priority, FIELDS.priority),
     deadline: pickText(raw.deadline, FIELDS.deadline),
     sprint: pickText(raw.sprint, FIELDS.sprint),
+    ...pickPeriod(raw),
     search: pickText(raw.search, FIELDS.search),
     sort: pickParsed(raw.sort, FIELDS.sort),
     direction: pickParsed(raw.direction, FIELDS.direction),

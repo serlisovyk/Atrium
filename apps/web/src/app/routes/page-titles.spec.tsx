@@ -52,6 +52,7 @@ describe('page titles', () => {
     [`${WORKSPACE_PATH}/projects`, 'Проєкти · Ada Lab · Atrium'],
     [PROJECT_PATH, 'Дошка · WEB · Atrium'],
     [`${PROJECT_PATH}?view=list`, 'Список · WEB · Atrium'],
+    [`${PROJECT_PATH}?view=time`, 'Час · WEB · Atrium'],
     [`${PROJECT_PATH}/settings`, 'Загальне · Налаштування · WEB · Atrium'],
     [`${PROJECT_PATH}/tasks/1`, 'WEB-1 Draw the footer · Atrium'],
     [`${PROJECT_PATH}/tasks/99`, 'WEB-99 · Atrium'],

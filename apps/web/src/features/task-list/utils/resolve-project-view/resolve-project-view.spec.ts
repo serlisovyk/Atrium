@@ -12,6 +12,11 @@ describe('resolveProjectView', () => {
     expect(resolveProjectView(PROJECT_VIEW.BACKLOG, true)).toBe(PROJECT_VIEW.BACKLOG)
   })
 
+  test('keeps the time view with and without sprints', () => {
+    expect(resolveProjectView(PROJECT_VIEW.TIME, true)).toBe(PROJECT_VIEW.TIME)
+    expect(resolveProjectView(PROJECT_VIEW.TIME, false)).toBe(PROJECT_VIEW.TIME)
+  })
+
   test('takes the backlog for the board when the project has no sprints', () => {
     expect(resolveProjectView(PROJECT_VIEW.BACKLOG, false)).toBe(PROJECT_VIEW.BOARD)
   })
