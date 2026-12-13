@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getPageHead } from '@app/utils/get-page-head'
 import { i18n } from '@shared/i18n'
-import { auditSearchSchema } from '@features/audit'
+import { workspaceAuditSearchSchema } from '@features/audit'
 import { getWorkspaceName, requireWorkspaceManager } from '@features/workspaces'
 import { WorkspaceLogPage } from '@pages/workspace-log-page'
 
@@ -12,7 +12,7 @@ export const Route = createFileRoute('/_shell/workspaces/$slug/log')({
       i18n.t('titles.log'),
       getWorkspaceName(match.context.queryClient, params.slug),
     ),
-  validateSearch: auditSearchSchema,
+  validateSearch: workspaceAuditSearchSchema,
   loader: async ({ parentMatchPromise }) => {
     const { loaderData } = await parentMatchPromise
 

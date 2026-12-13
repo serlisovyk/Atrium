@@ -9,8 +9,7 @@ function readRequest(fetchMock: ReturnType<typeof stubFetchHandler>) {
   return {
     method: request?.method,
     pathname: new URL(request?.url ?? '').pathname,
-    page: new URL(request?.url ?? '').searchParams.get('page'),
-    pageSize: new URL(request?.url ?? '').searchParams.get('pageSize'),
+    params: Object.fromEntries(new URL(request?.url ?? '').searchParams),
   }
 }
 
@@ -19,15 +18,14 @@ describe('auditService', () => {
     const answer = { events: WORKSPACE_EVENTS, total: 3, page: 2, pageSize: 20 }
     const fetchMock = stubFetchHandler(() => Response.json(answer))
 
-    await expect(auditService.listWorkspaceEvents('ada-lab', 2)).resolves.toEqual(
-      answer,
-    )
+    await expect(
+      auditService.listWorkspaceEvents('ada-lab', { page: 2 }),
+    ).resolves.toEqual(answer)
 
     expect(readRequest(fetchMock)).toEqual({
       method: 'GET',
       pathname: '/api/v1/workspaces/ada-lab/audit',
-      page: '2',
-      pageSize: null,
+      params: { page: '2' },
     })
   })
 
@@ -36,28 +34,67 @@ describe('auditService', () => {
       Response.json({ events: WORKSPACE_EVENTS, total: 3, page: 1, pageSize: 5 }),
     )
 
-    await auditService.listWorkspaceEvents('ada-lab', 1, 5)
+    await auditService.listWorkspaceEvents('ada-lab', { page: 1, pageSize: 5 })
 
-    expect(readRequest(fetchMock)).toMatchObject({ page: '1', pageSize: '5' })
+    expect(readRequest(fetchMock).params).toEqual({ page: '1', pageSize: '5' })
   })
 
   test('listAccountEvents gets a page of the events of the accounts', async () => {
     const answer = { events: ACCOUNT_EVENTS, total: 2, page: 1, pageSize: 20 }
     const fetchMock = stubFetchHandler(() => Response.json(answer))
 
-    await expect(auditService.listAccountEvents(1)).resolves.toEqual(answer)
+    await expect(auditService.listAccountEvents({ page: 1 })).resolves.toEqual(
+      answer,
+    )
 
     expect(readRequest(fetchMock)).toEqual({
       method: 'GET',
       pathname: '/api/v1/admin/audit',
+      params: { page: '1' },
+    })
+  })
+
+  test('sends the search, the types, the author and the days of the workspace log', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ events: [], total: 0, page: 1, pageSize: 20 }),
+    )
+
+    await auditService.listWorkspaceEvents('ada-lab', {
+      page: 1,
+      q: 'Марта',
+      type: 'project_created,project_deleted',
+      actorId: 'a-user',
+      from: '2026-12-01',
+      to: '2026-12-13',
+    })
+
+    expect(readRequest(fetchMock).params).toEqual({
       page: '1',
-      pageSize: null,
+      q: 'Марта',
+      type: 'project_created,project_deleted',
+      actorId: 'a-user',
+      from: '2026-12-01',
+      to: '2026-12-13',
+    })
+  })
+
+  test('sends the search and the days of the admin audit', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ events: [], total: 0, page: 1, pageSize: 20 }),
+    )
+
+    await auditService.listAccountEvents({ page: 2, q: 'grace', from: '2026-12-01' })
+
+    expect(readRequest(fetchMock).params).toEqual({
+      page: '2',
+      q: 'grace',
+      from: '2026-12-01',
     })
   })
 
   test('rejects an answer that is not a page of events', async () => {
     stubFetchHandler(() => Response.json({ events: [{ type: 'login' }] }))
 
-    await expect(auditService.listAccountEvents(1)).rejects.toThrow()
+    await expect(auditService.listAccountEvents({ page: 1 })).rejects.toThrow()
   })
 })

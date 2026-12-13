@@ -20,6 +20,7 @@ export {
 export {
   AUDIT_EVENT_TYPE,
   AUDIT_EVENTS_PAGE_MAX,
+  AUDIT_SEARCH_MAX_LENGTH,
   auditDetailsSchema,
   auditEventsQuerySchema,
   auditEventsResponseSchema,

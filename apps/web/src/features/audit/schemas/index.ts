@@ -1,1 +1,1 @@
-export { auditSearchSchema } from './audit.schemas'
+export { auditSearchSchema, workspaceAuditSearchSchema } from './audit.schemas'

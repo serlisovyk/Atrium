@@ -1,13 +1,19 @@
 import { useLastPageRedirect } from '@shared/hooks'
-import { useAccountAuditPage } from '../../hooks'
+import { ACCOUNT_AUDIT_GROUPS } from '../../constants'
+import { useAccountAuditSearch, useAuditPage } from '../../hooks'
 import { useAccountAuditQuery } from '../../queries'
+import { toAuditRequest } from '../../utils'
 import { AuditLog } from '../audit-log'
 
 export function AccountAuditScreen() {
-  const { page, changePage, replacePage } = useAccountAuditPage()
+  const { search, change } = useAccountAuditSearch()
+
+  const { page, changePage, replacePage } = useAuditPage(search, change)
+
+  const request = toAuditRequest(search, ACCOUNT_AUDIT_GROUPS)
 
   const { events, pageCount, isPending, isError, isSettled, refetch } =
-    useAccountAuditQuery(page)
+    useAccountAuditQuery(request)
 
   useLastPageRedirect({ page, pageCount, isSettled, replacePage })
 

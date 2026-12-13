@@ -41,6 +41,28 @@ async function renderAuditPage(options: StubOptions = {}, path = PATH) {
 }
 
 describe('AdminAuditPage', () => {
+  test('sends the search, the groups and the days of the address, never an author', async () => {
+    const { fetchMock } = await renderAuditPage(
+      {},
+      `${PATH}?q=grace&group=bans&actorId=2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02&from=2026-12-01`,
+    )
+
+    await screen.findByText(BAN_TEXT)
+
+    const params = fetchMock.mock.calls
+      .map(([request]) => new URL(request.url))
+      .filter(({ pathname }) => pathname === AUDIT_PATH)
+      .map(({ searchParams }) => Object.fromEntries(searchParams))
+      .at(-1)
+
+    expect(params).toEqual({
+      page: '1',
+      q: 'grace',
+      type: 'account_banned,account_unbanned',
+      from: '2026-12-01',
+    })
+  })
+
   test('shows the server admin the events newest first under one h1', async () => {
     await renderAuditPage()
 

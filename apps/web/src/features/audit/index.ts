@@ -1,2 +1,2 @@
 export { AccountAuditScreen, RecentEvents, WorkspaceAuditScreen } from './components'
-export { auditSearchSchema } from './schemas'
+export { auditSearchSchema, workspaceAuditSearchSchema } from './schemas'

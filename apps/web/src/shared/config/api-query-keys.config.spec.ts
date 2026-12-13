@@ -108,20 +108,20 @@ describe('API_QUERY_KEYS', () => {
     ).toEqual([...tasks, 'time-report', '2026-12-01', '2026-12-31'])
   })
 
-  test('builds the keys of the audit logs from the page', () => {
-    expect(API_QUERY_KEYS.workspaceAudit('ada-lab', 2)).toEqual([
+  test('builds the keys of the audit logs from the request', () => {
+    expect(API_QUERY_KEYS.workspaceAudit('ada-lab', { page: 2 })).toEqual([
       'workspace',
       'ada-lab',
       'audit',
       { page: 2 },
     ])
-    expect(API_QUERY_KEYS.workspaceAudit('ada-lab', 1, 5)).toEqual([
-      'workspace',
-      'ada-lab',
-      'audit',
-      { page: 1, pageSize: 5 },
+    expect(
+      API_QUERY_KEYS.workspaceAudit('ada-lab', { page: 1, pageSize: 5 }),
+    ).toEqual(['workspace', 'ada-lab', 'audit', { page: 1, pageSize: 5 }])
+    expect(API_QUERY_KEYS.accountAudit({ page: 3, q: 'grace' })).toEqual([
+      'account-audit',
+      { page: 3, q: 'grace' },
     ])
-    expect(API_QUERY_KEYS.accountAudit(3)).toEqual(['account-audit', { page: 3 }])
   })
 
   test('builds the key of an invite link from its token', () => {

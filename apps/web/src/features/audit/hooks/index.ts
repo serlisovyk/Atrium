@@ -1,3 +1,4 @@
-export { useAccountAuditPage } from './use-account-audit-page'
+export { useAccountAuditSearch } from './use-account-audit-search'
 export { useAuditEventText } from './use-audit-event-text'
-export { useWorkspaceAuditPage } from './use-workspace-audit-page'
+export { useAuditPage } from './use-audit-page'
+export { useWorkspaceAuditSearch } from './use-workspace-audit-search'

@@ -12,6 +12,11 @@ const AUDIT_PATH = '/api/v1/workspaces/ada-lab/audit'
 
 const LOG_TITLE = 'Журнал'
 
+const ACTOR_ID = '2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02'
+
+const PROJECT_AND_ACCESS_TYPES =
+  'project_created,project_renamed,project_archived,project_restored,project_deleted,invite_created,invite_revoked,invite_used,project_guest_added,project_guest_removed'
+
 const ROLE_CHANGE = 'Змінено роль учасника Grace: Учасник → Адміністратор'
 
 type StubOptions = Parameters<typeof stubAuditApi>[0]
@@ -38,6 +43,18 @@ function countAuditRequests(
   return fetchMock.mock.calls.filter(([request]) => {
     return new URL(request.url).pathname === AUDIT_PATH
   }).length
+}
+
+function readLastParams(fetchMock: ReturnType<typeof stubAuditApi>['fetchMock']) {
+  const urls = fetchMock.mock.calls
+    .map(([request]) => new URL(request.url))
+    .filter(({ pathname }) => pathname === AUDIT_PATH)
+
+  const last = urls.at(-1)
+
+  if (!last) return
+
+  return Object.fromEntries(last.searchParams)
 }
 
 function buildEvents(count: number) {
@@ -202,6 +219,33 @@ describe('WorkspaceLogPage', () => {
 
     expect(await screen.findByText('Сторінка 3 з 3')).toBeVisible()
     expect(getRows()).toHaveLength(5)
+  })
+
+  test('sends the filters of the address with the request', async () => {
+    const { fetchMock } = await renderLogPage(
+      'owner',
+      {},
+      `${PATH}?q=Марта&group=projects,access&actorId=${ACTOR_ID}&from=2026-12-01&to=2026-12-13&page=2`,
+    )
+
+    await waitFor(() => expect(readLastParams(fetchMock)).toBeDefined())
+
+    expect(readLastParams(fetchMock)).toEqual({
+      page: '2',
+      q: 'Марта',
+      type: PROJECT_AND_ACCESS_TYPES,
+      actorId: ACTOR_ID,
+      from: '2026-12-01',
+      to: '2026-12-13',
+    })
+  })
+
+  test('drops a group of the other log from the request', async () => {
+    const { fetchMock } = await renderLogPage('owner', {}, `${PATH}?group=bans`)
+
+    await waitFor(() => expect(readLastParams(fetchMock)).toBeDefined())
+
+    expect(readLastParams(fetchMock)).toEqual({ page: '1' })
   })
 
   test('goes to the last page when the address is past the end', async () => {

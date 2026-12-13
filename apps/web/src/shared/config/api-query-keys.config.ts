@@ -15,8 +15,8 @@ class ApiQueryKeys {
     return [...this.ADMIN_USERS, { searchTerm, page }]
   }
 
-  accountAudit(page: number) {
-    return [...this.ACCOUNT_AUDIT, { page }]
+  accountAudit(request: object) {
+    return [...this.ACCOUNT_AUDIT, request]
   }
 
   passwordReset(token: string) {
@@ -117,8 +117,8 @@ class ApiQueryKeys {
     return [...this.projectTasks(slug, key), 'time-report', from, to]
   }
 
-  workspaceAudit(slug: string, page: number, pageSize?: number) {
-    return [...this.workspace(slug), 'audit', { page, pageSize }]
+  workspaceAudit(slug: string, request: object) {
+    return [...this.workspace(slug), 'audit', request]
   }
 
   inviteLink(token: string) {

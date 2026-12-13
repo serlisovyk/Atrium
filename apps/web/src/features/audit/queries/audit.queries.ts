@@ -3,6 +3,12 @@ import type { AuditEventsResponse } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { auditService } from '../audit-service'
 import { RECENT_AUDIT_EVENTS_COUNT } from '../constants'
+import type { AuditListRequest } from '../types'
+
+const RECENT_EVENTS_REQUEST: AuditListRequest = {
+  page: 1,
+  pageSize: RECENT_AUDIT_EVENTS_COUNT,
+}
 
 function countPages(data: AuditEventsResponse | undefined) {
   if (!data) return 0
@@ -10,11 +16,11 @@ function countPages(data: AuditEventsResponse | undefined) {
   return Math.ceil(data.total / data.pageSize)
 }
 
-export function useWorkspaceAuditQuery(slug: string, page: number) {
+export function useWorkspaceAuditQuery(slug: string, request: AuditListRequest) {
   const { data, isPending, isError, isSuccess, isPlaceholderData, refetch } =
     useQuery({
-      queryKey: API_QUERY_KEYS.workspaceAudit(slug, page),
-      queryFn: () => auditService.listWorkspaceEvents(slug, page),
+      queryKey: API_QUERY_KEYS.workspaceAudit(slug, request),
+      queryFn: () => auditService.listWorkspaceEvents(slug, request),
       placeholderData: keepPreviousData,
     })
 
@@ -34,20 +40,20 @@ export function useWorkspaceAuditQuery(slug: string, page: number) {
 
 export function useRecentAuditEventsQuery(slug: string) {
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: API_QUERY_KEYS.workspaceAudit(slug, 1, RECENT_AUDIT_EVENTS_COUNT),
+    queryKey: API_QUERY_KEYS.workspaceAudit(slug, RECENT_EVENTS_REQUEST),
     queryFn: () => {
-      return auditService.listWorkspaceEvents(slug, 1, RECENT_AUDIT_EVENTS_COUNT)
+      return auditService.listWorkspaceEvents(slug, RECENT_EVENTS_REQUEST)
     },
   })
 
   return { events: data?.events, isPending, isError, refetch }
 }
 
-export function useAccountAuditQuery(page: number) {
+export function useAccountAuditQuery(request: AuditListRequest) {
   const { data, isPending, isError, isSuccess, isPlaceholderData, refetch } =
     useQuery({
-      queryKey: API_QUERY_KEYS.accountAudit(page),
-      queryFn: () => auditService.listAccountEvents(page),
+      queryKey: API_QUERY_KEYS.accountAudit(request),
+      queryFn: () => auditService.listAccountEvents(request),
       placeholderData: keepPreviousData,
     })
 
