@@ -12,6 +12,7 @@ import {
   LABEL_ROOM_SUBSCRIPTIONS,
   PROJECT_ROOM_SUBSCRIPTIONS,
   SPRINT_ROOM_SUBSCRIPTIONS,
+  TASK_TEMPLATE_ROOM_SUBSCRIPTIONS,
 } from '../../constants'
 import { useProject } from '../use-project'
 
@@ -47,6 +48,14 @@ export function useProjectRealtime() {
     void queryClient.invalidateQueries({
       queryKey: API_QUERY_KEYS.projectLabels(slug, key),
     })
+    void queryClient.invalidateQueries({
+      queryKey: API_QUERY_KEYS.projectTaskTemplates(slug, key),
+    })
+  })
+
+  useSocketEvents(TASK_TEMPLATE_ROOM_SUBSCRIPTIONS, (event) => {
+    if (event.projectId !== projectId) return
+
     void queryClient.invalidateQueries({
       queryKey: API_QUERY_KEYS.projectTaskTemplates(slug, key),
     })

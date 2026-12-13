@@ -879,6 +879,32 @@ describe('CreateTaskButton with templates', () => {
     )
   })
 
+  test('falls back to «Без шаблону» at once when another tab deletes the template, keeping what was typed', async () => {
+    const { dialog, setTemplates } = await openWithTemplates()
+
+    await chooseTemplate(dialog, BUG_TEMPLATE)
+
+    fillField('Назва', 'Login fails')
+    fillField('Пріоритет', 'urgent')
+
+    setTemplates([IDEA_TEMPLATE])
+    act(() => fakeSocket.serverConnects())
+    act(() => {
+      fakeSocket.serverEmits(SOCKET_EVENT.TASK_TEMPLATE_DELETED, {
+        originId: '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b',
+        projectId: PROJECT.id,
+        templateId: BUG_TEMPLATE.id,
+      })
+    })
+
+    await waitFor(() => expect(optionsOf(dialog)).toEqual(['Без шаблону', 'Ідея']))
+    expect(dialog.getByLabelText('Шаблон')).toHaveValue('')
+    expect(dialog.queryByText(/Назва почнеться з/)).toBeNull()
+    expect(dialog.getByLabelText('Назва')).toHaveValue('Login fails')
+    expect(getField('Пріоритет', dialog)).toHaveValue('urgent')
+    expect(dialog.queryByRole('alert')).toBeNull()
+  })
+
   test('keeps the template that «З шаблону…» chose when a refetch brings the list in another order', async () => {
     const { dialog, setTemplates } = await openWithTemplates({ hasSprints: true })
 

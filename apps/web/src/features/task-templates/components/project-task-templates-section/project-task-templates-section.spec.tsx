@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { SOCKET_EVENT, type TaskTemplate, type WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { TAB_ID } from '@shared/api'
 import { countRequests } from '@shared/testing/count-requests'
 import { errorResponse } from '@shared/testing/error-response'
 import { fakeSocket } from '@shared/testing/fake-socket'
@@ -9,7 +10,11 @@ import { getField } from '@shared/testing/get-field'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { BUG_LABEL, DESIGN_LABEL, LABELS } from '@features/labels/testing'
-import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import {
+  ARCHIVED_PROJECT,
+  PROJECT,
+  SECOND_PROJECT,
+} from '@features/projects/testing'
 import {
   BUG_TEMPLATE,
   IDEA_TEMPLATE,
@@ -21,6 +26,8 @@ import { WORKSPACE } from '@features/workspaces/testing'
 const SETTINGS_URL = '/workspaces/ada-lab/projects/WEB/settings/templates'
 
 const TEMPLATES_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/task-templates'
+
+const OTHER_TAB_ID = '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b'
 
 const SPRINT_PROJECT = { ...PROJECT, sprintsEnabled: true }
 
@@ -117,6 +124,81 @@ describe('ProjectTaskTemplatesSection', () => {
     await waitFor(() => {
       expect(countRequests(fetchMock, TEMPLATES_PATH)).toBeGreaterThan(before)
     })
+  })
+
+  test('shows a template another tab renamed, without a reload', async () => {
+    const { section, setTemplates } = await renderSection()
+
+    await section.findByText('Баг')
+
+    act(() => fakeSocket.serverConnects())
+
+    const renamed = { ...BUG_TEMPLATE, name: 'Дефект' }
+
+    setTemplates([renamed, IDEA_TEMPLATE])
+    act(() => {
+      fakeSocket.serverEmits(SOCKET_EVENT.TASK_TEMPLATE_UPDATED, {
+        originId: OTHER_TAB_ID,
+        projectId: PROJECT.id,
+        template: renamed,
+      })
+    })
+
+    expect(await section.findByText('Дефект')).toBeVisible()
+    expect(section.queryByText('Баг')).toBeNull()
+  })
+
+  test.each([
+    [SOCKET_EVENT.TASK_TEMPLATE_CREATED, { template: BUG_TEMPLATE }],
+    [SOCKET_EVENT.TASK_TEMPLATE_UPDATED, { template: BUG_TEMPLATE }],
+    [SOCKET_EVENT.TASK_TEMPLATE_DELETED, { templateId: BUG_TEMPLATE.id }],
+  ])('reads the templates again on %s of another tab', async (event, data) => {
+    const { section, fetchMock } = await renderSection()
+
+    await section.findByText('Баг')
+
+    act(() => fakeSocket.serverConnects())
+
+    const before = countRequests(fetchMock, TEMPLATES_PATH)
+
+    act(() => {
+      fakeSocket.serverEmits(event, {
+        originId: OTHER_TAB_ID,
+        projectId: PROJECT.id,
+        ...data,
+      })
+    })
+
+    await waitFor(() => {
+      expect(countRequests(fetchMock, TEMPLATES_PATH)).toBeGreaterThan(before)
+    })
+  })
+
+  test.each([
+    ['the echo of its own change', TAB_ID, PROJECT.id],
+    ['an event of another project', OTHER_TAB_ID, SECOND_PROJECT.id],
+  ])('does not read the templates again on %s', async (_, originId, projectId) => {
+    const { section, fetchMock } = await renderSection()
+
+    await section.findByText('Баг')
+
+    act(() => fakeSocket.serverConnects())
+
+    const before = countRequests(fetchMock, TEMPLATES_PATH)
+
+    act(() => {
+      fakeSocket.serverEmits(SOCKET_EVENT.TASK_TEMPLATE_UPDATED, {
+        originId,
+        projectId,
+        template: BUG_TEMPLATE,
+      })
+    })
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(countRequests(fetchMock, TEMPLATES_PATH)).toBe(before)
   })
 
   test.each(['owner', 'admin'] as const)(

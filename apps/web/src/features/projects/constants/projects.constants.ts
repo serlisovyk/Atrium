@@ -13,6 +13,8 @@ import {
   taskChangedEventSchema,
   taskDeletedEventSchema,
   taskMovedEventSchema,
+  taskTemplateDeletedEventSchema,
+  taskTemplateEventSchema,
   toProjectKey,
   type DeleteProjectRequest,
 } from '@atrium/shared'
@@ -101,6 +103,16 @@ export const LABEL_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEv
     { name: SOCKET_EVENT.LABEL_CREATED, schema: labelEventSchema },
     { name: SOCKET_EVENT.LABEL_UPDATED, schema: labelEventSchema },
     { name: SOCKET_EVENT.LABEL_DELETED, schema: labelDeletedEventSchema },
+  ]
+
+export const TASK_TEMPLATE_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =
+  [
+    { name: SOCKET_EVENT.TASK_TEMPLATE_CREATED, schema: taskTemplateEventSchema },
+    { name: SOCKET_EVENT.TASK_TEMPLATE_UPDATED, schema: taskTemplateEventSchema },
+    {
+      name: SOCKET_EVENT.TASK_TEMPLATE_DELETED,
+      schema: taskTemplateDeletedEventSchema,
+    },
   ]
 
 export const SPRINT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =
