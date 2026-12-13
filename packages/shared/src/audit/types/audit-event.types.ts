@@ -16,3 +16,8 @@ export type AuditEvent = z.infer<typeof auditEventSchema>
 export type AuditEventsQuery = z.infer<typeof auditEventsQuerySchema>
 
 export type AuditEventsResponse = z.infer<typeof auditEventsResponseSchema>
+
+export interface AuditDateRange {
+  from?: string
+  to?: string
+}

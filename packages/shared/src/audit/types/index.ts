@@ -1,4 +1,5 @@
 export type {
+  AuditDateRange,
   AuditDetails,
   AuditEvent,
   AuditEventsQuery,

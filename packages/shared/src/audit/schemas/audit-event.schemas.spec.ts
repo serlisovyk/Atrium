@@ -118,6 +118,59 @@ describe('auditEventSchema', () => {
 })
 
 describe('auditEventsQuerySchema', () => {
+  test('reads the filters of a query string', () => {
+    expect(
+      auditEventsQuerySchema.parse({
+        q: '  Marta ',
+        type: 'project_deleted, project_archived',
+        actorId: ACCOUNT.id,
+        from: '2026-11-01',
+        to: '2026-11-30',
+      }),
+    ).toEqual({
+      q: 'Marta',
+      type: ['project_deleted', 'project_archived'],
+      actorId: ACCOUNT.id,
+      from: '2026-11-01',
+      to: '2026-11-30',
+      page: 1,
+      pageSize: 20,
+    })
+  })
+
+  test('accepts one day as both ends of the period', () => {
+    const query = { from: '2026-11-01', to: '2026-11-01' }
+
+    expect(auditEventsQuerySchema.safeParse(query).success).toBe(true)
+  })
+
+  test.each([
+    ['an empty text', { q: '' }],
+    ['a blank text', { q: '   ' }],
+    ['a text over 100 characters', { q: 'a'.repeat(101) }],
+    ['an empty type', { type: '' }],
+    ['a type that does not exist', { type: 'login' }],
+    ['a list with a type that does not exist', { type: 'project_deleted,login' }],
+    ['a type in capitals', { type: 'PROJECT_DELETED' }],
+    ['more than 50 types', { type: Array(51).fill('project_deleted').join(',') }],
+    ['an actor that is not a uuid', { actorId: 'ada' }],
+    ['a date that is not a day', { from: 'yesterday' }],
+    ['a day with a time', { to: '2026-11-01T10:00:00Z' }],
+    ['a day that does not exist', { from: '2026-02-30' }],
+    ['a start after the end', { from: '2026-11-02', to: '2026-11-01' }],
+  ])('rejects %s', (_label, query) => {
+    expect(auditEventsQuerySchema.safeParse(query).success).toBe(false)
+  })
+
+  test('names the end of the period when the start is after it', () => {
+    const result = auditEventsQuerySchema.safeParse({
+      from: '2026-11-02',
+      to: '2026-11-01',
+    })
+
+    expect(result.error?.issues.map(({ path }) => path)).toEqual([['to']])
+  })
+
   test('defaults the first page of 20 events', () => {
     expect(auditEventsQuerySchema.parse({})).toEqual({ page: 1, pageSize: 20 })
   })

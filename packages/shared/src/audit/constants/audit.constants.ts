@@ -30,3 +30,11 @@ export const AUDIT_EVENTS_PAGE_MAX = 10_000
 export const AUDIT_EVENTS_PAGE_SIZE_DEFAULT = 20
 
 export const AUDIT_EVENTS_PAGE_SIZE_MAX = 100
+
+export const AUDIT_SEARCH_MAX_LENGTH = 100
+
+export const AUDIT_FILTER_VALUES_MAX = 50
+
+export const AUDIT_FILTER_VALUE_SEPARATOR = ','
+
+export const AUDIT_DATES_ORDER_ISSUE = { path: ['to'] }
