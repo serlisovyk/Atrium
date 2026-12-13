@@ -114,6 +114,20 @@ describe('taskFeedItemSchema', () => {
       before: { sprintId: null, sprint: null },
       after: { sprintId: ID, sprint: { id: ID, name: 'Sprint 1' } },
     },
+    {
+      type: 'link_added',
+      before: null,
+      after: {
+        linkType: 'blocks',
+        group: 'blockedBy',
+        task: { key: 'WEB-3', title: 'Draw' },
+      },
+    },
+    {
+      type: 'link_removed',
+      before: { linkType: 'relates', group: 'relates', task: null },
+      after: null,
+    },
   ])('accepts an event of the kind $type', (change) => {
     const event = { ...EVENT, ...change }
 

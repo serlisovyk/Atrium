@@ -59,6 +59,7 @@ export const taskSchema = z.object({
   parentId: z.uuid().nullable(),
   parentKey: z.string().nullable(),
   subtaskProgress: subtaskProgressSchema,
+  isBlocked: z.boolean(),
   labelIds: z.array(z.uuid()),
   closedAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),

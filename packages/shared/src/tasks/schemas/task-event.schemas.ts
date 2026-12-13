@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { statusCategorySchema } from '@/statuses/schemas'
 import { TASK_EVENT_TYPE } from '../constants'
+import { taskLinkGroupSchema, taskLinkTypeSchema } from './task-link.schemas'
 import { taskPrioritySchema } from './task.schemas'
 
 export const taskEventTypeSchema = z.enum(TASK_EVENT_TYPE)
@@ -11,6 +12,11 @@ export function changeOf<Type extends string, Value extends z.ZodType>(
 ) {
   return z.object({ type: z.literal(type), before: value, after: value })
 }
+
+export const linkEventSchema = z.object({
+  linkType: taskLinkTypeSchema,
+  group: taskLinkGroupSchema,
+})
 
 export const createdChangeSchema = changeOf(TASK_EVENT_TYPE.CREATED, z.null())
 
@@ -57,6 +63,16 @@ export const taskEventChangeSchema = z.discriminatedUnion('type', [
     TASK_EVENT_TYPE.SPRINT_CHANGED,
     z.object({ sprintId: z.uuid().nullable() }),
   ),
+  z.object({
+    type: z.literal(TASK_EVENT_TYPE.LINK_ADDED),
+    before: z.null(),
+    after: linkEventSchema.extend({ taskId: z.uuid() }),
+  }),
+  z.object({
+    type: z.literal(TASK_EVENT_TYPE.LINK_REMOVED),
+    before: linkEventSchema.extend({ taskId: z.uuid() }),
+    after: z.null(),
+  }),
   ...plainChangeSchemas,
 ])
 

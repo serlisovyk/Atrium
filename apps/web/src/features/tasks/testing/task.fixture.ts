@@ -54,6 +54,7 @@ const TASK: Task = {
   sprintId: null,
   parentId: null,
   parentKey: null,
+  isBlocked: false,
   subtaskProgress: { done: 0, total: 0 },
   labelIds: [],
   closedAt: null,

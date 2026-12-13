@@ -919,6 +919,9 @@ export const en = {
       WRONG_PASSWORD: 'The current password is wrong',
       MISMATCH: 'The passwords do not match',
       ESTIMATE_STEP: 'The step is 15 minutes',
+      SAME_TASK: 'A task cannot be linked to itself',
+      ALREADY_LINKED: 'These tasks are already linked this way',
+      LINK_CYCLE: 'This link would make the tasks block each other in a circle',
     },
     form: {
       INVALID_CREDENTIALS: 'Wrong email or password',

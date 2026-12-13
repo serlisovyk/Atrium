@@ -18,6 +18,17 @@ export {
   taskCommentsQuerySchema,
   taskCommentsResponseSchema,
 } from './task-comment.schemas'
+export {
+  createTaskLinkRequestSchema,
+  taskDetailResponseSchema,
+  taskKeySchema,
+  taskLinkGroupSchema,
+  taskLinkParamsSchema,
+  taskLinkSchema,
+  taskLinkTypeSchema,
+  taskLinksResponseSchema,
+  taskLinksSchema,
+} from './task-link.schemas'
 export { boardResponseSchema } from './board.schemas'
 export { myTaskSchema, myTasksResponseSchema } from './my-tasks.schemas'
 export {

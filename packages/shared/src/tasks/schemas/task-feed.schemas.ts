@@ -11,6 +11,7 @@ import {
 import {
   changeOf,
   createdChangeSchema,
+  linkEventSchema,
   plainChangeSchemas,
 } from './task-event.schemas'
 
@@ -33,6 +34,10 @@ export const taskFeedQuerySchema = z.object({
 export const taskFeedUserSchema = z.object({
   id: z.uuid(),
   name: z.string(),
+})
+
+const taskFeedLinkSchema = linkEventSchema.extend({
+  task: z.object({ key: z.string(), title: z.string() }).nullable(),
 })
 
 const taskFeedEventChangeSchema = z.discriminatedUnion('type', [
@@ -62,6 +67,16 @@ const taskFeedEventChangeSchema = z.discriminatedUnion('type', [
       sprint: z.object({ id: z.uuid(), name: z.string() }).nullable(),
     }),
   ),
+  z.object({
+    type: z.literal(TASK_EVENT_TYPE.LINK_ADDED),
+    before: z.null(),
+    after: taskFeedLinkSchema,
+  }),
+  z.object({
+    type: z.literal(TASK_EVENT_TYPE.LINK_REMOVED),
+    before: taskFeedLinkSchema,
+    after: z.null(),
+  }),
   ...plainChangeSchemas,
 ])
 

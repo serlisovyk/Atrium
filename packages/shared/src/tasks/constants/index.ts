@@ -38,3 +38,9 @@ export {
   TASKS_SEARCH_MAX_LENGTH,
   VALUE_SEPARATOR,
 } from './task-list.constants'
+export {
+  TASK_KEY_PATTERN,
+  TASK_KEY_SEPARATOR,
+  TASK_LINK_GROUP,
+  TASK_LINK_TYPE,
+} from './task-link.constants'

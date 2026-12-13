@@ -31,3 +31,12 @@ export type {
   BoardQuery,
   TasksQuery,
 } from './task-list.types'
+export type {
+  CreateTaskLinkRequest,
+  TaskDetailResponse,
+  TaskLink,
+  TaskLinkGroup,
+  TaskLinks,
+  TaskLinksResponse,
+  TaskLinkType,
+} from './task-link.types'

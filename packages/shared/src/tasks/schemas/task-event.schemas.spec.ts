@@ -70,7 +70,19 @@ const CHANGES = [
     before: { sprintId: null },
     after: { sprintId: ID },
   },
+  {
+    type: 'link_added',
+    before: null,
+    after: { linkType: 'blocks', group: 'blocks', taskId: ID },
+  },
+  {
+    type: 'link_removed',
+    before: { linkType: 'relates', group: 'relates', taskId: ID },
+    after: null,
+  },
 ]
+
+const LINKED = { linkType: 'blocks', group: 'blocks', taskId: ID }
 
 describe('taskEventTypeSchema', () => {
   test('accepts every kind and nothing else', () => {
@@ -98,6 +110,17 @@ describe('taskEventChangeSchema', () => {
     expect(
       taskEventChangeSchema.safeParse({ type, before: value, after: value }).success,
     ).toBe(false)
+  })
+
+  test.each([
+    ['a link added with a before', 'link_added', LINKED, LINKED],
+    ['a link removed without its before', 'link_removed', null, null],
+    ['a link of an unknown type', 'link_added', null, { ...LINKED, linkType: 'x' }],
+    ['a link of an unknown group', 'link_added', null, { ...LINKED, group: 'x' }],
+  ])('rejects %s', (_label, type, before, after) => {
+    expect(taskEventChangeSchema.safeParse({ type, before, after }).success).toBe(
+      false,
+    )
   })
 
   test('rejects values where the kind has none', () => {

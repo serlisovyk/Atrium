@@ -24,6 +24,7 @@ const TASK = {
   parentId: null,
   parentKey: null,
   subtaskProgress: { done: 0, total: 0 },
+  isBlocked: false,
   labelIds: [],
   closedAt: null,
   createdAt: NOW,
