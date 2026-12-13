@@ -53,6 +53,11 @@ describe('groupBoard', () => {
     expect(cardsOf(2, tasks).map(({ task }) => task.key)).toEqual(['WEB-3'])
   })
 
+  test('gives a card the colour of its status', () => {
+    expect(cardsOf(1, [FOOTER_TASK])[0]?.statusColor).toBe('blue')
+    expect(cardsOf(2, [MENU_TASK])[0]?.statusColor).toBe('yellow')
+  })
+
   test('attaches the assignee of a card', () => {
     expect(cardsOf(1, [FOOTER_TASK])[0]?.assignee).toEqual(REGULAR_MEMBER)
   })

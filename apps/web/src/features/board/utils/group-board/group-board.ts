@@ -21,6 +21,7 @@ export function groupBoard(
         }),
         parentKey: tasks.find(({ id }) => id === task.parentId)?.key,
         isOverdue: isOverdue(task.dueDate, task.closedAt, now),
+        statusColor: status.color,
       })),
   }))
 }

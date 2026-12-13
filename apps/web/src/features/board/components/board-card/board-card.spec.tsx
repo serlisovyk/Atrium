@@ -66,6 +66,14 @@ describe('BoardCard', () => {
     expect(card.getByText('31 груд. 2026 р.')).toBeVisible()
   })
 
+  test('carries the colour of its status for the stripe', async () => {
+    const { link } = await renderCard(FOOTER_TASK)
+
+    const content = link.closest('li')?.firstElementChild
+
+    expect(content).toHaveAttribute('data-status', 'blue')
+  })
+
   test('marks the card of the task that has the timer of the person', async () => {
     const { card } = await renderCard(
       FOOTER_TASK,

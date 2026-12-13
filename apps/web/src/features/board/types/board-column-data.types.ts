@@ -6,6 +6,7 @@ export interface BoardCardData {
   labels: readonly Label[]
   parentKey: string | undefined
   isOverdue: boolean
+  statusColor: Status['color']
 }
 
 export interface BoardColumnData {

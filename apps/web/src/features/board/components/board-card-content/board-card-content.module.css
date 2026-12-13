@@ -1,4 +1,7 @@
 .card {
+  --card-status: var(--color-status-gray);
+  --card-stripe-width: var(--space-1);
+
   position: relative;
   display: grid;
   gap: var(--space-2);
@@ -6,8 +9,40 @@
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
+  background-image: linear-gradient(var(--card-status), var(--card-status));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: var(--card-stripe-width) 100%;
   container-type: inline-size;
   transition: background-color var(--duration-state) var(--ease-standard);
+
+  &[data-status='blue'] {
+    --card-status: var(--color-status-blue);
+  }
+
+  &[data-status='green'] {
+    --card-status: var(--color-status-green);
+  }
+
+  &[data-status='yellow'] {
+    --card-status: var(--color-status-yellow);
+  }
+
+  &[data-status='orange'] {
+    --card-status: var(--color-status-orange);
+  }
+
+  &[data-status='red'] {
+    --card-status: var(--color-status-red);
+  }
+
+  &[data-status='purple'] {
+    --card-status: var(--color-status-purple);
+  }
+
+  &[data-status='pink'] {
+    --card-status: var(--color-status-pink);
+  }
 
   &:hover {
     background-color: var(--color-surface-sunken);

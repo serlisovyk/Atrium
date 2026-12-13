@@ -16,7 +16,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
     linkRef,
     'aria-describedby': describedBy,
   } = props
-  const { task, assignee, labels, parentKey, isOverdue } = card
+  const { task, assignee, labels, parentKey, isOverdue, statusColor } = card
   const {
     key,
     number,
@@ -36,7 +36,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
   const { done, total } = subtaskProgress
 
   return (
-    <div className={styles.card} data-lifted={isLifted}>
+    <div className={styles.card} data-lifted={isLifted} data-status={statusColor}>
       <div className={styles.top}>
         <Badge>{key}</Badge>
         <TaskTimerIcon taskId={task.id} />
