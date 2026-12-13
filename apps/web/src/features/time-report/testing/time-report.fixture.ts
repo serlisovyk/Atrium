@@ -38,8 +38,18 @@ export const SPRINT_TIME_REPORT: TimeReport = {
     },
   ],
   people: [
-    { userId: OWNER_MEMBER.userId, name: OWNER_MEMBER.name, spentMinutes: 210 },
-    { userId: ADMIN_MEMBER.userId, name: ADMIN_MEMBER.name, spentMinutes: 120 },
+    {
+      userId: OWNER_MEMBER.userId,
+      name: OWNER_MEMBER.name,
+      spentMinutes: 210,
+      taskCount: 2,
+    },
+    {
+      userId: ADMIN_MEMBER.userId,
+      name: ADMIN_MEMBER.name,
+      spentMinutes: 120,
+      taskCount: 1,
+    },
   ],
 }
 
@@ -60,7 +70,12 @@ export const PERIOD_TIME_REPORT: TimeReport = {
     },
   ],
   people: [
-    { userId: ADMIN_MEMBER.userId, name: ADMIN_MEMBER.name, spentMinutes: 90 },
+    {
+      userId: ADMIN_MEMBER.userId,
+      name: ADMIN_MEMBER.name,
+      spentMinutes: 90,
+      taskCount: 1,
+    },
   ],
 }
 

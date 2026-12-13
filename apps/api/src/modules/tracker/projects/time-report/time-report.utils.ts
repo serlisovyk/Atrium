@@ -188,8 +188,14 @@ export function toTimeReportPeople(
 ): TimeReportPerson[] {
   const spentByAuthor = new Map<string, number>()
 
-  for (const { authorId, minutes } of sums) {
+  const tasksByAuthor = new Map<string, Set<string>>()
+
+  for (const { taskId, authorId, minutes } of sums) {
     spentByAuthor.set(authorId, (spentByAuthor.get(authorId) ?? 0) + minutes)
+
+    const taskIds = tasksByAuthor.get(authorId) ?? new Set<string>()
+
+    tasksByAuthor.set(authorId, taskIds.add(taskId))
   }
 
   const people = [...spentByAuthor]
@@ -198,6 +204,7 @@ export function toTimeReportPeople(
       userId,
       name: names.get(userId) ?? null,
       spentMinutes,
+      taskCount: tasksByAuthor.get(userId)?.size ?? 0,
     }))
 
   return people.toSorted((first, second) => second.spentMinutes - first.spentMinutes)

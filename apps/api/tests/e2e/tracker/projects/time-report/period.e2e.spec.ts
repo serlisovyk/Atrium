@@ -93,8 +93,8 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/time-report', () => {
         },
       ],
       people: [
-        { userId: owner, name: 'Owen', spentMinutes: 90 },
-        { userId: admin, name: 'Alice', spentMinutes: 25 },
+        { userId: owner, name: 'Owen', spentMinutes: 90, taskCount: 1 },
+        { userId: admin, name: 'Alice', spentMinutes: 25, taskCount: 2 },
       ],
     })
   })
@@ -147,7 +147,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/time-report', () => {
     expect(summary.spentMinutes).toBe(55)
     expect(summary.tasks[0]?.spentMinutes).toBe(55)
     expect(summary.people).toEqual([
-      { userId: member, name: 'Mia', spentMinutes: 15 },
+      { userId: member, name: 'Mia', spentMinutes: 15, taskCount: 1 },
     ])
   })
 

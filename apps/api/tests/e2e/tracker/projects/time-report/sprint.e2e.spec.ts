@@ -117,9 +117,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
         },
       ],
       people: [
-        { userId: owner, name: 'Owen', spentMinutes: 40 },
-        { userId: admin, name: 'Alice', spentMinutes: 20 },
-        { userId: member, name: 'Mia', spentMinutes: 10 },
+        { userId: owner, name: 'Owen', spentMinutes: 40, taskCount: 1 },
+        { userId: admin, name: 'Alice', spentMinutes: 20, taskCount: 1 },
+        { userId: member, name: 'Mia', spentMinutes: 10, taskCount: 1 },
       ],
     })
   })
@@ -133,6 +133,25 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
     const { people } = readTimeReport(await report(users[OWNER].id, sprint.id))
 
     expect(people.map(({ userId }) => userId)).toEqual([users[MEMBER].id])
+  })
+
+  test('counts the tasks a person logged time on, a task once however many entries, never one outside the dates', async () => {
+    const { users, sprint, addReportTask } = seedActiveSprint()
+    const owner = users[OWNER].id
+    const first = addReportTask({ sprintId: sprint.id })
+    const second = addReportTask({ sprintId: sprint.id })
+    const outside = addReportTask({ sprintId: sprint.id })
+
+    addTimeEntry(first.id, owner, { minutes: 10, date: new Date('2026-12-15') })
+    addTimeEntry(first.id, owner, { minutes: 20, date: new Date('2026-12-16') })
+    addTimeEntry(second.id, owner, { minutes: 5, date: new Date('2026-12-17') })
+    addTimeEntry(outside.id, owner, { minutes: 99, date: new Date('2026-12-19') })
+
+    const { people } = readTimeReport(await report(owner, sprint.id))
+
+    expect(people).toEqual([
+      { userId: owner, name: 'Owen', spentMinutes: 35, taskCount: 2 },
+    ])
   })
 
   test('shows a member the whole task table but only the own row and the team total', async () => {
@@ -153,7 +172,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
       differenceMinutes: 25,
     })
     expect(summary.people).toEqual([
-      { userId: member, name: 'Mia', spentMinutes: 15 },
+      { userId: member, name: 'Mia', spentMinutes: 15, taskCount: 1 },
     ])
   })
 

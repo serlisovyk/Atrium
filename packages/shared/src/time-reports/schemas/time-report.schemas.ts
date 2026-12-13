@@ -44,6 +44,7 @@ export const timeReportPersonSchema = z.object({
   userId: z.uuid(),
   name: z.string().nullable(),
   spentMinutes: minutesSchema,
+  taskCount: z.number().int().min(0),
 })
 
 export const timeReportSchema = z.object({

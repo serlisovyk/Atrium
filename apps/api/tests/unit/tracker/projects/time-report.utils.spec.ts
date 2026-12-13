@@ -363,16 +363,33 @@ describe('toTimeReportPeople', () => {
     const people = toTimeReportPeople(sums, names, { userId: OWEN, canSeeAll: true })
 
     expect(people).toEqual([
-      { userId: ADA, name: 'Ada', spentMinutes: 50 },
-      { userId: OWEN, name: 'Owen', spentMinutes: 40 },
-      { userId: 'gone', name: null, spentMinutes: 5 },
+      { userId: ADA, name: 'Ada', spentMinutes: 50, taskCount: 1 },
+      { userId: OWEN, name: 'Owen', spentMinutes: 40, taskCount: 2 },
+      { userId: 'gone', name: null, spentMinutes: 5, taskCount: 1 },
+    ])
+  })
+
+  test('counts a task once however many sums the person has on it', () => {
+    const people = toTimeReportPeople(
+      [
+        { taskId: 'a', authorId: OWEN, minutes: 30 },
+        { taskId: 'a', authorId: OWEN, minutes: 10 },
+      ],
+      names,
+      { userId: OWEN, canSeeAll: true },
+    )
+
+    expect(people).toEqual([
+      { userId: OWEN, name: 'Owen', spentMinutes: 40, taskCount: 1 },
     ])
   })
 
   test('lists only the row of the viewer for a viewer who does not', () => {
     const people = toTimeReportPeople(sums, names, { userId: ADA, canSeeAll: false })
 
-    expect(people).toEqual([{ userId: ADA, name: 'Ada', spentMinutes: 50 }])
+    expect(people).toEqual([
+      { userId: ADA, name: 'Ada', spentMinutes: 50, taskCount: 1 },
+    ])
   })
 
   test('lists nobody for a viewer without time', () => {
@@ -407,7 +424,9 @@ describe('toTimeReport', () => {
     expect(report.spentMinutes).toBe(65)
     expect(report.estimateMinutes).toBe(90)
     expect(report.tasks.map(({ key }) => key)).toEqual(['WEB-1', 'WEB-2', 'WEB-3'])
-    expect(report.people).toEqual([{ userId: ADA, name: 'Ada', spentMinutes: 25 }])
+    expect(report.people).toEqual([
+      { userId: ADA, name: 'Ada', spentMinutes: 25, taskCount: 1 },
+    ])
   })
 
   test('is empty for no tasks and no time', () => {
