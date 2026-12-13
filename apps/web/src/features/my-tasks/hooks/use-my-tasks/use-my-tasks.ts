@@ -27,5 +27,5 @@ export function useMyTasks() {
     void refetchMyTasks()
   }
 
-  return { groups, isPending, isFailed, isEmpty, refetch }
+  return { groups, myTasks, now, isPending, isFailed, isEmpty, refetch }
 }

@@ -13,6 +13,8 @@ export {
   useOpenCreateTaskFromTemplate,
 } from './hooks'
 export {
+  statusesQueryOptions,
+  useMoveTaskStatusMutation,
   useStatusesQuery,
   useTasksQuery,
   useTaskTemplatesQuery,

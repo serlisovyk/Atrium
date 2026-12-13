@@ -3,6 +3,25 @@
   gap: var(--space-6);
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
+
+  /* The board view: the window height minus the shell (header, layout and main paddings). */
+  @media (width >= 48rem) {
+    &[data-fill='true'] {
+      display: flex;
+      flex-direction: column;
+      min-block-size: calc(
+        100dvh - var(--header-height) - var(--space-3) - 2 * var(--space-8)
+      );
+    }
+  }
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
 }
 
 .title {

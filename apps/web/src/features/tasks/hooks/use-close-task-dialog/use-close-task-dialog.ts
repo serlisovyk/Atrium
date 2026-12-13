@@ -22,7 +22,7 @@ export function useCloseTaskDialog() {
     void navigate({
       to: ROUTES.PROJECT,
       params: { slug, key },
-      search: (previous) => previous,
+      search: true,
       replace: true,
     })
   }

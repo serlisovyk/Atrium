@@ -6,6 +6,8 @@ export {
   useDeleteCommentMutation,
   useDeleteTaskMutation,
   useDeleteTimeEntryMutation,
+  useMoveTaskStatusMutation,
+  statusesQueryOptions,
   useStartTimerMutation,
   useStatusesQuery,
   useStopTimerMutation,

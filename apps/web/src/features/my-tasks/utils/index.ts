@@ -1,1 +1,7 @@
+export { compareMyTasks } from './compare-my-tasks'
+export { findColumnStatus } from './find-column-status'
+export { findMyTaskColumn } from './find-my-task-column'
+export { parseMyTasksSearch } from './parse-my-tasks-search'
+export { placeMyTask } from './place-my-task'
+export { toMyTaskBoardColumns } from './to-my-task-board-columns'
 export { toMyTaskGroups } from './to-my-task-groups'

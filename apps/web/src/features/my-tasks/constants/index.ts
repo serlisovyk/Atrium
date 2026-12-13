@@ -1,1 +1,7 @@
-export { MY_TASK_GROUPS, MY_TASKS_SKELETON_ROWS } from './my-tasks.constants'
+export {
+  MY_TASK_BOARD_ORDER,
+  MY_TASK_GROUPS,
+  MY_TASK_KEY_COLLATOR,
+  MY_TASKS_SKELETON_ROWS,
+  NO_SORTING_STRATEGY,
+} from './my-tasks.constants'

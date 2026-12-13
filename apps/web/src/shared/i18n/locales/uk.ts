@@ -613,6 +613,18 @@ export const uk = {
       description: 'Задачі, призначені вам, з’являться тут.',
       action: 'До проєктів',
     },
+    view: {
+      label: 'Вигляд задач',
+    },
+    board: {
+      columns: {
+        backlog: 'Беклог',
+        unstarted: 'Не розпочато',
+        started: 'В роботі',
+        closed: 'Готово',
+      },
+      noStatus: 'У проєкті немає статусу для цієї колонки',
+    },
   },
   taskList: {
     label: 'Список задач',

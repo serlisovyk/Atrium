@@ -17,6 +17,7 @@ import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
 import type {
   CreateTaskFromTemplateVariables,
+  MoveTaskStatusVariables,
   UpdateCommentVariables,
   UpdateTaskVariables,
   UpdateTimeEntryVariables,
@@ -38,11 +39,17 @@ export function useTasksQuery(slug: string, key: string) {
   return { tasks: data?.tasks, isPending, isError, refetch }
 }
 
-export function useStatusesQuery(slug: string, key: string) {
-  const { data, isPending, isError, refetch } = useQuery({
+export function statusesQueryOptions(slug: string, key: string) {
+  return queryOptions({
     queryKey: API_QUERY_KEYS.projectStatuses(slug, key),
     queryFn: () => tasksService.listStatuses(slug, key),
   })
+}
+
+export function useStatusesQuery(slug: string, key: string) {
+  const { data, isPending, isError, refetch } = useQuery(
+    statusesQueryOptions(slug, key),
+  )
 
   return { statuses: data?.statuses, isPending, isError, refetch }
 }
@@ -88,6 +95,26 @@ export function useUpdateTaskMutation(slug: string, key: string) {
   })
 
   return { updateTask, isPending }
+}
+
+export function useMoveTaskStatusMutation(slug: string) {
+  const queryClient = useQueryClient()
+
+  const { mutate: moveTaskStatus } = useMutation({
+    mutationFn: ({ projectKey, number, statusId }: MoveTaskStatusVariables) => {
+      return tasksService.update(slug, projectKey, number, { statusId })
+    },
+    onSettled: async (_task, _error, { projectKey }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: API_QUERY_KEYS.projectTasks(slug, projectKey),
+        }),
+        queryClient.invalidateQueries({ queryKey: API_QUERY_KEYS.myTasks(slug) }),
+      ])
+    },
+  })
+
+  return { moveTaskStatus }
 }
 
 export function useDeleteTaskMutation(slug: string, key: string) {

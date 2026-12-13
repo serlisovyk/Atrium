@@ -1,14 +1,25 @@
-import type { MyTask, Project, Task, Workspace } from '@atrium/shared'
+import {
+  taskResponseSchema,
+  type MyTask,
+  type Project,
+  type Status,
+  type Task,
+  type Workspace,
+} from '@atrium/shared'
 import { errorResponse } from '@shared/testing/error-response'
 import { PROJECT, SECOND_PROJECT } from '@features/projects/testing'
-import { stubTasksApi } from '@features/tasks/testing'
+import { STATUSES, stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const MY_TASKS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/my-tasks$/
 
+const TASK_PATH_PATTERN =
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/[^/]+\/tasks\/\d+$/
+
 interface StubMyTasksApiOptions {
   myTasks?: readonly MyTask[]
   tasks?: readonly Task[]
+  statuses?: readonly Status[]
 }
 
 export function stubMyTasksApi(
@@ -16,10 +27,10 @@ export function stubMyTasksApi(
   projects: readonly Project[] = [PROJECT, SECOND_PROJECT],
   options: StubMyTasksApiOptions = {},
 ) {
-  const { myTasks: initialMyTasks = [], tasks = [] } = options
+  const { myTasks: initialMyTasks = [], tasks = [], statuses = STATUSES } = options
 
-  const tasksApi = stubTasksApi(workspace, projects, { tasks })
-  const { fetchMock } = tasksApi
+  const tasksApi = stubTasksApi(workspace, projects, { tasks, statuses })
+  const { fetchMock, failUpdate, holdUpdate } = tasksApi
 
   const answerOthers = fetchMock.getMockImplementation()
 
@@ -27,18 +38,37 @@ export function stubMyTasksApi(
 
   let isFailing = false
 
-  fetchMock.mockImplementation((request) => {
+  const followUpdate = async (response: Response) => {
+    if (!response.ok) return
+
+    const { task } = taskResponseSchema.parse(await response.clone().json())
+
+    myTasks = myTasks.map((myTask) => {
+      if (myTask.task.id !== task.id) return myTask
+
+      const status = statuses.find(({ id }) => id === task.statusId)
+
+      return { ...myTask, task, status: status ?? myTask.status }
+    })
+  }
+
+  fetchMock.mockImplementation(async (request) => {
     const { pathname } = new URL(request.url)
 
     if (!MY_TASKS_PATH_PATTERN.test(pathname)) {
-      return (
-        answerOthers?.(request) ?? Promise.resolve(errorResponse(500, 'INTERNAL'))
-      )
+      const response =
+        (await answerOthers?.(request)) ?? errorResponse(500, 'INTERNAL')
+
+      if (request.method === 'PATCH' && TASK_PATH_PATTERN.test(pathname)) {
+        await followUpdate(response)
+      }
+
+      return response
     }
 
-    if (isFailing) return Promise.resolve(errorResponse(500, 'INTERNAL'))
+    if (isFailing) return errorResponse(500, 'INTERNAL')
 
-    return Promise.resolve(Response.json({ tasks: myTasks }))
+    return Response.json({ tasks: myTasks })
   })
 
   const setMyTasks = (next: readonly MyTask[]) => {
@@ -49,5 +79,5 @@ export function stubMyTasksApi(
     isFailing = isFailed
   }
 
-  return { fetchMock, setMyTasks, failMyTasks }
+  return { fetchMock, setMyTasks, failMyTasks, failUpdate, holdUpdate }
 }
