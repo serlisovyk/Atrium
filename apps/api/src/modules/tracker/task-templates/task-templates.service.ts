@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common'
 import {
   FIELD_ERROR_CODE,
+  SOCKET_EVENT,
   type CreateTaskFromTemplateRequest,
   type CreateTaskTemplateRequest,
   type TaskResponse,
@@ -13,6 +14,7 @@ import {
   type TaskTemplatesResponse,
   type UpdateTaskTemplateRequest,
 } from '@atrium/shared'
+import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksService } from '@modules/tracker/tasks'
@@ -47,6 +49,7 @@ export class TaskTemplatesService {
     private readonly projectAccessService: ProjectAccessService,
     private readonly labelsService: LabelsService,
     private readonly tasksService: TasksService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async list(
@@ -105,6 +108,12 @@ export class TaskTemplatesService {
 
       const template = toTaskTemplate(row)
 
+      this.realtimeService.publishToProject(
+        projectId,
+        SOCKET_EVENT.TASK_TEMPLATE_CREATED,
+        { projectId, template },
+      )
+
       return { template }
     } catch (error) {
       this.rethrowWriteError(error)
@@ -158,6 +167,12 @@ export class TaskTemplatesService {
 
       const template = toTaskTemplate(row)
 
+      this.realtimeService.publishToProject(
+        projectId,
+        SOCKET_EVENT.TASK_TEMPLATE_UPDATED,
+        { projectId, template },
+      )
+
       return { template }
     } catch (error) {
       this.rethrowWriteError(error)
@@ -181,6 +196,12 @@ export class TaskTemplatesService {
     })
 
     if (count === 0) throw new NotFoundException(TASK_TEMPLATE_NOT_FOUND_MESSAGE)
+
+    this.realtimeService.publishToProject(
+      projectId,
+      SOCKET_EVENT.TASK_TEMPLATE_DELETED,
+      { projectId, templateId: id },
+    )
   }
 
   async createTask(

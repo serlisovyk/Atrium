@@ -72,6 +72,12 @@ export function labelsUrl(scene: Scene, suffix = '') {
   return `${basePath(team)}/projects/${key}/labels${suffix}`
 }
 
+export function taskTemplatesUrl(scene: Scene, suffix = '') {
+  const { team, key } = scene
+
+  return `${basePath(team)}/projects/${key}/task-templates${suffix}`
+}
+
 export function next<T extends z.ZodType>(
   socket: Socket,
   event: string,

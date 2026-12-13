@@ -17,6 +17,8 @@ import type {
   TaskCommentEvent,
   TaskDeletedEvent,
   TaskMovedEvent,
+  TaskTemplateDeletedEvent,
+  TaskTemplateEvent,
   TimeEntryDeletedEvent,
   TimeEntryEvent,
 } from '@atrium/shared'
@@ -78,6 +80,9 @@ export interface ProjectEventData {
   [SOCKET_EVENT.LABEL_CREATED]: EventData<LabelEvent>
   [SOCKET_EVENT.LABEL_UPDATED]: EventData<LabelEvent>
   [SOCKET_EVENT.LABEL_DELETED]: EventData<LabelDeletedEvent>
+  [SOCKET_EVENT.TASK_TEMPLATE_CREATED]: EventData<TaskTemplateEvent>
+  [SOCKET_EVENT.TASK_TEMPLATE_UPDATED]: EventData<TaskTemplateEvent>
+  [SOCKET_EVENT.TASK_TEMPLATE_DELETED]: EventData<TaskTemplateDeletedEvent>
   [SOCKET_EVENT.SPRINT_CREATED]: EventData<SprintEvent>
   [SOCKET_EVENT.SPRINT_UPDATED]: EventData<SprintEvent>
   [SOCKET_EVENT.SPRINT_DELETED]: EventData<SprintDeletedEvent>
