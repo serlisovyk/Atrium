@@ -127,3 +127,4 @@ of the feature you change.
 - [List filters](2026-12-12-my-667-list-filters.md): MY-667, search and a «Фільтри» button with the count of active filters over the table; the fields in a popover, active filters as chips («Статус: A, B +2 ×»), «Скинути фільтри» at the end of the row.
 - [Project settings sections](2026-12-12-my-668-project-settings-sections.md): MY-668, the settings page of a project shows a menu of seven sections (a select on a phone) and the card of the chosen one at its own address.
 - [Audit log search and filters](2026-12-13-audit-search.md): MY-671, the filters of both audit routes, how the text matches, the days in UTC, the errors and the isolation.
+- [Task template events](2026-12-13-my-648-template-events.md): MY-648, what the events carry, who gets them and how the section and the dialog react.
