@@ -202,5 +202,6 @@ only the plan of the feature you change.
 - [Create-task dialog with every property](2026-12-12-my-664-create-task-dialog.md): MY-664, `labelIds` on create, a `PopoverChip` layer in `shared/forms` (`variant: 'chip' | 'title'`), one form and one request for both create paths.
 - [List filters](2026-12-12-my-667-list-filters.md): MY-667, a shared `usePopoverPanel`, `TaskListFiltersPanel` and `TaskListFilterChips`; the count and the chips come from the address params.
 - [Project settings sections](2026-12-12-my-668-project-settings-sections.md): MY-668, one route `settings/{-$section}`, a list of sections as data, `Card` for every section, a menu or a select.
+- [Time report of a sprint and of a period](2026-12-13-my-535-time-report.md): MY-535, a fourth project view, the `features/time-report` feature, the scope and period helpers, the contract gap for the per-person task count.
 - [Audit log search and filters](2026-12-13-audit-search.md): MY-671, `q`, `type`, `actorId`, `from` and `to` on both audit logs; the ids and the count of a page by parameterised raw SQL, no index.
 - [Task template events](2026-12-13-my-648-template-events.md): MY-648, `task-template:*` events to the project room, the web refreshes the templates.
