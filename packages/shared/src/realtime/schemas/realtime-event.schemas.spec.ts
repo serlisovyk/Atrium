@@ -14,6 +14,8 @@ import {
   statusEventSchema,
   statusMovedEventSchema,
   tabIdSchema,
+  taskTemplateDeletedEventSchema,
+  taskTemplateEventSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
   taskCommentDeletedEventSchema,
@@ -257,6 +259,39 @@ describe('the label events', () => {
     expect(labelDeletedEventSchema.safeParse(event).success).toBe(true)
     expect(
       labelDeletedEventSchema.safeParse({ ...event, labelId: 'x' }).success,
+    ).toBe(false)
+  })
+})
+
+describe('the task template events', () => {
+  const template = {
+    id: ID,
+    name: 'Bug',
+    titlePrefix: '',
+    description: '',
+    labelIds: [],
+    priority: 'none',
+    estimateMinutes: null,
+    points: null,
+  }
+
+  test('carry the project and the template', () => {
+    expect(
+      taskTemplateEventSchema.safeParse({ originId: null, projectId: ID, template })
+        .success,
+    ).toBe(true)
+    expect(
+      taskTemplateEventSchema.safeParse({ originId: null, projectId: ID }).success,
+    ).toBe(false)
+  })
+
+  test('a deleted template carries its id only', () => {
+    const event = { originId: ID, projectId: ID, templateId: OTHER_ID }
+
+    expect(taskTemplateDeletedEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      taskTemplateDeletedEventSchema.safeParse({ ...event, templateId: 'x' })
+        .success,
     ).toBe(false)
   })
 })

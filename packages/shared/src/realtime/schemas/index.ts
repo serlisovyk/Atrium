@@ -14,6 +14,8 @@ export {
   statusEventSchema,
   statusMovedEventSchema,
   tabIdSchema,
+  taskTemplateDeletedEventSchema,
+  taskTemplateEventSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
   taskCommentDeletedEventSchema,

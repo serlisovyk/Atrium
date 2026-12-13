@@ -4,6 +4,7 @@ import { SOCKET_DISCONNECT_REASON } from '@/realtime/constants'
 import { projectSchema } from '@/projects/schemas'
 import { sprintSchema } from '@/sprints/schemas'
 import { statusSchema } from '@/statuses/schemas'
+import { taskTemplateSchema } from '@/task-templates/schemas'
 import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
 import { timeEntrySchema } from '@/time-entries/schemas'
 import { timerSchema } from '@/timers/schemas'
@@ -124,6 +125,18 @@ export const labelDeletedEventSchema = z.object({
   ...originSchema,
   projectId: idSchema,
   labelId: idSchema,
+})
+
+export const taskTemplateEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  template: taskTemplateSchema,
+})
+
+export const taskTemplateDeletedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  templateId: idSchema,
 })
 
 export const sprintEventSchema = z.object({

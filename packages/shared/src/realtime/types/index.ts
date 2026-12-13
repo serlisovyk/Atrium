@@ -18,6 +18,8 @@ export type {
   TaskCommentDeletedEvent,
   TaskCommentEvent,
   TaskMovedEvent,
+  TaskTemplateDeletedEvent,
+  TaskTemplateEvent,
   TimeEntryDeletedEvent,
   TimeEntryEvent,
   TimerStartedEvent,
