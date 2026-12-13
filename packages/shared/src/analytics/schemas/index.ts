@@ -11,3 +11,8 @@ export {
   projectAnalyticsResponseSchema,
   projectAnalyticsSchema,
 } from './project-analytics.schemas'
+export {
+  projectWorkloadResponseSchema,
+  workloadCountsSchema,
+  workloadPersonSchema,
+} from './project-workload.schemas'

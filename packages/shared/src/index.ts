@@ -64,6 +64,7 @@ export { healthResponseSchema, type HealthResponse } from './health'
 export {
   projectAnalyticsQuerySchema,
   projectAnalyticsResponseSchema,
+  projectWorkloadResponseSchema,
   type AnalyticsCategoryCount,
   type AnalyticsCycleTime,
   type AnalyticsPeriod,
@@ -72,6 +73,9 @@ export {
   type AnalyticsWeek,
   type ProjectAnalyticsQuery,
   type ProjectAnalyticsResponse,
+  type ProjectWorkloadResponse,
+  type WorkloadCounts,
+  type WorkloadPerson,
 } from './analytics'
 export {
   acceptInviteResponseSchema,

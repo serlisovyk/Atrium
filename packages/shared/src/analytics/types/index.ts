@@ -8,3 +8,8 @@ export type {
   ProjectAnalyticsQuery,
   ProjectAnalyticsResponse,
 } from './project-analytics.types'
+export type {
+  ProjectWorkloadResponse,
+  WorkloadCounts,
+  WorkloadPerson,
+} from './project-workload.types'

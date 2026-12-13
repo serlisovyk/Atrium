@@ -1,6 +1,7 @@
 export {
   projectAnalyticsQuerySchema,
   projectAnalyticsResponseSchema,
+  projectWorkloadResponseSchema,
 } from './schemas'
 export type {
   AnalyticsCategoryCount,
@@ -11,4 +12,7 @@ export type {
   AnalyticsWeek,
   ProjectAnalyticsQuery,
   ProjectAnalyticsResponse,
+  ProjectWorkloadResponse,
+  WorkloadCounts,
+  WorkloadPerson,
 } from './types'

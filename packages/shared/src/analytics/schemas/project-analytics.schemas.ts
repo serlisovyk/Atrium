@@ -13,7 +13,7 @@ import {
   ANALYTICS_WEEKS_MIN,
 } from '../constants'
 
-const countSchema = z.number().int().min(0)
+export const countSchema = z.number().int().min(0)
 
 export const projectAnalyticsQuerySchema = z.object({
   weeks: z.coerce

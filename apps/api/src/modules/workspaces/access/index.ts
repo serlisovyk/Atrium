@@ -8,5 +8,6 @@ export {
 } from './workspace-access.constants'
 export { WorkspaceAccessModule } from './workspace-access.module'
 export { WorkspaceAccessService } from './workspace-access.service'
+export { isWorkspaceEditor } from './workspace-access.utils'
 export type { WorkspaceContext, WorkspaceRow } from './workspace-access.types'
 export { WorkspaceMember } from './workspace-member.decorator'

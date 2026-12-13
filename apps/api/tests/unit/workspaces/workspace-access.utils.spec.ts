@@ -2,7 +2,10 @@ import { NotFoundException } from '@nestjs/common'
 import { describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { getCurrentWorkspace } from '@modules/workspaces/access/workspace-access.utils'
+import {
+  getCurrentWorkspace,
+  isWorkspaceEditor,
+} from '@modules/workspaces/access/workspace-access.utils'
 
 describe('getCurrentWorkspace', () => {
   test('answers the workspace the guard put on the request', () => {
@@ -20,5 +23,16 @@ describe('getCurrentWorkspace', () => {
     expect(() => getCurrentWorkspace({ headers: {}, params: {} })).toThrow(
       NotFoundException,
     )
+  })
+})
+
+describe('isWorkspaceEditor', () => {
+  test.each([
+    [WORKSPACE_ROLE.OWNER, true],
+    [WORKSPACE_ROLE.ADMIN, true],
+    [WORKSPACE_ROLE.MEMBER, false],
+    [WORKSPACE_ROLE.GUEST, false],
+  ])('answers for the role %s: %s', (role, expected) => {
+    expect(isWorkspaceEditor(role)).toBe(expected)
   })
 })
