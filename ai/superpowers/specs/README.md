@@ -131,3 +131,4 @@ of the feature you change.
 - [Task template events](2026-12-13-my-648-template-events.md): MY-648, what the events carry, who gets them and how the section and the dialog react.
 - [Audit log filters (web)](2026-12-13-my-672-audit-filters.md): MY-672, search and a «Фільтри» popover over both audit logs: type groups, author, period, chips, nothing-found state.
 - [Task count in the time report](2026-12-13-my-680-time-report-task-count.md): MY-680, `taskCount` in a row of `people`: the different top-level tasks with counted time.
+- [Workload by person in the project analytics](2026-12-13-my-625-analytics-workload.md): MY-625, what a row counts, who is listed, the period of the summary, `404` for a member and a guest.

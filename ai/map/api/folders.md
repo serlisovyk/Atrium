@@ -27,8 +27,8 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/modules/workspaces/members/`           | members of a workspace: list, change a role, remove, leave                                     |
 | `src/modules/workspaces/invites/`           | invite links: create, list, revoke, preview, join; hash only                                   |
 | `src/modules/tracker/projects/`             | projects: CRUD, archive, default or copied statuses                                            |
-| `src/modules/tracker/projects/access/`      | `ProjectAccessService`: `findVisible`, `findForWrite`, `canSee`; a leaf                        |
-| `src/modules/tracker/projects/analytics/`   | analytics summary of a project: `ProjectAnalyticsModule`, owner services only                  |
+| `src/modules/tracker/projects/access/`      | `ProjectAccessService`: `findVisible`, `findVisibleToEditor`, `findForWrite`, `canSee`; a leaf |
+| `src/modules/tracker/projects/analytics/`   | analytics summary and workload by person: `ProjectAnalyticsModule`, owner services only        |
 | `src/modules/tracker/projects/time-report/` | time report by sprint and by period: `TimeReportModule`, owner services only                   |
 | `src/modules/tracker/projects/guests/`      | guests of a project: list, add, remove; part of `ProjectsModule`                               |
 | `src/modules/tracker/statuses/`             | statuses of a project: list, add, edit, move, delete                                           |

@@ -207,3 +207,4 @@ only the plan of the feature you change.
 - [Task template events](2026-12-13-my-648-template-events.md): MY-648, `task-template:*` events to the project room, the web refreshes the templates.
 - [Audit log filters (web)](2026-12-13-my-672-audit-filters.md): MY-672, `shared/filters` (`ListFilters`, `useSearchText`) taken out of the task list; audit groups by object, the address to `toAuditRequest`.
 - [Task count in the time report](2026-12-13-my-680-time-report-task-count.md): MY-680, `taskCount` per person, counted from the rolled sums, no new query.
+- [Workload by person in the project analytics](2026-12-13-my-625-analytics-workload.md): MY-625, `GET .../analytics/workload` for the owner and the admin: three `groupBy` on the assignee, one on the author, the unassigned row apart.
