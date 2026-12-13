@@ -7,6 +7,7 @@ import { Backlog } from '@features/backlog'
 import { Board, BoardSprintBar } from '@features/board'
 import { ProjectViewSwitch, TaskList, useProjectView } from '@features/task-list'
 import { CreateTaskButton } from '@features/tasks'
+import { TimeReport } from '@features/time-report'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
 import { ArchivedBanner } from '../archived-banner'
@@ -28,6 +29,7 @@ export function ProjectScreen() {
   const isList = view === PROJECT_VIEW.LIST
   const isBacklog = view === PROJECT_VIEW.BACKLOG
   const isBoard = view === PROJECT_VIEW.BOARD
+  const isTime = view === PROJECT_VIEW.TIME
 
   return (
     <div className={styles.screen} data-content-width="wide" data-fill={isBoard}>
@@ -57,6 +59,7 @@ export function ProjectScreen() {
       {isArchived && <ArchivedBanner />}
       {isList && <TaskList projectKey={key} hasSprints={sprintsEnabled} />}
       {isBacklog && <Backlog projectKey={key} isArchived={isArchived} />}
+      {isTime && <TimeReport projectKey={key} hasSprints={sprintsEnabled} />}
       {isBoard && sprintsEnabled && (
         <BoardSprintBar projectKey={key} isArchived={isArchived} />
       )}

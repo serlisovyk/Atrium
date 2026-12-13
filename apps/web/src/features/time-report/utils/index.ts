@@ -1,5 +1,7 @@
 export { adjustTimeReportPeriod } from './adjust-time-report-period'
+export { getCustomPeriod } from './get-custom-period'
 export { getDefaultPeriod } from './get-default-period'
 export { getReportSprints } from './get-report-sprints'
+export { getShownDays } from './get-shown-days'
 export { resolveTimeReportScope } from './resolve-time-report-scope'
 export { shiftDay } from './shift-day'

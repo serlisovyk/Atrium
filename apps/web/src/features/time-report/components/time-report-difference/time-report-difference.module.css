@@ -1,0 +1,13 @@
+.over {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}

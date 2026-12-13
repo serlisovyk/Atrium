@@ -1,0 +1,12 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.field {
+  flex: 1 1 10rem;
+  max-inline-size: 16rem;
+  min-width: 0;
+}
