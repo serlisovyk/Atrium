@@ -4,13 +4,11 @@ import {
   type TimeReport,
   type TimeReportPerson,
   type TimeReportTask,
-  type WorkspaceRole,
 } from '@atrium/shared'
 import type { SprintRow } from '@modules/tracker/sprints'
 import type { ChartEvent } from '@modules/tracker/sprints/charts'
 import type { TaskReportRow } from '@modules/tracker/tasks'
 import type { TimeEntryAuthorSum } from '@modules/tracker/time-entries'
-import { WORKSPACE_EDITOR_ROLES } from '@modules/workspaces/access'
 import { toDateOnly, toDayOf } from '@shared/utils'
 import { SUM_KEY_SEPARATOR } from './time-report.constants'
 import type {
@@ -53,12 +51,6 @@ export function toSprintOn(timeline: SprintTimeline, day: string): string | null
   }
 
   return sprintId
-}
-
-export function canSeeAllPeople(role: WorkspaceRole): boolean {
-  const roles: readonly WorkspaceRole[] = WORKSPACE_EDITOR_ROLES
-
-  return roles.includes(role)
 }
 
 export function toSprintPeriod(

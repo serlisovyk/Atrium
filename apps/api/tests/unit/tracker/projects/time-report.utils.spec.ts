@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { TASK_EVENT_TYPE } from '@atrium/shared'
 import {
-  canSeeAllPeople,
   toParentMap,
   toRolledSums,
   toSprintOn,
@@ -251,17 +250,6 @@ describe('toSprintSums', () => {
     })
 
     expect(sums).toEqual([{ taskId: 'stays', authorId: OWEN, minutes: 15 }])
-  })
-})
-
-describe('canSeeAllPeople', () => {
-  test.each([
-    ['owner', true],
-    ['admin', true],
-    ['member', false],
-    ['guest', false],
-  ] as const)('answers %s: %s', (role, canSee) => {
-    expect(canSeeAllPeople(role)).toBe(canSee)
   })
 })
 

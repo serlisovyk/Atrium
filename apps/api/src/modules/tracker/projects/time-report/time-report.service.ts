@@ -25,10 +25,9 @@ import {
   TimeEntriesService,
   type TimeEntryAuthorSum,
 } from '@modules/tracker/time-entries'
-import type { WorkspaceContext } from '@modules/workspaces/access'
+import { isWorkspaceEditor, type WorkspaceContext } from '@modules/workspaces/access'
 import { toDayOf } from '@shared/utils'
 import {
-  canSeeAllPeople,
   toRolledSums,
   toSprintPeriod,
   toSprintRows,
@@ -178,7 +177,7 @@ export class TimeReportService {
   }
 
   private toViewer(context: WorkspaceContext, userId: string): ReportViewer {
-    return { userId, canSeeAll: canSeeAllPeople(context.role) }
+    return { userId, canSeeAll: isWorkspaceEditor(context.role) }
   }
 
   private async findTimelines(
