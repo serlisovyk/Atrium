@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import type { CreateSprintRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
+import { getTimeZone } from '@shared/utils/get-time-zone'
 import { sprintsService } from '../sprints-service'
 import type { CompleteSprintVariables, UpdateSprintVariables } from '../types'
 
@@ -24,7 +25,7 @@ export function useVelocityQuery(slug: string, key: string) {
 }
 
 export function useBurndownQuery(slug: string, key: string, sprintId: string) {
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const timeZone = getTimeZone()
 
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: API_QUERY_KEYS.projectSprintBurndown(slug, key, sprintId, timeZone),

@@ -188,6 +188,14 @@ class ApiRoutes {
     return `${this.projectSprint(slug, key, sprintId)}/burndown`
   }
 
+  projectSprintTimeReport(slug: string, key: string, sprintId: string) {
+    return `${this.projectSprint(slug, key, sprintId)}/time-report`
+  }
+
+  projectTimeReport(slug: string, key: string) {
+    return `${this.project(slug, key)}/time-report`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

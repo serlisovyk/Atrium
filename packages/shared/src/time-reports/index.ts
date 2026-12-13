@@ -1,3 +1,4 @@
+export { TIME_REPORT_DAYS_MAX, TIME_REPORT_MS_PER_DAY } from './constants'
 export {
   sprintTimeReportQuerySchema,
   timeReportQuerySchema,
@@ -6,6 +7,7 @@ export {
 export type {
   SprintTimeReportQuery,
   TimeReport,
+  TimeReportDays,
   TimeReportPeriod,
   TimeReportPerson,
   TimeReportQuery,

@@ -104,6 +104,19 @@ class ApiQueryKeys {
     return [...this.projectTasks(slug, key), 'burndown', sprintId, timeZone]
   }
 
+  projectSprintTimeReport(
+    slug: string,
+    key: string,
+    sprintId: string,
+    timeZone: string,
+  ) {
+    return [...this.projectTasks(slug, key), 'time-report', sprintId, timeZone]
+  }
+
+  projectTimeReport(slug: string, key: string, from: string, to: string) {
+    return [...this.projectTasks(slug, key), 'time-report', from, to]
+  }
+
   workspaceAudit(slug: string, page: number, pageSize?: number) {
     return [...this.workspace(slug), 'audit', { page, pageSize }]
   }

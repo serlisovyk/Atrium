@@ -374,10 +374,13 @@ export {
 } from './time-entries'
 export {
   sprintTimeReportQuerySchema,
+  TIME_REPORT_DAYS_MAX,
+  TIME_REPORT_MS_PER_DAY,
   timeReportQuerySchema,
   timeReportResponseSchema,
   type SprintTimeReportQuery,
   type TimeReport,
+  type TimeReportDays,
   type TimeReportPeriod,
   type TimeReportPerson,
   type TimeReportQuery,

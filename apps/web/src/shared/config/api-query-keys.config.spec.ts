@@ -97,6 +97,17 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the time report keys under the tasks, so a task event refreshes them', () => {
+    const tasks = ['workspace', 'ada-lab', 'projects', 'WEB', 'tasks']
+
+    expect(
+      API_QUERY_KEYS.projectSprintTimeReport('ada-lab', 'WEB', 'sprint-1', 'UTC'),
+    ).toEqual([...tasks, 'time-report', 'sprint-1', 'UTC'])
+    expect(
+      API_QUERY_KEYS.projectTimeReport('ada-lab', 'WEB', '2026-12-01', '2026-12-31'),
+    ).toEqual([...tasks, 'time-report', '2026-12-01', '2026-12-31'])
+  })
+
   test('builds the keys of the audit logs from the page', () => {
     expect(API_QUERY_KEYS.workspaceAudit('ada-lab', 2)).toEqual([
       'workspace',
