@@ -84,6 +84,9 @@ Only what the change made wrong, within the limits of `ai/rules/docs.md`:
 - `ai/decisions/`: a new dated record when the change meets the criteria in its `README.md`.
 - A doc that crosses its size limit is trimmed in this same change.
 
+These updates go into their own `docs:` commit after the code commits of the branch: a `feat:`,
+`fix:` or `refactor:` commit carries no `README.md` or `ai/` change.
+
 ## 8. Verify
 
 - The checks in `AGENTS.md` (Verification): format check, lint, CSS lint, build, typecheck, tests.
