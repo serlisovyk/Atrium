@@ -17,6 +17,7 @@ import { ErrorResponseDto } from '@common/errors'
 import {
   BoardResponseDto,
   MyTasksResponseDto,
+  TaskDetailResponseDto,
   TaskResponseDto,
   TasksResponseDto,
 } from './tasks.dto'
@@ -155,8 +156,8 @@ export function TasksOpenDocs() {
     }),
     ZodResponse({
       status: HttpStatus.OK,
-      description: 'The task.',
-      type: TaskResponseDto,
+      description: 'The task and its links, grouped.',
+      type: TaskDetailResponseDto,
     }),
     ApiBadRequestResponse({
       description:

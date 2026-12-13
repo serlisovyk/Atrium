@@ -1,0 +1,24 @@
+model TaskLink {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  fromTaskId  String         @map("from_task_id") @db.Uuid
+  toTaskId    String         @map("to_task_id") @db.Uuid
+  type        TASK_LINK_TYPE
+  createdById String         @map("created_by_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  from Task @relation("LinksFrom", fields: [fromTaskId], references: [id], onDelete: Cascade)
+  to   Task @relation("LinksTo", fields: [toTaskId], references: [id], onDelete: Cascade)
+
+  @@unique([fromTaskId, toTaskId, type])
+  @@index([toTaskId])
+  @@map("task_links")
+}
+
+enum TASK_LINK_TYPE {
+  blocks
+  relates
+  duplicates
+
+  @@map("task_link_type")
+}

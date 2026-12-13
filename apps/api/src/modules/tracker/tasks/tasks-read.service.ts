@@ -2,16 +2,24 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 import {
   STATUS_CATEGORY,
   type Task,
-  type TaskResponse,
+  type TaskDetailResponse,
   type TasksQuery,
   type TasksResponse,
 } from '@atrium/shared'
-import { ProjectAccessService } from '@modules/tracker/projects/access'
+import {
+  ProjectAccessService,
+  toVisibleProjectsWhere,
+} from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type DbClient } from '@common/prisma'
 import { toPagination, toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
-import { toSpentByTask, toSprintTasksWhere, toTask } from './tasks.utils'
+import {
+  parseTaskKey,
+  toSpentByTask,
+  toSprintTasksWhere,
+  toTask,
+} from './tasks.utils'
 import {
   NO_SPENT,
   NO_SUBTASKS,
@@ -20,6 +28,7 @@ import {
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
   TASK_NOT_FOUND_MESSAGE,
+  TASK_REF_SELECT,
   TASK_REPORT_SELECT,
   TASK_SELECT,
 } from './tasks.constants'
@@ -30,9 +39,12 @@ import type {
   TaskAccessRow,
   TaskChartRow,
   TaskHistoryRow,
+  TaskRefRow,
   TaskReportRow,
   TaskRow,
+  TaskTarget,
 } from './tasks.types'
+import { TaskLinksService } from './links'
 
 @Injectable()
 export class TasksReadService {
@@ -40,6 +52,7 @@ export class TasksReadService {
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly timeEntriesService: TimeEntriesService,
+    private readonly taskLinksService: TaskLinksService,
   ) {}
 
   async list(
@@ -80,7 +93,7 @@ export class TasksReadService {
     userId: string,
     key: string,
     number: number,
-  ): Promise<TaskResponse> {
+  ): Promise<TaskDetailResponse> {
     const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
@@ -94,9 +107,46 @@ export class TasksReadService {
 
     if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
-    const task = await this.presentTask(key, row)
+    const [task, links] = await Promise.all([
+      this.presentTask(key, row),
+      this.taskLinksService.findOfTask(context, userId, row.id),
+    ])
 
-    return { task }
+    return { task, links }
+  }
+
+  async findByKey(
+    context: WorkspaceContext,
+    userId: string,
+    taskKey: string,
+  ): Promise<TaskTarget> {
+    const { projectKey, number } = parseTaskKey(taskKey)
+
+    const { id: projectId } = await this.projectAccessService.findVisible(
+      context,
+      userId,
+      projectKey,
+    )
+
+    const id = await this.findId(projectId, number)
+
+    return { id, projectId, projectKey }
+  }
+
+  findRefs(
+    context: WorkspaceContext,
+    userId: string,
+    taskIds: readonly string[],
+  ): Promise<TaskRefRow[]> {
+    if (taskIds.length === 0) return Promise.resolve([])
+
+    return this.prisma.task.findMany({
+      where: {
+        id: { in: [...taskIds] },
+        project: toVisibleProjectsWhere(context, userId),
+      },
+      select: TASK_REF_SELECT,
+    })
   }
 
   async findId(projectId: string, number: number): Promise<string> {
@@ -195,9 +245,10 @@ export class TasksReadService {
   }
 
   async presentTask(key: string, row: TaskRow): Promise<Task> {
-    const [progress, spent] = await Promise.all([
+    const [progress, spent, blockedIds] = await Promise.all([
       this.findProgress([row.id]),
       this.findSpent([row.id]),
+      this.taskLinksService.findBlockedIds([row.id]),
     ])
 
     return toTask(
@@ -205,15 +256,17 @@ export class TasksReadService {
       key,
       progress.get(row.id) ?? NO_SUBTASKS,
       spent.get(row.id) ?? NO_SPENT,
+      blockedIds.has(row.id),
     )
   }
 
   async presentTasks(key: string, rows: readonly TaskRow[]): Promise<Task[]> {
     const taskIds = rows.map(({ id }) => id)
 
-    const [progress, spent] = await Promise.all([
+    const [progress, spent, blockedIds] = await Promise.all([
       this.findProgress(taskIds),
       this.findSpent(taskIds),
+      this.taskLinksService.findBlockedIds(taskIds),
     ])
 
     return rows.map((row) =>
@@ -222,6 +275,7 @@ export class TasksReadService {
         key,
         progress.get(row.id) ?? NO_SUBTASKS,
         spent.get(row.id) ?? NO_SPENT,
+        blockedIds.has(row.id),
       ),
     )
   }

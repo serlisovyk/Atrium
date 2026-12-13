@@ -18,6 +18,7 @@ import type {
   StoredTaskComment,
   StoredTaskEvent,
   StoredTaskLabel,
+  StoredTaskLink,
   StoredTaskTemplate,
   StoredTaskTemplateLabel,
   StoredTaskTimer,
@@ -41,6 +42,7 @@ export type {
   StoredTaskComment,
   StoredTaskEvent,
   StoredTaskLabel,
+  StoredTaskLink,
   StoredTaskTemplate,
   StoredTaskTemplateLabel,
   StoredTaskTimer,
@@ -68,6 +70,7 @@ export const db = {
   timeEntries: [] as StoredTimeEntry[],
   taskTimers: [] as StoredTaskTimer[],
   taskLabels: [] as StoredTaskLabel[],
+  taskLinks: [] as StoredTaskLink[],
   taskTemplates: [] as StoredTaskTemplate[],
   taskTemplateLabels: [] as StoredTaskTemplateLabel[],
   passwordResetLinks: [] as StoredResetLink[],
@@ -90,6 +93,40 @@ function withMembership(guest: Row): Row {
   }
 }
 
+function enrichProject(row: Row): Row {
+  return {
+    ...row,
+    workspace: {
+      memberships: db.memberships.filter(
+        ({ workspaceId }) => workspaceId === row.workspaceId,
+      ),
+    },
+    guests: db.projectGuests
+      .filter(({ projectId }) => projectId === row.id)
+      .map((guest) => withMembership({ ...guest })),
+  }
+}
+
+function findProject(projectId: unknown): Row | undefined {
+  const project = db.projects.find(({ id }) => id === projectId)
+
+  if (!project) return undefined
+
+  return enrichProject({ ...project })
+}
+
+function enrichLinkedTask(taskId: unknown): Row | undefined {
+  const task = db.tasks.find(({ id }) => id === taskId)
+
+  if (!task) return undefined
+
+  return {
+    ...task,
+    status: db.statuses.find(({ id }) => id === task.statusId),
+    project: findProject(task.projectId),
+  }
+}
+
 function removeTasks(isRemoved: (task: StoredTask) => boolean) {
   const removedIds = db.tasks.filter(isRemoved).map(({ id }) => id)
 
@@ -98,6 +135,11 @@ function removeTasks(isRemoved: (task: StoredTask) => boolean) {
   removeWhere(db.timeEntries, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.taskTimers, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.taskLabels, ({ taskId }) => removedIds.includes(taskId))
+  removeWhere(
+    db.taskLinks,
+    ({ fromTaskId, toTaskId }) =>
+      removedIds.includes(fromTaskId) || removedIds.includes(toTaskId),
+  )
   removeWhere(db.tasks, isRemoved)
 }
 
@@ -200,17 +242,7 @@ const models = {
       createdAt: new Date(),
       updatedAt: new Date(),
     }),
-    enrich: (row) => ({
-      ...row,
-      workspace: {
-        memberships: db.memberships.filter(
-          ({ workspaceId }) => workspaceId === row.workspaceId,
-        ),
-      },
-      guests: db.projectGuests
-        .filter(({ projectId }) => projectId === row.id)
-        .map((guest) => withMembership({ ...guest })),
-    }),
+    enrich: enrichProject,
     onDelete: (row) => {
       removeWhere(db.projectGuests, ({ projectId }) => projectId === row.id)
       removeTasks(({ projectId }) => projectId === row.id)
@@ -288,6 +320,16 @@ const models = {
     unique: [['templateId', 'labelId']],
     defaults: () => ({}),
   }),
+  taskLink: createModel({
+    rows: db.taskLinks,
+    unique: [['fromTaskId', 'toTaskId', 'type']],
+    defaults: () => ({ id: randomUUID(), createdAt: new Date() }),
+    enrich: (row) => ({
+      ...row,
+      from: enrichLinkedTask(row.fromTaskId),
+      to: enrichLinkedTask(row.toTaskId),
+    }),
+  }),
   taskLabel: createModel({
     rows: db.taskLabels,
     unique: [['taskId', 'labelId']],
@@ -313,7 +355,7 @@ const models = {
     enrich: (row) => ({
       ...row,
       status: db.statuses.find(({ id }) => id === row.statusId),
-      project: db.projects.find(({ id }) => id === row.projectId),
+      project: findProject(row.projectId),
       labels: db.taskLabels.filter(({ taskId }) => taskId === row.id),
       sprint: db.sprints.find(({ id }) => id === row.sprintId) ?? null,
       parent: db.tasks.find(({ id }) => id === row.parentId) ?? null,
@@ -324,6 +366,10 @@ const models = {
       removeWhere(db.timeEntries, ({ taskId }) => taskId === row.id)
       removeWhere(db.taskTimers, ({ taskId }) => taskId === row.id)
       removeWhere(db.taskLabels, ({ taskId }) => taskId === row.id)
+      removeWhere(
+        db.taskLinks,
+        ({ fromTaskId, toTaskId }) => fromTaskId === row.id || toTaskId === row.id,
+      )
       removeTasks(({ parentId }) => parentId === row.id)
     },
   }),

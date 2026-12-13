@@ -54,6 +54,30 @@ function seedParents() {
 }
 
 describe('TasksEventsService', () => {
+  describe('publishTask', () => {
+    test('publishes the update of one task of the project', async () => {
+      const { project, first } = seedParents()
+
+      await service.publishTask('WEB', project.id, first.id)
+
+      expect(publishToProject.mock.calls).toEqual([
+        [
+          project.id,
+          SOCKET_EVENT.TASK_UPDATED,
+          { projectId: project.id, task: { id: first.id } },
+        ],
+      ])
+    })
+
+    test('publishes nothing for a task of another project', async () => {
+      const { first } = seedParents()
+
+      await service.publishTask('WEB', 'another-project', first.id)
+
+      expect(publishToProject).not.toHaveBeenCalled()
+    })
+  })
+
   describe('publishParents', () => {
     test('publishes the update of each distinct parent once, skipping empty ids', async () => {
       const { project, first, second } = seedParents()

@@ -17,6 +17,8 @@ import { TasksService } from './tasks.service'
 import { BoardController, BoardService } from './board'
 import { TaskCascadeModule } from './cascade'
 import { TaskHistoryModule } from './history'
+import { TaskLinkingController, TaskLinkingService } from './linking'
+import { TaskLinksModule } from './links'
 import { MyTasksController, MyTasksService } from './my'
 
 @Module({
@@ -31,8 +33,14 @@ import { MyTasksController, MyTasksService } from './my'
     TaskTimersModule,
     TaskCascadeModule,
     TaskHistoryModule,
+    TaskLinksModule,
   ],
-  controllers: [TasksController, BoardController, MyTasksController],
+  controllers: [
+    TasksController,
+    BoardController,
+    MyTasksController,
+    TaskLinkingController,
+  ],
   providers: [
     TasksService,
     TasksMoveService,
@@ -42,6 +50,7 @@ import { MyTasksController, MyTasksService } from './my'
     TasksEventsService,
     BoardService,
     MyTasksService,
+    TaskLinkingService,
   ],
   exports: [TasksService, TasksReadService, TasksStatsService],
 })

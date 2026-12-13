@@ -2,6 +2,13 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 
 export const TASK_NOT_FOUND_MESSAGE = 'Task not found'
 
+export const TASK_REF_SELECT = {
+  id: true,
+  number: true,
+  title: true,
+  project: { select: { key: true } },
+} as const
+
 export const TASK_SELECT = {
   id: true,
   number: true,

@@ -4,5 +4,6 @@ export type {
   TaskChartEventRow,
   TaskCycleStats,
   TaskEventFeedRow,
+  TaskEventInput,
   TaskWeekCompletion,
 } from './task-history.types'

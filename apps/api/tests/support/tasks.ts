@@ -57,6 +57,10 @@ export function seedTaskProject() {
   return { teamId, users, project, statuses }
 }
 
+export function linksPath(number = 1, suffix = '', key = 'WEB', slug = TEAM_SLUG) {
+  return tasksPath(key, slug, `/${number}/links${suffix}`)
+}
+
 export function timeEntriesPath(
   number = 1,
   suffix = '',
@@ -70,4 +74,18 @@ export const TIMER_PATH = '/api/v1/timer'
 
 export function taskTimerPath(number = 1, key = 'WEB', slug = TEAM_SLUG) {
   return tasksPath(key, slug, `/${number}/timer`)
+}
+
+export function seedLinkedTasks() {
+  const seeded = seedTaskProject()
+
+  const [backlog = '', , , done = ''] = seeded.statuses.map(({ id }) => id)
+
+  const ownerId = seeded.users[WORKSPACE_ROLE.OWNER].id
+
+  const first = addTask(seeded.project, backlog, ownerId)
+
+  const second = addTask(seeded.project, backlog, ownerId)
+
+  return { ...seeded, backlog, done, first, second }
 }

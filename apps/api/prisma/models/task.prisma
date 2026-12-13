@@ -31,6 +31,8 @@ model Task {
   timeEntries TimeEntry[]
   timers      TaskTimer[]
   labels      TaskLabel[]
+  linksFrom   TaskLink[]    @relation("LinksFrom")
+  linksTo     TaskLink[]    @relation("LinksTo")
 
   @@unique([projectId, number])
   @@index([projectId, rank])

@@ -1,6 +1,7 @@
 import {
   rankBetween,
   TASK_EVENT_TYPE,
+  TASK_KEY_SEPARATOR,
   WORKSPACE_ROLE,
   type StatusCategory,
   type Task,
@@ -18,6 +19,7 @@ import type {
   SubtaskLinkRow,
   TaskMovePlan,
   TaskAccessRow,
+  TaskKeyParts,
   TaskRow,
   TaskSnapshot,
   TaskSnapshotSource,
@@ -33,23 +35,35 @@ export function toTask(
   projectKey: string,
   subtaskProgress: SubtaskProgress,
   spent: TaskSpent,
+  isBlocked: boolean,
 ): Task {
   const { dueDate, closedAt, createdAt, updatedAt, labels, parent, ...task } = row
 
-  const parentKey = parent ? `${projectKey}-${parent.number}` : null
+  const parentKey = parent ? toTaskKey(projectKey, parent.number) : null
 
   return {
     ...task,
-    key: `${projectKey}-${task.number}`,
+    key: toTaskKey(projectKey, task.number),
     parentKey,
     dueDate: toDateOnly(dueDate),
     subtaskProgress,
+    isBlocked,
     ...spent,
     labelIds: toLabelIds(labels),
     closedAt: closedAt?.toISOString() ?? null,
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   }
+}
+
+export function toTaskKey(projectKey: string, number: number): string {
+  return `${projectKey}${TASK_KEY_SEPARATOR}${number}`
+}
+
+export function parseTaskKey(taskKey: string): TaskKeyParts {
+  const [projectKey = '', number = ''] = taskKey.split(TASK_KEY_SEPARATOR)
+
+  return { projectKey, number: Number(number) }
 }
 
 export function toSpentByTask(

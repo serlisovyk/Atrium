@@ -20,6 +20,7 @@ function row(seed: Seed = {}): MyTask {
       id: ID,
       number,
       key: `${key}-${number}`,
+      isBlocked: false,
       title: '',
       description: '',
       statusId: ID,

@@ -6,6 +6,7 @@ import {
   moveTaskRequestSchema,
   myTasksResponseSchema,
   projectParamsSchema,
+  taskDetailResponseSchema,
   taskParamsSchema,
   taskResponseSchema,
   tasksQuerySchema,
@@ -28,6 +29,8 @@ export class BoardQueryDto extends createZodDto(boardQuerySchema) {}
 export class BoardResponseDto extends createZodDto(boardResponseSchema) {}
 
 export class TaskResponseDto extends createZodDto(taskResponseSchema) {}
+
+export class TaskDetailResponseDto extends createZodDto(taskDetailResponseSchema) {}
 
 export class TasksQueryDto extends createZodDto(tasksQuerySchema) {}
 

@@ -20,6 +20,7 @@ import {
   toFeedItem,
   toFeedLabels,
   toFeedSprints,
+  toFeedTasks,
   toFeedStatuses,
   toFeedUsers,
 } from './task-feed.utils'
@@ -66,26 +67,27 @@ export class TaskFeedService {
     const nextCursor =
       lastEntry && entries.length > limit ? encodeFeedCursor(lastEntry) : null
 
-    const { userIds, statusIds, labelIds, sprintIds } = collectReferences(page)
+    const { userIds, statusIds, labelIds, sprintIds, taskIds } =
+      collectReferences(page)
 
-    const [userRows, statusRows, labelRows, sprintRows] = await Promise.all([
-      this.usersService.findSummariesByIds(userIds),
-      this.statusesService.findByIds(projectId, statusIds),
-      this.labelsService.findByIds(projectId, labelIds),
-      this.sprintsService.findRefs(projectId, sprintIds),
-    ])
+    const [userRows, statusRows, labelRows, sprintRows, taskRows] =
+      await Promise.all([
+        this.usersService.findSummariesByIds(userIds),
+        this.statusesService.findByIds(projectId, statusIds),
+        this.labelsService.findByIds(projectId, labelIds),
+        this.sprintsService.findRefs(projectId, sprintIds),
+        this.tasksReadService.findRefs(context, userId, taskIds),
+      ])
 
-    const users = toFeedUsers(userRows)
+    const lookups = {
+      users: toFeedUsers(userRows),
+      statuses: toFeedStatuses(statusRows),
+      labels: toFeedLabels(labelRows),
+      sprints: toFeedSprints(sprintRows),
+      tasks: toFeedTasks(taskRows),
+    }
 
-    const statuses = toFeedStatuses(statusRows)
-
-    const labels = toFeedLabels(labelRows)
-
-    const sprints = toFeedSprints(sprintRows)
-
-    const items = page.map((entry) =>
-      toFeedItem(entry, users, statuses, labels, sprints),
-    )
+    const items = page.map((entry) => toFeedItem(entry, lookups))
 
     return { items, nextCursor }
   }

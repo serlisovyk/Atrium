@@ -1,4 +1,5 @@
-import type { TaskEventChange } from '@atrium/shared'
+import type { Label, Status, TaskEventChange, TaskFeedUser } from '@atrium/shared'
+import type { SprintRefRow } from '@modules/tracker/sprints'
 import type { FeedCursor } from '../tasks.types'
 
 export interface EventFeedEntry extends FeedCursor {
@@ -16,9 +17,23 @@ export interface CommentFeedEntry extends FeedCursor {
 
 export type FeedEntry = EventFeedEntry | CommentFeedEntry
 
+export interface FeedTask {
+  key: string
+  title: string
+}
+
+export interface FeedLookups {
+  users: Map<string, TaskFeedUser>
+  statuses: Map<string, Status>
+  labels: Map<string, Label>
+  sprints: Map<string, SprintRefRow>
+  tasks: Map<string, FeedTask>
+}
+
 export interface FeedReferences {
   userIds: string[]
   statusIds: string[]
   labelIds: string[]
   sprintIds: string[]
+  taskIds: string[]
 }

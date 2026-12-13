@@ -3,9 +3,11 @@ import { STATUS_CATEGORY, WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_RANK_MAX_LENGTH } from '@modules/tracker/tasks/tasks.constants'
 import {
   canMoveTask,
+  parseTaskKey,
   planTaskMove,
   toSpentByTask,
   toTaskChanges,
+  toTaskKey,
   toTaskSnapshot,
   toUpdateClosedAt,
 } from '@modules/tracker/tasks/tasks.utils'
@@ -246,6 +248,18 @@ describe('toUpdateClosedAt', () => {
     expect(
       toUpdateClosedAt(undefined, STATUS_CATEGORY.DONE, prior, NOW),
     ).toBeUndefined()
+  })
+})
+
+describe('toTaskKey', () => {
+  test('joins the project key and the number of a task', () => {
+    expect(toTaskKey('WEB', 12)).toBe('WEB-12')
+  })
+})
+
+describe('parseTaskKey', () => {
+  test('splits the key of a task into the project key and the number', () => {
+    expect(parseTaskKey('WEB-12')).toEqual({ projectKey: 'WEB', number: 12 })
   })
 })
 

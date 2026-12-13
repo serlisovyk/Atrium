@@ -13,13 +13,16 @@ import {
 import type { UserSummaryRow } from '@modules/identity/users'
 import type { SprintRefRow } from '@modules/tracker/sprints'
 import type { StatusRow } from '@modules/tracker/statuses'
-import type { FeedCursor } from '../tasks.types'
+import { toTaskKey } from '../tasks.utils'
+import type { FeedCursor, TaskRefRow } from '../tasks.types'
 import type { TaskCommentFeedRow } from '../comments'
 import type { TaskEventFeedRow } from '../history'
 import type {
   CommentFeedEntry,
   EventFeedEntry,
   FeedEntry,
+  FeedLookups,
+  FeedTask,
   FeedReferences,
 } from './task-feed.types'
 
@@ -76,49 +79,52 @@ export function mergeFeedEntries(
   return [...events, ...comments].toSorted(compareNewestFirst).slice(0, size)
 }
 
+const NO_REFERENCES: FeedReferences = {
+  userIds: [],
+  statusIds: [],
+  labelIds: [],
+  sprintIds: [],
+  taskIds: [],
+}
+
 function referencesOfChange(change: TaskEventChange): FeedReferences {
   switch (change.type) {
     case TASK_EVENT_TYPE.STATUS_CHANGED:
       return {
-        userIds: [],
+        ...NO_REFERENCES,
         statusIds: [change.before.statusId, change.after.statusId],
-        labelIds: [],
-        sprintIds: [],
       }
     case TASK_EVENT_TYPE.ASSIGNEE_CHANGED: {
       const userIds = [change.before.assigneeId, change.after.assigneeId].filter(
         (id) => id !== null,
       )
 
-      return { userIds, statusIds: [], labelIds: [], sprintIds: [] }
+      return { ...NO_REFERENCES, userIds }
     }
     case TASK_EVENT_TYPE.LABELS_CHANGED:
       return {
-        userIds: [],
-        statusIds: [],
+        ...NO_REFERENCES,
         labelIds: [...change.before.labelIds, ...change.after.labelIds],
-        sprintIds: [],
       }
     case TASK_EVENT_TYPE.SPRINT_CHANGED: {
       const sprintIds = [change.before.sprintId, change.after.sprintId].filter(
         (id) => id !== null,
       )
 
-      return { userIds: [], statusIds: [], labelIds: [], sprintIds }
+      return { ...NO_REFERENCES, sprintIds }
     }
+    case TASK_EVENT_TYPE.LINK_ADDED:
+      return { ...NO_REFERENCES, taskIds: [change.after.taskId] }
+    case TASK_EVENT_TYPE.LINK_REMOVED:
+      return { ...NO_REFERENCES, taskIds: [change.before.taskId] }
     default:
-      return { userIds: [], statusIds: [], labelIds: [], sprintIds: [] }
+      return NO_REFERENCES
   }
 }
 
 function referencesOf(entry: FeedEntry): FeedReferences {
   if (entry.kind === TASK_FEED_ITEM_KIND.COMMENT) {
-    return {
-      userIds: [entry.authorId],
-      statusIds: [],
-      labelIds: [],
-      sprintIds: [],
-    }
+    return { ...NO_REFERENCES, userIds: [entry.authorId] }
   }
 
   const { userIds, ...rest } = referencesOfChange(entry.change)
@@ -133,8 +139,9 @@ export function collectReferences(entries: readonly FeedEntry[]): FeedReferences
   const statusIds = [...new Set(references.flatMap(({ statusIds }) => statusIds))]
   const labelIds = [...new Set(references.flatMap(({ labelIds }) => labelIds))]
   const sprintIds = [...new Set(references.flatMap(({ sprintIds }) => sprintIds))]
+  const taskIds = [...new Set(references.flatMap(({ taskIds }) => taskIds))]
 
-  return { userIds, statusIds, labelIds, sprintIds }
+  return { userIds, statusIds, labelIds, sprintIds, taskIds }
 }
 
 export function toFeedUsers(rows: readonly UserSummaryRow[]) {
@@ -155,17 +162,22 @@ export function toFeedSprints(rows: readonly SprintRefRow[]) {
   return new Map<string, SprintRefRow>(rows.map((row) => [row.id, row]))
 }
 
+export function toFeedTasks(rows: readonly TaskRefRow[]) {
+  return new Map<string, FeedTask>(
+    rows.map(({ id, number, title, project }) => [
+      id,
+      { key: toTaskKey(project.key, number), title },
+    ]),
+  )
+}
+
 function toLabels(ids: readonly string[], labels: Map<string, Label>): Label[] {
   return ids.flatMap((id) => labels.get(id) ?? [])
 }
 
-function resolveChange(
-  change: TaskEventChange,
-  users: Map<string, TaskFeedUser>,
-  statuses: Map<string, Status>,
-  labels: Map<string, Label>,
-  sprints: Map<string, SprintRefRow>,
-) {
+function resolveChange(change: TaskEventChange, lookups: FeedLookups) {
+  const { users, statuses, labels, sprints, tasks } = lookups
+
   switch (change.type) {
     case TASK_EVENT_TYPE.STATUS_CHANGED:
       return {
@@ -209,18 +221,34 @@ function resolveChange(
           sprint: sprints.get(change.after.sprintId ?? '') ?? null,
         },
       }
+    case TASK_EVENT_TYPE.LINK_ADDED:
+      return {
+        type: change.type,
+        before: change.before,
+        after: {
+          linkType: change.after.linkType,
+          group: change.after.group,
+          task: tasks.get(change.after.taskId) ?? null,
+        },
+      }
+    case TASK_EVENT_TYPE.LINK_REMOVED:
+      return {
+        type: change.type,
+        before: {
+          linkType: change.before.linkType,
+          group: change.before.group,
+          task: tasks.get(change.before.taskId) ?? null,
+        },
+        after: change.after,
+      }
     default:
       return change
   }
 }
 
-export function toFeedItem(
-  entry: FeedEntry,
-  users: Map<string, TaskFeedUser>,
-  statuses: Map<string, Status>,
-  labels: Map<string, Label>,
-  sprints: Map<string, SprintRefRow>,
-): TaskFeedItem {
+export function toFeedItem(entry: FeedEntry, lookups: FeedLookups): TaskFeedItem {
+  const { users } = lookups
+
   const createdAt = entry.createdAt.toISOString()
 
   if (entry.kind === TASK_FEED_ITEM_KIND.COMMENT) {
@@ -239,6 +267,6 @@ export function toFeedItem(
     id: entry.id,
     createdAt,
     actor: users.get(entry.actorId) ?? null,
-    ...resolveChange(entry.change, users, statuses, labels, sprints),
+    ...resolveChange(entry.change, lookups),
   }
 }

@@ -21,19 +21,23 @@ export class TasksEventsService {
     for (const parentId of new Set(parentIds)) {
       if (parentId === null) continue
 
-      const row = await this.prisma.task.findFirst({
-        where: { id: parentId, projectId },
-        select: TASK_SELECT,
-      })
-
-      if (!row) continue
-
-      const task = await this.tasksReadService.presentTask(key, row)
-
-      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
-        projectId,
-        task,
-      })
+      await this.publishTask(key, projectId, parentId)
     }
+  }
+
+  async publishTask(key: string, projectId: string, taskId: string): Promise<void> {
+    const row = await this.prisma.task.findFirst({
+      where: { id: taskId, projectId },
+      select: TASK_SELECT,
+    })
+
+    if (!row) return
+
+    const task = await this.tasksReadService.presentTask(key, row)
+
+    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
+      projectId,
+      task,
+    })
   }
 }

@@ -27,6 +27,8 @@ enum TASK_EVENT_TYPE {
   labels_changed
   points_changed
   sprint_changed
+  link_added
+  link_removed
 
   @@map("task_event_type")
 }

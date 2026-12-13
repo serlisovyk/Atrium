@@ -4,6 +4,7 @@ import type {
   StatusCategory,
   StatusColor,
   TaskEventChange,
+  TaskLinkType,
   TaskPriority,
   WorkspaceRole,
 } from '@atrium/shared'
@@ -195,6 +196,15 @@ export interface StoredTimeEntry {
   note: string
   createdAt: Date
   updatedAt: Date
+}
+
+export interface StoredTaskLink {
+  id: string
+  fromTaskId: string
+  toTaskId: string
+  type: TaskLinkType
+  createdById: string
+  createdAt: Date
 }
 
 export interface StoredTaskTimer {

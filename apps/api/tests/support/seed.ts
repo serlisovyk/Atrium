@@ -18,6 +18,7 @@ import {
   type StoredTaskComment,
   type StoredTaskEvent,
   type StoredTaskLabel,
+  type StoredTaskLink,
   type StoredTaskTemplate,
   type StoredTaskTemplateLabel,
   type StoredTaskTimer,
@@ -219,6 +220,26 @@ export function addTask(
   db.tasks.push(task)
 
   return task
+}
+
+export function addTaskLink(
+  fromTaskId: string,
+  toTaskId: string,
+  type: StoredTaskLink['type'],
+  createdById: string,
+) {
+  const link: StoredTaskLink = {
+    id: randomUUID(),
+    fromTaskId,
+    toTaskId,
+    type,
+    createdById,
+    createdAt: new Date(Date.now() + db.taskLinks.length * ONE_SECOND_MS),
+  }
+
+  db.taskLinks.push(link)
+
+  return link
 }
 
 export function addSprint(

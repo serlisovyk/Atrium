@@ -6,6 +6,7 @@ import type {
   TASK_ACCESS_SELECT,
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
+  TASK_REF_SELECT,
   TASK_REPORT_SELECT,
   TASK_SELECT,
 } from './tasks.constants'
@@ -15,6 +16,8 @@ export type TaskRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_SELECT>>
 export type TaskAccessRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_ACCESS_SELECT>
 >
+
+export type TaskRefRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_REF_SELECT>>
 
 export type TaskHistoryRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_HISTORY_SELECT>
@@ -35,6 +38,17 @@ export type SubtaskLinkRow = Prisma.TaskGetPayload<
 export type RankedTask = Prisma.TaskGetPayload<
   SelectQuery<typeof RANKED_TASK_SELECT>
 >
+
+export interface TaskKeyParts {
+  projectKey: string
+  number: number
+}
+
+export interface TaskTarget {
+  id: string
+  projectId: string
+  projectKey: string
+}
 
 export interface TaskMovePlan {
   rank: string

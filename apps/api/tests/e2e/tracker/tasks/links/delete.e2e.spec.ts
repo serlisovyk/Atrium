@@ -1,0 +1,219 @@
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
+import { RealtimeService } from '@modules/realtime'
+import { db, resetFakePrisma } from '../../../../support/fake-prisma'
+import { sendAs } from '../../../../support/requests'
+import {
+  addProject,
+  addProjectGuest,
+  addStatuses,
+  addTask,
+  addTaskLink,
+  addUser,
+} from '../../../../support/seed'
+import { linksPath, seedLinkedTasks, taskEventsOf } from '../../../../support/tasks'
+import { createTestApp } from '../../../../support/test-app'
+
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+const UNKNOWN_LINK_ID = '0195d6c0-0000-7000-8000-000000000001'
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+
+function unlink(userId: string, linkId: string, number = 1) {
+  return sendAs(
+    server,
+    jwtService,
+    'delete',
+    userId,
+    linksPath(number, `/${linkId}`),
+  )
+}
+
+function seedLinked() {
+  const seeded = seedLinkedTasks()
+
+  const stored = addTaskLink(
+    seeded.first.id,
+    seeded.second.id,
+    'blocks',
+    seeded.users[OWNER].id,
+  )
+
+  return { ...seeded, stored }
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(resetFakePrisma)
+
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/links/:linkId', () => {
+  test.each([OWNER, ADMIN, MEMBER])('lets a %s remove a link', async (role) => {
+    const { users, stored } = seedLinked()
+
+    const response = await unlink(users[role].id, stored.id)
+
+    expect(response.status).toBe(204)
+    expect(db.taskLinks).toHaveLength(0)
+  })
+
+  test('lets the other task of the link remove it too', async () => {
+    const { users, stored } = seedLinked()
+
+    const response = await unlink(users[OWNER].id, stored.id, 2)
+
+    expect(response.status).toBe(204)
+    expect(db.taskLinks).toHaveLength(0)
+  })
+
+  test('records the removal in the history of both tasks', async () => {
+    const { users, first, second, stored } = seedLinked()
+
+    await unlink(users[OWNER].id, stored.id)
+
+    expect(taskEventsOf(first.id)).toEqual([
+      {
+        type: 'link_removed',
+        actorId: users[OWNER].id,
+        before: { linkType: 'blocks', group: 'blocks', taskId: second.id },
+        after: null,
+      },
+    ])
+    expect(taskEventsOf(second.id)).toEqual([
+      {
+        type: 'link_removed',
+        actorId: users[OWNER].id,
+        before: { linkType: 'blocks', group: 'blockedBy', taskId: first.id },
+        after: null,
+      },
+    ])
+  })
+
+  test('refreshes both tasks for the watchers', async () => {
+    const { users, project, first, second, stored } = seedLinked()
+
+    const toProject = vi
+      .spyOn(app.get(RealtimeService), 'publishToProject')
+      .mockImplementation(() => undefined)
+
+    await unlink(users[OWNER].id, stored.id)
+
+    expect(toProject.mock.calls.map(([id, event]) => [id, event])).toEqual([
+      [project.id, SOCKET_EVENT.TASK_UPDATED],
+      [project.id, SOCKET_EVENT.TASK_UPDATED],
+    ])
+    expect(
+      toProject.mock.calls.map(([, , data]) => 'task' in data && data.task.id),
+    ).toEqual([first.id, second.id])
+  })
+
+  test('answers 404 to a link that does not exist', async () => {
+    const { users } = seedLinked()
+
+    const response = await unlink(users[OWNER].id, UNKNOWN_LINK_ID)
+
+    expect(response.status).toBe(404)
+  })
+
+  test('answers 404 to a link of other tasks', async () => {
+    const { users, project, backlog, stored } = seedLinked()
+
+    addTask(project, backlog, users[OWNER].id)
+
+    const response = await unlink(users[OWNER].id, stored.id, 3)
+
+    expect(response.status).toBe(404)
+    expect(db.taskLinks).toHaveLength(1)
+  })
+
+  test('answers 404 to someone outside the workspace', async () => {
+    const { stored } = seedLinked()
+
+    const response = await unlink(addUser('Eve').id, stored.id)
+
+    expect(response.status).toBe(404)
+    expect(db.taskLinks).toHaveLength(1)
+  })
+
+  test('answers 404 when the other task is in a project the caller does not see', async () => {
+    const { users, teamId, project, first, stored } = seedLinked()
+
+    const other = addProject(teamId, 'API')
+
+    const [status] = addStatuses(other.id, ['started'])
+
+    const hidden = addTask(other, status?.id ?? '', users[OWNER].id)
+
+    const hiddenLink = addTaskLink(first.id, hidden.id, 'relates', users[OWNER].id)
+
+    first.assigneeId = users[GUEST].id
+
+    addProjectGuest(project, users[GUEST].id)
+
+    const response = await unlink(users[GUEST].id, hiddenLink.id)
+
+    expect(response.status).toBe(404)
+    expect(db.taskLinks).toHaveLength(2)
+    expect(stored.id).not.toBe(hiddenLink.id)
+  })
+
+  test('answers 400 to a malformed link id', async () => {
+    const { users } = seedLinked()
+
+    const response = await unlink(users[OWNER].id, '7')
+
+    expect(response.status).toBe(400)
+  })
+
+  test('answers 401 without a token', async () => {
+    const { stored } = seedLinked()
+
+    const response = await request(server).delete(linksPath(1, `/${stored.id}`))
+
+    expect(response.status).toBe(401)
+  })
+
+  test('answers 409 when the project is archived', async () => {
+    const { users, project, stored } = seedLinked()
+
+    project.archivedAt = new Date()
+
+    const response = await unlink(users[OWNER].id, stored.id)
+
+    expect(response.status).toBe(409)
+    expect(db.taskLinks).toHaveLength(1)
+  })
+
+  test('lets a guest remove a link of their own task inside their project', async () => {
+    const { users, project, first, stored } = seedLinked()
+
+    addProjectGuest(project, users[GUEST].id)
+
+    first.assigneeId = users[GUEST].id
+
+    const response = await unlink(users[GUEST].id, stored.id)
+
+    expect(response.status).toBe(204)
+  })
+
+  test('keeps a guest from removing a link of a task that is not theirs', async () => {
+    const { users, project, stored } = seedLinked()
+
+    addProjectGuest(project, users[GUEST].id)
+
+    const response = await unlink(users[GUEST].id, stored.id)
+
+    expect(response.status).toBe(403)
+    expect(db.taskLinks).toHaveLength(1)
+  })
+})
