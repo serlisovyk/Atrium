@@ -6,6 +6,20 @@ export const en = {
     cancel: 'Cancel',
     retry: 'Try again',
     dateRange: '{{start}} – {{end}}',
+    filters: {
+      search: 'Search',
+      button: 'Filters',
+      active: 'Active filters',
+      chip: '{{label}}: {{text}}',
+      removeFilter: 'Remove filter: {{label}}',
+      empty: 'Nothing found',
+      remove: 'Remove: {{name}}',
+      reset: 'Reset filters',
+      notFound: {
+        title: 'Nothing found',
+        description: 'Change or reset the filters',
+      },
+    },
     pager: {
       label: 'Pages',
       previous: 'Previous',
@@ -641,15 +655,7 @@ export const en = {
       key: 'Key',
     },
     filters: {
-      search: 'Search',
-      button: 'Filters',
-      active: 'Active filters',
-      chip: '{{label}}: {{text}}',
-      removeFilter: 'Remove filter: {{label}}',
       me: 'Me',
-      empty: 'Nothing found',
-      remove: 'Remove: {{name}}',
-      reset: 'Reset filters',
       deadline: {
         overdue: 'Overdue',
         thisWeek: 'This week',
@@ -669,10 +675,6 @@ export const en = {
     },
     empty: {
       title: 'This project has no tasks yet',
-    },
-    notFound: {
-      title: 'Nothing found',
-      description: 'Change or reset the filters',
     },
     view: {
       label: 'Project view',

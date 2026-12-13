@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   TASK_ASSIGNEE_FILTER,
@@ -6,6 +5,13 @@ import {
   TASK_SPRINT_FILTER,
 } from '@atrium/shared'
 import { LabelChip } from '@atrium/ui'
+import {
+  formatFilterValues,
+  joinFilterValue,
+  splitFilterValue,
+  useSearchText,
+  type FilterChip,
+} from '@shared/filters'
 import { useLabelsQuery } from '@features/labels'
 import { useMembersQuery } from '@features/members'
 import { useSprintsQuery } from '@features/sprints'
@@ -14,16 +20,10 @@ import { useStatusesQuery } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import {
   DEADLINE_OPTIONS,
-  SEARCH_DEBOUNCE_MS,
   FILTER_FIELDS,
   SPRINT_FILTER_FIELD,
 } from '../../constants'
-import type {
-  TaskListFilterChip,
-  TaskListFilterField,
-  TaskListFilterFieldView,
-} from '../../types'
-import { formatFilterValues, joinFilterValue, splitFilterValue } from '../../utils'
+import type { TaskListFilterField, TaskListFilterFieldView } from '../../types'
 import { useTaskListSearch } from '../use-task-list-search'
 
 export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
@@ -38,25 +38,9 @@ export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
   const { labels } = useLabelsQuery(slug, projectKey)
   const { sprints } = useSprintsQuery(slug, projectKey, hasSprints)
 
-  const [text, setText] = useState(search.search ?? '')
-  const [syncedSearch, setSyncedSearch] = useState(search.search)
-
-  if (search.search !== syncedSearch) {
-    setSyncedSearch(search.search)
-    setText(search.search ?? '')
-  }
-
-  const trimmedText = text.trim()
-
-  useEffect(() => {
-    if (trimmedText === (search.search ?? '')) return
-
-    const timer = setTimeout(() => {
-      change({ search: trimmedText || undefined, page: undefined }, true)
-    }, SEARCH_DEBOUNCE_MS)
-
-    return () => clearTimeout(timer)
-  }, [trimmedText, search.search, change])
+  const { text, setText } = useSearchText(search.search, (value) => {
+    change({ search: value, page: undefined }, true)
+  })
 
   const options = {
     statusId: (statuses ?? []).map(({ id, name, color }) => ({
@@ -109,6 +93,12 @@ export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
     value: splitFilterValue(search[field]),
   }))
 
+  const changeFilter = (field: TaskListFilterField, values: string[]) => {
+    change({ [field]: joinFilterValue(values), page: undefined })
+  }
+
+  const removeFilter = (field: TaskListFilterField) => changeFilter(field, [])
+
   const chips = fields.flatMap(({ field, label, options: fieldOptions, value }) => {
     const texts = value.flatMap((item) => {
       return fieldOptions.find((option) => option.value === item)?.text ?? []
@@ -116,20 +106,15 @@ export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
 
     if (texts.length === 0) return []
 
-    const chip: TaskListFilterChip = {
-      field,
+    const chip: FilterChip = {
+      id: field,
       label,
       text: formatFilterValues(texts),
+      onRemove: () => removeFilter(field),
     }
 
     return [chip]
   })
-
-  const changeFilter = (field: TaskListFilterField, values: string[]) => {
-    change({ [field]: joinFilterValue(values), page: undefined })
-  }
-
-  const removeFilter = (field: TaskListFilterField) => changeFilter(field, [])
 
   const resetFilters = () => {
     setText('')
@@ -142,7 +127,6 @@ export function useTaskListFilters(projectKey: string, hasSprints: boolean) {
     fields,
     chips,
     changeFilter,
-    removeFilter,
     resetFilters,
   }
 }

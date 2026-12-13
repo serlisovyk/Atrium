@@ -56,11 +56,11 @@ export function TaskList({ projectKey, hasSprints }: TaskListProps) {
       {isEmpty && !isFiltered && <EmptyState title={t('taskList.empty.title')} />}
       {isEmpty && isFiltered && (
         <EmptyState
-          title={t('taskList.notFound.title')}
-          description={t('taskList.notFound.description')}
+          title={t('common.filters.notFound.title')}
+          description={t('common.filters.notFound.description')}
           action={
             <Button type="button" variant="secondary" onClick={reset}>
-              {t('taskList.filters.reset')}
+              {t('common.filters.reset')}
             </Button>
           }
         />

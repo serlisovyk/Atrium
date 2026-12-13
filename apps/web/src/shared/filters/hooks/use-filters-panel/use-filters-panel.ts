@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import { usePopoverPanel } from '@shared/hooks'
 
-export function useTaskListFiltersPanel() {
+export function useFiltersPanel() {
   const { handleKeyDown, ...panel } = usePopoverPanel()
 
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

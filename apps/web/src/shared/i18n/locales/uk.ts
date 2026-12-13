@@ -3,6 +3,20 @@ export const uk = {
     cancel: 'Скасувати',
     retry: 'Спробувати ще раз',
     dateRange: '{{start}} – {{end}}',
+    filters: {
+      search: 'Пошук',
+      button: 'Фільтри',
+      active: 'Активні фільтри',
+      chip: '{{label}}: {{text}}',
+      removeFilter: 'Зняти фільтр: {{label}}',
+      empty: 'Нічого не знайдено',
+      remove: 'Прибрати: {{name}}',
+      reset: 'Скинути фільтри',
+      notFound: {
+        title: 'Нічого не знайдено',
+        description: 'Змініть або скиньте фільтри',
+      },
+    },
     pager: {
       label: 'Сторінки',
       previous: 'Назад',
@@ -637,15 +651,7 @@ export const uk = {
       key: 'Ключ',
     },
     filters: {
-      search: 'Пошук',
-      button: 'Фільтри',
-      active: 'Активні фільтри',
-      chip: '{{label}}: {{text}}',
-      removeFilter: 'Зняти фільтр: {{label}}',
       me: 'Я',
-      empty: 'Нічого не знайдено',
-      remove: 'Прибрати: {{name}}',
-      reset: 'Скинути фільтри',
       deadline: {
         overdue: 'Прострочені',
         thisWeek: 'На цьому тижні',
@@ -665,10 +671,6 @@ export const uk = {
     },
     empty: {
       title: 'У проєкті ще немає задач',
-    },
-    notFound: {
-      title: 'Нічого не знайдено',
-      description: 'Змініть або скиньте фільтри',
     },
     view: {
       label: 'Вигляд проєкту',
