@@ -1,7 +1,8 @@
 .group {
   position: relative;
   display: inline-grid;
-  grid-template-columns: repeat(var(--segment-count), 1fr);
+  grid-template-columns: repeat(var(--segment-count), minmax(0, 1fr));
+  max-width: 100%;
   padding: var(--space-1);
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-full);
@@ -33,12 +34,17 @@
   align-items: center;
   justify-content: center;
   min-height: var(--control-compact-height);
-  padding-inline: var(--space-4);
+  min-width: 0;
+  padding-inline: var(--space-1);
   border-radius: var(--radius-full);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
   color: var(--color-text-muted);
   cursor: pointer;
+
+  @media (width >= 30rem) {
+    padding-inline: var(--space-4);
+  }
 
   &:has(.input:checked) {
     color: var(--color-text);
@@ -65,6 +71,11 @@
 
 .icon {
   flex-shrink: 0;
+  display: none;
   width: var(--icon-size);
   height: var(--icon-size);
+
+  @media (width >= 30rem) {
+    display: block;
+  }
 }
