@@ -3,7 +3,17 @@ import type { TaskAssigneeLoad, TaskLoadRange } from '@modules/tracker/tasks'
 import type { TimeEntryPersonSum } from '@modules/tracker/time-entries'
 import { addDays, toDayStart } from '@shared/utils'
 import { EMPTY_WORKLOAD_COUNTS } from './project-analytics.constants'
-import type { WorkloadInput, WorkloadRows } from './project-analytics.types'
+import type {
+  AnalyticsRange,
+  WorkloadInput,
+  WorkloadRows,
+} from './project-analytics.types'
+
+export function toPeriod(range: AnalyticsRange): AnalyticsPeriod {
+  const { from, to, weeks, timeZone } = range
+
+  return { from, to, weeks, timeZone }
+}
 
 export function toLoadRange(period: AnalyticsPeriod): TaskLoadRange {
   const { from, to, timeZone } = period

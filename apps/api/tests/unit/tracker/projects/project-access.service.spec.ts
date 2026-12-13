@@ -144,6 +144,50 @@ describe('ProjectAccessService', () => {
     })
   })
 
+  describe('findVisibleToEditor', () => {
+    test.each([WORKSPACE_ROLE.OWNER, WORKSPACE_ROLE.ADMIN])(
+      'gives the project to the role %s',
+      async (role) => {
+        const { teamId, users, hidden } = seedProjects()
+
+        const project = await service.findVisibleToEditor(
+          contextOf(teamId, role),
+          users[role].id,
+          'HID',
+        )
+
+        expect(project.id).toBe(hidden.id)
+      },
+    )
+
+    test.each([WORKSPACE_ROLE.MEMBER, WORKSPACE_ROLE.GUEST])(
+      'answers 404 to the role %s even for a project they can open',
+      async (role) => {
+        const { teamId, users } = seedProjects()
+
+        await expect(
+          service.findVisibleToEditor(
+            contextOf(teamId, role),
+            users[role].id,
+            'OPN',
+          ),
+        ).rejects.toThrow(NotFoundException)
+      },
+    )
+
+    test('answers 404 for a project the workspace does not have', async () => {
+      const { teamId, users } = seedProjects()
+
+      await expect(
+        service.findVisibleToEditor(
+          contextOf(teamId, WORKSPACE_ROLE.OWNER),
+          users.owner.id,
+          'NOPE',
+        ),
+      ).rejects.toThrow(NotFoundException)
+    })
+  })
+
   describe('findForWrite', () => {
     test('returns an active project', async () => {
       const { teamId, users, open } = seedProjects()

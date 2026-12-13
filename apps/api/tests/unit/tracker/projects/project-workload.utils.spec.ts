@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   toLoadRange,
+  toPeriod,
   toPersonIds,
   toWorkload,
 } from '@modules/tracker/projects/analytics/project-workload.utils'
@@ -21,6 +22,25 @@ function load(assigneeId: string | null, changes: object = {}) {
     ...changes,
   }
 }
+
+describe('toPeriod', () => {
+  test('keeps the days, the weeks and the zone and drops the week starts', () => {
+    const range = {
+      from: '2026-12-07',
+      to: '2026-12-11',
+      weeks: 1,
+      timeZone: 'UTC',
+      weekStarts: ['2026-12-07'],
+    }
+
+    expect(toPeriod(range)).toEqual({
+      from: '2026-12-07',
+      to: '2026-12-11',
+      weeks: 1,
+      timeZone: 'UTC',
+    })
+  })
+})
 
 describe('toLoadRange', () => {
   test('starts at the first day and ends at the start of the day after the last', () => {

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { UsersModule } from '@modules/identity/users'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
 import { SprintsModule } from '@modules/tracker/sprints'
 import { SprintChartsModule } from '@modules/tracker/sprints/charts'
@@ -8,9 +9,11 @@ import { TaskHistoryModule } from '@modules/tracker/tasks/history'
 import { TimeEntriesModule } from '@modules/tracker/time-entries'
 import { ProjectAnalyticsController } from './project-analytics.controller'
 import { ProjectAnalyticsService } from './project-analytics.service'
+import { ProjectWorkloadService } from './project-workload.service'
 
 @Module({
   imports: [
+    UsersModule,
     ProjectAccessModule,
     StatusesModule,
     TasksModule,
@@ -20,6 +23,6 @@ import { ProjectAnalyticsService } from './project-analytics.service'
     SprintChartsModule,
   ],
   controllers: [ProjectAnalyticsController],
-  providers: [ProjectAnalyticsService],
+  providers: [ProjectAnalyticsService, ProjectWorkloadService],
 })
 export class ProjectAnalyticsModule {}

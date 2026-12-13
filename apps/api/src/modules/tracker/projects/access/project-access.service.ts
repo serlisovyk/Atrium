@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { ERROR_CODE } from '@atrium/shared'
-import type { WorkspaceContext } from '@modules/workspaces/access'
+import { isWorkspaceEditor, type WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type DbClient } from '@common/prisma'
 import {
   PROJECT_ARCHIVED_MESSAGE,
@@ -31,6 +31,18 @@ export class ProjectAccessService {
     if (!row) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
 
     return row
+  }
+
+  async findVisibleToEditor(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+  ): Promise<ProjectRow> {
+    if (!isWorkspaceEditor(context.role)) {
+      throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
+    }
+
+    return this.findVisible(context, userId, key)
   }
 
   async findForWrite(
