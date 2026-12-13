@@ -12,6 +12,7 @@ import { TIME_ENTRY_ORDER, TIME_ENTRY_SELECT } from './time-entries.constants'
 import type {
   TimeEntryAuthorSum,
   TimeEntryDaySum,
+  TimeEntryPersonSum,
   TimeEntryRow,
 } from './time-entries.types'
 
@@ -103,6 +104,23 @@ export class TimeEntriesService {
     })
 
     return _sum.minutes ?? 0
+  }
+
+  async sumByAuthor(
+    projectId: string,
+    from: Date,
+    to: Date,
+  ): Promise<TimeEntryPersonSum[]> {
+    const groups = await this.prisma.timeEntry.groupBy({
+      by: ['authorId'],
+      where: { task: { projectId }, date: { gte: from, lte: to } },
+      _sum: { minutes: true },
+    })
+
+    return groups.map(({ authorId, _sum }) => ({
+      authorId,
+      minutes: _sum.minutes ?? 0,
+    }))
   }
 
   async sumByTaskAndAuthor(

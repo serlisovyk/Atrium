@@ -99,3 +99,40 @@ export interface TaskPriorityCount {
   priority: TaskPriority
   count: number
 }
+
+export interface TaskLoadRange {
+  today: string
+  closedFrom: Date
+  closedTo: Date
+}
+
+export interface TaskAssigneeLoad {
+  assigneeId: string | null
+  openTasks: number
+  openEstimateMinutes: number
+  overdueTasks: number
+  closedTasks: number
+}
+
+export interface GroupCount {
+  _all: number
+}
+
+export interface EstimateSum {
+  estimateMinutes: number | null
+}
+
+export interface AssigneeCountGroup {
+  assigneeId: string | null
+  _count: GroupCount
+}
+
+export interface AssigneeEstimateGroup extends AssigneeCountGroup {
+  _sum: EstimateSum
+}
+
+export interface AssigneeGroups {
+  open: AssigneeEstimateGroup[]
+  overdue: AssigneeCountGroup[]
+  closed: AssigneeCountGroup[]
+}

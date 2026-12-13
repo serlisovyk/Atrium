@@ -118,6 +118,43 @@ describe('TimeEntriesService', () => {
       expect(await service.sumByProject(task.projectId, FROM, TO)).toBe(0)
     })
   })
+  describe('sumByAuthor', () => {
+    const FROM = new Date('2026-12-07')
+
+    const TO = new Date('2026-12-13')
+
+    test('adds up the entries of each author in the days asked, over all the tasks', async () => {
+      const { user, task, otherTask } = seedTasks()
+      const colleague = addUser('Ada')
+
+      addTimeEntry(task.id, user.id, { minutes: 90, date: FROM })
+      addTimeEntry(otherTask.id, user.id, { minutes: 10, date: TO })
+      addTimeEntry(task.id, colleague.id, { minutes: 30, date: FROM })
+      addTimeEntry(task.id, user.id, { minutes: 7, date: new Date('2026-12-14') })
+      addTimeEntry(task.id, user.id, { minutes: 8, date: new Date('2026-12-06') })
+
+      const sums = await service.sumByAuthor(task.projectId, FROM, TO)
+
+      expect(sums).toHaveLength(2)
+      expect(sums).toEqual(
+        expect.arrayContaining([
+          { authorId: user.id, minutes: 100 },
+          { authorId: colleague.id, minutes: 30 },
+        ]),
+      )
+    })
+
+    test('leaves out the tasks of another project', async () => {
+      const { workspace, user, task } = seedTasks()
+      const other = addProject(workspace.id, 'OTH')
+      const foreignTask = addTask(other, addStatus(other.id, 'a').id, user.id)
+
+      addTimeEntry(foreignTask.id, user.id, { minutes: 20, date: FROM })
+
+      expect(await service.sumByAuthor(task.projectId, FROM, TO)).toEqual([])
+    })
+  })
+
   describe('sumByTaskAndAuthor', () => {
     const FROM = new Date('2026-12-07')
 

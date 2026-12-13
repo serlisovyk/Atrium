@@ -14,3 +14,5 @@ export interface TimeEntryAuthorSum {
 export interface TimeEntryDaySum extends TimeEntryAuthorSum {
   date: Date
 }
+
+export type TimeEntryPersonSum = Omit<TimeEntryAuthorSum, 'taskId'>

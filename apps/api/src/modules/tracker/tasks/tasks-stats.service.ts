@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
 import { toOverdueWhere } from './tasks-list.utils'
-import type { TaskPriorityCount, TaskStatusCount } from './tasks.types'
+import { toAssigneeLoads } from './tasks-stats.utils'
+import type {
+  TaskAssigneeLoad,
+  TaskLoadRange,
+  TaskPriorityCount,
+  TaskStatusCount,
+} from './tasks.types'
 
 @Injectable()
 export class TasksStatsService {
@@ -31,5 +37,33 @@ export class TasksStatsService {
     return this.prisma.task.count({
       where: { projectId, ...toOverdueWhere(today) },
     })
+  }
+
+  async countByAssignee(
+    projectId: string,
+    range: TaskLoadRange,
+  ): Promise<TaskAssigneeLoad[]> {
+    const { today, closedFrom, closedTo } = range
+
+    const [open, overdue, closed] = await Promise.all([
+      this.prisma.task.groupBy({
+        by: ['assigneeId'],
+        where: { projectId, closedAt: null },
+        _count: { _all: true },
+        _sum: { estimateMinutes: true },
+      }),
+      this.prisma.task.groupBy({
+        by: ['assigneeId'],
+        where: { projectId, ...toOverdueWhere(today) },
+        _count: { _all: true },
+      }),
+      this.prisma.task.groupBy({
+        by: ['assigneeId'],
+        where: { projectId, closedAt: { gte: closedFrom, lt: closedTo } },
+        _count: { _all: true },
+      }),
+    ])
+
+    return toAssigneeLoads({ open, overdue, closed })
   }
 }

@@ -103,4 +103,125 @@ describe('TasksStatsService', () => {
       expect(await service.countOverdue(project.id, TODAY)).toBe(0)
     })
   })
+
+  describe('countByAssignee', () => {
+    const QUERY = {
+      today: '2026-12-11',
+      closedFrom: new Date('2026-12-07T00:00:00.000Z'),
+      closedTo: new Date('2026-12-12T00:00:00.000Z'),
+    }
+
+    test('counts the open tasks of each assignee with the sum of their estimates', async () => {
+      const { project, user, status } = seedProjects()
+      const colleague = addUser('Ada')
+
+      addTask(project, status.id, user.id, {
+        assigneeId: user.id,
+        estimateMinutes: 60,
+      })
+      addTask(project, status.id, user.id, {
+        assigneeId: user.id,
+        estimateMinutes: 30,
+      })
+      addTask(project, status.id, user.id, { assigneeId: user.id })
+      addTask(project, status.id, user.id, { assigneeId: colleague.id })
+
+      const loads = await service.countByAssignee(project.id, QUERY)
+
+      expect(loads).toHaveLength(2)
+      expect(loads).toContainEqual({
+        assigneeId: user.id,
+        openTasks: 3,
+        openEstimateMinutes: 90,
+        overdueTasks: 0,
+        closedTasks: 0,
+      })
+      expect(loads).toContainEqual({
+        assigneeId: colleague.id,
+        openTasks: 1,
+        openEstimateMinutes: 0,
+        overdueTasks: 0,
+        closedTasks: 0,
+      })
+    })
+
+    test('answers the tasks without an assignee under a null key', async () => {
+      const { project, user, status } = seedProjects()
+
+      addTask(project, status.id, user.id, { estimateMinutes: 45 })
+
+      const loads = await service.countByAssignee(project.id, QUERY)
+
+      expect(loads).toEqual([
+        {
+          assigneeId: null,
+          openTasks: 1,
+          openEstimateMinutes: 45,
+          overdueTasks: 0,
+          closedTasks: 0,
+        },
+      ])
+    })
+
+    test('counts the open tasks due before today as overdue', async () => {
+      const { project, user, status } = seedProjects()
+      const assigneeId = user.id
+
+      addTask(project, status.id, user.id, {
+        assigneeId,
+        dueDate: new Date('2026-12-10'),
+      })
+      addTask(project, status.id, user.id, {
+        assigneeId,
+        dueDate: new Date('2026-12-11'),
+      })
+      addTask(project, status.id, user.id, {
+        assigneeId,
+        dueDate: new Date('2026-12-01'),
+        closedAt: new Date('2026-12-02T10:00:00.000Z'),
+      })
+
+      const [load] = await service.countByAssignee(project.id, QUERY)
+
+      expect(load?.openTasks).toBe(2)
+      expect(load?.overdueTasks).toBe(1)
+    })
+
+    test('counts the tasks closed inside the range, the end of it excluded', async () => {
+      const { project, user, doneStatus } = seedProjects()
+      const assigneeId = user.id
+
+      for (const closedAt of [
+        '2026-12-07T00:00:00.000Z',
+        '2026-12-11T23:59:59.999Z',
+        '2026-12-12T00:00:00.000Z',
+        '2026-12-06T23:59:59.999Z',
+      ]) {
+        addTask(project, doneStatus.id, user.id, {
+          assigneeId,
+          closedAt: new Date(closedAt),
+        })
+      }
+
+      const loads = await service.countByAssignee(project.id, QUERY)
+
+      expect(loads).toEqual([
+        {
+          assigneeId: user.id,
+          openTasks: 0,
+          openEstimateMinutes: 0,
+          overdueTasks: 0,
+          closedTasks: 2,
+        },
+      ])
+    })
+
+    test('leaves out the tasks of another project', async () => {
+      const { project, otherProject, user, otherStatus } = seedProjects()
+
+      addTask(otherProject, otherStatus.id, user.id, { assigneeId: user.id })
+
+      expect(await service.countByAssignee(project.id, QUERY)).toEqual([])
+    })
+  })
 })
