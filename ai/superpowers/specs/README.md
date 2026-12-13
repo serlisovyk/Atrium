@@ -130,3 +130,4 @@ of the feature you change.
 - [Audit log search and filters](2026-12-13-audit-search.md): MY-671, the filters of both audit routes, how the text matches, the days in UTC, the errors and the isolation.
 - [Task template events](2026-12-13-my-648-template-events.md): MY-648, what the events carry, who gets them and how the section and the dialog react.
 - [Audit log filters (web)](2026-12-13-my-672-audit-filters.md): MY-672, search and a «Фільтри» popover over both audit logs: type groups, author, period, chips, nothing-found state.
+- [Task count in the time report](2026-12-13-my-680-time-report-task-count.md): MY-680, `taskCount` in a row of `people`: the different top-level tasks with counted time.
