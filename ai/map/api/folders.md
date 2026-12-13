@@ -21,7 +21,7 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/modules/identity/account/`             | `GET`, `PATCH` account, `POST` `password`, `logout-all`                                        |
 | `src/modules/identity/admin/`               | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit                                     |
 | `src/scripts/`                              | `admin-reset-link.ts`: the console reset link of the admin                                     |
-| `src/modules/audit/`                        | `AuditService`: `record` in the action's transaction, reads                                    |
+| `src/modules/audit/`                        | `AuditService`: `record` in the transaction; filtered reads, ids by raw SQL (`audit.sql.ts`)   |
 | `src/modules/workspaces/access/`            | `WorkspaceAccessService` (leaf, global), `@WorkspaceMember`, `CurrentWorkspace`                |
 | `src/modules/workspaces/workspaces/`        | CRUD, `transfer`, `audit`                                                                      |
 | `src/modules/workspaces/members/`           | members of a workspace: list, change a role, remove, leave                                     |

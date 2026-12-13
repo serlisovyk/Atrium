@@ -506,6 +506,7 @@ answers the same `401` as a wrong password; its refresh and `me` answer `401`. `
 `GET .../audit` answers the audit log of the accounts, newest first, with `page` and `pageSize` (at most 100): `{ "events", "total", "page", "pageSize" }`,
 an event is `{ "id", "type", "actor", "target", "reason", "details", "createdAt" }` (`details` is `null` here) for a password change, logging out everywhere, a reset link made or used, a ban
 and an unban; it holds no password, token or link, and the events are written in the transaction of the action.
+Both audit logs take the same optional filters, combined with AND: `q` (a part of the name or the email of the actor or the target, or of the `details`, in any letter case), `type` (event types separated by a comma), `actorId`, and `from` and `to` (days `YYYY-MM-DD` in UTC, both included; `from` after `to` is `400`); `total` and the pages count the found events.
 
 ### Password reset
 

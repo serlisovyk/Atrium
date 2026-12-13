@@ -202,3 +202,4 @@ only the plan of the feature you change.
 - [Create-task dialog with every property](2026-12-12-my-664-create-task-dialog.md): MY-664, `labelIds` on create, a `PopoverChip` layer in `shared/forms` (`variant: 'chip' | 'title'`), one form and one request for both create paths.
 - [List filters](2026-12-12-my-667-list-filters.md): MY-667, a shared `usePopoverPanel`, `TaskListFiltersPanel` and `TaskListFilterChips`; the count and the chips come from the address params.
 - [Project settings sections](2026-12-12-my-668-project-settings-sections.md): MY-668, one route `settings/{-$section}`, a list of sections as data, `Card` for every section, a menu or a select.
+- [Audit log search and filters](2026-12-13-audit-search.md): MY-671, `q`, `type`, `actorId`, `from` and `to` on both audit logs; the ids and the count of a page by parameterised raw SQL, no index.
