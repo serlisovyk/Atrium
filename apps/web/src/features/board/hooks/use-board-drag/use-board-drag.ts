@@ -1,30 +1,10 @@
-import {
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-  type DragOverEvent,
-  type DragStartEvent,
-} from '@dnd-kit/core'
+import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { parseApiError } from '@shared/api'
-import { toFormErrorKind } from '@shared/forms'
-import { useShowToast } from '@shared/toast'
 import { moveStatusAfter, useMoveStatusMutation } from '@features/statuses'
 import { useWorkspace } from '@features/workspaces'
-import {
-  DRAG_KEYBOARD_CODES,
-  MOUSE_ACTIVATION,
-  TOUCH_ACTIVATION,
-} from '../../constants'
 import { useMoveCardMutation } from '../../queries'
 import type { BoardColumnMove, BoardPlacement, UseBoardDragProps } from '../../types'
 import {
-  detectBoardCollisions,
-  detectBoardKeyboardCoordinates,
   getColumnAfterId,
   getPlacement,
   groupBoard,
@@ -32,16 +12,15 @@ import {
   isSamePlace,
   placeTask,
 } from '../../utils'
-import { useBoardAnnouncements } from '../use-board-announcements'
+import { useBoardDndSetup } from '../use-board-dnd-setup'
+import { useShowMoveError } from '../use-show-move-error'
 
 export function useBoardDrag(props: UseBoardDragProps) {
   const { projectKey, statuses, tasks, members, labels, now } = props
 
-  const { t } = useTranslation()
-
   const { slug } = useWorkspace()
 
-  const showToast = useShowToast()
+  const { showMoveError } = useShowMoveError()
 
   const { moveCard } = useMoveCardMutation(slug, projectKey)
   const { moveStatus } = useMoveStatusMutation(slug, projectKey)
@@ -61,17 +40,7 @@ export function useBoardDrag(props: UseBoardDragProps) {
     .flatMap(({ cards }) => cards)
     .find(({ task }) => task.id === activeId)
 
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: MOUSE_ACTIVATION }),
-    useSensor(TouchSensor, { activationConstraint: TOUCH_ACTIVATION }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: detectBoardKeyboardCoordinates(columns),
-      keyboardCodes: DRAG_KEYBOARD_CODES,
-    }),
-  )
-
-  const collisionDetection = detectBoardCollisions(columns)
-  const announcements = useBoardAnnouncements(columns)
+  const { sensors, collisionDetection, announcements } = useBoardDndSetup(columns)
 
   const findPlacement = ({ active, over }: DragOverEvent) => {
     if (!over) return
@@ -88,14 +57,6 @@ export function useBoardDrag(props: UseBoardDragProps) {
 
   const isColumnId = (id: string) => {
     return statuses.some((status) => status.id === id)
-  }
-
-  const showMoveError = (key: 'board.moveError' | 'board.moveColumnError') => {
-    return (error: unknown) => {
-      const kind = toFormErrorKind(parseApiError(error).code)
-
-      showToast(t(key, { reason: t(`errors.form.${kind}`) }))
-    }
   }
 
   const dropColumn = ({ active, over }: DragEndEvent) => {

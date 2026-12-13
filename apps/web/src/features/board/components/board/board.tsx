@@ -1,14 +1,13 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
 import { useTranslation } from 'react-i18next'
-import { LoadError, SkeletonList } from '@atrium/ui'
-import { BOARD_SKELETON_COLUMNS } from '../../constants'
+import { LoadError } from '@atrium/ui'
 import { useBoard, useBoardDrag, useDropAnimation } from '../../hooks'
 import type { BoardProps } from '../../types'
 import { BoardCardOverlay } from '../board-card-overlay'
 import { BoardColumn } from '../board-column'
-import { BoardColumnSkeleton } from '../board-column-skeleton'
-import styles from './board.module.css'
+import { BoardSkeleton } from '../board-skeleton'
+import { BoardStrip } from '../board-strip'
 
 export function Board({ projectKey, isArchived, hasSprints }: BoardProps) {
   const { t } = useTranslation()
@@ -43,17 +42,7 @@ export function Board({ projectKey, isArchived, hasSprints }: BoardProps) {
 
   const columnIds = columns.map(({ status }) => status.id)
 
-  if (isPending) {
-    return (
-      <SkeletonList
-        label={t('tasks.loading')}
-        count={BOARD_SKELETON_COLUMNS}
-        direction="row"
-      >
-        <BoardColumnSkeleton />
-      </SkeletonList>
-    )
-  }
+  if (isPending) return <BoardSkeleton />
 
   if (isFailed) {
     return (
@@ -79,12 +68,7 @@ export function Board({ projectKey, isArchived, hasSprints }: BoardProps) {
       onDragCancel={handleDragCancel}
     >
       <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
-        <div
-          role="region"
-          aria-label={t('board.label')}
-          tabIndex={0}
-          className={styles.board}
-        >
+        <BoardStrip label={t('board.label')}>
           {columns.map((column) => (
             <BoardColumn
               key={column.status.id}
@@ -95,7 +79,7 @@ export function Board({ projectKey, isArchived, hasSprints }: BoardProps) {
               canMoveCard={canMoveCard}
             />
           ))}
-        </div>
+        </BoardStrip>
       </SortableContext>
       <DragOverlay dropAnimation={dropAnimation}>
         {activeCard && (

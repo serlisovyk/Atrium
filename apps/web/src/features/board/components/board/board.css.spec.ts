@@ -15,8 +15,8 @@ function withoutWideBlocks(css: string) {
 describe('Board styles', () => {
   test('scroll inside a column only from 48rem, a phone page scrolls as a whole', () => {
     const files = [
-      readStyles('board', 'board.module.css'),
-      readStyles('board-column', 'board-column.module.css'),
+      readStyles('board-strip', 'board-strip.module.css'),
+      readStyles('board-column-frame', 'board-column-frame.module.css'),
     ]
 
     for (const css of files) {

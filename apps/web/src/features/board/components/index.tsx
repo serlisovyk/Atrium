@@ -1,3 +1,8 @@
 export { Board } from './board'
+export { BoardCard } from './board-card'
 export { BoardCardLabels } from './board-card-labels'
+export { BoardCardOverlay } from './board-card-overlay'
+export { BoardColumnFrame } from './board-column-frame'
+export { BoardSkeleton } from './board-skeleton'
 export { BoardSprintBar } from './board-sprint-bar'
+export { BoardStrip } from './board-strip'

@@ -1,5 +1,7 @@
 export { useBoard } from './use-board'
+export { useBoardDndSetup } from './use-board-dnd-setup'
 export { useBoardDrag } from './use-board-drag'
 export { useBoardSprintBar } from './use-board-sprint-bar'
 export { useDropAnimation } from './use-drop-animation'
 export { useHasTaskTemplates } from './use-has-task-templates'
+export { useShowMoveError } from './use-show-move-error'

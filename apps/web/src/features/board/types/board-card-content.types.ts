@@ -7,6 +7,7 @@ export interface BoardCardContentProps extends Pick<
 > {
   card: BoardCardData
   projectKey: string
+  projectName?: string
   isLifted?: boolean
   linkRef?: (element: HTMLElement | null) => void
 }

@@ -4,7 +4,9 @@ import type { BoardCardProps } from '../../types'
 import { BoardCardContent } from '../board-card-content'
 import styles from './board-card.module.css'
 
-export function BoardCard({ card, projectKey, isDraggable }: BoardCardProps) {
+export function BoardCard(props: BoardCardProps) {
+  const { card, projectKey, projectName, isDraggable } = props
+
   const {
     attributes,
     listeners,
@@ -32,6 +34,7 @@ export function BoardCard({ card, projectKey, isDraggable }: BoardCardProps) {
       <BoardCardContent
         card={card}
         projectKey={projectKey}
+        projectName={projectName}
         linkRef={isDraggable ? setActivatorNodeRef : undefined}
         aria-describedby={isDraggable ? attributes['aria-describedby'] : undefined}
       />

@@ -12,6 +12,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
   const {
     card,
     projectKey,
+    projectName,
     isLifted = false,
     linkRef,
     'aria-describedby': describedBy,
@@ -39,6 +40,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
     <div className={styles.card} data-lifted={isLifted} data-status={statusColor}>
       <div className={styles.top}>
         <Badge>{key}</Badge>
+        {projectName && <span className={styles.project}>{projectName}</span>}
         <TaskTimerIcon taskId={task.id} />
         {parentId && (
           <span className={styles.parent}>
