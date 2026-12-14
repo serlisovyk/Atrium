@@ -18,6 +18,7 @@ import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellSplatRouteImport } from './routes/_shell/$'
+import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as AccountAccountIndexRouteImport } from './routes/_account/account/index'
 import { Route as AccountAccountSecurityRouteImport } from './routes/_account/account/security'
 import { Route as AccountAccountShortcutsRouteImport } from './routes/_account/account/shortcuts'
@@ -81,6 +82,11 @@ const ShellSplatRoute = ShellSplatRouteImport.update({
   id: '/$',
   path: '/$',
   getParentRoute: () => ShellRoute,
+} as any)
+const DevUiRoute = DevUiRouteImport.update({
+  id: '/dev/ui',
+  path: '/dev/ui',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AccountAccountIndexRoute = AccountAccountIndexRouteImport.update({
   id: '/account/',
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/$': typeof ShellSplatRoute
+  '/dev/ui': typeof DevUiRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/$': typeof ShellSplatRoute
+  '/dev/ui': typeof DevUiRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
@@ -270,6 +278,7 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_shell/$': typeof ShellSplatRoute
+  '/dev/ui': typeof DevUiRoute
   '/_shell/': typeof ShellIndexRoute
   '/_account/account/security': typeof AccountAccountSecurityRoute
   '/_account/account/shortcuts': typeof AccountAccountShortcutsRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/$'
+    | '/dev/ui'
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/$'
+    | '/dev/ui'
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/register'
     | '/_shell/$'
+    | '/dev/ui'
     | '/_shell/'
     | '/_account/account/security'
     | '/_account/account/shortcuts'
@@ -389,6 +401,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   OpenRoute: typeof OpenRouteWithChildren
   ShellRoute: typeof ShellRouteWithChildren
+  DevUiRoute: typeof DevUiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -455,6 +468,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$'
       preLoaderRoute: typeof ShellSplatRouteImport
       parentRoute: typeof ShellRoute
+    }
+    '/dev/ui': {
+      id: '/dev/ui'
+      path: '/dev/ui'
+      fullPath: '/dev/ui'
+      preLoaderRoute: typeof DevUiRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_account/account/': {
       id: '/_account/account/'
@@ -754,6 +774,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   OpenRoute: OpenRouteWithChildren,
   ShellRoute: ShellRouteWithChildren,
+  DevUiRoute: DevUiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
