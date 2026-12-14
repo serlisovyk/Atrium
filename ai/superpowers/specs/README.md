@@ -134,3 +134,4 @@ of the feature you change.
 - [Workload by person in the project analytics](2026-12-13-my-625-analytics-workload.md): MY-625, what a row counts, who is listed, the period of the summary, `404` for a member and a guest.
 - [Task count column in the time report](2026-12-14-my-681-time-report-task-count.md): MY-681, a «Задач» column in the people table; the team row counts the tasks with time.
 - [Skip link and focus on a page change](2026-12-14-my-581-skip-link-focus.md): MY-581, the skip link, the focus on the `h1` after a path change, and when it stays put.
+- [Checkboxes in the task description](2026-12-14-my-636-description-checkboxes.md): MY-636, task list items as checkboxes in markdown, toggled in the task description by those who may edit, read-only elsewhere.
