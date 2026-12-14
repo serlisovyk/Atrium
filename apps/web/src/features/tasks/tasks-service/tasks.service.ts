@@ -2,6 +2,8 @@ import {
   startTimerResponseSchema,
   statusesResponseSchema,
   stopTimerResponseSchema,
+  taskDetailResponseSchema,
+  taskLinksResponseSchema,
   taskTemplatesResponseSchema,
   taskCommentResponseSchema,
   taskFeedResponseSchema,
@@ -11,6 +13,7 @@ import {
   timeEntryResponseSchema,
   timerResponseSchema,
   type CreateTaskFromTemplateRequest,
+  type CreateTaskLinkRequest,
   type CreateTaskRequest,
   type CreateTimeEntryRequest,
   type StartTimerRequest,
@@ -56,6 +59,35 @@ class TasksService extends BaseService {
       API_ROUTES.projectTask(slug, key, number),
       taskResponseSchema,
       request,
+    )
+  }
+
+  async links(slug: string, key: string, number: number) {
+    const { links } = await this.get(
+      API_ROUTES.projectTask(slug, key, number),
+      taskDetailResponseSchema,
+    )
+
+    return { links }
+  }
+
+  createLink(
+    slug: string,
+    key: string,
+    number: number,
+    request: CreateTaskLinkRequest,
+  ) {
+    return this.post(
+      API_ROUTES.projectTaskLinks(slug, key, number),
+      taskLinksResponseSchema,
+      request,
+    )
+  }
+
+  removeLink(slug: string, key: string, number: number, linkId: string) {
+    return this.delete(
+      API_ROUTES.projectTaskLink(slug, key, number, linkId),
+      emptyResponseSchema,
     )
   }
 

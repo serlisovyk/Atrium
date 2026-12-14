@@ -723,6 +723,15 @@ export const uk = {
       invalid: 'Мітку вже видалено. Оберіть мітки ще раз',
       saveError: 'Не вдалося зберегти мітки. Спробуйте ще раз',
     },
+    links: {
+      title: 'Зв’язки',
+      loading: 'Завантаження зв’язків',
+      loadError: 'Не вдалося завантажити зв’язки',
+      empty: 'Зв’язків немає',
+      submit: 'Додати зв’язок',
+      remove: 'Видалити зв’язок з {{key}}',
+      removeError: 'Не вдалося видалити зв’язок',
+    },
     subtasks: {
       title: 'Підзадачі',
       progress: '{{done}} з {{total}}',
@@ -765,6 +774,9 @@ export const uk = {
       durationPlaceholder: 'Наприклад, 1г 30хв',
       date: 'Дата',
       note: 'Нотатка',
+      linkGroup: 'Тип',
+      linkTask: 'Задача',
+      linkTaskPlaceholder: 'Ключ або назва, наприклад WEB-12',
     },
     time: {
       title: 'Час',
@@ -867,6 +879,13 @@ export const uk = {
       unassigned: 'Не призначено',
       noPoints: 'Без поінтів',
       noTemplate: 'Без шаблону',
+      linkGroup: {
+        blocks: 'Блокує',
+        blockedBy: 'Заблоковано',
+        relates: 'Пов’язана',
+        duplicates: 'Дублікат',
+        duplicatedBy: 'Дублюється',
+      },
       backlog: 'Беклог',
       priority: {
         none: 'Без пріоритету',

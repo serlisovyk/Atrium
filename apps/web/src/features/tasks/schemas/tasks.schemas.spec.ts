@@ -4,6 +4,7 @@ import {
   commentFormSchema,
   createTaskFormSchema,
   estimateFormSchema,
+  taskLinkFormSchema,
   templateTaskFormSchema,
 } from './tasks.schemas'
 
@@ -146,5 +147,40 @@ describe('templateTaskFormSchema', () => {
 
   test('rejects an empty title', () => {
     expect(isAccepted({ title: '   ' })).toBe(false)
+  })
+})
+
+describe('taskLinkFormSchema', () => {
+  const messages = (taskKey: string) => {
+    const result = taskLinkFormSchema.safeParse({ group: 'blocks', taskKey })
+
+    if (result.success) return []
+
+    return result.error.issues.map(({ message }) => message)
+  }
+
+  test.each(['WEB-12', 'web-12', ' web-12 Fix the menu'])(
+    'accepts a text that starts with a task key: %s',
+    (taskKey) => {
+      expect(messages(taskKey)).toEqual([])
+    },
+  )
+
+  test('asks for a task when the text is empty', () => {
+    expect(messages('')).toEqual(['REQUIRED'])
+    expect(messages('   ')).toEqual(['REQUIRED'])
+  })
+
+  test.each(['menu', 'WEB-0', 'WEB12', 'W-1'])(
+    'rejects a text that does not start with a task key: %s',
+    (taskKey) => {
+      expect(messages(taskKey)).toEqual(['INVALID'])
+    },
+  )
+
+  test('rejects an unknown group', () => {
+    expect(
+      taskLinkFormSchema.safeParse({ group: 'parent', taskKey: 'WEB-1' }).success,
+    ).toBe(false)
   })
 })

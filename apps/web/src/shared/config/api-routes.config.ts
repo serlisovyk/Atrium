@@ -104,6 +104,14 @@ class ApiRoutes {
     return `${this.projectTask(slug, key, number)}/feed`
   }
 
+  projectTaskLinks(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/links`
+  }
+
+  projectTaskLink(slug: string, key: string, number: number, linkId: string) {
+    return `${this.projectTaskLinks(slug, key, number)}/${encodeURIComponent(linkId)}`
+  }
+
   projectTaskComments(slug: string, key: string, number: number) {
     return `${this.projectTask(slug, key, number)}/comments`
   }

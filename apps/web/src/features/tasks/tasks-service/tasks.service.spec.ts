@@ -15,6 +15,8 @@ import { tasksService } from './tasks.service'
 
 const PROJECT_PATH = '/api/v1/workspaces/ada-lab/projects/WEB'
 
+const LINK_ID = 'c0000000-0000-4000-8000-000000000001'
+
 describe('tasksService', () => {
   test('list gets the tasks of a project', async () => {
     const fetchMock = stubFetchHandler(() =>
@@ -160,6 +162,68 @@ describe('tasksService', () => {
       'DELETE',
     ])
     expect(countRequests(fetchMock, path)).toBe(2)
+  })
+
+  test('links gets the links of a task from its details', async () => {
+    const links = {
+      blocks: [],
+      blockedBy: [
+        {
+          id: LINK_ID,
+          key: 'WEB-3',
+          title: 'Fix the menu',
+          statusCategory: 'started',
+        },
+      ],
+      relates: [],
+      duplicates: [],
+      duplicatedBy: [],
+    }
+
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ task: FOOTER_TASK, links }),
+    )
+
+    await expect(tasksService.links('ada-lab', 'WEB', 1)).resolves.toEqual({ links })
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1`)).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
+  })
+
+  test('createLink posts the type and the key, removeLink deletes one link', async () => {
+    const links = {
+      blocks: [],
+      blockedBy: [],
+      relates: [],
+      duplicates: [],
+      duplicatedBy: [],
+    }
+
+    const fetchMock = stubFetchHandler((request) => {
+      if (request.method === 'DELETE') return new Response(null, { status: 204 })
+
+      return Response.json({ links }, { status: 201 })
+    })
+
+    await expect(
+      tasksService.createLink('ada-lab', 'WEB', 1, {
+        type: 'blocks',
+        taskKey: 'WEB-3',
+      }),
+    ).resolves.toEqual({ links })
+    await tasksService.removeLink('ada-lab', 'WEB', 1, LINK_ID)
+
+    const [post, remove] = fetchMock.mock.calls.map(([request]) => request)
+
+    expect(post?.method).toBe('POST')
+    expect(new URL(post?.url ?? '').pathname).toBe(`${PROJECT_PATH}/tasks/1/links`)
+    await expect(post?.clone().json()).resolves.toEqual({
+      type: 'blocks',
+      taskKey: 'WEB-3',
+    })
+    expect(remove?.method).toBe('DELETE')
+    expect(new URL(remove?.url ?? '').pathname).toBe(
+      `${PROJECT_PATH}/tasks/1/links/${LINK_ID}`,
+    )
   })
 
   test('timeEntries gets the entries of a task', async () => {

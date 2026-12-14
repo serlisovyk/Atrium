@@ -727,6 +727,15 @@ export const en = {
       invalid: 'The label was already deleted. Choose the labels again',
       saveError: 'Could not save the labels. Try again',
     },
+    links: {
+      title: 'Links',
+      loading: 'Loading the links',
+      loadError: 'Could not load the links',
+      empty: 'No links yet',
+      submit: 'Add link',
+      remove: 'Remove the link to {{key}}',
+      removeError: 'Could not remove the link. Try again',
+    },
     subtasks: {
       title: 'Subtasks',
       progress: '{{done}} of {{total}}',
@@ -768,6 +777,9 @@ export const en = {
       durationPlaceholder: 'For example, 1h 30m',
       date: 'Date',
       note: 'Note',
+      linkGroup: 'Type',
+      linkTask: 'Task',
+      linkTaskPlaceholder: 'A key or a title, for example WEB-12',
     },
     time: {
       title: 'Time',
@@ -870,6 +882,13 @@ export const en = {
       unassigned: 'Unassigned',
       noPoints: 'No points',
       noTemplate: 'No template',
+      linkGroup: {
+        blocks: 'Blocks',
+        blockedBy: 'Blocked by',
+        relates: 'Related to',
+        duplicates: 'Duplicate of',
+        duplicatedBy: 'Duplicated by',
+      },
       backlog: 'Backlog',
       priority: {
         none: 'No priority',

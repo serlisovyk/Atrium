@@ -7,10 +7,12 @@ import {
   timeEntryEventSchema,
   timerStartedEventSchema,
   timerStoppedEventSchema,
+  TASK_LINK_GROUP,
   TASK_POINTS,
   TASK_PRIORITY,
   WORKSPACE_ROLE,
   type SprintState,
+  type TaskLinkGroup,
   type TaskFeedCursor,
   type WorkspaceRole,
 } from '@atrium/shared'
@@ -26,6 +28,7 @@ import type {
   CreateTaskFormValues,
   RelativeTimeUnit,
   SubtaskFormValues,
+  TaskLinkFormValues,
   TaskCommentRoomEvent,
   TaskTimeRoomEvent,
   TemplateTaskFormValues,
@@ -174,3 +177,24 @@ export const TEMPLATE_TASK_DEFAULT_VALUES: TemplateTaskFormValues = {
   sprintId: NO_SPRINT_VALUE,
   labelIds: [],
 }
+
+export const TASK_LINK_GROUPS: readonly TaskLinkGroup[] = [
+  TASK_LINK_GROUP.BLOCKS,
+  TASK_LINK_GROUP.BLOCKED_BY,
+  TASK_LINK_GROUP.RELATES,
+  TASK_LINK_GROUP.DUPLICATES,
+  TASK_LINK_GROUP.DUPLICATED_BY,
+]
+
+export const TASK_LINK_GROUP_OPTIONS = TASK_LINK_GROUPS.map<FormFieldOption>(
+  (group) => ({ value: group, label: `tasks.options.linkGroup.${group}` }),
+)
+
+export const TASK_LINK_DEFAULT_VALUES: TaskLinkFormValues = {
+  group: TASK_LINK_GROUP.BLOCKS,
+  taskKey: '',
+}
+
+export const TASK_LINKS_SKELETON_ROWS = 2
+
+export const PENDING_LINK_ID_PREFIX = 'pending-'

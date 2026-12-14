@@ -25,6 +25,7 @@ import { filterBoardTasks, filterTasks } from './filter-tasks'
 import { stubTaskFeed } from './stub-task-feed'
 import { stubTaskTemplates, type NewTaskFields } from './stub-task-templates'
 import { stubTimeEntries } from './stub-time-entries'
+import { stubTaskLinks, type StubTaskLink } from './stub-task-links'
 import { stubTimer } from './stub-timer'
 import { STATUSES } from './task.fixture'
 
@@ -50,6 +51,7 @@ interface StubTasksApiOptions {
   timeEntries?: readonly TimeEntry[]
   getActiveSprintId?: () => string | null
   templates?: readonly TaskTemplate[]
+  links?: readonly StubTaskLink[]
 }
 
 export function stubTasksApi(
@@ -66,6 +68,7 @@ export function stubTasksApi(
     timeEntries: initialTimeEntries = [],
     getActiveSprintId = () => null,
     templates: initialTemplates = [],
+    links: initialLinks = [],
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
@@ -91,6 +94,14 @@ export function stubTasksApi(
     timeEntries.addEntry,
   )
 
+  const taskLinks = stubTaskLinks(
+    workspace,
+    projects,
+    initialLinks,
+    (key) => tasks.find((task) => task.key === key),
+    (task) => statuses.find(({ id }) => id === task.statusId)?.category ?? 'backlog',
+  )
+
   let areTasksFailing = false
   let boardGate: Promise<undefined> | undefined
   let moveGate: Promise<undefined> | undefined
@@ -114,6 +125,7 @@ export function stubTasksApi(
       ...task,
       parentKey: tasks.find(({ id }) => id === task.parentId)?.key ?? null,
       subtaskProgress: { done: done.length, total: children.length },
+      isBlocked: taskLinks.isBlocked(task),
       spentMinutes: timeEntries.sumOf([task.id]),
       spentWithSubtasksMinutes: timeEntries.sumOf([task.id, ...childIds]),
     }
@@ -267,6 +279,10 @@ export function stubTasksApi(
 
     if (timerResponse) return timerResponse
 
+    const linksResponse = await taskLinks.handle(request)
+
+    if (linksResponse) return linksResponse
+
     const templatesResponse = await taskTemplates.handle(request)
 
     if (templatesResponse) return templatesResponse
@@ -328,7 +344,13 @@ export function stubTasksApi(
 
       if (!task) return errorResponse(404, 'NOT_FOUND')
 
-      if (request.method === 'GET') return Response.json({ task })
+      if (request.method === 'GET') {
+        const links = taskLinks.readLinks(task)
+
+        if (!links) return errorResponse(500, 'INTERNAL')
+
+        return Response.json({ task, links })
+      }
 
       if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
 
@@ -516,6 +538,10 @@ export function stubTasksApi(
     setTimer: timer.setTimer,
     failTimer: timer.failTimer,
     setLabels,
+    setLinks: taskLinks.setLinks,
+    failLinks: taskLinks.failLinks,
+    failLinkWrites: taskLinks.failWrites,
+    holdLinkWrites: taskLinks.holdWrites,
     setTemplates: taskTemplates.setTemplates,
     failTemplates: taskTemplates.failTemplates,
     failTemplateSave: taskTemplates.failTemplateSave,

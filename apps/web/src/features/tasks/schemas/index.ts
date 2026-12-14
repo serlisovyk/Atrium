@@ -6,6 +6,7 @@ export {
   pointsFormSchema,
   subtaskFormSchema,
   taskFormSchema,
+  taskLinkFormSchema,
   templateTaskFormSchema,
   timeEntryFormSchema,
 } from './tasks.schemas'

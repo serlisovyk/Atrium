@@ -1,12 +1,15 @@
 import { z } from 'zod'
 import {
+  FIELD_ERROR_CODE,
   createTaskRequestSchema,
   createTimeEntryRequestSchema,
   taskCommentRequestSchema,
+  taskKeySchema,
+  taskLinkGroupSchema,
   TASK_LABELS_MAX,
 } from '@atrium/shared'
 import { NO_SPRINT_VALUE, TASK_POINTS_VALUES } from '../constants'
-import { parseDuration, parseEstimate } from '../utils'
+import { parseDuration, parseEstimate, toTaskKey } from '../utils'
 
 const { title, priority, description } = createTaskRequestSchema.shape
 
@@ -60,4 +63,21 @@ export const timeEntryFormSchema = z.object({
   }),
   date: createTimeEntryRequestSchema.shape.date,
   note: createTimeEntryRequestSchema.shape.note.unwrap(),
+})
+
+export const taskLinkFormSchema = z.object({
+  group: taskLinkGroupSchema,
+  taskKey: z.string().superRefine((text, context) => {
+    const key = toTaskKey(text)
+
+    if (key === '') {
+      context.addIssue({ code: 'custom', message: FIELD_ERROR_CODE.REQUIRED })
+
+      return
+    }
+
+    if (taskKeySchema.safeParse(key).success) return
+
+    context.addIssue({ code: 'custom', message: FIELD_ERROR_CODE.INVALID })
+  }),
 })

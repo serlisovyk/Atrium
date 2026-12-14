@@ -25,6 +25,7 @@ export { BUG_TEMPLATE, IDEA_TEMPLATE, TASK_TEMPLATES } from './task-template.fix
 export { clickCloseButton } from './click-close-button'
 export { patchesOf } from './patches-of'
 export { stubTasksApi } from './stub-tasks-api'
+export type { StubTaskLink } from './stub-task-links'
 export { createTimer } from './timer.fixture'
 export { OTHER_TIME_ENTRY, OWN_TIME_ENTRY, TIME_ENTRIES } from './time-entry.fixture'
 export { valueOfTerm } from './value-of-term'

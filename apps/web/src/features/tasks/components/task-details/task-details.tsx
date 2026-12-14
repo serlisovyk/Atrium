@@ -5,6 +5,7 @@ import type { TaskDetailsProps } from '../../types'
 import { TaskDescription } from '../task-description'
 import { TaskDialogSkeleton } from '../task-dialog-skeleton'
 import { TaskFeed } from '../task-feed'
+import { TaskLinks } from '../task-links'
 import { TaskProperties } from '../task-properties'
 import { TaskSubtasks } from '../task-subtasks'
 import { TaskTitle } from '../task-title'
@@ -57,6 +58,7 @@ export function TaskDetails(props: TaskDetailsProps) {
           canAdd={access.canAddSubtask}
         />
       )}
+      <TaskLinks task={task} projectKey={projectKey} isArchived={isArchived} />
       <TaskFeed task={task} projectKey={projectKey} isArchived={isArchived} />
     </div>
   )

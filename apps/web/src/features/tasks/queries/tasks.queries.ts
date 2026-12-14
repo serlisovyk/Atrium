@@ -10,19 +10,24 @@ import type {
   CreateTimeEntryRequest,
   StartTimerRequest,
   TaskCommentRequest,
+  TaskLinksResponse,
   TasksResponse,
 } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
 import type {
+  AddTaskLinkVariables,
   CreateTaskFromTemplateVariables,
   MoveTaskStatusVariables,
+  TaskLinksContext,
   UpdateCommentVariables,
   UpdateTaskVariables,
   UpdateTimeEntryVariables,
 } from '../types'
 import { patchTask } from '../utils/patch-task'
+import { addTaskLink, removeTaskLink } from '../utils/patch-task-links'
+import { toLinkRequest } from '../utils/to-link-request'
 
 export function tasksQueryOptions(slug: string, key: string) {
   return queryOptions({
@@ -175,6 +180,88 @@ export function useTaskFeedQuery(slug: string, key: string, number: number) {
   }
 
   return { items, hasOlder, isFetchingOlder, isPending, isError, loadOlder, refetch }
+}
+
+export function useTaskLinksQuery(slug: string, key: string, number: number) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.taskLinks(slug, key, number),
+    queryFn: () => tasksService.links(slug, key, number),
+  })
+
+  return { links: data?.links, isPending, isError, refetch }
+}
+
+export function useAddTaskLinkMutation(slug: string, key: string, number: number) {
+  const queryClient = useQueryClient()
+
+  const queryKey = API_QUERY_KEYS.taskLinks(slug, key, number)
+
+  const { mutateAsync: addLink } = useMutation({
+    mutationFn: ({ group, targetKey }: AddTaskLinkVariables) => {
+      const source = toLinkRequest(group, `${key}-${number}`, targetKey)
+
+      return tasksService.createLink(
+        slug,
+        source.projectKey,
+        source.number,
+        source.request,
+      )
+    },
+    onMutate: async ({ group, preview }): Promise<TaskLinksContext> => {
+      await queryClient.cancelQueries({ queryKey, exact: true })
+
+      const previous = queryClient.getQueryData<TaskLinksResponse>(queryKey)
+
+      if (previous && preview) {
+        queryClient.setQueryData<TaskLinksResponse>(queryKey, {
+          links: addTaskLink(previous.links, group, preview),
+        })
+      }
+
+      return { previous }
+    },
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData(queryKey, context?.previous)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { addLink }
+}
+
+export function useRemoveTaskLinkMutation(
+  slug: string,
+  key: string,
+  number: number,
+) {
+  const queryClient = useQueryClient()
+
+  const queryKey = API_QUERY_KEYS.taskLinks(slug, key, number)
+
+  const { mutate: removeLink, isError } = useMutation({
+    mutationFn: (linkId: string) => {
+      return tasksService.removeLink(slug, key, number, linkId)
+    },
+    onMutate: async (linkId): Promise<TaskLinksContext> => {
+      await queryClient.cancelQueries({ queryKey, exact: true })
+
+      const previous = queryClient.getQueryData<TaskLinksResponse>(queryKey)
+
+      if (previous) {
+        queryClient.setQueryData<TaskLinksResponse>(queryKey, {
+          links: removeTaskLink(previous.links, linkId),
+        })
+      }
+
+      return { previous }
+    },
+    onError: (_error, _linkId, context) => {
+      queryClient.setQueryData(queryKey, context?.previous)
+    },
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  return { removeLink, isError }
 }
 
 export function useCreateCommentMutation(slug: string, key: string, number: number) {
