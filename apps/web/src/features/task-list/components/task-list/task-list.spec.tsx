@@ -198,6 +198,39 @@ describe('TaskList', () => {
       expect(within(row).getByText('+1')).toBeVisible()
     })
 
+    test('marks a blocked task in its row and no other', async () => {
+      await renderList(LIST_URL, [{ ...FOOTER_TASK, isBlocked: true }, CONTACT_TASK])
+
+      const table = await screen.findByRole('table', TABLE)
+
+      const blocked = await within(table).findByRole('row', { name: /WEB-1 / })
+
+      expect(within(blocked).getByText('Заблоковано')).toBeVisible()
+      expect(
+        within(within(table).getByRole('row', { name: /WEB-2 / })).queryByText(
+          'Заблоковано',
+        ),
+      ).toBeNull()
+    })
+
+    test('marks a blocked task on its card', async () => {
+      await renderList(
+        LIST_URL,
+        [{ ...FOOTER_TASK, isBlocked: true }, CONTACT_TASK],
+        false,
+      )
+
+      const list = await screen.findByRole('list', TABLE)
+
+      const cards = await within(list).findAllByRole('listitem')
+
+      const texts = cards.map((card) => within(card).queryByText('Заблоковано'))
+
+      expect(texts).toHaveLength(2)
+      expect(texts[0]).toBeVisible()
+      expect(texts[1]).toBeNull()
+    })
+
     test('says a subtask is one of its parent', async () => {
       await renderList(LIST_URL, [FOOTER_TASK, SUBTASK])
 

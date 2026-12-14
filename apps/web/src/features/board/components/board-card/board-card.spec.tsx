@@ -66,6 +66,23 @@ describe('BoardCard', () => {
     expect(card.getByText('31 груд. 2026 р.')).toBeVisible()
   })
 
+  test('marks a blocked task and says why in a hint', async () => {
+    const { card } = await renderCard({ ...FOOTER_TASK, isBlocked: true })
+
+    const mark = card.getByText('Заблоковано')
+
+    expect(mark).toBeVisible()
+    expect(card.getByRole('tooltip', { hidden: true })).toHaveTextContent(
+      'Чекає на іншу незакриту задачу. Яку саме, видно в зв’язках задачі',
+    )
+  })
+
+  test('shows no mark on a task that is not blocked', async () => {
+    const { card } = await renderCard(FOOTER_TASK)
+
+    expect(card.queryByText('Заблоковано')).toBeNull()
+  })
+
   test('carries the colour of its status for the stripe', async () => {
     const { link } = await renderCard(FOOTER_TASK)
 

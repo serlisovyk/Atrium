@@ -1,7 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
 import { BoardCardLabels } from '@features/board'
-import { TaskLink, formatEstimate, useEstimateUnits } from '@features/tasks'
+import {
+  TaskBlockedMark,
+  TaskLink,
+  formatEstimate,
+  useEstimateUnits,
+} from '@features/tasks'
 import type { TaskTableRowProps } from '../../types'
 import { TaskListAssignee } from '../task-list-assignee'
 import { TaskListDueDate } from '../task-list-due-date'
@@ -21,6 +26,7 @@ export function TaskTableRow(props: TaskTableRowProps) {
     estimateMinutes,
     points,
     parentKey,
+    isBlocked,
   } = task
 
   const { t } = useTranslation()
@@ -41,6 +47,7 @@ export function TaskTableRow(props: TaskTableRowProps) {
             {t('taskList.subtaskOf', { key: parentKey })}
           </span>
         )}
+        {isBlocked && <TaskBlockedMark />}
       </td>
       <td className={styles.cell}>
         <TaskListStatus status={status} />

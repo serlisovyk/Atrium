@@ -125,7 +125,7 @@ export function stubTasksApi(
       ...task,
       parentKey: tasks.find(({ id }) => id === task.parentId)?.key ?? null,
       subtaskProgress: { done: done.length, total: children.length },
-      isBlocked: taskLinks.isBlocked(task),
+      isBlocked: task.isBlocked || taskLinks.isBlocked(task),
       spentMinutes: timeEntries.sumOf([task.id]),
       spentWithSubtasksMinutes: timeEntries.sumOf([task.id, ...childIds]),
     }

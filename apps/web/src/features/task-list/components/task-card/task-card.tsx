@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@atrium/ui'
-import { TaskLink } from '@features/tasks'
+import { TaskBlockedMark, TaskLink } from '@features/tasks'
 import type { TaskCardProps } from '../../types'
 import { TaskListAssignee } from '../task-list-assignee'
 import { TaskListDueDate } from '../task-list-due-date'
@@ -12,7 +12,8 @@ import styles from './task-card.module.css'
 
 export function TaskCard({ row, projectKey }: TaskCardProps) {
   const { task, status, assignee, sprint, isOverdue } = row
-  const { key, number, title, priority, dueDate, points, parentKey } = task
+  const { key, number, title, priority, dueDate, points, parentKey, isBlocked } =
+    task
 
   const { t } = useTranslation()
 
@@ -30,6 +31,7 @@ export function TaskCard({ row, projectKey }: TaskCardProps) {
         </span>
       )}
       <div className={styles.meta}>
+        {isBlocked && <TaskBlockedMark />}
         <TaskListStatus status={status} />
         <TaskListAssignee assignee={assignee} />
         <TaskListPriority priority={priority} />

@@ -736,6 +736,10 @@ export const en = {
       remove: 'Remove the link to {{key}}',
       removeError: 'Could not remove the link. Try again',
     },
+    blocked: {
+      label: 'Blocked',
+      hint: 'Waits for another task that is not closed yet. Which one is in the links of the task',
+    },
     subtasks: {
       title: 'Subtasks',
       progress: '{{done}} of {{total}}',

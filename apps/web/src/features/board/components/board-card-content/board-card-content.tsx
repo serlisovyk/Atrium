@@ -2,7 +2,7 @@ import { CalendarDays, Flag, Gauge, ListChecks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TASK_PRIORITY } from '@atrium/shared'
 import { Avatar, Badge, ICON_STROKE_WIDTH, VisuallyHidden } from '@atrium/ui'
-import { TaskLink, TaskTimerIcon } from '@features/tasks'
+import { TaskBlockedMark, TaskLink, TaskTimerIcon } from '@features/tasks'
 import type { BoardCardContentProps } from '../../types'
 import { BoardCardLabels } from '../board-card-labels'
 import styles from './board-card-content.module.css'
@@ -27,6 +27,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
     points,
     parentId,
     subtaskProgress,
+    isBlocked,
   } = task
 
   const { t, i18n } = useTranslation()
@@ -68,6 +69,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
       </p>
       {labels.length > 0 && <BoardCardLabels labels={labels} />}
       <div className={styles.meta}>
+        {isBlocked && <TaskBlockedMark />}
         {hasPriority && (
           <span
             className={styles.metaItem}

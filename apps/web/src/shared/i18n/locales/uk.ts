@@ -732,6 +732,10 @@ export const uk = {
       remove: 'Видалити зв’язок з {{key}}',
       removeError: 'Не вдалося видалити зв’язок',
     },
+    blocked: {
+      label: 'Заблоковано',
+      hint: 'Чекає на іншу незакриту задачу. Яку саме, видно в зв’язках задачі',
+    },
     subtasks: {
       title: 'Підзадачі',
       progress: '{{done}} з {{total}}',

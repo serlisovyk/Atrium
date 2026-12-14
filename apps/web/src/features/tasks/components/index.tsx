@@ -1,4 +1,5 @@
 export { CreateTaskButton } from './create-task-button'
+export { TaskBlockedMark } from './task-blocked-mark'
 export { TaskDialog } from './task-dialog'
 export { TaskLink } from './task-link'
 export { TimerChip } from './timer-chip'
