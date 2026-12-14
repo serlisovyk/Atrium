@@ -75,7 +75,9 @@
 
   &[aria-checked='true'] {
     font-weight: var(--font-weight-medium);
-    background-color: var(--color-surface-sunken);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
   }
 }
 
@@ -84,4 +86,8 @@
   color: var(--color-accent-text);
   width: var(--icon-size);
   height: var(--icon-size);
+
+  @media (forced-colors: active) {
+    color: inherit;
+  }
 }

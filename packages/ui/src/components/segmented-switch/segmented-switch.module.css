@@ -25,6 +25,10 @@
   box-shadow: var(--shadow-raised);
   translate: calc(var(--segment-index) * 100%) 0;
   transition: translate var(--duration-base) var(--ease-standard);
+
+  @media (forced-colors: active) {
+    background-color: var(--color-selected-surface);
+  }
 }
 
 .segment {
@@ -47,7 +51,8 @@
   }
 
   &:has(.input:checked) {
-    color: var(--color-text);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
   }
 
   &:has(.input:focus-visible) {

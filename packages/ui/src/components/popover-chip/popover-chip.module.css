@@ -24,9 +24,14 @@
     border-color: var(--color-danger);
   }
 
-  &:hover,
-  &[aria-expanded='true'] {
+  &:hover {
     background-color: var(--color-surface-sunken);
+  }
+
+  &[aria-expanded='true'] {
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
   }
 
   &:focus-visible {

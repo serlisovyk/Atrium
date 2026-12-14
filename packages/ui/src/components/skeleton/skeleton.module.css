@@ -25,6 +25,11 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+
+  @media (forced-colors: active) {
+    outline: var(--border-width) solid transparent;
+    outline-offset: calc(-1 * var(--border-width));
+  }
 }
 
 @keyframes pulse {

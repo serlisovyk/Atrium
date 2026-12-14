@@ -21,6 +21,10 @@
   height: var(--icon-size-sm);
   background-color: currentcolor;
 
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
+
   &[data-shape='line'] {
     height: 0;
     border-block-start: var(--focus-ring-width) solid currentcolor;

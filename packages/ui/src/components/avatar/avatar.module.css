@@ -12,6 +12,11 @@
   background-color: var(--color-avatar-1);
   user-select: none;
 
+  @media (forced-colors: active) {
+    outline: var(--border-width) solid transparent;
+    outline-offset: calc(-1 * var(--border-width));
+  }
+
   &[data-tone='1'] {
     color: var(--color-avatar-2-text);
     background-color: var(--color-avatar-2);

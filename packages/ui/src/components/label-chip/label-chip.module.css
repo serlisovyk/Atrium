@@ -19,6 +19,11 @@
   background: var(--color-status-gray);
   border-radius: var(--radius-full);
 
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    outline: var(--border-width) solid CanvasText;
+  }
+
   &[data-color='gray'] {
     background: var(--color-status-gray);
   }

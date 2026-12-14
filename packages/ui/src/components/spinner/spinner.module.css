@@ -11,6 +11,11 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+
+  @media (forced-colors: active) {
+    border-color: GrayText;
+    border-block-start-color: Highlight;
+  }
 }
 
 @keyframes spin {

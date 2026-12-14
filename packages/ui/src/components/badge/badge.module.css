@@ -6,4 +6,9 @@
   line-height: var(--line-height-base);
   color: var(--color-text-muted);
   background-color: var(--color-surface-sunken);
+
+  @media (forced-colors: active) {
+    outline: var(--border-width) solid transparent;
+    outline-offset: calc(-1 * var(--border-width));
+  }
 }

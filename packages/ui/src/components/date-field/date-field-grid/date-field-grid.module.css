@@ -38,6 +38,10 @@
 
   &[aria-current='date'] {
     border-color: var(--color-border);
+
+    @media (forced-colors: active) {
+      text-decoration: underline;
+    }
   }
 
   &:hover {
@@ -52,6 +56,8 @@
   .cell[aria-selected='true'] & {
     border-color: var(--color-accent-text);
     font-weight: var(--font-weight-bold);
-    background-color: var(--color-surface-sunken);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
   }
 }

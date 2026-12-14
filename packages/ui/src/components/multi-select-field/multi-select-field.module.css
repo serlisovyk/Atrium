@@ -197,7 +197,9 @@
   cursor: pointer;
 
   &[data-active='true'] {
-    background-color: var(--color-surface-sunken);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
   }
 
   &[aria-selected='true'] {
