@@ -6,11 +6,21 @@ import { fillField } from '@shared/testing/fill-field'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
-import { FEED, FOOTER_TASK, OWN_COMMENT, TASKS, stubTasksApi } from '../../testing'
+import {
+  FEED,
+  FOOTER_TASK,
+  OWN_COMMENT,
+  TASKS,
+  clickCloseButton,
+  stubTasksApi,
+} from '../../testing'
 
 const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 
 const COMMENTS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks/1/comments'
+
+const DRAFT_KEY =
+  'atrium.draft.f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11.b0000000-0000-4000-8000-000000000001.comment'
 
 const ARCHIVED_TASK = { ...FOOTER_TASK, key: 'OLD-1' }
 
@@ -50,6 +60,8 @@ function cardOf(text: string) {
 
   return within(card)
 }
+
+beforeEach(() => localStorage.clear())
 
 type FetchMock = Awaited<ReturnType<typeof renderFeed>>['fetchMock']
 
@@ -141,6 +153,108 @@ describe('The comment form', () => {
       section.queryByRole('button', { name: 'Надіслати' }),
     ).not.toBeInTheDocument()
     expect(section.getByText('Looks')).toBeVisible()
+  })
+})
+
+describe('The comment draft', () => {
+  beforeEach(() => stubMatchMedia(true))
+
+  function storedText(key = DRAFT_KEY) {
+    const stored = localStorage.getItem(key)
+
+    if (stored === null) return null
+
+    return (JSON.parse(stored) as { text: string }).text
+  }
+
+  function seedDraft(text: string, key = DRAFT_KEY) {
+    localStorage.setItem(key, JSON.stringify({ text, savedAt: Date.now() }))
+  }
+
+  test('is kept while the user types', async () => {
+    await renderFeed()
+
+    fillField('Коментар', 'Half a thought')
+
+    expect(storedText()).toBeNull()
+    await waitFor(() => expect(storedText()).toBe('Half a thought'))
+  })
+
+  test('comes back with a note when the task is opened again', async () => {
+    const { router } = await renderFeed()
+
+    fillField('Коментар', 'Half a thought')
+    clickCloseButton()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    router.history.push(TASK_URL)
+
+    const reopened = within(
+      await within(await screen.findByRole('dialog')).findByRole('region', {
+        name: 'Активність',
+      }),
+    )
+
+    expect(await reopened.findByLabelText('Коментар')).toHaveValue('Half a thought')
+    expect(reopened.getByText('Відновлено чернетку')).toBeVisible()
+  })
+
+  test('is restored after a reload', async () => {
+    seedDraft('Written before the reload')
+
+    const { section } = await renderFeed()
+
+    expect(section.getByLabelText('Коментар')).toHaveValue(
+      'Written before the reload',
+    )
+    expect(section.getByText('Відновлено чернетку')).toBeVisible()
+  })
+
+  test('is not restored for another task or another user', async () => {
+    seedDraft('Another task', DRAFT_KEY.replace('0001.comment', '0002.comment'))
+    seedDraft('Another user', DRAFT_KEY.replace('f3d6bd39', 'a3d6bd39'))
+
+    const { section } = await renderFeed()
+
+    expect(section.getByLabelText('Коментар')).toHaveValue('')
+    expect(section.queryByText('Відновлено чернетку')).not.toBeInTheDocument()
+  })
+
+  test('is thrown away with the note by Скасувати', async () => {
+    seedDraft('Not needed')
+
+    const { section } = await renderFeed()
+
+    fireEvent.click(section.getByRole('button', { name: 'Скасувати' }))
+
+    expect(section.getByLabelText('Коментар')).toHaveValue('')
+    expect(section.getByLabelText('Коментар')).toHaveFocus()
+    expect(section.queryByText('Відновлено чернетку')).not.toBeInTheDocument()
+    expect(storedText()).toBeNull()
+  })
+
+  test('is removed when the comment is sent', async () => {
+    seedDraft('Ready to go')
+
+    const { section } = await renderFeed()
+
+    fireEvent.click(section.getByRole('button', { name: 'Надіслати' }))
+
+    expect(await section.findByText('Ready to go')).toBeVisible()
+    await waitFor(() => expect(storedText()).toBeNull())
+    expect(section.queryByText('Відновлено чернетку')).not.toBeInTheDocument()
+  })
+
+  test('stays when the send fails', async () => {
+    seedDraft('Will fail')
+
+    const { section, failComment } = await renderFeed()
+
+    failComment(true)
+    fireEvent.click(section.getByRole('button', { name: 'Надіслати' }))
+
+    expect(await section.findByRole('alert')).toBeVisible()
+    expect(storedText()).toBe('Will fail')
   })
 })
 

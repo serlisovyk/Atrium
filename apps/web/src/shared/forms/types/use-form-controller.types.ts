@@ -6,9 +6,11 @@ import type { ParsedFormError } from './parsed-form-error.types'
 export interface UseFormControllerProps<Values extends FieldValues> {
   schema: ZodType<Values, Values>
   defaultValues: DefaultValues<Values>
+  initialValues?: DefaultValues<Values>
   fields: readonly FormFieldConfig<Values>[]
   parseError: (error: unknown) => ParsedFormError
   onSubmit: (values: Values) => Promise<unknown>
+  onChange?: (values: Values) => void
   onSuccess?: (values: Values) => unknown
   isResetOnSuccess?: boolean
 }

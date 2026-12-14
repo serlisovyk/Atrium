@@ -1148,3 +1148,47 @@ describe('Form chip and title fields', () => {
     )
   })
 })
+
+describe('Form change and initial values', () => {
+  test('reports every change of a field with all the values', () => {
+    const onChange = vi.fn()
+
+    render(
+      <Form
+        schema={loginRequestSchema}
+        defaultValues={DEFAULT_VALUES}
+        fields={FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={() => Promise.resolve()}
+        onChange={onChange}
+      />,
+    )
+
+    fillField(EMAIL_LABEL, 'ada@example.com')
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      email: 'ada@example.com',
+      password: '',
+    })
+  })
+
+  test('starts from the initial values and resets to the default ones', async () => {
+    render(
+      <Form
+        schema={loginRequestSchema}
+        defaultValues={DEFAULT_VALUES}
+        initialValues={{ email: 'ada@example.com', password: 'correct horse' }}
+        fields={FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={() => Promise.resolve()}
+        isResetOnSuccess
+      />,
+    )
+
+    expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue('ada@example.com')
+
+    submit()
+
+    await waitFor(() => expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue(''))
+  })
+})

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRef, useState, type BaseSyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type BaseSyntheticEvent } from 'react'
 import {
   useForm,
   type ChangeHandler,
@@ -18,9 +18,11 @@ export function useFormController<Values extends FieldValues>(
   const {
     schema,
     defaultValues,
+    initialValues,
     fields,
     parseError,
     onSubmit,
+    onChange,
     onSuccess,
     isResetOnSuccess = false,
   } = props
@@ -31,16 +33,30 @@ export function useFormController<Values extends FieldValues>(
     setError,
     getFieldState,
     getValues,
+    subscribe,
     reset,
     setValue,
     control,
     formState,
   } = useForm<Values>({
     resolver: zodResolver(schema, ZOD_RESOLVER_OPTIONS),
-    defaultValues,
+    defaultValues: initialValues ?? defaultValues,
   })
 
   const isSubmittingRef = useRef(false)
+
+  const onChangeRef = useRef(onChange)
+
+  useEffect(() => {
+    onChangeRef.current = onChange
+  })
+
+  useEffect(() => {
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) => onChangeRef.current?.(values),
+    })
+  }, [subscribe])
 
   const [formError, setFormError] = useState<FormErrorKind>()
 
@@ -110,7 +126,7 @@ export function useFormController<Values extends FieldValues>(
       const isSent = await send(values)
 
       if (isSent) {
-        if (isResetOnSuccess) reset()
+        if (isResetOnSuccess) reset(defaultValues)
 
         await onSuccess?.(values)
       }

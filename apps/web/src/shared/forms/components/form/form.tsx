@@ -15,9 +15,11 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
   const {
     schema,
     defaultValues,
+    initialValues,
     fields,
     submitLabel,
     onSubmit,
+    onChange,
     onSuccess,
     isResetOnSuccess,
   } = props
@@ -30,9 +32,11 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
     useFormController({
       schema,
       defaultValues,
+      initialValues,
       fields,
       parseError: parseApiError,
       onSubmit,
+      onChange,
       onSuccess,
       isResetOnSuccess,
     })
