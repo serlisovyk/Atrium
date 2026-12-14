@@ -47,7 +47,15 @@ Each part has one job:
 
 ## Data access
 
-- Services use Prisma directly through `PrismaService`; there is no repository layer.
+- The layers are controller → service → repository → `PrismaService`. A repository is a provider of the owner
+  module, not exported, one per model, named after it (`users.repository.ts`, `UsersRepository`). It holds the
+  Prisma queries only (the `*_SELECT` constants stay in `<module>.constants.ts`, the row types in
+  `<module>.types.ts`), reads only `this.prisma.db`, and names a method by what
+  the query means (`deleteOfUser`, `markRotated`), never a generic `findById` / `update` for everything. A service
+  holds the access checks, the errors, the dates and the mapping into the response; it never reads `this.prisma.db`,
+  and opens a transaction with `this.prisma.runTransaction`. A unique or not-found error passes through the
+  repository; the service catches it. A model not moved yet is still queried by its service
+  (decision `repository-per-model`).
 - Every model has one owner module (the table in `ai/map/api/models.md`). Another module reads or writes it only
   through a method of the owner's service. A relation filter and a nested `select` in a query of one's own model are fine; a nested
   write into another model is not (decision `transactions-through-run-transaction`).

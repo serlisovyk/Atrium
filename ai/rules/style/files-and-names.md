@@ -3,7 +3,7 @@
 ## Files and names
 
 - Files and folders are kebab-case.
-- A file carries its role as a suffix: `task.service.ts`, `task.controller.ts`, `task.module.ts`,
+- A file carries its role as a suffix: `task.service.ts`, `task.repository.ts`, `task.controller.ts`, `task.module.ts`,
   `task.schema.ts`, `task.query.ts`, `task.dto.ts`, `task.swagger.ts`, `task.sql.ts`,
   `all-exceptions.filter.ts`; `app.setup.ts` holds `setupApp`. The suffix is singular (never `tasks.services.ts`), except the
   three roles that hold several things in one file: `errors.constants.ts`, `env.types.ts` and
@@ -11,6 +11,7 @@
 - A type has its own `<name>.types.ts` in the `types/` folder: it does not share a file with the schema
   or the constant it is inferred from. A local alias (`type Role = Workspace['role']`) is no exception:
   a type both apps need is exported from `packages/shared` (`WorkspaceRole`).
+  A `*.repository.ts` holds only its class: its selects and row types are in the module's `constants` and `types` files.
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
   sit next to it as `task-card.module.css`.
 - **Every unit has its own folder**: a component, a hook, a utility, a store, one exported function or

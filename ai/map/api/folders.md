@@ -21,7 +21,7 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/modules/identity/account/`             | `GET`, `PATCH` account, `POST` `password`, `logout-all`                                        |
 | `src/modules/identity/admin/`               | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit                                     |
 | `src/scripts/`                              | `admin-reset-link.ts`: the console reset link of the admin                                     |
-| `src/modules/audit/`                        | `AuditService`: `record` in the transaction; filtered reads, ids by raw SQL (`audit.sql.ts`)   |
+| `src/modules/audit/`                        | `AuditService`, `AuditEventsRepository`; `audit.sql.ts` builds the raw filters                 |
 | `src/modules/workspaces/access/`            | `WorkspaceAccessService` (leaf, global), `@WorkspaceMember`, `CurrentWorkspace`                |
 | `src/modules/workspaces/workspaces/`        | CRUD, `transfer`, `audit`                                                                      |
 | `src/modules/workspaces/members/`           | members of a workspace: list, change a role, remove, leave                                     |
@@ -48,8 +48,8 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/modules/tracker/tasks/history/`        | `TaskHistoryService`: events, a feed page, completions, cycle (`*.sql.ts`)                     |
 | `src/modules/tracker/tasks/cascade/`        | `TaskCascadeService`: the task writes a status or a member change causes; a leaf               |
 | `src/modules/realtime/`                     | Socket.IO gateway, `RealtimeService`: events, revoke, presence                                 |
-| `src/modules/identity/password-reset/`      | reset links: public check and reset; the admin makes the link                                  |
-| `src/modules/identity/{users,sessions}/`    | `UsersService`, `SessionsService` (refresh tokens); no routes                                  |
+| `src/modules/identity/password-reset/`      | reset links and their repository: public check and reset; the admin makes the link             |
+| `src/modules/identity/{users,sessions}/`    | `UsersService`, `SessionsService`; a repository each (`*.repository.ts`); no routes            |
 | `prisma/`                                   | `schema.prisma`, `models/` (a file per model), `migrations/`                                   |
 | `tests/`                                    | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`                                  |
 | `.swcrc`, `nest-cli.json`                   | the build: SWC to CommonJS in `dist`, with decorator metadata                                  |

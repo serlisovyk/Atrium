@@ -101,9 +101,9 @@ issues follow `ai/linear-task-template.md`.
 
 ## Skills
 
-Playbooks live in `ai/skills/` (plain Markdown, index in `ai/skills/README.md`). None is written yet:
-a playbook appears once its pattern has been built and will repeat. If a change materially reshapes
-a pattern that has a playbook, update it in the same change (`ai/rules/docs.md`).
+Playbooks live in `ai/skills/` (plain Markdown, index in `ai/skills/README.md`). A playbook is written
+once its pattern has been built and will repeat. If a change materially reshapes a pattern that has a
+playbook, update it in the same change (`ai/rules/docs.md`).
 
 ## Working Principles
 

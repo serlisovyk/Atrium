@@ -10,7 +10,7 @@ transaction (the theft of a refresh token, the one-time reset link) stay as they
 
 - One repository per model, in the owner module, a provider of its module, not exported: a foreign module still
   calls the owner's service.
-- The repository holds the Prisma queries, the `*_SELECT` constants and the row types. The service holds the access
+- The repository holds the Prisma queries. The service holds the access
   checks, the errors (`404`, `409`) and the mapping into the API response. A unique violation passes through the
   repository; the service catches it as it does today.
 - Methods are named by the meaning of the query (`rotate`, `deleteOfUser`); there is no generic CRUD.
@@ -18,8 +18,8 @@ transaction (the theft of a refresh token, the one-time reset link) stay as they
   `this.prisma.db` and so joins the transaction by itself.
 - No unit tests on a repository: the integration tests on Postgres cover the queries; the e2e tests on the fake
   Prisma stay as they are and stay green.
-- Names: `users.repository.ts` / `UsersRepository`, the same pattern for the rest. `*_SELECT` and the row types move
-  into the repository file. A service method that a foreign module uses stays a thin layer over the repository.
+- Names: `users.repository.ts` / `UsersRepository`, the same pattern for the rest. `*_SELECT` constants stay in
+  `<module>.constants.ts`, the row types in `<module>.types.ts`; a repository file holds only its class. A service method that a foreign module uses stays a thin layer over the repository.
 
 ## Choices made in this plan
 
@@ -35,9 +35,10 @@ transaction (the theft of a refresh token, the one-time reset link) stay as they
 - **`audit.sql.ts` stays** as the builders of the `Prisma.Sql` fragments (its unit test stays); the repository runs
   them with `$queryRaw`. `users.utils` `toSearchFilter` stays a pure builder the repository calls.
 - **Types and selects:** `ADMIN_USER_SELECT`, `USER_SUMMARY_SELECT`, `USER_ID_SELECT`, `PUBLIC_USER_SELECT`,
-  `RESET_LINK_SELECT`, `AUDIT_EVENT_SELECT` and the row types (`AdminUserRow`, `UserSummaryRow`, `AuditEventRow`, the
-  raw id and count rows) move into the repository file; `index.ts` of the users feature re-exports the two row types
-  foreign modules use.
+  `RESET_LINK_SELECT`, `AUDIT_EVENT_SELECT` stay in the `*.constants.ts` of their module, and the row types
+  (`AdminUserRow`, `UserSummaryRow`, `AuditEventRow`, the page shapes, the raw id and count rows) and the input types
+  in its `*.types.ts`; the repository file holds only the class. `index.ts` of the users feature keeps re-exporting
+  the two row types foreign modules use.
 - **Test setup:** a spec that builds a service from real providers adds its repository
   (`users.service.spec`, `task-timers.service.spec`, `time-entries.service.spec`).
 - **Docs:** a new decision record; `scope.md` and `architecture/api.md` "Data access"; the file naming in

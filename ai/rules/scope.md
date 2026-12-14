@@ -15,7 +15,7 @@ the phases, the non-goals and the anti-goals.
 - A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS (decision
   `own-components-and-css-modules`)
 - A second validation library next to zod (`class-validator`, Yup); a second ORM or a query builder
-  next to Prisma; a repository layer
+  next to Prisma; a generic CRUD repository, a repository exported to another module
 - A global store for server data, or another server-state library next to TanStack Query
 - A WYSIWYG editor (decision `markdown-first-editor`); a solver library for the planner (decision
   `hand-written-planner-algorithm`)
