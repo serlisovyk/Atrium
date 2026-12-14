@@ -25,13 +25,13 @@ type Dialog = ReturnType<typeof within>
 async function renderTask(task: Task = FOOTER_TASK, role: WorkspaceRole = 'member') {
   const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT], { tasks: [task] })
 
-  await renderRoute(TASK_URL)
+  const { router } = await renderRoute(TASK_URL)
 
   const dialog = within(await screen.findByRole('dialog'))
 
   await dialog.findByLabelText('Назва')
 
-  return { ...api, dialog }
+  return { ...api, router, dialog }
 }
 
 function section(dialog: Dialog) {
@@ -57,7 +57,10 @@ function checkboxAt(dialog: Dialog, name: string, index = 0) {
 }
 
 describe('TaskDescription', () => {
-  beforeEach(() => stubMatchMedia(true))
+  beforeEach(() => {
+    stubMatchMedia(true)
+    localStorage.clear()
+  })
 
   test('shows the description as markdown with no editor', async () => {
     const { dialog } = await renderTask({
@@ -195,6 +198,168 @@ describe('TaskDescription', () => {
 
     expect(await screen.findByText('Не вдалося зберегти зміни')).toBeVisible()
     await waitFor(() => expect(dialog.getByText('Notes')).toBeInTheDocument())
+  })
+
+  describe('draft', () => {
+    const DRAFT_KEY =
+      'atrium.draft.f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11.b0000000-0000-4000-8000-000000000001.description'
+
+    function storedText() {
+      const stored = localStorage.getItem(DRAFT_KEY)
+
+      if (stored === null) return null
+
+      return (JSON.parse(stored) as { text: string }).text
+    }
+
+    function seedDraft(text: string) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ text, savedAt: Date.now() }))
+    }
+
+    test('is kept while the user types', async () => {
+      const { dialog } = await renderTask()
+
+      typeDescription(openEditor(dialog), 'Half-written')
+
+      expect(storedText()).toBeNull()
+      await waitFor(() => expect(storedText()).toBe('Half-written'))
+    })
+
+    test('is not kept when the text is the saved one', async () => {
+      const { dialog } = await renderTask({ ...FOOTER_TASK, description: 'Notes' })
+
+      const editor = openEditor(dialog)
+
+      typeDescription(editor, 'Changed')
+      typeDescription(editor, 'Notes')
+
+      await waitFor(() => expect(storedText()).toBeNull())
+    })
+
+    test('opens the editor with the text and a note after a reload', async () => {
+      seedDraft('Written before the reload')
+
+      const { dialog, fetchMock } = await renderTask({
+        ...FOOTER_TASK,
+        description: 'Notes',
+      })
+
+      expect(await patchesOf(fetchMock)).toEqual([])
+      expect(dialog.getByRole('textbox', EDITOR)).toHaveValue(
+        'Written before the reload',
+      )
+      expect(section(dialog).getByRole('radio', EDIT)).toBeChecked()
+      expect(dialog.getByText('Відновлено чернетку')).toBeVisible()
+    })
+
+    test('does not restore a draft equal to the saved text', async () => {
+      seedDraft('Notes')
+
+      const { dialog } = await renderTask({ ...FOOTER_TASK, description: 'Notes' })
+
+      expect(dialog.queryByRole('textbox', EDITOR)).toBeNull()
+      expect(dialog.queryByText('Відновлено чернетку')).toBeNull()
+    })
+
+    test('is not restored for a reader who cannot edit', async () => {
+      seedDraft('Written before the reload')
+
+      const { dialog } = await renderTask(FOOTER_TASK, 'guest')
+
+      expect(dialog.queryByRole('textbox', EDITOR)).toBeNull()
+      expect(dialog.queryByText('Відновлено чернетку')).toBeNull()
+    })
+
+    test('comes back when the dialog is closed with a failed save and opened again', async () => {
+      const { dialog, failUpdate, router } = await renderTask({
+        ...FOOTER_TASK,
+        description: 'Notes',
+      })
+
+      failUpdate(true)
+      typeDescription(openEditor(dialog), 'Changed')
+      fireEvent.keyDown(dialog.getByRole('textbox', EDITOR), {
+        key: 'Enter',
+        ctrlKey: true,
+      })
+      await screen.findByText('Не вдалося зберегти зміни')
+      clickCloseButton()
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+      router.history.push(TASK_URL)
+
+      const reopened = within(await screen.findByRole('dialog'))
+
+      expect(await reopened.findByRole('textbox', EDITOR)).toHaveValue('Changed')
+      expect(reopened.getByText('Відновлено чернетку')).toBeVisible()
+    })
+
+    test('is thrown away with the edit by Скасувати', async () => {
+      seedDraft('Not needed')
+
+      const { dialog, fetchMock } = await renderTask({
+        ...FOOTER_TASK,
+        description: 'Notes',
+      })
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Скасувати' }))
+
+      expect(dialog.queryByRole('textbox', EDITOR)).toBeNull()
+      expect(dialog.getByText('Notes')).toBeVisible()
+      expect(dialog.queryByText('Відновлено чернетку')).toBeNull()
+      expect(storedText()).toBeNull()
+      expect(await patchesOf(fetchMock)).toEqual([])
+    })
+
+    test('is removed when the description is saved', async () => {
+      seedDraft('Final text')
+
+      const { dialog, fetchMock } = await renderTask()
+
+      fireEvent.blur(dialog.getByRole('textbox', EDITOR))
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([{ description: 'Final text' }]),
+      )
+      await waitFor(() => expect(storedText()).toBeNull())
+      expect(dialog.queryByText('Відновлено чернетку')).toBeNull()
+    })
+
+    test('is removed when the edit is dropped with Escape', async () => {
+      seedDraft('Not needed')
+
+      const { dialog } = await renderTask()
+
+      fireEvent.keyDown(dialog.getByRole('textbox', EDITOR), { key: 'Escape' })
+
+      expect(storedText()).toBeNull()
+    })
+
+    test('is removed when the dialog closes and the edit is saved', async () => {
+      const { dialog, fetchMock } = await renderTask()
+
+      typeDescription(openEditor(dialog), 'Half-written')
+      clickCloseButton()
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([
+          { description: 'Half-written' },
+        ]),
+      )
+      await waitFor(() => expect(storedText()).toBeNull())
+    })
+
+    test('stays when the save fails', async () => {
+      seedDraft('Will fail')
+
+      const { dialog, failUpdate } = await renderTask()
+
+      failUpdate(true)
+      fireEvent.blur(dialog.getByRole('textbox', EDITOR))
+
+      expect(await screen.findByText('Не вдалося зберегти зміни')).toBeVisible()
+      expect(storedText()).toBe('Will fail')
+    })
   })
 
   describe('checkboxes', () => {

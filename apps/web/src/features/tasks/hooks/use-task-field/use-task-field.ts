@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useTranslateFieldError } from '@shared/forms'
 import type { TaskFieldHeldValue, UseTaskFieldProps } from '../../types'
 import { toTaskFormValues } from '../../utils'
+import { useCommitOnUnmount } from '../use-commit-on-unmount'
 import { useEstimateUnits } from '../use-estimate-units'
 import { useSaveTaskField } from '../use-save-task-field'
 
 export function useTaskField(props: UseTaskFieldProps) {
-  const { task, projectKey, name } = props
+  const { task, projectKey, name, restoredValue, onSaved } = props
 
   const translateFieldError = useTranslateFieldError()
 
@@ -14,10 +15,14 @@ export function useTaskField(props: UseTaskFieldProps) {
 
   const { saveField } = useSaveTaskField(task, projectKey)
 
-  const [held, setHeld] = useState<TaskFieldHeldValue | null>(null)
-  const [errorCode, setErrorCode] = useState<string>()
-
   const serverValue = toTaskFormValues(task, units)[name]
+
+  const [held, setHeld] = useState<TaskFieldHeldValue | null>(() => {
+    if (restoredValue === undefined || restoredValue === serverValue) return null
+
+    return { original: serverValue, current: restoredValue }
+  })
+  const [errorCode, setErrorCode] = useState<string>()
 
   const value = held?.current ?? serverValue
   const isDirty = held !== null && held.current !== held.original
@@ -36,11 +41,15 @@ export function useTaskField(props: UseTaskFieldProps) {
   }
 
   const save = async (nextValue: string) => {
-    const failure = await saveField(name, nextValue)
+    const { failure, isSaved } = await saveField(name, nextValue)
 
     setErrorCode(failure)
 
-    if (failure === undefined) setHeld(null)
+    if (failure !== undefined) return
+
+    setHeld(null)
+
+    if (isSaved) onSaved?.()
   }
 
   const commit = () => {
@@ -78,13 +87,17 @@ export function useTaskField(props: UseTaskFieldProps) {
     }
   }
 
-  const commitRef = useRef(commit)
+  useCommitOnUnmount(commit)
 
-  useEffect(() => {
-    commitRef.current = commit
-  })
-
-  useEffect(() => () => commitRef.current(), [])
-
-  return { value, error, hold, change, commit, select, discard, handleKeyDown }
+  return {
+    value,
+    error,
+    isDirty,
+    hold,
+    change,
+    commit,
+    select,
+    discard,
+    handleKeyDown,
+  }
 }

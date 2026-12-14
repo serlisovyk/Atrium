@@ -2,18 +2,32 @@ import { useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { isSendShortcut } from '@shared/forms'
 import type { TaskDescriptionMode, TaskDescriptionProps } from '../../types'
 import { useSaveTaskField } from '../use-save-task-field'
+import { useTaskDraft } from '../use-task-draft'
 import { useTaskField } from '../use-task-field'
 
-export function useTaskDescription({ task, projectKey }: TaskDescriptionProps) {
-  const { value, error, hold, change, commit, discard } = useTaskField({
+export function useTaskDescription({
+  task,
+  projectKey,
+  canEdit,
+}: TaskDescriptionProps) {
+  const {
+    restored,
+    save: saveDraft,
+    discard: discardDraft,
+  } = useTaskDraft(task, 'description')
+
+  const { value, error, isDirty, hold, change, commit, discard } = useTaskField({
     task,
     projectKey,
     name: 'description',
+    restoredValue: canEdit ? (restored ?? undefined) : undefined,
+    onSaved: discardDraft,
   })
 
   const { saveField } = useSaveTaskField(task, projectKey)
 
-  const [mode, setMode] = useState<TaskDescriptionMode>('view')
+  const [mode, setMode] = useState<TaskDescriptionMode>(isDirty ? 'edit' : 'view')
+  const [isRestored, setIsRestored] = useState(isDirty)
 
   const isEditing = mode === 'edit'
 
@@ -29,7 +43,14 @@ export function useTaskDescription({ task, projectKey }: TaskDescriptionProps) {
 
   const cancelEditing = () => {
     discard()
+    discardDraft()
+    setIsRestored(false)
     setMode('view')
+  }
+
+  const changeText = (nextValue: string) => {
+    change(nextValue)
+    saveDraft(nextValue === task.description ? '' : nextValue)
   }
 
   const changeMode = (nextMode: TaskDescriptionMode) => {
@@ -65,9 +86,11 @@ export function useTaskDescription({ task, projectKey }: TaskDescriptionProps) {
     value,
     error,
     isEditing,
-    change,
+    isRestored: isRestored && isDirty,
+    change: changeText,
     changeMode,
     toggle,
+    cancelEditing,
     handleBlur,
     handleKeyDown,
   }

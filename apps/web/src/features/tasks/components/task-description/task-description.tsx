@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedSwitch } from '@atrium/ui'
+import { DraftNote } from '@shared/drafts'
 import { Markdown } from '@shared/markdown'
 import { useTaskDescription } from '../../hooks'
 import type { TaskDescriptionMode, TaskDescriptionProps } from '../../types'
@@ -18,9 +19,11 @@ export function TaskDescription(props: TaskDescriptionProps) {
     value,
     error,
     isEditing,
+    isRestored,
     change,
     changeMode,
     toggle,
+    cancelEditing,
     handleBlur,
     handleKeyDown,
   } = useTaskDescription(props)
@@ -49,6 +52,7 @@ export function TaskDescription(props: TaskDescriptionProps) {
           />
         )}
       </div>
+      {isRestored && <DraftNote onDiscard={cancelEditing} />}
       {isEditing && (
         <textarea
           autoFocus

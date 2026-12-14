@@ -5,4 +5,6 @@ export interface UseTaskFieldProps {
   task: Task
   projectKey: string
   name: TaskFieldName
+  restoredValue?: string
+  onSaved?: () => void
 }
