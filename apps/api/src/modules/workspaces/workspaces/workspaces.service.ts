@@ -25,7 +25,6 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
-  WORKSPACE_SELECT,
   WORKSPACE_EDITOR_ROLES,
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,
@@ -42,11 +41,13 @@ import {
   SLUG_TAKEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
 } from './workspaces.constants'
+import { WorkspacesRepository } from './workspaces.repository'
 
 @Injectable()
 export class WorkspacesService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly workspacesRepository: WorkspacesRepository,
     private readonly usersService: UsersService,
     private readonly auditService: AuditService,
     private readonly realtimeService: RealtimeService,
@@ -118,11 +119,10 @@ export class WorkspacesService {
 
     try {
       const updated = await this.prisma.runTransaction(async () => {
-        const row = await this.prisma.db.workspace.update({
-          where: { id: workspace.id },
+        const row = await this.workspacesRepository.updateSettings(
+          workspace.id,
           data,
-          select: WORKSPACE_SELECT,
-        })
+        )
 
         await this.recordChanges(userId, workspace, row)
 
@@ -154,7 +154,7 @@ export class WorkspacesService {
 
       const projectIds = await this.projectsService.findIds(workspace.id)
 
-      await this.prisma.db.workspace.delete({ where: { id: workspace.id } })
+      await this.workspacesRepository.delete(workspace.id)
 
       await this.auditService.record({
         type: AUDIT_EVENT_TYPE.WORKSPACE_DELETED,
@@ -235,10 +235,7 @@ export class WorkspacesService {
   ): Promise<Workspace | null> {
     try {
       return await this.prisma.runTransaction(async () => {
-        const workspace = await this.prisma.db.workspace.create({
-          data: { name, slug },
-          select: WORKSPACE_SELECT,
-        })
+        const workspace = await this.workspacesRepository.create({ name, slug })
 
         await this.membersService.addOwner(workspace.id, userId)
 
