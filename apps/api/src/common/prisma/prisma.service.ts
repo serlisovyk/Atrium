@@ -10,10 +10,10 @@ import {
 } from './prisma.constants'
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
-  private readonly transactions = new AsyncLocalStorage<Prisma.TransactionClient>()
+export class PrismaService implements OnModuleDestroy {
+  private readonly client: PrismaClient
 
-  private readonly base: Prisma.TransactionClient = this
+  private readonly transactions = new AsyncLocalStorage<Prisma.TransactionClient>()
 
   constructor(configService: ConfigService<AppEnv, true>) {
     const adapter = new PrismaPg({
@@ -22,24 +22,24 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
       query_timeout: DATABASE_QUERY_TIMEOUT_MS,
     })
 
-    super({ adapter })
+    this.client = new PrismaClient({ adapter })
   }
 
   get db(): Prisma.TransactionClient {
-    return this.transactions.getStore() ?? this.base
+    return this.transactions.getStore() ?? this.client
   }
 
   runTransaction<Result>(run: () => Promise<Result>): Promise<Result> {
     if (this.transactions.getStore()) return run()
 
-    return this.$transaction((transaction) =>
+    return this.client.$transaction((transaction) =>
       this.transactions.run(transaction, run),
     )
   }
 
   async isDatabaseUp(): Promise<boolean> {
     try {
-      await this.$queryRaw`SELECT 1`
+      await this.client.$queryRaw`SELECT 1`
 
       return true
     } catch {
@@ -48,6 +48,6 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
-    await this.$disconnect()
+    await this.client.$disconnect()
   }
 }
