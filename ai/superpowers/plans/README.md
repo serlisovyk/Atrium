@@ -215,3 +215,4 @@ only the plan of the feature you change.
 - [A repository layer, piloted](2026-12-14-my-675-repository-pilot.md): MY-675, `UsersRepository`, `RefreshTokensRepository`, `PasswordResetLinksRepository`, `AuditEventsRepository`; services keep checks, errors and mapping.
 - [Component showcase of packages/ui](2026-12-14-my-644-ui-showcase.md): MY-644, the lazy dev-only route `/dev/ui`, the `ui-showcase` feature and the test that every exported component has a section.
 - [Drafts of comments and descriptions](2026-12-14-my-637-text-drafts.md): MY-637, `shared/drafts`: the text of a comment and of a description kept in `localStorage` per user and task, restored with a note, cleared on send, save and logout.
+- [Repositories in workspaces](2026-12-14-my-676-workspaces-repository.md): MY-676, `WorkspacesRepository`, `MembershipsRepository`, `InvitesRepository`, `WorkspaceAccessRepository`; the access leaf keeps its own reads.
