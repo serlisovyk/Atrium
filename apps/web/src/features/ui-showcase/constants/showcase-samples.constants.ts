@@ -11,6 +11,9 @@ export const SHOWCASE_SAMPLES: Record<Language, ShowcaseSamples> = {
     people: ['Ада Лавлейс', 'Грейс Гоппер', 'Алан Тюрінг', 'Маргарет Гамільтон'],
     options: ['Очікує', 'У роботі', 'На перевірці', 'Готово'],
     query: 'роб',
+    days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'],
+    dayAxis: 'День',
+    countAxis: 'Завдання',
   },
   en: {
     title: 'Refresh the page',
@@ -21,5 +24,8 @@ export const SHOWCASE_SAMPLES: Record<Language, ShowcaseSamples> = {
     people: ['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Margaret Hamilton'],
     options: ['Backlog', 'In progress', 'In review', 'Done'],
     query: 'pro',
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    dayAxis: 'Day',
+    countAxis: 'Tasks',
   },
 }

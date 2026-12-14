@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
+import * as ui from '@atrium/ui'
 import { i18n } from '@shared/i18n'
-import { SHOWCASE_SAMPLES } from '../../constants'
+import { SHOWCASE_SAMPLES, SHOWCASE_SECTIONS } from '../../constants'
 import { UiShowcase } from './ui-showcase'
 
 function choose(group: string, option: string) {
@@ -74,5 +75,28 @@ describe('UiShowcase', () => {
     choose('Width', 'Full')
 
     expect(sections).toHaveAttribute('data-width', 'full')
+  })
+
+  test('has a section for every component exported by @atrium/ui', () => {
+    const components = Object.keys(ui).filter((name) => /^[A-Z][a-z]/.test(name))
+    const covered = SHOWCASE_SECTIONS.flatMap((section) => section.components)
+
+    expect(components.length).toBeGreaterThan(20)
+    expect(components.filter((name) => !covered.includes(name))).toEqual([])
+    expect(covered.filter((name) => !components.includes(name))).toEqual([])
+  })
+
+  test('renders every section without a console error', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    render(<UiShowcase />)
+
+    for (const { components } of SHOWCASE_SECTIONS) {
+      expect(
+        screen.getByRole('heading', { level: 2, name: components.join(', ') }),
+      ).toBeVisible()
+    }
+
+    expect(error).not.toHaveBeenCalled()
   })
 })
