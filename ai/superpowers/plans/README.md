@@ -212,3 +212,4 @@ only the plan of the feature you change.
 - [Transactions through runTransaction](2026-12-14-my-674-run-transaction.md): MY-674, the client of a transaction in `AsyncLocalStorage`, read from `PrismaService.db`; no client parameter in the owner services.
 - [Skip link and focus on a page change](2026-12-14-my-581-skip-link-focus.md): MY-581, `SkipLink`, `useFocusPageOnNavigate` on the router's `onRendered`, `focusPage` on the `h1`; no live region.
 - [Checkboxes in the task description](2026-12-14-my-636-description-checkboxes.md): MY-636, `remark-gfm` in the renderer and toggling `- [ ]` items in the description with the ordinary task `PATCH`.
+- [A repository layer, piloted](2026-12-14-my-675-repository-pilot.md): MY-675, `UsersRepository`, `RefreshTokensRepository`, `PasswordResetLinksRepository`, `AuditEventsRepository`; services keep checks, errors and mapping.
