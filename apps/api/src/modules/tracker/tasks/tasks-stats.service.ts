@@ -14,7 +14,7 @@ export class TasksStatsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async countByStatus(projectId: string): Promise<TaskStatusCount[]> {
-    const groups = await this.prisma.task.groupBy({
+    const groups = await this.prisma.db.task.groupBy({
       by: ['statusId'],
       where: { projectId },
       _count: { _all: true },
@@ -24,7 +24,7 @@ export class TasksStatsService {
   }
 
   async countByPriority(projectId: string): Promise<TaskPriorityCount[]> {
-    const groups = await this.prisma.task.groupBy({
+    const groups = await this.prisma.db.task.groupBy({
       by: ['priority'],
       where: { projectId },
       _count: { _all: true },
@@ -34,7 +34,7 @@ export class TasksStatsService {
   }
 
   countOverdue(projectId: string, today: string): Promise<number> {
-    return this.prisma.task.count({
+    return this.prisma.db.task.count({
       where: { projectId, ...toOverdueWhere(today) },
     })
   }
@@ -46,18 +46,18 @@ export class TasksStatsService {
     const { today, closedFrom, closedTo } = range
 
     const [open, overdue, closed] = await Promise.all([
-      this.prisma.task.groupBy({
+      this.prisma.db.task.groupBy({
         by: ['assigneeId'],
         where: { projectId, closedAt: null },
         _count: { _all: true },
         _sum: { estimateMinutes: true },
       }),
-      this.prisma.task.groupBy({
+      this.prisma.db.task.groupBy({
         by: ['assigneeId'],
         where: { projectId, ...toOverdueWhere(today) },
         _count: { _all: true },
       }),
-      this.prisma.task.groupBy({
+      this.prisma.db.task.groupBy({
         by: ['assigneeId'],
         where: { projectId, closedAt: { gte: closedFrom, lt: closedTo } },
         _count: { _all: true },

@@ -58,7 +58,7 @@ function postAs(token: string, path: string, body?: object) {
 }
 
 function countListedEvents() {
-  return prisma.auditEvent.count({ where: { workspaceId: null } })
+  return prisma.db.auditEvent.count({ where: { workspaceId: null } })
 }
 
 function getAudit(token: string, query = '') {
@@ -155,7 +155,9 @@ describe('the audit log on PostgreSQL', () => {
       reason: 'Spam',
     })
 
-    const stored = await prisma.auditEvent.findMany({ where: { targetId: ada.id } })
+    const stored = await prisma.db.auditEvent.findMany({
+      where: { targetId: ada.id },
+    })
 
     const response = await getAudit(admin.token)
 
@@ -177,7 +179,7 @@ describe('the audit log on PostgreSQL', () => {
 
     const all = await getAudit(admin.token)
 
-    await prisma.auditEvent.create({
+    await prisma.db.auditEvent.create({
       data: {
         type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
         actorId: ada.id,
@@ -211,7 +213,7 @@ describe('the audit log on PostgreSQL', () => {
 
     const { id: workspaceId } = await createWorkspace(owner, 'Doomed')
 
-    const event = await prisma.auditEvent.create({
+    const event = await prisma.db.auditEvent.create({
       data: {
         type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
         actorId: owner.id,
@@ -220,9 +222,9 @@ describe('the audit log on PostgreSQL', () => {
       },
     })
 
-    await prisma.workspace.delete({ where: { id: workspaceId } })
+    await prisma.db.workspace.delete({ where: { id: workspaceId } })
 
-    const kept = await prisma.auditEvent.findUnique({ where: { id: event.id } })
+    const kept = await prisma.db.auditEvent.findUnique({ where: { id: event.id } })
 
     const response = await getAudit(admin.token)
 
@@ -238,11 +240,11 @@ describe('the audit log on PostgreSQL', () => {
 
     await postAs(ada.token, '/api/v1/account/logout-all')
 
-    const event = await prisma.auditEvent.findFirstOrThrow({
+    const event = await prisma.db.auditEvent.findFirstOrThrow({
       where: { actorId: ada.id, type: AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE },
     })
 
-    await prisma.user.delete({ where: { id: ada.id } })
+    await prisma.db.user.delete({ where: { id: ada.id } })
 
     const response = await getAudit(admin.token)
 

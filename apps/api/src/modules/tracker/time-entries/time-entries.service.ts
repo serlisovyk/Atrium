@@ -6,7 +6,7 @@ import type {
   UpdateTimeEntryRequest,
 } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
-import { isNotFoundError, PrismaService, type DbClient } from '@common/prisma'
+import { isNotFoundError, PrismaService } from '@common/prisma'
 import { toTimeEntry, toTimeEntryChanges } from './time-entries.utils'
 import { TIME_ENTRY_ORDER, TIME_ENTRY_SELECT } from './time-entries.constants'
 import type {
@@ -24,7 +24,7 @@ export class TimeEntriesService {
   ) {}
 
   findByTask(taskId: string): Promise<TimeEntryRow[]> {
-    return this.prisma.timeEntry.findMany({
+    return this.prisma.db.timeEntry.findMany({
       where: { taskId },
       select: TIME_ENTRY_SELECT,
       orderBy: [...TIME_ENTRY_ORDER],
@@ -32,7 +32,7 @@ export class TimeEntriesService {
   }
 
   findInTask(taskId: string, entryId: string): Promise<TimeEntryRow | null> {
-    return this.prisma.timeEntry.findFirst({
+    return this.prisma.db.timeEntry.findFirst({
       where: { id: entryId, taskId },
       select: TIME_ENTRY_SELECT,
     })
@@ -42,9 +42,8 @@ export class TimeEntriesService {
     taskId: string,
     authorId: string,
     entry: CreateTimeEntryRequest,
-    client: DbClient<'timeEntry'> = this.prisma,
   ): Promise<TimeEntryRow> {
-    return client.timeEntry.create({
+    return this.prisma.db.timeEntry.create({
       data: { ...entry, date: new Date(entry.date), taskId, authorId },
       select: TIME_ENTRY_SELECT,
     })
@@ -57,7 +56,7 @@ export class TimeEntriesService {
     changes: UpdateTimeEntryRequest,
   ): Promise<TimeEntryRow | null> {
     try {
-      return await this.prisma.timeEntry.update({
+      return await this.prisma.db.timeEntry.update({
         where: { id: entryId, taskId, authorId },
         data: toTimeEntryChanges(changes),
         select: TIME_ENTRY_SELECT,
@@ -70,7 +69,7 @@ export class TimeEntriesService {
   }
 
   async remove(taskId: string, entryId: string, authorId: string): Promise<boolean> {
-    const { count } = await this.prisma.timeEntry.deleteMany({
+    const { count } = await this.prisma.db.timeEntry.deleteMany({
       where: { id: entryId, taskId, authorId },
     })
 
@@ -86,7 +85,7 @@ export class TimeEntriesService {
 
     if (taskIds.length === 0) return sums
 
-    const groups = await this.prisma.timeEntry.groupBy({
+    const groups = await this.prisma.db.timeEntry.groupBy({
       by: ['taskId'],
       where: { taskId: { in: [...taskIds] } },
       _sum: { minutes: true },
@@ -98,7 +97,7 @@ export class TimeEntriesService {
   }
 
   async sumByProject(projectId: string, from: Date, to: Date): Promise<number> {
-    const { _sum } = await this.prisma.timeEntry.aggregate({
+    const { _sum } = await this.prisma.db.timeEntry.aggregate({
       where: { task: { projectId }, date: { gte: from, lte: to } },
       _sum: { minutes: true },
     })
@@ -111,7 +110,7 @@ export class TimeEntriesService {
     from: Date,
     to: Date,
   ): Promise<TimeEntryPersonSum[]> {
-    const groups = await this.prisma.timeEntry.groupBy({
+    const groups = await this.prisma.db.timeEntry.groupBy({
       by: ['authorId'],
       where: { task: { projectId }, date: { gte: from, lte: to } },
       _sum: { minutes: true },
@@ -128,7 +127,7 @@ export class TimeEntriesService {
     from: Date,
     to: Date,
   ): Promise<TimeEntryAuthorSum[]> {
-    const groups = await this.prisma.timeEntry.groupBy({
+    const groups = await this.prisma.db.timeEntry.groupBy({
       by: ['taskId', 'authorId'],
       where: { task: { projectId }, date: { gte: from, lte: to } },
       _sum: { minutes: true },
@@ -148,7 +147,7 @@ export class TimeEntriesService {
   ): Promise<TimeEntryDaySum[]> {
     if (taskIds.length === 0) return []
 
-    const groups = await this.prisma.timeEntry.groupBy({
+    const groups = await this.prisma.db.timeEntry.groupBy({
       by: ['taskId', 'authorId', 'date'],
       where: { taskId: { in: [...taskIds] }, date: { gte: from, lte: to } },
       _sum: { minutes: true },

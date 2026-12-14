@@ -35,10 +35,10 @@ export class InviteLinkService {
 
     if (memberPreview) return memberPreview
 
-    const invite = await this.prisma.invite.findFirst({
+    const invite = await this.prisma.db.invite.findFirst({
       where: {
         tokenHash: hashToken(token),
-        ...toActiveInviteWhere(this.prisma.invite.fields.maxUses, new Date()),
+        ...toActiveInviteWhere(this.prisma.db.invite.fields.maxUses, new Date()),
       },
       select: INVITE_PREVIEW_SELECT,
     })
@@ -49,7 +49,7 @@ export class InviteLinkService {
   }
 
   async accept(userId: string, token: string): Promise<AcceptInviteResponse> {
-    const invite = await this.prisma.invite.findUnique({
+    const invite = await this.prisma.db.invite.findUnique({
       where: { tokenHash: hashToken(token) },
       select: INVITE_LINK_SELECT,
     })
@@ -58,35 +58,27 @@ export class InviteLinkService {
 
     const { id, role, workspaceId, workspace } = invite
 
-    return this.prisma.$transaction(async (transaction) => {
-      const isJoined = await this.membersService.join(
-        workspaceId,
-        userId,
-        role,
-        transaction,
-      )
+    return this.prisma.runTransaction(async () => {
+      const isJoined = await this.membersService.join(workspaceId, userId, role)
 
       if (!isJoined) return { workspaceSlug: workspace.slug }
 
-      const { count: spent } = await transaction.invite.updateMany({
+      const { count: spent } = await this.prisma.db.invite.updateMany({
         where: {
           id,
-          ...toActiveInviteWhere(transaction.invite.fields.maxUses, new Date()),
+          ...toActiveInviteWhere(this.prisma.db.invite.fields.maxUses, new Date()),
         },
         data: { usedCount: { increment: 1 } },
       })
 
       if (spent === 0) throw this.createInvalidException()
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.INVITE_USED,
-          actorId: userId,
-          workspaceId,
-          details: { inviteId: id, role },
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.INVITE_USED,
+        actorId: userId,
+        workspaceId,
+        details: { inviteId: id, role },
+      })
 
       return { workspaceSlug: workspace.slug }
     })
@@ -98,7 +90,7 @@ export class InviteLinkService {
   ): Promise<InvitePreviewResponse | undefined> {
     if (userId === undefined) return
 
-    const invite = await this.prisma.invite.findUnique({
+    const invite = await this.prisma.db.invite.findUnique({
       where: { tokenHash: hashToken(token) },
       select: INVITE_MEMBER_PREVIEW_SELECT,
     })

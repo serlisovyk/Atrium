@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
-import { PrismaService, type DbClient } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { generateToken, hashToken } from '@shared/utils'
 import { isOutsideReuseWindow } from './sessions.utils'
@@ -12,11 +12,11 @@ export class SessionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   open(userId: string): Promise<SessionToken> {
-    return this.issue(this.prisma, userId, randomUUID())
+    return this.issue(userId, randomUUID())
   }
 
   async isOpen(userId: string, sessionId: string): Promise<boolean> {
-    const count = await this.prisma.refreshToken.count({
+    const count = await this.prisma.db.refreshToken.count({
       where: { userId, sessionId, expiresAt: { gt: new Date() } },
     })
 
@@ -28,14 +28,14 @@ export class SessionsService {
 
     const now = new Date()
 
-    const rotation = await this.prisma.$transaction(async (transaction) => {
-      const storedToken = await transaction.refreshToken.findUnique({
+    const rotation = await this.prisma.runTransaction(async () => {
+      const storedToken = await this.prisma.db.refreshToken.findUnique({
         where: { tokenHash },
       })
 
       if (!storedToken || storedToken.expiresAt <= now) return
 
-      const { count } = await transaction.refreshToken.updateMany({
+      const { count } = await this.prisma.db.refreshToken.updateMany({
         where: { tokenHash, rotatedAt: null },
         data: { rotatedAt: now },
       })
@@ -49,7 +49,7 @@ export class SessionsService {
 
       if (isStolen) return { userId }
 
-      const session = await this.issue(transaction, userId, sessionId)
+      const session = await this.issue(userId, sessionId)
 
       return { userId, session }
     })
@@ -59,7 +59,7 @@ export class SessionsService {
     const { userId, session } = rotation
 
     if (!session) {
-      await this.prisma.refreshToken.deleteMany({ where: { userId } })
+      await this.prisma.db.refreshToken.deleteMany({ where: { userId } })
 
       throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
     }
@@ -70,7 +70,7 @@ export class SessionsService {
   async close(refreshToken: string): Promise<void> {
     const tokenHash = hashToken(refreshToken)
 
-    const storedToken = await this.prisma.refreshToken.findUnique({
+    const storedToken = await this.prisma.db.refreshToken.findUnique({
       where: { tokenHash },
     })
 
@@ -78,34 +78,23 @@ export class SessionsService {
 
     const { userId, sessionId } = storedToken
 
-    await this.prisma.refreshToken.deleteMany({ where: { userId, sessionId } })
+    await this.prisma.db.refreshToken.deleteMany({ where: { userId, sessionId } })
   }
 
-  async closeOthers(
-    userId: string,
-    sessionId: string,
-    client: DbClient<'refreshToken'> = this.prisma,
-  ): Promise<void> {
-    await client.refreshToken.deleteMany({
+  async closeOthers(userId: string, sessionId: string): Promise<void> {
+    await this.prisma.db.refreshToken.deleteMany({
       where: { userId, sessionId: { not: sessionId } },
     })
   }
 
-  async closeAll(
-    userId: string,
-    client: DbClient<'refreshToken'> = this.prisma,
-  ): Promise<void> {
-    await client.refreshToken.deleteMany({ where: { userId } })
+  async closeAll(userId: string): Promise<void> {
+    await this.prisma.db.refreshToken.deleteMany({ where: { userId } })
   }
 
-  private async issue(
-    client: DbClient<'refreshToken'>,
-    userId: string,
-    sessionId: string,
-  ): Promise<SessionToken> {
+  private async issue(userId: string, sessionId: string): Promise<SessionToken> {
     const refreshToken = generateToken()
 
-    await client.refreshToken.create({
+    await this.prisma.db.refreshToken.create({
       data: {
         userId,
         sessionId,

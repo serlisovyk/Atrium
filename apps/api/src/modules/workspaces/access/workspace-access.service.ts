@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { PrismaService, type DbClient } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import {
   MEMBERSHIP_SELECT,
   WORKSPACE_CONTEXT_SELECT,
@@ -15,21 +15,21 @@ export class WorkspaceAccessService {
     userId: string,
     workspaceId: string,
   ): Promise<WorkspaceMembership | null> {
-    return this.prisma.membership.findUnique({
+    return this.prisma.db.membership.findUnique({
       where: { userId_workspaceId: { userId, workspaceId } },
       select: MEMBERSHIP_SELECT,
     })
   }
 
   findContext(userId: string, slug: string): Promise<WorkspaceContext | null> {
-    return this.prisma.membership.findFirst({
+    return this.prisma.db.membership.findFirst({
       where: { userId, workspace: { slug } },
       select: WORKSPACE_CONTEXT_SELECT,
     })
   }
 
   async isFullMember(userId: string, workspaceId: string): Promise<boolean> {
-    const count = await this.prisma.membership.count({
+    const count = await this.prisma.db.membership.count({
       where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.GUEST } },
     })
 
@@ -39,9 +39,8 @@ export class WorkspaceAccessService {
   async findProjectViewerIds(
     workspaceId: string,
     projectId: string,
-    client: DbClient<'membership'> = this.prisma,
   ): Promise<string[]> {
-    const viewers = await client.membership.findMany({
+    const viewers = await this.prisma.db.membership.findMany({
       where: {
         workspaceId,
         OR: [

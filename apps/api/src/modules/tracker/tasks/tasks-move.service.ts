@@ -62,22 +62,17 @@ export class TasksMoveService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const { row, prior } = await this.prisma.$transaction(async (transaction) => {
-      await this.projectsService.lock(projectId, transaction)
+    const { row, prior } = await this.prisma.runTransaction(async () => {
+      await this.projectsService.lock(projectId)
 
-      const prior = await this.tasksReadService.findPrior(
-        projectId,
-        task.id,
-        transaction,
-      )
+      const prior = await this.tasksReadService.findPrior(projectId, task.id)
 
       const category = await this.tasksRelationsService.findStatusCategory(
         projectId,
         statusId,
-        transaction,
       )
 
-      const column = await transaction.task.findMany({
+      const column = await this.prisma.db.task.findMany({
         where: { projectId, statusId },
         select: RANKED_TASK_SELECT,
         orderBy: [...TASK_ORDER],
@@ -94,11 +89,11 @@ export class TasksMoveService {
 
       await Promise.all(
         plan.renumbered.map(({ id, rank }) =>
-          transaction.task.update({ where: { id, projectId }, data: { rank } }),
+          this.prisma.db.task.update({ where: { id, projectId }, data: { rank } }),
         ),
       )
 
-      const updated = await transaction.task.update({
+      const updated = await this.prisma.db.task.update({
         where: { id: task.id, projectId },
         data: {
           statusId,
@@ -108,13 +103,7 @@ export class TasksMoveService {
         select: TASK_SELECT,
       })
 
-      await this.taskHistoryService.recordChanges(
-        userId,
-        prior,
-        updated,
-        category,
-        transaction,
-      )
+      await this.taskHistoryService.recordChanges(userId, prior, updated, category)
 
       return { row: updated, prior }
     })

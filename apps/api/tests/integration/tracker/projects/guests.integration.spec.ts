@@ -86,7 +86,7 @@ function changeRole(team: Team, target: Session, role: WorkspaceRole) {
 }
 
 function countGuestRows(userId: string) {
-  return prisma.projectGuest.count({ where: { membership: { userId } } })
+  return prisma.db.projectGuest.count({ where: { membership: { userId } } })
 }
 
 beforeAll(async () => {
@@ -159,7 +159,7 @@ describe('guests of a project on PostgreSQL', () => {
     expect(opened.status).toBe(404)
     expect(again.status).toBe(404)
     expect(await keysSeenBy(team, guest)).toEqual([])
-    expect(await prisma.membership.count({ where: { userId: guest.id } })).toBe(1)
+    expect(await prisma.db.membership.count({ where: { userId: guest.id } })).toBe(1)
   })
 
   test('lists the guests and writes both audit events with the guest as target', async () => {
@@ -174,7 +174,7 @@ describe('guests of a project on PostgreSQL', () => {
 
     await callAs('delete', team.owner, guestsPath(team, 'WEB', `/${guest.id}`))
 
-    const events = await prisma.auditEvent.findMany({
+    const events = await prisma.db.auditEvent.findMany({
       where: {
         workspaceId: team.id,
         type: {
@@ -227,7 +227,7 @@ describe('guests of a project on PostgreSQL', () => {
     )
     expect(repeated.status).toBe(409)
     expect(
-      await prisma.projectGuest.count({
+      await prisma.db.projectGuest.count({
         where: { project: { workspaceId: team.id } },
       }),
     ).toBe(1)
@@ -239,7 +239,7 @@ describe('guests of a project on PostgreSQL', () => {
 
     const project = await createProject(team, 'WEB')
 
-    await prisma.project.update({
+    await prisma.db.project.update({
       where: { id: project.id },
       data: { archivedAt: new Date() },
     })
@@ -353,17 +353,17 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const project = await createProject(team, 'WEB')
 
     await addGuest(team, 'WEB', guest)
-    await prisma.project.delete({ where: { id: project.id } })
+    await prisma.db.project.delete({ where: { id: project.id } })
 
     expect(await countGuestRows(guest.id)).toBe(0)
 
     const second = await createProject(team, 'API')
 
     await addGuest(team, 'API', guest)
-    await prisma.workspace.delete({ where: { id: team.id } })
+    await prisma.db.workspace.delete({ where: { id: team.id } })
 
     expect(
-      await prisma.projectGuest.count({ where: { projectId: second.id } }),
+      await prisma.db.projectGuest.count({ where: { projectId: second.id } }),
     ).toBe(0)
   })
 
@@ -430,15 +430,15 @@ describe('the schema of the guest rows', () => {
     const guest = await addMember(team, GUEST)
 
     const project = await createProject(team, 'WEB')
-    const membership = await prisma.membership.findFirstOrThrow({
+    const membership = await prisma.db.membership.findFirstOrThrow({
       where: { userId: guest.id },
     })
 
     const data = { projectId: project.id, membershipId: membership.id }
 
-    await prisma.projectGuest.create({ data })
+    await prisma.db.projectGuest.create({ data })
 
-    await expect(prisma.projectGuest.create({ data })).rejects.toMatchObject({
+    await expect(prisma.db.projectGuest.create({ data })).rejects.toMatchObject({
       code: 'P2002',
     })
   })

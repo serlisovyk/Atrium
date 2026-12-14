@@ -139,9 +139,9 @@ describe('the statuses of a project on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(created.body)
 
-    await prisma.status.deleteMany({ where: { projectId: project.id } })
+    await prisma.db.status.deleteMany({ where: { projectId: project.id } })
 
-    await prisma.status.createMany({
+    await prisma.db.status.createMany({
       data: ['a', 'B', 'V', '5'].map((rank) => ({
         projectId: project.id,
         name: `rank ${rank}`,
@@ -166,9 +166,9 @@ describe('the statuses of a project on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(created.body)
 
-    await prisma.status.deleteMany({ where: { projectId: project.id } })
+    await prisma.db.status.deleteMany({ where: { projectId: project.id } })
 
-    await prisma.status.createMany({
+    await prisma.db.status.createMany({
       data: [
         { id: '0195d6c0-0000-7000-8000-000000000002', name: 'second' },
         { id: '0195d6c0-0000-7000-8000-000000000001', name: 'first' },
@@ -197,10 +197,10 @@ describe('the statuses of a project on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(source.body)
 
-    await prisma.status.update({
+    await prisma.db.status.update({
       where: {
         id: (
-          await prisma.status.findFirstOrThrow({
+          await prisma.db.status.findFirstOrThrow({
             where: { projectId: project.id, name: REVIEW },
           })
         ).id,
@@ -208,7 +208,7 @@ describe('the statuses of a project on PostgreSQL', () => {
       data: { name: 'QA', color: 'pink' },
     })
 
-    await prisma.project.update({
+    await prisma.db.project.update({
       where: { id: project.id },
       data: { archivedAt: new Date() },
     })
@@ -244,7 +244,9 @@ describe('the statuses of a project on PostgreSQL', () => {
     expect(errorResponseSchema.parse(response.body).error.details).toEqual({
       copyStatusesFrom: 'INVALID',
     })
-    expect(await prisma.project.count({ where: { workspaceId: first.id } })).toBe(0)
+    expect(await prisma.db.project.count({ where: { workspaceId: first.id } })).toBe(
+      0,
+    )
   })
 
   test('are deleted with their project and with their workspace', async () => {
@@ -257,12 +259,14 @@ describe('the statuses of a project on PostgreSQL', () => {
     const { project } = projectResponseSchema.parse(created.body)
     const { project: otherProject } = projectResponseSchema.parse(otherCreated.body)
 
-    await prisma.project.delete({ where: { id: project.id } })
-    await prisma.workspace.delete({ where: { id: otherTeam.id } })
+    await prisma.db.project.delete({ where: { id: project.id } })
+    await prisma.db.workspace.delete({ where: { id: otherTeam.id } })
 
-    expect(await prisma.status.count({ where: { projectId: project.id } })).toBe(0)
+    expect(await prisma.db.status.count({ where: { projectId: project.id } })).toBe(
+      0,
+    )
     expect(
-      await prisma.status.count({ where: { projectId: otherProject.id } }),
+      await prisma.db.status.count({ where: { projectId: otherProject.id } }),
     ).toBe(0)
   })
 
@@ -369,7 +373,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
 
     const [first] = await statusesOf(team.owner, statusesPath(team))
 
-    await prisma.project.update({
+    await prisma.db.project.update({
       where: { id: project.id },
       data: { archivedAt: new Date() },
     })
@@ -488,7 +492,7 @@ describe('moving a status on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(created.body)
 
-    await prisma.status.updateMany({
+    await prisma.db.status.updateMany({
       where: { projectId: project.id },
       data: { rank: 'V' },
     })
@@ -497,7 +501,7 @@ describe('moving a status on PostgreSQL', () => {
 
     const response = await moveAs(team.owner, team, before[5]?.id, before[0]?.id)
 
-    const ranks = await prisma.status.findMany({
+    const ranks = await prisma.db.status.findMany({
       where: { projectId: project.id },
       select: { rank: true },
     })

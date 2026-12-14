@@ -79,7 +79,7 @@ describe('the console reset link of the admin', () => {
     const oldLogin = await logInAdmin(PASSWORD)
     const newLogin = await logInAdmin(NEW_PASSWORD)
 
-    const events = await prisma.auditEvent.findMany({
+    const events = await prisma.db.auditEvent.findMany({
       where: { targetId: admin.id, type: 'reset_link_created' },
     })
 

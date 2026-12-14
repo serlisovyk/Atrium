@@ -91,7 +91,7 @@ describe('the tasks of a project on PostgreSQL', () => {
     )
 
     const ranks = (
-      await prisma.task.findMany({
+      await prisma.db.task.findMany({
         where: { projectId: project.id },
         select: { rank: true },
       })
@@ -165,7 +165,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       .delete(`${tasksPath(team)}/1`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
-    const remaining = await prisma.task.findMany({
+    const remaining = await prisma.db.task.findMany({
       where: { projectId: project.id },
       select: { title: true },
     })
@@ -175,7 +175,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       .set('Authorization', `Bearer ${team.owner.token}`)
       .send({ key: 'WEB' })
 
-    const left = await prisma.task.count({ where: { projectId: project.id } })
+    const left = await prisma.db.task.count({ where: { projectId: project.id } })
 
     expect(remaining.map(({ title }) => title)).toEqual(['Lone'])
     expect(deletedProject.status).toBe(204)
@@ -189,7 +189,7 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     await createTask(team.owner, team, 'First')
 
-    const statuses = await prisma.status.findMany({
+    const statuses = await prisma.db.status.findMany({
       where: { projectId: project.id },
       orderBy: { rank: 'asc' },
       select: { id: true, name: true },
@@ -208,7 +208,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       .delete(`${path}?moveTo=${statusIdOf(DONE)}`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
-    const task = await prisma.task.findFirstOrThrow({
+    const task = await prisma.db.task.findFirstOrThrow({
       where: { projectId: project.id },
       select: { statusId: true, closedAt: true },
     })
@@ -235,7 +235,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       .delete(`${WORKSPACES_PATH}/${team.slug}/members/${member.id}`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
-    const task = await prisma.task.findFirstOrThrow({
+    const task = await prisma.db.task.findFirstOrThrow({
       where: { projectId: project.id },
       select: { assigneeId: true },
     })
@@ -273,13 +273,13 @@ describe('the tasks of a project on PostgreSQL', () => {
       await createTask(team.owner, team, `Task ${index}`)
     }
 
-    const first = await prisma.status.findFirstOrThrow({
+    const first = await prisma.db.status.findFirstOrThrow({
       where: { projectId: project.id },
       orderBy: { rank: 'asc' },
       select: { id: true },
     })
 
-    const [above, below] = await prisma.task.findMany({
+    const [above, below] = await prisma.db.task.findMany({
       where: { projectId: project.id, number: { in: [1, 2] } },
       orderBy: { number: 'asc' },
       select: { id: true },
@@ -296,7 +296,7 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     const responses = await Promise.all(moves)
 
-    const column = await prisma.task.findMany({
+    const column = await prisma.db.task.findMany({
       where: { projectId: project.id, statusId: first.id },
       select: { number: true, rank: true },
       orderBy: [{ rank: 'asc' }, { id: 'asc' }],
@@ -317,7 +317,7 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     await createTask(team.owner, team, 'First')
 
-    const done = await prisma.status.findFirstOrThrow({
+    const done = await prisma.db.status.findFirstOrThrow({
       where: { projectId: project.id, category: 'done' },
       select: { id: true },
     })
@@ -331,7 +331,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       .get(`${projectsPath(team)}/WEB/board`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
-    const events = await prisma.taskEvent.findMany({
+    const events = await prisma.db.taskEvent.findMany({
       where: { task: { projectId: project.id } },
       select: { type: true },
       orderBy: { createdAt: 'asc' },

@@ -202,7 +202,7 @@ describe('the handshake', () => {
 
   test('refuses a token whose session is closed', async () => {
     const user = await registerUser()
-    await prisma.refreshToken.deleteMany({ where: { userId: user.id } })
+    await prisma.db.refreshToken.deleteMany({ where: { userId: user.id } })
 
     const error = await connectError({ token: user.token })
 
@@ -211,7 +211,7 @@ describe('the handshake', () => {
 
   test('refuses a banned user', async () => {
     const user = await registerUser()
-    await prisma.user.update({
+    await prisma.db.user.update({
       where: { id: user.id },
       data: { bannedAt: new Date(), banReason: 'test' },
     })

@@ -23,7 +23,6 @@ import {
   isNotFoundError,
   isUniqueConstraintError,
   PrismaService,
-  type DbClient,
 } from '@common/prisma'
 import {
   isTitleTooLong,
@@ -63,7 +62,7 @@ export class TaskTemplatesService {
       key,
     )
 
-    const rows = await this.prisma.taskTemplate.findMany({
+    const rows = await this.prisma.db.taskTemplate.findMany({
       where: { projectId },
       select: TASK_TEMPLATE_SELECT,
       orderBy: [...TASK_TEMPLATE_ORDER],
@@ -93,13 +92,13 @@ export class TaskTemplatesService {
     await this.assertLabels(projectId, uniqueLabelIds)
 
     try {
-      const row = await this.prisma.$transaction(async (transaction) => {
-        const created = await transaction.taskTemplate.create({
+      const row = await this.prisma.runTransaction(async () => {
+        const created = await this.prisma.db.taskTemplate.create({
           data: { ...fields, projectId, name, nameKey: toNameKey(name) },
           select: TASK_TEMPLATE_SELECT,
         })
 
-        await this.replaceLabels(created.id, uniqueLabelIds, transaction)
+        await this.replaceLabels(created.id, uniqueLabelIds)
 
         const labels = uniqueLabelIds.map((labelId) => ({ labelId }))
 
@@ -142,8 +141,8 @@ export class TaskTemplatesService {
     if (uniqueLabelIds) await this.assertLabels(projectId, uniqueLabelIds)
 
     try {
-      const row = await this.prisma.$transaction(async (transaction) => {
-        const found = await transaction.taskTemplate.findFirst({
+      const row = await this.prisma.runTransaction(async () => {
+        const found = await this.prisma.db.taskTemplate.findFirst({
           where: { id, projectId },
           select: { id: true },
         })
@@ -151,10 +150,10 @@ export class TaskTemplatesService {
         if (!found) throw new NotFoundException(TASK_TEMPLATE_NOT_FOUND_MESSAGE)
 
         if (uniqueLabelIds) {
-          await this.replaceLabels(id, uniqueLabelIds, transaction)
+          await this.replaceLabels(id, uniqueLabelIds)
         }
 
-        return transaction.taskTemplate.update({
+        return this.prisma.db.taskTemplate.update({
           where: { id, projectId },
           data: {
             ...fields,
@@ -191,7 +190,7 @@ export class TaskTemplatesService {
       key,
     )
 
-    const { count } = await this.prisma.taskTemplate.deleteMany({
+    const { count } = await this.prisma.db.taskTemplate.deleteMany({
       where: { id, projectId },
     })
 
@@ -245,7 +244,7 @@ export class TaskTemplatesService {
     projectId: string,
     id: string,
   ): Promise<TaskTemplateRow> {
-    const template = await this.prisma.taskTemplate.findFirst({
+    const template = await this.prisma.db.taskTemplate.findFirst({
       where: { id, projectId },
       select: TASK_TEMPLATE_SELECT,
     })
@@ -272,11 +271,10 @@ export class TaskTemplatesService {
   private async replaceLabels(
     templateId: string,
     labelIds: readonly string[],
-    client: DbClient<'taskTemplateLabel'>,
   ): Promise<void> {
-    await client.taskTemplateLabel.deleteMany({ where: { templateId } })
+    await this.prisma.db.taskTemplateLabel.deleteMany({ where: { templateId } })
 
-    await client.taskTemplateLabel.createMany({
+    await this.prisma.db.taskTemplateLabel.createMany({
       data: labelIds.map((labelId) => ({ templateId, labelId })),
     })
   }

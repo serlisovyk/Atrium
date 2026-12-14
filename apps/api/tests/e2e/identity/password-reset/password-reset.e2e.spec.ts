@@ -164,7 +164,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
   test('works in one transaction', async () => {
     await makeToken()
 
-    expect(fakePrisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
   })
 
   test('gives a banned account a link and does not lift the ban', async () => {
@@ -349,16 +349,16 @@ describe('POST /api/v1/password-reset/:token', () => {
     expect(errorResponseSchema.parse(response.body).error.code).toBe(
       'VALIDATION_FAILED',
     )
-    expect(fakePrisma.$transaction).not.toHaveBeenCalled()
+    expect(fakePrisma.runTransaction).not.toHaveBeenCalled()
   })
 
   test('marks the link used and closes every session of the account in one transaction', async () => {
     const token = await makeToken()
-    fakePrisma.$transaction.mockClear()
+    fakePrisma.runTransaction.mockClear()
 
     await resetWith(token)
 
-    expect(fakePrisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
     expect(fakePrisma.passwordResetLink.updateMany).toHaveBeenCalledWith({
       where: {
         tokenHash: hashToken(token),

@@ -97,11 +97,11 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
   }
 
   function rowsOf(userId: string) {
-    return prisma.refreshToken.findMany({ where: { userId } })
+    return prisma.db.refreshToken.findMany({ where: { userId } })
   }
 
   function rotateBack(userId: string, milliseconds: number) {
-    return prisma.refreshToken.updateMany({
+    return prisma.db.refreshToken.updateMany({
       where: { userId, rotatedAt: { not: null } },
       data: { rotatedAt: new Date(Date.now() - milliseconds) },
     })
@@ -186,7 +186,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
 
   test('answers 401 for an expired token and clears the cookie', async () => {
     const { userId, token } = await startSession()
-    await prisma.refreshToken.updateMany({
+    await prisma.db.refreshToken.updateMany({
       where: { userId },
       data: { expiresAt: new Date(Date.now() - 1000) },
     })
@@ -214,7 +214,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
 
   test('answers 401 to the token of a deleted user', async () => {
     const { email, token } = await startSession()
-    await prisma.user.delete({ where: { email } })
+    await prisma.db.user.delete({ where: { email } })
 
     const response = await refreshWith(token)
 
@@ -258,7 +258,7 @@ describe('POST /api/v1/auth/logout on PostgreSQL', () => {
     const withSecond = await refreshWith(second)
     const withOtherDevice = await refreshWith(readRefreshToken(otherDevice))
     const sessionIds = (
-      await prisma.refreshToken.findMany({ where: { userId } })
+      await prisma.db.refreshToken.findMany({ where: { userId } })
     ).map(({ sessionId }) => sessionId)
 
     expect(response.status).toBe(204)
@@ -297,7 +297,7 @@ describe('a banned account on PostgreSQL', () => {
     const registration = await register(email)
     const { id } = authResponseSchema.parse(registration.body).user
 
-    await prisma.user.update({
+    await prisma.db.user.update({
       where: { id },
       data: { bannedAt: new Date(), banReason: 'Spam' },
     })
@@ -330,7 +330,7 @@ describe('a banned account on PostgreSQL', () => {
 
     await refreshWith(readRefreshToken(registration))
 
-    expect(await prisma.refreshToken.count({ where: { userId: id } })).toBe(0)
+    expect(await prisma.db.refreshToken.count({ where: { userId: id } })).toBe(0)
   })
 
   test('answers 401 to the current user and to the account', async () => {
@@ -351,7 +351,7 @@ describe('a banned account on PostgreSQL', () => {
   test('logs in again once the ban is cleared', async () => {
     const { email, id } = await registerBanned()
 
-    await prisma.user.update({
+    await prisma.db.user.update({
       where: { id },
       data: { bannedAt: null, banReason: null },
     })

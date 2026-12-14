@@ -84,7 +84,7 @@ function addEvent(
 ) {
   const { type = PROJECT_CREATED, targetId, at } = changes
 
-  return prisma.auditEvent.create({
+  return prisma.db.auditEvent.create({
     data: {
       type,
       actorId,
@@ -135,7 +135,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const needle = crypto.randomUUID().slice(0, 8)
 
-    await prisma.user.update({
+    await prisma.db.user.update({
       where: { id: marta.id },
       data: { name: `Marta ${needle}` },
     })
@@ -149,8 +149,9 @@ describe('the search of the workspace log on PostgreSQL', () => {
       `?q=marta ${needle}`,
     )
 
-    const email = (await prisma.user.findUniqueOrThrow({ where: { id: marta.id } }))
-      .email
+    const email = (
+      await prisma.db.user.findUniqueOrThrow({ where: { id: marta.id } })
+    ).email
 
     const byEmail = await findDetails(
       team.owner,
@@ -291,7 +292,7 @@ describe('the filters of the workspace log on PostgreSQL', () => {
     ]
 
     for (const [index, id] of ids.entries()) {
-      await prisma.auditEvent.create({
+      await prisma.db.auditEvent.create({
         data: {
           id,
           type: PROJECT_CREATED,

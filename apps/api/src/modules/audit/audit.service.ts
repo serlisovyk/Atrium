@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import type { AuditEventsQuery, AuditEventsResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
-import { PrismaService, type DbClient } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { toAuditEvent } from './audit.utils'
 import { AUDIT_EVENT_SELECT } from './audit.constants'
 import type {
@@ -24,13 +24,10 @@ export class AuditService {
     private readonly usersService: UsersService,
   ) {}
 
-  async record(
-    event: AuditEventInput,
-    client: DbClient<'auditEvent'> = this.prisma,
-  ): Promise<void> {
+  async record(event: AuditEventInput): Promise<void> {
     const { type, actorId, targetId, workspaceId, reason, details } = event
 
-    await client.auditEvent.create({
+    await this.prisma.db.auditEvent.create({
       data: {
         type,
         actorId,
@@ -63,7 +60,7 @@ export class AuditService {
     scope: AuditScope,
     ids: string[],
   ): Promise<AuditEventRow[]> {
-    const rows = await this.prisma.auditEvent.findMany({
+    const rows = await this.prisma.db.auditEvent.findMany({
       where: { ...scope, id: { in: ids } },
       select: AUDIT_EVENT_SELECT,
     })
@@ -84,10 +81,12 @@ export class AuditService {
     const conditions = toAuditConditions(scope, query, textAccountIds)
 
     const [idRows, countRows] = await Promise.all([
-      this.prisma.$queryRaw<AuditEventIdRow[]>(
+      this.prisma.db.$queryRaw<AuditEventIdRow[]>(
         auditEventIdsQuery(conditions, page, pageSize),
       ),
-      this.prisma.$queryRaw<AuditEventCountRow[]>(auditEventCountQuery(conditions)),
+      this.prisma.db.$queryRaw<AuditEventCountRow[]>(
+        auditEventCountQuery(conditions),
+      ),
     ])
 
     const total = countRows[0]?.total ?? 0

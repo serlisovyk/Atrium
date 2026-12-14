@@ -74,11 +74,11 @@ describe('the audit event of a password change', () => {
   test('is written through the transaction of the password change', async () => {
     const { accessToken } = await startSession()
 
-    fakePrisma.$transaction.mockClear()
+    fakePrisma.runTransaction.mockClear()
 
     await changePassword(accessToken, validChange())
 
-    expect(fakePrisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
     expect(fakePrisma.auditEvent.create).toHaveBeenCalledTimes(1)
   })
 

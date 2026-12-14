@@ -48,7 +48,7 @@ async function register(email: string, name = 'Ada Lovelace') {
 }
 
 async function createUser(prefix: string, name = 'Ada Lovelace') {
-  return prisma.user.create({
+  return prisma.db.user.create({
     data: { email: uniqueEmail(prefix), name, passwordHash: 'unused' },
   })
 }
@@ -96,7 +96,7 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
     const admin = await registerAdmin()
     const banned = await createUser('banned')
 
-    await prisma.user.update({
+    await prisma.db.user.update({
       where: { id: banned.id },
       data: { bannedAt: new Date('2026-12-06T09:30:00.000Z'), banReason: 'Spam' },
     })
@@ -256,7 +256,9 @@ describe('ban and unban on PostgreSQL', () => {
     const response = await banUser(admin.accessToken, victim.id, 'Spam in chats')
     const list = await getUsers(admin.accessToken)
 
-    const stored = await prisma.user.findUniqueOrThrow({ where: { id: victim.id } })
+    const stored = await prisma.db.user.findUniqueOrThrow({
+      where: { id: victim.id },
+    })
 
     expect(response.status).toBe(200)
     expect(stored.bannedAt).toBeInstanceOf(Date)
@@ -274,10 +276,10 @@ describe('ban and unban on PostgreSQL', () => {
 
     const response = await banUser(admin.accessToken, victim.user.id)
 
-    const victimSessions = await prisma.refreshToken.count({
+    const victimSessions = await prisma.db.refreshToken.count({
       where: { userId: victim.user.id },
     })
-    const adminSessions = await prisma.refreshToken.count({
+    const adminSessions = await prisma.db.refreshToken.count({
       where: { userId: admin.user.id },
     })
 
@@ -309,7 +311,7 @@ describe('ban and unban on PostgreSQL', () => {
 
     const login = await logIn(victim.email)
     const oldCookie = await refreshWith(victim.cookies[0] ?? '')
-    const stored = await prisma.user.findUniqueOrThrow({
+    const stored = await prisma.db.user.findUniqueOrThrow({
       where: { id: victim.user.id },
     })
 
@@ -336,10 +338,10 @@ describe('ban and unban on PostgreSQL', () => {
 
     const response = await banUser(admin.accessToken, admin.user.id)
 
-    const stored = await prisma.user.findUniqueOrThrow({
+    const stored = await prisma.db.user.findUniqueOrThrow({
       where: { id: admin.user.id },
     })
-    const sessions = await prisma.refreshToken.count({
+    const sessions = await prisma.db.refreshToken.count({
       where: { userId: admin.user.id },
     })
 
@@ -368,7 +370,9 @@ describe('ban and unban on PostgreSQL', () => {
 
     const response = await banUser(attacker.accessToken, victim.id)
 
-    const stored = await prisma.user.findUniqueOrThrow({ where: { id: victim.id } })
+    const stored = await prisma.db.user.findUniqueOrThrow({
+      where: { id: victim.id },
+    })
 
     expect(response.status).toBe(404)
     expect(stored.bannedAt).toBeNull()

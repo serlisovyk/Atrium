@@ -80,22 +80,19 @@ export class AdminService {
       })
     }
 
-    const user = await this.prisma.$transaction(async (transaction) => {
-      const banned = await this.usersService.ban(id, reason, transaction)
+    const user = await this.prisma.runTransaction(async () => {
+      const banned = await this.usersService.ban(id, reason)
 
       if (!banned) return null
 
-      await this.sessionsService.closeAll(id, transaction)
+      await this.sessionsService.closeAll(id)
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.ACCOUNT_BANNED,
-          actorId: adminId,
-          targetId: id,
-          reason,
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.ACCOUNT_BANNED,
+        actorId: adminId,
+        targetId: id,
+        reason,
+      })
 
       return banned
     })
@@ -148,19 +145,16 @@ export class AdminService {
   }
 
   async unbanUser(adminId: string, id: string): Promise<AdminUserResponse> {
-    const user = await this.prisma.$transaction(async (transaction) => {
-      const unbanned = await this.usersService.unban(id, transaction)
+    const user = await this.prisma.runTransaction(async () => {
+      const unbanned = await this.usersService.unban(id)
 
       if (!unbanned) return null
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED,
-          actorId: adminId,
-          targetId: id,
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED,
+        actorId: adminId,
+        targetId: id,
+      })
 
       return unbanned
     })

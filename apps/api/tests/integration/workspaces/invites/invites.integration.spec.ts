@@ -78,7 +78,7 @@ describe('invites on PostgreSQL', () => {
     const response = await createAs(team.owner, team, { role: MEMBER })
 
     const { invite, token } = createInviteResponseSchema.parse(response.body)
-    const stored = await prisma.invite.findUniqueOrThrow({
+    const stored = await prisma.db.invite.findUniqueOrThrow({
       where: { id: invite.id },
     })
 
@@ -105,7 +105,7 @@ describe('invites on PostgreSQL', () => {
     })
 
     const { invite } = createInviteResponseSchema.parse(response.body)
-    const stored = await prisma.invite.findUniqueOrThrow({
+    const stored = await prisma.db.invite.findUniqueOrThrow({
       where: { id: invite.id },
     })
 
@@ -131,7 +131,7 @@ describe('invites on PostgreSQL', () => {
       asAdmin.status,
       asOwner.status,
     ]).toEqual([201, 201, 403, 400])
-    expect(await prisma.invite.count({ where: { workspaceId: team.id } })).toBe(2)
+    expect(await prisma.db.invite.count({ where: { workspaceId: team.id } })).toBe(2)
   })
 
   test('lets a member and a guest do nothing', async () => {
@@ -150,7 +150,7 @@ describe('invites on PostgreSQL', () => {
       expect([create.status, list.status, revoke.status]).toEqual([403, 403, 403])
     }
 
-    expect(await prisma.invite.count({ where: { workspaceId: team.id } })).toBe(1)
+    expect(await prisma.db.invite.count({ where: { workspaceId: team.id } })).toBe(1)
     expect(await listedIds(team.owner, team)).toEqual([created.invite.id])
   })
 
@@ -163,7 +163,7 @@ describe('invites on PostgreSQL', () => {
       expiresAt: new Date(Date.now() + MS_PER_DAY),
     }
     const row = (tokenHash: string, change: object = {}) => {
-      return prisma.invite.create({ data: { ...data, tokenHash, ...change } })
+      return prisma.db.invite.create({ data: { ...data, tokenHash, ...change } })
     }
 
     const single = await row(crypto.randomUUID(), { maxUses: 1 })
@@ -221,7 +221,7 @@ describe('invites on PostgreSQL', () => {
 
     const response = await revokeAs(team.owner, team, revoked.invite.id)
     const again = await revokeAs(team.owner, team, revoked.invite.id)
-    const stored = await prisma.invite.findUniqueOrThrow({
+    const stored = await prisma.db.invite.findUniqueOrThrow({
       where: { id: revoked.invite.id },
     })
 
@@ -257,7 +257,7 @@ describe('invites on PostgreSQL', () => {
 
     expect([create.status, list.status, revoke.status]).toEqual([404, 404, 404])
     expect(list.text).not.toContain(invite.invite.id)
-    expect(await prisma.invite.count({ where: { workspaceId: team.id } })).toBe(1)
+    expect(await prisma.db.invite.count({ where: { workspaceId: team.id } })).toBe(1)
     expect(await listedIds(team.owner, team)).toEqual([invite.invite.id])
   })
 
@@ -282,14 +282,14 @@ describe('invites on PostgreSQL', () => {
       createdById: team.owner.id,
       role: MEMBER,
     }
-    const expired = await prisma.invite.create({
+    const expired = await prisma.db.invite.create({
       data: {
         ...data,
         tokenHash: crypto.randomUUID(),
         expiresAt: new Date(Date.now() - 1000),
       },
     })
-    const usedUp = await prisma.invite.create({
+    const usedUp = await prisma.db.invite.create({
       data: {
         ...data,
         tokenHash: crypto.randomUUID(),
@@ -309,8 +309,8 @@ describe('invites on PostgreSQL', () => {
     const team = await createTeam()
     await createAs(team.owner, team, { role: MEMBER })
 
-    await prisma.workspace.delete({ where: { id: team.id } })
+    await prisma.db.workspace.delete({ where: { id: team.id } })
 
-    expect(await prisma.invite.count({ where: { workspaceId: team.id } })).toBe(0)
+    expect(await prisma.db.invite.count({ where: { workspaceId: team.id } })).toBe(0)
   })
 })

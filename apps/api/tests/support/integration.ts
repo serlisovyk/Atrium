@@ -84,7 +84,7 @@ export function createIntegrationHelpers(
   async function addMember({ id }: Pick<Team, 'id'>, role: WorkspaceRole) {
     const session = await registerUser()
 
-    await getPrisma().membership.create({
+    await getPrisma().db.membership.create({
       data: { userId: session.id, workspaceId: id, role },
     })
 
@@ -94,15 +94,15 @@ export function createIntegrationHelpers(
   async function deleteTestData() {
     const prisma = getPrisma()
 
-    const memberships = await prisma.membership.findMany({
+    const memberships = await prisma.db.membership.findMany({
       where: { user: { email: { endsWith: emailDomain } } },
       select: { workspaceId: true },
     })
 
-    await prisma.workspace.deleteMany({
+    await prisma.db.workspace.deleteMany({
       where: { id: { in: memberships.map(({ workspaceId }) => workspaceId) } },
     })
-    await prisma.user.deleteMany({ where: { email: { endsWith: emailDomain } } })
+    await prisma.db.user.deleteMany({ where: { email: { endsWith: emailDomain } } })
   }
 
   return { registerUser, createWorkspace, createTeam, addMember, deleteTestData }

@@ -29,7 +29,7 @@ function uniqueSuffix() {
 }
 
 function join(session: Session, workspaceId: string, role: WorkspaceRole) {
-  return prisma.membership.create({
+  return prisma.db.membership.create({
     data: {
       userId: session.id,
       workspaceId,
@@ -90,7 +90,7 @@ describe('workspace isolation on PostgreSQL', () => {
       slug: `hijacked-${uniqueSuffix()}`,
     })
 
-    const stored = await prisma.workspace.findUnique({ where: { id: team.id } })
+    const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
 
     expect(response.status).toBe(404)
     expect(stored).toMatchObject({ name: 'Team', slug: team.slug })
@@ -103,7 +103,7 @@ describe('workspace isolation on PostgreSQL', () => {
 
     await getAs(grace, team.slug)
 
-    const user = await prisma.user.findUnique({ where: { id: grace.id } })
+    const user = await prisma.db.user.findUnique({ where: { id: grace.id } })
 
     expect(user?.lastWorkspaceId).toBeNull()
   })
@@ -115,7 +115,7 @@ describe('workspace isolation on PostgreSQL', () => {
     await join(grace, team.id, WORKSPACE_ROLE.MEMBER)
     const before = await getAs(grace, team.slug)
 
-    await prisma.membership.deleteMany({
+    await prisma.db.membership.deleteMany({
       where: { userId: grace.id, workspaceId: team.id },
     })
     const after = await getAs(grace, team.slug)
@@ -147,7 +147,7 @@ describe('GET /api/v1/workspaces/:slug on PostgreSQL', () => {
 
     await getAs(ada, first.slug)
     await getAs(ada, second.slug)
-    const user = await prisma.user.findUnique({ where: { id: ada.id } })
+    const user = await prisma.db.user.findUnique({ where: { id: ada.id } })
     const listed = await listAs(ada)
 
     expect(untouched.body.lastWorkspaceSlug).toBeNull()
@@ -162,7 +162,7 @@ describe('GET /api/v1/workspaces/:slug on PostgreSQL', () => {
     await join(grace, team.id, WORKSPACE_ROLE.MEMBER)
     await getAs(grace, team.slug)
 
-    await prisma.membership.deleteMany({
+    await prisma.db.membership.deleteMany({
       where: { userId: grace.id, workspaceId: team.id },
     })
     const listed = await listAs(grace)
@@ -175,9 +175,9 @@ describe('GET /api/v1/workspaces/:slug on PostgreSQL', () => {
     const team = await createWorkspace(ada, 'Team')
     await getAs(ada, team.slug)
 
-    await prisma.workspace.delete({ where: { id: team.id } })
+    await prisma.db.workspace.delete({ where: { id: team.id } })
 
-    const user = await prisma.user.findUnique({ where: { id: ada.id } })
+    const user = await prisma.db.user.findUnique({ where: { id: ada.id } })
     const listed = await listAs(ada)
 
     expect(user).not.toBeNull()
@@ -199,7 +199,7 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
 
       const response = await patchAs(grace, team.slug, { name: 'Crew', slug })
 
-      const stored = await prisma.workspace.findUnique({ where: { id: team.id } })
+      const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
       const oldSlug = await getAs(ada, team.slug)
       const newSlug = await getAs(ada, slug)
 
@@ -221,7 +221,7 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
 
       const response = await patchAs(grace, team.slug, { name: 'Hijacked' })
 
-      const stored = await prisma.workspace.findUnique({ where: { id: team.id } })
+      const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
 
       expect(response.status).toBe(403)
       expect(response.body.error.code).toBe('FORBIDDEN')
@@ -240,7 +240,7 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
       slug: other.slug,
     })
 
-    const stored = await prisma.workspace.findUnique({ where: { id: team.id } })
+    const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
 
     expect(response.status).toBe(409)
     expect(response.body.error.details).toEqual({ slug: 'SLUG_TAKEN' })
@@ -268,7 +268,7 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
       patchAs(ada, second.slug, { slug }),
     ])
 
-    const count = await prisma.workspace.count({ where: { slug } })
+    const count = await prisma.db.workspace.count({ where: { slug } })
 
     expect(responses.map(({ status }) => status).sort()).toEqual([200, 409])
     expect(count).toBe(1)

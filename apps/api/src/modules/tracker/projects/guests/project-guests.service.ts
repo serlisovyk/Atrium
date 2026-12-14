@@ -21,11 +21,7 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import {
-  isUniqueConstraintError,
-  PrismaService,
-  type DbClient,
-} from '@common/prisma'
+import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import { toProjectGuest } from './project-guests.utils'
 import {
@@ -54,7 +50,7 @@ export class ProjectGuestsService {
   ): Promise<ProjectGuestsResponse> {
     const project = await this.findProject(workspace.id, key)
 
-    const rows = await this.prisma.projectGuest.findMany({
+    const rows = await this.prisma.db.projectGuest.findMany({
       where: { projectId: project.id },
       select: PROJECT_GUEST_SELECT,
       orderBy: [...PROJECT_GUEST_ORDER],
@@ -86,22 +82,19 @@ export class ProjectGuestsService {
     }
 
     try {
-      const row = await this.prisma.$transaction(async (transaction) => {
-        const created = await transaction.projectGuest.create({
+      const row = await this.prisma.runTransaction(async () => {
+        const created = await this.prisma.db.projectGuest.create({
           data: { projectId: project.id, membershipId: membership.id },
           select: PROJECT_GUEST_SELECT,
         })
 
-        await this.auditService.record(
-          {
-            type: AUDIT_EVENT_TYPE.PROJECT_GUEST_ADDED,
-            actorId,
-            targetId: userId,
-            workspaceId: workspace.id,
-            details: { projectId: project.id, name: project.name, key },
-          },
-          transaction,
-        )
+        await this.auditService.record({
+          type: AUDIT_EVENT_TYPE.PROJECT_GUEST_ADDED,
+          actorId,
+          targetId: userId,
+          workspaceId: workspace.id,
+          details: { projectId: project.id, name: project.name, key },
+        })
 
         return created
       })
@@ -122,8 +115,8 @@ export class ProjectGuestsService {
   ): Promise<void> {
     const project = await this.findProject(workspace.id, key)
 
-    const removed = await this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.projectGuest.deleteMany({
+    const removed = await this.prisma.runTransaction(async () => {
+      const { count } = await this.prisma.db.projectGuest.deleteMany({
         where: {
           projectId: project.id,
           membership: { userId, workspaceId: workspace.id },
@@ -136,25 +129,20 @@ export class ProjectGuestsService {
         userId,
         { projectId: project.id },
         actorId,
-        transaction,
       )
 
       const closed = await this.taskTimersService.closeOfUserInProject(
         userId,
         project.id,
-        transaction,
       )
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED,
-          actorId,
-          targetId: userId,
-          workspaceId: workspace.id,
-          details: { projectId: project.id, name: project.name, key },
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED,
+        actorId,
+        targetId: userId,
+        workspaceId: workspace.id,
+        details: { projectId: project.id, name: project.name, key },
+      })
 
       return { resyncIds: projectIds, closed }
     })
@@ -170,18 +158,14 @@ export class ProjectGuestsService {
     await this.taskTimersService.announceStops(removed.closed)
   }
 
-  async removeFromAll(
-    workspaceId: string,
-    userId: string,
-    client: DbClient<'projectGuest'> = this.prisma,
-  ): Promise<void> {
-    await client.projectGuest.deleteMany({
+  async removeFromAll(workspaceId: string, userId: string): Promise<void> {
+    await this.prisma.db.projectGuest.deleteMany({
       where: { membership: { userId, workspaceId } },
     })
   }
 
   private async findProject(workspaceId: string, key: string) {
-    const project = await this.prisma.project.findFirst({
+    const project = await this.prisma.db.project.findFirst({
       where: { workspaceId, key },
       select: GUEST_PROJECT_SELECT,
     })

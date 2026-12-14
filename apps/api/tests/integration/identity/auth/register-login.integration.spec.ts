@@ -72,7 +72,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
 
     const response = await register(`  ${email.toUpperCase()} `)
 
-    const stored = await prisma.user.findUnique({ where: { email } })
+    const stored = await prisma.db.user.findUnique({ where: { email } })
 
     expect(response.status).toBe(201)
     expect(response.body.user.email).toBe(email)
@@ -86,7 +86,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
 
     const response = await register(email)
 
-    const stored = await prisma.user.findUnique({ where: { email } })
+    const stored = await prisma.db.user.findUnique({ where: { email } })
 
     expect(response.body.user).toMatchObject({
       language: DEFAULT_LANGUAGE,
@@ -117,7 +117,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
     )
 
     const statuses = responses.map(({ status }) => status).sort()
-    const storedCount = await prisma.user.count({ where: { email } })
+    const storedCount = await prisma.db.user.count({ where: { email } })
 
     expect(statuses).toEqual([
       201,
@@ -147,7 +147,7 @@ describe('GET /api/v1/auth/me on PostgreSQL', () => {
     await register(email)
     const { body } = await logIn(email)
 
-    await prisma.user.delete({ where: { email } })
+    await prisma.db.user.delete({ where: { email } })
 
     const me = await request(server)
       .get(ME_PATH)
@@ -168,7 +168,7 @@ describe('POST /api/v1/auth/login on PostgreSQL', () => {
   test('answers the language and the theme stored on the account', async () => {
     const email = uniqueEmail()
     await register(email)
-    await prisma.user.update({
+    await prisma.db.user.update({
       where: { email },
       data: { language: 'en', theme: 'dark' },
     })
@@ -209,7 +209,7 @@ describe('refresh sessions of login and registration on PostgreSQL', () => {
     const response = await register(email)
 
     const token = readRefreshToken(response)
-    const rows = await prisma.refreshToken.findMany({
+    const rows = await prisma.db.refreshToken.findMany({
       where: { userId: response.body.user.id },
     })
     const [row] = rows
@@ -231,7 +231,7 @@ describe('refresh sessions of login and registration on PostgreSQL', () => {
     await logIn(email)
     await logIn(email)
 
-    const rows = await prisma.refreshToken.findMany({
+    const rows = await prisma.db.refreshToken.findMany({
       where: { userId: body.user.id },
     })
     const sessionIds = new Set(rows.map(({ sessionId }) => sessionId))
@@ -244,9 +244,9 @@ describe('refresh sessions of login and registration on PostgreSQL', () => {
     const email = uniqueEmail()
     const { body } = await register(email)
 
-    await prisma.user.delete({ where: { email } })
+    await prisma.db.user.delete({ where: { email } })
 
-    const count = await prisma.refreshToken.count({
+    const count = await prisma.db.refreshToken.count({
       where: { userId: body.user.id },
     })
 

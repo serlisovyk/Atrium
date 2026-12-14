@@ -258,7 +258,7 @@ describe('the audit events of archiving and restoring', () => {
 
     const details = { projectId: storedProject.id, name: 'Website', key: 'WEB' }
 
-    expect(fakePrisma.$transaction).toHaveBeenCalledTimes(2)
+    expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(2)
     expect(db.auditEvents).toHaveLength(2)
     expect(db.auditEvents[0]).toMatchObject({
       type: AUDIT_EVENT_TYPE.PROJECT_ARCHIVED,

@@ -70,9 +70,9 @@ describe('creating a project on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(response.body)
 
-    const stored = await prisma.project.findUnique({ where: { id: project.id } })
+    const stored = await prisma.db.project.findUnique({ where: { id: project.id } })
 
-    const events = await prisma.auditEvent.findMany({
+    const events = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_CREATED },
     })
 
@@ -107,9 +107,11 @@ describe('creating a project on PostgreSQL', () => {
     expect(response.status).toBe(409)
     expect(error.code).toBe('CONFLICT')
     expect(error.details).toEqual({ key: 'KEY_TAKEN' })
-    expect(await prisma.project.count({ where: { workspaceId: team.id } })).toBe(1)
+    expect(await prisma.db.project.count({ where: { workspaceId: team.id } })).toBe(
+      1,
+    )
     expect(
-      await prisma.auditEvent.count({
+      await prisma.db.auditEvent.count({
         where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_CREATED },
       }),
     ).toBe(1)
@@ -139,7 +141,9 @@ describe('creating a project on PostgreSQL', () => {
     )
 
     expect(statuses).toEqual([403, 403, 404])
-    expect(await prisma.project.count({ where: { workspaceId: team.id } })).toBe(0)
+    expect(await prisma.db.project.count({ where: { workspaceId: team.id } })).toBe(
+      0,
+    )
   })
 
   test('deletes the projects with their workspace', async () => {
@@ -147,9 +151,11 @@ describe('creating a project on PostgreSQL', () => {
 
     await createAs(team.owner, team, WEBSITE)
 
-    await prisma.workspace.delete({ where: { id: team.id } })
+    await prisma.db.workspace.delete({ where: { id: team.id } })
 
-    expect(await prisma.project.count({ where: { workspaceId: team.id } })).toBe(0)
+    expect(await prisma.db.project.count({ where: { workspaceId: team.id } })).toBe(
+      0,
+    )
   })
 })
 
@@ -179,7 +185,7 @@ describe('reading projects on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(created.body)
 
-    await prisma.project.update({
+    await prisma.db.project.update({
       where: { id: project.id },
       data: { archivedAt: new Date() },
     })

@@ -38,16 +38,16 @@ export class PasswordResetService {
   ): Promise<PasswordResetLinkResponse | null> {
     const token = generateToken()
 
-    const link = await this.prisma.$transaction(async (transaction) => {
-      const isKnown = await this.usersService.exists(userId, transaction)
+    const link = await this.prisma.runTransaction(async () => {
+      const isKnown = await this.usersService.exists(userId)
 
       if (!isKnown) return null
 
-      await transaction.passwordResetLink.deleteMany({
+      await this.prisma.db.passwordResetLink.deleteMany({
         where: { userId, usedAt: null },
       })
 
-      const created = await transaction.passwordResetLink.create({
+      const created = await this.prisma.db.passwordResetLink.create({
         data: {
           userId,
           tokenHash: hashToken(token),
@@ -56,15 +56,12 @@ export class PasswordResetService {
         select: RESET_LINK_SELECT,
       })
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
-          actorId: adminId,
-          targetId: userId,
-          details,
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
+        actorId: adminId,
+        targetId: userId,
+        details,
+      })
 
       return created
     })
@@ -75,7 +72,7 @@ export class PasswordResetService {
   }
 
   async getStatus(token: string): Promise<PasswordResetStatusResponse> {
-    const link = await this.prisma.passwordResetLink.findFirst({
+    const link = await this.prisma.db.passwordResetLink.findFirst({
       where: this.toUsableLinkWhere(token),
       select: RESET_LINK_SELECT,
     })
@@ -88,8 +85,8 @@ export class PasswordResetService {
   async resetPassword(token: string, password: string): Promise<void> {
     const passwordHash = await hash(password)
 
-    const { email, userId } = await this.prisma.$transaction(async (transaction) => {
-      const link = await transaction.passwordResetLink.findFirst({
+    const { email, userId } = await this.prisma.runTransaction(async () => {
+      const link = await this.prisma.db.passwordResetLink.findFirst({
         where: this.toUsableLinkWhere(token),
         select: { userId: true },
       })
@@ -100,29 +97,22 @@ export class PasswordResetService {
 
       if (!user) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
-      const { count } = await transaction.passwordResetLink.updateMany({
+      const { count } = await this.prisma.db.passwordResetLink.updateMany({
         where: this.toUsableLinkWhere(token),
         data: { usedAt: new Date() },
       })
 
       if (count === 0) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
-      await this.usersService.updatePasswordHash(
-        link.userId,
-        passwordHash,
-        transaction,
-      )
+      await this.usersService.updatePasswordHash(link.userId, passwordHash)
 
-      await this.sessionsService.closeAll(link.userId, transaction)
+      await this.sessionsService.closeAll(link.userId)
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.PASSWORD_RESET,
-          actorId: link.userId,
-          targetId: link.userId,
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.PASSWORD_RESET,
+        actorId: link.userId,
+        targetId: link.userId,
+      })
 
       return { email: user.email, userId: link.userId }
     })

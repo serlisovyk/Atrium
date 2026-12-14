@@ -33,11 +33,7 @@ import {
   type WorkspaceRow,
 } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
-import {
-  isUniqueConstraintError,
-  PrismaService,
-  type DbClient,
-} from '@common/prisma'
+import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 import {
   FIRST_SLUG_ATTEMPT,
@@ -121,14 +117,14 @@ export class WorkspacesService {
     const { workspace, role } = context
 
     try {
-      const updated = await this.prisma.$transaction(async (transaction) => {
-        const row = await transaction.workspace.update({
+      const updated = await this.prisma.runTransaction(async () => {
+        const row = await this.prisma.db.workspace.update({
           where: { id: workspace.id },
           data,
           select: WORKSPACE_SELECT,
         })
 
-        await this.recordChanges(userId, workspace, row, transaction)
+        await this.recordChanges(userId, workspace, row)
 
         return row
       })
@@ -153,28 +149,19 @@ export class WorkspacesService {
       })
     }
 
-    const audience = await this.prisma.$transaction(async (transaction) => {
-      const userIds = await this.membersService.findUserIds(
-        workspace.id,
-        transaction,
-      )
+    const audience = await this.prisma.runTransaction(async () => {
+      const userIds = await this.membersService.findUserIds(workspace.id)
 
-      const projectIds = await this.projectsService.findIds(
-        workspace.id,
-        transaction,
-      )
+      const projectIds = await this.projectsService.findIds(workspace.id)
 
-      await transaction.workspace.delete({ where: { id: workspace.id } })
+      await this.prisma.db.workspace.delete({ where: { id: workspace.id } })
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.WORKSPACE_DELETED,
-          actorId: userId,
-          workspaceId: workspace.id,
-          details: { name: workspace.name, slug: workspace.slug },
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.WORKSPACE_DELETED,
+        actorId: userId,
+        workspaceId: workspace.id,
+        details: { name: workspace.name, slug: workspace.slug },
+      })
 
       return { userIds, projectIds }
     })
@@ -198,38 +185,26 @@ export class WorkspacesService {
       })
     }
 
-    await this.prisma.$transaction(async (transaction) => {
+    await this.prisma.runTransaction(async () => {
       const isPromoted = await this.membersService.promoteToOwner(
         workspace.id,
         newOwnerId,
-        transaction,
       )
 
       if (!isPromoted) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-      await this.projectGuestsService.removeFromAll(
-        workspace.id,
-        newOwnerId,
-        transaction,
-      )
+      await this.projectGuestsService.removeFromAll(workspace.id, newOwnerId)
 
-      const isDemoted = await this.membersService.demoteOwner(
-        workspace.id,
-        userId,
-        transaction,
-      )
+      const isDemoted = await this.membersService.demoteOwner(workspace.id, userId)
 
       if (!isDemoted) throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.OWNERSHIP_TRANSFERRED,
-          actorId: userId,
-          targetId: newOwnerId,
-          workspaceId: workspace.id,
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.OWNERSHIP_TRANSFERRED,
+        actorId: userId,
+        targetId: newOwnerId,
+        workspaceId: workspace.id,
+      })
     })
 
     return toWorkspace(workspace, WORKSPACE_ROLE.ADMIN)
@@ -259,23 +234,20 @@ export class WorkspacesService {
     slug: string,
   ): Promise<Workspace | null> {
     try {
-      return await this.prisma.$transaction(async (transaction) => {
-        const workspace = await transaction.workspace.create({
+      return await this.prisma.runTransaction(async () => {
+        const workspace = await this.prisma.db.workspace.create({
           data: { name, slug },
           select: WORKSPACE_SELECT,
         })
 
-        await this.membersService.addOwner(workspace.id, userId, transaction)
+        await this.membersService.addOwner(workspace.id, userId)
 
-        await this.auditService.record(
-          {
-            type: AUDIT_EVENT_TYPE.WORKSPACE_CREATED,
-            actorId: userId,
-            workspaceId: workspace.id,
-            details: { name: workspace.name, slug: workspace.slug },
-          },
-          transaction,
-        )
+        await this.auditService.record({
+          type: AUDIT_EVENT_TYPE.WORKSPACE_CREATED,
+          actorId: userId,
+          workspaceId: workspace.id,
+          details: { name: workspace.name, slug: workspace.slug },
+        })
 
         return toWorkspace(workspace, WORKSPACE_ROLE.OWNER)
       })
@@ -290,30 +262,23 @@ export class WorkspacesService {
     userId: string,
     before: WorkspaceRow,
     after: WorkspaceRow,
-    client: DbClient<'auditEvent'>,
   ) {
     if (after.name !== before.name) {
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.WORKSPACE_RENAMED,
-          actorId: userId,
-          workspaceId: before.id,
-          details: { from: before.name, to: after.name },
-        },
-        client,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.WORKSPACE_RENAMED,
+        actorId: userId,
+        workspaceId: before.id,
+        details: { from: before.name, to: after.name },
+      })
     }
 
     if (after.slug !== before.slug) {
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.WORKSPACE_SLUG_CHANGED,
-          actorId: userId,
-          workspaceId: before.id,
-          details: { from: before.slug, to: after.slug },
-        },
-        client,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.WORKSPACE_SLUG_CHANGED,
+        actorId: userId,
+        workspaceId: before.id,
+        details: { from: before.slug, to: after.slug },
+      })
     }
   }
 

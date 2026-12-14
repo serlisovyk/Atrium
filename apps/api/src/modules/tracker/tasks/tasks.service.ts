@@ -13,7 +13,7 @@ import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { toClosedAt } from '@shared/utils'
 import { TasksEventsService } from './tasks-events.service'
 import { TasksReadService } from './tasks-read.service'
@@ -80,35 +80,30 @@ export class TasksService {
     await this.tasksRelationsService.assertSprint(project, sprintId, parentId)
 
     if (parentId) {
-      await this.tasksRelationsService.assertParent(this.prisma, projectId, parentId)
+      await this.tasksRelationsService.assertParent(projectId, parentId)
     }
 
-    const row = await this.prisma.$transaction(async (transaction) => {
+    const row = await this.prisma.runTransaction(async () => {
       const { statusId, category } =
         await this.tasksRelationsService.findInitialStatus(
           projectId,
           requestedStatusId,
-          transaction,
         )
 
       const taskSprintId = await this.tasksRelationsService.resolveSprintId(
-        transaction,
         sprintId,
         parentId,
       )
 
-      const taskNumber = await this.projectsService.nextTaskNumber(
-        projectId,
-        transaction,
-      )
+      const taskNumber = await this.projectsService.nextTaskNumber(projectId)
 
-      const lastTask = await transaction.task.findFirst({
+      const lastTask = await this.prisma.db.task.findFirst({
         where: { projectId },
         select: { rank: true },
         orderBy: [{ rank: 'desc' }, { id: 'desc' }],
       })
 
-      const created = await transaction.task.create({
+      const created = await this.prisma.db.task.create({
         data: {
           ...fields,
           points,
@@ -130,21 +125,17 @@ export class TasksService {
         projectId,
         created.id,
         labelIds ?? [],
-        transaction,
       )
 
-      await this.taskHistoryService.record(
-        [
-          {
-            taskId: created.id,
-            actorId: userId,
-            type: TASK_EVENT_TYPE.CREATED,
-            before: null,
-            after: null,
-          },
-        ],
-        transaction,
-      )
+      await this.taskHistoryService.record([
+        {
+          taskId: created.id,
+          actorId: userId,
+          type: TASK_EVENT_TYPE.CREATED,
+          before: null,
+          after: null,
+        },
+      ])
 
       return { ...created, labels }
     })
@@ -203,46 +194,30 @@ export class TasksService {
       await this.tasksRelationsService.assertAssignee(projectId, assigneeId)
     }
 
-    const { row, prior, movedSubtasks } = await this.prisma.$transaction(
-      async (transaction) => {
+    const { row, prior, movedSubtasks } = await this.prisma.runTransaction(
+      async () => {
         if (parentId) {
-          await this.tasksRelationsService.assertParent(
-            transaction,
-            projectId,
-            parentId,
-            task.id,
-          )
+          await this.tasksRelationsService.assertParent(projectId, parentId, task.id)
         }
 
-        const prior = await this.tasksReadService.findPrior(
-          projectId,
-          task.id,
-          transaction,
-        )
+        const prior = await this.tasksReadService.findPrior(projectId, task.id)
 
         const nextSprintId = await this.tasksRelationsService.resolveSprintId(
-          transaction,
           sprintId,
           parentId,
         )
 
-        const category = await this.findCategory(
-          projectId,
-          statusId,
-          prior,
-          transaction,
-        )
+        const category = await this.findCategory(projectId, statusId, prior)
 
         if (labelIds) {
           await this.tasksRelationsService.replaceLabels(
             projectId,
             task.id,
             labelIds,
-            transaction,
           )
         }
 
-        const updated = await transaction.task.update({
+        const updated = await this.prisma.db.task.update({
           where: { id: task.id, projectId },
           data: {
             ...fields,
@@ -257,20 +232,9 @@ export class TasksService {
           select: TASK_SELECT,
         })
 
-        await this.taskHistoryService.recordChanges(
-          userId,
-          prior,
-          updated,
-          category,
-          transaction,
-        )
+        await this.taskHistoryService.recordChanges(userId, prior, updated, category)
 
-        const movedSubtasks = await this.moveSubtasks(
-          task.id,
-          sprintId,
-          userId,
-          transaction,
-        )
+        const movedSubtasks = await this.moveSubtasks(task.id, sprintId, userId)
 
         return { row: updated, prior, movedSubtasks }
       },
@@ -313,7 +277,7 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const subtasks = await this.prisma.task.findMany({
+    const subtasks = await this.prisma.db.task.findMany({
       where: { parentId: task.id, projectId },
       select: { id: true },
     })
@@ -323,7 +287,7 @@ export class TasksService {
       ...subtasks.map(({ id }) => id),
     ])
 
-    const { count } = await this.prisma.task.deleteMany({
+    const { count } = await this.prisma.db.task.deleteMany({
       where: { id: task.id, projectId },
     })
 
@@ -344,30 +308,19 @@ export class TasksService {
     taskId: string,
     sprintId: string | null | undefined,
     userId: string,
-    transaction: Prisma.TransactionClient,
   ): Promise<number> {
     if (sprintId === undefined) return 0
 
-    return this.taskCascadeService.setSubtasksSprint(
-      taskId,
-      sprintId,
-      userId,
-      transaction,
-    )
+    return this.taskCascadeService.setSubtasksSprint(taskId, sprintId, userId)
   }
 
   private async findCategory(
     projectId: string,
     statusId: string | undefined,
     prior: TaskHistoryRow,
-    transaction: Prisma.TransactionClient,
   ): Promise<StatusCategory> {
     if (!statusId) return prior.status.category
 
-    return this.tasksRelationsService.findStatusCategory(
-      projectId,
-      statusId,
-      transaction,
-    )
+    return this.tasksRelationsService.findStatusCategory(projectId, statusId)
   }
 }

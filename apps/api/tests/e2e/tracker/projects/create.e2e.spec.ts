@@ -240,6 +240,6 @@ describe('the audit event of creating a project', () => {
 
     await create(team[OWNER].id)
 
-    expect(fakePrisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
   })
 })

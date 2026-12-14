@@ -117,7 +117,9 @@ describe('GET /api/v1/health', () => {
   })
 
   test('answers ok when the database answers the probe query', async () => {
-    const query = vi.spyOn(app.get(PrismaService), '$queryRaw').mockResolvedValue([])
+    const query = vi
+      .spyOn(app.get(PrismaService).db, '$queryRaw')
+      .mockResolvedValue([])
 
     const response = await request(server).get('/api/v1/health')
 
@@ -126,7 +128,7 @@ describe('GET /api/v1/health', () => {
   })
 
   test('answers 503 when the probe query fails', async () => {
-    vi.spyOn(app.get(PrismaService), '$queryRaw').mockRejectedValue(
+    vi.spyOn(app.get(PrismaService).db, '$queryRaw').mockRejectedValue(
       new Error('connection refused'),
     )
 

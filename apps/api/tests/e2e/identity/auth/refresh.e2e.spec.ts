@@ -226,7 +226,7 @@ describe('POST /api/v1/auth/refresh', () => {
 
   test('answers 500 without the cause and keeps the cookie when the database fails', async () => {
     const token = await startSession()
-    fakePrisma.$transaction.mockRejectedValueOnce(new Error('connection lost'))
+    fakePrisma.runTransaction.mockRejectedValueOnce(new Error('connection lost'))
 
     const response = await refreshWith(server, token)
 

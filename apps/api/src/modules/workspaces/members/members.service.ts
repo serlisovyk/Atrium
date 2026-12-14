@@ -25,7 +25,7 @@ import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { PrismaService, type DbClient } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { toMember } from './members.utils'
 import {
   MEMBER_ORDER,
@@ -48,7 +48,7 @@ export class MembersService {
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
-    const rows = await this.prisma.membership.findMany({
+    const rows = await this.prisma.db.membership.findMany({
       where: { workspaceId: workspace.id },
       select: MEMBER_SELECT,
       orderBy: [...MEMBER_ORDER],
@@ -60,18 +60,15 @@ export class MembersService {
   }
 
   findWorkspacesOf(userId: string): Promise<MemberWorkspaceRow[]> {
-    return this.prisma.membership.findMany({
+    return this.prisma.db.membership.findMany({
       where: { userId },
       select: MEMBER_WORKSPACE_SELECT,
       orderBy: { createdAt: 'asc' },
     })
   }
 
-  async findUserIds(
-    workspaceId: string,
-    client: DbClient<'membership'> = this.prisma,
-  ): Promise<string[]> {
-    const members = await client.membership.findMany({
+  async findUserIds(workspaceId: string): Promise<string[]> {
+    const members = await this.prisma.db.membership.findMany({
       where: { workspaceId },
       select: { userId: true },
     })
@@ -79,12 +76,8 @@ export class MembersService {
     return members.map(({ userId }) => userId)
   }
 
-  async promoteToOwner(
-    workspaceId: string,
-    userId: string,
-    client: DbClient<'membership'> = this.prisma,
-  ): Promise<boolean> {
-    const { count } = await client.membership.updateMany({
+  async promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {
+    const { count } = await this.prisma.db.membership.updateMany({
       where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.OWNER } },
       data: { role: WORKSPACE_ROLE.OWNER },
     })
@@ -92,12 +85,8 @@ export class MembersService {
     return count > 0
   }
 
-  async demoteOwner(
-    workspaceId: string,
-    userId: string,
-    client: DbClient<'membership'> = this.prisma,
-  ): Promise<boolean> {
-    const { count } = await client.membership.updateMany({
+  async demoteOwner(workspaceId: string, userId: string): Promise<boolean> {
+    const { count } = await this.prisma.db.membership.updateMany({
       where: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
       data: { role: WORKSPACE_ROLE.ADMIN },
     })
@@ -105,12 +94,8 @@ export class MembersService {
     return count > 0
   }
 
-  async addOwner(
-    workspaceId: string,
-    userId: string,
-    client: DbClient<'membership'> = this.prisma,
-  ): Promise<void> {
-    await client.membership.create({
+  async addOwner(workspaceId: string, userId: string): Promise<void> {
+    await this.prisma.db.membership.create({
       data: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
     })
   }
@@ -119,9 +104,8 @@ export class MembersService {
     workspaceId: string,
     userId: string,
     role: WorkspaceRole,
-    client: DbClient<'membership'> = this.prisma,
   ): Promise<boolean> {
-    const { count } = await client.membership.createMany({
+    const { count } = await this.prisma.db.membership.createMany({
       data: [{ userId, workspaceId, role }],
       skipDuplicates: true,
     })
@@ -146,8 +130,8 @@ export class MembersService {
     const becomesGuest =
       role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST
 
-    const changed = await this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.membership.updateMany({
+    const changed = await this.prisma.runTransaction(async () => {
+      const { count } = await this.prisma.db.membership.updateMany({
         where: { userId, workspaceId: workspace.id, role: target.role },
         data: { role },
       })
@@ -155,38 +139,25 @@ export class MembersService {
       if (count === 0) return null
 
       if (target.role === WORKSPACE_ROLE.GUEST && role !== WORKSPACE_ROLE.GUEST) {
-        await this.projectGuestsService.removeFromAll(
-          workspace.id,
-          userId,
-          transaction,
-        )
+        await this.projectGuestsService.removeFromAll(workspace.id, userId)
       }
 
       const projectIds = await this.clearGuestAssignee(
-        transaction,
         role,
         workspace.id,
         userId,
         actorId,
       )
 
-      const closed = await this.closeGuestTimers(
-        becomesGuest,
-        workspace.id,
-        userId,
-        transaction,
-      )
+      const closed = await this.closeGuestTimers(becomesGuest, workspace.id, userId)
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
-          actorId,
-          targetId: userId,
-          workspaceId: workspace.id,
-          details: { from: target.role, to: role },
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
+        actorId,
+        targetId: userId,
+        workspaceId: workspace.id,
+        details: { from: target.role, to: role },
+      })
 
       return { resyncIds: projectIds, closed }
     })
@@ -250,30 +221,26 @@ export class MembersService {
   private async deleteMembership(removal: MembershipRemoval): Promise<void> {
     const { type, workspaceId, userId, role, actorId } = removal
 
-    const removed = await this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.membership.deleteMany({
+    const removed = await this.prisma.runTransaction(async () => {
+      const { count } = await this.prisma.db.membership.deleteMany({
         where: { userId, workspaceId, role },
       })
 
       if (count === 0) return null
 
-      const projectIds = await this.clearAssignee(
-        transaction,
-        workspaceId,
-        userId,
-        actorId,
-      )
+      const projectIds = await this.clearAssignee(workspaceId, userId, actorId)
 
       const closed = await this.taskTimersService.closeOfUserInWorkspace(
         userId,
         workspaceId,
-        transaction,
       )
 
-      await this.auditService.record(
-        { type, actorId, targetId: userId, workspaceId },
-        transaction,
-      )
+      await this.auditService.record({
+        type,
+        actorId,
+        targetId: userId,
+        workspaceId,
+      })
 
       return { resyncIds: projectIds, closed }
     })
@@ -293,15 +260,10 @@ export class MembersService {
     becomesGuest: boolean,
     workspaceId: string,
     userId: string,
-    transaction: DbClient<'taskTimer' | 'timeEntry'>,
   ): Promise<ClosedTimer[]> {
     if (!becomesGuest) return []
 
-    return this.taskTimersService.closeOfUserInWorkspace(
-      userId,
-      workspaceId,
-      transaction,
-    )
+    return this.taskTimersService.closeOfUserInWorkspace(userId, workspaceId)
   }
 
   private async revokeAccess(workspaceId: string, userId: string): Promise<void> {
@@ -311,7 +273,6 @@ export class MembersService {
   }
 
   private async clearGuestAssignee(
-    transaction: DbClient<'task' | 'taskEvent'>,
     role: WorkspaceRole,
     workspaceId: string,
     userId: string,
@@ -319,11 +280,10 @@ export class MembersService {
   ): Promise<string[]> {
     if (role !== WORKSPACE_ROLE.GUEST) return []
 
-    return this.clearAssignee(transaction, workspaceId, userId, actorId)
+    return this.clearAssignee(workspaceId, userId, actorId)
   }
 
   private clearAssignee(
-    transaction: DbClient<'task' | 'taskEvent'>,
     workspaceId: string,
     userId: string,
     actorId: string,
@@ -332,12 +292,11 @@ export class MembersService {
       userId,
       { project: { workspaceId } },
       actorId,
-      transaction,
     )
   }
 
   private async find(workspaceId: string, userId: string) {
-    const target = await this.prisma.membership.findUnique({
+    const target = await this.prisma.db.membership.findUnique({
       where: { userId_workspaceId: { userId, workspaceId } },
       select: MEMBER_SELECT,
     })

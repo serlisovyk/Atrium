@@ -51,14 +51,14 @@ export class TaskCommentsService {
     const taskId = await this.tasksReadService.findId(projectId, number)
 
     const [rows, total] = await Promise.all([
-      this.prisma.taskComment.findMany({
+      this.prisma.db.taskComment.findMany({
         where: { taskId },
         select: TASK_COMMENT_SELECT,
         orderBy: [...TASK_COMMENT_ORDER],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
-      this.prisma.taskComment.count({ where: { taskId } }),
+      this.prisma.db.taskComment.count({ where: { taskId } }),
     ])
 
     return { comments: rows.map(toTaskComment), total, page, pageSize }
@@ -79,7 +79,7 @@ export class TaskCommentsService {
 
     const taskId = await this.tasksReadService.findId(projectId, number)
 
-    const row = await this.prisma.taskComment.create({
+    const row = await this.prisma.db.taskComment.create({
       data: { taskId, authorId: userId, body },
       select: TASK_COMMENT_SELECT,
     })
@@ -153,7 +153,7 @@ export class TaskCommentsService {
       throw new ForbiddenException(COMMENT_FORBIDDEN_MESSAGE)
     }
 
-    const { count } = await this.prisma.taskComment.deleteMany({
+    const { count } = await this.prisma.db.taskComment.deleteMany({
       where: { id: commentId, taskId },
     })
 
@@ -173,7 +173,7 @@ export class TaskCommentsService {
     body: string,
   ): Promise<TaskCommentRow> {
     try {
-      return await this.prisma.taskComment.update({
+      return await this.prisma.db.taskComment.update({
         where: { id: commentId, taskId, authorId },
         data: { body, editedAt: new Date() },
         select: TASK_COMMENT_SELECT,
@@ -192,7 +192,7 @@ export class TaskCommentsService {
     size: number,
     before?: FeedCursor,
   ): Promise<TaskCommentFeedRow[]> {
-    return this.prisma.taskComment.findMany({
+    return this.prisma.db.taskComment.findMany({
       where: { taskId, ...(before && toOlderThan(before)) },
       select: TASK_COMMENT_FEED_SELECT,
       orderBy: [...FEED_ORDER],
@@ -204,7 +204,7 @@ export class TaskCommentsService {
     taskId: string,
     commentId: string,
   ): Promise<TaskCommentRow> {
-    const comment = await this.prisma.taskComment.findFirst({
+    const comment = await this.prisma.db.taskComment.findFirst({
       where: { id: commentId, taskId },
       select: TASK_COMMENT_SELECT,
     })

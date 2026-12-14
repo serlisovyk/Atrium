@@ -4,7 +4,6 @@ import {
   isNotFoundError,
   isUniqueConstraintError,
   PrismaService,
-  type DbClient,
 } from '@common/prisma'
 import { toSearchFilter } from './users.utils'
 import {
@@ -29,7 +28,7 @@ export class UsersService {
 
   async create(data: NewUser): Promise<User> {
     try {
-      return await this.prisma.user.create({ data, select: PUBLIC_USER_SELECT })
+      return await this.prisma.db.user.create({ data, select: PUBLIC_USER_SELECT })
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -41,18 +40,15 @@ export class UsersService {
   }
 
   findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } })
+    return this.prisma.db.user.findUnique({ where: { email } })
   }
 
   findById(id: string) {
-    return this.prisma.user.findUnique({ where: { id } })
+    return this.prisma.db.user.findUnique({ where: { id } })
   }
 
-  async exists(
-    id: string,
-    client: DbClient<'user'> = this.prisma,
-  ): Promise<boolean> {
-    const user = await client.user.findUnique({
+  async exists(id: string): Promise<boolean> {
+    const user = await this.prisma.db.user.findUnique({
       where: { id },
       select: { id: true },
     })
@@ -60,11 +56,8 @@ export class UsersService {
     return user !== null
   }
 
-  async findLanguage(
-    id: string,
-    client: DbClient<'user'> = this.prisma,
-  ): Promise<Language | null> {
-    const user = await client.user.findUnique({
+  async findLanguage(id: string): Promise<Language | null> {
+    const user = await this.prisma.db.user.findUnique({
       where: { id },
       select: { language: true },
     })
@@ -72,16 +65,12 @@ export class UsersService {
     return user?.language ?? null
   }
 
-  async updatePasswordHash(
-    id: string,
-    passwordHash: string,
-    client: DbClient<'user'> = this.prisma,
-  ): Promise<void> {
-    await client.user.update({ where: { id }, data: { passwordHash } })
+  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+    await this.prisma.db.user.update({ where: { id }, data: { passwordHash } })
   }
 
   findPublicById(id: string): Promise<User | null> {
-    return this.prisma.user.findUnique({
+    return this.prisma.db.user.findUnique({
       where: { id, bannedAt: null },
       select: PUBLIC_USER_SELECT,
     })
@@ -89,7 +78,7 @@ export class UsersService {
 
   async update(id: string, changes: UserChanges): Promise<User | null> {
     try {
-      return await this.prisma.user.update({
+      return await this.prisma.db.user.update({
         where: { id },
         data: changes,
         select: PUBLIC_USER_SELECT,
@@ -109,21 +98,21 @@ export class UsersService {
     const where = toSearchFilter(searchTerm)
 
     const [rows, total] = await Promise.all([
-      this.prisma.user.findMany({
+      this.prisma.db.user.findMany({
         where,
         select: ADMIN_USER_SELECT,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
-      this.prisma.user.count({ where }),
+      this.prisma.db.user.count({ where }),
     ])
 
     return { rows, total }
   }
 
   async findIdsBySearchTerm(searchTerm: string): Promise<string[]> {
-    const rows = await this.prisma.user.findMany({
+    const rows = await this.prisma.db.user.findMany({
       where: toSearchFilter(searchTerm),
       select: USER_ID_SELECT,
     })
@@ -132,29 +121,22 @@ export class UsersService {
   }
 
   findSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {
-    return this.prisma.user.findMany({
+    return this.prisma.db.user.findMany({
       where: { id: { in: ids } },
       select: USER_SUMMARY_SELECT,
     })
   }
 
-  ban(
-    id: string,
-    reason: string,
-    client: DbClient<'user'> = this.prisma,
-  ): Promise<AdminUserRow | null> {
-    return this.updateBan(id, { bannedAt: new Date(), banReason: reason }, client)
+  ban(id: string, reason: string): Promise<AdminUserRow | null> {
+    return this.updateBan(id, { bannedAt: new Date(), banReason: reason })
   }
 
-  unban(
-    id: string,
-    client: DbClient<'user'> = this.prisma,
-  ): Promise<AdminUserRow | null> {
-    return this.updateBan(id, { bannedAt: null, banReason: null }, client)
+  unban(id: string): Promise<AdminUserRow | null> {
+    return this.updateBan(id, { bannedAt: null, banReason: null })
   }
 
   async setLastWorkspace(id: string, workspaceId: string): Promise<void> {
-    await this.prisma.user.update({
+    await this.prisma.db.user.update({
       where: { id },
       data: { lastWorkspaceId: workspaceId },
     })
@@ -163,10 +145,9 @@ export class UsersService {
   private async updateBan(
     id: string,
     data: UserBanChanges,
-    client: DbClient<'user'>,
   ): Promise<AdminUserRow | null> {
     try {
-      return await client.user.update({
+      return await this.prisma.db.user.update({
         where: { id },
         data,
         select: ADMIN_USER_SELECT,
@@ -179,7 +160,7 @@ export class UsersService {
   }
 
   async findLastWorkspaceId(id: string): Promise<string | null> {
-    const user = await this.prisma.user.findUnique({
+    const user = await this.prisma.db.user.findUnique({
       where: { id },
       select: { lastWorkspaceId: true },
     })

@@ -67,7 +67,7 @@ describe('timer events', () => {
 
     await startOn(scene, task.number)
 
-    await h.prisma.taskTimer.updateMany({
+    await h.prisma.db.taskTimer.updateMany({
       where: { taskId: task.id },
       data: { startedAt: new Date(Date.now() - 5 * 60_000) },
     })

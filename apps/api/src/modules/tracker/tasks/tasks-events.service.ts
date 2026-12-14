@@ -26,7 +26,7 @@ export class TasksEventsService {
   }
 
   async publishTask(key: string, projectId: string, taskId: string): Promise<void> {
-    const row = await this.prisma.task.findFirst({
+    const row = await this.prisma.db.task.findFirst({
       where: { id: taskId, projectId },
       select: TASK_SELECT,
     })

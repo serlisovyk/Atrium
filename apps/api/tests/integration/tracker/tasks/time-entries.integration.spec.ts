@@ -191,7 +191,7 @@ describe('the time entries of a task on PostgreSQL', () => {
     const removed = await callAs('delete', member, path)
 
     expect(removed.status).toBe(204)
-    expect(await prisma.timeEntry.count({ where: { id: entry.id } })).toBe(0)
+    expect(await prisma.db.timeEntry.count({ where: { id: entry.id } })).toBe(0)
   })
 
   test('lets a guest log time only on the task they are the assignee of', async () => {
@@ -225,7 +225,7 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     await log(team, member, task.number, 15)
 
-    await prisma.membership.deleteMany({
+    await prisma.db.membership.deleteMany({
       where: { userId: member.id, workspaceId: team.id },
     })
 
@@ -252,7 +252,7 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     expect(removed.status).toBe(204)
     expect(
-      await prisma.timeEntry.count({
+      await prisma.db.timeEntry.count({
         where: { id: { in: [own.id, inSubtask.id] } },
       }),
     ).toBe(0)
@@ -275,7 +275,7 @@ describe('the time entries of a task on PostgreSQL', () => {
     ])
 
     expect(responses.map(({ status }) => status)).toEqual([404, 404, 404, 404])
-    expect(await prisma.timeEntry.count({ where: { taskId: task.id } })).toBe(1)
+    expect(await prisma.db.timeEntry.count({ where: { taskId: task.id } })).toBe(1)
   })
 
   test('answers 409 for a write in an archived project and still lists the entries', async () => {

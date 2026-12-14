@@ -51,7 +51,7 @@ export class BoardService {
 
     const [statuses, rows] = await Promise.all([
       this.statusesService.findAll(projectId),
-      this.prisma.task.findMany({
+      this.prisma.db.task.findMany({
         where: { projectId, AND: filters },
         select: TASK_SELECT,
         orderBy: [...TASK_ORDER],

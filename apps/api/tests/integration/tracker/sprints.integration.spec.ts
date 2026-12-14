@@ -164,7 +164,7 @@ describe('the sprints of a project on PostgreSQL', () => {
     const sprint = await addSprint(team)
     const task = await addTask(team, 'Planned')
 
-    await prisma.task.update({
+    await prisma.db.task.update({
       where: { id: task.id },
       data: { sprintId: sprint.id },
     })
@@ -177,7 +177,7 @@ describe('the sprints of a project on PostgreSQL', () => {
 
     expect(removed.status).toBe(204)
 
-    const stored = await prisma.task.findUniqueOrThrow({ where: { id: task.id } })
+    const stored = await prisma.db.task.findUniqueOrThrow({ where: { id: task.id } })
 
     expect(stored.sprintId).toBeNull()
 
@@ -248,11 +248,11 @@ describe('starting and completing sprints on PostgreSQL', () => {
     const finished = await addTask(team, 'Finished')
     const open = await addTask(team, 'Open')
 
-    await prisma.task.update({
+    await prisma.db.task.update({
       where: { id: finished.id },
       data: { sprintId: first.id, points: 5, statusId: done?.id },
     })
-    await prisma.task.update({
+    await prisma.db.task.update({
       where: { id: open.id },
       data: { sprintId: first.id, points: 8 },
     })
@@ -291,7 +291,7 @@ describe('starting and completing sprints on PostgreSQL', () => {
       completedPoints: 5,
     })
 
-    const stored = await prisma.task.findMany({
+    const stored = await prisma.db.task.findMany({
       where: { id: { in: [finished.id, open.id] } },
       orderBy: { number: 'asc' },
       select: { sprintId: true },
@@ -316,13 +316,16 @@ describe('starting and completing sprints on PostgreSQL', () => {
     const first = await addSprint(team)
     const second = await addSprint(team)
 
-    await prisma.sprint.update({
+    await prisma.db.sprint.update({
       where: { id: first.id },
       data: { state: 'active' },
     })
 
     await expect(
-      prisma.sprint.update({ where: { id: second.id }, data: { state: 'active' } }),
+      prisma.db.sprint.update({
+        where: { id: second.id },
+        data: { state: 'active' },
+      }),
     ).rejects.toThrow()
   })
 })

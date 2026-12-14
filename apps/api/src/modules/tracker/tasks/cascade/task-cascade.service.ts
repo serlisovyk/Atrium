@@ -5,7 +5,7 @@ import {
   TASK_EVENT_TYPE,
   type StatusCategory,
 } from '@atrium/shared'
-import { PrismaService, type Prisma, type DbClient } from '@common/prisma'
+import { PrismaService, type Prisma } from '@common/prisma'
 import { isClosedCategory } from '@shared/utils'
 import { TaskHistoryService } from '../history'
 import type { StatusRef } from './task-cascade.types'
@@ -17,11 +17,8 @@ export class TaskCascadeService {
     private readonly taskHistoryService: TaskHistoryService,
   ) {}
 
-  async findIdsInStatus(
-    statusId: string,
-    client: DbClient<'task'> = this.prisma,
-  ): Promise<string[]> {
-    const tasks = await client.task.findMany({
+  async findIdsInStatus(statusId: string): Promise<string[]> {
+    const tasks = await this.prisma.db.task.findMany({
       where: { statusId },
       select: { id: true },
     })
@@ -34,14 +31,13 @@ export class TaskCascadeService {
     source: StatusRef,
     target: StatusRef,
     actorId: string,
-    client: DbClient<'task' | 'taskEvent'> = this.prisma,
   ): Promise<void> {
-    await client.task.updateMany({
+    await this.prisma.db.task.updateMany({
       where: { statusId: source.id },
       data: { statusId: target.id },
     })
 
-    await this.syncClosedAt(target.id, target.category, client)
+    await this.syncClosedAt(target.id, target.category)
 
     await this.taskHistoryService.record(
       taskIds.map((taskId) => ({
@@ -51,17 +47,12 @@ export class TaskCascadeService {
         before: { statusId: source.id, category: source.category },
         after: { statusId: target.id, category: target.category },
       })),
-      client,
     )
   }
 
-  async syncClosedAt(
-    statusId: string,
-    category: StatusCategory,
-    client: DbClient<'task'> = this.prisma,
-  ): Promise<void> {
+  async syncClosedAt(statusId: string, category: StatusCategory): Promise<void> {
     if (isClosedCategory(category)) {
-      await client.task.updateMany({
+      await this.prisma.db.task.updateMany({
         where: { statusId, closedAt: null },
         data: { closedAt: new Date() },
       })
@@ -69,17 +60,14 @@ export class TaskCascadeService {
       return
     }
 
-    await client.task.updateMany({
+    await this.prisma.db.task.updateMany({
       where: { statusId, closedAt: { not: null } },
       data: { closedAt: null },
     })
   }
 
-  async sumPoints(
-    sprintId: string,
-    client: DbClient<'task'> = this.prisma,
-  ): Promise<number> {
-    const tasks = await client.task.findMany({
+  async sumPoints(sprintId: string): Promise<number> {
+    const tasks = await this.prisma.db.task.findMany({
       where: { sprintId, parentId: null },
       select: { points: true },
     })
@@ -89,11 +77,8 @@ export class TaskCascadeService {
     return total
   }
 
-  async sumDonePoints(
-    sprintId: string,
-    client: DbClient<'task'> = this.prisma,
-  ): Promise<number> {
-    const tasks = await client.task.findMany({
+  async sumDonePoints(sprintId: string): Promise<number> {
+    const tasks = await this.prisma.db.task.findMany({
       where: {
         sprintId,
         parentId: null,
@@ -111,9 +96,8 @@ export class TaskCascadeService {
     sprintId: string,
     targetSprintId: string | null,
     actorId: string,
-    client: DbClient<'task' | 'taskEvent'> = this.prisma,
   ): Promise<number> {
-    const parents = await client.task.findMany({
+    const parents = await this.prisma.db.task.findMany({
       where: {
         sprintId,
         parentId: null,
@@ -126,14 +110,14 @@ export class TaskCascadeService {
 
     if (parentIds.length === 0) return 0
 
-    const subtasks = await client.task.findMany({
+    const subtasks = await this.prisma.db.task.findMany({
       where: { sprintId, parentId: { in: parentIds } },
       select: { id: true },
     })
 
     const taskIds = [...parentIds, ...subtasks.map(({ id }) => id)]
 
-    await client.task.updateMany({
+    await this.prisma.db.task.updateMany({
       where: { id: { in: taskIds } },
       data: { sprintId: targetSprintId },
     })
@@ -146,7 +130,6 @@ export class TaskCascadeService {
         before: { sprintId },
         after: { sprintId: targetSprintId },
       })),
-      client,
     )
 
     return taskIds.length
@@ -156,9 +139,8 @@ export class TaskCascadeService {
     parentId: string,
     sprintId: string | null,
     actorId: string,
-    client: DbClient<'task' | 'taskEvent'> = this.prisma,
   ): Promise<number> {
-    const subtasks = await client.task.findMany({
+    const subtasks = await this.prisma.db.task.findMany({
       where: { parentId },
       select: { id: true, sprintId: true },
     })
@@ -167,7 +149,7 @@ export class TaskCascadeService {
 
     if (changed.length === 0) return 0
 
-    await client.task.updateMany({
+    await this.prisma.db.task.updateMany({
       where: { id: { in: changed.map(({ id }) => id) } },
       data: { sprintId },
     })
@@ -180,25 +162,23 @@ export class TaskCascadeService {
         before: { sprintId: subtask.sprintId },
         after: { sprintId },
       })),
-      client,
     )
 
     return changed.length
   }
 
-  async clearSprint(
-    sprintId: string,
-    actorId: string,
-    client: DbClient<'task' | 'taskEvent'> = this.prisma,
-  ): Promise<number> {
-    const tasks = await client.task.findMany({
+  async clearSprint(sprintId: string, actorId: string): Promise<number> {
+    const tasks = await this.prisma.db.task.findMany({
       where: { sprintId },
       select: { id: true },
     })
 
     if (tasks.length === 0) return 0
 
-    await client.task.updateMany({ where: { sprintId }, data: { sprintId: null } })
+    await this.prisma.db.task.updateMany({
+      where: { sprintId },
+      data: { sprintId: null },
+    })
 
     await this.taskHistoryService.record(
       tasks.map(({ id }) => ({
@@ -208,7 +188,6 @@ export class TaskCascadeService {
         before: { sprintId },
         after: { sprintId: null },
       })),
-      client,
     )
 
     return tasks.length
@@ -218,16 +197,15 @@ export class TaskCascadeService {
     userId: string,
     scope: Prisma.TaskWhereInput,
     actorId: string,
-    client: DbClient<'task' | 'taskEvent'> = this.prisma,
   ): Promise<string[]> {
-    const tasks = await client.task.findMany({
+    const tasks = await this.prisma.db.task.findMany({
       where: { ...scope, assigneeId: userId },
       select: { id: true, projectId: true },
     })
 
     if (tasks.length === 0) return []
 
-    await client.task.updateMany({
+    await this.prisma.db.task.updateMany({
       where: { id: { in: tasks.map(({ id }) => id) } },
       data: { assigneeId: null },
     })
@@ -240,7 +218,6 @@ export class TaskCascadeService {
         before: { assigneeId: userId },
         after: { assigneeId: null },
       })),
-      client,
     )
 
     return [...new Set(tasks.map(({ projectId }) => projectId))]

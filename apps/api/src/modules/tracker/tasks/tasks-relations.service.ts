@@ -9,7 +9,7 @@ import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService, type SprintsProject } from '@modules/tracker/sprints'
 import { StatusesService, type NewTaskStatus } from '@modules/tracker/statuses'
-import type { Prisma, DbClient } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import {
   INVALID_ASSIGNEE_MESSAGE,
   INVALID_PARENT_MESSAGE,
@@ -23,6 +23,7 @@ import {
 @Injectable()
 export class TasksRelationsService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
@@ -32,13 +33,8 @@ export class TasksRelationsService {
   async findStatusCategory(
     projectId: string,
     statusId: string,
-    transaction: Prisma.TransactionClient,
   ): Promise<StatusCategory> {
-    const category = await this.statusesService.findCategory(
-      projectId,
-      statusId,
-      transaction,
-    )
+    const category = await this.statusesService.findCategory(projectId, statusId)
 
     if (category) return category
 
@@ -52,15 +48,10 @@ export class TasksRelationsService {
     projectId: string,
     taskId: string,
     labelIds: readonly string[],
-    transaction: Prisma.TransactionClient,
   ): Promise<string[]> {
     const uniqueIds = [...new Set(labelIds)]
 
-    const areKnown = await this.labelsService.areInProject(
-      projectId,
-      uniqueIds,
-      transaction,
-    )
+    const areKnown = await this.labelsService.areInProject(projectId, uniqueIds)
 
     if (!areKnown) {
       throw new BadRequestException({
@@ -69,7 +60,7 @@ export class TasksRelationsService {
       })
     }
 
-    await this.labelsService.replaceTaskLabels(taskId, uniqueIds, transaction)
+    await this.labelsService.replaceTaskLabels(taskId, uniqueIds)
 
     return uniqueIds
   }
@@ -78,16 +69,10 @@ export class TasksRelationsService {
     projectId: string,
     taskId: string,
     labelIds: readonly string[],
-    transaction: Prisma.TransactionClient,
   ): Promise<{ labelId: string }[]> {
     if (labelIds.length === 0) return []
 
-    const savedIds = await this.replaceLabels(
-      projectId,
-      taskId,
-      labelIds,
-      transaction,
-    )
+    const savedIds = await this.replaceLabels(projectId, taskId, labelIds)
 
     return savedIds.map((labelId) => ({ labelId }))
   }
@@ -95,23 +80,16 @@ export class TasksRelationsService {
   async findInitialStatus(
     projectId: string,
     statusId: string | undefined,
-    transaction: Prisma.TransactionClient,
   ): Promise<NewTaskStatus> {
-    if (!statusId) return this.findNewTaskStatus(projectId, transaction)
+    if (!statusId) return this.findNewTaskStatus(projectId)
 
-    const category = await this.findStatusCategory(projectId, statusId, transaction)
+    const category = await this.findStatusCategory(projectId, statusId)
 
     return { statusId, category }
   }
 
-  async findNewTaskStatus(
-    projectId: string,
-    transaction: Prisma.TransactionClient,
-  ): Promise<NewTaskStatus> {
-    const newTaskStatus = await this.statusesService.findNewTaskStatus(
-      projectId,
-      transaction,
-    )
+  async findNewTaskStatus(projectId: string): Promise<NewTaskStatus> {
+    const newTaskStatus = await this.statusesService.findNewTaskStatus(projectId)
 
     if (newTaskStatus) return newTaskStatus
 
@@ -151,13 +129,12 @@ export class TasksRelationsService {
   }
 
   async resolveSprintId(
-    client: DbClient<'task'>,
     sprintId: string | null | undefined,
     parentId: string | null | undefined,
   ): Promise<string | null | undefined> {
     if (!parentId) return sprintId
 
-    const parent = await client.task.findUnique({
+    const parent = await this.prisma.db.task.findUnique({
       where: { id: parentId },
       select: { sprintId: true },
     })
@@ -180,17 +157,16 @@ export class TasksRelationsService {
   }
 
   async assertParent(
-    client: DbClient<'task'>,
     projectId: string,
     parentId: string,
     taskId?: string,
   ): Promise<void> {
-    const parentTask = await client.task.findFirst({
+    const parentTask = await this.prisma.db.task.findFirst({
       where: { id: parentId, projectId },
       select: { parentId: true },
     })
 
-    const subtaskCount = await this.countSubtasks(client, taskId)
+    const subtaskCount = await this.countSubtasks(taskId)
 
     const isTopLevel = parentTask?.parentId === null
     const isOwnParent = parentId === taskId
@@ -203,12 +179,9 @@ export class TasksRelationsService {
     })
   }
 
-  private async countSubtasks(
-    client: DbClient<'task'>,
-    taskId?: string,
-  ): Promise<number> {
+  private async countSubtasks(taskId?: string): Promise<number> {
     if (taskId === undefined) return 0
 
-    return client.task.count({ where: { parentId: taskId } })
+    return this.prisma.db.task.count({ where: { parentId: taskId } })
   }
 }

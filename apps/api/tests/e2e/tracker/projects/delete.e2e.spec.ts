@@ -226,7 +226,7 @@ describe('the audit event of deleting a project', () => {
 
     await remove(team[OWNER].id)
 
-    expect(fakePrisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
     expect(db.projects).toHaveLength(0)
     expect(db.auditEvents).toHaveLength(1)
     expect(db.auditEvents[0]).toMatchObject({

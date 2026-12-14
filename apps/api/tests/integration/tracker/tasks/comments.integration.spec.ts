@@ -136,7 +136,7 @@ describe('the comments of a task on PostgreSQL', () => {
       comments: [{ id: second.id, body: 'Second', editedAt: null }],
       total: 1,
     })
-    expect(await prisma.taskComment.count({ where: { id: first.id } })).toBe(0)
+    expect(await prisma.db.taskComment.count({ where: { id: first.id } })).toBe(0)
   })
 
   test('pages the list from the oldest, in the order the comments were written', async () => {
@@ -167,11 +167,11 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const comment = await post(team, member, task.number, 'I was here')
 
-    await prisma.membership.deleteMany({
+    await prisma.db.membership.deleteMany({
       where: { userId: member.id, workspaceId: team.id },
     })
 
-    const row = await prisma.taskComment.findUnique({ where: { id: comment.id } })
+    const row = await prisma.db.taskComment.findUnique({ where: { id: comment.id } })
 
     expect(row?.authorId).toBe(member.id)
   })
@@ -188,7 +188,7 @@ describe('the comments of a task on PostgreSQL', () => {
     )
 
     expect(removed.status).toBe(204)
-    expect(await prisma.taskComment.count({ where: { id: comment.id } })).toBe(0)
+    expect(await prisma.db.taskComment.count({ where: { id: comment.id } })).toBe(0)
   })
 
   test('answers 404 to another workspace on every route, and changes nothing', async () => {
@@ -209,7 +209,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     for (const call of await Promise.all(calls)) expect(call.status).toBe(404)
 
-    const row = await prisma.taskComment.findMany({ where: { taskId: task.id } })
+    const row = await prisma.db.taskComment.findMany({ where: { taskId: task.id } })
 
     expect(row).toMatchObject([{ id: comment.id, body: 'Private', editedAt: null }])
   })
@@ -234,7 +234,7 @@ describe('the comments of a task on PostgreSQL', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(await prisma.taskComment.count({ where: { id: comment.id } })).toBe(1)
+    expect(await prisma.db.taskComment.count({ where: { id: comment.id } })).toBe(1)
   })
 
   test('lets a guest comment in the project they were added to and nowhere else', async () => {

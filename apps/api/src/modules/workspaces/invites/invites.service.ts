@@ -45,8 +45,8 @@ export class InvitesService {
 
     const token = generateToken()
 
-    const row = await this.prisma.$transaction(async (transaction) => {
-      const created = await transaction.invite.create({
+    const row = await this.prisma.runTransaction(async () => {
+      const created = await this.prisma.db.invite.create({
         data: {
           workspaceId: workspace.id,
           createdById: userId,
@@ -58,15 +58,12 @@ export class InvitesService {
         select: INVITE_SELECT,
       })
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.INVITE_CREATED,
-          actorId: userId,
-          workspaceId: workspace.id,
-          details: { inviteId: created.id, role },
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.INVITE_CREATED,
+        actorId: userId,
+        workspaceId: workspace.id,
+        details: { inviteId: created.id, role },
+      })
 
       return created
     })
@@ -75,7 +72,7 @@ export class InvitesService {
   }
 
   async list({ workspace }: WorkspaceContext): Promise<InvitesResponse> {
-    const rows = await this.prisma.invite.findMany({
+    const rows = await this.prisma.db.invite.findMany({
       where: this.active(workspace.id),
       select: INVITE_SELECT,
       orderBy: [...INVITE_ORDER],
@@ -95,7 +92,7 @@ export class InvitesService {
 
     const where = { id, ...this.active(workspace.id) }
 
-    const invite = await this.prisma.invite.findFirst({
+    const invite = await this.prisma.db.invite.findFirst({
       where,
       select: INVITE_SELECT,
     })
@@ -106,23 +103,20 @@ export class InvitesService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const isRevoked = await this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.invite.updateMany({
+    const isRevoked = await this.prisma.runTransaction(async () => {
+      const { count } = await this.prisma.db.invite.updateMany({
         where,
         data: { revokedAt: new Date() },
       })
 
       if (count === 0) return false
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.INVITE_REVOKED,
-          actorId: userId,
-          workspaceId: workspace.id,
-          details: { inviteId: invite.id, role: invite.role },
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.INVITE_REVOKED,
+        actorId: userId,
+        workspaceId: workspace.id,
+        details: { inviteId: invite.id, role: invite.role },
+      })
 
       return true
     })
@@ -133,7 +127,7 @@ export class InvitesService {
   private active(workspaceId: string) {
     return {
       workspaceId,
-      ...toActiveInviteWhere(this.prisma.invite.fields.maxUses, new Date()),
+      ...toActiveInviteWhere(this.prisma.db.invite.fields.maxUses, new Date()),
     }
   }
 }

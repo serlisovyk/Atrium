@@ -142,7 +142,7 @@ describe('the task templates of a project on PostgreSQL', () => {
     expect(removed.status).toBe(204)
     expect(await listTemplates(team)).toEqual([])
     expect(
-      await prisma.label.count({ where: { project: { workspaceId: team.id } } }),
+      await prisma.db.label.count({ where: { project: { workspaceId: team.id } } }),
     ).toBe(2)
   })
 
@@ -209,12 +209,12 @@ describe('the task templates of a project on PostgreSQL', () => {
 
     expect(removed.status).toBe(204)
     expect(
-      await prisma.taskTemplate.count({
+      await prisma.db.taskTemplate.count({
         where: { project: { workspaceId: team.id } },
       }),
     ).toBe(0)
     expect(
-      await prisma.taskTemplateLabel.count({ where: { labelId: bug.id } }),
+      await prisma.db.taskTemplateLabel.count({ where: { labelId: bug.id } }),
     ).toBe(0)
   })
 

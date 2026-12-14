@@ -342,7 +342,7 @@ describe('the labels of a project on PostgreSQL', () => {
 
     expect(removed.status).toBe(204)
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([design.id])
-    expect(await prisma.taskLabel.count({ where: { labelId: bug.id } })).toBe(0)
+    expect(await prisma.db.taskLabel.count({ where: { labelId: bug.id } })).toBe(0)
   })
 
   test('writes one labels_changed event and the feed resolves it, a deleted label dropped', async () => {
@@ -398,7 +398,7 @@ describe('the labels of a project on PostgreSQL', () => {
     await createProject(team, 'WEB')
     await send('post', team.owner, labelsPath(team), { name: 'bug' })
 
-    const project = await prisma.project.findFirstOrThrow({
+    const project = await prisma.db.project.findFirstOrThrow({
       where: { workspaceId: team.id, key: 'WEB' },
       select: { id: true },
     })
@@ -408,6 +408,6 @@ describe('the labels of a project on PostgreSQL', () => {
     })
 
     expect(removed.status).toBe(204)
-    expect(await prisma.label.count({ where: { projectId: project.id } })).toBe(0)
+    expect(await prisma.db.label.count({ where: { projectId: project.id } })).toBe(0)
   })
 })

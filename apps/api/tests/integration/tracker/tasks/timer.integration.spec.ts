@@ -90,7 +90,7 @@ function startOn(team: Team, session: Session, number: number) {
 }
 
 async function backdate(session: Session, minutes: number) {
-  await prisma.taskTimer.update({
+  await prisma.db.taskTimer.update({
     where: { userId: session.id },
     data: { startedAt: new Date(Date.now() - minutes * MINUTE_MS - 5000) },
   })
@@ -177,9 +177,9 @@ describe('the timer of a task on PostgreSQL', () => {
     ])
 
     expect(responses.map(({ status }) => status)).toEqual([200, 200])
-    expect(await prisma.taskTimer.count({ where: { userId: team.owner.id } })).toBe(
-      1,
-    )
+    expect(
+      await prisma.db.taskTimer.count({ where: { userId: team.owner.id } }),
+    ).toBe(1)
   })
 
   test('two starts at once on the same task answer 200 with the same timer', async () => {
@@ -210,7 +210,7 @@ describe('the timer of a task on PostgreSQL', () => {
 
     expect(foreign.status).toBe(404)
     expect(read.body).toEqual({ timer: null })
-    expect(await prisma.taskTimer.count({ where: { taskId: first.id } })).toBe(1)
+    expect(await prisma.db.taskTimer.count({ where: { taskId: first.id } })).toBe(1)
   })
 
   test('archiving the project saves the timers that run in it as entries', async () => {
@@ -228,9 +228,9 @@ describe('the timer of a task on PostgreSQL', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(await prisma.taskTimer.count({ where: { taskId: first.id } })).toBe(0)
+    expect(await prisma.db.taskTimer.count({ where: { taskId: first.id } })).toBe(0)
     expect(
-      await prisma.timeEntry.findMany({ where: { taskId: first.id } }),
+      await prisma.db.timeEntry.findMany({ where: { taskId: first.id } }),
     ).toMatchObject([{ authorId: member.id, minutes: 12 }])
   })
 
@@ -249,9 +249,9 @@ describe('the timer of a task on PostgreSQL', () => {
     )
 
     expect(response.status).toBe(204)
-    expect(await prisma.taskTimer.count({ where: { userId: member.id } })).toBe(0)
+    expect(await prisma.db.taskTimer.count({ where: { userId: member.id } })).toBe(0)
     expect(
-      await prisma.timeEntry.findMany({ where: { taskId: first.id } }),
+      await prisma.db.timeEntry.findMany({ where: { taskId: first.id } }),
     ).toMatchObject([{ authorId: member.id, minutes: 3 }])
   })
 

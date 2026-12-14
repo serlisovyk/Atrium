@@ -18,8 +18,6 @@ import {
   join,
 } from '../../support/seed'
 
-const client = fakePrisma as never
-
 const realtime = { toUser: vi.fn(), toProject: vi.fn() }
 
 let service: TaskTimersService
@@ -73,7 +71,7 @@ describe('TaskTimersService, the stops of the server', () => {
       })
       addTaskTimer(foreignTask.id, other.id)
 
-      const closed = await service.closeInProject(project.id, client)
+      const closed = await service.closeInProject(project.id)
 
       expect(closed).toHaveLength(1)
       expect(db.timeEntries).toMatchObject([
@@ -88,7 +86,7 @@ describe('TaskTimersService, the stops of the server', () => {
         startedAt: new Date('2026-12-11T10:29:30.000Z'),
       })
 
-      const closed = await service.closeInProject(project.id, client)
+      const closed = await service.closeInProject(project.id)
 
       expect(closed).toMatchObject([{ entry: null }])
       expect(db.taskTimers).toHaveLength(0)
@@ -99,7 +97,7 @@ describe('TaskTimersService, the stops of the server', () => {
       const { project, user, task } = seed()
       addTaskTimer(task.id, user.id)
 
-      await service.closeInProject(project.id, client)
+      await service.closeInProject(project.id)
 
       expect(realtime.toUser).not.toHaveBeenCalled()
       expect(realtime.toProject).not.toHaveBeenCalled()
@@ -111,7 +109,7 @@ describe('TaskTimersService, the stops of the server', () => {
       const { workspace, user, task } = seed()
       addTaskTimer(task.id, user.id)
 
-      await service.closeOfUserInWorkspace(user.id, workspace.id, client)
+      await service.closeOfUserInWorkspace(user.id, workspace.id)
 
       expect(db.taskTimers).toHaveLength(0)
       expect(db.timeEntries).toHaveLength(1)
@@ -126,7 +124,7 @@ describe('TaskTimersService, the stops of the server', () => {
       addTaskTimer(secondTask.id, user.id)
       addTaskTimer(task.id, other.id)
 
-      await service.closeOfUserInWorkspace(user.id, workspace.id, client)
+      await service.closeOfUserInWorkspace(user.id, workspace.id)
 
       expect(db.taskTimers).toHaveLength(2)
     })
@@ -137,11 +135,11 @@ describe('TaskTimersService, the stops of the server', () => {
       const { project, user, other, task } = seed()
       addTaskTimer(task.id, user.id)
 
-      await service.closeOfUserInProject(other.id, project.id, client)
+      await service.closeOfUserInProject(other.id, project.id)
 
       expect(db.taskTimers).toHaveLength(1)
 
-      await service.closeOfUserInProject(user.id, project.id, client)
+      await service.closeOfUserInProject(user.id, project.id)
 
       expect(db.taskTimers).toHaveLength(0)
       expect(db.timeEntries).toHaveLength(1)
@@ -153,7 +151,7 @@ describe('TaskTimersService, the stops of the server', () => {
       const { project, user, task } = seed()
       addTaskTimer(task.id, user.id)
 
-      const closed = await service.closeInProject(project.id, client)
+      const closed = await service.closeInProject(project.id)
 
       await service.announceStops(closed)
 
@@ -188,7 +186,7 @@ describe('TaskTimersService, the stops of the server', () => {
         startedAt: new Date('2026-12-11T10:29:45.000Z'),
       })
 
-      await service.announceStops(await service.closeInProject(project.id, client))
+      await service.announceStops(await service.closeInProject(project.id))
 
       expect(realtime.toUser).toHaveBeenCalledWith(
         user.id,

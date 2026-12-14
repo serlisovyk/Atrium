@@ -21,7 +21,7 @@ import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService, type DbClient } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import {
   areSprintDatesInOrder,
   toDefaultSprintName,
@@ -63,7 +63,7 @@ export class SprintsService {
       key,
     )
 
-    const rows = await this.prisma.sprint.findMany({
+    const rows = await this.prisma.db.sprint.findMany({
       where: { projectId },
       select: SPRINT_SELECT,
       orderBy: [...SPRINT_ORDER],
@@ -73,7 +73,7 @@ export class SprintsService {
   }
 
   async hasActive(projectId: string): Promise<boolean> {
-    const count = await this.prisma.sprint.count({
+    const count = await this.prisma.db.sprint.count({
       where: { projectId, state: SPRINT_STATE.ACTIVE },
     })
 
@@ -83,21 +83,21 @@ export class SprintsService {
   }
 
   findOne(projectId: string, id: string): Promise<SprintRow | null> {
-    return this.prisma.sprint.findFirst({
+    return this.prisma.db.sprint.findFirst({
       where: { id, projectId },
       select: SPRINT_SELECT,
     })
   }
 
   findActive(projectId: string): Promise<SprintRow | null> {
-    return this.prisma.sprint.findFirst({
+    return this.prisma.db.sprint.findFirst({
       where: { projectId, state: SPRINT_STATE.ACTIVE },
       select: SPRINT_SELECT,
     })
   }
 
   findLatestCompleted(projectId: string, size: number): Promise<SprintRow[]> {
-    return this.prisma.sprint.findMany({
+    return this.prisma.db.sprint.findMany({
       where: { projectId, state: SPRINT_STATE.COMPLETED },
       select: SPRINT_SELECT,
       orderBy: [{ number: 'desc' }],
@@ -109,7 +109,7 @@ export class SprintsService {
     projectId: string,
     sprintIds: readonly string[],
   ): Promise<SprintRefRow[]> {
-    return this.prisma.sprint.findMany({
+    return this.prisma.db.sprint.findMany({
       where: { id: { in: [...sprintIds] }, projectId },
       select: SPRINT_REF_SELECT,
     })
@@ -125,13 +125,10 @@ export class SprintsService {
 
     const projectId = await this.findWritableProjectId(context, userId, key)
 
-    const row = await this.prisma.$transaction(async (transaction) => {
-      const number = await this.projectsService.nextSprintNumber(
-        projectId,
-        transaction,
-      )
+    const row = await this.prisma.runTransaction(async () => {
+      const number = await this.projectsService.nextSprintNumber(projectId)
 
-      return transaction.sprint.create({
+      return this.prisma.db.sprint.create({
         data: {
           projectId,
           number,
@@ -165,12 +162,7 @@ export class SprintsService {
 
     const projectId = await this.findWritableProjectId(context, userId, key)
 
-    const stored = await this.findInState(
-      this.prisma,
-      projectId,
-      id,
-      SPRINT_STATE.PLANNED,
-    )
+    const stored = await this.findInState(projectId, id, SPRINT_STATE.PLANNED)
 
     const nextStart = toSprintDate(startDate)
     const nextEnd = toSprintDate(endDate)
@@ -187,7 +179,7 @@ export class SprintsService {
       })
     }
 
-    const row = await this.prisma.sprint.update({
+    const row = await this.prisma.db.sprint.update({
       where: { id, projectId },
       data: { name, goal, startDate: nextStart, endDate: nextEnd },
       select: SPRINT_SELECT,
@@ -211,17 +203,12 @@ export class SprintsService {
   ): Promise<SprintResponse> {
     const projectId = await this.findWritableProjectId(context, userId, key)
 
-    const row = await this.prisma.$transaction(async (transaction) => {
-      await this.projectsService.lock(projectId, transaction)
+    const row = await this.prisma.runTransaction(async () => {
+      await this.projectsService.lock(projectId)
 
-      const stored = await this.findInState(
-        transaction,
-        projectId,
-        id,
-        SPRINT_STATE.PLANNED,
-      )
+      const stored = await this.findInState(projectId, id, SPRINT_STATE.PLANNED)
 
-      const activeCount = await transaction.sprint.count({
+      const activeCount = await this.prisma.db.sprint.count({
         where: { projectId, state: SPRINT_STATE.ACTIVE },
       })
 
@@ -232,9 +219,9 @@ export class SprintsService {
         })
       }
 
-      const startPoints = await this.taskCascadeService.sumPoints(id, transaction)
+      const startPoints = await this.taskCascadeService.sumPoints(id)
 
-      return transaction.sprint.update({
+      return this.prisma.db.sprint.update({
         where: { id, projectId },
         data: {
           state: SPRINT_STATE.ACTIVE,
@@ -266,35 +253,29 @@ export class SprintsService {
 
     const projectId = await this.findWritableProjectId(context, userId, key)
 
-    const { row, movedCount } = await this.prisma.$transaction(
-      async (transaction) => {
-        await this.projectsService.lock(projectId, transaction)
+    const { row, movedCount } = await this.prisma.runTransaction(async () => {
+      await this.projectsService.lock(projectId)
 
-        await this.findInState(transaction, projectId, id, SPRINT_STATE.ACTIVE)
+      await this.findInState(projectId, id, SPRINT_STATE.ACTIVE)
 
-        await this.assertMoveTarget(transaction, projectId, moveTo)
+      await this.assertMoveTarget(projectId, moveTo)
 
-        const completedPoints = await this.taskCascadeService.sumDonePoints(
-          id,
-          transaction,
-        )
+      const completedPoints = await this.taskCascadeService.sumDonePoints(id)
 
-        const movedCount = await this.taskCascadeService.moveOpenTasks(
-          id,
-          moveTo,
-          userId,
-          transaction,
-        )
+      const movedCount = await this.taskCascadeService.moveOpenTasks(
+        id,
+        moveTo,
+        userId,
+      )
 
-        const row = await transaction.sprint.update({
-          where: { id, projectId },
-          data: { state: SPRINT_STATE.COMPLETED, completedPoints },
-          select: SPRINT_SELECT,
-        })
+      const row = await this.prisma.db.sprint.update({
+        where: { id, projectId },
+        data: { state: SPRINT_STATE.COMPLETED, completedPoints },
+        select: SPRINT_SELECT,
+      })
 
-        return { row, movedCount }
-      },
-    )
+      return { row, movedCount }
+    })
 
     const sprint = toSprint(row)
 
@@ -316,16 +297,12 @@ export class SprintsService {
   ): Promise<void> {
     const projectId = await this.findWritableProjectId(context, userId, key)
 
-    const movedCount = await this.prisma.$transaction(async (transaction) => {
-      await this.findInState(transaction, projectId, id, SPRINT_STATE.PLANNED)
+    const movedCount = await this.prisma.runTransaction(async () => {
+      await this.findInState(projectId, id, SPRINT_STATE.PLANNED)
 
-      const count = await this.taskCascadeService.clearSprint(
-        id,
-        userId,
-        transaction,
-      )
+      const count = await this.taskCascadeService.clearSprint(id, userId)
 
-      await transaction.sprint.delete({ where: { id, projectId } })
+      await this.prisma.db.sprint.delete({ where: { id, projectId } })
 
       return count
     })
@@ -341,7 +318,7 @@ export class SprintsService {
   async assertAssignable(project: SprintsProject, sprintId: string): Promise<void> {
     this.assertEnabled(project.sprintsEnabled)
 
-    const count = await this.prisma.sprint.count({
+    const count = await this.prisma.db.sprint.count({
       where: {
         id: sprintId,
         projectId: project.id,
@@ -383,13 +360,12 @@ export class SprintsService {
   }
 
   private async assertMoveTarget(
-    client: DbClient<'sprint'>,
     projectId: string,
     moveTo: string | null,
   ): Promise<void> {
     if (moveTo === null) return
 
-    const count = await client.sprint.count({
+    const count = await this.prisma.db.sprint.count({
       where: { id: moveTo, projectId, state: SPRINT_STATE.PLANNED },
     })
 
@@ -402,12 +378,11 @@ export class SprintsService {
   }
 
   private async findInState(
-    client: DbClient<'sprint'>,
     projectId: string,
     id: string,
     state: SprintState,
   ): Promise<SprintRow> {
-    const row = await client.sprint.findFirst({
+    const row = await this.prisma.db.sprint.findFirst({
       where: { id, projectId },
       select: SPRINT_SELECT,
     })

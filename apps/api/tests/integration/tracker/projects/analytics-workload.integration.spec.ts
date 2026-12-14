@@ -77,7 +77,7 @@ async function seedTask(team: Team, task: SeededTask, statusId?: string) {
 
   const { id } = taskResponseSchema.parse(created.body).task
 
-  await prisma.task.update({
+  await prisma.db.task.update({
     where: { id },
     data: {
       assigneeId: task.assigneeId ?? null,
@@ -153,7 +153,7 @@ describe('the workload by person of a project on PostgreSQL', () => {
     )
     await seedTask(team, { closedAt: '2026-12-10T09:00:00.000Z' }, doneId)
 
-    await prisma.timeEntry.createMany({
+    await prisma.db.timeEntry.createMany({
       data: [
         {
           taskId: first,

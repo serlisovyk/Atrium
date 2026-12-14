@@ -119,7 +119,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   test('closes every session of the account in the same transaction', async () => {
     await banAs(ADMIN_ID, ADA_ID)
 
-    expect(fakePrisma.$transaction).toHaveBeenCalled()
+    expect(fakePrisma.runTransaction).toHaveBeenCalled()
     expect(fakePrisma.refreshToken.deleteMany).toHaveBeenCalledWith({
       where: { userId: ADA_ID },
     })

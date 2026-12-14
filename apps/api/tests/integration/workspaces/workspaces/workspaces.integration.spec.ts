@@ -62,7 +62,7 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     const response = await createAs(ada, { name })
 
     const { workspace } = workspaceResponseSchema.parse(response.body)
-    const stored = await prisma.workspace.findUnique({
+    const stored = await prisma.db.workspace.findUnique({
       where: { id: workspace.id },
       include: { memberships: true },
     })
@@ -98,7 +98,7 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
 
     const response = await createAs(ada, { name: 'Other', slug })
 
-    const count = await prisma.workspace.count({ where: { slug } })
+    const count = await prisma.db.workspace.count({ where: { slug } })
 
     expect(response.status).toBe(409)
     expect(response.body.error.details).toEqual({ slug: 'SLUG_TAKEN' })
@@ -116,8 +116,8 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     )
 
     const statuses = responses.map(({ status }) => status).sort()
-    const workspaceCount = await prisma.workspace.count({ where: { slug } })
-    const membershipCount = await prisma.membership.count({
+    const workspaceCount = await prisma.db.workspace.count({ where: { slug } })
+    const membershipCount = await prisma.db.membership.count({
       where: { workspace: { slug } },
     })
 
@@ -153,7 +153,7 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
 
     await createAs(ada, { name: 'Whole', slug })
 
-    const orphans = await prisma.workspace.count({
+    const orphans = await prisma.db.workspace.count({
       where: { slug, memberships: { none: {} } },
     })
 
@@ -169,7 +169,7 @@ describe('memberships on PostgreSQL', () => {
       slug: `once-${uniqueSuffix()}`,
     })
 
-    const duplicate = prisma.membership.create({
+    const duplicate = prisma.db.membership.create({
       data: { userId: ada.id, workspaceId: body.workspace.id, role: 'member' },
     })
 
@@ -183,12 +183,12 @@ describe('memberships on PostgreSQL', () => {
       slug: `kept-${uniqueSuffix()}`,
     })
 
-    await prisma.user.delete({ where: { id: ada.id } })
+    await prisma.db.user.delete({ where: { id: ada.id } })
 
-    const memberships = await prisma.membership.count({
+    const memberships = await prisma.db.membership.count({
       where: { workspaceId: body.workspace.id },
     })
-    const workspaces = await prisma.workspace.count({
+    const workspaces = await prisma.db.workspace.count({
       where: { id: body.workspace.id },
     })
 
@@ -203,9 +203,9 @@ describe('memberships on PostgreSQL', () => {
       slug: `gone-${uniqueSuffix()}`,
     })
 
-    await prisma.workspace.delete({ where: { id: body.workspace.id } })
+    await prisma.db.workspace.delete({ where: { id: body.workspace.id } })
 
-    const memberships = await prisma.membership.count({
+    const memberships = await prisma.db.membership.count({
       where: { userId: ada.id },
     })
 
@@ -242,7 +242,7 @@ describe('GET /api/v1/workspaces on PostgreSQL', () => {
       name: 'Shared',
       slug: `shared-${uniqueSuffix()}`,
     })
-    await prisma.membership.create({
+    await prisma.db.membership.create({
       data: { userId: ada.id, workspaceId: body.workspace.id, role: 'guest' },
     })
 

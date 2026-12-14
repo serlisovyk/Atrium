@@ -21,12 +21,7 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import {
-  isUniqueConstraintError,
-  PrismaService,
-  type Prisma,
-  type DbClient,
-} from '@common/prisma'
+import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { toProject } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
@@ -52,7 +47,7 @@ export class ProjectsService {
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
-    const rows = await this.prisma.project.findMany({
+    const rows = await this.prisma.db.project.findMany({
       where: toVisibleProjectsWhere(context, userId),
       select: PROJECT_SELECT,
       orderBy: [...PROJECT_ORDER],
@@ -61,11 +56,8 @@ export class ProjectsService {
     return { projects: rows.map(toProject) }
   }
 
-  async nextTaskNumber(
-    projectId: string,
-    client: DbClient<'project'> = this.prisma,
-  ): Promise<number> {
-    const { taskCounter } = await client.project.update({
+  async nextTaskNumber(projectId: string): Promise<number> {
+    const { taskCounter } = await this.prisma.db.project.update({
       where: { id: projectId },
       data: { taskCounter: { increment: 1 } },
       select: { taskCounter: true },
@@ -74,11 +66,8 @@ export class ProjectsService {
     return taskCounter
   }
 
-  async nextSprintNumber(
-    projectId: string,
-    client: DbClient<'project'> = this.prisma,
-  ): Promise<number> {
-    const { sprintCounter } = await client.project.update({
+  async nextSprintNumber(projectId: string): Promise<number> {
+    const { sprintCounter } = await this.prisma.db.project.update({
       where: { id: projectId },
       data: { sprintCounter: { increment: 1 } },
       select: { sprintCounter: true },
@@ -87,18 +76,13 @@ export class ProjectsService {
     return sprintCounter
   }
 
-  async lock(
-    projectId: string,
-    client: DbClient<'$queryRaw'> = this.prisma,
-  ): Promise<void> {
-    await client.$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
+  async lock(projectId: string): Promise<void> {
+    await this.prisma.db
+      .$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
   }
 
-  async findIds(
-    workspaceId: string,
-    client: DbClient<'project'> = this.prisma,
-  ): Promise<string[]> {
-    const projects = await client.project.findMany({
+  async findIds(workspaceId: string): Promise<string[]> {
+    const projects = await this.prisma.db.project.findMany({
       where: { workspaceId },
       select: { id: true },
     })
@@ -124,29 +108,25 @@ export class ProjectsService {
     const { name, key, description, copyStatusesFrom } = request
 
     try {
-      const row = await this.prisma.$transaction(async (transaction) => {
+      const row = await this.prisma.runTransaction(async () => {
         const sourceProjectId = await this.findSourceProjectId(
-          transaction,
           workspace.id,
           copyStatusesFrom,
         )
 
-        const created = await transaction.project.create({
+        const created = await this.prisma.db.project.create({
           data: { workspaceId: workspace.id, name, key, description },
           select: PROJECT_SELECT,
         })
 
-        await this.seed(transaction, created.id, sourceProjectId, userId)
+        await this.seed(created.id, sourceProjectId, userId)
 
-        await this.auditService.record(
-          {
-            type: AUDIT_EVENT_TYPE.PROJECT_CREATED,
-            actorId: userId,
-            workspaceId: workspace.id,
-            details: { projectId: created.id, name, key },
-          },
-          transaction,
-        )
+        await this.auditService.record({
+          type: AUDIT_EVENT_TYPE.PROJECT_CREATED,
+          actorId: userId,
+          workspaceId: workspace.id,
+          details: { projectId: created.id, name, key },
+        })
 
         return created
       })
@@ -182,28 +162,25 @@ export class ProjectsService {
       key,
     )
 
-    const row = await this.prisma.$transaction(async (transaction) => {
-      const updatedProject = await transaction.project.update({
+    const row = await this.prisma.runTransaction(async () => {
+      const updatedProject = await this.prisma.db.project.update({
         where: { id: project.id },
         data: changes,
         select: PROJECT_SELECT,
       })
 
       if (updatedProject.name !== project.name) {
-        await this.auditService.record(
-          {
-            type: AUDIT_EVENT_TYPE.PROJECT_RENAMED,
-            actorId: userId,
-            workspaceId: context.workspace.id,
-            details: {
-              projectId: project.id,
-              key: project.key,
-              from: project.name,
-              to: updatedProject.name,
-            },
+        await this.auditService.record({
+          type: AUDIT_EVENT_TYPE.PROJECT_RENAMED,
+          actorId: userId,
+          workspaceId: context.workspace.id,
+          details: {
+            projectId: project.id,
+            key: project.key,
+            from: project.name,
+            to: updatedProject.name,
           },
-          transaction,
-        )
+        })
       }
 
       return updatedProject
@@ -251,34 +228,25 @@ export class ProjectsService {
       })
     }
 
-    const { userIds, timers } = await this.prisma.$transaction(
-      async (transaction) => {
-        const viewerIds = await this.workspaceAccessService.findProjectViewerIds(
-          context.workspace.id,
-          project.id,
-          transaction,
-        )
+    const { userIds, timers } = await this.prisma.runTransaction(async () => {
+      const viewerIds = await this.workspaceAccessService.findProjectViewerIds(
+        context.workspace.id,
+        project.id,
+      )
 
-        const running = await this.taskTimersService.findInProject(
-          project.id,
-          transaction,
-        )
+      const running = await this.taskTimersService.findInProject(project.id)
 
-        await transaction.project.delete({ where: { id: project.id } })
+      await this.prisma.db.project.delete({ where: { id: project.id } })
 
-        await this.auditService.record(
-          {
-            type: AUDIT_EVENT_TYPE.PROJECT_DELETED,
-            actorId: userId,
-            workspaceId: context.workspace.id,
-            details: { projectId: project.id, name: project.name, key: project.key },
-          },
-          transaction,
-        )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.PROJECT_DELETED,
+        actorId: userId,
+        workspaceId: context.workspace.id,
+        details: { projectId: project.id, name: project.name, key: project.key },
+      })
 
-        return { userIds: viewerIds, timers: running }
-      },
-    )
+      return { userIds: viewerIds, timers: running }
+    })
 
     this.taskTimersService.publishDiscarded(timers)
 
@@ -307,26 +275,23 @@ export class ProjectsService {
       return { project: toProject(project) }
     }
 
-    const { row, closed } = await this.prisma.$transaction(async (transaction) => {
-      const updatedProject = await transaction.project.update({
+    const { row, closed } = await this.prisma.runTransaction(async () => {
+      const updatedProject = await this.prisma.db.project.update({
         where: { id: project.id },
         data: { archivedAt: isArchived ? new Date() : null },
         select: PROJECT_SELECT,
       })
 
-      await this.auditService.record(
-        {
-          type: isArchived
-            ? AUDIT_EVENT_TYPE.PROJECT_ARCHIVED
-            : AUDIT_EVENT_TYPE.PROJECT_RESTORED,
-          actorId: userId,
-          workspaceId: context.workspace.id,
-          details: { projectId: project.id, name: project.name, key: project.key },
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: isArchived
+          ? AUDIT_EVENT_TYPE.PROJECT_ARCHIVED
+          : AUDIT_EVENT_TYPE.PROJECT_RESTORED,
+        actorId: userId,
+        workspaceId: context.workspace.id,
+        details: { projectId: project.id, name: project.name, key: project.key },
+      })
 
-      const stopped = await this.closeTimers(isArchived, project.id, transaction)
+      const stopped = await this.closeTimers(isArchived, project.id)
 
       return { row: updatedProject, closed: stopped }
     })
@@ -347,21 +312,19 @@ export class ProjectsService {
   private async closeTimers(
     isArchived: boolean,
     projectId: string,
-    transaction: Prisma.TransactionClient,
   ): Promise<ClosedTimer[]> {
     if (!isArchived) return []
 
-    return this.taskTimersService.closeInProject(projectId, transaction)
+    return this.taskTimersService.closeInProject(projectId)
   }
 
   private async findSourceProjectId(
-    transaction: Prisma.TransactionClient,
     workspaceId: string,
     copyStatusesFrom: string | undefined,
   ): Promise<string | null> {
     if (!copyStatusesFrom) return null
 
-    const source = await transaction.project.findFirst({
+    const source = await this.prisma.db.project.findFirst({
       where: { workspaceId, key: copyStatusesFrom },
       select: { id: true },
     })
@@ -374,31 +337,27 @@ export class ProjectsService {
     })
   }
 
-  private async findLanguage(
-    transaction: Prisma.TransactionClient,
-    userId: string,
-  ): Promise<Language> {
-    const language = await this.usersService.findLanguage(userId, transaction)
+  private async findLanguage(userId: string): Promise<Language> {
+    const language = await this.usersService.findLanguage(userId)
 
     return language ?? DEFAULT_LANGUAGE
   }
 
   private async seed(
-    transaction: Prisma.TransactionClient,
     projectId: string,
     sourceProjectId: string | null,
     authorId: string,
   ): Promise<void> {
     if (!sourceProjectId) {
-      const language = await this.findLanguage(transaction, authorId)
+      const language = await this.findLanguage(authorId)
 
-      await this.statusesService.createDefaults(projectId, language, transaction)
+      await this.statusesService.createDefaults(projectId, language)
 
       return
     }
 
-    await this.statusesService.copy(sourceProjectId, projectId, transaction)
+    await this.statusesService.copy(sourceProjectId, projectId)
 
-    await this.labelsService.copy(sourceProjectId, projectId, transaction)
+    await this.labelsService.copy(sourceProjectId, projectId)
   }
 }

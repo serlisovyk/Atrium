@@ -100,9 +100,9 @@ async function seedTask(
 
   const { id } = taskResponseSchema.parse(created.body).task
 
-  await prisma.taskEvent.deleteMany({ where: { taskId: id } })
+  await prisma.db.taskEvent.deleteMany({ where: { taskId: id } })
 
-  await prisma.task.update({
+  await prisma.db.task.update({
     where: { id },
     data: {
       statusId: ids[task.status],
@@ -112,7 +112,7 @@ async function seedTask(
     },
   })
 
-  await prisma.taskEvent.createMany({
+  await prisma.db.taskEvent.createMany({
     data: task.steps.map(({ at, from, to }) => ({
       taskId: id,
       actorId: team.owner.id,
@@ -283,7 +283,7 @@ describe('the analytics of a project on PostgreSQL', () => {
       steps: [{ at: '2026-12-02T10:00:00.000Z', from: 'backlog', to: 'started' }],
     })
 
-    await prisma.status.update({
+    await prisma.db.status.update({
       where: { id: ids.review },
       data: { category: 'done' },
     })

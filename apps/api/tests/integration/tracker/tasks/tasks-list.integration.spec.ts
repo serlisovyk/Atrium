@@ -62,12 +62,12 @@ async function createProject({ token }: Session, team: Pick<Team, 'slug'>) {
 async function seedProject(creator: Session, team: Team, tasks: Seed[]) {
   const projectId = await createProject(creator, team)
 
-  const statuses = await prisma.status.findMany({
+  const statuses = await prisma.db.status.findMany({
     where: { projectId },
     select: { id: true, name: true },
   })
 
-  const label = await prisma.label.create({
+  const label = await prisma.db.label.create({
     data: { projectId, name: 'Bug', nameKey: 'bug', color: 'red' },
   })
 
@@ -78,7 +78,7 @@ async function seedProject(creator: Session, team: Team, tasks: Seed[]) {
       ({ name }) => name === (seed.statusName ?? BACKLOG),
     )
 
-    const created = await prisma.task.create({
+    const created = await prisma.db.task.create({
       data: {
         projectId,
         number: index + 1,

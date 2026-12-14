@@ -6,11 +6,7 @@ import {
 } from '@nestjs/common'
 import { FIELD_ERROR_CODE, TASK_LINK_TYPE, type TaskLinks } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import {
-  isUniqueConstraintError,
-  PrismaService,
-  type DbClient,
-} from '@common/prisma'
+import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { toLinkEnds, toReadableWhere, toTaskLinks } from './task-links.utils'
 import {
   TASK_LINK_CYCLE_MESSAGE,
@@ -32,18 +28,15 @@ import { selectBlocksPath } from './task-links.sql'
 export class TaskLinksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(
-    link: NewTaskLink,
-    client: DbClient<'taskLink' | '$queryRaw'> = this.prisma,
-  ): Promise<TaskLinkRow> {
+  async create(link: NewTaskLink): Promise<TaskLinkRow> {
     const { type, sourceTaskId, targetTaskId, createdById } = link
 
     if (type === TASK_LINK_TYPE.BLOCKS) {
-      await this.assertNoCycle(sourceTaskId, targetTaskId, client)
+      await this.assertNoCycle(sourceTaskId, targetTaskId)
     }
 
     try {
-      return await client.taskLink.create({
+      return await this.prisma.db.taskLink.create({
         data: { type, createdById, ...toLinkEnds(type, sourceTaskId, targetTaskId) },
         select: TASK_LINK_SELECT,
       })
@@ -57,11 +50,8 @@ export class TaskLinksService {
     }
   }
 
-  async remove(
-    linkId: string,
-    client: DbClient<'taskLink'> = this.prisma,
-  ): Promise<void> {
-    await client.taskLink.deleteMany({ where: { id: linkId } })
+  async remove(linkId: string): Promise<void> {
+    await this.prisma.db.taskLink.deleteMany({ where: { id: linkId } })
   }
 
   async findOne(
@@ -70,7 +60,7 @@ export class TaskLinksService {
     taskId: string,
     linkId: string,
   ): Promise<TaskLinkViewRow> {
-    const link = await this.prisma.taskLink.findFirst({
+    const link = await this.prisma.db.taskLink.findFirst({
       where: { id: linkId, ...toReadableWhere(context, userId, taskId) },
       select: TASK_LINK_VIEW_SELECT,
     })
@@ -85,7 +75,7 @@ export class TaskLinksService {
     userId: string,
     taskId: string,
   ): Promise<TaskLinks> {
-    const rows = await this.prisma.taskLink.findMany({
+    const rows = await this.prisma.db.taskLink.findMany({
       where: toReadableWhere(context, userId, taskId),
       select: TASK_LINK_VIEW_SELECT,
       orderBy: [...TASK_LINK_ORDER],
@@ -97,7 +87,7 @@ export class TaskLinksService {
   async findBlockedIds(taskIds: readonly string[]): Promise<Set<string>> {
     if (taskIds.length === 0) return new Set()
 
-    const rows = await this.prisma.taskLink.findMany({
+    const rows = await this.prisma.db.taskLink.findMany({
       where: {
         type: TASK_LINK_TYPE.BLOCKS,
         toTaskId: { in: [...taskIds] },
@@ -112,9 +102,8 @@ export class TaskLinksService {
   private async assertNoCycle(
     sourceTaskId: string,
     targetTaskId: string,
-    client: DbClient<'$queryRaw'>,
   ): Promise<void> {
-    const [path] = await client.$queryRaw<TaskPathRow[]>(
+    const [path] = await this.prisma.db.$queryRaw<TaskPathRow[]>(
       selectBlocksPath(targetTaskId, sourceTaskId),
     )
 

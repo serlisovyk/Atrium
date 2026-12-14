@@ -10,7 +10,7 @@ let app: INestApplication
 let prisma: PrismaService
 
 async function createEvent() {
-  return prisma.auditEvent.create({
+  return prisma.db.auditEvent.create({
     data: {
       type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
       actorId: crypto.randomUUID(),
@@ -20,7 +20,7 @@ async function createEvent() {
 }
 
 async function readReason(id: string) {
-  const event = await prisma.auditEvent.findUnique({ where: { id } })
+  const event = await prisma.db.auditEvent.findUnique({ where: { id } })
 
   return event?.reason
 }
@@ -42,10 +42,13 @@ describe('the append-only audit log on PostgreSQL', () => {
     const { id } = await createEvent()
 
     await expect(
-      prisma.auditEvent.update({ where: { id }, data: { reason: 'changed' } }),
+      prisma.db.auditEvent.update({ where: { id }, data: { reason: 'changed' } }),
     ).rejects.toThrow(APPEND_ONLY)
     await expect(
-      prisma.auditEvent.updateMany({ where: { id }, data: { reason: 'changed' } }),
+      prisma.db.auditEvent.updateMany({
+        where: { id },
+        data: { reason: 'changed' },
+      }),
     ).rejects.toThrow(APPEND_ONLY)
 
     expect(await readReason(id)).toBe('original')
@@ -54,10 +57,10 @@ describe('the append-only audit log on PostgreSQL', () => {
   test('rejects delete and deleteMany and keeps the row', async () => {
     const { id } = await createEvent()
 
-    await expect(prisma.auditEvent.delete({ where: { id } })).rejects.toThrow(
+    await expect(prisma.db.auditEvent.delete({ where: { id } })).rejects.toThrow(
       APPEND_ONLY,
     )
-    await expect(prisma.auditEvent.deleteMany({ where: { id } })).rejects.toThrow(
+    await expect(prisma.db.auditEvent.deleteMany({ where: { id } })).rejects.toThrow(
       APPEND_ONLY,
     )
 
@@ -68,10 +71,11 @@ describe('the append-only audit log on PostgreSQL', () => {
     const { id } = await createEvent()
 
     await expect(
-      prisma.$executeRaw`UPDATE audit_events SET reason = 'changed' WHERE id = ${id}::uuid`,
+      prisma.db
+        .$executeRaw`UPDATE audit_events SET reason = 'changed' WHERE id = ${id}::uuid`,
     ).rejects.toThrow(APPEND_ONLY)
     await expect(
-      prisma.$executeRaw`DELETE FROM audit_events WHERE id = ${id}::uuid`,
+      prisma.db.$executeRaw`DELETE FROM audit_events WHERE id = ${id}::uuid`,
     ).rejects.toThrow(APPEND_ONLY)
 
     expect(await readReason(id)).toBe('original')

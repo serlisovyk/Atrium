@@ -462,16 +462,21 @@ function restoreRows(snapshot: ReturnType<typeof snapshotRows>) {
   }
 }
 
-export const fakePrisma = {
+const client = {
   ...models,
   $queryRaw: vi.fn<(query?: unknown) => Promise<unknown[]>>(() =>
     Promise.resolve([]),
   ),
-  $transaction: vi.fn(async (run: (client: unknown) => Promise<unknown>) => {
+}
+
+export const fakePrisma = {
+  ...client,
+  db: client,
+  runTransaction: vi.fn(async (run: () => Promise<unknown>) => {
     const snapshot = snapshotRows()
 
     try {
-      return await run(fakePrisma)
+      return await run()
     } catch (error) {
       restoreRows(snapshot)
 
@@ -485,7 +490,7 @@ export function resetFakePrisma() {
 
   for (const rows of stores) rows.length = 0
 
-  fakePrisma.$transaction.mockClear()
+  fakePrisma.runTransaction.mockClear()
   fakePrisma.$queryRaw.mockReset()
 
   for (const model of Object.values(models)) {

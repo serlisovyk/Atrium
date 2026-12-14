@@ -85,7 +85,7 @@ function previewAs({ token: accessToken }: Session, link: StoredLink) {
 }
 
 async function usedCount({ id }: StoredLink) {
-  const { usedCount: count } = await prisma.invite.findUniqueOrThrow({
+  const { usedCount: count } = await prisma.db.invite.findUniqueOrThrow({
     where: { id },
     select: { usedCount: true },
   })
@@ -94,7 +94,7 @@ async function usedCount({ id }: StoredLink) {
 }
 
 function memberships(team: Team) {
-  return prisma.membership.findMany({
+  return prisma.db.membership.findMany({
     where: { workspaceId: team.id },
     select: { userId: true, role: true },
   })
@@ -139,7 +139,7 @@ describe('invite links on PostgreSQL', () => {
     async () => {
       const team = await createTeam()
       const link = await createLink(team, { role: GUEST })
-      await prisma.invite.update({ where: { id: link.id }, data: { maxUses: 3 } })
+      await prisma.db.invite.update({ where: { id: link.id }, data: { maxUses: 3 } })
       const people = await registerUsers(5)
 
       const responses = await Promise.all(
@@ -265,15 +265,18 @@ describe('invite links on PostgreSQL', () => {
     const usedUp = await createLink(team, { role: MEMBER })
     const stranger = await registerUser()
 
-    await prisma.invite.update({
+    await prisma.db.invite.update({
       where: { id: revoked.id },
       data: { revokedAt: new Date() },
     })
-    await prisma.invite.update({
+    await prisma.db.invite.update({
       where: { id: expired.id },
       data: { expiresAt: new Date(Date.now() - MS_PER_DAY) },
     })
-    await prisma.invite.update({ where: { id: usedUp.id }, data: { usedCount: 1 } })
+    await prisma.db.invite.update({
+      where: { id: usedUp.id },
+      data: { usedCount: 1 },
+    })
 
     const unknown = { id: 'unknown', token: crypto.randomUUID() }
 
@@ -295,7 +298,9 @@ describe('invite links on PostgreSQL', () => {
     const team = await createTeam()
     const link = await createLink(team, { role: MEMBER })
 
-    const stored = await prisma.invite.findUniqueOrThrow({ where: { id: link.id } })
+    const stored = await prisma.db.invite.findUniqueOrThrow({
+      where: { id: link.id },
+    })
 
     expect(stored.tokenHash).toBe(hashToken(link.token))
     expect(stored.tokenHash).not.toBe(link.token)

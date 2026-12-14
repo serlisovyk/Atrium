@@ -78,17 +78,17 @@ async function createTask(
 }
 
 async function closeTask(taskId: string, daysAgo: number) {
-  const done = await prisma.task.findUniqueOrThrow({
+  const done = await prisma.db.task.findUniqueOrThrow({
     where: { id: taskId },
     select: { project: { select: { id: true } } },
   })
 
-  const status = await prisma.status.findFirstOrThrow({
+  const status = await prisma.db.status.findFirstOrThrow({
     where: { projectId: done.project.id, category: 'done' },
     select: { id: true },
   })
 
-  await prisma.task.update({
+  await prisma.db.task.update({
     where: { id: taskId },
     data: {
       statusId: status.id,

@@ -34,7 +34,7 @@ export class MyTasksService {
 
     const perProject = await Promise.all(
       projects.map(async (project) => {
-        const rows = await this.prisma.task.findMany({
+        const rows = await this.prisma.db.task.findMany({
           where: {
             projectId: project.id,
             assigneeId: userId,

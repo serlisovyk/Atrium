@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { ERROR_CODE } from '@atrium/shared'
 import { isWorkspaceEditor, type WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService, type DbClient } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import {
   PROJECT_ARCHIVED_MESSAGE,
   PROJECT_NOT_FOUND_MESSAGE,
@@ -23,7 +23,7 @@ export class ProjectAccessService {
     userId: string,
     key: string,
   ): Promise<ProjectRow> {
-    const row = await this.prisma.project.findFirst({
+    const row = await this.prisma.db.project.findFirst({
       where: { ...toVisibleProjectsWhere(context, userId), key },
       select: PROJECT_SELECT,
     })
@@ -62,11 +62,8 @@ export class ProjectAccessService {
     return row
   }
 
-  async assertActive(
-    projectId: string,
-    client: DbClient<'project'> = this.prisma,
-  ): Promise<void> {
-    const row = await client.project.findFirst({
+  async assertActive(projectId: string): Promise<void> {
+    const row = await this.prisma.db.project.findFirst({
       where: { id: projectId },
       select: { archivedAt: true },
     })
@@ -85,7 +82,7 @@ export class ProjectAccessService {
     context: WorkspaceContext,
     userId: string,
   ): Promise<ProjectRow[]> {
-    return this.prisma.project.findMany({
+    return this.prisma.db.project.findMany({
       where: { ...toVisibleProjectsWhere(context, userId), archivedAt: null },
       select: PROJECT_SELECT,
       orderBy: [...PROJECT_ORDER],
@@ -93,7 +90,7 @@ export class ProjectAccessService {
   }
 
   async canSee(userId: string, projectId: string): Promise<boolean> {
-    const count = await this.prisma.project.count({
+    const count = await this.prisma.db.project.count({
       where: { id: projectId, ...toProjectsOfUserWhere(userId) },
     })
 

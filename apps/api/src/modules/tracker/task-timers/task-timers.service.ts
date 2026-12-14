@@ -12,12 +12,7 @@ import {
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
-import {
-  isUniqueConstraintError,
-  PrismaService,
-  type DbClient,
-  type Prisma,
-} from '@common/prisma'
+import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
 import { toDateOnly } from '@shared/utils'
 import { findPresented, toTimer, toWholeMinutes } from './task-timers.utils'
 import {
@@ -72,9 +67,7 @@ export class TaskTimersService {
 
     const now = new Date()
 
-    const closed = await this.prisma.$transaction((transaction) =>
-      this.close(running, now, transaction),
-    )
+    const closed = await this.prisma.runTransaction(() => this.close(running, now))
 
     if (!closed) return null
 
@@ -83,27 +76,19 @@ export class TaskTimersService {
     return { entry }
   }
 
-  closeInProject(
-    projectId: string,
-    client: DbClient<'taskTimer' | 'timeEntry'>,
-  ): Promise<ClosedTimer[]> {
-    return this.closeWhere({ task: { projectId } }, client)
+  closeInProject(projectId: string): Promise<ClosedTimer[]> {
+    return this.closeWhere({ task: { projectId } })
   }
 
   closeOfUserInWorkspace(
     userId: string,
     workspaceId: string,
-    client: DbClient<'taskTimer' | 'timeEntry'>,
   ): Promise<ClosedTimer[]> {
-    return this.closeWhere({ userId, task: { project: { workspaceId } } }, client)
+    return this.closeWhere({ userId, task: { project: { workspaceId } } })
   }
 
-  closeOfUserInProject(
-    userId: string,
-    projectId: string,
-    client: DbClient<'taskTimer' | 'timeEntry'>,
-  ): Promise<ClosedTimer[]> {
-    return this.closeWhere({ userId, task: { projectId } }, client)
+  closeOfUserInProject(userId: string, projectId: string): Promise<ClosedTimer[]> {
+    return this.closeWhere({ userId, task: { projectId } })
   }
 
   async announceStops(closed: readonly ClosedTimer[]): Promise<void> {
@@ -114,23 +99,17 @@ export class TaskTimersService {
     }
   }
 
-  findOnTasks(
-    taskIds: readonly string[],
-    client: DbClient<'taskTimer'> = this.prisma,
-  ): Promise<TimerRef[]> {
+  findOnTasks(taskIds: readonly string[]): Promise<TimerRef[]> {
     if (taskIds.length === 0) return Promise.resolve([])
 
-    return client.taskTimer.findMany({
+    return this.prisma.db.taskTimer.findMany({
       where: { taskId: { in: [...taskIds] } },
       select: TIMER_REF_SELECT,
     })
   }
 
-  findInProject(
-    projectId: string,
-    client: DbClient<'taskTimer'> = this.prisma,
-  ): Promise<TimerRef[]> {
-    return client.taskTimer.findMany({
+  findInProject(projectId: string): Promise<TimerRef[]> {
+    return this.prisma.db.taskTimer.findMany({
       where: { task: { projectId } },
       select: TIMER_REF_SELECT,
     })
@@ -174,12 +153,12 @@ export class TaskTimersService {
     const { userId, projectId, taskId, date } = request
 
     try {
-      return await this.prisma.$transaction(async (transaction) => {
-        await this.projectAccessService.assertActive(projectId, transaction)
+      return await this.prisma.runTransaction(async () => {
+        await this.projectAccessService.assertActive(projectId)
 
-        const closed = await this.closeRunning(running, now, transaction)
+        const closed = await this.closeRunning(running, now)
 
-        const row = await transaction.taskTimer.create({
+        const row = await this.prisma.db.taskTimer.create({
           data: { userId, taskId, date: new Date(date), startedAt: now },
           select: TASK_TIMER_SELECT,
         })
@@ -195,9 +174,8 @@ export class TaskTimersService {
 
   private async closeWhere(
     where: Prisma.TaskTimerWhereInput,
-    client: DbClient<'taskTimer' | 'timeEntry'>,
   ): Promise<ClosedTimer[]> {
-    const rows = await client.taskTimer.findMany({
+    const rows = await this.prisma.db.taskTimer.findMany({
       where,
       select: TASK_TIMER_SELECT,
     })
@@ -207,7 +185,7 @@ export class TaskTimersService {
     const closed: ClosedTimer[] = []
 
     for (const row of rows) {
-      const timer = await this.close(row, now, client)
+      const timer = await this.close(row, now)
 
       if (timer) closed.push(timer)
     }
@@ -216,7 +194,7 @@ export class TaskTimersService {
   }
 
   private findRow(userId: string): Promise<TaskTimerRow | null> {
-    return this.prisma.taskTimer.findUnique({
+    return this.prisma.db.taskTimer.findUnique({
       where: { userId },
       select: TASK_TIMER_SELECT,
     })
@@ -225,23 +203,20 @@ export class TaskTimersService {
   private async closeRunning(
     running: TaskTimerRow | null,
     now: Date,
-    client: DbClient<'taskTimer' | 'timeEntry'>,
   ): Promise<ClosedTimer[]> {
     if (!running) return []
 
-    const closed = await this.close(running, now, client)
+    const closed = await this.close(running, now)
 
     if (!closed) return []
 
     return [closed]
   }
 
-  private async close(
-    timer: TaskTimerRow,
-    now: Date,
-    client: DbClient<'taskTimer' | 'timeEntry'>,
-  ): Promise<ClosedTimer | null> {
-    const { count } = await client.taskTimer.deleteMany({ where: { id: timer.id } })
+  private async close(timer: TaskTimerRow, now: Date): Promise<ClosedTimer | null> {
+    const { count } = await this.prisma.db.taskTimer.deleteMany({
+      where: { id: timer.id },
+    })
 
     if (count === 0) return null
 
@@ -249,12 +224,11 @@ export class TaskTimersService {
 
     if (minutes < 1) return { timer, entry: null }
 
-    const entry = await this.timeEntriesService.create(
-      timer.taskId,
-      timer.userId,
-      { date: toDateOnly(timer.date), minutes, note: '' },
-      client,
-    )
+    const entry = await this.timeEntriesService.create(timer.taskId, timer.userId, {
+      date: toDateOnly(timer.date),
+      minutes,
+      note: '',
+    })
 
     return { timer, entry }
   }

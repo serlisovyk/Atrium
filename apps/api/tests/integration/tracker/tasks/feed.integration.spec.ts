@@ -100,7 +100,7 @@ describe('the feed of a task on PostgreSQL', () => {
 
     const member = await addMember(team, MEMBER)
 
-    const done = await prisma.status.findFirstOrThrow({
+    const done = await prisma.db.status.findFirstOrThrow({
       where: { projectId: project.id, category: 'done' },
     })
 
@@ -134,13 +134,13 @@ describe('the feed of a task on PostgreSQL', () => {
   test('walks events and comments of one moment page by page with no repeat', async () => {
     const { team, task } = await createScene()
 
-    await prisma.taskEvent.deleteMany({ where: { taskId: task.id } })
+    await prisma.db.taskEvent.deleteMany({ where: { taskId: task.id } })
 
     const createdAt = new Date(FIRST_MS)
 
     const events = await Promise.all(
       [0, 1, 2].map(() =>
-        prisma.taskEvent.create({
+        prisma.db.taskEvent.create({
           data: {
             taskId: task.id,
             actorId: team.owner.id,
@@ -153,7 +153,7 @@ describe('the feed of a task on PostgreSQL', () => {
 
     const comments = await Promise.all(
       [0, 1, 2].map(() =>
-        prisma.taskComment.create({
+        prisma.db.taskComment.create({
           data: {
             taskId: task.id,
             authorId: team.owner.id,
@@ -191,7 +191,7 @@ describe('the feed of a task on PostgreSQL', () => {
 
     const member = await addMember(team, MEMBER)
 
-    const done = await prisma.status.findFirstOrThrow({
+    const done = await prisma.db.status.findFirstOrThrow({
       where: { projectId: project.id, category: 'done' },
     })
 
@@ -205,10 +205,10 @@ describe('the feed of a task on PostgreSQL', () => {
       body: 'Bye',
     })
 
-    await prisma.membership.deleteMany({
+    await prisma.db.membership.deleteMany({
       where: { userId: member.id, workspaceId: team.id },
     })
-    await prisma.task.update({
+    await prisma.db.task.update({
       where: { id: task.id },
       data: { statusId: done.id },
     })

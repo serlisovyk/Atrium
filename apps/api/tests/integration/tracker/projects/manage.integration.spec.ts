@@ -81,7 +81,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
       name: 'Web app',
     })
 
-    const events = await prisma.auditEvent.findMany({
+    const events = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_RENAMED },
     })
 
@@ -104,14 +104,14 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
 
     const listed = await getAs(team.owner, projectsPath(team))
 
-    const storedProject = await prisma.project.findFirst({
+    const storedProject = await prisma.db.project.findFirst({
       where: { workspaceId: team.id, key: 'WEB' },
     })
 
     const restored = await postAs(team.owner, projectsPath(team, '/WEB/restore'))
 
     const types = (
-      await prisma.auditEvent.findMany({ where: { workspaceId: team.id } })
+      await prisma.db.auditEvent.findMany({ where: { workspaceId: team.id } })
     ).map(({ type }) => type)
 
     expect(archived.status).toBe(200)
@@ -138,7 +138,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
       name: 'Renamed',
     })
 
-    const storedProject = await prisma.project.findFirst({
+    const storedProject = await prisma.db.project.findFirst({
       where: { workspaceId: team.id, key: 'WEB' },
     })
 
@@ -167,7 +167,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
       postAs(other.owner, projectsPath(team, '/WEB/archive')),
     ]).then((responses) => responses.map(({ status }) => status))
 
-    const storedProject = await prisma.project.findFirst({
+    const storedProject = await prisma.db.project.findFirst({
       where: { workspaceId: team.id, key: 'WEB' },
     })
 
@@ -199,16 +199,18 @@ describe('deleting a project on PostgreSQL', () => {
 
     const recreated = await createAs(team.owner, team, WEBSITE)
 
-    const events = await prisma.auditEvent.findMany({
+    const events = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_DELETED },
     })
 
-    const createdEvents = await prisma.auditEvent.count({
+    const createdEvents = await prisma.db.auditEvent.count({
       where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_CREATED },
     })
 
     expect(response.status).toBe(204)
-    expect(await prisma.project.findUnique({ where: { id: project.id } })).toBeNull()
+    expect(
+      await prisma.db.project.findUnique({ where: { id: project.id } }),
+    ).toBeNull()
     expect(recreated.status).toBe(201)
     expect(events).toHaveLength(1)
     expect(events[0]).toMatchObject({
@@ -234,7 +236,9 @@ describe('deleting a project on PostgreSQL', () => {
     ]).then((responses) => responses.map(({ status }) => status))
 
     expect(statuses).toEqual([403, 400, 404])
-    expect(await prisma.project.count({ where: { workspaceId: team.id } })).toBe(1)
+    expect(await prisma.db.project.count({ where: { workspaceId: team.id } })).toBe(
+      1,
+    )
   })
 
   test('does not delete the project of another workspace that has the same key', async () => {
@@ -249,6 +253,8 @@ describe('deleting a project on PostgreSQL', () => {
     })
 
     expect(response.status).toBe(204)
-    expect(await prisma.project.count({ where: { workspaceId: second.id } })).toBe(1)
+    expect(
+      await prisma.db.project.count({ where: { workspaceId: second.id } }),
+    ).toBe(1)
   })
 })

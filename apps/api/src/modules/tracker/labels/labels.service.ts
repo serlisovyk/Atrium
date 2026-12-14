@@ -14,7 +14,6 @@ import {
   isNotFoundError,
   isUniqueConstraintError,
   PrismaService,
-  type DbClient,
 } from '@common/prisma'
 import { toNameKey } from './labels.utils'
 import {
@@ -45,7 +44,7 @@ export class LabelsService {
       key,
     )
 
-    const labels = await this.prisma.label.findMany({
+    const labels = await this.prisma.db.label.findMany({
       where: { projectId },
       select: LABEL_SELECT,
       orderBy: [...LABEL_ORDER],
@@ -55,7 +54,7 @@ export class LabelsService {
   }
 
   findByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
-    return this.prisma.label.findMany({
+    return this.prisma.db.label.findMany({
       where: { id: { in: [...labelIds] }, projectId },
       select: LABEL_SELECT,
     })
@@ -64,9 +63,8 @@ export class LabelsService {
   async areInProject(
     projectId: string,
     labelIds: readonly string[],
-    client: DbClient<'label'> = this.prisma,
   ): Promise<boolean> {
-    const knownCount = await client.label.count({
+    const knownCount = await this.prisma.db.label.count({
       where: { id: { in: [...labelIds] }, projectId },
     })
 
@@ -76,27 +74,22 @@ export class LabelsService {
   async replaceTaskLabels(
     taskId: string,
     labelIds: readonly string[],
-    client: DbClient<'taskLabel'> = this.prisma,
   ): Promise<void> {
-    await client.taskLabel.deleteMany({ where: { taskId } })
+    await this.prisma.db.taskLabel.deleteMany({ where: { taskId } })
 
-    await client.taskLabel.createMany({
+    await this.prisma.db.taskLabel.createMany({
       data: labelIds.map((labelId) => ({ taskId, labelId })),
     })
   }
 
-  async copy(
-    sourceProjectId: string,
-    projectId: string,
-    client: DbClient<'label'> = this.prisma,
-  ): Promise<void> {
-    const seeds = await client.label.findMany({
+  async copy(sourceProjectId: string, projectId: string): Promise<void> {
+    const seeds = await this.prisma.db.label.findMany({
       where: { projectId: sourceProjectId },
       select: LABEL_SEED_SELECT,
       orderBy: [...LABEL_ORDER],
     })
 
-    await client.label.createMany({
+    await this.prisma.db.label.createMany({
       data: seeds.map((seed) => ({ ...seed, projectId })),
     })
   }
@@ -116,7 +109,7 @@ export class LabelsService {
     )
 
     try {
-      const label = await this.prisma.label.create({
+      const label = await this.prisma.db.label.create({
         data: { projectId, name, nameKey: toNameKey(name), color },
         select: LABEL_SELECT,
       })
@@ -148,7 +141,7 @@ export class LabelsService {
     )
 
     try {
-      const label = await this.prisma.label.update({
+      const label = await this.prisma.db.label.update({
         where: { id, projectId },
         data: {
           name,
@@ -185,19 +178,19 @@ export class LabelsService {
       key,
     )
 
-    const taskCount = await this.prisma.$transaction(async (transaction) => {
-      const label = await transaction.label.findFirst({
+    const taskCount = await this.prisma.runTransaction(async () => {
+      const label = await this.prisma.db.label.findFirst({
         where: { id, projectId },
         select: { id: true },
       })
 
       if (!label) throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
 
-      const attachedCount = await transaction.taskLabel.count({
+      const attachedCount = await this.prisma.db.taskLabel.count({
         where: { labelId: id },
       })
 
-      await transaction.label.delete({ where: { id, projectId } })
+      await this.prisma.db.label.delete({ where: { id, projectId } })
 
       return attachedCount
     })

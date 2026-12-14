@@ -177,7 +177,7 @@ describe('the links between tasks on PostgreSQL', () => {
     expect((await link(team, 2, 'relates', 'WEB-1')).status).toBe(409)
     expect((await link(team, 1, 'relates', 'WEB-2')).status).toBe(409)
 
-    const rows = await prisma.taskLink.findMany({
+    const rows = await prisma.db.taskLink.findMany({
       where: { fromTaskId: { in: tasks.map(({ id }) => id) } },
     })
 
@@ -258,7 +258,7 @@ describe('the links between tasks on PostgreSQL', () => {
     expect((await link(team, 1, 'relates', 'WEB-1')).status).toBe(422)
 
     await expect(
-      prisma.taskLink.create({
+      prisma.db.taskLink.create({
         data: {
           fromTaskId: tasks[0]?.id ?? '',
           toTaskId: tasks[0]?.id ?? '',
@@ -297,7 +297,7 @@ describe('the links between tasks on PostgreSQL', () => {
     await callAs('delete', team.owner, projectPath(team, 'WEB', '/tasks/3'))
 
     expect(
-      await prisma.taskLink.count({
+      await prisma.db.taskLink.count({
         where: { OR: [{ fromTaskId: tasks[2]?.id }, { toTaskId: tasks[2]?.id }] },
       }),
     ).toBe(0)

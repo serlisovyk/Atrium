@@ -54,7 +54,7 @@ function leaveAs({ token }: Session, team: Team) {
 }
 
 function countOwners(team: Team) {
-  return prisma.membership.count({ where: { workspaceId: team.id, role: OWNER } })
+  return prisma.db.membership.count({ where: { workspaceId: team.id, role: OWNER } })
 }
 
 function openAs({ token }: Session, team: Team) {
@@ -62,7 +62,7 @@ function openAs({ token }: Session, team: Team) {
 }
 
 async function roleOf(team: Team, { id }: Session) {
-  const membership = await prisma.membership.findFirst({
+  const membership = await prisma.db.membership.findFirst({
     where: { userId: id, workspaceId: team.id },
   })
 
@@ -85,11 +85,13 @@ describe('delete a workspace on PostgreSQL', () => {
 
     const response = await deleteAs(team.owner, team, NAME)
 
-    const workspace = await prisma.workspace.findUnique({ where: { id: team.id } })
-    const memberships = await prisma.membership.count({
+    const workspace = await prisma.db.workspace.findUnique({
+      where: { id: team.id },
+    })
+    const memberships = await prisma.db.membership.count({
       where: { workspaceId: team.id },
     })
-    const accounts = await prisma.user.count({
+    const accounts = await prisma.db.user.count({
       where: { id: { in: [team.owner.id, member.id] } },
     })
 
@@ -122,7 +124,7 @@ describe('delete a workspace on PostgreSQL', () => {
     await openAs(team.owner, team)
     await deleteAs(team.owner, team, NAME)
 
-    const user = await prisma.user.findUnique({ where: { id: team.owner.id } })
+    const user = await prisma.db.user.findUnique({ where: { id: team.owner.id } })
 
     expect(user?.lastWorkspaceId).toBeNull()
   })
@@ -134,7 +136,9 @@ describe('delete a workspace on PostgreSQL', () => {
     const wrongName = await deleteAs(team.owner, team, 'Other')
     const asAdmin = await deleteAs(admin, team, NAME)
 
-    const workspace = await prisma.workspace.findUnique({ where: { id: team.id } })
+    const workspace = await prisma.db.workspace.findUnique({
+      where: { id: team.id },
+    })
 
     expect([wrongName.status, asAdmin.status]).toEqual([400, 403])
     expect(workspace).not.toBeNull()
@@ -146,7 +150,9 @@ describe('delete a workspace on PostgreSQL', () => {
 
     const response = await deleteAs(stranger, team, NAME)
 
-    const workspace = await prisma.workspace.findUnique({ where: { id: team.id } })
+    const workspace = await prisma.db.workspace.findUnique({
+      where: { id: team.id },
+    })
 
     expect(response.status).toBe(404)
     expect(workspace).not.toBeNull()

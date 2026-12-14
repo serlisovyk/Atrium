@@ -70,36 +70,30 @@ export class AccountService {
 
     const passwordHash = await hash(newPassword)
 
-    await this.prisma.$transaction(async (transaction) => {
-      await this.usersService.updatePasswordHash(userId, passwordHash, transaction)
+    await this.prisma.runTransaction(async () => {
+      await this.usersService.updatePasswordHash(userId, passwordHash)
 
-      await this.sessionsService.closeOthers(userId, sessionId, transaction)
+      await this.sessionsService.closeOthers(userId, sessionId)
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
-          actorId: userId,
-          targetId: userId,
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.PASSWORD_CHANGED,
+        actorId: userId,
+        targetId: userId,
+      })
     })
 
     this.realtimeService.disconnectUser(userId)
   }
 
   async logOutAll(userId: string): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
-      await this.sessionsService.closeAll(userId, transaction)
+    await this.prisma.runTransaction(async () => {
+      await this.sessionsService.closeAll(userId)
 
-      await this.auditService.record(
-        {
-          type: AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE,
-          actorId: userId,
-          targetId: userId,
-        },
-        transaction,
-      )
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE,
+        actorId: userId,
+        targetId: userId,
+      })
     })
 
     this.realtimeService.disconnectUser(userId)

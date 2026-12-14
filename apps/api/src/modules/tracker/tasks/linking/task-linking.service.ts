@@ -11,7 +11,7 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { TasksEventsService } from '../tasks-events.service'
 import { TasksReadService } from '../tasks-read.service'
 import type { TaskAccessRow } from '../tasks.types'
@@ -67,18 +67,15 @@ export class TaskLinkingService {
       await this.projectAccessService.assertActive(target.projectId)
     }
 
-    await this.prisma.$transaction(async (transaction) => {
-      const link = await this.taskLinksService.create(
-        {
-          type,
-          sourceTaskId: source.id,
-          targetTaskId: target.id,
-          createdById: userId,
-        },
-        transaction,
-      )
+    await this.prisma.runTransaction(async () => {
+      const link = await this.taskLinksService.create({
+        type,
+        sourceTaskId: source.id,
+        targetTaskId: target.id,
+        createdById: userId,
+      })
 
-      await this.recordLink(TASK_EVENT_TYPE.LINK_ADDED, link, userId, transaction)
+      await this.recordLink(TASK_EVENT_TYPE.LINK_ADDED, link, userId)
     })
 
     await this.tasksEventsService.publishTask(key, project.id, source.id)
@@ -128,10 +125,10 @@ export class TaskLinkingService {
       await this.projectAccessService.assertActive(other.projectId)
     }
 
-    await this.prisma.$transaction(async (transaction) => {
-      await this.taskLinksService.remove(linkId, transaction)
+    await this.prisma.runTransaction(async () => {
+      await this.taskLinksService.remove(linkId)
 
-      await this.recordLink(TASK_EVENT_TYPE.LINK_REMOVED, view, userId, transaction)
+      await this.recordLink(TASK_EVENT_TYPE.LINK_REMOVED, view, userId)
     })
 
     await this.tasksEventsService.publishTask(key, project.id, source.id)
@@ -158,11 +155,7 @@ export class TaskLinkingService {
     type: LinkEventType,
     link: TaskLinkRow,
     actorId: string,
-    transaction: Prisma.TransactionClient,
   ): Promise<void> {
-    return this.taskHistoryService.record(
-      toLinkEvents(type, link, actorId),
-      transaction,
-    )
+    return this.taskHistoryService.record(toLinkEvents(type, link, actorId))
   }
 }

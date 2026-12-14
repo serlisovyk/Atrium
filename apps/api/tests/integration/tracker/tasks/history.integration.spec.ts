@@ -52,7 +52,7 @@ function createTask({ token }: Session, team: Pick<Team, 'slug'>, title: string)
 }
 
 function eventsOf(taskId: string) {
-  return prisma.taskEvent.findMany({
+  return prisma.db.taskEvent.findMany({
     where: { taskId },
     select: { type: true, actorId: true, before: true, after: true },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -102,9 +102,9 @@ describe('the task history on PostgreSQL', () => {
 
     const retried = await createTask(team.owner, team, 'Kept')
 
-    const tasks = await prisma.task.count({ where: { projectId: project.id } })
+    const tasks = await prisma.db.task.count({ where: { projectId: project.id } })
 
-    const { taskCounter } = await prisma.project.findUniqueOrThrow({
+    const { taskCounter } = await prisma.db.project.findUniqueOrThrow({
       where: { id: project.id },
       select: { taskCounter: true },
     })
@@ -169,7 +169,7 @@ describe('the task history on PostgreSQL', () => {
       (await createTask(team.owner, team, 'Plan')).body,
     )
 
-    const done = await prisma.status.findFirstOrThrow({
+    const done = await prisma.db.status.findFirstOrThrow({
       where: { projectId: project.id, category: 'done' },
       select: { id: true },
     })
@@ -207,7 +207,7 @@ describe('the task history on PostgreSQL', () => {
       .set('Authorization', `Bearer ${team.owner.token}`)
       .send({ title: 'Renamed' })
 
-    const stored = await prisma.task.findUniqueOrThrow({
+    const stored = await prisma.db.task.findUniqueOrThrow({
       where: { id: task.id },
       select: { title: true },
     })
@@ -230,7 +230,7 @@ describe('the task history on PostgreSQL', () => {
       (await createTask(team.owner, team, 'Second')).body,
     ).task
 
-    const done = await prisma.status.findFirstOrThrow({
+    const done = await prisma.db.status.findFirstOrThrow({
       where: { projectId: project.id, category: 'done' },
       select: { id: true },
     })

@@ -57,7 +57,7 @@ function leaveAs({ token }: Session, team: Team) {
 }
 
 async function roleOf(team: Team, { id }: Session) {
-  const membership = await prisma.membership.findFirst({
+  const membership = await prisma.db.membership.findFirst({
     where: { userId: id, workspaceId: team.id },
   })
 
@@ -146,7 +146,7 @@ describe('members on PostgreSQL', () => {
 
     const removed = await removeAs(team.owner, team, member.id)
     const after = await listAs(member, team)
-    const account = await prisma.user.findUnique({ where: { id: member.id } })
+    const account = await prisma.db.user.findUnique({ where: { id: member.id } })
 
     expect(removed.status).toBe(204)
     expect(after.status).toBe(404)
@@ -160,7 +160,7 @@ describe('members on PostgreSQL', () => {
     const promoted = await changeAs(team.owner, team, member.id, ADMIN)
     const demoted = await changeAs(team.owner, team, member.id, GUEST)
     const owner = await changeAs(team.owner, team, member.id, OWNER)
-    const owners = await prisma.membership.count({
+    const owners = await prisma.db.membership.count({
       where: { workspaceId: team.id, role: OWNER },
     })
 

@@ -184,7 +184,7 @@ describe('the workspace audit log on PostgreSQL', () => {
       name: 'Gone',
     })
 
-    const stored = await prisma.auditEvent.findMany({
+    const stored = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id },
       orderBy: { id: 'asc' },
     })

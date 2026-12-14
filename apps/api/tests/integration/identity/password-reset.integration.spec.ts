@@ -127,7 +127,7 @@ describe('making a reset link', () => {
 
     const { token, expiresAt } = passwordResetLinkResponseSchema.parse(body)
 
-    const rows = await prisma.passwordResetLink.findMany({
+    const rows = await prisma.db.passwordResetLink.findMany({
       where: { userId: device.userId },
     })
 
@@ -148,7 +148,7 @@ describe('making a reset link', () => {
     const first = await makeToken(admin, device.userId)
     const second = await makeToken(admin, device.userId)
 
-    const rows = await prisma.passwordResetLink.findMany({
+    const rows = await prisma.db.passwordResetLink.findMany({
       where: { userId: device.userId },
     })
 
@@ -167,11 +167,11 @@ describe('making a reset link', () => {
     const unknown = await makeLink(device, crypto.randomUUID())
     const forbidden = await makeLink(device, device.userId)
 
-    const deviceLinks = await prisma.passwordResetLink.count({
+    const deviceLinks = await prisma.db.passwordResetLink.count({
       where: { userId: device.userId },
     })
 
-    const bystanderLinks = await prisma.passwordResetLink.count({
+    const bystanderLinks = await prisma.db.passwordResetLink.count({
       where: { userId: bystander.userId },
     })
 
@@ -185,10 +185,10 @@ describe('making a reset link', () => {
     const { admin, device } = await accountAndAdmin()
     await makeToken(admin, device.userId)
 
-    await prisma.user.delete({ where: { id: device.userId } })
+    await prisma.db.user.delete({ where: { id: device.userId } })
 
     expect(
-      await prisma.passwordResetLink.count({ where: { userId: device.userId } }),
+      await prisma.db.passwordResetLink.count({ where: { userId: device.userId } }),
     ).toBe(0)
   })
 })
@@ -230,7 +230,7 @@ describe('resetting a password', () => {
     const second = await resetWith(token, 'a third password')
 
     const expiredToken = await makeToken(admin, device.userId)
-    await prisma.passwordResetLink.updateMany({
+    await prisma.db.passwordResetLink.updateMany({
       where: { tokenHash: hashToken(expiredToken) },
       data: { expiresAt: new Date(Date.now() - 1000) },
     })
@@ -245,7 +245,7 @@ describe('resetting a password', () => {
   test('answers an expired link 404 on both routes and changes nothing', async () => {
     const { admin, email, device } = await accountAndAdmin()
     const token = await makeToken(admin, device.userId)
-    await prisma.passwordResetLink.updateMany({
+    await prisma.db.passwordResetLink.updateMany({
       where: { userId: device.userId },
       data: { expiresAt: new Date(Date.now() - 1000) },
     })
@@ -298,7 +298,7 @@ describe('resetting a password', () => {
     const reset = await resetWith(token)
     const login = await logIn(email, NEW_PASSWORD)
 
-    const user = await prisma.user.findUnique({ where: { id: device.userId } })
+    const user = await prisma.db.user.findUnique({ where: { id: device.userId } })
 
     expect(reset.status).toBe(204)
     expect(login.status).toBe(401)

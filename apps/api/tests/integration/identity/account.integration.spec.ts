@@ -81,7 +81,7 @@ function changePassword({ accessToken }: Device, body: object) {
 }
 
 function countSessions(userId: string) {
-  return prisma.refreshToken
+  return prisma.db.refreshToken
     .findMany({ where: { userId }, distinct: ['sessionId'] })
     .then((rows) => rows.length)
 }
@@ -132,7 +132,7 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
       newPassword: NEW_PASSWORD,
     })
 
-    const stored = await prisma.user.findUnique({ where: { email } })
+    const stored = await prisma.db.user.findUnique({ where: { email } })
     const withNew = await request(server)
       .post(LOGIN_PATH)
       .send({ email, password: NEW_PASSWORD })
@@ -148,14 +148,14 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
 
   test('keeps the password and every session when the current password is wrong', async () => {
     const { email, own, other } = await twoDevices()
-    const before = await prisma.user.findUnique({ where: { email } })
+    const before = await prisma.db.user.findUnique({ where: { email } })
 
     const response = await changePassword(own, {
       currentPassword: 'wrong password',
       newPassword: NEW_PASSWORD,
     })
 
-    const after = await prisma.user.findUnique({ where: { email } })
+    const after = await prisma.db.user.findUnique({ where: { email } })
     const otherRefresh = await refreshWith(other.refreshToken)
 
     expect(response.status).toBe(400)
@@ -266,7 +266,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
       theme: 'dark',
     })
 
-    const stored = await prisma.user.findUnique({ where: { id: device.userId } })
+    const stored = await prisma.db.user.findUnique({ where: { id: device.userId } })
 
     const login = await request(server)
       .post(LOGIN_PATH)
@@ -288,7 +288,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
 
     await patchAccount(device, { theme: 'light' })
 
-    const stored = await prisma.user.findUnique({ where: { id: device.userId } })
+    const stored = await prisma.db.user.findUnique({ where: { id: device.userId } })
 
     expect(stored).toMatchObject({
       name: 'Ada Lovelace',
@@ -303,7 +303,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
 
     await patchAccount(own, { name: 'Ada King', language: 'en', theme: 'dark' })
 
-    const stored = await prisma.user.findUnique({
+    const stored = await prisma.db.user.findUnique({
       where: { id: stranger.userId },
     })
 
@@ -316,7 +316,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
 
   test('answers 401 to a valid token of a user that was deleted', async () => {
     const device = await registerDevice(uniqueEmail())
-    await prisma.user.delete({ where: { id: device.userId } })
+    await prisma.db.user.delete({ where: { id: device.userId } })
 
     const response = await patchAccount(device, { name: 'Ada King' })
     const read = await request(server)

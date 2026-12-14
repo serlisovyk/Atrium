@@ -240,7 +240,7 @@ describe('the audit event of renaming a project', () => {
 
     await update(team[ADMIN].id, { name: 'Web app' })
 
-    expect(fakePrisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
     expect(db.auditEvents).toHaveLength(1)
     expect(db.auditEvents[0]).toMatchObject({
       type: AUDIT_EVENT_TYPE.PROJECT_RENAMED,
