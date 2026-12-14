@@ -14,8 +14,16 @@ export function TaskDescription(props: TaskDescriptionProps) {
   const headingId = useId()
   const errorId = useId()
 
-  const { value, error, isEditing, change, changeMode, handleBlur, handleKeyDown } =
-    useTaskDescription(props)
+  const {
+    value,
+    error,
+    isEditing,
+    change,
+    changeMode,
+    toggle,
+    handleBlur,
+    handleKeyDown,
+  } = useTaskDescription(props)
 
   const hasValue = value !== ''
 
@@ -55,7 +63,7 @@ export function TaskDescription(props: TaskDescriptionProps) {
       )}
       {!isEditing && hasValue && (
         <div className={styles.preview}>
-          <Markdown>{value}</Markdown>
+          <Markdown onChange={canEdit ? toggle : undefined}>{value}</Markdown>
         </div>
       )}
       {!isEditing && !hasValue && (

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
-import type { Task } from '@atrium/shared'
+import type { Task, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { PROJECT } from '@features/projects/testing'
@@ -22,8 +22,8 @@ const EDITOR = { name: 'Опис' }
 
 type Dialog = ReturnType<typeof within>
 
-async function renderTask(task: Task = FOOTER_TASK) {
-  const api = stubTasksApi(WORKSPACE, [PROJECT], { tasks: [task] })
+async function renderTask(task: Task = FOOTER_TASK, role: WorkspaceRole = 'member') {
+  const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT], { tasks: [task] })
 
   await renderRoute(TASK_URL)
 
@@ -46,6 +46,14 @@ function openEditor(dialog: Dialog) {
 
 function typeDescription(editor: HTMLElement, value: string) {
   fireEvent.change(editor, { target: { value } })
+}
+
+function checkboxAt(dialog: Dialog, name: string, index = 0) {
+  const box = dialog.getAllByRole('checkbox', { name }).at(index)
+
+  if (!box) throw new Error(`no checkbox ${index} named ${name}`)
+
+  return box
 }
 
 describe('TaskDescription', () => {
@@ -187,5 +195,87 @@ describe('TaskDescription', () => {
 
     expect(await screen.findByText('Не вдалося зберегти зміни')).toBeVisible()
     await waitFor(() => expect(dialog.getByText('Notes')).toBeInTheDocument())
+  })
+
+  describe('checkboxes', () => {
+    const STEPS = {
+      ...FOOTER_TASK,
+      description: '- [ ] Write a test\n- [x] Read the issue\n- [ ] Write a test',
+    }
+
+    test('toggles the clicked step and sends the ordinary task patch', async () => {
+      const { dialog, fetchMock } = await renderTask(STEPS)
+
+      expect(checkboxAt(dialog, 'Write a test', 1)).toBeEnabled()
+
+      fireEvent.click(checkboxAt(dialog, 'Write a test', 1))
+
+      await waitFor(() =>
+        expect(checkboxAt(dialog, 'Write a test', 1)).toBeChecked(),
+      )
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([
+          {
+            description:
+              '- [ ] Write a test\n- [x] Read the issue\n- [x] Write a test',
+          },
+        ]),
+      )
+      expect(checkboxAt(dialog, 'Write a test')).not.toBeChecked()
+    })
+
+    test('builds the next toggle on the text the first one saved', async () => {
+      const { dialog, fetchMock } = await renderTask(STEPS)
+
+      fireEvent.click(dialog.getByRole('checkbox', { name: 'Read the issue' }))
+
+      await waitFor(() =>
+        expect(
+          dialog.getByRole('checkbox', { name: 'Read the issue' }),
+        ).not.toBeChecked(),
+      )
+
+      fireEvent.click(checkboxAt(dialog, 'Write a test'))
+
+      await waitFor(async () =>
+        expect(await patchesOf(fetchMock)).toEqual([
+          {
+            description:
+              '- [ ] Write a test\n- [ ] Read the issue\n- [ ] Write a test',
+          },
+          {
+            description:
+              '- [x] Write a test\n- [ ] Read the issue\n- [ ] Write a test',
+          },
+        ]),
+      )
+    })
+
+    test('are disabled for someone who may not change the task', async () => {
+      const { dialog, fetchMock } = await renderTask(STEPS, 'guest')
+
+      const boxes = dialog.getAllByRole('checkbox')
+
+      expect(boxes).toHaveLength(3)
+      boxes.forEach((box) => expect(box).toBeDisabled())
+      expect(await patchesOf(fetchMock)).toEqual([])
+    })
+
+    test('go back and show a toast when the server fails', async () => {
+      const { dialog, fetchMock, failUpdate } = await renderTask(STEPS)
+
+      failUpdate(true)
+
+      fireEvent.click(dialog.getByRole('checkbox', { name: 'Read the issue' }))
+
+      await waitFor(async () => expect(await patchesOf(fetchMock)).toHaveLength(1))
+
+      expect(await screen.findByText('Не вдалося зберегти зміни')).toBeVisible()
+      await waitFor(() =>
+        expect(
+          dialog.getByRole('checkbox', { name: 'Read the issue' }),
+        ).toBeChecked(),
+      )
+    })
   })
 })

@@ -1,0 +1,8 @@
+.taskItem {
+  list-style: none;
+
+  & input {
+    margin-inline-end: var(--space-2);
+    accent-color: var(--color-primary);
+  }
+}

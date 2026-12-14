@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
-import type { WorkspaceRole } from '@atrium/shared'
+import type { TaskFeedItem, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { fillField } from '@shared/testing/fill-field'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -17,12 +17,17 @@ const ARCHIVED_TASK = { ...FOOTER_TASK, key: 'OLD-1' }
 interface RenderFeedOptions {
   role?: WorkspaceRole
   isArchived?: boolean
+  feed?: readonly TaskFeedItem[]
 }
 
-async function renderFeed({ role = 'member', isArchived }: RenderFeedOptions = {}) {
+async function renderFeed({
+  role = 'member',
+  isArchived,
+  feed = FEED,
+}: RenderFeedOptions = {}) {
   const api = stubTasksApi({ ...WORKSPACE, role }, [PROJECT, ARCHIVED_PROJECT], {
     tasks: isArchived ? [ARCHIVED_TASK] : TASKS,
-    feed: FEED,
+    feed,
   })
 
   const result = await renderRoute(
@@ -291,5 +296,23 @@ describe('A comment', () => {
     expect(
       section.queryByRole('button', { name: 'Видалити коментар' }),
     ).not.toBeInTheDocument()
+  })
+
+  test('shows the checkboxes of a comment read-only', async () => {
+    const { section, fetchMock } = await renderFeed({
+      feed: [{ ...OWN_COMMENT, body: '- [ ] Open step\n- [x] Done step' }],
+    })
+
+    const box = section.getByRole('checkbox', { name: 'Open step' })
+
+    expect(box).toBeDisabled()
+    expect(section.getByRole('checkbox', { name: 'Done step' })).toBeChecked()
+
+    fireEvent.click(box)
+
+    expect(box).not.toBeChecked()
+    expect(
+      fetchMock.mock.calls.some(([request]) => request.method === 'PATCH'),
+    ).toBe(false)
   })
 })
