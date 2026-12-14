@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
+import { UsersRepository } from '@modules/identity/users/users.repository'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
@@ -28,6 +29,7 @@ beforeAll(async () => {
       TaskTimersService,
       TimeEntriesService,
       ProjectAccessService,
+      UsersRepository,
       UsersService,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: RealtimeService, useValue: realtime },
