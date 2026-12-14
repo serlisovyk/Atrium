@@ -70,7 +70,7 @@ with the record that replaced it.
 - [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md)
 - [Who a person is in a workspace and which project they see is read in two leaf services](2026-12-10-leaf-access-services.md)
 - [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
-- [One repository per model, inside the owner module](2026-12-14-repository-per-model.md)
+- [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)
 - [The health check queries the database and Redis](2026-12-08-health-checks-database-and-redis.md)
 - [Socket.IO with a Redis adapter](2026-12-08-socket-io-with-redis-adapter.md)
 - [The Socket.IO Redis adapter is common infrastructure, set by `setupSocketAdapter`](2026-12-10-socket-adapter-lives-in-common-redis.md)
@@ -128,6 +128,7 @@ with the record that replaced it.
 
 ### Superseded
 
+- [One repository per model, inside the owner module](2026-12-14-repository-per-model.md): replaced by [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)
 - [A model is read and written only through the service of its owner](2026-12-11-model-owner-services.md): replaced by [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
 - [The import order of the API is checked by ESLint, by the role of the file](2026-12-10-api-import-order-by-role.md): replaced by [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)
 - [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md): replaced by [Visual style "Clarity": black, white and orange, white on dark orange buttons](2026-12-07-visual-style-white-on-dark-orange.md)

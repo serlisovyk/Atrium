@@ -1,6 +1,6 @@
 # One repository per model, inside the owner module
 
-Date: 2026-12-14 · Status: accepted
+Date: 2026-12-14 · Status: superseded by 2026-12-14-repository-per-model-access-leaf.md
 
 ## Context
 

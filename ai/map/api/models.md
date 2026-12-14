@@ -9,7 +9,7 @@ Each model has one owner; other modules go through its service (`ai/rules/archit
 | `passwordResetLink`                 | `identity/password-reset`         |                                                           |
 | `auditEvent`                        | `audit`                           |                                                           |
 | `workspace`                         | `workspaces/workspaces`           |                                                           |
-| `membership`                        | `workspaces/members`              | `workspaces/access`                                       |
+| `membership`                        | `workspaces/members`              | `workspaces/access` (own repository, reads only)          |
 | `invite`                            | `workspaces/invites`              |                                                           |
 | `project`, `projectGuest`           | `tracker/projects` (and `guests`) | `tracker/projects/access`                                 |
 | `status`                            | `tracker/statuses`                |                                                           |

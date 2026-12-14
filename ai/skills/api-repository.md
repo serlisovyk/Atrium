@@ -5,7 +5,7 @@ description: Move the Prisma queries of one API module into a repository, behavi
 
 # Move a module to a repository
 
-Rules: `ai/rules/architecture/api.md` (Data access), decision `repository-per-model`. The pilot to copy: `identity/users`
+Rules: `ai/rules/architecture/api.md` (Data access), decision `repository-per-model-access-leaf`. The pilot to copy: `identity/users`
 (`UsersRepository`), `identity/sessions`, `identity/password-reset`, `audit`.
 
 1. **Baseline.** Run the unit and e2e tests and the API integration suite green before you touch anything: they are the
@@ -24,6 +24,8 @@ Rules: `ai/rules/architecture/api.md` (Data access), decision `repository-per-mo
    `this.prisma.runTransaction`. After the move it never reads `this.prisma.db`.
 6. **Foreign modules** keep calling the service. A service method they use stays, as a one-line layer over the repository.
    Re-export a row type they need from the feature's `index.ts`; the repository class is not exported.
+   **A leaf** that reads a model it does not own (`workspaces/access`, `membership`) has its own repository
+   (`WorkspaceAccessRepository`) with only those reads: calling the owner's service would be a module cycle.
 7. **Raw SQL.** A `*.sql.ts` builder stays and keeps its unit test; the repository calls `$queryRaw` with it.
 8. **Tests.** A spec that builds a service from real providers next to the fake Prisma adds the repository to its
    `providers`. No new spec for the repository; add a test only for behavior that was uncovered.
