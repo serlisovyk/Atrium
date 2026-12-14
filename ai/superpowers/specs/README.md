@@ -135,3 +135,4 @@ of the feature you change.
 - [Task count column in the time report](2026-12-14-my-681-time-report-task-count.md): MY-681, a «Задач» column in the people table; the team row counts the tasks with time.
 - [Skip link and focus on a page change](2026-12-14-my-581-skip-link-focus.md): MY-581, the skip link, the focus on the `h1` after a path change, and when it stays put.
 - [Checkboxes in the task description](2026-12-14-my-636-description-checkboxes.md): MY-636, task list items as checkboxes in markdown, toggled in the task description by those who may edit, read-only elsewhere.
+- [Component showcase of packages/ui](2026-12-14-my-644-ui-showcase.md): MY-644, the dev-only page `/dev/ui` with every component of `@atrium/ui` in its states, themes and languages.

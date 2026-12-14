@@ -23,8 +23,10 @@
 - An overlay is a native `<dialog>` or the Popover API; a positioning library only places it.
   A dialog opens on the first control of its body (the dialog itself if none); `data-autofocus`
   marks another.
+- A new component of `packages/ui` also gets a section in the showcase (`features/ui-showcase`, page `/dev/ui`): its variants,
+  states (`disabled`, loading, error, empty) and a long text; a test fails for an exported component without one.
 - Every visible string goes through the i18n `t` (`react-i18next`, setup in `src/shared/i18n/`),
-  with a key in both locales; a component holds no literal copy. One action has one name wherever
+  with a key in both locales; a component holds no literal copy (the dev-only showcase's own labels are the exception). One action has one name wherever
   it shows.
 
 ## Effects
