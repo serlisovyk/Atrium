@@ -1157,6 +1157,33 @@ export const en = {
   overview: {
     title: 'Overview',
   },
+  help: {
+    link: 'Help',
+    intro:
+      'How to work with Atrium: from the first project to the keyboard shortcuts.',
+    startHere: 'Start here',
+    allSections: 'All sections',
+    signIn: 'Sign in',
+    toApp: 'Back to the app',
+    search: {
+      label: 'Search the help',
+      empty: 'Nothing found',
+    },
+    nav: {
+      home: 'Home',
+    },
+    sections: {
+      start: 'Getting started',
+    },
+    cards: {
+      start: 'First steps: a project, invitations and the keyboard',
+    },
+    startCards: {
+      project: 'How do I create a project?',
+      invite: 'How do I invite people?',
+      keyboard: 'How do I work from the keyboard?',
+    },
+  },
   titles: {
     login: 'Sign in',
     register: 'Register',
@@ -1181,6 +1208,7 @@ export const en = {
     users: 'Users',
     accountLog: 'Account log',
     notFound: 'Page not found',
+    help: 'Help',
     error: 'Something went wrong',
   },
 } as const satisfies LocaleShape<typeof uk>

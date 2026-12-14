@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ICON_STROKE_WIDTH, Tooltip } from '@atrium/ui'
+import { Highlight, ICON_STROKE_WIDTH, Tooltip } from '@atrium/ui'
 import { ShortcutKeys } from '@features/shortcuts'
 import type { SidebarLinkProps } from '@app/types'
 import styles from './sidebar-link.module.css'
@@ -9,12 +9,15 @@ export function SidebarLink(props: SidebarLinkProps) {
   const {
     to,
     slug,
+    section,
+    query,
     labelKey,
     icon: Icon,
     shortcutId,
     action,
     isCollapsed,
     isExact = false,
+    isKeepingSearch = false,
   } = props
 
   const { t } = useTranslation()
@@ -32,7 +35,8 @@ export function SidebarLink(props: SidebarLinkProps) {
       >
         <Link
           to={to}
-          params={{ slug }}
+          params={{ slug, section }}
+          search={isKeepingSearch || undefined}
           activeOptions={{ exact: isExact }}
           className={styles.item}
           data-collapsed={isCollapsed}
@@ -43,7 +47,7 @@ export function SidebarLink(props: SidebarLinkProps) {
             aria-hidden="true"
           />
           <span className={styles.label} data-collapsed={isCollapsed}>
-            {t(labelKey)}
+            <Highlight text={t(labelKey)} query={query} />
           </span>
         </Link>
       </Tooltip>

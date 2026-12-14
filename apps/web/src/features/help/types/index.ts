@@ -1,3 +1,5 @@
+export type { HelpMatchesProps } from './help-matches.types'
 export type { HelpSearchResult } from './help-search-result.types'
 export type { HelpSearchSection } from './help-search-section.types'
-export type { HelpSectionId } from './help-section-id.types'
+export type { HelpSectionEntry } from './help-section-entry.types'
+export type { HelpSectionProps } from './help-section.types'

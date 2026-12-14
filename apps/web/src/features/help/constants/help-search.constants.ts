@@ -1,0 +1,1 @@
+export const HELP_SEARCH_MAX_LENGTH = 100

@@ -4,7 +4,7 @@ export const HELP_SECTIONS = [
   {
     id: 'start',
     icon: Rocket,
-    titleKey: 'help.sections.start.title',
-    descriptionKey: 'help.sections.start.description',
+    titleKey: 'help.sections.start',
+    descriptionKey: 'help.cards.start',
   },
 ] as const

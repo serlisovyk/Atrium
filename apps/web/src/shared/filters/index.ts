@@ -1,4 +1,5 @@
 export { ListFilters } from './components'
 export { useSearchText } from './hooks'
+export { searchParamTextSchema } from './schemas'
 export type { FilterChip } from './types'
 export { formatFilterValues, joinFilterValue, splitFilterValue } from './utils'

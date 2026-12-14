@@ -13,12 +13,15 @@ import { Route as AccountRouteImport } from './routes/_account'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as OpenRouteImport } from './routes/_open'
 import { Route as ShellRouteImport } from './routes/_shell'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as AccountAdminRouteImport } from './routes/_account/admin'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as ShellIndexRouteImport } from './routes/_shell/index'
 import { Route as ShellSplatRouteImport } from './routes/_shell/$'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
+import { Route as HelpIndexRouteImport } from './routes/help/index'
+import { Route as HelpSectionRouteImport } from './routes/help/$section'
 import { Route as AccountAccountIndexRouteImport } from './routes/_account/account/index'
 import { Route as AccountAccountSecurityRouteImport } from './routes/_account/account/security'
 import { Route as AccountAccountShortcutsRouteImport } from './routes/_account/account/shortcuts'
@@ -58,6 +61,11 @@ const ShellRoute = ShellRouteImport.update({
   id: '/_shell',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountAdminRoute = AccountAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -87,6 +95,16 @@ const DevUiRoute = DevUiRouteImport.update({
   id: '/dev/ui',
   path: '/dev/ui',
   getParentRoute: () => rootRouteImport,
+} as any)
+const HelpIndexRoute = HelpIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => HelpRoute,
+} as any)
+const HelpSectionRoute = HelpSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => HelpRoute,
 } as any)
 const AccountAccountIndexRoute = AccountAccountIndexRouteImport.update({
   id: '/account/',
@@ -214,11 +232,14 @@ const ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof ShellIndexRoute
+  '/help': typeof HelpRouteWithChildren
   '/admin': typeof AccountAdminRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/$': typeof ShellSplatRoute
   '/dev/ui': typeof DevUiRoute
+  '/help/$section': typeof HelpSectionRoute
+  '/help/': typeof HelpIndexRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
@@ -248,6 +269,8 @@ export interface FileRoutesByTo {
   '/register': typeof AuthRegisterRoute
   '/$': typeof ShellSplatRoute
   '/dev/ui': typeof DevUiRoute
+  '/help/$section': typeof HelpSectionRoute
+  '/help': typeof HelpIndexRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
@@ -274,12 +297,15 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_open': typeof OpenRouteWithChildren
   '/_shell': typeof ShellRouteWithChildren
+  '/help': typeof HelpRouteWithChildren
   '/_account/admin': typeof AccountAdminRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_shell/$': typeof ShellSplatRoute
   '/dev/ui': typeof DevUiRoute
+  '/help/$section': typeof HelpSectionRoute
   '/_shell/': typeof ShellIndexRoute
+  '/help/': typeof HelpIndexRoute
   '/_account/account/security': typeof AccountAccountSecurityRoute
   '/_account/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/_account/admin/audit': typeof AccountAdminAuditRoute
@@ -307,11 +333,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/help'
     | '/admin'
     | '/login'
     | '/register'
     | '/$'
     | '/dev/ui'
+    | '/help/$section'
+    | '/help/'
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
@@ -341,6 +370,8 @@ export interface FileRouteTypes {
     | '/register'
     | '/$'
     | '/dev/ui'
+    | '/help/$section'
+    | '/help'
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
@@ -366,12 +397,15 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_open'
     | '/_shell'
+    | '/help'
     | '/_account/admin'
     | '/_auth/login'
     | '/_auth/register'
     | '/_shell/$'
     | '/dev/ui'
+    | '/help/$section'
     | '/_shell/'
+    | '/help/'
     | '/_account/account/security'
     | '/_account/account/shortcuts'
     | '/_account/admin/audit'
@@ -401,6 +435,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   OpenRoute: typeof OpenRouteWithChildren
   ShellRoute: typeof ShellRouteWithChildren
+  HelpRoute: typeof HelpRouteWithChildren
   DevUiRoute: typeof DevUiRoute
 }
 
@@ -432,6 +467,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof ShellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_account/admin': {
@@ -475,6 +517,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/dev/ui'
       preLoaderRoute: typeof DevUiRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/help/': {
+      id: '/help/'
+      path: '/'
+      fullPath: '/help/'
+      preLoaderRoute: typeof HelpIndexRouteImport
+      parentRoute: typeof HelpRoute
+    }
+    '/help/$section': {
+      id: '/help/$section'
+      path: '/$section'
+      fullPath: '/help/$section'
+      preLoaderRoute: typeof HelpSectionRouteImport
+      parentRoute: typeof HelpRoute
     }
     '/_account/account/': {
       id: '/_account/account/'
@@ -769,11 +825,24 @@ const ShellRouteChildren: ShellRouteChildren = {
 
 const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
 
+interface HelpRouteChildren {
+  HelpSectionRoute: typeof HelpSectionRoute
+  HelpIndexRoute: typeof HelpIndexRoute
+}
+
+const HelpRouteChildren: HelpRouteChildren = {
+  HelpSectionRoute: HelpSectionRoute,
+  HelpIndexRoute: HelpIndexRoute,
+}
+
+const HelpRouteWithChildren = HelpRoute._addFileChildren(HelpRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   OpenRoute: OpenRouteWithChildren,
   ShellRoute: ShellRouteWithChildren,
+  HelpRoute: HelpRouteWithChildren,
   DevUiRoute: DevUiRoute,
 }
 export const routeTree = rootRouteImport

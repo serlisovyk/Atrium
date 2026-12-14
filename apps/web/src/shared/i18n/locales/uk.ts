@@ -1154,6 +1154,33 @@ export const uk = {
   overview: {
     title: 'Огляд',
   },
+  help: {
+    link: 'Довідка',
+    intro:
+      'Тут зібрано, як працювати з Atrium: від першого проєкту до гарячих клавіш.',
+    startHere: 'Почни тут',
+    allSections: 'Усі розділи',
+    signIn: 'Увійти',
+    toApp: 'До застосунку',
+    search: {
+      label: 'Пошук у довідці',
+      empty: 'Нічого не знайдено',
+    },
+    nav: {
+      home: 'Головна',
+    },
+    sections: {
+      start: 'Початок роботи',
+    },
+    cards: {
+      start: 'Перші кроки: проєкт, запрошення й клавіатура',
+    },
+    startCards: {
+      project: 'Як створити проєкт?',
+      invite: 'Як запросити людей?',
+      keyboard: 'Як керувати з клавіатури?',
+    },
+  },
   titles: {
     login: 'Вхід',
     register: 'Реєстрація',
@@ -1178,6 +1205,7 @@ export const uk = {
     users: 'Користувачі',
     accountLog: 'Журнал акаунтів',
     notFound: 'Сторінку не знайдено',
+    help: 'Довідка',
     error: 'Щось пішло не так',
   },
 } as const

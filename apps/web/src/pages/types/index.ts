@@ -1,4 +1,5 @@
 export type { ErrorPageProps } from './error-page.types'
+export type { HelpSectionPageProps } from './help-section-page.types'
 export type { InvalidLinkPageProps } from './invalid-link-page.types'
 export type { InvitePageProps } from './invite-page.types'
 export type { ProjectSettingsSectionComponents } from './project-settings-section-components.types'

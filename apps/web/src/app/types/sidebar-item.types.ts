@@ -3,7 +3,10 @@ import type { LucideIcon } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import type { ShortcutId } from '@features/shortcuts'
 
-export type SidebarLabelKey = Extract<ParseKeys, `shell.nav.${string}`>
+export type SidebarLabelKey = Extract<
+  ParseKeys,
+  `shell.nav.${string}` | `help.nav.${string}` | `help.sections.${string}`
+>
 
 export interface SidebarSoonItemProps {
   labelKey: SidebarLabelKey
@@ -24,7 +27,12 @@ export interface SidebarLinkProps extends SidebarSoonItemProps {
     | '/account/shortcuts'
     | '/admin/users'
     | '/admin/audit'
+    | '/help'
+    | '/help/$section'
   slug?: string
+  section?: string
+  query?: string
+  isKeepingSearch?: boolean
   shortcutId?: ShortcutId
   action?: ReactNode
   isExact?: boolean

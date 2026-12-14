@@ -14,7 +14,7 @@ import {
 } from '../../hooks'
 import styles from './base-layout.module.css'
 
-export function BaseLayout({ renderSidebar }: BaseLayoutProps) {
+export function BaseLayout({ renderHeader, renderSidebar }: BaseLayoutProps) {
   const {
     sidebarId,
     sidebarRef,
@@ -29,6 +29,13 @@ export function BaseLayout({ renderSidebar }: BaseLayoutProps) {
 
   const hasSidebar = renderSidebar !== undefined
 
+  const headerProps = {
+    hasSidebar,
+    sidebarId,
+    isSidebarOpen,
+    onMenuClick: handleMenuClick,
+  }
+
   return (
     <div
       className={styles.layout}
@@ -36,12 +43,7 @@ export function BaseLayout({ renderSidebar }: BaseLayoutProps) {
       data-sidebar-collapsed={isSidebarCollapsed}
     >
       <SkipLink />
-      <Header
-        hasSidebar={hasSidebar}
-        sidebarId={sidebarId}
-        isSidebarOpen={isSidebarOpen}
-        onMenuClick={handleMenuClick}
-      />
+      {renderHeader ? renderHeader(headerProps) : <Header {...headerProps} />}
       {renderSidebar?.({
         id: sidebarId,
         ref: sidebarRef,
