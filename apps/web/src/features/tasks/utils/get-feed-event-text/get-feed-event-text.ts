@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { TASK_EVENT_TYPE, type Sprint } from '@atrium/shared'
+import { TASK_EVENT_TYPE, type Sprint, type TaskLinkGroup } from '@atrium/shared'
 import type { TaskFeedEvent } from '../../types'
 import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 import { formatEstimate } from '../format-estimate'
@@ -41,6 +41,10 @@ export function getFeedEventText(
     const name = sprint?.name ?? t('tasks.feed.deletedSprint')
 
     return name
+  }
+
+  const linkGroupName = (group: TaskLinkGroup) => {
+    return t(`tasks.options.linkGroup.${group}`).toLocaleLowerCase(language)
   }
 
   const personName = (person: { name: string } | null) => {
@@ -124,6 +128,14 @@ export function getFeedEventText(
         context: getChangeContext(before.parentId, after.parentId),
       })
     }
+    case TASK_EVENT_TYPE.LINK_ADDED:
+      return t('tasks.feed.events.linkAdded', {
+        group: linkGroupName(event.after.group),
+      })
+    case TASK_EVENT_TYPE.LINK_REMOVED:
+      return t('tasks.feed.events.linkRemoved', {
+        group: linkGroupName(event.before.group),
+      })
     case TASK_EVENT_TYPE.TITLE_CHANGED:
       return t('tasks.feed.events.titleChanged', {
         from: event.before.title,

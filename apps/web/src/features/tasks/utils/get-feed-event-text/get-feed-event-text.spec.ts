@@ -309,6 +309,26 @@ const CASES: readonly [string, TaskFeedEvent, string][] = [
     'додано мітки: UI; прибрано: Bug',
   ],
   [
+    'a link added',
+    {
+      ...BASE,
+      type: 'link_added',
+      before: null,
+      after: { linkType: 'blocks', group: 'blockedBy', task: null },
+    },
+    'додано зв’язок: заблоковано',
+  ],
+  [
+    'a link removed',
+    {
+      ...BASE,
+      type: 'link_removed',
+      before: { linkType: 'blocks', group: 'blocks', task: null },
+      after: null,
+    },
+    'прибрано зв’язок: блокує',
+  ],
+  [
     'labels cleared',
     {
       ...BASE,
@@ -346,5 +366,13 @@ describe('getFeedEventText', () => {
     expect(estimate && textOf(estimate, 'en')).toBe(
       'changed the estimate: 1h 30m → 45m',
     )
+  })
+
+  test('writes link events in English, the group in lower case', () => {
+    const [, added] = CASES.find(([name]) => name === 'a link added') ?? []
+    const [, removed] = CASES.find(([name]) => name === 'a link removed') ?? []
+
+    expect(added && textOf(added, 'en')).toBe('added a link: blocked by')
+    expect(removed && textOf(removed, 'en')).toBe('removed a link: blocks')
   })
 })

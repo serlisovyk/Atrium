@@ -830,6 +830,7 @@ export const uk = {
       deletedUser: 'Видалений користувач',
       deletedStatus: 'Видалений статус',
       deletedSprint: 'Видалений спринт',
+      hiddenTask: 'задача без доступу',
       edited: 'змінено',
       editedAt: 'Змінено {{date}}',
       submit: 'Надіслати',
@@ -868,6 +869,8 @@ export const uk = {
         parent_changed: 'змінено батьківську задачу',
         titleChanged: 'змінено назву: «{{from}}» → «{{to}}»',
         descriptionChanged: 'оновлено опис',
+        linkAdded: 'додано зв’язок: {{group}}',
+        linkRemoved: 'прибрано зв’язок: {{group}}',
 
         labels_added: 'додано мітки: {{added}}',
         labels_removed: 'прибрано мітки: {{removed}}',

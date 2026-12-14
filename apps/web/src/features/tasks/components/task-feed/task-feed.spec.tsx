@@ -10,6 +10,8 @@ import {
   CREATED_EVENT,
   FEED,
   FEED_ADA,
+  LINK_ADDED_EVENT,
+  LINK_REMOVED_EVENT,
   OWN_COMMENT,
   TASKS,
   stubTasksApi,
@@ -70,6 +72,28 @@ describe('TaskFeed', () => {
     expect(entries[1]).toContain('змінено статус: To do → In progress')
     expect(entries[2]).toContain('Looks good')
     expect(entries[3]).toContain('Please add a test')
+  })
+
+  test('shows a link event with a link to the other task', async () => {
+    const { section } = await renderFeed([LINK_ADDED_EVENT])
+
+    const entry = within(await section.findByRole('listitem'))
+
+    expect(entry.getByText('додано зв’язок: заблоковано')).toBeVisible()
+    expect(entry.getByRole('link', { name: 'WEB-3 Fix the menu' })).toHaveAttribute(
+      'href',
+      '/workspaces/ada-lab/projects/WEB/tasks/3',
+    )
+  })
+
+  test('names a task the reader cannot see, without a link', async () => {
+    const { section } = await renderFeed([LINK_REMOVED_EVENT])
+
+    const entry = within(await section.findByRole('listitem'))
+
+    expect(entry.getByText('прибрано зв’язок: пов’язана')).toBeVisible()
+    expect(entry.getByText('задача без доступу')).toBeVisible()
+    expect(entry.queryByRole('link')).toBeNull()
   })
 
   test('shows who did what and when, with the full date on hover', async () => {

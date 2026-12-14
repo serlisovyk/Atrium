@@ -833,6 +833,7 @@ export const en = {
       deletedUser: 'Deleted user',
       deletedStatus: 'Deleted status',
       deletedSprint: 'Deleted sprint',
+      hiddenTask: 'a task you cannot see',
       edited: 'edited',
       editedAt: 'Edited {{date}}',
       submit: 'Send',
@@ -871,6 +872,8 @@ export const en = {
         parent_changed: 'changed the parent task',
         titleChanged: 'renamed the task: “{{from}}” → “{{to}}”',
         descriptionChanged: 'updated the description',
+        linkAdded: 'added a link: {{group}}',
+        linkRemoved: 'removed a link: {{group}}',
 
         labels_added: 'added labels: {{added}}',
         labels_removed: 'removed labels: {{removed}}',
