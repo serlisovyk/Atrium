@@ -1,0 +1,51 @@
+import { Injectable } from '@nestjs/common'
+import { PrismaService } from '@common/prisma'
+import type { NewRefreshToken } from './sessions.types'
+
+@Injectable()
+export class RefreshTokensRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async hasUnexpired(
+    userId: string,
+    sessionId: string,
+    now: Date,
+  ): Promise<boolean> {
+    const count = await this.prisma.db.refreshToken.count({
+      where: { userId, sessionId, expiresAt: { gt: now } },
+    })
+
+    return count > 0
+  }
+
+  findByHash(tokenHash: string) {
+    return this.prisma.db.refreshToken.findUnique({ where: { tokenHash } })
+  }
+
+  async create(data: NewRefreshToken): Promise<void> {
+    await this.prisma.db.refreshToken.create({ data })
+  }
+
+  async markRotated(tokenHash: string, now: Date): Promise<boolean> {
+    const { count } = await this.prisma.db.refreshToken.updateMany({
+      where: { tokenHash, rotatedAt: null },
+      data: { rotatedAt: now },
+    })
+
+    return count > 0
+  }
+
+  async deleteOfUser(userId: string): Promise<void> {
+    await this.prisma.db.refreshToken.deleteMany({ where: { userId } })
+  }
+
+  async deleteOfSession(userId: string, sessionId: string): Promise<void> {
+    await this.prisma.db.refreshToken.deleteMany({ where: { userId, sessionId } })
+  }
+
+  async deleteOfUserExceptSession(userId: string, sessionId: string): Promise<void> {
+    await this.prisma.db.refreshToken.deleteMany({
+      where: { userId, sessionId: { not: sessionId } },
+    })
+  }
+}

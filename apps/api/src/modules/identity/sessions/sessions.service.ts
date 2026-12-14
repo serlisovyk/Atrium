@@ -6,21 +6,21 @@ import { generateToken, hashToken } from '@shared/utils'
 import { isOutsideReuseWindow } from './sessions.utils'
 import { REFRESH_TOKEN_TTL_MS } from './sessions.constants'
 import type { RotatedSession, SessionToken } from './sessions.types'
+import { RefreshTokensRepository } from './refresh-tokens.repository'
 
 @Injectable()
 export class SessionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly refreshTokensRepository: RefreshTokensRepository,
+  ) {}
 
   open(userId: string): Promise<SessionToken> {
     return this.issue(userId, randomUUID())
   }
 
-  async isOpen(userId: string, sessionId: string): Promise<boolean> {
-    const count = await this.prisma.db.refreshToken.count({
-      where: { userId, sessionId, expiresAt: { gt: new Date() } },
-    })
-
-    return count > 0
+  isOpen(userId: string, sessionId: string): Promise<boolean> {
+    return this.refreshTokensRepository.hasUnexpired(userId, sessionId, new Date())
   }
 
   async rotate(refreshToken: string): Promise<RotatedSession> {
@@ -29,18 +29,16 @@ export class SessionsService {
     const now = new Date()
 
     const rotation = await this.prisma.runTransaction(async () => {
-      const storedToken = await this.prisma.db.refreshToken.findUnique({
-        where: { tokenHash },
-      })
+      const storedToken = await this.refreshTokensRepository.findByHash(tokenHash)
 
       if (!storedToken || storedToken.expiresAt <= now) return
 
-      const { count } = await this.prisma.db.refreshToken.updateMany({
-        where: { tokenHash, rotatedAt: null },
-        data: { rotatedAt: now },
-      })
+      const isRotated = await this.refreshTokensRepository.markRotated(
+        tokenHash,
+        now,
+      )
 
-      const isReplay = count === 0
+      const isReplay = !isRotated
 
       const isStolen =
         isReplay && isOutsideReuseWindow(storedToken.rotatedAt ?? now, now)
@@ -59,7 +57,7 @@ export class SessionsService {
     const { userId, session } = rotation
 
     if (!session) {
-      await this.prisma.db.refreshToken.deleteMany({ where: { userId } })
+      await this.refreshTokensRepository.deleteOfUser(userId)
 
       throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
     }
@@ -70,37 +68,31 @@ export class SessionsService {
   async close(refreshToken: string): Promise<void> {
     const tokenHash = hashToken(refreshToken)
 
-    const storedToken = await this.prisma.db.refreshToken.findUnique({
-      where: { tokenHash },
-    })
+    const storedToken = await this.refreshTokensRepository.findByHash(tokenHash)
 
     if (!storedToken) return
 
     const { userId, sessionId } = storedToken
 
-    await this.prisma.db.refreshToken.deleteMany({ where: { userId, sessionId } })
+    await this.refreshTokensRepository.deleteOfSession(userId, sessionId)
   }
 
-  async closeOthers(userId: string, sessionId: string): Promise<void> {
-    await this.prisma.db.refreshToken.deleteMany({
-      where: { userId, sessionId: { not: sessionId } },
-    })
+  closeOthers(userId: string, sessionId: string): Promise<void> {
+    return this.refreshTokensRepository.deleteOfUserExceptSession(userId, sessionId)
   }
 
-  async closeAll(userId: string): Promise<void> {
-    await this.prisma.db.refreshToken.deleteMany({ where: { userId } })
+  closeAll(userId: string): Promise<void> {
+    return this.refreshTokensRepository.deleteOfUser(userId)
   }
 
   private async issue(userId: string, sessionId: string): Promise<SessionToken> {
     const refreshToken = generateToken()
 
-    await this.prisma.db.refreshToken.create({
-      data: {
-        userId,
-        sessionId,
-        tokenHash: hashToken(refreshToken),
-        expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
-      },
+    await this.refreshTokensRepository.create({
+      userId,
+      sessionId,
+      tokenHash: hashToken(refreshToken),
+      expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
     })
 
     return { sessionId, refreshToken }

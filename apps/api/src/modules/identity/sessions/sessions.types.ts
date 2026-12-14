@@ -6,3 +6,10 @@ export interface SessionToken {
 export interface RotatedSession extends SessionToken {
   userId: string
 }
+
+export interface NewRefreshToken {
+  userId: string
+  sessionId: string
+  tokenHash: string
+  expiresAt: Date
+}
