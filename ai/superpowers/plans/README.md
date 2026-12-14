@@ -208,3 +208,4 @@ only the plan of the feature you change.
 - [Audit log filters (web)](2026-12-13-my-672-audit-filters.md): MY-672, `shared/filters` (`ListFilters`, `useSearchText`) taken out of the task list; audit groups by object, the address to `toAuditRequest`.
 - [Task count in the time report](2026-12-13-my-680-time-report-task-count.md): MY-680, `taskCount` per person, counted from the rolled sums, no new query.
 - [Workload by person in the project analytics](2026-12-13-my-625-analytics-workload.md): MY-625, `GET .../analytics/workload` for the owner and the admin: three `groupBy` on the assignee, one on the author, the unassigned row apart.
+- [Task count column in the time report](2026-12-14-my-681-time-report-task-count.md): MY-681, the `taskCount` column in «Час по людях», the team count from the task rows.
