@@ -1,5 +1,7 @@
+import type { WorkspaceRole } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
+  INVITE_LINK_SELECT,
   INVITE_MEMBER_PREVIEW_SELECT,
   INVITE_PREVIEW_SELECT,
   INVITE_SELECT,
@@ -14,3 +16,16 @@ export type InvitePreviewRow = Prisma.InviteGetPayload<
 export type InviteMemberPreviewRow = Prisma.InviteGetPayload<
   SelectQuery<typeof INVITE_MEMBER_PREVIEW_SELECT>
 >
+
+export type InviteLinkRow = Prisma.InviteGetPayload<
+  SelectQuery<typeof INVITE_LINK_SELECT>
+>
+
+export interface NewInvite {
+  workspaceId: string
+  createdById: string
+  tokenHash: string
+  role: WorkspaceRole
+  maxUses: number | null
+  expiresAt: Date
+}

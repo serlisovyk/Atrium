@@ -12,22 +12,15 @@ import {
 } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
-import {
-  canInvite,
-  toActiveInviteWhere,
-  toExpiresAt,
-  toInvite,
-} from './invites.utils'
-import {
-  INVITE_NOT_FOUND_MESSAGE,
-  INVITE_ORDER,
-  INVITE_SELECT,
-} from './invites.constants'
+import { canInvite, toExpiresAt, toInvite } from './invites.utils'
+import { INVITE_NOT_FOUND_MESSAGE } from './invites.constants'
+import { InvitesRepository } from './invites.repository'
 
 @Injectable()
 export class InvitesService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly invitesRepository: InvitesRepository,
     private readonly auditService: AuditService,
   ) {}
 
@@ -46,16 +39,13 @@ export class InvitesService {
     const token = generateToken()
 
     const row = await this.prisma.runTransaction(async () => {
-      const created = await this.prisma.db.invite.create({
-        data: {
-          workspaceId: workspace.id,
-          createdById: userId,
-          tokenHash: hashToken(token),
-          role,
-          maxUses,
-          expiresAt: toExpiresAt(expiresInDays, new Date()),
-        },
-        select: INVITE_SELECT,
+      const created = await this.invitesRepository.create({
+        workspaceId: workspace.id,
+        createdById: userId,
+        tokenHash: hashToken(token),
+        role,
+        maxUses,
+        expiresAt: toExpiresAt(expiresInDays, new Date()),
       })
 
       await this.auditService.record({
@@ -72,11 +62,10 @@ export class InvitesService {
   }
 
   async list({ workspace }: WorkspaceContext): Promise<InvitesResponse> {
-    const rows = await this.prisma.db.invite.findMany({
-      where: this.active(workspace.id),
-      select: INVITE_SELECT,
-      orderBy: [...INVITE_ORDER],
-    })
+    const rows = await this.invitesRepository.findActiveOfWorkspace(
+      workspace.id,
+      new Date(),
+    )
 
     const invites = rows.map(toInvite)
 
@@ -90,12 +79,11 @@ export class InvitesService {
   ): Promise<void> {
     const { workspace, role: actorRole } = context
 
-    const where = { id, ...this.active(workspace.id) }
-
-    const invite = await this.prisma.db.invite.findFirst({
-      where,
-      select: INVITE_SELECT,
-    })
+    const invite = await this.invitesRepository.findActiveOfWorkspaceById(
+      workspace.id,
+      id,
+      new Date(),
+    )
 
     if (!invite) throw new NotFoundException(INVITE_NOT_FOUND_MESSAGE)
 
@@ -104,12 +92,13 @@ export class InvitesService {
     }
 
     const isRevoked = await this.prisma.runTransaction(async () => {
-      const { count } = await this.prisma.db.invite.updateMany({
-        where,
-        data: { revokedAt: new Date() },
-      })
+      const isMarked = await this.invitesRepository.markRevoked(
+        workspace.id,
+        id,
+        new Date(),
+      )
 
-      if (count === 0) return false
+      if (!isMarked) return false
 
       await this.auditService.record({
         type: AUDIT_EVENT_TYPE.INVITE_REVOKED,
@@ -122,12 +111,5 @@ export class InvitesService {
     })
 
     if (!isRevoked) throw new NotFoundException(INVITE_NOT_FOUND_MESSAGE)
-  }
-
-  private active(workspaceId: string) {
-    return {
-      workspaceId,
-      ...toActiveInviteWhere(this.prisma.db.invite.fields.maxUses, new Date()),
-    }
   }
 }

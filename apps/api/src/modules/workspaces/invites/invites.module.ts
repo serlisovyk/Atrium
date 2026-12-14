@@ -5,10 +5,11 @@ import { InviteLinkController } from './invite-link.controller'
 import { InvitesController } from './invites.controller'
 import { InviteLinkService } from './invite-link.service'
 import { InvitesService } from './invites.service'
+import { InvitesRepository } from './invites.repository'
 
 @Module({
   imports: [AuditModule, MembersModule],
   controllers: [InvitesController, InviteLinkController],
-  providers: [InvitesService, InviteLinkService],
+  providers: [InvitesService, InviteLinkService, InvitesRepository],
 })
 export class InvitesModule {}
