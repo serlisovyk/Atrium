@@ -1,42 +1,19 @@
 import { Injectable } from '@nestjs/common'
 import type { AuditEventsQuery, AuditEventsResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
-import { PrismaService } from '@common/prisma'
 import { toAuditEvent } from './audit.utils'
-import { AUDIT_EVENT_SELECT } from './audit.constants'
-import type {
-  AuditEventCountRow,
-  AuditEventIdRow,
-  AuditEventInput,
-  AuditEventRow,
-  AuditScope,
-} from './audit.types'
-import {
-  auditEventCountQuery,
-  auditEventIdsQuery,
-  toAuditConditions,
-} from './audit.sql'
+import type { AuditEventInput, AuditEventRow, AuditScope } from './audit.types'
+import { AuditEventsRepository } from './audit-events.repository'
 
 @Injectable()
 export class AuditService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly auditEventsRepository: AuditEventsRepository,
     private readonly usersService: UsersService,
   ) {}
 
-  async record(event: AuditEventInput): Promise<void> {
-    const { type, actorId, targetId, workspaceId, reason, details } = event
-
-    await this.prisma.db.auditEvent.create({
-      data: {
-        type,
-        actorId,
-        targetId: targetId ?? null,
-        workspaceId: workspaceId ?? null,
-        reason: reason ?? null,
-        ...(details && { details }),
-      },
-    })
+  record(event: AuditEventInput): Promise<void> {
+    return this.auditEventsRepository.create(event)
   }
 
   listAccountEvents(query: AuditEventsQuery): Promise<AuditEventsResponse> {
@@ -60,10 +37,7 @@ export class AuditService {
     scope: AuditScope,
     ids: string[],
   ): Promise<AuditEventRow[]> {
-    const rows = await this.prisma.db.auditEvent.findMany({
-      where: { ...scope, id: { in: ids } },
-      select: AUDIT_EVENT_SELECT,
-    })
+    const rows = await this.auditEventsRepository.findByIds(scope, ids)
 
     const rowsById = new Map(rows.map((row) => [row.id, row]))
 
@@ -78,23 +52,13 @@ export class AuditService {
 
     const textAccountIds = await this.findAccountIds(q)
 
-    const conditions = toAuditConditions(scope, query, textAccountIds)
-
-    const [idRows, countRows] = await Promise.all([
-      this.prisma.db.$queryRaw<AuditEventIdRow[]>(
-        auditEventIdsQuery(conditions, page, pageSize),
-      ),
-      this.prisma.db.$queryRaw<AuditEventCountRow[]>(
-        auditEventCountQuery(conditions),
-      ),
-    ])
-
-    const total = countRows[0]?.total ?? 0
-
-    const rows = await this.findRowsInOrder(
+    const { ids, total } = await this.auditEventsRepository.findPageOfIds(
       scope,
-      idRows.map(({ id }) => id),
+      query,
+      textAccountIds,
     )
+
+    const rows = await this.findRowsInOrder(scope, ids)
 
     const accountIds = rows.flatMap(({ actorId, targetId }) => [actorId, targetId])
 

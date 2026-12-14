@@ -11,12 +11,17 @@ export interface AuditEventInput {
   details?: AuditDetails
 }
 
+export interface AuditScope {
+  workspaceId: string | null
+}
+
 export type AuditEventRow = Prisma.AuditEventGetPayload<
   SelectQuery<typeof AUDIT_EVENT_SELECT>
 >
 
-export interface AuditScope {
-  workspaceId: string | null
+export interface AuditEventPage {
+  ids: string[]
+  total: number
 }
 
 export interface AuditEventIdRow {
