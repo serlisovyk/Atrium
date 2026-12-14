@@ -117,6 +117,14 @@ class ApiQueryKeys {
     return [...this.projectTasks(slug, key), 'time-report', from, to]
   }
 
+  projectAnalytics(slug: string, key: string, weeks: number, timeZone: string) {
+    return [...this.projectTasks(slug, key), 'analytics', weeks, timeZone]
+  }
+
+  projectWorkload(slug: string, key: string, weeks: number, timeZone: string) {
+    return [...this.projectTasks(slug, key), 'workload', weeks, timeZone]
+  }
+
   workspaceAudit(slug: string, request: object) {
     return [...this.workspace(slug), 'audit', request]
   }

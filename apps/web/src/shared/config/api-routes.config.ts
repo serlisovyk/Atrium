@@ -196,6 +196,14 @@ class ApiRoutes {
     return `${this.project(slug, key)}/time-report`
   }
 
+  projectAnalytics(slug: string, key: string) {
+    return `${this.project(slug, key)}/analytics`
+  }
+
+  projectWorkload(slug: string, key: string) {
+    return `${this.projectAnalytics(slug, key)}/workload`
+  }
+
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
   }

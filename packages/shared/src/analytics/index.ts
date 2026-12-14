@@ -1,3 +1,4 @@
+export { ANALYTICS_WEEKS_DEFAULT } from './constants'
 export {
   projectAnalyticsQuerySchema,
   projectAnalyticsResponseSchema,

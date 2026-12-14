@@ -62,6 +62,7 @@ export {
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
 export {
+  ANALYTICS_WEEKS_DEFAULT,
   projectAnalyticsQuerySchema,
   projectAnalyticsResponseSchema,
   projectWorkloadResponseSchema,

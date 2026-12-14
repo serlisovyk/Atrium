@@ -19,6 +19,7 @@ class Routes {
   readonly PROJECTS = '/workspaces/$slug/projects'
   readonly PROJECT = '/workspaces/$slug/projects/$key'
   readonly PROJECT_SETTINGS = '/workspaces/$slug/projects/$key/settings/{-$section}'
+  readonly PROJECT_ANALYTICS = '/workspaces/$slug/projects/$key/analytics'
   readonly TASK = '/workspaces/$slug/projects/$key/tasks/$number'
 }
 
