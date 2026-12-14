@@ -10,4 +10,3 @@ export type {
   TimeReportTasksProps,
 } from './time-report.types'
 export type { TimeReportSearch } from './time-report-search.types'
-export type { TimeReportTableProps } from './time-report-table.types'

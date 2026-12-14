@@ -46,6 +46,7 @@ export type {
   SegmentedSwitchProps,
   SegmentedSwitchStyle,
 } from './segmented-switch.types'
+export type { ScrollTableProps } from './scroll-table.types'
 export type { SelectFieldOption, SelectFieldProps } from './select-field.types'
 export type { SkeletonListDirection, SkeletonListProps } from './skeleton-list.types'
 export type { SkeletonProps, SkeletonShape } from './skeleton.types'

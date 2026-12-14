@@ -24,6 +24,7 @@
     padding: var(--space-2) var(--space-3);
     border-block-end: var(--border-width) solid var(--color-border-subtle);
     font-weight: var(--font-weight-regular);
+    font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;
   }

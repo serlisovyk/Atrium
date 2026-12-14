@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react'
 
-export interface TimeReportTableProps extends PropsWithChildren {
+export interface ScrollTableProps extends PropsWithChildren {
   label: string
 }

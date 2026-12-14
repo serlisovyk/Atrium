@@ -1,7 +1,7 @@
-import type { TimeReportTableProps } from '../../types'
-import styles from './time-report-table.module.css'
+import type { ScrollTableProps } from '../../types'
+import styles from './scroll-table.module.css'
 
-export function TimeReportTable({ label, children }: TimeReportTableProps) {
+export function ScrollTable({ label, children }: ScrollTableProps) {
   return (
     <div role="region" aria-label={label} tabIndex={0} className={styles.region}>
       <table aria-label={label} className={styles.table}>

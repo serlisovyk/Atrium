@@ -24,6 +24,7 @@ export {
   MultiSelectField,
   PasswordField,
   PopoverChip,
+  ScrollTable,
   SegmentedSwitch,
   SelectField,
   Skeleton,

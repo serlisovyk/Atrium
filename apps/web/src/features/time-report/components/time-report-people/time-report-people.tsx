@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatEstimate, useEstimateUnits } from '@features/tasks'
 import type { TimeReportPeopleProps } from '../../types'
-import { TimeReportTable } from '../time-report-table'
+import { ScrollTable } from '@atrium/ui'
 import styles from './time-report-people.module.css'
 
 export function TimeReportPeople({
@@ -21,7 +21,7 @@ export function TimeReportPeople({
       <h2 id={headingId} className={styles.heading}>
         {t('timeReport.people.title')}
       </h2>
-      <TimeReportTable label={t('timeReport.people.title')}>
+      <ScrollTable label={t('timeReport.people.title')}>
         <thead>
           <tr>
             <th scope="col">{t('timeReport.people.person')}</th>
@@ -47,7 +47,7 @@ export function TimeReportPeople({
             <td>{taskCount}</td>
           </tr>
         </tfoot>
-      </TimeReportTable>
+      </ScrollTable>
     </section>
   )
 }
