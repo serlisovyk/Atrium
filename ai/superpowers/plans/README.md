@@ -210,3 +210,4 @@ only the plan of the feature you change.
 - [Workload by person in the project analytics](2026-12-13-my-625-analytics-workload.md): MY-625, `GET .../analytics/workload` for the owner and the admin: three `groupBy` on the assignee, one on the author, the unassigned row apart.
 - [Task count column in the time report](2026-12-14-my-681-time-report-task-count.md): MY-681, the `taskCount` column in «Час по людях», the team count from the task rows.
 - [Transactions through runTransaction](2026-12-14-my-674-run-transaction.md): MY-674, the client of a transaction in `AsyncLocalStorage`, read from `PrismaService.db`; no client parameter in the owner services.
+- [Skip link and focus on a page change](2026-12-14-my-581-skip-link-focus.md): MY-581, `SkipLink`, `useFocusPageOnNavigate` on the router's `onRendered`, `focusPage` on the `h1`; no live region.

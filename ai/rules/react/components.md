@@ -60,6 +60,7 @@
 - Everything a pointer can do works from the keyboard too.
 - Images have meaningful `alt` text, or an empty one when decorative.
 - One `h1` per screen, no skipped levels.
+- A new page gets the focus on its `h1` (`focusPage`, `preventScroll`: the router owns the scroll), not on the first load, a query change or a task dialog; no live region. A layout starts with `SkipLink` to `<main id={MAIN_CONTENT_ID}>`.
 - The title of the tab is the route's `head` over `getPageHead` (`most specific · context · Atrium`), never
   `document.title` in a component; a new route adds a `titles.*` key in both locales, and its context comes
   from the query cache the loader warmed (`getWorkspaceName`, `getTaskTitle`).
