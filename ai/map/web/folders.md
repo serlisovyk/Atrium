@@ -11,7 +11,7 @@
 | `src/shared/filters/`             | `ListFilters`: search, «Фільтри» popover and chips over a list; `useSearchText`, filter value utils |
 | `src/shared/api/`                 | `API`, `BaseService`, `401` refresh, query client, API errors                                       |
 | `src/shared/components/`          | `ButtonLink` (a router link as a `Button`), `Pager`, `Logo`, `ConnectionStatus`                     |
-| `src/shared/markdown/`            | `Markdown` (react-markdown, no raw HTML), `MarkdownLink`                                            |
+| `src/shared/markdown/`            | `Markdown` (react-markdown + GFM, no raw HTML), task checkboxes                                     |
 | `src/shared/toast/`               | `useToastStore` (a message, an optional link), its hooks; `ToastHost`                               |
 | `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                                                        |
 | `src/shared/realtime/`            | the socket, `RealtimeConnection`, room and event hooks, the offline flag                            |
