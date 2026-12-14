@@ -28,6 +28,7 @@ export interface TimeReportContentProps {
 export interface TimeReportPeopleProps {
   people: readonly TimeReportPerson[]
   spentMinutes: number
+  taskCount: number
 }
 
 export interface TimeReportTasksProps {

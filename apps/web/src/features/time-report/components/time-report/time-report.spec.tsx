@@ -75,6 +75,12 @@ function requestsTo(
     .filter(({ pathname }) => pathname === path)
 }
 
+function cellsOf(row: HTMLElement) {
+  return within(row)
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent)
+}
+
 function daysFromToday(offset: number) {
   const day = new Date()
 
@@ -136,6 +142,45 @@ describe('TimeReport', () => {
         expect(people.getByRole('row', { name: /Команда/ })).toHaveTextContent(
           '5г 30хв',
         )
+      },
+    )
+
+    test('counts the tasks of every member and of the team', async () => {
+      await renderReport({ role: 'owner' })
+
+      const people = await findTableOf('Час по людях')
+
+      expect(people.getByRole('columnheader', { name: 'Задач' })).toBeVisible()
+      expect(cellsOf(people.getByRole('row', { name: /Ada/ }))).toEqual([
+        '3г 30хв',
+        '2',
+      ])
+      expect(cellsOf(people.getByRole('row', { name: /Grace/ }))).toEqual([
+        '2г',
+        '1',
+      ])
+      expect(cellsOf(people.getByRole('row', { name: /Команда/ }))).toEqual([
+        '5г 30хв',
+        '2',
+      ])
+    })
+
+    test.each<WorkspaceRole>(['member', 'guest'])(
+      'counts only their own tasks for a %s, and the tasks of the team',
+      async (role) => {
+        await renderReport({ role })
+
+        const people = await findTableOf('Час по людях')
+
+        expect(cellsOf(people.getByRole('row', { name: /Ada/ }))).toEqual([
+          '3г 30хв',
+          '2',
+        ])
+        expect(people.queryByRole('row', { name: /Grace/ })).toBeNull()
+        expect(cellsOf(people.getByRole('row', { name: /Команда/ }))).toEqual([
+          '5г 30хв',
+          '2',
+        ])
       },
     )
 

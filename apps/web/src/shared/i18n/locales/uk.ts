@@ -1053,6 +1053,7 @@ export const uk = {
       title: 'Час по людях',
       person: 'Учасник',
       spent: 'Витрачено',
+      tasks: 'Задач',
       team: 'Команда',
       removed: 'Видалений акаунт',
     },

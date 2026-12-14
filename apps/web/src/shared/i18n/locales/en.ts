@@ -1056,6 +1056,7 @@ export const en = {
       title: 'Time by person',
       person: 'Member',
       spent: 'Spent',
+      tasks: 'Tasks',
       team: 'Team',
       removed: 'Deleted account',
     },
