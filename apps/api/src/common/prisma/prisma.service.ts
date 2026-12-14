@@ -1,8 +1,9 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { Injectable, type OnModuleDestroy } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { getEnv, type AppEnv } from '@common/config'
-import { PrismaClient } from './generated/client'
+import { PrismaClient, type Prisma } from './generated/client'
 import {
   DATABASE_CONNECTION_TIMEOUT_MS,
   DATABASE_QUERY_TIMEOUT_MS,
@@ -10,6 +11,10 @@ import {
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
+  private readonly transactions = new AsyncLocalStorage<Prisma.TransactionClient>()
+
+  private readonly base: Prisma.TransactionClient = this
+
   constructor(configService: ConfigService<AppEnv, true>) {
     const adapter = new PrismaPg({
       connectionString: getEnv(configService, 'database.url'),
@@ -18,6 +23,18 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     })
 
     super({ adapter })
+  }
+
+  get db(): Prisma.TransactionClient {
+    return this.transactions.getStore() ?? this.base
+  }
+
+  runTransaction<Result>(run: () => Promise<Result>): Promise<Result> {
+    if (this.transactions.getStore()) return run()
+
+    return this.$transaction((transaction) =>
+      this.transactions.run(transaction, run),
+    )
   }
 
   async isDatabaseUp(): Promise<boolean> {
