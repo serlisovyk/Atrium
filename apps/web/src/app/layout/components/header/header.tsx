@@ -6,6 +6,7 @@ import { WorkspaceSwitcher } from '@features/workspaces'
 import { ConnectionStatus } from '@shared/components/connection-status'
 import { HeaderActions } from '../header-actions'
 import { HeaderFrame } from '../header-frame'
+import { HelpLink } from '../help-link'
 
 export function Header(props: HeaderProps) {
   return (
@@ -14,6 +15,7 @@ export function Header(props: HeaderProps) {
       <HeaderActions>
         <TimerChip />
         <ConnectionStatus />
+        <HelpLink />
         <LanguageMenu />
         <ThemeMenu />
         <UserLink />

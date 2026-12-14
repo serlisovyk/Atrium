@@ -61,6 +61,20 @@ describe('Header', () => {
     expect(screen.queryByRole('button', { name: 'Ada' })).not.toBeInTheDocument()
   })
 
+  test('holds a link to the help before the language menu', async () => {
+    stubApi()
+
+    await renderWithRouter(<Header />)
+
+    const help = screen.getByRole('link', { name: 'Довідка' })
+    const language = screen.getByRole('button', { name: 'Мова' })
+
+    expect(help).toHaveAttribute('href', '/help')
+    expect(help.compareDocumentPosition(language)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+  })
+
   test('shows the lost connection before the language and theme buttons, and only while it is lost', async () => {
     stubApi()
 

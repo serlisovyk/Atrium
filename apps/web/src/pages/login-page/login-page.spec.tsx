@@ -17,6 +17,15 @@ describe('LoginPage', () => {
     )
   })
 
+  test('links to the help, open without a session', async () => {
+    await renderWithRouter(<LoginPage />)
+
+    expect(screen.getByRole('link', { name: 'Довідка' })).toHaveAttribute(
+      'href',
+      '/help',
+    )
+  })
+
   test('shows the message of a finished reset above the form', async () => {
     await renderWithRouter(<LoginPage />, '/?reset=true')
 

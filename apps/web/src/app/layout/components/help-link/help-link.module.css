@@ -1,0 +1,13 @@
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.label {
+  display: none;
+
+  @media (width >= 48rem) {
+    display: inline;
+  }
+}

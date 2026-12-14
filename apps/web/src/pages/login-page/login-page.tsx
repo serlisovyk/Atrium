@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { AuthCard, LoginForm, LoginNotice } from '@features/auth'
 import { ROUTES } from '@shared/config'
@@ -14,6 +15,7 @@ export function LoginPage() {
     >
       <LoginNotice />
       <LoginForm />
+      <Link to={ROUTES.HELP}>{t('help.link')}</Link>
     </AuthCard>
   )
 }
