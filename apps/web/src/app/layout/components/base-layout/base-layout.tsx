@@ -1,8 +1,10 @@
 import { Outlet } from '@tanstack/react-router'
 import type { BaseLayoutProps } from '@app/types'
+import { MAIN_CONTENT_ID } from '@app/constants'
 import { ShortcutsHost } from '@features/shortcuts'
 import { ContentColumn } from '../content-column'
 import { Header } from '../header'
+import { SkipLink } from '../skip-link'
 import { ToastHost } from '../toast-host'
 import {
   useIsDesktop,
@@ -33,6 +35,7 @@ export function BaseLayout({ renderSidebar }: BaseLayoutProps) {
       data-has-sidebar={hasSidebar}
       data-sidebar-collapsed={isSidebarCollapsed}
     >
+      <SkipLink />
       <Header
         hasSidebar={hasSidebar}
         sidebarId={sidebarId}
@@ -44,7 +47,7 @@ export function BaseLayout({ renderSidebar }: BaseLayoutProps) {
         ref: sidebarRef,
         onToggle: handleSidebarToggle,
       })}
-      <main className={styles.main}>
+      <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
         <ContentColumn>
           <Outlet />
         </ContentColumn>

@@ -54,6 +54,7 @@ export const uk = {
     close: 'Закрити',
     offline: "Немає з'єднання",
     sessionEnded: 'Сеанс завершено',
+    skipToContent: 'Перейти до змісту',
   },
   shortcuts: {
     title: 'Гарячі клавіші',

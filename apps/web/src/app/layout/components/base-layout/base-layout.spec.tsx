@@ -23,6 +23,21 @@ afterEach(() => {
 })
 
 describe('BaseLayout', () => {
+  test('puts a skip link before the sidebar that moves the focus to the main area', async () => {
+    const { router } = await renderRoute(WORKSPACE_PATH)
+
+    const skipLink = screen.getByRole('link', { name: 'Перейти до змісту' })
+    const firstTabStop = document.querySelector('a[href], button, input')
+
+    expect(firstTabStop).toBe(skipLink)
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
+
+    fireEvent.click(skipLink)
+
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(router.state.location.hash).toBe('')
+  })
+
   test('puts the page in a content column inside the main area', async () => {
     await renderRoute(WORKSPACE_PATH)
 

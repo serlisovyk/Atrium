@@ -9,3 +9,4 @@ export {
   RELOAD_STAMP_KEY,
   STALE_BUNDLE_MESSAGES,
 } from './stale-bundle.constants'
+export { MAIN_CONTENT_ID, PAGE_HEADING_SELECTOR } from './main-content.constants'

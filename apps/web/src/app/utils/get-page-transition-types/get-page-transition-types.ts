@@ -1,19 +1,15 @@
 import { REDUCED_MOTION_QUERY } from '@features/preferences'
 import type { LocationChange } from '@app/types'
-import { PAGE_TRANSITION_TYPE, TASK_DIALOG_PATH_PATTERN } from '../../constants'
+import { PAGE_TRANSITION_TYPE } from '../../constants'
+import { isPageChange } from '../is-page-change'
+import { isTaskDialogChange } from '../is-task-dialog-change'
 
-export function getPageTransitionTypes({
-  fromLocation,
-  toLocation,
-  pathChanged,
-}: LocationChange) {
-  const isMoving = fromLocation !== undefined && pathChanged
-
-  const isDialog = [fromLocation, toLocation].some((location) =>
-    TASK_DIALOG_PATH_PATTERN.test(location?.pathname ?? ''),
-  )
-
-  if (!isMoving || isDialog || window.matchMedia(REDUCED_MOTION_QUERY).matches) {
+export function getPageTransitionTypes(change: LocationChange) {
+  if (
+    !isPageChange(change) ||
+    isTaskDialogChange(change) ||
+    window.matchMedia(REDUCED_MOTION_QUERY).matches
+  ) {
     return false
   }
 

@@ -63,7 +63,7 @@ describe('InviteScreen', () => {
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
       expect(screen.getByText(INVITE_PREVIEW.workspaceName)).toBeVisible()
       expect(screen.getByText('Ваша роль: Учасник')).toBeVisible()
-      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Увійти' })).not.toBeInTheDocument()
     })
 
     test('does not join without the click', async () => {

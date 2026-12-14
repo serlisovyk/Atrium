@@ -57,6 +57,7 @@ export const en = {
     close: 'Close',
     offline: 'No connection',
     sessionEnded: 'Session ended',
+    skipToContent: 'Skip to content',
   },
   shortcuts: {
     title: 'Keyboard shortcuts',

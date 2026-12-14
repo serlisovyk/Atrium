@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { useToastStore } from '@shared/toast'
@@ -26,5 +26,17 @@ describe('AuthLayout', () => {
     expect(
       screen.queryByRole('navigation', { hidden: true }),
     ).not.toBeInTheDocument()
+  })
+
+  test('puts a skip link before the menus that moves the focus to the main area', async () => {
+    await renderRoute('/login', { isSignedIn: false })
+
+    const skipLink = screen.getByRole('link', { name: 'Перейти до змісту' })
+
+    expect(document.querySelector('a[href], button')).toBe(skipLink)
+
+    fireEvent.click(skipLink)
+
+    expect(screen.getByRole('main')).toHaveFocus()
   })
 })
