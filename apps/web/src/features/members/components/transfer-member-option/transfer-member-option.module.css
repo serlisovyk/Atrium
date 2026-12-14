@@ -10,7 +10,9 @@
 
   &:has(input:checked) {
     border-color: var(--color-accent);
-    background-color: var(--color-surface-sunken);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
   }
 
   &:has(input:focus-visible) {
@@ -39,4 +41,8 @@
 .email {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+
+  @media (forced-colors: active) {
+    color: inherit;
+  }
 }

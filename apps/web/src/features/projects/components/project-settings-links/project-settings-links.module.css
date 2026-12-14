@@ -18,7 +18,9 @@
   }
 
   &[aria-current='page'] {
-    background-color: var(--color-surface-sunken);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
     font-weight: var(--font-weight-bold);
   }
 }

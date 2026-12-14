@@ -35,6 +35,10 @@
   border: 0;
   border-radius: var(--radius-full);
 
+  @media (forced-colors: active) {
+    outline: var(--border-width) solid transparent;
+  }
+
   &::-webkit-progress-bar {
     background-color: var(--color-surface-sunken);
   }
@@ -42,10 +46,18 @@
   &::-webkit-progress-value {
     background-color: var(--color-chart-primary);
     border-radius: var(--radius-full);
+
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
   }
 
   &::-moz-progress-bar {
     background-color: var(--color-chart-primary);
     border-radius: var(--radius-full);
+
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
   }
 }

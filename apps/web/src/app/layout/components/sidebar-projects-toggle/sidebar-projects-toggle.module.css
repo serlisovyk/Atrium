@@ -18,7 +18,9 @@
   color: var(--color-text-muted);
 
   &[aria-expanded]:not(:disabled) {
+    color: var(--color-text-muted);
     background-color: transparent;
+    forced-color-adjust: auto;
 
     &:hover {
       background-color: var(--color-surface-sunken);

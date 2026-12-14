@@ -33,11 +33,17 @@
 
   &[aria-current='page'] {
     font-weight: var(--font-weight-medium);
-    background-color: var(--color-surface-sunken);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
   }
 
   &[aria-current='page'] .icon {
     color: var(--color-accent-text);
+
+    @media (forced-colors: active) {
+      color: inherit;
+    }
   }
 }
 
