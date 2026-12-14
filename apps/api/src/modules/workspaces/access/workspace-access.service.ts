@@ -1,56 +1,32 @@
 import { Injectable } from '@nestjs/common'
-import { WORKSPACE_ROLE } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
-import {
-  MEMBERSHIP_SELECT,
-  WORKSPACE_CONTEXT_SELECT,
-} from './workspace-access.constants'
 import type { WorkspaceContext, WorkspaceMembership } from './workspace-access.types'
+import { WorkspaceAccessRepository } from './workspace-access.repository'
 
 @Injectable()
 export class WorkspaceAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly workspaceAccessRepository: WorkspaceAccessRepository,
+  ) {}
 
   findMember(
     userId: string,
     workspaceId: string,
   ): Promise<WorkspaceMembership | null> {
-    return this.prisma.db.membership.findUnique({
-      where: { userId_workspaceId: { userId, workspaceId } },
-      select: MEMBERSHIP_SELECT,
-    })
+    return this.workspaceAccessRepository.findMembership(userId, workspaceId)
   }
 
   findContext(userId: string, slug: string): Promise<WorkspaceContext | null> {
-    return this.prisma.db.membership.findFirst({
-      where: { userId, workspace: { slug } },
-      select: WORKSPACE_CONTEXT_SELECT,
-    })
+    return this.workspaceAccessRepository.findContextBySlug(userId, slug)
   }
 
-  async isFullMember(userId: string, workspaceId: string): Promise<boolean> {
-    const count = await this.prisma.db.membership.count({
-      where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.GUEST } },
-    })
-
-    return count > 0
+  isFullMember(userId: string, workspaceId: string): Promise<boolean> {
+    return this.workspaceAccessRepository.hasFullMembership(userId, workspaceId)
   }
 
-  async findProjectViewerIds(
-    workspaceId: string,
-    projectId: string,
-  ): Promise<string[]> {
-    const viewers = await this.prisma.db.membership.findMany({
-      where: {
-        workspaceId,
-        OR: [
-          { role: { not: WORKSPACE_ROLE.GUEST } },
-          { projects: { some: { projectId } } },
-        ],
-      },
-      select: { userId: true },
-    })
-
-    return viewers.map(({ userId }) => userId)
+  findProjectViewerIds(workspaceId: string, projectId: string): Promise<string[]> {
+    return this.workspaceAccessRepository.findProjectViewerIds(
+      workspaceId,
+      projectId,
+    )
   }
 }

@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import {
@@ -19,6 +20,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       WorkspaceAccessService,
+      WorkspaceAccessRepository,
       { provide: PrismaService, useValue: fakePrisma },
     ],
   }).compile()

@@ -7,6 +7,7 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
@@ -25,6 +26,7 @@ beforeAll(async () => {
     providers: [
       ProjectAccessService,
       WorkspaceAccessService,
+      WorkspaceAccessRepository,
       { provide: PrismaService, useValue: fakePrisma },
     ],
   }).compile()
