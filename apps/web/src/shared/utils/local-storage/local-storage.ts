@@ -21,6 +21,22 @@ class LocalStorage {
     }
   }
 
+  keys(prefix: string): string[] {
+    try {
+      const keys: string[] = []
+
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index)
+
+        if (key?.startsWith(prefix)) keys.push(key)
+      }
+
+      return keys
+    } catch {
+      return []
+    }
+  }
+
   remove(key: string) {
     try {
       localStorage.removeItem(key)

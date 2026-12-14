@@ -4,6 +4,7 @@ import type { uk } from './uk'
 export const en = {
   common: {
     cancel: 'Cancel',
+    draftRestored: 'Draft restored',
     retry: 'Try again',
     dateRange: '{{start}} – {{end}}',
     filters: {

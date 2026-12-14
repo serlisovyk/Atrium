@@ -3,6 +3,7 @@ import { act, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { useThemeStore } from '@features/preferences'
 import { API_QUERY_KEYS } from '@shared/config'
+import { getDraftKey } from '@shared/drafts'
 import { i18n } from '@shared/i18n'
 import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '../testing'
@@ -251,6 +252,10 @@ describe('useRegisterMutation', () => {
   })
 })
 
+const DRAFT_KEY = getDraftKey('user-1', 'task-1.comment')
+
+const OTHER_DRAFT_KEY = getDraftKey('user-2', 'task-2.description')
+
 describe('useLogoutMutation', () => {
   test('clears the access token and the user', async () => {
     stubFetchHandler(() => new Response(null, { status: 204 }))
@@ -265,6 +270,21 @@ describe('useLogoutMutation', () => {
     await waitFor(() => expect(useAuthStore.getState().accessToken).toBeNull())
 
     expect(queryClient.getQueryData(API_QUERY_KEYS.SESSION)).toBeNull()
+  })
+
+  test('removes the drafts of every user', async () => {
+    stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    const { result } = renderHookWithQuery(() => useLogoutMutation())
+
+    localStorage.setItem(DRAFT_KEY, 'Hello')
+    localStorage.setItem(OTHER_DRAFT_KEY, 'Hi')
+
+    act(() => result.current.logout())
+
+    await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull())
+
+    expect(localStorage.getItem(OTHER_DRAFT_KEY)).toBeNull()
   })
 
   test('removes every other cached query', async () => {
@@ -320,6 +340,18 @@ describe('useLogoutMutation', () => {
 })
 
 describe('useLogoutAllMutation', () => {
+  test('removes the drafts of every user', async () => {
+    stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    const { result } = renderHookWithQuery(() => useLogoutAllMutation())
+
+    localStorage.setItem(DRAFT_KEY, 'Hello')
+
+    act(() => result.current.logoutAll())
+
+    await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull())
+  })
+
   test('calls the endpoint, then clears the token and every cached query', async () => {
     const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
 

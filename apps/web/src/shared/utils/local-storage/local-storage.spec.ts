@@ -69,4 +69,23 @@ describe('storage', () => {
       expect(() => storage.remove('key')).not.toThrow()
     })
   })
+
+  describe('keys', () => {
+    test('lists the keys that start with the prefix', () => {
+      localStorage.setItem('draft.a', '1')
+      localStorage.setItem('draft.b', '2')
+      localStorage.setItem('other', '3')
+
+      expect(storage.keys('draft.').toSorted()).toEqual(['draft.a', 'draft.b'])
+    })
+
+    test('lists nothing when the storage throws', () => {
+      localStorage.setItem('draft.a', '1')
+      vi.spyOn(Storage.prototype, 'key').mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError')
+      })
+
+      expect(storage.keys('draft.')).toEqual([])
+    })
+  })
 })

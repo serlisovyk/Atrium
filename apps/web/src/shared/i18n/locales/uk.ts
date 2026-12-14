@@ -1,6 +1,7 @@
 export const uk = {
   common: {
     cancel: 'Скасувати',
+    draftRestored: 'Відновлено чернетку',
     retry: 'Спробувати ще раз',
     dateRange: '{{start}} – {{end}}',
     filters: {
