@@ -1,0 +1,4 @@
+.switch {
+  inline-size: min(100%, 24rem);
+  min-width: 0;
+}

@@ -1,3 +1,4 @@
+export { BurndownChart } from './burndown-chart'
 export { CompleteSprintControl } from './complete-sprint-control'
 export { CreateSprintControl } from './create-sprint-control'
 export { DeleteSprintControl } from './delete-sprint-control'

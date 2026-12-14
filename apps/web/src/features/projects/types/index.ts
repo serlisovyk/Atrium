@@ -15,4 +15,5 @@ export type {
   ProjectSettingsSectionId,
 } from './project-settings-section.types'
 export type { ProjectStatusesHintProps } from './project-statuses-hint.types'
+export type { ProjectSubpageHeaderProps } from './project-subpage-header.types'
 export type { UpdateProjectFormValues } from './update-project-form-values.types'

@@ -1,0 +1,8 @@
+.analytics {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-self: stretch;
+  min-width: 0;
+}

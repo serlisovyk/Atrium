@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
-import { SOCKET_EVENT, type Project } from '@atrium/shared'
+import { SOCKET_EVENT, type Project, type Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
@@ -16,8 +16,11 @@ const MARKDOWN_PROJECT: Project = {
   description: 'The **public** site',
 }
 
-async function openProject(project: Project = PROJECT) {
-  stubTasksApi(WORKSPACE, [project], { tasks: [] })
+async function openProject(
+  project: Project = PROJECT,
+  workspace: Workspace = WORKSPACE,
+) {
+  stubTasksApi(workspace, [project], { tasks: [] })
 
   await renderRoute(`/workspaces/ada-lab/projects/${project.key}`)
 
@@ -87,7 +90,7 @@ describe('ProjectScreen header', () => {
   })
 
   describe('the actions', () => {
-    test('stand on the right in the order presence, view switcher, gear, «Нова задача»', async () => {
+    test('stand on the right in the order presence, view switcher, analytics, gear, «Нова задача»', async () => {
       await openProject()
       act(() => fakeSocket.serverConnects())
       act(() =>
@@ -104,13 +107,33 @@ describe('ProjectScreen header', () => {
         name: /^Зараз у проєкті/,
       })
       const switcher = screen.getByRole('radiogroup', { name: 'Вигляд проєкту' })
+      const analytics = screen.getByRole('link', { name: 'Аналітика' })
       const gear = screen.getByRole('link', { name: 'Налаштування проєкту' })
       const create = screen.getByRole('button', { name: 'Нова задача' })
 
       expect(follows(presence, switcher)).toBe(true)
-      expect(follows(switcher, gear)).toBe(true)
+      expect(follows(switcher, analytics)).toBe(true)
+      expect(follows(analytics, gear)).toBe(true)
       expect(follows(gear, create)).toBe(true)
     })
+
+    test('have an «Аналітика» link to the analytics page of the project', async () => {
+      await openProject()
+
+      expect(screen.getByRole('link', { name: 'Аналітика' })).toHaveAttribute(
+        'href',
+        '/workspaces/ada-lab/projects/WEB/analytics',
+      )
+    })
+
+    test.each(['member', 'guest'] as const)(
+      'have the «Аналітика» link for a %s, who has no gear',
+      async (role) => {
+        await openProject(PROJECT, { ...WORKSPACE, role })
+
+        expect(screen.getByRole('link', { name: 'Аналітика' })).toBeVisible()
+      },
+    )
 
     test('come after the title, the key and the ℹ button', async () => {
       await openProject()

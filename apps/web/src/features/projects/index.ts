@@ -4,9 +4,9 @@ export {
   ProjectGuestsSection,
   ProjectLayer,
   ProjectScreen,
-  ProjectSettingsHeader,
   ProjectSettingsMenu,
   ProjectSprintsSection,
+  ProjectSubpageHeader,
   ProjectsScreen,
 } from './components'
 export { PROJECT_ROOM_SUBSCRIPTIONS } from './constants'

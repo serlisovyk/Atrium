@@ -11,6 +11,7 @@ import { TimeReport } from '@features/time-report'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
 import { ArchivedBanner } from '../archived-banner'
+import { ProjectAnalyticsLink } from '../project-analytics-link'
 import { ProjectDescription } from '../project-description'
 import { ProjectPresence } from '../project-presence'
 import { ProjectSettingsLink } from '../project-settings-link'
@@ -49,6 +50,7 @@ export function ProjectScreen() {
             <ProjectViewSwitch hasBacklog={sprintsEnabled} />
           </div>
           <div className={styles.tools}>
+            <ProjectAnalyticsLink />
             <ProjectSettingsLink />
             {!isArchived && (
               <CreateTaskButton projectKey={key} hasSprints={sprintsEnabled} />

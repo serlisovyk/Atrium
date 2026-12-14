@@ -1,13 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
 import { ROUTES } from '@shared/config'
 import { useWorkspace } from '@features/workspaces'
 import { useProject } from '../../hooks'
-import styles from './project-settings-header.module.css'
+import type { ProjectSubpageHeaderProps } from '../../types'
+import styles from './project-subpage-header.module.css'
 
-export function ProjectSettingsHeader() {
-  const { t } = useTranslation()
-
+export function ProjectSubpageHeader({ title }: ProjectSubpageHeaderProps) {
   const { slug } = useWorkspace()
 
   const { key, name } = useProject()
@@ -17,7 +15,7 @@ export function ProjectSettingsHeader() {
       <Link to={ROUTES.PROJECT} params={{ slug, key }} className={styles.back}>
         {name}
       </Link>
-      <h1 className={styles.title}>{t('projects.settings.title')}</h1>
+      <h1 className={styles.title}>{title}</h1>
     </header>
   )
 }
