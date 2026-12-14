@@ -59,7 +59,9 @@ archive of past tasks: read only the plan or spec of the feature you change.
 
 ## 6. Implement
 
-- Follow the plan; commit in logical units, not one giant snapshot. Inspect `git status` and
+- Follow the plan; commit in logical units, not one giant snapshot. A change to a shared base and its
+  callers is split the same way: the base first with the new API next to the old one, then the callers,
+  then the removal of the old API; every commit builds and passes the tests. Inspect `git status` and
   `git diff` before each commit.
 - **Test first (TDD, `ai/rules/testing/`).** Write the failing test, run it and see it fail for the
   right reason. Then the code that passes it, committed together with its test (`feat:`, `fix:`),

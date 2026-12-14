@@ -1,6 +1,6 @@
 # A model is read and written only through the service of its owner
 
-Date: 2026-12-11 · Status: accepted
+Date: 2026-12-11 · Status: superseded by 2026-12-14-transactions-through-run-transaction.md
 
 ## Context
 

@@ -39,7 +39,7 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   needs is down.
 - **An event after saving.** A service that changes a project, a status or a task sends the event of the
   change through `RealtimeService` (`publishToWorkspace`, `publishToProject`) as the statement after the
-  `await` of the write or its `$transaction`, never inside the callback and never before the commit. It sends
+  `await` of the write or its `runTransaction`, never inside the callback and never before the commit. It sends
   the entity it already built for the response, nothing when nothing changed and nothing for a failed request;
   a failed send is logged by `RealtimeService` and never fails the request. The payload carries `originId`,
   the `X-Tab-Id` of the request (decision `realtime-events-after-saving`); a change that touches many rows

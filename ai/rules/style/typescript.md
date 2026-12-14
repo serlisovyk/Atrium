@@ -25,8 +25,8 @@
   parameter (`request`, `query`, `row`, `context`) destructured on the first line of the body.
   Callbacks keep `({ id, title }) =>`. Several destructurings at the top of the body are one run, with
   no blank line between them.
-- **The Prisma client in a signature is `DbClient<'task'>`** (`@common/prisma`), never a `Pick` of
-  `Prisma.TransactionClient`; a returned `where` has a return type, not `satisfies`.
+- **A returned `where` has a return type, not `satisfies`.** No signature takes a Prisma client: a service
+  reads `this.prisma.db` (`ai/rules/architecture/api.md`, Data access).
 - `interface` for object shapes such as props (ESLint enforces `consistent-type-definitions`); `type`
   for unions, mapped and inferred types. `interface` is also how declaration merging is done
   (i18next resources, the router `Register`).

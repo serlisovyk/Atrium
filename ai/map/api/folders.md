@@ -12,7 +12,7 @@ What each folder and file of `apps/api` holds. A module row names its routes and
 | `src/common/jwt/`                           | `JwtModule` of the access token: secret, `ACCESS_TOKEN_TTL`                                    |
 | `src/common/throttler/`                     | `ThrottlerModule` (in-memory), `RateLimit`, `RateLimitDocs`: the request limit                 |
 | `src/common/failure-limiter/`               | `FailureLimiterModule`, `FailureLimiter`, `TooManyFailuresException`: failed logins            |
-| `src/common/prisma/`                        | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`                                     |
+| `src/common/prisma/`                        | `PrismaService` (`db`, `runTransaction`), `PrismaModule`, `isUniqueConstraintError`            |
 | `src/common/redis/`                         | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`, `RedisIoAdapter`                        |
 | `src/common/request-context/`               | the `X-Tab-Id` of a request in an `AsyncLocalStorage`: `getTabId`                              |
 | `src/shared/`                               | `setup/` (app, security headers, Swagger, socket adapter), `constants/`, `utils/`              |

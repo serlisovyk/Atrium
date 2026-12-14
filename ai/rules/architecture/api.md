@@ -49,10 +49,13 @@ Each part has one job:
 
 - Services use Prisma directly through `PrismaService`; there is no repository layer.
 - Every model has one owner module (the table in `ai/map/api/models.md`). Another module reads or writes it only
-  through a method of the owner's service, which takes the caller's transaction client as its last
-  parameter. A relation filter and a nested `select` in a query of one's own model are fine; a nested
-  write into another model is not (decision `model-owner-services`).
-- Writes that belong together run in one transaction.
+  through a method of the owner's service. A relation filter and a nested `select` in a query of one's own model are fine; a nested
+  write into another model is not (decision `transactions-through-run-transaction`).
+- Writes that belong together run in one transaction: `this.prisma.runTransaction(async () => …)`. Models are
+  reached only through `this.prisma.db` (the client of the open transaction, else the base one), so no method takes
+  a client or a transaction as a parameter and nothing outside `PrismaService` calls `$transaction`. A nested
+  `runTransaction` joins the open one. The callback awaits everything it starts: a promise left running after it
+  would use the client of a closed transaction. A unique violation is caught outside it.
 - Aggregates are computed in the database, not by loading rows into JavaScript.
 - A raw query (`$queryRaw` with `Prisma.sql`) longer than one statement line lives in `<name>.sql.ts` next
   to its owner service, as functions returning `Prisma.Sql` named after what they select
