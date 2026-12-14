@@ -12,18 +12,17 @@ import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
 import { RealtimeService } from '@modules/realtime'
 import { FailureLimiter } from '@common/failure-limiter'
-import { Prisma, PrismaService } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
 import { toResetLinkExpiresAt } from './password-reset.utils'
-import {
-  RESET_LINK_NOT_FOUND_MESSAGE,
-  RESET_LINK_SELECT,
-} from './password-reset.constants'
+import { RESET_LINK_NOT_FOUND_MESSAGE } from './password-reset.constants'
+import { PasswordResetLinksRepository } from './password-reset-links.repository'
 
 @Injectable()
 export class PasswordResetService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly passwordResetLinksRepository: PasswordResetLinksRepository,
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
@@ -43,17 +42,12 @@ export class PasswordResetService {
 
       if (!isKnown) return null
 
-      await this.prisma.db.passwordResetLink.deleteMany({
-        where: { userId, usedAt: null },
-      })
+      await this.passwordResetLinksRepository.deleteUnusedOfUser(userId)
 
-      const created = await this.prisma.db.passwordResetLink.create({
-        data: {
-          userId,
-          tokenHash: hashToken(token),
-          expiresAt: toResetLinkExpiresAt(new Date()),
-        },
-        select: RESET_LINK_SELECT,
+      const created = await this.passwordResetLinksRepository.create({
+        userId,
+        tokenHash: hashToken(token),
+        expiresAt: toResetLinkExpiresAt(new Date()),
       })
 
       await this.auditService.record({
@@ -72,10 +66,10 @@ export class PasswordResetService {
   }
 
   async getStatus(token: string): Promise<PasswordResetStatusResponse> {
-    const link = await this.prisma.db.passwordResetLink.findFirst({
-      where: this.toUsableLinkWhere(token),
-      select: RESET_LINK_SELECT,
-    })
+    const link = await this.passwordResetLinksRepository.findUsable(
+      hashToken(token),
+      new Date(),
+    )
 
     if (!link) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
@@ -86,10 +80,10 @@ export class PasswordResetService {
     const passwordHash = await hash(password)
 
     const { email, userId } = await this.prisma.runTransaction(async () => {
-      const link = await this.prisma.db.passwordResetLink.findFirst({
-        where: this.toUsableLinkWhere(token),
-        select: { userId: true },
-      })
+      const link = await this.passwordResetLinksRepository.findUsableUserId(
+        hashToken(token),
+        new Date(),
+      )
 
       if (!link) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
@@ -97,12 +91,12 @@ export class PasswordResetService {
 
       if (!user) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
-      const { count } = await this.prisma.db.passwordResetLink.updateMany({
-        where: this.toUsableLinkWhere(token),
-        data: { usedAt: new Date() },
-      })
+      const isUsed = await this.passwordResetLinksRepository.markUsed(
+        hashToken(token),
+        new Date(),
+      )
 
-      if (count === 0) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
+      if (!isUsed) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
       await this.usersService.updatePasswordHash(link.userId, passwordHash)
 
@@ -120,13 +114,5 @@ export class PasswordResetService {
     this.failureLimiter.clear(toLoginEmailKey(email))
 
     this.realtimeService.disconnectUser(userId)
-  }
-
-  private toUsableLinkWhere(token: string): Prisma.PasswordResetLinkWhereInput {
-    return {
-      tokenHash: hashToken(token),
-      usedAt: null,
-      expiresAt: { gt: new Date() },
-    }
   }
 }

@@ -7,6 +7,7 @@ import { FailureLimiterModule } from '@common/failure-limiter'
 import { ThrottlerModule } from '@common/throttler'
 import { PasswordResetController } from './password-reset.controller'
 import { PasswordResetService } from './password-reset.service'
+import { PasswordResetLinksRepository } from './password-reset-links.repository'
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { PasswordResetService } from './password-reset.service'
     UsersModule,
   ],
   controllers: [PasswordResetController],
-  providers: [PasswordResetService],
+  providers: [PasswordResetLinksRepository, PasswordResetService],
   exports: [PasswordResetService],
 })
 export class PasswordResetModule {}
