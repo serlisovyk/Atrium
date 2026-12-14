@@ -27,18 +27,15 @@ import {
 } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { toMember } from './members.utils'
-import {
-  MEMBER_ORDER,
-  MEMBER_SELECT,
-  MEMBER_WORKSPACE_SELECT,
-  OWNER_CANNOT_LEAVE_MESSAGE,
-} from './members.constants'
+import { OWNER_CANNOT_LEAVE_MESSAGE } from './members.constants'
 import type { MembershipRemoval, MemberWorkspaceRow } from './members.types'
+import { MembershipsRepository } from './memberships.repository'
 
 @Injectable()
 export class MembersService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly membershipsRepository: MembershipsRepository,
     private readonly auditService: AuditService,
     private readonly taskCascadeService: TaskCascadeService,
     private readonly realtimeService: RealtimeService,
@@ -48,11 +45,7 @@ export class MembersService {
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
-    const rows = await this.prisma.db.membership.findMany({
-      where: { workspaceId: workspace.id },
-      select: MEMBER_SELECT,
-      orderBy: [...MEMBER_ORDER],
-    })
+    const rows = await this.membershipsRepository.findOfWorkspace(workspace.id)
 
     const members = rows.map(toMember)
 
@@ -60,57 +53,27 @@ export class MembersService {
   }
 
   findWorkspacesOf(userId: string): Promise<MemberWorkspaceRow[]> {
-    return this.prisma.db.membership.findMany({
-      where: { userId },
-      select: MEMBER_WORKSPACE_SELECT,
-      orderBy: { createdAt: 'asc' },
-    })
+    return this.membershipsRepository.findWorkspacesOfUser(userId)
   }
 
-  async findUserIds(workspaceId: string): Promise<string[]> {
-    const members = await this.prisma.db.membership.findMany({
-      where: { workspaceId },
-      select: { userId: true },
-    })
-
-    return members.map(({ userId }) => userId)
+  findUserIds(workspaceId: string): Promise<string[]> {
+    return this.membershipsRepository.findUserIds(workspaceId)
   }
 
-  async promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {
-    const { count } = await this.prisma.db.membership.updateMany({
-      where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.OWNER } },
-      data: { role: WORKSPACE_ROLE.OWNER },
-    })
-
-    return count > 0
+  promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {
+    return this.membershipsRepository.promoteToOwner(workspaceId, userId)
   }
 
-  async demoteOwner(workspaceId: string, userId: string): Promise<boolean> {
-    const { count } = await this.prisma.db.membership.updateMany({
-      where: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
-      data: { role: WORKSPACE_ROLE.ADMIN },
-    })
-
-    return count > 0
+  demoteOwner(workspaceId: string, userId: string): Promise<boolean> {
+    return this.membershipsRepository.demoteOwner(workspaceId, userId)
   }
 
-  async addOwner(workspaceId: string, userId: string): Promise<void> {
-    await this.prisma.db.membership.create({
-      data: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
-    })
+  addOwner(workspaceId: string, userId: string): Promise<void> {
+    return this.membershipsRepository.addOwner(workspaceId, userId)
   }
 
-  async join(
-    workspaceId: string,
-    userId: string,
-    role: WorkspaceRole,
-  ): Promise<boolean> {
-    const { count } = await this.prisma.db.membership.createMany({
-      data: [{ userId, workspaceId, role }],
-      skipDuplicates: true,
-    })
-
-    return count > 0
+  join(workspaceId: string, userId: string, role: WorkspaceRole): Promise<boolean> {
+    return this.membershipsRepository.join(workspaceId, userId, role)
   }
 
   async changeRole(
@@ -131,12 +94,14 @@ export class MembersService {
       role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST
 
     const changed = await this.prisma.runTransaction(async () => {
-      const { count } = await this.prisma.db.membership.updateMany({
-        where: { userId, workspaceId: workspace.id, role: target.role },
-        data: { role },
-      })
+      const isChanged = await this.membershipsRepository.changeRole(
+        workspace.id,
+        userId,
+        target.role,
+        role,
+      )
 
-      if (count === 0) return null
+      if (!isChanged) return null
 
       if (target.role === WORKSPACE_ROLE.GUEST && role !== WORKSPACE_ROLE.GUEST) {
         await this.projectGuestsService.removeFromAll(workspace.id, userId)
@@ -222,11 +187,13 @@ export class MembersService {
     const { type, workspaceId, userId, role, actorId } = removal
 
     const removed = await this.prisma.runTransaction(async () => {
-      const { count } = await this.prisma.db.membership.deleteMany({
-        where: { userId, workspaceId, role },
-      })
+      const isDeleted = await this.membershipsRepository.deleteWithRole(
+        workspaceId,
+        userId,
+        role,
+      )
 
-      if (count === 0) return null
+      if (!isDeleted) return null
 
       const projectIds = await this.clearAssignee(workspaceId, userId, actorId)
 
@@ -296,10 +263,7 @@ export class MembersService {
   }
 
   private async find(workspaceId: string, userId: string) {
-    const target = await this.prisma.db.membership.findUnique({
-      where: { userId_workspaceId: { userId, workspaceId } },
-      select: MEMBER_SELECT,
-    })
+    const target = await this.membershipsRepository.findMember(workspaceId, userId)
 
     if (!target) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 

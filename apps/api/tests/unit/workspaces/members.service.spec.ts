@@ -7,6 +7,7 @@ import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { MembersService } from '@modules/workspaces/members'
+import { MembershipsRepository } from '@modules/workspaces/members/memberships.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import { addUser, addWorkspace, join, roleOf, seedTeam } from '../../support/seed'
@@ -17,6 +18,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       MembersService,
+      MembershipsRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },
