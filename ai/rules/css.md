@@ -54,6 +54,14 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   no top-level `.button[data-variant='primary']` and no top-level `@media` block that repeats
   selectors.
 - Never remove a focus indicator without a visible replacement.
+- **Forced colors (Windows high contrast) is checked for every component.** The browser swaps colours for
+  system ones and drops `box-shadow`: a focus ring is an `outline`, never a shadow alone; a shape drawn only
+  by a background gets `outline: var(--border-width) solid transparent` in a `@media (forced-colors: active)`
+  block; a selected or active state takes `--color-selected-surface`, `--color-selected-text` and
+  `forced-color-adjust: var(--selected-color-adjust)` (system `Highlight` and `HighlightText`, set once in
+  the tokens; a child with its own colour sets `color: inherit` there); a colour that carries meaning (a status
+  swatch) takes `forced-color-adjust: none` and an outline. Shared values live in the tokens, a module adds
+  only its own block.
 - **Motion goes through the tokens.** A transition names its properties, never `all`, and takes its
   duration and easing from `--duration-state` (hover, press, invalid: colours), `--duration-base`
   (layout, the theme fade) and `--ease-standard`; no literal time or easing in a module. Under
