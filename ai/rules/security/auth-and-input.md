@@ -43,6 +43,14 @@
 - The browser talks to its own origin: the dev server proxies `/api`. If cross-origin access is ever
   needed, CORS allows only the origins from env, never `*`.
 
+## Browser storage
+
+- `localStorage` holds only what the person chose or typed in this browser, never a token or server data of
+  others: `atrium.theme`, `atrium.language`, `atrium.sidebar`, `atrium.burndown.<workspace>.<project>` and the drafts
+  `atrium.draft.<userId>.<taskId>.<comment|description>` (the text of an unsent comment or description edit, with the time it was saved).
+- A draft is removed when it is sent or saved or discarded, after 7 days (at app start) and on logout (all of them: a shared
+  computer keeps none). A new key is listed here and on the privacy page.
+
 ## Proposed, not built
 
 Scheduled `pg_dump` backups are proposed in the design spec. A line marked _(proposed)_ above has the
