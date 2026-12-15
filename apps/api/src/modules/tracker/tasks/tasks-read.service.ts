@@ -195,6 +195,18 @@ export class TasksReadService {
     )
   }
 
+  async presentInProject(
+    key: string,
+    projectId: string,
+    taskId: string,
+  ): Promise<Task | null> {
+    const row = await this.tasksRepository.findInProject(projectId, taskId)
+
+    if (!row) return null
+
+    return this.presentTask(key, row)
+  }
+
   async presentTasks(key: string, rows: readonly TaskRow[]): Promise<Task[]> {
     const taskIds = rows.map(({ id }) => id)
 

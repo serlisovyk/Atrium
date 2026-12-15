@@ -3,24 +3,23 @@ import {
   Injectable,
   UnprocessableEntityException,
 } from '@nestjs/common'
-import {
-  ERROR_CODE,
-  SOCKET_EVENT,
-  type MoveTaskRequest,
-  type TaskResponse,
-} from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
+import { EventEmitter2 } from '@nestjs/event-emitter'
+import { ERROR_CODE, type MoveTaskRequest, type TaskResponse } from '@atrium/shared'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { toClosedAt } from '@shared/utils'
-import { TasksEventsService } from './tasks-events.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
-import { canMoveTask, planTaskMove } from './tasks.utils'
-import { INVALID_NEIGHBOUR_MESSAGE, TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
+import { canMoveTask, planTaskMove, toParentIds } from './tasks.utils'
+import {
+  INVALID_NEIGHBOUR_MESSAGE,
+  TASK_BUS_EVENT,
+  TASK_FORBIDDEN_MESSAGE,
+} from './tasks.constants'
+import type { TaskMovedPayload } from './tasks.types'
 import { TaskHistoryService } from './history'
 
 @Injectable()
@@ -32,9 +31,8 @@ export class TasksMoveService {
     private readonly projectsService: ProjectsService,
     private readonly tasksReadService: TasksReadService,
     private readonly tasksRelationsService: TasksRelationsService,
-    private readonly tasksEventsService: TasksEventsService,
     private readonly taskHistoryService: TaskHistoryService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async move(
@@ -98,16 +96,18 @@ export class TasksMoveService {
 
     const movedTask = await this.tasksReadService.presentTask(key, row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_MOVED, {
+    const isStatusChanged = statusId !== prior.statusId
+
+    const event: TaskMovedPayload = {
       projectId,
+      key,
       task: movedTask,
       beforeId: beforeId ?? null,
       afterId: afterId ?? null,
-    })
-
-    if (statusId !== prior.statusId) {
-      await this.tasksEventsService.publishParents(key, projectId, [row.parentId])
+      parentIds: isStatusChanged ? toParentIds([row.parentId]) : [],
     }
+
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.MOVED, event)
 
     return { task: movedTask }
   }

@@ -1,0 +1,332 @@
+import type { INestApplication } from '@nestjs/common'
+import { Logger } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
+import type { JwtService } from '@nestjs/jwt'
+import type { App } from 'supertest/types'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
+import { WORKSPACE_ROLE } from '@atrium/shared'
+import { RealtimeService } from '@modules/realtime'
+import { TASK_BUS_EVENT } from '@modules/tracker/tasks'
+import { db, resetFakePrisma } from '../../../support/fake-prisma'
+import { sendAs } from '../../../support/requests'
+import { addTask } from '../../../support/seed'
+import {
+  linksPath,
+  seedTaskProject,
+  tasksPath,
+  UNKNOWN_ID,
+} from '../../../support/tasks'
+import { createTestApp } from '../../../support/test-app'
+
+const { OWNER } = WORKSPACE_ROLE
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+let emit: ReturnType<typeof spyOnBus>
+
+function spyOnBus() {
+  return vi.spyOn(app.get(EventEmitter2, { strict: false }), 'emitAsync')
+}
+
+function emitted(name: string): unknown[] {
+  return emit.mock.calls
+    .filter(([event]) => event === name)
+    .map(([, payload]) => payload)
+}
+
+function emittedNames(): unknown[] {
+  return emit.mock.calls.map(([event]) => event)
+}
+
+function as(
+  userId: string,
+  method: 'post' | 'patch' | 'delete',
+  path: string,
+  body?: object,
+) {
+  return sendAs(server, jwtService, method, userId, path, body)
+}
+
+function seedTasks() {
+  const seeded = seedTaskProject()
+
+  const [backlog, , started] = seeded.statuses
+
+  const parent = addTask(seeded.project, backlog?.id ?? '', seeded.users[OWNER].id)
+
+  const child = addTask(seeded.project, backlog?.id ?? '', seeded.users[OWNER].id, {
+    parentId: parent.id,
+  })
+
+  return { ...seeded, parent, child, startedId: started?.id ?? '' }
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(() => {
+  resetFakePrisma()
+  emit = spyOnBus()
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+describe('task events on the bus', () => {
+  test('a created task is announced with its parent', async () => {
+    const { users, project, parent } = seedTasks()
+
+    const response = await as(users[OWNER].id, 'post', tasksPath(), {
+      title: 'Plan',
+      parentId: parent.id,
+    })
+
+    expect(response.status).toBe(201)
+    expect(emitted(TASK_BUS_EVENT.CREATED)).toEqual([
+      {
+        projectId: project.id,
+        key: 'WEB',
+        task: expect.objectContaining({ key: 'WEB-3', title: 'Plan' }),
+        parentIds: [parent.id],
+      },
+    ])
+  })
+
+  test('announces a created task without a parent with no parent ids', async () => {
+    const { users } = seedTasks()
+
+    await as(users[OWNER].id, 'post', tasksPath(), { title: 'Plan' })
+
+    expect(emitted(TASK_BUS_EVENT.CREATED)).toEqual([
+      expect.objectContaining({ parentIds: [] }),
+    ])
+  })
+
+  test('answers a created task and logs the error of a listener that throws', async () => {
+    const { users } = seedTasks()
+
+    const error = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined)
+
+    vi.spyOn(app.get(RealtimeService), 'publishToProject').mockImplementation(() => {
+      throw new Error('socket down')
+    })
+
+    const response = await as(users[OWNER].id, 'post', tasksPath(), {
+      title: 'Plan',
+    })
+
+    expect(response.status).toBe(201)
+    expect(error).toHaveBeenCalledWith('socket down', expect.any(String))
+  })
+
+  test('announces nothing when the creation fails in its transaction', async () => {
+    const { users } = seedTasks()
+
+    const response = await as(users[OWNER].id, 'post', tasksPath(), {
+      title: 'Plan',
+      statusId: UNKNOWN_ID,
+    })
+
+    expect(response.status).toBeGreaterThanOrEqual(400)
+    expect(emittedNames()).toEqual([])
+  })
+
+  test('an edit names the old and the new parent, once each', async () => {
+    const { users, project, parent, child } = seedTasks()
+
+    const other = addTask(project, child.statusId, users[OWNER].id)
+
+    const response = await as(
+      users[OWNER].id,
+      'patch',
+      tasksPath('WEB', 'team', '/2'),
+      {
+        parentId: other.id,
+      },
+    )
+
+    expect(response.status).toBe(200)
+    expect(emitted(TASK_BUS_EVENT.UPDATED)).toEqual([
+      {
+        projectId: project.id,
+        key: 'WEB',
+        task: expect.objectContaining({ key: 'WEB-2' }),
+        parentIds: [parent.id, other.id],
+        movedSubtasks: 0,
+      },
+    ])
+  })
+
+  test('an edit of the title alone leaves the parents out', async () => {
+    const { users } = seedTasks()
+
+    await as(users[OWNER].id, 'patch', tasksPath('WEB', 'team', '/2'), {
+      title: 'New',
+    })
+
+    expect(emitted(TASK_BUS_EVENT.UPDATED)).toEqual([
+      expect.objectContaining({ parentIds: [] }),
+    ])
+  })
+
+  test('announces nothing when the edit fails in its transaction', async () => {
+    const { users } = seedTasks()
+
+    const response = await as(
+      users[OWNER].id,
+      'patch',
+      tasksPath('WEB', 'team', '/1'),
+      {
+        parentId: UNKNOWN_ID,
+      },
+    )
+
+    expect(response.status).toBeGreaterThanOrEqual(400)
+    expect(emittedNames()).toEqual([])
+  })
+
+  test('a move names the neighbours and, across columns, the parent', async () => {
+    const { users, project, parent, child, startedId } = seedTasks()
+
+    const response = await as(
+      users[OWNER].id,
+      'post',
+      tasksPath('WEB', 'team', '/2/move'),
+      {
+        statusId: startedId,
+        beforeId: null,
+        afterId: null,
+      },
+    )
+
+    expect(response.status).toBe(200)
+    expect(emitted(TASK_BUS_EVENT.MOVED)).toEqual([
+      {
+        projectId: project.id,
+        key: 'WEB',
+        task: expect.objectContaining({ id: child.id }),
+        beforeId: null,
+        afterId: null,
+        parentIds: [parent.id],
+      },
+    ])
+  })
+
+  test('announces nothing when the move fails in its transaction', async () => {
+    const { users, startedId } = seedTasks()
+
+    const response = await as(
+      users[OWNER].id,
+      'post',
+      tasksPath('WEB', 'team', '/2/move'),
+      {
+        statusId: startedId,
+        afterId: UNKNOWN_ID,
+      },
+    )
+
+    expect(response.status).toBe(422)
+    expect(emittedNames()).toEqual([])
+  })
+
+  test('a deletion lists the subtasks and the parent', async () => {
+    const { users, project, parent, child } = seedTasks()
+
+    const response = await as(
+      users[OWNER].id,
+      'delete',
+      tasksPath('WEB', 'team', '/2'),
+    )
+
+    expect(response.status).toBe(204)
+    expect(emitted(TASK_BUS_EVENT.DELETED)).toEqual([
+      {
+        projectId: project.id,
+        key: 'WEB',
+        taskId: child.id,
+        subtaskIds: [],
+        parentIds: [parent.id],
+      },
+    ])
+  })
+
+  test('a deletion of a parent lists its subtasks', async () => {
+    const { users, parent, child } = seedTasks()
+
+    await as(users[OWNER].id, 'delete', tasksPath('WEB', 'team', '/1'))
+
+    expect(emitted(TASK_BUS_EVENT.DELETED)).toEqual([
+      expect.objectContaining({
+        taskId: parent.id,
+        subtaskIds: [child.id],
+        parentIds: [],
+      }),
+    ])
+  })
+
+  test('announces nothing for a task that does not exist', async () => {
+    const { users } = seedTasks()
+
+    const response = await as(
+      users[OWNER].id,
+      'delete',
+      tasksPath('WEB', 'team', '/99'),
+    )
+
+    expect(response.status).toBe(404)
+    expect(emittedNames()).toEqual([])
+  })
+
+  test('a link names both ends, and so does its removal', async () => {
+    const { users, project, parent, child } = seedTasks()
+
+    const response = await as(users[OWNER].id, 'post', linksPath(1), {
+      type: 'blocks',
+      taskKey: 'WEB-2',
+    })
+
+    expect(response.status).toBe(201)
+
+    const ends = {
+      source: { projectId: project.id, key: 'WEB', taskId: parent.id },
+      target: { projectId: project.id, key: 'WEB', taskId: child.id },
+    }
+
+    expect(emitted(TASK_BUS_EVENT.LINKED)).toEqual([ends])
+
+    const removed = await as(
+      users[OWNER].id,
+      'delete',
+      linksPath(1, `/${db.taskLinks[0]?.id}`),
+    )
+
+    expect(removed.status).toBe(204)
+    expect(emitted(TASK_BUS_EVENT.UNLINKED)).toEqual([ends])
+  })
+
+  test('announces nothing for a link to itself', async () => {
+    const { users } = seedTasks()
+
+    const response = await as(users[OWNER].id, 'post', linksPath(1), {
+      type: 'blocks',
+      taskKey: 'WEB-1',
+    })
+
+    expect(response.status).toBe(422)
+    expect(emittedNames()).toEqual([])
+  })
+})

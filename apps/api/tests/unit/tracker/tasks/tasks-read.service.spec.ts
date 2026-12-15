@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { Task } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskLinksService } from '@modules/tracker/tasks/links'
@@ -209,6 +210,43 @@ describe('TasksReadService', () => {
 
       expect(await service.findReportTasks(project.id, [])).toEqual([])
       expect(fakePrisma.task.findMany).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('presentInProject', () => {
+    test('presents a task of the project under its key', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const user = addUser('Owen')
+      const task = addTask(project, addStatus(project.id, 'a').id, user.id)
+      const presentTask = vi
+        .spyOn(service, 'presentTask')
+        .mockResolvedValue({ id: task.id } as Task)
+
+      const presented = await service.presentInProject('WEB', project.id, task.id)
+
+      expect(presented).toEqual({ id: task.id })
+      expect(presentTask).toHaveBeenCalledWith(
+        'WEB',
+        expect.objectContaining({ id: task.id }),
+      )
+    })
+
+    test('answers null for a task of another project', async () => {
+      const workspace = addWorkspace('team')
+      const project = addProject(workspace.id, 'WEB')
+      const user = addUser('Owen')
+      const task = addTask(project, addStatus(project.id, 'a').id, user.id)
+
+      expect(
+        await service.presentInProject('WEB', 'other-project', task.id),
+      ).toBeNull()
+    })
+
+    test('answers null for a task that does not exist', async () => {
+      expect(
+        await service.presentInProject('WEB', 'any', crypto.randomUUID()),
+      ).toBeNull()
     })
   })
 })

@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common'
 import { UsersModule } from '@modules/identity/users'
-import { RealtimeModule } from '@modules/realtime'
 import { LabelsModule } from '@modules/tracker/labels'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
@@ -9,7 +8,6 @@ import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TimeEntriesModule } from '@modules/tracker/time-entries'
 import { TasksController } from './tasks.controller'
-import { TasksEventsService } from './tasks-events.service'
 import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
@@ -26,7 +24,6 @@ import { TaskTrashController, TaskTrashService } from './trash'
 
 @Module({
   imports: [
-    RealtimeModule,
     UsersModule,
     ProjectAccessModule,
     ProjectsModule,
@@ -53,7 +50,6 @@ import { TaskTrashController, TaskTrashService } from './trash'
     TasksReadService,
     TasksStatsService,
     TasksRelationsService,
-    TasksEventsService,
     BoardService,
     MyTasksService,
     TaskLinkingService,

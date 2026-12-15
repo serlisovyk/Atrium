@@ -6,6 +6,7 @@ import {
   parseTaskKey,
   planTaskMove,
   toSpentByTask,
+  toParentIds,
   toTaskChanges,
   toTaskKey,
   toTaskSnapshot,
@@ -443,5 +444,15 @@ describe('toSpentByTask', () => {
       spentMinutes: 0,
       spentWithSubtasksMinutes: 15,
     })
+  })
+})
+
+describe('toParentIds', () => {
+  test('keeps each parent once, in order, and drops the empty ones', () => {
+    expect(toParentIds(['a', null, 'b', 'a', null])).toEqual(['a', 'b'])
+  })
+
+  test('answers an empty list for no parents', () => {
+    expect(toParentIds([null])).toEqual([])
   })
 })

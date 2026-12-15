@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 import { AuditModule } from '@modules/audit'
 import { IdentityModule } from '@modules/identity/identity.module'
 import { RealtimeModule } from '@modules/realtime'
+import { RealtimeListenersModule } from '@modules/realtime/listeners'
 import { SystemModule } from '@modules/system'
 import { TrackerModule } from '@modules/tracker/tracker.module'
 import { WorkspacesGroupModule } from '@modules/workspaces/workspaces-group.module'
@@ -24,6 +25,7 @@ import { RedisModule } from '@common/redis'
     TrackerModule,
     AuditModule,
     RealtimeModule,
+    RealtimeListenersModule,
   ],
 })
 export class AppModule {}

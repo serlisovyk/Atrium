@@ -181,3 +181,46 @@ export interface TaskSprintRow {
 export interface TaskParentRow {
   parentId: string | null
 }
+
+export interface TaskParentsPayload {
+  projectId: string
+  key: string
+  parentIds: string[]
+}
+
+export interface TaskCreatedPayload extends TaskParentsPayload {
+  task: Task
+}
+
+export interface TaskUpdatedPayload extends TaskCreatedPayload {
+  movedSubtasks: number
+}
+
+export interface TaskMovedPayload extends TaskCreatedPayload {
+  beforeId: string | null
+  afterId: string | null
+}
+
+export interface TaskRestoredPayload extends TaskCreatedPayload {
+  subtaskCount: number
+}
+
+export interface TaskPurgedPayload {
+  projectId: string
+}
+
+export interface TaskDeletedPayload extends TaskParentsPayload {
+  taskId: string
+  subtaskIds: string[]
+}
+
+export interface TaskEndRef {
+  projectId: string
+  key: string
+  taskId: string
+}
+
+export interface TaskLinkedPayload {
+  source: TaskEndRef
+  target: TaskEndRef
+}

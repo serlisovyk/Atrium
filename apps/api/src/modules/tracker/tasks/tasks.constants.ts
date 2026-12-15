@@ -142,3 +142,14 @@ export const MONDAY_OFFSET_OF_SUNDAY = 6
 export const NUMBER_PATTERN = /^\d+$/
 
 export const FEED_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
+
+export const TASK_BUS_EVENT = {
+  CREATED: 'task.created',
+  UPDATED: 'task.updated',
+  MOVED: 'task.moved',
+  DELETED: 'task.deleted',
+  RESTORED: 'task.restored',
+  PURGED: 'task.purged',
+  LINKED: 'task.linked',
+  UNLINKED: 'task.unlinked',
+} as const

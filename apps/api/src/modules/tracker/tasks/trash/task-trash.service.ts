@@ -4,28 +4,28 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   ERROR_CODE,
-  SOCKET_EVENT,
   TASK_EVENT_TYPE,
   type TaskResponse,
   type TrashResponse,
 } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { TasksEventsService } from '../tasks-events.service'
 import { TasksReadService } from '../tasks-read.service'
 import { TasksRepository } from '../tasks.repository'
-import { canDeleteTask } from '../tasks.utils'
+import { canDeleteTask, toParentIds } from '../tasks.utils'
 import {
   PARENT_IN_TRASH_MESSAGE,
+  TASK_BUS_EVENT,
   TASK_FORBIDDEN_MESSAGE,
   TASK_NOT_FOUND_MESSAGE,
   TASK_NOT_IN_TRASH_MESSAGE,
 } from '../tasks.constants'
+import type { TaskPurgedPayload, TaskRestoredPayload } from '../tasks.types'
 import { TaskHistoryService } from '../history'
 import { toTrashedTasks } from './task-trash.utils'
 
@@ -36,10 +36,9 @@ export class TaskTrashService {
     private readonly tasksRepository: TasksRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly tasksReadService: TasksReadService,
-    private readonly tasksEventsService: TasksEventsService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly usersService: UsersService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async list(
@@ -134,16 +133,15 @@ export class TaskTrashService {
 
     const restoredTask = await this.tasksReadService.presentTask(key, restored.row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_RESTORED, {
+    const event: TaskRestoredPayload = {
       projectId,
+      key,
       task: restoredTask,
-    })
+      subtaskCount: restored.subtaskCount,
+      parentIds: toParentIds([restored.row.parentId]),
+    }
 
-    if (restored.subtaskCount > 0) this.realtimeService.publishResync(projectId)
-
-    await this.tasksEventsService.publishParents(key, projectId, [
-      restored.row.parentId,
-    ])
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.RESTORED, event)
 
     return { task: restoredTask }
   }
@@ -171,7 +169,7 @@ export class TaskTrashService {
 
     if (!isDeleted) throw new NotFoundException(TASK_NOT_IN_TRASH_MESSAGE)
 
-    this.publishChanged(projectId)
+    await this.announcePurge(projectId)
   }
 
   async removeAll(
@@ -187,12 +185,12 @@ export class TaskTrashService {
 
     const count = await this.tasksRepository.deleteAllTrashed(projectId)
 
-    if (count > 0) this.publishChanged(projectId)
+    if (count > 0) await this.announcePurge(projectId)
   }
 
-  private publishChanged(projectId: string): void {
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TRASH_CHANGED, {
-      projectId,
-    })
+  private async announcePurge(projectId: string): Promise<void> {
+    const event: TaskPurgedPayload = { projectId }
+
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.PURGED, event)
   }
 }

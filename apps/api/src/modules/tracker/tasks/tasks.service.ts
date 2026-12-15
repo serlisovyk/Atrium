@@ -1,21 +1,19 @@
 import { ForbiddenException, Injectable } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   rankBetween,
-  SOCKET_EVENT,
   TASK_EVENT_TYPE,
   type CreateTaskRequest,
   type StatusCategory,
   type TaskResponse,
   type UpdateTaskRequest,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { toClosedAt } from '@shared/utils'
-import { TasksEventsService } from './tasks-events.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
@@ -24,11 +22,18 @@ import {
   canUpdateTask,
   toDueDate,
   toParentId,
+  toParentIds,
   toPoints,
   toUpdateClosedAt,
 } from './tasks.utils'
-import { TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
-import type { TaskHistoryRow } from './tasks.types'
+import { TASK_BUS_EVENT, TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
+import type {
+  TaskCreatedPayload,
+  TaskDeletedPayload,
+  TaskHistoryRow,
+  TaskRow,
+  TaskUpdatedPayload,
+} from './tasks.types'
 import { TaskCascadeService } from './cascade'
 import { TaskHistoryService } from './history'
 
@@ -41,9 +46,8 @@ export class TasksService {
     private readonly tasksRelationsService: TasksRelationsService,
     private readonly projectsService: ProjectsService,
     private readonly taskHistoryService: TaskHistoryService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly tasksReadService: TasksReadService,
-    private readonly tasksEventsService: TasksEventsService,
     private readonly taskCascadeService: TaskCascadeService,
     private readonly taskTimersService: TaskTimersService,
   ) {}
@@ -137,12 +141,14 @@ export class TasksService {
 
     const task = await this.tasksReadService.presentTask(key, row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_CREATED, {
+    const event: TaskCreatedPayload = {
       projectId,
+      key,
       task,
-    })
+      parentIds: toParentIds([row.parentId]),
+    }
 
-    await this.tasksEventsService.publishParents(key, projectId, [row.parentId])
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.CREATED, event)
 
     return { task }
   }
@@ -233,19 +239,15 @@ export class TasksService {
 
     const changedTask = await this.tasksReadService.presentTask(key, row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_UPDATED, {
+    const event: TaskUpdatedPayload = {
       projectId,
+      key,
       task: changedTask,
-    })
-
-    if (movedSubtasks > 0) this.realtimeService.publishResync(projectId)
-
-    if (parentId !== undefined || statusId !== undefined) {
-      await this.tasksEventsService.publishParents(key, projectId, [
-        prior.parentId,
-        row.parentId,
-      ])
+      parentIds: this.findAffectedParentIds(prior, row, body),
+      movedSubtasks,
     }
+
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.UPDATED, event)
 
     return { task: changedTask }
   }
@@ -307,13 +309,27 @@ export class TasksService {
 
     await this.taskTimersService.announceStops(trashed.closed)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_DELETED, {
+    const event: TaskDeletedPayload = {
       projectId,
+      key,
       taskId: task.id,
       subtaskIds: trashed.subtaskIds,
-    })
+      parentIds: toParentIds([task.parentId]),
+    }
 
-    await this.tasksEventsService.publishParents(key, projectId, [task.parentId])
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.DELETED, event)
+  }
+
+  private findAffectedParentIds(
+    prior: TaskHistoryRow,
+    row: TaskRow,
+    body: UpdateTaskRequest,
+  ): string[] {
+    const { parentId, statusId } = body
+
+    if (parentId === undefined && statusId === undefined) return []
+
+    return toParentIds([prior.parentId, row.parentId])
   }
 
   private async moveSubtasks(

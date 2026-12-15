@@ -384,3 +384,7 @@ export function toSprintTasksWhere(
     OR: [{ sprintId }, { id: { in: [...taskIds] } }],
   }
 }
+
+export function toParentIds(parentIds: readonly (string | null)[]): string[] {
+  return [...new Set(parentIds)].filter((parentId) => parentId !== null)
+}

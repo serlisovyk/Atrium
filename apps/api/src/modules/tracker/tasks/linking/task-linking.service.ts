@@ -3,6 +3,7 @@ import {
   Injectable,
   UnprocessableEntityException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   FIELD_ERROR_CODE,
   TASK_EVENT_TYPE,
@@ -12,9 +13,9 @@ import {
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { TasksEventsService } from '../tasks-events.service'
 import { TasksReadService } from '../tasks-read.service'
-import type { TaskAccessRow } from '../tasks.types'
+import { TASK_BUS_EVENT } from '../tasks.constants'
+import type { TaskAccessRow, TaskLinkedPayload } from '../tasks.types'
 import { TaskHistoryService } from '../history'
 import { TaskLinksService, type TaskLinkRow } from '../links'
 import { canLinkTasks, toLinkEvents } from './task-linking.utils'
@@ -30,9 +31,9 @@ export class TaskLinkingService {
     private readonly prisma: PrismaService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly tasksReadService: TasksReadService,
-    private readonly tasksEventsService: TasksEventsService,
     private readonly taskLinksService: TaskLinksService,
     private readonly taskHistoryService: TaskHistoryService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async create(
@@ -78,13 +79,16 @@ export class TaskLinkingService {
       await this.recordLink(TASK_EVENT_TYPE.LINK_ADDED, link, userId)
     })
 
-    await this.tasksEventsService.publishTask(key, project.id, source.id)
+    const event: TaskLinkedPayload = {
+      source: { projectId: project.id, key, taskId: source.id },
+      target: {
+        projectId: target.projectId,
+        key: target.projectKey,
+        taskId: target.id,
+      },
+    }
 
-    await this.tasksEventsService.publishTask(
-      target.projectKey,
-      target.projectId,
-      target.id,
-    )
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.LINKED, event)
 
     const links = await this.taskLinksService.findOfTask(context, userId, source.id)
 
@@ -131,13 +135,16 @@ export class TaskLinkingService {
       await this.recordLink(TASK_EVENT_TYPE.LINK_REMOVED, view, userId)
     })
 
-    await this.tasksEventsService.publishTask(key, project.id, source.id)
+    const event: TaskLinkedPayload = {
+      source: { projectId: project.id, key, taskId: source.id },
+      target: {
+        projectId: other.projectId,
+        key: other.project.key,
+        taskId: otherId,
+      },
+    }
 
-    await this.tasksEventsService.publishTask(
-      other.project.key,
-      other.projectId,
-      otherId,
-    )
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.UNLINKED, event)
   }
 
   private assertMayLink(
