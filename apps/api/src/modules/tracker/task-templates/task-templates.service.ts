@@ -4,9 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   FIELD_ERROR_CODE,
-  SOCKET_EVENT,
   type CreateTaskFromTemplateRequest,
   type CreateTaskTemplateRequest,
   type TaskResponse,
@@ -14,7 +14,6 @@ import {
   type TaskTemplatesResponse,
   type UpdateTaskTemplateRequest,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksService } from '@modules/tracker/tasks'
@@ -34,12 +33,17 @@ import {
   toTaskTemplate,
 } from './task-templates.utils'
 import {
+  TASK_TEMPLATE_BUS_EVENT,
   TASK_TEMPLATE_LABELS_INVALID_MESSAGE,
   TASK_TEMPLATE_NAME_TAKEN_MESSAGE,
   TASK_TEMPLATE_NOT_FOUND_MESSAGE,
   TASK_TEMPLATE_TITLE_TOO_LONG_MESSAGE,
 } from './task-templates.constants'
-import type { TaskTemplateRow } from './task-templates.types'
+import type {
+  TaskTemplateChangedPayload,
+  TaskTemplateDeletedPayload,
+  TaskTemplateRow,
+} from './task-templates.types'
 
 @Injectable()
 export class TaskTemplatesService {
@@ -50,7 +54,7 @@ export class TaskTemplatesService {
     private readonly projectAccessService: ProjectAccessService,
     private readonly labelsService: LabelsService,
     private readonly tasksService: TasksService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async list(
@@ -107,11 +111,9 @@ export class TaskTemplatesService {
 
       const template = toTaskTemplate(row)
 
-      this.realtimeService.publishToProject(
-        projectId,
-        SOCKET_EVENT.TASK_TEMPLATE_CREATED,
-        { projectId, template },
-      )
+      const event: TaskTemplateChangedPayload = { projectId, template }
+
+      this.eventEmitter.emit(TASK_TEMPLATE_BUS_EVENT.CREATED, event)
 
       return { template }
     } catch (error) {
@@ -159,11 +161,9 @@ export class TaskTemplatesService {
 
       const template = toTaskTemplate(row)
 
-      this.realtimeService.publishToProject(
-        projectId,
-        SOCKET_EVENT.TASK_TEMPLATE_UPDATED,
-        { projectId, template },
-      )
+      const event: TaskTemplateChangedPayload = { projectId, template }
+
+      this.eventEmitter.emit(TASK_TEMPLATE_BUS_EVENT.UPDATED, event)
 
       return { template }
     } catch (error) {
@@ -190,11 +190,9 @@ export class TaskTemplatesService {
 
     if (!isRemoved) throw new NotFoundException(TASK_TEMPLATE_NOT_FOUND_MESSAGE)
 
-    this.realtimeService.publishToProject(
-      projectId,
-      SOCKET_EVENT.TASK_TEMPLATE_DELETED,
-      { projectId, templateId: id },
-    )
+    const event: TaskTemplateDeletedPayload = { projectId, templateId: id }
+
+    this.eventEmitter.emit(TASK_TEMPLATE_BUS_EVENT.DELETED, event)
   }
 
   async createTask(

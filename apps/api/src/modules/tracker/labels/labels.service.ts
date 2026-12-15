@@ -1,13 +1,12 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   FIELD_ERROR_CODE,
-  SOCKET_EVENT,
   type CreateLabelRequest,
   type LabelResponse,
   type LabelsResponse,
   type UpdateLabelRequest,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
@@ -19,10 +18,15 @@ import { LabelsRepository } from './labels.repository'
 import { TaskLabelsRepository } from './task-labels.repository'
 import { toNameKey } from './labels.utils'
 import {
+  LABEL_BUS_EVENT,
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
 } from './labels.constants'
-import type { LabelRow } from './labels.types'
+import type {
+  LabelChangedPayload,
+  LabelDeletedPayload,
+  LabelRow,
+} from './labels.types'
 
 @Injectable()
 export class LabelsService {
@@ -31,7 +35,7 @@ export class LabelsService {
     private readonly labelsRepository: LabelsRepository,
     private readonly taskLabelsRepository: TaskLabelsRepository,
     private readonly projectAccessService: ProjectAccessService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async list(
@@ -97,10 +101,9 @@ export class LabelsService {
         color,
       })
 
-      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_CREATED, {
-        projectId,
-        label,
-      })
+      const event: LabelChangedPayload = { projectId, label }
+
+      this.eventEmitter.emit(LABEL_BUS_EVENT.CREATED, event)
 
       return { label }
     } catch (error) {
@@ -130,10 +133,9 @@ export class LabelsService {
         color,
       })
 
-      this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_UPDATED, {
-        projectId,
-        label,
-      })
+      const event: LabelChangedPayload = { projectId, label }
+
+      this.eventEmitter.emit(LABEL_BUS_EVENT.UPDATED, event)
 
       return { label }
     } catch (error) {
@@ -169,12 +171,9 @@ export class LabelsService {
       return attachedCount
     })
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_DELETED, {
-      projectId,
-      labelId: id,
-    })
+    const event: LabelDeletedPayload = { projectId, labelId: id, taskCount }
 
-    if (taskCount > 0) this.realtimeService.publishResync(projectId)
+    this.eventEmitter.emit(LABEL_BUS_EVENT.DELETED, event)
   }
 
   private rethrowNameTaken(error: unknown): never {

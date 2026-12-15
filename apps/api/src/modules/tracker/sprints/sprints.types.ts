@@ -1,3 +1,4 @@
+import type { Sprint } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type { SPRINT_REF_SELECT, SPRINT_SELECT } from './sprints.constants'
 
@@ -23,4 +24,19 @@ export interface NewSprint extends SprintChanges {
   projectId: string
   number: number
   name: string
+}
+
+export interface SprintCreatedPayload {
+  projectId: string
+  sprint: Sprint
+}
+
+export interface SprintUpdatedPayload extends SprintCreatedPayload {
+  movedCount: number
+}
+
+export interface SprintDeletedPayload {
+  projectId: string
+  sprintId: string
+  movedCount: number
 }

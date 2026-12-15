@@ -4,10 +4,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   ERROR_CODE,
   FIELD_ERROR_CODE,
-  SOCKET_EVENT,
   SPRINT_STATE,
   type CompleteSprintRequest,
   type CreateSprintRequest,
@@ -16,7 +16,6 @@ import {
   type SprintsResponse,
   type UpdateSprintRequest,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
@@ -32,13 +31,21 @@ import {
 } from './sprints.utils'
 import {
   SPRINT_ALREADY_ACTIVE_MESSAGE,
+  SPRINT_BUS_EVENT,
   SPRINT_MOVE_TO_MESSAGE,
   SPRINT_NOT_FOUND_MESSAGE,
   SPRINT_NOT_OPEN_MESSAGE,
   SPRINT_STATE_MESSAGE,
   SPRINTS_DISABLED_MESSAGE,
 } from './sprints.constants'
-import type { SprintRefRow, SprintRow, SprintsProject } from './sprints.types'
+import type {
+  SprintCreatedPayload,
+  SprintDeletedPayload,
+  SprintRefRow,
+  SprintRow,
+  SprintsProject,
+  SprintUpdatedPayload,
+} from './sprints.types'
 
 @Injectable()
 export class SprintsService {
@@ -48,7 +55,7 @@ export class SprintsService {
     private readonly projectAccessService: ProjectAccessService,
     private readonly projectsService: ProjectsService,
     private readonly taskCascadeService: TaskCascadeService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async list(
@@ -119,10 +126,9 @@ export class SprintsService {
 
     const sprint = toSprint(row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.SPRINT_CREATED, {
-      projectId,
-      sprint,
-    })
+    const event: SprintCreatedPayload = { projectId, sprint }
+
+    this.eventEmitter.emit(SPRINT_BUS_EVENT.CREATED, event)
 
     return { sprint }
   }
@@ -164,10 +170,9 @@ export class SprintsService {
 
     const sprint = toSprint(row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.SPRINT_UPDATED, {
-      projectId,
-      sprint,
-    })
+    const event: SprintUpdatedPayload = { projectId, sprint, movedCount: 0 }
+
+    this.eventEmitter.emit(SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -206,10 +211,9 @@ export class SprintsService {
 
     const sprint = toSprint(row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.SPRINT_UPDATED, {
-      projectId,
-      sprint,
-    })
+    const event: SprintUpdatedPayload = { projectId, sprint, movedCount: 0 }
+
+    this.eventEmitter.emit(SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -251,12 +255,9 @@ export class SprintsService {
 
     const sprint = toSprint(row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.SPRINT_UPDATED, {
-      projectId,
-      sprint,
-    })
+    const event: SprintUpdatedPayload = { projectId, sprint, movedCount }
 
-    if (movedCount > 0) this.realtimeService.publishResync(projectId)
+    this.eventEmitter.emit(SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -279,12 +280,9 @@ export class SprintsService {
       return count
     })
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.SPRINT_DELETED, {
-      projectId,
-      sprintId: id,
-    })
+    const event: SprintDeletedPayload = { projectId, sprintId: id, movedCount }
 
-    if (movedCount > 0) this.realtimeService.publishResync(projectId)
+    this.eventEmitter.emit(SPRINT_BUS_EVENT.DELETED, event)
   }
 
   async assertAssignable(project: SprintsProject, sprintId: string): Promise<void> {

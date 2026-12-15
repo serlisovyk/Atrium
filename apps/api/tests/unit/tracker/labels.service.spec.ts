@@ -1,6 +1,6 @@
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { LabelsRepository } from '@modules/tracker/labels/labels.repository'
 import { TaskLabelsRepository } from '@modules/tracker/labels/task-labels.repository'
@@ -25,7 +25,7 @@ beforeAll(async () => {
       TaskLabelsRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
-      { provide: RealtimeService, useValue: {} },
+      { provide: EventEmitter2, useValue: {} },
     ],
   }).compile()
 

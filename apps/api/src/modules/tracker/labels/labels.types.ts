@@ -19,3 +19,14 @@ export interface NewLabel extends CreateLabelRequest {
 export interface LabelChanges extends UpdateLabelRequest {
   nameKey: string | undefined
 }
+
+export interface LabelChangedPayload {
+  projectId: string
+  label: LabelRow
+}
+
+export interface LabelDeletedPayload {
+  projectId: string
+  labelId: string
+  taskCount: number
+}

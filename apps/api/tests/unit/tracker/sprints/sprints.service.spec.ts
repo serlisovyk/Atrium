@@ -1,6 +1,6 @@
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService } from '@modules/tracker/sprints'
@@ -21,7 +21,7 @@ beforeAll(async () => {
       { provide: ProjectAccessService, useValue: {} },
       { provide: ProjectsService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },
-      { provide: RealtimeService, useValue: {} },
+      { provide: EventEmitter2, useValue: {} },
     ],
   }).compile()
 

@@ -23,3 +23,9 @@ export const LABEL_SEED_SELECT = {
   nameKey: true,
   color: true,
 } as const
+
+export const LABEL_BUS_EVENT = {
+  CREATED: 'label.created',
+  UPDATED: 'label.updated',
+  DELETED: 'label.deleted',
+} as const

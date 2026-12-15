@@ -1,3 +1,8 @@
 export { LabelsModule } from './labels.module'
 export { LabelsService } from './labels.service'
-export type { LabelRow } from './labels.types'
+export { LABEL_BUS_EVENT } from './labels.constants'
+export type {
+  LabelChangedPayload,
+  LabelDeletedPayload,
+  LabelRow,
+} from './labels.types'
