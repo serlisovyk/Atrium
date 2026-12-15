@@ -4,6 +4,7 @@ import { STATUS_CATEGORY } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
+import { StatusesRepository } from '@modules/tracker/statuses/statuses.repository'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
@@ -21,6 +22,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       StatusesService,
+      StatusesRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },

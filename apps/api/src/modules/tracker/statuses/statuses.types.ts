@@ -2,6 +2,7 @@ import type { StatusCategory } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   MOVE_TARGET_SELECT,
+  NEW_TASK_STATUS_SELECT,
   STATUS_SEED_SELECT,
   STATUS_SELECT,
 } from './statuses.constants'
@@ -15,6 +16,14 @@ export type StatusRow = Prisma.StatusGetPayload<SelectQuery<typeof STATUS_SELECT
 export type StatusSeed = Prisma.StatusGetPayload<
   SelectQuery<typeof STATUS_SEED_SELECT>
 >
+
+export type NewTaskStatusRow = Prisma.StatusGetPayload<
+  SelectQuery<typeof NEW_TASK_STATUS_SELECT>
+>
+
+export interface RankedStatusSeed extends StatusSeed {
+  rank: string
+}
 
 export interface NewTaskStatus {
   statusId: string

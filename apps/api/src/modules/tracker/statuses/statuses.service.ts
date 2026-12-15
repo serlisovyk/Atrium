@@ -11,7 +11,6 @@ import {
   OPEN_STATUS_CATEGORIES,
   rankBetween,
   SOCKET_EVENT,
-  STATUS_CATEGORY,
   type CreateStatusRequest,
   type Language,
   type StatusCategory,
@@ -29,17 +28,11 @@ import { withInitialRanks } from '@shared/utils'
 import { hasRequiredStatuses, planMove } from './statuses.utils'
 import {
   AFTER_INVALID_MESSAGE,
-  MOVE_TARGET_SELECT,
   MOVE_TO_INVALID_MESSAGE,
   MOVE_TO_REQUIRED_MESSAGE,
   NEW_TASK_CATEGORIES,
-  NEW_TASK_STATUS_SELECT,
-  RANKED_STATUS_SELECT,
   STATUS_NOT_FOUND_MESSAGE,
-  STATUS_ORDER,
   STATUS_REQUIRED_MESSAGE,
-  STATUS_SEED_SELECT,
-  STATUS_SELECT,
 } from './statuses.constants'
 import type {
   MoveTarget,
@@ -47,11 +40,13 @@ import type {
   StatusRow,
   StatusSeed,
 } from './statuses.types'
+import { StatusesRepository } from './statuses.repository'
 
 @Injectable()
 export class StatusesService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly statusesRepository: StatusesRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly taskCascadeService: TaskCascadeService,
     private readonly realtimeService: RealtimeService,
@@ -74,43 +69,36 @@ export class StatusesService {
   }
 
   findAll(projectId: string): Promise<StatusRow[]> {
-    return this.prisma.db.status.findMany({
-      where: { projectId },
-      select: STATUS_SELECT,
-      orderBy: [...STATUS_ORDER],
-    })
+    return this.statusesRepository.findOfProject(projectId)
   }
 
   findOfProjects(projectIds: readonly string[]): Promise<StatusRow[]> {
-    return this.prisma.db.status.findMany({
-      where: { projectId: { in: [...projectIds] } },
-      select: STATUS_SELECT,
-    })
+    return this.statusesRepository.findOfProjects(projectIds)
   }
 
   findByIds(projectId: string, statusIds: readonly string[]): Promise<StatusRow[]> {
-    return this.prisma.db.status.findMany({
-      where: { id: { in: [...statusIds] }, projectId },
-      select: STATUS_SELECT,
-    })
+    return this.statusesRepository.findByIds(projectId, statusIds)
   }
 
   async findCategory(
     projectId: string,
     statusId: string,
   ): Promise<StatusCategory | null> {
-    const status = await this.prisma.db.status.findFirst({
-      where: { id: statusId, projectId },
-      select: { category: true },
-    })
+    const status = await this.statusesRepository.findCategory(projectId, statusId)
 
     return status?.category ?? null
   }
 
   async findNewTaskStatus(projectId: string): Promise<NewTaskStatus | null> {
     const newTaskStatus =
-      (await this.findFirstOf(projectId, NEW_TASK_CATEGORIES)) ??
-      (await this.findFirstOf(projectId, OPEN_STATUS_CATEGORIES))
+      (await this.statusesRepository.findFirstInCategories(
+        projectId,
+        NEW_TASK_CATEGORIES,
+      )) ??
+      (await this.statusesRepository.findFirstInCategories(
+        projectId,
+        OPEN_STATUS_CATEGORIES,
+      ))
 
     if (!newTaskStatus) return null
 
@@ -122,11 +110,7 @@ export class StatusesService {
   }
 
   async copy(sourceProjectId: string, projectId: string): Promise<void> {
-    const seeds = await this.prisma.db.status.findMany({
-      where: { projectId: sourceProjectId },
-      select: STATUS_SEED_SELECT,
-      orderBy: [...STATUS_ORDER],
-    })
+    const seeds = await this.statusesRepository.findSeeds(sourceProjectId)
 
     await this.createRanked(projectId, seeds)
   }
@@ -139,20 +123,13 @@ export class StatusesService {
   ): Promise<StatusResponse> {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
-    const lastStatus = await this.prisma.db.status.findFirst({
-      where: { projectId },
-      select: { rank: true },
-      orderBy: [{ rank: 'desc' }, { id: 'desc' }],
-    })
+    const lastStatus = await this.statusesRepository.findLastRank(projectId)
 
-    const status = await this.prisma.db.status.create({
-      data: {
-        ...body,
-        projectId,
-        rank: rankBetween(lastStatus?.rank ?? null, null),
-      },
-      select: STATUS_SELECT,
-    })
+    const status = await this.statusesRepository.create(
+      projectId,
+      body,
+      rankBetween(lastStatus?.rank ?? null, null),
+    )
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_CREATED, {
       projectId,
@@ -173,10 +150,10 @@ export class StatusesService {
 
     const { status, isCategoryChanged } = await this.prisma.runTransaction(
       async () => {
-        const currentStatus = await this.prisma.db.status.findFirst({
-          where: { id, projectId },
-          select: { category: true },
-        })
+        const currentStatus = await this.statusesRepository.findCategory(
+          projectId,
+          id,
+        )
 
         if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
 
@@ -189,11 +166,11 @@ export class StatusesService {
           await this.assertRequiredStatuses(projectId, id, category)
         }
 
-        const updatedStatus = await this.prisma.db.status.update({
-          where: { id, projectId },
-          data: body,
-          select: STATUS_SELECT,
-        })
+        const updatedStatus = await this.statusesRepository.update(
+          id,
+          projectId,
+          body,
+        )
 
         if (isCategoryChanged) {
           await this.taskCascadeService.syncClosedAt(id, category)
@@ -223,11 +200,7 @@ export class StatusesService {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
     const status = await this.prisma.runTransaction(async () => {
-      const siblings = await this.prisma.db.status.findMany({
-        where: { projectId },
-        select: RANKED_STATUS_SELECT,
-        orderBy: [...STATUS_ORDER],
-      })
+      const siblings = await this.statusesRepository.findRanked(projectId)
 
       if (!siblings.some((sibling) => sibling.id === id)) {
         throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
@@ -244,18 +217,11 @@ export class StatusesService {
 
       await Promise.all(
         plan.renumbered.map(({ id: renumberedId, rank }) =>
-          this.prisma.db.status.update({
-            where: { id: renumberedId, projectId },
-            data: { rank },
-          }),
+          this.statusesRepository.updateRank(renumberedId, projectId, rank),
         ),
       )
 
-      return this.prisma.db.status.update({
-        where: { id, projectId },
-        data: { rank: plan.rank },
-        select: STATUS_SELECT,
-      })
+      return this.statusesRepository.updateRank(id, projectId, plan.rank)
     })
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_MOVED, {
@@ -277,10 +243,10 @@ export class StatusesService {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
     const movedCount = await this.prisma.runTransaction(async () => {
-      const currentStatus = await this.prisma.db.status.findFirst({
-        where: { id, projectId },
-        select: MOVE_TARGET_SELECT,
-      })
+      const currentStatus = await this.statusesRepository.findMoveTarget(
+        projectId,
+        id,
+      )
 
       if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
 
@@ -294,7 +260,7 @@ export class StatusesService {
         await this.moveTasks(taskIds, currentStatus, targetStatus, userId)
       }
 
-      await this.prisma.db.status.delete({ where: { id, projectId } })
+      await this.statusesRepository.delete(id, projectId)
 
       return taskIds.length
     })
@@ -329,21 +295,11 @@ export class StatusesService {
     )
   }
 
-  private findFirstOf(projectId: string, categories: readonly StatusCategory[]) {
-    return this.prisma.db.status.findFirst({
-      where: { projectId, category: { in: [...categories] } },
-      select: NEW_TASK_STATUS_SELECT,
-      orderBy: [...STATUS_ORDER],
-    })
-  }
-
   private async createRanked(
     projectId: string,
     seeds: readonly StatusSeed[],
   ): Promise<void> {
-    await this.prisma.db.status.createMany({
-      data: withInitialRanks(seeds).map((seed) => ({ ...seed, projectId })),
-    })
+    await this.statusesRepository.createMany(projectId, withInitialRanks(seeds))
   }
 
   private async findProjectIdForWriting(
@@ -380,10 +336,7 @@ export class StatusesService {
   ): Promise<MoveTarget | null> {
     if (otherId === id) return null
 
-    return this.prisma.db.status.findFirst({
-      where: { id: otherId, projectId },
-      select: MOVE_TARGET_SELECT,
-    })
+    return this.statusesRepository.findMoveTarget(projectId, otherId)
   }
 
   private async assertRequiredStatuses(
@@ -391,18 +344,9 @@ export class StatusesService {
     changedId: string,
     replacement: StatusCategory | null,
   ): Promise<void> {
-    const otherStatusesWhere = { projectId, id: { not: changedId } }
-
     const [openCount, doneCount] = await Promise.all([
-      this.prisma.db.status.count({
-        where: {
-          ...otherStatusesWhere,
-          category: { in: [...OPEN_STATUS_CATEGORIES] },
-        },
-      }),
-      this.prisma.db.status.count({
-        where: { ...otherStatusesWhere, category: STATUS_CATEGORY.DONE },
-      }),
+      this.statusesRepository.countOpenExcept(projectId, changedId),
+      this.statusesRepository.countDoneExcept(projectId, changedId),
     ])
 
     if (hasRequiredStatuses({ openCount, doneCount, replacement })) return
