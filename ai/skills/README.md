@@ -9,3 +9,4 @@ a self-review pass), by the task that repeats or reshapes it, and gets a line he
 playbook walks through and when to open it.
 
 - [`api-repository.md`](api-repository.md): move the Prisma queries of one API module into a repository, behavior unchanged; open it for a "repository in <domain>" task.
+- [`demo-seed-scenario.md`](demo-seed-scenario.md): add the scenario of a module to the demo seed; open it when a module adds data.

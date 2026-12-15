@@ -12,7 +12,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 
 ## Repo
 
-- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`, `test:coverage`; `test:e2e`, `lint`, `format`, `size`, `db:up`).
+- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`, `test:coverage`; `test:e2e`, `lint`, `format`, `size`, `db:up`, `demo:seed`).
 - `.size-limit.json` — the gzip budgets of the built web bundle (entry JS, all JS, all CSS), checked by `pnpm size` after `pnpm build`.
 - `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`).
 - `tsconfig.base.json` — the strict flags, bundler resolution; packages extend it.
@@ -44,16 +44,16 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 
 Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, repeated in the API `.swcrc`: `ai/rules/style/`.
 
-| App        | Aliases                                                             |
-| ---------- | ------------------------------------------------------------------- |
-| `apps/api` | `@common/*`, `@modules/*`, `@shared/*`; `@app/module` for the tests |
-| `apps/web` | `@app/*`, `@pages/*`, `@features/*`, `@shared/*`, `@ui/*`           |
+| App        | Aliases                                                                           |
+| ---------- | --------------------------------------------------------------------------------- |
+| `apps/api` | `@common/*`, `@modules/*`, `@scripts/*`, `@shared/*`; `@app/module` for the tests |
+| `apps/web` | `@app/*`, `@pages/*`, `@features/*`, `@shared/*`, `@ui/*`                         |
 
 ## Environment
 
 Every key is in `apps/api/.env.sample` with a description as its value; `.env*` is git-ignored.
 Variables: `NODE_ENV` (default `development`), `PORT` (default `3000`), `LOG_LEVEL` (default by `NODE_ENV`), `TRUST_PROXY` (trusted proxies, default 0), `DATABASE_URL`, `REDIS_URL` (`redis://` or `rediss://`, required),
-`WEB_URL` (the web app's address, no default), `JWT_ACCESS_SECRET` (32+ chars), `ADMIN_EMAIL` (empty: no admin); read in camelCase: `getEnv(configService, 'app.port')`.
+`WEB_URL` (the web app's address, no default), `JWT_ACCESS_SECRET` (32+ chars), `ADMIN_EMAIL` (empty: no admin), `DEMO_PASSWORD` (default `demo-pass-123`, the demo seed); read in camelCase: `getEnv(configService, 'app.port')`.
 `apps/web/.env.sample`: `API_URL` (unset: nothing is proxied).
 
 ## Not in this project

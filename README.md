@@ -142,7 +142,7 @@ JWT_ACCESS_SECRET=<at least 32 random characters>
 ```
 
 Those URLs point at the database and the Redis of `pnpm db:up`; `WEB_URL` is the address of the web app (the `admin:reset-link` script builds its link from it); `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
-(default `3000`), `LOG_LEVEL` (`fatal` to `trace` or `silent`; default `debug`, `info` in production, `error` in test) and `TRUST_PROXY` (the number of reverse proxies in front of the API, so the client address comes from `X-Forwarded-For`; default `0`; set it only behind a real proxy, otherwise a client can forge its address) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
+(default `3000`), `LOG_LEVEL` (`fatal` to `trace` or `silent`; default `debug`, `info` in production, `error` in test) and `TRUST_PROXY` (the number of reverse proxies in front of the API, so the client address comes from `X-Forwarded-For`; default `0`; set it only behind a real proxy, otherwise a client can forge its address), `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) and `DEMO_PASSWORD` (the password of the demo accounts, default `demo-pass-123`, for the demo only) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
 The web app reads `apps/web/.env` when it exists: `API_URL` is the API its dev server proxies `/api` to, for
@@ -214,6 +214,29 @@ is refused by the API on purpose). It needs the built API, a reachable database,
 ```bash
 pnpm --filter @atrium/api admin:reset-link
 ```
+
+Fill an empty database with demo data: the studio «Зерно» with its people, roles, invites, bans and journals. It needs the
+built API and a migrated database; it refuses to run with `NODE_ENV=production`. Everything it creates is marked as test
+data (emails `@demo.test`, workspace slugs `demo-…`); run again, it changes nothing, and `--reset` deletes the demo data
+and creates it again, leaving everything else:
+
+```bash
+pnpm demo:seed
+pnpm demo:seed --reset
+```
+
+All demo people share `DEMO_PASSWORD`. Set `ADMIN_EMAIL=admin@demo.test` before the first run to get the admin and the
+bans and reset links in its log; any other `ADMIN_EMAIL` skips them. The command prints the logins at the end:
+
+| Email                 | Role                                                 | Look at                               |
+| --------------------- | ---------------------------------------------------- | ------------------------------------- |
+| `admin@demo.test`     | server admin                                         | users, bans, reset links, account log |
+| `olena@demo.test`     | owner of Зерно, member of Дипломна робота            | every role, invites, a full journal   |
+| `taras@demo.test`     | admin of both, the founder who handed ownership over | the transfer in the journal           |
+| `nadiia@demo.test`    | guest of Зерно                                       | the view of a guest                   |
+| `emma@demo.test`      | member of Зерно                                      | the English interface                 |
+| `viktoriia@demo.test` | no workspace                                         | the first login                       |
+| `boris@demo.test`     | banned                                               | cannot log in                         |
 
 Typecheck:
 

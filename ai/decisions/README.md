@@ -68,6 +68,7 @@ with the record that replaced it.
 - [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)
 - [The parts of a feature of the API live in sub-folders of the feature](2026-12-10-api-subfeatures-in-the-parent-folder.md)
 - [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md)
+- [The demo seed goes through the services, and only its past dates through its own repository](2026-12-15-demo-seed-through-services.md)
 - [Who a person is in a workspace and which project they see is read in two leaf services](2026-12-10-leaf-access-services.md)
 - [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
 - [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)

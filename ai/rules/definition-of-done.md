@@ -23,6 +23,7 @@ approval.
   response or a log.
 - Every query on user or workspace data is filtered by the auth context; another user's record
   answers `404`.
+- A module that adds data extends the demo seed with its scenario (`ai/rules/architecture/api.md`, Demo seed).
 - A schema change comes with its Prisma migration, committed in the same change; the migration runs
   on an empty database and on one with data.
 
