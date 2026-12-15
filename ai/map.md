@@ -17,13 +17,15 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 - `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`).
 - `tsconfig.base.json` — the strict flags, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, import order for the API (`eslint-plugin-perfectionist`), no `this.prisma.db` outside API repositories, Prettier.
-- `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase classes) and Prettier.
+- `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase classes) and Prettier;
+  Prettier also reads `.gitignore`, so `.prettierignore` lists only what git keeps.
 - `.husky/pre-commit`, `.lintstagedrc.json` — the pre-commit hook.
 - `README.md` — for people: features, stack, env, scripts, endpoints.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map and `map/`, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
-- `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch): git-ignored.
+- `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch), `.playwright-mcp/` (browser
+  tool output): git-ignored.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 and Redis 7 (`db:up`, `db:down`).
 - `.github/workflows/ci.yml` — CI per push: `check`, `integration`.
 
