@@ -233,3 +233,4 @@ only the plan of the feature you change.
 - [Demo seed: base, admin, people and workspaces](2026-12-15-my-577-demo-seed.md): MY-577, `pnpm demo:seed` and `--reset`, the scenarios and registry, the narrow owner-service methods, the past-date repository.
 - [Internal events: the bus, tasks and statuses](2026-12-15-my-574-event-bus.md): MY-574, `EventsModule`, `*.events.ts` of the tasks area and statuses, `realtime/listeners/`.
 - [Demo seed: projects, sprints and tasks](2026-12-15-my-683-demo-seed-tracker.md): MY-683, virtual time and one date-shift step, the tracker scenarios, the registry projects.
+- [One origin in production](2026-12-15-my-563-one-origin.md): MY-563, one origin behind a reverse proxy, no CORS, the decision, the README scheme, the origin rule, the cookie check.
