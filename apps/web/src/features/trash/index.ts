@@ -1,0 +1,1 @@
+export { ProjectTrash } from './components'

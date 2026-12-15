@@ -43,6 +43,7 @@ import { Route as ShellWorkspacesSlugProjectsIndexRouteImport } from './routes/_
 import { Route as ShellWorkspacesSlugProjectsKeyRouteImport } from './routes/_shell/workspaces/$slug/projects/$key'
 import { Route as ShellWorkspacesSlugProjectsKeyProjectRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/_project'
 import { Route as ShellWorkspacesSlugProjectsKeyAnalyticsRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/analytics'
+import { Route as ShellWorkspacesSlugProjectsKeyTrashRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/trash'
 import { Route as ShellWorkspacesSlugProjectsKeyProjectIndexRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/_project/index'
 import { Route as ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125RouteImport } from './routes/_shell/workspaces/$slug/projects/$key/settings.{-$section}'
 import { Route as ShellWorkspacesSlugProjectsKeyProjectTasksNumberRouteImport } from './routes/_shell/workspaces/$slug/projects/$key/_project/tasks.$number'
@@ -221,6 +222,12 @@ const ShellWorkspacesSlugProjectsKeyAnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => ShellWorkspacesSlugProjectsKeyRoute,
   } as any)
+const ShellWorkspacesSlugProjectsKeyTrashRoute =
+  ShellWorkspacesSlugProjectsKeyTrashRouteImport.update({
+    id: '/trash',
+    path: '/trash',
+    getParentRoute: () => ShellWorkspacesSlugProjectsKeyRoute,
+  } as any)
 const ShellWorkspacesSlugProjectsKeyProjectIndexRoute =
   ShellWorkspacesSlugProjectsKeyProjectIndexRouteImport.update({
     id: '/',
@@ -272,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyRouteWithChildren
   '/workspaces/$slug/projects/': typeof ShellWorkspacesSlugProjectsIndexRoute
   '/workspaces/$slug/projects/$key/analytics': typeof ShellWorkspacesSlugProjectsKeyAnalyticsRoute
+  '/workspaces/$slug/projects/$key/trash': typeof ShellWorkspacesSlugProjectsKeyTrashRoute
   '/workspaces/$slug/projects/$key/settings/{-$section}': typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
   '/workspaces/$slug/projects/$key/': typeof ShellWorkspacesSlugProjectsKeyProjectIndexRoute
   '/workspaces/$slug/projects/$key/tasks/$number': typeof ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute
@@ -303,6 +311,7 @@ export interface FileRoutesByTo {
   '/workspaces/$slug/projects/$key': typeof ShellWorkspacesSlugProjectsKeyProjectIndexRoute
   '/workspaces/$slug/projects': typeof ShellWorkspacesSlugProjectsIndexRoute
   '/workspaces/$slug/projects/$key/analytics': typeof ShellWorkspacesSlugProjectsKeyAnalyticsRoute
+  '/workspaces/$slug/projects/$key/trash': typeof ShellWorkspacesSlugProjectsKeyTrashRoute
   '/workspaces/$slug/projects/$key/settings/{-$section}': typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
   '/workspaces/$slug/projects/$key/tasks/$number': typeof ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute
 }
@@ -342,6 +351,7 @@ export interface FileRoutesById {
   '/_shell/workspaces/$slug/projects/': typeof ShellWorkspacesSlugProjectsIndexRoute
   '/_shell/workspaces/$slug/projects/$key/_project': typeof ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren
   '/_shell/workspaces/$slug/projects/$key/analytics': typeof ShellWorkspacesSlugProjectsKeyAnalyticsRoute
+  '/_shell/workspaces/$slug/projects/$key/trash': typeof ShellWorkspacesSlugProjectsKeyTrashRoute
   '/_shell/workspaces/$slug/projects/$key/settings/{-$section}': typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
   '/_shell/workspaces/$slug/projects/$key/_project/': typeof ShellWorkspacesSlugProjectsKeyProjectIndexRoute
   '/_shell/workspaces/$slug/projects/$key/_project/tasks/$number': typeof ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute
@@ -378,6 +388,7 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/projects/$key'
     | '/workspaces/$slug/projects/'
     | '/workspaces/$slug/projects/$key/analytics'
+    | '/workspaces/$slug/projects/$key/trash'
     | '/workspaces/$slug/projects/$key/settings/{-$section}'
     | '/workspaces/$slug/projects/$key/'
     | '/workspaces/$slug/projects/$key/tasks/$number'
@@ -409,6 +420,7 @@ export interface FileRouteTypes {
     | '/workspaces/$slug/projects/$key'
     | '/workspaces/$slug/projects'
     | '/workspaces/$slug/projects/$key/analytics'
+    | '/workspaces/$slug/projects/$key/trash'
     | '/workspaces/$slug/projects/$key/settings/{-$section}'
     | '/workspaces/$slug/projects/$key/tasks/$number'
   id:
@@ -447,6 +459,7 @@ export interface FileRouteTypes {
     | '/_shell/workspaces/$slug/projects/'
     | '/_shell/workspaces/$slug/projects/$key/_project'
     | '/_shell/workspaces/$slug/projects/$key/analytics'
+    | '/_shell/workspaces/$slug/projects/$key/trash'
     | '/_shell/workspaces/$slug/projects/$key/settings/{-$section}'
     | '/_shell/workspaces/$slug/projects/$key/_project/'
     | '/_shell/workspaces/$slug/projects/$key/_project/tasks/$number'
@@ -702,6 +715,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeyAnalyticsRouteImport
       parentRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
     }
+    '/_shell/workspaces/$slug/projects/$key/trash': {
+      id: '/_shell/workspaces/$slug/projects/$key/trash'
+      path: '/trash'
+      fullPath: '/workspaces/$slug/projects/$key/trash'
+      preLoaderRoute: typeof ShellWorkspacesSlugProjectsKeyTrashRouteImport
+      parentRoute: typeof ShellWorkspacesSlugProjectsKeyRoute
+    }
     '/_shell/workspaces/$slug/projects/$key/_project/': {
       id: '/_shell/workspaces/$slug/projects/$key/_project/'
       path: '/'
@@ -802,6 +822,7 @@ const ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren =
 interface ShellWorkspacesSlugProjectsKeyRouteChildren {
   ShellWorkspacesSlugProjectsKeyProjectRoute: typeof ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren
   ShellWorkspacesSlugProjectsKeyAnalyticsRoute: typeof ShellWorkspacesSlugProjectsKeyAnalyticsRoute
+  ShellWorkspacesSlugProjectsKeyTrashRoute: typeof ShellWorkspacesSlugProjectsKeyTrashRoute
   ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route: typeof ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route
 }
 
@@ -811,6 +832,8 @@ const ShellWorkspacesSlugProjectsKeyRouteChildren: ShellWorkspacesSlugProjectsKe
       ShellWorkspacesSlugProjectsKeyProjectRouteWithChildren,
     ShellWorkspacesSlugProjectsKeyAnalyticsRoute:
       ShellWorkspacesSlugProjectsKeyAnalyticsRoute,
+    ShellWorkspacesSlugProjectsKeyTrashRoute:
+      ShellWorkspacesSlugProjectsKeyTrashRoute,
     ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route:
       ShellWorkspacesSlugProjectsKeySettingsChar123SectionChar125Route,
   }

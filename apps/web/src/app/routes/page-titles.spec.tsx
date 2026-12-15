@@ -54,6 +54,7 @@ describe('page titles', () => {
     [`${PROJECT_PATH}?view=list`, 'Список · WEB · Atrium'],
     [`${PROJECT_PATH}?view=time`, 'Час · WEB · Atrium'],
     [`${PROJECT_PATH}/analytics`, 'Аналітика · WEB · Atrium'],
+    [`${PROJECT_PATH}/trash`, 'Кошик · WEB · Atrium'],
     [`${PROJECT_PATH}/settings`, 'Загальне · Налаштування · WEB · Atrium'],
     [`${PROJECT_PATH}/tasks/1`, 'WEB-1 Draw the footer · Atrium'],
     [`${PROJECT_PATH}/tasks/99`, 'WEB-99 · Atrium'],
@@ -158,6 +159,7 @@ describe('page titles', () => {
   test.each([
     [`${PROJECT_PATH}/settings`, 'General · Settings · WEB · Atrium'],
     [`${PROJECT_PATH}/analytics`, 'Analytics · WEB · Atrium'],
+    [`${PROJECT_PATH}/trash`, 'Trash · WEB · Atrium'],
     [WORKSPACE_PATH, 'Overview · Ada Lab · Atrium'],
     ['/nothing-here', 'Page not found · Atrium'],
   ])('%s is «%s» in English after a switch', async (path, title) => {

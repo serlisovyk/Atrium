@@ -15,6 +15,7 @@ import { ProjectAnalyticsLink } from '../project-analytics-link'
 import { ProjectDescription } from '../project-description'
 import { ProjectPresence } from '../project-presence'
 import { ProjectSettingsLink } from '../project-settings-link'
+import { ProjectTrashLink } from '../project-trash-link'
 import styles from './project-screen.module.css'
 
 export function ProjectScreen() {
@@ -52,6 +53,7 @@ export function ProjectScreen() {
           <div className={styles.tools}>
             <ProjectAnalyticsLink />
             <ProjectSettingsLink />
+            <ProjectTrashLink />
             {!isArchived && (
               <CreateTaskButton projectKey={key} hasSprints={sprintsEnabled} />
             )}

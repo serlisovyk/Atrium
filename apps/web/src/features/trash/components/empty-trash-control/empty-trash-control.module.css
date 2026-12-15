@@ -1,0 +1,11 @@
+.control {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
