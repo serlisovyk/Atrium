@@ -226,3 +226,4 @@ only the plan of the feature you change.
 - [Bundle size budget](2026-12-15-my-643-bundle-size-budget.md): MY-643, `size-limit` with the file preset, gzip budgets for the entry JS chunk, all JS and all CSS, `pnpm size` and its CI step.
 - [Avatar image and file drop zone](2026-12-15-my-553-avatar-image-drop-zone.md): MY-553, `Avatar` with `src` and `shape`, `FileDropZone`, `isFileAccepted`, the showcase sections.
 - [Request logs and the request id](2026-12-15-my-560-request-logs.md): MY-560, `nestjs-pino` with `pino-pretty` in development, JSON in production, `LOG_LEVEL`, `X-Request-Id` in the request context, one line per request with redaction.
+- [Task trash](2026-12-15-my-566-task-trash.md): MY-566, soft delete with `deletedAt`, the trash list, restore, final deletion, `ACTIVE_TASK` in every task query.
