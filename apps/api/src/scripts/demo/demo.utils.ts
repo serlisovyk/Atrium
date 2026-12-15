@@ -9,3 +9,11 @@ export function toDemoAdminEmail(adminEmail: string | null): string | null {
 
   return null
 }
+
+export function withoutUndefined(
+  fields: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined),
+  )
+}

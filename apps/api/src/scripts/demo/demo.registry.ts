@@ -3,6 +3,7 @@ import type {
   DemoLogin,
   DemoLoginNote,
   DemoPerson,
+  DemoProjectNote,
   DemoWorkspace,
 } from './demo.types'
 
@@ -10,6 +11,8 @@ export class DemoRegistry {
   private readonly people = new Map<string, DemoPerson>()
 
   private readonly workspaces = new Map<string, DemoWorkspace>()
+
+  private readonly projects: DemoProjectNote[] = []
 
   private readonly logins: DemoLogin[] = []
 
@@ -49,6 +52,18 @@ export class DemoRegistry {
     if (!workspace) throw new Error(`The demo workspace "${key}" is not created yet`)
 
     return workspace
+  }
+
+  listWorkspaces(): readonly DemoWorkspace[] {
+    return [...this.workspaces.values()]
+  }
+
+  addProject(project: DemoProjectNote): void {
+    this.projects.push(project)
+  }
+
+  listProjects(): readonly DemoProjectNote[] {
+    return this.projects
   }
 
   addLink(link: DemoLink): void {

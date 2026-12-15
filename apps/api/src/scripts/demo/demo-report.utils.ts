@@ -25,11 +25,17 @@ export function formatDemoReport(result: DemoSeedResult): string {
     .listLogins()
     .map(({ email, role, note }) => [email, role, note])
 
+  const projects = registry
+    .listProjects()
+    .map(({ key, name, workspace, note }) => [`${key} ${name}`, workspace, note])
+
   const lines = [
     `Demo data created: ${registry.countPeople()} people, ${registry.countWorkspaces()} workspaces.`,
     `The password of every demo person: ${password}`,
     '',
     ...toTable([['Email', 'Role', 'What to look at'], ...logins]),
+    '',
+    ...toTable([['Project', 'Workspace', 'What to look at'], ...projects]),
   ]
 
   const links = registry.listLinks().map(({ label, url }) => `${label}: ${url}`)

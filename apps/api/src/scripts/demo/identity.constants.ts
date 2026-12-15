@@ -26,7 +26,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Олена Мельник',
     login: {
       role: 'owner of Зерно, member of Дипломна робота',
-      note: 'every role in the members list, a full journal, invites of every kind, the workspace switcher',
+      note: 'every role in the members list, a full journal, invites of every kind, the workspace switcher, the boards, the sprints and a running timer',
     },
   },
   {
@@ -35,7 +35,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Тарас Бойко',
     login: {
       role: 'admin of Зерно, admin of Дипломна робота',
-      note: 'the founder who handed the ownership over: the transfer in the journal',
+      note: 'the founder who handed the ownership over: the transfer in the journal, tasks of the backend',
     },
   },
   {
@@ -44,7 +44,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Андрій Шевчук',
     login: {
       role: 'member of both workspaces',
-      note: 'the view of an ordinary member',
+      note: 'the view of an ordinary member, the designer of the studio: assigned tasks, time',
     },
   },
   {
@@ -53,7 +53,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Софія Ковальчук',
     login: {
       role: 'admin of Зерно, guest of Дипломна робота',
-      note: 'a promoted member; two different roles in the two workspaces',
+      note: 'a promoted member; two roles in two workspaces, the developer of the site and the app',
     },
   },
   {
@@ -78,7 +78,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Надія Гриценко',
     login: {
       role: 'guest of Зерно',
-      note: 'the client of the studio: the view of a guest',
+      note: 'the client of the studio, a guest of the project WEB: sees only that project',
     },
   },
   { key: 'yurii', email: toDemoEmail('yurii'), name: 'Юрій Савчук' },
@@ -89,7 +89,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Максим Остапчук',
     login: {
       role: 'owner of Дипломна робота',
-      note: 'another workspace with another owner',
+      note: 'another workspace with another owner and its small project LIT',
     },
   },
   {

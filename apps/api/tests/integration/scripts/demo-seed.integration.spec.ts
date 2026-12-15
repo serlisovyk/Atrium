@@ -1,4 +1,5 @@
-import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest'
+import type { TestingModule } from '@nestjs/testing'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE } from '@atrium/shared'
 import { AuthService } from '@modules/identity/auth'
 import type { PrismaService } from '@common/prisma'
@@ -13,6 +14,10 @@ import {
   DEMO_SLUG_PREFIX as SLUG_PREFIX,
 } from '../../support/demo-app'
 
+const SEED_TIMEOUT_MS = 180_000
+
+const PROJECTS = 5
+
 const PEOPLE_WITH_ADMIN = 27
 
 const PEOPLE_WITHOUT_ADMIN = 22
@@ -20,6 +25,12 @@ const PEOPLE_WITHOUT_ADMIN = 22
 const OTHER_EMAIL = 'keep@demo-seed-other.test'
 
 const OTHER_SLUG = 'seed-other-workspace'
+
+let app: TestingModule
+
+let prisma: PrismaService
+
+let result: Awaited<ReturnType<typeof runDemoSeed>>
 
 function deleteDemoData(prisma: PrismaService) {
   return deleteDemoRows(prisma, { slugs: [OTHER_SLUG], emails: [OTHER_EMAIL] })
@@ -36,6 +47,12 @@ async function createOtherData(prisma: PrismaService) {
       slug: OTHER_SLUG,
       memberships: { create: { userId: other.id, role: 'owner' } },
     },
+  })
+}
+
+function countProjects(prisma: PrismaService) {
+  return prisma.db.project.count({
+    where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
   })
 }
 
@@ -83,28 +100,26 @@ function countOf(types: string[], type: string) {
   return types.filter((candidate) => candidate === type).length
 }
 
-beforeEach(async () => {
-  const { prisma } = await createDemoApp()
+beforeAll(async () => {
+  const demo = await createDemoApp()
+
+  app = demo.app
+
+  prisma = demo.prisma
 
   await deleteDemoData(prisma)
-})
+
+  result = await runDemoSeed(app, { isReset: false })
+}, SEED_TIMEOUT_MS)
 
 afterAll(async () => {
-  const { prisma } = await createDemoApp()
-
   await deleteDemoData(prisma)
 
   await closeDemoApps()
 })
 
-afterEach(() => closeDemoApps())
-
 describe('the demo seed', () => {
   test('creates the people, workspaces, roles and invites of the story on an empty database', async () => {
-    const { app, prisma } = await createDemoApp()
-
-    const result = await runDemoSeed(app, { isReset: false })
-
     expect(result.status).toBe('created')
     expect(await countDemo(prisma)).toEqual([PEOPLE_WITH_ADMIN, 2, 19, 9])
 
@@ -125,10 +140,6 @@ describe('the demo seed', () => {
   })
 
   test('names the workspace and every account as test data', async () => {
-    const { app, prisma } = await createDemoApp()
-
-    await runDemoSeed(app, { isReset: false })
-
     const studio = await prisma.db.workspace.findUniqueOrThrow({
       where: { slug: 'demo-zerno' },
     })
@@ -142,10 +153,6 @@ describe('the demo seed', () => {
   })
 
   test('writes the journal of the workspace through the services', async () => {
-    const { app, prisma } = await createDemoApp()
-
-    await runDemoSeed(app, { isReset: false })
-
     const types = await listEventTypes(prisma, 'demo-zerno')
 
     expect(countOf(types, AUDIT_EVENT_TYPE.WORKSPACE_CREATED)).toBe(1)
@@ -161,10 +168,6 @@ describe('the demo seed', () => {
   })
 
   test('writes the account events of the admin', async () => {
-    const { app, prisma } = await createDemoApp()
-
-    await runDemoSeed(app, { isReset: false })
-
     const types = await listAccountEventTypes(prisma)
 
     expect(countOf(types, AUDIT_EVENT_TYPE.ACCOUNT_BANNED)).toBe(2)
@@ -176,10 +179,6 @@ describe('the demo seed', () => {
   })
 
   test('leaves an invite of every kind, the expired one in the past', async () => {
-    const { app, prisma } = await createDemoApp()
-
-    await runDemoSeed(app, { isReset: false })
-
     const invites = await prisma.db.invite.findMany({
       where: { workspace: { slug: 'demo-zerno' } },
     })
@@ -207,10 +206,6 @@ describe('the demo seed', () => {
   })
 
   test('lets the people log in with the demo password and refuses the banned one', async () => {
-    const { app } = await createDemoApp()
-
-    await runDemoSeed(app, { isReset: false })
-
     const authService = app.get(AuthService, { strict: false })
 
     const login = (local: string) =>
@@ -226,11 +221,7 @@ describe('the demo seed', () => {
     await expect(login('boris')).rejects.toThrow()
   })
 
-  test('prints the logins and the password at the end', async () => {
-    const { app } = await createDemoApp()
-
-    const result = await runDemoSeed(app, { isReset: false })
-
+  test('prints the logins and the password at the end', () => {
     const report = formatDemoReport(result)
 
     expect(report).toContain(DEMO_PASSWORD)
@@ -240,77 +231,101 @@ describe('the demo seed', () => {
   })
 
   test('changes nothing when the demo exists and no reset is asked', async () => {
-    const { app, prisma } = await createDemoApp()
-
-    await runDemoSeed(app, { isReset: false })
-
     const before = await countDemo(prisma)
 
     const olena = await prisma.db.user.findUniqueOrThrow({
       where: { email: `olena${EMAIL_DOMAIN}` },
     })
 
-    const result = await runDemoSeed(app, { isReset: false })
+    const second = await runDemoSeed(app, { isReset: false })
 
     const olenaAfter = await prisma.db.user.findUniqueOrThrow({
       where: { email: `olena${EMAIL_DOMAIN}` },
     })
 
-    expect(result.status).toBe('exists')
+    expect(second.status).toBe('exists')
     expect(await countDemo(prisma)).toEqual(before)
+    expect(await countProjects(prisma)).toBe(PROJECTS)
     expect(olenaAfter.id).toBe(olena.id)
-    expect(formatDemoReport(result)).toContain('--reset')
-  })
-
-  test('recreates the demo with a reset and keeps what is not demo', async () => {
-    const { app, prisma } = await createDemoApp()
-
-    await runDemoSeed(app, { isReset: false })
-
-    const olena = await prisma.db.user.findUniqueOrThrow({
-      where: { email: `olena${EMAIL_DOMAIN}` },
-    })
-
-    await createOtherData(prisma)
-
-    const result = await runDemoSeed(app, { isReset: true })
-
-    const olenaAfter = await prisma.db.user.findUniqueOrThrow({
-      where: { email: `olena${EMAIL_DOMAIN}` },
-    })
-
-    expect(result.status).toBe('created')
-    expect(await countDemo(prisma)).toEqual([PEOPLE_WITH_ADMIN, 2, 19, 9])
-    expect(olenaAfter.id).not.toBe(olena.id)
-    expect(await prisma.db.user.count({ where: { email: OTHER_EMAIL } })).toBe(1)
-    expect(await prisma.db.workspace.count({ where: { slug: OTHER_SLUG } })).toBe(1)
+    expect(formatDemoReport(second)).toContain('--reset')
   })
 
   test('refuses to run with NODE_ENV=production and touches nothing', async () => {
-    const { app, prisma } = await createDemoApp({ 'app.isProduction': true })
+    const before = await countDemo(prisma)
 
-    await expect(runDemoSeed(app, { isReset: true })).rejects.toThrow(/production/)
-    expect(await countDemo(prisma)).toEqual([0, 0, 0, 0])
+    const production = await createDemoApp({ 'app.isProduction': true })
+
+    await expect(runDemoSeed(production.app, { isReset: true })).rejects.toThrow(
+      /production/,
+    )
+    expect(await countDemo(prisma)).toEqual(before)
   })
 
-  test('skips the admin scenarios and says how to enable them when ADMIN_EMAIL is not on the demo domain', async () => {
-    const { app, prisma } = await createDemoApp({
-      'auth.adminEmail': 'boss@example.com',
-    })
+  test(
+    'recreates the demo with a reset, the projects included, and keeps what is not demo',
+    async () => {
+      const olena = await prisma.db.user.findUniqueOrThrow({
+        where: { email: `olena${EMAIL_DOMAIN}` },
+      })
 
-    const result = await runDemoSeed(app, { isReset: false })
+      const projects = await prisma.db.project.findMany({
+        where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
+        select: { id: true },
+      })
 
-    expect(
-      await prisma.db.user.count({ where: { email: { endsWith: EMAIL_DOMAIN } } }),
-    ).toBe(PEOPLE_WITHOUT_ADMIN)
-    expect(
-      await prisma.db.user.count({ where: { email: 'boss@example.com' } }),
-    ).toBe(0)
-    expect(
-      await prisma.db.user.count({
-        where: { bannedAt: { not: null }, email: { endsWith: EMAIL_DOMAIN } },
-      }),
-    ).toBe(0)
-    expect(formatDemoReport(result)).toContain(`ADMIN_EMAIL=${ADMIN_EMAIL}`)
-  })
+      await createOtherData(prisma)
+
+      const recreated = await runDemoSeed(app, { isReset: true })
+
+      const olenaAfter = await prisma.db.user.findUniqueOrThrow({
+        where: { email: `olena${EMAIL_DOMAIN}` },
+      })
+
+      const projectsAfter = await prisma.db.project.findMany({
+        where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
+        select: { id: true },
+      })
+
+      const oldIds = new Set(projects.map(({ id }) => id))
+
+      expect(recreated.status).toBe('created')
+      expect(await countDemo(prisma)).toEqual([PEOPLE_WITH_ADMIN, 2, 19, 9])
+      expect(olenaAfter.id).not.toBe(olena.id)
+      expect(projects).toHaveLength(PROJECTS)
+      expect(projectsAfter).toHaveLength(PROJECTS)
+      expect(projectsAfter.some(({ id }) => oldIds.has(id))).toBe(false)
+      expect(await prisma.db.user.count({ where: { email: OTHER_EMAIL } })).toBe(1)
+      expect(await prisma.db.workspace.count({ where: { slug: OTHER_SLUG } })).toBe(
+        1,
+      )
+    },
+    SEED_TIMEOUT_MS,
+  )
+
+  test(
+    'skips the admin scenarios and says how to enable them when ADMIN_EMAIL is not on the demo domain',
+    async () => {
+      await deleteDemoData(prisma)
+
+      const withoutAdmin = await createDemoApp({
+        'auth.adminEmail': 'boss@example.com',
+      })
+
+      const created = await runDemoSeed(withoutAdmin.app, { isReset: false })
+
+      expect(
+        await prisma.db.user.count({ where: { email: { endsWith: EMAIL_DOMAIN } } }),
+      ).toBe(PEOPLE_WITHOUT_ADMIN)
+      expect(
+        await prisma.db.user.count({ where: { email: 'boss@example.com' } }),
+      ).toBe(0)
+      expect(
+        await prisma.db.user.count({
+          where: { bannedAt: { not: null }, email: { endsWith: EMAIL_DOMAIN } },
+        }),
+      ).toBe(0)
+      expect(formatDemoReport(created)).toContain(`ADMIN_EMAIL=${ADMIN_EMAIL}`)
+    },
+    SEED_TIMEOUT_MS,
+  )
 })

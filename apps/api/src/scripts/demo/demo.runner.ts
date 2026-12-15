@@ -18,6 +18,7 @@ import type {
   DemoSeedResult,
   DemoSettings,
 } from './demo.types'
+import { DemoClock } from './demo.clock'
 import { DemoRegistry } from './demo.registry'
 import { DEMO_SCENARIOS } from './demo.scenarios'
 
@@ -57,7 +58,9 @@ async function createContext(
 
   const get = <Service>(token: Type<Service>) => app.get(token, { strict: false })
 
-  return { app, settings, registry, datesRepository, get }
+  const clock = new DemoClock()
+
+  return { app, settings, registry, datesRepository, clock, get }
 }
 
 export async function runDemoSeed(
