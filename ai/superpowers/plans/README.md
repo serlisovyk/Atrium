@@ -236,3 +236,4 @@ only the plan of the feature you change.
 - [One origin in production](2026-12-15-my-563-one-origin.md): MY-563, one origin behind a reverse proxy, no CORS, the decision, the README scheme, the origin rule, the cookie check.
 - [Internal events: projects, members, workspaces and the rest](2026-12-15-my-575-event-bus-rest.md): MY-575, the events of projects, guests, members, workspaces, labels, sprints, templates and timers, the import rule for `RealtimeService`.
 - [Playwright scenarios in CI](2026-12-15-my-578-e2e-in-ci.md): MY-578, the `e2e` job, browser cache, retries and traces in CI, report artifacts.
+- [Dependabot](2026-12-15-my-641-dependabot.md): MY-641, weekly grouped updates of npm and GitHub Actions, no automerge, bot pull requests merged locally, the decision.
