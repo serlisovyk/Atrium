@@ -13,6 +13,7 @@ export type {
   TaskCommentsQuery,
   TaskCommentsResponse,
 } from './task-comment.types'
+export type { TrashedTask, TrashResponse } from './task-trash.types'
 export type { BoardResponse } from './board.types'
 export type { MyTask, MyTasksResponse } from './my-tasks.types'
 export type {

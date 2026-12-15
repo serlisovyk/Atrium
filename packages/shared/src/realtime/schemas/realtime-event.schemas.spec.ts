@@ -25,6 +25,7 @@ import {
   timeEntryEventSchema,
   timerStartedEventSchema,
   timerStoppedEventSchema,
+  trashChangedEventSchema,
 } from './realtime-event.schemas'
 
 const ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
@@ -427,5 +428,30 @@ describe('the timer events', () => {
     expect(timerStoppedEventSchema.safeParse({ taskId: OTHER_ID }).success).toBe(
       false,
     )
+  })
+})
+
+describe('the trash events', () => {
+  test('a changed trash carries the project and the origin tab', () => {
+    expect(
+      trashChangedEventSchema.safeParse({ originId: ID, projectId: ID }).success,
+    ).toBe(true)
+    expect(
+      trashChangedEventSchema.safeParse({ originId: null, projectId: ID }).success,
+    ).toBe(true)
+  })
+
+  test('rejects a missing project and a malformed origin', () => {
+    expect(trashChangedEventSchema.safeParse({ originId: null }).success).toBe(false)
+    expect(
+      trashChangedEventSchema.safeParse({ originId: 'tab', projectId: ID }).success,
+    ).toBe(false)
+  })
+
+  test('a restored task is a changed task', () => {
+    expect(
+      taskChangedEventSchema.safeParse({ originId: null, projectId: ID, task })
+        .success,
+    ).toBe(true)
   })
 })

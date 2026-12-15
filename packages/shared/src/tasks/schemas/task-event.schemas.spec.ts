@@ -80,6 +80,8 @@ const CHANGES = [
     before: { linkType: 'relates', group: 'relates', taskId: ID },
     after: null,
   },
+  { type: 'deleted', before: null, after: null },
+  { type: 'restored', before: null, after: null },
 ]
 
 const LINKED = { linkType: 'blocks', group: 'blocks', taskId: ID }

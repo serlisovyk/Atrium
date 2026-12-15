@@ -874,6 +874,8 @@ export const en = {
         parent_changed: 'changed the parent task',
         titleChanged: 'renamed the task: “{{from}}” → “{{to}}”',
         descriptionChanged: 'updated the description',
+        deleted: 'deleted the task',
+        restored: 'restored the task',
         linkAdded: 'added a link: {{group}}',
         linkRemoved: 'removed a link: {{group}}',
 

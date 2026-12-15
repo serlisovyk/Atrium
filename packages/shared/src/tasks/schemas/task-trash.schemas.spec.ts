@@ -1,0 +1,48 @@
+import { describe, expect, test } from 'vitest'
+import { trashedTaskSchema, trashResponseSchema } from './task-trash.schemas'
+
+const ID = '0195d6c0-0000-7000-8000-000000000001'
+
+const OTHER_ID = '0195d6c0-0000-7000-8000-000000000002'
+
+const ITEM = {
+  id: ID,
+  number: 4,
+  key: 'WEB-4',
+  title: 'Fix the footer',
+  deletedAt: '2026-12-15T10:00:00.000Z',
+  deletedBy: { id: OTHER_ID, name: 'Anya' },
+  subtaskCount: 2,
+}
+
+describe('trashedTaskSchema', () => {
+  test('accepts a deleted task with who deleted it', () => {
+    expect(trashedTaskSchema.parse(ITEM)).toEqual(ITEM)
+  })
+
+  test('accepts a person who has left as null', () => {
+    expect(trashedTaskSchema.safeParse({ ...ITEM, deletedBy: null }).success).toBe(
+      true,
+    )
+  })
+
+  test.each([
+    ['a negative count of subtasks', { subtaskCount: -1 }],
+    ['a deletion time that is not ISO', { deletedAt: 'yesterday' }],
+    ['a number of zero', { number: 0 }],
+    ['a person without a name', { deletedBy: { id: OTHER_ID } }],
+  ])('rejects %s', (_label, change) => {
+    expect(trashedTaskSchema.safeParse({ ...ITEM, ...change }).success).toBe(false)
+  })
+})
+
+describe('trashResponseSchema', () => {
+  test('holds the list of tasks, empty included', () => {
+    expect(trashResponseSchema.parse({ tasks: [ITEM] }).tasks).toHaveLength(1)
+    expect(trashResponseSchema.parse({ tasks: [] }).tasks).toEqual([])
+  })
+
+  test('rejects a body without the list', () => {
+    expect(trashResponseSchema.safeParse({}).success).toBe(false)
+  })
+})

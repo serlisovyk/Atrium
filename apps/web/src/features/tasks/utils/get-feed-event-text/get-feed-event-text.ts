@@ -145,6 +145,10 @@ export function getFeedEventText(
       return t('tasks.feed.events.created')
     case TASK_EVENT_TYPE.DESCRIPTION_CHANGED:
       return t('tasks.feed.events.descriptionChanged')
+    case TASK_EVENT_TYPE.DELETED:
+      return t('tasks.feed.events.deleted')
+    case TASK_EVENT_TYPE.RESTORED:
+      return t('tasks.feed.events.restored')
     case TASK_EVENT_TYPE.LABELS_CHANGED: {
       const before = event.before.labels
       const after = event.after.labels

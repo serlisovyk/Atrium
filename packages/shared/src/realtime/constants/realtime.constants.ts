@@ -30,6 +30,8 @@ export const SOCKET_EVENT = {
   TASK_UPDATED: 'task:updated',
   TASK_MOVED: 'task:moved',
   TASK_DELETED: 'task:deleted',
+  TASK_RESTORED: 'task:restored',
+  TRASH_CHANGED: 'trash:changed',
   COMMENT_CREATED: 'comment:created',
   COMMENT_UPDATED: 'comment:updated',
   COMMENT_DELETED: 'comment:deleted',

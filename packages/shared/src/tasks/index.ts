@@ -51,6 +51,8 @@ export {
   taskParamsSchema,
   taskResponseSchema,
   taskSchema,
+  trashedTaskSchema,
+  trashResponseSchema,
   boardQuerySchema,
   tasksQuerySchema,
   tasksResponseSchema,
@@ -91,5 +93,7 @@ export type {
   TaskPriority,
   TaskResponse,
   TasksResponse,
+  TrashedTask,
+  TrashResponse,
   UpdateTaskRequest,
 } from './types'

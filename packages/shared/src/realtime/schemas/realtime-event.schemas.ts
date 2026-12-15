@@ -75,6 +75,11 @@ export const taskDeletedEventSchema = z.object({
   subtaskIds: z.array(idSchema),
 })
 
+export const trashChangedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+})
+
 export const taskCommentEventSchema = z.object({
   ...originSchema,
   projectId: idSchema,

@@ -209,6 +209,16 @@ const CASES: readonly [string, TaskFeedEvent, string][] = [
     'оновлено опис',
   ],
   [
+    'a deletion',
+    { ...BASE, type: 'deleted', before: null, after: null },
+    'задачу видалено',
+  ],
+  [
+    'a restore',
+    { ...BASE, type: 'restored', before: null, after: null },
+    'задачу відновлено',
+  ],
+  [
     'points set',
     {
       ...BASE,

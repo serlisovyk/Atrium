@@ -10,6 +10,7 @@ export {
   taskFeedResponseSchema,
   taskFeedUserSchema,
 } from './task-feed.schemas'
+export { trashedTaskSchema, trashResponseSchema } from './task-trash.schemas'
 export {
   taskCommentParamsSchema,
   taskCommentRequestSchema,

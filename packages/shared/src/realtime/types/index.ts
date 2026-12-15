@@ -24,6 +24,7 @@ export type {
   TimeEntryEvent,
   TimerStartedEvent,
   TimerStoppedEvent,
+  TrashChangedEvent,
 } from './realtime-event.types'
 export type {
   JoinProjectRoomRequest,

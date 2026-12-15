@@ -871,6 +871,8 @@ export const uk = {
         parent_changed: 'змінено батьківську задачу',
         titleChanged: 'змінено назву: «{{from}}» → «{{to}}»',
         descriptionChanged: 'оновлено опис',
+        deleted: 'задачу видалено',
+        restored: 'задачу відновлено',
         linkAdded: 'додано зв’язок: {{group}}',
         linkRemoved: 'прибрано зв’язок: {{group}}',
 

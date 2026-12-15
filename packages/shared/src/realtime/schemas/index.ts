@@ -25,6 +25,7 @@ export {
   timeEntryEventSchema,
   timerStartedEventSchema,
   timerStoppedEventSchema,
+  trashChangedEventSchema,
 } from './realtime-event.schemas'
 export {
   joinProjectRoomRequestSchema,

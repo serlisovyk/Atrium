@@ -43,6 +43,8 @@ export const plainChangeSchemas = [
   ),
   changeOf(TASK_EVENT_TYPE.TITLE_CHANGED, z.object({ title: z.string() })),
   changeOf(TASK_EVENT_TYPE.DESCRIPTION_CHANGED, z.null()),
+  changeOf(TASK_EVENT_TYPE.DELETED, z.null()),
+  changeOf(TASK_EVENT_TYPE.RESTORED, z.null()),
 ] as const
 
 export const taskEventChangeSchema = z.discriminatedUnion('type', [

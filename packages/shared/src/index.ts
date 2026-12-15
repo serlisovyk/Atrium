@@ -172,6 +172,7 @@ export {
   timeEntryEventSchema,
   timerStartedEventSchema,
   timerStoppedEventSchema,
+  trashChangedEventSchema,
   type AccessRevokedEvent,
   type JoinProjectRoomRequest,
   type JoinWorkspaceRoomRequest,
@@ -200,6 +201,7 @@ export {
   type TimeEntryEvent,
   type TimerStartedEvent,
   type TimerStoppedEvent,
+  type TrashChangedEvent,
 } from './realtime'
 export { initialRanks, rankBetween } from './ranks'
 export {
@@ -344,6 +346,8 @@ export {
   taskParamsSchema,
   taskResponseSchema,
   taskSchema,
+  trashedTaskSchema,
+  trashResponseSchema,
   boardQuerySchema,
   tasksQuerySchema,
   tasksResponseSchema,
@@ -382,6 +386,8 @@ export {
   type TaskPriority,
   type TaskResponse,
   type TasksResponse,
+  type TrashedTask,
+  type TrashResponse,
   type UpdateTaskRequest,
 } from './tasks'
 export {
