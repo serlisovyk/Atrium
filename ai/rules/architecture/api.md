@@ -54,9 +54,10 @@ Each part has one job:
   the query means (`deleteOfUser`, `markRotated`), never a generic `findById` / `update` for everything. A service
   holds the access checks, the errors, the dates and the mapping into the response; it never reads `this.prisma.db`,
   and opens a transaction with `this.prisma.runTransaction`. A unique or not-found error passes through the
-  repository; the service catches it. A leaf that reads a model it does not own (`WorkspaceAccessService` reads
-  `membership`) has its own repository with only those reads. A model not moved yet is still queried by its service
-  (decision `repository-per-model-access-leaf`).
+  repository; the service catches it. A leaf that reads or writes a model it does not own (`WorkspaceAccessService`
+  reads `membership`, `TaskCascadeService` writes `task`) has its own repository with only those queries. A model
+  not moved yet is still queried by its service (decisions `repository-per-model-access-leaf`,
+  `cascade-leaf-writes-own-repository`).
 - Every model has one owner module (the table in `ai/map/api/models.md`). Another module reads or writes it only
   through a method of the owner's service. A relation filter and a nested `select` in a query of one's own model are fine; a nested
   write into another model is not (decision `transactions-through-run-transaction`).

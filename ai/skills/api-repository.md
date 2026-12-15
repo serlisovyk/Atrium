@@ -5,8 +5,8 @@ description: Move the Prisma queries of one API module into a repository, behavi
 
 # Move a module to a repository
 
-Rules: `ai/rules/architecture/api.md` (Data access), decision `repository-per-model-access-leaf`. The pilot to copy: `identity/users`
-(`UsersRepository`), `identity/sessions`, `identity/password-reset`, `audit`.
+Rules: `ai/rules/architecture/api.md` (Data access), decisions `repository-per-model-access-leaf`,
+`cascade-leaf-writes-own-repository`. The pilot to copy: `identity/users` (`UsersRepository`), `identity/sessions`, `identity/password-reset`, `audit`.
 
 1. **Baseline.** Run the unit and e2e tests and the API integration suite green before you touch anything: they are the
    safety net, a repository has no test of its own. Behavior, errors and the order inside a transaction do not change.
@@ -24,8 +24,9 @@ Rules: `ai/rules/architecture/api.md` (Data access), decision `repository-per-mo
    `this.prisma.runTransaction`. After the move it never reads `this.prisma.db`.
 6. **Foreign modules** keep calling the service. A service method they use stays, as a one-line layer over the repository.
    Re-export a row type they need from the feature's `index.ts`; the repository class is not exported.
-   **A leaf** that reads a model it does not own (`workspaces/access`, `membership`) has its own repository
-   (`WorkspaceAccessRepository`, `ProjectAccessRepository`) with only those reads: calling the owner's service would be a module cycle.
+   **A leaf** that reads or writes a model it does not own (`workspaces/access`, `membership`; `tasks/cascade`, `task`) has its own
+   repository (`WorkspaceAccessRepository`, `ProjectAccessRepository`, `TaskCascadeRepository`) with only those queries: calling the
+   owner's service would be a module cycle.
 7. **Raw SQL.** A `*.sql.ts` builder stays and keeps its unit test; the repository calls `$queryRaw` with it.
 8. **Tests.** A spec that builds a service from real providers next to the fake Prisma adds the repository to its
    `providers`. No new spec for the repository; add a test only for behavior that was uncovered.

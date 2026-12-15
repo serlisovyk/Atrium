@@ -14,14 +14,14 @@
 | `src/modules/tracker/task-templates/`       | task templates of a project: CRUD, a task made from one (through `TasksService`)               |
 | `src/modules/tracker/sprints/`              | sprints of a project: CRUD, start, complete; `SprintsRepository`                               |
 | `src/modules/tracker/sprints/charts/`       | velocity and burndown of sprints, read from the task history: `SprintChartsModule`             |
-| `src/modules/tracker/tasks/`                | tasks: `TasksService`, `TasksMoveService` write; `TasksReadService` reads                      |
+| `src/modules/tracker/tasks/`                | tasks: `TasksService`, `TasksMoveService` write; `TasksReadService` reads; `TasksRepository`   |
 | `src/modules/tracker/tasks/{board,my}/`     | the board of a project, my tasks of a workspace: controllers, services of `TasksModule`        |
-| `src/modules/tracker/tasks/comments/`       | comments of a task: list, add, change, delete                                                  |
+| `src/modules/tracker/tasks/comments/`       | comments of a task: list, add, change, delete; `TaskCommentsRepository`                        |
 | `src/modules/tracker/time-entries/`         | `TimeEntriesService`: entries and sums, no routes; `TasksModule`, `TaskTimersModule` import it |
 | `src/modules/tracker/tasks/time-entries/`   | time entries of a task: list, add, change, delete one's own                                    |
 | `src/modules/tracker/task-timers/`          | `TaskTimersService`: the timer, its stop into an entry, no routes; many import it              |
 | `src/modules/tracker/tasks/timer/`          | the timer routes: start on a task, `GET /timer`, `POST /timer/stop`                            |
-| `src/modules/tracker/tasks/link{s,ing}/`    | `links/`: `TaskLinksService`, `task_links`, a leaf; `linking/`: routes, rules                  |
+| `src/modules/tracker/tasks/link{s,ing}/`    | `links/`: `TaskLinksService`, `TaskLinksRepository`, a leaf; `linking/`: routes, rules         |
 | `src/modules/tracker/tasks/feed/`           | the feed of a task: events and comments merged by time, a cursor                               |
-| `src/modules/tracker/tasks/history/`        | `TaskHistoryService`: events, a feed page, completions, cycle (`*.sql.ts`)                     |
-| `src/modules/tracker/tasks/cascade/`        | `TaskCascadeService`: the task writes a status or a member change causes; a leaf               |
+| `src/modules/tracker/tasks/history/`        | `TaskHistoryService`: events, a feed page, completions, cycle; `TaskEventsRepository`          |
+| `src/modules/tracker/tasks/cascade/`        | `TaskCascadeService`: the task writes a status or a member change causes; own repository       |
