@@ -19,16 +19,17 @@ import { toNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
-  LABEL_ORDER,
-  LABEL_SEED_SELECT,
-  LABEL_SELECT,
 } from './labels.constants'
 import type { LabelRow } from './labels.types'
+import { LabelsRepository } from './labels.repository'
+import { TaskLabelsRepository } from './task-labels.repository'
 
 @Injectable()
 export class LabelsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly labelsRepository: LabelsRepository,
+    private readonly taskLabelsRepository: TaskLabelsRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly realtimeService: RealtimeService,
   ) {}
@@ -44,54 +45,35 @@ export class LabelsService {
       key,
     )
 
-    const labels = await this.prisma.db.label.findMany({
-      where: { projectId },
-      select: LABEL_SELECT,
-      orderBy: [...LABEL_ORDER],
-    })
+    const labels = await this.labelsRepository.findOfProject(projectId)
 
     return { labels }
   }
 
   findByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
-    return this.prisma.db.label.findMany({
-      where: { id: { in: [...labelIds] }, projectId },
-      select: LABEL_SELECT,
-    })
+    return this.labelsRepository.findByIds(projectId, labelIds)
   }
 
   async areInProject(
     projectId: string,
     labelIds: readonly string[],
   ): Promise<boolean> {
-    const knownCount = await this.prisma.db.label.count({
-      where: { id: { in: [...labelIds] }, projectId },
-    })
+    const knownCount = await this.labelsRepository.countInProject(
+      projectId,
+      labelIds,
+    )
 
     return knownCount === labelIds.length
   }
 
-  async replaceTaskLabels(
-    taskId: string,
-    labelIds: readonly string[],
-  ): Promise<void> {
-    await this.prisma.db.taskLabel.deleteMany({ where: { taskId } })
-
-    await this.prisma.db.taskLabel.createMany({
-      data: labelIds.map((labelId) => ({ taskId, labelId })),
-    })
+  replaceTaskLabels(taskId: string, labelIds: readonly string[]): Promise<void> {
+    return this.taskLabelsRepository.replaceOfTask(taskId, labelIds)
   }
 
   async copy(sourceProjectId: string, projectId: string): Promise<void> {
-    const seeds = await this.prisma.db.label.findMany({
-      where: { projectId: sourceProjectId },
-      select: LABEL_SEED_SELECT,
-      orderBy: [...LABEL_ORDER],
-    })
+    const seeds = await this.labelsRepository.findSeeds(sourceProjectId)
 
-    await this.prisma.db.label.createMany({
-      data: seeds.map((seed) => ({ ...seed, projectId })),
-    })
+    await this.labelsRepository.createMany(projectId, seeds)
   }
 
   async create(
@@ -109,9 +91,10 @@ export class LabelsService {
     )
 
     try {
-      const label = await this.prisma.db.label.create({
-        data: { projectId, name, nameKey: toNameKey(name), color },
-        select: LABEL_SELECT,
+      const label = await this.labelsRepository.create(projectId, {
+        name,
+        nameKey: toNameKey(name),
+        color,
       })
 
       this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_CREATED, {
@@ -141,14 +124,10 @@ export class LabelsService {
     )
 
     try {
-      const label = await this.prisma.db.label.update({
-        where: { id, projectId },
-        data: {
-          name,
-          nameKey: name === undefined ? undefined : toNameKey(name),
-          color,
-        },
-        select: LABEL_SELECT,
+      const label = await this.labelsRepository.update(id, projectId, {
+        name,
+        nameKey: name === undefined ? undefined : toNameKey(name),
+        color,
       })
 
       this.realtimeService.publishToProject(projectId, SOCKET_EVENT.LABEL_UPDATED, {
@@ -179,18 +158,13 @@ export class LabelsService {
     )
 
     const taskCount = await this.prisma.runTransaction(async () => {
-      const label = await this.prisma.db.label.findFirst({
-        where: { id, projectId },
-        select: { id: true },
-      })
+      const label = await this.labelsRepository.findIdInProject(projectId, id)
 
       if (!label) throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
 
-      const attachedCount = await this.prisma.db.taskLabel.count({
-        where: { labelId: id },
-      })
+      const attachedCount = await this.taskLabelsRepository.countOfLabel(id)
 
-      await this.prisma.db.label.delete({ where: { id, projectId } })
+      await this.labelsRepository.delete(id, projectId)
 
       return attachedCount
     })

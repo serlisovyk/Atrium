@@ -1,4 +1,17 @@
+import type { CreateLabelRequest, UpdateLabelRequest } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
-import type { LABEL_SELECT } from './labels.constants'
+import type { LABEL_SEED_SELECT, LABEL_SELECT } from './labels.constants'
 
 export type LabelRow = Prisma.LabelGetPayload<SelectQuery<typeof LABEL_SELECT>>
+
+export type LabelSeedRow = Prisma.LabelGetPayload<
+  SelectQuery<typeof LABEL_SEED_SELECT>
+>
+
+export interface NewLabel extends CreateLabelRequest {
+  nameKey: string
+}
+
+export interface LabelChanges extends UpdateLabelRequest {
+  nameKey: string | undefined
+}
