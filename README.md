@@ -48,6 +48,7 @@ workspaces and audit logs; the modules are planned.
 - PostgreSQL 16
 - Redis 7
 - Socket.IO, ioredis
+- nestjs-pino
 - Prisma 7
 - zod, nestjs-zod
 - Swagger / OpenAPI
@@ -70,6 +71,7 @@ apps/
       common/
         config/         ConfigModule, the flat env schema, validateEnv, getEnv
         errors/         Global exception filter, error envelope
+        logger/         LoggerModule (nestjs-pino): the request line, redaction
         jwt/            JwtModule: the access token secret, lifetime and algorithm
         throttler/      ThrottlerModule, the RateLimit decorator of a route
         failure-limiter/ FailureLimiter: the counter of failed logins per email
@@ -140,7 +142,7 @@ JWT_ACCESS_SECRET=<at least 32 random characters>
 ```
 
 Those URLs point at the database and the Redis of `pnpm db:up`; `WEB_URL` is the address of the web app (the `admin:reset-link` script builds its link from it); `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
-(default `3000`) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
+(default `3000`), `LOG_LEVEL` (`fatal` to `trace` or `silent`; default `debug`, `info` in production, `error` in test) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
 The web app reads `apps/web/.env` when it exists: `API_URL` is the API its dev server proxies `/api` to, for
@@ -589,6 +591,10 @@ client error without a code of its own, such as a body over the size limit, keep
 gets `BAD_REQUEST`. An
 unexpected error is answered as `500` `INTERNAL` with a fixed message: no stack trace reaches the
 client.
+
+## 📜 Logs and the Request Id
+
+Every answer carries `X-Request-Id`: the UUID the client sent in that header, or a new one. The API writes one log line per request (method, path without the query string, status, time in ms, the request id, the user and the workspace when there are any) and the errors; bodies, cookies and tokens are never logged. In development a line is readable, in production every line is JSON. A successful `/health` is logged at `debug` only.
 
 ## 🧱 Architecture Notes
 

@@ -36,6 +36,7 @@ on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is s
 | Styles              | own components + CSS Modules, no utility framework, no UI kit                 |
 | Overlays            | native `<dialog>` and Popover API; Floating UI for positioning                |
 | Tests               | Vitest with TDD; four or five Playwright scenarios                            |
+| Logging             | nestjs-pino: JSON in production, pino-pretty in development                   |
 | Real-time transport | Socket.IO gateway in `api`, Redis adapter                                     |
 | Queues              | BullMQ on Redis: scheduled jobs, notifications, planner recalculation         |
 | Documents           | CodeMirror 6, markdown-first; Yjs + Hocuspocus for collaboration _(proposed)_ |

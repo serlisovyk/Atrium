@@ -28,9 +28,19 @@
 
 ## Logs
 
-- Never log a password, a token, a cookie, the `Authorization` header or the body of an auth request.
+- Never log a password, a token, a cookie, the `Authorization` header, the body of a request or of a response, or
+  a secret from env. Bodies and headers are not serialized at all; the redaction paths of the logger
+  (`authorization`, `cookie`, `set-cookie`, `password`, `currentPassword`, `newPassword`) are the second wall. The
+  token of an invite or a reset link is cut out of the logged path.
+- A request line holds the method, the path without its query string, the status, the time, the request id, the
+  `userId` and `workspaceId` when there are any. The request id is a UUID: a client value that is not one is
+  replaced, so a client cannot write into a log line.
 - A `500` is logged with its stack on the server; the client gets only the error envelope
   (`ai/rules/api.md`).
+- Logs are technical and general: the request line and the `Logger` calls for errors, Redis and the gateway. A
+  service never logs a business action ("project created"); the audit log and the task history record those
+  (decision `pino-logger`). The health probe is `debug`, a socket connecting or disconnecting is one `debug` line.
+- A new kind of data in a log line is added to this list first.
 
 ## Input and origin
 

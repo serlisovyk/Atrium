@@ -14,7 +14,8 @@
 | `src/common/failure-limiter/` | `FailureLimiterModule`, `FailureLimiter`, `TooManyFailuresException`: failed logins |
 | `src/common/prisma/`          | `PrismaService` (`db`, `runTransaction`), `PrismaModule`, `isUniqueConstraintError` |
 | `src/common/redis/`           | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`, `RedisIoAdapter`             |
-| `src/common/request-context/` | the `X-Tab-Id` of a request in an `AsyncLocalStorage`: `getTabId`                   |
+| `src/common/request-context/` | the `X-Tab-Id` and `X-Request-Id` of a request in an `AsyncLocalStorage`            |
+| `src/common/logger/`          | `LoggerModule` (`nestjs-pino`): the request line, redaction, `LOG_STREAM`           |
 | `src/shared/`                 | `setup/` (app, security headers, Swagger, socket adapter), `constants/`, `utils/`   |
 | `src/modules/system/`         | `GET /api/v1`, `/health` (database, Redis): controller, service                     |
 | `src/modules/realtime/`       | Socket.IO gateway, `RealtimeService`: events, revoke, presence                      |
