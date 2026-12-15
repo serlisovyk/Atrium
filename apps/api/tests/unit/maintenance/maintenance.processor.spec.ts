@@ -1,0 +1,118 @@
+import { Logger } from '@nestjs/common'
+import { Test } from '@nestjs/testing'
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { PasswordResetService } from '@modules/identity/password-reset'
+import { SessionsService } from '@modules/identity/sessions'
+import { MaintenanceService } from '@modules/maintenance'
+import { MAINTENANCE_JOB } from '@modules/maintenance/maintenance.constants'
+import { MaintenanceProcessor } from '@modules/maintenance/maintenance.processor'
+import { TaskTimersService } from '@modules/tracker/task-timers'
+import { InvitesService } from '@modules/workspaces/invites'
+
+const sessions = { deleteExpired: vi.fn() }
+
+const invites = { deleteExpired: vi.fn() }
+
+const passwordReset = { deleteExpired: vi.fn() }
+
+const timers = { stopForgotten: vi.fn() }
+
+let processor: MaintenanceProcessor
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      MaintenanceProcessor,
+      MaintenanceService,
+      { provide: SessionsService, useValue: sessions },
+      { provide: InvitesService, useValue: invites },
+      { provide: PasswordResetService, useValue: passwordReset },
+      { provide: TaskTimersService, useValue: timers },
+    ],
+  }).compile()
+
+  processor = moduleRef.get(MaintenanceProcessor)
+})
+
+beforeEach(() => {
+  sessions.deleteExpired.mockResolvedValue(0)
+  invites.deleteExpired.mockResolvedValue(0)
+  passwordReset.deleteExpired.mockResolvedValue(0)
+  timers.stopForgotten.mockResolvedValue(0)
+  vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+function toJob(name: string) {
+  return { name, id: '7', attemptsMade: 1, opts: { attempts: 3 } }
+}
+
+describe('MaintenanceProcessor', () => {
+  test('runs every cleanup for the cleanup-expired job and no timer stop', async () => {
+    await processor.process(toJob(MAINTENANCE_JOB.CLEANUP_EXPIRED))
+
+    expect(sessions.deleteExpired).toHaveBeenCalledTimes(1)
+    expect(invites.deleteExpired).toHaveBeenCalledTimes(1)
+    expect(passwordReset.deleteExpired).toHaveBeenCalledTimes(1)
+    expect(timers.stopForgotten).not.toHaveBeenCalled()
+  })
+
+  test('stops the forgotten timers for the stop-forgotten-timers job and cleans nothing', async () => {
+    await processor.process(toJob(MAINTENANCE_JOB.STOP_FORGOTTEN_TIMERS))
+
+    expect(timers.stopForgotten).toHaveBeenCalledTimes(1)
+    expect(sessions.deleteExpired).not.toHaveBeenCalled()
+  })
+
+  test('fails a job it does not know, so BullMQ retries and logs it', async () => {
+    await expect(processor.process(toJob('unknown'))).rejects.toThrow(
+      'Unknown maintenance job: unknown',
+    )
+  })
+
+  test('logs a failed job with its name, the attempt and the error', () => {
+    const error = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined)
+
+    processor.onFailed(
+      toJob(MAINTENANCE_JOB.CLEANUP_EXPIRED),
+      new Error('connection lost'),
+    )
+
+    expect(error).toHaveBeenCalledWith(
+      'Job cleanup-expired (7) failed on attempt 1 of 3: connection lost',
+    )
+  })
+
+  test('logs a failure that has no job', () => {
+    const error = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined)
+
+    processor.onFailed(undefined, new Error('stalled'))
+
+    expect(error).toHaveBeenCalledWith('A job failed: stalled')
+  })
+
+  test('names an error that has no message', () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined)
+
+    processor.onError(new AggregateError([]))
+
+    expect(warn).toHaveBeenCalledWith('Queue worker error: AggregateError')
+  })
+
+  test('logs a connection error of the worker', () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined)
+
+    processor.onError(new Error('ECONNREFUSED'))
+
+    expect(warn).toHaveBeenCalledWith('Queue worker error: ECONNREFUSED')
+  })
+})

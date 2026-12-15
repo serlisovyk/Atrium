@@ -11,6 +11,7 @@ import { COUNTER_KEY_PREFIX } from '@common/redis'
 import { THROTTLER_KEY_PREFIX } from '@common/throttler'
 import { setupApp, setupSocketAdapter } from '@shared/setup'
 import { createDiscardStream } from './log-capture'
+import { withoutQueues } from './queues'
 import { createRedisService } from './redis'
 import { PASSWORD, REGISTER_PATH, WORKSPACES_PATH } from './requests'
 
@@ -39,17 +40,26 @@ export async function resetRateLimits(): Promise<void> {
   }
 }
 
-function createBuilder() {
-  return Test.createTestingModule({ imports: [AppModule] })
+interface IntegrationAppOptions {
+  hasQueues?: boolean
+}
+
+function createBuilder({ hasQueues = false }: IntegrationAppOptions) {
+  const builder = Test.createTestingModule({ imports: [AppModule] })
+
+  return (hasQueues ? builder : withoutQueues(builder))
     .overrideProvider(LOG_STREAM)
     .useValue(createDiscardStream())
 }
 
-export async function createIntegrationApp(config: Record<string, unknown> = {}) {
-  const builder = createBuilder()
+export async function createIntegrationApp(
+  config: Record<string, unknown> = {},
+  options: IntegrationAppOptions = {},
+) {
+  const builder = createBuilder(options)
 
   if (Object.keys(config).length > 0) {
-    const baseConfig = (await createBuilder().compile()).get(ConfigService)
+    const baseConfig = (await createBuilder({}).compile()).get(ConfigService)
 
     builder.overrideProvider(ConfigService).useValue({
       get: (key: string): unknown => {

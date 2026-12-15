@@ -26,9 +26,20 @@ describe('validateEnv', () => {
       },
       database: { url: DATABASE_URL },
       redis: { url: REDIS_URL },
+      queue: { prefix: 'atrium-test' },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmail: null },
       demo: { password: 'demo-pass-123' },
     })
+  })
+
+  test('keeps the queues of a test run apart from the queues of the app', () => {
+    const development = validateEnv({ NODE_ENV: 'development', ...REQUIRED })
+    const production = validateEnv({ NODE_ENV: 'production', ...REQUIRED })
+    const test = validateEnv({ NODE_ENV: 'test', ...REQUIRED })
+
+    expect(development.queue.prefix).toBe('atrium')
+    expect(production.queue.prefix).toBe('atrium')
+    expect(test.queue.prefix).toBe('atrium-test')
   })
 
   test('takes DEMO_PASSWORD over the default', () => {

@@ -10,7 +10,9 @@ import {
   MIN_PORT,
   NODE_ENV,
   POSTGRES_PROTOCOL_PATTERN,
+  QUEUE_PREFIX,
   REDIS_PROTOCOL_PATTERN,
+  TEST_QUEUE_PREFIX,
   TRAILING_SLASHES_PATTERN,
 } from '@shared/constants'
 
@@ -46,6 +48,9 @@ export const envSchema = z
     },
     database: { url: env.DATABASE_URL },
     redis: { url: env.REDIS_URL },
+    queue: {
+      prefix: env.NODE_ENV === NODE_ENV.TEST ? TEST_QUEUE_PREFIX : QUEUE_PREFIX,
+    },
     auth: {
       jwtAccessSecret: env.JWT_ACCESS_SECRET,
       adminEmail: env.ADMIN_EMAIL || null,

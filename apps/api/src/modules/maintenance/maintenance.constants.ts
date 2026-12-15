@@ -1,0 +1,10 @@
+export const MAINTENANCE_QUEUE = 'maintenance'
+
+export const MAINTENANCE_JOB = {
+  CLEANUP_EXPIRED: 'cleanup-expired',
+  STOP_FORGOTTEN_TIMERS: 'stop-forgotten-timers',
+} as const
+
+export const NIGHTLY_PATTERN = '0 3 * * *'
+
+export const SCHEDULE_TIMEZONE = 'UTC'

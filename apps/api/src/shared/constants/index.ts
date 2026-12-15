@@ -18,7 +18,9 @@ export {
   MIN_PORT,
   NODE_ENV,
   POSTGRES_PROTOCOL_PATTERN,
+  QUEUE_PREFIX,
   REDIS_PROTOCOL_PATTERN,
+  TEST_QUEUE_PREFIX,
   TRAILING_SLASHES_PATTERN,
 } from './env.constants'
 export { LIKE_WILDCARD_PATTERN } from './like.constants'

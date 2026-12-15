@@ -1,0 +1,93 @@
+import { Logger } from '@nestjs/common'
+import { Test } from '@nestjs/testing'
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { PasswordResetService } from '@modules/identity/password-reset'
+import { SessionsService } from '@modules/identity/sessions'
+import { MaintenanceService } from '@modules/maintenance'
+import { TaskTimersService } from '@modules/tracker/task-timers'
+import { InvitesService } from '@modules/workspaces/invites'
+
+const sessions = { deleteExpired: vi.fn() }
+
+const invites = { deleteExpired: vi.fn() }
+
+const passwordReset = { deleteExpired: vi.fn() }
+
+const timers = { stopForgotten: vi.fn() }
+
+let service: MaintenanceService
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      MaintenanceService,
+      { provide: SessionsService, useValue: sessions },
+      { provide: InvitesService, useValue: invites },
+      { provide: PasswordResetService, useValue: passwordReset },
+      { provide: TaskTimersService, useValue: timers },
+    ],
+  }).compile()
+
+  service = moduleRef.get(MaintenanceService)
+})
+
+beforeEach(() => {
+  sessions.deleteExpired.mockResolvedValue(3)
+  invites.deleteExpired.mockResolvedValue(2)
+  passwordReset.deleteExpired.mockResolvedValue(1)
+  timers.stopForgotten.mockResolvedValue(4)
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+describe('MaintenanceService', () => {
+  describe('cleanupExpired', () => {
+    test('asks the owner of each kind of record to delete its expired rows and counts them', async () => {
+      const report = await service.cleanupExpired()
+
+      expect(sessions.deleteExpired).toHaveBeenCalledTimes(1)
+      expect(invites.deleteExpired).toHaveBeenCalledTimes(1)
+      expect(passwordReset.deleteExpired).toHaveBeenCalledTimes(1)
+      expect(report).toEqual({ refreshTokens: 3, invites: 2, passwordResetLinks: 1 })
+    })
+
+    test('writes one log line with the count of every table', async () => {
+      const log = vi
+        .spyOn(Logger.prototype, 'log')
+        .mockImplementation(() => undefined)
+
+      await service.cleanupExpired()
+
+      expect(log).toHaveBeenCalledTimes(1)
+      expect(log).toHaveBeenCalledWith(
+        'Deleted expired records: refresh_tokens=3, invites=2, password_reset_links=1',
+      )
+    })
+  })
+
+  describe('stopForgottenTimers', () => {
+    test('returns how many timers were stopped and logs it', async () => {
+      const log = vi
+        .spyOn(Logger.prototype, 'log')
+        .mockImplementation(() => undefined)
+
+      const count = await service.stopForgottenTimers()
+
+      expect(count).toBe(4)
+      expect(log).toHaveBeenCalledWith('Stopped forgotten timers: 4')
+    })
+  })
+
+  describe('runAll', () => {
+    test('runs the cleanup and the stop of the forgotten timers', async () => {
+      vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
+
+      const report = await service.runAll()
+
+      expect(report).toEqual({
+        cleanup: { refreshTokens: 3, invites: 2, passwordResetLinks: 1 },
+        stoppedTimers: 4,
+      })
+    })
+  })
+})

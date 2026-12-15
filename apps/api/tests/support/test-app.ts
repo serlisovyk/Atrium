@@ -15,6 +15,7 @@ import { setupApp } from '@shared/setup'
 import { fakePrisma } from './fake-prisma'
 import { fakeRedis } from './fake-redis'
 import { createDiscardStream } from './log-capture'
+import { withoutQueues } from './queues'
 
 interface TestAppOptions {
   config?: Record<string, unknown>
@@ -40,7 +41,9 @@ export function resetFailureLimits(): void {
 function createBuilder(options: TestAppOptions) {
   const { controllers, hasFakeDatabase = true } = options
 
-  const builder = Test.createTestingModule({ imports: [AppModule], controllers })
+  const builder = withoutQueues(
+    Test.createTestingModule({ imports: [AppModule], controllers }),
+  )
 
   if (hasFakeDatabase) builder.overrideProvider(PrismaService).useValue(fakePrisma)
 

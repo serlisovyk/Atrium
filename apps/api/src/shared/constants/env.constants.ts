@@ -20,6 +20,10 @@ export const DEFAULT_LOG_LEVEL = {
   [NODE_ENV.PRODUCTION]: LOG_LEVEL.INFO,
 } as const
 
+export const QUEUE_PREFIX = 'atrium'
+
+export const TEST_QUEUE_PREFIX = 'atrium-test'
+
 export const DEFAULT_PORT = 3000
 
 export const DEFAULT_DEMO_PASSWORD = 'demo-pass-123'

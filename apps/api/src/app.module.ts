@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { AuditModule } from '@modules/audit'
 import { IdentityModule } from '@modules/identity/identity.module'
+import { MaintenanceModule } from '@modules/maintenance'
 import { RealtimeModule } from '@modules/realtime'
 import { RealtimeListenersModule } from '@modules/realtime/listeners'
 import { SystemModule } from '@modules/system'
@@ -10,6 +11,7 @@ import { ConfigModule } from '@common/config'
 import { EventsModule } from '@common/events'
 import { LoggerModule } from '@common/logger'
 import { PrismaModule } from '@common/prisma'
+import { QueueModule } from '@common/queue'
 import { RedisModule } from '@common/redis'
 
 @Module({
@@ -19,6 +21,7 @@ import { RedisModule } from '@common/redis'
     EventsModule,
     PrismaModule,
     RedisModule,
+    QueueModule,
     SystemModule,
     IdentityModule,
     WorkspacesGroupModule,
@@ -26,6 +29,7 @@ import { RedisModule } from '@common/redis'
     AuditModule,
     RealtimeModule,
     RealtimeListenersModule,
+    MaintenanceModule,
   ],
 })
 export class AppModule {}

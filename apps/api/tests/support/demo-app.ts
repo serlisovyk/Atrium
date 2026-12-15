@@ -4,6 +4,7 @@ import { AppModule } from '@app/module'
 import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
 import { createDiscardStream } from './log-capture'
+import { withoutQueues } from './queues'
 
 export const DEMO_EMAIL_DOMAIN = '@demo.test'
 
@@ -21,7 +22,7 @@ export interface DemoExtraData {
 const apps: TestingModule[] = []
 
 function createBuilder() {
-  return Test.createTestingModule({ imports: [AppModule] })
+  return withoutQueues(Test.createTestingModule({ imports: [AppModule] }))
     .overrideProvider(LOG_STREAM)
     .useValue(createDiscardStream())
 }
