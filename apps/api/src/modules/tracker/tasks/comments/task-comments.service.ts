@@ -9,25 +9,21 @@ import {
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { isNotFoundError, PrismaService } from '@common/prisma'
+import { isNotFoundError } from '@common/prisma'
 import { TasksReadService } from '../tasks-read.service'
-import { toOlderThan } from '../tasks.utils'
-import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
+import { TaskCommentsRepository } from './task-comments.repository'
 import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,
-  TASK_COMMENT_ORDER,
-  TASK_COMMENT_SELECT,
-  TASK_COMMENT_FEED_SELECT,
 } from './task-comments.constants'
 import type { TaskCommentFeedRow, TaskCommentRow } from './task-comments.types'
 
 @Injectable()
 export class TaskCommentsService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly taskCommentsRepository: TaskCommentsRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly realtimeService: RealtimeService,
     private readonly tasksReadService: TasksReadService,
@@ -51,14 +47,8 @@ export class TaskCommentsService {
     const taskId = await this.tasksReadService.findId(projectId, number)
 
     const [rows, total] = await Promise.all([
-      this.prisma.db.taskComment.findMany({
-        where: { taskId },
-        select: TASK_COMMENT_SELECT,
-        orderBy: [...TASK_COMMENT_ORDER],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      this.prisma.db.taskComment.count({ where: { taskId } }),
+      this.taskCommentsRepository.findPage(taskId, page, pageSize),
+      this.taskCommentsRepository.countOfTask(taskId),
     ])
 
     return { comments: rows.map(toTaskComment), total, page, pageSize }
@@ -79,10 +69,7 @@ export class TaskCommentsService {
 
     const taskId = await this.tasksReadService.findId(projectId, number)
 
-    const row = await this.prisma.db.taskComment.create({
-      data: { taskId, authorId: userId, body },
-      select: TASK_COMMENT_SELECT,
-    })
+    const row = await this.taskCommentsRepository.create(taskId, userId, body)
 
     const comment = toTaskComment(row)
 
@@ -153,11 +140,12 @@ export class TaskCommentsService {
       throw new ForbiddenException(COMMENT_FORBIDDEN_MESSAGE)
     }
 
-    const { count } = await this.prisma.db.taskComment.deleteMany({
-      where: { id: commentId, taskId },
-    })
+    const isDeleted = await this.taskCommentsRepository.deleteInTask(
+      taskId,
+      commentId,
+    )
 
-    if (count === 0) return
+    if (!isDeleted) return
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_DELETED, {
       projectId,
@@ -173,11 +161,13 @@ export class TaskCommentsService {
     body: string,
   ): Promise<TaskCommentRow> {
     try {
-      return await this.prisma.db.taskComment.update({
-        where: { id: commentId, taskId, authorId },
-        data: { body, editedAt: new Date() },
-        select: TASK_COMMENT_SELECT,
-      })
+      return await this.taskCommentsRepository.updateBody(
+        taskId,
+        commentId,
+        authorId,
+        body,
+        new Date(),
+      )
     } catch (error) {
       if (isNotFoundError(error)) {
         throw new NotFoundException(COMMENT_NOT_FOUND_MESSAGE)
@@ -192,22 +182,14 @@ export class TaskCommentsService {
     size: number,
     before?: FeedCursor,
   ): Promise<TaskCommentFeedRow[]> {
-    return this.prisma.db.taskComment.findMany({
-      where: { taskId, ...(before && toOlderThan(before)) },
-      select: TASK_COMMENT_FEED_SELECT,
-      orderBy: [...FEED_ORDER],
-      take: size,
-    })
+    return this.taskCommentsRepository.findFeedPage(taskId, size, before)
   }
 
   private async findComment(
     taskId: string,
     commentId: string,
   ): Promise<TaskCommentRow> {
-    const comment = await this.prisma.db.taskComment.findFirst({
-      where: { id: commentId, taskId },
-      select: TASK_COMMENT_SELECT,
-    })
+    const comment = await this.taskCommentsRepository.findInTask(taskId, commentId)
 
     if (!comment) throw new NotFoundException(COMMENT_NOT_FOUND_MESSAGE)
 

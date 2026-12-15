@@ -4,6 +4,7 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskCommentsService } from '@modules/tracker/tasks/comments'
+import { TaskCommentsRepository } from '@modules/tracker/tasks/comments/task-comments.repository'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
@@ -21,6 +22,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       TaskCommentsService,
+      TaskCommentsRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
       { provide: RealtimeService, useValue: {} },
