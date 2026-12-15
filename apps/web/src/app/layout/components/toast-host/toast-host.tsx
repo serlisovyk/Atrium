@@ -2,8 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Toast } from '@atrium/ui'
-import { useCloseToast, useToastLink, useToastMessage } from '@shared/toast'
+import {
+  useCloseToast,
+  useToastAction,
+  useToastLink,
+  useToastMessage,
+} from '@shared/toast'
 import { useModalDialog } from '../../hooks'
+import { ToastAction } from '../toast-action'
 import { ToastLink } from '../toast-link'
 import styles from './toast-host.module.css'
 
@@ -12,15 +18,19 @@ export function ToastHost() {
 
   const message = useToastMessage()
   const link = useToastLink()
+  const action = useToastAction()
   const closeToast = useCloseToast()
   const dialog = useModalDialog()
 
   const hostRef = useRef<HTMLDivElement>(null)
 
-  const [shown, setShown] = useState({ message, link })
+  const [shown, setShown] = useState({ message, link, action })
 
-  if (message !== null && (message !== shown.message || link !== shown.link)) {
-    setShown({ message, link })
+  const isChanged =
+    message !== shown.message || link !== shown.link || action !== shown.action
+
+  if (message !== null && isChanged) {
+    setShown({ message, link, action })
   }
 
   useEffect(() => {
@@ -30,7 +40,7 @@ export function ToastHost() {
 
     host.hidePopover()
     host.showPopover()
-  }, [message, link, dialog])
+  }, [message, link, action, dialog])
 
   if (shown.message === null) return
 
@@ -39,10 +49,16 @@ export function ToastHost() {
       <Toast
         message={shown.message}
         closeLabel={t('shell.close')}
-        action={shown.link && <ToastLink link={shown.link} />}
+        action={
+          <>
+            {shown.link && <ToastLink link={shown.link} />}
+            {shown.action && <ToastAction action={shown.action} />}
+          </>
+        }
+        duration={shown.action?.duration}
         isOpen={message !== null}
         onClose={closeToast}
-        onExited={() => setShown({ message: null, link: null })}
+        onExited={() => setShown({ message: null, link: null, action: null })}
       />
     </div>
   )

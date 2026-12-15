@@ -1,0 +1,6 @@
+.action {
+  --button-min-height: var(--control-compact-height);
+
+  flex: none;
+  font-weight: var(--font-weight-medium);
+}

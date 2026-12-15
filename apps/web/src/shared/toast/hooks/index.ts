@@ -1,4 +1,6 @@
 export { useCloseToast } from './use-close-toast'
 export { useShowToast } from './use-show-toast'
+export { useShowToastWithAction } from './use-show-toast-with-action'
+export { useToastAction } from './use-toast-action'
 export { useToastLink } from './use-toast-link'
 export { useToastMessage } from './use-toast-message'

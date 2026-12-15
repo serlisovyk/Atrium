@@ -102,6 +102,52 @@ describe('ToastHost', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Deleted')
   })
 
+  describe('action', () => {
+    test('shows the action as a button and runs it, closing the message', () => {
+      const onClick = vi.fn()
+
+      useToastStore.getState().showWithAction('Deleted', { label: 'Undo', onClick })
+
+      render(<ToastHost />)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(useToastStore.getState().message).toBeNull()
+    })
+
+    test('keeps the message for the duration of the action', () => {
+      vi.useFakeTimers()
+      useToastStore.getState().showWithAction('Deleted', {
+        label: 'Undo',
+        duration: 8000,
+        onClick: () => undefined,
+      })
+
+      render(<ToastHost />)
+
+      act(() => {
+        vi.advanceTimersByTime(7000)
+      })
+
+      expect(screen.getByRole('status')).toHaveTextContent('Deleted')
+
+      act(() => {
+        vi.advanceTimersByTime(1500)
+      })
+
+      expect(screen.queryByRole('status')).toBeNull()
+    })
+
+    test('has no action button for a plain message', () => {
+      useToastStore.getState().show('Saved')
+
+      render(<ToastHost />)
+
+      expect(screen.getAllByRole('button')).toHaveLength(1)
+    })
+  })
+
   describe('link', () => {
     const LINK = { label: 'Відкрити', href: '/workspaces/ada-lab' }
 

@@ -1,3 +1,10 @@
-export { useCloseToast, useShowToast, useToastLink, useToastMessage } from './hooks'
+export {
+  useCloseToast,
+  useShowToast,
+  useShowToastWithAction,
+  useToastAction,
+  useToastLink,
+  useToastMessage,
+} from './hooks'
 export { useToastStore } from './toast-store'
-export type { ToastLink } from './types'
+export type { ToastAction, ToastLink } from './types'
