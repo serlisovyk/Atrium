@@ -77,3 +77,5 @@
   an arrow function is for a callback, a handler inside a component or a small local helper.
 - **A script catches its error inside its function** (`try` / `catch` / `finally` in `run`, which sets
   `process.exitCode`); the file ends with `void run()`, never `.catch(...)`.
+- **In YAML config, a short list repeated across entries is written in flow style** (`[minor, patch]`), not as a
+  block list; no anchors in files GitHub parses unless its docs support them.

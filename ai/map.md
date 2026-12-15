@@ -28,6 +28,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
   tool output): git-ignored.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 and Redis 7 (`db:up`, `db:down`).
 - `.github/workflows/ci.yml` — CI per push: `check`, `integration`, `e2e`.
+- `.github/dependabot.yml` — weekly grouped dependency updates (`npm`, `github-actions`).
 
 ## Packages
 

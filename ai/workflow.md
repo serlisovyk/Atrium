@@ -168,6 +168,31 @@ git branch -d my-<n>-<slug>
 - Move the Linear issue to `Done` once the checks on `main` are green, and comment with the merged
   commit SHAs, the author's decisions, what was checked and what was not.
 
+## Bot pull requests
+
+Dependabot (`.github/dependabot.yml`) opens a pull request per group of updates. There is no automerge: the
+author merges it locally like any branch, with no plan and no Linear issue (decision `dependabot-for-dependency-updates`).
+
+```bash
+git fetch origin
+git switch -c deps-<name> origin/dependabot/<branch>
+git rebase main
+pnpm install --frozen-lockfile
+pnpm format:check && pnpm lint && pnpm lint:css && pnpm build && pnpm typecheck && pnpm test
+git switch main
+git merge --ff-only deps-<name>
+git push origin main
+git branch -d deps-<name>
+```
+
+- The rebase comes before the checks, so they run on exactly what lands on `main`.
+- If the bot branch was already on top of `main`, GitHub marks the pull request merged; after a rebase the SHAs
+  change, and Dependabot closes the pull request itself on its next run, once it sees the dependency up to date.
+- A conflict in `pnpm-lock.yaml` during the rebase is not resolved by hand: comment `@dependabot rebase` on the pull
+  request and fetch again.
+- A change to the API dependencies also runs the integration tests on a throwaway database before the push.
+- A major update that fails the checks is fixed on its branch before the merge, or its pull request is closed.
+
 ## Parallel work
 
 - One task per worktree: `git worktree add .claude/worktrees/my-<n>-<slug> -b my-<n>-<slug> main`,

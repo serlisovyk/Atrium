@@ -348,6 +348,10 @@ services) and `e2e` (the Playwright scenarios in Chromium on the same services; 
 are kept as an artifact for 7 days). The pre-commit
 hook runs ESLint, Stylelint and Prettier on the staged files via Husky and lint-staged.
 
+Dependabot opens a weekly pull request per group of minor and patch updates of the npm packages and the GitHub
+Actions, and one per major update (`.github/dependabot.yml`); it does not merge anything. Dependabot alerts and
+security updates are switched on by hand in the repository settings.
+
 ## 🔌 API Endpoints
 
 All routes are served under the global prefix `/api/v1`. Swagger UI is at `/docs`, the OpenAPI
