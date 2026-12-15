@@ -27,7 +27,20 @@ describe('validateEnv', () => {
       database: { url: DATABASE_URL },
       redis: { url: REDIS_URL },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmail: null },
+      demo: { password: 'demo-pass-123' },
     })
+  })
+
+  test('takes DEMO_PASSWORD over the default', () => {
+    const env = validateEnv({ ...REQUIRED, DEMO_PASSWORD: 'another-demo-pass' })
+
+    expect(env.demo.password).toBe('another-demo-pass')
+  })
+
+  test('rejects a DEMO_PASSWORD shorter than a password may be', () => {
+    expect(() => validateEnv({ ...REQUIRED, DEMO_PASSWORD: 'short' })).toThrow(
+      /DEMO_PASSWORD/,
+    )
   })
 
   test('applies the defaults of NODE_ENV and PORT', () => {

@@ -22,6 +22,8 @@ export const DEFAULT_LOG_LEVEL = {
 
 export const DEFAULT_PORT = 3000
 
+export const DEFAULT_DEMO_PASSWORD = 'demo-pass-123'
+
 export const TRAILING_SLASHES_PATTERN = /\/+$/
 
 export const MIN_PORT = 1

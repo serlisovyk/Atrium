@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import { PASSWORD_MIN_LENGTH } from '@atrium/shared'
 import {
+  DEFAULT_DEMO_PASSWORD,
   DEFAULT_LOG_LEVEL,
   DEFAULT_PORT,
   JWT_SECRET_MIN_LENGTH,
@@ -28,6 +30,10 @@ export const envSchema = z
       .toLowerCase()
       .pipe(z.union([z.literal(''), z.email()]))
       .default(''),
+    DEMO_PASSWORD: z
+      .string()
+      .min(PASSWORD_MIN_LENGTH)
+      .default(DEFAULT_DEMO_PASSWORD),
   })
   .transform((env) => ({
     app: {
@@ -44,4 +50,5 @@ export const envSchema = z
       jwtAccessSecret: env.JWT_ACCESS_SECRET,
       adminEmail: env.ADMIN_EMAIL || null,
     },
+    demo: { password: env.DEMO_PASSWORD },
   }))

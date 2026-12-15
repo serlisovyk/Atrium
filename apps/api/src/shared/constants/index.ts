@@ -9,6 +9,7 @@ export {
   UNAUTHORIZED_MESSAGE,
 } from './api.constants'
 export {
+  DEFAULT_DEMO_PASSWORD,
   DEFAULT_LOG_LEVEL,
   DEFAULT_PORT,
   JWT_SECRET_MIN_LENGTH,
