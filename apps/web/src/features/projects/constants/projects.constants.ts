@@ -16,6 +16,7 @@ import {
   taskTemplateDeletedEventSchema,
   taskTemplateEventSchema,
   toProjectKey,
+  trashChangedEventSchema,
   type DeleteProjectRequest,
 } from '@atrium/shared'
 import type { FormFieldConfig } from '@shared/forms'
@@ -132,8 +133,12 @@ export const PROJECT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoom
     { name: SOCKET_EVENT.TASK_UPDATED, schema: taskChangedEventSchema },
     { name: SOCKET_EVENT.TASK_MOVED, schema: taskMovedEventSchema },
     { name: SOCKET_EVENT.TASK_DELETED, schema: taskDeletedEventSchema },
+    { name: SOCKET_EVENT.TASK_RESTORED, schema: taskChangedEventSchema },
     { name: SOCKET_EVENT.PROJECT_RESYNC, schema: projectResyncEventSchema },
   ]
+
+export const TRASH_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoomEvent>[] =
+  [{ name: SOCKET_EVENT.TRASH_CHANGED, schema: trashChangedEventSchema }]
 
 export const PROJECT_SETTINGS_MENU_QUERY = '(width >= 48rem)'
 

@@ -13,6 +13,7 @@ import {
   PROJECT_ROOM_SUBSCRIPTIONS,
   SPRINT_ROOM_SUBSCRIPTIONS,
   TASK_TEMPLATE_ROOM_SUBSCRIPTIONS,
+  TRASH_ROOM_SUBSCRIPTIONS,
 } from '../../constants'
 import { useProject } from '../use-project'
 
@@ -39,6 +40,14 @@ export function useProjectRealtime() {
     })
     void queryClient.invalidateQueries({
       queryKey: API_QUERY_KEYS.projectStatuses(slug, key),
+    })
+  })
+
+  useSocketEvents(TRASH_ROOM_SUBSCRIPTIONS, (event) => {
+    if (event.projectId !== projectId) return
+
+    void queryClient.invalidateQueries({
+      queryKey: API_QUERY_KEYS.projectTrash(slug, key),
     })
   })
 

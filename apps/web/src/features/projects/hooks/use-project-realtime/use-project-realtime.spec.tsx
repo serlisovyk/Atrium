@@ -16,11 +16,13 @@ import {
   FOOTER_TASK,
   IN_PROGRESS_STATUS,
   stubTasksApi,
+  TRASHED_CONTACT,
 } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
 const BOARD_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/board'
+const TRASH_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/trash'
 const STATUSES_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/statuses'
 const SPRINTS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/sprints'
 const PROJECTS_URL = '/workspaces/ada-lab/projects'
@@ -141,6 +143,7 @@ describe('useProjectRealtime', () => {
     [SOCKET_EVENT.TASK_CREATED, { task: FOOTER_TASK }],
     [SOCKET_EVENT.TASK_UPDATED, { task: FOOTER_TASK }],
     [SOCKET_EVENT.TASK_DELETED, { taskId: FOOTER_TASK.id, subtaskIds: [] }],
+    [SOCKET_EVENT.TASK_RESTORED, { task: FOOTER_TASK }],
     [SOCKET_EVENT.STATUS_CREATED, { status: BACKLOG_STATUS }],
     [SOCKET_EVENT.STATUS_UPDATED, { status: BACKLOG_STATUS }],
     [SOCKET_EVENT.STATUS_MOVED, { status: BACKLOG_STATUS, afterId: null }],
@@ -194,6 +197,58 @@ describe('useProjectRealtime', () => {
     await waitFor(() => {
       expect(countRequests(api.fetchMock, SPRINTS_PATH)).toBeGreaterThan(before)
     })
+  })
+
+  test('refetches the trash on its own event and on the ones that move a task in or out', async () => {
+    const api = stubTasksApi(WORKSPACE, [PROJECT], {
+      tasks: [FOOTER_TASK],
+      trash: [TRASHED_CONTACT],
+    })
+
+    await renderRoute(`${PROJECT_URL}/trash`)
+    await screen.findByText(TRASHED_CONTACT.key)
+    act(() => fakeSocket.serverConnects())
+
+    const events = [
+      [SOCKET_EVENT.TRASH_CHANGED, {}],
+      [SOCKET_EVENT.TASK_DELETED, { taskId: FOOTER_TASK.id, subtaskIds: [] }],
+      [SOCKET_EVENT.TASK_RESTORED, { task: FOOTER_TASK }],
+    ] as const
+
+    for (const [event, data] of events) {
+      const before = countRequests(api.fetchMock, TRASH_PATH)
+
+      act(() => {
+        fakeSocket.serverEmits(event, {
+          originId: OTHER_TAB_ID,
+          projectId: PROJECT.id,
+          ...data,
+        })
+      })
+
+      await waitFor(() => {
+        expect(countRequests(api.fetchMock, TRASH_PATH)).toBeGreaterThan(before)
+      })
+    }
+  })
+
+  test('does not refetch the board on an event of the trash alone', async () => {
+    const { fetchMock } = await openBoard()
+
+    const boards = countRequests(fetchMock, BOARD_PATH)
+
+    act(() => {
+      fakeSocket.serverEmits(SOCKET_EVENT.TRASH_CHANGED, {
+        originId: OTHER_TAB_ID,
+        projectId: PROJECT.id,
+      })
+    })
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(countRequests(fetchMock, BOARD_PATH)).toBe(boards)
   })
 
   test('ignores comment events', async () => {
