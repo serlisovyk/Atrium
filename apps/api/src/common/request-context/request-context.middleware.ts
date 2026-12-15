@@ -1,17 +1,27 @@
+import { randomUUID } from 'node:crypto'
 import type { NextFunction, Request } from 'express'
 import { TAB_ID_HEADER, tabIdSchema } from '@atrium/shared'
+import { requestIdSchema } from './request-context.schema'
+import { REQUEST_ID_HEADER } from './request-context.constants'
+import type { HeaderSetter } from './request-context.types'
 import { requestContextStorage } from './request-context.storage'
 
 export function requestContextMiddleware(
   request: Pick<Request, 'headers'>,
-  _response: unknown,
+  response: HeaderSetter,
   next: NextFunction,
 ): void {
-  const header = request.headers[TAB_ID_HEADER]
+  const parsedTabId = tabIdSchema.safeParse(request.headers[TAB_ID_HEADER])
 
-  const parsed = tabIdSchema.safeParse(header)
+  const parsedRequestId = requestIdSchema.safeParse(
+    request.headers[REQUEST_ID_HEADER.toLowerCase()],
+  )
 
-  const tabId = parsed.success ? parsed.data : null
+  const tabId = parsedTabId.success ? parsedTabId.data : null
 
-  requestContextStorage.run({ tabId }, next)
+  const requestId = parsedRequestId.success ? parsedRequestId.data : randomUUID()
+
+  response.setHeader(REQUEST_ID_HEADER, requestId)
+
+  requestContextStorage.run({ tabId, requestId }, next)
 }

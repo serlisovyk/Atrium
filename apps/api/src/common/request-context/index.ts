@@ -1,2 +1,2 @@
 export { requestContextMiddleware } from './request-context.middleware'
-export { getTabId } from './request-context.utils'
+export { getRequestId, getTabId } from './request-context.utils'
