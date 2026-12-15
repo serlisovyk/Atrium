@@ -25,27 +25,40 @@ const TRANSITIONED = [
 ] as const
 
 describe('motion tokens', () => {
-  test('define the state and base durations and the easing', () => {
-    expect(tokensCss).toMatch(/--duration-state: *140ms;/)
-    expect(tokensCss).toMatch(/--duration-base: *200ms;/)
+  test('scale every duration by one factor that is 1 by default', () => {
+    expect(tokensCss).toMatch(/--motion-scale: *1;/)
+
+    for (const [token, time] of [
+      ['state', '140ms'],
+      ['base', '200ms'],
+      ['stagger', '40ms'],
+      ['highlight', '1600ms'],
+      ['spin', '0[.]8s'],
+      ['pulse', '1[.]6s'],
+    ]) {
+      expect(tokensCss).toMatch(
+        new RegExp(
+          `--duration-${token}: *calc[(]${time} \\* var[(]--motion-scale[)][)];`,
+        ),
+      )
+    }
+  })
+
+  test('define the easing and the enter scale', () => {
     expect(tokensCss).toMatch(/--ease-standard: *[^;]+;/)
     expect(tokensCss).toMatch(/--scale-enter: *0[.]96;/)
   })
 
-  test('are zero under reduced motion', () => {
+  test('are stopped by the OS setting and by the attribute with the same value', () => {
     const reduced = /@media [(]prefers-reduced-motion: *reduce[)] *{([^}]*)}/.exec(
       tokensCss,
     )?.[1]
+    const attribute = /:root\[data-motion='reduce'\] *{([^}]*)}/.exec(tokensCss)?.[1]
 
-    expect(reduced).toMatch(/--duration-state: *0ms;/)
-    expect(reduced).toMatch(/--duration-base: *0ms;/)
-    expect(reduced).toMatch(/--duration-stagger: *0ms;/)
-    expect(reduced).toMatch(/--duration-highlight: *0ms;/)
-  })
-
-  test('define the stagger step and the highlight duration', () => {
-    expect(tokensCss).toMatch(/--duration-stagger: *40ms;/)
-    expect(tokensCss).toMatch(/--duration-highlight: *1600ms;/)
+    expect(reduced).toMatch(/--motion-scale: *0;/)
+    expect(attribute).toMatch(/--motion-scale: *0;/)
+    expect(reduced).not.toMatch(/--duration/)
+    expect(attribute).not.toMatch(/--duration/)
   })
 })
 
@@ -162,17 +175,19 @@ describe('transitions', () => {
   })
 })
 
-describe('skeleton pulse', () => {
-  const skeletonCss = readModule('skeleton')
+describe('looping animations', () => {
+  test('the skeleton pulse and the spinner run for their tokens and have no reduced-motion block', () => {
+    const skeletonCss = readModule('skeleton')
+    const spinnerCss = readModule('spinner')
 
-  test('runs for the pulse token and stops under reduced motion', () => {
-    expect(tokensCss).toMatch(/--duration-pulse: *[\d.]+m?s;/)
     expect(skeletonCss).toMatch(
       /animation: *pulse var[(]--duration-pulse[)] var[(]--ease-standard[)] infinite/,
     )
-    expect(skeletonCss).toMatch(
-      /@media [(]prefers-reduced-motion: *reduce[)] *{[^}]*animation: none/,
+    expect(spinnerCss).toMatch(
+      /animation: *spin var[(]--duration-spin[)] linear infinite/,
     )
+    expect(skeletonCss).not.toContain('prefers-reduced-motion')
+    expect(spinnerCss).not.toContain('prefers-reduced-motion')
   })
 })
 
