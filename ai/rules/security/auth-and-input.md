@@ -49,7 +49,10 @@
   others: `atrium.theme`, `atrium.language`, `atrium.sidebar`, `atrium.burndown.<workspace>.<project>` and the drafts
   `atrium.draft.<userId>.<taskId>.<comment|description>` (the text of an unsent comment or description edit, with the time it was saved).
 - A draft is removed when it is sent or saved or discarded, after 7 days (at app start) and on logout (all of them: a shared
-  computer keeps none). A new key is listed here and on the privacy page.
+  computer keeps none).
+- `sessionStorage` holds only `atrium.reloadedAt`, the time of the one automatic reload after an update (this tab only).
+- A new cookie or storage key (`localStorage` or `sessionStorage`) is listed here and gets a line on the privacy page
+  (`features/privacy/content/`; a test fails when a key of a `*.constants.ts` is missing there).
 
 ## Proposed, not built
 
