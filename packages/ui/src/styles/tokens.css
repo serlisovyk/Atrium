@@ -48,6 +48,18 @@
   --color-avatar-6: light-dark(#dcf1e0, #143a22);
   --color-avatar-6-text: light-dark(#1b6a3d, #9fe0b3);
 
+  --color-text-more: light-dark(#000, #fff);
+  --color-text-muted-more: light-dark(#3a3a38, #c8c8c6);
+  --color-border-more: light-dark(#4a4a47, #a3a3a3);
+  --color-border-subtle-more: light-dark(#74746f, #6a6a6a);
+  --color-accent-more: light-dark(#a83a07, #ff9447);
+  --color-accent-text-more: light-dark(#7a2503, #ffa05c);
+  --color-focus-ring-more: light-dark(#7a2503, #ffa05c);
+  --color-primary-more: #8f2d04;
+  --color-primary-hover-more: #7a2503;
+  --color-success-more: light-dark(#0a4d27, #7de3a5);
+  --color-danger-more: light-dark(#7f1b16, #ffaaa3);
+
   --shadow-raised:
     0 1px 2px light-dark(rgb(10 10 10 / 6%), transparent),
     0 4px 16px light-dark(rgb(10 10 10 / 5%), transparent);
@@ -131,11 +143,39 @@
     --motion-scale: 0;
   }
 
+  @media (prefers-contrast: more) {
+    --color-text: var(--color-text-more);
+    --color-text-muted: var(--color-text-muted-more);
+    --color-border: var(--color-border-more);
+    --color-border-subtle: var(--color-border-subtle-more);
+    --color-accent: var(--color-accent-more);
+    --color-accent-text: var(--color-accent-text-more);
+    --color-focus-ring: var(--color-focus-ring-more);
+    --color-primary: var(--color-primary-more);
+    --color-primary-hover: var(--color-primary-hover-more);
+    --color-success: var(--color-success-more);
+    --color-danger: var(--color-danger-more);
+  }
+
   @media (forced-colors: active) {
     --color-selected-surface: Highlight;
     --color-selected-text: HighlightText;
     --selected-color-adjust: none;
   }
+}
+
+:root[data-contrast='more'] {
+  --color-text: var(--color-text-more);
+  --color-text-muted: var(--color-text-muted-more);
+  --color-border: var(--color-border-more);
+  --color-border-subtle: var(--color-border-subtle-more);
+  --color-accent: var(--color-accent-more);
+  --color-accent-text: var(--color-accent-text-more);
+  --color-focus-ring: var(--color-focus-ring-more);
+  --color-primary: var(--color-primary-more);
+  --color-primary-hover: var(--color-primary-hover-more);
+  --color-success: var(--color-success-more);
+  --color-danger: var(--color-danger-more);
 }
 
 :root[data-motion='reduce'] {

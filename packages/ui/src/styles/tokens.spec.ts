@@ -23,7 +23,10 @@ const SCHEMES = ['light', 'dark'] as const
 const readToken = (name: string, scheme: (typeof SCHEMES)[number]) => {
   const pattern = new RegExp(`--color-${name}: *light-dark[(] *([^,]+), *([^)]+)[)]`)
   const match = pattern.exec(tokensCss)
-  const value = match?.[scheme === 'light' ? 1 : 2]
+  const plain = new RegExp(`--color-${name}: *(#[0-9a-f]+);`, 'i').exec(
+    tokensCss,
+  )?.[1]
+  const value = plain ?? match?.[scheme === 'light' ? 1 : 2]
 
   if (!value) {
     throw new Error(`--color-${name} has no light-dark() value`)
@@ -177,5 +180,89 @@ describe('tokens.css', () => {
     expect(readToken('avatar-1-text', 'light')).toBe('#0b5a53')
     expect(readToken('avatar-1', 'dark')).toBe('#103b35')
     expect(readToken('avatar-1-text', 'dark')).toBe('#86ebdc')
+  })
+})
+
+describe('higher contrast palette', () => {
+  const MORE_TEXT_ROLES = ['text', 'text-muted', 'accent-text', 'success', 'danger']
+  const MORE_BOUNDARY_ROLES = ['border', 'focus-ring']
+  const readMore = (role: string, scheme: (typeof SCHEMES)[number]) =>
+    readToken(`${role}-more`, scheme)
+  const declaredRoles = [
+    ...tokensCss.matchAll(/--color-([a-z-]+)-more: *(?:light-dark|#)/g),
+  ].map((match) => match[1])
+  const readMapped = (block: string | undefined) =>
+    [
+      ...(block ?? '').matchAll(/--color-([a-z-]+): *var[(]--color-\1-more[)];/g),
+    ].map((match) => match[1])
+  const osBlock = /@media [(]prefers-contrast: *more[)] *{([^}]*)}/.exec(
+    tokensCss,
+  )?.[1]
+  const attributeBlock = /:root\[data-contrast='more'\] *{([^}]*)}/.exec(
+    tokensCss,
+  )?.[1]
+
+  test('the OS setting and the attribute map the same roles to one set of values', () => {
+    expect(declaredRoles.length).toBeGreaterThan(0)
+    expect(readMapped(osBlock)).toEqual(declaredRoles)
+    expect(readMapped(attributeBlock)).toEqual(declaredRoles)
+  })
+
+  describe.each(SCHEMES)('%s scheme', (scheme) => {
+    test.each(MORE_TEXT_ROLES)('%s is readable (7:1) on every surface', (role) => {
+      for (const surface of SURFACES) {
+        expect(
+          contrast(readMore(role, scheme), readToken(surface, scheme)),
+        ).toBeGreaterThanOrEqual(7)
+      }
+    })
+
+    test.each(MORE_BOUNDARY_ROLES)(
+      '%s is visible (4.5:1) on every surface',
+      (role) => {
+        for (const surface of SURFACES) {
+          expect(
+            contrast(readMore(role, scheme), readToken(surface, scheme)),
+          ).toBeGreaterThanOrEqual(4.5)
+        }
+      },
+    )
+
+    test('the subtle border is visible (3:1) on every surface', () => {
+      for (const surface of SURFACES) {
+        expect(
+          contrast(readMore('border-subtle', scheme), readToken(surface, scheme)),
+        ).toBeGreaterThanOrEqual(3)
+      }
+    })
+
+    test('the accent is visible (4.5:1) on every surface', () => {
+      for (const surface of SURFACES) {
+        expect(
+          contrast(readMore('accent', scheme), readToken(surface, scheme)),
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+
+    test('text is 7:1 on the soft tints and the highlight', () => {
+      expect(
+        contrast(readMore('accent-text', scheme), readToken('accent-soft', scheme)),
+      ).toBeGreaterThanOrEqual(7)
+      expect(
+        contrast(readMore('danger', scheme), readToken('danger-soft', scheme)),
+      ).toBeGreaterThanOrEqual(7)
+      expect(
+        contrast(readMore('text', scheme), readToken('highlight', scheme)),
+      ).toBeGreaterThanOrEqual(7)
+    })
+
+    test.each(['primary', 'primary-hover'])(
+      'white text is 7:1 on the %s fill',
+      (fill) => {
+        expect(
+          contrast(readToken('on-primary', scheme), readMore(fill, scheme)),
+        ).toBeGreaterThanOrEqual(7)
+      },
+    )
   })
 })
