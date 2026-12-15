@@ -21,6 +21,14 @@ export type NewTaskStatusRow = Prisma.StatusGetPayload<
   SelectQuery<typeof NEW_TASK_STATUS_SELECT>
 >
 
+export interface StatusCategoryRow {
+  category: StatusCategory
+}
+
+export interface StatusRankRow {
+  rank: string
+}
+
 export interface RankedStatusSeed extends StatusSeed {
   rank: string
 }

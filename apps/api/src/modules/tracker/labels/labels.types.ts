@@ -8,6 +8,10 @@ export type LabelSeedRow = Prisma.LabelGetPayload<
   SelectQuery<typeof LABEL_SEED_SELECT>
 >
 
+export interface LabelIdRow {
+  id: string
+}
+
 export interface NewLabel extends CreateLabelRequest {
   nameKey: string
 }

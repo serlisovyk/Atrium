@@ -20,6 +20,8 @@ import type {
   NewTaskStatusRow,
   RankedStatus,
   RankedStatusSeed,
+  StatusCategoryRow,
+  StatusRankRow,
   StatusRow,
   StatusSeed,
 } from './statuses.types'
@@ -50,10 +52,7 @@ export class StatusesRepository {
     })
   }
 
-  findCategory(
-    projectId: string,
-    id: string,
-  ): Promise<{ category: StatusCategory } | null> {
+  findCategory(projectId: string, id: string): Promise<StatusCategoryRow | null> {
     return this.prisma.db.status.findFirst({
       where: { id, projectId },
       select: { category: true },
@@ -79,7 +78,7 @@ export class StatusesRepository {
     })
   }
 
-  findLastRank(projectId: string): Promise<{ rank: string } | null> {
+  findLastRank(projectId: string): Promise<StatusRankRow | null> {
     return this.prisma.db.status.findFirst({
       where: { projectId },
       select: { rank: true },
