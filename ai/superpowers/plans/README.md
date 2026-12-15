@@ -238,3 +238,4 @@ only the plan of the feature you change.
 - [Playwright scenarios in CI](2026-12-15-my-578-e2e-in-ci.md): MY-578, the `e2e` job, browser cache, retries and traces in CI, report artifacts.
 - [Dependabot](2026-12-15-my-641-dependabot.md): MY-641, weekly grouped updates of npm and GitHub Actions, no automerge, bot pull requests merged locally, the decision.
 - [BullMQ queues and the nightly maintenance](2026-12-15-my-565-bullmq-maintenance.md): MY-565, the `maintenance` queue, the cleanup of expired rows, the stop of forgotten timers, the `maintenance:run` script, the decision.
+- [Search over tasks and projects](2026-12-15-my-606-search-api.md): MY-606, the migration, the `tsvector` column in Prisma, the SQL, the `search` module, the steps.

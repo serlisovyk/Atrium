@@ -148,3 +148,4 @@ of the feature you change.
 - [Rate limits in Redis and behind a proxy](2026-12-15-my-562-redis-rate-limits.md): MY-562, counters that survive a restart, fail-open when Redis is down, `TRUST_PROXY` and `X-Forwarded-For`.
 - [Demo seed: base, admin, people and workspaces](2026-12-15-my-577-demo-seed.md): MY-577, what `pnpm demo:seed` creates, refuses and prints, the admin scenarios, the demo people and workspaces.
 - [Demo seed: projects, sprints and tasks](2026-12-15-my-683-demo-seed-tracker.md): MY-683, what the tracker part of `pnpm demo:seed` creates and prints.
+- [Search over tasks and projects](2026-12-15-my-606-search-api.md): MY-606, `GET /workspaces/:slug/search` on full-text search and trigrams, the words, the typos, the key, the guest, the order, the fragment.
