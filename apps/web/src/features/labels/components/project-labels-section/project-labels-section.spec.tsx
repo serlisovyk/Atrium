@@ -48,6 +48,15 @@ async function renderSection(
 describe('ProjectLabelsSection', () => {
   beforeEach(() => stubMatchMedia(true))
 
+  test('links to the help about labels, for a member too', async () => {
+    const { section } = await renderSection('member')
+
+    expect(section.getByRole('link', { name: 'Що таке мітки?' })).toHaveAttribute(
+      'href',
+      '/help/projects',
+    )
+  })
+
   test('lists the labels by name with their names as text', async () => {
     const { section } = await renderSection()
 

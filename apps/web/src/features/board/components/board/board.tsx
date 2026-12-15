@@ -2,6 +2,8 @@ import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
 import { useTranslation } from 'react-i18next'
 import { LoadError } from '@atrium/ui'
+import { HelpTopicLink } from '@shared/components/help-topic-link'
+import { HELP_SECTION_ID } from '@shared/constants'
 import { useBoard, useBoardDrag, useDropAnimation } from '../../hooks'
 import type { BoardProps } from '../../types'
 import { BoardCardOverlay } from '../board-card-overlay'
@@ -67,6 +69,11 @@ export function Board({ projectKey, isArchived, hasSprints }: BoardProps) {
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
+      {tasks.length === 0 && (
+        <HelpTopicLink section={HELP_SECTION_ID.BOARD}>
+          {t('help.topics.board')}
+        </HelpTopicLink>
+      )}
       <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
         <BoardStrip label={t('board.label')}>
           {columns.map((column) => (

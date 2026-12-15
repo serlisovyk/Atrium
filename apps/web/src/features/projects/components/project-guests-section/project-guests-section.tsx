@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Card, LoadError, SkeletonList } from '@atrium/ui'
-import { SKELETON_LIST_ROWS } from '@shared/constants'
+import { HelpTopicLink } from '@shared/components/help-topic-link'
+import { HELP_SECTION_ID, SKELETON_LIST_ROWS } from '@shared/constants'
 import { FormError } from '@shared/forms'
 import { useProjectGuestActions, useProjectGuests } from '../../hooks'
 import { AvailableGuestList } from '../available-guest-list'
@@ -23,7 +24,14 @@ export function ProjectGuestsSection() {
   const { errorKind, isPending: isActing, add, remove } = useProjectGuestActions()
 
   return (
-    <Card title={t('projects.guests.title')}>
+    <Card
+      title={t('projects.guests.title')}
+      footer={
+        <HelpTopicLink section={HELP_SECTION_ID.WORKSPACES}>
+          {t('help.topics.guests')}
+        </HelpTopicLink>
+      }
+    >
       {isPending && (
         <SkeletonList
           label={t('projects.guests.loading')}

@@ -44,6 +44,17 @@ async function renderSection(url = SETTINGS_URL) {
 describe('ProjectStatusesSection', () => {
   beforeEach(() => stubMatchMedia(true))
 
+  test('links to the help about statuses', async () => {
+    stubTasksApi(WORKSPACE, [PROJECT], { statuses: STATUSES })
+
+    const { section } = await renderSection()
+
+    expect(section.getByRole('link', { name: 'Що таке статуси?' })).toHaveAttribute(
+      'href',
+      '/help/projects',
+    )
+  })
+
   test('lists the statuses in the board order with their categories', async () => {
     stubTasksApi(WORKSPACE, [PROJECT], { statuses: STATUSES })
 

@@ -69,6 +69,15 @@ function getRequestsOfMethod(
 describe('ProjectGuestsSection', () => {
   beforeEach(() => stubMatchMedia(true))
 
+  test('links to the help about guests', async () => {
+    const { section } = await renderGuests()
+
+    expect(section.getByRole('link', { name: 'Що таке гості?' })).toHaveAttribute(
+      'href',
+      '/help/workspaces',
+    )
+  })
+
   test('lists the guests of the project and offers the other guests of the workspace', async () => {
     const { section } = await renderGuests()
 

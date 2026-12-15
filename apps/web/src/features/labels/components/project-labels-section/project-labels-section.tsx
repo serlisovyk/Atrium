@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Card, LoadError, SkeletonList } from '@atrium/ui'
-import { SKELETON_LIST_ROWS } from '@shared/constants'
+import { HelpTopicLink } from '@shared/components/help-topic-link'
+import { HELP_SECTION_ID, SKELETON_LIST_ROWS } from '@shared/constants'
 import { useProjectLabels } from '../../hooks'
 import { CreateLabelControl } from '../create-label-control'
 import { LabelList } from '../label-list'
@@ -14,7 +15,14 @@ export function ProjectLabelsSection() {
   const isEmpty = !isPending && !isFailed && labels.length === 0
 
   return (
-    <Card title={t('labels.title')}>
+    <Card
+      title={t('labels.title')}
+      footer={
+        <HelpTopicLink section={HELP_SECTION_ID.PROJECTS}>
+          {t('help.topics.labels')}
+        </HelpTopicLink>
+      }
+    >
       {isArchived && <p>{t('labels.archived')}</p>}
       {!isArchived && <CreateLabelControl />}
       {isPending && (

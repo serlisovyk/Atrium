@@ -149,6 +149,22 @@ describe('Board', () => {
     expect(screen.getAllByText('Немає задач')).toHaveLength(4)
   })
 
+  test('links an empty board to the help about the board', async () => {
+    await renderBoard().rendered
+
+    expect(
+      await screen.findByRole('link', { name: 'Що таке дошка?' }),
+    ).toHaveAttribute('href', '/help/board')
+  })
+
+  test('has no help link once the board holds a task', async () => {
+    await renderBoard([FOOTER_TASK]).rendered
+
+    await screen.findByRole('heading', { level: 2, name: 'Done' })
+
+    expect(screen.queryByRole('link', { name: 'Що таке дошка?' })).toBeNull()
+  })
+
   test('puts a card in the column of its status, in the order of the answer', async () => {
     await renderBoard([CONTACT_TASK, MENU_TASK, FOOTER_TASK, IDEA_TASK]).rendered
 

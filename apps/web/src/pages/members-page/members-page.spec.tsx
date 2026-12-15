@@ -56,6 +56,18 @@ function getRequestsOfMethod(
 }
 
 describe('MembersPage', () => {
+  test.each(['owner', 'admin', 'member', 'guest'] as const)(
+    'links the %s to the help about roles',
+    async (role) => {
+      await renderMembersPage(role)
+
+      expect(screen.getByRole('link', { name: 'Що таке ролі?' })).toHaveAttribute(
+        'href',
+        '/help/workspaces',
+      )
+    },
+  )
+
   test('shows every role the same list under one heading', async () => {
     await renderMembersPage('guest')
 
