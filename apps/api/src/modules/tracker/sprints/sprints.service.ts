@@ -34,18 +34,17 @@ import {
   SPRINT_MOVE_TO_MESSAGE,
   SPRINT_NOT_FOUND_MESSAGE,
   SPRINT_NOT_OPEN_MESSAGE,
-  SPRINT_ORDER,
-  SPRINT_REF_SELECT,
-  SPRINT_SELECT,
   SPRINT_STATE_MESSAGE,
   SPRINTS_DISABLED_MESSAGE,
 } from './sprints.constants'
 import type { SprintRefRow, SprintRow, SprintsProject } from './sprints.types'
+import { SprintsRepository } from './sprints.repository'
 
 @Injectable()
 export class SprintsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly sprintsRepository: SprintsRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly projectsService: ProjectsService,
     private readonly taskCascadeService: TaskCascadeService,
@@ -63,19 +62,13 @@ export class SprintsService {
       key,
     )
 
-    const rows = await this.prisma.db.sprint.findMany({
-      where: { projectId },
-      select: SPRINT_SELECT,
-      orderBy: [...SPRINT_ORDER],
-    })
+    const rows = await this.sprintsRepository.findOfProject(projectId)
 
     return { sprints: rows.map(toSprint) }
   }
 
   async hasActive(projectId: string): Promise<boolean> {
-    const count = await this.prisma.db.sprint.count({
-      where: { projectId, state: SPRINT_STATE.ACTIVE },
-    })
+    const count = await this.sprintsRepository.countActive(projectId)
 
     const hasActive = count > 0
 
@@ -83,36 +76,22 @@ export class SprintsService {
   }
 
   findOne(projectId: string, id: string): Promise<SprintRow | null> {
-    return this.prisma.db.sprint.findFirst({
-      where: { id, projectId },
-      select: SPRINT_SELECT,
-    })
+    return this.sprintsRepository.findInProject(projectId, id)
   }
 
   findActive(projectId: string): Promise<SprintRow | null> {
-    return this.prisma.db.sprint.findFirst({
-      where: { projectId, state: SPRINT_STATE.ACTIVE },
-      select: SPRINT_SELECT,
-    })
+    return this.sprintsRepository.findActive(projectId)
   }
 
   findLatestCompleted(projectId: string, size: number): Promise<SprintRow[]> {
-    return this.prisma.db.sprint.findMany({
-      where: { projectId, state: SPRINT_STATE.COMPLETED },
-      select: SPRINT_SELECT,
-      orderBy: [{ number: 'desc' }],
-      take: size,
-    })
+    return this.sprintsRepository.findLatestCompleted(projectId, size)
   }
 
   findRefs(
     projectId: string,
     sprintIds: readonly string[],
   ): Promise<SprintRefRow[]> {
-    return this.prisma.db.sprint.findMany({
-      where: { id: { in: [...sprintIds] }, projectId },
-      select: SPRINT_REF_SELECT,
-    })
+    return this.sprintsRepository.findRefs(projectId, sprintIds)
   }
 
   async create(
@@ -128,16 +107,13 @@ export class SprintsService {
     const row = await this.prisma.runTransaction(async () => {
       const number = await this.projectsService.nextSprintNumber(projectId)
 
-      return this.prisma.db.sprint.create({
-        data: {
-          projectId,
-          number,
-          name: name ?? toDefaultSprintName(number),
-          goal,
-          startDate: toSprintDate(startDate),
-          endDate: toSprintDate(endDate),
-        },
-        select: SPRINT_SELECT,
+      return this.sprintsRepository.create({
+        projectId,
+        number,
+        name: name ?? toDefaultSprintName(number),
+        goal,
+        startDate: toSprintDate(startDate),
+        endDate: toSprintDate(endDate),
       })
     })
 
@@ -179,10 +155,11 @@ export class SprintsService {
       })
     }
 
-    const row = await this.prisma.db.sprint.update({
-      where: { id, projectId },
-      data: { name, goal, startDate: nextStart, endDate: nextEnd },
-      select: SPRINT_SELECT,
+    const row = await this.sprintsRepository.update(id, projectId, {
+      name,
+      goal,
+      startDate: nextStart,
+      endDate: nextEnd,
     })
 
     const sprint = toSprint(row)
@@ -208,9 +185,7 @@ export class SprintsService {
 
       const stored = await this.findInState(projectId, id, SPRINT_STATE.PLANNED)
 
-      const activeCount = await this.prisma.db.sprint.count({
-        where: { projectId, state: SPRINT_STATE.ACTIVE },
-      })
+      const activeCount = await this.sprintsRepository.countActive(projectId)
 
       if (activeCount > 0) {
         throw new ConflictException({
@@ -221,15 +196,12 @@ export class SprintsService {
 
       const startPoints = await this.taskCascadeService.sumPoints(id)
 
-      return this.prisma.db.sprint.update({
-        where: { id, projectId },
-        data: {
-          state: SPRINT_STATE.ACTIVE,
-          startPoints,
-          startDate: stored.startDate ?? toToday(new Date()),
-        },
-        select: SPRINT_SELECT,
-      })
+      return this.sprintsRepository.markActive(
+        id,
+        projectId,
+        startPoints,
+        stored.startDate ?? toToday(new Date()),
+      )
     })
 
     const sprint = toSprint(row)
@@ -268,11 +240,11 @@ export class SprintsService {
         userId,
       )
 
-      const row = await this.prisma.db.sprint.update({
-        where: { id, projectId },
-        data: { state: SPRINT_STATE.COMPLETED, completedPoints },
-        select: SPRINT_SELECT,
-      })
+      const row = await this.sprintsRepository.markCompleted(
+        id,
+        projectId,
+        completedPoints,
+      )
 
       return { row, movedCount }
     })
@@ -302,7 +274,7 @@ export class SprintsService {
 
       const count = await this.taskCascadeService.clearSprint(id, userId)
 
-      await this.prisma.db.sprint.delete({ where: { id, projectId } })
+      await this.sprintsRepository.delete(id, projectId)
 
       return count
     })
@@ -318,13 +290,7 @@ export class SprintsService {
   async assertAssignable(project: SprintsProject, sprintId: string): Promise<void> {
     this.assertEnabled(project.sprintsEnabled)
 
-    const count = await this.prisma.db.sprint.count({
-      where: {
-        id: sprintId,
-        projectId: project.id,
-        state: { in: [SPRINT_STATE.PLANNED, SPRINT_STATE.ACTIVE] },
-      },
-    })
+    const count = await this.sprintsRepository.countOpen(project.id, sprintId)
 
     if (count > 0) return
 
@@ -365,9 +331,7 @@ export class SprintsService {
   ): Promise<void> {
     if (moveTo === null) return
 
-    const count = await this.prisma.db.sprint.count({
-      where: { id: moveTo, projectId, state: SPRINT_STATE.PLANNED },
-    })
+    const count = await this.sprintsRepository.countPlanned(projectId, moveTo)
 
     if (count > 0) return
 
@@ -382,10 +346,7 @@ export class SprintsService {
     id: string,
     state: SprintState,
   ): Promise<SprintRow> {
-    const row = await this.prisma.db.sprint.findFirst({
-      where: { id, projectId },
-      select: SPRINT_SELECT,
-    })
+    const row = await this.sprintsRepository.findInProject(projectId, id)
 
     if (!row) throw new NotFoundException(SPRINT_NOT_FOUND_MESSAGE)
 

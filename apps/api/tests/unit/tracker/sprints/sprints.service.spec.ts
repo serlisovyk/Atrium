@@ -4,6 +4,7 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService } from '@modules/tracker/sprints'
+import { SprintsRepository } from '@modules/tracker/sprints/sprints.repository'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
@@ -15,6 +16,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       SprintsService,
+      SprintsRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
       { provide: ProjectsService, useValue: {} },

@@ -11,3 +11,16 @@ export interface SprintsProject {
   id: string
   sprintsEnabled: boolean
 }
+
+export interface SprintChanges {
+  name: string | undefined
+  goal: string | undefined
+  startDate: Date | null | undefined
+  endDate: Date | null | undefined
+}
+
+export interface NewSprint extends SprintChanges {
+  projectId: string
+  number: number
+  name: string
+}
