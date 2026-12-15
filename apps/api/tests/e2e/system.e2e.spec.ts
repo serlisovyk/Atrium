@@ -152,13 +152,13 @@ describe('GET /api/v1/health', () => {
     expect(response.text).not.toContain('s3cret-host')
   })
 
-  test('logs an unexpected error with its stack and a client error not at all', async () => {
+  test('logs an unexpected error and a client error not at all', async () => {
     const logError = vi.spyOn(Logger.prototype, 'error').mockReturnValue()
     const exception = new Error('pool exploded')
     vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(exception)
 
     await request(server).get('/api/v1/health')
-    expect(logError).toHaveBeenCalledWith(exception, exception.stack)
+    expect(logError).toHaveBeenCalledWith(exception)
 
     logError.mockClear()
     await request(server).get('/api/v1/missing')

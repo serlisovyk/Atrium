@@ -42,17 +42,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return
     }
 
-    this.reportUnexpected(exception)
+    this.logger.error(exception)
     this.httpAdapter.reply(
       response,
       INTERNAL_ERROR_RESPONSE,
       HttpStatus.INTERNAL_SERVER_ERROR,
     )
-  }
-
-  private reportUnexpected(exception: unknown): void {
-    const stack = exception instanceof Error ? exception.stack : undefined
-
-    this.logger.error(exception, stack)
   }
 }

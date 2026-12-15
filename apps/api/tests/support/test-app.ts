@@ -1,3 +1,4 @@
+import type { Writable } from 'node:stream'
 import type { INestApplication, Type } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
@@ -5,14 +6,17 @@ import { Test } from '@nestjs/testing'
 import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import type { App } from 'supertest/types'
 import { AppModule } from '@app/module'
+import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
 import { setupApp } from '@shared/setup'
 import { fakePrisma } from './fake-prisma'
+import { createDiscardStream } from './log-capture'
 
 interface TestAppOptions {
   config?: Record<string, unknown>
   controllers?: Type[]
   hasFakeDatabase?: boolean
+  logStream?: Writable
 }
 
 export interface TestApp {
@@ -29,6 +33,10 @@ function createBuilder(options: TestAppOptions) {
   const builder = Test.createTestingModule({ imports: [AppModule], controllers })
 
   if (hasFakeDatabase) builder.overrideProvider(PrismaService).useValue(fakePrisma)
+
+  builder
+    .overrideProvider(LOG_STREAM)
+    .useValue(options.logStream ?? createDiscardStream())
 
   return builder.overrideProvider(ThrottlerStorage).useValue(throttlerStorage)
 }
