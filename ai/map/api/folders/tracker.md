@@ -15,6 +15,8 @@
 | `src/modules/tracker/sprints/`              | sprints of a project: CRUD, start, complete; `SprintsRepository`                               |
 | `src/modules/tracker/sprints/charts/`       | velocity and burndown of sprints, read from the task history: `SprintChartsModule`             |
 | `src/modules/tracker/tasks/`                | tasks: `TasksService`, `TasksMoveService` write; `TasksReadService` reads; `TasksRepository`   |
+| `src/modules/tracker/tasks/trash/`          | the trash of a project: list, restore, delete for good, empty; `TaskTrashService`              |
+| `src/modules/tracker/tasks/active/`         | `ACTIVE_TASK`, the filter of live tasks, for modules outside `tasks`; a leaf                   |
 | `src/modules/tracker/tasks/{board,my}/`     | the board of a project, my tasks of a workspace: controllers, services of `TasksModule`        |
 | `src/modules/tracker/tasks/comments/`       | comments of a task: list, add, change, delete; `TaskCommentsRepository`                        |
 | `src/modules/tracker/time-entries/`         | `TimeEntriesService`: entries, sums; `TimeEntriesRepository`; `TasksModule`, timers import it  |

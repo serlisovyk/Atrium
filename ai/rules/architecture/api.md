@@ -67,6 +67,12 @@ Each part has one job:
   `runTransaction` joins the open one. The callback awaits everything it starts: a promise left running after it
   would use the client of a closed transaction. A unique violation is caught outside it.
 - Aggregates are computed in the database, not by loading rows into JavaScript.
+- A deleted task stays in its table with `deletedAt` set, until it is deleted for good. Every query of tasks that selects
+  them by anything but their ids includes `ACTIVE_TASK` (`{ deletedAt: null }`, the constants of the tasks module): the
+  list, the board, a task by number, subtasks and their counts, the relation filters of other models (`task: { … }`,
+  `from`, `to`) and the raw SQL (`deleted_at IS NULL`). A query that must also reach trashed tasks is named
+  `…IncludingTrashed`. A module outside `tasks` imports the constant from `tasks/active`; no Prisma extension adds the
+  filter (decision `soft-delete-with-an-explicit-filter`).
 - A raw query (`$queryRaw` with `Prisma.sql`) longer than one statement line lives in `<name>.sql.ts` next
   to its owner service, as functions returning `Prisma.Sql` named after what they select
   (`selectCycleStats`); the service only runs it and maps the rows. A one-line statement

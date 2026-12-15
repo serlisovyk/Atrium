@@ -72,6 +72,7 @@ with the record that replaced it.
 - [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
 - [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)
 - [The cascade leaf writes `task` through its own repository](2026-12-15-cascade-leaf-writes-own-repository.md)
+- [Soft delete with an explicit filter, not a Prisma extension](2026-12-15-soft-delete-with-an-explicit-filter.md)
 - [The health check queries the database and Redis](2026-12-08-health-checks-database-and-redis.md)
 - [One structured logger, `nestjs-pino`, for technical logs only](2026-12-15-pino-logger.md)
 - [Socket.IO with a Redis adapter](2026-12-08-socket-io-with-redis-adapter.md)
