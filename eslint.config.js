@@ -11,6 +11,9 @@ const TEST_FILES = '**/*.spec.{ts,tsx}'
 const API_FILES = 'apps/api/**/*.ts'
 const API_MODULE_FILES = 'apps/api/src/modules/**/*.ts'
 const REPOSITORY_FILES = '**/*.repository.ts'
+const API_SOURCE_FILES = 'apps/api/src/**/*.ts'
+const REALTIME_FILES = 'apps/api/src/modules/realtime/**'
+const APP_MODULE_FILE = 'apps/api/src/app.module.ts'
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 
 const NO_INTERSECTION_WITH_LITERAL = {
@@ -163,6 +166,24 @@ export default defineConfig([
         'error',
         NO_INTERSECTION_WITH_LITERAL,
         NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY,
+      ],
+    },
+  },
+  {
+    files: [API_SOURCE_FILES],
+    ignores: [REALTIME_FILES, APP_MODULE_FILE],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@modules/realtime', '@modules/realtime/*'],
+              message:
+                'Only `modules/realtime` sends socket events: emit an event on the bus and let a listener in `realtime/listeners` call RealtimeService.',
+            },
+          ],
+        },
       ],
     },
   },
