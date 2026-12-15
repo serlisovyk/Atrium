@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next'
+import { useCurrentLanguage } from '@shared/hooks'
 import { HELP_SECTIONS } from '../../constants'
 import { getHelpHeadings, getHelpText, searchHelp } from '../../utils'
-import { useHelpLanguage } from '../use-help-language'
 import { useHelpQuery } from '../use-help-query'
 
 export function useHelpResults() {
   const { t } = useTranslation()
 
-  const language = useHelpLanguage()
+  const language = useCurrentLanguage()
 
   const query = useHelpQuery()
 

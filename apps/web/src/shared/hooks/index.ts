@@ -1,4 +1,5 @@
 export { useCopyText } from './use-copy-text'
+export { useCurrentLanguage } from './use-current-language'
 export { useLastPageRedirect } from './use-last-page-redirect'
 export { useMediaQuery } from './use-media-query'
 export type { RowMotion } from './types'
