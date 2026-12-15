@@ -26,6 +26,15 @@ describe('LoginPage', () => {
     )
   })
 
+  test('links to the privacy page under the registration link', async () => {
+    await renderWithRouter(<LoginPage />)
+
+    expect(screen.getByRole('link', { name: 'Конфіденційність' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
+  })
+
   test('shows the message of a finished reset above the form', async () => {
     await renderWithRouter(<LoginPage />, '/?reset=true')
 

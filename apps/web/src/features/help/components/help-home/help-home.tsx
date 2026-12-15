@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ICON_STROKE_WIDTH } from '@atrium/ui'
+import { PrivacyLink } from '@shared/components/privacy-link'
 import { ROUTES } from '@shared/config'
 import { HELP_SECTIONS, HELP_START_CARDS } from '../../constants'
 import styles from './help-home.module.css'
@@ -56,6 +57,9 @@ export function HelpHome() {
           ))}
         </ul>
       </section>
+      <p>
+        <PrivacyLink />
+      </p>
     </div>
   )
 }

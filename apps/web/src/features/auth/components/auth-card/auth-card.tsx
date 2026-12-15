@@ -1,5 +1,6 @@
 import { Link, useSearch } from '@tanstack/react-router'
 import { Logo } from '@shared/components/logo'
+import { PrivacyLink } from '@shared/components/privacy-link'
 import type { AuthCardProps } from '../../types'
 import styles from './auth-card.module.css'
 
@@ -14,12 +15,17 @@ export function AuthCard(props: AuthCardProps) {
       <h1 className={styles.title}>{title}</h1>
       {children}
       {footerLinkTo && (
-        <p className={styles.footer}>
-          {footerText}{' '}
-          <Link to={footerLinkTo} search={{ redirect }}>
-            {footerLinkLabel}
-          </Link>
-        </p>
+        <div className={styles.footer}>
+          <p>
+            {footerText}{' '}
+            <Link to={footerLinkTo} search={{ redirect }}>
+              {footerLinkLabel}
+            </Link>
+          </p>
+          <p>
+            <PrivacyLink />
+          </p>
+        </div>
       )}
     </div>
   )

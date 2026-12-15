@@ -60,6 +60,15 @@ describe('HelpLayout', () => {
     expect(screen.queryByRole('link', { name: 'Увійти' })).toBeNull()
   })
 
+  test('links to the privacy page from the home', async () => {
+    await renderRoute('/help', GUEST)
+
+    expect(screen.getByRole('link', { name: 'Конфіденційність' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
+  })
+
   test('shows the start cards and a card of every section on the home', async () => {
     await renderRoute('/help', GUEST)
 

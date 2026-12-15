@@ -18,4 +18,13 @@ describe('RegisterPage', () => {
       '/login',
     )
   })
+
+  test('links to the privacy page', async () => {
+    await renderWithRouter(<RegisterPage />)
+
+    expect(screen.getByRole('link', { name: 'Конфіденційність' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
+  })
 })

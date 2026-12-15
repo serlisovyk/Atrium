@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ProfileSection } from '@features/account'
 import { PreferencesSection } from '@features/preferences'
+import { PrivacyLink } from '@shared/components/privacy-link'
 import styles from './account-page.module.css'
 
 export function AccountPage() {
@@ -11,6 +12,9 @@ export function AccountPage() {
       <h1 className={styles.title}>{t('shell.nav.general')}</h1>
       <ProfileSection />
       <PreferencesSection />
+      <p>
+        <PrivacyLink />
+      </p>
     </div>
   )
 }

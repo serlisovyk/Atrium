@@ -49,6 +49,14 @@ describe('AccountLayout', () => {
     ])
   })
 
+  test('links to the privacy page from the general page', async () => {
+    await renderRoute('/account')
+
+    expect(
+      await screen.findByRole('link', { name: 'Конфіденційність' }),
+    ).toHaveAttribute('href', '/privacy')
+  })
+
   test.each([
     ['/account', 'Загальне'],
     ['/account/security', 'Безпека'],
