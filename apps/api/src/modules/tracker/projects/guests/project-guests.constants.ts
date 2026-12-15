@@ -13,5 +13,3 @@ export const PROJECT_GUEST_SELECT = {
 } as const
 
 export const PROJECT_GUEST_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
-
-export const GUEST_PROJECT_SELECT = { id: true, name: true, key: true } as const

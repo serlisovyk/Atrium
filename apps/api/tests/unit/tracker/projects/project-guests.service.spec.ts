@@ -3,6 +3,8 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { AuditService } from '@modules/audit'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService } from '@modules/tracker/projects'
+import { ProjectGuestsRepository } from '@modules/tracker/projects/guests/project-guests.repository'
+import { ProjectsRepository } from '@modules/tracker/projects/projects.repository'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
@@ -23,6 +25,8 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       ProjectGuestsService,
+      ProjectGuestsRepository,
+      ProjectsRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },

@@ -23,20 +23,21 @@ import {
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
+import { ProjectsRepository } from '../projects.repository'
 import { toProjectGuest } from './project-guests.utils'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
   GUEST_NOT_IN_PROJECT_MESSAGE,
-  GUEST_PROJECT_SELECT,
   NOT_A_GUEST_MESSAGE,
-  PROJECT_GUEST_ORDER,
-  PROJECT_GUEST_SELECT,
 } from './project-guests.constants'
+import { ProjectGuestsRepository } from './project-guests.repository'
 
 @Injectable()
 export class ProjectGuestsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly projectGuestsRepository: ProjectGuestsRepository,
+    private readonly projectsRepository: ProjectsRepository,
     private readonly auditService: AuditService,
     private readonly taskCascadeService: TaskCascadeService,
     private readonly realtimeService: RealtimeService,
@@ -50,11 +51,7 @@ export class ProjectGuestsService {
   ): Promise<ProjectGuestsResponse> {
     const project = await this.findProject(workspace.id, key)
 
-    const rows = await this.prisma.db.projectGuest.findMany({
-      where: { projectId: project.id },
-      select: PROJECT_GUEST_SELECT,
-      orderBy: [...PROJECT_GUEST_ORDER],
-    })
+    const rows = await this.projectGuestsRepository.findOfProject(project.id)
 
     return { guests: rows.map(toProjectGuest) }
   }
@@ -83,10 +80,10 @@ export class ProjectGuestsService {
 
     try {
       const row = await this.prisma.runTransaction(async () => {
-        const created = await this.prisma.db.projectGuest.create({
-          data: { projectId: project.id, membershipId: membership.id },
-          select: PROJECT_GUEST_SELECT,
-        })
+        const created = await this.projectGuestsRepository.create(
+          project.id,
+          membership.id,
+        )
 
         await this.auditService.record({
           type: AUDIT_EVENT_TYPE.PROJECT_GUEST_ADDED,
@@ -116,14 +113,13 @@ export class ProjectGuestsService {
     const project = await this.findProject(workspace.id, key)
 
     const removed = await this.prisma.runTransaction(async () => {
-      const { count } = await this.prisma.db.projectGuest.deleteMany({
-        where: {
-          projectId: project.id,
-          membership: { userId, workspaceId: workspace.id },
-        },
-      })
+      const isDeleted = await this.projectGuestsRepository.deleteOfUser(
+        project.id,
+        workspace.id,
+        userId,
+      )
 
-      if (count === 0) return null
+      if (!isDeleted) return null
 
       const projectIds = await this.taskCascadeService.clearAssignee(
         userId,
@@ -158,17 +154,12 @@ export class ProjectGuestsService {
     await this.taskTimersService.announceStops(removed.closed)
   }
 
-  async removeFromAll(workspaceId: string, userId: string): Promise<void> {
-    await this.prisma.db.projectGuest.deleteMany({
-      where: { membership: { userId, workspaceId } },
-    })
+  removeFromAll(workspaceId: string, userId: string): Promise<void> {
+    return this.projectGuestsRepository.deleteOfUserInWorkspace(workspaceId, userId)
   }
 
   private async findProject(workspaceId: string, key: string) {
-    const project = await this.prisma.db.project.findFirst({
-      where: { workspaceId, key },
-      select: GUEST_PROJECT_SELECT,
-    })
+    const project = await this.projectsRepository.findRefByKey(workspaceId, key)
 
     if (!project) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
 

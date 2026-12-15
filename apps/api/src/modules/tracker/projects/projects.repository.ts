@@ -2,8 +2,12 @@ import { Injectable } from '@nestjs/common'
 import type { UpdateProjectRequest } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { PROJECT_ORDER, PROJECT_SELECT } from './projects.constants'
-import type { NewProject, ProjectRow } from './projects.types'
+import {
+  PROJECT_ORDER,
+  PROJECT_REF_SELECT,
+  PROJECT_SELECT,
+} from './projects.constants'
+import type { NewProject, ProjectRefRow, ProjectRow } from './projects.types'
 import { toVisibleProjectsWhere } from './access'
 
 @Injectable()
@@ -52,10 +56,10 @@ export class ProjectsRepository {
     return projects.map(({ id }) => id)
   }
 
-  findIdByKey(workspaceId: string, key: string): Promise<{ id: string } | null> {
+  findRefByKey(workspaceId: string, key: string): Promise<ProjectRefRow | null> {
     return this.prisma.db.project.findFirst({
       where: { workspaceId, key },
-      select: { id: true },
+      select: PROJECT_REF_SELECT,
     })
   }
 

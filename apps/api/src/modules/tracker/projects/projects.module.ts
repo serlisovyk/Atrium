@@ -10,6 +10,7 @@ import { ProjectsController } from './projects.controller'
 import { ProjectsService } from './projects.service'
 import { ProjectAccessModule } from './access'
 import { ProjectGuestsController, ProjectGuestsService } from './guests'
+import { ProjectGuestsRepository } from './guests/project-guests.repository'
 import { ProjectsRepository } from './projects.repository'
 
 @Module({
@@ -24,7 +25,12 @@ import { ProjectsRepository } from './projects.repository'
     TaskTimersModule,
   ],
   controllers: [ProjectsController, ProjectGuestsController],
-  providers: [ProjectsRepository, ProjectsService, ProjectGuestsService],
+  providers: [
+    ProjectsRepository,
+    ProjectsService,
+    ProjectGuestsRepository,
+    ProjectGuestsService,
+  ],
   exports: [ProjectsService, ProjectGuestsService],
 })
 export class ProjectsModule {}

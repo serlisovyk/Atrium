@@ -302,7 +302,7 @@ export class ProjectsService {
   ): Promise<string | null> {
     if (!copyStatusesFrom) return null
 
-    const source = await this.projectsRepository.findIdByKey(
+    const source = await this.projectsRepository.findRefByKey(
       workspaceId,
       copyStatusesFrom,
     )
