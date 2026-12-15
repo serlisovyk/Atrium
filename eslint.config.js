@@ -9,7 +9,21 @@ import tseslint from 'typescript-eslint'
 const TS_FILES = '**/*.{ts,tsx,mts}'
 const TEST_FILES = '**/*.spec.{ts,tsx}'
 const API_FILES = 'apps/api/**/*.ts'
+const API_MODULE_FILES = 'apps/api/src/modules/**/*.ts'
+const REPOSITORY_FILES = '**/*.repository.ts'
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
+
+const NO_INTERSECTION_WITH_LITERAL = {
+  selector: 'TSIntersectionType > TSTypeLiteral',
+  message: 'Use `interface X extends Y` instead of `Y & { … }`.',
+}
+
+const NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY = {
+  selector:
+    "MemberExpression[property.name='db']:matches([object.name='prisma'], [object.property.name='prisma'])",
+  message:
+    'Query Prisma in a `*.repository.ts`: a service calls its repository, not `this.prisma.db`.',
+}
 
 const API_ROLES = [
   ['module'],
@@ -103,13 +117,7 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'TSIntersectionType > TSTypeLiteral',
-          message: 'Use `interface X extends Y` instead of `Y & { … }`.',
-        },
-      ],
+      'no-restricted-syntax': ['error', NO_INTERSECTION_WITH_LITERAL],
       '@typescript-eslint/no-confusing-void-expression': [
         'error',
         { ignoreArrowShorthand: true },
@@ -144,6 +152,17 @@ export default defineConfig([
       '@typescript-eslint/no-extraneous-class': [
         'error',
         { allowWithDecorator: true },
+      ],
+    },
+  },
+  {
+    files: [API_MODULE_FILES],
+    ignores: [REPOSITORY_FILES],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_INTERSECTION_WITH_LITERAL,
+        NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY,
       ],
     },
   },
