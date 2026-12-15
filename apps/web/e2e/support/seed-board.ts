@@ -14,8 +14,8 @@ export const BOARD_NAMES = {
   owner: 'Ada Board',
   member: 'Grace Board',
   task: 'Move me',
-  from: 'Backlog',
-  to: 'To do',
+  from: 'Беклог',
+  to: 'До виконання',
 } as const
 
 export interface Credentials {
