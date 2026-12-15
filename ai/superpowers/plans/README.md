@@ -234,3 +234,4 @@ only the plan of the feature you change.
 - [Internal events: the bus, tasks and statuses](2026-12-15-my-574-event-bus.md): MY-574, `EventsModule`, `*.events.ts` of the tasks area and statuses, `realtime/listeners/`.
 - [Demo seed: projects, sprints and tasks](2026-12-15-my-683-demo-seed-tracker.md): MY-683, virtual time and one date-shift step, the tracker scenarios, the registry projects.
 - [One origin in production](2026-12-15-my-563-one-origin.md): MY-563, one origin behind a reverse proxy, no CORS, the decision, the README scheme, the origin rule, the cookie check.
+- [Internal events: projects, members, workspaces and the rest](2026-12-15-my-575-event-bus-rest.md): MY-575, the events of projects, guests, members, workspaces, labels, sprints, templates and timers, the import rule for `RealtimeService`.
