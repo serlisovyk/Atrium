@@ -5,5 +5,5 @@ the OpenAPI document: Swagger UI at `GET /docs`, the document at `/openapi.json`
 
 ## Files
 
-- [Map: API, folders](folders.md): what each folder and file of apps/api holds, the scripts.
+- [Map: API, folders](folders/README.md): what each folder and file of apps/api holds, the scripts.
 - [Map: API, models](models.md): the owner module of each model and who else reads it.

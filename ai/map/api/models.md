@@ -11,7 +11,7 @@ Each model has one owner; other modules go through its service (`ai/rules/archit
 | `workspace`                         | `workspaces/workspaces`           |                                                           |
 | `membership`                        | `workspaces/members`              | `workspaces/access` (own repository, reads only)          |
 | `invite`                            | `workspaces/invites`              |                                                           |
-| `project`, `projectGuest`           | `tracker/projects` (and `guests`) | `tracker/projects/access`                                 |
+| `project`, `projectGuest`           | `tracker/projects` (and `guests`) | `tracker/projects/access` (own repository, reads only)    |
 | `status`                            | `tracker/statuses`                |                                                           |
 | `label`, `taskLabel`                | `tracker/labels`                  |                                                           |
 | `sprint`                            | `tracker/sprints`                 |                                                           |

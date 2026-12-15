@@ -1,0 +1,29 @@
+# Map: API, base folders
+
+`apps/api`: the entry, shared code, cross-cutting modules, the database, tests and tooling. The index is `README.md`.
+
+| Folder / file                 | Holds                                                                               |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `src/main.ts`                 | the entry: the app, `setupApp`, `setupSocketAdapter`, the port                      |
+| `src/app.module.ts`           | the root module: `ConfigModule`, the three groups, the cross-cutting modules        |
+| `src/modules/<group>/`        | `identity`, `workspaces`, `tracker`: a folder per feature and `<group>.module.ts`   |
+| `src/common/config/`          | `ConfigModule`, `validateEnv`, env schema, `AppEnv`, `getEnv`                       |
+| `src/common/errors/`          | `AllExceptionsFilter`, status-to-code map, `ErrorResponseDto`                       |
+| `src/common/jwt/`             | `JwtModule` of the access token: secret, `ACCESS_TOKEN_TTL`                         |
+| `src/common/throttler/`       | `ThrottlerModule` (in-memory), `RateLimit`, `RateLimitDocs`: the request limit      |
+| `src/common/failure-limiter/` | `FailureLimiterModule`, `FailureLimiter`, `TooManyFailuresException`: failed logins |
+| `src/common/prisma/`          | `PrismaService` (`db`, `runTransaction`), `PrismaModule`, `isUniqueConstraintError` |
+| `src/common/redis/`           | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`, `RedisIoAdapter`             |
+| `src/common/request-context/` | the `X-Tab-Id` of a request in an `AsyncLocalStorage`: `getTabId`                   |
+| `src/shared/`                 | `setup/` (app, security headers, Swagger, socket adapter), `constants/`, `utils/`   |
+| `src/modules/system/`         | `GET /api/v1`, `/health` (database, Redis): controller, service                     |
+| `src/modules/realtime/`       | Socket.IO gateway, `RealtimeService`: events, revoke, presence                      |
+| `prisma/`                     | `schema.prisma`, `models/` (a file per model), `migrations/`                        |
+| `tests/`                      | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`                       |
+| `.swcrc`, `nest-cli.json`     | the build: SWC to CommonJS in `dist`, with decorator metadata                       |
+| `vitest.config.mts`           | tests: SWC, path aliases, projects `unit`, `integration`                            |
+
+- Scripts: `dev` (watch), `build`, `start`, `admin:reset-link` (built, needs `ADMIN_EMAIL` and `WEB_URL`), `typecheck`, `test` (unit and e2e, no
+  database), `test:watch`, `test:integration` (`DATABASE_URL` from the shell, migrated; `REDIS_URL` defaults to local).
+- `dev` and `start` read `apps/api/.env` when the file exists; a variable already set wins.
+- `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it after a schema change.

@@ -25,7 +25,7 @@ Rules: `ai/rules/architecture/api.md` (Data access), decision `repository-per-mo
 6. **Foreign modules** keep calling the service. A service method they use stays, as a one-line layer over the repository.
    Re-export a row type they need from the feature's `index.ts`; the repository class is not exported.
    **A leaf** that reads a model it does not own (`workspaces/access`, `membership`) has its own repository
-   (`WorkspaceAccessRepository`) with only those reads: calling the owner's service would be a module cycle.
+   (`WorkspaceAccessRepository`, `ProjectAccessRepository`) with only those reads: calling the owner's service would be a module cycle.
 7. **Raw SQL.** A `*.sql.ts` builder stays and keeps its unit test; the repository calls `$queryRaw` with it.
 8. **Tests.** A spec that builds a service from real providers next to the fake Prisma adds the repository to its
    `providers`. No new spec for the repository; add a test only for behavior that was uncovered.
