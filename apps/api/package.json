@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env dist/main.js",
     "admin:reset-link": "node --env-file-if-exists=.env dist/scripts/admin-reset-link.js",
     "demo:seed": "node --env-file-if-exists=.env dist/scripts/demo-seed.js",
+    "maintenance:run": "node --env-file-if-exists=.env dist/scripts/maintenance-run.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:coverage": "vitest run --project unit --coverage",
