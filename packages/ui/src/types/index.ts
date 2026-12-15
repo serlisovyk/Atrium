@@ -1,4 +1,9 @@
-export type { AvatarProps } from './avatar.types'
+export type { AvatarShape, AvatarProps } from './avatar.types'
+export type {
+  AvatarImageHandlers,
+  AvatarImageState,
+  AvatarImageStatus,
+} from './avatar-image.types'
 export type { AvatarStackProps } from './avatar-stack.types'
 export type { ButtonProps } from './button.types'
 export type { BarChartProps } from './bar-chart.types'

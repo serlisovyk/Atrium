@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { Avatar } from './avatar'
 
@@ -40,5 +40,78 @@ describe('Avatar', () => {
       .map((avatar) => avatar.getAttribute('data-tone'))
 
     expect(new Set(tones).size).toBeGreaterThan(1)
+  })
+
+  describe('image', () => {
+    function getImage(avatar: HTMLElement) {
+      return avatar.querySelector('img')
+    }
+
+    test('shows no image without src', () => {
+      render(<Avatar id="u1" name="Anna Smith" />)
+
+      expect(getImage(screen.getByRole('img'))).toBeNull()
+    })
+
+    test('keeps the initials and the name while the image loads', () => {
+      render(<Avatar id="u1" name="Anna Smith" src="/a.png" />)
+
+      const avatar = screen.getByRole('img', { name: 'Anna Smith' })
+
+      expect(getImage(avatar)).toHaveAttribute('src', '/a.png')
+      expect(avatar).toHaveAttribute('data-image', 'loading')
+      expect(avatar).toHaveTextContent('AS')
+    })
+
+    test('marks the avatar as loaded when the image loads', () => {
+      render(<Avatar id="u1" name="Anna Smith" src="/a.png" />)
+
+      const avatar = screen.getByRole('img', { name: 'Anna Smith' })
+      const image = getImage(avatar)
+      if (image) fireEvent.load(image)
+
+      expect(avatar).toHaveAttribute('data-image', 'loaded')
+      expect(getImage(avatar)).not.toBeNull()
+    })
+
+    test('drops the image and shows the initials when it fails', () => {
+      render(<Avatar id="u1" name="Anna Smith" src="/broken.png" />)
+
+      const avatar = screen.getByRole('img', { name: 'Anna Smith' })
+      const image = getImage(avatar)
+      if (image) fireEvent.error(image)
+
+      expect(getImage(avatar)).toBeNull()
+      expect(avatar).toHaveAttribute('data-image', 'failed')
+      expect(avatar).toHaveTextContent('AS')
+    })
+
+    test('starts loading again when src changes after a failure', () => {
+      const { rerender } = render(
+        <Avatar id="u1" name="Anna Smith" src="/broken.png" />,
+      )
+
+      const avatar = screen.getByRole('img', { name: 'Anna Smith' })
+      const image = getImage(avatar)
+      if (image) fireEvent.error(image)
+      rerender(<Avatar id="u1" name="Anna Smith" src="/b.png" />)
+
+      expect(avatar).toHaveAttribute('data-image', 'loading')
+      expect(getImage(avatar)).toHaveAttribute('src', '/b.png')
+    })
+  })
+
+  describe('shape', () => {
+    test('is a circle by default', () => {
+      render(<Avatar id="u1" name="Anna Smith" />)
+
+      expect(screen.getByRole('img')).toHaveAttribute('data-shape', 'circle')
+    })
+
+    test('is a square on request', () => {
+      render(<Avatar id="u1" name="Atrium" shape="square" />)
+
+      expect(screen.getByRole('img')).toHaveAttribute('data-shape', 'square')
+    })
   })
 })
