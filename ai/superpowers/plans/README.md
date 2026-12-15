@@ -231,3 +231,4 @@ only the plan of the feature you change.
 - [Trash page and undo](2026-12-15-my-567-trash-page.md): MY-567, the project trash page, the undo toast of a deletion, the toast action, `parentKey` in the trash item.
 - [Rate limits in Redis and behind a proxy](2026-12-15-my-562-redis-rate-limits.md): MY-562, `RedisCounter`, a Redis storage for the throttler, `FailureLimiter` on it, fail-open, `TRUST_PROXY`.
 - [Demo seed: base, admin, people and workspaces](2026-12-15-my-577-demo-seed.md): MY-577, `pnpm demo:seed` and `--reset`, the scenarios and registry, the narrow owner-service methods, the past-date repository.
+- [Internal events: the bus, tasks and statuses](2026-12-15-my-574-event-bus.md): MY-574, `EventsModule`, `*.events.ts` of the tasks area and statuses, `realtime/listeners/`.
