@@ -6,7 +6,7 @@ import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'
 import { addStatus, addTask } from '../../../support/seed'
-import { seedTaskProject, UNKNOWN_ID } from '../../../support/tasks'
+import { seedTaskProject, taskEventsOf, UNKNOWN_ID } from '../../../support/tasks'
 import { createTestApp } from '../../../support/test-app'
 
 const { OWNER } = WORKSPACE_ROLE
@@ -131,6 +131,54 @@ describe('DELETE a status that holds tasks', () => {
     )
 
     expect(db.tasks[0]?.closedAt).toBeNull()
+  })
+
+  test('moves the tasks in the trash too, with no history event for them', async () => {
+    const { users, project, unstarted, started } = seed()
+
+    const live = addTask(project, unstarted?.id ?? '', users[OWNER].id)
+
+    const trashed = addTask(project, unstarted?.id ?? '', users[OWNER].id, {
+      deletedAt: new Date('2026-12-15T10:00:00.000Z'),
+    })
+
+    const response = await sendAs(
+      server,
+      jwtService,
+      'delete',
+      users[OWNER].id,
+      `${statusPath(unstarted?.id)}?moveTo=${started?.id}`,
+    )
+
+    expect(response.status).toBe(204)
+    expect(db.tasks.map(({ statusId }) => statusId)).toEqual([
+      started?.id,
+      started?.id,
+    ])
+    expect(taskEventsOf(live.id)).toHaveLength(1)
+    expect(taskEventsOf(trashed.id)).toEqual([])
+  })
+
+  test('needs a moveTo when only tasks in the trash hold the status, and deletes nothing', async () => {
+    const { users, project, unstarted } = seed()
+
+    addTask(project, unstarted?.id ?? '', users[OWNER].id, {
+      deletedAt: new Date('2026-12-15T10:00:00.000Z'),
+    })
+
+    const response = await sendAs(
+      server,
+      jwtService,
+      'delete',
+      users[OWNER].id,
+      statusPath(unstarted?.id),
+    )
+
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(response.body).error.details).toEqual({
+      moveTo: 'REQUIRED',
+    })
+    expect(db.statuses).toHaveLength(5)
   })
 
   test('still needs no moveTo for a status without tasks', async () => {

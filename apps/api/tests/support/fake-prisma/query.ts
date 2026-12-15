@@ -61,7 +61,7 @@ function matchesOperator(
     case 'equals':
       return toComparable(actual) === toComparable(expected)
     case 'not':
-      return actual !== expected
+      return (actual ?? null) !== (expected ?? null)
     case 'in':
       return (expected as unknown[]).includes(actual)
     case 'gt':

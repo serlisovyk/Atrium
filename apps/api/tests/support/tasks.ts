@@ -89,3 +89,33 @@ export function seedLinkedTasks() {
 
   return { ...seeded, backlog, done, first, second }
 }
+
+export function trashPath(suffix = '', key = 'WEB', slug = TEAM_SLUG) {
+  return `/api/v1/workspaces/${slug}/projects/${key}/trash${suffix}`
+}
+
+export function trashedIds() {
+  return db.tasks.filter(({ deletedAt }) => deletedAt !== null).map(({ id }) => id)
+}
+
+export const TRASHED_AT = new Date('2026-12-15T10:00:00.000Z')
+
+export function seedTrash() {
+  const seeded = seedTaskProject()
+
+  const statusId = seeded.statuses[0]?.id ?? ''
+
+  const ownerId = seeded.users[WORKSPACE_ROLE.OWNER].id
+
+  const trash = (changes: Parameters<typeof addTask>[3] = {}) =>
+    addTask(seeded.project, statusId, ownerId, {
+      deletedAt: TRASHED_AT,
+      deletedById: ownerId,
+      ...changes,
+    })
+
+  const live = (changes: Parameters<typeof addTask>[3] = {}) =>
+    addTask(seeded.project, statusId, ownerId, changes)
+
+  return { ...seeded, statusId, ownerId, trash, live }
+}

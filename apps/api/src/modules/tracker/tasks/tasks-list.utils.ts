@@ -15,6 +15,7 @@ import type { Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { escapeLikeText } from '@shared/utils'
 import {
+  ACTIVE_TASK,
   DAYS_IN_WEEK,
   MONDAY_OFFSET_OF_SUNDAY,
   NUMBER_PATTERN,
@@ -227,7 +228,7 @@ export function toTaskListWhere(
 
   if (search !== undefined) filters.push(toSearchWhere(search, key))
 
-  if (filters.length === 0) return { projectId }
+  if (filters.length === 0) return { projectId, ...ACTIVE_TASK }
 
-  return { projectId, AND: filters }
+  return { projectId, ...ACTIVE_TASK, AND: filters }
 }

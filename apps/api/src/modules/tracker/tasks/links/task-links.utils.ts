@@ -9,6 +9,7 @@ import { toVisibleProjectsWhere } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import type { Prisma } from '@common/prisma'
 import { toTaskKey } from '../tasks.utils'
+import { ACTIVE_TASK } from '../tasks.constants'
 import type { TaskLinkEnds, TaskLinkViewRow } from './task-links.types'
 
 export function toLinkEnds(
@@ -71,8 +72,8 @@ export function toReadableWhere(
 
   return {
     OR: [
-      { fromTaskId: taskId, to: { project: projects } },
-      { toTaskId: taskId, from: { project: projects } },
+      { fromTaskId: taskId, to: { project: projects, ...ACTIVE_TASK } },
+      { toTaskId: taskId, from: { project: projects, ...ACTIVE_TASK } },
     ],
   }
 }

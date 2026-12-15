@@ -17,13 +17,20 @@ export class TaskCascadeService {
     return this.taskCascadeRepository.findIdsInStatus(statusId)
   }
 
+  hasTrashedInStatus(statusId: string): Promise<boolean> {
+    return this.taskCascadeRepository.hasTrashedInStatus(statusId)
+  }
+
   async moveToStatus(
     taskIds: readonly string[],
     source: StatusRef,
     target: StatusRef,
     actorId: string,
   ): Promise<void> {
-    await this.taskCascadeRepository.moveToStatus(source.id, target.id)
+    await this.taskCascadeRepository.moveToStatusIncludingTrashed(
+      source.id,
+      target.id,
+    )
 
     await this.syncClosedAt(target.id, target.category)
 
@@ -40,12 +47,15 @@ export class TaskCascadeService {
 
   async syncClosedAt(statusId: string, category: StatusCategory): Promise<void> {
     if (isClosedCategory(category)) {
-      await this.taskCascadeRepository.closeOpenInStatus(statusId, new Date())
+      await this.taskCascadeRepository.closeOpenInStatusIncludingTrashed(
+        statusId,
+        new Date(),
+      )
 
       return
     }
 
-    await this.taskCascadeRepository.reopenClosedInStatus(statusId)
+    await this.taskCascadeRepository.reopenClosedInStatusIncludingTrashed(statusId)
   }
 
   async sumPoints(sprintId: string): Promise<number> {
@@ -151,7 +161,10 @@ export class TaskCascadeService {
     scope: Prisma.TaskWhereInput,
     actorId: string,
   ): Promise<string[]> {
-    const tasks = await this.taskCascadeRepository.findAssigned(userId, scope)
+    const tasks = await this.taskCascadeRepository.findAssignedIncludingTrashed(
+      userId,
+      scope,
+    )
 
     if (tasks.length === 0) return []
 

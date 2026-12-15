@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import { ACTIVE_TASK } from '@modules/tracker/tasks/active'
 import { PrismaService } from '@common/prisma'
 import { TIME_ENTRY_ORDER, TIME_ENTRY_SELECT } from './time-entries.constants'
 import type {
@@ -65,7 +66,7 @@ export class TimeEntriesRepository {
 
   sumMinutesInProject(projectId: string, from: Date, to: Date) {
     return this.prisma.db.timeEntry.aggregate({
-      where: { task: { projectId }, date: { gte: from, lte: to } },
+      where: { task: { projectId, ...ACTIVE_TASK }, date: { gte: from, lte: to } },
       _sum: { minutes: true },
     })
   }
@@ -73,7 +74,7 @@ export class TimeEntriesRepository {
   sumMinutesByAuthor(projectId: string, from: Date, to: Date) {
     return this.prisma.db.timeEntry.groupBy({
       by: ['authorId'],
-      where: { task: { projectId }, date: { gte: from, lte: to } },
+      where: { task: { projectId, ...ACTIVE_TASK }, date: { gte: from, lte: to } },
       _sum: { minutes: true },
     })
   }
@@ -81,7 +82,7 @@ export class TimeEntriesRepository {
   sumMinutesByTaskAndAuthor(projectId: string, from: Date, to: Date) {
     return this.prisma.db.timeEntry.groupBy({
       by: ['taskId', 'authorId'],
-      where: { task: { projectId }, date: { gte: from, lte: to } },
+      where: { task: { projectId, ...ACTIVE_TASK }, date: { gte: from, lte: to } },
       _sum: { minutes: true },
     })
   }

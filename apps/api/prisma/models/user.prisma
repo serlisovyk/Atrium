@@ -21,6 +21,7 @@ model User {
   passwordResetLinks PasswordResetLink[]
   assignedTasks      Task[]              @relation("TaskAssignee")
   createdTasks       Task[]              @relation("TaskCreator")
+  deletedTasks       Task[]              @relation("TaskDeletedBy")
   timer              TaskTimer?
 
   @@index([lastWorkspaceId])

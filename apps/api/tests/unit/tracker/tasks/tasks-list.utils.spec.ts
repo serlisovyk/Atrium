@@ -122,25 +122,28 @@ describe('toTaskListOrder', () => {
 })
 
 describe('toTaskListWhere', () => {
-  test('scopes the list to the project and nothing else without a filter', () => {
-    expect(whereOf()).toEqual({ projectId: PROJECT_ID })
+  test('scopes the list to the live tasks of the project and nothing else without a filter', () => {
+    expect(whereOf()).toEqual({ projectId: PROJECT_ID, deletedAt: null })
   })
 
   test('scopes the list to the project whatever the filters', () => {
     expect(whereOf({ priority: 'high', search: 'x' })).toMatchObject({
       projectId: PROJECT_ID,
+      deletedAt: null,
     })
   })
 
   test('ignores a filter with no values', () => {
     expect(whereOf({ priority: '', assignee: ',' })).toEqual({
       projectId: PROJECT_ID,
+      deletedAt: null,
     })
   })
 
   test('reads me as the caller', () => {
     expect(whereOf({ assignee: 'me' })).toEqual({
       projectId: PROJECT_ID,
+      deletedAt: null,
       AND: [{ OR: [{ assigneeId: { in: [USER_ID] } }] }],
     })
   })
@@ -148,6 +151,7 @@ describe('toTaskListWhere', () => {
   test('escapes the wildcards of a search so they match themselves', () => {
     expect(whereOf({ search: '50%_a\\b' })).toEqual({
       projectId: PROJECT_ID,
+      deletedAt: null,
       AND: [
         { OR: [{ title: { contains: '50\\%\\_a\\\\b', mode: 'insensitive' } }] },
       ],
@@ -157,6 +161,7 @@ describe('toTaskListWhere', () => {
   test('reads none as the unassigned tasks', () => {
     expect(whereOf({ assignee: 'none' })).toEqual({
       projectId: PROJECT_ID,
+      deletedAt: null,
       AND: [{ OR: [{ assigneeId: null }] }],
     })
   })

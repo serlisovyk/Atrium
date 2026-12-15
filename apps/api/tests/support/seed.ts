@@ -211,6 +211,8 @@ export function addTask(
     parentId: null,
     rank: rankBetween(lastTask?.rank ?? null, null),
     closedAt: null,
+    deletedAt: null,
+    deletedById: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...changes,

@@ -256,7 +256,10 @@ export class StatusesService {
 
       const taskIds = await this.taskCascadeService.findIdsInStatus(id)
 
-      if (taskIds.length > 0) {
+      const holdsTasks =
+        taskIds.length > 0 || (await this.taskCascadeService.hasTrashedInStatus(id))
+
+      if (holdsTasks) {
         await this.moveTasks(taskIds, currentStatus, targetStatus, userId)
       }
 

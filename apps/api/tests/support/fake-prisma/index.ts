@@ -349,6 +349,8 @@ const models = {
       sprintId: null,
       parentId: null,
       closedAt: null,
+      deletedAt: null,
+      deletedById: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     }),

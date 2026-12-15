@@ -12,6 +12,7 @@ import {
 } from './tasks-list.utils'
 import { toSprintTasksWhere } from './tasks.utils'
 import {
+  ACTIVE_TASK,
   RANKED_TASK_SELECT,
   SUBTASK_LINK_SELECT,
   TASK_ACCESS_SELECT,
@@ -20,7 +21,11 @@ import {
   TASK_ORDER,
   TASK_REF_SELECT,
   TASK_REPORT_SELECT,
+  TASK_RESTORATION,
   TASK_SELECT,
+  TRASH_ORDER,
+  TRASHED_ACCESS_SELECT,
+  TRASHED_TASK_SELECT,
 } from './tasks.constants'
 import type {
   NewTask,
@@ -28,6 +33,7 @@ import type {
   SubtaskLinkRow,
   TaskAccessRow,
   TaskChanges,
+  TaskDeletion,
   TaskChartRow,
   TaskHistoryRow,
   TaskIdRow,
@@ -38,6 +44,8 @@ import type {
   TaskReportRow,
   TaskRow,
   TaskSprintRow,
+  TrashedAccessRow,
+  TrashedTaskRow,
 } from './tasks.types'
 
 @Injectable()
@@ -46,7 +54,7 @@ export class TasksRepository {
 
   async findLastRank(projectId: string): Promise<string | null> {
     const lastTask = await this.prisma.db.task.findFirst({
-      where: { projectId },
+      where: { projectId, ...ACTIVE_TASK },
       select: { rank: true },
       orderBy: [{ rank: 'desc' }, { id: 'desc' }],
     })
@@ -60,7 +68,7 @@ export class TasksRepository {
 
   update(taskId: string, projectId: string, changes: TaskChanges): Promise<TaskRow> {
     return this.prisma.db.task.update({
-      where: { id: taskId, projectId },
+      where: { id: taskId, projectId, ...ACTIVE_TASK },
       data: changes,
       select: TASK_SELECT,
     })
@@ -68,29 +76,105 @@ export class TasksRepository {
 
   async setRank(taskId: string, projectId: string, rank: string): Promise<void> {
     await this.prisma.db.task.update({
-      where: { id: taskId, projectId },
+      where: { id: taskId, projectId, ...ACTIVE_TASK },
       data: { rank },
     })
   }
 
-  async deleteInProject(taskId: string, projectId: string): Promise<boolean> {
-    const { count } = await this.prisma.db.task.deleteMany({
-      where: { id: taskId, projectId },
+  async markDeleted(
+    taskId: string,
+    projectId: string,
+    deletion: TaskDeletion,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.db.task.updateMany({
+      where: { id: taskId, projectId, ...ACTIVE_TASK },
+      data: deletion,
     })
 
     return count > 0
   }
 
+  async markSubtasksDeleted(
+    parentId: string,
+    projectId: string,
+    deletion: TaskDeletion,
+  ): Promise<void> {
+    await this.prisma.db.task.updateMany({
+      where: { parentId, projectId, ...ACTIVE_TASK },
+      data: deletion,
+    })
+  }
+
+  async markRestored(
+    taskId: string,
+    projectId: string,
+    deletedAt: Date,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.db.task.updateMany({
+      where: { id: taskId, projectId, deletedAt },
+      data: TASK_RESTORATION,
+    })
+
+    return count > 0
+  }
+
+  async markSubtasksRestored(
+    parentId: string,
+    projectId: string,
+    deletedAt: Date,
+  ): Promise<number> {
+    const { count } = await this.prisma.db.task.updateMany({
+      where: { parentId, projectId, deletedAt },
+      data: TASK_RESTORATION,
+    })
+
+    return count
+  }
+
+  async deleteTrashed(taskId: string, projectId: string): Promise<boolean> {
+    const { count } = await this.prisma.db.task.deleteMany({
+      where: { id: taskId, projectId, deletedAt: { not: null } },
+    })
+
+    return count > 0
+  }
+
+  async deleteAllTrashed(projectId: string): Promise<number> {
+    const { count } = await this.prisma.db.task.deleteMany({
+      where: { projectId, deletedAt: { not: null } },
+    })
+
+    return count
+  }
+
+  findTrashed(projectId: string): Promise<TrashedTaskRow[]> {
+    return this.prisma.db.task.findMany({
+      where: { projectId, deletedAt: { not: null } },
+      select: TRASHED_TASK_SELECT,
+      orderBy: [...TRASH_ORDER],
+    })
+  }
+
+  findTrashedAccessByNumber(
+    projectId: string,
+    number: number,
+  ): Promise<TrashedAccessRow | null> {
+    return this.prisma.db.task.findFirst({
+      where: { projectId, number, deletedAt: { not: null } },
+      select: TRASHED_ACCESS_SELECT,
+    })
+  }
+
   findSubtaskIds(taskId: string, projectId: string): Promise<TaskIdRow[]> {
     return this.prisma.db.task.findMany({
-      where: { parentId: taskId, projectId },
+      where: { parentId: taskId, projectId, ...ACTIVE_TASK },
       select: { id: true },
     })
   }
 
   findColumn(projectId: string, statusId: string): Promise<RankedTask[]> {
     return this.prisma.db.task.findMany({
-      where: { projectId, statusId },
+      where: { projectId, statusId, ...ACTIVE_TASK },
       select: RANKED_TASK_SELECT,
       orderBy: [...TASK_ORDER],
     })
@@ -125,7 +209,7 @@ export class TasksRepository {
     if (sprintWhere) filters.push(sprintWhere)
 
     return this.prisma.db.task.findMany({
-      where: { projectId, AND: filters },
+      where: { projectId, ...ACTIVE_TASK, AND: filters },
       select: TASK_SELECT,
       orderBy: [...TASK_ORDER],
     })
@@ -140,6 +224,7 @@ export class TasksRepository {
       where: {
         projectId,
         assigneeId,
+        ...ACTIVE_TASK,
         OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }],
       },
       select: TASK_SELECT,
@@ -148,21 +233,21 @@ export class TasksRepository {
 
   findByNumber(projectId: string, number: number): Promise<TaskRow | null> {
     return this.prisma.db.task.findFirst({
-      where: { projectId, number },
+      where: { projectId, number, ...ACTIVE_TASK },
       select: TASK_SELECT,
     })
   }
 
   findInProject(projectId: string, taskId: string): Promise<TaskRow | null> {
     return this.prisma.db.task.findFirst({
-      where: { id: taskId, projectId },
+      where: { id: taskId, projectId, ...ACTIVE_TASK },
       select: TASK_SELECT,
     })
   }
 
   findIdByNumber(projectId: string, number: number): Promise<TaskIdRow | null> {
     return this.prisma.db.task.findFirst({
-      where: { projectId, number },
+      where: { projectId, number, ...ACTIVE_TASK },
       select: { id: true },
     })
   }
@@ -172,14 +257,14 @@ export class TasksRepository {
     number: number,
   ): Promise<TaskAccessRow | null> {
     return this.prisma.db.task.findFirst({
-      where: { projectId, number },
+      where: { projectId, number, ...ACTIVE_TASK },
       select: TASK_ACCESS_SELECT,
     })
   }
 
   findHistoryRow(projectId: string, taskId: string): Promise<TaskHistoryRow | null> {
     return this.prisma.db.task.findFirst({
-      where: { id: taskId, projectId },
+      where: { id: taskId, projectId, ...ACTIVE_TASK },
       select: TASK_HISTORY_SELECT,
     })
   }
@@ -192,6 +277,7 @@ export class TasksRepository {
     return this.prisma.db.task.findMany({
       where: {
         id: { in: [...taskIds] },
+        ...ACTIVE_TASK,
         project: toVisibleProjectsWhere(context, userId),
       },
       select: TASK_REF_SELECT,
@@ -225,40 +311,42 @@ export class TasksRepository {
     taskIds: readonly string[],
   ): Promise<TaskReportRow[]> {
     return this.prisma.db.task.findMany({
-      where: { projectId, id: { in: [...taskIds] } },
+      where: { projectId, id: { in: [...taskIds] }, ...ACTIVE_TASK },
       select: TASK_REPORT_SELECT,
     })
   }
 
   findSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
     return this.prisma.db.task.findMany({
-      where: { parentId: { in: [...parentIds] } },
+      where: { parentId: { in: [...parentIds] }, ...ACTIVE_TASK },
       select: SUBTASK_LINK_SELECT,
     })
   }
 
   findSprintId(taskId: string): Promise<TaskSprintRow | null> {
-    return this.prisma.db.task.findUnique({
-      where: { id: taskId },
+    return this.prisma.db.task.findFirst({
+      where: { id: taskId, ...ACTIVE_TASK },
       select: { sprintId: true },
     })
   }
 
   findParentRef(projectId: string, taskId: string): Promise<TaskParentRow | null> {
     return this.prisma.db.task.findFirst({
-      where: { id: taskId, projectId },
+      where: { id: taskId, projectId, ...ACTIVE_TASK },
       select: { parentId: true },
     })
   }
 
   countSubtasks(taskId: string): Promise<number> {
-    return this.prisma.db.task.count({ where: { parentId: taskId } })
+    return this.prisma.db.task.count({
+      where: { parentId: taskId, ...ACTIVE_TASK },
+    })
   }
 
   countSubtasksByParent(parentIds: readonly string[]) {
     return this.prisma.db.task.groupBy({
       by: ['parentId'],
-      where: { parentId: { in: [...parentIds] } },
+      where: { parentId: { in: [...parentIds] }, ...ACTIVE_TASK },
       _count: { _all: true },
     })
   }
@@ -268,6 +356,7 @@ export class TasksRepository {
       by: ['parentId'],
       where: {
         parentId: { in: [...parentIds] },
+        ...ACTIVE_TASK,
         status: { category: STATUS_CATEGORY.DONE },
       },
       _count: { _all: true },
@@ -277,7 +366,7 @@ export class TasksRepository {
   countByStatus(projectId: string) {
     return this.prisma.db.task.groupBy({
       by: ['statusId'],
-      where: { projectId },
+      where: { projectId, ...ACTIVE_TASK },
       _count: { _all: true },
     })
   }
@@ -285,21 +374,21 @@ export class TasksRepository {
   countByPriority(projectId: string) {
     return this.prisma.db.task.groupBy({
       by: ['priority'],
-      where: { projectId },
+      where: { projectId, ...ACTIVE_TASK },
       _count: { _all: true },
     })
   }
 
   countOverdue(projectId: string, today: string): Promise<number> {
     return this.prisma.db.task.count({
-      where: { projectId, ...toOverdueWhere(today) },
+      where: { projectId, ...ACTIVE_TASK, ...toOverdueWhere(today) },
     })
   }
 
   countOpenByAssignee(projectId: string) {
     return this.prisma.db.task.groupBy({
       by: ['assigneeId'],
-      where: { projectId, closedAt: null },
+      where: { projectId, closedAt: null, ...ACTIVE_TASK },
       _count: { _all: true },
       _sum: { estimateMinutes: true },
     })
@@ -308,7 +397,7 @@ export class TasksRepository {
   countOverdueByAssignee(projectId: string, today: string) {
     return this.prisma.db.task.groupBy({
       by: ['assigneeId'],
-      where: { projectId, ...toOverdueWhere(today) },
+      where: { projectId, ...ACTIVE_TASK, ...toOverdueWhere(today) },
       _count: { _all: true },
     })
   }
@@ -318,7 +407,11 @@ export class TasksRepository {
 
     return this.prisma.db.task.groupBy({
       by: ['assigneeId'],
-      where: { projectId, closedAt: { gte: closedFrom, lt: closedTo } },
+      where: {
+        projectId,
+        ...ACTIVE_TASK,
+        closedAt: { gte: closedFrom, lt: closedTo },
+      },
       _count: { _all: true },
     })
   }

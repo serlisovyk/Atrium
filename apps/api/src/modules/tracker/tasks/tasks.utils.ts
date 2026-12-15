@@ -11,7 +11,11 @@ import {
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
 import { toClosedAt, toDateOnly, withInitialRanks } from '@shared/utils'
-import { GUEST_TASK_FIELD, TASK_RANK_MAX_LENGTH } from './tasks.constants'
+import {
+  ACTIVE_TASK,
+  GUEST_TASK_FIELD,
+  TASK_RANK_MAX_LENGTH,
+} from './tasks.constants'
 import type {
   FeedCursor,
   RankedTask,
@@ -376,6 +380,7 @@ export function toSprintTasksWhere(
   return {
     projectId,
     parentId: null,
+    ...ACTIVE_TASK,
     OR: [{ sprintId }, { id: { in: [...taskIds] } }],
   }
 }

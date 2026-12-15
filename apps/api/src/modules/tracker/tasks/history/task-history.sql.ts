@@ -13,6 +13,7 @@ export function completionTimelineCte(query: CompletionTimelineQuery): Prisma.Sq
       FROM tasks task
       WHERE task.project_id = ${projectId}::uuid
         AND task.parent_id IS NULL
+        AND task.deleted_at IS NULL
         AND task.status_id = ANY(${[...doneStatusIds]}::uuid[])
     ),
     moves AS (

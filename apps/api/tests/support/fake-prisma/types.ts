@@ -174,6 +174,8 @@ export interface StoredTask {
   parentId: string | null
   rank: string
   closedAt: Date | null
+  deletedAt: Date | null
+  deletedById: string | null
   createdAt: Date
   updatedAt: Date
 }

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { TASK_LINK_TYPE } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { ACTIVE_TASK } from '../tasks.constants'
 import { selectBlocksPath } from './task-links.sql'
 import { toReadableWhere } from './task-links.utils'
 import {
@@ -58,7 +59,7 @@ export class TaskLinksRepository {
       where: {
         type: TASK_LINK_TYPE.BLOCKS,
         toTaskId: { in: [...taskIds] },
-        from: { closedAt: null },
+        from: { closedAt: null, ...ACTIVE_TASK },
       },
       select: { toTaskId: true },
     })
