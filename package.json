@@ -24,6 +24,7 @@
     "test:coverage": "pnpm -r --workspace-concurrency=1 test:coverage",
     "test:e2e": "pnpm --filter @atrium/web test:e2e",
     "size": "size-limit",
+    "audit:deps": "pnpm audit --prod --audit-level=high",
     "db:up": "docker compose -f docker-compose.dev.yml up -d",
     "db:down": "docker compose -f docker-compose.dev.yml down",
     "demo:seed": "pnpm --filter @atrium/api demo:seed"
