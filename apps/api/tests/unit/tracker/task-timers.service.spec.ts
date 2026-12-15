@@ -28,6 +28,8 @@ const bus = { emit: vi.fn() }
 
 let service: TaskTimersService
 
+let timeEntries: TimeEntriesService
+
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
@@ -45,6 +47,7 @@ beforeAll(async () => {
   }).compile()
 
   service = moduleRef.get(TaskTimersService)
+  timeEntries = moduleRef.get(TimeEntriesService)
 })
 
 beforeEach(() => {
@@ -229,6 +232,108 @@ describe('TaskTimersService, the stops of the server', () => {
         source: 'server',
       })
     })
+  })
+})
+
+describe('TaskTimersService, the forgotten timers', () => {
+  test('stops a timer that runs longer than 12 hours with an entry of exactly 12 hours', async () => {
+    const { user, task } = seed()
+    addTaskTimer(task.id, user.id, {
+      date: new Date('2026-12-10'),
+      startedAt: new Date('2026-12-10T21:15:30.000Z'),
+    })
+
+    const count = await service.stopForgotten()
+
+    expect(count).toBe(1)
+    expect(db.taskTimers).toHaveLength(0)
+    expect(db.timeEntries).toMatchObject([
+      {
+        authorId: user.id,
+        taskId: task.id,
+        date: new Date('2026-12-10'),
+        minutes: 720,
+      },
+    ])
+  })
+
+  test('leaves a timer of 12 hours or less running', async () => {
+    const { user, other, task } = seed()
+    addTaskTimer(task.id, user.id, {
+      startedAt: new Date('2026-12-10T22:30:00.000Z'),
+    })
+    addTaskTimer(task.id, other.id, {
+      startedAt: new Date('2026-12-11T09:00:00.000Z'),
+    })
+
+    const count = await service.stopForgotten()
+
+    expect(count).toBe(0)
+    expect(db.taskTimers).toHaveLength(2)
+    expect(db.timeEntries).toHaveLength(0)
+  })
+
+  test('stops only the forgotten timers when others run', async () => {
+    const { user, other, task } = seed()
+    addTaskTimer(task.id, user.id, {
+      startedAt: new Date('2026-12-09T08:00:00.000Z'),
+    })
+    addTaskTimer(task.id, other.id)
+
+    await service.stopForgotten()
+
+    expect(db.taskTimers.map(({ userId }) => userId)).toEqual([other.id])
+    expect(db.timeEntries).toMatchObject([{ authorId: user.id, minutes: 720 }])
+  })
+
+  test('tells the person and the project room that the server stopped it', async () => {
+    const { project, user, task } = seed()
+    addTaskTimer(task.id, user.id, {
+      startedAt: new Date('2026-12-10T08:00:00.000Z'),
+    })
+
+    await service.stopForgotten()
+
+    expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
+      userId: user.id,
+      taskId: task.id,
+      projectId: project.id,
+      entry: expect.objectContaining({ minutes: 720 }),
+      source: 'server',
+    })
+  })
+})
+
+describe('TaskTimersService, a failure while stopping the forgotten timers', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  test('still tells about the timers already stopped and rejects so the job is retried', async () => {
+    const { project, user, other, task } = seed()
+    addTaskTimer(task.id, user.id, {
+      startedAt: new Date('2026-12-09T08:00:00.000Z'),
+    })
+    addTaskTimer(task.id, other.id, {
+      startedAt: new Date('2026-12-09T09:00:00.000Z'),
+    })
+
+    const entries = timeEntries.create.bind(timeEntries)
+
+    vi.spyOn(timeEntries, 'create')
+      .mockImplementationOnce(entries)
+      .mockRejectedValueOnce(new Error('database is gone'))
+
+    await expect(service.stopForgotten()).rejects.toThrow('database is gone')
+
+    expect(db.timeEntries).toHaveLength(1)
+    expect(bus.emit).toHaveBeenCalledTimes(1)
+    expect(bus.emit).toHaveBeenCalledWith(
+      TASK_TIMER_BUS_EVENT.STOPPED,
+      expect.objectContaining({
+        userId: user.id,
+        projectId: project.id,
+        source: 'server',
+      }),
+    )
   })
 })
 

@@ -13,6 +13,7 @@ import { toDateOnly } from '@shared/utils'
 import { TaskTimersRepository } from './task-timers.repository'
 import { findPresented, toTimer, toWholeMinutes } from './task-timers.utils'
 import {
+  FORGOTTEN_TIMER_MS,
   TASK_TIMER_BUS_EVENT,
   TIMER_CONFLICT_MESSAGE,
 } from './task-timers.constants'
@@ -112,6 +113,30 @@ export class TaskTimersService {
     )
 
     return this.closeRows(rows)
+  }
+
+  async stopForgotten(): Promise<number> {
+    const cutoff = new Date(Date.now() - FORGOTTEN_TIMER_MS)
+
+    const rows = await this.taskTimersRepository.findRowsStartedBefore(cutoff)
+
+    const closed: ClosedTimer[] = []
+
+    try {
+      for (const row of rows) {
+        const stoppedAt = new Date(row.startedAt.getTime() + FORGOTTEN_TIMER_MS)
+
+        const timer = await this.prisma.runTransaction(() =>
+          this.close(row, stoppedAt),
+        )
+
+        if (timer) closed.push(timer)
+      }
+    } finally {
+      await this.announceStops(closed)
+    }
+
+    return closed.length
   }
 
   async announceStops(closed: readonly ClosedTimer[]): Promise<void> {

@@ -41,6 +41,13 @@ export class TaskTimersRepository {
     })
   }
 
+  findRowsStartedBefore(cutoff: Date): Promise<TaskTimerRow[]> {
+    return this.prisma.db.taskTimer.findMany({
+      where: { startedAt: { lt: cutoff } },
+      select: TASK_TIMER_SELECT,
+    })
+  }
+
   findRowsOnTasks(taskIds: readonly string[]): Promise<TaskTimerRow[]> {
     return this.prisma.db.taskTimer.findMany({
       where: { taskId: { in: [...taskIds] } },

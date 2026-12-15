@@ -1,3 +1,7 @@
+import { MS_PER_HOUR } from '@shared/constants'
+
+export const FORGOTTEN_TIMER_MS = 12 * MS_PER_HOUR
+
 export const TASK_TIMER_SELECT = {
   id: true,
   userId: true,
