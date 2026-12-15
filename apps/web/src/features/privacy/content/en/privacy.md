@@ -1,0 +1,44 @@
+Atrium keeps only what it needs to work. There is no analytics, no advertising and no tracker, and nothing is sent to third parties: the fonts and the scripts come from the same server as the app.
+
+## What the server stores
+
+- **Account:** name, email, the password as an argon2 hash (the server never stores the password itself), the language and theme you chose and the workspace you opened last.
+- **Work:** workspaces and your role in them, projects, tasks and their history, comments, time tracking and timers, sprints, labels and templates.
+- **Sessions:** for every sign-in the server keeps a hash of the refresh token, the session number and the times it was created and expires. The device and the browser are not recorded.
+- **Audit log:** events such as invitations, role changes, removed members, projects created or deleted, a password change or a ban: the type, who did it, whom it concerns, the time, the names, roles and ids involved. There is no password or token in the log.
+- **Protection against password guessing:** for a short time the server counts failed sign-in attempts per address and per email in the memory of the process; they never reach the database.
+
+## The atrium_refresh cookie
+
+It is the only cookie Atrium sets: sign-in does not work without it, so there is no consent banner.
+
+- It holds the refresh token, with which the app gets a short access token without asking for the password again.
+- The cookie is `httpOnly` (page scripts cannot read it), `SameSite=Strict`, carries the `Secure` flag on a production server and is sent only to the path `/api/v1/auth`.
+- It lasts 30 days; every refresh of the session issues a new token and a new term, and signing out removes the cookie.
+- The server keeps only a hash of the token.
+- The access token lives 15 minutes in the memory of the tab and never reaches the browser storage.
+
+## Browser storage
+
+Only what you chose or typed in this browser stays here. There is no token and no data of other people in it.
+
+- `atrium.theme`: the theme you chose (light, dark or the system one).
+- `atrium.language`: the interface language you chose.
+- `atrium.sidebar`: whether the sidebar and the list of projects in it are collapsed.
+- `atrium.burndown.<workspace>.<project>`: whether the sprint chart under the sprint bar of that project is open.
+- `atrium.draft.<user>.<task>.<comment|description>`: the draft of a comment or a description you have not sent yet, with the time it was saved. It is removed when you send, save or discard it, after 7 days (checked when the app starts) and when you sign out: then every draft goes.
+- `atrium.reloadedAt` in `sessionStorage`: the time of the automatic page reload after the app was updated. It lives in this tab only and keeps the page from reloading again and again.
+
+## Who sees what
+
+- Members of a workspace see it by role. An owner, an admin and a member see every project; only an owner and an admin see the log of the workspace. A guest sees only the projects they were added to, with their tasks and comments.
+- The server admin sees accounts only: the name, the email, the registration date, the ban state and the account log (a password change, a sign-out everywhere, a password reset link, a ban). Workspaces, tasks and comments are out of their reach.
+
+## How long it is kept
+
+- The audit log is kept without deletion: its entries cannot be changed or removed.
+- A refresh token, an invitation and a password reset link stop working when they expire. The server does not clean such records up automatically yet.
+
+## How to get in touch
+
+With questions about your data, ask the owner of your workspace or the server administrator.

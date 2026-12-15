@@ -1204,6 +1204,11 @@ export const en = {
       board: 'What is the board?',
     },
   },
+  privacy: {
+    link: 'Privacy',
+    title: 'Privacy',
+    updatedAt: 'Last updated: {{date}}',
+  },
   titles: {
     login: 'Sign in',
     register: 'Register',
@@ -1229,6 +1234,7 @@ export const en = {
     accountLog: 'Account log',
     notFound: 'Page not found',
     help: 'Help',
+    privacy: 'Privacy',
     error: 'Something went wrong',
   },
 } as const satisfies LocaleShape<typeof uk>

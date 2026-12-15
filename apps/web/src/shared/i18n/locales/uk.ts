@@ -1201,6 +1201,11 @@ export const uk = {
       board: 'Що таке дошка?',
     },
   },
+  privacy: {
+    link: 'Конфіденційність',
+    title: 'Конфіденційність',
+    updatedAt: 'Остання зміна: {{date}}',
+  },
   titles: {
     login: 'Вхід',
     register: 'Реєстрація',
@@ -1226,6 +1231,7 @@ export const uk = {
     accountLog: 'Журнал акаунтів',
     notFound: 'Сторінку не знайдено',
     help: 'Довідка',
+    privacy: 'Конфіденційність',
     error: 'Щось пішло не так',
   },
 } as const

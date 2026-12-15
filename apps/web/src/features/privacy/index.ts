@@ -1,0 +1,1 @@
+export { PrivacyText } from './components'

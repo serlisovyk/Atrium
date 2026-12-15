@@ -1,4 +1,5 @@
 export { AccountLayout } from './account-layout'
 export { AuthLayout } from './auth-layout'
 export { HelpLayout } from './help-layout'
+export { PrivacyLayout } from './privacy-layout'
 export { ShellLayout } from './shell-layout'

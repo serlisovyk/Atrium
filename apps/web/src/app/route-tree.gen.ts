@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as OpenRouteImport } from './routes/_open'
 import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AccountAdminRouteImport } from './routes/_account/admin'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
@@ -22,6 +23,7 @@ import { Route as ShellSplatRouteImport } from './routes/_shell/$'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as HelpIndexRouteImport } from './routes/help/index'
 import { Route as HelpSectionRouteImport } from './routes/help/$section'
+import { Route as PrivacyIndexRouteImport } from './routes/privacy/index'
 import { Route as AccountAccountIndexRouteImport } from './routes/_account/account/index'
 import { Route as AccountAccountSecurityRouteImport } from './routes/_account/account/security'
 import { Route as AccountAccountShortcutsRouteImport } from './routes/_account/account/shortcuts'
@@ -66,6 +68,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountAdminRoute = AccountAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -105,6 +112,11 @@ const HelpSectionRoute = HelpSectionRouteImport.update({
   id: '/$section',
   path: '/$section',
   getParentRoute: () => HelpRoute,
+} as any)
+const PrivacyIndexRoute = PrivacyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PrivacyRoute,
 } as any)
 const AccountAccountIndexRoute = AccountAccountIndexRouteImport.update({
   id: '/account/',
@@ -233,6 +245,7 @@ const ShellWorkspacesSlugProjectsKeyProjectTasksNumberRoute =
 export interface FileRoutesByFullPath {
   '/': typeof ShellIndexRoute
   '/help': typeof HelpRouteWithChildren
+  '/privacy': typeof PrivacyRouteWithChildren
   '/admin': typeof AccountAdminRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -240,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/dev/ui': typeof DevUiRoute
   '/help/$section': typeof HelpSectionRoute
   '/help/': typeof HelpIndexRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
@@ -271,6 +285,7 @@ export interface FileRoutesByTo {
   '/dev/ui': typeof DevUiRoute
   '/help/$section': typeof HelpSectionRoute
   '/help': typeof HelpIndexRoute
+  '/privacy': typeof PrivacyIndexRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
@@ -298,6 +313,7 @@ export interface FileRoutesById {
   '/_open': typeof OpenRouteWithChildren
   '/_shell': typeof ShellRouteWithChildren
   '/help': typeof HelpRouteWithChildren
+  '/privacy': typeof PrivacyRouteWithChildren
   '/_account/admin': typeof AccountAdminRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
@@ -306,6 +322,7 @@ export interface FileRoutesById {
   '/help/$section': typeof HelpSectionRoute
   '/_shell/': typeof ShellIndexRoute
   '/help/': typeof HelpIndexRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/_account/account/security': typeof AccountAccountSecurityRoute
   '/_account/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/_account/admin/audit': typeof AccountAdminAuditRoute
@@ -334,6 +351,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/help'
+    | '/privacy'
     | '/admin'
     | '/login'
     | '/register'
@@ -341,6 +359,7 @@ export interface FileRouteTypes {
     | '/dev/ui'
     | '/help/$section'
     | '/help/'
+    | '/privacy/'
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
@@ -372,6 +391,7 @@ export interface FileRouteTypes {
     | '/dev/ui'
     | '/help/$section'
     | '/help'
+    | '/privacy'
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
@@ -398,6 +418,7 @@ export interface FileRouteTypes {
     | '/_open'
     | '/_shell'
     | '/help'
+    | '/privacy'
     | '/_account/admin'
     | '/_auth/login'
     | '/_auth/register'
@@ -406,6 +427,7 @@ export interface FileRouteTypes {
     | '/help/$section'
     | '/_shell/'
     | '/help/'
+    | '/privacy/'
     | '/_account/account/security'
     | '/_account/account/shortcuts'
     | '/_account/admin/audit'
@@ -436,6 +458,7 @@ export interface RootRouteChildren {
   OpenRoute: typeof OpenRouteWithChildren
   ShellRoute: typeof ShellRouteWithChildren
   HelpRoute: typeof HelpRouteWithChildren
+  PrivacyRoute: typeof PrivacyRouteWithChildren
   DevUiRoute: typeof DevUiRoute
 }
 
@@ -474,6 +497,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_account/admin': {
@@ -531,6 +561,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/help/$section'
       preLoaderRoute: typeof HelpSectionRouteImport
       parentRoute: typeof HelpRoute
+    }
+    '/privacy/': {
+      id: '/privacy/'
+      path: '/'
+      fullPath: '/privacy/'
+      preLoaderRoute: typeof PrivacyIndexRouteImport
+      parentRoute: typeof PrivacyRoute
     }
     '/_account/account/': {
       id: '/_account/account/'
@@ -837,12 +874,24 @@ const HelpRouteChildren: HelpRouteChildren = {
 
 const HelpRouteWithChildren = HelpRoute._addFileChildren(HelpRouteChildren)
 
+interface PrivacyRouteChildren {
+  PrivacyIndexRoute: typeof PrivacyIndexRoute
+}
+
+const PrivacyRouteChildren: PrivacyRouteChildren = {
+  PrivacyIndexRoute: PrivacyIndexRoute,
+}
+
+const PrivacyRouteWithChildren =
+  PrivacyRoute._addFileChildren(PrivacyRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   OpenRoute: OpenRouteWithChildren,
   ShellRoute: ShellRouteWithChildren,
   HelpRoute: HelpRouteWithChildren,
+  PrivacyRoute: PrivacyRouteWithChildren,
   DevUiRoute: DevUiRoute,
 }
 export const routeTree = rootRouteImport

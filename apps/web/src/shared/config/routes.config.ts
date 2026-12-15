@@ -11,6 +11,8 @@ class Routes {
   readonly HELP = '/help'
   readonly HELP_SECTION = '/help/$section'
 
+  readonly PRIVACY = '/privacy'
+
   readonly ADMIN_USERS = '/admin/users'
   readonly ADMIN_AUDIT = '/admin/audit'
 
