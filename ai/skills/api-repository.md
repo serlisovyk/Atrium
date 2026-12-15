@@ -31,5 +31,5 @@ Rules: `ai/rules/architecture/api.md` (Data access), decisions `repository-per-m
 8. **Tests.** A spec that builds a service from real providers next to the fake Prisma adds the repository to its
    `providers`. No new spec for the repository; add a test only for behavior that was uncovered.
 9. **Commits.** One `refactor:` commit per model, tests green after each. Docs (the map row of the module) in the last one.
-10. **Check.** `grep -rn "prisma\.db" apps/api/src/modules/<module>` shows only `*.repository.ts`; run the six checks, the
-    integration suite, and call the module's endpoints by hand, error cases included.
+10. **Check.** `pnpm lint` fails on a `this.prisma.db` left in a service; run the six checks, the integration suite, and
+    call the module's endpoints by hand, error cases included.
