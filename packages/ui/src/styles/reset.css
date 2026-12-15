@@ -36,7 +36,7 @@ textarea {
 a {
   font-weight: var(--font-weight-medium);
   color: var(--color-accent-text);
-  text-decoration: none;
+  text-decoration: var(--link-decoration);
   transition: color var(--duration-state) var(--ease-standard);
 }
 
