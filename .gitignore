@@ -18,3 +18,9 @@ generated
 .claude/worktrees/
 
 .planning/
+
+.superpowers/
+
+.playwright-mcp/
+
+.tanstack/

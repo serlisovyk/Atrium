@@ -1,16 +1,4 @@
-node_modules
-
 pnpm-lock.yaml
-
-dist
-
-coverage
-
-test-results
-
-playwright-report
-
-generated
 
 .claude
 
