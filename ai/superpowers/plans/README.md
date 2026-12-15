@@ -218,3 +218,4 @@ only the plan of the feature you change.
 - [Repositories in workspaces](2026-12-14-my-676-workspaces-repository.md): MY-676, `WorkspacesRepository`, `MembershipsRepository`, `InvitesRepository`, `WorkspaceAccessRepository`; the access leaf keeps its own reads.
 - [Windows high contrast mode](2026-12-14-my-583-forced-colors.md): MY-583, `forced-colors: active`: the selected tokens, outlines for boundaries drawn by a background, kept colour of swatches, the manual check list.
 - [Help section](2026-12-14-my-587-help-section.md): MY-587, `/help` and `/help/$section` in a layout of their own, open to everyone; texts from markdown files per language, client search over titles and subheadings.
+- [Help texts for the current modules](2026-12-15-my-588-help-texts.md): MY-588, the texts of the seven sections, `HELP_SECTION_ID`, `HelpTopicLink` and its five places.

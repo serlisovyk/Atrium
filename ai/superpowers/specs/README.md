@@ -138,3 +138,4 @@ of the feature you change.
 - [Component showcase of packages/ui](2026-12-14-my-644-ui-showcase.md): MY-644, the dev-only page `/dev/ui` with every component of `@atrium/ui` in its states, themes and languages.
 - [Drafts of comments and descriptions](2026-12-14-my-637-text-drafts.md): MY-637, a comment or description in progress survives closing the dialog and a reload; a note offers to discard it.
 - [Help section](2026-12-14-my-587-help-section.md): MY-587, a help open to everyone with sections, client search over titles and subheadings, a `uk` fallback for a missing translation, entry points in the header and on the login page.
+- [Help texts for the current modules](2026-12-15-my-588-help-texts.md): MY-588, seven help sections in `uk` and `en`, the shortcuts list reused in the help, «Що таке…?» links from the app.

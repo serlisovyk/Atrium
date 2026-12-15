@@ -59,6 +59,7 @@ approval.
 - `ai/rules/*`, `ai/skills/*`: only if the change reshaped a pattern.
 - `ai/decisions/`: a new dated record if the change meets the criteria in its `README.md`.
 - Every relative link in the docs still resolves.
+- A change to behavior that the help describes, or a new module, updates its help section (`features/help/content/{uk,en}`) in the same change.
 
 ## Verification
 
