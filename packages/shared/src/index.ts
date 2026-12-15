@@ -205,6 +205,19 @@ export {
 } from './realtime'
 export { initialRanks, rankBetween } from './ranks'
 export {
+  SEARCH_LIMIT_DEFAULT,
+  SEARCH_LIMIT_MAX,
+  SEARCH_QUERY_MAX_LENGTH,
+  SEARCH_QUERY_MIN_LENGTH,
+  searchQuerySchema,
+  searchResponseSchema,
+  type SearchFragmentPiece,
+  type SearchProject,
+  type SearchQuery,
+  type SearchResponse,
+  type SearchTask,
+} from './search'
+export {
   createTaskFromTemplateRequestSchema,
   createTaskTemplateRequestSchema,
   TASK_TEMPLATE_NAME_MAX_LENGTH,
