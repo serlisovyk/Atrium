@@ -172,6 +172,27 @@ the shell wins over it.
 After a change to a model in `prisma/models/`, `prisma migrate dev` creates a migration and
 `pnpm --filter @atrium/api exec prisma generate` refreshes the client.
 
+## 🌐 Production
+
+The web app and the API share **one origin**: a reverse proxy serves both on one domain, so the API needs no CORS
+(`enableCors` is never called). Build the web app (`pnpm --filter @atrium/web build`), serve it as static files and
+route by path, for example with nginx:
+
+```nginx
+location /api/ {
+  proxy_pass http://127.0.0.1:3000;   # REST, /api/docs and Socket.IO (/api/socket.io)
+  proxy_http_version 1.1;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+location / { root /srv/atrium/web; try_files $uri /index.html; }
+```
+
+Set `NODE_ENV=production` (the refresh cookie becomes `Secure`, so the domain must be served over https) and
+`TRUST_PROXY=1` for one proxy, so the rate limits see the client address from `X-Forwarded-For`. `$connection_upgrade` is
+the usual nginx `map` of `$http_upgrade`.
+
 ## 🚀 Scripts
 
 Install dependencies:

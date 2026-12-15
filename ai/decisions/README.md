@@ -88,6 +88,7 @@ with the record that replaced it.
 - [The design of the auth tokens](2026-12-05-auth-tokens.md)
 - [The access token carries the session id](2026-12-05-access-token-session-id.md)
 - [Rate limit counters live in Redis, fail open, behind an optional proxy count](2026-12-15-rate-limits-in-redis-fail-open.md)
+- [One origin in production, behind a reverse proxy](2026-12-15-one-origin-behind-a-proxy.md)
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md)
 - [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)

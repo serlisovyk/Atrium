@@ -50,8 +50,9 @@
   with its default content security policy, `/docs` included; `X-Powered-By` is never sent and
   `Strict-Transport-Security` only in production. `Cross-Origin-Resource-Policy: same-origin` is part of
   that default, so a web app on another origin needs it changed together with CORS.
-- The browser talks to its own origin: the dev server proxies `/api`. If cross-origin access is ever
-  needed, CORS allows only the origins from env, never `*`.
+- One origin (decision `one-origin-behind-a-proxy`): in production the web app and `/api` (Socket.IO included) are served
+  from one domain behind a reverse proxy, in development Vite proxies `/api`. The API never calls `enableCors`, never
+  answers with a wildcard or a reflected origin, and sends no `Access-Control-*` header. Two origins need a new decision first.
 
 ## Browser storage
 
