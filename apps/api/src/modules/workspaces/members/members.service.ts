@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
   canChangeMemberRole,
@@ -16,7 +17,6 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
@@ -28,8 +28,13 @@ import {
 import { PrismaService } from '@common/prisma'
 import { MembershipsRepository } from './memberships.repository'
 import { toMember } from './members.utils'
-import { OWNER_CANNOT_LEAVE_MESSAGE } from './members.constants'
-import type { MembershipRemoval, MemberWorkspaceRow } from './members.types'
+import { MEMBER_BUS_EVENT, OWNER_CANNOT_LEAVE_MESSAGE } from './members.constants'
+import type {
+  MemberRemovedPayload,
+  MemberRoleChangedPayload,
+  MembershipRemoval,
+  MemberWorkspaceRow,
+} from './members.types'
 
 @Injectable()
 export class MembersService {
@@ -38,7 +43,7 @@ export class MembersService {
     private readonly membershipsRepository: MembershipsRepository,
     private readonly auditService: AuditService,
     private readonly taskCascadeService: TaskCascadeService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly projectsService: ProjectsService,
     private readonly projectGuestsService: ProjectGuestsService,
     private readonly taskTimersService: TaskTimersService,
@@ -129,13 +134,17 @@ export class MembersService {
 
     if (!changed) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-    for (const projectId of changed.resyncIds) {
-      this.realtimeService.publishResync(projectId)
+    const projectIds = await this.projectsService.findIds(workspace.id)
+
+    const event: MemberRoleChangedPayload = {
+      workspaceId: workspace.id,
+      userId,
+      resyncProjectIds: changed.resyncIds,
+      isAccessRevoked: becomesGuest,
+      projectIds,
     }
 
-    if (becomesGuest) {
-      await this.revokeAccess(workspace.id, userId)
-    }
+    await this.eventEmitter.emitAsync(MEMBER_BUS_EVENT.ROLE_CHANGED, event)
 
     await this.taskTimersService.announceStops(changed.closed)
 
@@ -214,11 +223,17 @@ export class MembersService {
 
     if (!removed) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
-    for (const projectId of removed.resyncIds) {
-      this.realtimeService.publishResync(projectId)
+    const projectIds = await this.projectsService.findIds(workspaceId)
+
+    const event: MemberRemovedPayload = {
+      workspaceId,
+      userId,
+      actorId,
+      resyncProjectIds: removed.resyncIds,
+      projectIds,
     }
 
-    await this.revokeAccess(workspaceId, userId)
+    await this.eventEmitter.emitAsync(MEMBER_BUS_EVENT.REMOVED, event)
 
     await this.taskTimersService.announceStops(removed.closed)
   }
@@ -231,12 +246,6 @@ export class MembersService {
     if (!becomesGuest) return []
 
     return this.taskTimersService.closeOfUserInWorkspace(userId, workspaceId)
-  }
-
-  private async revokeAccess(workspaceId: string, userId: string): Promise<void> {
-    const projectIds = await this.projectsService.findIds(workspaceId)
-
-    this.realtimeService.revokeWorkspaceAccess([userId], workspaceId, projectIds)
   }
 
   private async clearGuestAssignee(

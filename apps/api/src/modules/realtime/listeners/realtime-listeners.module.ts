@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common'
 import { TasksModule } from '@modules/tracker/tasks'
 import { RealtimeModule } from '../realtime.module'
+import { MemberListener } from './member.listener'
+import { ProjectGuestListener } from './project-guest.listener'
+import { ProjectListener } from './project.listener'
 import { StatusListener } from './status.listener'
 import { TaskCommentListener } from './task-comment.listener'
 import { TaskTimeEntryListener } from './task-time-entry.listener'
 import { TaskTimerListener } from './task-timer.listener'
 import { TaskListener } from './task.listener'
+import { WorkspaceListener } from './workspace.listener'
 
 @Module({
   imports: [RealtimeModule, TasksModule],
@@ -15,6 +19,10 @@ import { TaskListener } from './task.listener'
     TaskCommentListener,
     TaskTimeEntryListener,
     TaskTimerListener,
+    ProjectListener,
+    ProjectGuestListener,
+    MemberListener,
+    WorkspaceListener,
   ],
 })
 export class RealtimeListenersModule {}

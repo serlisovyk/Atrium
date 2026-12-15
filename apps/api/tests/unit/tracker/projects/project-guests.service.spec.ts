@@ -1,7 +1,7 @@
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { AuditService } from '@modules/audit'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService } from '@modules/tracker/projects'
 import { ProjectGuestsRepository } from '@modules/tracker/projects/guests/project-guests.repository'
 import { ProjectsRepository } from '@modules/tracker/projects/projects.repository'
@@ -30,7 +30,7 @@ beforeAll(async () => {
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },
-      { provide: RealtimeService, useValue: {} },
+      { provide: EventEmitter2, useValue: {} },
       { provide: TaskTimersService, useValue: {} },
       { provide: WorkspaceAccessService, useValue: {} },
     ],

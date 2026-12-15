@@ -1,3 +1,5 @@
 export { ProjectsModule } from './projects.module'
 export { ProjectsService } from './projects.service'
 export { ProjectGuestsService } from './guests'
+export { PROJECT_BUS_EVENT } from './projects.constants'
+export type { ProjectChangedPayload, ProjectDeletedPayload } from './projects.types'

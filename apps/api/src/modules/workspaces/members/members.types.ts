@@ -17,3 +17,19 @@ export interface MembershipRemoval {
   role: WorkspaceRole
   actorId: string
 }
+
+export interface MemberRoleChangedPayload {
+  workspaceId: string
+  userId: string
+  resyncProjectIds: string[]
+  isAccessRevoked: boolean
+  projectIds: string[]
+}
+
+export interface MemberRemovedPayload {
+  workspaceId: string
+  userId: string
+  actorId: string
+  resyncProjectIds: string[]
+  projectIds: string[]
+}

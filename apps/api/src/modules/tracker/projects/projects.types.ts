@@ -1,3 +1,4 @@
+import type { Project } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type { PROJECT_REF_SELECT, PROJECT_SELECT } from './projects.constants'
 
@@ -12,4 +13,15 @@ export interface NewProject {
   name: string
   key: string
   description: string
+}
+
+export interface ProjectChangedPayload {
+  workspaceId: string
+  project: Project
+}
+
+export interface ProjectDeletedPayload {
+  workspaceId: string
+  projectId: string
+  userIds: string[]
 }

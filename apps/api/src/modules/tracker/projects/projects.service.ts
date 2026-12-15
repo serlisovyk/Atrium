@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
   DEFAULT_LANGUAGE,
   FIELD_ERROR_CODE,
-  SOCKET_EVENT,
   type CreateProjectRequest,
   type DeleteProjectRequest,
   type Language,
@@ -13,7 +13,6 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/identity/users'
-import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
@@ -26,9 +25,11 @@ import { ProjectsRepository } from './projects.repository'
 import { toProject } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
+  PROJECT_BUS_EVENT,
   PROJECT_KEY_MISMATCH_MESSAGE,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
+import type { ProjectChangedPayload, ProjectDeletedPayload } from './projects.types'
 import { ProjectAccessService } from './access'
 
 @Injectable()
@@ -37,7 +38,7 @@ export class ProjectsService {
     private readonly prisma: PrismaService,
     private readonly projectsRepository: ProjectsRepository,
     private readonly auditService: AuditService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly projectAccessService: ProjectAccessService,
     private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly statusesService: StatusesService,
@@ -113,11 +114,9 @@ export class ProjectsService {
 
       const project = toProject(row)
 
-      this.realtimeService.publishToWorkspace(
-        workspace.id,
-        SOCKET_EVENT.PROJECT_CREATED,
-        { project },
-      )
+      const event: ProjectChangedPayload = { workspaceId: workspace.id, project }
+
+      this.eventEmitter.emit(PROJECT_BUS_EVENT.CREATED, event)
 
       return { project }
     } catch (error) {
@@ -167,11 +166,12 @@ export class ProjectsService {
 
     const updated = toProject(row)
 
-    this.realtimeService.publishToWorkspace(
-      context.workspace.id,
-      SOCKET_EVENT.PROJECT_UPDATED,
-      { project: updated },
-    )
+    const event: ProjectChangedPayload = {
+      workspaceId: context.workspace.id,
+      project: updated,
+    }
+
+    this.eventEmitter.emit(PROJECT_BUS_EVENT.UPDATED, event)
 
     return { project: updated }
   }
@@ -229,17 +229,13 @@ export class ProjectsService {
 
     this.taskTimersService.announceDiscarded(timers)
 
-    this.realtimeService.publishToWorkspace(
-      context.workspace.id,
-      SOCKET_EVENT.PROJECT_DELETED,
-      { projectId: project.id },
-    )
-
-    this.realtimeService.revokeProjectAccess(
+    const event: ProjectDeletedPayload = {
+      workspaceId: context.workspace.id,
+      projectId: project.id,
       userIds,
-      context.workspace.id,
-      project.id,
-    )
+    }
+
+    await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.DELETED, event)
   }
 
   private async setArchived(
@@ -276,10 +272,14 @@ export class ProjectsService {
 
     const updated = toProject(row)
 
-    this.realtimeService.publishToWorkspace(
-      context.workspace.id,
-      isArchived ? SOCKET_EVENT.PROJECT_ARCHIVED : SOCKET_EVENT.PROJECT_RESTORED,
-      { project: updated },
+    const event: ProjectChangedPayload = {
+      workspaceId: context.workspace.id,
+      project: updated,
+    }
+
+    this.eventEmitter.emit(
+      isArchived ? PROJECT_BUS_EVENT.ARCHIVED : PROJECT_BUS_EVENT.RESTORED,
+      event,
     )
 
     await this.taskTimersService.announceStops(closed)

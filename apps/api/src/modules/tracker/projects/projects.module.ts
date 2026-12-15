@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common'
 import { AuditModule } from '@modules/audit'
 import { UsersModule } from '@modules/identity/users'
-import { RealtimeModule } from '@modules/realtime'
 import { LabelsModule } from '@modules/tracker/labels'
 import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
@@ -15,7 +14,6 @@ import { ProjectGuestsRepository } from './guests/project-guests.repository'
 
 @Module({
   imports: [
-    RealtimeModule,
     AuditModule,
     UsersModule,
     TaskCascadeModule,

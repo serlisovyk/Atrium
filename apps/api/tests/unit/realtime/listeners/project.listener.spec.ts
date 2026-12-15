@@ -1,0 +1,61 @@
+import { describe, expect, test, vi } from 'vitest'
+import { SOCKET_EVENT, type Project } from '@atrium/shared'
+import type { RealtimeService } from '@modules/realtime'
+import { ProjectListener } from '@modules/realtime/listeners/project.listener'
+
+const WORKSPACE_ID = 'workspace-1'
+
+const PROJECT_ID = 'project-1'
+
+const PROJECT = { id: PROJECT_ID } as Project
+
+function createListener() {
+  const publishToWorkspace = vi.fn()
+
+  const revokeProjectAccess = vi.fn()
+
+  const listener = new ProjectListener({
+    publishToWorkspace,
+    revokeProjectAccess,
+  } as unknown as RealtimeService)
+
+  return { listener, publishToWorkspace, revokeProjectAccess }
+}
+
+describe('ProjectListener', () => {
+  test.each([
+    ['onCreated' as const, SOCKET_EVENT.PROJECT_CREATED],
+    ['onUpdated' as const, SOCKET_EVENT.PROJECT_UPDATED],
+    ['onArchived' as const, SOCKET_EVENT.PROJECT_ARCHIVED],
+    ['onRestored' as const, SOCKET_EVENT.PROJECT_RESTORED],
+  ])('%s sends the project to the workspace room', (handler, socketEvent) => {
+    const { listener, publishToWorkspace } = createListener()
+
+    listener[handler]({ workspaceId: WORKSPACE_ID, project: PROJECT })
+
+    expect(publishToWorkspace).toHaveBeenCalledWith(WORKSPACE_ID, socketEvent, {
+      project: PROJECT,
+    })
+  })
+
+  test('tells the workspace about a deleted project and revokes the access to it', () => {
+    const { listener, publishToWorkspace, revokeProjectAccess } = createListener()
+
+    listener.onDeleted({
+      workspaceId: WORKSPACE_ID,
+      projectId: PROJECT_ID,
+      userIds: ['user-1', 'user-2'],
+    })
+
+    expect(publishToWorkspace).toHaveBeenCalledWith(
+      WORKSPACE_ID,
+      SOCKET_EVENT.PROJECT_DELETED,
+      { projectId: PROJECT_ID },
+    )
+    expect(revokeProjectAccess).toHaveBeenCalledWith(
+      ['user-1', 'user-2'],
+      WORKSPACE_ID,
+      PROJECT_ID,
+    )
+  })
+})

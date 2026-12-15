@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
   FIELD_ERROR_CODE,
@@ -21,7 +22,6 @@ import {
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/identity/users'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
@@ -40,8 +40,10 @@ import {
   MAX_SLUG_ATTEMPTS,
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   SLUG_TAKEN_MESSAGE,
+  WORKSPACE_BUS_EVENT,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
 } from './workspaces.constants'
+import type { WorkspaceDeletedPayload } from './workspaces.types'
 
 @Injectable()
 export class WorkspacesService {
@@ -50,7 +52,7 @@ export class WorkspacesService {
     private readonly workspacesRepository: WorkspacesRepository,
     private readonly usersService: UsersService,
     private readonly auditService: AuditService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly projectsService: ProjectsService,
     private readonly projectGuestsService: ProjectGuestsService,
     private readonly membersService: MembersService,
@@ -166,11 +168,13 @@ export class WorkspacesService {
       return { userIds, projectIds }
     })
 
-    this.realtimeService.revokeWorkspaceAccess(
-      audience.userIds,
-      workspace.id,
-      audience.projectIds,
-    )
+    const event: WorkspaceDeletedPayload = {
+      workspaceId: workspace.id,
+      userIds: audience.userIds,
+      projectIds: audience.projectIds,
+    }
+
+    await this.eventEmitter.emitAsync(WORKSPACE_BUS_EVENT.DELETED, event)
   }
 
   deleteBySlugPrefix(prefix: string): Promise<number> {

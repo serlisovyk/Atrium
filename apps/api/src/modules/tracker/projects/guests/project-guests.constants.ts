@@ -13,3 +13,7 @@ export const PROJECT_GUEST_SELECT = {
 } as const
 
 export const PROJECT_GUEST_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
+
+export const PROJECT_GUEST_BUS_EVENT = {
+  REMOVED: 'project.guest-removed',
+} as const

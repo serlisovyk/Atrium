@@ -1,8 +1,8 @@
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
@@ -22,7 +22,7 @@ beforeAll(async () => {
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },
-      { provide: RealtimeService, useValue: {} },
+      { provide: EventEmitter2, useValue: {} },
       { provide: TaskTimersService, useValue: {} },
       { provide: ProjectsService, useValue: {} },
       { provide: ProjectGuestsService, useValue: {} },

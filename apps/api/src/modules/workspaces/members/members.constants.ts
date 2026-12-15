@@ -18,3 +18,8 @@ export const MEMBER_ORDER = [
   { createdAt: 'asc' },
   { userId: 'asc' },
 ] as const
+
+export const MEMBER_BUS_EVENT = {
+  ROLE_CHANGED: 'member.role-changed',
+  REMOVED: 'member.removed',
+} as const

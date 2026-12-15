@@ -1,0 +1,254 @@
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import type { App } from 'supertest/types'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
+import { WORKSPACE_ROLE } from '@atrium/shared'
+import { PROJECT_BUS_EVENT } from '@modules/tracker/projects'
+import { PROJECT_GUEST_BUS_EVENT } from '@modules/tracker/projects/guests'
+import { spyOnBus, type BusSpy } from '../../../support/bus-events'
+import { resetFakePrisma } from '../../../support/fake-prisma'
+import { sendAs } from '../../../support/requests'
+import {
+  addProject,
+  addProjectGuest,
+  addTask,
+  addTaskTimer,
+  addStatus,
+  seedTeam as seedTeamOf,
+} from '../../../support/seed'
+import { createTestApp } from '../../../support/test-app'
+
+const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
+
+const PROJECTS_PATH = '/api/v1/workspaces/team/projects'
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+let bus: BusSpy
+let teamId: string
+
+function seedTeam() {
+  const { teamId: id, users } = seedTeamOf('team')
+
+  teamId = id
+
+  return users
+}
+
+function send(
+  method: 'post' | 'patch' | 'delete',
+  userId: string,
+  path: string,
+  body?: object,
+) {
+  return sendAs(server, jwtService, method, userId, path, body)
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(() => {
+  resetFakePrisma()
+  bus = spyOnBus(app)
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+describe('project events on the bus', () => {
+  test('a created project is announced with its workspace', async () => {
+    const users = seedTeam()
+
+    const response = await send('post', users[OWNER].id, PROJECTS_PATH, {
+      name: 'Website',
+      key: 'WEB',
+    })
+
+    expect(response.status).toBe(201)
+    expect(bus.sent(PROJECT_BUS_EVENT.CREATED)).toEqual([
+      {
+        workspaceId: teamId,
+        project: expect.objectContaining({ key: 'WEB', name: 'Website' }),
+      },
+    ])
+  })
+
+  test('announces nothing when the key is taken', async () => {
+    const users = seedTeam()
+
+    addProject(teamId, 'WEB')
+
+    const response = await send('post', users[OWNER].id, PROJECTS_PATH, {
+      name: 'Website',
+      key: 'WEB',
+    })
+
+    expect(response.status).toBe(409)
+    expect(bus.isSilent()).toBe(true)
+  })
+
+  test('an update is announced', async () => {
+    const users = seedTeam()
+
+    addProject(teamId, 'WEB')
+
+    const response = await send('patch', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
+      name: 'Site',
+    })
+
+    expect(response.status).toBe(200)
+    expect(bus.sent(PROJECT_BUS_EVENT.UPDATED)).toEqual([
+      {
+        workspaceId: teamId,
+        project: expect.objectContaining({ key: 'WEB', name: 'Site' }),
+      },
+    ])
+  })
+
+  test('announces nothing for an invalid update', async () => {
+    const users = seedTeam()
+
+    addProject(teamId, 'WEB')
+
+    const response = await send('patch', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
+      name: '',
+    })
+
+    expect(response.status).toBe(400)
+    expect(bus.isSilent()).toBe(true)
+  })
+
+  test('an archive and a restore are announced', async () => {
+    const users = seedTeam()
+
+    addProject(teamId, 'WEB')
+
+    await send('post', users[OWNER].id, `${PROJECTS_PATH}/WEB/archive`)
+
+    await send('post', users[OWNER].id, `${PROJECTS_PATH}/WEB/restore`)
+
+    expect(bus.sent(PROJECT_BUS_EVENT.ARCHIVED)).toEqual([
+      { workspaceId: teamId, project: expect.objectContaining({ key: 'WEB' }) },
+    ])
+    expect(bus.sent(PROJECT_BUS_EVENT.RESTORED)).toEqual([
+      { workspaceId: teamId, project: expect.objectContaining({ key: 'WEB' }) },
+    ])
+  })
+
+  test('announces nothing when the project is already archived', async () => {
+    const users = seedTeam()
+
+    addProject(teamId, 'WEB', { archivedAt: new Date() })
+
+    await send('post', users[OWNER].id, `${PROJECTS_PATH}/WEB/archive`)
+
+    expect(bus.isSilent()).toBe(true)
+  })
+
+  test('a deletion names who loses the project and waits for the listeners', async () => {
+    const users = seedTeam()
+
+    const project = addProject(teamId, 'WEB')
+
+    addProjectGuest(project, users[GUEST].id)
+
+    const response = await send('delete', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
+      key: 'WEB',
+    })
+
+    expect(response.status).toBe(204)
+
+    expect(bus.sentAsync(PROJECT_BUS_EVENT.DELETED)).toEqual([
+      {
+        workspaceId: teamId,
+        projectId: project.id,
+        userIds: expect.arrayContaining([users[OWNER].id, users[GUEST].id]),
+      },
+    ])
+  })
+
+  test('announces no deletion when the key does not match', async () => {
+    const users = seedTeam()
+
+    addProject(teamId, 'WEB')
+
+    const response = await send('delete', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
+      key: 'API',
+    })
+
+    expect(response.status).toBe(400)
+    expect(bus.isSilent()).toBe(true)
+  })
+
+  test('a deletion discards the running timers first', async () => {
+    const users = seedTeam()
+
+    const project = addProject(teamId, 'WEB')
+
+    const status = addStatus(project.id, 'a')
+
+    const task = addTask(project, status.id, users[OWNER].id)
+
+    addTaskTimer(task.id, users[MEMBER].id)
+
+    await send('delete', users[OWNER].id, `${PROJECTS_PATH}/WEB`, { key: 'WEB' })
+
+    expect(bus.emit).toHaveBeenCalledWith('timer.discarded', {
+      userId: users[MEMBER].id,
+      taskId: task.id,
+    })
+  })
+})
+
+describe('project guest events on the bus', () => {
+  test('a removed guest is announced and waits for the listeners', async () => {
+    const users = seedTeam()
+
+    const project = addProject(teamId, 'WEB')
+
+    addProjectGuest(project, users[GUEST].id)
+
+    const response = await send(
+      'delete',
+      users[OWNER].id,
+      `${PROJECTS_PATH}/WEB/guests/${users[GUEST].id}`,
+    )
+
+    expect(response.status).toBe(204)
+    expect(bus.sentAsync(PROJECT_GUEST_BUS_EVENT.REMOVED)).toEqual([
+      {
+        workspaceId: teamId,
+        projectId: project.id,
+        userId: users[GUEST].id,
+        resyncProjectIds: [],
+      },
+    ])
+  })
+
+  test('announces nothing when the person is not a guest of the project', async () => {
+    const users = seedTeam()
+
+    addProject(teamId, 'WEB')
+
+    const response = await send(
+      'delete',
+      users[OWNER].id,
+      `${PROJECTS_PATH}/WEB/guests/${users[GUEST].id}`,
+    )
+
+    expect(response.status).toBe(404)
+    expect(bus.isSilent()).toBe(true)
+  })
+})

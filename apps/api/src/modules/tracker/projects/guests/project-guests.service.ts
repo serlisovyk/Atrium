@@ -4,6 +4,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
   ERROR_CODE,
@@ -13,7 +14,6 @@ import {
   type ProjectGuestsResponse,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
-import { RealtimeService } from '@modules/realtime'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import {
@@ -30,7 +30,9 @@ import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
   GUEST_NOT_IN_PROJECT_MESSAGE,
   NOT_A_GUEST_MESSAGE,
+  PROJECT_GUEST_BUS_EVENT,
 } from './project-guests.constants'
+import type { ProjectGuestRemovedPayload } from './project-guests.types'
 
 @Injectable()
 export class ProjectGuestsService {
@@ -40,7 +42,7 @@ export class ProjectGuestsService {
     private readonly projectsRepository: ProjectsRepository,
     private readonly auditService: AuditService,
     private readonly taskCascadeService: TaskCascadeService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly taskTimersService: TaskTimersService,
   ) {}
@@ -145,11 +147,14 @@ export class ProjectGuestsService {
 
     if (!removed) throw new NotFoundException(GUEST_NOT_IN_PROJECT_MESSAGE)
 
-    for (const projectId of removed.resyncIds) {
-      this.realtimeService.publishResync(projectId)
+    const event: ProjectGuestRemovedPayload = {
+      workspaceId: workspace.id,
+      projectId: project.id,
+      userId,
+      resyncProjectIds: removed.resyncIds,
     }
 
-    this.realtimeService.revokeProjectAccess([userId], workspace.id, project.id)
+    await this.eventEmitter.emitAsync(PROJECT_GUEST_BUS_EVENT.REMOVED, event)
 
     await this.taskTimersService.announceStops(removed.closed)
   }

@@ -4,3 +4,10 @@ import type { PROJECT_GUEST_SELECT } from './project-guests.constants'
 export type ProjectGuestRow = Prisma.ProjectGuestGetPayload<
   SelectQuery<typeof PROJECT_GUEST_SELECT>
 >
+
+export interface ProjectGuestRemovedPayload {
+  workspaceId: string
+  projectId: string
+  userId: string
+  resyncProjectIds: string[]
+}

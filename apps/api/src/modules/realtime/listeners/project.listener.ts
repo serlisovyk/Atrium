@@ -1,0 +1,71 @@
+import { Injectable } from '@nestjs/common'
+import { OnEvent } from '@nestjs/event-emitter'
+import { SOCKET_EVENT } from '@atrium/shared'
+import {
+  PROJECT_BUS_EVENT,
+  type ProjectChangedPayload,
+  type ProjectDeletedPayload,
+} from '@modules/tracker/projects'
+import { RealtimeService } from '../realtime.service'
+
+@Injectable()
+export class ProjectListener {
+  constructor(private readonly realtimeService: RealtimeService) {}
+
+  @OnEvent(PROJECT_BUS_EVENT.CREATED)
+  onCreated(event: ProjectChangedPayload): void {
+    const { workspaceId, project } = event
+
+    this.realtimeService.publishToWorkspace(
+      workspaceId,
+      SOCKET_EVENT.PROJECT_CREATED,
+      { project },
+    )
+  }
+
+  @OnEvent(PROJECT_BUS_EVENT.UPDATED)
+  onUpdated(event: ProjectChangedPayload): void {
+    const { workspaceId, project } = event
+
+    this.realtimeService.publishToWorkspace(
+      workspaceId,
+      SOCKET_EVENT.PROJECT_UPDATED,
+      { project },
+    )
+  }
+
+  @OnEvent(PROJECT_BUS_EVENT.ARCHIVED)
+  onArchived(event: ProjectChangedPayload): void {
+    const { workspaceId, project } = event
+
+    this.realtimeService.publishToWorkspace(
+      workspaceId,
+      SOCKET_EVENT.PROJECT_ARCHIVED,
+      { project },
+    )
+  }
+
+  @OnEvent(PROJECT_BUS_EVENT.RESTORED)
+  onRestored(event: ProjectChangedPayload): void {
+    const { workspaceId, project } = event
+
+    this.realtimeService.publishToWorkspace(
+      workspaceId,
+      SOCKET_EVENT.PROJECT_RESTORED,
+      { project },
+    )
+  }
+
+  @OnEvent(PROJECT_BUS_EVENT.DELETED)
+  onDeleted(event: ProjectDeletedPayload): void {
+    const { workspaceId, projectId, userIds } = event
+
+    this.realtimeService.publishToWorkspace(
+      workspaceId,
+      SOCKET_EVENT.PROJECT_DELETED,
+      { projectId },
+    )
+
+    this.realtimeService.revokeProjectAccess(userIds, workspaceId, projectId)
+  }
+}
