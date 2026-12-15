@@ -6,6 +6,7 @@ import { SystemModule } from '@modules/system'
 import { TrackerModule } from '@modules/tracker/tracker.module'
 import { WorkspacesGroupModule } from '@modules/workspaces/workspaces-group.module'
 import { ConfigModule } from '@common/config'
+import { EventsModule } from '@common/events'
 import { LoggerModule } from '@common/logger'
 import { PrismaModule } from '@common/prisma'
 import { RedisModule } from '@common/redis'
@@ -14,6 +15,7 @@ import { RedisModule } from '@common/redis'
   imports: [
     ConfigModule,
     LoggerModule,
+    EventsModule,
     PrismaModule,
     RedisModule,
     SystemModule,
