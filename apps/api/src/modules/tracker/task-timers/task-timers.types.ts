@@ -28,3 +28,5 @@ export interface StartedTimer {
 }
 
 export type StopSource = 'request' | 'server'
+
+export type NewTaskTimer = Prisma.TaskTimerUncheckedCreateInput

@@ -12,14 +12,11 @@ import {
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
-import { isUniqueConstraintError, PrismaService, type Prisma } from '@common/prisma'
+import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { toDateOnly } from '@shared/utils'
+import { TaskTimersRepository } from './task-timers.repository'
 import { findPresented, toTimer, toWholeMinutes } from './task-timers.utils'
-import {
-  TASK_TIMER_SELECT,
-  TIMER_CONFLICT_MESSAGE,
-  TIMER_REF_SELECT,
-} from './task-timers.constants'
+import { TIMER_CONFLICT_MESSAGE } from './task-timers.constants'
 import type {
   ClosedTimer,
   StartedTimer,
@@ -35,6 +32,7 @@ export class TaskTimersService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly taskTimersRepository: TaskTimersRepository,
     private readonly realtimeService: RealtimeService,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly projectAccessService: ProjectAccessService,
@@ -76,19 +74,34 @@ export class TaskTimersService {
     return { entry }
   }
 
-  closeInProject(projectId: string): Promise<ClosedTimer[]> {
-    return this.closeWhere({ task: { projectId } })
+  async closeInProject(projectId: string): Promise<ClosedTimer[]> {
+    const rows = await this.taskTimersRepository.findRowsInProject(projectId)
+
+    return this.closeRows(rows)
   }
 
-  closeOfUserInWorkspace(
+  async closeOfUserInWorkspace(
     userId: string,
     workspaceId: string,
   ): Promise<ClosedTimer[]> {
-    return this.closeWhere({ userId, task: { project: { workspaceId } } })
+    const rows = await this.taskTimersRepository.findRowsOfUserInWorkspace(
+      userId,
+      workspaceId,
+    )
+
+    return this.closeRows(rows)
   }
 
-  closeOfUserInProject(userId: string, projectId: string): Promise<ClosedTimer[]> {
-    return this.closeWhere({ userId, task: { projectId } })
+  async closeOfUserInProject(
+    userId: string,
+    projectId: string,
+  ): Promise<ClosedTimer[]> {
+    const rows = await this.taskTimersRepository.findRowsOfUserInProject(
+      userId,
+      projectId,
+    )
+
+    return this.closeRows(rows)
   }
 
   async announceStops(closed: readonly ClosedTimer[]): Promise<void> {
@@ -102,17 +115,11 @@ export class TaskTimersService {
   findOnTasks(taskIds: readonly string[]): Promise<TimerRef[]> {
     if (taskIds.length === 0) return Promise.resolve([])
 
-    return this.prisma.db.taskTimer.findMany({
-      where: { taskId: { in: [...taskIds] } },
-      select: TIMER_REF_SELECT,
-    })
+    return this.taskTimersRepository.findRefsOnTasks(taskIds)
   }
 
   findInProject(projectId: string): Promise<TimerRef[]> {
-    return this.prisma.db.taskTimer.findMany({
-      where: { task: { projectId } },
-      select: TIMER_REF_SELECT,
-    })
+    return this.taskTimersRepository.findRefsInProject(projectId)
   }
 
   publishDiscarded(timers: readonly TimerRef[]): void {
@@ -158,9 +165,11 @@ export class TaskTimersService {
 
         const closed = await this.closeRunning(running, now)
 
-        const row = await this.prisma.db.taskTimer.create({
-          data: { userId, taskId, date: new Date(date), startedAt: now },
-          select: TASK_TIMER_SELECT,
+        const row = await this.taskTimersRepository.create({
+          userId,
+          taskId,
+          date: new Date(date),
+          startedAt: now,
         })
 
         return { closed, row }
@@ -172,14 +181,7 @@ export class TaskTimersService {
     }
   }
 
-  private async closeWhere(
-    where: Prisma.TaskTimerWhereInput,
-  ): Promise<ClosedTimer[]> {
-    const rows = await this.prisma.db.taskTimer.findMany({
-      where,
-      select: TASK_TIMER_SELECT,
-    })
-
+  private async closeRows(rows: readonly TaskTimerRow[]): Promise<ClosedTimer[]> {
     const now = new Date()
 
     const closed: ClosedTimer[] = []
@@ -194,10 +196,7 @@ export class TaskTimersService {
   }
 
   private findRow(userId: string): Promise<TaskTimerRow | null> {
-    return this.prisma.db.taskTimer.findUnique({
-      where: { userId },
-      select: TASK_TIMER_SELECT,
-    })
+    return this.taskTimersRepository.findOfUser(userId)
   }
 
   private async closeRunning(
@@ -214,11 +213,9 @@ export class TaskTimersService {
   }
 
   private async close(timer: TaskTimerRow, now: Date): Promise<ClosedTimer | null> {
-    const { count } = await this.prisma.db.taskTimer.deleteMany({
-      where: { id: timer.id },
-    })
+    const isDeleted = await this.taskTimersRepository.deleteById(timer.id)
 
-    if (count === 0) return null
+    if (!isDeleted) return null
 
     const minutes = toWholeMinutes(timer.startedAt, now)
 

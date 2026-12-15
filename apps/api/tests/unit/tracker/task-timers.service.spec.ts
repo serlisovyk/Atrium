@@ -7,6 +7,7 @@ import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
 import { TaskTimersService } from '@modules/tracker/task-timers'
+import { TaskTimersRepository } from '@modules/tracker/task-timers/task-timers.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
 import { PrismaService } from '@common/prisma'
@@ -29,6 +30,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       TaskTimersService,
+      TaskTimersRepository,
       TimeEntriesService,
       TimeEntriesRepository,
       ProjectAccessService,
