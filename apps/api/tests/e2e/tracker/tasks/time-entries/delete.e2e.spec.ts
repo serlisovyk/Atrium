@@ -14,8 +14,8 @@ import {
 } from '../../../../support/seed'
 import {
   seedCommentedTask,
-  tasksPath,
   timeEntriesPath,
+  trashPath,
   UNKNOWN_ID,
 } from '../../../../support/tasks'
 import { createTestApp } from '../../../../support/test-app'
@@ -155,7 +155,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entri
     expect(db.timeEntries).toHaveLength(1)
   })
 
-  test('goes with the task, and with the subtasks of a deleted parent', async () => {
+  test('goes with the task deleted for good, and with the subtasks of its parent', async () => {
     const { users, project, statuses, task } = seedCommentedTask()
 
     const subtask = addTask(project, statuses[0]?.id ?? '', users[OWNER].id, {
@@ -165,12 +165,15 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entri
     addTimeEntry(task.id, users[MEMBER].id)
     addTimeEntry(subtask.id, users[MEMBER].id)
 
+    task.deletedAt = new Date()
+    subtask.deletedAt = task.deletedAt
+
     const response = await sendAs(
       server,
       jwtService,
       'delete',
       users[OWNER].id,
-      tasksPath('WEB', 'team', `/${task.number}`),
+      trashPath(`/${task.number}`),
     )
 
     expect(response.status).toBe(204)

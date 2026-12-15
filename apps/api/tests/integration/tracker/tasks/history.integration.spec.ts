@@ -328,7 +328,7 @@ describe('the task history on PostgreSQL', () => {
     ])
   })
 
-  test('deleting a task deletes its events', async () => {
+  test('deleting a task for good deletes its events', async () => {
     const team = await createTeam()
 
     await createProject(team.owner, team)
@@ -341,6 +341,13 @@ describe('the task history on PostgreSQL', () => {
       .delete(`${tasksPath(team)}/1`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
+    const kept = await eventsOf(task.id)
+
+    await request(server)
+      .delete(`${tasksPath(team).replace(/\/tasks$/, '')}/trash/1`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    expect(kept.map(({ type }) => type)).toEqual(['created', 'deleted'])
     expect(await eventsOf(task.id)).toEqual([])
   })
 })

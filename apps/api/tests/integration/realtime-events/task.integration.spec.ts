@@ -6,6 +6,7 @@ import {
   taskChangedEventSchema,
   taskDeletedEventSchema,
   taskMovedEventSchema,
+  trashChangedEventSchema,
 } from '@atrium/shared'
 import {
   ALL_EVENTS,
@@ -160,6 +161,69 @@ describe('task events', () => {
     expect(response.status).toBe(204)
     expect(event.taskId).toBe(parent.id)
     expect(event.subtaskIds).toEqual([child.id])
+  })
+
+  test('a restored task reaches the project room with the task', async () => {
+    const scene = await createScene()
+    const task = await createTask(scene)
+
+    await as(
+      scene.team.owner,
+      request(h.server).delete(tasksUrl(scene, `/${task.number}`)),
+    )
+
+    const received = next(
+      scene.projectSocket,
+      SOCKET_EVENT.TASK_RESTORED,
+      taskChangedEventSchema,
+    )
+
+    const response = await as(
+      scene.team.owner,
+      request(h.server).post(tasksUrl(scene, `/${task.number}/restore`)),
+    ).set(TAB_ID_HEADER, TAB_ID)
+
+    const event = await received
+
+    expect(response.status).toBe(200)
+    expect(event.originId).toBe(TAB_ID)
+    expect(event.task).toMatchObject({ id: task.id })
+  })
+
+  test('deleting for good, and emptying the trash, send one trash:changed each', async () => {
+    const scene = await createScene()
+    const first = await createTask(scene)
+    const second = await createTask(scene)
+    const trashUrl = `${tasksUrl(scene).replace(/\/tasks$/, '')}/trash`
+
+    for (const task of [first, second]) {
+      await as(
+        scene.team.owner,
+        request(h.server).delete(tasksUrl(scene, `/${task.number}`)),
+      )
+    }
+
+    const afterOne = next(
+      scene.projectSocket,
+      SOCKET_EVENT.TRASH_CHANGED,
+      trashChangedEventSchema,
+    )
+
+    await as(
+      scene.team.owner,
+      request(h.server).delete(`${trashUrl}/${first.number}`),
+    )
+
+    const afterAll = next(
+      scene.projectSocket,
+      SOCKET_EVENT.TRASH_CHANGED,
+      trashChangedEventSchema,
+    )
+
+    await as(scene.team.owner, request(h.server).delete(trashUrl))
+
+    expect((await afterOne).projectId).toBe(scene.projectId)
+    expect((await afterAll).projectId).toBe(scene.projectId)
   })
 
   test('a subtask changes the progress of its parent, which gets its own task:updated', async () => {

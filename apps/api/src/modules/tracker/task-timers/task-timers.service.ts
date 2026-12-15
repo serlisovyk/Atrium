@@ -80,6 +80,14 @@ export class TaskTimersService {
     return this.closeRows(rows)
   }
 
+  async closeOnTasks(taskIds: readonly string[]): Promise<ClosedTimer[]> {
+    if (taskIds.length === 0) return []
+
+    const rows = await this.taskTimersRepository.findRowsOnTasks(taskIds)
+
+    return this.closeRows(rows)
+  }
+
   async closeOfUserInWorkspace(
     userId: string,
     workspaceId: string,
@@ -110,12 +118,6 @@ export class TaskTimersService {
     } catch (error) {
       this.logger.error(error)
     }
-  }
-
-  findOnTasks(taskIds: readonly string[]): Promise<TimerRef[]> {
-    if (taskIds.length === 0) return Promise.resolve([])
-
-    return this.taskTimersRepository.findRefsOnTasks(taskIds)
   }
 
   findInProject(projectId: string): Promise<TimerRef[]> {

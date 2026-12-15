@@ -317,9 +317,9 @@ export function TasksDeleteDocs() {
     ApiOperation({
       summary: 'Delete a task',
       description:
-        'For an owner or an admin, and for a member only a task they created. The subtasks are deleted with it; its number is never used again.',
+        'For an owner or an admin, and for a member only a task they created. The task goes to the trash of the project with its subtasks, where it can be restored; a running timer on it is stopped and its time is saved. Its number is never used again.',
     }),
-    ApiNoContentResponse({ description: 'The task is deleted.' }),
+    ApiNoContentResponse({ description: 'The task is in the trash.' }),
     ApiBadRequestResponse({
       description:
         'The key is not 2 to 5 Latin capital letters, or the number is not a positive integer.',

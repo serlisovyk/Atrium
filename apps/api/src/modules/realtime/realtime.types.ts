@@ -21,6 +21,7 @@ import type {
   TaskTemplateEvent,
   TimeEntryDeletedEvent,
   TimeEntryEvent,
+  TrashChangedEvent,
 } from '@atrium/shared'
 import type { AuthUser } from '@modules/identity/auth'
 
@@ -90,6 +91,8 @@ export interface ProjectEventData {
   [SOCKET_EVENT.TASK_UPDATED]: EventData<TaskChangedEvent>
   [SOCKET_EVENT.TASK_MOVED]: EventData<TaskMovedEvent>
   [SOCKET_EVENT.TASK_DELETED]: EventData<TaskDeletedEvent>
+  [SOCKET_EVENT.TASK_RESTORED]: EventData<TaskChangedEvent>
+  [SOCKET_EVENT.TRASH_CHANGED]: EventData<TrashChangedEvent>
   [SOCKET_EVENT.COMMENT_CREATED]: EventData<TaskCommentEvent>
   [SOCKET_EVENT.COMMENT_UPDATED]: EventData<TaskCommentEvent>
   [SOCKET_EVENT.COMMENT_DELETED]: EventData<TaskCommentDeletedEvent>

@@ -145,7 +145,7 @@ describe('the tasks of a project on PostgreSQL', () => {
     expect(taskResponseSchema.parse(patched.body).task.dueDate).toBe('2027-02-28')
   })
 
-  test('deleting a parent deletes its subtasks, and a project goes with its tasks', async () => {
+  test('deleting a parent for good deletes its subtasks, and a project goes with its tasks', async () => {
     const team = await createTeam()
 
     const project = await createProject(team.owner, team)
@@ -163,6 +163,10 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     await request(server)
       .delete(`${tasksPath(team)}/1`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    await request(server)
+      .delete(`${tasksPath(team).replace(/\/tasks$/, '')}/trash/1`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
     const remaining = await prisma.db.task.findMany({

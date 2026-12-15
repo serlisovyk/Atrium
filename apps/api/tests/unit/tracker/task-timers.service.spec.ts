@@ -112,6 +112,42 @@ describe('TaskTimersService, the stops of the server', () => {
     })
   })
 
+  describe('closeOnTasks', () => {
+    test('closes the timers on the given tasks only, saving the time of each', async () => {
+      const { project, status, user, other, task } = seed()
+      const second = addTask(project, status.id, user.id)
+      const kept = addTask(project, status.id, user.id)
+      addTaskTimer(task.id, user.id, {
+        startedAt: new Date('2026-12-11T10:00:30.000Z'),
+      })
+      addTaskTimer(second.id, other.id, {
+        startedAt: new Date('2026-12-11T09:30:00.000Z'),
+      })
+      addTaskTimer(kept.id, addUser('Ola').id)
+
+      const closed = await service.closeOnTasks([task.id, second.id])
+
+      expect(closed).toHaveLength(2)
+      expect(db.timeEntries).toMatchObject([
+        { authorId: user.id, taskId: task.id, minutes: 29 },
+        { authorId: other.id, taskId: second.id, minutes: 60 },
+      ])
+      expect(db.taskTimers.map(({ taskId }) => taskId)).toEqual([kept.id])
+    })
+
+    test('does nothing for no tasks, and sends nothing before the commit', async () => {
+      const { task, user } = seed()
+      addTaskTimer(task.id, user.id)
+
+      expect(await service.closeOnTasks([])).toEqual([])
+      expect(db.taskTimers).toHaveLength(1)
+
+      await service.closeOnTasks([task.id])
+
+      expect(realtime.toUser).not.toHaveBeenCalled()
+    })
+  })
+
   describe('closeOfUserInWorkspace', () => {
     test('closes the timer when its task is in the workspace', async () => {
       const { workspace, user, task } = seed()
@@ -207,16 +243,12 @@ describe('TaskTimersService, the stops of the server', () => {
 })
 
 describe('TaskTimersService, the discarded timers', () => {
-  test('finds who runs a timer on the tasks, or in the project', async () => {
+  test('finds who runs a timer in the project', async () => {
     const { project, status, user, other, task } = seed()
     const otherTask = addTask(project, status.id, user.id)
     addTaskTimer(task.id, user.id)
     addTaskTimer(otherTask.id, other.id)
 
-    expect(await service.findOnTasks([task.id])).toEqual([
-      { userId: user.id, taskId: task.id },
-    ])
-    expect(await service.findOnTasks([])).toEqual([])
     expect(await service.findInProject(project.id)).toHaveLength(2)
   })
 

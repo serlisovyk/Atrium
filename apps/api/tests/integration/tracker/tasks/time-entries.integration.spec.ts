@@ -240,7 +240,7 @@ describe('the time entries of a task on PostgreSQL', () => {
     ])
   })
 
-  test('deletes the entries with their task, and a parent takes its subtasks with them', async () => {
+  test('deletes the entries with their task deleted for good, and a parent takes its subtasks with them', async () => {
     const { team, task } = await createScene()
 
     const subtask = await createTask(team, { title: 'Sub', parentId: task.id })
@@ -250,7 +250,19 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const removed = await callAs('delete', team.owner, taskPath(team, task.number))
 
+    const kept = await prisma.db.timeEntry.count({
+      where: { id: { in: [own.id, inSubtask.id] } },
+    })
+
+    const purged = await callAs(
+      'delete',
+      team.owner,
+      taskPath(team, task.number).replace(/\/tasks\/\d+$/, `/trash/${task.number}`),
+    )
+
     expect(removed.status).toBe(204)
+    expect(kept).toBe(2)
+    expect(purged.status).toBe(204)
     expect(
       await prisma.db.timeEntry.count({
         where: { id: { in: [own.id, inSubtask.id] } },

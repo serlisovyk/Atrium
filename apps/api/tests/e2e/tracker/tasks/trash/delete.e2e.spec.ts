@@ -1,0 +1,252 @@
+import type { INestApplication } from '@nestjs/common'
+import type { JwtService } from '@nestjs/jwt'
+import request from 'supertest'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { db, resetFakePrisma } from '../../../../support/fake-prisma'
+import { sendAs } from '../../../../support/requests'
+import {
+  addComment,
+  addProject,
+  addProjectGuest,
+  addStatuses,
+  addTask,
+  addUser,
+  addWorkspace,
+  join,
+} from '../../../../support/seed'
+import { seedTrash, trashPath, TRASHED_AT } from '../../../../support/tasks'
+import { createTestApp } from '../../../../support/test-app'
+
+const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+let app: INestApplication
+let jwtService: JwtService
+let server: App
+
+function remove(userId: string, path = trashPath('/1')) {
+  return sendAs(server, jwtService, 'delete', userId, path)
+}
+
+beforeAll(async () => {
+  ;({ app, server, jwtService } = await createTestApp())
+})
+
+afterAll(() => app.close())
+
+beforeEach(resetFakePrisma)
+
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
+  test.each([OWNER, ADMIN])(
+    'lets a %s delete a task for good, with its subtasks and its history',
+    async (role) => {
+      const { users, trash, live } = seedTrash()
+
+      const task = trash()
+
+      const child = trash({ parentId: task.id })
+
+      const kept = live()
+
+      addComment(task.id, users[OWNER].id)
+
+      const response = await remove(users[role].id, trashPath(`/${task.number}`))
+
+      expect(response.status).toBe(204)
+      expect(response.body).toEqual({})
+      expect(db.tasks.map(({ id }) => id)).toEqual([kept.id])
+      expect(db.tasks.map(({ id }) => id)).not.toContain(child.id)
+      expect(db.taskComments).toHaveLength(0)
+    },
+  )
+
+  test.each([MEMBER, GUEST])('answers 403 to a %s', async (role) => {
+    const { users, project, trash } = seedTrash()
+
+    const task = trash({ creatorId: users[MEMBER].id })
+
+    addProjectGuest(project, users[GUEST].id)
+
+    const response = await remove(users[role].id, trashPath(`/${task.number}`))
+
+    expect(response.status).toBe(403)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 404 for a task that is not in the trash, and keeps it', async () => {
+    const { users, live } = seedTrash()
+
+    const task = live()
+
+    const response = await remove(users[OWNER].id, trashPath(`/${task.number}`))
+
+    expect(response.status).toBe(404)
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 404 for a number the project does not have', async () => {
+    const { users } = seedTrash()
+
+    const response = await remove(users[OWNER].id, trashPath('/9'))
+
+    expect(response.status).toBe(404)
+  })
+
+  test('answers 404 to someone outside the workspace', async () => {
+    const { trash } = seedTrash()
+
+    trash()
+
+    const response = await remove(addUser('Stan').id)
+
+    expect(response.status).toBe(404)
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 404 for a project of another workspace, even for its owner', async () => {
+    const { users, trash } = seedTrash()
+
+    trash()
+
+    const { id: otherId } = addWorkspace('other')
+
+    join(users[OWNER].id, otherId, OWNER)
+
+    addProject(otherId, 'WEB')
+
+    const response = await remove(users[OWNER].id, trashPath('/1', 'WEB', 'other'))
+
+    expect(response.status).toBe(404)
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 409 PROJECT_ARCHIVED, and deletes nothing', async () => {
+    const { teamId, users } = seedTrash()
+
+    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+
+    const [status] = addStatuses(archived.id, ['backlog'])
+
+    addTask(archived, status?.id ?? '', users[OWNER].id, { deletedAt: TRASHED_AT })
+
+    const response = await remove(users[OWNER].id, trashPath('/1', 'OLD'))
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'PROJECT_ARCHIVED',
+    )
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 400 for a number that is not a positive integer', async () => {
+    const { users } = seedTrash()
+
+    const response = await remove(users[OWNER].id, trashPath('/0'))
+
+    expect(response.status).toBe(400)
+  })
+
+  test('answers 401 without a token', async () => {
+    const { trash } = seedTrash()
+
+    trash()
+
+    const response = await request(server).delete(trashPath('/1'))
+
+    expect(response.status).toBe(401)
+    expect(db.tasks).toHaveLength(1)
+  })
+})
+
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
+  test.each([OWNER, ADMIN])(
+    'lets a %s empty the trash of the project, and only the trash',
+    async (role) => {
+      const { teamId, users, trash, live } = seedTrash()
+
+      trash()
+      trash()
+
+      const kept = live()
+
+      const elsewhere = addProject(teamId, 'OTH')
+
+      const [status] = addStatuses(elsewhere.id, ['backlog'])
+
+      const foreign = addTask(elsewhere, status?.id ?? '', users[OWNER].id, {
+        deletedAt: TRASHED_AT,
+      })
+
+      const response = await remove(users[role].id, trashPath())
+
+      expect(response.status).toBe(204)
+      expect(db.tasks.map(({ id }) => id)).toEqual([kept.id, foreign.id])
+    },
+  )
+
+  test('is not an error when the trash is empty', async () => {
+    const { users, live } = seedTrash()
+
+    live()
+
+    const response = await remove(users[OWNER].id, trashPath())
+
+    expect(response.status).toBe(204)
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test.each([MEMBER, GUEST])('answers 403 to a %s', async (role) => {
+    const { users, project, trash } = seedTrash()
+
+    trash()
+
+    addProjectGuest(project, users[GUEST].id)
+
+    const response = await remove(users[role].id, trashPath())
+
+    expect(response.status).toBe(403)
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 404 to someone outside the workspace, and for an unknown project', async () => {
+    const { users, trash } = seedTrash()
+
+    trash()
+
+    const stranger = await remove(addUser('Stan').id, trashPath())
+
+    const unknown = await remove(users[OWNER].id, trashPath('', 'NOPE'))
+
+    expect(stranger.status).toBe(404)
+    expect(unknown.status).toBe(404)
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 409 PROJECT_ARCHIVED, and deletes nothing', async () => {
+    const { teamId, users } = seedTrash()
+
+    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+
+    const [status] = addStatuses(archived.id, ['backlog'])
+
+    addTask(archived, status?.id ?? '', users[OWNER].id, { deletedAt: TRASHED_AT })
+
+    const response = await remove(users[OWNER].id, trashPath('', 'OLD'))
+
+    expect(response.status).toBe(409)
+    expect(db.tasks).toHaveLength(1)
+  })
+
+  test('answers 401 without a token', async () => {
+    const { trash } = seedTrash()
+
+    trash()
+
+    const response = await request(server).delete(trashPath())
+
+    expect(response.status).toBe(401)
+    expect(db.tasks).toHaveLength(1)
+  })
+})

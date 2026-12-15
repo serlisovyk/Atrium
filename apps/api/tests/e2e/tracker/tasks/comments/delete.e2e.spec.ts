@@ -15,7 +15,7 @@ import {
 import {
   commentsPath,
   seedCommentedTask,
-  tasksPath,
+  trashPath,
   UNKNOWN_ID,
 } from '../../../../support/tasks'
 import { createTestApp } from '../../../../support/test-app'
@@ -181,15 +181,17 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:
     expect(db.taskComments).toHaveLength(1)
   })
 
-  test('goes with its task', async () => {
-    const { users } = seedComment(MEMBER)
+  test('goes with its task deleted for good', async () => {
+    const { users, task } = seedComment(MEMBER)
+
+    task.deletedAt = new Date()
 
     const response = await sendAs(
       server,
       jwtService,
       'delete',
       users[OWNER].id,
-      tasksPath('WEB', 'team', '/1'),
+      trashPath('/1'),
     )
 
     expect(response.status).toBe(204)

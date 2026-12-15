@@ -268,23 +268,49 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const subtasks = await this.tasksRepository.findSubtaskIds(task.id, projectId)
+    const deletion = { deletedAt: new Date(), deletedById: userId }
 
-    const timers = await this.taskTimersService.findOnTasks([
-      task.id,
-      ...subtasks.map(({ id }) => id),
-    ])
+    const trashed = await this.prisma.runTransaction(async () => {
+      const isDeleted = await this.tasksRepository.markDeleted(
+        task.id,
+        projectId,
+        deletion,
+      )
 
-    const isDeleted = await this.tasksRepository.deleteInProject(task.id, projectId)
+      if (!isDeleted) return null
 
-    if (!isDeleted) return
+      const subtasks = await this.tasksRepository.findSubtaskIds(task.id, projectId)
 
-    this.taskTimersService.publishDiscarded(timers)
+      await this.tasksRepository.markSubtasksDeleted(task.id, projectId, deletion)
+
+      const subtaskIds = subtasks.map(({ id }) => id)
+
+      const closed = await this.taskTimersService.closeOnTasks([
+        task.id,
+        ...subtaskIds,
+      ])
+
+      await this.taskHistoryService.record([
+        {
+          taskId: task.id,
+          actorId: userId,
+          type: TASK_EVENT_TYPE.DELETED,
+          before: null,
+          after: null,
+        },
+      ])
+
+      return { subtaskIds, closed }
+    })
+
+    if (!trashed) return
+
+    await this.taskTimersService.announceStops(trashed.closed)
 
     this.realtimeService.publishToProject(projectId, SOCKET_EVENT.TASK_DELETED, {
       projectId,
       taskId: task.id,
-      subtaskIds: subtasks.map(({ id }) => id),
+      subtaskIds: trashed.subtaskIds,
     })
 
     await this.tasksEventsService.publishParents(key, projectId, [task.parentId])

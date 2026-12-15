@@ -22,7 +22,12 @@ import {
   addWorkspace,
   join,
 } from '../../../support/seed'
-import { seedTaskProject, taskEventsOf, tasksPath } from '../../../support/tasks'
+import {
+  seedTaskProject,
+  taskEventsOf,
+  tasksPath,
+  trashPath,
+} from '../../../support/tasks'
 import { createTestApp } from '../../../support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
@@ -563,17 +568,19 @@ describe('deleting a label', () => {
     expect(db.labels.map(({ id }) => id)).not.toContain(bug.id)
   })
 
-  test('a deleted task takes its label rows with it', async () => {
+  test('a task deleted for good takes its label rows with it', async () => {
     const { users, task, bug } = seed()
 
     addTaskLabel(task.id, bug.id)
+
+    task.deletedAt = new Date()
 
     const response = await sendAs(
       server,
       jwtService,
       'delete',
       users[OWNER].id,
-      tasksPath('WEB', 'team', '/1'),
+      trashPath('/1'),
     )
 
     expect(response.status).toBe(204)

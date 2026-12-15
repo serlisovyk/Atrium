@@ -42,7 +42,7 @@ beforeEach(resetFakePrisma)
 afterEach(() => vi.restoreAllMocks())
 
 describe('a timer that is discarded', () => {
-  test('goes with its deleted task and with its subtasks, without an entry, and its owners are told', async () => {
+  test('stops with its deleted task and with its subtasks, saving the time, and its owners are told', async () => {
     const { users, project, statuses, task } = seedCommentedTask()
 
     const toUser = vi
@@ -66,17 +66,20 @@ describe('a timer that is discarded', () => {
 
     expect(response.status).toBe(204)
     expect(db.taskTimers.map(({ taskId }) => taskId)).toEqual([kept.id])
-    expect(db.timeEntries).toHaveLength(0)
-    expect(toUser.mock.calls).toEqual([
+    expect(db.timeEntries).toMatchObject([
+      { authorId: users[MEMBER].id, taskId: task.id },
+      { authorId: users[ADMIN].id, taskId: subtask.id },
+    ])
+    expect(toUser.mock.calls).toMatchObject([
       [
         users[MEMBER].id,
         SOCKET_EVENT.TIMER_STOPPED,
-        { taskId: task.id, entry: null },
+        { taskId: task.id, entry: { taskId: task.id } },
       ],
       [
         users[ADMIN].id,
         SOCKET_EVENT.TIMER_STOPPED,
-        { taskId: subtask.id, entry: null },
+        { taskId: subtask.id, entry: { taskId: subtask.id } },
       ],
     ])
   })

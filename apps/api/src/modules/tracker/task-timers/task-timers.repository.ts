@@ -41,10 +41,10 @@ export class TaskTimersRepository {
     })
   }
 
-  findRefsOnTasks(taskIds: readonly string[]): Promise<TimerRef[]> {
+  findRowsOnTasks(taskIds: readonly string[]): Promise<TaskTimerRow[]> {
     return this.prisma.db.taskTimer.findMany({
       where: { taskId: { in: [...taskIds] } },
-      select: TIMER_REF_SELECT,
+      select: TASK_TIMER_SELECT,
     })
   }
 

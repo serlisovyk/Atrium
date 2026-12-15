@@ -269,7 +269,7 @@ describe('the links between tasks on PostgreSQL', () => {
     ).rejects.toThrow()
   })
 
-  test('deleting a task deletes its links and removing one is in the history of both', async () => {
+  test('deleting a task for good deletes its links and removing one is in the history of both', async () => {
     const { team, tasks } = await createScene()
 
     const created = await link(team, 1, 'blocks', 'WEB-2')
@@ -295,6 +295,8 @@ describe('the links between tasks on PostgreSQL', () => {
     expect(types).toEqual(['link_removed', 'link_added', 'link_added', 'created'])
 
     await callAs('delete', team.owner, projectPath(team, 'WEB', '/tasks/3'))
+
+    await callAs('delete', team.owner, projectPath(team, 'WEB', '/trash/3'))
 
     expect(
       await prisma.db.taskLink.count({

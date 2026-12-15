@@ -176,7 +176,7 @@ describe('the comments of a task on PostgreSQL', () => {
     expect(row?.authorId).toBe(member.id)
   })
 
-  test('deletes the comments with their task', async () => {
+  test('deletes the comments with their task deleted for good', async () => {
     const { team, task } = await createScene()
 
     const comment = await post(team, team.owner, task.number, 'Gone soon')
@@ -187,7 +187,17 @@ describe('the comments of a task on PostgreSQL', () => {
       projectPath(team, `/${KEY}/tasks/${task.number}`),
     )
 
+    const kept = await prisma.db.taskComment.count({ where: { id: comment.id } })
+
+    const purged = await callAs(
+      'delete',
+      team.owner,
+      projectPath(team, `/${KEY}/trash/${task.number}`),
+    )
+
     expect(removed.status).toBe(204)
+    expect(kept).toBe(1)
+    expect(purged.status).toBe(204)
     expect(await prisma.db.taskComment.count({ where: { id: comment.id } })).toBe(0)
   })
 

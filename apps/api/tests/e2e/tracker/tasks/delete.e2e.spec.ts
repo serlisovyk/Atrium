@@ -19,7 +19,12 @@ import {
   addWorkspace,
   join,
 } from '../../../support/seed'
-import { seedTaskProject, tasksPath } from '../../../support/tasks'
+import {
+  seedTaskProject,
+  taskEventsOf,
+  tasksPath,
+  trashedIds,
+} from '../../../support/tasks'
 import { createTestApp } from '../../../support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
@@ -62,7 +67,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
       expect(response.status).toBe(204)
       expect(response.body).toEqual({})
-      expect(db.tasks).toHaveLength(0)
+      expect(db.tasks).toHaveLength(1)
+      expect(db.tasks[0]).toMatchObject({ deletedById: users[role].id })
+      expect(db.tasks[0]?.deletedAt).toBeInstanceOf(Date)
     },
   )
 
@@ -72,7 +79,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await remove(users[MEMBER].id)
 
     expect(response.status).toBe(204)
-    expect(db.tasks).toHaveLength(0)
+    expect(trashedIds()).toEqual([db.tasks[0]?.id])
   })
 
   test.each([OWNER, ADMIN])(
@@ -84,7 +91,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
       expect(response.status).toBe(403)
       expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
-      expect(db.tasks).toHaveLength(1)
+      expect(trashedIds()).toEqual([])
     },
   )
 
@@ -98,10 +105,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await remove(users[GUEST].id)
 
     expect(response.status).toBe(403)
-    expect(db.tasks).toHaveLength(1)
+    expect(trashedIds()).toEqual([])
   })
 
-  test('deletes the subtasks with their parent, and only them', async () => {
+  test('marks the subtasks with the time of their parent, and only them', async () => {
     const { users, project, statuses, task } = seedTask()
 
     const statusId = statuses[0]?.id ?? ''
@@ -110,10 +117,33 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     addTask(project, statusId, users[OWNER].id, { parentId: task.id })
     const lone = addTask(project, statusId, users[OWNER].id)
 
+    const earlier = addTask(project, statusId, users[OWNER].id, {
+      parentId: task.id,
+      deletedAt: new Date('2026-12-01T00:00:00.000Z'),
+    })
+
     const response = await remove(users[OWNER].id)
 
     expect(response.status).toBe(204)
-    expect(db.tasks.map(({ id }) => id)).toEqual([lone.id])
+    expect(db.tasks).toHaveLength(5)
+    expect(lone.deletedAt).toBeNull()
+    expect(earlier.deletedAt).toEqual(new Date('2026-12-01T00:00:00.000Z'))
+
+    const group = db.tasks.filter(({ id }) => id !== lone.id && id !== earlier.id)
+
+    expect(group).toHaveLength(3)
+    expect(group[0]?.deletedAt).toBeInstanceOf(Date)
+    expect(new Set(group.map(({ deletedAt }) => deletedAt?.getTime())).size).toBe(1)
+  })
+
+  test('keeps the history of the task and adds a deleted event', async () => {
+    const { users, task } = seedTask()
+
+    await remove(users[OWNER].id)
+
+    expect(taskEventsOf(task.id)).toEqual([
+      { type: 'deleted', actorId: users[OWNER].id, before: null, after: null },
+    ])
   })
 
   test('deletes a subtask and leaves its parent with a smaller progress', async () => {
@@ -161,7 +191,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await remove(addUser('Stan').id)
 
     expect(response.status).toBe(404)
-    expect(db.tasks).toHaveLength(1)
+    expect(trashedIds()).toEqual([])
   })
 
   test('answers 404 for a number the project does not have', async () => {
@@ -214,7 +244,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     expect(errorResponseSchema.parse(response.body).error.code).toBe(
       'PROJECT_ARCHIVED',
     )
-    expect(db.tasks).toHaveLength(2)
+    expect(trashedIds()).toEqual([])
   })
 
   test('answers 400 for a number that is not a positive integer', async () => {
@@ -231,6 +261,6 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await request(server).delete(tasksPath('WEB', 'team', '/1'))
 
     expect(response.status).toBe(401)
-    expect(db.tasks).toHaveLength(1)
+    expect(trashedIds()).toEqual([])
   })
 })
