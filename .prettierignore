@@ -2,6 +2,4 @@ pnpm-lock.yaml
 
 .claude
 
-.superpowers
-
 route-tree.gen.ts
