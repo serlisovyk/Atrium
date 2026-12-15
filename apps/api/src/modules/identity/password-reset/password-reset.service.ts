@@ -28,6 +28,10 @@ export class PasswordResetService {
     private readonly failureLimiter: FailureLimiter,
   ) {}
 
+  deleteExpired(): Promise<number> {
+    return this.passwordResetLinksRepository.deleteExpiredOrUsed(new Date())
+  }
+
   async createLink(
     adminId: string,
     userId: string,

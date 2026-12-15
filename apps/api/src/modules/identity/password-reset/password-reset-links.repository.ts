@@ -20,6 +20,14 @@ export class PasswordResetLinksRepository {
     })
   }
 
+  async deleteExpiredOrUsed(now: Date): Promise<number> {
+    const { count } = await this.prisma.db.passwordResetLink.deleteMany({
+      where: { OR: [{ expiresAt: { lte: now } }, { usedAt: { not: null } }] },
+    })
+
+    return count
+  }
+
   create(data: NewResetLink) {
     return this.prisma.db.passwordResetLink.create({
       data,
