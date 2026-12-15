@@ -145,3 +145,4 @@ of the feature you change.
 - [Task trash](2026-12-15-my-566-task-trash.md): MY-566, what deleting, restoring and the trash endpoints do, and what a trashed task is for every other read.
 - [Accessibility settings](2026-12-15-my-585-accessibility-settings.md): MY-585, text size, contrast, underlined links and less motion kept in the account and in the browser, a header dialog, a section in `/account`.
 - [Trash page and undo](2026-12-15-my-567-trash-page.md): MY-567, deleting a task with an undo toast, and the project trash page with its rights and states.
+- [Rate limits in Redis and behind a proxy](2026-12-15-my-562-redis-rate-limits.md): MY-562, counters that survive a restart, fail-open when Redis is down, `TRUST_PROXY` and `X-Forwarded-For`.

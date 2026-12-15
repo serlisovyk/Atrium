@@ -229,3 +229,4 @@ only the plan of the feature you change.
 - [Task trash](2026-12-15-my-566-task-trash.md): MY-566, soft delete with `deletedAt`, the trash list, restore, final deletion, `ACTIVE_TASK` in every task query.
 - [Accessibility settings](2026-12-15-my-585-accessibility-settings.md): MY-585, four `User` fields, a persisted store and attributes on `<html>`, a settings block in a header dialog and in `/account`.
 - [Trash page and undo](2026-12-15-my-567-trash-page.md): MY-567, the project trash page, the undo toast of a deletion, the toast action, `parentKey` in the trash item.
+- [Rate limits in Redis and behind a proxy](2026-12-15-my-562-redis-rate-limits.md): MY-562, `RedisCounter`, a Redis storage for the throttler, `FailureLimiter` on it, fail-open, `TRUST_PROXY`.
