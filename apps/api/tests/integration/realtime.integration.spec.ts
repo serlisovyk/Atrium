@@ -68,13 +68,17 @@ function connect(token?: string, target = app) {
   return connectWith(token === undefined ? {} : { token }, target)
 }
 
-async function connectError(auth: object): Promise<Error & { data?: unknown }> {
+interface ConnectError extends Error {
+  data?: unknown
+}
+
+async function connectError(auth: object): Promise<ConnectError> {
   const error: unknown = await connectWith(auth).then(
     () => undefined,
     (reason: unknown) => reason,
   )
 
-  return error as Error & { data?: unknown }
+  return error as ConnectError
 }
 
 function receive(socket: Socket): Promise<unknown> {

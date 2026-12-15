@@ -41,7 +41,11 @@ function seedTeam() {
   return users
 }
 
-function storeInvite(change: Partial<StoredInvite> & { createdById: string }) {
+interface InviteChange extends Partial<StoredInvite> {
+  createdById: string
+}
+
+function storeInvite(change: InviteChange) {
   invitesStored += 1
 
   const invite: StoredInvite = {

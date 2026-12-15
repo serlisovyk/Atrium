@@ -13,7 +13,9 @@ const OPTIONS = [
   { value: '480', label: '8 г' },
 ]
 
-type Props = Partial<ComboboxFieldProps> & { initial?: string }
+interface Props extends Partial<ComboboxFieldProps> {
+  initial?: string
+}
 
 function Harness({ initial = '', onChange, ...rest }: Props) {
   const [value, setValue] = useState(initial)

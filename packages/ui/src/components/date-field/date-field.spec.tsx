@@ -16,7 +16,9 @@ const LABELS = {
 
 const SATURDAY = new Date(2026, 11, 12, 12)
 
-type Props = Partial<DateFieldProps> & { initial?: string }
+interface Props extends Partial<DateFieldProps> {
+  initial?: string
+}
 
 function Harness({ initial = '', onChange, ...rest }: Props) {
   const [value, setValue] = useState(initial)

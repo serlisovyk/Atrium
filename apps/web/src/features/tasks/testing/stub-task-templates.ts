@@ -14,7 +14,7 @@ import { errorResponse } from '@shared/testing/error-response'
 const TEMPLATES_PATH_PATTERN =
   /^\/api\/v1\/workspaces\/[^/]+\/projects\/([^/]+)\/task-templates(?:\/([^/]+))?(\/tasks)?$/
 
-export type NewTaskFields = Pick<
+export interface NewTaskFields extends Pick<
   Task,
   | 'title'
   | 'description'
@@ -25,7 +25,10 @@ export type NewTaskFields = Pick<
   | 'points'
   | 'parentId'
   | 'labelIds'
-> & { statusId?: string | undefined; sprintId?: string | null | undefined }
+> {
+  statusId?: string | undefined
+  sprintId?: string | null | undefined
+}
 
 type AddTask = (key: string, fields: NewTaskFields) => Task
 
