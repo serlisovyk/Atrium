@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { STATUS_CATEGORY, TASK_EVENT_TYPE } from '@atrium/shared'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
+import { TaskCascadeRepository } from '@modules/tracker/tasks/cascade/task-cascade.repository'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { TaskEventsRepository } from '@modules/tracker/tasks/history/task-events.repository'
 import { PrismaService } from '@common/prisma'
@@ -20,6 +21,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       TaskCascadeService,
+      TaskCascadeRepository,
       TaskHistoryService,
       TaskEventsRepository,
       { provide: PrismaService, useValue: fakePrisma },
