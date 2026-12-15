@@ -19,7 +19,7 @@ import {
   REGISTRATION,
   registerUser,
 } from '../../../support/requests'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
 
@@ -62,7 +62,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

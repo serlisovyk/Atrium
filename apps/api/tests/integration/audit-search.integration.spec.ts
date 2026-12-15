@@ -12,7 +12,7 @@ import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
   createIntegrationHelpers,
-  throttlerStorage,
+  resetRateLimits,
   type Session,
   type Team,
 } from '../support/integration'
@@ -101,7 +101,7 @@ beforeAll(async () => {
 })
 
 beforeEach(async () => {
-  throttlerStorage.onApplicationShutdown()
+  await resetRateLimits()
   await deleteTestData()
 })
 

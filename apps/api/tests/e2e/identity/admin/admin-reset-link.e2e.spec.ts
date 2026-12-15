@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { createAdminResetUrl } from '@modules/identity/admin'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { addUser } from '../../../support/seed'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -30,7 +30,7 @@ function tokenOf(url: string) {
 beforeEach(() => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID })
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => app.close())

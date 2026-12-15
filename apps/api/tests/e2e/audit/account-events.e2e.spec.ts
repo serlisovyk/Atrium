@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { authResponseSchema, AUDIT_EVENT_TYPE } from '@atrium/shared'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import { readRefreshToken, REGISTRATION, registerUser } from '../../support/requests'
-import { createTestApp, throttlerStorage } from '../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../support/test-app'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 
@@ -47,7 +47,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 describe('the audit event of a password change', () => {

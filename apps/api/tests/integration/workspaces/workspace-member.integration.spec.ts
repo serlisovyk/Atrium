@@ -7,7 +7,7 @@ import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
   createIntegrationHelpers,
-  throttlerStorage,
+  resetRateLimits,
   type Session,
 } from '../../support/integration'
 import { WORKSPACES_PATH } from '../../support/requests'
@@ -59,7 +59,7 @@ beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
 
-beforeEach(() => throttlerStorage.onApplicationShutdown())
+beforeEach(() => resetRateLimits())
 
 afterAll(async () => {
   await deleteTestData()

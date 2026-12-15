@@ -8,7 +8,7 @@ import { hashToken } from '@shared/utils'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import { SESSION_ID } from '../../support/requests'
 import { addUser } from '../../support/seed'
-import { createTestApp as buildApp, throttlerStorage } from '../../support/test-app'
+import { createTestApp as buildApp, resetRateLimits } from '../../support/test-app'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -55,7 +55,7 @@ function resetWith(token: string) {
 
 beforeEach(async () => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
   app = await createApp(ADMIN_EMAIL)

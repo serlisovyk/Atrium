@@ -3,7 +3,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { LOGIN_PATH } from '../support/requests'
-import { createTestApp, throttlerStorage } from '../support/test-app'
+import { createTestApp, resetRateLimits } from '../support/test-app'
 
 const LOGIN_LIMIT = 5
 
@@ -32,7 +32,7 @@ async function statusesFrom(address: string, count: number) {
   return statuses
 }
 
-beforeEach(() => throttlerStorage.onApplicationShutdown())
+beforeEach(() => resetRateLimits())
 
 afterEach(() => app.close())
 

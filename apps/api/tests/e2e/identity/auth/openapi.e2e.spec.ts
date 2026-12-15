@@ -19,7 +19,7 @@ import {
   REFRESH_PATH,
   REGISTER_PATH,
 } from '../../../support/requests'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 let app: INestApplication
 let server: App
@@ -32,7 +32,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

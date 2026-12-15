@@ -18,7 +18,7 @@ import {
 } from '@atrium/shared'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import { logInUser, REGISTRATION, registerUser } from '../../../support/requests'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 const ACCOUNT_PATH = '/api/v1/account'
 
@@ -66,7 +66,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

@@ -25,7 +25,7 @@ import {
   REGISTRATION,
   registerUser,
 } from '../../../support/requests'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 const SECOND_USER_EMAIL = 'grace@example.com'
 
@@ -40,7 +40,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

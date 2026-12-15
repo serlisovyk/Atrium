@@ -12,7 +12,7 @@ import {
   vi,
 } from 'vitest'
 import { resetFakePrisma } from '../../../support/fake-prisma'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 
@@ -31,7 +31,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

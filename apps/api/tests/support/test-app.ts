@@ -4,13 +4,14 @@ import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import type { App } from 'supertest/types'
 import { AppModule } from '@app/module'
 import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
+import { RedisService } from '@common/redis'
 import { setupApp } from '@shared/setup'
 import { fakePrisma } from './fake-prisma'
+import { fakeRedis } from './fake-redis'
 import { createDiscardStream } from './log-capture'
 
 interface TestAppOptions {
@@ -26,7 +27,9 @@ export interface TestApp {
   jwtService: JwtService
 }
 
-export const throttlerStorage = new ThrottlerStorageService()
+export function resetRateLimits(): void {
+  fakeRedis.flush()
+}
 
 function createBuilder(options: TestAppOptions) {
   const { controllers, hasFakeDatabase = true } = options
@@ -39,7 +42,7 @@ function createBuilder(options: TestAppOptions) {
     .overrideProvider(LOG_STREAM)
     .useValue(options.logStream ?? createDiscardStream())
 
-  return builder.overrideProvider(ThrottlerStorage).useValue(throttlerStorage)
+  return builder.overrideProvider(RedisService).useValue(fakeRedis)
 }
 
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {

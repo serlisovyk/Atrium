@@ -1,14 +1,16 @@
+import { ConfigService } from '@nestjs/config'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { authResponseSchema, type WorkspaceRole } from '@atrium/shared'
 import { AppModule } from '@app/module'
 import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
+import { COUNTER_KEY_PREFIX } from '@common/redis'
 import { setupApp, setupSocketAdapter } from '@shared/setup'
 import { createDiscardStream } from './log-capture'
+import { createRedisService } from './redis'
 import { PASSWORD, REGISTER_PATH, WORKSPACES_PATH } from './requests'
 
 const UNIQUE_SLUG_LENGTH = 8
@@ -24,15 +26,40 @@ export interface Team {
   owner: Session
 }
 
-export const throttlerStorage = new ThrottlerStorageService()
+export async function resetRateLimits(): Promise<void> {
+  const redis = createRedisService(process.env.REDIS_URL ?? '')
 
-export async function createIntegrationApp() {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(ThrottlerStorage)
-    .useValue(throttlerStorage)
+  try {
+    const keys = await redis.keys(`${COUNTER_KEY_PREFIX}*`)
+
+    if (keys.length > 0) await redis.del(...keys)
+  } finally {
+    redis.onModuleDestroy()
+  }
+}
+
+function createBuilder() {
+  return Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(LOG_STREAM)
     .useValue(createDiscardStream())
-    .compile()
+}
+
+export async function createIntegrationApp(config: Record<string, unknown> = {}) {
+  const builder = createBuilder()
+
+  if (Object.keys(config).length > 0) {
+    const baseConfig = (await createBuilder().compile()).get(ConfigService)
+
+    builder.overrideProvider(ConfigService).useValue({
+      get: (key: string): unknown => {
+        if (key in config) return config[key]
+
+        return baseConfig.get(key)
+      },
+    })
+  }
+
+  const moduleRef = await builder.compile()
 
   const app = moduleRef.createNestApplication<NestExpressApplication>()
   app.useLogger(false)
@@ -49,7 +76,7 @@ export function createIntegrationHelpers(
   emailDomain: string,
 ) {
   async function registerUser(): Promise<Session> {
-    throttlerStorage.onApplicationShutdown()
+    await resetRateLimits()
 
     const response = await request(getServer())
       .post(REGISTER_PATH)

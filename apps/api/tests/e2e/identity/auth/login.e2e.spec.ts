@@ -25,7 +25,7 @@ import {
   REGISTRATION,
 } from '../../../support/requests'
 import { banUser, refreshTokenOf, userByEmail } from '../../../support/seed'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 vi.mock('argon2', async (importOriginal) => {
   const { withCheapArgon2 } = await import('../../../support/cheap-argon2')
@@ -48,7 +48,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

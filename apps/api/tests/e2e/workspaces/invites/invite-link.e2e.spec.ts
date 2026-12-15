@@ -16,7 +16,7 @@ import { hashToken } from '@shared/utils'
 import { db, resetFakePrisma, type StoredInvite } from '../../../support/fake-prisma'
 import { bearerOf } from '../../../support/requests'
 import { addWorkspace, join } from '../../../support/seed'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -95,7 +95,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
   seedTeam()
 })
 

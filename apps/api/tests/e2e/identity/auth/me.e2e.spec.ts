@@ -26,7 +26,7 @@ import {
   SESSION_ID,
 } from '../../../support/requests'
 import { banUser } from '../../../support/seed'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 let app: INestApplication
 let jwtService: JwtService
@@ -40,7 +40,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

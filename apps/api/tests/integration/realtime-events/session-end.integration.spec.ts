@@ -7,7 +7,7 @@ import {
   SOCKET_DISCONNECT_REASON,
   SOCKET_EVENT,
 } from '@atrium/shared'
-import { throttlerStorage } from '../../support/integration'
+import { resetRateLimits } from '../../support/integration'
 import {
   createRealtimeHarness,
   next,
@@ -42,7 +42,7 @@ afterEach(h.disconnectAll)
 afterAll(h.stop)
 
 async function registerAdmin() {
-  throttlerStorage.onApplicationShutdown()
+  await resetRateLimits()
 
   const response = await request(h.server)
     .post(REGISTER_PATH)

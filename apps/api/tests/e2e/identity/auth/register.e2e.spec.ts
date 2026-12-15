@@ -15,7 +15,7 @@ import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import { REGISTER_PATH, REGISTRATION } from '../../../support/requests'
 import { userByEmail } from '../../../support/seed'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 let app: INestApplication
 let server: App
@@ -28,7 +28,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

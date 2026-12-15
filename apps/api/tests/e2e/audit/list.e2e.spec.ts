@@ -19,7 +19,7 @@ import {
 } from '../../support/fake-prisma'
 import { REGISTRATION, registerUser, SESSION_ID } from '../../support/requests'
 import { addUser } from '../../support/seed'
-import { createTestApp, throttlerStorage } from '../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../support/test-app'
 
 const AUDIT_PATH = '/api/v1/admin/audit'
 
@@ -93,7 +93,7 @@ function addEvent(changes: Partial<StoredAuditEvent> = {}) {
 beforeEach(async () => {
   resetFakePrisma()
   serveAuditLog()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
   app = await createApp(ADMIN_EMAIL)

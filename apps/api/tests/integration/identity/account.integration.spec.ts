@@ -12,7 +12,7 @@ import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
   createIntegrationHelpers,
-  throttlerStorage,
+  resetRateLimits,
 } from '../../support/integration'
 import {
   CLEARED_COOKIE_PATTERN,
@@ -104,7 +104,7 @@ beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
 
-beforeEach(() => throttlerStorage.onApplicationShutdown())
+beforeEach(() => resetRateLimits())
 
 afterAll(async () => {
   await deleteTestData()

@@ -23,7 +23,7 @@ import {
   REGISTRATION,
 } from '../support/requests'
 import { addUser, addWorkspace, join } from '../support/seed'
-import { createTestApp, throttlerStorage } from '../support/test-app'
+import { createTestApp, resetRateLimits } from '../support/test-app'
 
 const REQUEST_ID = '5f0b6c1e-2a4d-4c8e-9b7a-1d2e3f4a5b6c'
 
@@ -56,7 +56,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
   capture.clear()
 })
 

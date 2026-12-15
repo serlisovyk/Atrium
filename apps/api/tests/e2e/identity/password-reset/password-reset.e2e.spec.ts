@@ -23,7 +23,7 @@ import {
   SESSION_ID,
 } from '../../../support/requests'
 import { addUser } from '../../../support/seed'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -107,7 +107,7 @@ beforeEach(async () => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID, passwordHash: 'admin-hash' })
   addUser('Ada', { id: ADA_ID, passwordHash: 'old-hash' })
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
 
   app = await createApp(ADMIN_EMAIL)
 })
@@ -316,11 +316,11 @@ describe('POST /api/v1/password-reset/:token', () => {
 
     for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT; attempt += 1) {
       await logIn('wrong password')
-      throttlerStorage.onApplicationShutdown()
+      resetRateLimits()
     }
 
     const locked = await logIn('wrong password')
-    throttlerStorage.onApplicationShutdown()
+    resetRateLimits()
 
     await resetWith(await makeToken())
     const afterReset = await logIn(NEW_PASSWORD)

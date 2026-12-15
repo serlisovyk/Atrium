@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common'
+import { Logger, type INestApplication } from '@nestjs/common'
 import { verify } from 'argon2'
 import type * as argon2 from 'argon2'
 import request from 'supertest'
@@ -16,6 +16,7 @@ import {
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { FailureLimiter } from '@common/failure-limiter'
 import { resetFakePrisma } from '../../../support/fake-prisma'
+import { fakeRedis } from '../../../support/fake-redis'
 import {
   LOGIN_PATH,
   logInUser,
@@ -29,7 +30,7 @@ import {
   RETRY_AFTER_PATTERN,
 } from '../../../support/requests'
 import { refreshTokenOf } from '../../../support/seed'
-import { createTestApp, throttlerStorage } from '../../../support/test-app'
+import { createTestApp, resetRateLimits } from '../../../support/test-app'
 
 vi.mock('argon2', async (importOriginal) => {
   const { withCheapArgon2 } = await import('../../../support/cheap-argon2')
@@ -63,11 +64,14 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  throttlerStorage.onApplicationShutdown()
+  resetRateLimits()
   app.get(FailureLimiter).reset()
 })
 
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('the rate limits', () => {
   function logInWithWrongPassword() {
@@ -225,6 +229,22 @@ describe('the rate limits', () => {
   })
 })
 
+describe('the limits while Redis is down', () => {
+  test('lets every request through and logs the error', async () => {
+    const error = vi.spyOn(Logger.prototype, 'error').mockReturnValue()
+    fakeRedis.failWith(new Error('Redis is down'))
+
+    const statuses: number[] = []
+
+    for (let attempt = 0; attempt < LOGIN_LIMIT + 2; attempt += 1) {
+      statuses.push((await request(server).post(LOGIN_PATH).send({})).status)
+    }
+
+    expect(statuses).toEqual(Array<number>(LOGIN_LIMIT + 2).fill(400))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Redis is down'))
+  })
+})
+
 describe('the login limit per email', () => {
   function logInAs(email: string, password: string) {
     return request(server).post(LOGIN_PATH).send({ email, password })
@@ -232,11 +252,11 @@ describe('the login limit per email', () => {
 
   async function failFromOtherAddresses(email: string, count: number) {
     for (let attempt = 0; attempt < count; attempt += 1) {
-      throttlerStorage.onApplicationShutdown()
+      resetRateLimits()
       await logInAs(email, 'wrong password')
     }
 
-    throttlerStorage.onApplicationShutdown()
+    resetRateLimits()
   }
 
   test('refuses the eleventh failed login on one email from another address, even with the right password', async () => {
@@ -271,7 +291,7 @@ describe('the login limit per email', () => {
     await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
 
     const tenth = await logInAs(email, 'wrong password')
-    throttlerStorage.onApplicationShutdown()
+    resetRateLimits()
     const other = await logInAs('other@example.com', REGISTRATION.password)
 
     expect(tenth.status).toBe(401)
@@ -283,7 +303,7 @@ describe('the login limit per email', () => {
     await registerUser(server, { ...REGISTRATION, email })
 
     for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT + 2; attempt += 1) {
-      throttlerStorage.onApplicationShutdown()
+      resetRateLimits()
       const response = await logInAs(email, REGISTRATION.password)
 
       expect(response.status).toBe(200)
@@ -309,7 +329,7 @@ describe('the login limit per email', () => {
     const almost = await logInAs(email, REGISTRATION.password)
 
     vi.setSystemTime(Date.now() + 2 * ONE_SECOND_MS)
-    throttlerStorage.onApplicationShutdown()
+    resetRateLimits()
     const later = await logInAs(email, REGISTRATION.password)
 
     expect(almost.status).toBe(429)
