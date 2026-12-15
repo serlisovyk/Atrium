@@ -111,7 +111,7 @@ export class PasswordResetService {
       return { email: user.email, userId: link.userId }
     })
 
-    this.failureLimiter.clear(toLoginEmailKey(email))
+    await this.failureLimiter.clear(toLoginEmailKey(email))
 
     this.realtimeService.disconnectUser(userId)
   }

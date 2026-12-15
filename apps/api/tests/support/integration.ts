@@ -8,6 +8,7 @@ import { AppModule } from '@app/module'
 import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
 import { COUNTER_KEY_PREFIX } from '@common/redis'
+import { THROTTLER_KEY_PREFIX } from '@common/throttler'
 import { setupApp, setupSocketAdapter } from '@shared/setup'
 import { createDiscardStream } from './log-capture'
 import { createRedisService } from './redis'
@@ -30,7 +31,7 @@ export async function resetRateLimits(): Promise<void> {
   const redis = createRedisService(process.env.REDIS_URL ?? '')
 
   try {
-    const keys = await redis.keys(`${COUNTER_KEY_PREFIX}*`)
+    const keys = await redis.keys(`${COUNTER_KEY_PREFIX}${THROTTLER_KEY_PREFIX}*`)
 
     if (keys.length > 0) await redis.del(...keys)
   } finally {

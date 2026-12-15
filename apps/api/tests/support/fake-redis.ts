@@ -18,9 +18,10 @@ export class FakeRedis {
     this.failure = error
   }
 
-  flush(): void {
-    this.values.clear()
-    this.failure = null
+  flush(prefix = ''): void {
+    for (const key of this.values.keys()) {
+      if (key.startsWith(prefix)) this.values.delete(key)
+    }
   }
 
   isUp(): Promise<boolean> {

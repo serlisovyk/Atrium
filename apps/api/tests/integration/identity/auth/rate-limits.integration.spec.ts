@@ -3,11 +3,13 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { createIntegrationApp, resetRateLimits } from '../../../support/integration'
-import { LOGIN_PATH, PASSWORD } from '../../../support/requests'
+import { LOGIN_PATH, PASSWORD, REGISTER_PATH } from '../../../support/requests'
 
 const EMAIL_DOMAIN = '@rate-limits-integration.test'
 
 const LOGIN_LIMIT = 5
+
+const EMAIL_FAILURE_LIMIT = 10
 
 const FORWARDED_FOR_HEADER = 'X-Forwarded-For'
 
@@ -37,6 +39,29 @@ async function failLogins(email: string, count: number, address?: string) {
 
   for (let attempt = 0; attempt < count; attempt += 1) {
     statuses.push((await logIn(email, address)).status)
+  }
+
+  return statuses
+}
+
+let addressCount = 0
+
+function nextAddress() {
+  addressCount += 1
+
+  return `198.51.100.${addressCount}`
+}
+
+async function failFromAddresses(email: string, count: number) {
+  const statuses: number[] = []
+
+  for (let attempt = 0; attempt < count; attempt += 1) {
+    const response = await request(server)
+      .post(LOGIN_PATH)
+      .set(FORWARDED_FOR_HEADER, nextAddress())
+      .send({ email, password: 'wrong password' })
+
+    statuses.push(response.status)
   }
 
   return statuses
@@ -98,5 +123,22 @@ describe('the login limit on Redis', () => {
     const other = await logIn(email, OTHER_ADDRESS)
 
     expect(other.status).toBe(429)
+  })
+
+  test('clears the failed attempts of an email after a successful login', async () => {
+    await startApp(1)
+    const email = `${crypto.randomUUID()}${EMAIL_DOMAIN}`
+    await request(server)
+      .post(REGISTER_PATH)
+      .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+
+    await failFromAddresses(email, EMAIL_FAILURE_LIMIT - 1)
+    const success = await logIn(email, nextAddress())
+    const afterSuccess = await failFromAddresses(email, EMAIL_FAILURE_LIMIT)
+    const refused = await logIn(email, nextAddress())
+
+    expect(success.status).toBe(200)
+    expect(afterSuccess).toEqual(Array<number>(EMAIL_FAILURE_LIMIT).fill(401))
+    expect(refused.status).toBe(429)
   })
 })

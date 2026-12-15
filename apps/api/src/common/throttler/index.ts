@@ -1,4 +1,5 @@
 export { RateLimit } from './rate-limit.decorator'
 export { RateLimitDocs } from './rate-limit.swagger'
 export { ThrottlerModule } from './throttler.module'
+export { THROTTLER_KEY_PREFIX } from './throttler.constants'
 export type { RateLimitOptions } from './throttler.types'

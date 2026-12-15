@@ -14,7 +14,6 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
-import { FailureLimiter } from '@common/failure-limiter'
 import { resetFakePrisma } from '../../../support/fake-prisma'
 import { fakeRedis } from '../../../support/fake-redis'
 import {
@@ -30,7 +29,11 @@ import {
   RETRY_AFTER_PATTERN,
 } from '../../../support/requests'
 import { refreshTokenOf } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+import {
+  createTestApp,
+  resetFailureLimits,
+  resetRateLimits,
+} from '../../../support/test-app'
 
 vi.mock('argon2', async (importOriginal) => {
   const { withCheapArgon2 } = await import('../../../support/cheap-argon2')
@@ -65,13 +68,25 @@ afterAll(() => app.close())
 beforeEach(() => {
   resetFakePrisma()
   resetRateLimits()
-  app.get(FailureLimiter).reset()
+  resetFailureLimits()
 })
 
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
+
+async function collectStatuses(count: number, call: () => request.Test) {
+  const statuses: number[] = []
+
+  for (let attempt = 0; attempt < count; attempt += 1) {
+    const response = await call()
+
+    statuses.push(response.status)
+  }
+
+  return statuses
+}
 
 describe('the rate limits', () => {
   function logInWithWrongPassword() {
@@ -84,18 +99,6 @@ describe('the rate limits', () => {
     for (let attempt = 0; attempt < LOGIN_LIMIT; attempt += 1) {
       await logInWithWrongPassword()
     }
-  }
-
-  async function collectStatuses(count: number, call: () => request.Test) {
-    const statuses: number[] = []
-
-    for (let attempt = 0; attempt < count; attempt += 1) {
-      const response = await call()
-
-      statuses.push(response.status)
-    }
-
-    return statuses
   }
 
   test('answers the login over the limit with 429 in the error envelope and Retry-After', async () => {
@@ -234,14 +237,20 @@ describe('the limits while Redis is down', () => {
     const error = vi.spyOn(Logger.prototype, 'error').mockReturnValue()
     fakeRedis.failWith(new Error('Redis is down'))
 
-    const statuses: number[] = []
+    try {
+      const attempts = EMAIL_FAILURE_LIMIT + 2
 
-    for (let attempt = 0; attempt < LOGIN_LIMIT + 2; attempt += 1) {
-      statuses.push((await request(server).post(LOGIN_PATH).send({})).status)
+      const statuses = await collectStatuses(attempts, () =>
+        request(server)
+          .post(LOGIN_PATH)
+          .send({ email: REGISTRATION.email, password: 'wrong password' }),
+      )
+
+      expect(statuses).toEqual(Array<number>(attempts).fill(401))
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('Redis is down'))
+    } finally {
+      fakeRedis.failWith(null)
     }
-
-    expect(statuses).toEqual(Array<number>(LOGIN_LIMIT + 2).fill(400))
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('Redis is down'))
   })
 })
 
@@ -308,6 +317,22 @@ describe('the login limit per email', () => {
 
       expect(response.status).toBe(200)
     }
+  })
+
+  test('clears the failed attempts of the email after a successful login', async () => {
+    const email = 'limited-cleared@example.com'
+    await registerUser(server, { ...REGISTRATION, email })
+    await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
+
+    const success = await logInAs(email, REGISTRATION.password)
+    await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
+    const stillAllowed = await logInAs(email, 'wrong password')
+    resetRateLimits()
+    const refused = await logInAs(email, 'wrong password')
+
+    expect(success.status).toBe(200)
+    expect(stillAllowed.status).toBe(401)
+    expect(refused.status).toBe(429)
   })
 
   test('counts the email in any letter case and with spaces as one', async () => {

@@ -6,9 +6,11 @@ import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
 import type { App } from 'supertest/types'
 import { AppModule } from '@app/module'
+import { FAILURE_KEY_PREFIX } from '@common/failure-limiter'
 import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
-import { RedisService } from '@common/redis'
+import { COUNTER_KEY_PREFIX, RedisService } from '@common/redis'
+import { THROTTLER_KEY_PREFIX } from '@common/throttler'
 import { setupApp } from '@shared/setup'
 import { fakePrisma } from './fake-prisma'
 import { fakeRedis } from './fake-redis'
@@ -28,7 +30,11 @@ export interface TestApp {
 }
 
 export function resetRateLimits(): void {
-  fakeRedis.flush()
+  fakeRedis.flush(`${COUNTER_KEY_PREFIX}${THROTTLER_KEY_PREFIX}`)
+}
+
+export function resetFailureLimits(): void {
+  fakeRedis.flush(`${COUNTER_KEY_PREFIX}${FAILURE_KEY_PREFIX}`)
 }
 
 function createBuilder(options: TestAppOptions) {

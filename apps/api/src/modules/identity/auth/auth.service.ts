@@ -56,7 +56,7 @@ export class AuthService {
 
     const failureKey = toLoginEmailKey(email)
 
-    this.failureLimiter.assertBelowLimit(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
+    await this.failureLimiter.assertBelowLimit(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
 
     const storedUser = await this.usersService.findByEmail(email)
 
@@ -67,13 +67,15 @@ export class AuthService {
     const isBanned = Boolean(storedUser?.bannedAt)
 
     if (!storedUser || isBanned || !isPasswordValid) {
-      this.failureLimiter.recordFailure(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
+      await this.failureLimiter.recordFailure(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
 
       throw new UnauthorizedException({
         message: INVALID_CREDENTIALS_MESSAGE,
         code: ERROR_CODE.INVALID_CREDENTIALS,
       })
     }
+
+    await this.failureLimiter.clear(failureKey)
 
     const { id, name, language, theme } = storedUser
     const { textSize, highContrast, underlineLinks, reduceMotion } = storedUser
