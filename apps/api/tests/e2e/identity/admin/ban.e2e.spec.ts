@@ -4,6 +4,8 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { adminUserResponseSchema, errorResponseSchema } from '@atrium/shared'
+import { SESSION_BUS_EVENT } from '@modules/identity/sessions'
+import { spyOnBus } from '../../../support/bus-events'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import { SESSION_ID } from '../../../support/requests'
 import { addUser } from '../../../support/seed'
@@ -262,5 +264,29 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
     const response = await unbanAs(null, ADA_ID)
 
     expect(response.status).toBe(401)
+  })
+})
+
+describe('session events on the bus after a ban', () => {
+  beforeEach(async () => {
+    app = await createApp(ADMIN_EMAIL)
+  })
+
+  test('announces the end of the sessions of the banned account and waits for the listeners', async () => {
+    const bus = spyOnBus(app)
+
+    const response = await banAs(ADMIN_ID, ADA_ID)
+
+    expect(response.status).toBe(200)
+    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: ADA_ID }])
+  })
+
+  test('announces nothing when the admin bans themselves', async () => {
+    const bus = spyOnBus(app)
+
+    const response = await banAs(ADMIN_ID, ADMIN_ID)
+
+    expect(response.status).toBe(400)
+    expect(bus.isSilent()).toBe(true)
   })
 })

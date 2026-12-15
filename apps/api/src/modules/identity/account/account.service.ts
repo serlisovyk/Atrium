@@ -14,7 +14,6 @@ import {
 import { AuditService } from '@modules/audit'
 import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
-import { RealtimeService } from '@modules/realtime'
 import { PrismaService } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { WRONG_PASSWORD_MESSAGE } from './account.constants'
@@ -26,7 +25,6 @@ export class AccountService {
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
-    private readonly realtimeService: RealtimeService,
   ) {}
 
   async getAccount(userId: string): Promise<AccountResponse> {
@@ -82,7 +80,7 @@ export class AccountService {
       })
     })
 
-    this.realtimeService.disconnectUser(userId)
+    await this.sessionsService.announceEnded(userId)
   }
 
   async logOutAll(userId: string): Promise<void> {
@@ -96,6 +94,6 @@ export class AccountService {
       })
     })
 
-    this.realtimeService.disconnectUser(userId)
+    await this.sessionsService.announceEnded(userId)
   }
 }

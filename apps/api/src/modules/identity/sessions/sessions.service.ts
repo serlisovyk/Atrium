@@ -1,18 +1,24 @@
 import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { PrismaService } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { generateToken, hashToken } from '@shared/utils'
 import { RefreshTokensRepository } from './refresh-tokens.repository'
 import { isOutsideReuseWindow } from './sessions.utils'
-import { REFRESH_TOKEN_TTL_MS } from './sessions.constants'
-import type { RotatedSession, SessionToken } from './sessions.types'
+import { REFRESH_TOKEN_TTL_MS, SESSION_BUS_EVENT } from './sessions.constants'
+import type {
+  RotatedSession,
+  SessionEndedPayload,
+  SessionToken,
+} from './sessions.types'
 
 @Injectable()
 export class SessionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly refreshTokensRepository: RefreshTokensRepository,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   open(userId: string): Promise<SessionToken> {
@@ -83,6 +89,12 @@ export class SessionsService {
 
   closeAll(userId: string): Promise<void> {
     return this.refreshTokensRepository.deleteOfUser(userId)
+  }
+
+  async announceEnded(userId: string): Promise<void> {
+    const event: SessionEndedPayload = { userId }
+
+    await this.eventEmitter.emitAsync(SESSION_BUS_EVENT.ENDED, event)
   }
 
   private async issue(userId: string, sessionId: string): Promise<SessionToken> {

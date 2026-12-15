@@ -13,3 +13,7 @@ export interface NewRefreshToken {
   tokenHash: string
   expiresAt: Date
 }
+
+export interface SessionEndedPayload {
+  userId: string
+}

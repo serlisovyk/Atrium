@@ -13,6 +13,8 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
+import { SESSION_BUS_EVENT } from '@modules/identity/sessions'
+import { spyOnBus } from '../../../support/bus-events'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import {
   LOGIN_PATH,
@@ -345,5 +347,34 @@ describe('POST /api/v1/account/password', () => {
 
     expect(almost.status).toBe(429)
     expect(later.status).toBe(204)
+  })
+})
+
+describe('session events on the bus after a password change', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  test('announces the end of the sessions and waits for the listeners', async () => {
+    const { accessToken, user } = await startSession(register)
+
+    const bus = spyOnBus(app)
+
+    const response = await changePassword(accessToken, validChange())
+
+    expect(response.status).toBe(204)
+    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
+  })
+
+  test('announces nothing when the current password is wrong', async () => {
+    const { accessToken } = await startSession(register)
+
+    const bus = spyOnBus(app)
+
+    const response = await changePassword(accessToken, {
+      currentPassword: 'not the password',
+      newPassword: NEW_PASSWORD,
+    })
+
+    expect(response.status).toBeGreaterThanOrEqual(400)
+    expect(bus.isSilent()).toBe(true)
   })
 })

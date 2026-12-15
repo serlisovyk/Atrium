@@ -5,6 +5,7 @@ import { LabelListener } from './label.listener'
 import { MemberListener } from './member.listener'
 import { ProjectGuestListener } from './project-guest.listener'
 import { ProjectListener } from './project.listener'
+import { SessionListener } from './session.listener'
 import { SprintListener } from './sprint.listener'
 import { StatusListener } from './status.listener'
 import { TaskCommentListener } from './task-comment.listener'
@@ -29,6 +30,7 @@ import { WorkspaceListener } from './workspace.listener'
     LabelListener,
     SprintListener,
     TaskTemplateListener,
+    SessionListener,
   ],
 })
 export class RealtimeListenersModule {}

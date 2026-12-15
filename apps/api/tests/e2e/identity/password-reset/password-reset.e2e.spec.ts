@@ -10,7 +10,9 @@ import {
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
 } from '@atrium/shared'
+import { SESSION_BUS_EVENT } from '@modules/identity/sessions'
 import { hashToken } from '@shared/utils'
+import { spyOnBus } from '../../../support/bus-events'
 import {
   db,
   fakePrisma,
@@ -460,5 +462,27 @@ describe('POST /api/v1/password-reset/:token', () => {
     expect(refused.body.error.code).toBe('TOO_MANY_REQUESTS')
     expect(refused.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
     expect(userOf(ADA_ID)?.passwordHash).toBe('old-hash')
+  })
+})
+
+describe('session events on the bus after a password reset', () => {
+  test('announces the end of the sessions and waits for the listeners', async () => {
+    const token = await makeToken()
+
+    const bus = spyOnBus(app)
+
+    const response = await resetWith(token)
+
+    expect(response.status).toBe(204)
+    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: ADA_ID }])
+  })
+
+  test('announces nothing for an unknown link', async () => {
+    const bus = spyOnBus(app)
+
+    const response = await resetWith('an-unknown-token')
+
+    expect(response.status).toBeGreaterThanOrEqual(400)
+    expect(bus.isSilent()).toBe(true)
   })
 })

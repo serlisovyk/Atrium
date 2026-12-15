@@ -12,6 +12,8 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
+import { SESSION_BUS_EVENT } from '@modules/identity/sessions'
+import { spyOnBus } from '../../../support/bus-events'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import {
   CLEARED_COOKIE_PATTERN,
@@ -117,5 +119,31 @@ describe('POST /api/v1/account/logout-all', () => {
     expect(response.body.error.code).toBe('UNAUTHORIZED')
     expect(response.get('Set-Cookie')).toBeUndefined()
     expect(sessionIdsOf(user.id)).toHaveLength(1)
+  })
+})
+
+describe('session events on the bus after a logout everywhere', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  test('announces the end of the sessions and waits for the listeners', async () => {
+    const { accessToken, user } = await startSession(register)
+
+    const bus = spyOnBus(app)
+
+    const response = await request(server)
+      .post(LOGOUT_ALL_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.status).toBe(204)
+    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
+  })
+
+  test('announces nothing without a token', async () => {
+    const bus = spyOnBus(app)
+
+    const response = await request(server).post(LOGOUT_ALL_PATH)
+
+    expect(response.status).toBe(401)
+    expect(bus.isSilent()).toBe(true)
   })
 })

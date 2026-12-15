@@ -10,7 +10,6 @@ import { AuditService } from '@modules/audit'
 import { toLoginEmailKey } from '@modules/identity/auth'
 import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
-import { RealtimeService } from '@modules/realtime'
 import { FailureLimiter } from '@common/failure-limiter'
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
@@ -27,7 +26,6 @@ export class PasswordResetService {
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
     private readonly failureLimiter: FailureLimiter,
-    private readonly realtimeService: RealtimeService,
   ) {}
 
   async createLink(
@@ -113,6 +111,6 @@ export class PasswordResetService {
 
     await this.failureLimiter.clear(toLoginEmailKey(email))
 
-    this.realtimeService.disconnectUser(userId)
+    await this.sessionsService.announceEnded(userId)
   }
 }
