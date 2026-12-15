@@ -135,6 +135,7 @@ Each part has one job:
   with `NODE_ENV=production`; everything it creates is marked as test data (`@demo.test`, `demo-…`, «Демо»).
 - A module that adds data extends the seed with its own scenario in its own task: one `<area>.scenario.ts`, registered in
   `demo.scenarios.ts` after the scenarios it builds on. The playbook is `ai/skills/demo-seed-scenario.md`.
-- Where an owner service has no method the seed needs, add a narrow method to that service; the one exception to "through
-  the services" is `DemoDatesRepository`, the only place that moves dates into the past (decision
-  `demo-seed-through-services`).
+- Where an owner service has no method the seed needs, add a narrow method to that service. Data with a past is written in
+  virtual time (`DemoClock.at` before each step) and its dates are moved once, at the end, by `DemoDatesRepository`, the one
+  exception to "through the services": it touches only the rows of the demo workspaces (decision
+  `demo-seed-moves-demo-dates-in-one-step`).

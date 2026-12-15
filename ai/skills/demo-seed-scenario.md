@@ -5,8 +5,8 @@ description: Add the scenario of a module to the demo seed. Use when a module ad
 
 # Add a scenario to the demo seed
 
-Rules: `ai/rules/architecture/api.md` (Demo seed), decision `demo-seed-through-services`. The pattern to copy:
-`apps/api/src/scripts/demo/` (`identity.scenario.ts`, `workspaces.scenario.ts`). Map: `ai/map/api/folders/`.
+Rules: `ai/rules/architecture/api.md` (Demo seed), decision `demo-seed-moves-demo-dates-in-one-step`. The pattern to copy:
+`apps/api/src/scripts/demo/` (`identity.scenario.ts`, `web-project.scenario.ts` with `demo-projects.utils.ts`). Map: `ai/map/api/folders/`.
 
 1. **Story first.** Decide what the interface should show for the area: every state, role and edge case a screen has
    (empty, long text, many rows, a finished and a running item), told as one story of «Студія «Зерно»» in Ukrainian.
@@ -17,9 +17,12 @@ Rules: `ai/rules/architecture/api.md` (Demo seed), decision `demo-seed-through-s
 4. **Through the services only.** Take a service with `demo.get(Service)` and call it as a controller would, with a
    `WorkspaceContext` from `findDemoContext`. If the service has no method for a step, add a narrow one to the owner
    service (and its repository); the seed has no Prisma of its own except `DemoDatesRepository`.
-5. **Past dates** go through `DemoDatesRepository` with a new narrow method there; do not shift what is append-only.
-6. **Say what to look at.** Give a person a `login` note, or `registry.addLink` for a link worth printing; the report
-   prints both.
+5. **Past dates.** Call `demo.clock.at(day, hour)` before each step: what the services write until the next call is dated
+   by that moment (days before today, in story order, every project in its own order of events). A table the shift does
+   not know yet is added to `DEMO_SHIFT_TARGETS` (its scope: workspace, project or task); the `past` scenario shifts once,
+   at the end. Dates that are only a column of a row (a due date, a sprint date) are given as values, no shift needed.
+6. **Say what to look at.** Give a person a `login` note, `registry.addLink` for a link worth printing and `registry.addProject` for a
+   project; the report prints all three.
 7. **Test first.** Extend `tests/integration/scripts/demo-seed.integration.spec.ts`: the counts of the new data on an
    empty database, and that the second run and `--reset` still hold. Run it on a throwaway Postgres.
 8. **Docs.** The map line of the area, the demo logins of the README if a person is added.

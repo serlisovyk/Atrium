@@ -216,9 +216,9 @@ is refused by the API on purpose). It needs the built API, a reachable database,
 pnpm --filter @atrium/api admin:reset-link
 ```
 
-Fill an empty database with demo data: the studio «Зерно» with its people, roles, invites, bans and journals. It needs the
-built API and a migrated database; it refuses to run with `NODE_ENV=production`. Everything it creates is marked as test
-data (emails `@demo.test`, workspace slugs `demo-…`); run again, it changes nothing, and `--reset` deletes the demo data
+Fill an empty database with demo data: the studio «Зерно» with its people, roles, invites, bans, journals and a tracker with
+seven weeks of history (projects, sprints, tasks, comments, time). It needs the built API and a migrated database; it
+refuses to run with `NODE_ENV=production`. Everything it creates is marked as test data (emails `@demo.test`, workspace slugs `demo-…`); run again, it changes nothing, and `--reset` deletes the demo data
 and creates it again, leaving everything else:
 
 ```bash
@@ -232,12 +232,22 @@ bans and reset links in its log; any other `ADMIN_EMAIL` skips them. The command
 | Email                 | Role                                                 | Look at                               |
 | --------------------- | ---------------------------------------------------- | ------------------------------------- |
 | `admin@demo.test`     | server admin                                         | users, bans, reset links, account log |
-| `olena@demo.test`     | owner of Зерно, member of Дипломна робота            | every role, invites, a full journal   |
+| `olena@demo.test`     | owner of Зерно, member of Дипломна робота            | journal, boards, sprints, a timer     |
 | `taras@demo.test`     | admin of both, the founder who handed ownership over | the transfer in the journal           |
-| `nadiia@demo.test`    | guest of Зерно                                       | the view of a guest                   |
+| `nadiia@demo.test`    | guest of Зерно and of the project WEB                | the view of a guest                   |
 | `emma@demo.test`      | member of Зерно                                      | the English interface                 |
 | `viktoriia@demo.test` | no workspace                                         | the first login                       |
 | `boris@demo.test`     | banned                                               | cannot log in                         |
+
+The projects, all in «Студія «Зерно» (Демо)» but `LIT`:
+
+| Project | Look at                                                                    |
+| ------- | -------------------------------------------------------------------------- |
+| `WEB`   | a kanban of 60+ tasks: labels, subtasks, links, a guest; the filtered list |
+| `APP`   | the backlog, velocity of three sprints, burndown, the time report          |
+| `THS`   | its own statuses                                                           |
+| `PROMO` | an archived project; `OLD` was deleted and is only in the journal          |
+| `LIT`   | a project of «Дипломна робота (Демо)», for the workspace switcher          |
 
 Typecheck:
 

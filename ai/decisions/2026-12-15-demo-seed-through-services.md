@@ -1,6 +1,6 @@
 # The demo seed goes through the services, and only its past dates through its own repository
 
-Date: 2026-12-15 · Status: accepted
+Date: 2026-12-15 · Status: superseded by 2026-12-15-demo-seed-moves-demo-dates-in-one-step.md
 
 ## Context
 
