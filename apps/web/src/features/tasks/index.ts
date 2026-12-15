@@ -16,6 +16,7 @@ export {
 export {
   statusesQueryOptions,
   useMoveTaskStatusMutation,
+  useRestoreTaskMutation,
   useStatusesQuery,
   useTasksQuery,
   useTaskTemplatesQuery,

@@ -13,6 +13,7 @@ import type {
   TaskLinksResponse,
   TasksResponse,
 } from '@atrium/shared'
+import { parseApiError } from '@shared/api'
 import { API_QUERY_KEYS } from '@shared/config'
 import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
@@ -133,6 +134,22 @@ export function useDeleteTaskMutation(slug: string, key: string) {
   })
 
   return { deleteTask, isPending, isError }
+}
+
+export function useRestoreTaskMutation(slug: string, key: string) {
+  const {
+    mutateAsync: restoreTask,
+    isPending,
+    isError,
+    error,
+  } = useMutation({
+    mutationFn: (number: number) => tasksService.restore(slug, key, number),
+    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+  })
+
+  const errorCode = error ? parseApiError(error).code : undefined
+
+  return { restoreTask, isPending, isError, errorCode }
 }
 
 export function useCreateTaskMutation(slug: string, key: string) {

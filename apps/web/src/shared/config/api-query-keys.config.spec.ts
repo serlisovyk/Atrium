@@ -157,6 +157,20 @@ describe('API_QUERY_KEYS', () => {
     expect(key.slice(0, 5)).toEqual(API_QUERY_KEYS.projectTasks('ada-lab', 'WEB'))
   })
 
+  test('nests the trash of a project under its tasks', () => {
+    const key = API_QUERY_KEYS.projectTrash('ada-lab', 'WEB')
+
+    expect(key).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'tasks',
+      'trash',
+    ])
+    expect(key.slice(0, 5)).toEqual(API_QUERY_KEYS.projectTasks('ada-lab', 'WEB'))
+  })
+
   test('nests the links of a task under the tasks of its project', () => {
     const key = API_QUERY_KEYS.taskLinks('ada-lab', 'WEB', 3)
 

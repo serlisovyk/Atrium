@@ -9,6 +9,7 @@ export {
   useDeleteTimeEntryMutation,
   useMoveTaskStatusMutation,
   useRemoveTaskLinkMutation,
+  useRestoreTaskMutation,
   statusesQueryOptions,
   useStartTimerMutation,
   useStatusesQuery,

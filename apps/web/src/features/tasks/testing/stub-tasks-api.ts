@@ -13,6 +13,7 @@ import {
   type TaskFeedItem,
   type TimeEntry,
   type TaskTemplate,
+  type TrashedTask,
   type Workspace,
 } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
@@ -26,6 +27,7 @@ import { stubTaskFeed } from './stub-task-feed'
 import { stubTaskTemplates, type NewTaskFields } from './stub-task-templates'
 import { stubTimeEntries } from './stub-time-entries'
 import { stubTaskLinks, type StubTaskLink } from './stub-task-links'
+import { stubTaskTrash } from './stub-task-trash'
 import { stubTimer } from './stub-timer'
 import { STATUSES } from './task.fixture'
 
@@ -52,6 +54,7 @@ interface StubTasksApiOptions {
   getActiveSprintId?: () => string | null
   templates?: readonly TaskTemplate[]
   links?: readonly StubTaskLink[]
+  trash?: readonly TrashedTask[]
 }
 
 export function stubTasksApi(
@@ -69,6 +72,7 @@ export function stubTasksApi(
     getActiveSprintId = () => null,
     templates: initialTemplates = [],
     links: initialLinks = [],
+    trash: initialTrash = [],
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, { members })
@@ -101,6 +105,10 @@ export function stubTasksApi(
     (key) => tasks.find((task) => task.key === key),
     (task) => statuses.find(({ id }) => id === task.statusId)?.category ?? 'backlog',
   )
+
+  const taskTrash = stubTaskTrash(workspace, projects, initialTrash, (restored) => {
+    tasks = [...tasks, ...restored]
+  })
 
   let areTasksFailing = false
   let boardGate: Promise<undefined> | undefined
@@ -279,6 +287,10 @@ export function stubTasksApi(
 
     if (timerResponse) return timerResponse
 
+    const trashResponse = taskTrash.handle(request)
+
+    if (trashResponse) return trashResponse
+
     const linksResponse = await taskLinks.handle(request)
 
     if (linksResponse) return linksResponse
@@ -385,6 +397,9 @@ export function stubTasksApi(
 
         if (!canRemove(task)) return errorResponse(403, 'FORBIDDEN')
 
+        const subtasks = tasks.filter((item) => item.parentId === task.id)
+
+        taskTrash.add(task, subtasks)
         tasks = tasks.filter(
           (item) => item.id !== task.id && item.parentId !== task.id,
         )
@@ -531,6 +546,9 @@ export function stubTasksApi(
     failCreate,
     failUpdate,
     failRemove,
+    failTrash: taskTrash.failTrash,
+    failTrashWrites: taskTrash.failTrashWrites,
+    setTrash: taskTrash.setTrash,
     rejectLabels,
     setTimeEntries: timeEntries.setEntries,
     failTimeEntries: timeEntries.failEntries,

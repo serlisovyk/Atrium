@@ -96,6 +96,18 @@ class ApiRoutes {
     return `${this.projectTasks(slug, key)}/${number}`
   }
 
+  projectTaskRestore(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/restore`
+  }
+
+  projectTrash(slug: string, key: string) {
+    return `${this.project(slug, key)}/trash`
+  }
+
+  projectTrashTask(slug: string, key: string, number: number) {
+    return `${this.projectTrash(slug, key)}/${number}`
+  }
+
   projectTaskMove(slug: string, key: string, number: number) {
     return `${this.projectTask(slug, key, number)}/move`
   }

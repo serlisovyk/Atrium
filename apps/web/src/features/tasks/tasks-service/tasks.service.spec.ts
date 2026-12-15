@@ -31,6 +31,22 @@ describe('tasksService', () => {
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
   })
 
+  test('restore posts to the restore of the task and returns the task', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ task: FOOTER_TASK }))
+
+    await expect(tasksService.restore('ada-lab', 'WEB', 1)).resolves.toEqual({
+      task: FOOTER_TASK,
+    })
+    expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1/restore`)).toBe(1)
+    expect(fetchMock.mock.calls[0]?.[0].method).toBe('POST')
+  })
+
+  test('restore fails on a conflict', async () => {
+    stubFetchHandler(() => errorResponse(409, 'PARENT_IN_TRASH'))
+
+    await expect(tasksService.restore('ada-lab', 'WEB', 2)).rejects.toThrow()
+  })
+
   test('listStatuses gets the statuses of a project', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({ statuses: STATUSES }))
 

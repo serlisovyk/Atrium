@@ -98,6 +98,13 @@ class TasksService extends BaseService {
     )
   }
 
+  restore(slug: string, key: string, number: number) {
+    return this.post(
+      API_ROUTES.projectTaskRestore(slug, key, number),
+      taskResponseSchema,
+    )
+  }
+
   listStatuses(slug: string, key: string) {
     return this.get(API_ROUTES.projectStatuses(slug, key), statusesResponseSchema)
   }
