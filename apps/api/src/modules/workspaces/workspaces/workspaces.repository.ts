@@ -26,4 +26,12 @@ export class WorkspacesRepository {
   async delete(id: string): Promise<void> {
     await this.prisma.db.workspace.delete({ where: { id } })
   }
+
+  async deleteBySlugPrefix(prefix: string): Promise<number> {
+    const { count } = await this.prisma.db.workspace.deleteMany({
+      where: { slug: { startsWith: prefix } },
+    })
+
+    return count
+  }
 }

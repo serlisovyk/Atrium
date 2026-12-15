@@ -3,6 +3,10 @@ import { ConfigService } from '@nestjs/config'
 import { getEnv, type AppEnv } from '@common/config'
 import { AdminService } from './admin.service'
 
+export function toResetUrl(webUrl: string, token: string): string {
+  return `${webUrl}/reset/${token}`
+}
+
 export async function createAdminResetUrl(
   context: INestApplicationContext,
 ): Promise<string> {
@@ -14,5 +18,5 @@ export async function createAdminResetUrl(
 
   const { token } = await adminService.createConsoleResetLink()
 
-  return `${webUrl}/reset/${token}`
+  return toResetUrl(webUrl, token)
 }

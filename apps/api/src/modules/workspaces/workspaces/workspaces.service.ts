@@ -173,6 +173,10 @@ export class WorkspacesService {
     )
   }
 
+  deleteBySlugPrefix(prefix: string): Promise<number> {
+    return this.workspacesRepository.deleteBySlugPrefix(prefix)
+  }
+
   async transfer(
     userId: string,
     { workspace }: WorkspaceContext,

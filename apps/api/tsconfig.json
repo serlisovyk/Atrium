@@ -9,6 +9,7 @@
       "@app/module": ["./src/app.module.ts"],
       "@common/*": ["./src/common/*"],
       "@modules/*": ["./src/modules/*"],
+      "@scripts/*": ["./src/scripts/*"],
       "@shared/*": ["./src/shared/*"]
     }
   },

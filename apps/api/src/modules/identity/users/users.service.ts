@@ -95,6 +95,14 @@ export class UsersService {
     return this.usersRepository.findLastWorkspaceId(id)
   }
 
+  countByEmailSuffix(suffix: string): Promise<number> {
+    return this.usersRepository.countByEmailSuffix(suffix)
+  }
+
+  deleteByEmailSuffix(suffix: string): Promise<number> {
+    return this.usersRepository.deleteByEmailSuffix(suffix)
+  }
+
   private async updateBan(
     id: string,
     changes: UserBanChanges,

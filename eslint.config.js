@@ -182,6 +182,7 @@ export default defineConfig([
             { groupName: 'alias-modules', elementNamePattern: '^@modules/' },
             { groupName: 'alias-common', elementNamePattern: '^@common/' },
             { groupName: 'alias-shared', elementNamePattern: '^@shared/' },
+            { groupName: 'alias-scripts', elementNamePattern: '^@scripts/' },
             ...apiImportGroups,
           ],
           groups: [
@@ -193,6 +194,7 @@ export default defineConfig([
             'alias-modules',
             'alias-common',
             'alias-shared',
+            'alias-scripts',
             'parent',
             ...apiImportGroups.map(({ groupName }) => groupName),
             ['sibling', 'index'],
