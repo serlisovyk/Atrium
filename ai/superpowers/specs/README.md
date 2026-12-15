@@ -141,3 +141,4 @@ of the feature you change.
 - [Help texts for the current modules](2026-12-15-my-588-help-texts.md): MY-588, seven help sections in `uk` and `en`, the shortcuts list reused in the help, «Що таке…?» links from the app.
 - [Privacy page](2026-12-15-my-589-privacy-page.md): MY-589, an open `/privacy` with the stored data, the cookie, the storage keys, who sees what and how long, in `uk` and `en`, with the date of the last change.
 - [Avatar image and file drop zone](2026-12-15-my-553-avatar-image-drop-zone.md): MY-553, an image in the avatar with initials until it loads, a square shape, and a drop zone that checks type and size before a file leaves it.
+- [Request logs and the request id](2026-12-15-my-560-request-logs.md): MY-560, the `X-Request-Id` header, the one-line request log, what is never logged, `LOG_LEVEL`.
