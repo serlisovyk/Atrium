@@ -85,7 +85,7 @@ with the record that replaced it.
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md)
 - [The design of the auth tokens](2026-12-05-auth-tokens.md)
 - [The access token carries the session id](2026-12-05-access-token-session-id.md)
-- [Auth rate limits per address, in memory](2026-12-05-auth-rate-limits.md)
+- [Rate limit counters live in Redis, fail open, behind an optional proxy count](2026-12-15-rate-limits-in-redis-fail-open.md)
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
 - [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md)
 - [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)
@@ -131,6 +131,7 @@ with the record that replaced it.
 
 ### Superseded
 
+- [Auth rate limits per address, in memory](2026-12-05-auth-rate-limits.md): replaced by [Rate limit counters live in Redis, fail open, behind an optional proxy count](2026-12-15-rate-limits-in-redis-fail-open.md)
 - [One repository per model, inside the owner module](2026-12-14-repository-per-model.md): replaced by [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)
 - [A model is read and written only through the service of its owner](2026-12-11-model-owner-services.md): replaced by [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
 - [The import order of the API is checked by ESLint, by the role of the file](2026-12-10-api-import-order-by-role.md): replaced by [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)

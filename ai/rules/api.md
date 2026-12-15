@@ -89,7 +89,9 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
 ## Rate limits
 
 - A route is limited only when it asks: `@RateLimit(options)` of `common/throttler`, with the limit and the
-  window as named constants of its module. There is no global guard (decision `auth-rate-limits`).
+  window as named constants of its module. There is no global guard (decision `rate-limits-in-redis-fail-open`).
 - Over the limit the answer is `429` `TOO_MANY_REQUESTS` with `Retry-After` in seconds; the route
   documents it with `ApiTooManyRequestsResponse({ type: ErrorResponseDto })`.
-- A limit counts per client address (`request.ip`), in the memory of the process.
+- A limit counts per client address (`request.ip`) in Redis, so it survives a restart and is shared by instances; with
+  `TRUST_PROXY` set the address is read from `X-Forwarded-For`. When Redis is down the limits are not applied, and the
+  error is logged: fail open (decision `rate-limits-in-redis-fail-open`).

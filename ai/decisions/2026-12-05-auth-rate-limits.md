@@ -1,6 +1,6 @@
 # Auth rate limits per address, in memory
 
-Date: 2026-12-05 · Status: accepted
+Date: 2026-12-05 · Status: superseded by 2026-12-15-rate-limits-in-redis-fail-open.md
 
 ## Context
 

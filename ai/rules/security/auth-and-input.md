@@ -15,7 +15,7 @@
 - A password change checks the current password and closes every other session; the access token
   names its session (`sid`, decision `access-token-session-id`).
 - Registration, login, refresh, the password change and the invite preview and join are rate limited per client
-  address, so a password or an invite token cannot be guessed and accounts cannot be mass-created without limit (decision `auth-rate-limits`,
+  address, so a password or an invite token cannot be guessed and accounts cannot be mass-created without limit (decision `rate-limits-in-redis-fail-open`,
   `ai/rules/api.md`).
 
 ## Secrets

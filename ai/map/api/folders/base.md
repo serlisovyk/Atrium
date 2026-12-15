@@ -10,13 +10,13 @@
 | `src/common/config/`          | `ConfigModule`, `validateEnv`, env schema, `AppEnv`, `getEnv`                       |
 | `src/common/errors/`          | `AllExceptionsFilter`, status-to-code map, `ErrorResponseDto`                       |
 | `src/common/jwt/`             | `JwtModule` of the access token: secret, `ACCESS_TOKEN_TTL`                         |
-| `src/common/throttler/`       | `ThrottlerModule` (in-memory), `RateLimit`, `RateLimitDocs`: the request limit      |
-| `src/common/failure-limiter/` | `FailureLimiterModule`, `FailureLimiter`, `TooManyFailuresException`: failed logins |
+| `src/common/throttler/`       | `ThrottlerModule` (Redis storage), `RateLimit`, `RateLimitDocs`: the request limit  |
+| `src/common/failure-limiter/` | `FailureLimiterModule`, `FailureLimiter` (Redis), `TooManyFailuresException`        |
 | `src/common/prisma/`          | `PrismaService` (`db`, `runTransaction`), `PrismaModule`, `isUniqueConstraintError` |
-| `src/common/redis/`           | `RedisService` (ioredis, lazy, `isUp`), `RedisModule`, `RedisIoAdapter`             |
+| `src/common/redis/`           | `RedisService` (ioredis, lazy, `isUp`), `RedisCounter`, `RedisIoAdapter`            |
 | `src/common/request-context/` | the `X-Tab-Id` and `X-Request-Id` of a request in an `AsyncLocalStorage`            |
 | `src/common/logger/`          | `LoggerModule` (`nestjs-pino`): the request line, redaction, `LOG_STREAM`           |
-| `src/shared/`                 | `setup/` (app, security headers, Swagger, socket adapter), `constants/`, `utils/`   |
+| `src/shared/`                 | `setup/` (app, proxy, headers, Swagger, sockets), `constants/`, `utils/`            |
 | `src/modules/system/`         | `GET /api/v1`, `/health` (database, Redis): controller, service                     |
 | `src/modules/realtime/`       | Socket.IO gateway, `RealtimeService`: events, revoke, presence                      |
 | `prisma/`                     | `schema.prisma`, `models/` (a file per model), `migrations/`                        |

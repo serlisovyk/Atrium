@@ -20,7 +20,7 @@ workspaces and audit logs; the modules are planned.
 - Keyboard and screen reader: the first Tab on any page shows a «Перейти до змісту» link that jumps past the menus to the content, and after a move to another page the focus lands on its heading, so a screen reader reads where you are
 - Every screen sits in one centered content column; the workspace overview shows the first five members with their total, the five latest log events and the number of active invites (owner and admin)
 - One zod schema per contract, shared by the API and the web app
-- Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits
+- Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits kept in Redis
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events; the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
@@ -73,8 +73,8 @@ apps/
         errors/         Global exception filter, error envelope
         logger/         LoggerModule (nestjs-pino): the request line, redaction
         jwt/            JwtModule: the access token secret, lifetime and algorithm
-        throttler/      ThrottlerModule, the RateLimit decorator of a route
-        failure-limiter/ FailureLimiter: the counter of failed logins per email
+        throttler/      ThrottlerModule on Redis counters, the RateLimit decorator of a route
+        failure-limiter/ FailureLimiter: the Redis counter of failed logins per email
         prisma/         PrismaService, PrismaModule, generated client
         redis/          RedisService (ioredis) and its module
       shared/
@@ -142,7 +142,7 @@ JWT_ACCESS_SECRET=<at least 32 random characters>
 ```
 
 Those URLs point at the database and the Redis of `pnpm db:up`; `WEB_URL` is the address of the web app (the `admin:reset-link` script builds its link from it); `JWT_ACCESS_SECRET` signs the access tokens. `NODE_ENV` (default `development`), `PORT`
-(default `3000`), `LOG_LEVEL` (`fatal` to `trace` or `silent`; default `debug`, `info` in production, `error` in test) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
+(default `3000`), `LOG_LEVEL` (`fatal` to `trace` or `silent`; default `debug`, `info` in production, `error` in test) and `TRUST_PROXY` (the number of reverse proxies in front of the API, so the client address comes from `X-Forwarded-For`; default `0`; set it only behind a real proxy, otherwise a client can forge its address) and `ADMIN_EMAIL` (the email of the server admin; empty or unset means there is none) are optional. The env is validated at startup: a missing or malformed value stops
 the API at once and names every offending key, never its value.
 
 The web app reads `apps/web/.env` when it exists: `API_URL` is the API its dev server proxies `/api` to, for
