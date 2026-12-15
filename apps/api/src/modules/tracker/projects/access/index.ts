@@ -1,3 +1,5 @@
 export { ProjectAccessModule } from './project-access.module'
 export { ProjectAccessService } from './project-access.service'
+export { toVisibleProjectsCondition } from './project-access.sql'
 export { toVisibleProjectsWhere } from './project-access.utils'
+export type { ProjectVisibility } from './project-access.types'

@@ -16,6 +16,8 @@ model Task {
   rank            String
   deletedById     String?       @map("deleted_by_id") @db.Uuid
 
+  search Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('simple'::regconfig, title), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, description), 'B'::\"char\"))"))
+
   closedAt  DateTime? @map("closed_at") @db.Timestamptz(3)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -45,6 +47,8 @@ model Task {
   @@index([creatorId])
   @@index([parentId])
   @@index([sprintId])
+  @@index([search], type: Gin)
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "tasks_title_trgm_idx")
   @@map("tasks")
 }
 

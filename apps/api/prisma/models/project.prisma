@@ -21,5 +21,6 @@ model Project {
   templates TaskTemplate[]
 
   @@unique([workspaceId, key])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "projects_name_trgm_idx")
   @@map("projects")
 }
