@@ -1,18 +1,8 @@
 import { defaultDropAnimation } from '@dnd-kit/core'
-import { useSyncExternalStore } from 'react'
-import { REDUCED_MOTION_QUERY } from '@features/preferences'
+import { useIsMotionReduced } from '@shared/hooks'
 
 export function useDropAnimation() {
-  const isReducedMotion = useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(REDUCED_MOTION_QUERY)
-
-      query.addEventListener('change', onChange)
-
-      return () => query.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-  )
+  const isReducedMotion = useIsMotionReduced()
 
   if (isReducedMotion) return null
 

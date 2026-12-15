@@ -1,3 +1,6 @@
+export { useAccessibility } from './use-accessibility'
+export { useResetAccessibility } from './use-reset-accessibility'
+export { useSetAccessibility } from './use-set-accessibility'
 export { useSetLanguage } from './use-set-language'
 export { useSetTheme } from './use-set-theme'
 export { useTheme } from './use-theme'

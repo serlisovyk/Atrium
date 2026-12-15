@@ -7,7 +7,7 @@ export function useSavePreferences() {
 
   const { updateAccount } = useUpdateAccountMutation()
 
-  return (preferences: Pick<UpdateAccountRequest, 'language' | 'theme'>) => {
+  return (preferences: Omit<UpdateAccountRequest, 'name'>) => {
     if (accessToken === null) return
 
     updateAccount(preferences).catch(() => undefined)

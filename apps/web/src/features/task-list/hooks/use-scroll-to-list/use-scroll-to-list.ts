@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { REDUCED_MOTION_QUERY } from '@features/preferences'
+import { isMotionReduced } from '@shared/utils/is-motion-reduced'
 
 export function useScrollToList(page: number, isSettled: boolean) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -18,7 +18,7 @@ export function useScrollToList(page: number, isSettled: boolean) {
 
     isWaiting.current = false
 
-    const isReduced = window.matchMedia(REDUCED_MOTION_QUERY).matches
+    const isReduced = isMotionReduced()
 
     list.scrollIntoView({
       block: 'start',

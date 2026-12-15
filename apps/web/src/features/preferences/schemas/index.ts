@@ -1,1 +1,1 @@
-export { storedThemeSchema } from './preferences.schemas'
+export { storedAccessibilitySchema, storedThemeSchema } from './preferences.schemas'

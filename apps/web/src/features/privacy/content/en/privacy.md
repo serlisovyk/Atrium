@@ -2,7 +2,7 @@ Atrium keeps only what it needs to work. There is no analytics, no advertising a
 
 ## What the server stores
 
-- **Account:** name, email, the password as an argon2 hash (the server never stores the password itself), the language and theme you chose and the workspace you opened last.
+- **Account:** name, email, the password as an argon2 hash (the server never stores the password itself), the language, theme and accessibility settings (text size, contrast, underlined links, less motion) you chose and the workspace you opened last.
 - **Work:** workspaces and your role in them, projects, tasks and their history, comments, time tracking and timers, sprints, labels and templates.
 - **Sessions:** for every sign-in the server keeps a hash of the refresh token, the session number and the times it was created and expires. The device and the browser are not recorded.
 - **Audit log:** events such as invitations, role changes, removed members, projects created or deleted, a password change or a ban: the type, who did it, whom it concerns, the time, the names, roles and ids involved. There is no password or token in the log.
@@ -24,6 +24,7 @@ Only what you chose or typed in this browser stays here. There is no token and n
 
 - `atrium.theme`: the theme you chose (light, dark or the system one).
 - `atrium.language`: the interface language you chose.
+- `atrium.accessibility`: the accessibility settings you chose: text size, high contrast, underlined links, less motion.
 - `atrium.sidebar`: whether the sidebar and the list of projects in it are collapsed.
 - `atrium.burndown.<workspace>.<project>`: whether the sprint chart under the sprint bar of that project is open.
 - `atrium.draft.<user>.<task>.<comment|description>`: the draft of a comment or a description you have not sent yet, with the time it was saved. It is removed when you send, save or discard it, after 7 days (checked when the app starts) and when you sign out: then every draft goes.

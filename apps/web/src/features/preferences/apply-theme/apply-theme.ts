@@ -1,4 +1,4 @@
-import { REDUCED_MOTION_QUERY } from '../constants'
+import { isMotionReduced } from '@shared/utils/is-motion-reduced'
 import type { ApplyThemeOptions, Theme } from '../types'
 
 function writeTheme(theme: Theme) {
@@ -11,10 +11,7 @@ function writeTheme(theme: Theme) {
 }
 
 function canCrossFade() {
-  return (
-    'startViewTransition' in document &&
-    !window.matchMedia(REDUCED_MOTION_QUERY).matches
-  )
+  return 'startViewTransition' in document && !isMotionReduced()
 }
 
 export function applyTheme(

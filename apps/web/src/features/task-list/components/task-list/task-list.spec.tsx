@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Task } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { REDUCED_MOTION_QUERY } from '@shared/constants'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { toRect } from '@shared/testing/to-rect'
@@ -24,7 +25,6 @@ import {
   SECOND_SPRINT,
   stubSprintsApi,
 } from '@features/sprints/testing'
-import { REDUCED_MOTION_QUERY } from '@features/preferences'
 import { formatCalendarDate } from '@shared/utils/format-calendar-date'
 import { WORKSPACE } from '@features/workspaces/testing'
 
