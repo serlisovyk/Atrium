@@ -79,6 +79,7 @@ with the record that replaced it.
 - [Socket.IO with a Redis adapter](2026-12-08-socket-io-with-redis-adapter.md)
 - [The Socket.IO Redis adapter is common infrastructure, set by `setupSocketAdapter`](2026-12-10-socket-adapter-lives-in-common-redis.md)
 - [Real-time events after saving, with the tab id](2026-12-09-realtime-events-after-saving.md)
+- [Internal events go through `@nestjs/event-emitter`](2026-12-15-internal-events-through-event-emitter.md)
 - [Sockets end with the session](2026-12-09-sockets-end-with-the-session.md)
 - [Presence is read from the live sockets of the room](2026-12-09-presence-from-live-sockets.md)
 - [API tests live outside `src`, by kind](2026-12-05-api-tests-outside-src.md)

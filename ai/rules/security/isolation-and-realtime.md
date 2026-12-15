@@ -35,7 +35,7 @@
 - A change that ends sessions (a ban, log out everywhere, a password change or reset) calls `disconnectUser` of
   `RealtimeService` after it is saved, so a closed session leaves no open socket; a socket also ends when its access
   token expires.
-- A service sends only through `RealtimeService`, after the change is saved, and puts nothing in an event that
+- A service or a listener sends only through `RealtimeService`, after the change is saved, and puts nothing in an event that
   the readers of that room cannot read from the API.
 
 ## Workspace routes

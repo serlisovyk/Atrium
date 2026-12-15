@@ -8,6 +8,7 @@
 | `src/app.module.ts`           | the root module: `ConfigModule`, the three groups, the cross-cutting modules        |
 | `src/modules/<group>/`        | `identity`, `workspaces`, `tracker`: a folder per feature and `<group>.module.ts`   |
 | `src/common/config/`          | `ConfigModule`, `validateEnv`, env schema, `AppEnv`, `getEnv`                       |
+| `src/common/events/`          | `EventsModule`: `@nestjs/event-emitter`, the bus of the internal events             |
 | `src/common/errors/`          | `AllExceptionsFilter`, status-to-code map, `ErrorResponseDto`                       |
 | `src/common/jwt/`             | `JwtModule` of the access token: secret, `ACCESS_TOKEN_TTL`                         |
 | `src/common/throttler/`       | `ThrottlerModule` (Redis storage), `RateLimit`, `RateLimitDocs`: the request limit  |
@@ -18,7 +19,7 @@
 | `src/common/logger/`          | `LoggerModule` (`nestjs-pino`): the request line, redaction, `LOG_STREAM`           |
 | `src/shared/`                 | `setup/` (app, proxy, headers, Swagger, sockets), `constants/`, `utils/`            |
 | `src/modules/system/`         | `GET /api/v1`, `/health` (database, Redis): controller, service                     |
-| `src/modules/realtime/`       | Socket.IO gateway, `RealtimeService`: events, revoke, presence                      |
+| `src/modules/realtime/`       | Socket.IO gateway, `RealtimeService`, `listeners/`: bus events to sockets, presence |
 | `prisma/`                     | `schema.prisma`, `models/` (a file per model), `migrations/`                        |
 | `tests/`                      | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`                       |
 | `.swcrc`, `nest-cli.json`     | the build: SWC to CommonJS in `dist`, with decorator metadata                       |

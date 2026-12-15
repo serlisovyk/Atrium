@@ -71,6 +71,7 @@ apps/
       common/
         config/         ConfigModule, the flat env schema, validateEnv, getEnv
         errors/         Global exception filter, error envelope
+        events/         EventsModule: the bus of the internal events (@nestjs/event-emitter)
         logger/         LoggerModule (nestjs-pino): the request line, redaction
         jwt/            JwtModule: the access token secret, lifetime and algorithm
         throttler/      ThrottlerModule on Redis counters, the RateLimit decorator of a route
@@ -86,7 +87,7 @@ apps/
         workspaces/     Workspaces, members, invite links
         tracker/        Projects (guests), statuses, labels, sprints, task templates, tasks (board, comments, feed, history, time entries, timer), project analytics
         audit/          AuditService: events written in the action's transaction, and their reads
-        realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService
+        realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService, listeners of the bus events
         system/         Welcome and health endpoints
       scripts/          Console scripts: the admin's reset link
       main.ts           Bootstrap entry point
