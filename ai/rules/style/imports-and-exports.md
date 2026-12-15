@@ -29,12 +29,12 @@
   it; decision `api-import-order-utils-after-swagger`). The groups are the ones above, with the Node built-ins
   (`node:*`) first, then `@nestjs/*`, then the other packages, and the aliases in the order `@app/module`,
   `@modules/*`, `@common/*`, `@shared/*`. The `./` siblings go by the role of the file: `module`,
-  `controller`, `generated` (a path into a `generated/` folder), `gateway`, `service`, `dto`, `decorator`,
-  `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `utils`, `config`, `constants`,
-  `types`; a sibling of another role or with none comes after them, alphabetically. The `../` imports
-  form levels by the number of `../`, the farthest first, and inside each level go by the same roles
-  (without `generated`), the others after them. An `import type` line is
-  ordered by its path like a value import.
+  `controller`, `generated` (a path into a `generated/` folder), `gateway`, `mcp`, `service`, `repository`,
+  `sql`, `dto`, `decorator`, `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `utils`,
+  `config`, `constants`, `types`; a sibling of another role or with none comes after them, alphabetically.
+  The `../` imports form levels by the number of `../`, the farthest first, and inside each level go by the
+  same roles (without `generated`), the others after them. An `import type` line is ordered by its path like
+  a value import.
 - **Names inside an import:** the values first, then the `type` names together at the end:
   `import { Catch, HttpStatus, type ArgumentsHost, type HttpServer } from '@nestjs/common'`. A module
   is imported once per file; when every name is a type, the import is `import type { … }`. Nothing
