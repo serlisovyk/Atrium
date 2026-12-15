@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { languageSchema, nameSchema, themeSchema, userSchema } from '@/users/schemas'
+import {
+  languageSchema,
+  nameSchema,
+  textSizeSchema,
+  themeSchema,
+  userSchema,
+} from '@/users/schemas'
 
 export const accountResponseSchema = z.object({
   user: userSchema,
@@ -10,7 +16,11 @@ export const updateAccountRequestSchema = z
     name: nameSchema.optional(),
     language: languageSchema.optional(),
     theme: themeSchema.optional(),
+    textSize: textSizeSchema.optional(),
+    highContrast: z.boolean().optional(),
+    underlineLinks: z.boolean().optional(),
+    reduceMotion: z.boolean().optional(),
   })
-  .refine(({ name, language, theme }) =>
-    [name, language, theme].some((value) => value !== undefined),
+  .refine((changes) =>
+    Object.values<unknown>(changes).some((value) => value !== undefined),
   )

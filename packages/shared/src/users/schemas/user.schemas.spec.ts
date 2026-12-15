@@ -3,6 +3,7 @@ import {
   emailSchema,
   languageSchema,
   nameSchema,
+  textSizeSchema,
   themeSchema,
   userSchema,
 } from './user.schemas'
@@ -55,6 +56,19 @@ describe('languageSchema', () => {
   )
 })
 
+describe('textSizeSchema', () => {
+  test.each(['standard', 'large', 'xlarge'])(
+    'accepts the text size "%s"',
+    (size) => {
+      expect(textSizeSchema.parse(size)).toBe(size)
+    },
+  )
+
+  test.each(['', 'Large', '112', 'huge'])('rejects the text size "%s"', (size) => {
+    expect(textSizeSchema.safeParse(size).success).toBe(false)
+  })
+})
+
 describe('themeSchema', () => {
   test.each(['system', 'light', 'dark'])('accepts the theme "%s"', (theme) => {
     expect(themeSchema.parse(theme)).toBe(theme)
@@ -71,6 +85,10 @@ const USER = {
   name: 'Ada Lovelace',
   language: 'uk',
   theme: 'system',
+  textSize: 'standard',
+  highContrast: false,
+  underlineLinks: false,
+  reduceMotion: false,
 }
 
 describe('userSchema', () => {
@@ -101,7 +119,18 @@ describe('userSchema', () => {
     expect(userSchema.safeParse({ ...USER, theme: 'blue' }).success).toBe(false)
   })
 
-  test.each(['language', 'theme'])('rejects a user without the %s', (field) => {
+  test('rejects a text size outside the list', () => {
+    expect(userSchema.safeParse({ ...USER, textSize: 'huge' }).success).toBe(false)
+  })
+
+  test.each([
+    'language',
+    'theme',
+    'textSize',
+    'highContrast',
+    'underlineLinks',
+    'reduceMotion',
+  ])('rejects a user without the %s', (field) => {
     const user = { ...USER, [field]: undefined }
 
     expect(userSchema.safeParse(user).success).toBe(false)

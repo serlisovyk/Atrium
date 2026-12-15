@@ -91,6 +91,10 @@ describe('GET /api/v1/auth/me', () => {
       'name',
       'language',
       'theme',
+      'textSize',
+      'highContrast',
+      'underlineLinks',
+      'reduceMotion',
     ])
   })
 

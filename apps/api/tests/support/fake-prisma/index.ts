@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { vi } from 'vitest'
-import { DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
+import { DEFAULT_LANGUAGE, DEFAULT_TEXT_SIZE, DEFAULT_THEME } from '@atrium/shared'
 import { createModel } from './model'
 import type {
   Row,
@@ -171,6 +171,10 @@ const models = {
       id: randomUUID(),
       language: DEFAULT_LANGUAGE,
       theme: DEFAULT_THEME,
+      textSize: DEFAULT_TEXT_SIZE,
+      highContrast: false,
+      underlineLinks: false,
+      reduceMotion: false,
       bannedAt: null,
       banReason: null,
       lastWorkspaceId: null,

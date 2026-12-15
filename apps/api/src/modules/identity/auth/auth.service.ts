@@ -76,10 +76,24 @@ export class AuthService {
     }
 
     const { id, name, language, theme } = storedUser
+    const { textSize, highContrast, underlineLinks, reduceMotion } = storedUser
 
     const session = await this.sessionsService.open(id)
 
-    return this.buildResult({ id, email, name, language, theme }, session)
+    return this.buildResult(
+      {
+        id,
+        email,
+        name,
+        language,
+        theme,
+        textSize,
+        highContrast,
+        underlineLinks,
+        reduceMotion,
+      },
+      session,
+    )
   }
 
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {

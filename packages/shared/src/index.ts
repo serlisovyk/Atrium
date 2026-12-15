@@ -433,11 +433,15 @@ export {
 } from './timers'
 export {
   DEFAULT_LANGUAGE,
+  DEFAULT_TEXT_SIZE,
   DEFAULT_THEME,
   LANGUAGES,
   nameSchema,
+  textSizeSchema,
+  TEXT_SIZES,
   THEMES,
   type Language,
+  type TextSize,
   type User,
 } from './users'
 export {

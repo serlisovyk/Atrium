@@ -185,6 +185,10 @@ describe('authResponseSchema', () => {
     name: 'Ada Lovelace',
     language: 'uk',
     theme: 'system',
+    textSize: 'standard',
+    highContrast: false,
+    underlineLinks: false,
+    reduceMotion: false,
   }
 
   test('accepts an access token and a user', () => {
@@ -206,6 +210,10 @@ describe('authResponseSchema', () => {
       'name',
       'language',
       'theme',
+      'textSize',
+      'highContrast',
+      'underlineLinks',
+      'reduceMotion',
     ])
   })
 
@@ -231,6 +239,10 @@ describe('meResponseSchema', () => {
     name: 'Ada Lovelace',
     language: 'uk',
     theme: 'system',
+    textSize: 'standard',
+    highContrast: false,
+    underlineLinks: false,
+    reduceMotion: false,
   }
 
   test('accepts a user and the admin flag', () => {
@@ -256,6 +268,10 @@ describe('meResponseSchema', () => {
       'name',
       'language',
       'theme',
+      'textSize',
+      'highContrast',
+      'underlineLinks',
+      'reduceMotion',
     ])
   })
 })

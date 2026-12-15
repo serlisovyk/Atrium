@@ -51,15 +51,26 @@ describe('POST /api/v1/auth/register', () => {
       'name',
       'language',
       'theme',
+      'textSize',
+      'highContrast',
+      'underlineLinks',
+      'reduceMotion',
     ])
     expect(response.text).not.toContain(REGISTRATION.password)
     expect(response.text).not.toContain('argon2')
   })
 
-  test('answers the default language and theme of a new account', async () => {
+  test('answers the default language, theme and accessibility settings of a new account', async () => {
     const response = await request(server).post(REGISTER_PATH).send(REGISTRATION)
 
-    expect(response.body.user).toMatchObject({ language: 'uk', theme: 'system' })
+    expect(response.body.user).toMatchObject({
+      language: 'uk',
+      theme: 'system',
+      textSize: 'standard',
+      highContrast: false,
+      underlineLinks: false,
+      reduceMotion: false,
+    })
   })
 
   test('stores a trimmed lowercase email and the hash of the password', async () => {
@@ -89,6 +100,10 @@ describe('POST /api/v1/auth/register', () => {
           name: true,
           language: true,
           theme: true,
+          textSize: true,
+          highContrast: true,
+          underlineLinks: true,
+          reduceMotion: true,
         },
       }),
     )

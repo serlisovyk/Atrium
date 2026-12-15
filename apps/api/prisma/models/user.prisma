@@ -6,6 +6,11 @@ model User {
   language     LANGUAGE @default(uk)
   theme        THEME    @default(system)
 
+  textSize       TEXT_SIZE @default(standard) @map("text_size")
+  highContrast   Boolean   @default(false) @map("high_contrast")
+  underlineLinks Boolean   @default(false) @map("underline_links")
+  reduceMotion   Boolean   @default(false) @map("reduce_motion")
+
   lastWorkspaceId String?    @map("last_workspace_id") @db.Uuid
   lastWorkspace   Workspace? @relation("LastWorkspace", fields: [lastWorkspaceId], references: [id], onDelete: SetNull)
 
@@ -33,6 +38,14 @@ enum LANGUAGE {
   en
 
   @@map("language")
+}
+
+enum TEXT_SIZE {
+  standard
+  large
+  xlarge
+
+  @@map("text_size")
 }
 
 enum THEME {

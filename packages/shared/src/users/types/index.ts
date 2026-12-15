@@ -1,1 +1,1 @@
-export type { Language, User } from './user.types'
+export type { Language, TextSize, User } from './user.types'

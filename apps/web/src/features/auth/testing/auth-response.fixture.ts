@@ -8,5 +8,9 @@ export const AUTH_RESPONSE: AuthResponse = {
     name: 'Ada',
     language: 'uk',
     theme: 'system',
+    textSize: 'standard',
+    highContrast: false,
+    underlineLinks: false,
+    reduceMotion: false,
   },
 }

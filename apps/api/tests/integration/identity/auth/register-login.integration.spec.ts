@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
+import { DEFAULT_LANGUAGE, DEFAULT_TEXT_SIZE, DEFAULT_THEME } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
@@ -81,21 +81,24 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
     expect(stored?.passwordHash).not.toContain(PASSWORD)
   })
 
-  test('gives a new account the default language and theme', async () => {
+  test('gives a new account the default language, theme and accessibility settings', async () => {
     const email = uniqueEmail()
 
     const response = await register(email)
 
     const stored = await prisma.db.user.findUnique({ where: { email } })
 
-    expect(response.body.user).toMatchObject({
+    const defaults = {
       language: DEFAULT_LANGUAGE,
       theme: DEFAULT_THEME,
-    })
-    expect(stored).toMatchObject({
-      language: DEFAULT_LANGUAGE,
-      theme: DEFAULT_THEME,
-    })
+      textSize: DEFAULT_TEXT_SIZE,
+      highContrast: false,
+      underlineLinks: false,
+      reduceMotion: false,
+    }
+
+    expect(response.body.user).toMatchObject(defaults)
+    expect(stored).toMatchObject(defaults)
   })
 
   test('answers 409 for the same email in another case', async () => {
@@ -165,17 +168,22 @@ describe('GET /api/v1/auth/me on PostgreSQL', () => {
 })
 
 describe('POST /api/v1/auth/login on PostgreSQL', () => {
-  test('answers the language and the theme stored on the account', async () => {
+  test('answers the language, the theme and the accessibility settings stored on the account', async () => {
     const email = uniqueEmail()
     await register(email)
     await prisma.db.user.update({
       where: { email },
-      data: { language: 'en', theme: 'dark' },
+      data: { language: 'en', theme: 'dark', textSize: 'large', reduceMotion: true },
     })
 
     const response = await logIn(email)
 
-    expect(response.body.user).toMatchObject({ language: 'en', theme: 'dark' })
+    expect(response.body.user).toMatchObject({
+      language: 'en',
+      theme: 'dark',
+      textSize: 'large',
+      reduceMotion: true,
+    })
   })
 
   test('logs a registered user in with the email in any letter case', async () => {

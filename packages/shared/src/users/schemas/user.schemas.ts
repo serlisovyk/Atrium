@@ -5,6 +5,7 @@ import {
   LANGUAGES,
   NAME_MAX_LENGTH,
   NAME_MIN_LENGTH,
+  TEXT_SIZES,
   THEMES,
 } from '@/users/constants'
 
@@ -21,10 +22,16 @@ export const languageSchema = z.enum(LANGUAGES)
 
 export const themeSchema = z.enum(THEMES)
 
+export const textSizeSchema = z.enum(TEXT_SIZES)
+
 export const userSchema = z.object({
   id: z.uuid(),
   email: z.email(),
   name: z.string(),
   language: languageSchema,
   theme: themeSchema,
+  textSize: textSizeSchema,
+  highContrast: z.boolean(),
+  underlineLinks: z.boolean(),
+  reduceMotion: z.boolean(),
 })

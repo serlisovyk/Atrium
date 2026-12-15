@@ -23,4 +23,8 @@ export const PUBLIC_USER_SELECT = {
   name: true,
   language: true,
   theme: true,
+  textSize: true,
+  highContrast: true,
+  underlineLinks: true,
+  reduceMotion: true,
 } as const

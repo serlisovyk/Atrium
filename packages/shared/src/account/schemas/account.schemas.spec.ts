@@ -8,6 +8,10 @@ describe('accountResponseSchema', () => {
     name: 'Ada Lovelace',
     language: 'en',
     theme: 'dark',
+    textSize: 'large',
+    highContrast: true,
+    underlineLinks: false,
+    reduceMotion: true,
   }
 
   test('accepts a user', () => {
@@ -25,20 +29,39 @@ describe('accountResponseSchema', () => {
       'name',
       'language',
       'theme',
+      'textSize',
+      'highContrast',
+      'underlineLinks',
+      'reduceMotion',
     ])
   })
 })
 
 describe('updateAccountRequestSchema', () => {
-  test('accepts all three fields', () => {
-    const request = { name: 'Ada', language: 'en', theme: 'dark' }
+  test('accepts every field', () => {
+    const request = {
+      name: 'Ada',
+      language: 'en',
+      theme: 'dark',
+      textSize: 'xlarge',
+      highContrast: true,
+      underlineLinks: true,
+      reduceMotion: false,
+    }
 
     expect(updateAccountRequestSchema.parse(request)).toEqual(request)
   })
 
-  test.each([{ name: 'Ada' }, { language: 'en' }, { theme: 'light' }])(
-    'accepts the partial request %o',
-    (request) => expect(updateAccountRequestSchema.parse(request)).toEqual(request),
+  test.each([
+    { name: 'Ada' },
+    { language: 'en' },
+    { theme: 'light' },
+    { textSize: 'large' },
+    { highContrast: false },
+    { underlineLinks: true },
+    { reduceMotion: false },
+  ])('accepts the partial request %o', (request) =>
+    expect(updateAccountRequestSchema.parse(request)).toEqual(request),
   )
 
   test('trims the name', () => {
@@ -55,6 +78,13 @@ describe('updateAccountRequestSchema', () => {
     expect(updateAccountRequestSchema.safeParse({ theme }).success).toBe(true)
   })
 
+  test.each(['standard', 'large', 'xlarge'])(
+    'accepts the text size "%s"',
+    (textSize) => {
+      expect(updateAccountRequestSchema.safeParse({ textSize }).success).toBe(true)
+    },
+  )
+
   test.each([
     ['name', ''],
     ['name', '   '],
@@ -63,6 +93,11 @@ describe('updateAccountRequestSchema', () => {
     ['language', ''],
     ['theme', 'blue'],
     ['theme', 'Dark'],
+    ['textSize', 'huge'],
+    ['textSize', '112'],
+    ['highContrast', 'yes'],
+    ['underlineLinks', 1],
+    ['reduceMotion', null],
   ])('rejects %s "%s"', (field, value) => {
     const result = updateAccountRequestSchema.safeParse({ [field]: value })
 
@@ -70,7 +105,7 @@ describe('updateAccountRequestSchema', () => {
   })
 
   test.each([{}, { email: 'grace@example.com' }, { name: undefined }])(
-    'rejects the request %o without any of the three fields',
+    'rejects the request %o without any of the fields',
     (request) => {
       expect(updateAccountRequestSchema.safeParse(request).success).toBe(false)
     },

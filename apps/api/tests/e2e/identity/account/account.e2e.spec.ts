@@ -91,7 +91,14 @@ describe('GET /api/v1/account', () => {
 
     expect(response.status).toBe(200)
     expect(accountResponseSchema.parse(response.body)).toEqual({ user })
-    expect(response.body.user).toMatchObject({ language: 'uk', theme: 'system' })
+    expect(response.body.user).toMatchObject({
+      language: 'uk',
+      theme: 'system',
+      textSize: 'standard',
+      highContrast: false,
+      underlineLinks: false,
+      reduceMotion: false,
+    })
     expect(response.text).not.toContain('argon2')
   })
 
@@ -144,6 +151,62 @@ describe('PATCH /api/v1/account', () => {
       theme: 'dark',
     })
   })
+
+  test('changes the accessibility settings and answers them', async () => {
+    const { accessToken, user } = await startSession(register)
+
+    const response = await patchAccount(accessToken, {
+      textSize: 'large',
+      highContrast: true,
+      underlineLinks: true,
+      reduceMotion: true,
+    })
+
+    expect(response.status).toBe(200)
+    expect(accountResponseSchema.parse(response.body)).toEqual({
+      user: {
+        ...user,
+        textSize: 'large',
+        highContrast: true,
+        underlineLinks: true,
+        reduceMotion: true,
+      },
+    })
+    expect(userOf(user.id)).toMatchObject({
+      textSize: 'large',
+      highContrast: true,
+      underlineLinks: true,
+      reduceMotion: true,
+    })
+  })
+
+  test('puts the accessibility settings back and keeps the rest', async () => {
+    const { accessToken } = await startSession(register)
+
+    await patchAccount(accessToken, { textSize: 'xlarge', highContrast: true })
+
+    const response = await patchAccount(accessToken, {
+      textSize: 'standard',
+      highContrast: false,
+    })
+
+    expect(response.body.user).toMatchObject({
+      name: REGISTRATION.name,
+      textSize: 'standard',
+      highContrast: false,
+    })
+  })
+
+  test.each(['standard', 'large', 'xlarge'])(
+    'accepts the text size "%s"',
+    async (textSize) => {
+      const { accessToken } = await startSession(register)
+
+      const response = await patchAccount(accessToken, { textSize })
+
+      expect(response.body.user.textSize).toBe(textSize)
+    },
+  )
 
   test.each([
     [{ name: 'Ada King' }, { name: 'Ada King', language: 'uk', theme: 'system' }],
@@ -204,6 +267,11 @@ describe('PATCH /api/v1/account', () => {
     ['language', '', 'INVALID'],
     ['theme', 'blue', 'INVALID'],
     ['theme', 'Dark', 'INVALID'],
+    ['textSize', 'huge', 'INVALID'],
+    ['textSize', '112', 'INVALID'],
+    ['highContrast', 'yes', 'REQUIRED'],
+    ['underlineLinks', 1, 'REQUIRED'],
+    ['reduceMotion', null, 'REQUIRED'],
   ])('answers 400 for %s %j and changes nothing', async (field, value, code) => {
     const { accessToken, user } = await startSession(register)
     const before = { ...userOf(user.id) }

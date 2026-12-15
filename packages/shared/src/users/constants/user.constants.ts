@@ -13,3 +13,7 @@ export const DEFAULT_LANGUAGE = 'uk'
 export const THEMES = ['system', 'light', 'dark'] as const
 
 export const DEFAULT_THEME = 'system'
+
+export const TEXT_SIZES = ['standard', 'large', 'xlarge'] as const
+
+export const DEFAULT_TEXT_SIZE = 'standard'

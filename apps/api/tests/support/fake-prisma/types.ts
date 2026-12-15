@@ -33,6 +33,10 @@ export interface StoredUser {
   name: string
   language: string
   theme: string
+  textSize: string
+  highContrast: boolean
+  underlineLinks: boolean
+  reduceMotion: boolean
   passwordHash: string
   bannedAt: Date | null
   banReason: string | null

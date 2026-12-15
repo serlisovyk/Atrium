@@ -6,7 +6,7 @@ export interface NewUser extends Pick<User, 'email' | 'name'> {
   passwordHash: string
 }
 
-export type UserChanges = Partial<Pick<User, 'name' | 'language' | 'theme'>>
+export type UserChanges = Partial<Omit<User, 'id' | 'email'>>
 
 export interface UserBanChanges {
   bannedAt: Date | null

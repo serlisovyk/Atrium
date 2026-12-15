@@ -78,20 +78,37 @@ describe('POST /api/v1/auth/login', () => {
       'name',
       'language',
       'theme',
+      'textSize',
+      'highContrast',
+      'underlineLinks',
+      'reduceMotion',
     ])
     expect(response.text).not.toContain('argon2')
   })
 
-  test('answers the language and the theme stored on the account', async () => {
+  test('answers the language, the theme and the accessibility settings stored on the account', async () => {
     const stored = userByEmail(REGISTRATION.email)
 
-    if (stored) Object.assign(stored, { language: 'en', theme: 'dark' })
+    if (stored) {
+      Object.assign(stored, {
+        language: 'en',
+        theme: 'dark',
+        textSize: 'xlarge',
+        highContrast: true,
+      })
+    }
 
     const response = await request(server)
       .post(LOGIN_PATH)
       .send({ email: REGISTRATION.email, password: REGISTRATION.password })
 
-    expect(response.body.user).toMatchObject({ language: 'en', theme: 'dark' })
+    expect(response.body.user).toMatchObject({
+      language: 'en',
+      theme: 'dark',
+      textSize: 'xlarge',
+      highContrast: true,
+      underlineLinks: false,
+    })
   })
 
   test('signs a token of the user id that lives 15 minutes', async () => {

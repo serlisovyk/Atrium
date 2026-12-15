@@ -2,7 +2,12 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { authResponseSchema, DEFAULT_LANGUAGE, DEFAULT_THEME } from '@atrium/shared'
+import {
+  authResponseSchema,
+  DEFAULT_LANGUAGE,
+  DEFAULT_TEXT_SIZE,
+  DEFAULT_THEME,
+} from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
@@ -253,6 +258,10 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
       name: 'Ada Lovelace',
       language: DEFAULT_LANGUAGE,
       theme: DEFAULT_THEME,
+      textSize: DEFAULT_TEXT_SIZE,
+      highContrast: false,
+      underlineLinks: false,
+      reduceMotion: false,
     })
   })
 
@@ -264,6 +273,10 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
       name: 'Ada King',
       language: 'en',
       theme: 'dark',
+      textSize: 'xlarge',
+      highContrast: true,
+      underlineLinks: true,
+      reduceMotion: true,
     })
 
     const stored = await prisma.db.user.findUnique({ where: { id: device.userId } })
@@ -274,7 +287,15 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
 
     const refresh = await refreshWith(device.refreshToken)
 
-    const expected = { name: 'Ada King', language: 'en', theme: 'dark' }
+    const expected = {
+      name: 'Ada King',
+      language: 'en',
+      theme: 'dark',
+      textSize: 'xlarge',
+      highContrast: true,
+      underlineLinks: true,
+      reduceMotion: true,
+    }
 
     expect(response.status).toBe(200)
     expect(response.body.user).toMatchObject(expected)
@@ -301,7 +322,13 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
     const own = await registerDevice(uniqueEmail())
     const stranger = await registerDevice(uniqueEmail())
 
-    await patchAccount(own, { name: 'Ada King', language: 'en', theme: 'dark' })
+    await patchAccount(own, {
+      name: 'Ada King',
+      language: 'en',
+      theme: 'dark',
+      textSize: 'large',
+      highContrast: true,
+    })
 
     const stored = await prisma.db.user.findUnique({
       where: { id: stranger.userId },
@@ -311,6 +338,8 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
       name: 'Ada Lovelace',
       language: DEFAULT_LANGUAGE,
       theme: DEFAULT_THEME,
+      textSize: DEFAULT_TEXT_SIZE,
+      highContrast: false,
     })
   })
 
