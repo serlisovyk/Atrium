@@ -1,6 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common'
 import { FIELD_ERROR_CODE, type Language, type User } from '@atrium/shared'
 import { isNotFoundError, isUniqueConstraintError } from '@common/prisma'
+import { UsersRepository } from './users.repository'
 import { EMAIL_TAKEN_MESSAGE } from './users.constants'
 import type {
   AdminUserPage,
@@ -10,7 +11,6 @@ import type {
   UserChanges,
   UserSummaryRow,
 } from './users.types'
-import { UsersRepository } from './users.repository'
 
 @Injectable()
 export class UsersService {

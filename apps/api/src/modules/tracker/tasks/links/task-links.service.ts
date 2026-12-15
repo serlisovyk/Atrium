@@ -7,6 +7,7 @@ import {
 import { FIELD_ERROR_CODE, TASK_LINK_TYPE, type TaskLinks } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { selectBlocksPath } from './task-links.sql'
 import { toLinkEnds, toReadableWhere, toTaskLinks } from './task-links.utils'
 import {
   TASK_LINK_CYCLE_MESSAGE,
@@ -22,7 +23,6 @@ import type {
   TaskLinkViewRow,
   TaskPathRow,
 } from './task-links.types'
-import { selectBlocksPath } from './task-links.sql'
 
 @Injectable()
 export class TaskLinksService {

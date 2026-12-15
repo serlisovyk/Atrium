@@ -12,9 +12,9 @@ import {
 } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
+import { InvitesRepository } from './invites.repository'
 import { canInvite, toExpiresAt, toInvite } from './invites.utils'
 import { INVITE_NOT_FOUND_MESSAGE } from './invites.constants'
-import { InvitesRepository } from './invites.repository'
 
 @Injectable()
 export class InvitesService {

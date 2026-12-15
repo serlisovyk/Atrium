@@ -15,14 +15,14 @@ import {
   isUniqueConstraintError,
   PrismaService,
 } from '@common/prisma'
+import { LabelsRepository } from './labels.repository'
+import { TaskLabelsRepository } from './task-labels.repository'
 import { toNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
 } from './labels.constants'
 import type { LabelRow } from './labels.types'
-import { LabelsRepository } from './labels.repository'
-import { TaskLabelsRepository } from './task-labels.repository'
 
 @Injectable()
 export class LabelsService {

@@ -22,6 +22,7 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { ProjectsRepository } from './projects.repository'
 import { toProject } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
@@ -29,7 +30,6 @@ import {
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
 import { ProjectAccessService } from './access'
-import { ProjectsRepository } from './projects.repository'
 
 @Injectable()
 export class ProjectsService {

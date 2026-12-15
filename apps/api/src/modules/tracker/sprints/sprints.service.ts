@@ -22,6 +22,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { SprintsRepository } from './sprints.repository'
 import {
   areSprintDatesInOrder,
   toDefaultSprintName,
@@ -38,7 +39,6 @@ import {
   SPRINTS_DISABLED_MESSAGE,
 } from './sprints.constants'
 import type { SprintRefRow, SprintRow, SprintsProject } from './sprints.types'
-import { SprintsRepository } from './sprints.repository'
 
 @Injectable()
 export class SprintsService {

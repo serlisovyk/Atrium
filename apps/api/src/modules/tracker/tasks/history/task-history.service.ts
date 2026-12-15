@@ -4,6 +4,7 @@ import { PrismaService } from '@common/prisma'
 import { toOlderThan, toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
+import { selectCompletionsByWeek, selectCycleStats } from './task-history.sql'
 import {
   EMPTY_CYCLE_STATS,
   TASK_CHART_EVENT_ORDER,
@@ -20,7 +21,6 @@ import type {
   TaskUpdatedRow,
   TaskWeekCompletion,
 } from './task-history.types'
-import { selectCompletionsByWeek, selectCycleStats } from './task-history.sql'
 
 @Injectable()
 export class TaskHistoryService {

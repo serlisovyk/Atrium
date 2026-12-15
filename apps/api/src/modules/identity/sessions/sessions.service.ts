@@ -3,10 +3,10 @@ import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
 import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { generateToken, hashToken } from '@shared/utils'
+import { RefreshTokensRepository } from './refresh-tokens.repository'
 import { isOutsideReuseWindow } from './sessions.utils'
 import { REFRESH_TOKEN_TTL_MS } from './sessions.constants'
 import type { RotatedSession, SessionToken } from './sessions.types'
-import { RefreshTokensRepository } from './refresh-tokens.repository'
 
 @Injectable()
 export class SessionsService {

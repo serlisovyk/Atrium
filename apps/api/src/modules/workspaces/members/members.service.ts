@@ -26,10 +26,10 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { MembershipsRepository } from './memberships.repository'
 import { toMember } from './members.utils'
 import { OWNER_CANNOT_LEAVE_MESSAGE } from './members.constants'
 import type { MembershipRemoval, MemberWorkspaceRow } from './members.types'
-import { MembershipsRepository } from './memberships.repository'
 
 @Injectable()
 export class MembersService {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
-import type { WorkspaceContext, WorkspaceMembership } from './workspace-access.types'
 import { WorkspaceAccessRepository } from './workspace-access.repository'
+import type { WorkspaceContext, WorkspaceMembership } from './workspace-access.types'
 
 @Injectable()
 export class WorkspaceAccessService {

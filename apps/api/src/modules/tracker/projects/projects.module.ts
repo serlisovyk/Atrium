@@ -8,10 +8,10 @@ import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TaskCascadeModule } from '@modules/tracker/tasks/cascade'
 import { ProjectsController } from './projects.controller'
 import { ProjectsService } from './projects.service'
+import { ProjectsRepository } from './projects.repository'
 import { ProjectAccessModule } from './access'
 import { ProjectGuestsController, ProjectGuestsService } from './guests'
 import { ProjectGuestsRepository } from './guests/project-guests.repository'
-import { ProjectsRepository } from './projects.repository'
 
 @Module({
   imports: [

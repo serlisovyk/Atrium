@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common'
 import type { AuditEventsQuery, AuditEventsResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
+import { AuditEventsRepository } from './audit-events.repository'
 import { toAuditEvent } from './audit.utils'
 import type { AuditEventInput, AuditEventRow, AuditScope } from './audit.types'
-import { AuditEventsRepository } from './audit-events.repository'
 
 @Injectable()
 export class AuditService {

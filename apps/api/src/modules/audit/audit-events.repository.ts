@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common'
 import type { AuditEventsQuery } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import {
+  auditEventCountQuery,
+  auditEventIdsQuery,
+  toAuditConditions,
+} from './audit.sql'
 import { AUDIT_EVENT_SELECT } from './audit.constants'
 import type {
   AuditEventCountRow,
@@ -10,11 +15,6 @@ import type {
   AuditEventRow,
   AuditScope,
 } from './audit.types'
-import {
-  auditEventCountQuery,
-  auditEventIdsQuery,
-  toAuditConditions,
-} from './audit.sql'
 
 @Injectable()
 export class AuditEventsRepository {

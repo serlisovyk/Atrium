@@ -14,9 +14,9 @@ import { RealtimeService } from '@modules/realtime'
 import { FailureLimiter } from '@common/failure-limiter'
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
+import { PasswordResetLinksRepository } from './password-reset-links.repository'
 import { toResetLinkExpiresAt } from './password-reset.utils'
 import { RESET_LINK_NOT_FOUND_MESSAGE } from './password-reset.constants'
-import { PasswordResetLinksRepository } from './password-reset-links.repository'
 
 @Injectable()
 export class PasswordResetService {
