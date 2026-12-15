@@ -1,17 +1,9 @@
 import { Injectable } from '@nestjs/common'
-import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
-import { PrismaService } from '@common/prisma'
-import { toOlderThan, toTaskChanges, toTaskSnapshot } from '../tasks.utils'
-import { FEED_ORDER } from '../tasks.constants'
+import type { StatusCategory } from '@atrium/shared'
+import { toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import type { FeedCursor } from '../tasks.types'
-import { selectCompletionsByWeek, selectCycleStats } from './task-history.sql'
-import {
-  EMPTY_CYCLE_STATS,
-  TASK_CHART_EVENT_ORDER,
-  TASK_CHART_EVENT_SELECT,
-  TASK_CHART_EVENT_TYPES,
-  TASK_EVENT_FEED_SELECT,
-} from './task-history.constants'
+import { TaskEventsRepository } from './task-events.repository'
+import { EMPTY_CYCLE_STATS } from './task-history.constants'
 import type {
   TaskChartEventRow,
   TaskCycleStats,
@@ -24,20 +16,12 @@ import type {
 
 @Injectable()
 export class TaskHistoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly taskEventsRepository: TaskEventsRepository) {}
 
   async record(events: readonly TaskEventInput[]): Promise<void> {
     if (events.length === 0) return
 
-    await this.prisma.db.taskEvent.createMany({
-      data: events.map(({ taskId, actorId, type, before, after }) => ({
-        taskId,
-        actorId,
-        type,
-        ...(before && { before }),
-        ...(after && { after }),
-      })),
-    })
+    await this.taskEventsRepository.createMany(events)
   }
 
   async recordChanges(
@@ -57,16 +41,7 @@ export class TaskHistoryService {
   }
 
   async findSprintTaskIds(sprintId: string): Promise<string[]> {
-    const events = await this.prisma.db.taskEvent.findMany({
-      where: {
-        type: TASK_EVENT_TYPE.SPRINT_CHANGED,
-        OR: [
-          { before: { path: ['sprintId'], equals: sprintId } },
-          { after: { path: ['sprintId'], equals: sprintId } },
-        ],
-      },
-      select: { taskId: true },
-    })
+    const events = await this.taskEventsRepository.findOfSprintChanges(sprintId)
 
     const taskIds = new Set(events.map(({ taskId }) => taskId))
 
@@ -76,14 +51,7 @@ export class TaskHistoryService {
   }
 
   findChartEvents(taskIds: readonly string[]): Promise<TaskChartEventRow[]> {
-    return this.prisma.db.taskEvent.findMany({
-      where: {
-        taskId: { in: [...taskIds] },
-        type: { in: [...TASK_CHART_EVENT_TYPES] },
-      },
-      select: TASK_CHART_EVENT_SELECT,
-      orderBy: [...TASK_CHART_EVENT_ORDER],
-    })
+    return this.taskEventsRepository.findChartEvents(taskIds)
   }
 
   findCompletionsByWeek(
@@ -94,9 +62,7 @@ export class TaskHistoryService {
   ): Promise<TaskWeekCompletion[]> {
     const query = { projectId, doneStatusIds, from, timeZone }
 
-    return this.prisma.db.$queryRaw<TaskWeekCompletion[]>(
-      selectCompletionsByWeek(query),
-    )
+    return this.taskEventsRepository.findCompletionsByWeek(query)
   }
 
   async findCycleStats(
@@ -107,9 +73,7 @@ export class TaskHistoryService {
   ): Promise<TaskCycleStats> {
     const query = { projectId, doneStatusIds, from, timeZone }
 
-    const [stats] = await this.prisma.db.$queryRaw<TaskCycleStats[]>(
-      selectCycleStats(query),
-    )
+    const stats = await this.taskEventsRepository.findCycleStats(query)
 
     return stats ?? EMPTY_CYCLE_STATS
   }
@@ -119,11 +83,6 @@ export class TaskHistoryService {
     size: number,
     before?: FeedCursor,
   ): Promise<TaskEventFeedRow[]> {
-    return this.prisma.db.taskEvent.findMany({
-      where: { taskId, ...(before && toOlderThan(before)) },
-      select: TASK_EVENT_FEED_SELECT,
-      orderBy: [...FEED_ORDER],
-      take: size,
-    })
+    return this.taskEventsRepository.findFeedPage(taskId, size, before)
   }
 }

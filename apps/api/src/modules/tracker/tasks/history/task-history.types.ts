@@ -17,6 +17,10 @@ export type TaskEventFeedRow = Prisma.TaskEventGetPayload<
   SelectQuery<typeof TASK_EVENT_FEED_SELECT>
 >
 
+export interface TaskEventTaskRow {
+  taskId: string
+}
+
 export type TaskChartEventRow = Prisma.TaskEventGetPayload<
   SelectQuery<typeof TASK_CHART_EVENT_SELECT>
 >

@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { STATUS_CATEGORY, TASK_EVENT_TYPE } from '@atrium/shared'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
+import { TaskEventsRepository } from '@modules/tracker/tasks/history/task-events.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
@@ -20,6 +21,7 @@ beforeAll(async () => {
     providers: [
       TaskCascadeService,
       TaskHistoryService,
+      TaskEventsRepository,
       { provide: PrismaService, useValue: fakePrisma },
     ],
   }).compile()
