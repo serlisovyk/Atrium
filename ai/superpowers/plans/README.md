@@ -224,3 +224,4 @@ only the plan of the feature you change.
 - [Help texts for the current modules](2026-12-15-my-588-help-texts.md): MY-588, the texts of the seven sections, `HELP_SECTION_ID`, `HelpTopicLink` and its five places.
 - [Privacy page](2026-12-15-my-589-privacy-page.md): MY-589, `/privacy` in the help mechanism (`getLocalizedText`, `useCurrentLanguage` moved to shared), the facts read from the code, `PrivacyLink` in four places.
 - [Bundle size budget](2026-12-15-my-643-bundle-size-budget.md): MY-643, `size-limit` with the file preset, gzip budgets for the entry JS chunk, all JS and all CSS, `pnpm size` and its CI step.
+- [Avatar image and file drop zone](2026-12-15-my-553-avatar-image-drop-zone.md): MY-553, `Avatar` with `src` and `shape`, `FileDropZone`, `isFileAccepted`, the showcase sections.
