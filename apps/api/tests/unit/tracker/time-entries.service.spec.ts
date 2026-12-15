@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
+import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import {
@@ -20,6 +21,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       TimeEntriesService,
+      TimeEntriesRepository,
       UsersRepository,
       UsersService,
       { provide: PrismaService, useValue: fakePrisma },

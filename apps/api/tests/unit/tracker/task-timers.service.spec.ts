@@ -8,6 +8,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
+import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import {
@@ -29,6 +30,7 @@ beforeAll(async () => {
     providers: [
       TaskTimersService,
       TimeEntriesService,
+      TimeEntriesRepository,
       ProjectAccessService,
       ProjectAccessRepository,
       UsersRepository,

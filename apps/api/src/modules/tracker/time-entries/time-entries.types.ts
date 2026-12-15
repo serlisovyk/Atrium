@@ -16,3 +16,7 @@ export interface TimeEntryDaySum extends TimeEntryAuthorSum {
 }
 
 export type TimeEntryPersonSum = Omit<TimeEntryAuthorSum, 'taskId'>
+
+export type NewTimeEntry = Prisma.TimeEntryUncheckedCreateInput
+
+export type TimeEntryChanges = Prisma.TimeEntryUncheckedUpdateInput
