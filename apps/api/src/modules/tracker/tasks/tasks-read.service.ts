@@ -1,37 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import {
-  STATUS_CATEGORY,
   type Task,
   type TaskDetailResponse,
   type TasksQuery,
   type TasksResponse,
 } from '@atrium/shared'
-import {
-  ProjectAccessService,
-  toVisibleProjectsWhere,
-} from '@modules/tracker/projects/access'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService } from '@common/prisma'
-import { toPagination, toTaskListOrder, toTaskListWhere } from './tasks-list.utils'
-import {
-  parseTaskKey,
-  toSpentByTask,
-  toSprintTasksWhere,
-  toTask,
-} from './tasks.utils'
-import {
-  NO_SPENT,
-  NO_SUBTASKS,
-  SUBTASK_LINK_SELECT,
-  TASK_ACCESS_SELECT,
-  TASK_CHART_SELECT,
-  TASK_HISTORY_SELECT,
-  TASK_NOT_FOUND_MESSAGE,
-  TASK_REF_SELECT,
-  TASK_REPORT_SELECT,
-  TASK_SELECT,
-} from './tasks.constants'
+import { TasksRepository } from './tasks.repository'
+import { parseTaskKey, toSpentByTask, toTask } from './tasks.utils'
+import { NO_SPENT, NO_SUBTASKS, TASK_NOT_FOUND_MESSAGE } from './tasks.constants'
 import type {
   SubtaskLinkRow,
   SubtaskProgress,
@@ -49,7 +28,7 @@ import { TaskLinksService } from './links'
 @Injectable()
 export class TasksReadService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly tasksRepository: TasksRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly taskLinksService: TaskLinksService,
@@ -67,20 +46,11 @@ export class TasksReadService {
       key,
     )
 
-    const { sort, direction, page, pageSize } = query
-
-    const where = toTaskListWhere({ projectId, key, userId }, query)
-
-    const pagination = toPagination(page, pageSize)
+    const scope = { projectId, key, userId }
 
     const [rows, total] = await Promise.all([
-      this.prisma.db.task.findMany({
-        where,
-        select: TASK_SELECT,
-        orderBy: toTaskListOrder(sort, direction),
-        ...pagination,
-      }),
-      this.prisma.db.task.count({ where }),
+      this.tasksRepository.findListed(scope, query),
+      this.tasksRepository.countListed(scope, query),
     ])
 
     const tasks = await this.presentTasks(key, rows)
@@ -100,10 +70,7 @@ export class TasksReadService {
       key,
     )
 
-    const row = await this.prisma.db.task.findFirst({
-      where: { projectId, number },
-      select: TASK_SELECT,
-    })
+    const row = await this.tasksRepository.findByNumber(projectId, number)
 
     if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -140,20 +107,11 @@ export class TasksReadService {
   ): Promise<TaskRefRow[]> {
     if (taskIds.length === 0) return Promise.resolve([])
 
-    return this.prisma.db.task.findMany({
-      where: {
-        id: { in: [...taskIds] },
-        project: toVisibleProjectsWhere(context, userId),
-      },
-      select: TASK_REF_SELECT,
-    })
+    return this.tasksRepository.findVisibleRefs(context, userId, taskIds)
   }
 
   async findId(projectId: string, number: number): Promise<string> {
-    const task = await this.prisma.db.task.findFirst({
-      where: { projectId, number },
-      select: { id: true },
-    })
+    const task = await this.tasksRepository.findIdByNumber(projectId, number)
 
     if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -161,10 +119,7 @@ export class TasksReadService {
   }
 
   async findAccessRow(projectId: string, number: number): Promise<TaskAccessRow> {
-    const task = await this.prisma.db.task.findFirst({
-      where: { projectId, number },
-      select: TASK_ACCESS_SELECT,
-    })
+    const task = await this.tasksRepository.findAccessByNumber(projectId, number)
 
     if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -172,10 +127,7 @@ export class TasksReadService {
   }
 
   async findPrior(projectId: string, taskId: string): Promise<TaskHistoryRow> {
-    const prior = await this.prisma.db.task.findFirst({
-      where: { id: taskId, projectId },
-      select: TASK_HISTORY_SELECT,
-    })
+    const prior = await this.tasksRepository.findHistoryRow(projectId, taskId)
 
     if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -187,10 +139,7 @@ export class TasksReadService {
     sprintId: string,
     taskIds: readonly string[],
   ): Promise<TaskChartRow[]> {
-    return this.prisma.db.task.findMany({
-      where: toSprintTasksWhere(projectId, sprintId, taskIds),
-      select: TASK_CHART_SELECT,
-    })
+    return this.tasksRepository.findChartRowsInSprint(projectId, sprintId, taskIds)
   }
 
   findSprintReportTasks(
@@ -198,10 +147,7 @@ export class TasksReadService {
     sprintId: string,
     taskIds: readonly string[],
   ): Promise<TaskReportRow[]> {
-    return this.prisma.db.task.findMany({
-      where: toSprintTasksWhere(projectId, sprintId, taskIds),
-      select: TASK_REPORT_SELECT,
-    })
+    return this.tasksRepository.findReportRowsInSprint(projectId, sprintId, taskIds)
   }
 
   async findReportTasks(
@@ -210,10 +156,7 @@ export class TasksReadService {
   ): Promise<TaskReportRow[]> {
     if (taskIds.length === 0) return []
 
-    const rows = await this.prisma.db.task.findMany({
-      where: { projectId, id: { in: [...taskIds] } },
-      select: TASK_REPORT_SELECT,
-    })
+    const rows = await this.tasksRepository.findReportRows(projectId, taskIds)
 
     const foundIds = new Set(rows.map(({ id }) => id))
 
@@ -225,19 +168,15 @@ export class TasksReadService {
 
     if (parentIds.size === 0) return rows
 
-    const parents = await this.prisma.db.task.findMany({
-      where: { projectId, id: { in: [...parentIds] } },
-      select: TASK_REPORT_SELECT,
-    })
+    const parents = await this.tasksRepository.findReportRows(projectId, [
+      ...parentIds,
+    ])
 
     return [...rows, ...parents]
   }
 
   findSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
-    return this.prisma.db.task.findMany({
-      where: { parentId: { in: [...parentIds] } },
-      select: SUBTASK_LINK_SELECT,
-    })
+    return this.tasksRepository.findSubtaskLinks(parentIds)
   }
 
   async presentTask(key: string, row: TaskRow): Promise<Task> {
@@ -298,19 +237,9 @@ export class TasksReadService {
 
     if (parentIds.length === 0) return progress
 
-    const where = { parentId: { in: [...parentIds] } }
-
     const [totals, doneCounts] = await Promise.all([
-      this.prisma.db.task.groupBy({
-        by: ['parentId'],
-        where,
-        _count: { _all: true },
-      }),
-      this.prisma.db.task.groupBy({
-        by: ['parentId'],
-        where: { ...where, status: { category: STATUS_CATEGORY.DONE } },
-        _count: { _all: true },
-      }),
+      this.tasksRepository.countSubtasksByParent(parentIds),
+      this.tasksRepository.countDoneSubtasksByParent(parentIds),
     ])
 
     const doneByParent = new Map(

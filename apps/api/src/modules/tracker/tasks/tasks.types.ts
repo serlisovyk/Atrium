@@ -150,3 +150,19 @@ export interface AssigneeGroups {
   overdue: AssigneeCountGroup[]
   closed: AssigneeCountGroup[]
 }
+
+export type NewTask = Prisma.TaskUncheckedCreateInput
+
+export type TaskChanges = Prisma.TaskUncheckedUpdateManyInput
+
+export interface TaskIdRow {
+  id: string
+}
+
+export interface TaskSprintRow {
+  sprintId: string | null
+}
+
+export interface TaskParentRow {
+  parentId: string | null
+}

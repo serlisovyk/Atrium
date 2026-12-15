@@ -18,6 +18,7 @@ import { toClosedAt } from '@shared/utils'
 import { TasksEventsService } from './tasks-events.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
+import { TasksRepository } from './tasks.repository'
 import {
   canDeleteTask,
   canUpdateTask,
@@ -26,7 +27,7 @@ import {
   toPoints,
   toUpdateClosedAt,
 } from './tasks.utils'
-import { TASK_FORBIDDEN_MESSAGE, TASK_SELECT } from './tasks.constants'
+import { TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import type { TaskHistoryRow } from './tasks.types'
 import { TaskCascadeService } from './cascade'
 import { TaskHistoryService } from './history'
@@ -35,6 +36,7 @@ import { TaskHistoryService } from './history'
 export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly tasksRepository: TasksRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly tasksRelationsService: TasksRelationsService,
     private readonly projectsService: ProjectsService,
@@ -97,28 +99,21 @@ export class TasksService {
 
       const taskNumber = await this.projectsService.nextTaskNumber(projectId)
 
-      const lastTask = await this.prisma.db.task.findFirst({
-        where: { projectId },
-        select: { rank: true },
-        orderBy: [{ rank: 'desc' }, { id: 'desc' }],
-      })
+      const lastRank = await this.tasksRepository.findLastRank(projectId)
 
-      const created = await this.prisma.db.task.create({
-        data: {
-          ...fields,
-          points,
-          sprintId: taskSprintId,
-          projectId,
-          number: taskNumber,
-          creatorId: userId,
-          statusId,
-          assigneeId,
-          parentId,
-          closedAt: toClosedAt(category, null, new Date()),
-          dueDate: toDueDate(dueDate),
-          rank: rankBetween(lastTask?.rank ?? null, null),
-        },
-        select: TASK_SELECT,
+      const created = await this.tasksRepository.create({
+        ...fields,
+        points,
+        sprintId: taskSprintId,
+        projectId,
+        number: taskNumber,
+        creatorId: userId,
+        statusId,
+        assigneeId,
+        parentId,
+        closedAt: toClosedAt(category, null, new Date()),
+        dueDate: toDueDate(dueDate),
+        rank: rankBetween(lastRank, null),
       })
 
       const labels = await this.tasksRelationsService.addLabels(
@@ -217,19 +212,15 @@ export class TasksService {
           )
         }
 
-        const updated = await this.prisma.db.task.update({
-          where: { id: task.id, projectId },
-          data: {
-            ...fields,
-            statusId,
-            assigneeId,
-            parentId,
-            points: toPoints(points, parentId),
-            sprintId: nextSprintId,
-            closedAt: toUpdateClosedAt(statusId, category, prior, new Date()),
-            dueDate: toDueDate(dueDate),
-          },
-          select: TASK_SELECT,
+        const updated = await this.tasksRepository.update(task.id, projectId, {
+          ...fields,
+          statusId,
+          assigneeId,
+          parentId,
+          points: toPoints(points, parentId),
+          sprintId: nextSprintId,
+          closedAt: toUpdateClosedAt(statusId, category, prior, new Date()),
+          dueDate: toDueDate(dueDate),
         })
 
         await this.taskHistoryService.recordChanges(userId, prior, updated, category)
@@ -277,21 +268,16 @@ export class TasksService {
       throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
     }
 
-    const subtasks = await this.prisma.db.task.findMany({
-      where: { parentId: task.id, projectId },
-      select: { id: true },
-    })
+    const subtasks = await this.tasksRepository.findSubtaskIds(task.id, projectId)
 
     const timers = await this.taskTimersService.findOnTasks([
       task.id,
       ...subtasks.map(({ id }) => id),
     ])
 
-    const { count } = await this.prisma.db.task.deleteMany({
-      where: { id: task.id, projectId },
-    })
+    const isDeleted = await this.tasksRepository.deleteInProject(task.id, projectId)
 
-    if (count === 0) return
+    if (!isDeleted) return
 
     this.taskTimersService.publishDiscarded(timers)
 

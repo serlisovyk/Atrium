@@ -9,7 +9,7 @@ import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService, type SprintsProject } from '@modules/tracker/sprints'
 import { StatusesService, type NewTaskStatus } from '@modules/tracker/statuses'
-import { PrismaService } from '@common/prisma'
+import { TasksRepository } from './tasks.repository'
 import {
   INVALID_ASSIGNEE_MESSAGE,
   INVALID_PARENT_MESSAGE,
@@ -23,7 +23,7 @@ import {
 @Injectable()
 export class TasksRelationsService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly tasksRepository: TasksRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly statusesService: StatusesService,
     private readonly labelsService: LabelsService,
@@ -134,10 +134,7 @@ export class TasksRelationsService {
   ): Promise<string | null | undefined> {
     if (!parentId) return sprintId
 
-    const parent = await this.prisma.db.task.findUnique({
-      where: { id: parentId },
-      select: { sprintId: true },
-    })
+    const parent = await this.tasksRepository.findSprintId(parentId)
 
     return parent?.sprintId ?? null
   }
@@ -161,10 +158,7 @@ export class TasksRelationsService {
     parentId: string,
     taskId?: string,
   ): Promise<void> {
-    const parentTask = await this.prisma.db.task.findFirst({
-      where: { id: parentId, projectId },
-      select: { parentId: true },
-    })
+    const parentTask = await this.tasksRepository.findParentRef(projectId, parentId)
 
     const subtaskCount = await this.countSubtasks(taskId)
 
@@ -182,6 +176,6 @@ export class TasksRelationsService {
   private async countSubtasks(taskId?: string): Promise<number> {
     if (taskId === undefined) return 0
 
-    return this.prisma.db.task.count({ where: { parentId: taskId } })
+    return this.tasksRepository.countSubtasks(taskId)
   }
 }

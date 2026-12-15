@@ -3,16 +3,16 @@ import type { MyTask, MyTasksResponse } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
-import { BOARD_CLOSED_DAYS, TASK_SELECT } from '../tasks.constants'
+import { TasksRepository } from '../tasks.repository'
+import { BOARD_CLOSED_DAYS } from '../tasks.constants'
 import { sortMyTasks } from './my-tasks.utils'
 
 @Injectable()
 export class MyTasksService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly tasksRepository: TasksRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly statusesService: StatusesService,
     private readonly tasksReadService: TasksReadService,
@@ -34,14 +34,11 @@ export class MyTasksService {
 
     const perProject = await Promise.all(
       projects.map(async (project) => {
-        const rows = await this.prisma.db.task.findMany({
-          where: {
-            projectId: project.id,
-            assigneeId: userId,
-            OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }],
-          },
-          select: TASK_SELECT,
-        })
+        const rows = await this.tasksRepository.findAssignedInProject(
+          project.id,
+          userId,
+          closedSince,
+        )
 
         const tasks = await this.tasksReadService.presentTasks(project.key, rows)
 

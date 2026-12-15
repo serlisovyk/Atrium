@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskLinksService } from '@modules/tracker/tasks/links'
+import { TasksRepository } from '@modules/tracker/tasks/tasks.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
@@ -22,6 +23,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       TasksReadService,
+      TasksRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
       { provide: TimeEntriesService, useValue: {} },

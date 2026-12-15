@@ -14,6 +14,7 @@ import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksStatsService } from './tasks-stats.service'
 import { TasksService } from './tasks.service'
+import { TasksRepository } from './tasks.repository'
 import { BoardController, BoardService } from './board'
 import { TaskCascadeModule } from './cascade'
 import { TaskHistoryModule } from './history'
@@ -42,6 +43,7 @@ import { MyTasksController, MyTasksService } from './my'
     TaskLinkingController,
   ],
   providers: [
+    TasksRepository,
     TasksService,
     TasksMoveService,
     TasksReadService,

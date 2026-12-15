@@ -18,20 +18,16 @@ import { toClosedAt } from '@shared/utils'
 import { TasksEventsService } from './tasks-events.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
+import { TasksRepository } from './tasks.repository'
 import { canMoveTask, planTaskMove } from './tasks.utils'
-import {
-  INVALID_NEIGHBOUR_MESSAGE,
-  RANKED_TASK_SELECT,
-  TASK_FORBIDDEN_MESSAGE,
-  TASK_ORDER,
-  TASK_SELECT,
-} from './tasks.constants'
+import { INVALID_NEIGHBOUR_MESSAGE, TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import { TaskHistoryService } from './history'
 
 @Injectable()
 export class TasksMoveService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly tasksRepository: TasksRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly projectsService: ProjectsService,
     private readonly tasksReadService: TasksReadService,
@@ -72,11 +68,7 @@ export class TasksMoveService {
         statusId,
       )
 
-      const column = await this.prisma.db.task.findMany({
-        where: { projectId, statusId },
-        select: RANKED_TASK_SELECT,
-        orderBy: [...TASK_ORDER],
-      })
+      const column = await this.tasksRepository.findColumn(projectId, statusId)
 
       const plan = planTaskMove(column, task.id, beforeId, afterId)
 
@@ -89,18 +81,14 @@ export class TasksMoveService {
 
       await Promise.all(
         plan.renumbered.map(({ id, rank }) =>
-          this.prisma.db.task.update({ where: { id, projectId }, data: { rank } }),
+          this.tasksRepository.setRank(id, projectId, rank),
         ),
       )
 
-      const updated = await this.prisma.db.task.update({
-        where: { id: task.id, projectId },
-        data: {
-          statusId,
-          rank: plan.rank,
-          closedAt: toClosedAt(category, prior.closedAt, new Date()),
-        },
-        select: TASK_SELECT,
+      const updated = await this.tasksRepository.update(task.id, projectId, {
+        statusId,
+        rank: plan.rank,
+        closedAt: toClosedAt(category, prior.closedAt, new Date()),
       })
 
       await this.taskHistoryService.recordChanges(userId, prior, updated, category)

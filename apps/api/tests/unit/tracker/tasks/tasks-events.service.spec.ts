@@ -4,6 +4,7 @@ import { SOCKET_EVENT } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
 import { TasksEventsService } from '@modules/tracker/tasks/tasks-events.service'
 import { TasksReadService } from '@modules/tracker/tasks/tasks-read.service'
+import { TasksRepository } from '@modules/tracker/tasks/tasks.repository'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
@@ -26,6 +27,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       TasksEventsService,
+      TasksRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: RealtimeService, useValue: { publishToProject } },
       { provide: TasksReadService, useValue: { presentTask } },

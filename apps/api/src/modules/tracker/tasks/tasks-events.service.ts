@@ -1,14 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { SOCKET_EVENT } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { PrismaService } from '@common/prisma'
 import { TasksReadService } from './tasks-read.service'
-import { TASK_SELECT } from './tasks.constants'
+import { TasksRepository } from './tasks.repository'
 
 @Injectable()
 export class TasksEventsService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly tasksRepository: TasksRepository,
     private readonly realtimeService: RealtimeService,
     private readonly tasksReadService: TasksReadService,
   ) {}
@@ -26,10 +25,7 @@ export class TasksEventsService {
   }
 
   async publishTask(key: string, projectId: string, taskId: string): Promise<void> {
-    const row = await this.prisma.db.task.findFirst({
-      where: { id: taskId, projectId },
-      select: TASK_SELECT,
-    })
+    const row = await this.tasksRepository.findInProject(projectId, taskId)
 
     if (!row) return
 
