@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import {
+  DEFAULT_LOG_LEVEL,
   DEFAULT_PORT,
   JWT_SECRET_MIN_LENGTH,
+  LOG_LEVEL,
   MAX_PORT,
   MIN_PORT,
   NODE_ENV,
@@ -13,6 +15,7 @@ import {
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(NODE_ENV).default(NODE_ENV.DEVELOPMENT),
+    LOG_LEVEL: z.enum(LOG_LEVEL).optional(),
     PORT: z.coerce.number().int().min(MIN_PORT).max(MAX_PORT).default(DEFAULT_PORT),
     DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL_PATTERN }),
     REDIS_URL: z.url({ protocol: REDIS_PROTOCOL_PATTERN }),
@@ -31,6 +34,7 @@ export const envSchema = z
       port: env.PORT,
       isProduction: env.NODE_ENV === NODE_ENV.PRODUCTION,
       webUrl: env.WEB_URL,
+      logLevel: env.LOG_LEVEL ?? DEFAULT_LOG_LEVEL[env.NODE_ENV],
     },
     database: { url: env.DATABASE_URL },
     redis: { url: env.REDIS_URL },

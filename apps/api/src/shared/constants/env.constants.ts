@@ -4,6 +4,22 @@ export const NODE_ENV = {
   PRODUCTION: 'production',
 } as const
 
+export const LOG_LEVEL = {
+  FATAL: 'fatal',
+  ERROR: 'error',
+  WARN: 'warn',
+  INFO: 'info',
+  DEBUG: 'debug',
+  TRACE: 'trace',
+  SILENT: 'silent',
+} as const
+
+export const DEFAULT_LOG_LEVEL = {
+  [NODE_ENV.DEVELOPMENT]: LOG_LEVEL.DEBUG,
+  [NODE_ENV.TEST]: LOG_LEVEL.ERROR,
+  [NODE_ENV.PRODUCTION]: LOG_LEVEL.INFO,
+} as const
+
 export const DEFAULT_PORT = 3000
 
 export const TRAILING_SLASHES_PATTERN = /\/+$/

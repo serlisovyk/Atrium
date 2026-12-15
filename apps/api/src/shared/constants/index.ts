@@ -9,8 +9,10 @@ export {
   UNAUTHORIZED_MESSAGE,
 } from './api.constants'
 export {
+  DEFAULT_LOG_LEVEL,
   DEFAULT_PORT,
   JWT_SECRET_MIN_LENGTH,
+  LOG_LEVEL,
   MAX_PORT,
   MIN_PORT,
   NODE_ENV,

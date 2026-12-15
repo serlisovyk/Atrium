@@ -21,6 +21,7 @@ describe('validateEnv', () => {
         port: 4100,
         isProduction: false,
         webUrl: WEB_URL,
+        logLevel: 'error',
       },
       database: { url: DATABASE_URL },
       redis: { url: REDIS_URL },
@@ -36,6 +37,7 @@ describe('validateEnv', () => {
       port: 3000,
       isProduction: false,
       webUrl: WEB_URL,
+      logLevel: 'debug',
     })
   })
 
@@ -60,6 +62,32 @@ describe('validateEnv', () => {
   test('rejects an unknown NODE_ENV', () => {
     expect(() => validateEnv({ NODE_ENV: 'staging', ...REQUIRED })).toThrow(
       /NODE_ENV/,
+    )
+  })
+
+  test.each([
+    ['development', 'debug'],
+    ['test', 'error'],
+    ['production', 'info'],
+  ])('defaults LOG_LEVEL in %s to %s', (nodeEnv, logLevel) => {
+    const env = validateEnv({ NODE_ENV: nodeEnv, ...REQUIRED })
+
+    expect(env.app.logLevel).toBe(logLevel)
+  })
+
+  test('takes LOG_LEVEL over the default of NODE_ENV', () => {
+    const env = validateEnv({
+      NODE_ENV: 'production',
+      LOG_LEVEL: 'warn',
+      ...REQUIRED,
+    })
+
+    expect(env.app.logLevel).toBe('warn')
+  })
+
+  test('rejects an unknown LOG_LEVEL', () => {
+    expect(() => validateEnv({ LOG_LEVEL: 'loud', ...REQUIRED })).toThrow(
+      /LOG_LEVEL/,
     )
   })
 
