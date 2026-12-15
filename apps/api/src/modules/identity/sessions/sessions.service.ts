@@ -91,6 +91,10 @@ export class SessionsService {
     return this.refreshTokensRepository.deleteOfUser(userId)
   }
 
+  deleteExpired(): Promise<number> {
+    return this.refreshTokensRepository.deleteExpired(new Date())
+  }
+
   async announceEnded(userId: string): Promise<void> {
     const event: SessionEndedPayload = { userId }
 

@@ -35,6 +35,14 @@ export class RefreshTokensRepository {
     return count > 0
   }
 
+  async deleteExpired(now: Date): Promise<number> {
+    const { count } = await this.prisma.db.refreshToken.deleteMany({
+      where: { expiresAt: { lte: now } },
+    })
+
+    return count
+  }
+
   async deleteOfUser(userId: string): Promise<void> {
     await this.prisma.db.refreshToken.deleteMany({ where: { userId } })
   }
