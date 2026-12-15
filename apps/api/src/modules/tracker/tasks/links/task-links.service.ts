@@ -6,27 +6,19 @@ import {
 } from '@nestjs/common'
 import { FIELD_ERROR_CODE, TASK_LINK_TYPE, type TaskLinks } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { isUniqueConstraintError, PrismaService } from '@common/prisma'
-import { selectBlocksPath } from './task-links.sql'
-import { toLinkEnds, toReadableWhere, toTaskLinks } from './task-links.utils'
+import { isUniqueConstraintError } from '@common/prisma'
+import { TaskLinksRepository } from './task-links.repository'
+import { toLinkEnds, toTaskLinks } from './task-links.utils'
 import {
   TASK_LINK_CYCLE_MESSAGE,
   TASK_LINK_EXISTS_MESSAGE,
   TASK_LINK_NOT_FOUND_MESSAGE,
-  TASK_LINK_ORDER,
-  TASK_LINK_SELECT,
-  TASK_LINK_VIEW_SELECT,
 } from './task-links.constants'
-import type {
-  NewTaskLink,
-  TaskLinkRow,
-  TaskLinkViewRow,
-  TaskPathRow,
-} from './task-links.types'
+import type { NewTaskLink, TaskLinkRow, TaskLinkViewRow } from './task-links.types'
 
 @Injectable()
 export class TaskLinksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly taskLinksRepository: TaskLinksRepository) {}
 
   async create(link: NewTaskLink): Promise<TaskLinkRow> {
     const { type, sourceTaskId, targetTaskId, createdById } = link
@@ -36,9 +28,10 @@ export class TaskLinksService {
     }
 
     try {
-      return await this.prisma.db.taskLink.create({
-        data: { type, createdById, ...toLinkEnds(type, sourceTaskId, targetTaskId) },
-        select: TASK_LINK_SELECT,
+      return await this.taskLinksRepository.create({
+        type,
+        createdById,
+        ...toLinkEnds(type, sourceTaskId, targetTaskId),
       })
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
@@ -51,7 +44,7 @@ export class TaskLinksService {
   }
 
   async remove(linkId: string): Promise<void> {
-    await this.prisma.db.taskLink.deleteMany({ where: { id: linkId } })
+    await this.taskLinksRepository.deleteById(linkId)
   }
 
   async findOne(
@@ -60,10 +53,12 @@ export class TaskLinksService {
     taskId: string,
     linkId: string,
   ): Promise<TaskLinkViewRow> {
-    const link = await this.prisma.db.taskLink.findFirst({
-      where: { id: linkId, ...toReadableWhere(context, userId, taskId) },
-      select: TASK_LINK_VIEW_SELECT,
-    })
+    const link = await this.taskLinksRepository.findReadable(
+      context,
+      userId,
+      taskId,
+      linkId,
+    )
 
     if (!link) throw new NotFoundException(TASK_LINK_NOT_FOUND_MESSAGE)
 
@@ -75,11 +70,11 @@ export class TaskLinksService {
     userId: string,
     taskId: string,
   ): Promise<TaskLinks> {
-    const rows = await this.prisma.db.taskLink.findMany({
-      where: toReadableWhere(context, userId, taskId),
-      select: TASK_LINK_VIEW_SELECT,
-      orderBy: [...TASK_LINK_ORDER],
-    })
+    const rows = await this.taskLinksRepository.findReadableOfTask(
+      context,
+      userId,
+      taskId,
+    )
 
     return toTaskLinks(taskId, rows)
   }
@@ -87,14 +82,7 @@ export class TaskLinksService {
   async findBlockedIds(taskIds: readonly string[]): Promise<Set<string>> {
     if (taskIds.length === 0) return new Set()
 
-    const rows = await this.prisma.db.taskLink.findMany({
-      where: {
-        type: TASK_LINK_TYPE.BLOCKS,
-        toTaskId: { in: [...taskIds] },
-        from: { closedAt: null },
-      },
-      select: { toTaskId: true },
-    })
+    const rows = await this.taskLinksRepository.findBlockingOpenTasks(taskIds)
 
     return new Set(rows.map(({ toTaskId }) => toTaskId))
   }
@@ -103,11 +91,12 @@ export class TaskLinksService {
     sourceTaskId: string,
     targetTaskId: string,
   ): Promise<void> {
-    const [path] = await this.prisma.db.$queryRaw<TaskPathRow[]>(
-      selectBlocksPath(targetTaskId, sourceTaskId),
+    const isReachable = await this.taskLinksRepository.isReachable(
+      targetTaskId,
+      sourceTaskId,
     )
 
-    if (!path?.isReachable) return
+    if (!isReachable) return
 
     throw new UnprocessableEntityException({
       message: TASK_LINK_CYCLE_MESSAGE,

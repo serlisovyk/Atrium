@@ -1,0 +1,74 @@
+import { Injectable } from '@nestjs/common'
+import { TASK_LINK_TYPE } from '@atrium/shared'
+import type { WorkspaceContext } from '@modules/workspaces/access'
+import { PrismaService } from '@common/prisma'
+import { selectBlocksPath } from './task-links.sql'
+import { toReadableWhere } from './task-links.utils'
+import {
+  TASK_LINK_ORDER,
+  TASK_LINK_SELECT,
+  TASK_LINK_VIEW_SELECT,
+} from './task-links.constants'
+import type {
+  NewTaskLinkData,
+  TaskLinkRow,
+  TaskLinkTargetRow,
+  TaskLinkViewRow,
+  TaskPathRow,
+} from './task-links.types'
+
+@Injectable()
+export class TaskLinksRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  create(data: NewTaskLinkData): Promise<TaskLinkRow> {
+    return this.prisma.db.taskLink.create({ data, select: TASK_LINK_SELECT })
+  }
+
+  async deleteById(linkId: string): Promise<void> {
+    await this.prisma.db.taskLink.deleteMany({ where: { id: linkId } })
+  }
+
+  findReadable(
+    context: WorkspaceContext,
+    userId: string,
+    taskId: string,
+    linkId: string,
+  ): Promise<TaskLinkViewRow | null> {
+    return this.prisma.db.taskLink.findFirst({
+      where: { id: linkId, ...toReadableWhere(context, userId, taskId) },
+      select: TASK_LINK_VIEW_SELECT,
+    })
+  }
+
+  findReadableOfTask(
+    context: WorkspaceContext,
+    userId: string,
+    taskId: string,
+  ): Promise<TaskLinkViewRow[]> {
+    return this.prisma.db.taskLink.findMany({
+      where: toReadableWhere(context, userId, taskId),
+      select: TASK_LINK_VIEW_SELECT,
+      orderBy: [...TASK_LINK_ORDER],
+    })
+  }
+
+  findBlockingOpenTasks(taskIds: readonly string[]): Promise<TaskLinkTargetRow[]> {
+    return this.prisma.db.taskLink.findMany({
+      where: {
+        type: TASK_LINK_TYPE.BLOCKS,
+        toTaskId: { in: [...taskIds] },
+        from: { closedAt: null },
+      },
+      select: { toTaskId: true },
+    })
+  }
+
+  async isReachable(fromTaskId: string, toTaskId: string): Promise<boolean> {
+    const [path] = await this.prisma.db.$queryRaw<TaskPathRow[]>(
+      selectBlocksPath(fromTaskId, toTaskId),
+    )
+
+    return path?.isReachable ?? false
+  }
+}

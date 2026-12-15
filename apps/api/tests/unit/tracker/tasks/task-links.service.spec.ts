@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { TaskLinksService } from '@modules/tracker/tasks/links'
+import { TaskLinksRepository } from '@modules/tracker/tasks/links/task-links.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import { addTask, addTaskLink } from '../../../support/seed'
@@ -10,7 +11,11 @@ let service: TaskLinksService
 
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
-    providers: [TaskLinksService, { provide: PrismaService, useValue: fakePrisma }],
+    providers: [
+      TaskLinksService,
+      TaskLinksRepository,
+      { provide: PrismaService, useValue: fakePrisma },
+    ],
   }).compile()
 
   service = moduleRef.get(TaskLinksService)

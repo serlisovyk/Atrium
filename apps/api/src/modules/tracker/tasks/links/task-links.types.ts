@@ -10,10 +10,19 @@ export type TaskLinkViewRow = Prisma.TaskLinkGetPayload<
   SelectQuery<typeof TASK_LINK_VIEW_SELECT>
 >
 
+export interface TaskLinkTargetRow {
+  toTaskId: string
+}
+
 export interface NewTaskLink {
   type: TaskLinkType
   sourceTaskId: string
   targetTaskId: string
+  createdById: string
+}
+
+export interface NewTaskLinkData extends TaskLinkEnds {
+  type: TaskLinkType
   createdById: string
 }
 
