@@ -31,6 +31,11 @@ export type { DateFieldGridProps } from './date-field-grid.types'
 export type { DateFieldQuickActionsProps } from './date-field-quick-actions.types'
 export type { DialogProps, DialogSize } from './dialog.types'
 export type { EmptyStateProps } from './empty-state.types'
+export type {
+  FileDropZoneLabels,
+  FileDropZoneProps,
+  FileDropZoneRejection,
+} from './file-drop-zone.types'
 export type { HighlightProps } from './highlight.types'
 export type { LabelChipColor, LabelChipProps } from './label-chip.types'
 export type { LoadErrorProps } from './load-error.types'
@@ -56,6 +61,10 @@ export type { SelectFieldOption, SelectFieldProps } from './select-field.types'
 export type { SkeletonListDirection, SkeletonListProps } from './skeleton-list.types'
 export type { SkeletonProps, SkeletonShape } from './skeleton.types'
 export type { SpinnerProps } from './spinner.types'
+export type {
+  FileDropZoneControls,
+  UseFileDropZoneOptions,
+} from './use-file-drop-zone.types'
 export type { TextFieldProps } from './text-field.types'
 export type { TextareaFieldProps } from './textarea-field.types'
 export type { TextSegment } from './text-segment.types'

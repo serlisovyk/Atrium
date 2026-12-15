@@ -9,4 +9,10 @@ export interface ShowcaseSamples {
   days: readonly string[]
   dayAxis: string
   countAxis: string
+  chooseFile: string
+  fileLimits: string
+  wrongFileType: string
+  fileTooLarge: string
+  uploading: string
+  uploadFailed: string
 }

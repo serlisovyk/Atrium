@@ -9,6 +9,7 @@ import { ConfirmDialogSection } from '../components/confirm-dialog-section'
 import { DateFieldSection } from '../components/date-field-section'
 import { DialogSection } from '../components/dialog-section'
 import { EmptyStateSection } from '../components/empty-state-section'
+import { FileDropZoneSection } from '../components/file-drop-zone-section'
 import { HighlightSection } from '../components/highlight-section'
 import { LabelChipSection } from '../components/label-chip-section'
 import { LineChartSection } from '../components/line-chart-section'
@@ -52,6 +53,11 @@ export const SHOWCASE_SECTIONS: readonly ShowcaseSectionDefinition[] = [
     id: 'multi-select-field',
     components: ['MultiSelectField'],
     Section: MultiSelectFieldSection,
+  },
+  {
+    id: 'file-drop-zone',
+    components: ['FileDropZone'],
+    Section: FileDropZoneSection,
   },
   { id: 'date-field', components: ['DateField'], Section: DateFieldSection },
   {

@@ -14,6 +14,7 @@ export {
   DateField,
   Dialog,
   EmptyState,
+  FileDropZone,
   Highlight,
   LabelChip,
   LineChart,
