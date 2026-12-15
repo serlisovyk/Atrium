@@ -14,3 +14,9 @@ export const DEMO_EXISTS_MESSAGE = `The demo data already exists and nothing was
 export const DEMO_ADMIN_HINT = `ADMIN_EMAIL is not on ${DEMO_EMAIL_DOMAIN}, so no admin was created and the admin scenarios were skipped (bans, reset links). Set ADMIN_EMAIL=${DEMO_ADMIN_EMAIL} in apps/api/.env and run the seed with ${DEMO_RESET_FLAG}.`
 
 export const INVITE_PATH = '/invite'
+
+export const DEMO_CLOCK_GAP_MS = 150
+
+export const DEMO_CLOCK_DEFAULT_HOUR = 9
+
+export const DEMO_FUTURE_MESSAGE = 'The virtual moment is in the future:'

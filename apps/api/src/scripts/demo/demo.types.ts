@@ -84,3 +84,18 @@ export interface DemoSeedCreated {
 }
 
 export type DemoSeedResult = DemoSeedCreated | DemoSeedExisting
+
+export interface DemoWindow {
+  start: Date
+  end: Date
+  virtual: Date
+}
+
+export type DemoShiftScope = 'workspace' | 'project' | 'task'
+
+export interface DemoShiftTarget {
+  table: string
+  scope: DemoShiftScope
+  scopeColumn: string
+  columns: readonly string[]
+}

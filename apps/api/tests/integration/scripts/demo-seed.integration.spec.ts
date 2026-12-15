@@ -1,72 +1,28 @@
-import { ConfigService } from '@nestjs/config'
-import { Test, type TestingModule } from '@nestjs/testing'
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE } from '@atrium/shared'
-import { AppModule } from '@app/module'
 import { AuthService } from '@modules/identity/auth'
-import { LOG_STREAM } from '@common/logger'
-import { PrismaService } from '@common/prisma'
+import type { PrismaService } from '@common/prisma'
 import { formatDemoReport, runDemoSeed } from '@scripts/demo'
-import { createDiscardStream } from '../../support/log-capture'
-
-const EMAIL_DOMAIN = '@demo.test'
-
-const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
-
-const DEMO_PASSWORD = 'demo-pass-123'
-
-const SLUG_PREFIX = 'demo-'
-
-const OTHER_EMAIL = 'keep@demo-seed-other.test'
-
-const OTHER_SLUG = 'seed-other-workspace'
+import {
+  closeDemoApps,
+  createDemoApp,
+  deleteDemoData as deleteDemoRows,
+  DEMO_ADMIN_EMAIL as ADMIN_EMAIL,
+  DEMO_EMAIL_DOMAIN as EMAIL_DOMAIN,
+  DEMO_PASSWORD,
+  DEMO_SLUG_PREFIX as SLUG_PREFIX,
+} from '../../support/demo-app'
 
 const PEOPLE_WITH_ADMIN = 27
 
 const PEOPLE_WITHOUT_ADMIN = 22
 
-const apps: TestingModule[] = []
+const OTHER_EMAIL = 'keep@demo-seed-other.test'
 
-function createBuilder() {
-  return Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(LOG_STREAM)
-    .useValue(createDiscardStream())
-}
+const OTHER_SLUG = 'seed-other-workspace'
 
-async function createDemoApp(config: Record<string, unknown> = {}) {
-  const baseConfig = (await createBuilder().compile()).get(ConfigService)
-
-  const settings: Record<string, unknown> = {
-    'auth.adminEmail': ADMIN_EMAIL,
-    ...config,
-  }
-
-  const moduleRef = await createBuilder()
-    .overrideProvider(ConfigService)
-    .useValue({
-      get: (key: string): unknown =>
-        key in settings ? settings[key] : baseConfig.get(key),
-    })
-    .compile()
-
-  moduleRef.useLogger(false)
-
-  await moduleRef.init()
-
-  apps.push(moduleRef)
-
-  return { app: moduleRef, prisma: moduleRef.get(PrismaService) }
-}
-
-async function deleteDemoData(prisma: PrismaService) {
-  await prisma.db.workspace.deleteMany({
-    where: { slug: { in: [OTHER_SLUG] } },
-  })
-  await prisma.db.workspace.deleteMany({
-    where: { slug: { startsWith: SLUG_PREFIX } },
-  })
-  await prisma.db.user.deleteMany({ where: { email: OTHER_EMAIL } })
-  await prisma.db.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } })
+function deleteDemoData(prisma: PrismaService) {
+  return deleteDemoRows(prisma, { slugs: [OTHER_SLUG], emails: [OTHER_EMAIL] })
 }
 
 async function createOtherData(prisma: PrismaService) {
@@ -138,12 +94,10 @@ afterAll(async () => {
 
   await deleteDemoData(prisma)
 
-  await Promise.all(apps.splice(0).map((moduleRef) => moduleRef.close()))
+  await closeDemoApps()
 })
 
-afterEach(async () => {
-  await Promise.all(apps.splice(0).map((moduleRef) => moduleRef.close()))
-})
+afterEach(() => closeDemoApps())
 
 describe('the demo seed', () => {
   test('creates the people, workspaces, roles and invites of the story on an empty database', async () => {
