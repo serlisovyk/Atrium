@@ -9,5 +9,4 @@ export interface TaskPropertiesProps {
   isArchived: boolean
   access: TaskAccess
   fields: readonly FormFieldConfig<TaskFormValues>[]
-  subtaskCount: number
 }

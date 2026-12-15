@@ -198,3 +198,5 @@ export const TASK_LINK_DEFAULT_VALUES: TaskLinkFormValues = {
 export const TASK_LINKS_SKELETON_ROWS = 2
 
 export const PENDING_LINK_ID_PREFIX = 'pending-'
+
+export const UNDO_DELETE_DURATION = 8000

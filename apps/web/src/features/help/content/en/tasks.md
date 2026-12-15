@@ -35,4 +35,4 @@ At the bottom of a task is the "Activity" feed: comments and records of changes 
 
 ## Deleting a task
 
-The owner and admins delete any task, a member only a task they created, a guest none.
+The owner and admins delete any task, a member only a task they created, a guest none. A deleted task goes to the trash of the project with its subtasks, and a message with an "Undo" button appears for a few seconds: it puts the task back in its place. The trash opens from the icon next to the project settings. From there a task can be restored (the owner and admins any task, a member the ones they deleted), and the owner and admins can also delete a task for good or empty the trash. A subtask deleted on its own can be restored only after its parent, if the parent is in the trash too.

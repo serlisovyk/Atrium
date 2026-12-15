@@ -773,11 +773,10 @@ export const en = {
     },
     delete: {
       label: 'Delete task',
-      title: 'Delete the task?',
-      description: '{{key}} will be deleted for good.',
-      withSubtasks: '{{key}} and its subtasks ({{count}}) will be deleted for good.',
-      confirm: 'Delete',
       error: 'Could not delete the task',
+      deleted: '{{key}} deleted',
+      undo: 'Undo',
+      undoError: 'Could not undo the deletion',
     },
     create: {
       title: 'New task',

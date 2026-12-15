@@ -8,7 +8,7 @@ import { TaskTime } from '../task-time'
 import styles from './task-properties.module.css'
 
 export function TaskProperties(props: TaskPropertiesProps) {
-  const { task, projectKey, isArchived, access, fields, subtaskCount } = props
+  const { task, projectKey, isArchived, access, fields } = props
 
   const { t } = useTranslation()
 
@@ -31,13 +31,7 @@ export function TaskProperties(props: TaskPropertiesProps) {
       </div>
       <TaskLabels task={task} projectKey={projectKey} canEdit={access.canEdit} />
       <TaskTime task={task} projectKey={projectKey} isArchived={isArchived} />
-      {access.canDelete && (
-        <DeleteTaskButton
-          task={task}
-          projectKey={projectKey}
-          subtaskCount={subtaskCount}
-        />
-      )}
+      {access.canDelete && <DeleteTaskButton task={task} projectKey={projectKey} />}
     </section>
   )
 }

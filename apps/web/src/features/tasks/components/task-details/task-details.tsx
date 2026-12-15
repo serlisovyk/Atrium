@@ -41,7 +41,6 @@ export function TaskDetails(props: TaskDetailsProps) {
           isArchived={isArchived}
           access={access}
           fields={fields}
-          subtaskCount={subtasks.length}
         />
       </div>
       <TaskDescription

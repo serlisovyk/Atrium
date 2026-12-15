@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import type { Task, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { useToastStore } from '@shared/toast'
 import { OWNER_MEMBER } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
@@ -12,7 +13,9 @@ const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
 
 const DELETE = { name: 'Видалити задачу' }
 
-const CONFIRM = { name: 'Видалити задачу?' }
+const UNDO = { name: 'Скасувати' }
+
+const DELETED = 'Задачу WEB-1 видалено'
 
 interface RenderTaskOptions {
   role?: WorkspaceRole
@@ -41,45 +44,12 @@ async function renderTask({
 describe('DeleteTaskButton', () => {
   beforeEach(() => stubMatchMedia(true))
 
-  test('asks for a confirmation before it deletes', async () => {
-    const { dialog, fetchMock } = await renderTask()
+  afterEach(() => useToastStore.getState().close())
 
-    fireEvent.click(dialog.getByRole('button', DELETE))
-
-    const confirm = within(await screen.findByRole('dialog', CONFIRM))
-
-    expect(confirm.getByText('Задачу WEB-1 буде видалено назавжди.')).toBeVisible()
-    expect(fetchMock.mock.calls.some(([{ method }]) => method === 'DELETE')).toBe(
-      false,
-    )
-  })
-
-  test('keeps the task when the confirmation is cancelled', async () => {
-    const { dialog, router } = await renderTask()
-
-    fireEvent.click(dialog.getByRole('button', DELETE))
-
-    fireEvent.click(
-      within(await screen.findByRole('dialog', CONFIRM)).getByRole('button', {
-        name: 'Скасувати',
-      }),
-    )
-
-    await waitFor(() => expect(screen.queryByRole('dialog', CONFIRM)).toBeNull())
-    expect(router.state.location.pathname).toBe(`${PROJECT_URL}/tasks/1`)
-    expect(dialog.getByLabelText('Назва')).toHaveValue('Draw the footer')
-  })
-
-  test('deletes the task, closes the dialog and drops the row', async () => {
+  test('deletes at once, with no confirmation: closes the dialog and drops the row', async () => {
     const { dialog, router, fetchMock } = await renderTask()
 
     fireEvent.click(dialog.getByRole('button', DELETE))
-
-    fireEvent.click(
-      within(await screen.findByRole('dialog', CONFIRM)).getByRole('button', {
-        name: 'Видалити',
-      }),
-    )
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(router.state.location.pathname).toBe(PROJECT_URL)
@@ -106,26 +76,62 @@ describe('DeleteTaskButton', () => {
     })
 
     fireEvent.click(dialog.getByRole('button', DELETE))
-    fireEvent.click(
-      within(await screen.findByRole('dialog', CONFIRM)).getByRole('button', {
-        name: 'Видалити',
-      }),
-    )
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(router.state.location.pathname).toBe(PROJECT_URL)
   })
 
-  test('warns that the subtasks go with the task', async () => {
-    const { dialog } = await renderTask({ tasks: [FOOTER_TASK, SUBTASK] })
+  test('says that the task was deleted, with a button to undo it', async () => {
+    const { dialog } = await renderTask()
 
     fireEvent.click(dialog.getByRole('button', DELETE))
 
-    const confirm = within(await screen.findByRole('dialog', CONFIRM))
+    await waitFor(() => expect(screen.getByText(DELETED)).toBeInTheDocument())
+    expect(screen.getByRole('button', UNDO)).toBeInTheDocument()
+  })
+
+  test('puts the card back with the undo and closes the toast', async () => {
+    const { dialog, fetchMock } = await renderTask()
+
+    fireEvent.click(dialog.getByRole('button', DELETE))
+    await waitFor(() => expect(screen.queryByText('Draw the footer')).toBeNull())
+
+    fireEvent.click(await screen.findByRole('button', UNDO))
+
+    expect(await screen.findByText('Draw the footer')).toBeVisible()
+    expect(screen.queryByText(DELETED)).toBeNull()
+    expect(
+      fetchMock.mock.calls
+        .filter(([{ method }]) => method === 'POST')
+        .map(([{ url }]) => new URL(url).pathname),
+    ).toEqual(['/api/v1/workspaces/ada-lab/projects/WEB/tasks/1/restore'])
+  })
+
+  test('brings the subtasks back with the task', async () => {
+    const { dialog } = await renderTask({ tasks: [FOOTER_TASK, SUBTASK] })
+
+    fireEvent.click(dialog.getByRole('button', DELETE))
+    await waitFor(() => expect(screen.queryByText(SUBTASK.title)).toBeNull())
+
+    fireEvent.click(await screen.findByRole('button', UNDO))
+
+    expect(await screen.findByText('Draw the footer')).toBeVisible()
+    expect(await screen.findByText(SUBTASK.title)).toBeVisible()
+  })
+
+  test('says so when the undo fails, and the task stays deleted', async () => {
+    const { dialog, failTrashWrites } = await renderTask()
+
+    fireEvent.click(dialog.getByRole('button', DELETE))
+    await waitFor(() => expect(screen.queryByText('Draw the footer')).toBeNull())
+
+    failTrashWrites(true)
+    fireEvent.click(await screen.findByRole('button', UNDO))
 
     expect(
-      confirm.getByText('Задачу WEB-1 і її підзадачі (1) буде видалено назавжди.'),
-    ).toBeVisible()
+      await screen.findByText('Не вдалося скасувати видалення'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Draw the footer')).toBeNull()
   })
 
   test('shows an error and keeps the dialog when the server fails', async () => {
@@ -134,14 +140,9 @@ describe('DeleteTaskButton', () => {
     failRemove(true)
     fireEvent.click(dialog.getByRole('button', DELETE))
 
-    fireEvent.click(
-      within(await screen.findByRole('dialog', CONFIRM)).getByRole('button', {
-        name: 'Видалити',
-      }),
-    )
-
     expect(await dialog.findByText('Не вдалося видалити задачу')).toBeVisible()
     expect(dialog.getByLabelText('Назва')).toHaveValue('Draw the footer')
+    expect(screen.queryByText(DELETED)).toBeNull()
   })
 
   test.each(['owner', 'admin'] as const)('is offered to an %s', async (role) => {
