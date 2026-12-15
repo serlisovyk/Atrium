@@ -18,9 +18,10 @@ export const TRASHED_TASK_SELECT = {
   number: true,
   title: true,
   parentId: true,
+  creatorId: true,
   deletedAt: true,
   deletedById: true,
-  parent: { select: { deletedAt: true } },
+  parent: { select: { number: true, deletedAt: true } },
 } as const
 
 export const TASK_REF_SELECT = {

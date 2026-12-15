@@ -9,6 +9,8 @@ export const trashedTaskSchema = z.object({
   deletedAt: z.iso.datetime(),
   deletedBy: taskFeedUserSchema.nullable(),
   subtaskCount: z.number().int().min(0),
+  parentKey: z.string().nullable(),
+  creatorId: z.uuid(),
 })
 
 export const trashResponseSchema = z.object({

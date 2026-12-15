@@ -31,7 +31,7 @@ export function toTrashedTasks(
   const items: TrashedTask[] = []
 
   for (const row of rows) {
-    const { id, number, title, deletedAt, deletedById } = row
+    const { id, number, title, creatorId, deletedAt, deletedById, parent } = row
 
     if (!deletedAt || isDeletedWithParent(row)) continue
 
@@ -43,6 +43,8 @@ export function toTrashedTasks(
       deletedAt: deletedAt.toISOString(),
       deletedBy: deletedById ? (people.get(deletedById) ?? null) : null,
       subtaskCount: counts.get(id) ?? 0,
+      creatorId,
+      parentKey: parent ? toTaskKey(projectKey, parent.number) : null,
     })
   }
 

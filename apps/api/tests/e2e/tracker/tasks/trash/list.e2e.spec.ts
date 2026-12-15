@@ -56,6 +56,8 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
         deletedAt: '2026-12-15T10:00:00.000Z',
         deletedBy: { id: users[ADMIN].id, name: users[ADMIN].name },
         subtaskCount: 0,
+        parentKey: null,
+        creatorId: users[OWNER].id,
       },
       {
         id: older.id,
@@ -65,6 +67,8 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
         deletedAt: '2026-12-14T08:00:00.000Z',
         deletedBy: { id: users[OWNER].id, name: users[OWNER].name },
         subtaskCount: 0,
+        parentKey: null,
+        creatorId: users[OWNER].id,
       },
     ])
   })
@@ -113,7 +117,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     expect(trashResponseSchema.parse(response.body).tasks).toMatchObject([
       { id: parent.id, subtaskCount: 1 },
-      { id: earlier.id, subtaskCount: 0 },
+      { id: earlier.id, subtaskCount: 0, parentKey: `WEB-${alone.number}` },
     ])
   })
 

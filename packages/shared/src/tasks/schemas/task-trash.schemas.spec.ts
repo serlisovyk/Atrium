@@ -13,6 +13,8 @@ const ITEM = {
   deletedAt: '2026-12-15T10:00:00.000Z',
   deletedBy: { id: OTHER_ID, name: 'Anya' },
   subtaskCount: 2,
+  parentKey: null,
+  creatorId: OTHER_ID,
 }
 
 describe('trashedTaskSchema', () => {
@@ -26,7 +28,15 @@ describe('trashedTaskSchema', () => {
     )
   })
 
+  test('accepts the key of the parent of a subtask', () => {
+    expect(trashedTaskSchema.parse({ ...ITEM, parentKey: 'WEB-2' }).parentKey).toBe(
+      'WEB-2',
+    )
+  })
+
   test.each([
+    ['a missing parent key', { parentKey: undefined }],
+    ['a missing creator', { creatorId: undefined }],
     ['a negative count of subtasks', { subtaskCount: -1 }],
     ['a deletion time that is not ISO', { deletedAt: 'yesterday' }],
     ['a number of zero', { number: 0 }],

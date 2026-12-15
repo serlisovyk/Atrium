@@ -158,9 +158,15 @@ describe('the task trash on PostgreSQL', () => {
 
     expect(refused.status).toBe(409)
     expect(refused.body).toMatchObject({ error: { code: 'PARENT_IN_TRASH' } })
-    expect(trash.map(({ key, subtaskCount }) => [key, subtaskCount])).toEqual([
-      ['WEB-1', 1],
-      ['WEB-5', 0],
+    expect(
+      trash.map(({ key, subtaskCount, parentKey }) => [
+        key,
+        subtaskCount,
+        parentKey,
+      ]),
+    ).toEqual([
+      ['WEB-1', 1, null],
+      ['WEB-5', 0, 'WEB-1'],
     ])
     expect(
       rows
