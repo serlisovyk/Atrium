@@ -227,7 +227,7 @@ export class ProjectsService {
       return { userIds: viewerIds, timers: running }
     })
 
-    this.taskTimersService.publishDiscarded(timers)
+    this.taskTimersService.announceDiscarded(timers)
 
     this.realtimeService.publishToWorkspace(
       context.workspace.id,

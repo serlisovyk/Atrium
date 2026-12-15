@@ -1,27 +1,29 @@
 import { ConflictException, Injectable, Logger } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
-  SOCKET_EVENT,
   type StartTimerResponse,
   type StopTimerResponse,
   type TimeEntry,
-  type TimeEntryEvent,
   type Timer,
-  type TimerStartedEvent,
-  type TimerStoppedEvent,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { toDateOnly } from '@shared/utils'
 import { TaskTimersRepository } from './task-timers.repository'
 import { findPresented, toTimer, toWholeMinutes } from './task-timers.utils'
-import { TIMER_CONFLICT_MESSAGE } from './task-timers.constants'
+import {
+  TASK_TIMER_BUS_EVENT,
+  TIMER_CONFLICT_MESSAGE,
+} from './task-timers.constants'
 import type {
   ClosedTimer,
   StartedTimer,
   StopSource,
+  TaskTimerDiscardedPayload,
   TaskTimerRow,
+  TaskTimerStartedPayload,
+  TaskTimerStoppedPayload,
   TimerRef,
   TimerStart,
 } from './task-timers.types'
@@ -33,7 +35,7 @@ export class TaskTimersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly taskTimersRepository: TaskTimersRepository,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly projectAccessService: ProjectAccessService,
   ) {}
@@ -124,11 +126,11 @@ export class TaskTimersService {
     return this.taskTimersRepository.findRefsInProject(projectId)
   }
 
-  publishDiscarded(timers: readonly TimerRef[]): void {
+  announceDiscarded(timers: readonly TimerRef[]): void {
     for (const { userId, taskId } of timers) {
-      const event: TimerStoppedEvent = { taskId, entry: null }
+      const event: TaskTimerDiscardedPayload = { userId, taskId }
 
-      this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STOPPED, event)
+      this.eventEmitter.emit(TASK_TIMER_BUS_EVENT.DISCARDED, event)
     }
   }
 
@@ -147,9 +149,9 @@ export class TaskTimersService {
 
     const timer = toTimer(started.row)
 
-    const event: TimerStartedEvent = { timer }
+    const event: TaskTimerStartedPayload = { userId, timer }
 
-    this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STARTED, event)
+    this.eventEmitter.emit(TASK_TIMER_BUS_EVENT.STARTED, event)
 
     return { timer, entry }
   }
@@ -247,7 +249,7 @@ export class TaskTimersService {
     for (const { timer, entry: row } of closed) {
       const entry = findPresented(row, byId)
 
-      this.publishStop(timer, entry, source)
+      this.announceStop(timer, entry, source)
 
       entries.push(entry)
     }
@@ -255,37 +257,21 @@ export class TaskTimersService {
     return entries
   }
 
-  private publishStop(
+  private announceStop(
     timer: TaskTimerRow,
     entry: TimeEntry | null,
     source: StopSource,
   ): void {
     const { userId, taskId, task } = timer
 
-    const stopped: TimerStoppedEvent = { taskId, entry }
-
-    this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STOPPED, stopped)
-
-    if (!entry) return
-
-    const { projectId } = task
-
-    if (source === 'request') {
-      this.realtimeService.publishToProject(
-        projectId,
-        SOCKET_EVENT.TIME_ENTRY_CREATED,
-        { projectId, taskId, entry },
-      )
-
-      return
+    const event: TaskTimerStoppedPayload = {
+      userId,
+      taskId,
+      projectId: task.projectId,
+      entry,
+      source,
     }
 
-    const created: TimeEntryEvent = { originId: null, projectId, taskId, entry }
-
-    this.realtimeService.toProject(
-      projectId,
-      SOCKET_EVENT.TIME_ENTRY_CREATED,
-      created,
-    )
+    this.eventEmitter.emit(TASK_TIMER_BUS_EVENT.STOPPED, event)
   }
 }

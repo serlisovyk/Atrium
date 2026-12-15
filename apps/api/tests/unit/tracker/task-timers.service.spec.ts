@@ -1,12 +1,14 @@
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { SOCKET_EVENT } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
-import { TaskTimersService } from '@modules/tracker/task-timers'
+import {
+  TASK_TIMER_BUS_EVENT,
+  TaskTimersService,
+} from '@modules/tracker/task-timers'
 import { TaskTimersRepository } from '@modules/tracker/task-timers/task-timers.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
@@ -22,7 +24,7 @@ import {
   join,
 } from '../../support/seed'
 
-const realtime = { toUser: vi.fn(), toProject: vi.fn() }
+const bus = { emit: vi.fn() }
 
 let service: TaskTimersService
 
@@ -38,7 +40,7 @@ beforeAll(async () => {
       UsersRepository,
       UsersService,
       { provide: PrismaService, useValue: fakePrisma },
-      { provide: RealtimeService, useValue: realtime },
+      { provide: EventEmitter2, useValue: bus },
     ],
   }).compile()
 
@@ -47,8 +49,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetFakePrisma()
-  realtime.toUser.mockClear()
-  realtime.toProject.mockClear()
+  bus.emit.mockClear()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-11T10:30:00.000Z'))
 })
@@ -107,8 +108,7 @@ describe('TaskTimersService, the stops of the server', () => {
 
       await service.closeInProject(project.id)
 
-      expect(realtime.toUser).not.toHaveBeenCalled()
-      expect(realtime.toProject).not.toHaveBeenCalled()
+      expect(bus.emit).not.toHaveBeenCalled()
     })
   })
 
@@ -144,7 +144,7 @@ describe('TaskTimersService, the stops of the server', () => {
 
       await service.closeOnTasks([task.id])
 
-      expect(realtime.toUser).not.toHaveBeenCalled()
+      expect(bus.emit).not.toHaveBeenCalled()
     })
   })
 
@@ -199,32 +199,21 @@ describe('TaskTimersService, the stops of the server', () => {
 
       await service.announceStops(closed)
 
-      const [call] = realtime.toUser.mock.calls
+      const entry = expect.objectContaining({
+        minutes: 30,
+        author: { id: user.id, name: 'Owen' },
+      })
 
-      expect(call).toEqual([
-        user.id,
-        SOCKET_EVENT.TIMER_STOPPED,
-        {
-          taskId: task.id,
-          entry: expect.objectContaining({
-            minutes: 30,
-            author: { id: user.id, name: 'Owen' },
-          }),
-        },
-      ])
-      expect(realtime.toProject).toHaveBeenCalledWith(
-        project.id,
-        SOCKET_EVENT.TIME_ENTRY_CREATED,
-        {
-          originId: null,
-          projectId: project.id,
-          taskId: task.id,
-          entry: call?.[2].entry,
-        },
-      )
+      expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
+        userId: user.id,
+        taskId: task.id,
+        projectId: project.id,
+        entry,
+        source: 'server',
+      })
     })
 
-    test('sends a null entry for a timer under a minute and nothing to the project', async () => {
+    test('announces a null entry for a timer under a minute', async () => {
       const { project, user, task } = seed()
       addTaskTimer(task.id, user.id, {
         startedAt: new Date('2026-12-11T10:29:45.000Z'),
@@ -232,12 +221,13 @@ describe('TaskTimersService, the stops of the server', () => {
 
       await service.announceStops(await service.closeInProject(project.id))
 
-      expect(realtime.toUser).toHaveBeenCalledWith(
-        user.id,
-        SOCKET_EVENT.TIMER_STOPPED,
-        { taskId: task.id, entry: null },
-      )
-      expect(realtime.toProject).not.toHaveBeenCalled()
+      expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
+        userId: user.id,
+        taskId: task.id,
+        projectId: project.id,
+        entry: null,
+        source: 'server',
+      })
     })
   })
 })
@@ -260,15 +250,14 @@ describe('TaskTimersService, the discarded timers', () => {
     expect(await service.findInProject(project.id)).toEqual([])
   })
 
-  test('tells those people that the timer is gone, with no entry', () => {
+  test('announces to those people that the timer is gone, with no entry', () => {
     const { user, task } = seed()
 
-    service.publishDiscarded([{ userId: user.id, taskId: task.id }])
+    service.announceDiscarded([{ userId: user.id, taskId: task.id }])
 
-    expect(realtime.toUser).toHaveBeenCalledWith(
-      user.id,
-      SOCKET_EVENT.TIMER_STOPPED,
-      { taskId: task.id, entry: null },
-    )
+    expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.DISCARDED, {
+      userId: user.id,
+      taskId: task.id,
+    })
   })
 })

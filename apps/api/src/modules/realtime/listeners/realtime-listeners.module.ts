@@ -4,6 +4,7 @@ import { RealtimeModule } from '../realtime.module'
 import { StatusListener } from './status.listener'
 import { TaskCommentListener } from './task-comment.listener'
 import { TaskTimeEntryListener } from './task-time-entry.listener'
+import { TaskTimerListener } from './task-timer.listener'
 import { TaskListener } from './task.listener'
 
 @Module({
@@ -13,6 +14,7 @@ import { TaskListener } from './task.listener'
     TaskListener,
     TaskCommentListener,
     TaskTimeEntryListener,
+    TaskTimerListener,
   ],
 })
 export class RealtimeListenersModule {}
