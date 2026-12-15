@@ -1,6 +1,6 @@
-import type { INestApplication } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Reflector } from '@nestjs/core'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import cookieParser from 'cookie-parser'
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod'
 import { getEnv, type AppEnv } from '@common/config'
@@ -9,9 +9,12 @@ import { requestContextMiddleware } from '@common/request-context'
 import { API_PREFIX } from '@shared/constants'
 import { setupSecurityHeaders } from './security-headers.setup'
 import { setupSwagger } from './swagger.setup'
+import { setupTrustProxy } from './trust-proxy.setup'
 
-export function setupApp(app: INestApplication): ConfigService<AppEnv, true> {
+export function setupApp(app: NestExpressApplication): ConfigService<AppEnv, true> {
   const configService = app.get<ConfigService<AppEnv, true>>(ConfigService)
+
+  setupTrustProxy(app, getEnv(configService, 'app.trustedProxies'))
 
   setupSecurityHeaders(app, getEnv(configService, 'app.isProduction'))
 

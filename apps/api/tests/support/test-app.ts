@@ -2,6 +2,7 @@ import type { Writable } from 'node:stream'
 import type { INestApplication, Type } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
 import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import type { App } from 'supertest/types'
@@ -60,7 +61,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
 
   const moduleRef = await builder.compile()
 
-  const app = moduleRef.createNestApplication()
+  const app = moduleRef.createNestApplication<NestExpressApplication>()
   app.useLogger(false)
   setupApp(app)
   await app.listen(0, '127.0.0.1')

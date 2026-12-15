@@ -1,5 +1,6 @@
 import { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface'
 import { NestFactory } from '@nestjs/core'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import { getEnv } from '@common/config'
 import { PinoLogger } from '@common/logger'
 import { setupApp, setupSocketAdapter } from '@shared/setup'
@@ -10,7 +11,7 @@ async function bootstrap(): Promise<void> {
     bufferLogs: true,
   })
 
-  const app = await NestFactory.create(AppModule, options)
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, options)
 
   app.useLogger(app.get(PinoLogger))
 

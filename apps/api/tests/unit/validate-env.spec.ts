@@ -21,6 +21,7 @@ describe('validateEnv', () => {
         port: 4100,
         isProduction: false,
         webUrl: WEB_URL,
+        trustedProxies: 0,
         logLevel: 'error',
       },
       database: { url: DATABASE_URL },
@@ -37,6 +38,7 @@ describe('validateEnv', () => {
       port: 3000,
       isProduction: false,
       webUrl: WEB_URL,
+      trustedProxies: 0,
       logLevel: 'debug',
     })
   })
@@ -88,6 +90,26 @@ describe('validateEnv', () => {
   test('rejects an unknown LOG_LEVEL', () => {
     expect(() => validateEnv({ LOG_LEVEL: 'loud', ...REQUIRED })).toThrow(
       /LOG_LEVEL/,
+    )
+  })
+
+  test('trusts no proxy without TRUST_PROXY', () => {
+    expect(validateEnv(REQUIRED).app.trustedProxies).toBe(0)
+  })
+
+  test.each([
+    ['0', 0],
+    ['1', 1],
+    ['2', 2],
+  ])('reads TRUST_PROXY %s as %i trusted proxies', (value, count) => {
+    const env = validateEnv({ ...REQUIRED, TRUST_PROXY: value })
+
+    expect(env.app.trustedProxies).toBe(count)
+  })
+
+  test.each(['-1', '1.5', 'yes'])('rejects the TRUST_PROXY %s', (value) => {
+    expect(() => validateEnv({ ...REQUIRED, TRUST_PROXY: value })).toThrow(
+      /TRUST_PROXY/,
     )
   })
 

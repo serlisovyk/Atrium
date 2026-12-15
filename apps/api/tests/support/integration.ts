@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
 import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler'
 import request from 'supertest'
@@ -34,7 +34,7 @@ export async function createIntegrationApp() {
     .useValue(createDiscardStream())
     .compile()
 
-  const app: INestApplication = moduleRef.createNestApplication()
+  const app = moduleRef.createNestApplication<NestExpressApplication>()
   app.useLogger(false)
   setupApp(app)
   setupSocketAdapter(app)
