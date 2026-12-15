@@ -237,3 +237,4 @@ only the plan of the feature you change.
 - [Internal events: projects, members, workspaces and the rest](2026-12-15-my-575-event-bus-rest.md): MY-575, the events of projects, guests, members, workspaces, labels, sprints, templates and timers, the import rule for `RealtimeService`.
 - [Playwright scenarios in CI](2026-12-15-my-578-e2e-in-ci.md): MY-578, the `e2e` job, browser cache, retries and traces in CI, report artifacts.
 - [Dependabot](2026-12-15-my-641-dependabot.md): MY-641, weekly grouped updates of npm and GitHub Actions, no automerge, bot pull requests merged locally, the decision.
+- [BullMQ queues and the nightly maintenance](2026-12-15-my-565-bullmq-maintenance.md): MY-565, the `maintenance` queue, the cleanup of expired rows, the stop of forgotten timers, the `maintenance:run` script, the decision.
