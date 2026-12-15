@@ -1,7 +1,7 @@
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { STATUS_CATEGORY } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { StatusesService } from '@modules/tracker/statuses'
 import { StatusesRepository } from '@modules/tracker/statuses/statuses.repository'
@@ -26,7 +26,7 @@ beforeAll(async () => {
       { provide: PrismaService, useValue: fakePrisma },
       { provide: ProjectAccessService, useValue: {} },
       { provide: TaskCascadeService, useValue: {} },
-      { provide: RealtimeService, useValue: {} },
+      { provide: EventEmitter2, useValue: {} },
     ],
   }).compile()
 

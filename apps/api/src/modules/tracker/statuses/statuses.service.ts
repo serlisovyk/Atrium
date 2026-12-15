@@ -4,13 +4,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   DEFAULT_STATUSES,
   ERROR_CODE,
   FIELD_ERROR_CODE,
   OPEN_STATUS_CATEGORIES,
   rankBetween,
-  SOCKET_EVENT,
   type CreateStatusRequest,
   type Language,
   type StatusCategory,
@@ -19,7 +19,6 @@ import {
   type StatusResponse,
   type UpdateStatusRequest,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
@@ -32,14 +31,19 @@ import {
   MOVE_TO_INVALID_MESSAGE,
   MOVE_TO_REQUIRED_MESSAGE,
   NEW_TASK_CATEGORIES,
+  STATUS_BUS_EVENT,
   STATUS_NOT_FOUND_MESSAGE,
   STATUS_REQUIRED_MESSAGE,
 } from './statuses.constants'
 import type {
   MoveTarget,
   NewTaskStatus,
+  StatusCreatedPayload,
+  StatusDeletedPayload,
+  StatusMovedPayload,
   StatusRow,
   StatusSeed,
+  StatusUpdatedPayload,
 } from './statuses.types'
 
 @Injectable()
@@ -49,7 +53,7 @@ export class StatusesService {
     private readonly statusesRepository: StatusesRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly taskCascadeService: TaskCascadeService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async list(
@@ -131,10 +135,9 @@ export class StatusesService {
       rankBetween(lastStatus?.rank ?? null, null),
     )
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_CREATED, {
-      projectId,
-      status,
-    })
+    const event: StatusCreatedPayload = { projectId, status }
+
+    this.eventEmitter.emit(STATUS_BUS_EVENT.CREATED, event)
 
     return { status }
   }
@@ -180,12 +183,9 @@ export class StatusesService {
       },
     )
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_UPDATED, {
-      projectId,
-      status,
-    })
+    const event: StatusUpdatedPayload = { projectId, status, isCategoryChanged }
 
-    if (isCategoryChanged) this.realtimeService.publishResync(projectId)
+    this.eventEmitter.emit(STATUS_BUS_EVENT.UPDATED, event)
 
     return { status }
   }
@@ -224,11 +224,9 @@ export class StatusesService {
       return this.statusesRepository.updateRank(id, projectId, plan.rank)
     })
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_MOVED, {
-      projectId,
-      status,
-      afterId,
-    })
+    const event: StatusMovedPayload = { projectId, status, afterId }
+
+    this.eventEmitter.emit(STATUS_BUS_EVENT.MOVED, event)
 
     return { status }
   }
@@ -268,13 +266,14 @@ export class StatusesService {
       return taskIds.length
     })
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.STATUS_DELETED, {
+    const event: StatusDeletedPayload = {
       projectId,
       statusId: id,
       moveTo: moveTo ?? null,
-    })
+      movedCount,
+    }
 
-    if (movedCount > 0) this.realtimeService.publishResync(projectId)
+    this.eventEmitter.emit(STATUS_BUS_EVENT.DELETED, event)
   }
 
   private async moveTasks(

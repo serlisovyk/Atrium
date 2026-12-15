@@ -1,4 +1,4 @@
-import type { StatusCategory } from '@atrium/shared'
+import type { Status, StatusCategory } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   MOVE_TARGET_SELECT,
@@ -52,4 +52,24 @@ export interface RankedStatus {
 export interface MovePlan {
   rank: string
   renumbered: RankedStatus[]
+}
+
+export interface StatusCreatedPayload {
+  projectId: string
+  status: Status
+}
+
+export interface StatusUpdatedPayload extends StatusCreatedPayload {
+  isCategoryChanged: boolean
+}
+
+export interface StatusMovedPayload extends StatusCreatedPayload {
+  afterId: string | null
+}
+
+export interface StatusDeletedPayload {
+  projectId: string
+  statusId: string
+  moveTo: string | null
+  movedCount: number
 }
