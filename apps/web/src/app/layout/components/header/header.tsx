@@ -1,6 +1,6 @@
 import type { HeaderProps } from '@app/types'
 import { UserLink } from '@features/auth'
-import { LanguageMenu, ThemeMenu } from '@features/preferences'
+import { AccessibilityButton, LanguageMenu, ThemeMenu } from '@features/preferences'
 import { TimerChip } from '@features/tasks'
 import { WorkspaceSwitcher } from '@features/workspaces'
 import { ConnectionStatus } from '@shared/components/connection-status'
@@ -18,6 +18,7 @@ export function Header(props: HeaderProps) {
         <HelpLink />
         <LanguageMenu />
         <ThemeMenu />
+        <AccessibilityButton />
         <UserLink />
       </HeaderActions>
     </HeaderFrame>

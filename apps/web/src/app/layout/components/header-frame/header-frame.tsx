@@ -36,7 +36,9 @@ export function HeaderFrame(props: PropsWithChildren<HeaderProps>) {
           </Button>
         </div>
       )}
-      <Logo />
+      <div className={styles.logo}>
+        <Logo />
+      </div>
       {children}
     </header>
   )

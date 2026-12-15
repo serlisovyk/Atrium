@@ -1,5 +1,17 @@
 Atrium can be used from the keyboard, and the interface follows the system settings for contrast and animation. This is what the app does today.
 
+## Accessibility settings
+
+The "Accessibility" button in the header (also on the sign-in and registration pages) opens a window with the same settings as the "Accessibility" section of the account's "General" page:
+
+- text size: "Standard" (100%), "Large" (112%) or "Extra large" (125%);
+- "High contrast": darker text and clearer borders;
+- "Underline links": every link in the text is underlined;
+- "Less motion": the app does not animate transitions, windows and rows; the system setting is always honoured;
+- "Reset" puts everything back to the standard look.
+
+A change applies at once. It is kept in the browser and, once you are signed in, on the account too, so it follows you to every device.
+
 ## Skip to content
 
 The first `Tab` on a page shows the "Skip to content" link. It moves the focus straight to the main content, past the header and the sidebar.
@@ -22,8 +34,8 @@ The theme (light, dark or system, which follows the setting of your OS) and the 
 
 ## High contrast
 
-In forced colours mode, for example in the Windows contrast themes, selected items take the system colours, and the coloured marks of statuses and labels get an outline so they stay visible.
+High contrast can be turned on in the accessibility settings; it also turns on by itself when the system asks for more contrast. In forced colours mode, for example in the Windows contrast themes, selected items take the system colours, and the coloured marks of statuses and labels get an outline so they stay visible.
 
 ## Reduced motion
 
-When reduced motion is turned on in the system, transitions and the appearance of rows happen without animation, and the loading indicator and the skeletons do not animate.
+When reduced motion is turned on in the system or "Less motion" in the accessibility settings, transitions and the appearance of rows happen without animation, and the loading indicator and the skeletons do not animate.

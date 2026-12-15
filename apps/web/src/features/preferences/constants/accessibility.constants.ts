@@ -1,3 +1,4 @@
+import { Contrast, Underline, Wind } from 'lucide-react'
 import { DEFAULT_TEXT_SIZE } from '@atrium/shared'
 import type { TextSize } from '@atrium/shared'
 import type { AccessibilitySettings } from '../types'
@@ -12,6 +13,12 @@ export const DEFAULT_ACCESSIBILITY: AccessibilitySettings = {
   underlineLinks: false,
   reduceMotion: false,
 }
+
+export const ACCESSIBILITY_SWITCHES = [
+  { name: 'highContrast', icon: Contrast },
+  { name: 'underlineLinks', icon: Underline },
+  { name: 'reduceMotion', icon: Wind },
+] as const
 
 export const TEXT_SIZE_PERCENT = {
   standard: 100,

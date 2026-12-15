@@ -4,4 +4,5 @@ import type { HelpSectionId } from '@shared/types'
 export interface HelpTopicLinkProps {
   section: HelpSectionId
   children: ReactNode
+  onClick?: () => void
 }

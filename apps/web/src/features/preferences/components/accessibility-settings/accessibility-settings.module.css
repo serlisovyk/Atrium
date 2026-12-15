@@ -1,0 +1,13 @@
+.settings {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.switches {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.reset {
+  justify-self: start;
+}

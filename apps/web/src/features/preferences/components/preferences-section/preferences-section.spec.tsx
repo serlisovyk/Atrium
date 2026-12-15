@@ -55,11 +55,32 @@ describe('PreferencesSection', () => {
   test('offers the languages and the themes with the current ones checked', () => {
     renderWithProviders(<PreferencesSection />)
 
+    const language = screen.getByRole('group', { name: 'Мова' })
+    const theme = screen.getByRole('group', { name: 'Тема' })
+
     expect(
-      screen.getAllByRole('radio').map((radio) => radio.parentElement?.textContent),
-    ).toEqual(['Українська', 'English', 'Системна', 'Світла', 'Темна'])
+      within(language)
+        .getAllByRole('radio')
+        .map((radio) => radio.parentElement?.textContent),
+    ).toEqual(['Українська', 'English'])
+    expect(
+      within(theme)
+        .getAllByRole('radio')
+        .map((radio) => radio.parentElement?.textContent),
+    ).toEqual(['Системна', 'Світла', 'Темна'])
     expect(screen.getByRole('radio', { name: 'Українська' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Системна' })).toBeChecked()
+  })
+
+  test('has the accessibility settings in a section of its own after the language and the theme', () => {
+    renderWithProviders(<PreferencesSection />)
+
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Мова й тема', 'Доступність'])
+    expect(screen.getByRole('radiogroup', { name: 'Розмір тексту' })).toBeVisible()
   })
 
   test('choosing a theme applies it and saves only the theme', async () => {
