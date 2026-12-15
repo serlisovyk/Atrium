@@ -342,8 +342,10 @@ server. Use a throwaway database: nothing is cleaned up. `playwright-report/` an
 
 ## 🔄 CI
 
-GitHub Actions runs on every push: lint, Stylelint, the format check, the build, the typecheck and
-the tests, and in a second job the integration tests against PostgreSQL 16 and Redis 7 services. The pre-commit
+GitHub Actions runs three parallel jobs on every push: `check` (lint, Stylelint, the format check, the build, the
+bundle size, the typecheck and the tests), `integration` (the API integration tests against PostgreSQL 16 and Redis 7
+services) and `e2e` (the Playwright scenarios in Chromium on the same services; the report and the traces of a failure
+are kept as an artifact for 7 days). The pre-commit
 hook runs ESLint, Stylelint and Prettier on the staged files via Husky and lint-staged.
 
 ## 🔌 API Endpoints
