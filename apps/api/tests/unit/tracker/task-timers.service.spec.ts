@@ -5,6 +5,7 @@ import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
 import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { PrismaService } from '@common/prisma'
@@ -29,6 +30,7 @@ beforeAll(async () => {
       TaskTimersService,
       TimeEntriesService,
       ProjectAccessService,
+      ProjectAccessRepository,
       UsersRepository,
       UsersService,
       { provide: PrismaService, useValue: fakePrisma },

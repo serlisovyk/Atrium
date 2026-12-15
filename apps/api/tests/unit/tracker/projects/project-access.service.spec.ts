@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { ERROR_CODE, WORKSPACE_ROLE } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
 import {
   WorkspaceAccessService,
   type WorkspaceContext,
@@ -25,6 +26,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       ProjectAccessService,
+      ProjectAccessRepository,
       WorkspaceAccessService,
       WorkspaceAccessRepository,
       { provide: PrismaService, useValue: fakePrisma },

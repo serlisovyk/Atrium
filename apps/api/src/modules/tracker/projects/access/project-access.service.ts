@@ -1,32 +1,27 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { ERROR_CODE } from '@atrium/shared'
 import { isWorkspaceEditor, type WorkspaceContext } from '@modules/workspaces/access'
-import { PrismaService } from '@common/prisma'
 import {
   PROJECT_ARCHIVED_MESSAGE,
   PROJECT_NOT_FOUND_MESSAGE,
-  PROJECT_ORDER,
-  PROJECT_SELECT,
 } from '../projects.constants'
 import type { ProjectRow } from '../projects.types'
-import {
-  toProjectsOfUserWhere,
-  toVisibleProjectsWhere,
-} from './project-access.utils'
+import { ProjectAccessRepository } from './project-access.repository'
 
 @Injectable()
 export class ProjectAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly projectAccessRepository: ProjectAccessRepository) {}
 
   async findVisible(
     context: WorkspaceContext,
     userId: string,
     key: string,
   ): Promise<ProjectRow> {
-    const row = await this.prisma.db.project.findFirst({
-      where: { ...toVisibleProjectsWhere(context, userId), key },
-      select: PROJECT_SELECT,
-    })
+    const row = await this.projectAccessRepository.findVisibleByKey(
+      context,
+      userId,
+      key,
+    )
 
     if (!row) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
 
@@ -63,10 +58,7 @@ export class ProjectAccessService {
   }
 
   async assertActive(projectId: string): Promise<void> {
-    const row = await this.prisma.db.project.findFirst({
-      where: { id: projectId },
-      select: { archivedAt: true },
-    })
+    const row = await this.projectAccessRepository.findArchivedAt(projectId)
 
     if (!row) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
 
@@ -82,18 +74,10 @@ export class ProjectAccessService {
     context: WorkspaceContext,
     userId: string,
   ): Promise<ProjectRow[]> {
-    return this.prisma.db.project.findMany({
-      where: { ...toVisibleProjectsWhere(context, userId), archivedAt: null },
-      select: PROJECT_SELECT,
-      orderBy: [...PROJECT_ORDER],
-    })
+    return this.projectAccessRepository.findVisibleActive(context, userId)
   }
 
-  async canSee(userId: string, projectId: string): Promise<boolean> {
-    const count = await this.prisma.db.project.count({
-      where: { id: projectId, ...toProjectsOfUserWhere(userId) },
-    })
-
-    return count > 0
+  canSee(userId: string, projectId: string): Promise<boolean> {
+    return this.projectAccessRepository.isVisibleToUser(userId, projectId)
   }
 }
