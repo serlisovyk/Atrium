@@ -1,12 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
-  SOCKET_EVENT,
   type TaskCommentRequest,
   type TaskCommentResponse,
   type TaskCommentsQuery,
   type TaskCommentsResponse,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isNotFoundError } from '@common/prisma'
@@ -17,15 +16,21 @@ import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,
+  TASK_COMMENT_BUS_EVENT,
 } from './task-comments.constants'
-import type { TaskCommentFeedRow, TaskCommentRow } from './task-comments.types'
+import type {
+  TaskCommentChangedPayload,
+  TaskCommentDeletedPayload,
+  TaskCommentFeedRow,
+  TaskCommentRow,
+} from './task-comments.types'
 
 @Injectable()
 export class TaskCommentsService {
   constructor(
     private readonly taskCommentsRepository: TaskCommentsRepository,
     private readonly projectAccessService: ProjectAccessService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly tasksReadService: TasksReadService,
   ) {}
 
@@ -73,11 +78,9 @@ export class TaskCommentsService {
 
     const comment = toTaskComment(row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_CREATED, {
-      projectId,
-      taskId,
-      comment,
-    })
+    const event: TaskCommentChangedPayload = { projectId, taskId, comment }
+
+    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.CREATED, event)
 
     return { comment }
   }
@@ -110,11 +113,9 @@ export class TaskCommentsService {
 
     const comment = toTaskComment(row)
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_UPDATED, {
-      projectId,
-      taskId,
-      comment,
-    })
+    const event: TaskCommentChangedPayload = { projectId, taskId, comment }
+
+    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.UPDATED, event)
 
     return { comment }
   }
@@ -147,11 +148,9 @@ export class TaskCommentsService {
 
     if (!isDeleted) return
 
-    this.realtimeService.publishToProject(projectId, SOCKET_EVENT.COMMENT_DELETED, {
-      projectId,
-      taskId,
-      commentId,
-    })
+    const event: TaskCommentDeletedPayload = { projectId, taskId, commentId }
+
+    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.DELETED, event)
   }
 
   private async saveBody(

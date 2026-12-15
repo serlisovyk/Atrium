@@ -1,3 +1,8 @@
 export { TaskCommentsModule } from './task-comments.module'
 export { TaskCommentsService } from './task-comments.service'
-export type { TaskCommentFeedRow } from './task-comments.types'
+export { TASK_COMMENT_BUS_EVENT } from './task-comments.constants'
+export type {
+  TaskCommentChangedPayload,
+  TaskCommentDeletedPayload,
+  TaskCommentFeedRow,
+} from './task-comments.types'

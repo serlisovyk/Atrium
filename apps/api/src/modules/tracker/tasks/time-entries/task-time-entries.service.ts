@@ -1,12 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
-  SOCKET_EVENT,
   type CreateTimeEntryRequest,
   type TimeEntriesResponse,
   type TimeEntryResponse,
   type UpdateTimeEntryRequest,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService, type TimeEntryRow } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
@@ -14,16 +13,21 @@ import { TasksReadService } from '../tasks-read.service'
 import { canMoveTask } from '../tasks.utils'
 import { isUnchanged } from './task-time-entries.utils'
 import {
+  TASK_TIME_ENTRY_BUS_EVENT,
   TIME_ENTRY_FORBIDDEN_MESSAGE,
   TIME_ENTRY_NOT_FOUND_MESSAGE,
 } from './task-time-entries.constants'
-import type { TimeEntryTarget } from './task-time-entries.types'
+import type {
+  TaskTimeEntryChangedPayload,
+  TaskTimeEntryDeletedPayload,
+  TimeEntryTarget,
+} from './task-time-entries.types'
 
 @Injectable()
 export class TaskTimeEntriesService {
   constructor(
     private readonly projectAccessService: ProjectAccessService,
-    private readonly realtimeService: RealtimeService,
+    private readonly eventEmitter: EventEmitter2,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly tasksReadService: TasksReadService,
   ) {}
@@ -67,11 +71,9 @@ export class TaskTimeEntriesService {
 
     const entry = await this.timeEntriesService.present(row)
 
-    this.realtimeService.publishToProject(
-      projectId,
-      SOCKET_EVENT.TIME_ENTRY_CREATED,
-      { projectId, taskId, entry },
-    )
+    const event: TaskTimeEntryChangedPayload = { projectId, taskId, entry }
+
+    this.eventEmitter.emit(TASK_TIME_ENTRY_BUS_EVENT.CREATED, event)
 
     return { entry }
   }
@@ -105,11 +107,9 @@ export class TaskTimeEntriesService {
 
     const entry = await this.timeEntriesService.present(row)
 
-    this.realtimeService.publishToProject(
-      projectId,
-      SOCKET_EVENT.TIME_ENTRY_UPDATED,
-      { projectId, taskId, entry },
-    )
+    const event: TaskTimeEntryChangedPayload = { projectId, taskId, entry }
+
+    this.eventEmitter.emit(TASK_TIME_ENTRY_BUS_EVENT.UPDATED, event)
 
     return { entry }
   }
@@ -134,11 +134,9 @@ export class TaskTimeEntriesService {
 
     if (!isRemoved) return
 
-    this.realtimeService.publishToProject(
-      projectId,
-      SOCKET_EVENT.TIME_ENTRY_DELETED,
-      { projectId, taskId, entryId },
-    )
+    const event: TaskTimeEntryDeletedPayload = { projectId, taskId, entryId }
+
+    this.eventEmitter.emit(TASK_TIME_ENTRY_BUS_EVENT.DELETED, event)
   }
 
   private async findTargetForWrite(

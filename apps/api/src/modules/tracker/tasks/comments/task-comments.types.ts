@@ -1,3 +1,4 @@
+import type { TaskComment } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   TASK_COMMENT_FEED_SELECT,
@@ -11,3 +12,15 @@ export type TaskCommentRow = Prisma.TaskCommentGetPayload<
 export type TaskCommentFeedRow = Prisma.TaskCommentGetPayload<
   SelectQuery<typeof TASK_COMMENT_FEED_SELECT>
 >
+
+export interface TaskCommentChangedPayload {
+  projectId: string
+  taskId: string
+  comment: TaskComment
+}
+
+export interface TaskCommentDeletedPayload {
+  projectId: string
+  taskId: string
+  commentId: string
+}
