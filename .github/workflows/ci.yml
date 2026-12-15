@@ -28,6 +28,7 @@ jobs:
       - run: pnpm lint:css
       - run: pnpm format:check
       - run: pnpm build
+      - run: pnpm size
       - run: pnpm typecheck
       - run: pnpm test
 
