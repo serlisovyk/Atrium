@@ -41,6 +41,20 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 - A focus ring is drawn in `--color-focus-ring`, never in the accent fill: the fill does not reach 3:1
   on the light page. `tokens.spec.ts` checks the contrast pairs of both schemes.
 
+## Accessibility attributes and text size
+
+- **Three attributes on `<html>` change tokens, never a module** (none by default; the settings that write them are planned, MY-585):
+  `data-contrast='more'`, `data-links='underline'` and `data-motion='reduce'`. `prefers-contrast: more` and
+  `prefers-reduced-motion: reduce` give the same result without the attribute.
+- **Contrast:** the higher-contrast colours are declared once as `--color-<role>-more`; the media query and the
+  attribute only map the roles to them. A role added to the palette is declared and mapped in both, and
+  `tokens.spec.ts` checks its contrast (text 7:1, borders and the focus ring 4.5:1, the subtle border 3:1).
+- **Links:** a text link reads `--link-decoration`; a menu item, card or button that sets its own `text-decoration`
+  is not a text link and stays as it is.
+- **Text size is the `font-size` of `html`** (100, 112, 125%): sizes and lengths are `rem` tokens and Stylelint
+  forbids `px` for `font-size` and `line-height`; `px` stays for hairlines (border, focus ring), shadows and
+  `--radius-full`. Check a layout change at 125% and 390 px.
+
 ## Layout and states
 
 - Mobile first: base rules are the narrowest layout, `@media (width >= ...)` adds width. The layout
@@ -65,8 +79,8 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 - **Motion goes through the tokens.** A transition names its properties, never `all`, and takes its
   duration and easing from `--duration-state` (hover, press, invalid: colours), `--duration-base`
   (layout, the theme fade) and `--ease-standard`; no literal time or easing in a module. Under
-  `prefers-reduced-motion: reduce` the tokens are `0ms`, so a module adds no `reduce` block of its own
-  for a transition. A focus ring is not transitioned.
+  `prefers-reduced-motion: reduce` and `data-motion='reduce'` `--motion-scale` is `0`, so every duration is `0ms` and a
+  looping animation does not run: a module adds no `reduce` block of its own. A focus ring is not transitioned.
 - **An overlay animates with CSS alone.** A `<dialog>` or popover takes its closed look (`opacity: 0`,
   `scale: var(--scale-enter)`) on the base rule, its open look on `[open]` / `:popover-open` with an `@starting-style`
   block for the first frame, and lists `display` and `overlay` with `allow-discrete` in its `transition`,
