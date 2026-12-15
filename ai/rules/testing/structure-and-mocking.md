@@ -42,6 +42,8 @@
   a spec that mocks `argon2` itself wraps the real module with `withCheapArgon2`): the production
   defaults starve the CPU when several test runs share a machine. The services keep the library
   defaults; a timeout is never the fix for a slow test.
+- An API app builder replaces the BullMQ queue and its processor with a fake (`withoutQueues`): no worker starts and no
+  Redis key is written. A spec that needs the real queue passes its own random `queue.prefix` and deletes its keys.
 - A test never depends on `.env`: it passes the values it needs.
 - An integration test runs against the database it was pointed at through `DATABASE_URL`, never the
   author's dev data by accident; data for a test is created by the test, not by a shared dump.

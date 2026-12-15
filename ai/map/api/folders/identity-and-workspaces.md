@@ -7,7 +7,7 @@
 | `src/modules/identity/auth/`             | register, login, refresh, logout, `me`; `AuthGuard`, `@Public`                                     |
 | `src/modules/identity/account/`          | `GET`, `PATCH` account, `POST` `password`, `logout-all`                                            |
 | `src/modules/identity/admin/`            | `/admin`: `@ServerAdmin()` guard, users, ban, unban, audit                                         |
-| `src/scripts/`                           | `admin-reset-link.ts`, `demo-seed.ts`: the console entries                                         |
+| `src/scripts/`                           | `admin-reset-link.ts`, `demo-seed.ts`, `maintenance-run.ts`: the console entries                   |
 | `src/scripts/demo/`                      | the demo seed: runner, registry, `DemoClock`, a scenario per area; `DemoDatesRepository`: Prisma   |
 | `src/modules/audit/`                     | `AuditService`, `AuditEventsRepository`; `audit.sql.ts` builds the raw filters                     |
 | `src/modules/workspaces/access/`         | `WorkspaceAccessService` (leaf, global) and its repository, `@WorkspaceMember`, `CurrentWorkspace` |

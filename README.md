@@ -14,6 +14,7 @@ workspaces and audit logs; the modules are planned.
 - Environment validation on startup: an invalid env stops the API and names every bad variable
 - One error envelope for every failure, with stable codes the web app can branch on
 - Health check that queries the database and Redis and answers `503` when one is down
+- Nightly background jobs on BullMQ (03:00 UTC): expired rows are cleaned up and forgotten time-tracking timers are stopped
 - Floor-plan logo, favicons, a web manifest and Open Graph tags; `public/` holds the icons and `robots.txt`
 - Web app shell with a sidebar that folds to icons (button or `Ctrl+B`, remembered) and a header, in Ukrainian and English, with a light, a dark and a system theme
 - Keyboard shortcuts: `G` then `O`, `M`, `P`, `U`, `S` or `L` opens a workspace section (settings and log for managers), `?` on any layout lists the keys of your role
@@ -47,7 +48,7 @@ workspaces and audit logs; the modules are planned.
 - NestJS 11
 - PostgreSQL 16
 - Redis 7
-- Socket.IO, ioredis
+- Socket.IO, ioredis, BullMQ
 - nestjs-pino
 - Prisma 7
 - zod, nestjs-zod
@@ -78,6 +79,7 @@ apps/
         failure-limiter/ FailureLimiter: the Redis counter of failed logins per email
         prisma/         PrismaService, PrismaModule, generated client
         redis/          RedisService (ioredis) and its module
+        queue/          QueueModule: BullMQ on its own Redis connection and key prefix
       shared/
         constants/      API prefix and name, env defaults, Swagger paths
         setup/          setupApp (prefix, filter, pipes), setupSwagger
@@ -88,8 +90,9 @@ apps/
         tracker/        Projects (guests), statuses, labels, sprints, task templates, tasks (board, comments, feed, history, time entries, timer), project analytics
         audit/          AuditService: events written in the action's transaction, and their reads
         realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService, listeners of the bus events
+        maintenance/    The `maintenance` queue: its worker, the nightly schedule, the cleanup and the timer stop
         system/         Welcome and health endpoints
-      scripts/          Console scripts: the admin's reset link
+      scripts/          Console scripts: the admin's reset link, the demo seed, the maintenance run
       main.ts           Bootstrap entry point
     prisma/             Prisma schema, models (one file each) and migrations
     tests/              API tests: e2e over the app, integration on the database, unit
@@ -235,6 +238,13 @@ is refused by the API on purpose). It needs the built API, a reachable database,
 
 ```bash
 pnpm --filter @atrium/api admin:reset-link
+```
+
+Run the nightly maintenance at once, without the queue (for development and the demo). It needs the built API and a
+reachable database; it prints what it deleted and stopped, see «Background Jobs»:
+
+```bash
+pnpm --filter @atrium/api maintenance:run
 ```
 
 Fill an empty database with demo data: the studio «Зерно» with its people, roles, invites, bans, journals and a tracker with
@@ -668,6 +678,19 @@ client.
 ## 📜 Logs and the Request Id
 
 Every answer carries `X-Request-Id`: the UUID the client sent in that header, or a new one. The API writes one log line per request (method, path without the query string, status, time in ms, the request id, the user and the workspace when there are any) and the errors; bodies, cookies and tokens are never logged. In development a line is readable, in production every line is JSON. A successful `/health` is logged at `debug` only.
+
+## 🌙 Background Jobs
+
+The API process runs a BullMQ worker for the queue `maintenance`. Two jobs are scheduled in Redis, so each runs once a
+night at 03:00 UTC however many API instances are up (the schedule is registered on every start and never duplicated);
+a failed job is retried 3 times with a growing delay, and is logged with its error. If Redis is down when the API
+starts, the API still starts and the worker connects when Redis is back. BullMQ keeps its keys under the prefix `atrium`
+(`atrium-test` in tests) on the same `REDIS_URL`; there is no new setting.
+
+| Job                     | What it does                                                                                                                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cleanup-expired`       | Deletes the expired refresh tokens; the invites 30 days after they expired or were revoked; the password reset links that expired or were used at once (the audit log keeps the history). One log line gives the count per table |
+| `stop-forgotten-timers` | Stops a time-tracking timer that has run for more than 12 hours; its time entry is exactly 12 hours from the start                                                                                                               |
 
 ## 🧱 Architecture Notes
 
