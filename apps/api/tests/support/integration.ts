@@ -5,8 +5,10 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { authResponseSchema, type WorkspaceRole } from '@atrium/shared'
 import { AppModule } from '@app/module'
+import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
 import { setupApp, setupSocketAdapter } from '@shared/setup'
+import { createDiscardStream } from './log-capture'
 import { PASSWORD, REGISTER_PATH, WORKSPACES_PATH } from './requests'
 
 const UNIQUE_SLUG_LENGTH = 8
@@ -28,6 +30,8 @@ export async function createIntegrationApp() {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ThrottlerStorage)
     .useValue(throttlerStorage)
+    .overrideProvider(LOG_STREAM)
+    .useValue(createDiscardStream())
     .compile()
 
   const app: INestApplication = moduleRef.createNestApplication()

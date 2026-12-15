@@ -65,6 +65,12 @@ export class RealtimeGateway
 
     if (!user || socket.disconnected) return
 
+    this.logger.debug({ userId: user.id }, 'Socket connected')
+
+    socket.once('disconnect', () => {
+      this.logger.debug({ userId: user.id }, 'Socket disconnected')
+    })
+
     if (expiresAt !== undefined) this.endAtExpiry(socket, expiresAt)
 
     socket.on('disconnecting', () => {

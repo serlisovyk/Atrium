@@ -1,9 +1,9 @@
-import type { INestApplication } from '@nestjs/common'
+import { Logger, type INestApplication } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { io, type Socket } from 'socket.io-client'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectResponseSchema,
   roomJoinResponseSchema,
@@ -150,6 +150,8 @@ beforeAll(async () => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
+
   for (const socket of sockets.splice(0)) socket.disconnect()
 })
 
@@ -166,6 +168,23 @@ describe('the handshake', () => {
     const socket = await connect(user.token)
 
     expect(socket.connected).toBe(true)
+  })
+
+  test('logs a connection and a disconnection at debug with the user id', async () => {
+    const debug = vi.spyOn(Logger.prototype, 'debug').mockReturnValue()
+    const user = await registerUser()
+
+    const socket = await connect(user.token)
+
+    await vi.waitFor(() => {
+      expect(debug).toHaveBeenCalledWith({ userId: user.id }, 'Socket connected')
+    })
+
+    socket.disconnect()
+
+    await vi.waitFor(() => {
+      expect(debug).toHaveBeenCalledWith({ userId: user.id }, 'Socket disconnected')
+    })
   })
 
   test('puts a connected client into its personal room', async () => {
