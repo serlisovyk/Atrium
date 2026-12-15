@@ -12,9 +12,9 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 
 ## Repo
 
-- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`, `test:coverage`; `test:e2e`, `lint`, `format`, `size`, `db:up`, `demo:seed`).
+- `package.json` — root scripts (`pnpm -r` for `dev`, `build`, `typecheck`, `test`, `test:coverage`; `test:e2e`, `lint`, `format`, `size`, `audit:deps`, `db:up`, `demo:seed`).
 - `.size-limit.json` — the gzip budgets of the built web bundle (entry JS, all JS, all CSS), checked by `pnpm size` after `pnpm build`.
-- `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`).
+- `pnpm-workspace.yaml` — the workspace, the `catalog` (one version per dependency), `allowBuilds` (only `argon2`), `overrides`.
 - `tsconfig.base.json` — the strict flags, bundler resolution; packages extend it.
 - `eslint.config.js` — flat config: `typescript-eslint` strict and stylistic, React rules for web and ui, import order for the API (`eslint-plugin-perfectionist`), no `this.prisma.db` outside API repositories, Prettier.
 - `stylelint.config.js`, `.prettierrc`, `.prettierignore` — Stylelint (standard, camelCase classes) and Prettier;
@@ -27,7 +27,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 - `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch), `.playwright-mcp/` (browser
   tool output): git-ignored.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 and Redis 7 (`db:up`, `db:down`).
-- `.github/workflows/ci.yml` — CI per push: `check`, `integration`, `e2e`.
+- `.github/workflows/ci.yml` — CI per push: `check`, `integration`, `e2e`, `audit`.
 - `.github/dependabot.yml` — weekly grouped dependency updates (`npm`, `github-actions`).
 
 ## Packages

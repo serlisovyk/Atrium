@@ -7,4 +7,4 @@ the auth works as it does: decisions `own-jwt-auth` and `auth-tokens`. The real-
 
 - [Security: isolation, real-time and workspace routes](isolation-and-realtime.md): scoping by the auth context, the socket rooms, workspace routes.
 - [Security: invite links, server admin and roles](invites-admin-roles.md): invite links, the server admin, workspace and project roles.
-- [Security: auth, secrets, logs and input](auth-and-input.md): tokens and sessions, secrets, logs, input and origin, what is proposed.
+- [Security: auth, secrets, logs and input](auth-and-input.md): tokens and sessions, secrets, logs, input and origin, the dependency audit, what is proposed.

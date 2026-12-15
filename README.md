@@ -308,6 +308,12 @@ in `.size-limit.json`); it reads `apps/web/dist`, so run `pnpm build` first. CI 
 pnpm size
 ```
 
+Known vulnerabilities in the production dependencies (`pnpm audit`, `high` and `critical` fail); it needs the network:
+
+```bash
+pnpm audit:deps
+```
+
 Coverage of the same tests, one package after another: a summary in the terminal and an HTML report in
 each package's `coverage/`:
 
@@ -342,11 +348,12 @@ server. Use a throwaway database: nothing is cleaned up. `playwright-report/` an
 
 ## 🔄 CI
 
-GitHub Actions runs three parallel jobs on every push: `check` (lint, Stylelint, the format check, the build, the
+GitHub Actions runs four parallel jobs on every push: `check` (lint, Stylelint, the format check, the build, the
 bundle size, the typecheck and the tests), `integration` (the API integration tests against PostgreSQL 16 and Redis 7
-services) and `e2e` (the Playwright scenarios in Chromium on the same services; the report and the traces of a failure
-are kept as an artifact for 7 days). The pre-commit
-hook runs ESLint, Stylelint and Prettier on the staged files via Husky and lint-staged.
+services), `e2e` (the Playwright scenarios in Chromium on the same services; the report and the traces of a failure
+are kept as an artifact for 7 days) and `audit` (`pnpm audit:deps`: no `high` or `critical` advisory in the production
+dependencies; no services, no build). The pre-commit hook runs ESLint, Stylelint and Prettier on the staged files via
+Husky and lint-staged.
 
 Dependabot opens a weekly pull request per group of minor and patch updates of the npm packages and the GitHub
 Actions, and one per major update (`.github/dependabot.yml`); it does not merge anything. Dependabot alerts and

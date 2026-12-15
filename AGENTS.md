@@ -148,6 +148,7 @@ pnpm lint:css        # Stylelint on every CSS file
 pnpm format          # apply Prettier (format:check to verify only)
 pnpm test            # Vitest once, in every package that has tests
 pnpm size            # gzip size of the built web bundle against its budget (after pnpm build)
+pnpm audit:deps      # known high and critical vulnerabilities in production dependencies (needs the network; CI runs it)
 pnpm db:up           # the dev PostgreSQL and Redis in Docker (db:down stops them)
 pnpm demo:seed       # demo data on a migrated database, after pnpm build (--reset recreates it)
 ```

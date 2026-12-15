@@ -65,6 +65,16 @@
 - A new cookie or storage key (`localStorage` or `sessionStorage`) is listed here and gets a line on the privacy page
   (`features/privacy/content/`; a test fails when a key of a `*.constants.ts` is missing there).
 
+## Dependencies
+
+- CI runs `pnpm audit:deps` (`pnpm audit --prod --audit-level=high`) in its own job on every push: a `high` or `critical`
+  advisory in a production dependency fails it, so it is fixed before the change merges.
+- The fix is an update of the package; for a transitive dependency whose parent pins it, an entry in `overrides` of
+  `pnpm-workspace.yaml` (the vulnerable range mapped to a fixed version), dropped once the parent no longer pins it.
+- An exception is the last resort, for an advisory with no fixed version or one that cannot reach Atrium: its GHSA goes
+  under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`; the reason and when to drop it are written in the plan of the
+  change (as for an override), not as a comment in the file; never a blanket ignore or a lower `--audit-level`.
+
 ## Proposed, not built
 
 Scheduled `pg_dump` backups are proposed in the design spec. A line marked _(proposed)_ above has the
