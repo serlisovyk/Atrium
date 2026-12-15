@@ -63,6 +63,7 @@ with the record that replaced it.
 - [Shared schemas: a file per resource](2026-12-06-shared-schema-file-per-resource.md)
 - [Prisma as the ORM](2026-12-04-prisma-orm.md)
 - [The audit logs are searched with ILIKE, without a search column or an index](2026-12-13-audit-search-by-ilike.md)
+- [Search on PostgreSQL full-text search and `pg_trgm`, no search service](2026-12-15-postgres-full-text-search.md)
 - [Own fractional ranks, sorted with `COLLATE "C"`](2026-12-07-own-fractional-ranks.md)
 - [Decorator metadata and CommonJS output in the API](2026-12-04-nest-decorator-metadata.md)
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
