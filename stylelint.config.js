@@ -8,6 +8,10 @@ export default {
     '.superpowers/**',
   ],
   rules: {
+    'declaration-property-unit-disallowed-list': {
+      'font-size': ['px'],
+      'line-height': ['px'],
+    },
     'custom-property-empty-line-before': null,
     'selector-class-pattern': [
       '^[a-z][a-zA-Z0-9]*$',
