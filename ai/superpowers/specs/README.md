@@ -143,3 +143,4 @@ of the feature you change.
 - [Avatar image and file drop zone](2026-12-15-my-553-avatar-image-drop-zone.md): MY-553, an image in the avatar with initials until it loads, a square shape, and a drop zone that checks type and size before a file leaves it.
 - [Request logs and the request id](2026-12-15-my-560-request-logs.md): MY-560, the `X-Request-Id` header, the one-line request log, what is never logged, `LOG_LEVEL`.
 - [Task trash](2026-12-15-my-566-task-trash.md): MY-566, what deleting, restoring and the trash endpoints do, and what a trashed task is for every other read.
+- [Accessibility settings](2026-12-15-my-585-accessibility-settings.md): MY-585, text size, contrast, underlined links and less motion kept in the account and in the browser, a header dialog, a section in `/account`.
