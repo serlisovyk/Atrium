@@ -16,7 +16,8 @@ must react to the same changes: calling them from `TasksService` would make it d
 - The bus is `@nestjs/event-emitter`, set up once in `common/events`. It runs after the commit, never inside
   `runTransaction`, so the sockets leave in the order they left before. `emit` (synchronous) is for events whose listeners
   send at once (comments, time entries, statuses); the `task.*` events use `await emitAsync`, because their listener
-  re-reads the parents and the link ends and the request must wait for that, as it did before.
+  re-reads the parents and the link ends and the request must wait for that, as it did before; so do the events that
+  revoke access (project, guest, member, workspace), so the sockets lose their rooms before the response.
 - Listeners live with the consumer (`realtime/listeners/`). The bus catches and logs a listener error (the Nest
   `Logger`, so pino), and it never changes the response.
 - A listener does not query the database: it takes what it needs from the payload (the ids of the affected parents) or

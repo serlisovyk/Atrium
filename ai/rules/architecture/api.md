@@ -99,8 +99,9 @@ Each part has one job:
   (`task:updated`). Its name is a `<NAME>_BUS_EVENT` constant in the source module's `*.constants.ts`, its payload an
   interface in `*.types.ts`, both exported through `index.ts`; never in `packages/shared`.
 - The event is emitted after the commit, never inside `runTransaction`: `emit` when the listener sends at once,
-  `emitAsync` (awaited) for `task.*`, whose listener reads before it sends, so the response waits for it. A listener
-  stays light: a heavy subscriber hands its work to a queue.
+  `emitAsync` (awaited) for `task.*`, whose listener reads before it sends, and for every event that revokes access
+  (project, guest, member, workspace), so the rooms are gone before the response. A listener stays light: a heavy
+  subscriber hands its work to a queue.
 - The payload is plain data: the entity as the response gives it, the ids and counts the listener needs (`parentIds`,
   `movedSubtasks`), never a row or a client.
 - A listener is a provider with `@OnEvent` in the consumer's `listeners/` folder (`realtime/listeners/`), one class per
@@ -108,8 +109,9 @@ Each part has one job:
   what it needs from the payload or from an owner service, never from `this.prisma.db`. The bus catches and logs its
   error: no `try` / `catch` of its own, and the response does not change.
 - `EventsModule` (`common/events`) wraps the library module like `ConfigModule` does; a service injects `EventEmitter2`.
-- Until MY-575 the labels, sprints, task templates, task timers, projects, guests, members and workspaces still call
-  `RealtimeService` directly.
+- Only `modules/realtime` imports `RealtimeService` and `@modules/realtime` (ESLint `no-restricted-imports`): the root
+  module that imports the listeners module is the only exception; a service sends a socket event, and cuts a user's
+  sockets, by emitting an event.
 
 ## Configuration
 

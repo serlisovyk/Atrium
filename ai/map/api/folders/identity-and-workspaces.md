@@ -11,8 +11,8 @@
 | `src/scripts/demo/`                      | the demo seed: runner, registry, `DemoClock`, a scenario per area; `DemoDatesRepository`: Prisma   |
 | `src/modules/audit/`                     | `AuditService`, `AuditEventsRepository`; `audit.sql.ts` builds the raw filters                     |
 | `src/modules/workspaces/access/`         | `WorkspaceAccessService` (leaf, global) and its repository, `@WorkspaceMember`, `CurrentWorkspace` |
-| `src/modules/workspaces/workspaces/`     | CRUD, `transfer`, `audit`; `WorkspacesRepository`                                                  |
-| `src/modules/workspaces/members/`        | members of a workspace: list, change a role, remove, leave; `MembershipsRepository`                |
+| `src/modules/workspaces/workspaces/`     | CRUD, `transfer`, `audit`; `WorkspacesRepository`; `WORKSPACE_BUS_EVENT`                           |
+| `src/modules/workspaces/members/`        | list, change a role, remove, leave; `MembershipsRepository`; `MEMBER_BUS_EVENT`                    |
 | `src/modules/workspaces/invites/`        | invite links: create, list, revoke, preview, join; hash only; `InvitesRepository`                  |
 | `src/modules/identity/password-reset/`   | reset links and their repository: public check and reset; the admin makes the link                 |
-| `src/modules/identity/{users,sessions}/` | `UsersService`, `SessionsService`; a repository each (`*.repository.ts`); no routes                |
+| `src/modules/identity/{users,sessions}/` | `UsersService`, `SessionsService` (`SESSION_BUS_EVENT`); a repository each; no routes              |

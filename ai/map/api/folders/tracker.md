@@ -28,4 +28,4 @@
 | `src/modules/tracker/tasks/history/`        | `TaskHistoryService`: events, a feed page, completions, cycle; `TaskEventsRepository`          |
 | `src/modules/tracker/tasks/cascade/`        | `TaskCascadeService`: the task writes a status or a member change causes; own repository       |
 
-- Tasks, trash, links, comments, task time entries and statuses emit `*_BUS_EVENT` events (constants in `*.constants.ts`, payloads in `*.types.ts`); `src/modules/realtime/listeners/` sends the sockets.
+- Every tracker module emits `*_BUS_EVENT` events (constants in `*.constants.ts`, payloads in `*.types.ts`); `realtime/listeners/` sends the sockets.
