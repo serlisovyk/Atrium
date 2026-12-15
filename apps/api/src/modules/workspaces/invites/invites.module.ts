@@ -11,5 +11,6 @@ import { InvitesRepository } from './invites.repository'
   imports: [AuditModule, MembersModule],
   controllers: [InvitesController, InviteLinkController],
   providers: [InvitesService, InviteLinkService, InvitesRepository],
+  exports: [InvitesService],
 })
 export class InvitesModule {}

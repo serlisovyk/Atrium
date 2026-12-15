@@ -87,6 +87,14 @@ export class InvitesRepository {
     return count > 0
   }
 
+  async deleteEndedBefore(cutoff: Date): Promise<number> {
+    const { count } = await this.prisma.db.invite.deleteMany({
+      where: { OR: [{ expiresAt: { lt: cutoff } }, { revokedAt: { lt: cutoff } }] },
+    })
+
+    return count
+  }
+
   private toActiveWhere(now: Date) {
     return toActiveInviteWhere(this.prisma.db.invite.fields.maxUses, now)
   }

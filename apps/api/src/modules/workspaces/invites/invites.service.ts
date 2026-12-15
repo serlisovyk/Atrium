@@ -14,7 +14,7 @@ import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
 import { InvitesRepository } from './invites.repository'
 import { canInvite, toExpiresAt, toInvite } from './invites.utils'
-import { INVITE_NOT_FOUND_MESSAGE } from './invites.constants'
+import { INVITE_NOT_FOUND_MESSAGE, INVITE_RETENTION_MS } from './invites.constants'
 
 @Injectable()
 export class InvitesService {
@@ -70,6 +70,12 @@ export class InvitesService {
     const invites = rows.map(toInvite)
 
     return { invites }
+  }
+
+  deleteExpired(): Promise<number> {
+    const cutoff = new Date(Date.now() - INVITE_RETENTION_MS)
+
+    return this.invitesRepository.deleteEndedBefore(cutoff)
   }
 
   async revoke(
