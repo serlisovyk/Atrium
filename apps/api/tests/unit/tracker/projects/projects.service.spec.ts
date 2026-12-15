@@ -6,6 +6,7 @@ import { RealtimeService } from '@modules/realtime'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { ProjectsRepository } from '@modules/tracker/projects/projects.repository'
 import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
@@ -19,6 +20,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       ProjectsService,
+      ProjectsRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
       { provide: RealtimeService, useValue: {} },

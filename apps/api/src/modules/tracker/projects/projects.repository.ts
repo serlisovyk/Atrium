@@ -1,0 +1,85 @@
+import { Injectable } from '@nestjs/common'
+import type { UpdateProjectRequest } from '@atrium/shared'
+import type { WorkspaceContext } from '@modules/workspaces/access'
+import { PrismaService } from '@common/prisma'
+import { PROJECT_ORDER, PROJECT_SELECT } from './projects.constants'
+import type { NewProject, ProjectRow } from './projects.types'
+import { toVisibleProjectsWhere } from './access'
+
+@Injectable()
+export class ProjectsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  findVisible(context: WorkspaceContext, userId: string): Promise<ProjectRow[]> {
+    return this.prisma.db.project.findMany({
+      where: toVisibleProjectsWhere(context, userId),
+      select: PROJECT_SELECT,
+      orderBy: [...PROJECT_ORDER],
+    })
+  }
+
+  async incrementTaskCounter(projectId: string): Promise<number> {
+    const { taskCounter } = await this.prisma.db.project.update({
+      where: { id: projectId },
+      data: { taskCounter: { increment: 1 } },
+      select: { taskCounter: true },
+    })
+
+    return taskCounter
+  }
+
+  async incrementSprintCounter(projectId: string): Promise<number> {
+    const { sprintCounter } = await this.prisma.db.project.update({
+      where: { id: projectId },
+      data: { sprintCounter: { increment: 1 } },
+      select: { sprintCounter: true },
+    })
+
+    return sprintCounter
+  }
+
+  async lock(projectId: string): Promise<void> {
+    await this.prisma.db
+      .$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
+  }
+
+  async findIdsOfWorkspace(workspaceId: string): Promise<string[]> {
+    const projects = await this.prisma.db.project.findMany({
+      where: { workspaceId },
+      select: { id: true },
+    })
+
+    return projects.map(({ id }) => id)
+  }
+
+  findIdByKey(workspaceId: string, key: string): Promise<{ id: string } | null> {
+    return this.prisma.db.project.findFirst({
+      where: { workspaceId, key },
+      select: { id: true },
+    })
+  }
+
+  create(data: NewProject): Promise<ProjectRow> {
+    return this.prisma.db.project.create({ data, select: PROJECT_SELECT })
+  }
+
+  update(id: string, changes: UpdateProjectRequest): Promise<ProjectRow> {
+    return this.prisma.db.project.update({
+      where: { id },
+      data: changes,
+      select: PROJECT_SELECT,
+    })
+  }
+
+  setArchivedAt(id: string, archivedAt: Date | null): Promise<ProjectRow> {
+    return this.prisma.db.project.update({
+      where: { id },
+      data: { archivedAt },
+      select: PROJECT_SELECT,
+    })
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.db.project.delete({ where: { id } })
+  }
+}

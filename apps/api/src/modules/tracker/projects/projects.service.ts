@@ -26,16 +26,16 @@ import { toProject } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
   PROJECT_KEY_MISMATCH_MESSAGE,
-  PROJECT_ORDER,
-  PROJECT_SELECT,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
-import { ProjectAccessService, toVisibleProjectsWhere } from './access'
+import { ProjectAccessService } from './access'
+import { ProjectsRepository } from './projects.repository'
 
 @Injectable()
 export class ProjectsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly projectsRepository: ProjectsRepository,
     private readonly auditService: AuditService,
     private readonly realtimeService: RealtimeService,
     private readonly projectAccessService: ProjectAccessService,
@@ -47,47 +47,25 @@ export class ProjectsService {
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
-    const rows = await this.prisma.db.project.findMany({
-      where: toVisibleProjectsWhere(context, userId),
-      select: PROJECT_SELECT,
-      orderBy: [...PROJECT_ORDER],
-    })
+    const rows = await this.projectsRepository.findVisible(context, userId)
 
     return { projects: rows.map(toProject) }
   }
 
-  async nextTaskNumber(projectId: string): Promise<number> {
-    const { taskCounter } = await this.prisma.db.project.update({
-      where: { id: projectId },
-      data: { taskCounter: { increment: 1 } },
-      select: { taskCounter: true },
-    })
-
-    return taskCounter
+  nextTaskNumber(projectId: string): Promise<number> {
+    return this.projectsRepository.incrementTaskCounter(projectId)
   }
 
-  async nextSprintNumber(projectId: string): Promise<number> {
-    const { sprintCounter } = await this.prisma.db.project.update({
-      where: { id: projectId },
-      data: { sprintCounter: { increment: 1 } },
-      select: { sprintCounter: true },
-    })
-
-    return sprintCounter
+  nextSprintNumber(projectId: string): Promise<number> {
+    return this.projectsRepository.incrementSprintCounter(projectId)
   }
 
-  async lock(projectId: string): Promise<void> {
-    await this.prisma.db
-      .$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
+  lock(projectId: string): Promise<void> {
+    return this.projectsRepository.lock(projectId)
   }
 
-  async findIds(workspaceId: string): Promise<string[]> {
-    const projects = await this.prisma.db.project.findMany({
-      where: { workspaceId },
-      select: { id: true },
-    })
-
-    return projects.map(({ id }) => id)
+  findIds(workspaceId: string): Promise<string[]> {
+    return this.projectsRepository.findIdsOfWorkspace(workspaceId)
   }
 
   async open(
@@ -114,9 +92,11 @@ export class ProjectsService {
           copyStatusesFrom,
         )
 
-        const created = await this.prisma.db.project.create({
-          data: { workspaceId: workspace.id, name, key, description },
-          select: PROJECT_SELECT,
+        const created = await this.projectsRepository.create({
+          workspaceId: workspace.id,
+          name,
+          key,
+          description,
         })
 
         await this.seed(created.id, sourceProjectId, userId)
@@ -163,11 +143,10 @@ export class ProjectsService {
     )
 
     const row = await this.prisma.runTransaction(async () => {
-      const updatedProject = await this.prisma.db.project.update({
-        where: { id: project.id },
-        data: changes,
-        select: PROJECT_SELECT,
-      })
+      const updatedProject = await this.projectsRepository.update(
+        project.id,
+        changes,
+      )
 
       if (updatedProject.name !== project.name) {
         await this.auditService.record({
@@ -236,7 +215,7 @@ export class ProjectsService {
 
       const running = await this.taskTimersService.findInProject(project.id)
 
-      await this.prisma.db.project.delete({ where: { id: project.id } })
+      await this.projectsRepository.delete(project.id)
 
       await this.auditService.record({
         type: AUDIT_EVENT_TYPE.PROJECT_DELETED,
@@ -276,11 +255,10 @@ export class ProjectsService {
     }
 
     const { row, closed } = await this.prisma.runTransaction(async () => {
-      const updatedProject = await this.prisma.db.project.update({
-        where: { id: project.id },
-        data: { archivedAt: isArchived ? new Date() : null },
-        select: PROJECT_SELECT,
-      })
+      const updatedProject = await this.projectsRepository.setArchivedAt(
+        project.id,
+        isArchived ? new Date() : null,
+      )
 
       await this.auditService.record({
         type: isArchived
@@ -324,10 +302,10 @@ export class ProjectsService {
   ): Promise<string | null> {
     if (!copyStatusesFrom) return null
 
-    const source = await this.prisma.db.project.findFirst({
-      where: { workspaceId, key: copyStatusesFrom },
-      select: { id: true },
-    })
+    const source = await this.projectsRepository.findIdByKey(
+      workspaceId,
+      copyStatusesFrom,
+    )
 
     if (source) return source.id
 
