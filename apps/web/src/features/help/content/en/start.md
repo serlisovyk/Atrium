@@ -1,13 +1,21 @@
-A short guide to the first steps in Atrium: where to start and where to look next.
+A short guide to the first steps in Atrium: from signing up to the first project and inviting people.
 
-## Create a project
+## Sign up and sign in
 
-A project holds the tasks of one piece of work. Open a workspace and press "Create project".
+Signing up takes a name, an email and a password of at least 8 characters. After that you sign in with the email and the password. If someone sent you an invitation link, open it: after signing in or signing up you go straight to the workspace.
+
+## The first workspace
+
+A workspace is the shared place of a team for projects and tasks. If you have no workspace yet, the app shows the "Create your workspace" form: enter a name and the app builds the address from it. You become the owner of the workspace. The address can be changed later in "Settings", and other workspaces can be created or switched in the workspace menu in the header.
 
 ## Invite people
 
-An invitation works as a link: send it to those who should join the workspace.
+The owner and admins invite. Open "Members" and press "Invite", then choose the role, how long the link is valid (1, 7 or 30 days) and whether it is a single use or an unlimited one. The owner can invite an admin, a member or a guest, an admin a member or a guest. The link is shown only once: copy it and send it to the person yourself, the app sends no emails. The active invitations are listed on the same page and can be revoked.
+
+## Create a project
+
+A project holds the tasks of one piece of work. The owner and admins open "Projects" and press "Create a project". The details are in the "Projects and statuses" section.
 
 ## Work from the keyboard
 
-Press `?` to see the list of keyboard shortcuts.
+Press `?` to see the list of keyboard shortcuts. All of them are collected in the "Keyboard shortcuts" section.

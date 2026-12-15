@@ -5,7 +5,7 @@ import type { HelpSectionProps } from '../../types'
 import { getHelpText } from '../../utils'
 import styles from './help-section.module.css'
 
-export function HelpSection({ section }: HelpSectionProps) {
+export function HelpSection({ section, children }: HelpSectionProps) {
   const { t } = useTranslation()
 
   const language = useHelpLanguage()
@@ -14,6 +14,7 @@ export function HelpSection({ section }: HelpSectionProps) {
     <article className={styles.section} data-content-width="narrow">
       <h1 className={styles.title}>{t(section.titleKey)}</h1>
       <Markdown>{getHelpText(section.id, language)}</Markdown>
+      {children}
     </article>
   )
 }

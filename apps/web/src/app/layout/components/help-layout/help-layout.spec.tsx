@@ -66,10 +66,58 @@ describe('HelpLayout', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Довідка' })).toBeVisible()
     expect(
       screen.getByRole('link', { name: 'Як створити проєкт?' }),
+    ).toHaveAttribute('href', '/help/projects')
+    expect(
+      screen.getByRole('link', { name: 'Як запросити людей?' }),
     ).toHaveAttribute('href', '/help/start')
+    expect(
+      screen.getByRole('link', { name: 'Чим гість відрізняється від учасника?' }),
+    ).toHaveAttribute('href', '/help/workspaces')
+    expect(
+      screen.getByRole('link', { name: 'Як перенести картку з клавіатури?' }),
+    ).toHaveAttribute('href', '/help/board')
     expect(
       screen.getByRole('link', { name: /Початок роботи/, description: undefined }),
     ).toBeVisible()
+  })
+
+  test.each([
+    ['start', 'Початок роботи'],
+    ['workspaces', 'Простори і ролі'],
+    ['projects', 'Проєкти і статуси'],
+    ['board', 'Дошка'],
+    ['tasks', 'Задачі'],
+    ['shortcuts', 'Гарячі клавіші'],
+    ['accessibility', 'Доступність'],
+  ])('opens the section %s under one heading', async (id, title) => {
+    await renderRoute(`/help/${id}`, GUEST)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: title }),
+    ).toBeVisible()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0)
+    expect(
+      sidebar().getByRole('link', { name: title, hidden: true }),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('shows the live list of shortcuts under the text of the shortcuts section', async () => {
+    await renderRoute('/help/shortcuts', GUEST)
+
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Навігація' }),
+    ).toBeVisible()
+    expect(screen.getByText('Нова задача')).toBeVisible()
+    expect(screen.getByText('Показати гарячі клавіші')).toBeVisible()
+  })
+
+  test('shows no shortcuts list in the other sections', async () => {
+    await renderRoute('/help/board', GUEST)
+
+    await screen.findByRole('heading', { level: 1, name: 'Дошка' })
+
+    expect(screen.queryByRole('heading', { level: 3, name: 'Навігація' })).toBeNull()
   })
 
   describe('the search', () => {
@@ -88,6 +136,24 @@ describe('HelpLayout', () => {
       ).toBeInTheDocument()
     })
 
+    test('finds the section that answers a question about guests', async () => {
+      await renderRoute('/help/start', GUEST)
+
+      fillField('Пошук у довідці', 'гість')
+
+      await waitFor(() => {
+        expect(
+          sidebar().getAllByText(/^гість$/i, { selector: 'mark' }),
+        ).toHaveLength(2)
+      })
+      expect(
+        sidebar().getByRole('link', { name: /Простори і ролі/, hidden: true }),
+      ).toBeInTheDocument()
+      expect(
+        sidebar().queryByRole('link', { name: /Дошка/, hidden: true }),
+      ).toBeNull()
+    })
+
     test('says nothing was found for a word that is nowhere', async () => {
       await renderRoute('/help/start', GUEST)
 
@@ -104,8 +170,8 @@ describe('HelpLayout', () => {
 
       expect(screen.getByLabelText('Пошук у довідці')).toHaveValue('клавіатур')
       expect(
-        sidebar().getByText('клавіатур', { selector: 'mark' }),
-      ).toBeInTheDocument()
+        sidebar().getAllByText('клавіатур', { selector: 'mark' }).length,
+      ).toBeGreaterThan(0)
     })
   })
 

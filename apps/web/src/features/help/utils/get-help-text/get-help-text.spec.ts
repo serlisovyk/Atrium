@@ -18,10 +18,10 @@ describe('getHelpText', () => {
   })
 
   test('is empty for a section without any text', () => {
-    expect(getHelpText('nope', 'en', TEXTS)).toBe('')
+    expect(getHelpText('tasks', 'en', TEXTS)).toBe('')
   })
 
-  test('reads the real stub of the first section in both languages', () => {
+  test('reads the real text of the first section in both languages', () => {
     expect(getHelpText('start', 'en')).toContain('## Create a project')
     expect(getHelpText('start', 'uk')).toContain('## Створіть проєкт')
   })

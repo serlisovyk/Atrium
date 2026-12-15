@@ -1,0 +1,38 @@
+A task is a unit of work in a project. Its number is the project key and a number: WEB-12.
+
+## Creating a task
+
+The "New task" button in the project header or the `C` key on a project page. Only the title is required (up to 200 characters), the other fields are opened by the buttons under it. `Ctrl+Enter` creates the task. A guest does not create tasks, and an archived project takes none.
+
+## Task fields
+
+- Status: a column of the board.
+- Assignee: a person of the workspace.
+- Priority: no priority, low, medium, high, urgent.
+- Deadline: a date.
+- Estimate: how long the work takes.
+- Points: 1, 2, 3, 5, 8 or 13; this field and the "Sprint" field exist only in projects with sprints turned on.
+- Labels: the tags of the project.
+- Description in markdown: `- [ ]` items become checkboxes that can be ticked right in the description.
+
+In a task that already exists every field is saved on its own, right after the change.
+
+## Estimate
+
+The estimate is written in hours and minutes: `1h 30m` or `1г 30хв`; both forms work in both languages. Hours only (`2h`) or minutes only (`45m`) are fine. The minutes are a multiple of 15, the largest estimate is 40 hours. The list of suggestions holds ready values from 15 minutes to 8 hours.
+
+## Subtasks
+
+The task window has a "Subtasks" section: type a title and add a subtask. It opens as an ordinary task with a link to its parent. A subtask has no subtasks of its own, there is one level. The progress reads like "2 of 5". Subtasks are added by whoever can edit the task.
+
+## Links
+
+Tasks can be linked: "Blocks", "Blocked by", "Related to", "Duplicate of", "Duplicated by". A task that waits for an unclosed one is marked "Blocked".
+
+## Comments and activity
+
+At the bottom of a task is the "Activity" feed: comments and records of changes (status, assignee, priority, deadline, estimate, labels and others), from the oldest to the newest. Comments are written in markdown by everyone who sees the project, guests too. You can edit or delete your own comment; the owner and admins can also delete other people's. An archived project takes no comments. A comment you have not finished is kept as a draft.
+
+## Deleting a task
+
+The owner and admins delete any task, a member only a task they created, a guest none.

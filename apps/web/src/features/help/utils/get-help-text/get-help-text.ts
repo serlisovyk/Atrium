@@ -1,10 +1,11 @@
 import type { Language } from '@shared/i18n'
+import type { HelpSectionId } from '@shared/types'
 import { HELP_TEXTS } from '../../constants'
 
 const FALLBACK_LANGUAGE: Language = 'uk'
 
 export function getHelpText(
-  section: string,
+  section: HelpSectionId,
   language: Language,
   texts: Record<string, string> = HELP_TEXTS,
 ) {
