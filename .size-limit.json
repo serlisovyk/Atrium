@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Entry JS",
+    "path": "apps/web/dist/assets/index-*.js",
+    "gzip": true,
+    "limit": "520 kB"
+  },
+  {
+    "name": "All JS",
+    "path": "apps/web/dist/assets/*.js",
+    "gzip": true,
+    "limit": "550 kB"
+  },
+  {
+    "name": "All CSS",
+    "path": "apps/web/dist/assets/*.css",
+    "gzip": true,
+    "limit": "22 kB"
+  }
+]
