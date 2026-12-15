@@ -223,3 +223,4 @@ only the plan of the feature you change.
 - [Help section](2026-12-14-my-587-help-section.md): MY-587, `/help` and `/help/$section` in a layout of their own, open to everyone; texts from markdown files per language, client search over titles and subheadings.
 - [Help texts for the current modules](2026-12-15-my-588-help-texts.md): MY-588, the texts of the seven sections, `HELP_SECTION_ID`, `HelpTopicLink` and its five places.
 - [Privacy page](2026-12-15-my-589-privacy-page.md): MY-589, `/privacy` in the help mechanism (`getLocalizedText`, `useCurrentLanguage` moved to shared), the facts read from the code, `PrivacyLink` in four places.
+- [Bundle size budget](2026-12-15-my-643-bundle-size-budget.md): MY-643, `size-limit` with the file preset, gzip budgets for the entry JS chunk, all JS and all CSS, `pnpm size` and its CI step.

@@ -43,6 +43,11 @@ the phases, the non-goals and the anti-goals.
 - Another dependency needs the author's explicit yes and, if it is a lasting choice, a decision
   record. Prefer what the platform already has: `fetch`, `crypto`, `<dialog>`, the Popover API.
 
+## Budgets
+
+- The size budgets of the web bundle in `.size-limit.json` change on purpose: raising one is a
+  separate line of the commit message with its reason, never a quiet edit of the number.
+
 ## Prefer
 
 - Small incremental changes, one module or feature at a time

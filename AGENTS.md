@@ -146,6 +146,7 @@ pnpm lint            # ESLint (lint:fix to auto-fix)
 pnpm lint:css        # Stylelint on every CSS file
 pnpm format          # apply Prettier (format:check to verify only)
 pnpm test            # Vitest once, in every package that has tests
+pnpm size            # gzip size of the built web bundle against its budget (after pnpm build)
 pnpm db:up           # the dev PostgreSQL and Redis in Docker (db:down stops them)
 ```
 

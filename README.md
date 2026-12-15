@@ -244,6 +244,13 @@ pnpm test
 
 Unit and e2e tests of every package, without a database.
 
+Size of the built web bundle against its budget (gzip: the entry JS chunk, all JS and all CSS, limits
+in `.size-limit.json`); it reads `apps/web/dist`, so run `pnpm build` first. CI runs it after the build:
+
+```bash
+pnpm size
+```
+
 Coverage of the same tests, one package after another: a summary in the terminal and an HTML report in
 each package's `coverage/`:
 
