@@ -35,7 +35,7 @@ workspaces and audit logs; the modules are planned.
 - Time in the web app: the task dialog has a «Час» section with the time spent against the estimate, the entries and a form for a free-form duration («1h 30m», «1.5h»); another tab's entries appear live; the «Час» view of a project reports a sprint, or any period set by two date fields in the address, as time and the number of tasks per person (an owner and an admin see everyone, a member only themselves, all with the team total) and per task against the estimate, an overrun marked by sign and icon, not only colour; a timer starts and stops there, runs as a chip in the header on every page (and as a clock on the board card of its task) and, stopped, logs the minutes and says so in a toast with a link to the task; another tab shows and drops the chip by itself
 - A privacy page at `/privacy`, open without signing in: what the server stores, the one cookie, the browser storage keys, who sees what, in Ukrainian and English; linked from the login and registration cards, the account page and the help
 - A help section at `/help`, open without signing in: a sidebar of sections with a search over their titles and subheadings, texts in Ukrainian and English, and a «Довідка» button in the header and a link on the login page
-- An account section with its own sidebar: the name and an avatar, the language and theme (kept on the account, they follow it to every device), the password, log out and the shortcuts; a server admin sees the admin pages there too
+- An account section with its own sidebar: the name and an avatar, the language, the theme and the accessibility settings (kept on the account, they follow it to every device), the password, log out and the shortcuts; a server admin sees the admin pages there too
 - _Planned:_ tasks on a real-time kanban board in the projects, a personal planner that schedules tasks on a
   calendar, collaborative markdown documents with backlinks and a note graph, a public demo
 
@@ -106,7 +106,7 @@ apps/
         invites/        Invite dialog with a copyable link, the list of active invites and revoke
         members/        Member list, role menu, removal and leaving, with their confirmation
         password-reset/ Reset by link: the check, the form, the states of the screen
-        preferences/    Theme and language: store, menus, saved on the account
+        preferences/    Theme, language and accessibility: stores, menus, dialog, saved on the account
         shortcuts/      Shortcut registry, the key handler, the shortcuts dialog and list
         workspaces/     Workspaces: service, create and settings forms, header switcher
       shared/
@@ -341,9 +341,10 @@ POST  /api/v1/account/logout-all
 ```
 
 `GET /api/v1/account` answers `200` with `{ "user" }`: `id`, `email`, `name`, `language` (`uk` or `en`, default `uk`) and
-`theme` (`system`, `light` or `dark`, default `system`), the same user as registration, login and `me` answer.
-`PATCH /api/v1/account` takes any of `{ "name", "language", "theme" }` (the name trimmed to 1 to 100 characters) and
-answers `200` with the stored `{ "user" }`; a field out of its rule or a body with none of the three is `400`
+`theme` (`system`, `light` or `dark`, default `system`), `textSize` (`standard`, `large` or `xlarge`: 100, 112 or 125%, default `standard`),
+`highContrast`, `underlineLinks` and `reduceMotion` (booleans, default `false`), the same user as registration, login and `me` answer.
+`PATCH /api/v1/account` takes any of those fields and `name` (trimmed to 1 to 100 characters) and
+answers `200` with the stored `{ "user" }`; a field out of its rule or a body with none of them is `400`
 `VALIDATION_FAILED`. Both change only the account of the access token.
 
 `POST /api/v1/account/password` takes `{ "currentPassword", "newPassword" }` (8 to 128 characters each) and answers

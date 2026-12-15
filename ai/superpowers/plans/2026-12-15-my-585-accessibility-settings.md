@@ -39,6 +39,13 @@ Prisma migration and the account endpoint in `apps/api`, the store, the settings
 - **One settings block, two homes.** `AccessibilitySettings` renders the cards, the switches and «Скинути»; the dialog
   (`AccessibilityDialog` with its header button `AccessibilityButton`) and `AccessibilitySection` both use it.
 - **Header order:** help, language, theme, accessibility, user link. The help header and the auth pages get the button too.
+- **The header must fit at 125% and 320 px.** A fifth control overflows `HeaderFrame` at 125% on 390 px, so the header
+  becomes an inline-size container: below 21 rem its controls take the compact height, below 19 rem the logo is hidden.
+  The thresholds are in `rem` of a container query, which scales with the text size (a media query does not).
+- **Text size cards** are three columns while their container is 24 rem or wider and rows (letter, name, percent)
+  below it, so a long name never breaks inside a word at 125% on a phone.
+- **Texts that describe the behaviour move with it:** the help section «Доступність» and the privacy page (the new
+  storage key and the account fields) in `uk` and `en`.
 - **Info link:** `HelpTopicLink` gets an optional `onClick`, so the dialog can close on it (on `/help` the layout does
   not change and the dialog would stay open).
 
@@ -49,8 +56,8 @@ Prisma migration and the account endpoint in `apps/api`, the store, the settings
    public user select, the swagger text, the API tests; the web fixtures follow the type.
 3. `feat:` the store, `applyAccessibility`, `isMotionReduced`, the hooks, the account sync (test first).
 4. `feat:` the settings block, the dialog and its button in the headers and the auth layout, the account section,
-   the texts (test first).
-5. `docs:` README, the maps, the CSS rule, the OpenAPI note.
+   the compact header, the texts (test first).
+5. `docs:` README, the maps, the CSS rule, the help and privacy texts, this plan.
 
 ## Manual check
 

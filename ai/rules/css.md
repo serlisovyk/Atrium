@@ -43,7 +43,7 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 
 ## Accessibility attributes and text size
 
-- **Three attributes on `<html>` change tokens, never a module** (none by default; the settings that write them are planned, MY-585):
+- **Three attributes on `<html>` change tokens, never a module** (none by default; the accessibility settings of `features/preferences` write them, and the `font-size` of `html`):
   `data-contrast='more'`, `data-links='underline'` and `data-motion='reduce'`. `prefers-contrast: more` and
   `prefers-reduced-motion: reduce` give the same result without the attribute.
 - **Contrast:** the higher-contrast colours are declared once as `--color-<role>-more`; the media query and the
@@ -59,6 +59,8 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
 
 - Mobile first: base rules are the narrowest layout, `@media (width >= ...)` adds width. The layout
   works from 320 px wide to desktop; check 390 px.
+- A layout that must follow the text size queries a container in `rem` (`@container`): its `rem` is the root
+  font size, so it scales with the setting, while a `@media` width does not.
 - A grid track that holds content is `minmax(0, 1fr)`, never a bare `1fr` (its minimum is `auto`, so
   content widens the track); the scroll root reserves its scrollbar with `scrollbar-gutter: stable`,
   so a page with and a page without scroll are equally wide.
