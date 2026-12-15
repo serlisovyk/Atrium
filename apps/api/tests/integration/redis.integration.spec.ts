@@ -1,29 +1,12 @@
-import { ConfigService } from '@nestjs/config'
 import { describe, expect, test } from 'vitest'
-import { validateEnv, type AppEnv } from '@common/config'
-import { RedisService } from '@common/redis'
-
-const UNREACHABLE_REDIS_URL = 'redis://localhost:1'
-
-const DATABASE_URL = 'postgresql://atrium:atrium@localhost:5432/atrium'
-
-const WEB_URL = 'http://localhost:5173'
-
-const JWT_ACCESS_SECRET = 'test-access-secret-of-at-least-32-chars'
+import type { RedisService } from '@common/redis'
+import { createRedisService, UNREACHABLE_REDIS_URL } from '../support/redis'
 
 async function withRedis<T>(
   redisUrl: string,
   run: (redis: RedisService) => Promise<T>,
 ): Promise<T> {
-  const configService = new ConfigService<AppEnv, true>(
-    validateEnv({
-      DATABASE_URL,
-      REDIS_URL: redisUrl,
-      WEB_URL,
-      JWT_ACCESS_SECRET,
-    }),
-  )
-  const redis = new RedisService(configService)
+  const redis = createRedisService(redisUrl)
 
   try {
     return await run(redis)

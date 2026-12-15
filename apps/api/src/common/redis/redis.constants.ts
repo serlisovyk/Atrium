@@ -9,3 +9,7 @@ export const ADAPTER_CLIENT_OPTIONS = {
   commandTimeout: undefined,
   maxRetriesPerRequest: null,
 } as const
+
+export const COUNTER_KEY_PREFIX = 'counter:'
+
+export const EMPTY_COUNTER = { hits: 0, ttlMs: 0 } as const

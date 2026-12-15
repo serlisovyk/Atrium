@@ -1,3 +1,6 @@
+export { RedisCounter } from './redis-counter.service'
 export { RedisModule } from './redis.module'
 export { RedisService } from './redis.service'
 export { RedisIoAdapter } from './redis-io.adapter'
+export { COUNTER_KEY_PREFIX } from './redis.constants'
+export type { CounterState } from './redis.types'
