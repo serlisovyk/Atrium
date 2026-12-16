@@ -245,3 +245,4 @@ only the plan of the feature you change.
 - [Search palette](2026-12-16-my-609-search-palette.md): MY-609, `features/search`, the groups, the debounce, `shared/recent-tasks`, the `openSearch` key, the header button, `Dialog` `placement`.
 - [Search over comments](2026-12-16-my-608-comment-search.md): MY-608, the `comments` group of the search, the migration, the palette group, the jump to a comment by the hash.
 - [Admin: state of the background jobs](2026-12-16-my-569-admin-jobs.md): MY-569, the schedulers as the source of job names, the `jobs` module, the audit type and its migration, the web group, the steps.
+- [First steps in a new workspace](2026-12-16-my-640-first-steps.md): MY-640, `features/onboarding`, `shared/first-steps`, the sample-project button, the data each step reads, the hide flag.
