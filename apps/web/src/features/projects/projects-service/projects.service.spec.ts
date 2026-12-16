@@ -62,6 +62,21 @@ describe('projectsService', () => {
     })
   })
 
+  test('createSample posts without a body to the sample route and returns the project', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ project: PROJECT }, { status: 201 }),
+    )
+
+    await expect(projectsService.createSample('ada-lab')).resolves.toEqual({
+      project: PROJECT,
+    })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('POST')
+    expect(new URL(request?.url ?? '').pathname).toBe(`${PROJECTS_PATH}/sample`)
+  })
+
   test('update patches the name and the description', async () => {
     const fetchMock = stubFetchHandler(() => Response.json({ project: PROJECT }))
 

@@ -72,6 +72,10 @@ class ApiRoutes {
     return `${this.projects(slug)}/${encodeURIComponent(key)}`
   }
 
+  sampleProject(slug: string) {
+    return `${this.projects(slug)}/sample`
+  }
+
   archiveProject(slug: string, key: string) {
     return `${this.project(slug, key)}/archive`
   }

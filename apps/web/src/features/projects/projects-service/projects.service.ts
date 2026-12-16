@@ -24,6 +24,10 @@ class ProjectsService extends BaseService {
     return this.post(API_ROUTES.projects(slug), projectResponseSchema, request)
   }
 
+  createSample(slug: string) {
+    return this.post(API_ROUTES.sampleProject(slug), projectResponseSchema)
+  }
+
   update(slug: string, key: string, request: UpdateProjectRequest) {
     return this.patch(API_ROUTES.project(slug, key), projectResponseSchema, request)
   }
