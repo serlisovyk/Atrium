@@ -225,6 +225,15 @@ describe('API_QUERY_KEYS', () => {
     expect(key.slice(0, 5)).toEqual(API_QUERY_KEYS.projectTasks('ada-lab', 'WEB'))
   })
 
+  test('nests the keys of the counter and the list under the notifications key', () => {
+    expect(API_QUERY_KEYS.NOTIFICATIONS).toEqual(['notifications'])
+    expect(API_QUERY_KEYS.NOTIFICATIONS_UNREAD_COUNT).toEqual([
+      'notifications',
+      'unread-count',
+    ])
+    expect(API_QUERY_KEYS.NOTIFICATIONS_LIST).toEqual(['notifications', 'list'])
+  })
+
   test('nests the keys of a workspace under its own key', () => {
     const workspace = API_QUERY_KEYS.workspace('ada-lab')
 

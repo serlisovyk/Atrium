@@ -10,6 +10,10 @@ class ApiQueryKeys {
 
   readonly WORKSPACES = ['workspaces']
 
+  readonly NOTIFICATIONS = ['notifications']
+  readonly NOTIFICATIONS_UNREAD_COUNT = [...this.NOTIFICATIONS, 'unread-count']
+  readonly NOTIFICATIONS_LIST = [...this.NOTIFICATIONS, 'list']
+
   readonly DELETE_PROJECT = ['delete-project']
 
   adminUsers(searchTerm: string | undefined, page: number) {
