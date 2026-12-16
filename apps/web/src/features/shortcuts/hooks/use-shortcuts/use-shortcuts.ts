@@ -1,11 +1,17 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { useOpenCreateTask } from '@features/tasks'
+import { useOpenSearch } from '@features/search'
 import { useOpenWorkspace } from '@features/workspaces'
 import { isEditableTarget } from '@shared/utils/is-editable-target'
 import { SEQUENCE_TIMEOUT_MS } from '../../constants'
 import type { PendingKey, Shortcut, ShortcutsHostProps } from '../../types'
-import { hasOpenDialog, matchShortcut, startsSequence } from '../../utils'
+import {
+  hasOpenDialog,
+  isGlobalShortcut,
+  matchShortcut,
+  startsSequence,
+} from '../../utils'
 import { useAvailableShortcuts } from '../use-available-shortcuts'
 import { useOpenShortcuts } from '../use-open-shortcuts'
 
@@ -14,6 +20,7 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
   const workspace = useOpenWorkspace()
   const shortcuts = useAvailableShortcuts()
   const openShortcuts = useOpenShortcuts()
+  const openSearch = useOpenSearch()
   const openCreateTask = useOpenCreateTask()
 
   const pendingRef = useRef<PendingKey | null>(null)
@@ -26,6 +33,8 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
 
       if (action.kind === 'openShortcuts') openShortcuts()
 
+      if (action.kind === 'openSearch') openSearch()
+
       if (action.kind === 'newTask') openCreateTask()
 
       if (action.kind === 'navigate' && workspace) {
@@ -34,13 +43,22 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      const isIgnored =
-        event.repeat ||
-        event.altKey ||
-        isEditableTarget(event.target) ||
-        hasOpenDialog()
+      if (event.repeat || event.altKey) return
 
-      if (isIgnored) return
+      const globalShortcut = matchShortcut(
+        event,
+        shortcuts.filter(isGlobalShortcut),
+        undefined,
+      )
+
+      if (globalShortcut) {
+        event.preventDefault()
+        run(globalShortcut)
+
+        return
+      }
+
+      if (isEditableTarget(event.target) || hasOpenDialog()) return
 
       const pending = pendingRef.current
 
@@ -77,6 +95,7 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
     navigate,
     onToggleSidebar,
     openShortcuts,
+    openSearch,
     openCreateTask,
   ])
 }

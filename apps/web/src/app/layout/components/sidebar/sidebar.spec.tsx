@@ -10,6 +10,7 @@ import {
   SECOND_PROJECT,
   stubProjectsApi,
 } from '@features/projects/testing'
+import { isSearchOpen, resetSearchStore } from '@features/search/testing'
 import { SIDEBAR_PROJECTS_LIMIT, SIDEBAR_STORAGE_KEY } from '../../constants'
 import { useSidebarStore } from '../../sidebar-store'
 import { Sidebar } from './sidebar'
@@ -67,11 +68,45 @@ async function renderSidebar() {
 }
 
 describe('Sidebar', () => {
-  beforeEach(() => stubProjectsApi())
+  beforeEach(() => {
+    stubMatchMedia(true)
+    stubProjectsApi()
+  })
 
   afterEach(() => {
     localStorage.clear()
     useSidebarStore.setState({ isCollapsed: false, isProjectsCollapsed: false })
+    resetSearchStore()
+  })
+
+  describe('search item', () => {
+    test('is the first item of the mobile panel and opens the palette', async () => {
+      stubMatchMedia(false)
+
+      await renderSidebar()
+
+      const navigation = screen.getByRole('navigation', { hidden: true })
+      const item = within(navigation).getAllByRole('listitem', { hidden: true })[0]
+
+      expect(item).toHaveTextContent('Пошук')
+
+      act(() => navigation.showPopover())
+
+      fireEvent.click(
+        within(navigation).getByRole('button', { name: 'Пошук', hidden: true }),
+      )
+
+      expect(isSearchOpen()).toBe(true)
+      expect(navigation).not.toHaveAttribute(OPEN_ATTRIBUTE)
+    })
+
+    test('is not in the panel from the desktop width up', async () => {
+      await renderSidebar()
+
+      expect(
+        screen.queryByRole('button', { name: 'Пошук', hidden: true }),
+      ).not.toBeInTheDocument()
+    })
   })
 
   test('lists the coming-soon modules as text, not links, each with its badge', async () => {
@@ -337,6 +372,8 @@ describe('Sidebar', () => {
     })
 
     test('stays expanded below the desktop width whatever is stored', async () => {
+      stubMatchMedia(false)
+
       useSidebarStore.setState({ isCollapsed: true })
 
       await renderSidebar()

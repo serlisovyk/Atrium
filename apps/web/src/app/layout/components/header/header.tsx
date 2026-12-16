@@ -7,12 +7,14 @@ import { ConnectionStatus } from '@shared/components/connection-status'
 import { HeaderActions } from '../header-actions'
 import { HeaderFrame } from '../header-frame'
 import { HelpLink } from '../help-link'
+import { SearchButton } from '../search-button'
 
 export function Header(props: HeaderProps) {
   return (
     <HeaderFrame {...props}>
       <WorkspaceSwitcher />
       <HeaderActions>
+        <SearchButton />
         <TimerChip />
         <ConnectionStatus />
         <HelpLink />

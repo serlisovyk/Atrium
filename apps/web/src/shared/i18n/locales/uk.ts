@@ -69,6 +69,7 @@ export const uk = {
     actions: {
       newTask: 'Нова задача',
       toggleSidebar: 'Згорнути або розгорнути панель',
+      openSearch: 'Пошук',
       openShortcuts: 'Показати гарячі клавіші',
     },
   },

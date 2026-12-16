@@ -87,6 +87,13 @@ export const SHORTCUTS: readonly Shortcut[] = [
     action: { kind: 'toggleSidebar' },
   },
   {
+    id: 'openSearch',
+    steps: [{ code: 'KeyK', withMod: true }],
+    labelKey: 'shortcuts.actions.openSearch',
+    group: 'interface',
+    action: { kind: 'openSearch' },
+  },
+  {
     id: 'openShortcuts',
     steps: [{ key: '?', code: 'Slash' }],
     labelKey: 'shortcuts.actions.openShortcuts',

@@ -3,6 +3,10 @@ import { ROUTES } from '@shared/config'
 
 export const LINK_SELECTOR = 'a'
 
+export const SIDEBAR_CLOSING_ATTRIBUTE = 'data-closes-sidebar'
+
+export const SIDEBAR_CLOSING_SELECTOR = `${LINK_SELECTOR}, [${SIDEBAR_CLOSING_ATTRIBUTE}]`
+
 export const OPEN_STATE = 'open'
 
 export const OPEN_DIALOG_SELECTOR = 'dialog[open]'

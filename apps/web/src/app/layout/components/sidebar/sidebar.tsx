@@ -7,6 +7,7 @@ import { useIsSidebarCollapsed } from '../../hooks'
 import { SidebarLink } from '../sidebar-link'
 import { SidebarProjects } from '../sidebar-projects'
 import { SidebarShell } from '../sidebar-shell'
+import { SidebarSearchItem } from '../sidebar-search-item'
 import { SidebarSoonItem } from '../sidebar-soon-item'
 
 export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
@@ -16,6 +17,7 @@ export function Sidebar({ id, slug, role, ref, onToggle }: SidebarProps) {
 
   return (
     <SidebarShell id={id} ref={ref} onToggle={onToggle}>
+      <SidebarSearchItem />
       <SidebarLink
         to={ROUTES.WORKSPACE}
         slug={slug}

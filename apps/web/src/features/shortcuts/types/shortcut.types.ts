@@ -10,6 +10,7 @@ export type ShortcutId =
   | 'goLog'
   | 'newTask'
   | 'toggleSidebar'
+  | 'openSearch'
   | 'openShortcuts'
 
 export type ShortcutRoute =
@@ -34,6 +35,7 @@ export type ShortcutAction =
   | { kind: 'navigate'; route: ShortcutRoute; isManagerOnly: boolean }
   | { kind: 'newTask' }
   | { kind: 'toggleSidebar' }
+  | { kind: 'openSearch' }
   | { kind: 'openShortcuts' }
 
 export type ShortcutVisibility = 'available' | 'muted' | 'hidden'

@@ -23,6 +23,8 @@ export function getShortcutVisibility(
 ): ShortcutVisibility {
   if (action.kind === 'newTask') return getNewTaskVisibility(workspace, project)
 
+  if (action.kind === 'openSearch') return workspace ? 'available' : 'muted'
+
   if (action.kind !== 'navigate') return 'available'
 
   const { isManagerOnly } = action

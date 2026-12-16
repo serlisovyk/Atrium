@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 import type { SidebarShellProps } from '@app/types'
-import { LINK_SELECTOR } from '../../constants'
+import { SIDEBAR_CLOSING_SELECTOR } from '../../constants'
 import { useIsSidebarCollapsed, useToggleSidebar } from '../../hooks'
 import { SidebarToggle } from '../sidebar-toggle'
 import styles from './sidebar-shell.module.css'
@@ -10,10 +10,11 @@ export function SidebarShell({ id, ref, children, onToggle }: SidebarShellProps)
   const toggleSidebar = useToggleSidebar()
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
-    const isLink =
-      event.target instanceof Element && event.target.closest(LINK_SELECTOR) !== null
+    const isClosing =
+      event.target instanceof Element &&
+      event.target.closest(SIDEBAR_CLOSING_SELECTOR) !== null
 
-    if (isLink) event.currentTarget.hidePopover()
+    if (isClosing) event.currentTarget.hidePopover()
   }
 
   return (

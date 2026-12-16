@@ -72,6 +72,7 @@ export const en = {
     actions: {
       newTask: 'New task',
       toggleSidebar: 'Collapse or expand the sidebar',
+      openSearch: 'Search',
       openShortcuts: 'Show the keyboard shortcuts',
     },
   },

@@ -7,6 +7,7 @@ import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE, stubWorkspacesApi } from '@features/workspaces/testing'
 import { useSidebarStore } from '@app/layout/sidebar-store'
+import { isSearchOpen, resetSearchStore } from '@features/search/testing'
 import { useShortcutsStore } from '../../shortcuts-store'
 
 const WORKSPACE_PATH = '/workspaces/ada-lab'
@@ -47,6 +48,7 @@ afterEach(() => {
   localStorage.clear()
   useSidebarStore.setState({ isCollapsed: false })
   useShortcutsStore.setState({ isDialogOpen: false })
+  resetSearchStore()
 })
 
 describe('ShortcutsHost', () => {
@@ -214,10 +216,12 @@ describe('ShortcutsHost', () => {
       pressSequence('M')
       fireEvent.keyDown(document.body, QUESTION_MARK)
       press('KeyB', { ctrlKey: true })
+      press('KeyK', { ctrlKey: true })
 
       expect(router.state.location.pathname).toBe(WORKSPACE_PATH)
       expect(useShortcutsStore.getState().isDialogOpen).toBe(false)
       expect(useSidebarStore.getState().isCollapsed).toBe(false)
+      expect(isSearchOpen()).toBe(false)
     })
 
     test('does nothing on a key held down', async () => {
@@ -277,7 +281,7 @@ describe('ShortcutsHost', () => {
         'data-muted',
         'true',
       )
-      expect(within(dialog).getAllByText('У просторі')).toHaveLength(4)
+      expect(within(dialog).getAllByText('У просторі')).toHaveLength(5)
       expect(within(dialog).queryByText('Налаштування')).toBeNull()
       expect(within(dialog).queryByText('Журнал')).toBeNull()
     })
@@ -333,6 +337,105 @@ describe('ShortcutsHost', () => {
         expect(useShortcutsStore.getState().isDialogOpen).toBe(false),
       )
     })
+  })
+})
+
+describe('ShortcutsHost search key', () => {
+  const SEARCH_DIALOG = { name: 'Пошук' }
+
+  test.each([{ ctrlKey: true }, { metaKey: true }])(
+    'opens the search palette with %o',
+    async (modifier) => {
+      await renderAt(WORKSPACE_PATH)
+
+      press('KeyK', modifier)
+
+      expect(await screen.findByRole('dialog', SEARCH_DIALOG)).toBeInTheDocument()
+    },
+  )
+
+  test('keeps the key from the browser', async () => {
+    await renderAt(WORKSPACE_PATH)
+
+    expect(fireEvent.keyDown(document.body, { code: 'KeyK', ctrlKey: true })).toBe(
+      false,
+    )
+  })
+
+  test('opens from a text field', async () => {
+    await renderAt(WORKSPACE_PATH)
+
+    const field = document.createElement('input')
+
+    document.body.append(field)
+
+    press('KeyK', { ctrlKey: true }, field)
+
+    field.remove()
+
+    expect(await screen.findByRole('dialog', SEARCH_DIALOG)).toBeInTheDocument()
+  })
+
+  test('opens over another open dialog', async () => {
+    await renderAt(WORKSPACE_PATH)
+
+    const dialog = document.createElement('dialog')
+
+    dialog.setAttribute('open', '')
+    document.body.append(dialog)
+
+    press('KeyK', { ctrlKey: true })
+
+    dialog.remove()
+
+    expect(await screen.findByRole('dialog', SEARCH_DIALOG)).toBeInTheDocument()
+  })
+
+  test.each([
+    ['with Shift', { ctrlKey: true, shiftKey: true }],
+    ['with Alt', { ctrlKey: true, altKey: true }],
+    ['without Ctrl', {}],
+    ['on a key held down', { ctrlKey: true, repeat: true }],
+  ])('does nothing %s', async (_name, modifier) => {
+    await renderAt(WORKSPACE_PATH)
+
+    press('KeyK', modifier)
+
+    expect(isSearchOpen()).toBe(false)
+  })
+
+  test('does nothing outside a workspace', async () => {
+    await renderAt('/account')
+
+    press('KeyK', { ctrlKey: true })
+
+    expect(isSearchOpen()).toBe(false)
+  })
+
+  test('is listed under the interface, available in a workspace', async () => {
+    await renderAt(WORKSPACE_PATH)
+
+    fireEvent.keyDown(document.body, QUESTION_MARK)
+
+    const dialog = await screen.findByRole('dialog', { name: DIALOG_NAME })
+
+    const row = within(dialog).getByText('Пошук').closest('div')
+
+    expect(row).toHaveAttribute('data-muted', 'false')
+    expect(row).toHaveTextContent('Ctrl+K')
+  })
+
+  test('is listed, muted with a note, outside a workspace', async () => {
+    await renderAt('/account')
+
+    fireEvent.keyDown(document.body, QUESTION_MARK)
+
+    const dialog = await screen.findByRole('dialog', { name: DIALOG_NAME })
+
+    const row = within(dialog).getByText('Пошук').closest('div')
+
+    expect(row).toHaveAttribute('data-muted', 'true')
+    expect(row).toHaveTextContent('У просторі')
   })
 })
 

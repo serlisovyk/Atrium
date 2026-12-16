@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import type { Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import {
@@ -8,11 +8,13 @@ import {
   answerWorkspaces,
 } from '@features/workspaces/testing'
 import { AUTH_RESPONSE } from '@features/auth/testing'
+import { resetSearchStore } from '@features/search/testing'
 import { useRealtimeStore } from '@shared/realtime'
 import { countRequests } from '@shared/testing/count-requests'
 import { fillField } from '@shared/testing/fill-field'
 import { renderWithRouter } from '@shared/testing/render-with-router'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { Header } from './header'
 
 const WORKSPACES_PATH = '/api/v1/workspaces'
@@ -105,6 +107,94 @@ describe('Header', () => {
 
     expect(screen.queryByRole('button', { name: 'Меню' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()
+  })
+
+  describe('search button', () => {
+    beforeEach(() => stubMatchMedia(true))
+
+    afterEach(resetSearchStore)
+
+    test('shows the key and opens the search palette inside a workspace', async () => {
+      stubApi()
+
+      await renderRoute('/workspaces/ada-lab')
+
+      const button = await screen.findByRole('button', { name: 'Пошук' })
+
+      expect(button).toHaveTextContent('Ctrl+K')
+
+      fireEvent.click(button)
+
+      const dialog = await screen.findByRole('dialog', { name: 'Пошук' })
+
+      expect(dialog).toBeInTheDocument()
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Закрити' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      })
+    })
+
+    test('comes before the help link', async () => {
+      stubApi()
+
+      await renderRoute('/workspaces/ada-lab')
+
+      const button = await screen.findByRole('button', { name: 'Пошук' })
+
+      expect(
+        button.compareDocumentPosition(
+          screen.getByRole('link', { name: 'Довідка' }),
+        ),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    })
+
+    test('is not in the header below the desktop width, the mobile menu has it', async () => {
+      stubMatchMedia(false)
+      stubApi()
+
+      await renderRoute('/workspaces/ada-lab')
+
+      await screen.findByRole('link', { name: 'Ada' })
+
+      expect(
+        within(screen.getByRole('banner')).queryByRole('button', { name: 'Пошук' }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Пошук', hidden: true }),
+      ).toBeInTheDocument()
+    })
+
+    test('opens from the mobile menu, which closes', async () => {
+      stubMatchMedia(false)
+      stubApi()
+
+      await renderRoute('/workspaces/ada-lab')
+
+      const menuButton = await screen.findByRole('button', { name: 'Меню' })
+
+      fireEvent.click(menuButton)
+      fireEvent.click(screen.getByRole('button', { name: 'Пошук', hidden: true }))
+
+      expect(
+        await screen.findByRole('dialog', { name: 'Пошук' }),
+      ).toBeInTheDocument()
+
+      expect(screen.getByRole('navigation', { hidden: true })).not.toHaveAttribute(
+        'data-popover-open',
+      )
+    })
+
+    test('is not there outside a workspace', async () => {
+      stubApi()
+
+      await renderRoute('/account')
+
+      await screen.findByRole('link', { name: 'Ada' })
+
+      expect(screen.queryByRole('button', { name: 'Пошук' })).not.toBeInTheDocument()
+    })
   })
 
   describe('workspace switcher', () => {
