@@ -241,3 +241,4 @@ only the plan of the feature you change.
 - [BullMQ queues and the nightly maintenance](2026-12-15-my-565-bullmq-maintenance.md): MY-565, the `maintenance` queue, the cleanup of expired rows, the stop of forgotten timers, the `maintenance:run` script, the decision.
 - [Search over tasks and projects](2026-12-15-my-606-search-api.md): MY-606, the migration, the `tsvector` column in Prisma, the SQL, the `search` module, the steps.
 - [Automatic purge of the task trash](2026-12-16-my-568-trash-purge.md): MY-568, the 30-day retention, the `trash-purge` job, `purgeAt` in the trash response, the caption, the privacy texts.
+- [Sample project for a new workspace](2026-12-16-my-639-sample-project.md): MY-639, `POST /workspaces/:slug/projects/sample`, who may call it, the key scheme, the services it calls.
