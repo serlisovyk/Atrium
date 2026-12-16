@@ -2,7 +2,7 @@ Keyboard shortcuts speed up everyday work: moving between pages, a new task, col
 
 ## How shortcuts work
 
-Shortcuts work anywhere in the app except in text fields. A sequence of two keys, such as `G` and then `O`, is typed one after the other, within a second. `?` opens the list of shortcuts in a dialog. `Ctrl+K` (`⌘K` on a Mac) opens the search over the tasks and projects of the workspace and works anywhere in a workspace, in text fields and over other dialogs too.
+Shortcuts work anywhere in the app except in text fields. A sequence of two keys, such as `G` and then `O`, is typed one after the other, within a second. `?` opens the list of shortcuts in a dialog. `Ctrl+K` (`⌘K` on a Mac) opens the search over the tasks and projects of the workspace and works anywhere in a workspace, in text fields and over other dialogs too. The same palette runs commands: start with `>` to see only them, or type a word of one, such as `theme`.
 
 ## All shortcuts
 

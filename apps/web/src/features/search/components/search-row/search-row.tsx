@@ -4,7 +4,7 @@ import type { SearchRowProps } from '../../types'
 import styles from './search-row.module.css'
 
 export function SearchRow(props: SearchRowProps) {
-  const { icon, code, title, meta, snippet, isArchived = false } = props
+  const { icon, code, title, meta, snippet, hotkey, isArchived = false } = props
 
   const { t } = useTranslation()
 
@@ -15,13 +15,15 @@ export function SearchRow(props: SearchRowProps) {
       </span>
       <span className={styles.body}>
         <span className={styles.heading}>
-          <Badge>{code}</Badge>
+          {code && <Badge>{code}</Badge>}
           <span className={styles.title}>{title}</span>
           {isArchived && <Badge>{t('search.archived')}</Badge>}
         </span>
         {meta && <span className={styles.detail}>{meta}</span>}
         {snippet && <span className={styles.detail}>{snippet}</span>}
       </span>
+      {hotkey && ' '}
+      {hotkey && <span className={styles.hotkey}>{hotkey}</span>}
     </>
   )
 }

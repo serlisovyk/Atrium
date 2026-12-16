@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { TextField } from '@atrium/ui'
+import { STEP_PLACEHOLDER_KEYS } from '../../constants'
 import { useSearchPalette } from '../../hooks'
 import type { SearchPaletteContentProps } from '../../types'
 import { SearchResultGroup } from '../search-result-group'
@@ -10,15 +11,21 @@ export function SearchPaletteContent({ slug, onClose }: SearchPaletteContentProp
   const { t } = useTranslation()
 
   const palette = useSearchPalette(slug, onClose)
-  const { listId, text, searchTerm, state, groups, activeId } = palette
+  const { listId, text, searchTerm, step, state, groups, activeId } = palette
 
-  const isListShown = state === 'list'
+  const isListShown = groups.length > 0
+
+  const label = step ? t(`commands.${step.id}.title`) : t('search.label')
+
+  const placeholder = step?.targetKind
+    ? t(STEP_PLACEHOLDER_KEYS[step.targetKind])
+    : t('search.placeholder')
 
   return (
     <div className={styles.content}>
       <TextField
-        label={t('search.label')}
-        placeholder={t('search.placeholder')}
+        label={label}
+        placeholder={placeholder}
         role="combobox"
         autoComplete="off"
         value={text}
@@ -46,7 +53,7 @@ export function SearchPaletteContent({ slug, onClose }: SearchPaletteContentProp
           />
         ))}
       </div>
-      {!isListShown && (
+      {state !== 'list' && (
         <SearchState state={state} searchTerm={searchTerm} onRetry={palette.retry} />
       )}
     </div>

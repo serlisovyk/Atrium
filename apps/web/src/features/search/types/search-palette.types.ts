@@ -38,9 +38,10 @@ export interface SearchItemRowProps {
 
 export interface SearchRowProps {
   icon: ReactNode
-  code: string
+  code?: string
   title: ReactNode
   meta?: string
+  hotkey?: ReactNode
   snippet?: ReactNode
   isArchived?: boolean
 }

@@ -1,37 +1,65 @@
 import { useId, useState, type ChangeEvent, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSessionQuery } from '@features/auth'
+import { useCommands, useCommandTargets, type Command } from '@features/commands'
+import { readCommandUsage } from '@shared/command-usage'
 import { readRecentTasks } from '@shared/recent-tasks'
 import { SEARCH_DELAY_MS } from '../../constants'
 import { useSearchQuery } from '../../queries'
 import type { SearchItem } from '../../types'
-import { getSearchView } from '../../utils'
+import {
+  getSearchView,
+  getShownCommands,
+  getStepView,
+  parsePaletteText,
+} from '../../utils'
 import { useDebouncedValue } from '../use-debounced-value'
 import { useOpenSearchItem } from '../use-open-search-item'
 
 export function useSearchPalette(slug: string, onClose: () => void) {
   const listId = useId()
 
+  const { t } = useTranslation()
+
   const { user } = useSessionQuery()
 
+  const commands = useCommands()
   const openItem = useOpenSearchItem(slug)
 
   const [text, setText] = useState('')
+  const [step, setStep] = useState<Command>()
   const [activeId, setActiveId] = useState<string>()
   const [recentTasks] = useState(() => readRecentTasks(user?.id ?? ''))
+  const [usage] = useState(() => readCommandUsage(user?.id ?? ''))
 
-  const searchTerm = text.trim()
+  const { isCommandsOnly, term } = parsePaletteText(text)
 
-  const debouncedTerm = useDebouncedValue(searchTerm, SEARCH_DELAY_MS)
+  const queryTerm = isCommandsOnly || step ? '' : term
+
+  const debouncedTerm = useDebouncedValue(queryTerm, SEARCH_DELAY_MS)
 
   const { response, isError, refetch } = useSearchQuery(slug, debouncedTerm)
+  const { targets, isPending } = useCommandTargets(slug, step?.targetKind)
 
-  const { state, groups } = getSearchView({
-    slug,
-    searchTerm,
-    response,
-    isError,
-    recentTasks,
+  const shownCommands = getShownCommands({
+    commands,
+    usage,
+    translate: (key) => t(key),
+    term,
+    isCommandsOnly,
   })
+
+  const { state, groups } = step
+    ? getStepView({ targets, term, isPending })
+    : getSearchView({
+        slug,
+        searchTerm: queryTerm,
+        response,
+        isError,
+        recentTasks,
+        commands: shownCommands,
+        isCommandsOnly,
+      })
 
   const items = groups.flatMap((group) => group.items)
 
@@ -42,16 +70,42 @@ export function useSearchPalette(slug: string, onClose: () => void) {
 
   const activeItem = items[activeIndex]
 
-  const moveActive = (step: number) => {
-    const next = items[(activeIndex + step + items.length) % items.length]
+  const moveActive = (change: number) => {
+    const next = items[(activeIndex + change + items.length) % items.length]
 
     if (next) setActiveId(next.id)
+  }
+
+  const enterStep = (command: Command) => {
+    setStep(command)
+    setText('')
+    setActiveId(undefined)
+  }
+
+  const leaveStep = () => {
+    setStep(undefined)
+    setActiveId(undefined)
   }
 
   const select = (item: SearchItem | undefined) => {
     if (!item) return
 
-    openItem(item)
+    if (item.kind === 'command') {
+      const { command } = item
+
+      if (command.targetKind) {
+        enterStep(command)
+
+        return
+      }
+
+      command.run()
+    } else if (item.kind === 'target') {
+      step?.run(item.target.id)
+    } else {
+      openItem(item)
+    }
+
     onClose()
   }
 
@@ -76,6 +130,11 @@ export function useSearchPalette(slug: string, onClose: () => void) {
       event.preventDefault()
       select(activeItem)
     }
+
+    if (event.key === 'Backspace' && step && text === '') {
+      event.preventDefault()
+      leaveStep()
+    }
   }
 
   const retry = () => {
@@ -85,7 +144,8 @@ export function useSearchPalette(slug: string, onClose: () => void) {
   return {
     listId,
     text,
-    searchTerm,
+    searchTerm: term,
+    step,
     state,
     groups,
     activeId: activeItem?.id,

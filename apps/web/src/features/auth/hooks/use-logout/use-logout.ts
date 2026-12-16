@@ -5,14 +5,14 @@ import { useLogoutMutation } from '../../queries'
 export function useLogout() {
   const navigate = useNavigate()
 
-  const { logout: mutate, isPending } = useLogoutMutation()
+  const leavePage = () => navigate({ to: ROUTES.LOGIN, replace: true })
+
+  const { logout: mutate, isPending } = useLogoutMutation(leavePage)
 
   const logout = () => {
     if (isPending) return
 
-    mutate(undefined, {
-      onSuccess: () => void navigate({ to: ROUTES.LOGIN, replace: true }),
-    })
+    mutate()
   }
 
   return { logout, isPending }

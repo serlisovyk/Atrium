@@ -30,3 +30,10 @@ export type {
   SearchViewInput,
   SearchViewState,
 } from './search-view.types'
+export type { ShownCommandsInput } from './shown-commands-input.types'
+export type { StepViewInput } from './step-view-input.types'
+export type { PaletteText } from './palette-text.types'
+export type { SearchCommandItem } from './search-command-item.types'
+export type { SearchCommandRowProps } from './search-command-row-props.types'
+export type { SearchTargetItem } from './search-target-item.types'
+export type { SearchTargetRowProps } from './search-target-row-props.types'

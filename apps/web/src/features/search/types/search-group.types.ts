@@ -1,6 +1,8 @@
 import type { ParseKeys } from 'i18next'
 import type { SearchComment, SearchProject, SearchTask } from '@atrium/shared'
 import type { RecentTask } from '@shared/recent-tasks'
+import type { SearchCommandItem } from './search-command-item.types'
+import type { SearchTargetItem } from './search-target-item.types'
 
 export interface SearchTaskItem {
   kind: 'task'
@@ -27,9 +29,15 @@ export interface SearchRecentItem {
 }
 
 export type SearchItem =
-  SearchTaskItem | SearchProjectItem | SearchCommentItem | SearchRecentItem
+  | SearchTaskItem
+  | SearchProjectItem
+  | SearchCommentItem
+  | SearchRecentItem
+  | SearchCommandItem
+  | SearchTargetItem
 
-export type SearchGroupId = 'recent' | 'tasks' | 'projects' | 'comments'
+export type SearchGroupId =
+  'recent' | 'commands' | 'tasks' | 'projects' | 'comments' | 'targets'
 
 export type SearchGroupLabelKey = Extract<ParseKeys, `search.groups.${string}`>
 

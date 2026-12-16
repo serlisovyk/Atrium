@@ -1,0 +1,10 @@
+export type CommandId =
+  | 'newTask'
+  | 'goProject'
+  | 'goWorkspace'
+  | 'myTasks'
+  | 'workspaceSettings'
+  | 'account'
+  | 'theme'
+  | 'language'
+  | 'signOut'

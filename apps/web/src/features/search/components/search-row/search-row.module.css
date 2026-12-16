@@ -44,3 +44,12 @@
     color: inherit;
   }
 }
+
+.hotkey {
+  display: none;
+
+  @media (width >= 48rem) {
+    display: inline-flex;
+    flex: none;
+  }
+}

@@ -7,7 +7,7 @@ import {
 import type { LoginRequest, RegisterRequest } from '@atrium/shared'
 import { applyAccountPreferences } from '@features/preferences'
 import { API_QUERY_KEYS } from '@shared/config'
-import { useAccessToken } from '@shared/session'
+import { useAccessToken, useAuthStore } from '@shared/session'
 import { authService } from '../auth-service'
 import { closeSession } from '../utils/close-session'
 import { openSession } from '../utils/open-session'
@@ -83,7 +83,7 @@ export function useRegisterMutation() {
   return { register, isPending }
 }
 
-export function useLogoutMutation() {
+export function useLogoutMutation(leavePage?: () => Promise<void>) {
   const queryClient = useQueryClient()
 
   const {
@@ -91,7 +91,15 @@ export function useLogoutMutation() {
     isPending,
     isError,
   } = useMutation({
-    mutationFn: () => authService.logout(),
+    mutationFn: async () => {
+      await authService.logout()
+
+      if (!leavePage) return
+
+      useAuthStore.getState().clear()
+
+      await leavePage()
+    },
     onSuccess: () => closeSession(queryClient),
   })
 

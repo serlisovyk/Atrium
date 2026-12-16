@@ -11,7 +11,7 @@ export {
   WorkspaceSwitcher,
 } from './components'
 export { useOpenWorkspace, useWorkspace } from './hooks'
-export { useOpenedWorkspaceQuery } from './queries'
+export { useOpenedWorkspaceQuery, useWorkspacesQuery } from './queries'
 export {
   getWorkspaceName,
   getWorkspaceRole,

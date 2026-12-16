@@ -8,10 +8,10 @@ export function SearchState({ state, searchTerm, onRetry }: SearchStateProps) {
   const { t } = useTranslation()
 
   switch (state) {
-    case 'start':
-      return <p className={styles.message}>{t('search.start')}</p>
     case 'short':
       return <p className={styles.message}>{t('search.short')}</p>
+    case 'none':
+      return <p className={styles.message}>{t('search.none')}</p>
     case 'empty':
       return <p className={styles.message}>{t('search.empty', { searchTerm })}</p>
     case 'error':

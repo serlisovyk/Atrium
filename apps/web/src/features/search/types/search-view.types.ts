@@ -1,9 +1,10 @@
 import type { SearchResponse } from '@atrium/shared'
+import type { Command } from '@features/commands'
 import type { RecentTask } from '@shared/recent-tasks'
 import type { SearchGroup } from './search-group.types'
 
 export type SearchViewState =
-  'start' | 'short' | 'loading' | 'error' | 'empty' | 'list'
+  'short' | 'loading' | 'error' | 'empty' | 'none' | 'list'
 
 export interface SearchView {
   state: SearchViewState
@@ -16,4 +17,6 @@ export interface SearchViewInput {
   response: SearchResponse | undefined
   isError: boolean
   recentTasks: readonly RecentTask[]
+  commands: readonly Command[]
+  isCommandsOnly: boolean
 }

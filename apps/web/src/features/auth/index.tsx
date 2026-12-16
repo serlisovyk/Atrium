@@ -7,6 +7,7 @@ export {
   SessionsSection,
   UserLink,
 } from './components'
+export { useLogout } from './hooks'
 export { useServerAdminQuery, useSessionQuery } from './queries'
 export { loginSearchSchema, registerSearchSchema } from './schemas'
 export {
