@@ -152,3 +152,4 @@ of the feature you change.
 - [Automatic purge of the task trash](2026-12-16-my-568-trash-purge.md): MY-568, the 30-day retention, the `purgeAt` field, the nightly `trash-purge` job, the caption in the trash row, the privacy texts.
 - [Sample project for a new workspace](2026-12-16-my-639-sample-project.md): MY-639, the endpoint, who may call it, the key, what the sample holds.
 - [Search palette](2026-12-16-my-609-search-palette.md): MY-609, `Ctrl+K` opens a palette over the search API, the states, the groups, the keys, the recent tasks.
+- [Search over comments](2026-12-16-my-608-comment-search.md): MY-608, the `comments` group, who finds what, the palette group, the comment marked in the feed.
