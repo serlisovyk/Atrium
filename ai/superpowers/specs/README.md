@@ -158,3 +158,4 @@ of the feature you change.
 - [Notifications: the table and reading](2026-12-16-my-590-notifications-module.md): MY-590, the four endpoints, the item with its resolved objects, the cursor, losing access.
 - [Notifications from task and access events](2026-12-16-my-591-notifications-from-events.md): MY-591, the types and who gets them, collapsing, `data`, `notification:created`.
 - [Commands in the palette](2026-12-16-my-647-palette-commands.md): MY-647, what a command is, the list for an empty field, text and `>`, the second step, the usage count.
+- [Notifications: the bell and the popover](2026-12-16-my-592-notifications-bell.md): MY-592, the counter, the popover and its states, a row by type, what a click does, the live refresh.
