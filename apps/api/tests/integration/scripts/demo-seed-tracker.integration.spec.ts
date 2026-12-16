@@ -35,6 +35,12 @@ const TASK_COUNTS = [
 
 const SEED_TIMEOUT_MS = 180_000
 
+const SAVED_TASKS = 4
+
+const SAVED_PROJECTS = 3
+
+const SAVED_COUNT = SAVED_TASKS + SAVED_PROJECTS
+
 const BOARD_CLOSED_DAYS = 14
 
 const TITLE_LIMIT = 200
@@ -343,6 +349,34 @@ describe('the demo seed, tracker', () => {
     expect(Date.now() - (timers[0]?.startedAt.getTime() ?? 0)).toBeGreaterThan(
       30 * MS_PER_MINUTE,
     )
+  })
+
+  test('saves projects and tasks of the studio for Olena and Sofiia', async () => {
+    const items = await prisma.db.savedItem.findMany({
+      where: { user: { email: { endsWith: DEMO_EMAIL_DOMAIN } } },
+      select: {
+        user: { select: { email: true } },
+        taskId: true,
+        projectId: true,
+        project: { select: { key: true } },
+        task: { select: { project: { select: { key: true } } } },
+      },
+    })
+
+    const owners = new Set(items.map(({ user }) => user.email))
+
+    const keys = items.map(({ project, task }) => project?.key ?? task?.project.key)
+
+    expect(items).toHaveLength(SAVED_COUNT)
+    expect(items.filter(({ taskId }) => taskId !== null)).toHaveLength(SAVED_TASKS)
+    expect(items.filter(({ projectId }) => projectId !== null)).toHaveLength(
+      SAVED_PROJECTS,
+    )
+    expect([...owners].toSorted()).toEqual([
+      `olena${DEMO_EMAIL_DOMAIN}`,
+      `sofiia${DEMO_EMAIL_DOMAIN}`,
+    ])
+    expect(new Set(keys)).toEqual(new Set(['WEB', 'APP']))
   })
 
   test('says in the report which projects to look at', () => {
