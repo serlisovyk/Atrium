@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { useThemeStore } from '@features/preferences'
 import { API_QUERY_KEYS } from '@shared/config'
 import { getDraftKey } from '@shared/drafts'
+import { hideFirstSteps, readFirstStepsHidden } from '@shared/first-steps'
 import { i18n } from '@shared/i18n'
 import { readRecentTasks, recordRecentTask } from '@shared/recent-tasks'
 import { useAuthStore } from '@shared/session'
@@ -308,6 +309,23 @@ describe('useLogoutMutation', () => {
     await waitFor(() => expect(readRecentTasks('user-1')).toEqual([]))
 
     expect(readRecentTasks('user-2')).toEqual([])
+  })
+
+  test('removes the first-steps flags of every user', async () => {
+    stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    const { result } = renderHookWithQuery(() => useLogoutMutation())
+
+    hideFirstSteps('user-1', 'workspace-1')
+    hideFirstSteps('user-2', 'workspace-2')
+
+    act(() => result.current.logout())
+
+    await waitFor(() =>
+      expect(readFirstStepsHidden('user-1', 'workspace-1')).toBe(false),
+    )
+
+    expect(readFirstStepsHidden('user-2', 'workspace-2')).toBe(false)
   })
 
   test('removes every other cached query', async () => {
