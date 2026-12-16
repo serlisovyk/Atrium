@@ -22,7 +22,7 @@ workspaces and audit logs; the modules are planned.
 - Every screen sits in one centered content column; the workspace overview shows the first five members with their total, the five latest log events and the number of active invites (owner and admin), and a «Перші кроки» card with three steps ticked by the data (a project, a task, an invite) and a sample-project button for owners and admins, which a person can hide
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits kept in Redis
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events and the state of the background jobs (the next run, the last result and error of each, a run on demand); the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events and the state of the background jobs (the next run, the last result and error of each, a run on demand); the admin pages `/admin/users` (accounts, bans, reset links), `/admin/audit` (the audit log) and `/admin/jobs` (each job's schedule, next and last run and failure, and a run-now button) do it in the web app
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page, a search and filters (event type by group, author, period) kept in the address
@@ -102,10 +102,10 @@ apps/
     src/
       app/              App, providers, router, file-based routes
         layout/         App shell: header, sidebar
-      pages/            Overview, members, settings, workspace log, create-workspace, not-found, login, registration, password reset, invite, invalid-link, account, account security, account shortcuts, admin users and admin audit pages
+      pages/            Overview, members, settings, workspace log, create-workspace, not-found, login, registration, password reset, invite, invalid-link, account, account security, account shortcuts, admin users, admin audit and admin jobs pages
       features/
         account/        Profile form and the account service
-        admin/          The server admin's users page: search, paging, ban, unban, reset link
+        admin/          The server admin's users and background jobs pages: search, paging, ban, unban, reset link, job state and run
         audit/          The workspace log and the account log: list, event text, paging
         auth/           Session: service, queries, provider
         invites/        Invite dialog with a copyable link, the list of active invites and revoke
