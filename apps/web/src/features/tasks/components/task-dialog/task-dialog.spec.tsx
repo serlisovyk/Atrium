@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
+import { readRecentTasks } from '@shared/recent-tasks'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
+import { AUTH_RESPONSE } from '@features/auth/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import {
   CONTACT_TASK,
@@ -27,6 +29,8 @@ async function renderTask(url = TASK_URL) {
 describe('TaskDialog', () => {
   beforeEach(() => stubMatchMedia(true))
 
+  afterEach(() => localStorage.clear())
+
   test('opens by a direct link over the project page', async () => {
     await renderTask()
 
@@ -39,6 +43,25 @@ describe('TaskDialog', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'To do' }),
     ).toBeVisible()
+  })
+
+  test('records the task it shows as a recent one of the person', async () => {
+    await renderTask()
+
+    await within(await screen.findByRole('dialog', TASK_DIALOG)).findByLabelText(
+      'Назва',
+    )
+
+    await waitFor(() => {
+      expect(readRecentTasks(AUTH_RESPONSE.user.id)).toMatchObject([
+        {
+          workspaceSlug: 'ada-lab',
+          projectKey: 'WEB',
+          number: 1,
+          title: 'Draw the footer',
+        },
+      ])
+    })
   })
 
   test('is a wide dialog', async () => {

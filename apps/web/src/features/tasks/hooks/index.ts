@@ -21,6 +21,7 @@ export { useOpenCreateTaskFromTemplate } from './use-open-create-task-from-templ
 export { useTaskComment } from './use-task-comment'
 export { useTaskDraft } from './use-task-draft'
 export { useTaskLinks } from './use-task-links'
+export { useRecordRecentTask } from './use-record-recent-task'
 export { useSaveTaskField } from './use-save-task-field'
 export { useTaskDescription } from './use-task-description'
 export { useTaskDetails } from './use-task-details'
