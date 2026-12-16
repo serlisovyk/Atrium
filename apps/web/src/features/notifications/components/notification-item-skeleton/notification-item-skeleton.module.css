@@ -1,0 +1,20 @@
+.item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+}
+
+.actor {
+  width: 30%;
+}
+
+.meta {
+  width: 50%;
+  font-size: var(--font-size-sm);
+}

@@ -15,6 +15,6 @@
     "name": "All CSS",
     "path": "apps/web/dist/assets/*.css",
     "gzip": true,
-    "limit": "22 kB"
+    "limit": "24 kB"
   }
 ]

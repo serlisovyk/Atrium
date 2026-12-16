@@ -8,12 +8,12 @@ const FIRST_NOTIFICATION_TIME = Date.parse('2026-12-16T12:00:00.000Z')
 
 const MINUTE = 60_000
 
-export const OLENA: NotificationActor = {
+const OLENA: NotificationActor = {
   id: '2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02',
   name: 'Олена',
 }
 
-export const NOTIFICATION_TASK: NonNullable<Notification['task']> = {
+const NOTIFICATION_TASK: NonNullable<Notification['task']> = {
   id: '6c1f5e0a-3b7d-4c2e-8a91-4d0e7f2b9c03',
   number: 12,
   title: 'Fix the login',

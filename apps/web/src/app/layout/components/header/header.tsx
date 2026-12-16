@@ -1,5 +1,6 @@
 import type { HeaderProps } from '@app/types'
 import { UserLink } from '@features/auth'
+import { NotificationBell } from '@features/notifications'
 import { AccessibilityButton, LanguageMenu, ThemeMenu } from '@features/preferences'
 import { TimerChip } from '@features/tasks'
 import { WorkspaceSwitcher } from '@features/workspaces'
@@ -17,6 +18,7 @@ export function Header(props: HeaderProps) {
         <SearchButton />
         <TimerChip />
         <ConnectionStatus />
+        <NotificationBell />
         <HelpLink />
         <LanguageMenu />
         <ThemeMenu />

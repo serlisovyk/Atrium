@@ -1,0 +1,55 @@
+.trigger {
+  position: relative;
+  flex: none;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.panel {
+  position: fixed;
+  inset: auto;
+  width: min(var(--notifications-width), 100%);
+  max-height: calc(100dvh - var(--header-height));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-popover);
+  z-index: var(--z-popover);
+  opacity: 0;
+  scale: var(--scale-enter);
+  transition:
+    opacity var(--duration-state) var(--ease-standard),
+    scale var(--duration-state) var(--ease-standard),
+    display var(--duration-state) allow-discrete,
+    overlay var(--duration-state) allow-discrete;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &[data-placement^='top'] {
+    transform-origin: bottom;
+  }
+
+  &[data-placement^='bottom'] {
+    transform-origin: top;
+  }
+
+  &:popover-open {
+    opacity: 1;
+    scale: 1;
+
+    @starting-style {
+      opacity: 0;
+      scale: var(--scale-enter);
+    }
+  }
+}

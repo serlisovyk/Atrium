@@ -8,6 +8,10 @@ import {
   answerWorkspaces,
 } from '@features/workspaces/testing'
 import { AUTH_RESPONSE } from '@features/auth/testing'
+import {
+  buildNotification,
+  createNotificationsApi,
+} from '@features/notifications/testing'
 import { resetSearchStore } from '@features/search/testing'
 import { useRealtimeStore } from '@shared/realtime'
 import { countRequests } from '@shared/testing/count-requests'
@@ -282,6 +286,56 @@ describe('Header', () => {
       expect(
         screen.getByRole('menuitemradio', { name: 'Нова', hidden: true }),
       ).toHaveAttribute('aria-checked', 'true')
+    })
+  })
+
+  describe('notification bell', () => {
+    test('comes before the help link', async () => {
+      stubApi()
+
+      await renderWithRouter(<Header />)
+
+      const bell = await screen.findByRole('button', { name: 'Сповіщення' })
+
+      expect(
+        bell.compareDocumentPosition(screen.getByRole('link', { name: 'Довідка' })),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    })
+
+    test('opens the task of a notification and counts one less', async () => {
+      const notifications = createNotificationsApi([
+        buildNotification(1),
+        buildNotification(2),
+      ])
+
+      stubFetchHandler((request) => {
+        return (
+          notifications.answer(request) ??
+          answerWorkspaces(request, [WORKSPACE]) ??
+          Response.json(AUTH_RESPONSE)
+        )
+      })
+
+      const { router } = await renderRoute('/workspaces/ada-lab')
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Сповіщення, 2 непрочитані' }),
+      )
+
+      const [row] = await screen.findAllByRole('link', {
+        name: /Вас призначено на WEB-12/,
+      })
+
+      fireEvent.click(row ?? document.body)
+
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe(
+          '/workspaces/ada-lab/projects/WEB/tasks/12',
+        )
+      })
+      expect(
+        await screen.findByRole('button', { name: 'Сповіщення, 1 непрочитане' }),
+      ).toBeInTheDocument()
     })
   })
 })
