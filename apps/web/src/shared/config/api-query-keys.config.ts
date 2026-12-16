@@ -137,6 +137,10 @@ class ApiQueryKeys {
     return [...this.workspace(slug), 'audit', request]
   }
 
+  workspaceSearch(slug: string, searchTerm: string) {
+    return [...this.workspace(slug), 'search', searchTerm]
+  }
+
   inviteLink(token: string) {
     return ['invite-link', token]
   }

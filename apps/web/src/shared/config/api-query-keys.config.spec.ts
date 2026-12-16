@@ -124,6 +124,15 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the key of a search under the workspace from its text', () => {
+    expect(API_QUERY_KEYS.workspaceSearch('ada-lab', 'foot')).toEqual([
+      'workspace',
+      'ada-lab',
+      'search',
+      'foot',
+    ])
+  })
+
   test('builds the key of an invite link from its token', () => {
     expect(API_QUERY_KEYS.inviteLink('a-token')).toEqual(['invite-link', 'a-token'])
   })

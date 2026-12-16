@@ -228,6 +228,10 @@ class ApiRoutes {
     return `${this.workspace(slug)}/audit`
   }
 
+  workspaceSearch(slug: string) {
+    return `${this.workspace(slug)}/search`
+  }
+
   inviteLink(token: string) {
     return `/invites/${encodeURIComponent(token)}`
   }
