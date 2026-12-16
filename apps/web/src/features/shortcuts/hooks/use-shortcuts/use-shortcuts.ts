@@ -1,7 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { useOpenCreateTask } from '@features/tasks'
-import { useOpenSearch } from '@features/search'
 import { useOpenWorkspace } from '@features/workspaces'
 import { isEditableTarget } from '@shared/utils/is-editable-target'
 import { SEQUENCE_TIMEOUT_MS } from '../../constants'
@@ -15,12 +14,13 @@ import {
 import { useAvailableShortcuts } from '../use-available-shortcuts'
 import { useOpenShortcuts } from '../use-open-shortcuts'
 
-export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps) {
+export function useShortcuts(props: ShortcutsHostProps) {
+  const { isEnabled, onToggleSidebar, onOpenSearch } = props
+
   const navigate = useNavigate()
   const workspace = useOpenWorkspace()
   const shortcuts = useAvailableShortcuts()
   const openShortcuts = useOpenShortcuts()
-  const openSearch = useOpenSearch()
   const openCreateTask = useOpenCreateTask()
 
   const pendingRef = useRef<PendingKey | null>(null)
@@ -33,7 +33,7 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
 
       if (action.kind === 'openShortcuts') openShortcuts()
 
-      if (action.kind === 'openSearch') openSearch()
+      if (action.kind === 'openSearch') onOpenSearch()
 
       if (action.kind === 'newTask') openCreateTask()
 
@@ -95,7 +95,7 @@ export function useShortcuts({ isEnabled, onToggleSidebar }: ShortcutsHostProps)
     navigate,
     onToggleSidebar,
     openShortcuts,
-    openSearch,
+    onOpenSearch,
     openCreateTask,
   ])
 }
