@@ -58,7 +58,7 @@ export function TaskTrashListDocs() {
     ApiOperation({
       summary: 'List the deleted tasks of a project',
       description:
-        'For everyone who can open the project, an archived one too. The newest deletion first. A subtask that was deleted together with its parent is not listed, it is counted in `subtaskCount` of the parent; a subtask deleted on its own is listed on its own.',
+        'For everyone who can open the project, an archived one too. The newest deletion first. `purgeAt` is when the nightly job deletes the task for good: 30 days after `deletedAt`. A subtask that was deleted together with its parent is not listed, it is counted in `subtaskCount` of the parent; a subtask deleted on its own is listed on its own.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

@@ -1,5 +1,6 @@
 import {
   ERROR_CODE,
+  TRASH_RETENTION_DAYS,
   WORKSPACE_ROLE,
   type Project,
   type Task,
@@ -61,12 +62,19 @@ export function stubTaskTrash(
   }
 
   const add = (task: Task, subtasks: readonly Task[]) => {
+    const deletedAt = new Date()
+
+    const purgeAt = new Date(deletedAt)
+
+    purgeAt.setDate(purgeAt.getDate() + TRASH_RETENTION_DAYS)
+
     const item: TrashedTask = {
       id: task.id,
       number: task.number,
       key: task.key,
       title: task.title,
-      deletedAt: new Date().toISOString(),
+      deletedAt: deletedAt.toISOString(),
+      purgeAt: purgeAt.toISOString(),
       deletedBy: { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name },
       subtaskCount: subtasks.length,
       parentKey: task.parentKey,

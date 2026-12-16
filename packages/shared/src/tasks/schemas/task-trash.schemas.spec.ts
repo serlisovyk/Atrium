@@ -11,6 +11,7 @@ const ITEM = {
   key: 'WEB-4',
   title: 'Fix the footer',
   deletedAt: '2026-12-15T10:00:00.000Z',
+  purgeAt: '2027-01-14T10:00:00.000Z',
   deletedBy: { id: OTHER_ID, name: 'Anya' },
   subtaskCount: 2,
   parentKey: null,
@@ -39,6 +40,8 @@ describe('trashedTaskSchema', () => {
     ['a missing creator', { creatorId: undefined }],
     ['a negative count of subtasks', { subtaskCount: -1 }],
     ['a deletion time that is not ISO', { deletedAt: 'yesterday' }],
+    ['a missing purge time', { purgeAt: undefined }],
+    ['a purge time that is not ISO', { purgeAt: 'in a month' }],
     ['a number of zero', { number: 0 }],
     ['a person without a name', { deletedBy: { id: OTHER_ID } }],
   ])('rejects %s', (_label, change) => {

@@ -337,6 +337,7 @@ export {
   TASK_POINTS,
   TASK_PRIORITY,
   TASK_TITLE_MAX_LENGTH,
+  TRASH_RETENTION_DAYS,
   VALUE_SEPARATOR,
   taskCommentParamsSchema,
   taskCommentRequestSchema,

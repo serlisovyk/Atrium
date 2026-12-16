@@ -18,6 +18,7 @@ export {
   TASK_COMMENTS_PAGE_SIZE_MAX,
 } from './task-comment.constants'
 export { TASK_EVENT_TYPE } from './task-event.constants'
+export { TRASH_RETENTION_DAYS } from './task-trash.constants'
 export {
   TASK_FEED_CURSOR_SEPARATOR,
   TASK_FEED_ITEM_KIND,

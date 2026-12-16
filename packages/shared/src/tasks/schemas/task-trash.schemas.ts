@@ -7,6 +7,7 @@ export const trashedTaskSchema = z.object({
   key: z.string(),
   title: z.string(),
   deletedAt: z.iso.datetime(),
+  purgeAt: z.iso.datetime(),
   deletedBy: taskFeedUserSchema.nullable(),
   subtaskCount: z.number().int().min(0),
   parentKey: z.string().nullable(),

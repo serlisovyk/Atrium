@@ -1,7 +1,14 @@
-import type { TrashedTask } from '@atrium/shared'
+import { TRASH_RETENTION_DAYS, type TrashedTask } from '@atrium/shared'
 import type { UserSummaryRow } from '@modules/identity/users'
+import { MS_PER_DAY } from '@shared/constants'
 import { toTaskKey } from '../tasks.utils'
 import type { TrashedTaskRow } from '../tasks.types'
+
+function toPurgeAt(deletedAt: Date): string {
+  const purgeAt = deletedAt.getTime() + TRASH_RETENTION_DAYS * MS_PER_DAY
+
+  return new Date(purgeAt).toISOString()
+}
 
 function isDeletedWithParent({ deletedAt, parent }: TrashedTaskRow): boolean {
   if (!deletedAt || !parent?.deletedAt) return false
@@ -41,6 +48,7 @@ export function toTrashedTasks(
       key: toTaskKey(projectKey, number),
       title,
       deletedAt: deletedAt.toISOString(),
+      purgeAt: toPurgeAt(deletedAt),
       deletedBy: deletedById ? (people.get(deletedById) ?? null) : null,
       subtaskCount: counts.get(id) ?? 0,
       creatorId,
