@@ -8,6 +8,7 @@ Each model has one owner; other modules go through its service (`ai/rules/archit
 | `refreshToken`                      | `identity/sessions`               |                                                                  |
 | `passwordResetLink`                 | `identity/password-reset`         |                                                                  |
 | `auditEvent`                        | `audit`                           |                                                                  |
+| `notification`                      | `notifications`                   |                                                                  |
 | `workspace`                         | `workspaces/workspaces`           |                                                                  |
 | `membership`                        | `workspaces/members`              | `workspaces/access` (own repository, reads only)                 |
 | `invite`                            | `workspaces/invites`              |                                                                  |

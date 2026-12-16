@@ -90,6 +90,7 @@ apps/
         workspaces/     Workspaces, members, invite links
         tracker/        Projects (guests), statuses, labels, sprints, task templates, tasks (board, comments, feed, history, time entries, timer), project analytics, search
         audit/          AuditService: events written in the action's transaction, and their reads
+        notifications/  The personal notifications of a person: the list, the counter, reading; the clean-up when access is lost
         realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService, listeners of the bus events
         maintenance/    The `maintenance` queue: its worker, the nightly schedule, the cleanup and the timer stop
         system/         Welcome and health endpoints
@@ -431,6 +432,17 @@ answers `200` with the stored `{ "user" }`; a field out of its rule or a body wi
 `400` `VALIDATION_FAILED` with `details` `{ "currentPassword": "WRONG_PASSWORD" }`; the route is limited to 5 requests per
 15 minutes per address (`429`). `POST /api/v1/account/logout-all` deletes every session of the user, the current one
 included, clears the cookie and answers `204`. Both need an access token, which names its session in the `sid` claim.
+
+### Notifications
+
+```text
+GET  /api/v1/notifications
+GET  /api/v1/notifications/unread-count
+POST /api/v1/notifications/:id/read
+POST /api/v1/notifications/read-all
+```
+
+The notifications of the access token's user only. `GET /api/v1/notifications` answers `200` with `{ "items", "nextCursor" }`, the newest first, 20 to a page; `cursor` is the `nextCursor` of the previous page, `unread=true` lists only the unread ones, anything else in either is `400`. An item is `{ "id", "type", "createdAt", "readAt", "actor", "workspace", "project", "task", "data" }`; the names are read when the list is read, and an object is `null` when the notification has none, the actor's account is gone or the task is in the trash. `unread-count` answers `{ "count" }`. `POST .../:id/read` and `POST .../read-all` answer `204`; another person's or a missing id is `404` `NOT_FOUND`. A notification is deleted when its recipient is removed from the workspace (or leaves it) or taken off the project as a guest, or made a guest of the workspace (the notifications of its projects go), so a list never holds one they cannot open. Nothing creates a notification yet.
 
 ### Workspaces
 

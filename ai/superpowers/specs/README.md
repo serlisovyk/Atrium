@@ -155,3 +155,4 @@ of the feature you change.
 - [Search over comments](2026-12-16-my-608-comment-search.md): MY-608, the `comments` group, who finds what, the palette group, the comment marked in the feed.
 - [Admin: state of the background jobs](2026-12-16-my-569-admin-jobs.md): MY-569, `GET /admin/jobs` over the BullMQ schedulers and kept runs, `POST /admin/jobs/:name/run`, the audit event, the `{ summary, counts }` result.
 - [First steps in a new workspace](2026-12-16-my-640-first-steps.md): MY-640, the card on the overview page, its three steps, hiding it, the sample project button.
+- [Notifications: the table and reading](2026-12-16-my-590-notifications-module.md): MY-590, the four endpoints, the item with its resolved objects, the cursor, losing access.
