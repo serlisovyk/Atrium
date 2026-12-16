@@ -13,7 +13,7 @@ key (`WEB-12`), and it must show a person only what the access rules let them se
 - The search is PostgreSQL itself: full-text search with the `simple` configuration plus the `pg_trgm` extension, in the
   database the data already lives in. No search service.
 - `tasks.search` is a generated, stored `tsvector` (`to_tsvector('simple', title)` weighted A, the description B) with a
-  GIN index; GIN `gin_trgm_ops` indexes on `tasks.title` and `projects.name` serve typos and a part of a name. The
+  GIN index, and `task_comments.search` is the same over the body of a comment; GIN `gin_trgm_ops` indexes on `tasks.title` and `projects.name` serve typos and a part of a name. The
   migration is hand-written SQL, and the Prisma schema declares the column as `Unsupported("tsvector")` with its index
   definitions, so that the schema and the database agree.
 - `simple`, because PostgreSQL ships no Ukrainian dictionary: it lowercases and splits words without stemming, so one
