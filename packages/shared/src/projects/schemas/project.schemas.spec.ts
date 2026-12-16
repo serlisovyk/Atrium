@@ -7,6 +7,7 @@ import {
   createProjectRequestSchema,
   deleteProjectRequestSchema,
   projectKeySchema,
+  projectListItemSchema,
   projectParamsSchema,
   projectResponseSchema,
   projectSchema,
@@ -63,6 +64,25 @@ describe('projectSchema', () => {
     ['a missing description', { description: undefined }],
   ])('rejects %s', (_label, change) => {
     expect(projectSchema.safeParse({ ...PROJECT, ...change }).success).toBe(false)
+  })
+})
+
+describe('projectListItemSchema', () => {
+  test('adds the number of tasks outside the trash to a project', () => {
+    const item = { ...PROJECT, taskCount: 3 }
+
+    expect(projectListItemSchema.parse(item)).toEqual(item)
+  })
+
+  test.each([
+    ['a missing count', undefined],
+    ['a negative count', -1],
+    ['a fraction', 1.5],
+    ['a string', '2'],
+  ])('rejects %s', (_label, taskCount) => {
+    expect(projectListItemSchema.safeParse({ ...PROJECT, taskCount }).success).toBe(
+      false,
+    )
   })
 })
 
@@ -245,8 +265,15 @@ describe('project responses', () => {
 
   test('wraps a list, possibly empty', () => {
     expect(
-      projectsResponseSchema.parse({ projects: [PROJECT] }).projects,
+      projectsResponseSchema.parse({ projects: [{ ...PROJECT, taskCount: 0 }] })
+        .projects,
     ).toHaveLength(1)
     expect(projectsResponseSchema.parse({ projects: [] }).projects).toEqual([])
+  })
+
+  test('rejects a project without its task count', () => {
+    expect(projectsResponseSchema.safeParse({ projects: [PROJECT] }).success).toBe(
+      false,
+    )
   })
 })

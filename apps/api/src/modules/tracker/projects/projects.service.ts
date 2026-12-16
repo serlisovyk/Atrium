@@ -22,7 +22,7 @@ import {
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { ProjectsRepository } from './projects.repository'
-import { toProject } from './projects.utils'
+import { toProject, toProjectListItem } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
   PROJECT_BUS_EVENT,
@@ -50,7 +50,7 @@ export class ProjectsService {
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
     const rows = await this.projectsRepository.findVisible(context, userId)
 
-    return { projects: rows.map(toProject) }
+    return { projects: rows.map(toProjectListItem) }
   }
 
   nextTaskNumber(projectId: string): Promise<number> {

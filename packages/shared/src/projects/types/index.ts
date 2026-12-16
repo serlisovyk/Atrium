@@ -8,6 +8,7 @@ export type {
   CreateProjectRequest,
   DeleteProjectRequest,
   Project,
+  ProjectListItem,
   ProjectResponse,
   ProjectsResponse,
   UpdateProjectRequest,

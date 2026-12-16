@@ -101,6 +101,7 @@ function enrichProject(row: Row): Row {
         ({ workspaceId }) => workspaceId === row.workspaceId,
       ),
     },
+    tasks: db.tasks.filter(({ projectId }) => projectId === row.id),
     guests: db.projectGuests
       .filter(({ projectId }) => projectId === row.id)
       .map((guest) => withMembership({ ...guest })),

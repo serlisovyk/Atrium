@@ -9,6 +9,8 @@ import { sendAs } from '../../../support/requests'
 import {
   addProject,
   addProjectGuest,
+  addStatus,
+  addTask,
   addUser,
   addWorkspace,
   join,
@@ -79,6 +81,52 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
     ).toEqual([
       ['OLD', true],
       ['NEW', false],
+    ])
+  })
+
+  test('counts the tasks of each project, the trashed ones left out', async () => {
+    const team = seedTeam()
+    const web = addProject(teamId, 'WEB')
+    const api = addProject(teamId, 'API')
+
+    addProject(teamId, 'EMP')
+
+    const webStatus = addStatus(web.id, 'a')
+    const apiStatus = addStatus(api.id, 'a')
+
+    addTask(web, webStatus.id, team[OWNER].id)
+    addTask(web, webStatus.id, team[OWNER].id)
+    addTask(web, webStatus.id, team[OWNER].id, { deletedAt: new Date() })
+    addTask(api, apiStatus.id, team[OWNER].id, { deletedAt: new Date() })
+
+    const response = await list(team[OWNER].id)
+
+    const { projects } = projectsResponseSchema.parse(response.body)
+
+    expect(projects.map(({ key, taskCount }) => [key, taskCount])).toEqual([
+      ['WEB', 2],
+      ['API', 0],
+      ['EMP', 0],
+    ])
+  })
+
+  test('does not count the tasks of a project of another workspace', async () => {
+    const team = seedTeam()
+    const { id: otherId } = addWorkspace('other')
+    const mine = addProject(teamId, 'WEB')
+    const theirs = addProject(otherId, 'OTH')
+
+    const theirStatus = addStatus(theirs.id, 'a')
+
+    addStatus(mine.id, 'a')
+    addTask(theirs, theirStatus.id, team[OWNER].id)
+
+    const response = await list(team[OWNER].id)
+
+    const { projects } = projectsResponseSchema.parse(response.body)
+
+    expect(projects.map(({ key, taskCount }) => [key, taskCount])).toEqual([
+      ['WEB', 0],
     ])
   })
 

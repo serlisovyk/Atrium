@@ -8,13 +8,14 @@ const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
 
 describe('projectsService', () => {
   test('list gets the projects of the workspace', async () => {
-    const fetchMock = stubFetchHandler(() =>
-      Response.json({ projects: [PROJECT, SECOND_PROJECT] }),
-    )
+    const projects = [
+      { ...PROJECT, taskCount: 2 },
+      { ...SECOND_PROJECT, taskCount: 0 },
+    ]
 
-    await expect(projectsService.list('ada-lab')).resolves.toEqual({
-      projects: [PROJECT, SECOND_PROJECT],
-    })
+    const fetchMock = stubFetchHandler(() => Response.json({ projects }))
+
+    await expect(projectsService.list('ada-lab')).resolves.toEqual({ projects })
     expect(countRequests(fetchMock, PROJECTS_PATH)).toBe(1)
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
   })

@@ -37,6 +37,10 @@ export const projectSchema = z.object({
   updatedAt: z.iso.datetime(),
 })
 
+export const projectListItemSchema = projectSchema.extend({
+  taskCount: z.number().int().nonnegative(),
+})
+
 export const projectParamsSchema = z.object({
   slug: slugSchema,
   key: projectKeySchema,
@@ -62,5 +66,5 @@ export const deleteProjectRequestSchema = z.object({ key: projectKeySchema })
 export const projectResponseSchema = z.object({ project: projectSchema })
 
 export const projectsResponseSchema = z.object({
-  projects: z.array(projectSchema),
+  projects: z.array(projectListItemSchema),
 })

@@ -8,6 +8,7 @@ export {
 export {
   createProjectRequestSchema,
   deleteProjectRequestSchema,
+  projectListItemSchema,
   projectParamsSchema,
   projectResponseSchema,
   projectSchema,

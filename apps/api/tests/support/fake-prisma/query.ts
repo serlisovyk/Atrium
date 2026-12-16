@@ -146,6 +146,17 @@ function projectRelation(value: unknown, nested: unknown): unknown {
   return isRow(value) ? project(value, nested) : value
 }
 
+function countRelations(row: Row, select: Row): Row {
+  return Object.fromEntries(
+    Object.entries(select).map(([relation, wanted]) => {
+      const items = (row[relation] as Row[] | undefined) ?? []
+      const where = isRow(wanted) && isRow(wanted.where) ? wanted.where : {}
+
+      return [relation, items.filter((item) => matches(item, where)).length]
+    }),
+  )
+}
+
 export function project(row: Row, select?: Row): Row {
   if (!select) return row
 
@@ -153,6 +164,10 @@ export function project(row: Row, select?: Row): Row {
     Object.entries(select)
       .filter(([, wanted]) => wanted)
       .map(([key, wanted]) => {
+        if (key === '_count' && isRow(wanted) && isRow(wanted.select)) {
+          return [key, countRelations(row, wanted.select)]
+        }
+
         const value = row[key]
         const nested = isRow(wanted) ? wanted.select : undefined
 

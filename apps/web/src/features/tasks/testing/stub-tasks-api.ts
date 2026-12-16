@@ -75,7 +75,11 @@ export function stubTasksApi(
     trash: initialTrash = [],
   } = options
 
-  const projectsApi = stubProjectsApi(workspace, projects, { members })
+  const projectsApi = stubProjectsApi(workspace, projects, {
+    members,
+    countTasks: (key) =>
+      tasks.filter((task) => task.key.startsWith(`${key}-`)).length,
+  })
   const taskFeed = stubTaskFeed(workspace, projects, initialFeed, (key, number) =>
     tasks.some((task) => task.key === `${key}-${number}`),
   )

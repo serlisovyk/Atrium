@@ -24,6 +24,7 @@ const MEMBERS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/members$/
 interface StubProjectsApiOptions {
   members?: readonly Member[]
   guests?: Readonly<Record<string, readonly ProjectGuest[]>>
+  countTasks?: (key: string) => number
 }
 
 export function stubProjectsApi(
@@ -31,7 +32,11 @@ export function stubProjectsApi(
   initialProjects: readonly Project[] = [PROJECT, SECOND_PROJECT],
   options: StubProjectsApiOptions = {},
 ) {
-  const { members = MEMBERS, guests: initialGuests = {} } = options
+  const {
+    members = MEMBERS,
+    guests: initialGuests = {},
+    countTasks = () => 0,
+  } = options
 
   let projects = [...initialProjects]
 
@@ -101,7 +106,14 @@ export function stubProjectsApi(
       return errorResponse(500, 'INTERNAL')
     }
 
-    if (encodedKey === undefined) return Response.json({ projects })
+    if (encodedKey === undefined) {
+      return Response.json({
+        projects: projects.map((project) => ({
+          ...project,
+          taskCount: countTasks(project.key),
+        })),
+      })
+    }
 
     const key = decodeURIComponent(encodedKey)
 

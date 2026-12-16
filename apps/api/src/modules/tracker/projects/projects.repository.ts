@@ -3,21 +3,27 @@ import type { UpdateProjectRequest } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import {
+  PROJECT_LIST_SELECT,
   PROJECT_ORDER,
   PROJECT_REF_SELECT,
   PROJECT_SELECT,
 } from './projects.constants'
-import type { NewProject, ProjectRefRow, ProjectRow } from './projects.types'
+import type {
+  NewProject,
+  ProjectListRow,
+  ProjectRefRow,
+  ProjectRow,
+} from './projects.types'
 import { toVisibleProjectsWhere } from './access'
 
 @Injectable()
 export class ProjectsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findVisible(context: WorkspaceContext, userId: string): Promise<ProjectRow[]> {
+  findVisible(context: WorkspaceContext, userId: string): Promise<ProjectListRow[]> {
     return this.prisma.db.project.findMany({
       where: toVisibleProjectsWhere(context, userId),
-      select: PROJECT_SELECT,
+      select: PROJECT_LIST_SELECT,
       orderBy: [...PROJECT_ORDER],
     })
   }

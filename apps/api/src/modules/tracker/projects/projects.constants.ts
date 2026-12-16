@@ -21,6 +21,11 @@ export const PROJECT_SELECT = {
   updatedAt: true,
 } as const
 
+export const PROJECT_LIST_SELECT = {
+  ...PROJECT_SELECT,
+  _count: { select: { tasks: { where: { deletedAt: null } } } },
+} as const
+
 export const PROJECT_REF_SELECT = { id: true, name: true, key: true } as const
 
 export const PROJECT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const

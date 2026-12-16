@@ -253,4 +253,40 @@ describe('reading projects on PostgreSQL', () => {
 
     expect(keys).toEqual(['BBB', 'AAA', 'CCC'])
   })
+
+  test('counts the tasks of each project without the trashed ones, workspace by workspace', async () => {
+    const team = await createTeam()
+    const other = await createTeam()
+
+    function addTaskAs({ token }: Session, slug: string, key: string) {
+      return request(server)
+        .post(`${projectsPath({ slug })}/${key}/tasks`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'A task' })
+    }
+
+    await createAs(team.owner, team, WEBSITE)
+    await createAs(team.owner, team, { name: 'Empty', key: 'EMP' })
+    await createAs(other.owner, other, WEBSITE)
+
+    await addTaskAs(team.owner, team.slug, 'WEB')
+    await addTaskAs(team.owner, team.slug, 'WEB')
+    await addTaskAs(team.owner, team.slug, 'WEB')
+    await addTaskAs(other.owner, other.slug, 'WEB')
+
+    await request(server)
+      .delete(`${projectsPath(team)}/WEB/tasks/3`)
+      .set('Authorization', `Bearer ${team.owner.token}`)
+
+    const response = await getAs(team.owner, projectsPath(team))
+
+    const counts = projectsResponseSchema
+      .parse(response.body)
+      .projects.map(({ key, taskCount }) => [key, taskCount])
+
+    expect(counts).toEqual([
+      ['WEB', 2],
+      ['EMP', 0],
+    ])
+  })
 })
