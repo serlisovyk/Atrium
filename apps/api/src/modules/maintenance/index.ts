@@ -1,3 +1,4 @@
+export { MAINTENANCE_QUEUE } from './maintenance.constants'
 export { MaintenanceModule } from './maintenance.module'
 export { MaintenanceService } from './maintenance.service'
 export { MaintenanceTasksModule } from './maintenance-tasks.module'

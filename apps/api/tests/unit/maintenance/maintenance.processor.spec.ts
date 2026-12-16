@@ -63,6 +63,43 @@ describe('MaintenanceProcessor', () => {
     expect(timers.stopForgotten).not.toHaveBeenCalled()
   })
 
+  test('returns the counts of the cleanup-expired job with a summary', async () => {
+    sessions.deleteExpired.mockResolvedValue(5)
+    passwordReset.deleteExpired.mockResolvedValue(2)
+
+    const result = await processor.process(toJob(MAINTENANCE_JOB.CLEANUP_EXPIRED))
+
+    expect(result).toEqual({
+      summary:
+        'Deleted expired records: refresh_tokens=5, invites=0, password_reset_links=2',
+      counts: { refreshTokens: 5, invites: 0, passwordResetLinks: 2 },
+    })
+  })
+
+  test('returns the count of the stop-forgotten-timers job with a summary', async () => {
+    timers.stopForgotten.mockResolvedValue(3)
+
+    const result = await processor.process(
+      toJob(MAINTENANCE_JOB.STOP_FORGOTTEN_TIMERS),
+    )
+
+    expect(result).toEqual({
+      summary: 'Stopped forgotten timers: 3',
+      counts: { timers: 3 },
+    })
+  })
+
+  test('returns the count of the trash-purge job with a summary', async () => {
+    trash.purgeExpired.mockResolvedValue(4)
+
+    const result = await processor.process(toJob(MAINTENANCE_JOB.TRASH_PURGE))
+
+    expect(result).toEqual({
+      summary: 'Purged trashed tasks: 4',
+      counts: { tasks: 4 },
+    })
+  })
+
   test('stops the forgotten timers for the stop-forgotten-timers job and cleans nothing', async () => {
     await processor.process(toJob(MAINTENANCE_JOB.STOP_FORGOTTEN_TIMERS))
 
