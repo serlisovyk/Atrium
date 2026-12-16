@@ -46,8 +46,8 @@ export const SEARCH_ARCHIVED_TASK: SearchTask = {
 
 export const SEARCH_PROJECT: SearchProject = {
   id: 'd0000000-0000-4000-8000-000000000001',
-  key: 'FOO',
-  name: 'Footer redesign',
+  key: 'WEB',
+  name: 'Website footer',
   isArchived: false,
 }
 

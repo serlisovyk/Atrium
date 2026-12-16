@@ -75,6 +75,25 @@ export const en = {
       openShortcuts: 'Show the keyboard shortcuts',
     },
   },
+  search: {
+    title: 'Search',
+    label: 'What to find',
+    placeholder: 'A title, a task key or a word of the description',
+    results: 'Search results',
+    open: 'Search',
+    groups: {
+      recent: 'Recent',
+      tasks: 'Tasks',
+      projects: 'Projects',
+    },
+    start: 'Start typing a title, a task key or a word of the description',
+    short: 'Type at least 2 characters',
+    loading: 'Searching…',
+    empty: 'Nothing found for “{{searchTerm}}”',
+    error: 'Could not search',
+    retry: 'Try again',
+    archived: 'Archive',
+  },
   preferences: {
     theme: {
       label: 'Theme',

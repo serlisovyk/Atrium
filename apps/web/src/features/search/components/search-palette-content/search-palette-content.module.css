@@ -1,0 +1,15 @@
+.content {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  max-height: min(60dvh, var(--listbox-max-height));
+  overflow-y: auto;
+
+  &:empty {
+    display: none;
+  }
+}

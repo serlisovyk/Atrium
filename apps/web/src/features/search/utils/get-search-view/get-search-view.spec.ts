@@ -1,0 +1,79 @@
+import { describe, expect, test } from 'vitest'
+import type { SearchViewInput } from '../../types'
+import { EMPTY_SEARCH_RESPONSE, SEARCH_RESPONSE } from '../../testing'
+import { getSearchView } from './get-search-view'
+
+const RECENT_TASK = {
+  workspaceSlug: 'ada-lab',
+  projectKey: 'WEB',
+  number: 1,
+  title: 'Draw the footer',
+  openedAt: 5,
+}
+
+const INPUT: SearchViewInput = {
+  slug: 'ada-lab',
+  searchTerm: '',
+  response: undefined,
+  isError: false,
+  recentTasks: [],
+}
+
+describe('getSearchView', () => {
+  test('starts with a hint when there is no text and no recent task', () => {
+    expect(getSearchView(INPUT)).toEqual({ state: 'start', groups: [] })
+  })
+
+  test('lists the recent tasks of the workspace while there is no text', () => {
+    const view = getSearchView({
+      ...INPUT,
+      recentTasks: [RECENT_TASK, { ...RECENT_TASK, workspaceSlug: 'other' }],
+    })
+
+    expect(view.state).toBe('list')
+    expect(view.groups.map(({ id }) => id)).toEqual(['recent'])
+    expect(view.groups[0]?.items).toHaveLength(1)
+  })
+
+  test('asks for more characters for a text of one', () => {
+    expect(getSearchView({ ...INPUT, searchTerm: 'f' }).state).toBe('short')
+  })
+
+  test('is loading with a text and no answer', () => {
+    expect(getSearchView({ ...INPUT, searchTerm: 'foot' }).state).toBe('loading')
+  })
+
+  test('is an error with a text, no answer and a failed request', () => {
+    expect(
+      getSearchView({ ...INPUT, searchTerm: 'foot', isError: true }).state,
+    ).toBe('error')
+  })
+
+  test('builds a group for each kind that has rows, tasks first', () => {
+    const view = getSearchView({
+      ...INPUT,
+      searchTerm: 'foot',
+      response: SEARCH_RESPONSE,
+    })
+
+    expect(view.state).toBe('list')
+    expect(view.groups.map(({ id }) => id)).toEqual(['tasks', 'projects'])
+  })
+
+  test('leaves out a group with no rows', () => {
+    const view = getSearchView({
+      ...INPUT,
+      searchTerm: 'foot',
+      response: { ...SEARCH_RESPONSE, projects: [] },
+    })
+
+    expect(view.groups.map(({ id }) => id)).toEqual(['tasks'])
+  })
+
+  test('is empty when the answer has no rows', () => {
+    expect(
+      getSearchView({ ...INPUT, searchTerm: 'zzz', response: EMPTY_SEARCH_RESPONSE })
+        .state,
+    ).toBe('empty')
+  })
+})

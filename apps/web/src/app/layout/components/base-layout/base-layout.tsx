@@ -1,6 +1,7 @@
 import { Outlet } from '@tanstack/react-router'
 import type { BaseLayoutProps } from '@app/types'
 import { MAIN_CONTENT_ID } from '@app/constants'
+import { SearchPalette } from '@features/search'
 import { ShortcutsHost } from '@features/shortcuts'
 import { ContentColumn } from '../content-column'
 import { Header } from '../header'
@@ -55,6 +56,7 @@ export function BaseLayout({ renderHeader, renderSidebar }: BaseLayoutProps) {
         </ContentColumn>
       </main>
       <ShortcutsHost isEnabled={isDesktop} onToggleSidebar={toggleSidebar} />
+      <SearchPalette />
       <ToastHost />
     </div>
   )

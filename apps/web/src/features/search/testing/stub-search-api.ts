@@ -7,7 +7,7 @@ type FetchMock = ReturnType<typeof stubFetchHandler>
 
 const SEARCH_PATH = '/api/v1/workspaces/ada-lab/search'
 
-interface StubSearchApiOptions {
+export interface StubSearchApiOptions {
   response?: SearchResponse
   isFailing?: boolean
 }

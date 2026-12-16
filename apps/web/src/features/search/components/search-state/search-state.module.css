@@ -1,0 +1,4 @@
+.message {
+  padding-inline: var(--space-3);
+  color: var(--color-text-muted);
+}

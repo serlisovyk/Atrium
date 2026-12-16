@@ -1,0 +1,12 @@
+.group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.heading {
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+}
