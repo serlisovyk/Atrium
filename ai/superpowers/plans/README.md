@@ -242,3 +242,4 @@ only the plan of the feature you change.
 - [Search over tasks and projects](2026-12-15-my-606-search-api.md): MY-606, the migration, the `tsvector` column in Prisma, the SQL, the `search` module, the steps.
 - [Automatic purge of the task trash](2026-12-16-my-568-trash-purge.md): MY-568, the 30-day retention, the `trash-purge` job, `purgeAt` in the trash response, the caption, the privacy texts.
 - [Sample project for a new workspace](2026-12-16-my-639-sample-project.md): MY-639, `POST /workspaces/:slug/projects/sample`, who may call it, the key scheme, the services it calls.
+- [Search palette](2026-12-16-my-609-search-palette.md): MY-609, `features/search`, the groups, the debounce, `shared/recent-tasks`, the `openSearch` key, the header button, `Dialog` `placement`.
