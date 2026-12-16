@@ -8,6 +8,7 @@ import { NotificationsListenersModule } from '@modules/notifications/listeners'
 import { RealtimeModule } from '@modules/realtime'
 import { RealtimeListenersModule } from '@modules/realtime/listeners'
 import { SavedModule } from '@modules/saved'
+import { SavedListenersModule } from '@modules/saved/listeners'
 import { SystemModule } from '@modules/system'
 import { TrackerModule } from '@modules/tracker/tracker.module'
 import { WorkspacesGroupModule } from '@modules/workspaces/workspaces-group.module'
@@ -36,6 +37,7 @@ import { RedisModule } from '@common/redis'
     NotificationsModule,
     NotificationsListenersModule,
     SavedModule,
+    SavedListenersModule,
     MaintenanceModule,
     JobsModule,
   ],
