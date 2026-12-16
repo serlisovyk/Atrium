@@ -248,3 +248,4 @@ only the plan of the feature you change.
 - [First steps in a new workspace](2026-12-16-my-640-first-steps.md): MY-640, `features/onboarding`, `shared/first-steps`, the sample-project button, the data each step reads, the hide flag.
 - [Admin: background jobs screen](2026-12-16-my-570-admin-jobs-screen.md): MY-570, `/admin/jobs`, the run button, the two-second poll for a minute, the `409` and the stale row.
 - [Notifications: the table and reading](2026-12-16-my-590-notifications-module.md): MY-590, the `notifications` module, the model and its partial index, resolving names on read, the clean-up listeners, the steps.
+- [Commands in the palette](2026-12-16-my-647-palette-commands.md): MY-647, `features/commands`, the `>` prefix, the second step, the frequent commands, `shared/command-usage`, the steps.
