@@ -12,7 +12,7 @@ describe('PrivacyLayout', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Конфіденційність' }),
     ).toBeVisible()
-    expect(screen.getByText('Остання зміна: 15 груд. 2026 р.')).toBeVisible()
+    expect(screen.getByText('Остання зміна: 16 груд. 2026 р.')).toBeVisible()
     expect(
       screen.getByRole('heading', { level: 2, name: 'Які дані зберігає сервер' }),
     ).toBeVisible()
@@ -28,7 +28,7 @@ describe('PrivacyLayout', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Privacy' }),
     ).toBeVisible()
-    expect(screen.getByText('Last updated: Dec 15, 2026')).toBeVisible()
+    expect(screen.getByText('Last updated: Dec 16, 2026')).toBeVisible()
     expect(
       screen.getByRole('heading', { level: 2, name: 'What the server stores' }),
     ).toBeVisible()

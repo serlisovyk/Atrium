@@ -6,7 +6,8 @@ Atrium keeps only what it needs to work. There is no analytics, no advertising a
 - **Work:** workspaces and your role in them, projects, tasks and their history, comments, time tracking and timers, sprints, labels and templates.
 - **Sessions:** for every sign-in the server keeps a hash of the refresh token, the session number and the times it was created and expires. The device and the browser are not recorded.
 - **Audit log:** events such as invitations, role changes, removed members, projects created or deleted, a password change or a ban: the type, who did it, whom it concerns, the time, the names, roles and ids involved. There is no password or token in the log.
-- **Protection against password guessing:** for a short time the server counts failed sign-in attempts per address and per email in the memory of the process; they never reach the database.
+- **Request logs:** one technical line per request: the method, the path without the query, the status, the duration, the request id and the ids of the user and of the workspace when there are any. Request bodies, passwords, tokens and cookies are never written.
+- **Protection against password guessing:** the counters live in Redis, not in the database. Failed sign-in attempts are counted per email (the key holds the email address itself) and disappear an hour after the first attempt, or after a successful sign-in or a password reset. The request rate is counted per client IP address and route: the key holds only a SHA-256 hash, and the counter lives from one minute to an hour depending on the route.
 
 ## The atrium_refresh cookie
 
@@ -38,7 +39,10 @@ Only what you chose or typed in this browser stays here. There is no token and n
 ## How long it is kept
 
 - The audit log is kept without deletion: its entries cannot be changed or removed.
-- A refresh token, an invitation and a password reset link stop working when they expire. The server does not clean such records up automatically yet.
+- A nightly job (03:00 UTC) deletes an expired refresh token; an invitation 30 days after it expired or was revoked; a password reset link right after it expires or is used.
+- A deleted task stays in the trash of its project for 30 days (an owner or an admin can empty the trash earlier), then the nightly job deletes it for good together with its subtasks, history and comments.
+- The same job stops a time-tracking timer left running for more than 12 hours: the time entry it leaves is exactly 12 hours.
+- Request logs go to the output of the server process; the application sets no period for them, they are kept as long as the server's operator keeps its output.
 
 ## How to get in touch
 
