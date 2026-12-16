@@ -1,7 +1,9 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { API_QUERY_KEYS } from '@shared/config'
 import { adminService } from '../admin-service'
-import type { AdminUsersParams, BanUserVariables } from '../types'
+import { JOB_POLL_INTERVAL_MS } from '../constants'
+import type { AdminUsersParams, BanUserVariables, JobRuns } from '../types'
+import { getJobRunState } from '../utils'
 
 export function useAdminUsersQuery(params: AdminUsersParams) {
   const { searchTerm, page } = params
@@ -26,13 +28,33 @@ export function useAdminUsersQuery(params: AdminUsersParams) {
   }
 }
 
-export function useAdminJobsQuery() {
+export function useAdminJobsQuery(runs: JobRuns) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: API_QUERY_KEYS.ADMIN_JOBS,
     queryFn: () => adminService.listJobs(),
+    refetchInterval: ({ state }) => {
+      const isWatching = state.data?.jobs.some((job) => {
+        return getJobRunState(job, runs) === 'running'
+      })
+
+      return isWatching ? JOB_POLL_INTERVAL_MS : false
+    },
   })
 
   return { jobs: data?.jobs, isPending, isError, refetch }
+}
+
+export function useRunJobMutation() {
+  const {
+    mutate: runJob,
+    isPending,
+    isError,
+    error,
+  } = useMutation({
+    mutationFn: (name: string) => adminService.runJob(name),
+  })
+
+  return { runJob, isPending, isError, error }
 }
 
 export function useBanUserMutation() {

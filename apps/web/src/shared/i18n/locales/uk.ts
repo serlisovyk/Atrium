@@ -323,6 +323,18 @@ export const uk = {
         none: '—',
         duration: 'Тривалість: {{duration}}',
         failedAt: 'Збій {{date}}',
+        run: 'Запустити зараз',
+        runLabel: 'Запустити зараз: {{name}}',
+        running: 'Виконується',
+        stillRunning: 'Ще виконується',
+        refresh: 'Оновити',
+        conflict: 'Вже виконується',
+        runError: 'Не вдалося запустити. Спробуйте ще раз',
+      },
+      run: {
+        title: 'Запустити задачу зараз?',
+        description: 'Задача «{{name}}» стане в чергу й виконається поза розкладом.',
+        confirm: 'Запустити',
       },
     },
     users: {

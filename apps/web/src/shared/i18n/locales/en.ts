@@ -326,6 +326,18 @@ export const en = {
         none: '—',
         duration: 'Took {{duration}}',
         failedAt: 'Failed {{date}}',
+        run: 'Run now',
+        runLabel: 'Run now: {{name}}',
+        running: 'Running',
+        stillRunning: 'Still running',
+        refresh: 'Refresh',
+        conflict: 'Already running',
+        runError: 'Could not start the job. Try again',
+      },
+      run: {
+        title: 'Run the job now?',
+        description: 'The job «{{name}}» is queued and runs outside its schedule.',
+        confirm: 'Run',
       },
     },
     users: {

@@ -1,9 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { formatDateTime } from '@shared/utils/format-date-time'
-import { CLEANUP_JOB, stubAdminApi, TIMERS_JOB } from '../../testing'
+import { CLEANUP_JOB, CLEANUP_RERUN, stubAdminApi, TIMERS_JOB } from '../../testing'
 
 const PATH = '/admin/jobs'
 
@@ -27,6 +27,30 @@ function getRow(name: string) {
   if (!item) throw new Error(`No row for ${name}`)
 
   return within(item)
+}
+
+const RUN_LABEL = 'Запустити зараз'
+
+const POLL_MS = 2000
+
+const POLL_LIMIT_MS = 60_000
+
+type FetchMock = ReturnType<typeof stubAdminApi>['fetchMock']
+
+function countCalls(fetchMock: FetchMock, method: string, pathPart: string) {
+  return fetchMock.mock.calls.filter(([request]) => {
+    return request.method === method && request.url.includes(pathPart)
+  }).length
+}
+
+function clickRun(title: string) {
+  fireEvent.click(screen.getByRole('button', { name: `${RUN_LABEL}: ${title}` }))
+}
+
+async function confirmRun() {
+  const dialog = within(await screen.findByRole('dialog'))
+
+  fireEvent.click(dialog.getByRole('button', { name: 'Запустити' }))
 }
 
 describe('AdminJobsScreen', () => {
@@ -152,5 +176,156 @@ describe('AdminJobsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
 
     expect(await screen.findByText(CLEANUP_NAME)).toBeVisible()
+  })
+})
+
+describe('AdminJobsScreen run', () => {
+  afterEach(() => vi.useRealTimers())
+
+  async function renderWithTimers(options: Parameters<typeof stubAdminApi>[0] = {}) {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+
+    const api = await renderScreen(options)
+
+    await screen.findByText(CLEANUP_NAME)
+
+    return api
+  }
+
+  test('asks to confirm and starts nothing when it is cancelled', async () => {
+    const { fetchMock } = await renderWithTimers()
+
+    clickRun(CLEANUP_NAME)
+
+    const dialog = within(await screen.findByRole('dialog'))
+
+    expect(dialog.getByText('Запустити задачу зараз?')).toBeVisible()
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Скасувати' }))
+
+    expect(countCalls(fetchMock, 'POST', '/run')).toBe(0)
+  })
+
+  test('queues the job, shows a spinner and the new result after the poll', async () => {
+    const { fetchMock, setJobs } = await renderWithTimers()
+
+    clickRun(CLEANUP_NAME)
+    await confirmRun()
+
+    expect(
+      await getRow(CLEANUP_NAME).findByRole('status', { name: 'Виконується' }),
+    ).toBeVisible()
+    expect(countCalls(fetchMock, 'POST', '/jobs/cleanup-expired/run')).toBe(1)
+    expect(
+      screen.getByRole('button', { name: `${RUN_LABEL}: ${CLEANUP_NAME}` }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: `${RUN_LABEL}: ${TIMERS_NAME}` }),
+    ).toBeEnabled()
+
+    setJobs([{ ...CLEANUP_JOB, lastRun: CLEANUP_RERUN }, TIMERS_JOB])
+    await vi.advanceTimersByTimeAsync(POLL_MS)
+
+    expect(await getRow(CLEANUP_NAME).findByText('Nothing to delete')).toBeVisible()
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(
+      screen.getByRole('button', { name: `${RUN_LABEL}: ${CLEANUP_NAME}` }),
+    ).toBeEnabled()
+  })
+
+  test('stops polling once the result has come', async () => {
+    const { fetchMock, setJobs } = await renderWithTimers()
+
+    clickRun(CLEANUP_NAME)
+    await confirmRun()
+    await getRow(CLEANUP_NAME).findByRole('status')
+
+    setJobs([{ ...CLEANUP_JOB, lastRun: CLEANUP_RERUN }, TIMERS_JOB])
+    await vi.advanceTimersByTimeAsync(POLL_MS)
+    await getRow(CLEANUP_NAME).findByText('Nothing to delete')
+
+    const loads = countCalls(fetchMock, 'GET', '/admin/jobs')
+
+    await vi.advanceTimersByTimeAsync(POLL_MS * 5)
+
+    expect(countCalls(fetchMock, 'GET', '/admin/jobs')).toBe(loads)
+  })
+
+  test('ends the run when the job fails, with the message of the failure', async () => {
+    const { setJobs } = await renderWithTimers()
+
+    clickRun(TIMERS_NAME)
+    await confirmRun()
+    await getRow(TIMERS_NAME).findByRole('status')
+
+    const failure = { failedAt: '2026-12-16T12:30:00.000Z', message: 'Boom' }
+
+    setJobs([CLEANUP_JOB, { ...TIMERS_JOB, lastError: failure }])
+    await vi.advanceTimersByTimeAsync(POLL_MS)
+
+    expect(await getRow(TIMERS_NAME).findByText('Boom')).toBeVisible()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  test('says the job is already running on a conflict', async () => {
+    const { setRunStatus } = await renderWithTimers()
+
+    setRunStatus(409)
+    clickRun(CLEANUP_NAME)
+    await confirmRun()
+
+    expect(await getRow(CLEANUP_NAME).findByRole('alert')).toHaveTextContent(
+      'Вже виконується',
+    )
+  })
+
+  test('says it could not start the job on another failure and lets it try again', async () => {
+    const { setRunStatus } = await renderWithTimers()
+
+    setRunStatus(500)
+    clickRun(CLEANUP_NAME)
+    await confirmRun()
+
+    expect(await getRow(CLEANUP_NAME).findByRole('alert')).toHaveTextContent(
+      'Не вдалося запустити. Спробуйте ще раз',
+    )
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(
+      screen.getByRole('button', { name: `${RUN_LABEL}: ${CLEANUP_NAME}` }),
+    ).toBeEnabled()
+  })
+
+  test('stops polling after a minute and offers a refresh', async () => {
+    const { fetchMock, setJobs } = await renderWithTimers()
+
+    clickRun(CLEANUP_NAME)
+    await confirmRun()
+    await getRow(CLEANUP_NAME).findByRole('status')
+    await vi.advanceTimersByTimeAsync(POLL_LIMIT_MS + POLL_MS)
+
+    const row = getRow(CLEANUP_NAME)
+
+    expect(await row.findByText('Ще виконується')).toBeVisible()
+    expect(screen.queryByRole('status')).toBeNull()
+
+    const loads = countCalls(fetchMock, 'GET', '/admin/jobs')
+
+    await vi.advanceTimersByTimeAsync(POLL_MS * 5)
+
+    expect(countCalls(fetchMock, 'GET', '/admin/jobs')).toBe(loads)
+
+    fireEvent.click(row.getByRole('button', { name: 'Оновити' }))
+
+    await vi.waitFor(() => {
+      expect(countCalls(fetchMock, 'GET', '/admin/jobs')).toBe(loads + 1)
+    })
+
+    expect(getRow(CLEANUP_NAME).getByText('Ще виконується')).toBeVisible()
+
+    setJobs([{ ...CLEANUP_JOB, lastRun: CLEANUP_RERUN }, TIMERS_JOB])
+    fireEvent.click(getRow(CLEANUP_NAME).getByRole('button', { name: 'Оновити' }))
+
+    expect(await getRow(CLEANUP_NAME).findByText('Nothing to delete')).toBeVisible()
+    expect(screen.queryByText('Ще виконується')).toBeNull()
   })
 })

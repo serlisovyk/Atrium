@@ -3,5 +3,6 @@ export {
   useAdminUsersQuery,
   useBanUserMutation,
   useResetLinkMutation,
+  useRunJobMutation,
   useUnbanUserMutation,
 } from './admin.queries'

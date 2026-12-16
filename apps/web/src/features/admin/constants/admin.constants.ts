@@ -17,6 +17,10 @@ export const JOB_TITLE_KEYS = {
   'trash-purge': 'admin.jobs.names.trashPurge',
 } as const
 
+export const JOB_POLL_INTERVAL_MS = 2000
+
+export const JOB_POLL_LIMIT_MS = 60_000
+
 export const DAILY_PATTERN = /^(\d{1,2}) (\d{1,2}) \* \* \*$/
 
 export const MAX_MINUTE = 59

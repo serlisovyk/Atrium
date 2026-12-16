@@ -1,5 +1,7 @@
 export { buildResetLink } from './build-reset-link'
 export { formatDuration } from './format-duration'
+export { getJobRunState } from './get-job-run-state'
+export { getJobSignature } from './get-job-signature'
 export { getJobStatus } from './get-job-status'
 export { getJobTitleKey } from './get-job-title-key'
 export { parseDailyPattern } from './parse-daily-pattern'

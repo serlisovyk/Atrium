@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@atrium/ui'
+import { Badge, Button, ConfirmDialog, Spinner } from '@atrium/ui'
 import { formatDateTime } from '@shared/utils/format-date-time'
+import { useRunAdminJob } from '../../hooks'
 import {
   formatDuration,
   getJobStatus,
@@ -10,14 +12,24 @@ import {
 import type { AdminJobItemProps } from '../../types'
 import styles from './admin-job-item.module.css'
 
-export function AdminJobItem({ job }: AdminJobItemProps) {
+export function AdminJobItem(props: AdminJobItemProps) {
+  const { job, runState, onQueued, onRefresh } = props
+
   const { t, i18n } = useTranslation()
+
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+
+  const { run, isPending, isConflict, isFailed } = useRunAdminJob({ job, onQueued })
 
   const { name, pattern, nextRunAt, lastRun, lastError } = job
 
   const status = getJobStatus(job)
 
   const titleKey = getJobTitleKey(name)
+
+  const title = titleKey ? t(titleKey) : name
+
+  const isBusy = isPending || runState === 'running'
 
   const dailyTime = pattern === null ? undefined : parseDailyPattern(pattern)
 
@@ -30,7 +42,7 @@ export function AdminJobItem({ job }: AdminJobItemProps) {
     <li className={styles.item}>
       <div className={styles.heading}>
         <div className={styles.names}>
-          <p className={styles.title}>{titleKey ? t(titleKey) : name}</p>
+          <p className={styles.title}>{title}</p>
           {titleKey && <p className={styles.meta}>{name}</p>}
         </div>
         <Badge>{t(`admin.jobs.item.${status}`)}</Badge>
@@ -67,6 +79,34 @@ export function AdminJobItem({ job }: AdminJobItemProps) {
           </dd>
         </div>
       </dl>
+      <div className={styles.actions}>
+        <Button
+          variant="secondary"
+          disabled={isBusy}
+          aria-label={t('admin.jobs.item.runLabel', { name: title })}
+          onClick={() => setIsConfirmOpen(true)}
+        >
+          {t('admin.jobs.item.run')}
+        </Button>
+        {isBusy && (
+          <span className={styles.progress}>
+            <Spinner label={t('admin.jobs.item.running')} />
+            <span aria-hidden="true">{t('admin.jobs.item.running')}</span>
+          </span>
+        )}
+        {runState === 'stale' && (
+          <>
+            <span className={styles.meta}>{t('admin.jobs.item.stillRunning')}</span>
+            <Button variant="secondary" onClick={onRefresh}>
+              {t('admin.jobs.item.refresh')}
+            </Button>
+          </>
+        )}
+      </div>
+      {isConflict && runState !== 'idle' && (
+        <p role="alert">{t('admin.jobs.item.conflict')}</p>
+      )}
+      {isFailed && <p role="alert">{t('admin.jobs.item.runError')}</p>}
       {status === 'failed' && lastError && (
         <p className={styles.error}>
           <span className={styles.meta}>
@@ -77,6 +117,16 @@ export function AdminJobItem({ job }: AdminJobItemProps) {
           {lastError.message}
         </p>
       )}
+      <ConfirmDialog
+        title={t('admin.jobs.run.title')}
+        description={t('admin.jobs.run.description', { name: title })}
+        confirmLabel={t('admin.jobs.run.confirm')}
+        cancelLabel={t('common.cancel')}
+        closeLabel={t('shell.close')}
+        isOpen={isConfirmOpen}
+        onConfirm={run}
+        onClose={() => setIsConfirmOpen(false)}
+      />
     </li>
   )
 }
