@@ -28,6 +28,9 @@ model Notification {
 enum NOTIFICATION_TYPE {
   task_assigned
   task_status_changed
+  task_commented
+  project_guest_added
+  invite_accepted
 
   @@map("notification_type")
 }

@@ -3,6 +3,7 @@ import type {
   accessRevokedEventSchema,
   labelDeletedEventSchema,
   labelEventSchema,
+  notificationCreatedEventSchema,
   presenceUserSchema,
   projectDeletedEventSchema,
   projectPresenceEventSchema,
@@ -63,6 +64,8 @@ export type LabelDeletedEvent = z.infer<typeof labelDeletedEventSchema>
 export type TaskTemplateEvent = z.infer<typeof taskTemplateEventSchema>
 
 export type TaskTemplateDeletedEvent = z.infer<typeof taskTemplateDeletedEventSchema>
+
+export type NotificationCreatedEvent = z.infer<typeof notificationCreatedEventSchema>
 
 export type AccessRevokedEvent = z.infer<typeof accessRevokedEventSchema>
 

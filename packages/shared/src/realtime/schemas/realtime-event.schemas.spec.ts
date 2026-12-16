@@ -3,6 +3,7 @@ import {
   accessRevokedEventSchema,
   labelDeletedEventSchema,
   labelEventSchema,
+  notificationCreatedEventSchema,
   projectDeletedEventSchema,
   projectEventSchema,
   projectPresenceEventSchema,
@@ -27,6 +28,7 @@ import {
   timerStoppedEventSchema,
   trashChangedEventSchema,
 } from './realtime-event.schemas'
+import { SOCKET_EVENT } from '../constants'
 
 const ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
 const OTHER_ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2c'
@@ -453,5 +455,25 @@ describe('the trash events', () => {
       taskChangedEventSchema.safeParse({ originId: null, projectId: ID, task })
         .success,
     ).toBe(true)
+  })
+})
+
+describe('notificationCreatedEventSchema', () => {
+  test('carries the id and the type of the notification, and no origin', () => {
+    expect(
+      notificationCreatedEventSchema.parse({ id: ID, type: 'task_commented' }),
+    ).toEqual({ id: ID, type: 'task_commented' })
+  })
+
+  test.each([
+    [{ type: 'task_commented' }],
+    [{ id: 'x', type: 'task_commented' }],
+    [{ id: ID, type: 'mention' }],
+  ])('rejects %j', (event) => {
+    expect(notificationCreatedEventSchema.safeParse(event).success).toBe(false)
+  })
+
+  test('is sent under the name notification:created', () => {
+    expect(SOCKET_EVENT.NOTIFICATION_CREATED).toBe('notification:created')
   })
 })

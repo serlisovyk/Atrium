@@ -41,6 +41,7 @@ export const SOCKET_EVENT = {
   TIMER_STARTED: 'timer:started',
   TIMER_STOPPED: 'timer:stopped',
   ACCESS_REVOKED: 'access:revoked',
+  NOTIFICATION_CREATED: 'notification:created',
   SESSION_ENDED: 'session:ended',
 } as const
 

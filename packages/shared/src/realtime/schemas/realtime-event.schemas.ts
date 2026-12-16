@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { labelSchema } from '@/labels/schemas'
+import { notificationTypeSchema } from '@/notifications/schemas'
 import { SOCKET_DISCONNECT_REASON } from '@/realtime/constants'
 import { projectSchema } from '@/projects/schemas'
 import { sprintSchema } from '@/sprints/schemas'
@@ -118,6 +119,11 @@ export const timerStoppedEventSchema = z.object({
 export const accessRevokedEventSchema = z.object({
   workspaceId: idSchema,
   projectId: idSchema.nullable(),
+})
+
+export const notificationCreatedEventSchema = z.object({
+  id: idSchema,
+  type: notificationTypeSchema,
 })
 
 export const labelEventSchema = z.object({

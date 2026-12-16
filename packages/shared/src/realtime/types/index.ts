@@ -2,6 +2,7 @@ export type {
   AccessRevokedEvent,
   LabelDeletedEvent,
   LabelEvent,
+  NotificationCreatedEvent,
   PresenceUser,
   ProjectDeletedEvent,
   ProjectPresenceEvent,

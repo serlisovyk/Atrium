@@ -5,6 +5,7 @@ import {
   notificationSchema,
   notificationsQuerySchema,
   notificationsResponseSchema,
+  notificationTypeSchema,
   unreadCountResponseSchema,
 } from './notification.schemas'
 
@@ -47,6 +48,22 @@ describe('notificationCursorSchema', () => {
     ['an id that is not a uuid', '2026-12-16T10:00:00.000Z_42'],
   ])('rejects %s', (_name, cursor) => {
     expect(notificationCursorSchema.safeParse(cursor).success).toBe(false)
+  })
+})
+
+describe('notificationTypeSchema', () => {
+  test.each([
+    'task_assigned',
+    'task_status_changed',
+    'task_commented',
+    'project_guest_added',
+    'invite_accepted',
+  ])('accepts %s', (type) => {
+    expect(notificationTypeSchema.parse(type)).toBe(type)
+  })
+
+  test('rejects a type nothing creates', () => {
+    expect(notificationTypeSchema.safeParse('mention').success).toBe(false)
   })
 })
 

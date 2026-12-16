@@ -2,6 +2,7 @@ export {
   accessRevokedEventSchema,
   labelDeletedEventSchema,
   labelEventSchema,
+  notificationCreatedEventSchema,
   presenceUserSchema,
   projectDeletedEventSchema,
   projectPresenceEventSchema,
