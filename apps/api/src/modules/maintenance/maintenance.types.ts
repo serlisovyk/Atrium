@@ -13,4 +13,5 @@ export interface CleanupReport {
 export interface MaintenanceReport {
   cleanup: CleanupReport
   stoppedTimers: number
+  purgedTasks: number
 }

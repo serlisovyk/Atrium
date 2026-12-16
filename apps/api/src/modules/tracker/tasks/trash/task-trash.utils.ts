@@ -1,11 +1,11 @@
-import { TRASH_RETENTION_DAYS, type TrashedTask } from '@atrium/shared'
+import type { TrashedTask } from '@atrium/shared'
 import type { UserSummaryRow } from '@modules/identity/users'
-import { MS_PER_DAY } from '@shared/constants'
 import { toTaskKey } from '../tasks.utils'
+import { TRASH_RETENTION_MS } from '../purge/task-purge.constants'
 import type { TrashedTaskRow } from '../tasks.types'
 
 function toPurgeAt(deletedAt: Date): string {
-  const purgeAt = deletedAt.getTime() + TRASH_RETENTION_DAYS * MS_PER_DAY
+  const purgeAt = deletedAt.getTime() + TRASH_RETENTION_MS
 
   return new Date(purgeAt).toISOString()
 }

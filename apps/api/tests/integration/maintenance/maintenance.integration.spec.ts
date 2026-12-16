@@ -4,7 +4,12 @@ import type { INestApplication } from '@nestjs/common'
 import type { Queue } from 'bullmq'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
-import { WORKSPACE_ROLE } from '@atrium/shared'
+import {
+  STATUS_CATEGORY,
+  STATUS_COLOR,
+  TRASH_RETENTION_DAYS,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
 import { MaintenanceScheduleService } from '@modules/maintenance/maintenance-schedule.service'
 import {
   MAINTENANCE_JOB,
@@ -204,6 +209,76 @@ describe('the maintenance queue', () => {
         [recentInvite?.id, liveInvite?.id].toSorted(),
       )
       expect(links.map(({ id }) => id)).toEqual([liveLink?.id])
+    },
+    WORKER_TIMEOUT_MS * 2,
+  )
+
+  test(
+    'runs the trash-purge job in the worker: only the tasks trashed longer than the retention go, with their subtasks',
+    async () => {
+      const team = await createTeam('Purge')
+      const userId = team.owner.id
+      const now = Date.now()
+
+      const project = await prisma.db.project.create({
+        data: { workspaceId: team.id, name: 'Website', key: 'WEB', taskCounter: 4 },
+      })
+
+      const status = await prisma.db.status.create({
+        data: {
+          projectId: project.id,
+          name: 'Todo',
+          color: STATUS_COLOR.GRAY,
+          category: STATUS_CATEGORY.UNSTARTED,
+          rank: 'a',
+        },
+      })
+
+      const task = (
+        number: number,
+        deletedDaysAgo: number | null,
+        parentId?: string,
+      ) =>
+        prisma.db.task.create({
+          data: {
+            projectId: project.id,
+            number,
+            title: `Task ${number}`,
+            statusId: status.id,
+            creatorId: userId,
+            rank: `r${number}`,
+            parentId,
+            deletedAt:
+              deletedDaysAgo === null
+                ? null
+                : new Date(now - deletedDaysAgo * MS_PER_DAY),
+          },
+        })
+
+      const expired = await task(1, TRASH_RETENTION_DAYS + 1)
+      const subtask = await task(2, TRASH_RETENTION_DAYS + 1, expired.id)
+      const recent = await task(3, 1)
+      const live = await task(4, null)
+
+      await queue.add(MAINTENANCE_JOB.TRASH_PURGE, {})
+
+      await vi.waitFor(
+        async () => {
+          const gone = await prisma.db.task.findUnique({ where: { id: expired.id } })
+
+          expect(gone).toBeNull()
+        },
+        { timeout: WORKER_TIMEOUT_MS },
+      )
+
+      const rows = await prisma.db.task.findMany({
+        where: { projectId: project.id },
+      })
+
+      expect(rows.map(({ id }) => id).toSorted()).toEqual(
+        [recent.id, live.id].toSorted(),
+      )
+      expect(rows.map(({ id }) => id)).not.toContain(subtask.id)
     },
     WORKER_TIMEOUT_MS * 2,
   )

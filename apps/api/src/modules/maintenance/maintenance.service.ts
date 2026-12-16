@@ -2,8 +2,13 @@ import { Injectable, Logger } from '@nestjs/common'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
 import { TaskTimersService } from '@modules/tracker/task-timers'
+import { TaskPurgeService } from '@modules/tracker/tasks/purge'
 import { InvitesService } from '@modules/workspaces/invites'
-import { formatCleanupReport, formatStoppedTimers } from './maintenance.utils'
+import {
+  formatCleanupReport,
+  formatPurgedTasks,
+  formatStoppedTimers,
+} from './maintenance.utils'
 import type { CleanupReport, MaintenanceReport } from './maintenance.types'
 
 @Injectable()
@@ -15,6 +20,7 @@ export class MaintenanceService {
     private readonly invitesService: InvitesService,
     private readonly passwordResetService: PasswordResetService,
     private readonly taskTimersService: TaskTimersService,
+    private readonly taskPurgeService: TaskPurgeService,
   ) {}
 
   async cleanupExpired(): Promise<CleanupReport> {
@@ -39,11 +45,21 @@ export class MaintenanceService {
     return count
   }
 
+  async purgeTrash(): Promise<number> {
+    const count = await this.taskPurgeService.purgeExpired()
+
+    this.logger.log(formatPurgedTasks(count))
+
+    return count
+  }
+
   async runAll(): Promise<MaintenanceReport> {
     const cleanup = await this.cleanupExpired()
 
     const stoppedTimers = await this.stopForgottenTimers()
 
-    return { cleanup, stoppedTimers }
+    const purgedTasks = await this.purgeTrash()
+
+    return { cleanup, stoppedTimers, purgedTasks }
   }
 }

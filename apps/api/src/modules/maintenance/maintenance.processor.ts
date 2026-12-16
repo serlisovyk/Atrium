@@ -18,6 +18,8 @@ export class MaintenanceProcessor extends WorkerHost {
         return this.maintenanceService.cleanupExpired()
       case MAINTENANCE_JOB.STOP_FORGOTTEN_TIMERS:
         return this.maintenanceService.stopForgottenTimers()
+      case MAINTENANCE_JOB.TRASH_PURGE:
+        return this.maintenanceService.purgeTrash()
       default:
         return Promise.reject(new Error(`Unknown maintenance job: ${job.name}`))
     }

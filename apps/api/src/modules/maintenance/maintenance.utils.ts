@@ -10,8 +10,16 @@ export function formatStoppedTimers(count: number): string {
   return `Stopped forgotten timers: ${count}`
 }
 
-export function formatMaintenanceReport(report: MaintenanceReport): string {
-  const { cleanup, stoppedTimers } = report
+export function formatPurgedTasks(count: number): string {
+  return `Purged trashed tasks: ${count}`
+}
 
-  return `${formatCleanupReport(cleanup)}\n${formatStoppedTimers(stoppedTimers)}`
+export function formatMaintenanceReport(report: MaintenanceReport): string {
+  const { cleanup, stoppedTimers, purgedTasks } = report
+
+  return [
+    formatCleanupReport(cleanup),
+    formatStoppedTimers(stoppedTimers),
+    formatPurgedTasks(purgedTasks),
+  ].join('\n')
 }

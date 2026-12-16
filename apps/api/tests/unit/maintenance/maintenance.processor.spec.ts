@@ -7,6 +7,7 @@ import { MaintenanceService } from '@modules/maintenance'
 import { MAINTENANCE_JOB } from '@modules/maintenance/maintenance.constants'
 import { MaintenanceProcessor } from '@modules/maintenance/maintenance.processor'
 import { TaskTimersService } from '@modules/tracker/task-timers'
+import { TaskPurgeService } from '@modules/tracker/tasks/purge'
 import { InvitesService } from '@modules/workspaces/invites'
 
 const sessions = { deleteExpired: vi.fn() }
@@ -16,6 +17,8 @@ const invites = { deleteExpired: vi.fn() }
 const passwordReset = { deleteExpired: vi.fn() }
 
 const timers = { stopForgotten: vi.fn() }
+
+const trash = { purgeExpired: vi.fn() }
 
 let processor: MaintenanceProcessor
 
@@ -28,6 +31,7 @@ beforeAll(async () => {
       { provide: InvitesService, useValue: invites },
       { provide: PasswordResetService, useValue: passwordReset },
       { provide: TaskTimersService, useValue: timers },
+      { provide: TaskPurgeService, useValue: trash },
     ],
   }).compile()
 
@@ -39,6 +43,7 @@ beforeEach(() => {
   invites.deleteExpired.mockResolvedValue(0)
   passwordReset.deleteExpired.mockResolvedValue(0)
   timers.stopForgotten.mockResolvedValue(0)
+  trash.purgeExpired.mockResolvedValue(0)
   vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
 })
 
@@ -63,6 +68,14 @@ describe('MaintenanceProcessor', () => {
 
     expect(timers.stopForgotten).toHaveBeenCalledTimes(1)
     expect(sessions.deleteExpired).not.toHaveBeenCalled()
+  })
+
+  test('purges the trash for the trash-purge job and nothing else', async () => {
+    await processor.process(toJob(MAINTENANCE_JOB.TRASH_PURGE))
+
+    expect(trash.purgeExpired).toHaveBeenCalledTimes(1)
+    expect(sessions.deleteExpired).not.toHaveBeenCalled()
+    expect(timers.stopForgotten).not.toHaveBeenCalled()
   })
 
   test('fails a job it does not know, so BullMQ retries and logs it', async () => {

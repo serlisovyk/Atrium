@@ -5,6 +5,7 @@ import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
 import { MaintenanceService } from '@modules/maintenance'
 import { TaskTimersService } from '@modules/tracker/task-timers'
+import { TaskPurgeService } from '@modules/tracker/tasks/purge'
 import { InvitesService } from '@modules/workspaces/invites'
 
 const sessions = { deleteExpired: vi.fn() }
@@ -14,6 +15,8 @@ const invites = { deleteExpired: vi.fn() }
 const passwordReset = { deleteExpired: vi.fn() }
 
 const timers = { stopForgotten: vi.fn() }
+
+const trash = { purgeExpired: vi.fn() }
 
 let service: MaintenanceService
 
@@ -25,6 +28,7 @@ beforeAll(async () => {
       { provide: InvitesService, useValue: invites },
       { provide: PasswordResetService, useValue: passwordReset },
       { provide: TaskTimersService, useValue: timers },
+      { provide: TaskPurgeService, useValue: trash },
     ],
   }).compile()
 
@@ -36,6 +40,7 @@ beforeEach(() => {
   invites.deleteExpired.mockResolvedValue(2)
   passwordReset.deleteExpired.mockResolvedValue(1)
   timers.stopForgotten.mockResolvedValue(4)
+  trash.purgeExpired.mockResolvedValue(6)
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -78,8 +83,23 @@ describe('MaintenanceService', () => {
     })
   })
 
+  describe('purgeTrash', () => {
+    test('returns how many trashed tasks were deleted for good and logs one line with the total', async () => {
+      const log = vi
+        .spyOn(Logger.prototype, 'log')
+        .mockImplementation(() => undefined)
+
+      const count = await service.purgeTrash()
+
+      expect(count).toBe(6)
+      expect(trash.purgeExpired).toHaveBeenCalledTimes(1)
+      expect(log).toHaveBeenCalledTimes(1)
+      expect(log).toHaveBeenCalledWith('Purged trashed tasks: 6')
+    })
+  })
+
   describe('runAll', () => {
-    test('runs the cleanup and the stop of the forgotten timers', async () => {
+    test('runs the cleanup, the stop of the forgotten timers and the purge of the trash', async () => {
       vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
 
       const report = await service.runAll()
@@ -87,6 +107,7 @@ describe('MaintenanceService', () => {
       expect(report).toEqual({
         cleanup: { refreshTokens: 3, invites: 2, passwordResetLinks: 1 },
         stoppedTimers: 4,
+        purgedTasks: 6,
       })
     })
   })

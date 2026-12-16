@@ -30,7 +30,7 @@ afterAll(async () => {
 })
 
 describe('MaintenanceRunModule', () => {
-  test('runs both jobs at once on the database, with no queue behind it', async () => {
+  test('runs every job at once on the database, with no queue behind it', async () => {
     const user = await prisma.db.user.create({
       data: {
         email: `${randomUUID()}${EMAIL_DOMAIN}`,

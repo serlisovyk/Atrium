@@ -39,7 +39,11 @@ export function createModel(options: ModelOptions) {
   }
 
   const remove = (row: Row) => {
-    rows.splice(rows.indexOf(row), 1)
+    const index = rows.indexOf(row)
+
+    if (index === -1) return
+
+    rows.splice(index, 1)
     onDelete?.(row)
   }
 
