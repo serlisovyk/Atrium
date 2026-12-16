@@ -31,6 +31,7 @@ Only what you chose or typed in this browser stays here. There is no token and n
 - `atrium.draft.<user>.<task>.<comment|description>`: the draft of a comment or a description you have not sent yet, with the time it was saved. It is removed when you send, save or discard it, after 7 days (checked when the app starts) and when you sign out: then every draft goes.
 - `atrium.onboarding.<user>.<workspace>`: that you hid the «First steps» card on the overview page of the workspace. It goes when you sign out.
 - `atrium.recent.<user>`: the keys and titles of the tasks you opened last (at most 8, with the time), for the empty search field. They go when you sign out.
+- `atrium.commands.<user>`: how many times you ran each command of the search palette, to list the frequent ones first. They go when you sign out.
 - `atrium.reloadedAt` in `sessionStorage`: the time of the automatic page reload after the app was updated. It lives in this tab only and keeps the page from reloading again and again.
 
 ## Who sees what

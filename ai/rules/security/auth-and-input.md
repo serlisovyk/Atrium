@@ -59,7 +59,8 @@
 - `localStorage` holds only what the person chose or typed in this browser, never a token or server data of
   others: `atrium.theme`, `atrium.language`, `atrium.sidebar`, `atrium.burndown.<workspace>.<project>` and the drafts
   `atrium.draft.<userId>.<taskId>.<comment|description>` (the text of an unsent comment or description edit, with the time it was saved)
-  and `atrium.onboarding.<userId>.<workspaceId>` (that the person hid the first-steps card; removed on logout).
+  and `atrium.onboarding.<userId>.<workspaceId>` (that the person hid the first-steps card; removed on logout) and
+  `atrium.commands.<userId>` (how often the person ran each palette command; removed on logout).
 - One named exception (decision `recent-tasks-in-local-storage`): `atrium.recent.<userId>` holds server data, the
   workspace, project key, number and title of at most 8 tasks the person opened themselves, for the empty search
   palette; a title may be written by someone else. It is removed on logout, and no other server data goes into storage.

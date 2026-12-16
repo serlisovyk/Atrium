@@ -6,6 +6,7 @@ import { API_QUERY_KEYS } from '@shared/config'
 import { getDraftKey } from '@shared/drafts'
 import { hideFirstSteps, readFirstStepsHidden } from '@shared/first-steps'
 import { i18n } from '@shared/i18n'
+import { readCommandUsage, recordCommandUse } from '@shared/command-usage'
 import { readRecentTasks, recordRecentTask } from '@shared/recent-tasks'
 import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '../testing'
@@ -309,6 +310,21 @@ describe('useLogoutMutation', () => {
     await waitFor(() => expect(readRecentTasks('user-1')).toEqual([]))
 
     expect(readRecentTasks('user-2')).toEqual([])
+  })
+
+  test('removes the command counts of every user', async () => {
+    stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    const { result } = renderHookWithQuery(() => useLogoutMutation())
+
+    recordCommandUse('user-1', 'theme')
+    recordCommandUse('user-2', 'theme')
+
+    act(() => result.current.logout())
+
+    await waitFor(() => expect(readCommandUsage('user-1')).toEqual({}))
+
+    expect(readCommandUsage('user-2')).toEqual({})
   })
 
   test('removes the first-steps flags of every user', async () => {
