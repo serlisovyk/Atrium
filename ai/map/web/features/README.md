@@ -8,4 +8,4 @@
 - [Map: web app, tasks](tasks.md): the create dialog, the task dialog, task time, the timer.
 - [Map: web app, task views](views.md): board, my tasks, task list, backlog, sprints.
 - [Map: web app, project analytics](analytics.md): the analytics page, its period, cards, charts and workload table.
-- [Map: web app, shell features](shell.md): sidebars, account, shortcuts, search.
+- [Map: web app, shell features](shell.md): sidebars, account, help, shortcuts, search, commands, notifications.

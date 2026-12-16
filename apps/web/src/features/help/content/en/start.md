@@ -16,6 +16,10 @@ The owner and admins invite. Open "Members" and press "Invite", then choose the 
 
 A project holds the tasks of one piece of work. The owner and admins open "Projects" and press "Create a project". The details are in the "Projects and statuses" section.
 
+## Notifications
+
+The bell in the header shows how many notifications you have not read. Press it to see the list: who assigned you a task, changed its status or commented, and where you were added. A click on a notification opens the task, the project or the workspace and marks it read, "Mark all as read" resets the counter and "Show more" loads the older ones. Several equal unread notifications about one task merge into one.
+
 ## Work from the keyboard
 
 Press `?` to see the list of keyboard shortcuts. All of them are collected in the "Keyboard shortcuts" section.
