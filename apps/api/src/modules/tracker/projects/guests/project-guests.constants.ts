@@ -15,5 +15,6 @@ export const PROJECT_GUEST_SELECT = {
 export const PROJECT_GUEST_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
 
 export const PROJECT_GUEST_BUS_EVENT = {
+  ADDED: 'project.guest-added',
   REMOVED: 'project.guest-removed',
 } as const

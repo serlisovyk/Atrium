@@ -5,6 +5,14 @@ export type ProjectGuestRow = Prisma.ProjectGuestGetPayload<
   SelectQuery<typeof PROJECT_GUEST_SELECT>
 >
 
+export interface ProjectGuestAddedPayload {
+  workspaceId: string
+  projectId: string
+  userId: string
+  actorId: string
+  addedAt: string
+}
+
 export interface ProjectGuestRemovedPayload {
   workspaceId: string
   projectId: string

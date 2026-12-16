@@ -192,11 +192,17 @@ export interface TaskCreatedPayload extends TaskParentsPayload {
   task: Task
 }
 
-export interface TaskUpdatedPayload extends TaskCreatedPayload {
+export interface TaskPriorPayload {
+  actorId: string
+  priorStatusId: string
+  priorAssigneeId: string | null
+}
+
+export interface TaskUpdatedPayload extends TaskCreatedPayload, TaskPriorPayload {
   movedSubtasks: number
 }
 
-export interface TaskMovedPayload extends TaskCreatedPayload {
+export interface TaskMovedPayload extends TaskCreatedPayload, TaskPriorPayload {
   beforeId: string | null
   afterId: string | null
 }

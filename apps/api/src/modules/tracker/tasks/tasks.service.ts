@@ -245,6 +245,9 @@ export class TasksService {
       task: changedTask,
       parentIds: this.findAffectedParentIds(prior, row, body),
       movedSubtasks,
+      actorId: userId,
+      priorStatusId: prior.statusId,
+      priorAssigneeId: prior.assigneeId,
     }
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.UPDATED, event)

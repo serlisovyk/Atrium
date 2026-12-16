@@ -27,7 +27,7 @@ import {
 } from '../../../support/tasks'
 import { createTestApp } from '../../../support/test-app'
 
-const { OWNER } = WORKSPACE_ROLE
+const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
 
 let app: INestApplication
 let jwtService: JwtService
@@ -167,7 +167,42 @@ describe('task events on the bus', () => {
         task: expect.objectContaining({ key: 'WEB-2' }),
         parentIds: [parent.id, other.id],
         movedSubtasks: 0,
+        actorId: users[OWNER].id,
+        priorStatusId: child.statusId,
+        priorAssigneeId: null,
       },
+    ])
+  })
+
+  test('an edit carries the assignee and the status it replaced', async () => {
+    const { users, startedId, child } = seedTasks()
+
+    const backlogId = child.statusId
+
+    await as(users[OWNER].id, 'patch', tasksPath('WEB', 'team', '/2'), {
+      assigneeId: users[MEMBER].id,
+      statusId: startedId,
+    })
+
+    await as(users[ADMIN].id, 'patch', tasksPath('WEB', 'team', '/2'), {
+      assigneeId: null,
+    })
+
+    expect(emitted(TASK_BUS_EVENT.UPDATED)).toEqual([
+      expect.objectContaining({
+        actorId: users[OWNER].id,
+        priorStatusId: backlogId,
+        priorAssigneeId: null,
+        task: expect.objectContaining({
+          assigneeId: users[MEMBER].id,
+          statusId: startedId,
+        }),
+      }),
+      expect.objectContaining({
+        actorId: users[ADMIN].id,
+        priorStatusId: startedId,
+        priorAssigneeId: users[MEMBER].id,
+      }),
     ])
   })
 
@@ -202,6 +237,8 @@ describe('task events on the bus', () => {
   test('a move names the neighbours and, across columns, the parent', async () => {
     const { users, project, parent, child, startedId } = seedTasks()
 
+    const backlogId = child.statusId
+
     const response = await as(
       users[OWNER].id,
       'post',
@@ -222,6 +259,9 @@ describe('task events on the bus', () => {
         beforeId: null,
         afterId: null,
         parentIds: [parent.id],
+        actorId: users[OWNER].id,
+        priorStatusId: backlogId,
+        priorAssigneeId: null,
       },
     ])
   })

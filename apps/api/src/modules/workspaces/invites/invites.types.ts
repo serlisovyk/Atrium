@@ -21,6 +21,13 @@ export type InviteLinkRow = Prisma.InviteGetPayload<
   SelectQuery<typeof INVITE_LINK_SELECT>
 >
 
+export interface InviteAcceptedPayload {
+  inviteId: string
+  workspaceId: string
+  userId: string
+  role: WorkspaceRole
+}
+
 export interface NewInvite {
   workspaceId: string
   createdById: string

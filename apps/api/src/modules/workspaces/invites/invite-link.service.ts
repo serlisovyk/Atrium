@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
   type AcceptInviteResponse,
@@ -11,7 +12,8 @@ import { PrismaService } from '@common/prisma'
 import { hashToken } from '@shared/utils'
 import { InvitesRepository } from './invites.repository'
 import { toInvitePreview, toMemberInvitePreview } from './invites.utils'
-import { INVITE_LINK_INVALID_MESSAGE } from './invites.constants'
+import { INVITE_BUS_EVENT, INVITE_LINK_INVALID_MESSAGE } from './invites.constants'
+import type { InviteAcceptedPayload } from './invites.types'
 
 @Injectable()
 export class InviteLinkService {
@@ -21,6 +23,7 @@ export class InviteLinkService {
     private readonly auditService: AuditService,
     private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly membersService: MembersService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async preview(token: string, userId?: string): Promise<InvitePreviewResponse> {
@@ -45,10 +48,10 @@ export class InviteLinkService {
 
     const { id, role, workspaceId, workspace } = invite
 
-    return this.prisma.runTransaction(async () => {
-      const isJoined = await this.membersService.join(workspaceId, userId, role)
+    const isJoined = await this.prisma.runTransaction(async () => {
+      const isNew = await this.membersService.join(workspaceId, userId, role)
 
-      if (!isJoined) return { workspaceSlug: workspace.slug }
+      if (!isNew) return false
 
       const isSpent = await this.invitesRepository.markUsed(id, new Date())
 
@@ -61,8 +64,21 @@ export class InviteLinkService {
         details: { inviteId: id, role },
       })
 
-      return { workspaceSlug: workspace.slug }
+      return true
     })
+
+    if (isJoined) {
+      const event: InviteAcceptedPayload = {
+        inviteId: id,
+        workspaceId,
+        userId,
+        role,
+      }
+
+      this.eventEmitter.emit(INVITE_BUS_EVENT.ACCEPTED, event)
+    }
+
+    return { workspaceSlug: workspace.slug }
   }
 
   private async findMemberPreview(

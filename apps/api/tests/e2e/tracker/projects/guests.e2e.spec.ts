@@ -2,7 +2,16 @@ import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
   errorResponseSchema,
@@ -10,6 +19,8 @@ import {
   projectGuestsResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { PROJECT_GUEST_BUS_EVENT } from '@modules/tracker/projects/guests'
+import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'
 import {
@@ -32,6 +43,7 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 let teamId: string
+let bus: BusSpy
 
 function seedTeam() {
   const { teamId: id, users } = seedTeamOf(SLUG)
@@ -60,7 +72,12 @@ beforeAll(async () => {
 
 afterAll(() => app.close())
 
-beforeEach(resetFakePrisma)
+beforeEach(() => {
+  resetFakePrisma()
+  bus = spyOnBus(app)
+})
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([OWNER, ADMIN])('lets a %s add a guest', async (role) => {
@@ -94,6 +111,39 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
       workspaceId: teamId,
       details: { projectId: project.id, name: 'Website', key: 'WEB' },
     })
+  })
+
+  test('announces the added guest once, with who added them and when the row was made', async () => {
+    const { users, project } = seedTeam()
+
+    await send('post', users[ADMIN].id, GUESTS_PATH, { userId: users[GUEST].id })
+
+    expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toEqual([
+      {
+        workspaceId: teamId,
+        projectId: project.id,
+        userId: users[GUEST].id,
+        actorId: users[ADMIN].id,
+        addedAt: db.projectGuests[0]?.createdAt.toISOString(),
+      },
+    ])
+  })
+
+  test('announces nothing when the guest is refused', async () => {
+    const { users } = seedTeam()
+
+    await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[MEMBER].id })
+
+    expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toEqual([])
+  })
+
+  test('announces nothing for a guest who is already in the project', async () => {
+    const { users } = seedTeam()
+
+    await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
+    await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
+
+    expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toHaveLength(1)
   })
 
   test('adds a guest to an archived project too', async () => {

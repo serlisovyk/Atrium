@@ -3,7 +3,16 @@ import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 import {
   acceptInviteResponseSchema,
   errorResponseSchema,
@@ -11,8 +20,10 @@ import {
   invitePreviewResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { INVITE_BUS_EVENT } from '@modules/workspaces/invites'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
+import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import { db, resetFakePrisma, type StoredInvite } from '../../../support/fake-prisma'
 import { bearerOf } from '../../../support/requests'
 import { addWorkspace, join } from '../../../support/seed'
@@ -30,6 +41,7 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 let teamId: string
+let bus: BusSpy
 
 function seedTeam() {
   teamId = addWorkspace('team', 'Team of Ada').id
@@ -97,7 +109,10 @@ beforeEach(() => {
   resetFakePrisma()
   resetRateLimits()
   seedTeam()
+  bus = spyOnBus(app)
 })
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('GET /api/v1/invites/:token', () => {
   test('shows the workspace name and the role without a token', async () => {
@@ -316,6 +331,29 @@ describe('POST /api/v1/invites/:token/accept', () => {
       { userId, workspaceId: teamId, role: GUEST },
     ])
     expect(invite.usedCount).toBe(1)
+  })
+
+  test('announces the join once, with the invite, the person and the role', async () => {
+    const invite = storeInvite({ role: GUEST, maxUses: 3 })
+    const userId = randomUUID()
+
+    await accept(userId, TOKEN)
+
+    expect(bus.sent(INVITE_BUS_EVENT.ACCEPTED)).toEqual([
+      { inviteId: invite.id, workspaceId: teamId, userId, role: GUEST },
+    ])
+  })
+
+  test('announces nothing to a member who opens the link again, nor for a dead link', async () => {
+    storeInvite()
+    const userId = randomUUID()
+
+    join(userId, teamId, MEMBER)
+
+    await accept(userId, TOKEN)
+    await accept(randomUUID(), 'unknown-token')
+
+    expect(bus.sent(INVITE_BUS_EVENT.ACCEPTED)).toEqual([])
   })
 
   test('answers the slug to a member and changes neither the role nor the count', async () => {

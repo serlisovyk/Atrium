@@ -32,7 +32,10 @@ import {
   NOT_A_GUEST_MESSAGE,
   PROJECT_GUEST_BUS_EVENT,
 } from './project-guests.constants'
-import type { ProjectGuestRemovedPayload } from './project-guests.types'
+import type {
+  ProjectGuestAddedPayload,
+  ProjectGuestRemovedPayload,
+} from './project-guests.types'
 
 @Injectable()
 export class ProjectGuestsService {
@@ -97,6 +100,16 @@ export class ProjectGuestsService {
 
         return created
       })
+
+      const event: ProjectGuestAddedPayload = {
+        workspaceId: workspace.id,
+        projectId: project.id,
+        userId,
+        actorId,
+        addedAt: row.createdAt.toISOString(),
+      }
+
+      this.eventEmitter.emit(PROJECT_GUEST_BUS_EVENT.ADDED, event)
 
       return { guest: toProjectGuest(row) }
     } catch (error) {

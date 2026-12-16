@@ -105,6 +105,9 @@ export class TasksMoveService {
       beforeId: beforeId ?? null,
       afterId: afterId ?? null,
       parentIds: isStatusChanged ? toParentIds([row.parentId]) : [],
+      actorId: userId,
+      priorStatusId: prior.statusId,
+      priorAssigneeId: prior.assigneeId,
     }
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.MOVED, event)

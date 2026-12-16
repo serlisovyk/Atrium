@@ -8,6 +8,8 @@ const PROJECT_ID = 'project-1'
 
 const KEY = 'WEB'
 
+const PRIOR = { actorId: 'actor', priorStatusId: 'status', priorAssigneeId: null }
+
 const calls: unknown[][] = []
 
 const publishToProject = vi.fn((...args: unknown[]) =>
@@ -80,6 +82,7 @@ describe('TaskListener', () => {
       task: task('a'),
       parentIds: ['p1'],
       movedSubtasks: 2,
+      ...PRIOR,
     })
 
     expect(calls.map(([kind, , event]) => [kind, event])).toEqual([
@@ -97,6 +100,7 @@ describe('TaskListener', () => {
       task: task('a'),
       parentIds: [],
       movedSubtasks: 0,
+      ...PRIOR,
     })
 
     expect(publishResync).not.toHaveBeenCalled()
@@ -110,6 +114,7 @@ describe('TaskListener', () => {
       beforeId: 'b',
       afterId: null,
       parentIds: [],
+      ...PRIOR,
     })
 
     expect(calls).toEqual([
