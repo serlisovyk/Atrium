@@ -125,6 +125,7 @@ with the record that replaced it.
 - [Ready hooks in `queries/` return `isPending`, keys in `API_QUERY_KEYS`](2026-12-06-hooks-return-ispending.md)
 - [One toast store in `shared/toast`, shown by a host in the base layout](2026-12-06-shared-toast-store.md)
 - [The toast goes into the open modal dialog](2026-12-12-toast-lives-in-the-open-dialog.md)
+- [Recent tasks, titles included, are kept in `localStorage`: a named exception to the storage rule](2026-12-16-recent-tasks-in-local-storage.md)
 - [react-markdown is the single markdown renderer, without raw HTML](2026-12-08-react-markdown-single-renderer.md)
 - [GitHub-flavoured markdown in the one renderer, with task items as checkboxes](2026-12-14-gfm-in-the-markdown-renderer.md)
 - [Charts are our own SVG components in `packages/ui`](2026-12-12-own-svg-charts.md)

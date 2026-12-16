@@ -59,8 +59,11 @@
 - `localStorage` holds only what the person chose or typed in this browser, never a token or server data of
   others: `atrium.theme`, `atrium.language`, `atrium.sidebar`, `atrium.burndown.<workspace>.<project>` and the drafts
   `atrium.draft.<userId>.<taskId>.<comment|description>` (the text of an unsent comment or description edit, with the time it was saved).
+- One named exception (decision `recent-tasks-in-local-storage`): `atrium.recent.<userId>` holds server data, the
+  workspace, project key, number and title of at most 8 tasks the person opened themselves, for the empty search
+  palette; a title may be written by someone else. It is removed on logout, and no other server data goes into storage.
 - A draft is removed when it is sent or saved or discarded, after 7 days (at app start) and on logout (all of them: a shared
-  computer keeps none).
+  computer keeps none). The recent tasks go on logout too.
 - `sessionStorage` holds only `atrium.reloadedAt`, the time of the one automatic reload after an update (this tab only).
 - A new cookie or storage key (`localStorage` or `sessionStorage`) is listed here and gets a line on the privacy page
   (`features/privacy/content/`; a test fails when a key of a `*.constants.ts` is missing there).
