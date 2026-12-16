@@ -1,0 +1,29 @@
+import { Injectable } from '@nestjs/common'
+import { OnEvent } from '@nestjs/event-emitter'
+import {
+  MEMBER_BUS_EVENT,
+  type MemberRemovedPayload,
+  type MemberRoleChangedPayload,
+} from '@modules/workspaces/members'
+import { NotificationsService } from '../notifications.service'
+
+@Injectable()
+export class MemberNotificationsListener {
+  constructor(private readonly notificationsService: NotificationsService) {}
+
+  @OnEvent(MEMBER_BUS_EVENT.ROLE_CHANGED)
+  async onRoleChanged(event: MemberRoleChangedPayload): Promise<void> {
+    const { userId, projectIds, isAccessRevoked } = event
+
+    if (!isAccessRevoked) return
+
+    await this.notificationsService.deleteOfProjects(userId, projectIds)
+  }
+
+  @OnEvent(MEMBER_BUS_EVENT.REMOVED)
+  onRemoved(event: MemberRemovedPayload): Promise<void> {
+    const { userId, workspaceId } = event
+
+    return this.notificationsService.deleteOfMember(userId, workspaceId)
+  }
+}

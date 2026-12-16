@@ -8,6 +8,7 @@ import type {
   StoredInvite,
   StoredLabel,
   StoredMembership,
+  StoredNotification,
   StoredProject,
   StoredProjectGuest,
   StoredRefreshToken,
@@ -75,6 +76,7 @@ export const db = {
   taskTemplateLabels: [] as StoredTaskTemplateLabel[],
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
+  notifications: [] as StoredNotification[],
 }
 
 function removeWhere<T>(rows: T[], isRemoved: (row: T) => boolean) {
@@ -428,6 +430,11 @@ const models = {
         },
       }
     },
+  }),
+  notification: createModel({
+    rows: db.notifications,
+    unique: [],
+    defaults: () => ({ id: randomUUID(), readAt: null, createdAt: new Date() }),
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

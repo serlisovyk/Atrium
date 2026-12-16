@@ -73,6 +73,10 @@ export class NotificationsService {
     return this.notificationsRepository.deleteOfMember(userId, workspaceId)
   }
 
+  deleteOfProjects(userId: string, projectIds: string[]): Promise<void> {
+    return this.notificationsRepository.deleteOfProjects(userId, projectIds)
+  }
+
   deleteOfGuest(userId: string, projectId: string): Promise<void> {
     return this.notificationsRepository.deleteOfGuest(userId, projectId)
   }

@@ -221,6 +221,15 @@ export interface StoredTaskTimer {
   startedAt: Date
 }
 
+export interface StoredNotification {
+  id: string
+  userId: string
+  workspaceId: string | null
+  projectId: string | null
+  readAt: Date | null
+  createdAt: Date
+}
+
 export interface StoredTaskEventBase {
   id: string
   taskId: string

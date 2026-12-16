@@ -4,6 +4,7 @@ import { IdentityModule } from '@modules/identity/identity.module'
 import { JobsModule } from '@modules/jobs'
 import { MaintenanceModule } from '@modules/maintenance'
 import { NotificationsModule } from '@modules/notifications'
+import { NotificationsListenersModule } from '@modules/notifications/listeners'
 import { RealtimeModule } from '@modules/realtime'
 import { RealtimeListenersModule } from '@modules/realtime/listeners'
 import { SystemModule } from '@modules/system'
@@ -32,6 +33,7 @@ import { RedisModule } from '@common/redis'
     RealtimeModule,
     RealtimeListenersModule,
     NotificationsModule,
+    NotificationsListenersModule,
     MaintenanceModule,
     JobsModule,
   ],

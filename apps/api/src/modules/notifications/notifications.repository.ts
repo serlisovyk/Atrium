@@ -60,6 +60,12 @@ export class NotificationsRepository {
     await this.prisma.db.notification.deleteMany({ where: { userId, workspaceId } })
   }
 
+  async deleteOfProjects(userId: string, projectIds: string[]): Promise<void> {
+    await this.prisma.db.notification.deleteMany({
+      where: { userId, projectId: { in: projectIds } },
+    })
+  }
+
   async deleteOfGuest(userId: string, projectId: string): Promise<void> {
     await this.prisma.db.notification.deleteMany({ where: { userId, projectId } })
   }

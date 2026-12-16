@@ -36,7 +36,7 @@ export function seedNotification(prisma: PrismaService, seed: NotificationSeed) 
 
 export function callAs(
   server: App,
-  method: 'get' | 'post' | 'delete',
+  method: 'get' | 'post' | 'patch' | 'delete',
   { token }: Session,
   path: string,
 ) {
