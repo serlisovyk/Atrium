@@ -20,7 +20,8 @@
   `UPDATE` and `DELETE` of its rows, so a change to them needs a migration, and a test never deletes
   events. An account action and its event are written in one transaction through `AuditService.record`,
   which takes ids, a type, a ban reason and `details`, never a password, a token or a link. Only the server
-  admin reads the account events (`GET /admin/audit`); workspace events never reach the admin area.
+  admin reads the account events (`GET /admin/audit`); workspace events never reach the admin area. A manual run of a background job (`POST /admin/jobs/:name/run`) is
+  recorded the same way, with the queue and the job name in `details`.
 - The log of a workspace (`GET /workspaces/:slug/audit`) is read by owner and admin only, and a member or a
   guest gets the stranger's `404`, not `403`: the log is not announced to people who cannot read it. Its
   events are written the same way and take names, slugs, roles and ids in `details`, never a token or a link.

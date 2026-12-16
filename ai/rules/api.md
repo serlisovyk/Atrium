@@ -86,6 +86,13 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
 - Anything else is answered as `500` `INTERNAL` with a fixed message: no stack and no original
   message reach the client.
 
+## Job results
+
+- A job of a BullMQ queue returns `{ summary: string, counts: Record<string, number> }` (`JobResult` of
+  `@atrium/shared`): a sentence for a person and the numbers behind it, keyed by what was counted. The processor
+  builds it from the area service's counts; the server admin reads the last one from the list of jobs
+  (`GET /admin/jobs`), so a new job returns the same shape and a failure is thrown, never returned.
+
 ## Rate limits
 
 - A route is limited only when it asks: `@RateLimit(options)` of `common/throttler`, with the limit and the

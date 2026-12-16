@@ -22,7 +22,7 @@ workspaces and audit logs; the modules are planned.
 - Every screen sits in one centered content column; the workspace overview shows the first five members with their total, the five latest log events and the number of active invites (owner and admin)
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits kept in Redis
-- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events; the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
+- Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events and the state of the background jobs (the next run, the last result and error of each, a run on demand); the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
 - Login, registration and password reset screens that show server and validation errors at their fields, in both languages; the reset page `/reset/<token>` takes a link made by the server admin
 - Workspaces in the web app: the shell under `/workspaces/<slug>` (the old `/w/<slug>` paths redirect), a create screen and dialog, a header switcher, roles, members and a settings page (name, address, ownership transfer, deleting); owners and admins hand out invite links, and a person joins through `/invite/<token>`, signed in or after signing in
 - Audit logs in the web app, 20 events to a page, newest first: the workspace log `/workspaces/<slug>/log` for owners and admins, with a page number past the end moved to the last page, a search and filters (event type by group, author, period) kept in the address
@@ -603,6 +603,8 @@ GET  /api/v1/admin/audit
 POST /api/v1/admin/users/:id/ban
 POST /api/v1/admin/users/:id/unban
 POST /api/v1/admin/users/:id/reset-link
+GET  /api/v1/admin/jobs
+POST /api/v1/admin/jobs/:name/run
 ```
 
 Only the server admin, the account whose email is `ADMIN_EMAIL`, may call these; anyone else, and everyone when
@@ -617,6 +619,7 @@ answers the same `401` as a wrong password; its refresh and `me` answer `401`. `
 `GET .../audit` answers the audit log of the accounts, newest first, with `page` and `pageSize` (at most 100): `{ "events", "total", "page", "pageSize" }`,
 an event is `{ "id", "type", "actor", "target", "reason", "details", "createdAt" }` (`details` is `null` here) for a password change, logging out everywhere, a reset link made or used, a ban
 and an unban; it holds no password, token or link, and the events are written in the transaction of the action.
+`GET .../jobs` answers `{ "jobs" }`, a job per scheduler of each queue: `{ "queue", "name", "pattern", "nextRunAt", "lastRun", "lastError" }`; the last run is `{ "finishedAt", "durationMs", "result" }` with the `{ "summary", "counts" }` the job returned, the last error `{ "failedAt", "message" }`, both `null` for a job that never ran. `POST .../jobs/:name/run` takes no body, queues the job at once and answers `202` `{ "queue", "name" }` (an unknown name is `404`, a manual run of the job already waiting or running `409`); the request is written to the account audit log.
 Both audit logs take the same optional filters, combined with AND: `q` (a part of the name or the email of the actor or the target, or of the `details`, in any letter case), `type` (event types separated by a comma), `actorId`, and `from` and `to` (days `YYYY-MM-DD` in UTC, both included; `from` after `to` is `400`); `total` and the pages count the found events.
 
 ### Password reset

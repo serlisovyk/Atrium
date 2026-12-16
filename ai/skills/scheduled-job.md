@@ -14,10 +14,12 @@ Why and the conventions: decision `bullmq-job-schedulers-over-nest-schedule`. Th
 2. **Name the job** in `<area>.constants.ts` (`MAINTENANCE_JOB`), a verb phrase in kebab-case, and its cron pattern in UTC.
    A job of the same kind goes to the existing queue; a new area gets a queue of its own.
 3. **The area service** (`MaintenanceService`) calls the owner services and writes one log line with the counts. The
-   processor only switches on `job.name` and calls it; an unknown name throws.
+   processor only switches on `job.name`, calls it and returns the counts as a `JobResult` (`summary`, `counts`: the
+   rule in `ai/rules/api.md`, shown by `GET /admin/jobs`); an unknown name throws.
 4. **Register the schedule** with `upsertJobScheduler(name, { pattern, tz: 'UTC' }, { name })` in the schedule service on
    bootstrap, in the background (`void this.register()`), so a dead Redis does not stop the start. Add the job to the
-   list the service loops over: nothing else changes.
+   list the service loops over: nothing else changes. A job of a queue in `JOB_QUEUE_NAMES` (`modules/jobs`) shows in
+   the admin list by itself; a new queue is one line there.
 5. **Wire the module in two parts**: the service and the owner modules it imports (`MaintenanceTasksModule`), and the
    queue part (`registerQueue`, processor, schedule service) which imports the first. A console script builds its
    context from the first part only, so it starts no worker and never waits for Redis.
