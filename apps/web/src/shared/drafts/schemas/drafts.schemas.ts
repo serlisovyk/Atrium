@@ -1,14 +1,5 @@
 import { z } from 'zod'
-
-function parseJson(value: string, context: z.RefinementCtx): unknown {
-  try {
-    return JSON.parse(value)
-  } catch {
-    context.addIssue({ code: 'custom', message: 'Not JSON' })
-
-    return z.NEVER
-  }
-}
+import { parseJson } from '@shared/utils/parse-json'
 
 export const draftSchema = z
   .string()
