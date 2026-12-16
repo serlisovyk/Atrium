@@ -202,5 +202,3 @@ export const PENDING_LINK_ID_PREFIX = 'pending-'
 export const UNDO_DELETE_DURATION = 8000
 
 export const COMMENT_ANCHOR_PREFIX = 'comment-'
-
-export const COMMENT_HIGHLIGHT_MS = 3000

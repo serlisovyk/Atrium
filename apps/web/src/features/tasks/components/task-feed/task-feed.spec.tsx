@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { TaskFeedItem } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
@@ -23,13 +23,13 @@ const FEED_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks/1/feed'
 
 const NOW = '2026-12-09T12:00:00.000Z'
 
-async function renderFeed(feed: readonly TaskFeedItem[] = FEED) {
+async function renderFeed(feed: readonly TaskFeedItem[] = FEED, hash = '') {
   const api = stubTasksApi(WORKSPACE, [PROJECT, ARCHIVED_PROJECT], {
     tasks: TASKS,
     feed,
   })
 
-  const result = await renderRoute(TASK_URL)
+  const result = await renderRoute(`${TASK_URL}${hash}`)
 
   const dialog = within(await screen.findByRole('dialog'))
 
@@ -50,13 +50,19 @@ function manyComments(count: number): TaskFeedItem[] {
 }
 
 describe('TaskFeed', () => {
+  const scrollIntoView = vi.fn()
+
   beforeEach(() => {
     stubMatchMedia(true)
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(NOW))
+    Element.prototype.scrollIntoView = scrollIntoView
   })
 
-  afterEach(() => vi.useRealTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    scrollIntoView.mockReset()
+  })
 
   test('lists the entries of the task, the oldest first', async () => {
     const { section } = await renderFeed()
@@ -201,5 +207,69 @@ describe('TaskFeed', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'Спробувати ще раз' }))
 
     expect(await dialog.findByText('створено задачу')).toBeVisible()
+  })
+
+  describe('a comment named by the address', () => {
+    const OLDEST_ID = 'e0000000-0000-4000-8000-000000000000'
+
+    function entryOf(comment: HTMLElement | null) {
+      if (!comment) throw new Error('No comment card')
+
+      return comment
+    }
+
+    test('is scrolled into view and marked', async () => {
+      const { section } = await renderFeed(FEED, `#comment-${OWN_COMMENT.id}`)
+
+      const comment = entryOf((await section.findByText('good')).closest('li'))
+
+      await waitFor(() => expect(comment).toHaveAttribute('data-row-motion', 'new'))
+
+      expect(comment).toHaveAttribute('id', `comment-${OWN_COMMENT.id}`)
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+      expect(scrollIntoView.mock.contexts[0]).toBe(comment)
+      expect(
+        section.getByText('Please add a test').closest('li'),
+      ).not.toHaveAttribute('data-row-motion')
+    })
+
+    test('is looked for on the earlier pages of the feed', async () => {
+      const { section, fetchMock } = await renderFeed(
+        manyComments(35),
+        `#comment-${OLDEST_ID}`,
+      )
+
+      const comment = entryOf((await section.findByText('Note 0')).closest('li'))
+
+      await waitFor(() => expect(comment).toHaveAttribute('data-row-motion', 'new'))
+
+      expect(scrollIntoView.mock.contexts).toEqual([comment])
+      expect(countRequests(fetchMock, FEED_PATH)).toBe(2)
+    })
+
+    test('stops looking when the feed ends without it', async () => {
+      const { section, fetchMock } = await renderFeed(
+        manyComments(35),
+        '#comment-e0000000-0000-4000-8000-0000000000ff',
+      )
+
+      await section.findByText('Note 0')
+
+      await waitFor(() => expect(countRequests(fetchMock, FEED_PATH)).toBe(2))
+
+      expect(scrollIntoView).not.toHaveBeenCalled()
+      expect(
+        section.getAllByRole('listitem').filter((item) => item.dataset.rowMotion),
+      ).toHaveLength(0)
+    })
+
+    test('asks nothing more and marks nothing for another hash', async () => {
+      const { section, fetchMock } = await renderFeed(manyComments(35), '#details')
+
+      await section.findByText('Note 34')
+
+      expect(countRequests(fetchMock, FEED_PATH)).toBe(1)
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    })
   })
 })

@@ -5,12 +5,13 @@ import { Markdown } from '@shared/markdown'
 import { formatDateTime } from '@shared/utils/format-date-time'
 import { useTaskComment } from '../../hooks'
 import type { TaskCommentProps } from '../../types'
+import { toCommentAnchor } from '../../utils'
 import { EditCommentForm } from '../edit-comment-form'
 import { TaskFeedTime } from '../task-feed-time'
 import styles from './task-comment.module.css'
 
 export function TaskComment(props: TaskCommentProps) {
-  const { comment, task, projectKey } = props
+  const { comment, isHighlighted, task, projectKey } = props
   const { id, author, body, createdAt, editedAt } = comment
 
   const { t, i18n } = useTranslation()
@@ -30,7 +31,11 @@ export function TaskComment(props: TaskCommentProps) {
   const authorName = author?.name ?? t('tasks.feed.deletedUser')
 
   return (
-    <li className={styles.comment}>
+    <li
+      id={toCommentAnchor(id)}
+      data-row-motion={isHighlighted ? 'new' : undefined}
+      className={styles.comment}
+    >
       <Avatar id={author?.id ?? id} name={authorName} />
       <div className={styles.main}>
         <div className={styles.meta}>

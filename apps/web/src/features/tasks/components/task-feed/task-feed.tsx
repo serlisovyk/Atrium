@@ -15,8 +15,16 @@ export function TaskFeed(props: TaskFeedProps) {
 
   const headingId = useId()
 
-  const { items, hasOlder, isFetchingOlder, isPending, isFailed, loadOlder, retry } =
-    useTaskFeed(props)
+  const {
+    items,
+    highlightedId,
+    hasOlder,
+    isFetchingOlder,
+    isPending,
+    isFailed,
+    loadOlder,
+    retry,
+  } = useTaskFeed(props)
 
   const isEmpty = items?.length === 0
 
@@ -53,6 +61,7 @@ export function TaskFeed(props: TaskFeedProps) {
             <TaskFeedEntry
               key={item.id}
               item={item}
+              isHighlighted={item.id === highlightedId}
               task={task}
               projectKey={projectKey}
               isArchived={isArchived}
