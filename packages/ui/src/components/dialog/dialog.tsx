@@ -6,7 +6,8 @@ import styles from './dialog.module.css'
 import { useDialog } from './hooks'
 
 export function Dialog(props: DialogProps) {
-  const { title, size = 'medium', headerContent, closeLabel } = props
+  const { title, size = 'medium', placement = 'center' } = props
+  const { headerContent, closeLabel } = props
   const { isOpen, onClose, children } = props
 
   const {
@@ -24,6 +25,7 @@ export function Dialog(props: DialogProps) {
       ref={dialogRef}
       className={styles.dialog}
       data-size={size}
+      data-placement={placement}
       aria-labelledby={titleId}
       tabIndex={-1}
       onClose={handleClose}

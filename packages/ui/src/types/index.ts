@@ -29,7 +29,7 @@ export type {
 } from './date-field.types'
 export type { DateFieldGridProps } from './date-field-grid.types'
 export type { DateFieldQuickActionsProps } from './date-field-quick-actions.types'
-export type { DialogProps, DialogSize } from './dialog.types'
+export type { DialogPlacement, DialogProps, DialogSize } from './dialog.types'
 export type { EmptyStateProps } from './empty-state.types'
 export type {
   FileDropZoneLabels,

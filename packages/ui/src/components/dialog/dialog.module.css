@@ -25,6 +25,10 @@
     block-size: calc(100dvh - var(--space-8));
   }
 
+  &[data-placement='top'] {
+    margin-block: var(--space-8) auto;
+  }
+
   &::backdrop {
     background-color: var(--color-backdrop);
     opacity: 0;

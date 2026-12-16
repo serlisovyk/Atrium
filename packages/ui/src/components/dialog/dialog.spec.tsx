@@ -86,6 +86,31 @@ describe('Dialog', () => {
     },
   )
 
+  test('is centered by default', () => {
+    renderDialog(true)
+
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-placement', 'center')
+  })
+
+  test.each(['center', 'top'] as const)(
+    'writes the %s placement into its markup',
+    (placement) => {
+      render(
+        <Dialog
+          title="Search"
+          closeLabel="Close"
+          placement={placement}
+          isOpen
+          onClose={vi.fn()}
+        >
+          <p>Body</p>
+        </Dialog>,
+      )
+
+      expect(screen.getByRole('dialog')).toHaveAttribute('data-placement', placement)
+    },
+  )
+
   test('renders its header content between the title and the close button', () => {
     render(
       <Dialog

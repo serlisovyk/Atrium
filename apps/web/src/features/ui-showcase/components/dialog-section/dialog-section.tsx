@@ -14,6 +14,7 @@ export function DialogSection() {
     null,
   )
   const [isLongOpen, setIsLongOpen] = useState(false)
+  const [isTopOpen, setIsTopOpen] = useState(false)
 
   const paragraphs = Array.from({ length: 12 }, (_value, index) => index)
 
@@ -34,6 +35,18 @@ export function DialogSection() {
         >
           <p>{samples.description}</p>
           <p>{samples.longText}</p>
+        </Dialog>
+      </ShowcaseExample>
+      <ShowcaseExample title="Placement: at the top of the screen">
+        <Button onClick={() => setIsTopOpen(true)}>Open</Button>
+        <Dialog
+          title={samples.title}
+          placement="top"
+          closeLabel={t('shell.close')}
+          isOpen={isTopOpen}
+          onClose={() => setIsTopOpen(false)}
+        >
+          <p>{samples.description}</p>
         </Dialog>
       </ShowcaseExample>
       <ShowcaseExample title="Long content scrolls, a header content">
