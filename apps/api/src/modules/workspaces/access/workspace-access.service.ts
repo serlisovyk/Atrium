@@ -23,6 +23,10 @@ export class WorkspaceAccessService {
     return this.workspaceAccessRepository.hasFullMembership(userId, workspaceId)
   }
 
+  findEditorIds(workspaceId: string): Promise<string[]> {
+    return this.workspaceAccessRepository.findEditorIds(workspaceId)
+  }
+
   findProjectViewerIds(workspaceId: string, projectId: string): Promise<string[]> {
     return this.workspaceAccessRepository.findProjectViewerIds(
       workspaceId,

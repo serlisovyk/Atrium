@@ -4,10 +4,12 @@ import type { TestingModuleBuilder } from '@nestjs/testing'
 import { vi } from 'vitest'
 import { MAINTENANCE_QUEUE } from '@modules/maintenance/maintenance.constants'
 import { MaintenanceProcessor } from '@modules/maintenance/maintenance.processor'
+import { NOTIFY_QUEUE } from '@modules/notifications/notifications.constants'
+import { NotificationsProcessor } from '@modules/notifications/notifications.processor'
 
-export function createFakeQueue() {
+export function createFakeQueue(name = MAINTENANCE_QUEUE) {
   return {
-    name: MAINTENANCE_QUEUE,
+    name,
     on: vi.fn(),
     add: vi.fn((_name: string, _data: object, options: { jobId: string }) =>
       Promise.resolve({ id: options.jobId }),
@@ -25,8 +27,11 @@ export function createFakeQueue() {
 
 export type FakeQueue = ReturnType<typeof createFakeQueue>
 
-export function getFakeQueue(app: INestApplication): FakeQueue {
-  return app.get<FakeQueue>(getQueueToken(MAINTENANCE_QUEUE), { strict: false })
+export function getFakeQueue(
+  app: INestApplication,
+  name = MAINTENANCE_QUEUE,
+): FakeQueue {
+  return app.get<FakeQueue>(getQueueToken(name), { strict: false })
 }
 
 export function withoutQueues(builder: TestingModuleBuilder): TestingModuleBuilder {
@@ -34,5 +39,9 @@ export function withoutQueues(builder: TestingModuleBuilder): TestingModuleBuild
     .overrideProvider(getQueueToken(MAINTENANCE_QUEUE))
     .useValue(createFakeQueue())
     .overrideProvider(MaintenanceProcessor)
+    .useValue({})
+    .overrideProvider(getQueueToken(NOTIFY_QUEUE))
+    .useValue(createFakeQueue(NOTIFY_QUEUE))
+    .overrideProvider(NotificationsProcessor)
     .useValue({})
 }

@@ -4,8 +4,10 @@ import type { NewNotification } from '@modules/notifications'
 import {
   groupByTarget,
   readCount,
+  toCandidateIds,
   toCollapsedData,
   toNewData,
+  toNotifyJobId,
 } from '@modules/notifications/notifications.utils'
 
 const SCOPE = { workspaceId: 'workspace', projectId: 'project' }
@@ -98,5 +100,26 @@ describe('groupByTarget', () => {
 
   test('is empty for nothing', () => {
     expect(groupByTarget([])).toEqual([])
+  })
+})
+
+describe('toCandidateIds', () => {
+  test('keeps each person once, without the empty ones and without the actor', () => {
+    expect(toCandidateIds(['a', null, 'b', 'a', 'actor'], 'actor')).toEqual([
+      'a',
+      'b',
+    ])
+  })
+
+  test('is empty when only the actor is left', () => {
+    expect(toCandidateIds(['actor', null], 'actor')).toEqual([])
+  })
+})
+
+describe('toNotifyJobId', () => {
+  test('joins the name and the parts with underscores, never a colon', () => {
+    expect(toNotifyJobId('task_commented', ['comment', 1765879200000])).toBe(
+      'task_commented_comment_1765879200000',
+    )
   })
 })

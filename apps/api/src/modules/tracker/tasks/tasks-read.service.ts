@@ -18,6 +18,7 @@ import type {
   TaskAccessRow,
   TaskChartRow,
   TaskHistoryRow,
+  TaskNotificationRow,
   TaskRefRow,
   TaskReportRow,
   TaskRow,
@@ -116,6 +117,10 @@ export class TasksReadService {
     if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
     return task.id
+  }
+
+  findNotificationTarget(taskId: string): Promise<TaskNotificationRow | null> {
+    return this.tasksRepository.findNotificationTarget(taskId)
   }
 
   async findAccessRow(projectId: string, number: number): Promise<TaskAccessRow> {

@@ -18,6 +18,7 @@ import {
   TASK_ACCESS_SELECT,
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
+  TASK_NOTIFICATION_SELECT,
   TASK_ORDER,
   TASK_REF_SELECT,
   TASK_REPORT_SELECT,
@@ -38,6 +39,7 @@ import type {
   TaskHistoryRow,
   TaskIdRow,
   TaskListScope,
+  TaskNotificationRow,
   TaskLoadRange,
   TaskParentRow,
   TaskRefRow,
@@ -266,6 +268,13 @@ export class TasksRepository {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, projectId, ...ACTIVE_TASK },
       select: TASK_HISTORY_SELECT,
+    })
+  }
+
+  findNotificationTarget(taskId: string): Promise<TaskNotificationRow | null> {
+    return this.prisma.db.task.findFirst({
+      where: { id: taskId, ...ACTIVE_TASK },
+      select: TASK_NOTIFICATION_SELECT,
     })
   }
 

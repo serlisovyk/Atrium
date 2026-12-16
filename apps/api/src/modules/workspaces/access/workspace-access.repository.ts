@@ -4,6 +4,7 @@ import { PrismaService } from '@common/prisma'
 import {
   MEMBERSHIP_SELECT,
   WORKSPACE_CONTEXT_SELECT,
+  WORKSPACE_EDITOR_ROLES,
 } from './workspace-access.constants'
 import type { WorkspaceContext, WorkspaceMembership } from './workspace-access.types'
 
@@ -34,6 +35,15 @@ export class WorkspaceAccessRepository {
     })
 
     return count > 0
+  }
+
+  async findEditorIds(workspaceId: string): Promise<string[]> {
+    const editors = await this.prisma.db.membership.findMany({
+      where: { workspaceId, role: { in: [...WORKSPACE_EDITOR_ROLES] } },
+      select: { userId: true },
+    })
+
+    return editors.map(({ userId }) => userId)
   }
 
   async findProjectViewerIds(

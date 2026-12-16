@@ -5,8 +5,10 @@ import {
   type Notification,
   type NotificationCursor,
 } from '@atrium/shared'
+import type { TaskNotificationRow } from '@modules/tracker/tasks'
 import type { Prisma } from '@common/prisma'
 import {
+  JOB_ID_SEPARATOR,
   NEW_NOTIFICATION_COUNT,
   TARGET_KEY_SEPARATOR,
 } from './notifications.constants'
@@ -18,6 +20,26 @@ import type {
 } from './notifications.types'
 
 const countSchema = z.object({ count: z.number().int().positive() })
+
+export function toNotifyJobId(
+  name: string,
+  parts: readonly (string | number)[],
+): string {
+  return [name, ...parts].join(JOB_ID_SEPARATOR)
+}
+
+export function toCandidateIds(
+  candidates: readonly (string | null)[],
+  actorId: string,
+): string[] {
+  const ids = candidates.filter((id): id is string => id !== null && id !== actorId)
+
+  return [...new Set(ids)]
+}
+
+export function toParticipantIds(target: TaskNotificationRow): (string | null)[] {
+  return [target.assigneeId, target.creatorId]
+}
 
 export function readCount(data: unknown): number {
   const parsed = countSchema.safeParse(data)

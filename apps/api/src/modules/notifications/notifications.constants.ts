@@ -22,6 +22,10 @@ export const NOTIFICATION_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as con
 
 export const NOTIFICATION_NOT_FOUND_MESSAGE = 'Notification not found'
 
+export const NOTIFY_QUEUE = 'notify'
+
+export const JOB_ID_SEPARATOR = '_'
+
 export const NOTIFICATION_BUS_EVENT = {
   CREATED: 'notification.created',
 } as const

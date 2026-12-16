@@ -6,6 +6,7 @@ import type {
   TASK_ACCESS_SELECT,
   TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
+  TASK_NOTIFICATION_SELECT,
   TASK_REF_SELECT,
   TASK_REPORT_SELECT,
   TASK_SELECT,
@@ -25,6 +26,10 @@ export type TrashedTaskRow = Prisma.TaskGetPayload<
 
 export type TrashedAccessRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TRASHED_ACCESS_SELECT>
+>
+
+export type TaskNotificationRow = Prisma.TaskGetPayload<
+  SelectQuery<typeof TASK_NOTIFICATION_SELECT>
 >
 
 export type TaskRefRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_REF_SELECT>>

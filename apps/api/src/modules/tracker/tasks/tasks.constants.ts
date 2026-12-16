@@ -52,6 +52,14 @@ export const TASK_SELECT = {
   parent: { select: { number: true } },
 } as const
 
+export const TASK_NOTIFICATION_SELECT = {
+  id: true,
+  projectId: true,
+  assigneeId: true,
+  creatorId: true,
+  project: { select: { workspaceId: true } },
+} as const
+
 export const TASK_HISTORY_SELECT = {
   ...TASK_SELECT,
   status: { select: { category: true } },
