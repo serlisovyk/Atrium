@@ -6,6 +6,7 @@ import {
   type OnModuleInit,
 } from '@nestjs/common'
 import type { Queue } from 'bullmq'
+import { warnOnQueueError } from '@common/queue'
 import {
   MAINTENANCE_JOB,
   MAINTENANCE_QUEUE,
@@ -22,9 +23,7 @@ export class MaintenanceScheduleService
   constructor(@InjectQueue(MAINTENANCE_QUEUE) private readonly queue: Queue) {}
 
   onModuleInit(): void {
-    this.queue.on('error', (error: Error) => {
-      this.logger.warn(`Queue error: ${error.message || error.name}`)
-    })
+    warnOnQueueError(this.queue, this.logger)
   }
 
   onApplicationBootstrap(): void {

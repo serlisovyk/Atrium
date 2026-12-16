@@ -1,5 +1,7 @@
-import { describe, expect, test } from 'vitest'
-import { toQueueConnection } from '@common/queue/queue.utils'
+import type { Logger } from '@nestjs/common'
+import type { Queue } from 'bullmq'
+import { describe, expect, test, vi } from 'vitest'
+import { toQueueConnection, warnOnQueueError } from '@common/queue/queue.utils'
 
 describe('toQueueConnection', () => {
   test('reads the host and the port, and never gives up retrying a request', () => {
@@ -26,5 +28,36 @@ describe('toQueueConnection', () => {
 
   test('turns TLS on for rediss', () => {
     expect(toQueueConnection('rediss://localhost:6379')).toMatchObject({ tls: {} })
+  })
+})
+
+describe('warnOnQueueError', () => {
+  function listen() {
+    const warn = vi.fn()
+
+    const on = vi.fn()
+
+    warnOnQueueError({ on } as unknown as Queue, { warn } as unknown as Logger)
+
+    const [event, listener] = on.mock.calls[0] as [string, (error: Error) => void]
+
+    return { event, listener, warn }
+  }
+
+  test('warns with the message of an error of the queue', () => {
+    const { event, listener, warn } = listen()
+
+    listener(new Error('ECONNREFUSED'))
+
+    expect(event).toBe('error')
+    expect(warn).toHaveBeenCalledWith('Queue error: ECONNREFUSED')
+  })
+
+  test('names an error that has no message', () => {
+    const { listener, warn } = listen()
+
+    listener(new AggregateError([]))
+
+    expect(warn).toHaveBeenCalledWith('Queue error: AggregateError')
   })
 })

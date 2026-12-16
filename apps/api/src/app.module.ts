@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { AuditModule } from '@modules/audit'
 import { IdentityModule } from '@modules/identity/identity.module'
+import { JobsModule } from '@modules/jobs'
 import { MaintenanceModule } from '@modules/maintenance'
 import { RealtimeModule } from '@modules/realtime'
 import { RealtimeListenersModule } from '@modules/realtime/listeners'
@@ -30,6 +31,7 @@ import { RedisModule } from '@common/redis'
     RealtimeModule,
     RealtimeListenersModule,
     MaintenanceModule,
+    JobsModule,
   ],
 })
 export class AppModule {}
