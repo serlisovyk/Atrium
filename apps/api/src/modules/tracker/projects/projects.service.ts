@@ -65,6 +65,10 @@ export class ProjectsService {
     return this.projectsRepository.lock(projectId)
   }
 
+  findKeysIn(workspaceId: string, keys: readonly string[]): Promise<string[]> {
+    return this.projectsRepository.findKeysIn(workspaceId, keys)
+  }
+
   findIds(workspaceId: string): Promise<string[]> {
     return this.projectsRepository.findIdsOfWorkspace(workspaceId)
   }

@@ -63,6 +63,15 @@ export class ProjectsRepository {
     })
   }
 
+  async findKeysIn(workspaceId: string, keys: readonly string[]): Promise<string[]> {
+    const rows = await this.prisma.db.project.findMany({
+      where: { workspaceId, key: { in: [...keys] } },
+      select: { key: true },
+    })
+
+    return rows.map(({ key }) => key)
+  }
+
   create(data: NewProject): Promise<ProjectRow> {
     return this.prisma.db.project.create({ data, select: PROJECT_SELECT })
   }

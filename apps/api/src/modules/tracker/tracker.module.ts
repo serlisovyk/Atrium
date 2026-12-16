@@ -3,6 +3,7 @@ import { LabelsModule } from '@modules/tracker/labels'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAnalyticsModule } from '@modules/tracker/projects/analytics'
 import { TimeReportModule } from '@modules/tracker/projects/time-report'
+import { SampleProjectModule } from '@modules/tracker/sample-project'
 import { SearchModule } from '@modules/tracker/search'
 import { SprintsModule } from '@modules/tracker/sprints'
 import { SprintChartsModule } from '@modules/tracker/sprints/charts'
@@ -31,6 +32,7 @@ import { TimeEntriesModule } from '@modules/tracker/time-entries'
     TaskCommentsModule,
     TaskFeedModule,
     SearchModule,
+    SampleProjectModule,
     TaskTemplatesModule,
     TaskTimeEntriesModule,
     TaskTimerModule,

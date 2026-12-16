@@ -1,4 +1,5 @@
 export { ProjectsModule } from './projects.module'
+export { ProjectResponseDto } from './projects.dto'
 export { ProjectsService } from './projects.service'
 export { ProjectGuestsService } from './guests'
 export { PROJECT_BUS_EVENT } from './projects.constants'
