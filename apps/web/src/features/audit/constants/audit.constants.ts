@@ -18,6 +18,7 @@ import {
   MailPlus,
   MailX,
   Pencil,
+  Play,
   ShieldCheck,
   Trash2,
   UserRoundCog,
@@ -57,6 +58,10 @@ export const AUDIT_EVENT_ICONS: Record<AuditEventType, AuditEventIcon> = {
   [AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED]: {
     icon: ShieldCheck,
     category: AUDIT_EVENT_CATEGORY.PEOPLE,
+  },
+  [AUDIT_EVENT_TYPE.JOB_RUN_REQUESTED]: {
+    icon: Play,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
   },
   [AUDIT_EVENT_TYPE.WORKSPACE_CREATED]: {
     icon: Building2,

@@ -368,6 +368,7 @@ export const en = {
       workspace: 'Workspace',
       passwords: 'Passwords and sessions',
       bans: 'Bans',
+      jobs: 'Background jobs',
     },
     deletedAccount: 'Deleted account',
     missing: '—',
@@ -398,6 +399,7 @@ export const en = {
       password_reset: 'Reset the password with a link',
       account_banned: 'Banned the account {{target}}. Reason: {{reason}}',
       account_unbanned: 'Unbanned the account {{target}}',
+      job_run_requested: 'Started the background job {{name}}',
     },
   },
   workspaces: {

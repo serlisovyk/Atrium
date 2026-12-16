@@ -365,6 +365,7 @@ export const uk = {
       workspace: 'Простір',
       passwords: 'Паролі та сесії',
       bans: 'Блокування',
+      jobs: 'Фонові задачі',
     },
     deletedAccount: 'Видалений акаунт',
     missing: '—',
@@ -394,6 +395,7 @@ export const uk = {
       password_reset: 'Пароль скинуто за посиланням',
       account_banned: 'Заблоковано акаунт {{target}}. Причина: {{reason}}',
       account_unbanned: 'Розблоковано акаунт {{target}}',
+      job_run_requested: 'Запущено фонову задачу {{name}}',
     },
   },
   workspaces: {

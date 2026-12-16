@@ -8,6 +8,7 @@ export const AUDIT_GROUP = {
   WORKSPACE: 'workspace',
   PASSWORDS: 'passwords',
   BANS: 'bans',
+  JOBS: 'jobs',
 } as const
 
 export const AUDIT_GROUP_TYPES: Record<AuditGroup, readonly AuditEventType[]> = {
@@ -47,6 +48,7 @@ export const AUDIT_GROUP_TYPES: Record<AuditGroup, readonly AuditEventType[]> = 
     AUDIT_EVENT_TYPE.ACCOUNT_BANNED,
     AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED,
   ],
+  [AUDIT_GROUP.JOBS]: [AUDIT_EVENT_TYPE.JOB_RUN_REQUESTED],
 }
 
 export const WORKSPACE_AUDIT_GROUPS: readonly AuditGroup[] = [
@@ -59,4 +61,5 @@ export const WORKSPACE_AUDIT_GROUPS: readonly AuditGroup[] = [
 export const ACCOUNT_AUDIT_GROUPS: readonly AuditGroup[] = [
   AUDIT_GROUP.PASSWORDS,
   AUDIT_GROUP.BANS,
+  AUDIT_GROUP.JOBS,
 ]

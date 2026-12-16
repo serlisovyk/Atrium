@@ -509,7 +509,7 @@ describe('AuditFilters in the admin audit', () => {
       within(screen.getByRole('listbox'))
         .getAllByRole('option')
         .map((option) => option.getAttribute('aria-label')),
-    ).toEqual(['Паролі та сесії', 'Блокування'])
+    ).toEqual(['Паролі та сесії', 'Блокування', 'Фонові задачі'])
   })
 
   test('searches and filters by the group, the address and the request follow', async () => {

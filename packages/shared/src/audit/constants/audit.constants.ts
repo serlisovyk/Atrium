@@ -23,6 +23,7 @@ export const AUDIT_EVENT_TYPE = {
   PROJECT_ARCHIVED: 'project_archived',
   PROJECT_RESTORED: 'project_restored',
   PROJECT_DELETED: 'project_deleted',
+  JOB_RUN_REQUESTED: 'job_run_requested',
 } as const
 
 export const AUDIT_EVENTS_PAGE_MAX = 10_000
