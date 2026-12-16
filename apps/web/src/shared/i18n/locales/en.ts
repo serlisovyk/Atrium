@@ -1190,6 +1190,11 @@ export const en = {
     deleted: 'Deleted {{date}} by {{name}}',
     deletedByNobody: 'Deleted {{date}}',
     subtasks: 'Subtasks: {{count}}',
+    purgeIn_one: 'Will be deleted in {{count}} day',
+    purgeIn_few: 'Will be deleted in {{count}} days',
+    purgeIn_many: 'Will be deleted in {{count}} days',
+    purgeIn_other: 'Will be deleted in {{count}} days',
+    purgeToday: 'Will be deleted today',
     restore: {
       label: 'Restore',
       named: 'Restore {{key}}',

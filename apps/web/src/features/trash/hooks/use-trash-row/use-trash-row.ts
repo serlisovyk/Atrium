@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ERROR_CODE } from '@atrium/shared'
 import { useSessionQuery } from '@features/auth'
@@ -6,10 +7,12 @@ import { useRestoreTaskMutation } from '@features/tasks'
 import { useWorkspace } from '@features/workspaces'
 import { usePurgeTaskMutation } from '../../queries'
 import type { TrashRowProps } from '../../types'
-import { canPurgeTrash, canRestoreTrashedTask } from '../../utils'
+import { canPurgeTrash, canRestoreTrashedTask, getDaysUntilPurge } from '../../utils'
 
 export function useTrashRow({ task, projectKey }: TrashRowProps) {
   const { t } = useTranslation()
+
+  const [now] = useState(() => Date.now())
 
   const { slug, role } = useWorkspace()
 
@@ -26,6 +29,8 @@ export function useTrashRow({ task, projectKey }: TrashRowProps) {
     slug,
     projectKey,
   )
+
+  const daysUntilPurge = getDaysUntilPurge(task.purgeAt, now)
 
   const canRestore = canRestoreTrashedTask(role, user?.id, task, archivedAt !== null)
 
@@ -52,6 +57,7 @@ export function useTrashRow({ task, projectKey }: TrashRowProps) {
     canRestore,
     canPurge,
     isRestoring: isPending,
+    daysUntilPurge,
     errorMessage,
     restore,
     purge: () => purgeTask(task.number),

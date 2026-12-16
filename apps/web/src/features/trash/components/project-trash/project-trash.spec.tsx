@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { TrashedTask, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { holdRequests } from '@shared/testing/hold-requests'
@@ -57,6 +57,8 @@ function requestsOf(
 describe('ProjectTrash', () => {
   beforeEach(() => stubMatchMedia(true))
 
+  afterEach(() => vi.useRealTimers())
+
   describe('the header', () => {
     test('links back to the project and names the page', async () => {
       await renderTrash()
@@ -80,6 +82,30 @@ describe('ProjectTrash', () => {
       expect(footer.getByText(/Видалено .*, Linus/)).toBeVisible()
       expect(footer.getByText('Підзадач: 2')).toBeVisible()
       expect(rowOf('WEB-12').queryByText(/Підзадач/)).toBeNull()
+    })
+
+    test('say in how many days the task is deleted for good', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-20T10:00:00.000Z'))
+
+      await renderTrash()
+
+      await screen.findByText('WEB-11')
+
+      expect(rowOf('WEB-11').getByText('Видалиться через 25 днів')).toBeVisible()
+      expect(rowOf('WEB-12').getByText('Видалиться через 24 дні')).toBeVisible()
+    })
+
+    test('say that the task is deleted today on the last day and after it', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2027-01-13T12:00:00.000Z'))
+
+      await renderTrash()
+
+      await screen.findByText('WEB-11')
+
+      expect(rowOf('WEB-11').getByText('Видалиться сьогодні')).toBeVisible()
+      expect(rowOf('WEB-12').getByText('Видалиться сьогодні')).toBeVisible()
     })
 
     test('keep the order of the response', async () => {

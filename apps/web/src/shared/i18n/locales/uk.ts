@@ -1186,6 +1186,11 @@ export const uk = {
     deleted: 'Видалено {{date}}, {{name}}',
     deletedByNobody: 'Видалено {{date}}',
     subtasks: 'Підзадач: {{count}}',
+    purgeIn_one: 'Видалиться через {{count}} день',
+    purgeIn_few: 'Видалиться через {{count}} дні',
+    purgeIn_many: 'Видалиться через {{count}} днів',
+    purgeIn_other: 'Видалиться через {{count}} дня',
+    purgeToday: 'Видалиться сьогодні',
     restore: {
       label: 'Відновити',
       named: 'Відновити {{key}}',

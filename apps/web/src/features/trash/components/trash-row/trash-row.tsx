@@ -13,14 +13,26 @@ export function TrashRow(props: TrashRowProps) {
 
   const { t, i18n } = useTranslation()
 
-  const { canRestore, canPurge, isRestoring, errorMessage, restore, purge } =
-    useTrashRow(props)
+  const {
+    canRestore,
+    canPurge,
+    isRestoring,
+    daysUntilPurge,
+    errorMessage,
+    restore,
+    purge,
+  } = useTrashRow(props)
 
   const date = formatDateTime(deletedAt, i18n.language)
 
   const deleted = deletedBy
     ? t('trash.deleted', { date, name: deletedBy.name })
     : t('trash.deletedByNobody', { date })
+
+  const purgeCaption =
+    daysUntilPurge > 1
+      ? t('trash.purgeIn', { count: daysUntilPurge })
+      : t('trash.purgeToday')
 
   return (
     <li className={styles.row}>
@@ -33,6 +45,7 @@ export function TrashRow(props: TrashRowProps) {
           {subtaskCount > 0 && (
             <span>{t('trash.subtasks', { count: subtaskCount })}</span>
           )}
+          <span>{purgeCaption}</span>
         </p>
         {errorMessage && (
           <p role="alert" className={styles.error}>
