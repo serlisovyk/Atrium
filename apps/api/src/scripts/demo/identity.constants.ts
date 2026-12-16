@@ -26,7 +26,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Олена Мельник',
     login: {
       role: 'owner of Зерно, member of Дипломна робота',
-      note: 'every role in the members list, a full journal, invites of every kind, the workspace switcher, the boards, the sprints and a running timer',
+      note: 'every role in the members list, a full journal, invites of every kind, the workspace switcher, the boards, the sprints, a running timer and the bell with unread notifications',
     },
   },
   {
@@ -44,7 +44,7 @@ export const STORY_SPECS: readonly DemoPersonSpec[] = [
     name: 'Андрій Шевчук',
     login: {
       role: 'member of both workspaces',
-      note: 'the view of an ordinary member, the designer of the studio: assigned tasks, time',
+      note: 'the view of an ordinary member, the designer of the studio: assigned tasks, time, unread notifications about a task they made',
     },
   },
   {

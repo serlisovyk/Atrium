@@ -5,6 +5,7 @@ import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
 import { createDiscardStream } from './log-capture'
 import { withoutQueues } from './queues'
+import { createRedisService } from './redis'
 
 export const DEMO_EMAIL_DOMAIN = '@demo.test'
 
@@ -21,13 +22,24 @@ export interface DemoExtraData {
 
 const apps: TestingModule[] = []
 
-function createBuilder() {
-  return withoutQueues(Test.createTestingModule({ imports: [AppModule] }))
+const queuePrefixes: string[] = []
+
+interface DemoAppOptions {
+  hasQueues?: boolean
+}
+
+function createBuilder({ hasQueues = false }: DemoAppOptions = {}) {
+  const builder = Test.createTestingModule({ imports: [AppModule] })
+
+  return (hasQueues ? builder : withoutQueues(builder))
     .overrideProvider(LOG_STREAM)
     .useValue(createDiscardStream())
 }
 
-export async function createDemoApp(config: Record<string, unknown> = {}) {
+export async function createDemoApp(
+  config: Record<string, unknown> = {},
+  options: DemoAppOptions = {},
+) {
   const baseConfig = (await createBuilder().compile()).get(ConfigService)
 
   const settings: Record<string, unknown> = {
@@ -35,7 +47,14 @@ export async function createDemoApp(config: Record<string, unknown> = {}) {
     ...config,
   }
 
-  const moduleRef = await createBuilder()
+  if (options.hasQueues) {
+    const prefix = `atrium-test-${crypto.randomUUID()}`
+
+    queuePrefixes.push(prefix)
+    settings['queue.prefix'] = prefix
+  }
+
+  const moduleRef = await createBuilder(options)
     .overrideProvider(ConfigService)
     .useValue({
       get: (key: string): unknown =>
@@ -52,8 +71,23 @@ export async function createDemoApp(config: Record<string, unknown> = {}) {
   return { app: moduleRef, prisma: moduleRef.get(PrismaService) }
 }
 
+async function deleteQueueKeys(prefixes: string[]): Promise<void> {
+  const redis = createRedisService(process.env.REDIS_URL ?? '')
+
+  try {
+    for (const prefix of prefixes) {
+      const keys = await redis.keys(`${prefix}:*`)
+
+      if (keys.length > 0) await redis.del(...keys)
+    }
+  } finally {
+    redis.onModuleDestroy()
+  }
+}
+
 export async function closeDemoApps(): Promise<void> {
   await Promise.all(apps.splice(0).map((moduleRef) => moduleRef.close()))
+  await deleteQueueKeys(queuePrefixes.splice(0))
 }
 
 export async function deleteDemoData(

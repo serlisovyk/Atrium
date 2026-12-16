@@ -26,7 +26,7 @@ const STUDIO_SLUG = 'demo-zerno'
 const DIPLOMA_SLUG = 'demo-diploma'
 
 const TASK_COUNTS = [
-  [STUDIO_SLUG, 'WEB', 67],
+  [STUDIO_SLUG, 'WEB', 68],
   [STUDIO_SLUG, 'APP', 27],
   [STUDIO_SLUG, 'THS', 6],
   [STUDIO_SLUG, 'PROMO', 2],

@@ -101,7 +101,7 @@ function countOf(types: string[], type: string) {
 }
 
 beforeAll(async () => {
-  const demo = await createDemoApp()
+  const demo = await createDemoApp({}, { hasQueues: true })
 
   app = demo.app
 
@@ -137,6 +137,50 @@ describe('the demo seed', () => {
       'member',
       'owner',
     ])
+  })
+
+  test('leaves a few notifications of one task for its people: two unread and one read for the owner, no flood of the story', async () => {
+    const olena = await prisma.db.user.findUniqueOrThrow({
+      where: { email: `olena${EMAIL_DOMAIN}` },
+    })
+
+    const andrii = await prisma.db.user.findUniqueOrThrow({
+      where: { email: `andrii${EMAIL_DOMAIN}` },
+    })
+
+    const summarize = async (userId: string) => {
+      const rows = await prisma.db.notification.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'asc' },
+        select: { type: true, readAt: true, data: true, taskId: true },
+      })
+
+      return rows.map(({ type, readAt, data, taskId }) => ({
+        type,
+        isRead: readAt !== null,
+        data,
+        taskId,
+      }))
+    }
+
+    const forOlena = await summarize(olena.id)
+
+    expect(forOlena.map(({ type, isRead }) => [type, isRead])).toEqual([
+      ['task_assigned', true],
+      ['task_commented', false],
+      ['task_status_changed', false],
+    ])
+    expect(forOlena[1]?.data).toMatchObject({ count: 2 })
+    expect(new Set(forOlena.map(({ taskId }) => taskId)).size).toBe(1)
+    expect((await summarize(andrii.id)).map(({ type }) => type)).toEqual([
+      'task_commented',
+      'task_status_changed',
+    ])
+    expect(
+      await prisma.db.notification.count({
+        where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
+      }),
+    ).toBe(5)
   })
 
   test('names the workspace and every account as test data', async () => {
@@ -290,6 +334,11 @@ describe('the demo seed', () => {
 
       expect(recreated.status).toBe('created')
       expect(await countDemo(prisma)).toEqual([PEOPLE_WITH_ADMIN, 2, 19, 9])
+      expect(
+        await prisma.db.notification.count({
+          where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
+        }),
+      ).toBe(5)
       expect(olenaAfter.id).not.toBe(olena.id)
       expect(projects).toHaveLength(PROJECTS)
       expect(projectsAfter).toHaveLength(PROJECTS)

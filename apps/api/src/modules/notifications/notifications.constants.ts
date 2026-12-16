@@ -26,6 +26,12 @@ export const NOTIFY_QUEUE = 'notify'
 
 export const JOB_ID_SEPARATOR = '_'
 
+export const IDLE_POLL_MS = 50
+
+export const IDLE_TIMEOUT_MS = 30_000
+
+export const QUEUE_NOT_EMPTY_MESSAGE = 'The notify queue did not empty in time'
+
 export const NOTIFICATION_BUS_EVENT = {
   CREATED: 'notification.created',
 } as const

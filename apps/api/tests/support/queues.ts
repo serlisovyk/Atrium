@@ -20,6 +20,7 @@ export function createFakeQueue(name = MAINTENANCE_QUEUE) {
     getJobSchedulers: vi.fn((): Promise<unknown[]> => Promise.resolve([])),
     getCompleted: vi.fn((): Promise<unknown[]> => Promise.resolve([])),
     getFailed: vi.fn((): Promise<unknown[]> => Promise.resolve([])),
+    getJobCounts: vi.fn((): Promise<Record<string, number>> => Promise.resolve({})),
     upsertJobScheduler: vi.fn(() => Promise.resolve()),
     close: vi.fn(() => Promise.resolve()),
   }
