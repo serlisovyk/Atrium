@@ -1,6 +1,6 @@
 # Atrium: project design
 
-Date: 2026-12-04 · Status: approved by the author on 2026-12-04, revised on 2026-12-09 and 2026-12-11
+Date: 2026-12-04 · Status: approved by the author on 2026-12-04, revised on 2026-12-09, 2026-12-11 and 2026-12-16
 
 Marks: **[author]** is a decision the author made. **[proposed]** is Claude's call that the author
 has not discussed and may change. A choice that has a record in `ai/decisions/` names it; the record
@@ -35,7 +35,8 @@ cover about 80% of what a separate pet project would.
 ## Non-goals
 
 - Offline mode and local-first storage **[author]**.
-- A mobile app (responsive web only).
+- A mobile app (responsive web only); a React Native app is a far idea (Ideas). No PWA
+  **[author]**.
 - Own WebRTC. Calls, if ever built, go through LiveKit (Ideas).
 - External calendar sync (Google Calendar and the like): built only if someone asks for it
   **[author]**.
@@ -46,6 +47,9 @@ cover about 80% of what a separate pet project would.
 - Email sending: links are shown in the app instead (decision `no-email-links-instead`).
 - A WYSIWYG editor in the Notion style: the editor is markdown-first **[author]**.
 - The thesis paper and the presentation: prepared separately, outside this project **[author]**.
+- Declined on 2026-12-16 **[author]**: two-factor sign-in; a Gantt or timeline view; recurring
+  tasks; bulk actions in the task list; a public read-only link (the guest role covers it); Lighthouse
+  CI and Web Vitals checks in CI (Atrium is not a public site); visual regression tests.
 
 ## Anti-goals
 
@@ -118,20 +122,21 @@ and web layers) live in `AGENTS.md` and `ai/rules/`, not here.
 | Forms and i18n      | React Hook Form; i18next in Ukrainian (primary) and English                   | `react-hook-form-and-i18next`    |
 | Styles              | own components + CSS Modules, no utility framework, no UI kit                 | [author]                         |
 | Overlays            | native `<dialog>` and Popover API; Floating UI for positioning only           | [proposed]                       |
-| Tests               | Vitest with TDD; four or five Playwright scenarios                            | [author]                         |
+| Tests               | Vitest with TDD, fast-check properties; four or five Playwright scenarios     | [author]                         |
 | Real-time transport | Socket.IO gateway in `api`, Redis adapter                                     | `socket-io-with-redis-adapter`   |
 | Internal events     | `@nestjs/event-emitter`; history and audit stay in the transaction            | [author]                         |
 | Queues              | BullMQ on Redis: scheduled jobs, notifications, planner recalculation         | [author]                         |
 | Files               | S3-compatible storage (AWS S3 in production), presigned upload, server checks | [author]                         |
 | Search              | PostgreSQL full-text search and `pg_trgm`, no separate search engine          | [author]                         |
+| Observability       | Prometheus metrics, OpenTelemetry traces, Grafana; Sentry for errors          | [author]                         |
 | Documents           | Yjs + Hocuspocus, state stored in Postgres, a markdown snapshot on save       | [proposed]                       |
 | Drag-and-drop       | dnd-kit                                                                       | `dnd-kit-for-drag-and-drop`      |
 | Markdown rendering  | react-markdown, no raw HTML; one renderer for every markdown text             | `react-markdown-single-renderer` |
 | Note graph          | d3-force                                                                      | [proposed]                       |
 | Runtime             | Node 24 or newer, pnpm pinned in `packageManager`                             | [author]                         |
 
-The [author] rows of internal events, queues, files and search were chosen on 2026-12-09; each gets
-its decision record in the first task of its stage.
+The [author] rows of internal events, queues, files and search were chosen on 2026-12-09, and
+observability on 2026-12-16; each gets its decision record in the first task of its stage.
 
 ## Security (guidelines section 1.5.2)
 
@@ -191,8 +196,13 @@ Details: `2026-12-07-tasks-design.md`.
 - Manual correction by dragging; a block moved by hand is pinned and survives rescheduling.
 - A "reschedule" button and automatic recalculation when tasks change.
 - A warning when a task does not fit before its deadline.
-- The calendar belongs to the user and is private **[proposed]**; the idea Team availability would
-  be the one exception.
+- The calendar belongs to the user and is private **[proposed]**; team availability (below) is the
+  one exception.
+- Team availability **[author]**: the owner and admins of a workspace see when its members are busy,
+  in a Team view and next to the assignee picker; only the owner and admins see it **[author]**.
+  Blocks of the workspace's tasks show their titles, everything else is plain "busy"; members are
+  told in their planner who sees it, cannot hide it, and guests are not shown **[proposed]**
+  (decision `chat-and-calls-are-ideas-availability-in-the-planner`).
 - A block has a status: planned, done, skipped. Only the remainder of a task (estimate minus done
   blocks) is rescheduled. Recalculation never moves pinned, done or currently running blocks
   **[proposed]**.
@@ -205,6 +215,8 @@ The algorithm, hand-written without solver libraries **[author]**; its shape is 
 3. Local search (swaps and shifts) improves the objective: weighted lateness, a penalty for
    splitting, a penalty for context switches.
 4. For the thesis: a comparison with the greedy-only baseline on test sets.
+5. Property-based tests with fast-check check the invariants of any result: no two blocks overlap,
+   no block lies outside working hours, the blocks of a task add up to its remainder **[author]**.
 
 ### Phase 5. Documents (about 60 h, mid-April to May)
 
@@ -212,6 +224,10 @@ The algorithm, hand-written without solver libraries **[author]**; its shape is 
 - CodeMirror 6 editor: markdown as text, live preview, code highlighting.
 - Collaborative editing with cursors and presence.
 - `[[Links]]` to documents with autocomplete; links to tasks.
+- References by task key **[author]**: a task's key (`WEB-3`) in any markdown text links the task,
+  with its status and a card on hover, and the editor suggests keys as they are typed; someone who
+  cannot see the task gets plain text **[proposed]**. A bare key, not GitLab's `#` and `!`: in
+  markdown `#` opens a heading and `!` an image **[proposed]**.
 - A backlinks panel.
 - A note graph: global for the workspace and local around the current note.
 
@@ -224,7 +240,12 @@ Each of phases 4 and 5 also brings its own help section, search results and save
 The product goes up before the defense, so it can be shown by a link **[author]**.
 
 - Docker images of the apps, hosting, a production setup: secrets, CORS, S3 files, HTTPS.
-- Demo seed data, error tracking in the API and the web app.
+- A Content Security Policy for the web app **[author]**.
+- Infrastructure as code **[author]**: the AWS side (the S3 bucket with public access blocked,
+  encryption, CORS and lifecycle rules; the API's least-privilege IAM; a budget alert; CloudFront
+  later) described in Terraform under `infra/`, with remote state, instead of the AWS console
+  **[proposed]**.
+- Demo seed data; Sentry and the observability stack (backlog) switched on in production.
 - A public demo address.
 
 ## Backlog
@@ -264,26 +285,16 @@ A stage is planned and approved like any other before it starts.
   and descriptions, first steps in a new workspace with a sample project.
 - Tooling and CI **[author]**: dependency updates by a bot, a vulnerability audit and a bundle size
   budget in CI, a showcase page of `packages/ui` without Storybook.
-
-Later, without a stage yet: observability beyond error tracking (metrics, tracing).
-
-## Ideas
-
-Not planned and not dated: an idea becomes a phase or a backlog stage only when the author decides so
-(decision `chat-and-calls-are-ideas`).
-
-- Chat: channels per workspace and per project, direct messages, threads, mentions, unread counters;
-  messages through the same markdown renderer; chat notifications on top of the notifications stage.
-- Calls through LiveKit.
-- Team availability, after phase 4 **[author]**: the owner and admins of a workspace see when its
-  members are busy, in a Team view and next to the assignee picker; only the owner and admins see it
-  **[author]**. Blocks of the workspace's tasks show their titles, everything else is plain "busy";
-  members are told in their planner who sees it, cannot hide it, and guests are not shown
-  **[proposed]**.
-- Infrastructure as code **[author]**: the AWS side of phase 6 (the S3 bucket with public access
-  blocked, encryption, CORS and lifecycle rules; the API's least-privilege IAM; a budget alert;
-  CloudFront later) described in Terraform under `infra/`, with remote state, instead of the AWS
-  console **[proposed]**.
+- Code quality in CI **[author]**: a coverage threshold, CodeQL and secret scanning, the first
+  property-based tests (fast-check) on the fractional ranks.
+- Concurrent edits **[author]**: a task edit carries the version it saw; a stale one gets `409` and
+  the web app offers the new version without losing the typed text.
+- Web translations and preload **[author]**: the locale files split by feature with typed keys kept;
+  routes and the task dialog preloaded on hover.
+- Observability **[author]**: Prometheus metrics and OpenTelemetry traces of the API, Grafana with
+  dashboards and alerts in a local Docker stack, errors of the API and the web app in Sentry.
+- Load test **[author]**: demo data at scale, k6 scenarios run by hand or by a button in CI, slow
+  queries found and indexed, a report with the numbers before and after.
 - Server panel **[author]**: the server admin's area grows, a tab at a time, into one place that
   shows what happens on the server. A tab of ours goes through the API, so it is down when the API
   is.
@@ -300,7 +311,21 @@ Not planned and not dated: an idea becomes a phase or a backlog stage only when 
   - Not ours: Grafana on its own subdomain for request, error, host and database metrics, a search
     over the logs of every app and alerts (a missed backup, a burst of errors); a tab links to it.
   - Not built: a shell in the browser.
-- Integrations with other trackers **[author]**: GitLab, GitHub, Linear and the like.
+
+## Ideas
+
+Not planned and not dated: an idea becomes a phase or a backlog stage only when the author decides so
+(decision `chat-and-calls-are-ideas-availability-in-the-planner`).
+
+- Chat: channels per workspace and per project, direct messages, threads, mentions, unread counters;
+  messages through the same markdown renderer; chat notifications on top of the notifications stage.
+- Calls through LiveKit.
+  - Meetings and time **[author]**, part of the calls idea: a Zoom room or a similar call tied to a
+    task or a planner block and joined from there. At first a link to the meeting, recognised by its
+    address like the tracker links; the Zoom API needs an OAuth app **[proposed]**. What "time"
+    covers is still open.
+- Integrations with other trackers, only if someone asks for them **[author]**: GitLab, GitHub,
+  Linear and the like.
   - Links: a task keeps links to issues and merge requests elsewhere, each a badge with the
     provider's icon and a short name (`app!12`) that opens the item there **[author]**. The provider
     is told by the address, with no token; a live status (open, merged) needs an OAuth app per
@@ -308,19 +333,18 @@ Not planned and not dated: an idea becomes a phase or a backlog stage only when 
   - Import: moving a project's tasks over from another tracker **[author]**: one source at a time,
     from its export file, through a preview of how statuses, labels and people map, as a background
     job; no two-way sync **[proposed]**.
-- References in markdown **[author]**: a task's key (`WEB-3`) in any markdown text links the task,
-  with its status and a card on hover, and the editor suggests keys as they are typed; someone who
-  cannot see the task gets plain text **[proposed]**. A bare key, not GitLab's `#` and `!`: in
-  markdown `#` opens a heading and `!` an image **[proposed]**. Items of a linked tracker may follow
-  the same way.
-- Meetings and time **[author]**: a Zoom room or a similar call tied to a task or a planner block and
-  joined from there. At first a link to the meeting, recognised by its address like the tracker
-  links; the Zoom API needs an OAuth app **[proposed]**. What "time" covers is still open.
+  - Items of a linked tracker may be referenced in markdown the same way as task keys (phase 5).
+- Saved list filters as personal views **[author]**: how they fit inside a project is still open.
+- "What changed since your last visit" in a workspace **[author]**.
+- A mobile app on React Native **[author]**.
 
 ## Testing
 
 - Vitest, test-first: the planner algorithm, the link parser, fractional ranks, utilities, services.
+- Property-based tests (fast-check) where a pure function has invariants: ranks, the planner.
+- A coverage threshold in CI; it rises with coverage and does not drop without a reason.
 - API integration tests against Postgres in Docker.
+- A k6 load test on demo data at scale, run by hand, not on every push.
 - Playwright for the few flows that unit tests cannot cover: login, moving a card on the board,
   auto-scheduling, collaborative editing in two tabs.
 

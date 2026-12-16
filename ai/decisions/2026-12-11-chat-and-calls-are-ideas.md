@@ -1,6 +1,6 @@
 # Chat and calls are ideas, not phases
 
-Date: 2026-12-11 · Status: accepted
+Date: 2026-12-11 · Status: superseded by 2026-12-16-chat-and-calls-are-ideas-availability-in-the-planner.md
 
 ## Context
 
