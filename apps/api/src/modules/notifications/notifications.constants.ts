@@ -21,3 +21,23 @@ export const NOTIFICATION_SELECT = {
 export const NOTIFICATION_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
 
 export const NOTIFICATION_NOT_FOUND_MESSAGE = 'Notification not found'
+
+export const NOTIFICATION_BUS_EVENT = {
+  CREATED: 'notification.created',
+} as const
+
+export const NOTIFICATION_REF_SELECT = {
+  id: true,
+  userId: true,
+  type: true,
+} as const
+
+export const UNREAD_NOTIFICATION_SELECT = {
+  id: true,
+  userId: true,
+  data: true,
+} as const
+
+export const TARGET_KEY_SEPARATOR = '|'
+
+export const NEW_NOTIFICATION_COUNT = 1

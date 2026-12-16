@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import {
   NOTIFICATION_CURSOR_SEPARATOR,
   notificationSchema,
@@ -5,11 +6,56 @@ import {
   type NotificationCursor,
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
+import {
+  NEW_NOTIFICATION_COUNT,
+  TARGET_KEY_SEPARATOR,
+} from './notifications.constants'
 import type {
+  NewNotification,
   NotificationPageQuery,
   NotificationPosition,
   NotificationRow,
 } from './notifications.types'
+
+const countSchema = z.object({ count: z.number().int().positive() })
+
+export function readCount(data: unknown): number {
+  const parsed = countSchema.safeParse(data)
+
+  return parsed.success ? parsed.data.count : NEW_NOTIFICATION_COUNT
+}
+
+export function toNewData(input: NewNotification): Prisma.InputJsonObject {
+  const data = input.data ?? {}
+
+  if (!input.taskId) return data
+
+  return { ...data, count: NEW_NOTIFICATION_COUNT }
+}
+
+export function toCollapsedData(
+  input: NewNotification,
+  previousData: unknown,
+): Prisma.InputJsonObject {
+  return { ...input.data, count: readCount(previousData) + 1 }
+}
+
+export function groupByTarget(
+  inputs: readonly NewNotification[],
+): NewNotification[][] {
+  const groups = new Map<string, NewNotification[]>()
+
+  for (const input of inputs) {
+    const key = [input.type, input.taskId ?? ''].join(TARGET_KEY_SEPARATOR)
+
+    const group = groups.get(key) ?? []
+
+    group.push(input)
+    groups.set(key, group)
+  }
+
+  return [...groups.values()]
+}
 
 export function encodeNotificationCursor(
   position: NotificationPosition,

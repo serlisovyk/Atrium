@@ -1,0 +1,181 @@
+import type { EventEmitter2 } from '@nestjs/event-emitter'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { NOTIFICATION_TYPE, type NotificationType } from '@atrium/shared'
+import {
+  NOTIFICATION_BUS_EVENT,
+  NotificationsService,
+  type NewNotification,
+} from '@modules/notifications'
+import type { NotificationsRepository } from '@modules/notifications/notifications.repository'
+import type { PrismaService } from '@common/prisma'
+
+const calls: string[] = []
+
+const repository = {
+  createManyAndReturn: vi.fn(),
+  findUnreadOfTask: vi.fn(),
+  collapseInto: vi.fn(),
+}
+
+const emit = vi.fn((name: string) => calls.push(`emit ${name}`))
+
+const prisma = {
+  runTransaction: vi.fn(async (work: () => Promise<unknown>) => {
+    calls.push('begin')
+
+    const result = await work()
+
+    calls.push('commit')
+
+    return result
+  }),
+}
+
+const SCOPE = { workspaceId: 'workspace', projectId: 'project' }
+
+function comment(userId: string, data = {}): NewNotification {
+  return {
+    userId,
+    type: NOTIFICATION_TYPE.TASK_COMMENTED,
+    actorId: 'actor',
+    ...SCOPE,
+    taskId: 'task',
+    data,
+  }
+}
+
+function created(
+  userId: string,
+  id: string,
+  type: NotificationType = NOTIFICATION_TYPE.TASK_COMMENTED,
+) {
+  return { id, userId, type }
+}
+
+function createService() {
+  return new NotificationsService(
+    repository as unknown as NotificationsRepository,
+    prisma as unknown as PrismaService,
+    { emit } as unknown as EventEmitter2,
+  )
+}
+
+beforeEach(() => {
+  calls.length = 0
+  vi.clearAllMocks()
+  repository.findUnreadOfTask.mockResolvedValue([])
+  repository.collapseInto.mockResolvedValue(true)
+  repository.createManyAndReturn.mockImplementation((rows: NewNotification[]) =>
+    Promise.resolve(
+      rows.map(({ userId, type }) => created(userId, `id-${userId}`, type)),
+    ),
+  )
+})
+
+describe('NotificationsService.publish', () => {
+  test('does nothing for no recipients', async () => {
+    await createService().publish([])
+
+    expect(prisma.runTransaction).not.toHaveBeenCalled()
+    expect(emit).not.toHaveBeenCalled()
+  })
+
+  test('inserts one row per recipient with the count of one, in one call', async () => {
+    await createService().publish([
+      comment('a', { commentId: 'c1' }),
+      comment('b', { commentId: 'c1' }),
+    ])
+
+    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ userId: 'a', data: { count: 1, commentId: 'c1' } }),
+      expect.objectContaining({ userId: 'b', data: { count: 1, commentId: 'c1' } }),
+    ])
+  })
+
+  test('emits notification.created for every row after the commit, never before', async () => {
+    await createService().publish([comment('a'), comment('b')])
+
+    expect(calls).toEqual([
+      'begin',
+      'commit',
+      `emit ${NOTIFICATION_BUS_EVENT.CREATED}`,
+      `emit ${NOTIFICATION_BUS_EVENT.CREATED}`,
+    ])
+    expect(emit).toHaveBeenNthCalledWith(
+      1,
+      NOTIFICATION_BUS_EVENT.CREATED,
+      created('a', 'id-a'),
+    )
+  })
+
+  test('updates an unread notification of the same task instead of adding a row', async () => {
+    repository.findUnreadOfTask.mockResolvedValue([
+      { id: 'old', userId: 'a', data: { count: 2, commentId: 'c1' } },
+    ])
+
+    await createService().publish([
+      comment('a', { commentId: 'c2' }),
+      comment('b', { commentId: 'c2' }),
+    ])
+
+    expect(repository.findUnreadOfTask).toHaveBeenCalledExactlyOnceWith(
+      NOTIFICATION_TYPE.TASK_COMMENTED,
+      'task',
+      ['a', 'b'],
+    )
+    expect(repository.collapseInto).toHaveBeenCalledExactlyOnceWith('old', {
+      actorId: 'actor',
+      data: { count: 3, commentId: 'c2' },
+      createdAt: expect.any(Date),
+    })
+    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ userId: 'b' }),
+    ])
+    expect(emit).toHaveBeenCalledWith(
+      NOTIFICATION_BUS_EVENT.CREATED,
+      created('a', 'old'),
+    )
+  })
+
+  test('adds a row when the unread one was read between the lookup and the update', async () => {
+    repository.findUnreadOfTask.mockResolvedValue([
+      { id: 'old', userId: 'a', data: {} },
+    ])
+    repository.collapseInto.mockResolvedValue(false)
+
+    await createService().publish([comment('a')])
+
+    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ userId: 'a', data: { count: 1 } }),
+    ])
+    expect(emit).toHaveBeenCalledExactlyOnceWith(
+      NOTIFICATION_BUS_EVENT.CREATED,
+      created('a', 'id-a'),
+    )
+  })
+
+  test('never looks for an unread row of a notification without a task', async () => {
+    await createService().publish([
+      {
+        userId: 'a',
+        type: NOTIFICATION_TYPE.INVITE_ACCEPTED,
+        workspaceId: 'workspace',
+        data: { role: 'member' },
+      },
+    ])
+
+    expect(repository.findUnreadOfTask).not.toHaveBeenCalled()
+    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ data: { role: 'member' } }),
+    ])
+  })
+
+  test('looks for the unread rows of each type and task on its own', async () => {
+    await createService().publish([
+      comment('a'),
+      { ...comment('a'), type: NOTIFICATION_TYPE.TASK_ASSIGNED },
+    ])
+
+    expect(repository.findUnreadOfTask).toHaveBeenCalledTimes(2)
+  })
+})

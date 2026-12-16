@@ -3,6 +3,7 @@ import { TasksModule } from '@modules/tracker/tasks'
 import { RealtimeModule } from '../realtime.module'
 import { LabelListener } from './label.listener'
 import { MemberListener } from './member.listener'
+import { NotificationListener } from './notification.listener'
 import { ProjectGuestListener } from './project-guest.listener'
 import { ProjectListener } from './project.listener'
 import { SessionListener } from './session.listener'
@@ -26,6 +27,7 @@ import { WorkspaceListener } from './workspace.listener'
     ProjectListener,
     ProjectGuestListener,
     MemberListener,
+    NotificationListener,
     WorkspaceListener,
     LabelListener,
     SprintListener,
