@@ -59,7 +59,7 @@
   `aria-describedby`; an inline form error is announced (`role="alert"`).
 - A disclosure control exposes `aria-expanded` and `aria-controls`. A modal is opened with
   `showModal()`: Escape, the inert page and the focus in and back come from the browser.
-- Everything a pointer can do works from the keyboard too.
+- Everything a pointer can do works from the keyboard too. A new action with a key in `SHORTCUTS` also gets an entry in `COMMAND_DEFINITIONS` (`features/commands`, with its texts in both locales), and the command calls the same hook the key calls: one action, one code path.
 - Images have meaningful `alt` text, or an empty one when decorative.
 - One `h1` per screen, no skipped levels.
 - A new page gets the focus on its `h1` (`focusPage`, `preventScroll`: the router owns the scroll), not on the first load, a query change or a task dialog; no live region. A layout starts with `SkipLink` to `<main id={MAIN_CONTENT_ID}>`.
