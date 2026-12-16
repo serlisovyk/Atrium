@@ -1,9 +1,17 @@
 import { describe, expect, test } from 'vitest'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { ACTIVE_USER, BANNED_USER, RESET_LINK_TOKEN } from '../testing'
+import {
+  ACTIVE_USER,
+  ADMIN_JOBS,
+  BANNED_USER,
+  CLEANUP_JOB,
+  RESET_LINK_TOKEN,
+} from '../testing'
 import { adminService } from './admin.service'
 
 const USERS_PATH = '/api/v1/admin/users'
+
+const JOBS_PATH = '/api/v1/admin/jobs'
 
 const EXPIRES_AT = '2026-12-07T10:00:00.000Z'
 
@@ -80,6 +88,37 @@ describe('adminService', () => {
     )
     expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').pathname).toBe(
       `${USERS_PATH}/${ACTIVE_USER.id}/reset-link`,
+    )
+  })
+
+  test('listJobs gets the state of every job', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ jobs: ADMIN_JOBS }))
+
+    await expect(adminService.listJobs()).resolves.toEqual({ jobs: ADMIN_JOBS })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('GET')
+    expect(new URL(request?.url ?? '').pathname).toBe(JOBS_PATH)
+  })
+
+  test('listJobs rejects an answer that is not a list of jobs', async () => {
+    stubFetchHandler(() => Response.json({ jobs: [{ name: 'cleanup-expired' }] }))
+
+    await expect(adminService.listJobs()).rejects.toThrow()
+  })
+
+  test('runJob posts to the run path of the job and returns its name', async () => {
+    const answer = { queue: CLEANUP_JOB.queue, name: CLEANUP_JOB.name }
+    const fetchMock = stubFetchHandler(() => Response.json(answer, { status: 202 }))
+
+    await expect(adminService.runJob(CLEANUP_JOB.name)).resolves.toEqual(answer)
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(request?.method).toBe('POST')
+    expect(new URL(request?.url ?? '').pathname).toBe(
+      `${JOBS_PATH}/cleanup-expired/run`,
     )
   })
 })

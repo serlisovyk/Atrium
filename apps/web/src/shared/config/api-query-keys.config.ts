@@ -5,6 +5,7 @@ class ApiQueryKeys {
   readonly TIMER = ['timer']
 
   readonly ADMIN_USERS = ['admin-users']
+  readonly ADMIN_JOBS = ['admin-jobs']
   readonly ACCOUNT_AUDIT = ['account-audit']
 
   readonly WORKSPACES = ['workspaces']

@@ -9,6 +9,7 @@ class ApiRoutes {
 
   readonly ADMIN_USERS = '/admin/users'
   readonly ADMIN_AUDIT = '/admin/audit'
+  readonly ADMIN_JOBS = '/admin/jobs'
 
   adminUser(userId: string) {
     return `${this.ADMIN_USERS}/${encodeURIComponent(userId)}`
@@ -24,6 +25,10 @@ class ApiRoutes {
 
   resetLink(userId: string) {
     return `${this.adminUser(userId)}/reset-link`
+  }
+
+  adminJobRun(name: string) {
+    return `${this.ADMIN_JOBS}/${encodeURIComponent(name)}/run`
   }
 
   readonly ACCOUNT = '/account'

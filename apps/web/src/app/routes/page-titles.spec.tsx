@@ -63,6 +63,7 @@ describe('page titles', () => {
     ['/account/shortcuts', 'Гарячі клавіші · Акаунт · Atrium'],
     ['/admin/users', 'Користувачі · Адміністрування · Atrium'],
     ['/admin/audit', 'Журнал акаунтів · Адміністрування · Atrium'],
+    ['/admin/jobs', 'Фонові задачі · Адміністрування · Atrium'],
   ])('%s is «%s»', async (path, title) => {
     stubApi()
 

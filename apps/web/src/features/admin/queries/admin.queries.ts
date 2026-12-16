@@ -26,6 +26,15 @@ export function useAdminUsersQuery(params: AdminUsersParams) {
   }
 }
 
+export function useAdminJobsQuery() {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.ADMIN_JOBS,
+    queryFn: () => adminService.listJobs(),
+  })
+
+  return { jobs: data?.jobs, isPending, isError, refetch }
+}
+
 export function useBanUserMutation() {
   const { mutateAsync: banUser, isPending } = useMutation({
     mutationFn: ({ userId, request }: BanUserVariables) => {

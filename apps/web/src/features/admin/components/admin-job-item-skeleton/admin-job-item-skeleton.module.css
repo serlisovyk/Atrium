@@ -1,0 +1,14 @@
+.item {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.name {
+  width: 40%;
+}
+
+.details {
+  width: 70%;
+  font-size: var(--font-size-sm);
+}

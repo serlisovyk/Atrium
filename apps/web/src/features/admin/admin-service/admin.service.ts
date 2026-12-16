@@ -1,4 +1,6 @@
 import {
+  adminJobRunResponseSchema,
+  adminJobsResponseSchema,
   adminUserResponseSchema,
   adminUsersResponseSchema,
   passwordResetLinkResponseSchema,
@@ -21,6 +23,14 @@ class AdminService extends BaseService {
 
   unbanUser(userId: string) {
     return this.post(API_ROUTES.unbanUser(userId), adminUserResponseSchema)
+  }
+
+  listJobs() {
+    return this.get(API_ROUTES.ADMIN_JOBS, adminJobsResponseSchema)
+  }
+
+  runJob(name: string) {
+    return this.post(API_ROUTES.adminJobRun(name), adminJobRunResponseSchema)
   }
 
   createResetLink(userId: string) {

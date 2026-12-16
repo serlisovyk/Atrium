@@ -43,6 +43,7 @@ export const en = {
       shortcuts: 'Keyboard shortcuts',
       adminUsers: 'Users',
       adminAudit: 'Account log',
+      adminJobs: 'Background jobs',
     },
     sidebar: {
       collapse: 'Collapse sidebar',
@@ -300,6 +301,32 @@ export const en = {
     },
     ban: {
       submit: 'Ban',
+    },
+    jobs: {
+      title: 'Background jobs',
+      loading: 'Loading',
+      loadError: 'Could not load the background jobs',
+      empty: 'There are no background jobs',
+      names: {
+        cleanupExpired: 'Cleanup of expired records',
+        stopForgottenTimers: 'Stop of forgotten timers',
+        trashPurge: 'Purge of the task trash',
+      },
+      schedule: {
+        daily: 'Every day at {{time}} UTC',
+        none: 'No schedule',
+      },
+      item: {
+        schedule: 'Schedule',
+        nextRun: 'Next run',
+        lastRun: 'Last run',
+        done: 'Done',
+        failed: 'Failed',
+        never: 'Has not run yet',
+        none: '—',
+        duration: 'Took {{duration}}',
+        failedAt: 'Failed {{date}}',
+      },
     },
     users: {
       title: 'Users',
@@ -1336,6 +1363,7 @@ export const en = {
     security: 'Security',
     shortcuts: 'Keyboard shortcuts',
     administration: 'Administration',
+    adminJobs: 'Background jobs',
     users: 'Users',
     accountLog: 'Account log',
     notFound: 'Page not found',

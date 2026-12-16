@@ -28,6 +28,7 @@ import { Route as AccountAccountIndexRouteImport } from './routes/_account/accou
 import { Route as AccountAccountSecurityRouteImport } from './routes/_account/account/security'
 import { Route as AccountAccountShortcutsRouteImport } from './routes/_account/account/shortcuts'
 import { Route as AccountAdminAuditRouteImport } from './routes/_account/admin/audit'
+import { Route as AccountAdminJobsRouteImport } from './routes/_account/admin/jobs'
 import { Route as AccountAdminUsersRouteImport } from './routes/_account/admin/users'
 import { Route as AuthResetTokenRouteImport } from './routes/_auth/reset.$token'
 import { Route as OpenInviteTokenRouteImport } from './routes/_open/invite.$token'
@@ -137,6 +138,11 @@ const AccountAccountShortcutsRoute = AccountAccountShortcutsRouteImport.update({
 const AccountAdminAuditRoute = AccountAdminAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => AccountAdminRoute,
+} as any)
+const AccountAdminJobsRoute = AccountAdminJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
   getParentRoute: () => AccountAdminRoute,
 } as any)
 const AccountAdminUsersRoute = AccountAdminUsersRouteImport.update({
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
+  '/admin/jobs': typeof AccountAdminJobsRoute
   '/admin/users': typeof AccountAdminUsersRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
@@ -297,6 +304,7 @@ export interface FileRoutesByTo {
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/admin/audit': typeof AccountAdminAuditRoute
+  '/admin/jobs': typeof AccountAdminJobsRoute
   '/admin/users': typeof AccountAdminUsersRoute
   '/reset/$token': typeof AuthResetTokenRoute
   '/invite/$token': typeof OpenInviteTokenRoute
@@ -335,6 +343,7 @@ export interface FileRoutesById {
   '/_account/account/security': typeof AccountAccountSecurityRoute
   '/_account/account/shortcuts': typeof AccountAccountShortcutsRoute
   '/_account/admin/audit': typeof AccountAdminAuditRoute
+  '/_account/admin/jobs': typeof AccountAdminJobsRoute
   '/_account/admin/users': typeof AccountAdminUsersRoute
   '/_auth/reset/$token': typeof AuthResetTokenRoute
   '/_open/invite/$token': typeof OpenInviteTokenRoute
@@ -373,6 +382,7 @@ export interface FileRouteTypes {
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
+    | '/admin/jobs'
     | '/admin/users'
     | '/reset/$token'
     | '/invite/$token'
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
     | '/account/security'
     | '/account/shortcuts'
     | '/admin/audit'
+    | '/admin/jobs'
     | '/admin/users'
     | '/reset/$token'
     | '/invite/$token'
@@ -443,6 +454,7 @@ export interface FileRouteTypes {
     | '/_account/account/security'
     | '/_account/account/shortcuts'
     | '/_account/admin/audit'
+    | '/_account/admin/jobs'
     | '/_account/admin/users'
     | '/_auth/reset/$token'
     | '/_open/invite/$token'
@@ -610,6 +622,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountAdminAuditRouteImport
       parentRoute: typeof AccountAdminRoute
     }
+    '/_account/admin/jobs': {
+      id: '/_account/admin/jobs'
+      path: '/jobs'
+      fullPath: '/admin/jobs'
+      preLoaderRoute: typeof AccountAdminJobsRouteImport
+      parentRoute: typeof AccountAdminRoute
+    }
     '/_account/admin/users': {
       id: '/_account/admin/users'
       path: '/users'
@@ -748,11 +767,13 @@ declare module '@tanstack/react-router' {
 
 interface AccountAdminRouteChildren {
   AccountAdminAuditRoute: typeof AccountAdminAuditRoute
+  AccountAdminJobsRoute: typeof AccountAdminJobsRoute
   AccountAdminUsersRoute: typeof AccountAdminUsersRoute
 }
 
 const AccountAdminRouteChildren: AccountAdminRouteChildren = {
   AccountAdminAuditRoute: AccountAdminAuditRoute,
+  AccountAdminJobsRoute: AccountAdminJobsRoute,
   AccountAdminUsersRoute: AccountAdminUsersRoute,
 }
 

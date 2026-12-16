@@ -1,4 +1,11 @@
-import { Keyboard, ScrollText, ShieldCheck, UserRound, Users } from 'lucide-react'
+import {
+  CalendarClock,
+  Keyboard,
+  ScrollText,
+  ShieldCheck,
+  UserRound,
+  Users,
+} from 'lucide-react'
 import { ROUTES } from '@shared/config'
 
 export const LINK_SELECTOR = 'a'
@@ -26,4 +33,5 @@ export const ACCOUNT_LINKS = [
 export const ADMIN_LINKS = [
   { to: ROUTES.ADMIN_USERS, labelKey: 'shell.nav.adminUsers', icon: Users },
   { to: ROUTES.ADMIN_AUDIT, labelKey: 'shell.nav.adminAudit', icon: ScrollText },
+  { to: ROUTES.ADMIN_JOBS, labelKey: 'shell.nav.adminJobs', icon: CalendarClock },
 ] as const

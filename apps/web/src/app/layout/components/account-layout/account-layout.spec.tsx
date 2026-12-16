@@ -13,7 +13,7 @@ const ACCOUNT_PATH = '/api/v1/account'
 const COLLAPSE = { name: 'Згорнути панель', hidden: true }
 const EXPAND = { name: 'Розгорнути панель', hidden: true }
 
-const ADMIN_LINKS = ['Користувачі', 'Журнал акаунтів']
+const ADMIN_LINKS = ['Користувачі', 'Журнал акаунтів', 'Фонові задачі']
 
 function link(name: string) {
   return screen.getByRole('link', { name, hidden: true })
@@ -99,11 +99,12 @@ describe('AccountLayout', () => {
   })
 
   describe('the admin items', () => {
-    test('shows a server admin the users and the account log after the pages', async () => {
+    test('shows a server admin the users, the account log and the jobs after the pages', async () => {
       await renderRoute('/account', { isServerAdmin: true })
 
       expect(link('Користувачі')).toHaveAttribute('href', '/admin/users')
       expect(link('Журнал акаунтів')).toHaveAttribute('href', '/admin/audit')
+      expect(link('Фонові задачі')).toHaveAttribute('href', '/admin/jobs')
       expect(
         within(screen.getByRole('navigation', { hidden: true }))
           .getAllByRole('link', { hidden: true })

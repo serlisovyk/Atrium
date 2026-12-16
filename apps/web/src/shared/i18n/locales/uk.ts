@@ -40,6 +40,7 @@ export const uk = {
       shortcuts: 'Гарячі клавіші',
       adminUsers: 'Користувачі',
       adminAudit: 'Журнал акаунтів',
+      adminJobs: 'Фонові задачі',
     },
     sidebar: {
       collapse: 'Згорнути панель',
@@ -297,6 +298,32 @@ export const uk = {
     },
     ban: {
       submit: 'Заблокувати',
+    },
+    jobs: {
+      title: 'Фонові задачі',
+      loading: 'Завантаження',
+      loadError: 'Не вдалося завантажити фонові задачі',
+      empty: 'Фонових задач немає',
+      names: {
+        cleanupExpired: 'Очищення застарілих записів',
+        stopForgottenTimers: 'Зупинка забутих таймерів',
+        trashPurge: 'Остаточне видалення кошика',
+      },
+      schedule: {
+        daily: 'Щодня о {{time}} UTC',
+        none: 'Без розкладу',
+      },
+      item: {
+        schedule: 'Розклад',
+        nextRun: 'Наступний запуск',
+        lastRun: 'Останній запуск',
+        done: 'Виконано',
+        failed: 'Помилка',
+        never: 'Ще не запускалась',
+        none: '—',
+        duration: 'Тривалість: {{duration}}',
+        failedAt: 'Збій {{date}}',
+      },
     },
     users: {
       title: 'Користувачі',
@@ -1333,6 +1360,7 @@ export const uk = {
     security: 'Безпека',
     shortcuts: 'Гарячі клавіші',
     administration: 'Адміністрування',
+    adminJobs: 'Фонові задачі',
     users: 'Користувачі',
     accountLog: 'Журнал акаунтів',
     notFound: 'Сторінку не знайдено',

@@ -1,3 +1,6 @@
+export type { AdminJobItemProps } from './admin-job-item.types'
+export type { JobStatus } from './job-status.types'
+export type { AdminJobsListProps } from './admin-jobs-list.types'
 export type { AdminUserItemProps } from './admin-user-item.types'
 export type { AdminUsersListProps } from './admin-users-list.types'
 export type { AdminUsersParams } from './admin-users-params.types'

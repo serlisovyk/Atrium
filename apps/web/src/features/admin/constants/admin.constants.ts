@@ -10,3 +10,15 @@ export const BAN_FIELDS: readonly FormFieldConfig<BanUserRequest>[] = [
 ]
 
 export const BAN_DEFAULT_VALUES = { reason: '' }
+
+export const JOB_TITLE_KEYS = {
+  'cleanup-expired': 'admin.jobs.names.cleanupExpired',
+  'stop-forgotten-timers': 'admin.jobs.names.stopForgottenTimers',
+  'trash-purge': 'admin.jobs.names.trashPurge',
+} as const
+
+export const DAILY_PATTERN = /^(\d{1,2}) (\d{1,2}) \* \* \*$/
+
+export const MAX_MINUTE = 59
+
+export const MAX_HOUR = 23

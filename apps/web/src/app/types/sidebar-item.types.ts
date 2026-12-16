@@ -27,6 +27,7 @@ export interface SidebarLinkProps extends SidebarSoonItemProps {
     | '/account/shortcuts'
     | '/admin/users'
     | '/admin/audit'
+    | '/admin/jobs'
     | '/help'
     | '/help/$section'
   slug?: string

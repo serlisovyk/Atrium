@@ -15,6 +15,7 @@ class Routes {
 
   readonly ADMIN_USERS = '/admin/users'
   readonly ADMIN_AUDIT = '/admin/audit'
+  readonly ADMIN_JOBS = '/admin/jobs'
 
   readonly WORKSPACE = '/workspaces/$slug'
   readonly MY_TASKS = '/workspaces/$slug/my-tasks'
