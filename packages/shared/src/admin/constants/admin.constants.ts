@@ -9,3 +9,5 @@ export const ADMIN_USERS_SEARCH_MAX_LENGTH = 100
 export const BAN_REASON_MIN_LENGTH = 1
 
 export const BAN_REASON_MAX_LENGTH = 500
+
+export const ADMIN_JOB_NAME_MAX_LENGTH = 100

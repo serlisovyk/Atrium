@@ -5,3 +5,11 @@ export type {
   AdminUsersResponse,
   BanUserRequest,
 } from './admin-user.types'
+export type {
+  AdminJob,
+  AdminJobError,
+  AdminJobRun,
+  AdminJobRunResponse,
+  AdminJobsResponse,
+  JobResult,
+} from './admin-job.types'
