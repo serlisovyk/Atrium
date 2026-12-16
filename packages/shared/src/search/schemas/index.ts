@@ -1,4 +1,5 @@
 export {
+  searchCommentSchema,
   searchFragmentPieceSchema,
   searchProjectSchema,
   searchQuerySchema,

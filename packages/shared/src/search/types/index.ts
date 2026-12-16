@@ -1,4 +1,5 @@
 export type {
+  SearchComment,
   SearchFragmentPiece,
   SearchProject,
   SearchQuery,

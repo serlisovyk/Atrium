@@ -21,6 +21,19 @@ const TASK = {
 
 const PROJECT = { id: ID, key: 'WEB', name: 'Website', isArchived: true }
 
+const COMMENT = {
+  id: ID,
+  author: { id: ID, name: 'Ada' },
+  createdAt: '2026-12-16T10:00:00.000Z',
+  task: { number: 12, key: 'WEB-12', title: 'Fix the login form' },
+  project: { key: 'WEB', name: 'Website' },
+  isArchived: false,
+  fragment: [
+    { text: 'We decided to use ', isMatch: false },
+    { text: 'OAuth', isMatch: true },
+  ],
+}
+
 describe('searchQuerySchema', () => {
   test('trims the text and takes the default limit', () => {
     expect(searchQuerySchema.parse({ q: '  логін ' })).toEqual({
@@ -52,31 +65,52 @@ describe('searchQuerySchema', () => {
 })
 
 describe('searchResponseSchema', () => {
-  test('holds the found tasks and projects', () => {
-    const body = { tasks: [TASK], projects: [PROJECT] }
+  test('holds the found tasks, projects and comments', () => {
+    const body = { tasks: [TASK], projects: [PROJECT], comments: [COMMENT] }
 
     expect(searchResponseSchema.parse(body)).toEqual(body)
   })
 
-  test('accepts two empty groups and an empty fragment', () => {
-    const body = { tasks: [{ ...TASK, fragment: [] }], projects: [] }
+  test('accepts empty groups, an empty fragment and a comment without an author', () => {
+    const body = {
+      tasks: [{ ...TASK, fragment: [] }],
+      projects: [],
+      comments: [{ ...COMMENT, author: null }],
+    }
 
     expect(searchResponseSchema.parse(body)).toEqual(body)
   })
 
   test.each([
-    ['no projects group', { tasks: [] }],
+    ['no projects group', { tasks: [], comments: [] }],
+    ['no comments group', { tasks: [], projects: [] }],
+    [
+      'a comment without a task',
+      { tasks: [], projects: [], comments: [{ ...COMMENT, task: undefined }] },
+    ],
+    [
+      'a comment with a bad time',
+      { tasks: [], projects: [], comments: [{ ...COMMENT, createdAt: 'today' }] },
+    ],
     [
       'a task without the archive flag',
-      { tasks: [{ ...TASK, isArchived: undefined }], projects: [] },
+      {
+        tasks: [{ ...TASK, isArchived: undefined }],
+        projects: [],
+        comments: [],
+      },
     ],
     [
       'a fragment piece without text',
-      { tasks: [{ ...TASK, fragment: [{ isMatch: true }] }], projects: [] },
+      {
+        tasks: [{ ...TASK, fragment: [{ isMatch: true }] }],
+        projects: [],
+        comments: [],
+      },
     ],
     [
       'a project with a bad key',
-      { tasks: [], projects: [{ ...PROJECT, key: 'web' }] },
+      { tasks: [], projects: [{ ...PROJECT, key: 'web' }], comments: [] },
     ],
   ])('rejects %s', (_label, body) => {
     expect(searchResponseSchema.safeParse(body).success).toBe(false)

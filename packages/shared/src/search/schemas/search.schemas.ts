@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { projectSchema } from '@/projects/schemas'
 import { statusSchema } from '@/statuses/schemas'
-import { taskSchema } from '@/tasks/schemas'
+import { taskFeedUserSchema, taskSchema } from '@/tasks/schemas'
 import {
   SEARCH_LIMIT_DEFAULT,
   SEARCH_LIMIT_MAX,
@@ -37,7 +37,18 @@ export const searchProjectSchema = projectSchema
   .pick({ id: true, key: true, name: true })
   .extend({ isArchived: z.boolean() })
 
+export const searchCommentSchema = z.object({
+  id: z.uuid(),
+  author: taskFeedUserSchema.nullable(),
+  createdAt: z.iso.datetime(),
+  task: taskSchema.pick({ number: true, key: true, title: true }),
+  project: projectSchema.pick({ key: true, name: true }),
+  isArchived: z.boolean(),
+  fragment: z.array(searchFragmentPieceSchema),
+})
+
 export const searchResponseSchema = z.object({
   tasks: z.array(searchTaskSchema),
   projects: z.array(searchProjectSchema),
+  comments: z.array(searchCommentSchema),
 })

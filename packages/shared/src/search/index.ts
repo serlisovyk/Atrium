@@ -6,6 +6,7 @@ export {
 } from './constants'
 export { searchQuerySchema, searchResponseSchema } from './schemas'
 export type {
+  SearchComment,
   SearchFragmentPiece,
   SearchProject,
   SearchQuery,

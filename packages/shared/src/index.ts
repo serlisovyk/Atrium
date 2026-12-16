@@ -211,6 +211,7 @@ export {
   SEARCH_QUERY_MIN_LENGTH,
   searchQuerySchema,
   searchResponseSchema,
+  type SearchComment,
   type SearchFragmentPiece,
   type SearchProject,
   type SearchQuery,
