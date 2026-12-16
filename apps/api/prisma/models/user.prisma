@@ -28,6 +28,8 @@ model User {
   createdTasks       Task[]              @relation("TaskCreator")
   deletedTasks       Task[]              @relation("TaskDeletedBy")
   timer              TaskTimer?
+  notifications      Notification[]      @relation("NotificationRecipient")
+  actedNotifications Notification[]      @relation("NotificationActor")
 
   @@index([lastWorkspaceId])
   @@map("users")

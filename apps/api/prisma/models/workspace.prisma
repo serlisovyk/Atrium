@@ -6,10 +6,11 @@ model Workspace {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  memberships  Membership[]
-  invites      Invite[]
-  projects     Project[]
-  lastOpenedBy User[]       @relation("LastWorkspace")
+  memberships   Membership[]
+  invites       Invite[]
+  projects      Project[]
+  lastOpenedBy  User[]         @relation("LastWorkspace")
+  notifications Notification[]
 
   @@map("workspaces")
 }

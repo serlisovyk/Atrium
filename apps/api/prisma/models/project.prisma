@@ -12,13 +12,14 @@ model Project {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  guests    ProjectGuest[]
-  statuses  Status[]
-  labels    Label[]
-  sprints   Sprint[]
-  tasks     Task[]
-  templates TaskTemplate[]
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  guests        ProjectGuest[]
+  statuses      Status[]
+  labels        Label[]
+  sprints       Sprint[]
+  tasks         Task[]
+  templates     TaskTemplate[]
+  notifications Notification[]
 
   @@unique([workspaceId, key])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "projects_name_trgm_idx")
