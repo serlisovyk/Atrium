@@ -1,3 +1,4 @@
+export { CreateSampleProjectButton } from './create-sample-project-button'
 export { ProjectArchiveSection } from './project-archive-section'
 export { ProjectDetailsSection } from './project-details-section'
 export { ProjectGuestsSection } from './project-guests-section'

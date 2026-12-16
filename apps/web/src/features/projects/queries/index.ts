@@ -3,6 +3,7 @@ export {
   useAddProjectGuestMutation,
   useArchiveProjectMutation,
   useCreateProjectMutation,
+  useCreateSampleProjectMutation,
   useDeleteProjectMutation,
   useOpenedProjectQuery,
   useProjectGuestsQuery,

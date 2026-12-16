@@ -59,6 +59,15 @@ export function useCreateProjectMutation(slug: string) {
   return { createProject, isPending }
 }
 
+export function useCreateSampleProjectMutation(slug: string) {
+  const { mutate: createSampleProject, isPending } = useMutation({
+    mutationFn: () => projectsService.createSample(slug),
+    meta: { invalidates: [API_QUERY_KEYS.projects(slug)] },
+  })
+
+  return { createSampleProject, isPending }
+}
+
 export function useProjectGuestsQuery(slug: string, key: string) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: API_QUERY_KEYS.projectGuests(slug, key),

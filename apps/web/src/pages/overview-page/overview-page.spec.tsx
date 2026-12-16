@@ -1,17 +1,35 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
-import type { AuditEvent, Invite, Member, WorkspaceRole } from '@atrium/shared'
+import {
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+  type BoundFunctions,
+  type queries,
+} from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
+import type {
+  AuditEvent,
+  Invite,
+  Member,
+  Project,
+  Task,
+  WorkspaceRole,
+} from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { useToastStore } from '@shared/toast'
 import {
   answerWorkspaceAudit,
   buildAuditEvent,
   WORKSPACE_EVENTS,
 } from '@features/audit/testing'
-import { MEMBERS, REGULAR_MEMBER } from '@features/members/testing'
+import { MEMBERS, OWNER_MEMBER, REGULAR_MEMBER } from '@features/members/testing'
 import { INVITES, stubMembersApi } from '@features/invites/testing'
+import { PROJECT, SECOND_PROJECT } from '@features/projects/testing'
+import { FOOTER_TASK, stubTasksApi } from '@features/tasks/testing'
+import { AUTH_RESPONSE } from '@features/auth/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'
@@ -19,6 +37,14 @@ const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'
 const AUDIT_PATH = '/api/v1/workspaces/ada-lab/audit'
 
 const INVITES_PATH = '/api/v1/workspaces/ada-lab/invites'
+
+const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
+
+const TASKS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks'
+
+const SAMPLE_PATH = '/api/v1/workspaces/ada-lab/projects/sample'
+
+const PROJECTS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/projects(\/|$)/
 
 const MANAGER_ROLES = ['owner', 'admin'] as const
 
@@ -28,18 +54,32 @@ interface OverviewApiOptions {
   members?: readonly Member[]
   events?: readonly AuditEvent[]
   invites?: readonly Invite[]
+  projects?: readonly Project[]
+  tasks?: readonly Task[]
 }
 
 function stubOverviewApi(workspace = WORKSPACE, options: OverviewApiOptions = {}) {
-  const { members = MEMBERS, events = WORKSPACE_EVENTS, invites = [] } = options
+  const {
+    members = MEMBERS,
+    events = WORKSPACE_EVENTS,
+    invites = [],
+    projects = [PROJECT],
+    tasks = [FOOTER_TASK],
+  } = options
 
   const membersApi = stubMembersApi(workspace, members, invites)
 
+  const tasksApi = stubTasksApi(workspace, projects, { tasks, members })
+
   const fetchMock = stubFetchHandler((request) => {
+    if (PROJECTS_PATH_PATTERN.test(new URL(request.url).pathname)) {
+      return tasksApi.fetchMock(request)
+    }
+
     return answerWorkspaceAudit(request, events) ?? membersApi.fetchMock(request)
   })
 
-  return { ...membersApi, fetchMock }
+  return { ...membersApi, ...tasksApi, fetchMock }
 }
 
 function buildMembers(count: number) {
@@ -291,4 +331,342 @@ describe('OverviewPage', () => {
       expect(countRequests(fetchMock, INVITES_PATH)).toBe(0)
     },
   )
+})
+
+const FIRST_STEPS = 'Перші кроки'
+
+const SAMPLE_BUTTON = { name: 'Створити приклад проєкту' }
+
+const ALONE = { members: [OWNER_MEMBER], projects: [], tasks: [] }
+
+const ALONE_IN_PROJECT = { ...ALONE, projects: [PROJECT] }
+
+async function findAloneLoaded() {
+  await screen.findByText('Учасників: 1')
+}
+
+function readSteps(card: BoundFunctions<typeof queries>) {
+  return card.getAllByRole('listitem').map((item) => {
+    const link = within(item).getByRole('link')
+
+    return [link.textContent, item.textContent.includes('виконано')]
+  })
+}
+
+describe('OverviewPage first steps', () => {
+  afterEach(() => useToastStore.getState().close())
+
+  test('shows three open steps, each a link to its place, in an empty workspace', async () => {
+    stubOverviewApi(WORKSPACE, ALONE)
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)).toEqual([
+      ['Створити проєкт', false],
+      ['Створити задачу', false],
+      ['Запросити учасника', false],
+    ])
+    expect(card.getByRole('link', { name: 'Створити проєкт' })).toHaveAttribute(
+      'href',
+      '/workspaces/ada-lab/projects',
+    )
+    expect(card.getByRole('link', { name: 'Створити задачу' })).toHaveAttribute(
+      'href',
+      '/workspaces/ada-lab/projects',
+    )
+    expect(card.getByRole('link', { name: 'Запросити учасника' })).toHaveAttribute(
+      'href',
+      '/workspaces/ada-lab/members',
+    )
+  })
+
+  test('ticks the project step and points the task step at the project', async () => {
+    stubOverviewApi(WORKSPACE, { ...ALONE, projects: [PROJECT] })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)).toEqual([
+      ['Створити проєкт', true],
+      ['Створити задачу', false],
+      ['Запросити учасника', false],
+    ])
+    expect(card.getByRole('link', { name: 'Створити задачу' })).toHaveAttribute(
+      'href',
+      '/workspaces/ada-lab/projects/WEB',
+    )
+  })
+
+  test('counts an archived project as created', async () => {
+    stubOverviewApi(WORKSPACE, {
+      ...ALONE,
+      projects: [{ ...PROJECT, archivedAt: '2026-12-10T10:00:00.000Z' }],
+    })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    expect(
+      readSteps(within(await screen.findByRole('region', { name: FIRST_STEPS })))[0],
+    ).toEqual(['Створити проєкт', true])
+  })
+
+  test('ticks the task step when a project has a task', async () => {
+    stubOverviewApi(WORKSPACE, {
+      ...ALONE,
+      projects: [PROJECT],
+      tasks: [FOOTER_TASK],
+    })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)).toEqual([
+      ['Створити проєкт', true],
+      ['Створити задачу', true],
+      ['Запросити учасника', false],
+    ])
+  })
+
+  test('ticks the task step when only a later project has a task', async () => {
+    stubOverviewApi(WORKSPACE, {
+      ...ALONE,
+      projects: [PROJECT, SECOND_PROJECT],
+      tasks: [{ ...FOOTER_TASK, key: 'MOB-1' }],
+    })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)[1]).toEqual(['Створити задачу', true])
+  })
+
+  test('keeps the task step open while every project has no task', async () => {
+    stubOverviewApi(WORKSPACE, {
+      ...ALONE,
+      projects: [PROJECT, SECOND_PROJECT],
+      tasks: [],
+    })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)[1]).toEqual(['Створити задачу', false])
+  })
+
+  test('asks for no task list to tick the task step', async () => {
+    const { fetchMock } = stubOverviewApi(WORKSPACE, {
+      ...ALONE,
+      projects: [PROJECT],
+      tasks: [FOOTER_TASK],
+    })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)[1]).toEqual(['Створити задачу', true])
+    expect(countRequests(fetchMock, TASKS_PATH)).toBe(0)
+  })
+
+  test('ticks the invite step when another member exists', async () => {
+    stubOverviewApi(WORKSPACE, {
+      members: [OWNER_MEMBER, REGULAR_MEMBER],
+      projects: [],
+      tasks: [],
+    })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)[2]).toEqual(['Запросити учасника', true])
+  })
+
+  test('ticks the invite step when an invite is waiting', async () => {
+    stubOverviewApi(WORKSPACE, { ...ALONE, invites: INVITES })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(readSteps(card)[2]).toEqual(['Запросити учасника', true])
+  })
+
+  test('shows no card once every step is done', async () => {
+    stubOverviewApi()
+
+    await renderRoute('/workspaces/ada-lab')
+    await findMembersSection()
+
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: FIRST_STEPS })).toBeNull()
+    })
+  })
+
+  test('shows nothing while the data loads', async () => {
+    const { fetchMock } = stubOverviewApi(WORKSPACE, ALONE)
+    const release = holdRequests(fetchMock, PROJECTS_PATH)
+
+    await renderRoute('/workspaces/ada-lab')
+    await findAloneLoaded()
+
+    expect(screen.queryByRole('region', { name: FIRST_STEPS })).toBeNull()
+
+    release()
+
+    expect(await screen.findByRole('region', { name: FIRST_STEPS })).toBeVisible()
+  })
+
+  test('shows nothing when the projects fail to load', async () => {
+    const { failProjects } = stubOverviewApi(WORKSPACE, ALONE_IN_PROJECT)
+
+    failProjects(true)
+
+    const { queryClient } = await renderRoute('/workspaces/ada-lab')
+
+    await findAloneLoaded()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    expect(screen.queryByRole('region', { name: FIRST_STEPS })).toBeNull()
+  })
+
+  test('shows a guest no card and asks for no tasks', async () => {
+    const { fetchMock } = stubOverviewApi(
+      { ...WORKSPACE, role: 'guest' },
+      ALONE_IN_PROJECT,
+    )
+
+    await renderRoute('/workspaces/ada-lab')
+    await findAloneLoaded()
+
+    expect(screen.queryByRole('region', { name: FIRST_STEPS })).toBeNull()
+    expect(countRequests(fetchMock, TASKS_PATH)).toBe(0)
+  })
+
+  test.each(MANAGER_ROLES)('offers a %s the sample project button', async (role) => {
+    stubOverviewApi({ ...WORKSPACE, role }, ALONE)
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(card.getByRole('button', SAMPLE_BUTTON)).toBeVisible()
+  })
+
+  test('offers a member the card without the sample project button', async () => {
+    const { fetchMock } = stubOverviewApi(
+      { ...WORKSPACE, role: 'member' },
+      { ...ALONE, members: [REGULAR_MEMBER] },
+    )
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    expect(card.getByRole('button', { name: 'Приховати' })).toBeVisible()
+    expect(card.queryByRole('button', SAMPLE_BUTTON)).toBeNull()
+    expect(countRequests(fetchMock, INVITES_PATH)).toBe(0)
+  })
+
+  test('creates the sample project and opens its board', async () => {
+    stubOverviewApi(WORKSPACE, ALONE)
+
+    const { router } = await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    fireEvent.click(card.getByRole('button', SAMPLE_BUTTON))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(
+        '/workspaces/ada-lab/projects/DEMO',
+      )
+    })
+  })
+
+  test('disables the sample project button while it is being created', async () => {
+    const { fetchMock } = stubOverviewApi(WORKSPACE, ALONE)
+    const release = holdRequests(fetchMock, SAMPLE_PATH)
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    fireEvent.click(card.getByRole('button', SAMPLE_BUTTON))
+
+    await waitFor(() =>
+      expect(card.getByRole('button', SAMPLE_BUTTON)).toBeDisabled(),
+    )
+
+    release()
+  })
+
+  test('says the sample keys are taken and stays on the overview', async () => {
+    const { failSample } = stubOverviewApi(WORKSPACE, ALONE)
+
+    failSample('SAMPLE_KEYS_EXHAUSTED')
+
+    const { router } = await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    fireEvent.click(card.getByRole('button', SAMPLE_BUTTON))
+
+    await waitFor(() => {
+      expect(useToastStore.getState().message).toBe(
+        'Усі ключі прикладу вже зайняті. Видаліть один із прикладів і спробуйте ще раз.',
+      )
+    })
+    expect(router.state.location.pathname).toBe('/workspaces/ada-lab')
+  })
+
+  test('says the sample project could not be created on any other failure', async () => {
+    const { failSample } = stubOverviewApi(WORKSPACE, ALONE)
+
+    failSample('INTERNAL')
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    fireEvent.click(card.getByRole('button', SAMPLE_BUTTON))
+
+    await waitFor(() => {
+      expect(useToastStore.getState().message).toBe(
+        'Не вдалося створити приклад проєкту. Спробуйте ще раз.',
+      )
+    })
+  })
+
+  test('hides the card for good and then asks for no data', async () => {
+    const { fetchMock } = stubOverviewApi(WORKSPACE, ALONE_IN_PROJECT)
+
+    const { unmount } = await renderRoute('/workspaces/ada-lab')
+
+    const card = within(await screen.findByRole('region', { name: FIRST_STEPS }))
+
+    fireEvent.click(card.getByRole('button', { name: 'Приховати' }))
+
+    expect(screen.queryByRole('region', { name: FIRST_STEPS })).toBeNull()
+    expect(
+      localStorage.getItem(
+        `atrium.onboarding.${AUTH_RESPONSE.user.id}.${WORKSPACE.id}`,
+      ),
+    ).toBe('hidden')
+
+    unmount()
+    fetchMock.mockClear()
+
+    await renderRoute('/workspaces/ada-lab')
+    await findAloneLoaded()
+
+    expect(screen.queryByRole('region', { name: FIRST_STEPS })).toBeNull()
+    expect(countRequests(fetchMock, TASKS_PATH)).toBe(0)
+  })
 })

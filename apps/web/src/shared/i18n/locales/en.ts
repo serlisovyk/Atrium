@@ -459,6 +459,12 @@ export const en = {
       keyHint: "Latin letters, at least {{min}}. It can't be changed later.",
       sameAsProject: 'Same as project {{project}}',
     },
+    sample: {
+      create: 'Create a sample project',
+      exhausted:
+        'All the sample keys are taken. Delete one of the samples and try again.',
+      failed: 'Could not create the sample project. Try again.',
+    },
     fields: {
       name: 'Name',
       key: 'Key',
@@ -1244,6 +1250,17 @@ export const en = {
   },
   overview: {
     title: 'Overview',
+  },
+  onboarding: {
+    title: 'First steps',
+    description: 'The steps tick themselves as soon as the workspace has the data.',
+    steps: {
+      project: 'Create a project',
+      task: 'Create a task',
+      invite: 'Invite a member',
+    },
+    done: 'done',
+    hide: 'Hide',
   },
   help: {
     link: 'Help',

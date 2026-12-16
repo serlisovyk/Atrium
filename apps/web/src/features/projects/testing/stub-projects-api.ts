@@ -14,7 +14,7 @@ import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { MEMBERS } from '@features/members/testing'
 import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
-import { PROJECT, SECOND_PROJECT } from './project.fixture'
+import { PROJECT, SAMPLE_PROJECT, SECOND_PROJECT } from './project.fixture'
 
 const PROJECTS_PATH_PATTERN =
   /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+)(?:\/(archive|restore|guests)(?:\/([^/]+))?)?)?$/
@@ -43,6 +43,7 @@ export function stubProjectsApi(
   const guestsByKey = new Map(Object.entries(initialGuests))
 
   let isListFailing = false
+  let sampleFailureCode: string | undefined
 
   let areGuestsFailing = false
   let guestsGate: Promise<undefined> | undefined
@@ -71,6 +72,21 @@ export function stubProjectsApi(
     }
 
     const [, encodedKey, action, encodedUserId] = match
+
+    if (request.method === 'POST' && encodedKey === 'sample') {
+      if (sampleFailureCode) {
+        return errorResponse(
+          sampleFailureCode === 'INTERNAL' ? 500 : 409,
+          sampleFailureCode,
+        )
+      }
+
+      const sample = { ...SAMPLE_PROJECT, id: crypto.randomUUID() }
+
+      projects.push(sample)
+
+      return Response.json({ project: sample }, { status: 201 })
+    }
 
     if (request.method === 'POST' && encodedKey === undefined) {
       const body = createProjectRequestSchema.parse(await request.clone().json())
@@ -215,6 +231,10 @@ export function stubProjectsApi(
     isListFailing = isFailing
   }
 
+  const failSample = (code: string | undefined) => {
+    sampleFailureCode = code
+  }
+
   const failGuests = (isFailing: boolean) => {
     areGuestsFailing = isFailing
   }
@@ -229,5 +249,5 @@ export function stubProjectsApi(
     }
   }
 
-  return { fetchMock, failList, failGuests, holdGuests }
+  return { fetchMock, failList, failSample, failGuests, holdGuests }
 }

@@ -34,6 +34,17 @@ export const ARCHIVED_PROJECT: Project = {
   updatedAt: '2026-12-08T12:00:00.000Z',
 }
 
+export const SAMPLE_PROJECT: Project = {
+  id: 'e1f2a3b4-5c6d-4e7f-8a9b-0c1d2e3f4a44',
+  name: 'Sample project',
+  key: 'DEMO',
+  description: 'A project with tasks to look around in',
+  archivedAt: null,
+  sprintsEnabled: false,
+  createdAt: '2026-12-16T10:00:00.000Z',
+  updatedAt: '2026-12-16T10:00:00.000Z',
+}
+
 export const PROJECT_GUEST: ProjectGuest = {
   userId: GUEST_MEMBER.userId,
   name: GUEST_MEMBER.name,

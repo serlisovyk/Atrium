@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { RecentEvents } from '@features/audit'
 import { InviteButton, InvitesOverview } from '@features/invites'
 import { MembersOverview } from '@features/members'
+import { FirstSteps } from '@features/onboarding'
 import { MANAGER_ROLES, useWorkspace, WorkspaceSummary } from '@features/workspaces'
 import styles from './overview-page.module.css'
 
@@ -16,6 +17,7 @@ export function OverviewPage() {
     <div className={styles.page}>
       <h1 className={styles.title}>{t('overview.title')}</h1>
       <WorkspaceSummary />
+      <FirstSteps />
       <div className={styles.blocks}>
         <MembersOverview actions={<InviteButton />} />
         {isManager && (

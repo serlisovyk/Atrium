@@ -550,6 +550,8 @@ export function stubTasksApi(
     failCreate,
     failUpdate,
     failRemove,
+    failProjects: projectsApi.failList,
+    failSample: projectsApi.failSample,
     failTrash: taskTrash.failTrash,
     failTrashWrites: taskTrash.failTrashWrites,
     setTrash: taskTrash.setTrash,

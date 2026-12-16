@@ -1,4 +1,5 @@
 export {
+  CreateSampleProjectButton,
   ProjectArchiveSection,
   ProjectDetailsSection,
   ProjectGuestsSection,
@@ -11,6 +12,7 @@ export {
 } from './components'
 export { PROJECT_ROOM_SUBSCRIPTIONS } from './constants'
 export type { ProjectSettingsSectionId } from './types'
+export { useProjectsQuery } from './queries'
 export {
   useOpenProject,
   useProject,

@@ -16,10 +16,11 @@ export function invitePreviewQueryOptions(token: string) {
   })
 }
 
-export function useInvitesQuery(slug: string) {
+export function useInvitesQuery(slug: string, isEnabled = true) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: API_QUERY_KEYS.invites(slug),
     queryFn: () => invitesService.list(slug),
+    enabled: isEnabled,
   })
 
   return { invites: data?.invites, isPending, isError, refetch }
