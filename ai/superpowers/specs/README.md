@@ -156,4 +156,5 @@ of the feature you change.
 - [Admin: state of the background jobs](2026-12-16-my-569-admin-jobs.md): MY-569, `GET /admin/jobs` over the BullMQ schedulers and kept runs, `POST /admin/jobs/:name/run`, the audit event, the `{ summary, counts }` result.
 - [First steps in a new workspace](2026-12-16-my-640-first-steps.md): MY-640, the card on the overview page, its three steps, hiding it, the sample project button.
 - [Notifications: the table and reading](2026-12-16-my-590-notifications-module.md): MY-590, the four endpoints, the item with its resolved objects, the cursor, losing access.
+- [Notifications from task and access events](2026-12-16-my-591-notifications-from-events.md): MY-591, the types and who gets them, collapsing, `data`, `notification:created`.
 - [Commands in the palette](2026-12-16-my-647-palette-commands.md): MY-647, what a command is, the list for an empty field, text and `>`, the second step, the usage count.

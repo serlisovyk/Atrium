@@ -94,7 +94,7 @@ Each part has one job:
 
 - A service calls another service directly when it needs the answer, or when the effect must roll back with the change
   (the task history, the audit, a cascade write): inside the transaction. It emits an event when it only reports a fact
-  that others may react to and needs no answer (the sockets, later the planner and the notifications).
+  that others may react to and needs no answer (the sockets, the notifications, later the planner).
 - An event is a fact in the past tense, `<domain>.<action>` with a dot (`task.updated`); a socket event keeps its colon
   (`task:updated`). Its name is a `<NAME>_BUS_EVENT` constant in the source module's `*.constants.ts`, its payload an
   interface in `*.types.ts`, both exported through `index.ts`; never in `packages/shared`.

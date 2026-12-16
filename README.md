@@ -14,7 +14,7 @@ workspaces and audit logs; the modules are planned.
 - Environment validation on startup: an invalid env stops the API and names every bad variable
 - One error envelope for every failure, with stable codes the web app can branch on
 - Health check that queries the database and Redis and answers `503` when one is down
-- Nightly background jobs on BullMQ (03:00 UTC): expired rows are cleaned up and forgotten time-tracking timers are stopped
+- Nightly background jobs on BullMQ (03:00 UTC): expired rows are cleaned up and forgotten time-tracking timers are stopped; the `notify` queue turns assignments, status changes, comments, added guests and accepted invites into notifications, pushed to the open tab as `notification:created`
 - Floor-plan logo, favicons, a web manifest and Open Graph tags; `public/` holds the icons and `robots.txt`
 - Web app shell with a sidebar that folds to icons (button or `Ctrl+B`, remembered) and a header, in Ukrainian and English, with a light, a dark and a system theme
 - Keyboard shortcuts: `G` then `O`, `M`, `P`, `U`, `S` or `L` opens a workspace section (settings and log for managers), `Ctrl+K` opens the search and the commands, `?` on any layout lists the keys of your role
@@ -90,7 +90,7 @@ apps/
         workspaces/     Workspaces, members, invite links
         tracker/        Projects (guests), statuses, labels, sprints, task templates, tasks (board, comments, feed, history, time entries, timer), project analytics, search
         audit/          AuditService: events written in the action's transaction, and their reads
-        notifications/  The personal notifications of a person: the list, the counter, reading; the clean-up when access is lost
+        notifications/  The personal notifications of a person: made from task and access events by the `notify` queue, the list, the counter, reading; the clean-up when access is lost
         realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService, listeners of the bus events
         maintenance/    The `maintenance` queue: its worker, the nightly schedule, the cleanup and the timer stop
         system/         Welcome and health endpoints
@@ -442,7 +442,7 @@ POST /api/v1/notifications/:id/read
 POST /api/v1/notifications/read-all
 ```
 
-The notifications of the access token's user only. `GET /api/v1/notifications` answers `200` with `{ "items", "nextCursor" }`, the newest first, 20 to a page; `cursor` is the `nextCursor` of the previous page, `unread=true` lists only the unread ones, anything else in either is `400`. An item is `{ "id", "type", "createdAt", "readAt", "actor", "workspace", "project", "task", "data" }`; the names are read when the list is read, and an object is `null` when the notification has none, the actor's account is gone or the task is in the trash. `unread-count` answers `{ "count" }`. `POST .../:id/read` and `POST .../read-all` answer `204`; another person's or a missing id is `404` `NOT_FOUND`. A notification is deleted when its recipient is removed from the workspace (or leaves it) or taken off the project as a guest, or made a guest of the workspace (the notifications of its projects go), so a list never holds one they cannot open. Nothing creates a notification yet.
+The notifications of the access token's user only. `GET /api/v1/notifications` answers `200` with `{ "items", "nextCursor" }`, the newest first, 20 to a page; `cursor` is the `nextCursor` of the previous page, `unread=true` lists only the unread ones, anything else in either is `400`. An item is `{ "id", "type", "createdAt", "readAt", "actor", "workspace", "project", "task", "data" }`; the names are read when the list is read, and an object is `null` when the notification has none, the actor's account is gone or the task is in the trash. `unread-count` answers `{ "count" }`. `POST .../:id/read` and `POST .../read-all` answer `204`; another person's or a missing id is `404` `NOT_FOUND`. A notification is deleted when its recipient is removed from the workspace (or leaves it) or taken off the project as a guest, or made a guest of the workspace (the notifications of its projects go), so a list never holds one they cannot open. Notifications are made a moment after the event by a job of the `notify` queue: `task_assigned`, `task_status_changed`, `task_commented`, `project_guest_added`, `invite_accepted`. The author of the action gets none, and nobody who cannot open the project; an unread notification of the same type about the same task is updated (`data.count`) instead of a new row. Each new or updated one is announced to the person's open tabs by the socket event `notification:created` with `{ id, type }`.
 
 ### Workspaces
 
