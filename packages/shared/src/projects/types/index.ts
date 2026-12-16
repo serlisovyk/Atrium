@@ -10,6 +10,7 @@ export type {
   Project,
   ProjectListItem,
   ProjectResponse,
+  ProjectWithSaved,
   ProjectsResponse,
   UpdateProjectRequest,
 } from './project.types'

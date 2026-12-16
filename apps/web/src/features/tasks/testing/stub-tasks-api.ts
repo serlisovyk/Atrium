@@ -245,7 +245,7 @@ export function stubTasksApi(
 
     tasks = [...rest.slice(0, index), moved, ...rest.slice(index)]
 
-    return Response.json({ task: moved })
+    return Response.json({ task: { ...moved, isSaved: false } })
   }
 
   const moveStatus = async (
@@ -365,7 +365,7 @@ export function stubTasksApi(
 
         if (!links) return errorResponse(500, 'INTERNAL')
 
-        return Response.json({ task, links })
+        return Response.json({ task: { ...task, isSaved: false }, links })
       }
 
       if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')
@@ -393,7 +393,7 @@ export function stubTasksApi(
 
         tasks = tasks.map((item) => (item.id === task.id ? updated : item))
 
-        return Response.json({ task: updated })
+        return Response.json({ task: { ...updated, isSaved: false } })
       }
 
       if (request.method === 'DELETE') {
@@ -437,7 +437,7 @@ export function stubTasksApi(
 
       const task = addTask(key, { ...fields, labelIds })
 
-      return Response.json({ task }, { status: 201 })
+      return Response.json({ task: { ...task, isSaved: false } }, { status: 201 })
     }
 
     return errorResponse(404, 'NOT_FOUND')

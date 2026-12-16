@@ -85,7 +85,10 @@ export function stubProjectsApi(
 
       projects.push(sample)
 
-      return Response.json({ project: sample }, { status: 201 })
+      return Response.json(
+        { project: { ...sample, isSaved: false } },
+        { status: 201 },
+      )
     }
 
     if (request.method === 'POST' && encodedKey === undefined) {
@@ -115,7 +118,10 @@ export function stubProjectsApi(
 
       projects.push(project)
 
-      return Response.json({ project }, { status: 201 })
+      return Response.json(
+        { project: { ...project, isSaved: false } },
+        { status: 201 },
+      )
     }
 
     if (encodedKey === undefined && isListFailing) {
@@ -126,6 +132,7 @@ export function stubProjectsApi(
       return Response.json({
         projects: projects.map((project) => ({
           ...project,
+          isSaved: false,
           taskCount: countTasks(project.key),
         })),
       })
@@ -192,7 +199,9 @@ export function stubProjectsApi(
       return Response.json({ guest }, { status: 201 })
     }
 
-    if (request.method === 'GET') return Response.json({ project })
+    if (request.method === 'GET') {
+      return Response.json({ project: { ...project, isSaved: false } })
+    }
 
     if (request.method === 'DELETE') {
       const body = deleteProjectRequestSchema.parse(await request.clone().json())
@@ -212,7 +221,7 @@ export function stubProjectsApi(
 
       replaceProject(changed)
 
-      return Response.json({ project: changed })
+      return Response.json({ project: { ...changed, isSaved: false } })
     }
 
     if (project.archivedAt !== null) {
@@ -224,7 +233,7 @@ export function stubProjectsApi(
 
     replaceProject(changed)
 
-    return Response.json({ project: changed })
+    return Response.json({ project: { ...changed, isSaved: false } })
   })
 
   const failList = (isFailing: boolean) => {

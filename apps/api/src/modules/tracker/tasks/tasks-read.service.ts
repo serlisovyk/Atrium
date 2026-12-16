@@ -4,7 +4,9 @@ import {
   type TaskDetailResponse,
   type TasksQuery,
   type TasksResponse,
+  type TaskWithSaved,
 } from '@atrium/shared'
+import { SavedService } from '@modules/saved'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
@@ -33,6 +35,7 @@ export class TasksReadService {
     private readonly projectAccessService: ProjectAccessService,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly taskLinksService: TaskLinksService,
+    private readonly savedService: SavedService,
   ) {}
 
   async list(
@@ -54,7 +57,18 @@ export class TasksReadService {
       this.tasksRepository.countListed(scope, query),
     ])
 
-    const tasks = await this.presentTasks(key, rows)
+    const [presented, savedIds] = await Promise.all([
+      this.presentTasks(key, rows),
+      this.savedService.findSavedTaskIds(
+        userId,
+        rows.map(({ id }) => id),
+      ),
+    ])
+
+    const tasks = presented.map((task) => ({
+      ...task,
+      isSaved: savedIds.has(task.id),
+    }))
 
     return { tasks, total }
   }
@@ -75,12 +89,13 @@ export class TasksReadService {
 
     if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
-    const [task, links] = await Promise.all([
+    const [task, links, savedIds] = await Promise.all([
       this.presentTask(key, row),
       this.taskLinksService.findOfTask(context, userId, row.id),
+      this.savedService.findSavedTaskIds(userId, [row.id]),
     ])
 
-    return { task, links }
+    return { task: { ...task, isSaved: savedIds.has(row.id) }, links }
   }
 
   async findByKey(
@@ -198,6 +213,12 @@ export class TasksReadService {
       spent.get(row.id) ?? NO_SPENT,
       blockedIds.has(row.id),
     )
+  }
+
+  async markSaved(userId: string, task: Task): Promise<TaskWithSaved> {
+    const savedIds = await this.savedService.findSavedTaskIds(userId, [task.id])
+
+    return { ...task, isSaved: savedIds.has(task.id) }
   }
 
   async presentInProject(

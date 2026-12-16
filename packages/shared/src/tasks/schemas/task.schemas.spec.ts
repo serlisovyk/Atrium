@@ -15,6 +15,7 @@ import {
   taskResponseSchema,
   taskSchema,
   tasksResponseSchema,
+  taskWithSavedSchema,
   updateTaskRequestSchema,
 } from './task.schemas'
 
@@ -377,11 +378,24 @@ describe('moveTaskRequestSchema', () => {
 
 describe('the response schemas', () => {
   test('wrap one task and a list of tasks', () => {
-    expect(taskResponseSchema.parse({ task: TASK })).toEqual({ task: TASK })
-    expect(tasksResponseSchema.parse({ tasks: [TASK], total: 1 })).toEqual({
-      tasks: [TASK],
-      total: 1,
+    expect(taskResponseSchema.parse({ task: { ...TASK, isSaved: false } })).toEqual({
+      task: { ...TASK, isSaved: false },
     })
+    expect(
+      tasksResponseSchema.parse({ tasks: [{ ...TASK, isSaved: true }], total: 1 }),
+    ).toEqual({ tasks: [{ ...TASK, isSaved: true }], total: 1 })
+  })
+
+  test('add the flag of the caller to every task answered, not to the shared one', () => {
+    expect(taskResponseSchema.safeParse({ task: TASK }).success).toBe(false)
+    expect(tasksResponseSchema.safeParse({ tasks: [TASK], total: 1 }).success).toBe(
+      false,
+    )
+    expect(taskWithSavedSchema.parse({ ...TASK, isSaved: false })).toEqual({
+      ...TASK,
+      isSaved: false,
+    })
+    expect(taskSchema.parse({ ...TASK, isSaved: true })).toEqual(TASK)
   })
 
   test('accept an empty list', () => {

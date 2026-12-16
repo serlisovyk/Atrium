@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { AuditModule } from '@modules/audit'
 import { UsersModule } from '@modules/identity/users'
+import { SavedModule } from '@modules/saved'
 import { LabelsModule } from '@modules/tracker/labels'
 import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
@@ -21,6 +22,7 @@ import { ProjectGuestsRepository } from './guests/project-guests.repository'
     StatusesModule,
     LabelsModule,
     TaskTimersModule,
+    SavedModule,
   ],
   controllers: [ProjectsController, ProjectGuestsController],
   providers: [

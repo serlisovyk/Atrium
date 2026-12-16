@@ -13,6 +13,7 @@ import type {
   StoredProjectGuest,
   StoredRefreshToken,
   StoredResetLink,
+  StoredSavedItem,
   StoredSprint,
   StoredStatus,
   StoredTask,
@@ -77,6 +78,7 @@ export const db = {
   passwordResetLinks: [] as StoredResetLink[],
   auditEvents: [] as StoredAuditEvent[],
   notifications: [] as StoredNotification[],
+  savedItems: [] as StoredSavedItem[],
 }
 
 function removeWhere<T>(rows: T[], isRemoved: (row: T) => boolean) {
@@ -435,6 +437,25 @@ const models = {
     rows: db.notifications,
     unique: [],
     defaults: () => ({ id: randomUUID(), readAt: null, createdAt: new Date() }),
+  }),
+  savedItem: createModel({
+    rows: db.savedItems,
+    unique: [],
+    defaults: () => ({
+      id: randomUUID(),
+      taskId: null,
+      projectId: null,
+      createdAt: new Date(),
+    }),
+    enrich: (row) => {
+      const task = db.tasks.find(({ id }) => id === row.taskId)
+
+      return {
+        ...row,
+        task: task && { ...task, project: findProject(task.projectId) },
+        project: findProject(row.projectId) ?? null,
+      }
+    },
   }),
   passwordResetLink: createModel({
     rows: db.passwordResetLinks,

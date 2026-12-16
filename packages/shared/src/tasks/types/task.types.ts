@@ -6,6 +6,7 @@ import type {
   taskResponseSchema,
   taskSchema,
   tasksResponseSchema,
+  taskWithSavedSchema,
   updateTaskRequestSchema,
 } from '@/tasks/schemas'
 
@@ -22,3 +23,5 @@ export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>
 export type TaskResponse = z.infer<typeof taskResponseSchema>
 
 export type TasksResponse = z.infer<typeof tasksResponseSchema>
+
+export type TaskWithSaved = z.infer<typeof taskWithSavedSchema>

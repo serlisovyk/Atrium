@@ -12,6 +12,7 @@ import {
   projectResponseSchema,
   projectSchema,
   projectsResponseSchema,
+  projectWithSavedSchema,
   updateProjectRequestSchema,
 } from './project.schemas'
 
@@ -67,9 +68,29 @@ describe('projectSchema', () => {
   })
 })
 
+describe('projectWithSavedSchema and projectResponseSchema', () => {
+  test('add the flag of the caller to a project', () => {
+    const project = { ...PROJECT, isSaved: true }
+
+    expect(projectWithSavedSchema.parse(project)).toEqual(project)
+    expect(projectResponseSchema.parse({ project })).toEqual({ project })
+  })
+
+  test('reject a project without the flag or with a flag that is not a boolean', () => {
+    expect(projectWithSavedSchema.safeParse(PROJECT).success).toBe(false)
+    expect(
+      projectWithSavedSchema.safeParse({ ...PROJECT, isSaved: 'yes' }).success,
+    ).toBe(false)
+  })
+
+  test('leave projectSchema as it is, for the events shared by people', () => {
+    expect(projectSchema.parse({ ...PROJECT, isSaved: true })).toEqual(PROJECT)
+  })
+})
+
 describe('projectListItemSchema', () => {
-  test('adds the number of tasks outside the trash to a project', () => {
-    const item = { ...PROJECT, taskCount: 3 }
+  test('adds the number of tasks outside the trash and the flag to a project', () => {
+    const item = { ...PROJECT, isSaved: false, taskCount: 3 }
 
     expect(projectListItemSchema.parse(item)).toEqual(item)
   })
@@ -80,9 +101,10 @@ describe('projectListItemSchema', () => {
     ['a fraction', 1.5],
     ['a string', '2'],
   ])('rejects %s', (_label, taskCount) => {
-    expect(projectListItemSchema.safeParse({ ...PROJECT, taskCount }).success).toBe(
-      false,
-    )
+    expect(
+      projectListItemSchema.safeParse({ ...PROJECT, isSaved: false, taskCount })
+        .success,
+    ).toBe(false)
   })
 })
 
@@ -258,15 +280,16 @@ describe('projectParamsSchema', () => {
 
 describe('project responses', () => {
   test('wraps one project', () => {
-    expect(projectResponseSchema.parse({ project: PROJECT })).toEqual({
-      project: PROJECT,
-    })
+    const project = { ...PROJECT, isSaved: false }
+
+    expect(projectResponseSchema.parse({ project })).toEqual({ project })
   })
 
   test('wraps a list, possibly empty', () => {
     expect(
-      projectsResponseSchema.parse({ projects: [{ ...PROJECT, taskCount: 0 }] })
-        .projects,
+      projectsResponseSchema.parse({
+        projects: [{ ...PROJECT, isSaved: false, taskCount: 0 }],
+      }).projects,
     ).toHaveLength(1)
     expect(projectsResponseSchema.parse({ projects: [] }).projects).toEqual([])
   })

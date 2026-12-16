@@ -51,7 +51,7 @@ export function ProjectsListDocs() {
     ApiOperation({
       summary: 'List the projects of a workspace',
       description:
-        'For every role of the workspace. Active and archived projects together, oldest first, each with `taskCount`: the number of its tasks that are not in the trash. An owner, an admin and a member see every project; a guest sees only the projects they were added to, and gets an empty list when there are none.',
+        'For every role of the workspace. Active and archived projects together, oldest first, each with `taskCount`: the number of its tasks that are not in the trash, and `isSaved`: true when the caller saved it. An owner, an admin and a member see every project; a guest sees only the projects they were added to, and gets an empty list when there are none.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -77,7 +77,7 @@ export function ProjectsOpenDocs() {
     ApiOperation({
       summary: 'Open a project by its key',
       description:
-        'For every role of the workspace. A project the caller may not see answers like a missing one.',
+        'For every role of the workspace. A project the caller may not see answers like a missing one. `isSaved` is true when the caller saved the project.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

@@ -19,11 +19,14 @@ async function readFailure(status: number, code: string) {
 
 describe('loadProject', () => {
   test('returns the project', async () => {
-    stubFetchHandler(() => Response.json({ project: PROJECT }))
-
-    await expect(loadProject(new QueryClient(), 'ada-lab', 'WEB')).resolves.toEqual(
-      PROJECT,
+    stubFetchHandler(() =>
+      Response.json({ project: { ...PROJECT, isSaved: false } }),
     )
+
+    await expect(loadProject(new QueryClient(), 'ada-lab', 'WEB')).resolves.toEqual({
+      ...PROJECT,
+      isSaved: false,
+    })
   })
 
   test('turns a NOT_FOUND answer into the not-found of the router', async () => {

@@ -8,11 +8,13 @@ import {
   type DeleteProjectRequest,
   type Language,
   type ProjectResponse,
+  type ProjectWithSaved,
   type ProjectsResponse,
   type UpdateProjectRequest,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/identity/users'
+import { SavedService } from '@modules/saved'
 import { LabelsService } from '@modules/tracker/labels'
 import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
@@ -22,14 +24,18 @@ import {
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { ProjectsRepository } from './projects.repository'
-import { toProject, toProjectListItem } from './projects.utils'
+import { toProject, toProjectListItem, toProjectWithSaved } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
   PROJECT_BUS_EVENT,
   PROJECT_KEY_MISMATCH_MESSAGE,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
-import type { ProjectChangedPayload, ProjectDeletedPayload } from './projects.types'
+import type {
+  ProjectChangedPayload,
+  ProjectDeletedPayload,
+  ProjectRow,
+} from './projects.types'
 import { ProjectAccessService } from './access'
 
 @Injectable()
@@ -45,12 +51,20 @@ export class ProjectsService {
     private readonly labelsService: LabelsService,
     private readonly usersService: UsersService,
     private readonly taskTimersService: TaskTimersService,
+    private readonly savedService: SavedService,
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
     const rows = await this.projectsRepository.findVisible(context, userId)
 
-    return { projects: rows.map(toProjectListItem) }
+    const savedIds = await this.savedService.findSavedProjectIds(
+      userId,
+      rows.map(({ id }) => id),
+    )
+
+    return {
+      projects: rows.map((row) => toProjectListItem(row, savedIds.has(row.id))),
+    }
   }
 
   nextTaskNumber(projectId: string): Promise<number> {
@@ -80,7 +94,7 @@ export class ProjectsService {
   ): Promise<ProjectResponse> {
     const row = await this.projectAccessService.findVisible(context, userId, key)
 
-    return { project: toProject(row) }
+    return { project: await this.markSaved(userId, row) }
   }
 
   async create(
@@ -122,7 +136,7 @@ export class ProjectsService {
 
       this.eventEmitter.emit(PROJECT_BUS_EVENT.CREATED, event)
 
-      return { project }
+      return { project: { ...project, isSaved: false } }
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -177,7 +191,7 @@ export class ProjectsService {
 
     this.eventEmitter.emit(PROJECT_BUS_EVENT.UPDATED, event)
 
-    return { project: updated }
+    return { project: await this.markSaved(userId, row) }
   }
 
   archive(
@@ -251,7 +265,7 @@ export class ProjectsService {
     const project = await this.projectAccessService.findVisible(context, userId, key)
 
     if (Boolean(project.archivedAt) === isArchived) {
-      return { project: toProject(project) }
+      return { project: await this.markSaved(userId, project) }
     }
 
     const { row, closed } = await this.prisma.runTransaction(async () => {
@@ -288,7 +302,16 @@ export class ProjectsService {
 
     await this.taskTimersService.announceStops(closed)
 
-    return { project: updated }
+    return { project: await this.markSaved(userId, row) }
+  }
+
+  private async markSaved(
+    userId: string,
+    row: ProjectRow,
+  ): Promise<ProjectWithSaved> {
+    const savedIds = await this.savedService.findSavedProjectIds(userId, [row.id])
+
+    return toProjectWithSaved(row, savedIds.has(row.id))
   }
 
   private async closeTimers(

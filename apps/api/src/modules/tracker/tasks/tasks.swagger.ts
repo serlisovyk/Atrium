@@ -64,7 +64,7 @@ export function TasksListDocs() {
     ApiOperation({
       summary: 'List the tasks of a project',
       description:
-        'For everyone who can open the project, an archived one too. The tasks of the project, subtasks included as rows of their own, with the progress of their subtasks. Every query parameter is optional; the values of one filter are a comma-separated list, any of them matches, different filters all have to. Without `sort` the order is that of the board; ties in any sort go by task number. Without `page` the answer is every matching task, with `page` one page; `total` is always the number of matching tasks. `overdue` (not closed, due before `today`) and `thisWeek` (Monday to Sunday around `today`) need `today`, the date in the browser. `search` finds a title that contains the text, or a task number (`12`, `WEB-12`).',
+        'For everyone who can open the project, an archived one too. The tasks of the project, subtasks included as rows of their own, with the progress of their subtasks, and `isSaved` on each: true when the caller saved it. Every query parameter is optional; the values of one filter are a comma-separated list, any of them matches, different filters all have to. Without `sort` the order is that of the board; ties in any sort go by task number. Without `page` the answer is every matching task, with `page` one page; `total` is always the number of matching tasks. `overdue` (not closed, due before `today`) and `thisWeek` (Monday to Sunday around `today`) need `today`, the date in the browser. `search` finds a title that contains the text, or a task number (`12`, `WEB-12`).',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -152,7 +152,8 @@ export function TasksOpenDocs() {
     ApiParam(NUMBER_PARAM),
     ApiOperation({
       summary: 'Open a task by its number',
-      description: 'For everyone who can open the project, an archived one too.',
+      description:
+        'For everyone who can open the project, an archived one too. `isSaved` is true when the caller saved the task.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

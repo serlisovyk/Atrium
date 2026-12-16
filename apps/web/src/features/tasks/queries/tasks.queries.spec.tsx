@@ -10,9 +10,12 @@ import { useUpdateTaskMutation } from './tasks.queries'
 
 const LIST_KEY = API_QUERY_KEYS.projectTasks('ada-lab', 'WEB')
 
-const LIST: TasksResponse = { tasks: [FOOTER_TASK], total: 1 }
+const LIST: TasksResponse = {
+  tasks: [{ ...FOOTER_TASK, isSaved: false }],
+  total: 1,
+}
 
-const UPDATED = { ...FOOTER_TASK, priority: 'urgent' } as const
+const UPDATED = { ...FOOTER_TASK, isSaved: false, priority: 'urgent' } as const
 
 function renderUpdate() {
   const view = renderHookWithQuery(() => useUpdateTaskMutation('ada-lab', 'WEB'))

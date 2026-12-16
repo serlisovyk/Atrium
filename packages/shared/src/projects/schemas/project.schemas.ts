@@ -37,7 +37,11 @@ export const projectSchema = z.object({
   updatedAt: z.iso.datetime(),
 })
 
-export const projectListItemSchema = projectSchema.extend({
+export const projectWithSavedSchema = projectSchema.extend({
+  isSaved: z.boolean(),
+})
+
+export const projectListItemSchema = projectWithSavedSchema.extend({
   taskCount: z.number().int().nonnegative(),
 })
 
@@ -63,7 +67,7 @@ export const updateProjectRequestSchema = z
 
 export const deleteProjectRequestSchema = z.object({ key: projectKeySchema })
 
-export const projectResponseSchema = z.object({ project: projectSchema })
+export const projectResponseSchema = z.object({ project: projectWithSavedSchema })
 
 export const projectsResponseSchema = z.object({
   projects: z.array(projectListItemSchema),

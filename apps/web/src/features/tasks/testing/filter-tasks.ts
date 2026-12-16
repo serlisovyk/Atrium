@@ -74,13 +74,16 @@ export function filterTasks(tasks: readonly Task[], params: URLSearchParams) {
 
   const page = Number(params.get('page'))
 
-  if (!page) return { tasks: matching, total: matching.length }
+  const withFlag = (list: readonly Task[]) =>
+    list.map((task) => ({ ...task, isSaved: false }))
+
+  if (!page) return { tasks: withFlag(matching), total: matching.length }
 
   const pageSize = Number(params.get('pageSize') ?? PAGE_SIZE)
   const start = (page - 1) * pageSize
 
   return {
-    tasks: matching.slice(start, start + pageSize),
+    tasks: withFlag(matching.slice(start, start + pageSize)),
     total: matching.length,
   }
 }

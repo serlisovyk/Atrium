@@ -23,6 +23,7 @@ export type {
   TaskPriority,
   TaskResponse,
   TasksResponse,
+  TaskWithSaved,
   UpdateTaskRequest,
 } from './task.types'
 export type {

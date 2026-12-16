@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import { UsersModule } from '@modules/identity/users'
+import { SavedModule } from '@modules/saved'
 import { LabelsModule } from '@modules/tracker/labels'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
@@ -35,6 +36,7 @@ import { TaskTrashController, TaskTrashService } from './trash'
     TaskCascadeModule,
     TaskHistoryModule,
     TaskLinksModule,
+    SavedModule,
   ],
   controllers: [
     TasksController,

@@ -1,7 +1,7 @@
 import type { Task, UpdateTaskRequest } from '@atrium/shared'
 
-export function patchTask(
-  tasks: readonly Task[],
+export function patchTask<Item extends Task>(
+  tasks: readonly Item[],
   number: number,
   request: UpdateTaskRequest,
 ) {

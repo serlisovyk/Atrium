@@ -81,4 +81,8 @@ describe('taskDetailResponseSchema', () => {
   test('rejects an answer without the links', () => {
     expect(taskDetailResponseSchema.safeParse({ task: {} }).success).toBe(false)
   })
+
+  test('carries the flag of the caller on the task', () => {
+    expect(taskDetailResponseSchema.shape.task.shape).toHaveProperty('isSaved')
+  })
 })

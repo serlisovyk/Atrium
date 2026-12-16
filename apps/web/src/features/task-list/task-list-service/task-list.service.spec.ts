@@ -9,7 +9,7 @@ const TASKS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks'
 describe('taskListService', () => {
   test('list gets a page of the tasks with the filters as query params', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ tasks: [FOOTER_TASK], total: 1 }),
+      Response.json({ tasks: [{ ...FOOTER_TASK, isSaved: false }], total: 1 }),
     )
 
     await expect(
@@ -21,7 +21,7 @@ describe('taskListService', () => {
         page: 2,
         today: '2026-12-11',
       }),
-    ).resolves.toEqual({ tasks: [FOOTER_TASK], total: 1 })
+    ).resolves.toEqual({ tasks: [{ ...FOOTER_TASK, isSaved: false }], total: 1 })
 
     const [sent] = fetchMock.mock.calls[0] ?? []
     const url = new URL(sent?.url ?? '')

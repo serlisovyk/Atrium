@@ -17,6 +17,7 @@ export {
   projectListItemSchema,
   projectSchema,
   projectsResponseSchema,
+  projectWithSavedSchema,
   updateProjectRequestSchema,
 } from './schemas'
 export type {
@@ -29,6 +30,7 @@ export type {
   Project,
   ProjectListItem,
   ProjectResponse,
+  ProjectWithSaved,
   ProjectsResponse,
   UpdateProjectRequest,
 } from './types'

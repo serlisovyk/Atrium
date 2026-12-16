@@ -9,8 +9,8 @@ const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
 describe('projectsService', () => {
   test('list gets the projects of the workspace', async () => {
     const projects = [
-      { ...PROJECT, taskCount: 2 },
-      { ...SECOND_PROJECT, taskCount: 0 },
+      { ...PROJECT, isSaved: false, taskCount: 2 },
+      { ...SECOND_PROJECT, isSaved: false, taskCount: 0 },
     ]
 
     const fetchMock = stubFetchHandler(() => Response.json({ projects }))
@@ -21,16 +21,20 @@ describe('projectsService', () => {
   })
 
   test('open gets one project by its key', async () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ project: PROJECT }))
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ project: { ...PROJECT, isSaved: false } }),
+    )
 
     await expect(projectsService.open('ada-lab', 'WEB')).resolves.toEqual({
-      project: PROJECT,
+      project: { ...PROJECT, isSaved: false },
     })
     expect(countRequests(fetchMock, `${PROJECTS_PATH}/WEB`)).toBe(1)
   })
 
   test('open encodes the key into one path segment', async () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ project: PROJECT }))
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ project: { ...PROJECT, isSaved: false } }),
+    )
 
     await projectsService.open('ada-lab', '../me')
 
@@ -41,7 +45,7 @@ describe('projectsService', () => {
 
   test('create posts the request and returns the project', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ project: PROJECT }, { status: 201 }),
+      Response.json({ project: { ...PROJECT, isSaved: false } }, { status: 201 }),
     )
 
     await expect(
@@ -50,7 +54,7 @@ describe('projectsService', () => {
         key: 'WEB',
         description: '',
       }),
-    ).resolves.toEqual({ project: PROJECT })
+    ).resolves.toEqual({ project: { ...PROJECT, isSaved: false } })
 
     const [request] = fetchMock.mock.calls[0] ?? []
 
@@ -65,11 +69,11 @@ describe('projectsService', () => {
 
   test('createSample posts without a body to the sample route and returns the project', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ project: PROJECT }, { status: 201 }),
+      Response.json({ project: { ...PROJECT, isSaved: false } }, { status: 201 }),
     )
 
     await expect(projectsService.createSample('ada-lab')).resolves.toEqual({
-      project: PROJECT,
+      project: { ...PROJECT, isSaved: false },
     })
 
     const [request] = fetchMock.mock.calls[0] ?? []
@@ -79,14 +83,16 @@ describe('projectsService', () => {
   })
 
   test('update patches the name and the description', async () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ project: PROJECT }))
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ project: { ...PROJECT, isSaved: false } }),
+    )
 
     await expect(
       projectsService.update('ada-lab', 'WEB', {
         name: 'Site',
         description: 'A site',
       }),
-    ).resolves.toEqual({ project: PROJECT })
+    ).resolves.toEqual({ project: { ...PROJECT, isSaved: false } })
 
     const [request] = fetchMock.mock.calls[0] ?? []
 
@@ -101,10 +107,12 @@ describe('projectsService', () => {
   test.each(['archive', 'restore'] as const)(
     '%s posts to its own path and returns the project',
     async (action) => {
-      const fetchMock = stubFetchHandler(() => Response.json({ project: PROJECT }))
+      const fetchMock = stubFetchHandler(() =>
+        Response.json({ project: { ...PROJECT, isSaved: false } }),
+      )
 
       await expect(projectsService[action]('ada-lab', 'WEB')).resolves.toEqual({
-        project: PROJECT,
+        project: { ...PROJECT, isSaved: false },
       })
 
       const [request] = fetchMock.mock.calls[0] ?? []

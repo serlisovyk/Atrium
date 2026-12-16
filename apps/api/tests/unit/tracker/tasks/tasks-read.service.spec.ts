@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Task } from '@atrium/shared'
+import { SavedService } from '@modules/saved'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskLinksService } from '@modules/tracker/tasks/links'
@@ -29,6 +30,7 @@ beforeAll(async () => {
       { provide: ProjectAccessService, useValue: {} },
       { provide: TimeEntriesService, useValue: {} },
       { provide: TaskLinksService, useValue: {} },
+      { provide: SavedService, useValue: {} },
     ],
   }).compile()
 

@@ -13,5 +13,6 @@ export {
   projectResponseSchema,
   projectSchema,
   projectsResponseSchema,
+  projectWithSavedSchema,
   updateProjectRequestSchema,
 } from './project.schemas'

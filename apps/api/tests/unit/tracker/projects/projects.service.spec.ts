@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/identity/users'
+import { SavedService } from '@modules/saved'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
@@ -25,6 +26,7 @@ beforeAll(async () => {
       { provide: AuditService, useValue: {} },
       { provide: EventEmitter2, useValue: {} },
       { provide: TaskTimersService, useValue: {} },
+      { provide: SavedService, useValue: {} },
       { provide: ProjectAccessService, useValue: {} },
       { provide: StatusesService, useValue: {} },
       { provide: LabelsService, useValue: {} },

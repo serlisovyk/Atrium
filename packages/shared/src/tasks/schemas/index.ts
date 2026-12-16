@@ -44,6 +44,7 @@ export {
   taskSchema,
   taskTitleSchema,
   tasksResponseSchema,
+  taskWithSavedSchema,
   updateTaskRequestSchema,
 } from './task.schemas'
 export {

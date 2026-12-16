@@ -230,6 +230,14 @@ export interface StoredNotification {
   createdAt: Date
 }
 
+export interface StoredSavedItem {
+  id: string
+  userId: string
+  taskId: string | null
+  projectId: string | null
+  createdAt: Date
+}
+
 export interface StoredTaskEventBase {
   id: string
   taskId: string

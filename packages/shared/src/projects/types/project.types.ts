@@ -6,6 +6,7 @@ import type {
   projectResponseSchema,
   projectSchema,
   projectsResponseSchema,
+  projectWithSavedSchema,
   updateProjectRequestSchema,
 } from '@/projects/schemas'
 
@@ -22,3 +23,5 @@ export type DeleteProjectRequest = z.infer<typeof deleteProjectRequestSchema>
 export type ProjectResponse = z.infer<typeof projectResponseSchema>
 
 export type ProjectsResponse = z.infer<typeof projectsResponseSchema>
+
+export type ProjectWithSaved = z.infer<typeof projectWithSavedSchema>
