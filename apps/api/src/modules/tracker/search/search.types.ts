@@ -23,8 +23,11 @@ export interface SearchQueryParams {
   limit: number
 }
 
-export interface SearchTasksParams extends SearchQueryParams {
+export interface SearchWordsParams extends SearchQueryParams {
   tsQuery: string
+}
+
+export interface SearchTasksParams extends SearchWordsParams {
   taskKey: SearchTaskKey | null
 }
 
@@ -47,4 +50,17 @@ export interface SearchProjectRow {
   key: string
   name: string
   isArchived: boolean
+}
+
+export interface SearchCommentRow {
+  id: string
+  createdAt: Date
+  authorId: string | null
+  authorName: string | null
+  taskNumber: number
+  taskTitle: string
+  projectKey: string
+  projectName: string
+  isArchived: boolean
+  headline: string
 }

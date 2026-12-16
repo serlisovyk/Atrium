@@ -36,6 +36,19 @@ const TASK_ROW = {
 
 const PROJECT_ROW = { id: ID, key: 'WEB', name: 'Website', isArchived: true }
 
+const COMMENT_ROW = {
+  id: ID,
+  createdAt: new Date('2026-12-16T10:00:00.000Z'),
+  authorId: ID,
+  authorName: 'Ada',
+  taskNumber: 12,
+  taskTitle: 'Fix the login form',
+  projectKey: 'WEB',
+  projectName: 'Website',
+  isArchived: false,
+  headline: 'We chose \u0001OAuth\u0002 for it',
+}
+
 let app: INestApplication
 let jwtService: JwtService
 let server: App
@@ -50,10 +63,15 @@ function searchAs(userId: string, query: string, slug = TEAM_SLUG) {
 
 function serveRows() {
   fakePrisma.$queryRaw.mockImplementation((query) => {
-    const isTasks =
-      query instanceof Prisma.Sql && query.strings.join('').includes('FROM tasks')
+    const statement = query instanceof Prisma.Sql ? query.strings.join('') : ''
 
-    return Promise.resolve(isTasks ? [TASK_ROW] : [PROJECT_ROW])
+    if (statement.includes('FROM tasks')) return Promise.resolve([TASK_ROW])
+
+    if (statement.includes('FROM task_comments')) {
+      return Promise.resolve([COMMENT_ROW])
+    }
+
+    return Promise.resolve([PROJECT_ROW])
   })
 }
 
@@ -66,7 +84,7 @@ afterAll(() => app.close())
 beforeEach(resetFakePrisma)
 
 describe('GET /api/v1/workspaces/:slug/search', () => {
-  test('answers the found tasks and projects as the contract says', async () => {
+  test('answers the found tasks, projects and comments as the contract says', async () => {
     const { users } = seedTaskProject()
 
     serveRows()
@@ -92,7 +110,42 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
         },
       ],
       projects: [PROJECT_ROW],
+      comments: [
+        {
+          id: ID,
+          author: { id: ID, name: 'Ada' },
+          createdAt: '2026-12-16T10:00:00.000Z',
+          task: { number: 12, key: 'WEB-12', title: 'Fix the login form' },
+          project: { key: 'WEB', name: 'Website' },
+          isArchived: false,
+          fragment: [
+            { text: 'We chose ', isMatch: false },
+            { text: 'OAuth', isMatch: true },
+            { text: ' for it', isMatch: false },
+          ],
+        },
+      ],
     })
+  })
+
+  test('answers a comment without an author when the account is gone', async () => {
+    const { users } = seedTaskProject()
+
+    fakePrisma.$queryRaw.mockImplementation((query) => {
+      const statement = query instanceof Prisma.Sql ? query.strings.join('') : ''
+
+      if (statement.includes('FROM task_comments')) {
+        return Promise.resolve([
+          { ...COMMENT_ROW, authorId: null, authorName: null },
+        ])
+      }
+
+      return Promise.resolve([])
+    })
+
+    const response = await searchAs(users[OWNER].id, '?q=oauth')
+
+    expect(searchResponseSchema.parse(response.body).comments[0]?.author).toBeNull()
   })
 
   test('sends the text, the limit and the workspace as parameters, never in the statement', async () => {
@@ -104,14 +157,21 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
     const sqls = sentSqls()
 
-    expect(sqls).toHaveLength(2)
+    expect(sqls).toHaveLength(3)
+
+    const [, , comments] = sqls
 
     for (const { strings, values } of sqls) {
       expect(strings.join('')).not.toContain('DROP')
       expect(values).toContain(teamId)
-      expect(values).toContain(hostile)
       expect(values).toContain(7)
     }
+
+    for (const { values } of sqls.slice(0, 2)) {
+      expect(values).toContain(hostile)
+    }
+
+    expect(comments?.values).toContain('x:* & DROP:* & TABLE:* & tasks:*')
   })
 
   test('scopes the statements of a guest to their own projects and leaves the others unscoped', async () => {
@@ -120,15 +180,23 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
     await searchAs(users[GUEST].id, '?q=login')
     await searchAs(users[OWNER].id, '?q=login')
 
-    const [guestTasks, guestProjects, ownerTasks, ownerProjects] = sentSqls().map(
-      ({ strings }) => strings.join(''),
-    )
+    const [
+      guestTasks,
+      guestProjects,
+      guestComments,
+      ownerTasks,
+      ownerProjects,
+      ownerComments,
+    ] = sentSqls().map(({ strings }) => strings.join(''))
 
     expect(guestTasks).toContain('project_guests')
     expect(guestProjects).toContain('project_guests')
+    expect(guestComments).toContain('project_guests')
     expect(ownerTasks).not.toContain('project_guests')
     expect(ownerProjects).not.toContain('project_guests')
+    expect(ownerComments).not.toContain('project_guests')
     expect(guestTasks).toContain('deleted_at IS NULL')
+    expect(guestComments).toContain('tasks.deleted_at IS NULL')
   })
 
   test('does not ask the database for a text without a word', async () => {
@@ -137,7 +205,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
     const response = await searchAs(users[OWNER].id, '?q=--')
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ tasks: [], projects: [] })
+    expect(response.body).toEqual({ tasks: [], projects: [], comments: [] })
     expect(fakePrisma.$queryRaw).not.toHaveBeenCalled()
   })
 

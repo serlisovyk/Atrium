@@ -1,8 +1,9 @@
 model TaskComment {
-  id       String @id @default(uuid(7)) @db.Uuid
-  taskId   String @map("task_id") @db.Uuid
-  authorId String @map("author_id") @db.Uuid
+  id       String                   @id @default(uuid(7)) @db.Uuid
+  taskId   String                   @map("task_id") @db.Uuid
+  authorId String                   @map("author_id") @db.Uuid
   body     String
+  search   Unsupported("tsvector")? @default(dbgenerated("to_tsvector('simple'::regconfig, body)"))
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   editedAt  DateTime? @map("edited_at") @db.Timestamptz(3)
@@ -10,5 +11,6 @@ model TaskComment {
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@index([taskId, createdAt, id])
+  @@index([search], type: Gin)
   @@map("task_comments")
 }

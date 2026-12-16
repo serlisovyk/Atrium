@@ -7,6 +7,7 @@ import {
   searchResponseSchema,
   taskResponseSchema,
   WORKSPACE_ROLE,
+  type SearchComment,
   type SearchTask,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
@@ -70,6 +71,15 @@ async function createTask(team: Team, key: string, title: string, description = 
   return taskResponseSchema.parse(response.body).task
 }
 
+async function createComment(team: Team, key: string, number: number, body: string) {
+  await callAs(
+    'post',
+    team.owner,
+    workspacePath(team, `/projects/${key}/tasks/${number}/comments`),
+    { body },
+  )
+}
+
 function search(team: Pick<Team, 'slug'>, session: Session, query: string) {
   return callAs('get', session, workspacePath(team, `/search?${query}`))
 }
@@ -77,9 +87,15 @@ function search(team: Pick<Team, 'slug'>, session: Session, query: string) {
 async function find(team: Pick<Team, 'slug'>, session: Session, text: string) {
   const response = await search(team, session, `q=${encodeURIComponent(text)}`)
 
-  const { tasks, projects } = searchResponseSchema.parse(response.body)
+  const { tasks, projects, comments } = searchResponseSchema.parse(response.body)
 
-  return { tasks, projects, keys: tasks.map(({ key }) => key) }
+  return {
+    tasks,
+    projects,
+    comments,
+    keys: tasks.map(({ key }) => key),
+    commentKeys: comments.map(({ task }) => task.key),
+  }
 }
 
 function textOf({ fragment }: SearchTask) {
@@ -87,6 +103,14 @@ function textOf({ fragment }: SearchTask) {
 }
 
 function matchesOf({ fragment }: SearchTask) {
+  return fragment.filter(({ isMatch }) => isMatch).map(({ text }) => text)
+}
+
+function commentTextOf({ fragment }: SearchComment) {
+  return fragment.map(({ text }) => text).join('')
+}
+
+function commentMatchesOf({ fragment }: SearchComment) {
   return fragment.filter(({ isMatch }) => isMatch).map(({ text }) => text)
 }
 
@@ -119,6 +143,13 @@ async function createScene() {
   await createTask(team, 'OLD', 'Login legacy page')
 
   const trashed = await createTask(team, 'WEB', 'Login trashed task')
+
+  await createComment(team, 'WEB', 1, 'We decided to use OAuth for the login form')
+  await createComment(team, 'WEB', 4, 'Домовились зробити вхід через ключі доступу')
+  await createComment(team, 'API', 1, 'OAuth tokens expire in an hour')
+  await createComment(team, 'HID', 1, 'The OAuth secret lives in the vault')
+  await createComment(team, 'OLD', 1, 'The legacy page used OAuth too')
+  await createComment(team, 'WEB', trashed.number, 'OAuth of a task in the trash')
 
   await callAs(
     'delete',
@@ -381,5 +412,163 @@ describe('the search on PostgreSQL', () => {
     expect(underscores).toMatchObject({ keys: [], projects: [] })
     expect(noWords).toMatchObject({ keys: [], projects: [] })
     expect(await prisma.db.task.count()).toBeGreaterThan(0)
+  })
+
+  describe('comments', () => {
+    test('finds a comment by a word of its body and leads to its task', async () => {
+      const { comments, commentKeys } = await find(team, team.owner, 'oauth')
+
+      const found = comments.find(({ task }) => task.key === 'WEB-1')
+
+      expect(commentKeys).toEqual(
+        expect.arrayContaining(['WEB-1', 'API-1', 'HID-1']),
+      )
+      expect(found).toMatchObject({
+        author: { id: team.owner.id, name: 'Ada Lovelace' },
+        task: { number: 1, key: 'WEB-1', title: 'Fix login form validation' },
+        project: { key: 'WEB', name: 'Website' },
+        isArchived: false,
+      })
+      expect(found && Date.parse(found.createdAt)).not.toBeNaN()
+    })
+
+    test('shows the found word marked in the fragment of the body', async () => {
+      const { comments } = await find(team, team.owner, 'oauth')
+
+      const found = comments.find(({ task }) => task.key === 'WEB-1')
+
+      expect(found && commentMatchesOf(found)).toEqual(['OAuth'])
+      expect(found && commentTextOf(found)).toBe(
+        'We decided to use OAuth for the login form',
+      )
+    })
+
+    test('finds by the beginning of a word, needs every word and reads Ukrainian', async () => {
+      const prefix = await find(team, team.owner, 'toke')
+
+      const both = await find(team, team.owner, 'oauth expire')
+
+      const none = await find(team, team.owner, 'oauth nonsense')
+
+      const ukrainian = await find(team, team.owner, 'КЛЮЧ')
+
+      expect(prefix.commentKeys).toEqual(['API-1'])
+      expect(both.commentKeys).toEqual(['API-1'])
+      expect(none.commentKeys).toEqual([])
+      expect(ukrainian.commentKeys).toEqual(['WEB-4'])
+      expect(ukrainian.comments.flatMap(commentMatchesOf)).toEqual(['ключі'])
+    })
+
+    test('does not find a comment by a typo', async () => {
+      const { commentKeys } = await find(team, team.owner, 'oauht')
+
+      expect(commentKeys).toEqual([])
+    })
+
+    test('never finds a comment of a task in the trash', async () => {
+      const { commentKeys } = await find(team, team.owner, 'oauth')
+
+      const trashed = await find(team, team.owner, 'trash')
+
+      expect(commentKeys).not.toContain('WEB-6')
+      expect(trashed.commentKeys).toEqual([])
+    })
+
+    test('puts the comments of an archived project at the end, flagged', async () => {
+      const { comments } = await find(team, team.owner, 'oauth')
+
+      expect(comments.at(-1)).toMatchObject({
+        task: { key: 'OLD-1' },
+        isArchived: true,
+      })
+      expect(comments.filter(({ isArchived }) => isArchived)).toHaveLength(1)
+    })
+
+    test('shows a guest only the comments of the projects they are added to', async () => {
+      const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
+
+      const before = await find(team, guest, 'oauth')
+
+      await callAs('post', team.owner, workspacePath(team, '/projects/API/guests'), {
+        userId: guest.id,
+      })
+
+      const after = await find(team, guest, 'oauth')
+
+      expect(before.comments).toEqual([])
+      expect(after.commentKeys).toEqual(['API-1'])
+    })
+
+    test('lets a member find the comments of every project', async () => {
+      const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
+
+      const { commentKeys } = await find(team, member, 'oauth')
+
+      expect(commentKeys).toEqual(
+        expect.arrayContaining(['WEB-1', 'API-1', 'HID-1']),
+      )
+    })
+
+    test('does not find the comments of another workspace', async () => {
+      const other = await createTeam('Elsewhere')
+
+      await createProject(other, 'WEB', 'Website')
+
+      const task = await createTask(other, 'WEB', 'Another task')
+
+      await createComment(other, 'WEB', task.number, 'Zebra plan of the other team')
+
+      const own = await find(other, other.owner, 'zebra')
+
+      const foreign = await find(team, team.owner, 'zebra')
+
+      expect(own.commentKeys).toEqual(['WEB-1'])
+      expect(foreign.comments).toEqual([])
+    })
+
+    test('answers a comment without an author when the account of the author is gone', async () => {
+      const lonely = await createTeam('Lonely')
+
+      await createProject(lonely, 'WEB', 'Website')
+
+      const task = await createTask(lonely, 'WEB', 'Orphan comment')
+
+      await prisma.db.taskComment.create({
+        data: {
+          taskId: task.id,
+          authorId: crypto.randomUUID(),
+          body: 'Quokka left the team',
+        },
+      })
+
+      const { comments } = await find(lonely, lonely.owner, 'quokka')
+
+      expect(comments).toHaveLength(1)
+      expect(comments[0]?.author).toBeNull()
+    })
+
+    test('applies the limit to the comments and orders the newer first', async () => {
+      const crowded = await createTeam('Chatty')
+
+      await createProject(crowded, 'CHT', 'Chat')
+
+      const task = await createTask(crowded, 'CHT', 'Many words')
+
+      for (const mood of ['calm', 'busy', 'loud']) {
+        await createComment(crowded, 'CHT', task.number, `Narwhal note ${mood}`)
+      }
+
+      const byDefault = await find(crowded, crowded.owner, 'narwhal')
+
+      const limited = await search(crowded, crowded.owner, 'q=narwhal&limit=2')
+
+      const { comments } = searchResponseSchema.parse(limited.body)
+
+      expect(byDefault.comments).toHaveLength(3)
+      expect(comments.map(commentTextOf)).toEqual([
+        'Narwhal note loud',
+        'Narwhal note busy',
+      ])
+    })
   })
 })

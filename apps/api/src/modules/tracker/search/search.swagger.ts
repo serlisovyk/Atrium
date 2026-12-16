@@ -25,13 +25,13 @@ export function SearchDocs() {
       example: 'my-team',
     }),
     ApiOperation({
-      summary: 'Search tasks and projects of a workspace',
+      summary: 'Search tasks, projects and comments of a workspace',
       description:
-        'For every role of the workspace; a guest finds only the projects they are added to. The text is cut into words and a word matches by its beginning in the title or the description of a task (every word is needed), a title similar to the text matches too, so does a typo; `WEB-12` finds that task first. A project is found by a part of its name or by its key. Trashed tasks are never found. Archived projects and their tasks come at the end of their group with `isArchived`. A task carries a `fragment`: the title, or the start of the description when only it has the words, as pieces with the found words marked (plain text, never HTML). `limit` applies to each group.',
+        'For every role of the workspace; a guest finds only the projects they are added to. The text is cut into words and a word matches by its beginning in the title or the description of a task (every word is needed), a title similar to the text matches too, so does a typo; `WEB-12` finds that task first. A project is found by a part of its name or by its key. A comment is found when every word of the text starts a word of its body; its `fragment` is the piece of the body around the words, and a comment of a trashed task is never found. Trashed tasks are never found. Archived projects and their tasks come at the end of their group with `isArchived`. A task carries a `fragment`: the title, or the start of the description when only it has the words, as pieces with the found words marked (plain text, never HTML). `limit` applies to each group.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
-      description: 'The found tasks and projects.',
+      description: 'The found tasks, projects and comments.',
       type: SearchResponseDto,
     }),
     ApiBadRequestResponse({

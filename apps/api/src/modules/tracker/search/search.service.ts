@@ -1,10 +1,15 @@
 import { Injectable } from '@nestjs/common'
-import type { SearchQuery, SearchResponse, SearchTask } from '@atrium/shared'
+import type {
+  SearchComment,
+  SearchQuery,
+  SearchResponse,
+  SearchTask,
+} from '@atrium/shared'
 import { toTaskKey } from '@modules/tracker/tasks'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { SearchRepository } from './search.repository'
 import { parseSearchQuery, toFragment } from './search.utils'
-import type { SearchTaskRow } from './search.types'
+import type { SearchCommentRow, SearchTaskRow } from './search.types'
 
 function toSearchTask(row: SearchTaskRow): SearchTask {
   const { id, number, title, projectKey, projectName, isArchived, headline } = row
@@ -28,6 +33,26 @@ function toSearchTask(row: SearchTaskRow): SearchTask {
   }
 }
 
+function toSearchComment(row: SearchCommentRow): SearchComment {
+  const { id, createdAt, authorId, authorName, taskNumber, taskTitle } = row
+
+  const { projectKey, projectName, isArchived, headline } = row
+
+  return {
+    id,
+    author: authorId && authorName ? { id: authorId, name: authorName } : null,
+    createdAt: createdAt.toISOString(),
+    task: {
+      number: taskNumber,
+      key: toTaskKey(projectKey, taskNumber),
+      title: taskTitle,
+    },
+    project: { key: projectKey, name: projectName },
+    isArchived,
+    fragment: toFragment(headline),
+  }
+}
+
 @Injectable()
 export class SearchService {
   constructor(private readonly searchRepository: SearchRepository) {}
@@ -39,7 +64,7 @@ export class SearchService {
   ): Promise<SearchResponse> {
     const { text, tsQuery, taskKey } = parseSearchQuery(query.q)
 
-    if (tsQuery === null) return { tasks: [], projects: [] }
+    if (tsQuery === null) return { tasks: [], projects: [], comments: [] }
 
     const params = {
       scope: { visibility: context, userId },
@@ -47,11 +72,16 @@ export class SearchService {
       limit: query.limit,
     }
 
-    const [tasks, projects] = await Promise.all([
+    const [tasks, projects, comments] = await Promise.all([
       this.searchRepository.findTasks({ ...params, tsQuery, taskKey }),
       this.searchRepository.findProjects(params),
+      this.searchRepository.findComments({ ...params, tsQuery }),
     ])
 
-    return { tasks: tasks.map(toSearchTask), projects }
+    return {
+      tasks: tasks.map(toSearchTask),
+      projects,
+      comments: comments.map(toSearchComment),
+    }
   }
 }

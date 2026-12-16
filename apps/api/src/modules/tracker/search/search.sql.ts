@@ -6,6 +6,7 @@ import type {
   SearchQueryParams,
   SearchTaskKey,
   SearchTasksParams,
+  SearchWordsParams,
 } from './search.types'
 
 function toTsQuery(tsQuery: string): Prisma.Sql {
@@ -115,5 +116,56 @@ export function selectSearchProjects(params: SearchQueryParams): Prisma.Sql {
       projects.name,
       projects.id
     LIMIT ${limit}
+  `
+}
+
+export function selectSearchComments(params: SearchWordsParams): Prisma.Sql {
+  const { scope, tsQuery, limit } = params
+
+  const visible = toVisibleProjectsCondition(scope.visibility, scope.userId)
+
+  const query = toTsQuery(tsQuery)
+
+  return Prisma.sql`
+    WITH ranked AS (
+      SELECT
+        task_comments.id,
+        task_comments.created_at,
+        task_comments.author_id,
+        task_comments.body,
+        tasks.number AS task_number,
+        tasks.title AS task_title,
+        projects.key AS project_key,
+        projects.name AS project_name,
+        projects.archived_at IS NOT NULL AS is_archived,
+        ts_rank(task_comments.search, ${query}) AS score
+      FROM task_comments
+      JOIN tasks ON tasks.id = task_comments.task_id
+      JOIN projects ON projects.id = tasks.project_id
+      WHERE ${visible}
+        AND tasks.deleted_at IS NULL
+        AND task_comments.search @@ ${query}
+      ORDER BY is_archived, score DESC, task_comments.created_at DESC, task_comments.id DESC
+      LIMIT ${limit}
+    )
+    SELECT
+      ranked.id,
+      ranked.created_at AS "createdAt",
+      users.id AS "authorId",
+      users.name AS "authorName",
+      ranked.task_number AS "taskNumber",
+      ranked.task_title AS "taskTitle",
+      ranked.project_key AS "projectKey",
+      ranked.project_name AS "projectName",
+      ranked.is_archived AS "isArchived",
+      ts_headline(
+        'simple',
+        translate(ranked.body, ${SEARCH_MARKS}, ''),
+        ${query},
+        ${SEARCH_HEADLINE_OPTIONS}
+      ) AS headline
+    FROM ranked
+    LEFT JOIN users ON users.id = ranked.author_id
+    ORDER BY ranked.is_archived, ranked.score DESC, ranked.created_at DESC, ranked.id DESC
   `
 }

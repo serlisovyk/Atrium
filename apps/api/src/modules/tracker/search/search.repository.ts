@@ -1,11 +1,17 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
-import { selectSearchProjects, selectSearchTasks } from './search.sql'
+import {
+  selectSearchComments,
+  selectSearchProjects,
+  selectSearchTasks,
+} from './search.sql'
 import type {
+  SearchCommentRow,
   SearchProjectRow,
   SearchQueryParams,
   SearchTaskRow,
   SearchTasksParams,
+  SearchWordsParams,
 } from './search.types'
 
 @Injectable()
@@ -18,5 +24,9 @@ export class SearchRepository {
 
   findProjects(params: SearchQueryParams): Promise<SearchProjectRow[]> {
     return this.prisma.db.$queryRaw<SearchProjectRow[]>(selectSearchProjects(params))
+  }
+
+  findComments(params: SearchWordsParams): Promise<SearchCommentRow[]> {
+    return this.prisma.db.$queryRaw<SearchCommentRow[]>(selectSearchComments(params))
   }
 }
