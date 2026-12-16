@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { SearchProject, SearchTask } from '@atrium/shared'
+import type { SearchComment, SearchProject, SearchTask } from '@atrium/shared'
 import type { RecentTask } from '@shared/recent-tasks'
 import type { SearchGroup, SearchItem } from './search-group.types'
 import type { SearchViewState } from './search-view.types'
@@ -52,6 +52,10 @@ export interface SearchTaskRowProps {
 export interface SearchProjectRowProps {
   project: SearchProject
   searchTerm: string
+}
+
+export interface SearchCommentRowProps {
+  comment: SearchComment
 }
 
 export interface SearchRecentRowProps {

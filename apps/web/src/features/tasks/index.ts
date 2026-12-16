@@ -36,5 +36,6 @@ export {
   loadTasks,
   parseEstimate,
   parsePoints,
+  toCommentAnchor,
   toEstimateAndPointsValues,
 } from './utils'

@@ -86,6 +86,7 @@ export const en = {
       recent: 'Recent',
       tasks: 'Tasks',
       projects: 'Projects',
+      comments: 'Comments',
     },
     start: 'Start typing a title, a task key or a word of the description',
     short: 'Type at least 2 characters',

@@ -1,7 +1,7 @@
 import type { SearchResponse } from '@atrium/shared'
 import type { SearchGroup } from '../../types'
 
-export function toSearchGroups({ tasks, projects }: SearchResponse) {
+export function toSearchGroups({ tasks, projects, comments }: SearchResponse) {
   const groups: SearchGroup[] = [
     {
       id: 'tasks',
@@ -15,6 +15,15 @@ export function toSearchGroups({ tasks, projects }: SearchResponse) {
         kind: 'project',
         id: `project-${project.id}`,
         project,
+      })),
+    },
+    {
+      id: 'comments',
+      labelKey: 'search.groups.comments',
+      items: comments.map((comment) => ({
+        kind: 'comment',
+        id: `comment-${comment.id}`,
+        comment,
       })),
     },
   ]

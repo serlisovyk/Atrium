@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import type { SearchViewInput } from '../../types'
-import { EMPTY_SEARCH_RESPONSE, SEARCH_RESPONSE } from '../../testing'
+import {
+  EMPTY_SEARCH_RESPONSE,
+  SEARCH_COMMENT_RESPONSE,
+  SEARCH_RESPONSE,
+} from '../../testing'
 import { getSearchView } from './get-search-view'
 
 const RECENT_TASK = {
@@ -58,6 +62,34 @@ describe('getSearchView', () => {
 
     expect(view.state).toBe('list')
     expect(view.groups.map(({ id }) => id)).toEqual(['tasks', 'projects'])
+  })
+
+  test('puts the comments after the tasks and the projects', () => {
+    const view = getSearchView({
+      ...INPUT,
+      searchTerm: 'foot',
+      response: SEARCH_COMMENT_RESPONSE,
+    })
+
+    expect(view.groups.map(({ id }) => id)).toEqual([
+      'tasks',
+      'projects',
+      'comments',
+    ])
+    expect(view.groups[2]?.items.map(({ id }) => id)).toEqual([
+      'comment-e0000000-0000-4000-8000-000000000001',
+    ])
+  })
+
+  test('shows only the comments when nothing else was found', () => {
+    const view = getSearchView({
+      ...INPUT,
+      searchTerm: 'foot',
+      response: { ...SEARCH_COMMENT_RESPONSE, tasks: [], projects: [] },
+    })
+
+    expect(view.state).toBe('list')
+    expect(view.groups.map(({ id }) => id)).toEqual(['comments'])
   })
 
   test('leaves out a group with no rows', () => {

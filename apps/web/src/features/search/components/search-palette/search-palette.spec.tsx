@@ -11,6 +11,8 @@ import { WORKSPACE } from '@features/workspaces/testing'
 import { useSearchStore } from '../../search-store'
 import {
   EMPTY_SEARCH_RESPONSE,
+  SEARCH_COMMENT,
+  SEARCH_COMMENT_RESPONSE,
   stubSearchApi,
   type StubSearchApiOptions,
 } from '../../testing'
@@ -255,6 +257,67 @@ describe('SearchPalette', () => {
       )
 
       expect(await within(dialog).findAllByRole('option')).toHaveLength(4)
+    })
+  })
+
+  describe('the comments', () => {
+    const response = SEARCH_COMMENT_RESPONSE
+
+    test('make a group after the tasks and the projects', async () => {
+      const { dialog } = await search({ response })
+
+      const groups = within(dialog).getAllByRole('group')
+
+      const group = within(dialog).getByRole('group', { name: 'Коментарі' })
+
+      expect(groups).toHaveLength(3)
+      expect(groups.at(-1)).toBe(group)
+      expect(within(group).getAllByRole('option')).toHaveLength(1)
+    })
+
+    test('show the key of the task, the marked fragment, the author and the title of the task', async () => {
+      const { dialog } = await search({ response })
+
+      const option = within(dialog).getByRole('option', { name: /darker border/ })
+
+      expect(option).toHaveTextContent('WEB-1')
+      expect(option).toHaveTextContent('The footer needs a darker border')
+      expect(option).toHaveTextContent('Ada · Draw the footer')
+      expect(option.querySelectorAll('mark')).toHaveLength(1)
+      expect(option.querySelector('mark')).toHaveTextContent('footer')
+      expect(option).not.toHaveTextContent('Архів')
+    })
+
+    test('name a deleted author and mark a comment of an archived project', async () => {
+      const { dialog } = await search({
+        response: {
+          ...EMPTY_SEARCH_RESPONSE,
+          comments: [{ ...SEARCH_COMMENT, author: null, isArchived: true }],
+        },
+      })
+
+      const option = within(dialog).getByRole('option')
+
+      expect(option).toHaveTextContent('Видалений користувач · Draw the footer')
+      expect(option).toHaveTextContent('Архів')
+    })
+
+    test('open the task with the comment of the address on Enter and close', async () => {
+      const { router, input } = await search({ response })
+
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe(
+          `${WORKSPACE_PATH}/projects/WEB/tasks/1`,
+        ),
+      )
+
+      expect(router.state.location.hash).toBe(`comment-${SEARCH_COMMENT.id}`)
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Пошук' })).toBeNull(),
+      )
     })
   })
 

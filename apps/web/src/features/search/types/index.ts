@@ -5,6 +5,7 @@ export type {
 export type {
   SearchGroup,
   SearchGroupId,
+  SearchCommentItem,
   SearchGroupLabelKey,
   SearchItem,
   SearchProjectItem,
@@ -12,6 +13,7 @@ export type {
   SearchTaskItem,
 } from './search-group.types'
 export type {
+  SearchCommentRowProps,
   SearchItemRowProps,
   SearchOptionProps,
   SearchPaletteContentProps,
