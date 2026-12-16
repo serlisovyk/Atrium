@@ -240,3 +240,4 @@ only the plan of the feature you change.
 - [Dependency audit in CI](2026-12-15-my-642-dependency-audit.md): MY-642, the `audit` job, `pnpm audit:deps`, the two advisories fixed, the `effect` override and when to drop it.
 - [BullMQ queues and the nightly maintenance](2026-12-15-my-565-bullmq-maintenance.md): MY-565, the `maintenance` queue, the cleanup of expired rows, the stop of forgotten timers, the `maintenance:run` script, the decision.
 - [Search over tasks and projects](2026-12-15-my-606-search-api.md): MY-606, the migration, the `tsvector` column in Prisma, the SQL, the `search` module, the steps.
+- [Automatic purge of the task trash](2026-12-16-my-568-trash-purge.md): MY-568, the 30-day retention, the `trash-purge` job, `purgeAt` in the trash response, the caption, the privacy texts.

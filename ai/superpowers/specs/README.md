@@ -149,3 +149,4 @@ of the feature you change.
 - [Demo seed: base, admin, people and workspaces](2026-12-15-my-577-demo-seed.md): MY-577, what `pnpm demo:seed` creates, refuses and prints, the admin scenarios, the demo people and workspaces.
 - [Demo seed: projects, sprints and tasks](2026-12-15-my-683-demo-seed-tracker.md): MY-683, what the tracker part of `pnpm demo:seed` creates and prints.
 - [Search over tasks and projects](2026-12-15-my-606-search-api.md): MY-606, `GET /workspaces/:slug/search` on full-text search and trigrams, the words, the typos, the key, the guest, the order, the fragment.
+- [Automatic purge of the task trash](2026-12-16-my-568-trash-purge.md): MY-568, the 30-day retention, the `purgeAt` field, the nightly `trash-purge` job, the caption in the trash row, the privacy texts.
