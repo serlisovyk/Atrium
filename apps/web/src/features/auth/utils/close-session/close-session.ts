@@ -1,6 +1,7 @@
 import { matchQuery, type Query, type QueryClient } from '@tanstack/react-query'
 import { API_QUERY_KEYS } from '@shared/config'
 import { removeAllDrafts } from '@shared/drafts'
+import { removeAllRecentTasks } from '@shared/recent-tasks'
 import { useAuthStore } from '@shared/session'
 
 function isUserQuery(query: Query) {
@@ -10,6 +11,7 @@ function isUserQuery(query: Query) {
 export function closeSession(queryClient: QueryClient) {
   useAuthStore.getState().clear()
   removeAllDrafts()
+  removeAllRecentTasks()
   queryClient.removeQueries({ predicate: isUserQuery })
   queryClient.setQueryData(API_QUERY_KEYS.SESSION, null)
 }

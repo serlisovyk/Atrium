@@ -5,6 +5,7 @@ import { useThemeStore } from '@features/preferences'
 import { API_QUERY_KEYS } from '@shared/config'
 import { getDraftKey } from '@shared/drafts'
 import { i18n } from '@shared/i18n'
+import { readRecentTasks, recordRecentTask } from '@shared/recent-tasks'
 import { useAuthStore } from '@shared/session'
 import { AUTH_RESPONSE } from '../testing'
 import { countRequests } from '@shared/testing/count-requests'
@@ -285,6 +286,28 @@ describe('useLogoutMutation', () => {
     await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull())
 
     expect(localStorage.getItem(OTHER_DRAFT_KEY)).toBeNull()
+  })
+
+  test('removes the recent tasks of every user', async () => {
+    stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    const { result } = renderHookWithQuery(() => useLogoutMutation())
+
+    const task = {
+      workspaceSlug: 'ada-lab',
+      projectKey: 'WEB',
+      number: 1,
+      title: 'A',
+    }
+
+    recordRecentTask('user-1', task)
+    recordRecentTask('user-2', task)
+
+    act(() => result.current.logout())
+
+    await waitFor(() => expect(readRecentTasks('user-1')).toEqual([]))
+
+    expect(readRecentTasks('user-2')).toEqual([])
   })
 
   test('removes every other cached query', async () => {
