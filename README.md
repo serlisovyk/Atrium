@@ -19,7 +19,7 @@ workspaces and audit logs; the modules are planned.
 - Web app shell with a sidebar that folds to icons (button or `Ctrl+B`, remembered) and a header, in Ukrainian and English, with a light, a dark and a system theme
 - Keyboard shortcuts: `G` then `O`, `M`, `P`, `U`, `S` or `L` opens a workspace section (settings and log for managers), `Ctrl+K` opens the search, `?` on any layout lists the keys of your role
 - Keyboard and screen reader: the first Tab on any page shows a «Перейти до змісту» link that jumps past the menus to the content, and after a move to another page the focus lands on its heading, so a screen reader reads where you are
-- Every screen sits in one centered content column; the workspace overview shows the first five members with their total, the five latest log events and the number of active invites (owner and admin)
+- Every screen sits in one centered content column; the workspace overview shows the first five members with their total, the five latest log events and the number of active invites (owner and admin), and a «Перші кроки» card with three steps ticked by the data (a project, a task, an invite) and a sample-project button for owners and admins, which a person can hide
 - One zod schema per contract, shared by the API and the web app
 - Open registration and login by email and password (argon2); 15-minute access tokens behind a global auth guard, per-address rate limits kept in Redis
 - Device sessions on a rotating refresh token in an `httpOnly` cookie, with reuse detection, logout, a password change and log out everywhere; a server admin (`ADMIN_EMAIL`) lists accounts, bans them, makes password reset links (none for the admin's own account: a console script makes that one) and reads an audit log of account events and the state of the background jobs (the next run, the last result and error of each, a run on demand); the admin pages `/admin/users` (accounts, bans, reset links) and `/admin/audit` (the audit log) do it in the web app
@@ -550,7 +550,7 @@ action, never holds a token or a link, and outlives a deleted workspace (which n
 
 `POST .../projects` is for an `owner` or an `admin` and takes `{ "name", "key", "description"? }`: the key is 2 to 5 Latin capital letters, unique in the workspace and never changed
 (another workspace may use the same one). It answers `201` with `{ "project" }`, `409` `CONFLICT` with `details` `{ "key": "KEY_TAKEN" }` for a used key, and `403` for a member or a guest.
-`GET .../projects` lists the active and archived projects, oldest first, for an owner, an admin and a member; a guest gets only the projects they were added to. `GET .../projects/:key` opens one:
+`GET .../projects` lists the active and archived projects, oldest first, each with `taskCount` (its tasks outside the trash; the other project answers carry no count), for an owner, an admin and a member; a guest gets only the projects they were added to. `GET .../projects/:key` opens one:
 a missing project, a project of another workspace, a project a guest was not added to and a stranger all get `404`, a malformed key `400`.
 `GET`, `POST` and `DELETE .../projects/:key/guests` (`POST` takes `{ "userId" }`) are for an `owner` or an `admin`, archived projects included: only a member with the role `guest` can be added
 (`422` `NOT_A_GUEST` otherwise, `409` if already added); a promoted guest loses the added projects, a member made a guest starts with none, and leaving or removal clears them.

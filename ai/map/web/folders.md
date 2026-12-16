@@ -14,6 +14,7 @@
 | `src/shared/markdown/`            | `Markdown` (react-markdown + GFM, no raw HTML), task checkboxes                                                 |
 | `src/shared/drafts/`              | text drafts in `localStorage`: `useDraft`, `DraftNote`, clean-up on logout and at app start                     |
 | `src/shared/recent-tasks/`        | the last opened tasks in `localStorage`, cleared on logout                                                      |
+| `src/shared/first-steps/`         | the per-workspace «hide the first-steps card» flag in `localStorage`, cleared on logout                         |
 | `src/shared/toast/`               | `useToastStore` (a message, a link or an action), its hooks; `ToastHost`                                        |
 | `src/shared/session/`             | `useAuthStore` (the token), `useAccessToken`                                                                    |
 | `src/shared/realtime/`            | the socket, `RealtimeConnection`, room and event hooks, the offline flag                                        |
