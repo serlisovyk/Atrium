@@ -92,6 +92,7 @@ apps/
         tracker/        Projects (guests), statuses, labels, sprints, task templates, tasks (board, comments, feed, history, time entries, timer), project analytics, search
         audit/          AuditService: events written in the action's transaction, and their reads
         notifications/  The personal notifications of a person: made from task and access events by the `notify` queue, the list, the counter, reading; the clean-up when access is lost
+        saved/          The tasks and projects a person saved: save, remove, the list; the clean-up when access is lost
         realtime/       Socket.IO gateway, rooms, the Redis adapter, RealtimeService, listeners of the bus events
         maintenance/    The `maintenance` queue: its worker, the nightly schedule, the cleanup and the timer stop
         system/         Welcome and health endpoints
@@ -445,6 +446,18 @@ POST /api/v1/notifications/read-all
 
 The notifications of the access token's user only. `GET /api/v1/notifications` answers `200` with `{ "items", "nextCursor" }`, the newest first, 20 to a page; `cursor` is the `nextCursor` of the previous page, `unread=true` lists only the unread ones, anything else in either is `400`. An item is `{ "id", "type", "createdAt", "readAt", "actor", "workspace", "project", "task", "data" }`; the names are read when the list is read, and an object is `null` when the notification has none, the actor's account is gone or the task is in the trash. `unread-count` answers `{ "count" }`. `POST .../:id/read` and `POST .../read-all` answer `204`; another person's or a missing id is `404` `NOT_FOUND`. A notification is deleted when its recipient is removed from the workspace (or leaves it) or taken off the project as a guest, or made a guest of the workspace (the notifications of its projects go), so a list never holds one they cannot open. Notifications are made a moment after the event by a job of the `notify` queue: `task_assigned`, `task_status_changed`, `task_commented`, `project_guest_added`, `invite_accepted`. The author of the action gets none, and nobody who cannot open the project; an unread notification of the same type about the same task is updated (`data.count`) instead of a new row. Each new or updated one is announced to the person's open tabs by the socket event `notification:created` with `{ id, type }`.
 
+### Saved
+
+```text
+GET    /api/v1/saved
+PUT    /api/v1/saved/tasks/:taskId
+DELETE /api/v1/saved/tasks/:taskId
+PUT    /api/v1/saved/projects/:projectId
+DELETE /api/v1/saved/projects/:projectId
+```
+
+The saved tasks and projects of the access token's user only. `GET /api/v1/saved` answers `200` with `{ "items" }`: the whole list, the newest first, no cursor; `kind=task` or `kind=project` narrows it, anything else is `400`. An item is `{ "id", "kind", "createdAt", "workspace" }` and either `task` (`id`, `number`, `key`, `title`, `project`) or `project` (`id`, `key`, `name`); the names are read when the list is read, and a task in the trash is not listed until it is restored. `PUT` saves and answers `204`, as does saving again; `DELETE` answers `204` whether the object was saved or not. A task or a project that does not exist or that the caller cannot open is `404` `NOT_FOUND` on `PUT`, an id that is not a uuid `400`. A saved item is deleted when its person is removed from the workspace (or leaves it), taken off the project as a guest or made a guest of the workspace, and with its task, project or workspace. Every answer that returns a task or a project (read, create, change, move, archive, restore) carries `isSaved` on it.
+
 ### Workspaces
 
 ```text
@@ -563,7 +576,7 @@ action, never holds a token or a link, and outlives a deleted workspace (which n
 
 `POST .../projects` is for an `owner` or an `admin` and takes `{ "name", "key", "description"? }`: the key is 2 to 5 Latin capital letters, unique in the workspace and never changed
 (another workspace may use the same one). It answers `201` with `{ "project" }`, `409` `CONFLICT` with `details` `{ "key": "KEY_TAKEN" }` for a used key, and `403` for a member or a guest.
-`GET .../projects` lists the active and archived projects, oldest first, each with `taskCount` (its tasks outside the trash; the other project answers carry no count), for an owner, an admin and a member; a guest gets only the projects they were added to. `GET .../projects/:key` opens one:
+`GET .../projects` lists the active and archived projects, oldest first, each with `taskCount` (its tasks outside the trash; the other project answers carry no count) and `isSaved`, for an owner, an admin and a member; a guest gets only the projects they were added to. `GET .../projects/:key` opens one:
 a missing project, a project of another workspace, a project a guest was not added to and a stranger all get `404`, a malformed key `400`.
 `GET`, `POST` and `DELETE .../projects/:key/guests` (`POST` takes `{ "userId" }`) are for an `owner` or an `admin`, archived projects included: only a member with the role `guest` can be added
 (`422` `NOT_A_GUEST` otherwise, `409` if already added); a promoted guest loses the added projects, a member made a guest starts with none, and leaving or removal clears them.

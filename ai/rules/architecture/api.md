@@ -29,7 +29,7 @@ Each part has one job:
 - A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
   changes the app and is the only kind that takes it.
 - One feature, one folder: `src/modules/<group>/<name>/` (`src/modules/<name>/` for `system`, `audit`,
-  `realtime`, `notifications`). A file appears only when the module needs it.
+  `realtime`, `notifications`, `saved`). A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
 - A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
   things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates, changes and

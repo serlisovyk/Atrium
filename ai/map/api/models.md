@@ -2,23 +2,24 @@
 
 Each model has one owner; other modules go through its service (`ai/rules/architecture/`, Data access):
 
-| Model                               | Owner                             | Also read by                                                     |
-| ----------------------------------- | --------------------------------- | ---------------------------------------------------------------- |
-| `user`                              | `identity/users`                  |                                                                  |
-| `refreshToken`                      | `identity/sessions`               |                                                                  |
-| `passwordResetLink`                 | `identity/password-reset`         |                                                                  |
-| `auditEvent`                        | `audit`                           |                                                                  |
-| `notification`                      | `notifications`                   |                                                                  |
-| `workspace`                         | `workspaces/workspaces`           |                                                                  |
-| `membership`                        | `workspaces/members`              | `workspaces/access` (own repository, reads only)                 |
-| `invite`                            | `workspaces/invites`              |                                                                  |
-| `project`, `projectGuest`           | `tracker/projects` (and `guests`) | `tracker/projects/access` (own repository, reads only), `search` |
-| `status`                            | `tracker/statuses`                | `search` (own repository, reads only)                            |
-| `label`, `taskLabel`                | `tracker/labels`                  |                                                                  |
-| `sprint`                            | `tracker/sprints`                 |                                                                  |
-| `taskTemplate`, `taskTemplateLabel` | `tracker/task-templates`          |                                                                  |
-| `task`                              | `tracker/tasks`                   | `tasks/cascade` (own repository, the bulk writes), `search`      |
-| `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)             |
-| `taskLink`                          | `tasks/links`                     | `tasks/linking`: the routes and the rules                        |
-| `timeEntry`                         | `tracker/time-entries`            | `TasksReadService`, `analytics`, `time-report`: the sums.        |
-| `taskTimer`                         | `tracker/task-timers`             |                                                                  |
+| Model                               | Owner                             | Also read by                                                         |
+| ----------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
+| `user`                              | `identity/users`                  |                                                                      |
+| `refreshToken`                      | `identity/sessions`               |                                                                      |
+| `passwordResetLink`                 | `identity/password-reset`         |                                                                      |
+| `auditEvent`                        | `audit`                           |                                                                      |
+| `notification`                      | `notifications`                   |                                                                      |
+| `savedItem`                         | `saved`                           |                                                                      |
+| `workspace`                         | `workspaces/workspaces`           |                                                                      |
+| `membership`                        | `workspaces/members`              | `workspaces/access` (own repository, reads only)                     |
+| `invite`                            | `workspaces/invites`              |                                                                      |
+| `project`, `projectGuest`           | `tracker/projects` (and `guests`) | `tracker/projects/access` (own repository, reads only), `search`     |
+| `status`                            | `tracker/statuses`                | `search` (own repository, reads only)                                |
+| `label`, `taskLabel`                | `tracker/labels`                  |                                                                      |
+| `sprint`                            | `tracker/sprints`                 |                                                                      |
+| `taskTemplate`, `taskTemplateLabel` | `tracker/task-templates`          |                                                                      |
+| `task`                              | `tracker/tasks`                   | `tasks/cascade` (own repository, the bulk writes), `search`, `saved` |
+| `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)                 |
+| `taskLink`                          | `tasks/links`                     | `tasks/linking`: the routes and the rules                            |
+| `timeEntry`                         | `tracker/time-entries`            | `TasksReadService`, `analytics`, `time-report`: the sums.            |
+| `taskTimer`                         | `tracker/task-timers`             |                                                                      |

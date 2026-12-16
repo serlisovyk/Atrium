@@ -24,6 +24,7 @@
 | `src/modules/jobs/`           | `/admin/jobs` (`@ServerAdmin()`): schedulers and last runs of the queues, manual run |
 | `src/modules/realtime/`       | Socket.IO gateway, `RealtimeService`, `listeners/`: bus events to sockets, presence  |
 | `src/modules/notifications/`  | `/notifications`; queue `notify`: listeners, worker, dispatch; `publish` collapses   |
+| `src/modules/saved/`          | `/saved`: save, remove, list; `SavedService` (`isSaved`); `listeners/`: clean-up     |
 | `prisma/`                     | `schema.prisma`, `models/` (a file per model), `migrations/`                         |
 | `tests/`                      | tests: `e2e/`, `integration/`, `unit/`, helpers in `support/`                        |
 | `.swcrc`, `nest-cli.json`     | the build: SWC to CommonJS in `dist`, with decorator metadata                        |
