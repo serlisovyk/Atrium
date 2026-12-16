@@ -153,3 +153,4 @@ of the feature you change.
 - [Sample project for a new workspace](2026-12-16-my-639-sample-project.md): MY-639, the endpoint, who may call it, the key, what the sample holds.
 - [Search palette](2026-12-16-my-609-search-palette.md): MY-609, `Ctrl+K` opens a palette over the search API, the states, the groups, the keys, the recent tasks.
 - [Search over comments](2026-12-16-my-608-comment-search.md): MY-608, the `comments` group, who finds what, the palette group, the comment marked in the feed.
+- [Admin: state of the background jobs](2026-12-16-my-569-admin-jobs.md): MY-569, `GET /admin/jobs` over the BullMQ schedulers and kept runs, `POST /admin/jobs/:name/run`, the audit event, the `{ summary, counts }` result.
