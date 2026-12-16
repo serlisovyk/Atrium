@@ -39,6 +39,7 @@ model Task {
   linksFrom     TaskLink[]     @relation("LinksFrom")
   linksTo       TaskLink[]     @relation("LinksTo")
   notifications Notification[]
+  savedItems    SavedItem[]
 
   @@unique([projectId, number])
   @@index([projectId, rank])

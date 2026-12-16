@@ -1,0 +1,85 @@
+import { Injectable } from '@nestjs/common'
+import type { SavedKind } from '@atrium/shared'
+import { PrismaService } from '@common/prisma'
+import { toSavedWhere } from './saved.utils'
+import { SAVED_ORDER, SAVED_SELECT } from './saved.constants'
+import type { SavedProjectRef, SavedRow, SavedTaskRef } from './saved.types'
+
+@Injectable()
+export class SavedRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  findOfUser(userId: string, kind: SavedKind | undefined): Promise<SavedRow[]> {
+    return this.prisma.db.savedItem.findMany({
+      where: toSavedWhere(userId, kind),
+      orderBy: [...SAVED_ORDER],
+      select: SAVED_SELECT,
+    })
+  }
+
+  findTaskRefs(userId: string, taskIds: readonly string[]): Promise<SavedTaskRef[]> {
+    return this.prisma.db.savedItem.findMany({
+      where: { userId, taskId: { in: [...taskIds] } },
+      select: { taskId: true },
+    })
+  }
+
+  findProjectRefs(
+    userId: string,
+    projectIds: readonly string[],
+  ): Promise<SavedProjectRef[]> {
+    return this.prisma.db.savedItem.findMany({
+      where: { userId, projectId: { in: [...projectIds] } },
+      select: { projectId: true },
+    })
+  }
+
+  async insertTask(userId: string, taskId: string): Promise<void> {
+    await this.prisma.db.savedItem.createMany({
+      data: [{ userId, taskId }],
+      skipDuplicates: true,
+    })
+  }
+
+  async insertProject(userId: string, projectId: string): Promise<void> {
+    await this.prisma.db.savedItem.createMany({
+      data: [{ userId, projectId }],
+      skipDuplicates: true,
+    })
+  }
+
+  async deleteTask(userId: string, taskId: string): Promise<void> {
+    await this.prisma.db.savedItem.deleteMany({ where: { userId, taskId } })
+  }
+
+  async deleteProject(userId: string, projectId: string): Promise<void> {
+    await this.prisma.db.savedItem.deleteMany({ where: { userId, projectId } })
+  }
+
+  async deleteOfMember(userId: string, workspaceId: string): Promise<void> {
+    await this.prisma.db.savedItem.deleteMany({
+      where: {
+        userId,
+        OR: [{ task: { project: { workspaceId } } }, { project: { workspaceId } }],
+      },
+    })
+  }
+
+  async deleteOfProjects(userId: string, projectIds: string[]): Promise<void> {
+    await this.prisma.db.savedItem.deleteMany({
+      where: {
+        userId,
+        OR: [
+          { task: { projectId: { in: projectIds } } },
+          { projectId: { in: projectIds } },
+        ],
+      },
+    })
+  }
+
+  async deleteOfGuest(userId: string, projectId: string): Promise<void> {
+    await this.prisma.db.savedItem.deleteMany({
+      where: { userId, OR: [{ task: { projectId } }, { projectId }] },
+    })
+  }
+}

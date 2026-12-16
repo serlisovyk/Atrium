@@ -30,6 +30,7 @@ model User {
   timer              TaskTimer?
   notifications      Notification[]      @relation("NotificationRecipient")
   actedNotifications Notification[]      @relation("NotificationActor")
+  savedItems         SavedItem[]
 
   @@index([lastWorkspaceId])
   @@map("users")

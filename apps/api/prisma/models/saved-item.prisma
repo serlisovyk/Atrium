@@ -1,0 +1,20 @@
+model SavedItem {
+  id String @id @default(uuid(7)) @db.Uuid
+
+  userId    String  @map("user_id") @db.Uuid
+  taskId    String? @map("task_id") @db.Uuid
+  projectId String? @map("project_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task    Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taskId])
+  @@unique([userId, projectId])
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([taskId])
+  @@index([projectId])
+  @@map("saved_items")
+}
