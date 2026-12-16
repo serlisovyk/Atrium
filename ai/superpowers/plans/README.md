@@ -251,3 +251,4 @@ only the plan of the feature you change.
 - [Commands in the palette](2026-12-16-my-647-palette-commands.md): MY-647, `features/commands`, the `>` prefix, the second step, the frequent commands, `shared/command-usage`, the steps.
 - [Notifications from task and access events](2026-12-16-my-591-notifications-from-events.md): MY-591, the facts on the bus, the `notify` queue, the dispatch, collapsing, the socket event, the demo scenario, the steps.
 - [Notifications: the bell and the popover](2026-12-16-my-592-notifications-bell.md): MY-592, `features/notifications`, the popover, the row texts by type and the event count, `notification:created`, the steps.
+- [Saved items: the table, the endpoints and `isSaved`](2026-12-16-my-599-saved-items.md): MY-599, the `saved` module, the model and its CHECK, access on save, `isSaved` in one query, the clean-up listeners, the steps.
