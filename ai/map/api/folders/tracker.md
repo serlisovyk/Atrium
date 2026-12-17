@@ -27,6 +27,7 @@
 | `src/modules/tracker/task-timers/`          | `TaskTimersService`: the timer, its stop into an entry; `TaskTimersRepository`; many import it    |
 | `src/modules/tracker/tasks/timer/`          | the timer routes: start on a task, `GET /timer`, `POST /timer/stop`                               |
 | `src/modules/tracker/tasks/link{s,ing}/`    | `links/`: `TaskLinksService`, `TaskLinksRepository`, a leaf; `linking/`: routes, rules            |
+| `src/modules/tracker/tasks/watch{ers,ing}/` | `watchers/`: `TaskWatchersService`, `listeners/` (auto-watch, clean-up); `watching/`: routes      |
 | `src/modules/tracker/tasks/feed/`           | the feed of a task: events and comments merged by time, a cursor                                  |
 | `src/modules/tracker/tasks/history/`        | `TaskHistoryService`: events, a feed page, completions, cycle; `TaskEventsRepository`             |
 | `src/modules/tracker/tasks/cascade/`        | `TaskCascadeService`: the task writes a status or a member change causes; own repository          |
