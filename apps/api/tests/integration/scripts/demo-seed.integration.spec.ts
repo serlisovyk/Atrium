@@ -148,6 +148,10 @@ describe('the demo seed', () => {
       where: { email: `andrii${EMAIL_DOMAIN}` },
     })
 
+    const taras = await prisma.db.user.findUniqueOrThrow({
+      where: { email: `taras${EMAIL_DOMAIN}` },
+    })
+
     const summarize = async (userId: string) => {
       const rows = await prisma.db.notification.findMany({
         where: { userId },
@@ -176,11 +180,14 @@ describe('the demo seed', () => {
       'task_commented',
       'task_status_changed',
     ])
+    expect((await summarize(taras.id)).map(({ type }) => type)).toEqual([
+      'task_status_changed',
+    ])
     expect(
       await prisma.db.notification.count({
         where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
       }),
-    ).toBe(5)
+    ).toBe(6)
   })
 
   test('names the workspace and every account as test data', async () => {
@@ -338,7 +345,7 @@ describe('the demo seed', () => {
         await prisma.db.notification.count({
           where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
         }),
-      ).toBe(5)
+      ).toBe(6)
       expect(olenaAfter.id).not.toBe(olena.id)
       expect(projects).toHaveLength(PROJECTS)
       expect(projectsAfter).toHaveLength(PROJECTS)

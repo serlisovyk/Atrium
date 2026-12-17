@@ -5,7 +5,6 @@ import {
   type Notification,
   type NotificationCursor,
 } from '@atrium/shared'
-import type { TaskNotificationRow } from '@modules/tracker/tasks'
 import type { Prisma } from '@common/prisma'
 import {
   JOB_ID_SEPARATOR,
@@ -35,10 +34,6 @@ export function toCandidateIds(
   const ids = candidates.filter((id): id is string => id !== null && id !== actorId)
 
   return [...new Set(ids)]
-}
-
-export function toParticipantIds(target: TaskNotificationRow): (string | null)[] {
-  return [target.assigneeId, target.creatorId]
 }
 
 export function readCount(data: unknown): number {

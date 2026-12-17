@@ -493,4 +493,79 @@ describe('notifications made from the events, through the queue and the worker',
     },
     WORKER_TIMEOUT_MS * 2,
   )
+
+  test(
+    'a watcher who is not the assignee or the creator hears about a comment, and no longer after they stop watching',
+    async () => {
+      const scene = await createScene()
+
+      const task = await createTask(scene, scene.team.owner)
+
+      await callAs(
+        server,
+        'put',
+        scene.carol,
+        taskPath(scene, task.number, '/watch'),
+      )
+      await comment(scene, scene.bob, task.number, 'First')
+
+      await waitForCount(scene.carol, 1)
+      await waitForCount(scene.team.owner, 1)
+
+      await callAs(
+        server,
+        'delete',
+        scene.carol,
+        taskPath(scene, task.number, '/watch'),
+      )
+      await comment(scene, scene.bob, task.number, 'Second')
+
+      await vi.waitFor(
+        async () => {
+          const [collapsed] = await ofType(
+            scene.team.owner,
+            NOTIFICATION_TYPE.TASK_COMMENTED,
+          )
+
+          expect(collapsed?.data).toMatchObject({ count: 2 })
+        },
+        { timeout: WORKER_TIMEOUT_MS },
+      )
+
+      const [seen] = await ofType(scene.carol, NOTIFICATION_TYPE.TASK_COMMENTED)
+
+      expect(seen?.data).toMatchObject({ count: 1 })
+    },
+    WORKER_TIMEOUT_MS * 3,
+  )
+
+  test(
+    'an assignee who stopped watching still hears about the assignment and not about the comments',
+    async () => {
+      const scene = await createScene()
+
+      const task = await createTask(scene, scene.team.owner)
+
+      await callAs(
+        server,
+        'delete',
+        scene.bob,
+        taskPath(scene, task.number, '/watch'),
+      )
+      await callAs(
+        server,
+        'patch',
+        scene.team.owner,
+        taskPath(scene, task.number),
+      ).send({ assigneeId: scene.bob.id })
+
+      await waitForCount(scene.bob, 1)
+      await comment(scene, scene.carol, task.number)
+      await waitForCount(scene.team.owner, 1)
+
+      expect(await ofType(scene.bob, NOTIFICATION_TYPE.TASK_COMMENTED)).toEqual([])
+      await stayAt(scene.bob, 1)
+    },
+    WORKER_TIMEOUT_MS * 3,
+  )
 })

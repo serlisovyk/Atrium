@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common'
 import { NOTIFICATION_TYPE, type NotificationType } from '@atrium/shared'
-import { TasksReadService, type TaskNotificationRow } from '@modules/tracker/tasks'
+import { TasksReadService } from '@modules/tracker/tasks'
+import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import type { Prisma } from '@common/prisma'
 import { NotificationsService } from './notifications.service'
-import { toCandidateIds, toParticipantIds } from './notifications.utils'
+import { toCandidateIds } from './notifications.utils'
 import type {
   InviteAcceptedJobData,
   ProjectGuestAddedJobData,
@@ -20,12 +21,13 @@ export class NotificationsDispatchService {
     private readonly notificationsService: NotificationsService,
     private readonly tasksReadService: TasksReadService,
     private readonly workspaceAccessService: WorkspaceAccessService,
+    private readonly taskWatchersService: TaskWatchersService,
   ) {}
 
   notifyTaskAssigned(job: TaskAssignedJobData): Promise<void> {
-    return this.notifyAboutTask(NOTIFICATION_TYPE.TASK_ASSIGNED, job, {}, () => [
-      job.assigneeId,
-    ])
+    return this.notifyAboutTask(NOTIFICATION_TYPE.TASK_ASSIGNED, job, {}, () =>
+      Promise.resolve([job.assigneeId]),
+    )
   }
 
   notifyTaskStatusChanged(job: TaskStatusChangedJobData): Promise<void> {
@@ -33,7 +35,7 @@ export class NotificationsDispatchService {
       NOTIFICATION_TYPE.TASK_STATUS_CHANGED,
       job,
       { statusId: job.statusId },
-      toParticipantIds,
+      () => this.taskWatchersService.findWatcherIds(job.taskId),
     )
   }
 
@@ -42,7 +44,7 @@ export class NotificationsDispatchService {
       NOTIFICATION_TYPE.TASK_COMMENTED,
       job,
       { commentId: job.commentId },
-      toParticipantIds,
+      () => this.taskWatchersService.findWatcherIds(job.taskId),
     )
   }
 
@@ -86,7 +88,7 @@ export class NotificationsDispatchService {
     type: NotificationType,
     job: { taskId: string; actorId: string },
     data: Prisma.InputJsonObject,
-    pickCandidates: (target: TaskNotificationRow) => (string | null)[],
+    findCandidates: () => Promise<string[]>,
   ): Promise<void> {
     const { taskId, actorId } = job
 
@@ -96,10 +98,12 @@ export class NotificationsDispatchService {
 
     const { projectId, project } = target
 
+    const candidateIds = await findCandidates()
+
     const recipientIds = await this.findViewers(
       project.workspaceId,
       projectId,
-      toCandidateIds(pickCandidates(target), actorId),
+      toCandidateIds(candidateIds, actorId),
     )
 
     const notifications: TaskNotification[] = recipientIds.map((userId) => ({

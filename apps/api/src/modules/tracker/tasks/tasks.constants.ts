@@ -55,8 +55,6 @@ export const TASK_SELECT = {
 export const TASK_NOTIFICATION_SELECT = {
   id: true,
   projectId: true,
-  assigneeId: true,
-  creatorId: true,
   project: { select: { workspaceId: true } },
 } as const
 

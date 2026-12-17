@@ -3,6 +3,7 @@ import { NOTIFICATION_TYPE, WORKSPACE_ROLE } from '@atrium/shared'
 import type { NotificationsService } from '@modules/notifications'
 import { NotificationsDispatchService } from '@modules/notifications/notifications-dispatch.service'
 import type { TasksReadService } from '@modules/tracker/tasks'
+import type { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import type { WorkspaceAccessService } from '@modules/workspaces/access'
 
 const publish = vi.fn()
@@ -13,11 +14,11 @@ const findProjectViewerIds = vi.fn()
 
 const findEditorIds = vi.fn()
 
+const findWatcherIds = vi.fn()
+
 const TARGET = {
   id: 'task',
   projectId: 'project',
-  assigneeId: 'assignee',
-  creatorId: 'creator',
   project: { workspaceId: 'workspace' },
 }
 
@@ -28,6 +29,7 @@ function createService() {
     { publish } as unknown as NotificationsService,
     { findNotificationTarget } as unknown as TasksReadService,
     { findProjectViewerIds, findEditorIds } as unknown as WorkspaceAccessService,
+    { findWatcherIds } as unknown as TaskWatchersService,
   )
 }
 
@@ -38,8 +40,15 @@ function published() {
 beforeEach(() => {
   vi.clearAllMocks()
   findNotificationTarget.mockResolvedValue(TARGET)
-  findProjectViewerIds.mockResolvedValue(['assignee', 'creator', 'actor', 'other'])
+  findProjectViewerIds.mockResolvedValue([
+    'assignee',
+    'creator',
+    'actor',
+    'other',
+    'watcher',
+  ])
   findEditorIds.mockResolvedValue(['owner', 'admin'])
+  findWatcherIds.mockResolvedValue(['assignee', 'creator'])
   publish.mockResolvedValue(undefined)
 })
 
@@ -86,24 +95,28 @@ describe('NotificationsDispatchService, tasks', () => {
     expect(published()).toEqual([])
   })
 
-  test('a comment goes to the assignee and the creator, not to its author', async () => {
+  test('a comment goes to the watchers of the task, not to its author', async () => {
+    findWatcherIds.mockResolvedValue(['assignee', 'creator', 'watcher'])
+
     await createService().notifyTaskCommented({
       taskId: 'task',
       actorId: 'creator',
       commentId: 'comment',
     })
 
+    expect(findWatcherIds).toHaveBeenCalledWith('task')
     expect(published()).toEqual([
       expect.objectContaining({
         userId: 'assignee',
         type: NOTIFICATION_TYPE.TASK_COMMENTED,
         data: { commentId: 'comment' },
       }),
+      expect.objectContaining({ userId: 'watcher' }),
     ])
   })
 
-  test('a person who is the assignee and the creator gets one notification', async () => {
-    findNotificationTarget.mockResolvedValue({ ...TARGET, creatorId: 'assignee' })
+  test('a status change goes to the watchers except the one who changed it', async () => {
+    findWatcherIds.mockResolvedValue(['assignee', 'actor', 'watcher'])
 
     await createService().notifyTaskStatusChanged({
       taskId: 'task',
@@ -111,12 +124,15 @@ describe('NotificationsDispatchService, tasks', () => {
       statusId: 'done',
     })
 
-    expect(published().map(({ userId }) => userId)).toEqual(['assignee'])
-    expect(published()[0]).toMatchObject({ data: { statusId: 'done' } })
+    expect(published().map(({ userId }) => userId)).toEqual(['assignee', 'watcher'])
+    expect(published()[0]).toMatchObject({
+      type: NOTIFICATION_TYPE.TASK_STATUS_CHANGED,
+      data: { statusId: 'done' },
+    })
   })
 
-  test('a task without an assignee tells only the creator', async () => {
-    findNotificationTarget.mockResolvedValue({ ...TARGET, assigneeId: null })
+  test('a task nobody watches makes nothing, and nobody is asked who may see', async () => {
+    findWatcherIds.mockResolvedValue([])
 
     await createService().notifyTaskCommented({
       taskId: 'task',
@@ -124,7 +140,8 @@ describe('NotificationsDispatchService, tasks', () => {
       commentId: 'comment',
     })
 
-    expect(published().map(({ userId }) => userId)).toEqual(['creator'])
+    expect(findProjectViewerIds).not.toHaveBeenCalled()
+    expect(published()).toEqual([])
   })
 
   test('a creator who lost access to the project is dropped, the assignee stays', async () => {
@@ -139,7 +156,7 @@ describe('NotificationsDispatchService, tasks', () => {
     expect(published().map(({ userId }) => userId)).toEqual(['assignee'])
   })
 
-  test('a task that is gone or in the trash makes nothing', async () => {
+  test('a task that is gone or in the trash makes nothing, and its watchers are not read', async () => {
     findNotificationTarget.mockResolvedValue(null)
 
     await createService().notifyTaskCommented({
@@ -149,6 +166,7 @@ describe('NotificationsDispatchService, tasks', () => {
     })
 
     expect(findNotificationTarget).toHaveBeenCalledWith('task')
+    expect(findWatcherIds).not.toHaveBeenCalled()
     expect(publish).not.toHaveBeenCalled()
   })
 })
