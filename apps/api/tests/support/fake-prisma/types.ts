@@ -238,6 +238,13 @@ export interface StoredSavedItem {
   createdAt: Date
 }
 
+export interface StoredTaskWatcher {
+  taskId: string
+  userId: string
+  unwatchedAt: Date | null
+  createdAt: Date
+}
+
 export interface StoredTaskEventBase {
   id: string
   taskId: string

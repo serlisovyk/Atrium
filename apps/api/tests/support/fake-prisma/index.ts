@@ -24,6 +24,7 @@ import type {
   StoredTaskTemplate,
   StoredTaskTemplateLabel,
   StoredTaskTimer,
+  StoredTaskWatcher,
   StoredTimeEntry,
   StoredUser,
   StoredWorkspace,
@@ -48,6 +49,7 @@ export type {
   StoredTaskTemplate,
   StoredTaskTemplateLabel,
   StoredTaskTimer,
+  StoredTaskWatcher,
   StoredTimeEntry,
   StoredUser,
   StoredWorkspace,
@@ -79,6 +81,7 @@ export const db = {
   auditEvents: [] as StoredAuditEvent[],
   notifications: [] as StoredNotification[],
   savedItems: [] as StoredSavedItem[],
+  taskWatchers: [] as StoredTaskWatcher[],
 }
 
 function removeWhere<T>(rows: T[], isRemoved: (row: T) => boolean) {
@@ -140,6 +143,7 @@ function removeTasks(isRemoved: (task: StoredTask) => boolean) {
   removeWhere(db.timeEntries, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.taskTimers, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(db.taskLabels, ({ taskId }) => removedIds.includes(taskId))
+  removeWhere(db.taskWatchers, ({ taskId }) => removedIds.includes(taskId))
   removeWhere(
     db.taskLinks,
     ({ fromTaskId, toTaskId }) =>
@@ -454,6 +458,19 @@ const models = {
         ...row,
         task: task && { ...task, project: findProject(task.projectId) },
         project: findProject(row.projectId) ?? null,
+      }
+    },
+  }),
+  taskWatcher: createModel({
+    rows: db.taskWatchers,
+    unique: [['taskId', 'userId']],
+    defaults: () => ({ unwatchedAt: null, createdAt: new Date() }),
+    enrich: (row) => {
+      const task = db.tasks.find(({ id }) => id === row.taskId)
+
+      return {
+        ...row,
+        task: task && { ...task, project: findProject(task.projectId) },
       }
     },
   }),

@@ -10,6 +10,7 @@ import { RealtimeListenersModule } from '@modules/realtime/listeners'
 import { SavedModule } from '@modules/saved'
 import { SavedListenersModule } from '@modules/saved/listeners'
 import { SystemModule } from '@modules/system'
+import { TaskWatchersListenersModule } from '@modules/tracker/tasks/watchers/listeners'
 import { TrackerModule } from '@modules/tracker/tracker.module'
 import { WorkspacesGroupModule } from '@modules/workspaces/workspaces-group.module'
 import { ConfigModule } from '@common/config'
@@ -31,6 +32,7 @@ import { RedisModule } from '@common/redis'
     IdentityModule,
     WorkspacesGroupModule,
     TrackerModule,
+    TaskWatchersListenersModule,
     AuditModule,
     RealtimeModule,
     RealtimeListenersModule,
