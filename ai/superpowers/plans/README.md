@@ -254,3 +254,4 @@ only the plan of the feature you change.
 - [Saved items: the table, the endpoints and `isSaved`](2026-12-16-my-599-saved-items.md): MY-599, the `saved` module, the model and its CHECK, access on save, `isSaved` in one query, the clean-up listeners, the steps.
 - [Property-based tests of the fractional ranks](2026-12-17-my-697-rank-properties.md): MY-697, `fast-check` in `packages/shared`, the measured rank-length limit, the test helper, the properties, the steps.
 - [Saved items in the web app: the star and the page](2026-12-17-my-600-saved-web.md): MY-600, `features/saved`, one mutation per kind with the optimistic patch, the star, the `/saved` page in the account layout, the steps.
+- [Task watchers: the table, the endpoints, the recipients and the counts](2026-12-17-my-593-task-watchers.md): MY-593, the model and its backfill, the watchers and watching sub-features, `isWatching` in two queries, the dispatch recipients, the steps.

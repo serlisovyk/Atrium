@@ -161,3 +161,4 @@ of the feature you change.
 - [Notifications: the bell and the popover](2026-12-16-my-592-notifications-bell.md): MY-592, the counter, the popover and its states, a row by type, what a click does, the live refresh.
 - [Saved items: tasks and projects marked for later](2026-12-16-my-599-saved-items.md): MY-599, the five endpoints, the item, `isSaved`, losing access.
 - [Saved items in the web app: the star and the «Збережене» page](2026-12-17-my-600-saved-web.md): MY-600, the star in the task dialog and the project page, the `/saved` page, its states.
+- [Task watchers: who hears about a task](2026-12-17-my-593-task-watchers.md): MY-593, the two routes, who watches by themselves, the recipients, `isWatching` and `watcherCount`, losing access.
