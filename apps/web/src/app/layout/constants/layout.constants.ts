@@ -3,6 +3,7 @@ import {
   Keyboard,
   ScrollText,
   ShieldCheck,
+  Star,
   UserRound,
   Users,
 } from 'lucide-react'
@@ -26,6 +27,7 @@ export const SIDEBAR_PROJECTS_LIMIT = 7
 
 export const ACCOUNT_LINKS = [
   { to: ROUTES.ACCOUNT, labelKey: 'shell.nav.general', icon: UserRound },
+  { to: ROUTES.SAVED, labelKey: 'shell.nav.saved', icon: Star },
   { to: ROUTES.ACCOUNT_SECURITY, labelKey: 'shell.nav.security', icon: ShieldCheck },
   { to: ROUTES.ACCOUNT_SHORTCUTS, labelKey: 'shell.nav.shortcuts', icon: Keyboard },
 ] as const

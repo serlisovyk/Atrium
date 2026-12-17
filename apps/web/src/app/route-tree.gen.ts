@@ -16,6 +16,7 @@ import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AccountAdminRouteImport } from './routes/_account/admin'
+import { Route as AccountSavedRouteImport } from './routes/_account/saved'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as ShellIndexRouteImport } from './routes/_shell/index'
@@ -78,6 +79,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const AccountAdminRoute = AccountAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSavedRoute = AccountSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => AccountRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -260,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRouteWithChildren
   '/privacy': typeof PrivacyRouteWithChildren
   '/admin': typeof AccountAdminRouteWithChildren
+  '/saved': typeof AccountSavedRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/$': typeof ShellSplatRoute
@@ -294,6 +301,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof ShellIndexRoute
   '/admin': typeof AccountAdminRouteWithChildren
+  '/saved': typeof AccountSavedRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/$': typeof ShellSplatRoute
@@ -332,6 +340,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRouteWithChildren
   '/privacy': typeof PrivacyRouteWithChildren
   '/_account/admin': typeof AccountAdminRouteWithChildren
+  '/_account/saved': typeof AccountSavedRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_shell/$': typeof ShellSplatRoute
@@ -372,6 +381,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/privacy'
     | '/admin'
+    | '/saved'
     | '/login'
     | '/register'
     | '/$'
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/saved'
     | '/login'
     | '/register'
     | '/$'
@@ -443,6 +454,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/privacy'
     | '/_account/admin'
+    | '/_account/saved'
     | '/_auth/login'
     | '/_auth/register'
     | '/_shell/$'
@@ -536,6 +548,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AccountAdminRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/_account/saved': {
+      id: '/_account/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof AccountSavedRouteImport
       parentRoute: typeof AccountRoute
     }
     '/_auth/login': {
@@ -783,6 +802,7 @@ const AccountAdminRouteWithChildren = AccountAdminRoute._addFileChildren(
 
 interface AccountRouteChildren {
   AccountAdminRoute: typeof AccountAdminRouteWithChildren
+  AccountSavedRoute: typeof AccountSavedRoute
   AccountAccountSecurityRoute: typeof AccountAccountSecurityRoute
   AccountAccountShortcutsRoute: typeof AccountAccountShortcutsRoute
   AccountAccountIndexRoute: typeof AccountAccountIndexRoute
@@ -790,6 +810,7 @@ interface AccountRouteChildren {
 
 const AccountRouteChildren: AccountRouteChildren = {
   AccountAdminRoute: AccountAdminRouteWithChildren,
+  AccountSavedRoute: AccountSavedRoute,
   AccountAccountSecurityRoute: AccountAccountSecurityRoute,
   AccountAccountShortcutsRoute: AccountAccountShortcutsRoute,
   AccountAccountIndexRoute: AccountAccountIndexRoute,

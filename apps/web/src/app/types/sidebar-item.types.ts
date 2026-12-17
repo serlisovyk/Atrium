@@ -25,6 +25,7 @@ export interface SidebarLinkProps extends SidebarSoonItemProps {
     | '/account'
     | '/account/security'
     | '/account/shortcuts'
+    | '/saved'
     | '/admin/users'
     | '/admin/audit'
     | '/admin/jobs'

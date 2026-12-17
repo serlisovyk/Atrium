@@ -4,10 +4,12 @@ import { Button, ICON_STROKE_WIDTH } from '@atrium/ui'
 import type { SaveButtonProps } from '../../types'
 import styles from './save-button.module.css'
 
-export function SaveButton({ isSaved, onToggle }: SaveButtonProps) {
+export function SaveButton({ isSaved, name, onToggle }: SaveButtonProps) {
   const { t } = useTranslation()
 
-  const label = isSaved ? t('saved.remove') : t('saved.save')
+  const action = isSaved ? t('saved.remove') : t('saved.save')
+
+  const label = name === undefined ? action : t('saved.named', { action, name })
 
   return (
     <Button

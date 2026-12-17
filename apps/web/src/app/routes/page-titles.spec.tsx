@@ -61,6 +61,7 @@ describe('page titles', () => {
     ['/account', 'Акаунт · Atrium'],
     ['/account/security', 'Безпека · Акаунт · Atrium'],
     ['/account/shortcuts', 'Гарячі клавіші · Акаунт · Atrium'],
+    ['/saved', 'Збережене · Atrium'],
     ['/admin/users', 'Користувачі · Адміністрування · Atrium'],
     ['/admin/audit', 'Журнал акаунтів · Адміністрування · Atrium'],
     ['/admin/jobs', 'Фонові задачі · Адміністрування · Atrium'],

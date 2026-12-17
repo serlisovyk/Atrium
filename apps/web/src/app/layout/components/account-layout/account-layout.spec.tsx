@@ -33,7 +33,7 @@ afterEach(() => {
 })
 
 describe('AccountLayout', () => {
-  test('lists the general, security and shortcuts pages in the sidebar', async () => {
+  test('lists the general, saved, security and shortcuts pages in the sidebar', async () => {
     await renderRoute('/account')
 
     const navigation = screen.getByRole('navigation', { hidden: true })
@@ -44,6 +44,7 @@ describe('AccountLayout', () => {
         .map((item) => [item.textContent, item.getAttribute('href')]),
     ).toEqual([
       ['Загальне', '/account'],
+      ['Збережене', '/saved'],
       ['Безпека', '/account/security'],
       ['Гарячі клавіші', '/account/shortcuts'],
     ])
@@ -109,7 +110,13 @@ describe('AccountLayout', () => {
         within(screen.getByRole('navigation', { hidden: true }))
           .getAllByRole('link', { hidden: true })
           .map((item) => item.textContent),
-      ).toEqual(['Загальне', 'Безпека', 'Гарячі клавіші', ...ADMIN_LINKS])
+      ).toEqual([
+        'Загальне',
+        'Збережене',
+        'Безпека',
+        'Гарячі клавіші',
+        ...ADMIN_LINKS,
+      ])
     })
 
     test('shows an ordinary user none of them', async () => {
