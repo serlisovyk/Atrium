@@ -21,8 +21,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@fast-check/vitest": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "fast-check": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   }
