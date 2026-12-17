@@ -18,6 +18,10 @@ class ItemService extends BaseService {
     return this.patch('/item', itemSchema, { name })
   }
 
+  replaceItem(name: string) {
+    return this.put('/item', itemSchema, { name })
+  }
+
   removeItem() {
     return this.delete('/item', itemSchema)
   }
@@ -46,6 +50,7 @@ describe('BaseService', () => {
   test.each([
     ['POST', (name: string) => service.createItem(name)],
     ['PATCH', (name: string) => service.renameItem(name)],
+    ['PUT', (name: string) => service.replaceItem(name)],
   ])('%s sends the payload as JSON', async (method, send) => {
     const fetchMock = stubFetchHandler(() => Response.json({ id: 1, name: 'Grace' }))
 

@@ -14,6 +14,8 @@ class ApiQueryKeys {
   readonly NOTIFICATIONS_UNREAD_COUNT = [...this.NOTIFICATIONS, 'unread-count']
   readonly NOTIFICATIONS_LIST = [...this.NOTIFICATIONS, 'list']
 
+  readonly SAVED = ['saved']
+
   readonly DELETE_PROJECT = ['delete-project']
 
   adminUsers(searchTerm: string | undefined, page: number) {

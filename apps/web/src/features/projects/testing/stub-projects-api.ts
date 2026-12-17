@@ -25,6 +25,7 @@ interface StubProjectsApiOptions {
   members?: readonly Member[]
   guests?: Readonly<Record<string, readonly ProjectGuest[]>>
   countTasks?: (key: string) => number
+  isSaved?: (project: Project) => boolean
 }
 
 export function stubProjectsApi(
@@ -36,6 +37,7 @@ export function stubProjectsApi(
     members = MEMBERS,
     guests: initialGuests = {},
     countTasks = () => 0,
+    isSaved = () => false,
   } = options
 
   let projects = [...initialProjects]
@@ -132,7 +134,7 @@ export function stubProjectsApi(
       return Response.json({
         projects: projects.map((project) => ({
           ...project,
-          isSaved: false,
+          isSaved: isSaved(project),
           taskCount: countTasks(project.key),
         })),
       })
@@ -200,7 +202,7 @@ export function stubProjectsApi(
     }
 
     if (request.method === 'GET') {
-      return Response.json({ project: { ...project, isSaved: false } })
+      return Response.json({ project: { ...project, isSaved: isSaved(project) } })
     }
 
     if (request.method === 'DELETE') {

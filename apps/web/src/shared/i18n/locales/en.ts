@@ -501,6 +501,12 @@ export const en = {
       task_commented_other: '{{count}} new comments on {{task}}',
     },
   },
+  saved: {
+    save: 'Save',
+    remove: 'Remove from saved',
+    saveError: 'Could not save',
+    removeError: 'Could not remove from saved',
+  },
   workspaces: {
     lost: 'You are no longer in this workspace',
     switcher: {

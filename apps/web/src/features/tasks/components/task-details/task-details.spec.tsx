@@ -249,10 +249,13 @@ describe('TaskDetails', () => {
     })
   })
 
-  test('has no save button', async () => {
+  test('has no save button but the star of the header', async () => {
     const { dialog } = await renderTask()
 
-    expect(dialog.queryByRole('button', SAVE)).toBeNull()
+    const buttons = dialog.queryAllByRole('button', SAVE)
+
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0]).toHaveAttribute('aria-pressed', 'false')
   })
 
   test('shows every field of the task', async () => {

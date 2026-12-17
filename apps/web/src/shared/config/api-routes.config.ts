@@ -48,6 +48,16 @@ class ApiRoutes {
     return `${this.NOTIFICATIONS}/${encodeURIComponent(notificationId)}/read`
   }
 
+  readonly SAVED = '/saved'
+
+  savedTask(taskId: string) {
+    return `${this.SAVED}/tasks/${encodeURIComponent(taskId)}`
+  }
+
+  savedProject(projectId: string) {
+    return `${this.SAVED}/projects/${encodeURIComponent(projectId)}`
+  }
+
   readonly TIMER = '/timer'
   readonly TIMER_STOP = `${this.TIMER}/stop`
 

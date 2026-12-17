@@ -400,7 +400,7 @@ describe('TimeReport', () => {
       expect(
         await screen.findByLabelText('Завантаження звіту про час'),
       ).toBeVisible()
-      expect(screen.getByRole('button', { name: /^З/ })).toBeVisible()
+      expect(screen.getByRole('button', { name: /^З / })).toBeVisible()
 
       release()
 

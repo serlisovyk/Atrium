@@ -518,6 +518,12 @@ export const uk = {
       task_commented_other: '{{count}} нових коментарі у {{task}}',
     },
   },
+  saved: {
+    save: 'Зберегти',
+    remove: 'Прибрати зі збереженого',
+    saveError: 'Не вдалося зберегти',
+    removeError: 'Не вдалося прибрати зі збереженого',
+  },
   workspaces: {
     lost: 'Вас більше немає в цьому просторі',
     switcher: {

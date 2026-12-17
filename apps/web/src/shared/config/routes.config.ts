@@ -8,6 +8,8 @@ class Routes {
   readonly ACCOUNT_SECURITY = '/account/security'
   readonly ACCOUNT_SHORTCUTS = '/account/shortcuts'
 
+  readonly SAVED = '/saved'
+
   readonly HELP = '/help'
   readonly HELP_SECTION = '/help/$section'
 

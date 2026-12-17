@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '@atrium/ui'
+import { SaveTaskButton } from '@features/saved'
 import { useTaskDialog } from '../../hooks'
 import type { TaskDialogProps } from '../../types'
 import { ParentTaskLink } from '../parent-task-link'
 import { TaskDialogContent } from '../task-dialog-content'
+import styles from './task-dialog.module.css'
 
 export function TaskDialog({ isArchived, hasSprints }: TaskDialogProps) {
   const { t } = useTranslation()
@@ -16,7 +18,10 @@ export function TaskDialog({ isArchived, hasSprints }: TaskDialogProps) {
       title={task?.key ?? t('tasks.dialog.title')}
       size="wide"
       headerContent={
-        parent && <ParentTaskLink parent={parent} projectKey={projectKey} />
+        <div className={styles.header}>
+          {parent && <ParentTaskLink parent={parent} projectKey={projectKey} />}
+          {task && <SaveTaskButton task={task} projectKey={projectKey} />}
+        </div>
       }
       closeLabel={t('shell.close')}
       isOpen

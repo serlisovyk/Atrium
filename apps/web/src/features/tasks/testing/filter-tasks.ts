@@ -49,7 +49,11 @@ function matchesSearch(task: Task, search: string | null) {
   return isTitle || isKey || isNumber
 }
 
-export function filterTasks(tasks: readonly Task[], params: URLSearchParams) {
+export function filterTasks(
+  tasks: readonly Task[],
+  params: URLSearchParams,
+  isSaved: (task: Task) => boolean,
+) {
   const statusIds = listOf(params, 'statusId')
   const priorities = listOf(params, 'priority')
   const labelIds = listOf(params, 'labelId')
@@ -75,7 +79,7 @@ export function filterTasks(tasks: readonly Task[], params: URLSearchParams) {
   const page = Number(params.get('page'))
 
   const withFlag = (list: readonly Task[]) =>
-    list.map((task) => ({ ...task, isSaved: false }))
+    list.map((task) => ({ ...task, isSaved: isSaved(task) }))
 
   if (!page) return { tasks: withFlag(matching), total: matching.length }
 

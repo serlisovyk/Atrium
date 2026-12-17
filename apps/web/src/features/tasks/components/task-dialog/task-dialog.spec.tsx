@@ -2,9 +2,15 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { renderRoute } from '@app/testing/render-route'
 import { readRecentTasks } from '@shared/recent-tasks'
+import { countRequests } from '@shared/testing/count-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { AUTH_RESPONSE } from '@features/auth/testing'
+import {
+  SAVED_TASK_ITEM,
+  createSavedApi,
+  stubSavedAlongside,
+} from '@features/saved/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import {
   CONTACT_TASK,
@@ -20,10 +26,27 @@ const TASK_URL = `${PROJECT_URL}/tasks/1`
 
 const TASK_DIALOG = { name: 'WEB-1' }
 
+const TASKS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks'
+
 async function renderTask(url = TASK_URL) {
   stubTasksApi(WORKSPACE, [PROJECT, ARCHIVED_PROJECT], { tasks: TASKS })
 
   return renderRoute(url)
+}
+
+async function renderSavedTask(saved: ReturnType<typeof createSavedApi>) {
+  const { fetchMock } = stubTasksApi(WORKSPACE, [PROJECT], {
+    tasks: TASKS,
+    isTaskSaved: saved.isTaskSaved,
+  })
+
+  const savedFetchMock = stubSavedAlongside(fetchMock, saved)
+
+  await renderRoute(TASK_URL)
+
+  const dialog = await screen.findByRole('dialog', TASK_DIALOG)
+
+  return { dialog: within(dialog), fetchMock: savedFetchMock }
 }
 
 describe('TaskDialog', () => {
@@ -218,5 +241,88 @@ describe('TaskDialog', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Не вдалося завантажити задачі',
     )
+  })
+  describe('the star', () => {
+    test('saves the task: it is pressed at once and stays pressed after the refresh', async () => {
+      const saved = createSavedApi()
+      const { dialog, fetchMock } = await renderSavedTask(saved)
+
+      const star = await dialog.findByRole('button', { name: 'Зберегти' })
+
+      expect(star).toHaveAttribute('aria-pressed', 'false')
+
+      const loaded = countRequests(fetchMock, TASKS_PATH)
+
+      fireEvent.click(star)
+
+      expect(
+        await dialog.findByRole('button', { name: 'Прибрати зі збереженого' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+      await waitFor(() =>
+        expect(countRequests(fetchMock, TASKS_PATH)).toBeGreaterThan(loaded),
+      )
+
+      expect(saved.writes).toEqual([`PUT tasks/${FOOTER_TASK.id}`])
+      expect(
+        dialog.getByRole('button', { name: 'Прибрати зі збереженого' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('removes a saved task on the second press', async () => {
+      const saved = createSavedApi()
+      const { dialog } = await renderSavedTask(saved)
+
+      fireEvent.click(await dialog.findByRole('button', { name: 'Зберегти' }))
+      fireEvent.click(
+        await dialog.findByRole('button', { name: 'Прибрати зі збереженого' }),
+      )
+
+      expect(
+        await dialog.findByRole('button', { name: 'Зберегти' }),
+      ).toHaveAttribute('aria-pressed', 'false')
+      await waitFor(() => expect(saved.writes).toHaveLength(2))
+      expect(saved.writes[1]).toBe(`DELETE tasks/${FOOTER_TASK.id}`)
+    })
+
+    test('shows a task that was saved before as pressed', async () => {
+      const saved = createSavedApi([SAVED_TASK_ITEM])
+      const { dialog } = await renderSavedTask(saved)
+
+      expect(
+        await dialog.findByRole('button', { name: 'Прибрати зі збереженого' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('flips back and shows a toast when the server fails', async () => {
+      const saved = createSavedApi()
+      const { dialog } = await renderSavedTask(saved)
+
+      saved.failWrites(true)
+
+      fireEvent.click(await dialog.findByRole('button', { name: 'Зберегти' }))
+
+      expect(await screen.findByText('Не вдалося зберегти')).toBeVisible()
+      expect(
+        await dialog.findByRole('button', { name: 'Зберегти' }),
+      ).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    test('flips back and shows a toast when removing fails', async () => {
+      const saved = createSavedApi([SAVED_TASK_ITEM])
+      const { dialog } = await renderSavedTask(saved)
+
+      saved.failWrites(true)
+
+      fireEvent.click(
+        await dialog.findByRole('button', { name: 'Прибрати зі збереженого' }),
+      )
+
+      expect(
+        await screen.findByText('Не вдалося прибрати зі збереженого'),
+      ).toBeVisible()
+      expect(
+        await dialog.findByRole('button', { name: 'Прибрати зі збереженого' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
   })
 })

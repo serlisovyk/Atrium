@@ -6,6 +6,7 @@ import { PROJECT_VIEW } from '@shared/constants'
 import { Backlog } from '@features/backlog'
 import { Board, BoardSprintBar } from '@features/board'
 import { ProjectViewSwitch, TaskList, useProjectView } from '@features/task-list'
+import { SaveProjectButton } from '@features/saved'
 import { CreateTaskButton } from '@features/tasks'
 import { TimeReport } from '@features/time-report'
 import { useWorkspace } from '@features/workspaces'
@@ -23,7 +24,9 @@ export function ProjectScreen() {
 
   const { slug } = useWorkspace()
 
-  const { name, key, description, archivedAt, sprintsEnabled } = useProject()
+  const project = useProject()
+
+  const { name, key, description, archivedAt, sprintsEnabled } = project
 
   const { view } = useProjectView(sprintsEnabled)
 
@@ -43,6 +46,7 @@ export function ProjectScreen() {
           <h1 className={styles.title}>{name}</h1>
           <Badge>{key}</Badge>
           {isArchived && <Badge>{t('projects.archive')}</Badge>}
+          <SaveProjectButton project={project} />
           <ProjectDescription description={description} />
         </div>
         <div className={styles.actions}>

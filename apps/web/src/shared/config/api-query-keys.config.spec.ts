@@ -234,6 +234,10 @@ describe('API_QUERY_KEYS', () => {
     expect(API_QUERY_KEYS.NOTIFICATIONS_LIST).toEqual(['notifications', 'list'])
   })
 
+  test('holds one key for everything saved', () => {
+    expect(API_QUERY_KEYS.SAVED).toEqual(['saved'])
+  })
+
   test('nests the keys of a workspace under its own key', () => {
     const workspace = API_QUERY_KEYS.workspace('ada-lab')
 

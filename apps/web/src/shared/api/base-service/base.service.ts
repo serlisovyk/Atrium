@@ -24,6 +24,17 @@ export class BaseService {
     return schema.parse(data)
   }
 
+  protected async put<Data>(
+    url: string,
+    schema: ZodType<Data>,
+    payload?: unknown,
+    config?: AxiosRequestConfig,
+  ) {
+    const { data } = await API.put<unknown>(url, payload, config)
+
+    return schema.parse(data)
+  }
+
   protected async patch<Data>(
     url: string,
     schema: ZodType<Data>,

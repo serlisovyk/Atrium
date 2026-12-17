@@ -1,10 +1,16 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { SOCKET_EVENT, type Project, type Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { countRequests } from '@shared/testing/count-requests'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { AUTH_RESPONSE } from '@features/auth/testing'
+import {
+  SAVED_PROJECT_ITEM,
+  createSavedApi,
+  stubSavedAlongside,
+} from '@features/saved/testing'
 import { stubTasksApi } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { ARCHIVED_PROJECT, PROJECT, SECOND_PROJECT } from '../../testing'
@@ -25,6 +31,26 @@ async function openProject(
   await renderRoute(`/workspaces/ada-lab/projects/${project.key}`)
 
   await screen.findByRole('heading', { level: 1, name: project.name })
+}
+
+const PROJECT_PATH = '/api/v1/workspaces/ada-lab/projects/WEB'
+
+async function openSavedProject(
+  saved: ReturnType<typeof createSavedApi>,
+  project: Project = PROJECT,
+) {
+  const { fetchMock } = stubTasksApi(WORKSPACE, [project], {
+    tasks: [],
+    isProjectSaved: saved.isProjectSaved,
+  })
+
+  const savedFetchMock = stubSavedAlongside(fetchMock, saved)
+
+  await renderRoute(`/workspaces/ada-lab/projects/${project.key}`)
+
+  await screen.findByRole('heading', { level: 1, name: project.name })
+
+  return savedFetchMock
 }
 
 function follows(first: Element, second: Element) {
@@ -160,5 +186,72 @@ describe('ProjectScreen header', () => {
         screen.queryByRole('button', { name: 'Нова задача' }),
       ).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('ProjectScreen star', () => {
+  test('saves the project: it is pressed at once and stays pressed after the refresh', async () => {
+    const saved = createSavedApi()
+    const fetchMock = await openSavedProject(saved)
+
+    const star = screen.getByRole('button', { name: 'Зберегти' })
+
+    expect(star).toHaveAttribute('aria-pressed', 'false')
+
+    const loaded = countRequests(fetchMock, PROJECT_PATH)
+
+    fireEvent.click(star)
+
+    expect(
+      await screen.findByRole('button', { name: 'Прибрати зі збереженого' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() =>
+      expect(countRequests(fetchMock, PROJECT_PATH)).toBeGreaterThan(loaded),
+    )
+
+    expect(saved.writes).toEqual([`PUT projects/${PROJECT.id}`])
+    expect(
+      screen.getByRole('button', { name: 'Прибрати зі збереженого' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('removes a saved project on the second press', async () => {
+    const saved = createSavedApi([SAVED_PROJECT_ITEM])
+
+    await openSavedProject(saved)
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Прибрати зі збереженого' }),
+    )
+
+    expect(await screen.findByRole('button', { name: 'Зберегти' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    await waitFor(() =>
+      expect(saved.writes).toEqual([`DELETE projects/${PROJECT.id}`]),
+    )
+  })
+
+  test('is in the header of an archived project too', async () => {
+    await openSavedProject(createSavedApi(), ARCHIVED_PROJECT)
+
+    expect(screen.getByRole('button', { name: 'Зберегти' })).toBeVisible()
+  })
+
+  test('flips back and shows a toast when the server fails', async () => {
+    const saved = createSavedApi()
+
+    await openSavedProject(saved)
+
+    saved.failWrites(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }))
+
+    expect(await screen.findByText('Не вдалося зберегти')).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Зберегти' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
   })
 })

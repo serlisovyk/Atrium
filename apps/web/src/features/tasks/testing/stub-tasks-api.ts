@@ -55,6 +55,8 @@ interface StubTasksApiOptions {
   templates?: readonly TaskTemplate[]
   links?: readonly StubTaskLink[]
   trash?: readonly TrashedTask[]
+  isTaskSaved?: (task: Task) => boolean
+  isProjectSaved?: (project: Project) => boolean
 }
 
 export function stubTasksApi(
@@ -73,10 +75,13 @@ export function stubTasksApi(
     templates: initialTemplates = [],
     links: initialLinks = [],
     trash: initialTrash = [],
+    isTaskSaved = () => false,
+    isProjectSaved,
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, {
     members,
+    isSaved: isProjectSaved,
     countTasks: (key) =>
       tasks.filter((task) => task.key.startsWith(`${key}-`)).length,
   })
@@ -419,7 +424,7 @@ export function stubTasksApi(
 
       const { searchParams } = new URL(request.url)
 
-      return Response.json(filterTasks(tasksOf(key), searchParams))
+      return Response.json(filterTasks(tasksOf(key), searchParams, isTaskSaved))
     }
 
     if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')

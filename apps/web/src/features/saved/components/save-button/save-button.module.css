@@ -1,0 +1,13 @@
+.button {
+  --button-padding-inline: var(--space-2);
+  --button-min-height: var(--control-compact-height);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+
+  &[data-saved='true'] {
+    fill: currentcolor;
+  }
+}
