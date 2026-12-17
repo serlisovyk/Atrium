@@ -22,6 +22,8 @@ import { TaskLinkingController, TaskLinkingService } from './linking'
 import { TaskLinksModule } from './links'
 import { MyTasksController, MyTasksService } from './my'
 import { TaskTrashController, TaskTrashService } from './trash'
+import { TaskWatchersModule } from './watchers'
+import { TaskWatchingController, TaskWatchingService } from './watching'
 
 @Module({
   imports: [
@@ -37,6 +39,7 @@ import { TaskTrashController, TaskTrashService } from './trash'
     TaskHistoryModule,
     TaskLinksModule,
     SavedModule,
+    TaskWatchersModule,
   ],
   controllers: [
     TasksController,
@@ -44,6 +47,7 @@ import { TaskTrashController, TaskTrashService } from './trash'
     MyTasksController,
     TaskLinkingController,
     TaskTrashController,
+    TaskWatchingController,
   ],
   providers: [
     TasksRepository,
@@ -56,6 +60,7 @@ import { TaskTrashController, TaskTrashService } from './trash'
     MyTasksService,
     TaskLinkingService,
     TaskTrashService,
+    TaskWatchingService,
   ],
   exports: [TasksService, TasksReadService, TasksStatsService],
 })
