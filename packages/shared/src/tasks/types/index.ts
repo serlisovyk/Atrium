@@ -24,6 +24,7 @@ export type {
   TaskResponse,
   TasksResponse,
   TaskWithSaved,
+  TaskWithWatch,
   UpdateTaskRequest,
 } from './task.types'
 export type {

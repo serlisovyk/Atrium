@@ -112,6 +112,6 @@ export class TasksMoveService {
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.MOVED, event)
 
-    return { task: await this.tasksReadService.markSaved(userId, movedTask) }
+    return { task: await this.tasksReadService.markForCaller(userId, movedTask) }
   }
 }

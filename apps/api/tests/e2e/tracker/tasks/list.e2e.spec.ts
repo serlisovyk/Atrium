@@ -4,7 +4,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { tasksResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
-import { resetFakePrisma } from '../../../support/fake-prisma'
+import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'
 import {
   addProject,
@@ -80,12 +80,50 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
         subtaskProgress: { done: 0, total: 0 },
         isBlocked: false,
         isSaved: false,
+        isWatching: false,
+        watcherCount: 0,
         labelIds: [],
         closedAt: null,
         createdAt: first.createdAt.toISOString(),
         updatedAt: first.updatedAt.toISOString(),
       },
       expect.objectContaining({ id: second.id, number: 2, key: 'WEB-2' }),
+    ])
+  })
+
+  test('marks the tasks the caller watches and counts the people who watch each', async () => {
+    const { users, project, statuses } = seedTaskProject()
+
+    const statusId = statuses[0]?.id ?? ''
+
+    const watched = addTask(project, statusId, users[OWNER].id)
+
+    const other = addTask(project, statusId, users[OWNER].id)
+
+    const watchers = [
+      [watched.id, users[MEMBER].id, null],
+      [watched.id, users[ADMIN].id, null],
+      [watched.id, users[GUEST].id, new Date()],
+      [other.id, users[ADMIN].id, null],
+    ] as const
+
+    for (const [taskId, userId, unwatchedAt] of watchers) {
+      db.taskWatchers.push({ taskId, userId, unwatchedAt, createdAt: new Date() })
+    }
+
+    const response = await list(users[MEMBER].id)
+
+    const { tasks } = tasksResponseSchema.parse(response.body)
+
+    expect(
+      tasks.map(({ id, isWatching, watcherCount }) => [
+        id,
+        isWatching,
+        watcherCount,
+      ]),
+    ).toEqual([
+      [watched.id, true, 2],
+      [other.id, false, 1],
     ])
   })
 

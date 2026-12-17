@@ -150,7 +150,7 @@ export class TasksService {
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.CREATED, event)
 
-    return { task: { ...task, isSaved: false } }
+    return { task: await this.tasksReadService.markNew(userId, task) }
   }
 
   async update(
@@ -252,7 +252,7 @@ export class TasksService {
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.UPDATED, event)
 
-    return { task: await this.tasksReadService.markSaved(userId, changedTask) }
+    return { task: await this.tasksReadService.markForCaller(userId, changedTask) }
   }
 
   async remove(

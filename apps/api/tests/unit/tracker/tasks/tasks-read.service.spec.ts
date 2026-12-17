@@ -7,6 +7,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskLinksService } from '@modules/tracker/tasks/links'
 import { TasksRepository } from '@modules/tracker/tasks/tasks.repository'
+import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
@@ -31,6 +32,7 @@ beforeAll(async () => {
       { provide: TimeEntriesService, useValue: {} },
       { provide: TaskLinksService, useValue: {} },
       { provide: SavedService, useValue: {} },
+      { provide: TaskWatchersService, useValue: {} },
     ],
   }).compile()
 

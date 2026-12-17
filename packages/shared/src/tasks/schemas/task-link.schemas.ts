@@ -7,7 +7,7 @@ import {
   TASK_LINK_TYPE,
   TASK_NUMBER_MAX,
 } from '../constants'
-import { taskParamsSchema, taskWithSavedSchema } from './task.schemas'
+import { taskParamsSchema, taskWithWatchSchema } from './task.schemas'
 
 export const taskLinkTypeSchema = z.enum(TASK_LINK_TYPE)
 
@@ -43,6 +43,6 @@ export const taskLinkParamsSchema = taskParamsSchema.extend({ linkId: z.uuid() }
 export const taskLinksResponseSchema = z.object({ links: taskLinksSchema })
 
 export const taskDetailResponseSchema = z.object({
-  task: taskWithSavedSchema,
+  task: taskWithWatchSchema,
   links: taskLinksSchema,
 })

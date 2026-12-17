@@ -188,7 +188,10 @@ export function stubTaskTemplates(
       sprintId: body.sprintId,
     })
 
-    return Response.json({ task: { ...task, isSaved: false } }, { status: 201 })
+    return Response.json(
+      { task: { ...task, isSaved: false, isWatching: false, watcherCount: 0 } },
+      { status: 201 },
+    )
   }
 
   const handle = async (request: Request) => {

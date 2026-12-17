@@ -16,6 +16,7 @@ import {
   taskSchema,
   tasksResponseSchema,
   taskWithSavedSchema,
+  taskWithWatchSchema,
   updateTaskRequestSchema,
 } from './task.schemas'
 
@@ -377,17 +378,22 @@ describe('moveTaskRequestSchema', () => {
 })
 
 describe('the response schemas', () => {
+  const CALLER = { isSaved: false, isWatching: true, watcherCount: 2 }
+
   test('wrap one task and a list of tasks', () => {
-    expect(taskResponseSchema.parse({ task: { ...TASK, isSaved: false } })).toEqual({
-      task: { ...TASK, isSaved: false },
+    expect(taskResponseSchema.parse({ task: { ...TASK, ...CALLER } })).toEqual({
+      task: { ...TASK, ...CALLER },
     })
     expect(
-      tasksResponseSchema.parse({ tasks: [{ ...TASK, isSaved: true }], total: 1 }),
-    ).toEqual({ tasks: [{ ...TASK, isSaved: true }], total: 1 })
+      tasksResponseSchema.parse({ tasks: [{ ...TASK, ...CALLER }], total: 1 }),
+    ).toEqual({ tasks: [{ ...TASK, ...CALLER }], total: 1 })
   })
 
-  test('add the flag of the caller to every task answered, not to the shared one', () => {
+  test('add the flags of the caller to every task answered, not to the shared one', () => {
     expect(taskResponseSchema.safeParse({ task: TASK }).success).toBe(false)
+    expect(
+      taskResponseSchema.safeParse({ task: { ...TASK, isSaved: false } }).success,
+    ).toBe(false)
     expect(tasksResponseSchema.safeParse({ tasks: [TASK], total: 1 }).success).toBe(
       false,
     )
@@ -395,7 +401,7 @@ describe('the response schemas', () => {
       ...TASK,
       isSaved: false,
     })
-    expect(taskSchema.parse({ ...TASK, isSaved: true })).toEqual(TASK)
+    expect(taskSchema.parse({ ...TASK, ...CALLER })).toEqual(TASK)
   })
 
   test('accept an empty list', () => {
@@ -403,6 +409,28 @@ describe('the response schemas', () => {
       tasks: [],
       total: 0,
     })
+  })
+})
+
+describe('taskWithWatchSchema', () => {
+  const WITH_SAVED = { ...TASK, isSaved: true }
+
+  test('adds whether the caller watches the task and how many people do', () => {
+    const watched = { ...WITH_SAVED, isWatching: false, watcherCount: 0 }
+
+    expect(taskWithWatchSchema.parse(watched)).toEqual(watched)
+  })
+
+  test.each([
+    ['a missing flag', { watcherCount: 1 }],
+    ['a missing count', { isWatching: true }],
+    ['a flag that is not a boolean', { isWatching: 'yes', watcherCount: 1 }],
+    ['a negative count', { isWatching: true, watcherCount: -1 }],
+    ['a fractional count', { isWatching: true, watcherCount: 1.5 }],
+  ])('rejects %s', (_label, watch) => {
+    expect(taskWithWatchSchema.safeParse({ ...WITH_SAVED, ...watch }).success).toBe(
+      false,
+    )
   })
 })
 

@@ -6,6 +6,7 @@ import {
   type StatusCategory,
   type Task,
   type TaskEventChange,
+  type TaskWithWatch,
   type UpdateTaskRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
@@ -29,6 +30,7 @@ import type {
   TaskSnapshotSource,
   TaskSpent,
 } from './tasks.types'
+import type { TaskWatchState } from './watchers'
 
 function toLabelIds(labels: TaskRow['labels']): string[] {
   return labels.map(({ labelId }) => labelId).toSorted()
@@ -58,6 +60,14 @@ export function toTask(
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   }
+}
+
+export function toTaskWithWatch(
+  task: Task,
+  isSaved: boolean,
+  watchState: TaskWatchState,
+): TaskWithWatch {
+  return { ...task, isSaved, ...watchState }
 }
 
 export function toTaskKey(projectKey: string, number: number): string {

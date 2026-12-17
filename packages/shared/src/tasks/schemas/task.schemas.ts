@@ -68,6 +68,11 @@ export const taskSchema = z.object({
 
 export const taskWithSavedSchema = taskSchema.extend({ isSaved: z.boolean() })
 
+export const taskWithWatchSchema = taskWithSavedSchema.extend({
+  isWatching: z.boolean(),
+  watcherCount: z.number().int().min(0),
+})
+
 export const taskParamsSchema = projectParamsSchema.extend({
   number: z.coerce.number().int().min(1).max(TASK_NUMBER_MAX),
 })
@@ -108,9 +113,9 @@ export const moveTaskRequestSchema = z.object({
   afterId: z.uuid().nullable().default(null),
 })
 
-export const taskResponseSchema = z.object({ task: taskWithSavedSchema })
+export const taskResponseSchema = z.object({ task: taskWithWatchSchema })
 
 export const tasksResponseSchema = z.object({
-  tasks: z.array(taskWithSavedSchema),
+  tasks: z.array(taskWithWatchSchema),
   total: z.number().int().min(0),
 })

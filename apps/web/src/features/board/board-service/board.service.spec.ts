@@ -36,7 +36,9 @@ describe('boardService', () => {
 
   test('move posts the column and the neighbours of one task by its number', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ task: { ...FOOTER_TASK, isSaved: false } }),
+      Response.json({
+        task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+      }),
     )
 
     const request = {
@@ -46,7 +48,7 @@ describe('boardService', () => {
     }
 
     await expect(boardService.move('ada-lab', 'WEB', 1, request)).resolves.toEqual({
-      task: { ...FOOTER_TASK, isSaved: false },
+      task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
     })
 
     const [sent] = fetchMock.mock.calls[0] ?? []

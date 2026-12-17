@@ -102,7 +102,9 @@ export function stubTaskTrash(
     entries = entries.filter((candidate) => candidate !== entry)
     restoreTasks([entry.task, ...entry.subtasks])
 
-    return Response.json({ task: { ...entry.task, isSaved: false } })
+    return Response.json({
+      task: { ...entry.task, isSaved: false, isWatching: false, watcherCount: 0 },
+    })
   }
 
   const handle = (request: Request) => {

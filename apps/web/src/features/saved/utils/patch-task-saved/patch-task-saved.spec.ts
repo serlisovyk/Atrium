@@ -4,8 +4,8 @@ import { patchTaskSaved } from './patch-task-saved'
 
 const LIST = {
   tasks: [
-    { ...FOOTER_TASK, isSaved: false },
-    { ...CONTACT_TASK, isSaved: false },
+    { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+    { ...CONTACT_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
   ],
   total: 2,
 }

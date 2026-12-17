@@ -4,14 +4,14 @@ import {
   type TaskDetailResponse,
   type TasksQuery,
   type TasksResponse,
-  type TaskWithSaved,
+  type TaskWithWatch,
 } from '@atrium/shared'
 import { SavedService } from '@modules/saved'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { TasksRepository } from './tasks.repository'
-import { parseTaskKey, toSpentByTask, toTask } from './tasks.utils'
+import { parseTaskKey, toSpentByTask, toTask, toTaskWithWatch } from './tasks.utils'
 import { NO_SPENT, NO_SUBTASKS, TASK_NOT_FOUND_MESSAGE } from './tasks.constants'
 import type {
   SubtaskLinkRow,
@@ -27,6 +27,7 @@ import type {
   TaskTarget,
 } from './tasks.types'
 import { TaskLinksService } from './links'
+import { NOT_WATCHED, TaskWatchersService } from './watchers'
 
 @Injectable()
 export class TasksReadService {
@@ -36,6 +37,7 @@ export class TasksReadService {
     private readonly timeEntriesService: TimeEntriesService,
     private readonly taskLinksService: TaskLinksService,
     private readonly savedService: SavedService,
+    private readonly taskWatchersService: TaskWatchersService,
   ) {}
 
   async list(
@@ -57,18 +59,21 @@ export class TasksReadService {
       this.tasksRepository.countListed(scope, query),
     ])
 
-    const [presented, savedIds] = await Promise.all([
+    const taskIds = rows.map(({ id }) => id)
+
+    const [presented, savedIds, watchStates] = await Promise.all([
       this.presentTasks(key, rows),
-      this.savedService.findSavedTaskIds(
-        userId,
-        rows.map(({ id }) => id),
-      ),
+      this.savedService.findSavedTaskIds(userId, taskIds),
+      this.taskWatchersService.findStates(userId, taskIds),
     ])
 
-    const tasks = presented.map((task) => ({
-      ...task,
-      isSaved: savedIds.has(task.id),
-    }))
+    const tasks = presented.map((task) =>
+      toTaskWithWatch(
+        task,
+        savedIds.has(task.id),
+        watchStates.get(task.id) ?? NOT_WATCHED,
+      ),
+    )
 
     return { tasks, total }
   }
@@ -89,13 +94,21 @@ export class TasksReadService {
 
     if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
-    const [task, links, savedIds] = await Promise.all([
+    const [task, links, savedIds, watchStates] = await Promise.all([
       this.presentTask(key, row),
       this.taskLinksService.findOfTask(context, userId, row.id),
       this.savedService.findSavedTaskIds(userId, [row.id]),
+      this.taskWatchersService.findStates(userId, [row.id]),
     ])
 
-    return { task: { ...task, isSaved: savedIds.has(row.id) }, links }
+    return {
+      task: toTaskWithWatch(
+        task,
+        savedIds.has(row.id),
+        watchStates.get(row.id) ?? NOT_WATCHED,
+      ),
+      links,
+    }
   }
 
   async findByKey(
@@ -215,10 +228,23 @@ export class TasksReadService {
     )
   }
 
-  async markSaved(userId: string, task: Task): Promise<TaskWithSaved> {
-    const savedIds = await this.savedService.findSavedTaskIds(userId, [task.id])
+  async markForCaller(userId: string, task: Task): Promise<TaskWithWatch> {
+    const [savedIds, watchStates] = await Promise.all([
+      this.savedService.findSavedTaskIds(userId, [task.id]),
+      this.taskWatchersService.findStates(userId, [task.id]),
+    ])
 
-    return { ...task, isSaved: savedIds.has(task.id) }
+    return toTaskWithWatch(
+      task,
+      savedIds.has(task.id),
+      watchStates.get(task.id) ?? NOT_WATCHED,
+    )
+  }
+
+  async markNew(userId: string, task: Task): Promise<TaskWithWatch> {
+    const watchStates = await this.taskWatchersService.findStates(userId, [task.id])
+
+    return toTaskWithWatch(task, false, watchStates.get(task.id) ?? NOT_WATCHED)
   }
 
   async presentInProject(

@@ -20,11 +20,18 @@ const LINK_ID = 'c0000000-0000-4000-8000-000000000001'
 describe('tasksService', () => {
   test('list gets the tasks of a project', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ tasks: [{ ...FOOTER_TASK, isSaved: false }], total: 1 }),
+      Response.json({
+        tasks: [
+          { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+        ],
+        total: 1,
+      }),
     )
 
     await expect(tasksService.list('ada-lab', 'WEB')).resolves.toEqual({
-      tasks: [{ ...FOOTER_TASK, isSaved: false }],
+      tasks: [
+        { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+      ],
       total: 1,
     })
     expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks`)).toBe(1)
@@ -33,11 +40,13 @@ describe('tasksService', () => {
 
   test('restore posts to the restore of the task and returns the task', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ task: { ...FOOTER_TASK, isSaved: false } }),
+      Response.json({
+        task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+      }),
     )
 
     await expect(tasksService.restore('ada-lab', 'WEB', 1)).resolves.toEqual({
-      task: { ...FOOTER_TASK, isSaved: false },
+      task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
     })
     expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1/restore`)).toBe(1)
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('POST')
@@ -72,14 +81,26 @@ describe('tasksService', () => {
 
   test('createFromTemplate posts the task to the template', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ task: { ...FOOTER_TASK, isSaved: false } }, { status: 201 }),
+      Response.json(
+        {
+          task: {
+            ...FOOTER_TASK,
+            isSaved: false,
+            isWatching: false,
+            watcherCount: 0,
+          },
+        },
+        { status: 201 },
+      ),
     )
 
     await expect(
       tasksService.createFromTemplate('ada-lab', 'WEB', BUG_TEMPLATE.id, {
         title: 'Login fails',
       }),
-    ).resolves.toEqual({ task: { ...FOOTER_TASK, isSaved: false } })
+    ).resolves.toEqual({
+      task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+    })
 
     const [request] = fetchMock.mock.calls[0] ?? []
 
@@ -95,12 +116,16 @@ describe('tasksService', () => {
 
   test('update patches one task by its number', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ task: { ...FOOTER_TASK, isSaved: false } }),
+      Response.json({
+        task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+      }),
     )
 
     await expect(
       tasksService.update('ada-lab', 'WEB', 1, { title: 'New' }),
-    ).resolves.toEqual({ task: { ...FOOTER_TASK, isSaved: false } })
+    ).resolves.toEqual({
+      task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+    })
 
     const [request] = fetchMock.mock.calls[0] ?? []
 
@@ -201,7 +226,10 @@ describe('tasksService', () => {
     }
 
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ task: { ...FOOTER_TASK, isSaved: false }, links }),
+      Response.json({
+        task: { ...FOOTER_TASK, isSaved: false, isWatching: false, watcherCount: 0 },
+        links,
+      }),
     )
 
     await expect(tasksService.links('ada-lab', 'WEB', 1)).resolves.toEqual({ links })

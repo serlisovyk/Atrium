@@ -82,7 +82,9 @@ describe('taskDetailResponseSchema', () => {
     expect(taskDetailResponseSchema.safeParse({ task: {} }).success).toBe(false)
   })
 
-  test('carries the flag of the caller on the task', () => {
+  test('carries the flags of the caller on the task', () => {
     expect(taskDetailResponseSchema.shape.task.shape).toHaveProperty('isSaved')
+    expect(taskDetailResponseSchema.shape.task.shape).toHaveProperty('isWatching')
+    expect(taskDetailResponseSchema.shape.task.shape).toHaveProperty('watcherCount')
   })
 })

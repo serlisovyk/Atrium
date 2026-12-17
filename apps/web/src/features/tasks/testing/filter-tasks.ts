@@ -79,7 +79,12 @@ export function filterTasks(
   const page = Number(params.get('page'))
 
   const withFlag = (list: readonly Task[]) =>
-    list.map((task) => ({ ...task, isSaved: isSaved(task) }))
+    list.map((task) => ({
+      ...task,
+      isSaved: isSaved(task),
+      isWatching: false,
+      watcherCount: 0,
+    }))
 
   if (!page) return { tasks: withFlag(matching), total: matching.length }
 
