@@ -28,3 +28,11 @@ export const PUBLIC_USER_SELECT = {
   underlineLinks: true,
   reduceMotion: true,
 } as const
+
+export const USER_PASSWORD_HASH_SELECT = { passwordHash: true } as const
+
+export const USER_CREDENTIALS_SELECT = {
+  ...PUBLIC_USER_SELECT,
+  passwordHash: true,
+  bannedAt: true,
+} as const

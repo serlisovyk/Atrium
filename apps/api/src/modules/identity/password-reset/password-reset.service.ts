@@ -89,7 +89,7 @@ export class PasswordResetService {
 
       if (!link) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
-      const user = await this.usersService.findById(link.userId)
+      const user = await this.usersService.findSummaryById(link.userId)
 
       if (!user) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 

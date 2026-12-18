@@ -5,7 +5,9 @@ import { toSearchFilter } from './users.utils'
 import {
   ADMIN_USER_SELECT,
   PUBLIC_USER_SELECT,
+  USER_CREDENTIALS_SELECT,
   USER_ID_SELECT,
+  USER_PASSWORD_HASH_SELECT,
   USER_SUMMARY_SELECT,
 } from './users.constants'
 import type {
@@ -14,6 +16,7 @@ import type {
   NewUser,
   UserBanChanges,
   UserChanges,
+  UserCredentialsRow,
   UserSummaryRow,
 } from './users.types'
 
@@ -25,12 +28,36 @@ export class UsersRepository {
     return this.prisma.db.user.create({ data, select: PUBLIC_USER_SELECT })
   }
 
-  findByEmail(email: string) {
-    return this.prisma.db.user.findUnique({ where: { email } })
+  findByEmail(email: string): Promise<UserCredentialsRow | null> {
+    return this.prisma.db.user.findUnique({
+      where: { email },
+      select: USER_CREDENTIALS_SELECT,
+    })
   }
 
-  findById(id: string) {
-    return this.prisma.db.user.findUnique({ where: { id } })
+  async findIdByEmail(email: string): Promise<string | null> {
+    const user = await this.prisma.db.user.findUnique({
+      where: { email },
+      select: USER_ID_SELECT,
+    })
+
+    return user?.id ?? null
+  }
+
+  async findPasswordHash(id: string): Promise<string | null> {
+    const user = await this.prisma.db.user.findUnique({
+      where: { id },
+      select: USER_PASSWORD_HASH_SELECT,
+    })
+
+    return user?.passwordHash ?? null
+  }
+
+  findSummaryById(id: string): Promise<UserSummaryRow | null> {
+    return this.prisma.db.user.findUnique({
+      where: { id },
+      select: USER_SUMMARY_SELECT,
+    })
   }
 
   async exists(id: string): Promise<boolean> {

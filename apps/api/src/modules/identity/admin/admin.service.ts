@@ -106,7 +106,7 @@ export class AdminService {
     adminId: string,
     id: string,
   ): Promise<PasswordResetLinkResponse> {
-    const target = await this.usersService.findById(id)
+    const target = await this.usersService.findSummaryById(id)
 
     if (!target) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
 
@@ -127,13 +127,13 @@ export class AdminService {
   async createConsoleResetLink(): Promise<PasswordResetLinkResponse> {
     if (!this.adminEmail) throw new Error(ADMIN_EMAIL_NOT_SET_MESSAGE)
 
-    const admin = await this.usersService.findByEmail(this.adminEmail)
+    const adminId = await this.usersService.findIdByEmail(this.adminEmail)
 
-    if (!admin) throw new Error(ADMIN_ACCOUNT_MISSING_MESSAGE)
+    if (!adminId) throw new Error(ADMIN_ACCOUNT_MISSING_MESSAGE)
 
     const link = await this.passwordResetService.createLink(
-      admin.id,
-      admin.id,
+      adminId,
+      adminId,
       CONSOLE_AUDIT_DETAILS,
     )
 

@@ -53,11 +53,11 @@ export class AccountService {
   ): Promise<void> {
     const { currentPassword, newPassword } = request
 
-    const user = await this.usersService.findById(userId)
+    const currentHash = await this.usersService.findPasswordHash(userId)
 
-    if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+    if (!currentHash) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    const isCurrentPasswordValid = await verify(user.passwordHash, currentPassword)
+    const isCurrentPasswordValid = await verify(currentHash, currentPassword)
 
     if (!isCurrentPasswordValid) {
       throw new BadRequestException({

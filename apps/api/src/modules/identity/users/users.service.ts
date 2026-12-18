@@ -9,6 +9,7 @@ import type {
   NewUser,
   UserBanChanges,
   UserChanges,
+  UserCredentialsRow,
   UserSummaryRow,
 } from './users.types'
 
@@ -29,12 +30,20 @@ export class UsersService {
     }
   }
 
-  findByEmail(email: string) {
+  findByEmail(email: string): Promise<UserCredentialsRow | null> {
     return this.usersRepository.findByEmail(email)
   }
 
-  findById(id: string) {
-    return this.usersRepository.findById(id)
+  findIdByEmail(email: string): Promise<string | null> {
+    return this.usersRepository.findIdByEmail(email)
+  }
+
+  findPasswordHash(id: string): Promise<string | null> {
+    return this.usersRepository.findPasswordHash(id)
+  }
+
+  findSummaryById(id: string): Promise<UserSummaryRow | null> {
+    return this.usersRepository.findSummaryById(id)
   }
 
   exists(id: string): Promise<boolean> {

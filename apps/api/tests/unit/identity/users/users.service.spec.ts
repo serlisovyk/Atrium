@@ -23,6 +23,69 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 describe('UsersService', () => {
+  describe('findByEmail', () => {
+    test('answers the credentials row of login: the hash, the ban and the preferences', async () => {
+      const user = addUser('Owen', { passwordHash: 'owen-hash' })
+
+      expect(await service.findByEmail(user.email)).toEqual({
+        id: user.id,
+        email: user.email,
+        name: 'Owen',
+        language: 'uk',
+        theme: 'system',
+        textSize: 'standard',
+        highContrast: false,
+        underlineLinks: false,
+        reduceMotion: false,
+        passwordHash: 'owen-hash',
+        bannedAt: null,
+      })
+    })
+
+    test('answers null for an unknown email', async () => {
+      expect(await service.findByEmail('nobody@example.com')).toBeNull()
+    })
+  })
+
+  describe('findPasswordHash', () => {
+    test('answers the hash of the user', async () => {
+      const user = addUser('Owen', { passwordHash: 'owen-hash' })
+
+      expect(await service.findPasswordHash(user.id)).toBe('owen-hash')
+    })
+
+    test('answers null for an unknown user', async () => {
+      expect(await service.findPasswordHash('missing')).toBeNull()
+    })
+  })
+
+  describe('findSummaryById', () => {
+    test('answers the id, the email and the name, never the hash', async () => {
+      const user = addUser('Owen')
+
+      const summary = await service.findSummaryById(user.id)
+
+      expect(summary).toEqual({ id: user.id, email: user.email, name: 'Owen' })
+      expect(summary).not.toHaveProperty('passwordHash')
+    })
+
+    test('answers null for an unknown user', async () => {
+      expect(await service.findSummaryById('missing')).toBeNull()
+    })
+  })
+
+  describe('findIdByEmail', () => {
+    test('answers the id of the user with that email', async () => {
+      const user = addUser('Owen')
+
+      expect(await service.findIdByEmail(user.email)).toBe(user.id)
+    })
+
+    test('answers null for an unknown email', async () => {
+      expect(await service.findIdByEmail('nobody@example.com')).toBeNull()
+    })
+  })
+
   describe('exists', () => {
     test('is true for a user that exists', async () => {
       const user = addUser('Owen')
