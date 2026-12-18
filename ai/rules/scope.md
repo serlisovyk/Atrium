@@ -63,3 +63,18 @@ the phases, the non-goals and the anti-goals.
 - If an abstraction hides more than it clarifies, do not add it.
 - If the result would look like a tutorial clone, the task is not done: the product has its own
   design and its own components.
+
+## Working Principles
+
+- Prefer small, focused changes.
+- A feature lands where it belongs (`ai/rules/architecture/`): a contract both sides use in
+  `packages/shared`, routes and logic in the feature's module of `apps/api`, screens in the
+  feature's folder of `apps/web`. An app never imports from another app.
+- The shared base is written once: a module reuses the layout, auth and utilities that exist, it
+  does not bring its own copy.
+- Every query on user or workspace data is scoped by the auth context (`ai/rules/security/`).
+- Follow the existing folder structure, file naming and patterns.
+- Do not add new abstractions unless they remove real duplication or clarify a boundary.
+- Do not rewrite working code just to make it look different.
+- If a request conflicts with these rules, follow the user's explicit request and mention the
+  tradeoff.

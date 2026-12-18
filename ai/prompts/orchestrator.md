@@ -21,11 +21,14 @@ area.
   the milestone's name is the order of the stages.
 - A repo-wide change (Prettier, ESLint, Stylelint or TypeScript config, CI, the root `package.json`,
   file moves or renames) runs **alone**, never alongside other tasks.
-- Otherwise take up to **3** tasks that `ai/workflow.md` ("Parallel work") lets run side by side.
-  Use `ai/map.md`, the «Параллельно с…» line of each task's «Порядок» section
-  (`ai/task-template.md`) and its «Что сделать» to judge overlap and name the shared files up
-  front: two tasks that change the same module, feature, shared schema or table do not run
-  together. When unsure, take fewer.
+- Otherwise take up to **3** tasks, and only when they touch different areas: different API modules,
+  web features, packages, tooling. Use `ai/map.md`, the «Параллельно с…» line of each task's
+  «Порядок» section (`ai/task-template.md`) and its «Что сделать» to judge overlap: two tasks that
+  change the same module, feature, shared schema or database table never run together. When
+  unsure, take fewer.
+- Name up front, in the brief of each task, the files both will still touch (usually
+  `packages/shared/src/index.ts`, the Prisma schema, `ai/map/` of their area,
+  `ai/decisions/README.md`, `README.md`), so the branch merged second expects the conflict.
 
 ## 2. Ask the author everything up front
 
@@ -40,18 +43,18 @@ area.
 
 - One subagent per task, each in its own git worktree under `.claude/worktrees/` (in Claude Code:
   the Agent tool with `isolation: "worktree"`, in the background).
-- The subagents run on Sonnet 5.5 (`ai/workflow.md`, "Parallel work") unless the author names
-  another model for the batch.
-  Every commit a subagent makes ends with a blank line and a `Co-Authored-By:` trailer naming that
-  model, in the form `Co-Authored-By: Claude <model> <noreply@anthropic.com>`.
+- The subagents that implement a task, or a task of a plan, run on Sonnet 5.5 (`claude-sonnet-5-5`)
+  unless the author names another model for the batch; the orchestrator, plans and the final review
+  of a branch stay on the session's model. Their commits carry the `Co-Authored-By:` trailer
+  (`ai/rules/git.md`).
 - The subagent's prompt is `ai/prompts/task.md` with `{ISSUE}` filled in, the author's answers, the
   files it shares with the other tasks of the batch, plus: "You are already in a dedicated worktree:
   create branch `my-<n>-<slug>` off `main` there and run `pnpm install`."
 - Give each subagent its own ports: the `PORT` of its API, the port of its web dev server
   (`--port <n>`) and the host port of its throwaway Postgres container, with its own container name
-  ("Manual API check" in `AGENTS.md`); never the author's own servers, database, `.env` or compose
-  stack. Tell it to stop its servers and its container when done. If the built-in browser cannot open
-  localhost, headless Chrome over the DevTools protocol is the fallback.
+  (`ai/rules/testing/manual-api-check.md`); never the author's own servers, database, `.env` or
+  compose stack. Tell it to stop its servers and its container when done. If the built-in browser
+  cannot open localhost, headless Chrome over the DevTools protocol is the fallback.
 
 ## 4. Questions during the work
 
@@ -65,11 +68,12 @@ area.
 
 ## 5. Review
 
-- When a subagent finishes, first read its whole diff yourself, line by line against `ai/rules/`, as
-  `ai/workflow.md` step 10 says, and send every hit back to the same subagent, which folds each fix
-  into the commit it corrects, never an after-review commit. The author should not have to repeat a
-  rule in review. Check that the work was test-first: every behavior change carries its test in the
-  same commit, and the test fails against the parent commit.
+- When a subagent finishes (it sets its task to `In Review` at the gate), first read its whole diff
+  yourself, line by line against `ai/rules/`, as `ai/workflow.md` step 10 says, and send every hit
+  back to the same subagent, which folds each fix into the commit it corrects, never an after-review
+  commit. The author should not have to repeat a rule in review. Check that the work was test-first:
+  every behavior change carries its test in the same commit, and the test fails against the parent
+  commit.
 - Then give the author a short summary per task in Russian: what was done, commits, checks, which
   endpoints were called by hand, what was checked by hand in the browser (desktop and 390 px),
   self-review findings. Point to the branch for the full diff.
@@ -77,16 +81,17 @@ area.
 
 ## 6. Merge: only after explicit approval of that task
 
-Follow `ai/workflow.md` (step 13) for each approved branch, **one at a time**, locally with
-`--ff-only`; no pull requests. Step 11 says what counts as an approval («продолжай» is not one):
+Follow `ai/skills/merge.md` for each approved branch, **one at a time**, locally with `--ff-only`;
+no pull requests. `ai/workflow.md` step 11 says what counts as an approval («продолжай» is not
+one):
 
 1. Rebase the branch onto the latest `main`. Resolve the trivial conflicts yourself (usually in
    `ai/map.md`, `ai/map/`, `ai/decisions/README.md` or a package's `index.ts`); send anything
    non-trivial back to the subagent.
 2. Fast-forward merge into `main`, run the checks from `AGENTS.md` on `main`, check the combined
-   result by hand as step 13 says, push `main`.
-3. After the push, wait for CI to go green if it runs, then move the task to `Done` and comment with
-   the merged commit SHAs and the author's decisions.
+   result by hand as the playbook says, push `main`.
+3. After the push, do not wait for CI: the gate is the local checks on `main`. Then move the task to
+   `Done` and comment with the merged commit SHAs and the author's decisions.
 4. Remove the worktree and delete the branch.
 
 Before merging the next branch of the batch, rebase it onto the updated `main`.
