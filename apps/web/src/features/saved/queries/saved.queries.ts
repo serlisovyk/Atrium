@@ -1,9 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ProjectResponse, SavedResponse, TasksResponse } from '@atrium/shared'
+import type {
+  ProjectResponse,
+  ProjectsResponse,
+  SavedResponse,
+  TasksResponse,
+} from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { savedService } from '../saved-service'
 import type { SaveProjectContext, SaveTaskContext, SaveVariables } from '../types'
-import { patchProjectSaved, patchTaskSaved, removeSavedItem } from '../utils'
+import {
+  patchProjectListSaved,
+  patchProjectSaved,
+  patchTaskSaved,
+  removeSavedItem,
+} from '../utils'
 
 function sendTaskSaved({ id, isSaved }: SaveVariables) {
   if (isSaved) return savedService.saveTask(id)
@@ -73,16 +83,20 @@ export function useSaveProjectMutation(slug: string, key: string) {
   const queryClient = useQueryClient()
 
   const projectKey = API_QUERY_KEYS.project(slug, key)
+  const projectsKey = API_QUERY_KEYS.projects(slug)
 
   const { mutate: setProjectSaved } = useMutation({
     mutationFn: sendProjectSaved,
     onMutate: async ({ id, isSaved }): Promise<SaveProjectContext> => {
       await Promise.all([
         queryClient.cancelQueries({ queryKey: projectKey, exact: true }),
+        queryClient.cancelQueries({ queryKey: projectsKey, exact: true }),
         queryClient.cancelQueries({ queryKey: API_QUERY_KEYS.SAVED }),
       ])
 
       const previousProject = queryClient.getQueryData<ProjectResponse>(projectKey)
+      const previousProjects =
+        queryClient.getQueryData<ProjectsResponse>(projectsKey)
       const previousSaved = queryClient.getQueryData<SavedResponse>(
         API_QUERY_KEYS.SAVED,
       )
@@ -91,22 +105,30 @@ export function useSaveProjectMutation(slug: string, key: string) {
         patchProjectSaved(response, isSaved),
       )
 
+      queryClient.setQueryData<ProjectsResponse>(projectsKey, (list) =>
+        patchProjectListSaved(list, id, isSaved),
+      )
+
       if (!isSaved) {
         queryClient.setQueryData<SavedResponse>(API_QUERY_KEYS.SAVED, (list) =>
           removeSavedItem(list, id),
         )
       }
 
-      return { previousProject, previousSaved }
+      return { previousProject, previousProjects, previousSaved }
     },
     onError: (_error, _variables, context) => {
       queryClient.setQueryData<ProjectResponse>(projectKey, context?.previousProject)
+      queryClient.setQueryData<ProjectsResponse>(
+        projectsKey,
+        context?.previousProjects,
+      )
       queryClient.setQueryData<SavedResponse>(
         API_QUERY_KEYS.SAVED,
         context?.previousSaved,
       )
     },
-    meta: { invalidates: [API_QUERY_KEYS.projects(slug), API_QUERY_KEYS.SAVED] },
+    meta: { invalidates: [projectsKey, API_QUERY_KEYS.SAVED] },
   })
 
   return { setProjectSaved }
