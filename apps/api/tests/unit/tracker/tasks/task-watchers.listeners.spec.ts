@@ -86,4 +86,17 @@ describe('TaskWatchersCommentListener', () => {
 
     expect(autoWatch).toHaveBeenCalledExactlyOnceWith('task', ['author'])
   })
+
+  test('the people a comment mentions watch the task', async () => {
+    await new TaskWatchersCommentListener(service).onMentioned({
+      projectId: 'project',
+      taskId: 'task',
+      commentId: 'comment',
+      authorId: 'author',
+      editedAt: null,
+      userIds: ['bob', 'carol'],
+    })
+
+    expect(autoWatch).toHaveBeenCalledExactlyOnceWith('task', ['bob', 'carol'])
+  })
 })

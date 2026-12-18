@@ -5,4 +5,5 @@ export type {
   TaskCommentChangedPayload,
   TaskCommentDeletedPayload,
   TaskCommentFeedRow,
+  TaskCommentMentionedPayload,
 } from './task-comments.types'

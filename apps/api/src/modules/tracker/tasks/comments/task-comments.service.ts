@@ -1,18 +1,26 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
+  type TaskComment,
   type TaskCommentRequest,
   type TaskCommentResponse,
   type TaskCommentsQuery,
   type TaskCommentsResponse,
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
-import type { WorkspaceContext } from '@modules/workspaces/access'
+import {
+  WorkspaceAccessService,
+  type WorkspaceContext,
+} from '@modules/workspaces/access'
 import { isNotFoundError } from '@common/prisma'
 import { TasksReadService } from '../tasks-read.service'
 import type { FeedCursor } from '../tasks.types'
 import { TaskCommentsRepository } from './task-comments.repository'
-import { canDeleteTaskComment, toTaskComment } from './task-comments.utils'
+import {
+  canDeleteTaskComment,
+  findNewMentionIds,
+  toTaskComment,
+} from './task-comments.utils'
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,
@@ -22,6 +30,7 @@ import type {
   TaskCommentChangedPayload,
   TaskCommentDeletedPayload,
   TaskCommentFeedRow,
+  TaskCommentMentionedPayload,
   TaskCommentRow,
 } from './task-comments.types'
 
@@ -32,6 +41,7 @@ export class TaskCommentsService {
     private readonly projectAccessService: ProjectAccessService,
     private readonly eventEmitter: EventEmitter2,
     private readonly tasksReadService: TasksReadService,
+    private readonly workspaceAccessService: WorkspaceAccessService,
   ) {}
 
   async list(
@@ -82,6 +92,8 @@ export class TaskCommentsService {
 
     this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.CREATED, event)
 
+    await this.announceMentions(context.workspace.id, projectId, comment, '')
+
     return { comment }
   }
 
@@ -117,6 +129,8 @@ export class TaskCommentsService {
 
     this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.UPDATED, event)
 
+    await this.announceMentions(context.workspace.id, projectId, comment, prior.body)
+
     return { comment }
   }
 
@@ -151,6 +165,38 @@ export class TaskCommentsService {
     const event: TaskCommentDeletedPayload = { projectId, taskId, commentId }
 
     this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.DELETED, event)
+  }
+
+  private async announceMentions(
+    workspaceId: string,
+    projectId: string,
+    comment: TaskComment,
+    previousBody: string,
+  ): Promise<void> {
+    const { id: commentId, taskId, authorId, editedAt, body } = comment
+
+    const mentionedIds = findNewMentionIds(body, previousBody, authorId)
+
+    if (mentionedIds.length === 0) return
+
+    const viewerIds = new Set(
+      await this.workspaceAccessService.findProjectViewerIds(workspaceId, projectId),
+    )
+
+    const userIds = mentionedIds.filter((userId) => viewerIds.has(userId))
+
+    if (userIds.length === 0) return
+
+    const event: TaskCommentMentionedPayload = {
+      projectId,
+      taskId,
+      commentId,
+      authorId,
+      editedAt,
+      userIds,
+    }
+
+    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.MENTIONED, event)
   }
 
   private async saveBody(

@@ -3,6 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter'
 import {
   TASK_COMMENT_BUS_EVENT,
   type TaskCommentChangedPayload,
+  type TaskCommentMentionedPayload,
 } from '../../comments'
 import { TaskWatchersService } from '../task-watchers.service'
 
@@ -15,5 +16,12 @@ export class TaskWatchersCommentListener {
     const { taskId, comment } = event
 
     return this.taskWatchersService.autoWatch(taskId, [comment.authorId])
+  }
+
+  @OnEvent(TASK_COMMENT_BUS_EVENT.MENTIONED)
+  onMentioned(event: TaskCommentMentionedPayload): Promise<void> {
+    const { taskId, userIds } = event
+
+    return this.taskWatchersService.autoWatch(taskId, userIds)
   }
 }

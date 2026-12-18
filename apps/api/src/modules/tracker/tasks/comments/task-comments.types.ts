@@ -19,6 +19,15 @@ export interface TaskCommentChangedPayload {
   comment: TaskComment
 }
 
+export interface TaskCommentMentionedPayload {
+  projectId: string
+  taskId: string
+  commentId: string
+  authorId: string
+  editedAt: string | null
+  userIds: string[]
+}
+
 export interface TaskCommentDeletedPayload {
   projectId: string
   taskId: string

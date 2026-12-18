@@ -12,6 +12,10 @@ const enqueue = vi.fn()
 
 const queue = { enqueue } as unknown as NotificationsQueueService
 
+const BOB = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
+
+const EVE = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2c'
+
 beforeEach(() => vi.clearAllMocks())
 
 describe('TaskCommentNotificationsListener', () => {
@@ -19,13 +23,65 @@ describe('TaskCommentNotificationsListener', () => {
     new TaskCommentNotificationsListener(queue).onCreated({
       projectId: 'project',
       taskId: 'task',
-      comment: { id: 'comment', authorId: 'author' } as TaskComment,
+      comment: { id: 'comment', authorId: 'author', body: 'Done' } as TaskComment,
     })
 
     expect(enqueue).toHaveBeenCalledExactlyOnceWith(
       NOTIFICATION_TYPE.TASK_COMMENTED,
-      { taskId: 'task', actorId: 'author', commentId: 'comment' },
+      { taskId: 'task', actorId: 'author', commentId: 'comment', mentionedIds: [] },
       ['comment'],
+    )
+  })
+
+  test('a comment tells the job whom it mentions, so that they are not told twice', () => {
+    new TaskCommentNotificationsListener(queue).onCreated({
+      projectId: 'project',
+      taskId: 'task',
+      comment: {
+        id: 'comment',
+        authorId: 'author',
+        body: `@[Bob](user:${BOB}) and \`@[Eve](user:${EVE})\``,
+      } as TaskComment,
+    })
+
+    expect(enqueue).toHaveBeenCalledExactlyOnceWith(
+      NOTIFICATION_TYPE.TASK_COMMENTED,
+      expect.objectContaining({ mentionedIds: [BOB] }),
+      ['comment'],
+    )
+  })
+
+  test('queues the mentions of a new comment once per comment', () => {
+    new TaskCommentNotificationsListener(queue).onMentioned({
+      projectId: 'project',
+      taskId: 'task',
+      commentId: 'comment',
+      authorId: 'author',
+      editedAt: null,
+      userIds: [BOB],
+    })
+
+    expect(enqueue).toHaveBeenCalledExactlyOnceWith(
+      NOTIFICATION_TYPE.COMMENT_MENTION,
+      { taskId: 'task', actorId: 'author', commentId: 'comment', userIds: [BOB] },
+      ['comment'],
+    )
+  })
+
+  test('queues the mentions of an edit once per edit', () => {
+    new TaskCommentNotificationsListener(queue).onMentioned({
+      projectId: 'project',
+      taskId: 'task',
+      commentId: 'comment',
+      authorId: 'author',
+      editedAt: '2026-12-18T10:00:00.000Z',
+      userIds: [BOB],
+    })
+
+    expect(enqueue).toHaveBeenCalledExactlyOnceWith(
+      NOTIFICATION_TYPE.COMMENT_MENTION,
+      expect.objectContaining({ userIds: [BOB] }),
+      ['comment', Date.parse('2026-12-18T10:00:00.000Z')],
     )
   })
 })

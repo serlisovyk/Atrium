@@ -23,6 +23,8 @@ export class NotificationsProcessor extends WorkerHost {
         return this.dispatchService.notifyTaskStatusChanged(data)
       case NOTIFICATION_TYPE.TASK_COMMENTED:
         return this.dispatchService.notifyTaskCommented(data)
+      case NOTIFICATION_TYPE.COMMENT_MENTION:
+        return this.dispatchService.notifyCommentMention(data)
       case NOTIFICATION_TYPE.PROJECT_GUEST_ADDED:
         return this.dispatchService.notifyProjectGuestAdded(data)
       case NOTIFICATION_TYPE.INVITE_ACCEPTED:

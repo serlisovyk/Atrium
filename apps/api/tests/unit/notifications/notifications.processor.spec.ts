@@ -8,6 +8,7 @@ const dispatch = {
   notifyTaskAssigned: vi.fn(),
   notifyTaskStatusChanged: vi.fn(),
   notifyTaskCommented: vi.fn(),
+  notifyCommentMention: vi.fn(),
   notifyProjectGuestAdded: vi.fn(),
   notifyInviteAccepted: vi.fn(),
 }
@@ -33,6 +34,7 @@ describe('NotificationsProcessor', () => {
       { taskId: 't' },
     ],
     [NOTIFICATION_TYPE.TASK_COMMENTED, 'notifyTaskCommented', { taskId: 't' }],
+    [NOTIFICATION_TYPE.COMMENT_MENTION, 'notifyCommentMention', { taskId: 't' }],
     [
       NOTIFICATION_TYPE.PROJECT_GUEST_ADDED,
       'notifyProjectGuestAdded',

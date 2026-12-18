@@ -26,4 +26,5 @@ export const TASK_COMMENT_BUS_EVENT = {
   CREATED: 'comment.created',
   UPDATED: 'comment.updated',
   DELETED: 'comment.deleted',
+  MENTIONED: 'comment.mentioned',
 } as const

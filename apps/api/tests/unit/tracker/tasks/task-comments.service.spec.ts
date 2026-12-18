@@ -5,6 +5,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskCommentsService } from '@modules/tracker/tasks/comments'
 import { TaskCommentsRepository } from '@modules/tracker/tasks/comments/task-comments.repository'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
@@ -27,6 +28,7 @@ beforeAll(async () => {
       { provide: ProjectAccessService, useValue: {} },
       { provide: EventEmitter2, useValue: {} },
       { provide: TasksReadService, useValue: {} },
+      { provide: WorkspaceAccessService, useValue: {} },
     ],
   }).compile()
 

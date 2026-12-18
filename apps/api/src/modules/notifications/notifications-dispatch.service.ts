@@ -7,6 +7,7 @@ import type { Prisma } from '@common/prisma'
 import { NotificationsService } from './notifications.service'
 import { toCandidateIds } from './notifications.utils'
 import type {
+  CommentMentionJobData,
   InviteAcceptedJobData,
   ProjectGuestAddedJobData,
   TaskAssignedJobData,
@@ -44,7 +45,20 @@ export class NotificationsDispatchService {
       NOTIFICATION_TYPE.TASK_COMMENTED,
       job,
       { commentId: job.commentId },
-      () => this.taskWatchersService.findWatcherIds(job.taskId),
+      async () => {
+        const watcherIds = await this.taskWatchersService.findWatcherIds(job.taskId)
+
+        return watcherIds.filter((id) => !job.mentionedIds.includes(id))
+      },
+    )
+  }
+
+  notifyCommentMention(job: CommentMentionJobData): Promise<void> {
+    return this.notifyAboutTask(
+      NOTIFICATION_TYPE.COMMENT_MENTION,
+      job,
+      { commentId: job.commentId },
+      () => Promise.resolve(job.userIds),
     )
   }
 

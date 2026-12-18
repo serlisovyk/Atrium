@@ -383,13 +383,16 @@ describe('notifications made from the events, through the queue and the worker',
         data: { deletedAt: new Date() },
       })
 
-      app
-        .get(NotificationsQueueService)
-        .enqueue(
-          NOTIFICATION_TYPE.TASK_COMMENTED,
-          { taskId: task.id, actorId: scene.carol.id, commentId: randomUUID() },
-          [randomUUID()],
-        )
+      app.get(NotificationsQueueService).enqueue(
+        NOTIFICATION_TYPE.TASK_COMMENTED,
+        {
+          taskId: task.id,
+          actorId: scene.carol.id,
+          commentId: randomUUID(),
+          mentionedIds: [],
+        },
+        [randomUUID()],
+      )
 
       await stayAt(scene.bob, 1)
     },
@@ -413,6 +416,7 @@ describe('notifications made from the events, through the queue and the worker',
         taskId: task.id,
         actorId: scene.carol.id,
         commentId: randomUUID(),
+        mentionedIds: [],
       }
 
       queue.enqueue(NOTIFICATION_TYPE.TASK_COMMENTED, data, [data.commentId])

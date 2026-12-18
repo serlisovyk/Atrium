@@ -1,0 +1,261 @@
+import type { INestApplication } from '@nestjs/common'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import {
+  formatMention,
+  taskCommentResponseSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import { TASK_COMMENT_BUS_EVENT } from '@modules/tracker/tasks/comments'
+import type { PrismaService } from '@common/prisma'
+import { spyOnBus, type BusSpy } from '../../../support/bus-events'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from '../../../support/integration'
+import {
+  addGuest,
+  callAs,
+  createProject,
+  createTask,
+  taskPath,
+  watchRowOf,
+} from '../../../support/watchers'
+
+const { MEMBER, GUEST } = WORKSPACE_ROLE
+
+const EMAIL_DOMAIN = '@comment-mentions-integration.test'
+
+const OTHER_KEY = 'OPS'
+
+const UNKNOWN_ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
+
+let app: INestApplication
+let prisma: PrismaService
+let server: App
+let bus: BusSpy
+
+const { registerUser, createTeam, addMember, deleteTestData } =
+  createIntegrationHelpers(
+    () => server,
+    () => prisma,
+    EMAIL_DOMAIN,
+  )
+
+function mention({ id }: Session) {
+  return formatMention(id, 'Somebody')
+}
+
+async function createScene() {
+  const team = await createTeam('Team')
+
+  const project = await createProject(server, team)
+
+  await createProject(server, team, OTHER_KEY)
+
+  const scene = {
+    team,
+    bob: await addMember(team, MEMBER),
+    carol: await addMember(team, MEMBER),
+    guest: await addMember(team, GUEST),
+    otherGuest: await addMember(team, GUEST),
+    stranger: await registerUser(),
+  }
+
+  await addGuest(server, team, scene.guest)
+  await addGuest(server, team, scene.otherGuest, OTHER_KEY)
+
+  const task = await createTask(server, team, team.owner)
+
+  return { ...scene, task, projectId: project.id }
+}
+
+async function post(team: Team, number: number, as: Session, body: string) {
+  const response = await callAs(
+    server,
+    'post',
+    as,
+    taskPath(team, number, '/comments'),
+  ).send({ body })
+
+  return taskCommentResponseSchema.parse(response.body).comment
+}
+
+function edit(
+  team: Team,
+  number: number,
+  as: Session,
+  commentId: string,
+  body: string,
+) {
+  return callAs(
+    server,
+    'patch',
+    as,
+    taskPath(team, number, `/comments/${commentId}`),
+  ).send({
+    body,
+  })
+}
+
+function mentioned(): { userIds: string[] }[] {
+  return bus.sent(TASK_COMMENT_BUS_EVENT.MENTIONED) as { userIds: string[] }[]
+}
+
+beforeAll(async () => {
+  ;({ app, prisma, server } = await createIntegrationApp())
+  bus = spyOnBus(app)
+})
+
+beforeEach(() => bus.emit.mockClear())
+
+afterAll(async () => {
+  await deleteTestData()
+  await app.close()
+})
+
+describe('the people a comment mentions, on PostgreSQL', () => {
+  test('a new comment names every person it mentions, once, in the order written', async () => {
+    const { team, task, projectId, bob, carol } = await createScene()
+
+    const comment = await post(
+      team,
+      task.number,
+      team.owner,
+      `${mention(carol)} ${mention(bob)} ${mention(carol)}`,
+    )
+
+    expect(bus.sent(TASK_COMMENT_BUS_EVENT.MENTIONED)).toEqual([
+      {
+        projectId,
+        taskId: task.id,
+        commentId: comment.id,
+        authorId: team.owner.id,
+        editedAt: null,
+        userIds: [carol.id, bob.id],
+      },
+    ])
+  })
+
+  test('keeps the guests of this project, drops the rest without an error', async () => {
+    const { team, task, bob, guest, otherGuest, stranger } = await createScene()
+
+    const body = [guest, otherGuest, stranger, bob]
+      .map(mention)
+      .concat(formatMention(UNKNOWN_ID, 'Nobody'))
+      .join(' ')
+
+    const response = await callAs(
+      server,
+      'post',
+      team.owner,
+      taskPath(team, task.number, '/comments'),
+    ).send({ body })
+
+    expect(response.status).toBe(201)
+    expect(mentioned().map(({ userIds }) => userIds)).toEqual([[guest.id, bob.id]])
+  })
+
+  test('the author is not named, and a comment without anyone sends nothing', async () => {
+    const { team, task, bob } = await createScene()
+
+    await post(team, task.number, bob, `Me: ${mention(bob)}`)
+    await post(team, task.number, bob, 'Nobody here')
+
+    expect(mentioned()).toEqual([])
+  })
+
+  test('a mention inside code is not one', async () => {
+    const { team, task, bob } = await createScene()
+
+    await post(team, task.number, team.owner, `\`${mention(bob)}\``)
+    await post(team, task.number, team.owner, `\`\`\`\n${mention(bob)}\n\`\`\``)
+
+    expect(mentioned()).toEqual([])
+  })
+
+  test('an edit names only the people the text did not name before', async () => {
+    const { team, task, projectId, bob, carol } = await createScene()
+
+    const comment = await post(team, task.number, team.owner, mention(bob))
+
+    bus.emit.mockClear()
+
+    const response = await edit(
+      team,
+      task.number,
+      team.owner,
+      comment.id,
+      `${mention(bob)} ${mention(carol)}`,
+    )
+
+    const { editedAt } = taskCommentResponseSchema.parse(response.body).comment
+
+    expect(bus.sent(TASK_COMMENT_BUS_EVENT.MENTIONED)).toEqual([
+      {
+        projectId,
+        taskId: task.id,
+        commentId: comment.id,
+        authorId: team.owner.id,
+        editedAt,
+        userIds: [carol.id],
+      },
+    ])
+  })
+
+  test('an edit that names nobody new sends nothing', async () => {
+    const { team, task, bob } = await createScene()
+
+    const comment = await post(team, task.number, team.owner, mention(bob))
+
+    bus.emit.mockClear()
+
+    await edit(team, task.number, team.owner, comment.id, `Again ${mention(bob)}`)
+    await edit(team, task.number, team.owner, comment.id, 'Nobody now')
+
+    expect(mentioned()).toEqual([])
+  })
+
+  test('a mentioned person watches the task, and the author of the comment does too', async () => {
+    const { team, task, bob, guest } = await createScene()
+
+    await post(team, task.number, team.owner, `${mention(bob)} ${mention(guest)}`)
+
+    await expect
+      .poll(() => watchRowOf(prisma, task.id, bob))
+      .toMatchObject({
+        unwatchedAt: null,
+      })
+    await expect
+      .poll(() => watchRowOf(prisma, task.id, guest))
+      .toMatchObject({
+        unwatchedAt: null,
+      })
+  })
+
+  test('a person who unwatched is mentioned and stays unwatched', async () => {
+    const { team, task, bob, carol } = await createScene()
+
+    await callAs(server, 'delete', bob, taskPath(team, task.number, '/watch'))
+
+    await post(team, task.number, team.owner, `${mention(bob)} ${mention(carol)}`)
+
+    await expect.poll(() => watchRowOf(prisma, task.id, carol)).not.toBeNull()
+
+    expect(await watchRowOf(prisma, task.id, bob)).toMatchObject({
+      unwatchedAt: expect.any(Date) as Date,
+    })
+  })
+
+  test('a person of another workspace gets no watch row from a mention', async () => {
+    const { team, task, stranger, bob } = await createScene()
+
+    await post(team, task.number, team.owner, `${mention(stranger)} ${mention(bob)}`)
+
+    await expect.poll(() => watchRowOf(prisma, task.id, bob)).not.toBeNull()
+
+    expect(await watchRowOf(prisma, task.id, stranger)).toBeNull()
+  })
+})

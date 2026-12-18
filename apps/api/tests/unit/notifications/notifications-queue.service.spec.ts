@@ -18,7 +18,12 @@ function createService() {
   } as unknown as Queue)
 }
 
-const DATA = { taskId: 'task', actorId: 'actor', commentId: 'comment' }
+const DATA = {
+  taskId: 'task',
+  actorId: 'actor',
+  commentId: 'comment',
+  mentionedIds: [],
+}
 
 beforeEach(() => {
   add.mockResolvedValue({})

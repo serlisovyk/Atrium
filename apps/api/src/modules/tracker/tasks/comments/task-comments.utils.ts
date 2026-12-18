@@ -1,4 +1,9 @@
-import { WORKSPACE_ROLE, type TaskComment, type WorkspaceRole } from '@atrium/shared'
+import {
+  findMentionedUserIds,
+  WORKSPACE_ROLE,
+  type TaskComment,
+  type WorkspaceRole,
+} from '@atrium/shared'
 import type { TaskCommentRow } from './task-comments.types'
 
 export function toTaskComment(row: TaskCommentRow): TaskComment {
@@ -9,6 +14,18 @@ export function toTaskComment(row: TaskCommentRow): TaskComment {
     createdAt: createdAt.toISOString(),
     editedAt: editedAt?.toISOString() ?? null,
   }
+}
+
+export function findNewMentionIds(
+  body: string,
+  previousBody: string,
+  authorId: string,
+): string[] {
+  const previousIds = new Set(findMentionedUserIds(previousBody))
+
+  return findMentionedUserIds(body).filter(
+    (userId) => userId !== authorId && !previousIds.has(userId),
+  )
 }
 
 export function canDeleteTaskComment(

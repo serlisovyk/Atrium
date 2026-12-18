@@ -102,6 +102,7 @@ describe('NotificationsDispatchService, tasks', () => {
       taskId: 'task',
       actorId: 'creator',
       commentId: 'comment',
+      mentionedIds: [],
     })
 
     expect(findWatcherIds).toHaveBeenCalledWith('task')
@@ -113,6 +114,54 @@ describe('NotificationsDispatchService, tasks', () => {
       }),
       expect.objectContaining({ userId: 'watcher' }),
     ])
+  })
+
+  test('a comment skips the watchers it mentions: they get the mention instead', async () => {
+    findWatcherIds.mockResolvedValue(['assignee', 'creator', 'watcher'])
+
+    await createService().notifyTaskCommented({
+      taskId: 'task',
+      actorId: 'actor',
+      commentId: 'comment',
+      mentionedIds: ['creator', 'stranger'],
+    })
+
+    expect(published().map(({ userId }) => userId)).toEqual(['assignee', 'watcher'])
+  })
+
+  test('a mention goes to the people mentioned who can open the project, not to the author', async () => {
+    findProjectViewerIds.mockResolvedValue(['bob', 'actor', 'carol'])
+
+    await createService().notifyCommentMention({
+      taskId: 'task',
+      actorId: 'actor',
+      commentId: 'comment',
+      userIds: ['bob', 'actor', 'carol', 'guest-of-another-project'],
+    })
+
+    expect(findWatcherIds).not.toHaveBeenCalled()
+    expect(publish).toHaveBeenCalledExactlyOnceWith(
+      ['bob', 'carol'].map((userId) => ({
+        userId,
+        type: NOTIFICATION_TYPE.COMMENT_MENTION,
+        actorId: 'actor',
+        ...SCOPE,
+        data: { commentId: 'comment' },
+      })),
+    )
+  })
+
+  test('a mention of a task that is gone or in the trash makes nothing', async () => {
+    findNotificationTarget.mockResolvedValue(null)
+
+    await createService().notifyCommentMention({
+      taskId: 'task',
+      actorId: 'actor',
+      commentId: 'comment',
+      userIds: ['bob'],
+    })
+
+    expect(publish).not.toHaveBeenCalled()
   })
 
   test('a status change goes to the watchers except the one who changed it', async () => {
@@ -138,6 +187,7 @@ describe('NotificationsDispatchService, tasks', () => {
       taskId: 'task',
       actorId: 'actor',
       commentId: 'comment',
+      mentionedIds: [],
     })
 
     expect(findProjectViewerIds).not.toHaveBeenCalled()
@@ -151,6 +201,7 @@ describe('NotificationsDispatchService, tasks', () => {
       taskId: 'task',
       actorId: 'actor',
       commentId: 'comment',
+      mentionedIds: [],
     })
 
     expect(published().map(({ userId }) => userId)).toEqual(['assignee'])
@@ -163,6 +214,7 @@ describe('NotificationsDispatchService, tasks', () => {
       taskId: 'task',
       actorId: 'actor',
       commentId: 'comment',
+      mentionedIds: [],
     })
 
     expect(findNotificationTarget).toHaveBeenCalledWith('task')

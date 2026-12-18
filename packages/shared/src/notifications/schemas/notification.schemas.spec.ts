@@ -58,12 +58,13 @@ describe('notificationTypeSchema', () => {
     'task_commented',
     'project_guest_added',
     'invite_accepted',
+    'comment_mention',
   ])('accepts %s', (type) => {
     expect(notificationTypeSchema.parse(type)).toBe(type)
   })
 
   test('rejects a type nothing creates', () => {
-    expect(notificationTypeSchema.safeParse('mention').success).toBe(false)
+    expect(notificationTypeSchema.safeParse('mention_all').success).toBe(false)
   })
 })
 

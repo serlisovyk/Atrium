@@ -2,6 +2,7 @@ export const NOTIFICATION_TYPE = {
   TASK_ASSIGNED: 'task_assigned',
   TASK_STATUS_CHANGED: 'task_status_changed',
   TASK_COMMENTED: 'task_commented',
+  COMMENT_MENTION: 'comment_mention',
   PROJECT_GUEST_ADDED: 'project_guest_added',
   INVITE_ACCEPTED: 'invite_accepted',
 } as const

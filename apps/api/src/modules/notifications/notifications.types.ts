@@ -58,6 +58,14 @@ export interface TaskCommentedJobData {
   taskId: string
   actorId: string
   commentId: string
+  mentionedIds: string[]
+}
+
+export interface CommentMentionJobData {
+  taskId: string
+  actorId: string
+  commentId: string
+  userIds: string[]
 }
 
 export interface ProjectGuestAddedJobData {
@@ -77,6 +85,7 @@ export interface NotifyJobData {
   task_assigned: TaskAssignedJobData
   task_status_changed: TaskStatusChangedJobData
   task_commented: TaskCommentedJobData
+  comment_mention: CommentMentionJobData
   project_guest_added: ProjectGuestAddedJobData
   invite_accepted: InviteAcceptedJobData
 }
