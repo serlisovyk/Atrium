@@ -27,3 +27,15 @@ A screen reader announces every step: which card was picked up, what it is over,
 - A guest: only the cards of the tasks assigned to them.
 - Only the owner and admins reorder the columns.
 - In an archived project nothing is moved.
+
+## The "My tasks" board
+
+The "My tasks" page has a board view (the "List" and "Board" switch at the top): four columns, "Backlog", "Not started", "In progress" and "Done", with your tasks from every project. The column follows the category of the task's status, and "Done" holds done and canceled tasks together. A card also shows the project of its task. Moving works as on a project board, with three differences:
+
+- the task gets the first status, by order, of the target category in **its own project**: different projects may give different statuses;
+- if the task's project has no status of that category, the column is blocked while you drag a card, and says so;
+- the order of cards inside a column does not change: a column is always sorted by deadline and then by key, so a move within a column does nothing.
+
+## The backlog
+
+The "Backlog" view exists in a project only when sprints are turned on in its settings. Without sprints the switch has no such option, and an address with `?view=backlog` shows the ordinary board. The backlog has a block for every active and planned sprint (by number), and below them the open tasks that belong to no sprint. A task moves between the blocks with the menu on its row; the point sums of the blocks update at once.
