@@ -17,10 +17,12 @@
   never its fields typed again and never an object literal inside the angle brackets. A plain
   interface does not fit there: Prisma needs an index signature, which only `SelectQuery` adds.
 - A parameter, a return value or a property of an object shape has a named `interface` (or an
-  inferred type), never an inline object type literal, a destructured parameter included (never
+  inferred type), never an inline object type literal (ESLint enforces it in `apps/api/src`), a destructured parameter included (never
   `({ a, b }: { a?: string })`: `(dates: SprintDates)`, destructured in the body). An object type
   that adds fields to another is `interface X extends Y`, never `Y & { … }` (ESLint enforces it);
   when `Y` is a union, the fields are an interface of their own and `type X = Y & Target`.
+- **An `interface` or a `type` of the API is declared in a `*.types.ts`** (or a `.d.ts`), never in a utils, service
+  or other file (ESLint enforces it in `apps/api/src`).
 - **A signature destructures at most one field** (`@Param() { id }: Dto`): two or more take a named
   parameter (`request`, `query`, `row`, `context`) destructured on the first line of the body.
   Callbacks keep `({ id, title }) =>`. Several destructurings at the top of the body are one run, with

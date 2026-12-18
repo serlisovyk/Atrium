@@ -16,7 +16,7 @@
   `LabelsRepository`). A read of a foreign model that a module cycle forces on a module stays in the same
   repository. The leaf repositories (`access`, `cascade`, `purge`, `trash`) stay as they are.
 - The file holds the class only: the `*_SELECT` constants are in `<module>.constants.ts`, the row types in
-  `<module>.types.ts`.
+  `<module>.types.ts`, a helper in `<module>.utils.ts` (ESLint checks it: `ai/rules/style/files-and-names.md`).
 
 ## Names of methods
 

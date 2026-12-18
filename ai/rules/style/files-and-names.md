@@ -12,6 +12,10 @@
   or the constant it is inferred from. A local alias (`type Role = Workspace['role']`) is no exception:
   a type both apps need is exported from `packages/shared` (`WorkspaceRole`).
   A `*.repository.ts` holds only its class: its selects and row types are in the module's `constants` and `types` files.
+- **ESLint enforces in `apps/api/src`:** an `interface` or a `type` only in `*.types.ts`; a top-level `UPPER_CASE`
+  constant only in `*.constants.ts`, `*.swagger.ts`, `*.sql.ts`, `*.config.ts`, `*.content.ts`; a zod schema is
+  never built inline or in a utils or service: a call of `z.*` lives in a `*.schema.ts` (or `packages/shared`); no top-level function in a
+  `*.service.ts`, `*.repository.ts`, `*.controller.ts` or `*.guard.ts`: it goes to the `*.utils.ts`.
 - **`*.constants.ts` goes in groups, in this order:** `*_MESSAGE`, scalars and limits, option objects, enum objects
   and roles, `*_SELECT`, `*_ORDER`, queues and DI tokens, `*_BUS_EVENT`.
 - **Utils:** the mappers `to*` stay in `<name>.utils.ts`. A utils file over about 300 lines splits by meaning

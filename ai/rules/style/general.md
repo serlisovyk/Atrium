@@ -6,7 +6,7 @@
   what the code does; a durable "why" goes to a rule, a map (`ai/map.md`, `ai/map/`) or a decision
   record.
 - Early `return` instead of nested `if` / `else`; no nested ternaries. An `else` is written only with braces
-  (`} else { … }`), never `} else x()` on one line.
+  (`} else { … }`), never `} else x()` on one line (ESLint `curly: consistent`).
 - **Loops:** `for…of` over a collection; a batch or a poll is a `while` with an early `return`. No `do…while`
   and no `for (let i …)`.
 - A fallback or default that is an object literal (`?? { … }`, a default return) is a named constant,

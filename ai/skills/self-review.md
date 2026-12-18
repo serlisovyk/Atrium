@@ -35,9 +35,11 @@ only what the rules do not catch by themselves.
      (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
    - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
-   - a `do…while`, a `for (let i …)`, an `else` without braces (`ai/rules/style/general.md`);
-   - an inline object type, a type or a schema outside its own file (`ai/rules/style/typescript.md`,
-     `ai/rules/style/files-and-names.md`).
+   - a `do…while`, a `for (let i …)` (`ai/rules/style/general.md`).
+
+   ESLint already catches an inline object type, an `interface`, a constant, a schema or a helper outside its own
+   file, and an `else` without braces: do not read for those.
+
 9. **Size.** The web bundle stays inside the budget of `.size-limit.json`; `pnpm size` after
    `pnpm build`.
 10. **Scope.** Nothing from `ai/rules/scope.md`, no rewrite of working code that the task did not
