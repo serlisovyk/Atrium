@@ -1,0 +1,12 @@
+.mention {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-text);
+  background-color: var(--color-accent-soft);
+
+  &[data-own] {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-on-primary);
+    background-color: var(--color-primary);
+  }
+}

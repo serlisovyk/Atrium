@@ -1096,6 +1096,9 @@ export const en = {
       },
     },
   },
+  markdown: {
+    unknownMention: 'unknown',
+  },
   forms: {
     pending: 'Please wait',
     showPassword: 'Show',

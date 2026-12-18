@@ -1,6 +1,11 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { MarkdownLinkProps } from '../../types'
+import { MarkdownMention } from '../markdown-mention'
 
-export function MarkdownLink({ children, href }: ComponentPropsWithoutRef<'a'>) {
+export function MarkdownLink(props: MarkdownLinkProps) {
+  const { children, href, 'data-mention-id': mentionId } = props
+
+  if (mentionId) return <MarkdownMention userId={mentionId} />
+
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
       {children}

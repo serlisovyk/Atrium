@@ -1,6 +1,24 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
+import { MentionDirectoryContext } from '@shared/mentions'
 import { Markdown } from './markdown'
+
+const OLENA_ID = '2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02'
+const TARAS_ID = '3b2e1d58-7c1f-4b2a-8e1c-1d9a7b2f1c03'
+const GONE_ID = '4c3f2e69-8d2a-4c3b-9f2d-2eab8c3a2d04'
+
+const NAMES = new Map([
+  [OLENA_ID, 'Олена'],
+  [TARAS_ID, 'Тарас'],
+])
+
+function renderWithDirectory(source: string, currentUserId: string | null = null) {
+  return render(
+    <MentionDirectoryContext value={{ names: NAMES, currentUserId }}>
+      <Markdown>{source}</Markdown>
+    </MentionDirectoryContext>,
+  )
+}
 
 describe('Markdown', () => {
   test('renders emphasis, lists and code', () => {
@@ -122,6 +140,73 @@ describe('Markdown', () => {
         2,
         SOURCE.replace('[x] done', '[ ] done'),
       )
+    })
+  })
+
+  describe('mentions', () => {
+    test('shows a mention as the current name of the person, not its label', () => {
+      const { container } = renderWithDirectory(
+        `Look, @[Old name](user:${OLENA_ID}), please`,
+      )
+
+      expect(container).toHaveTextContent('Look, @Олена, please')
+      expect(screen.getByText('@Олена').tagName).toBe('SPAN')
+      expect(screen.queryByRole('link')).toBeNull()
+    })
+
+    test('names an id that is not in the directory as unknown', () => {
+      renderWithDirectory(`@[Ghost](user:${GONE_ID})`)
+
+      expect(screen.getByText('@невідомий')).toBeVisible()
+      expect(screen.queryByText(/Ghost/)).toBeNull()
+    })
+
+    test('shows a mention with no directory as unknown', () => {
+      render(<Markdown>{`@[Olena](user:${OLENA_ID})`}</Markdown>)
+
+      expect(screen.getByText('@невідомий')).toBeVisible()
+    })
+
+    test('marks the mention of the reader', () => {
+      renderWithDirectory(
+        `@[a](user:${OLENA_ID}) and @[b](user:${TARAS_ID})`,
+        OLENA_ID,
+      )
+
+      expect(screen.getByText('@Олена')).toHaveAttribute('data-own', 'true')
+      expect(screen.getByText('@Тарас')).not.toHaveAttribute('data-own')
+    })
+
+    test('finds a mention inside emphasis and a list', () => {
+      renderWithDirectory(`- **@[x](user:${OLENA_ID})** done`)
+
+      expect(screen.getByText('@Олена')).toBeVisible()
+    })
+
+    test('leaves mentions in code as the text they are', () => {
+      const fence = '```'
+
+      const { container } = renderWithDirectory(
+        `\`@[x](user:${OLENA_ID})\`\n\n${fence}\n@[y](user:${TARAS_ID})\n${fence}`,
+      )
+
+      expect(screen.queryByText('@Олена')).toBeNull()
+      expect(container).toHaveTextContent(`@[x](user:${OLENA_ID})`)
+      expect(container).toHaveTextContent(`@[y](user:${TARAS_ID})`)
+    })
+
+    test('does not turn an escaped at sign or a bare user link into a mention', () => {
+      renderWithDirectory(`\\@[x](user:${OLENA_ID}) and [y](user:${TARAS_ID})`)
+
+      expect(screen.queryByText('@Олена')).toBeNull()
+      expect(screen.queryByText('@Тарас')).toBeNull()
+    })
+
+    test('still shows raw html as text next to a mention', () => {
+      const { container } = renderWithDirectory(`<b>raw</b> @[x](user:${OLENA_ID})`)
+
+      expect(container.querySelector('b')).toBeNull()
+      expect(screen.getByText('@Олена')).toBeVisible()
     })
   })
 })

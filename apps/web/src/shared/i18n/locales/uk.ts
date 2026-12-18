@@ -1113,6 +1113,9 @@ export const uk = {
       },
     },
   },
+  markdown: {
+    unknownMention: 'невідомий',
+  },
   forms: {
     pending: 'Зачекайте',
     showPassword: 'Показати',

@@ -4,6 +4,7 @@ import type { TaskFeedItem } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { ADMIN_MEMBER, OWNER_MEMBER } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import {
@@ -128,6 +129,19 @@ describe('TaskFeed', () => {
     expect(within(comment).getByRole('img', { name: 'Ada' })).toBeVisible()
     expect(within(comment).getByText('good').tagName).toBe('STRONG')
     expect(within(comment).queryByText('змінено')).not.toBeInTheDocument()
+  })
+
+  test('shows the mentions of a comment by the current names, the own one marked', async () => {
+    const mentioning = {
+      ...OWN_COMMENT,
+      body: `Ask @[old](user:${ADMIN_MEMBER.userId}), @[me](user:${OWNER_MEMBER.userId}) and @[gone](user:9c1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b99)`,
+    }
+
+    const { section } = await renderFeed([CREATED_EVENT, mentioning])
+
+    expect(await section.findByText('@Grace')).not.toHaveAttribute('data-own')
+    expect(section.getByText('@Ada')).toHaveAttribute('data-own', 'true')
+    expect(section.getByText('@невідомий')).toBeVisible()
   })
 
   test('marks an edited comment', async () => {
