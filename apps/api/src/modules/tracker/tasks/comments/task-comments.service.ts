@@ -84,6 +84,14 @@ export class TaskCommentsService {
 
     const taskId = await this.tasksReadService.findId(projectId, number)
 
+    const mentionedIds = await this.findMentionRecipients(
+      context.workspace.id,
+      projectId,
+      body,
+      '',
+      userId,
+    )
+
     const row = await this.taskCommentsRepository.create(taskId, userId, body)
 
     const comment = toTaskComment(row)
@@ -92,7 +100,7 @@ export class TaskCommentsService {
 
     this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.CREATED, event)
 
-    await this.announceMentions(context.workspace.id, projectId, comment, '')
+    this.announceMentions(projectId, comment, mentionedIds)
 
     return { comment }
   }
@@ -121,6 +129,14 @@ export class TaskCommentsService {
 
     if (prior.body === body) return { comment: toTaskComment(prior) }
 
+    const mentionedIds = await this.findMentionRecipients(
+      context.workspace.id,
+      projectId,
+      body,
+      prior.body,
+      userId,
+    )
+
     const row = await this.saveBody(taskId, commentId, userId, body)
 
     const comment = toTaskComment(row)
@@ -129,7 +145,7 @@ export class TaskCommentsService {
 
     this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.UPDATED, event)
 
-    await this.announceMentions(context.workspace.id, projectId, comment, prior.body)
+    this.announceMentions(projectId, comment, mentionedIds)
 
     return { comment }
   }
@@ -167,25 +183,32 @@ export class TaskCommentsService {
     this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.DELETED, event)
   }
 
-  private async announceMentions(
+  private async findMentionRecipients(
     workspaceId: string,
     projectId: string,
-    comment: TaskComment,
+    body: string,
     previousBody: string,
-  ): Promise<void> {
-    const { id: commentId, taskId, authorId, editedAt, body } = comment
-
+    authorId: string,
+  ): Promise<string[]> {
     const mentionedIds = findNewMentionIds(body, previousBody, authorId)
 
-    if (mentionedIds.length === 0) return
+    if (mentionedIds.length === 0) return []
 
     const viewerIds = new Set(
       await this.workspaceAccessService.findProjectViewerIds(workspaceId, projectId),
     )
 
-    const userIds = mentionedIds.filter((userId) => viewerIds.has(userId))
+    return mentionedIds.filter((userId) => viewerIds.has(userId))
+  }
 
+  private announceMentions(
+    projectId: string,
+    comment: TaskComment,
+    userIds: string[],
+  ): void {
     if (userIds.length === 0) return
+
+    const { id: commentId, taskId, authorId, editedAt } = comment
 
     const event: TaskCommentMentionedPayload = {
       projectId,
