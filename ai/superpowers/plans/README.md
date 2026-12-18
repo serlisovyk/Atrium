@@ -256,3 +256,4 @@ only the plan of the feature you change.
 - [Saved items in the web app: the star and the page](2026-12-17-my-600-saved-web.md): MY-600, `features/saved`, one mutation per kind with the optimistic patch, the star, the `/saved` page in the account layout, the steps.
 - [Task watchers: the table, the endpoints, the recipients and the counts](2026-12-17-my-593-task-watchers.md): MY-593, the model and its backfill, the watchers and watching sub-features, `isWatching` in two queries, the dispatch recipients, the steps.
 - [Indexes under two foreign keys](2026-12-18-my-735-fk-indexes.md): MY-735, `Notification.actorId` and `Task.deletedById`, the audit of the other keys, the steps.
+- [The docs check](2026-12-18-my-734-docs-check.md): MY-734, `scripts/docs-check/`, the hard and soft limits, the link check, its test and the root wiring, the steps.
