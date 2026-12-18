@@ -52,6 +52,7 @@ with the record that replaced it.
 - [The repo map is split by area](2026-12-06-map-split-by-area.md)
 - [A rules file or a map over its limit becomes a folder of files by topic](2026-12-11-rules-and-maps-split-into-folders.md)
 - [Dependabot opens the dependency updates, no automerge](2026-12-15-dependabot-for-dependency-updates.md)
+- [Playbooks live in `ai/skills/`, Claude Code reaches them through thin wrappers](2026-12-18-playbooks-in-ai-skills-wrapped-for-claude-code.md)
 - [Small issues, one branch each](2026-12-05-small-issues-one-branch.md)
 - [Playwright lives in the web app and starts its own servers](2026-12-05-playwright-in-the-web-app.md)
 - [No email, links instead of letters](2026-12-04-no-email-links-instead.md)

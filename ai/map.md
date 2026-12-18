@@ -24,8 +24,9 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map and `map/`, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
   `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
-- `.claude/worktrees/` (a worktree each), `.superpowers/` (agent scratch), `.playwright-mcp/` (browser
-  tool output): git-ignored.
+- `.claude/skills/` — a thin Claude Code skill per playbook of `ai/skills/`.
+- `.claude/worktrees/` (a worktree each), `.claude/settings.local.json`, `.superpowers/` (agent scratch),
+  `.playwright-mcp/` (browser tool output): git-ignored.
 - `docker-compose.dev.yml` — the dev PostgreSQL 16 and Redis 7 (`db:up`, `db:down`).
 - `.github/workflows/ci.yml` — CI per push: `check`, `integration`, `e2e`, `audit`.
 - `.github/dependabot.yml` — weekly grouped dependency updates (`npm`, `github-actions`).
