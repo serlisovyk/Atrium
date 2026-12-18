@@ -1,5 +1,6 @@
 import {
   queryOptions,
+  type QueryClient,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -28,6 +29,7 @@ import type {
 } from '../types'
 import { patchTask } from '../utils/patch-task'
 import { addTaskLink, removeTaskLink } from '../utils/patch-task-links'
+import { parseTaskKey } from '../utils/parse-task-key'
 import { toLinkRequest } from '../utils/to-link-request'
 
 export function tasksQueryOptions(slug: string, key: string) {
@@ -199,6 +201,15 @@ export function useTaskFeedQuery(slug: string, key: string, number: number) {
   return { items, hasOlder, isFetchingOlder, isPending, isError, loadOlder, refetch }
 }
 
+function invalidateLinksOf(queryClient: QueryClient, slug: string, taskKey: string) {
+  const { projectKey, number } = parseTaskKey(taskKey)
+
+  return queryClient.invalidateQueries({
+    queryKey: API_QUERY_KEYS.taskLinks(slug, projectKey, number),
+    exact: true,
+  })
+}
+
 export function useTaskLinksQuery(slug: string, key: string, number: number) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: API_QUERY_KEYS.taskLinks(slug, key, number),
@@ -240,6 +251,9 @@ export function useAddTaskLinkMutation(slug: string, key: string, number: number
     onError: (_error, _variables, context) => {
       queryClient.setQueryData(queryKey, context?.previous)
     },
+    onSuccess: (_data, { targetKey }) => {
+      return invalidateLinksOf(queryClient, slug, targetKey)
+    },
     meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
   })
 
@@ -274,6 +288,17 @@ export function useRemoveTaskLinkMutation(
     },
     onError: (_error, _linkId, context) => {
       queryClient.setQueryData(queryKey, context?.previous)
+    },
+    onSuccess: (_data, linkId, context) => {
+      const previousLinks = context.previous?.links
+
+      if (!previousLinks) return
+
+      const removedLink = Object.values(previousLinks)
+        .flat()
+        .find(({ id }) => id === linkId)
+
+      if (removedLink) return invalidateLinksOf(queryClient, slug, removedLink.key)
     },
     meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
   })
