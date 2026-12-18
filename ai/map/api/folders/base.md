@@ -7,7 +7,7 @@
 | `src/main.ts`                 | the entry: app, `setupApp`, `setupSocketAdapter`, port                   |
 | `src/app.module.ts`           | the root module: config, the three groups, cross-cutting modules         |
 | `src/modules/<group>/`        | `identity`, `workspaces`, `tracker`: a folder per feature                |
-| `src/common/config/`          | `ConfigModule`, env schema, `validateEnv`, `getEnv`                      |
+| `src/common/config/`          | `ConfigModule`, env schema and constants, `validateEnv`                  |
 | `src/common/events/`          | `EventsModule`: the bus of the internal events                           |
 | `src/common/errors/`          | `AllExceptionsFilter`, status-to-code map, `ErrorResponseDto`            |
 | `src/common/jwt/`             | `JwtModule` of the access token                                          |

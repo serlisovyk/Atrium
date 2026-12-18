@@ -35,6 +35,7 @@ only what the rules do not catch by themselves.
      (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
    - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
+   - a default for an env variable in `common/config` (`.default(`, a `DEFAULT_*` constant);
    - a `do…while`, a `for (let i …)`, a library options object with a lambda that holds logic instead of
      forwarding to a named function (`ai/rules/style/general.md`).
 

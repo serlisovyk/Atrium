@@ -47,10 +47,15 @@ Create `apps/api/.env` (the keys are described in `apps/api/.env.sample`) and `a
 
 ```bash
 # apps/api/.env
+NODE_ENV=development
+LOG_LEVEL=debug
+PORT=3000
+TRUST_PROXY=0
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium
 REDIS_URL=redis://localhost:6379
 WEB_URL=http://localhost:5173
 JWT_ACCESS_SECRET=<at least 32 random characters>
+ADMIN_EMAIL=
 
 # apps/web/.env
 API_URL=http://localhost:3000
