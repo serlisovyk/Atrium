@@ -365,6 +365,12 @@ export {
   type SavedTaskItem,
   type SavedTaskParams,
 } from './saved'
+export {
+  findMentionedUserIds,
+  findMentions,
+  formatMention,
+  type Mention,
+} from './mentions'
 export { SLUG_MAX_LENGTH, toSlug, truncateSlug } from './slugs'
 export {
   boardResponseSchema,
