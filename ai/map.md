@@ -21,6 +21,7 @@ does not: `ai/rules/docs.md`.
 | `eslint.config.js`                                   | the one ESLint flat config                             |
 | `stylelint.config.js`, `.prettierrc`                 | Stylelint and Prettier                                 |
 | `.husky/pre-commit`, `.lintstagedrc.json`            | the pre-commit hook                                    |
+| `.gitattributes`                                     | LF line endings for every text file                    |
 | `scripts/docs-check/`                                | `pnpm docs:check`: the entry `docs-check.js`, the spec |
 | `vitest.config.js`                                   | the root Vitest run of `scripts/` (`pnpm test`)        |
 | `.size-limit.json`                                   | the gzip budgets of the built web bundle (`pnpm size`) |

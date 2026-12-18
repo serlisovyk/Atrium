@@ -48,6 +48,7 @@ The records in force, by theme.
 
 - [A monorepo with the backend inside](2026-12-04-monorepo-with-backend-inside.md)
 - [pnpm workspaces, no task runner](2026-12-04-pnpm-workspaces-without-task-runner.md)
+- [LF line endings in the whole repo, on every OS](2026-12-18-lf-line-endings.md)
 - [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
 - [The repo map is split by area](2026-12-06-map-split-by-area.md)
