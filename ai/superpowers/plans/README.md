@@ -224,6 +224,7 @@ only the plan of the feature you change.
 - [Help texts for the current modules](2026-12-15-my-588-help-texts.md): MY-588, the texts of the seven sections, `HELP_SECTION_ID`, `HelpTopicLink` and its five places.
 - [Privacy page](2026-12-15-my-589-privacy-page.md): MY-589, `/privacy` in the help mechanism (`getLocalizedText`, `useCurrentLanguage` moved to shared), the facts read from the code, `PrivacyLink` in four places.
 - [Bundle size budget](2026-12-15-my-643-bundle-size-budget.md): MY-643, `size-limit` with the file preset, gzip budgets for the entry JS chunk, all JS and all CSS, `pnpm size` and its CI step.
+- [Bundle headroom](2026-12-18-my-785-bundle-headroom.md): MY-785, route chunks that really split through the Vite config, the size budget split into the entry and the other JS chunks.
 - [Avatar image and file drop zone](2026-12-15-my-553-avatar-image-drop-zone.md): MY-553, `Avatar` with `src` and `shape`, `FileDropZone`, `isFileAccepted`, the showcase sections.
 - [Request logs and the request id](2026-12-15-my-560-request-logs.md): MY-560, `nestjs-pino` with `pino-pretty` in development, JSON in production, `LOG_LEVEL`, `X-Request-Id` in the request context, one line per request with redaction.
 - [Task trash](2026-12-15-my-566-task-trash.md): MY-566, soft delete with `deletedAt`, the trash list, restore, final deletion, `ACTIVE_TASK` in every task query.
