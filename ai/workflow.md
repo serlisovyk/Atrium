@@ -59,10 +59,9 @@ Walk `ai/rules/definition-of-done.md` point by point; fix what fails.
 
 ## 10. Self-review
 
-Read the whole `git diff main..HEAD` line by line against `ai/rules/` for the areas it touches:
-regressions, the API contract, isolation, missing tests, accessibility, scope creep, docs drift. A
-subagent does it before it reports, the orchestrator again before the author sees it. Fix, or state
-why a finding stays; fixes are folded into their commits (`ai/rules/git.md`).
+Follow `ai/skills/self-review.md` over the whole `git diff main..HEAD`. A subagent does it before it
+reports, the orchestrator again before the author sees it. Fix, or state why a finding stays; fixes
+are folded into their commits (`ai/rules/git.md`).
 
 ## 11. Author approval: required stop
 

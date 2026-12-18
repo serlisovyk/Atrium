@@ -69,7 +69,7 @@ area.
 ## 5. Review
 
 - When a subagent finishes (it sets its task to `In Review` at the gate), first read its whole diff
-  yourself, line by line against `ai/rules/`, as `ai/workflow.md` step 10 says, and send every hit
+  yourself with `ai/skills/self-review.md`, as `ai/workflow.md` step 10 says, and send every hit
   back to the same subagent, which folds each fix into the commit it corrects, never an after-review
   commit. The author should not have to repeat a rule in review. Check that the work was test-first:
   every behavior change carries its test in the same commit, and the test fails against the parent
