@@ -89,7 +89,7 @@ The only place that names the tracker; everything else says "task" and "tracker"
 Run before handing over any change:
 
 ```bash
-pnpm format:check && pnpm lint && pnpm lint:css && pnpm build && pnpm typecheck && pnpm test
+pnpm format:check && pnpm lint && pnpm lint:css && pnpm docs:check && pnpm build && pnpm typecheck && pnpm test
 ```
 
 - The build goes before the tests: an app tests against the built `@atrium/shared`.

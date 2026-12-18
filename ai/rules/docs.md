@@ -23,10 +23,11 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   code and its tests say it), a reason (a decision), what is generated (routes: `route-tree.gen.ts`,
   endpoints: OpenAPI, model fields: `schema.prisma`, env variables: `.env.sample`), a list of
   exports or props, a retelling of a component or a hook.
-- **Limits.** The index `ai/map.md`: at most 100 lines and 6 KB; the map of an area in `ai/map/`: at
-  most 120 lines and 8 KB, each as stored in git; a list item at most about 150 characters, a table
-  cell at most 80. A rules file: about 150 lines. A decision record: about 30 lines. The root
-  `README.md`: at most 200 lines, Features at most 10 one-line items.
+- **Limits** (`pnpm docs:check` enforces them in CI: the hard ones fail, a rules file and a
+  decision record only warn). The index `ai/map.md`: at most 100 lines and 6 KB; the map of an
+  area in `ai/map/`: at most 120 lines and 8 KB, each as stored in git; a list item at most about
+  150 characters, a table cell at most 80. A rules file: about 150 lines. A decision record: about
+  50 lines. The root `README.md`: at most 200 lines, Features at most 10 one-line items.
 - **A rules file or a map that outgrows its limit becomes a folder, not a shorter file.** It splits
   into files by topic along its `##` sections (`ai/rules/<name>/`, `ai/map/<name>/`), with a
   `README.md` holding the introduction and one line per file; the limit applies to each file. A rule

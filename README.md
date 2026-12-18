@@ -99,8 +99,9 @@ are in its README.
 | `pnpm typecheck`                   | `tsc --noEmit` in every package                                                     |
 | `pnpm lint`, `pnpm lint:fix`       | ESLint with the strict type-checked rules; `lint:fix` fixes what it can             |
 | `pnpm lint:css`                    | Stylelint on every CSS file                                                         |
+| `pnpm docs:check`                  | size limits and relative links of the agent docs; limits: `ai/rules/docs.md`        |
 | `pnpm format`, `pnpm format:check` | applies Prettier; checks only                                                       |
-| `pnpm test`                        | unit and e2e tests of every package, without a database                             |
+| `pnpm test`                        | unit and e2e tests of every package and of the root scripts, without a database     |
 | `pnpm test:coverage`               | the same tests, one package after another, with a report in `coverage/`             |
 | `pnpm test:e2e`                    | Playwright, outside `pnpm test`: [`apps/web`](apps/web/README.md)                   |
 | `pnpm size`                        | gzip size of the built web bundle against `.size-limit.json`; build first           |
@@ -112,8 +113,8 @@ Integration tests of the API need a database: [`apps/api`](apps/api/README.md).
 
 ## 🔄 CI
 
-GitHub Actions runs four parallel jobs on every push: `check` (lint, Stylelint, the format check, the
-build, the bundle size, the typecheck and the tests), `integration` (the API integration tests
+GitHub Actions runs four parallel jobs on every push: `check` (lint, Stylelint, the docs check, the format
+check, the build, the bundle size, the typecheck and the tests), `integration` (the API integration tests
 against PostgreSQL 16 and Redis 7 services), `e2e` (the Playwright scenarios in Chromium on the same
 services; the report and the traces of a failure are kept for 7 days) and `audit` (`pnpm audit:deps`).
 The pre-commit hook runs ESLint, Stylelint and Prettier on the staged files via Husky and

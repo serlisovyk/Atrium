@@ -2,7 +2,7 @@
 
 Durable project decisions: why a choice was made, with a date. One decision per file, named
 `YYYY-MM-DD-<slug>.md`. Format: a title, a `Date: ... · Status: ...` line, then `Context` →
-`Decision` → `Consequences`; short and specific (about 30 lines, `ai/rules/docs.md`), rejected
+`Decision` → `Consequences`; short and specific (about 50 lines, `ai/rules/docs.md`), rejected
 alternatives with their reason, no check logs.
 
 How this differs from `ai/rules/`: **rules** state what to do now (current law, rewritten as it

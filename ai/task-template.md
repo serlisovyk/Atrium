@@ -101,6 +101,7 @@ an API change and the one for a web change:
 - [ ] `pnpm format:check`
 - [ ] `pnpm lint`
 - [ ] `pnpm lint:css`
+- [ ] `pnpm docs:check`
 - [ ] `pnpm build`
 - [ ] `pnpm typecheck`
 - [ ] `pnpm test`

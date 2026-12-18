@@ -34,7 +34,8 @@
   `config`, `constants`, `types`; a sibling of another role or with none comes after them, alphabetically.
   The `../` imports form levels by the number of `../`, the farthest first, and inside each level go by the
   same roles (without `generated`), the others after them. An `import type` line is ordered by its path like
-  a value import.
+  a value import. The root `scripts/` keep the same role order for their `./` siblings (`utils` before
+  `constants`); there a review checks it.
 - **Names inside an import:** the values first, then the `type` names together at the end:
   `import { Catch, HttpStatus, type ArgumentsHost, type HttpServer } from '@nestjs/common'`. A module
   is imported once per file; when every name is a type, the import is `import type { … }`. Nothing

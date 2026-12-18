@@ -21,6 +21,8 @@ does not: `ai/rules/docs.md`.
 | `eslint.config.js`                                   | the one ESLint flat config                             |
 | `stylelint.config.js`, `.prettierrc`                 | Stylelint and Prettier                                 |
 | `.husky/pre-commit`, `.lintstagedrc.json`            | the pre-commit hook                                    |
+| `scripts/docs-check/`                                | `pnpm docs:check`: the entry `docs-check.js`, the spec |
+| `vitest.config.js`                                   | the root Vitest run of `scripts/` (`pnpm test`)        |
 | `.size-limit.json`                                   | the gzip budgets of the built web bundle (`pnpm size`) |
 | `docker-compose.dev.yml`                             | the dev PostgreSQL and Redis (`db:up`, `db:down`)      |
 | `.github/workflows/ci.yml`, `.github/dependabot.yml` | CI per push; dependency updates                        |
