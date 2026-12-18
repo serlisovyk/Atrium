@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
-import type { NewRefreshToken } from './sessions.types'
+import { REFRESH_TOKEN_ROTATION_SELECT } from './sessions.constants'
+import type { NewRefreshToken, RefreshTokenRotationRow } from './sessions.types'
 
 @Injectable()
 export class RefreshTokensRepository {
@@ -18,8 +19,11 @@ export class RefreshTokensRepository {
     return count > 0
   }
 
-  findByHash(tokenHash: string) {
-    return this.prisma.db.refreshToken.findUnique({ where: { tokenHash } })
+  findByHash(tokenHash: string): Promise<RefreshTokenRotationRow | null> {
+    return this.prisma.db.refreshToken.findUnique({
+      where: { tokenHash },
+      select: REFRESH_TOKEN_ROTATION_SELECT,
+    })
   }
 
   async create(data: NewRefreshToken): Promise<void> {
