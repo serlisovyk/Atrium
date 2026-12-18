@@ -6,8 +6,9 @@ Durable project decisions: why a choice was made, with a date. One decision per 
 alternatives with their reason, no check logs.
 
 How this differs from `ai/rules/`: **rules** state what to do now (current law, rewritten as it
-changes). **Decisions** state _why_, with a date. A record's text is not rewritten or deleted; only
-its `Status` line changes.
+changes). **Decisions** state _why_, with a date. Only records in force are kept
+(`only-decisions-in-force`): a record's text is not rewritten, except to drop the name of a
+deleted record or to mark the point a newer record replaced; a replaced record is deleted.
 
 The point: an agent (or a human) does not relitigate settled questions or "helpfully" restore
 something that was deliberately rejected.
@@ -16,13 +17,14 @@ something that was deliberately rejected.
 
 - `accepted`: in force and built.
 - `accepted (not implemented)`: agreed now, built by a later task; that task sets it to `accepted`.
-- `superseded by <file>`: replaced by a newer record; its line in the index moves to a Superseded
-  group.
+- `partly superseded by <file>`: a newer record replaced one point of it; the rest stands.
 
 ## Changing a decision
 
 A refinement or a reversal is a **new record** that restates what stays in force, so the reader needs
-only the newest one. The old record only changes its `Status` line to `superseded by <file>`.
+only the newest one. The old record is deleted (git keeps it) and the records that named it drop the
+name. If the old one still holds a point the new one does not restate, it stays with the status
+`partly superseded by <file>` until nothing in it is in force.
 
 ## When to add a record
 
@@ -40,8 +42,7 @@ records.
 
 ## Records
 
-The records in force, by theme; a Superseded group lists the replaced records, each
-with the record that replaced it.
+The records in force, by theme.
 
 ### Project and process
 
@@ -51,6 +52,7 @@ with the record that replaced it.
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
 - [The repo map is split by area](2026-12-06-map-split-by-area.md)
 - [A rules file or a map over its limit becomes a folder of files by topic](2026-12-11-rules-and-maps-split-into-folders.md)
+- [Only the decision records in force are kept](2026-12-18-only-decisions-in-force.md)
 - [Dependabot opens the dependency updates, no automerge](2026-12-15-dependabot-for-dependency-updates.md)
 - [Playbooks live in `ai/skills/`, Claude Code reaches them through thin wrappers](2026-12-18-playbooks-in-ai-skills-wrapped-for-claude-code.md)
 - [Small issues, one branch each](2026-12-05-small-issues-one-branch.md)
@@ -63,7 +65,7 @@ with the record that replaced it.
 - [REST with a generated OpenAPI document](2026-12-04-rest-and-openapi.md)
 - [zod schemas in the shared package](2026-12-04-zod-schemas-in-shared-package.md)
 - [Shared schemas: a file per resource](2026-12-06-shared-schema-file-per-resource.md)
-- [Prisma as the ORM](2026-12-04-prisma-orm.md)
+- [Prisma as the ORM](2026-12-04-prisma-orm.md) (partly superseded)
 - [The audit logs are searched with ILIKE, without a search column or an index](2026-12-13-audit-search-by-ilike.md)
 - [Search on PostgreSQL full-text search and `pg_trgm`, no search service](2026-12-15-postgres-full-text-search.md)
 - [Own fractional ranks, sorted with `COLLATE "C"`](2026-12-07-own-fractional-ranks.md)
@@ -74,7 +76,7 @@ with the record that replaced it.
 - [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md)
 - [The demo seed writes in virtual time and moves the dates of the demo rows in one step](2026-12-15-demo-seed-moves-demo-dates-in-one-step.md)
 - [Who a person is in a workspace and which project they see is read in two leaf services](2026-12-10-leaf-access-services.md)
-- [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
+- [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md) (partly superseded)
 - [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)
 - [The cascade leaf writes `task` through its own repository](2026-12-15-cascade-leaf-writes-own-repository.md)
 - [Soft delete with an explicit filter, not a Prisma extension](2026-12-15-soft-delete-with-an-explicit-filter.md)
@@ -141,20 +143,3 @@ with the record that replaced it.
 - [A markdown-first editor](2026-12-04-markdown-first-editor.md) (not implemented)
 - [A hand-written planner algorithm](2026-12-04-hand-written-planner-algorithm.md) (not implemented)
 - [Chat and calls stay ideas; team availability is part of the planner phase](2026-12-16-chat-and-calls-are-ideas-availability-in-the-planner.md)
-
-### Superseded
-
-- [Chat and calls are ideas, not phases](2026-12-11-chat-and-calls-are-ideas.md): replaced by [Chat and calls stay ideas; team availability is part of the planner phase](2026-12-16-chat-and-calls-are-ideas-availability-in-the-planner.md)
-- [Auth rate limits per address, in memory](2026-12-05-auth-rate-limits.md): replaced by [Rate limit counters live in Redis, fail open, behind an optional proxy count](2026-12-15-rate-limits-in-redis-fail-open.md)
-- [One repository per model, inside the owner module](2026-12-14-repository-per-model.md): replaced by [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)
-- [A model is read and written only through the service of its owner](2026-12-11-model-owner-services.md): replaced by [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
-- [The import order of the API is checked by ESLint, by the role of the file](2026-12-10-api-import-order-by-role.md): replaced by [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)
-- [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md): replaced by [Visual style "Clarity": black, white and orange, white on dark orange buttons](2026-12-07-visual-style-white-on-dark-orange.md)
-- [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md): replaced by [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md)
-- [Visual style "Clarity": Geologica, teal, rounded panels](2026-12-05-visual-style-clarity.md): replaced by [Visual style "Clarity", with lucide icons in `packages/ui` too](2026-12-05-visual-style-clarity-lucide-in-ui.md), then by [Visual style "Clarity" in black, white and orange](2026-12-06-visual-style-black-white-orange.md)
-- [axios with a BaseService and interceptors](2026-12-05-axios-base-service.md): replaced by [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
-- [The health check queries the database](2026-12-04-health-checks-database.md): replaced by [The health check queries the database and Redis](2026-12-08-health-checks-database-and-redis.md)
-- [Vitest, TDD and a limited end-to-end suite](2026-12-04-vitest-tdd-and-limited-e2e.md): replaced by [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
-- [Ready hooks over TanStack Query in `queries/`, keys in `API_QUERY_KEYS`](2026-12-06-queries-layer-and-api-query-keys.md): replaced by [Ready hooks in `queries/` return `isPending`, keys in `API_QUERY_KEYS`](2026-12-06-hooks-return-ispending.md)
-- [Audit events are append-only and hold no foreign keys](2026-12-06-audit-events-without-foreign-keys.md): replaced by [The audit log is append-only in the database, and holds no foreign keys](2026-12-06-audit-log-append-only-trigger.md)
-- [The demo seed goes through the services, and only its past dates through its own repository](2026-12-15-demo-seed-through-services.md): replaced by [The demo seed writes in virtual time and moves the dates of the demo rows in one step](2026-12-15-demo-seed-moves-demo-dates-in-one-step.md)
