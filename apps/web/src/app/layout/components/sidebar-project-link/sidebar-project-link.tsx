@@ -1,13 +1,16 @@
 import { Link } from '@tanstack/react-router'
 import type { SidebarProjectLinkProps } from '@app/types'
 import { ROUTES } from '@shared/config'
+import { SaveButton, useSetProjectSaved } from '@features/saved'
 import styles from './sidebar-project-link.module.css'
 
 export function SidebarProjectLink({ slug, project }: SidebarProjectLinkProps) {
-  const { key, name } = project
+  const { id, key, name, isSaved } = project
+
+  const { setSaved } = useSetProjectSaved(slug, key)
 
   return (
-    <li>
+    <li className={styles.row}>
       <Link
         to={ROUTES.PROJECT}
         params={{ slug, key }}
@@ -17,6 +20,12 @@ export function SidebarProjectLink({ slug, project }: SidebarProjectLinkProps) {
         <span className={styles.key}>{key}</span>{' '}
         <span className={styles.name}>{name}</span>
       </Link>
+      <SaveButton
+        isSaved={isSaved}
+        name={name}
+        className={styles.star}
+        onToggle={() => setSaved(id, !isSaved)}
+      />
     </li>
   )
 }

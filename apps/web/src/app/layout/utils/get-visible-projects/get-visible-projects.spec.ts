@@ -4,7 +4,13 @@ import { SIDEBAR_PROJECTS_LIMIT } from '../../constants'
 import { getVisibleProjects } from './get-visible-projects'
 
 function makeProject() {
-  return { ...PROJECT, id: crypto.randomUUID(), key: crypto.randomUUID() }
+  return {
+    ...PROJECT,
+    id: crypto.randomUUID(),
+    key: crypto.randomUUID(),
+    isSaved: false,
+    taskCount: 0,
+  }
 }
 
 function makeProjects(count: number) {

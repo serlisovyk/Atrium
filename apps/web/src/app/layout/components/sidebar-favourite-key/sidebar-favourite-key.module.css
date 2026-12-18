@@ -1,0 +1,27 @@
+.item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--control-compact-height);
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    color var(--duration-state) var(--ease-standard),
+    background-color var(--duration-state) var(--ease-standard);
+
+  &:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface-sunken);
+  }
+
+  &[aria-current='page'] {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-selected-text);
+    forced-color-adjust: var(--selected-color-adjust);
+    background-color: var(--color-selected-surface);
+  }
+}

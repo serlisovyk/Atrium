@@ -1,8 +1,8 @@
-import type { Project } from '@atrium/shared'
+import type { ProjectListItem } from '@atrium/shared'
 import { SIDEBAR_PROJECTS_LIMIT } from '../../constants'
 
 export function getVisibleProjects(
-  projects: Project[],
+  projects: ProjectListItem[],
   openKey: string | undefined,
 ) {
   const firstProjects = projects.slice(0, SIDEBAR_PROJECTS_LIMIT)

@@ -51,6 +51,7 @@ export const uk = {
       collapse: 'Згорнути проєкти',
       expand: 'Розгорнути проєкти',
       showAll: 'Показати всі ({{count}})',
+      favourites: 'Обране',
     },
     soon: 'скоро',
     menu: 'Меню',

@@ -54,6 +54,7 @@ export const en = {
       collapse: 'Collapse projects',
       expand: 'Expand projects',
       showAll: 'Show all ({{count}})',
+      favourites: 'Favourites',
     },
     soon: 'soon',
     menu: 'Menu',

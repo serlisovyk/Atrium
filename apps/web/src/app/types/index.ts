@@ -9,6 +9,8 @@ export type {
   SidebarSoonItemProps,
 } from './sidebar-item.types'
 export type {
+  SidebarFavouriteKeyProps,
+  SidebarFavouritesProps,
   SidebarProjectLinkProps,
   SidebarProjectsAllProps,
   SidebarProjectsToggleProps,

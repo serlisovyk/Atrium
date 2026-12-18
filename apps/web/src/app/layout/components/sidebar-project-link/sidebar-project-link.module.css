@@ -1,10 +1,15 @@
+.row {
+  position: relative;
+}
+
 .item {
   display: flex;
   gap: var(--space-2);
   align-items: baseline;
   min-height: var(--control-compact-height);
   padding: var(--space-1) var(--space-3);
-  padding-inline-start: calc(var(--space-3) * 2 + var(--icon-size));
+  padding-inline: calc(var(--space-3) * 2 + var(--icon-size))
+    calc(var(--control-compact-height) + var(--space-1));
   border-radius: var(--radius-full);
   color: inherit;
   text-decoration: none;
@@ -39,4 +44,30 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.row .star {
+  --button-padding-inline: 0;
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-1);
+  width: var(--control-compact-height);
+  height: var(--control-compact-height);
+  margin-block: auto;
+  color: var(--color-text-muted);
+  opacity: 0;
+
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.row:hover .star,
+.row:focus-within .star {
+  opacity: 1;
 }

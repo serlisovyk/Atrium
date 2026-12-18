@@ -5,9 +5,12 @@ import { LoadError } from '@atrium/ui'
 import type { SidebarProjectsProps } from '@app/types'
 import { ROUTES } from '@shared/config'
 import { useProjectGroups } from '@features/projects'
+import { useSavedQuery } from '@features/saved'
 import { SIDEBAR_PROJECTS_LIMIT } from '../../constants'
 import { useSidebarStore } from '../../sidebar-store'
-import { getVisibleProjects } from '../../utils'
+import { getVisibleProjects, splitFavouriteProjects } from '../../utils'
+import { SidebarFavouriteKey } from '../sidebar-favourite-key'
+import { SidebarFavourites } from '../sidebar-favourites'
 import { SidebarLink } from '../sidebar-link'
 import { SidebarProjectLink } from '../sidebar-project-link'
 import { SidebarProjectsAll } from '../sidebar-projects-all'
@@ -21,13 +24,18 @@ export function SidebarProjects({ slug, isCollapsed }: SidebarProjectsProps) {
 
   const { activeProjects, isFailed, refetch } = useProjectGroups(slug)
 
+  const { items: savedItems } = useSavedQuery()
+
   const openKey = useParams({ strict: false, select: ({ key }) => key })
 
-  const visibleProjects = getVisibleProjects(activeProjects, openKey)
+  const { favourites, others } = splitFavouriteProjects(activeProjects, savedItems)
+
+  const visibleProjects = getVisibleProjects(others, openKey)
 
   const hasError = isFailed && !isCollapsed
   const hasRows = !isCollapsed && !isFolded
-  const hasMore = activeProjects.length > SIDEBAR_PROJECTS_LIMIT
+  const hasMore = others.length > SIDEBAR_PROJECTS_LIMIT
+  const hasFavourites = favourites.length > 0
 
   return (
     <>
@@ -54,6 +62,14 @@ export function SidebarProjects({ slug, isCollapsed }: SidebarProjectsProps) {
           />
         </li>
       )}
+      {hasFavourites && !isCollapsed && (
+        <SidebarFavourites slug={slug} projects={favourites} />
+      )}
+      {hasFavourites &&
+        isCollapsed &&
+        favourites.map((project) => (
+          <SidebarFavouriteKey key={project.id} slug={slug} project={project} />
+        ))}
       {hasRows &&
         visibleProjects.map((project) => (
           <SidebarProjectLink key={project.id} slug={slug} project={project} />

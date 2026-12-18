@@ -1,4 +1,4 @@
-import type { Project } from '@atrium/shared'
+import type { ProjectListItem } from '@atrium/shared'
 
 export interface SidebarProjectsProps {
   slug: string
@@ -17,5 +17,15 @@ export interface SidebarProjectsAllProps {
 
 export interface SidebarProjectLinkProps {
   slug: string
-  project: Project
+  project: ProjectListItem
+}
+
+export interface SidebarFavouritesProps {
+  slug: string
+  projects: ProjectListItem[]
+}
+
+export interface SidebarFavouriteKeyProps {
+  slug: string
+  project: ProjectListItem
 }
