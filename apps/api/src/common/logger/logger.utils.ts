@@ -7,6 +7,7 @@ import {
   REDACTED_SEGMENT,
   SECRET_PATH_PATTERN,
 } from './logger.constants'
+import type { RequestProps } from './logger.types'
 
 export function toLoggedPath(url: string | undefined): string {
   const [path = ''] = (url ?? '').split('?')
@@ -32,10 +33,7 @@ export function readRequestPath(request: IncomingMessage): string {
   return toLoggedPath(parsed.data.originalUrl ?? parsed.data.url)
 }
 
-export function readRequestProps(request: IncomingMessage): {
-  userId?: string
-  workspaceId?: string
-} {
+export function readRequestProps(request: IncomingMessage): RequestProps {
   const parsed = loggedRequestSchema.safeParse(request)
 
   if (!parsed.success) return {}

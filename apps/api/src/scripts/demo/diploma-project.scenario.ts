@@ -8,6 +8,7 @@ import {
 import {
   DIPLOMA_PROJECT,
   DIPLOMA_PROJECT_KEY,
+  LEAD,
   LIT_NOTE,
   LIT_TASK,
 } from './diploma-project.constants'
@@ -17,8 +18,6 @@ import type { DemoContext, DemoScenario } from './demo.types'
 const T = LIT_TASK
 
 const { DOING, DONE, BACKLOG } = STATUS
-
-const LEAD = 'maksym'
 
 async function runDiploma(demo: DemoContext): Promise<void> {
   const { clock } = demo

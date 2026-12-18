@@ -1,12 +1,22 @@
-import { taskKeySchema, type SearchFragmentPiece } from '@atrium/shared'
-import { parseTaskKey } from '@modules/tracker/tasks'
+import {
+  taskKeySchema,
+  type SearchComment,
+  type SearchFragmentPiece,
+  type SearchTask,
+} from '@atrium/shared'
+import { parseTaskKey, toTaskKey } from '@modules/tracker/tasks'
 import {
   SEARCH_MARK_START,
   SEARCH_MARK_STOP,
   SEARCH_WORD_SEPARATOR,
   SEARCH_WORDS_MAX,
 } from './search.constants'
-import type { ParsedSearch, SearchTaskKey } from './search.types'
+import type {
+  ParsedSearch,
+  SearchCommentRow,
+  SearchTaskKey,
+  SearchTaskRow,
+} from './search.types'
 
 function toTaskKeyOf(text: string): SearchTaskKey | null {
   const key = text.toUpperCase()
@@ -41,4 +51,46 @@ export function toFragment(headline: string): SearchFragmentPiece[] {
   })
 
   return pieces.filter(({ text }) => text !== '')
+}
+
+export function toSearchTask(row: SearchTaskRow): SearchTask {
+  const { id, number, title, projectKey, projectName, isArchived, headline } = row
+
+  const { statusId, statusName, statusColor, statusCategory } = row
+
+  return {
+    id,
+    number,
+    key: toTaskKey(projectKey, number),
+    title,
+    status: {
+      id: statusId,
+      name: statusName,
+      color: statusColor,
+      category: statusCategory,
+    },
+    project: { key: projectKey, name: projectName },
+    isArchived,
+    fragment: toFragment(headline),
+  }
+}
+
+export function toSearchComment(row: SearchCommentRow): SearchComment {
+  const { id, createdAt, authorId, authorName, taskNumber, taskTitle } = row
+
+  const { projectKey, projectName, isArchived, headline } = row
+
+  return {
+    id,
+    author: authorId && authorName ? { id: authorId, name: authorName } : null,
+    createdAt: createdAt.toISOString(),
+    task: {
+      number: taskNumber,
+      key: toTaskKey(projectKey, taskNumber),
+      title: taskTitle,
+    },
+    project: { key: projectKey, name: projectName },
+    isArchived,
+    fragment: toFragment(headline),
+  }
 }

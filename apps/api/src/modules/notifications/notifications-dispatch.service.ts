@@ -12,6 +12,7 @@ import type {
   ProjectGuestAddedJobData,
   TaskAssignedJobData,
   TaskCommentedJobData,
+  TaskJobData,
   TaskNotification,
   TaskStatusChangedJobData,
 } from './notifications.types'
@@ -100,7 +101,7 @@ export class NotificationsDispatchService {
 
   private async notifyAboutTask(
     type: NotificationType,
-    job: { taskId: string; actorId: string },
+    job: TaskJobData,
     data: Prisma.InputJsonObject,
     findCandidates: () => Promise<string[]>,
   ): Promise<void> {

@@ -1,7 +1,5 @@
-import { DEMO_EXISTS_MESSAGE } from './demo.constants'
+import { COLUMN_GAP, DEMO_EXISTS_MESSAGE } from './demo.constants'
 import type { DemoSeedResult } from './demo.types'
-
-const COLUMN_GAP = '  '
 
 function toTable(rows: readonly string[][]): string[] {
   const widths = rows.reduce<number[]>((current, row) => {

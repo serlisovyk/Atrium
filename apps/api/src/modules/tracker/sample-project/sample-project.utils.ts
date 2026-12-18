@@ -1,9 +1,19 @@
 import { DEFAULT_STATUSES, type Language } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
-import { SAMPLE_KEYS, SAMPLE_STATUS_INDEX } from './sample-project.constants'
+import {
+  DATE_ONLY_LENGTH,
+  SAMPLE_KEYS,
+  SAMPLE_STATUS_INDEX,
+} from './sample-project.constants'
 import type { SampleStatus } from './sample-project.types'
 
-const DATE_ONLY_LENGTH = 10
+export function takeId(ids: ReadonlyMap<string, string>, name: string): string {
+  const id = ids.get(name)
+
+  if (!id) throw new Error(`The sample "${name}" does not exist`)
+
+  return id
+}
 
 export function toFreeSampleKeys(taken: readonly string[]): string[] {
   return SAMPLE_KEYS.filter((key) => !taken.includes(key))

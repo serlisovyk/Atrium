@@ -1,14 +1,8 @@
 import { Injectable } from '@nestjs/common'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
+import { toUsableLinkWhere } from './password-reset.utils'
 import { RESET_LINK_SELECT } from './password-reset.constants'
 import type { NewResetLink } from './password-reset.types'
-
-function toUsableLinkWhere(
-  tokenHash: string,
-  now: Date,
-): Prisma.PasswordResetLinkWhereInput {
-  return { tokenHash, usedAt: null, expiresAt: { gt: now } }
-}
 
 @Injectable()
 export class PasswordResetLinksRepository {

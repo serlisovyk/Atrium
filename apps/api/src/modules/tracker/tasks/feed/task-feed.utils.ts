@@ -17,6 +17,7 @@ import { toTaskKey } from '../tasks.utils'
 import type { FeedCursor, TaskRefRow } from '../tasks.types'
 import type { TaskCommentFeedRow } from '../comments'
 import type { TaskEventFeedRow } from '../history'
+import { NO_REFERENCES } from './task-feed.constants'
 import type {
   CommentFeedEntry,
   EventFeedEntry,
@@ -77,14 +78,6 @@ export function mergeFeedEntries(
   size: number,
 ): FeedEntry[] {
   return [...events, ...comments].toSorted(compareNewestFirst).slice(0, size)
-}
-
-const NO_REFERENCES: FeedReferences = {
-  userIds: [],
-  statusIds: [],
-  labelIds: [],
-  sprintIds: [],
-  taskIds: [],
 }
 
 function referencesOfChange(change: TaskEventChange): FeedReferences {

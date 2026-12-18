@@ -235,3 +235,7 @@ export interface TaskLinkedPayload {
   source: TaskEndRef
   target: TaskEndRef
 }
+
+export interface TaskLabelRef {
+  labelId: string
+}

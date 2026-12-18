@@ -19,6 +19,7 @@ import {
   SUBTASK_POINTS_MESSAGE,
   SUBTASK_SPRINT_MESSAGE,
 } from './tasks.constants'
+import type { TaskLabelRef } from './tasks.types'
 
 @Injectable()
 export class TasksRelationsService {
@@ -69,7 +70,7 @@ export class TasksRelationsService {
     projectId: string,
     taskId: string,
     labelIds: readonly string[],
-  ): Promise<{ labelId: string }[]> {
+  ): Promise<TaskLabelRef[]> {
     if (labelIds.length === 0) return []
 
     const savedIds = await this.replaceLabels(projectId, taskId, labelIds)

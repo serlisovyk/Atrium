@@ -7,6 +7,7 @@ import { getEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
 import { DemoDatesRepository } from './demo-dates.repository'
 import { toDemoAdminEmail } from './demo.utils'
+import { DEMO_SCENARIOS } from './demo-scenarios.constants'
 import {
   DEMO_EMAIL_DOMAIN,
   DEMO_PRODUCTION_MESSAGE,
@@ -20,7 +21,6 @@ import type {
 } from './demo.types'
 import { DemoClock } from './demo.clock'
 import { DemoRegistry } from './demo.registry'
-import { DEMO_SCENARIOS } from './demo.scenarios'
 
 async function readSettings(app: INestApplicationContext): Promise<DemoSettings> {
   const configService = app.get<ConfigService<AppEnv, true>>(ConfigService)

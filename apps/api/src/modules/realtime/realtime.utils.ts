@@ -6,7 +6,11 @@ import {
   USER_ROOM_PREFIX,
   WORKSPACE_ROOM_PREFIX,
 } from './realtime.constants'
-import type { SocketError, SocketErrorCode } from './realtime.types'
+import type {
+  SocketError,
+  SocketErrorCode,
+  TokenExpiryPayload,
+} from './realtime.types'
 
 export function toUserRoom(userId: string): string {
   return `${USER_ROOM_PREFIX}:${userId}`
@@ -52,7 +56,7 @@ export function toSocketError(
 }
 
 export function readTokenExpiry(jwtService: JwtService, token: string): number {
-  const payload = jwtService.decode<{ exp?: number } | null>(token)
+  const payload = jwtService.decode<TokenExpiryPayload | null>(token)
 
   return (payload?.exp ?? 0) * MS_PER_SECOND
 }

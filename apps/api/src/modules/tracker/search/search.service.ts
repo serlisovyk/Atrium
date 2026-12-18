@@ -1,57 +1,8 @@
 import { Injectable } from '@nestjs/common'
-import type {
-  SearchComment,
-  SearchQuery,
-  SearchResponse,
-  SearchTask,
-} from '@atrium/shared'
-import { toTaskKey } from '@modules/tracker/tasks'
+import type { SearchQuery, SearchResponse } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { SearchRepository } from './search.repository'
-import { parseSearchQuery, toFragment } from './search.utils'
-import type { SearchCommentRow, SearchTaskRow } from './search.types'
-
-function toSearchTask(row: SearchTaskRow): SearchTask {
-  const { id, number, title, projectKey, projectName, isArchived, headline } = row
-
-  const { statusId, statusName, statusColor, statusCategory } = row
-
-  return {
-    id,
-    number,
-    key: toTaskKey(projectKey, number),
-    title,
-    status: {
-      id: statusId,
-      name: statusName,
-      color: statusColor,
-      category: statusCategory,
-    },
-    project: { key: projectKey, name: projectName },
-    isArchived,
-    fragment: toFragment(headline),
-  }
-}
-
-function toSearchComment(row: SearchCommentRow): SearchComment {
-  const { id, createdAt, authorId, authorName, taskNumber, taskTitle } = row
-
-  const { projectKey, projectName, isArchived, headline } = row
-
-  return {
-    id,
-    author: authorId && authorName ? { id: authorId, name: authorName } : null,
-    createdAt: createdAt.toISOString(),
-    task: {
-      number: taskNumber,
-      key: toTaskKey(projectKey, taskNumber),
-      title: taskTitle,
-    },
-    project: { key: projectKey, name: projectName },
-    isArchived,
-    fragment: toFragment(headline),
-  }
-}
+import { parseSearchQuery, toSearchComment, toSearchTask } from './search.utils'
 
 @Injectable()
 export class SearchService {

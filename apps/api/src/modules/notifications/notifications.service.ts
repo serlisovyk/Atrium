@@ -152,7 +152,9 @@ export class NotificationsService {
 
       if (isCollapsed) {
         collapsed.push({ id: row.id, userId: input.userId, type: input.type })
-      } else remaining.push(input)
+      } else {
+        remaining.push(input)
+      }
     }
 
     return { collapsed, remaining }

@@ -15,3 +15,8 @@ export interface LogRedact {
   paths: string[]
   censor: string
 }
+
+export interface RequestProps {
+  userId?: string
+  workspaceId?: string
+}

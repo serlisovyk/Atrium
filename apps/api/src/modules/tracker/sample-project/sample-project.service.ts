@@ -17,6 +17,7 @@ import { StatusesService } from '@modules/tracker/statuses'
 import { TasksService } from '@modules/tracker/tasks'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
+  takeId,
   toFreeSampleKeys,
   toSampleDueDate,
   toSampleStatusName,
@@ -33,14 +34,6 @@ import type {
   SampleTaskSpec,
 } from './sample-project.types'
 import { SAMPLE_CONTENT } from './sample-project.content'
-
-function takeId(ids: ReadonlyMap<string, string>, name: string): string {
-  const id = ids.get(name)
-
-  if (!id) throw new Error(`The sample "${name}" does not exist`)
-
-  return id
-}
 
 @Injectable()
 export class SampleProjectService {

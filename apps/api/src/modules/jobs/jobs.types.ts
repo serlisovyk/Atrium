@@ -8,3 +8,5 @@ export type CompletedJob = Pick<
 >
 
 export type FailedJob = Pick<Job, 'name' | 'finishedOn' | 'failedReason'>
+
+export type FinishedJob = Pick<Job, 'name' | 'finishedOn'>

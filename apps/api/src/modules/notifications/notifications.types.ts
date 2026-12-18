@@ -42,21 +42,20 @@ export interface NotificationPageQuery {
   take: number
 }
 
-export interface TaskAssignedJobData {
+export interface TaskJobData {
   taskId: string
   actorId: string
+}
+
+export interface TaskAssignedJobData extends TaskJobData {
   assigneeId: string
 }
 
-export interface TaskStatusChangedJobData {
-  taskId: string
-  actorId: string
+export interface TaskStatusChangedJobData extends TaskJobData {
   statusId: string
 }
 
-export interface TaskCommentedJobData {
-  taskId: string
-  actorId: string
+export interface TaskCommentedJobData extends TaskJobData {
   commentId: string
   mentionedIds: string[]
 }

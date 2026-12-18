@@ -8,9 +8,8 @@ import {
   loadDemoStatuses,
   takeDemoTask,
 } from './demo-projects.utils'
+import { DATE_ONLY_LENGTH } from './demo.constants'
 import type { DemoProject } from './demo.types'
-
-const DATE_ONLY_LENGTH = 10
 
 function takeStatusId(project: DemoProject, name: string): string {
   const id = project.statuses.get(name)

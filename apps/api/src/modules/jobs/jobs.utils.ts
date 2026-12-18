@@ -5,12 +5,12 @@ import {
   type AdminJobRun,
   type JobResult,
 } from '@atrium/shared'
-import type { CompletedJob, FailedJob, JobScheduler } from './jobs.types'
-
-interface FinishedJob {
-  name: string
-  finishedOn?: number
-}
+import type {
+  CompletedJob,
+  FailedJob,
+  FinishedJob,
+  JobScheduler,
+} from './jobs.types'
 
 function toIsoOrNull(time: number | undefined): string | null {
   if (time === undefined) return null

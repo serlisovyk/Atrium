@@ -21,6 +21,38 @@ const NO_INTERSECTION_WITH_LITERAL = {
   message: 'Use `interface X extends Y` instead of `Y & { … }`.',
 }
 
+const NO_INLINE_TYPE_LITERAL = {
+  selector: 'TSTypeLiteral:not(TSIntersectionType > TSTypeLiteral)',
+  message:
+    'Name the object shape: an `interface` in a `*.types.ts`, never an inline object type.',
+}
+
+const NO_TYPE_DECLARATION_OUTSIDE_TYPES = {
+  selector: ':matches(TSInterfaceDeclaration, TSTypeAliasDeclaration)',
+  message: 'Declare an interface or a type in a `*.types.ts` file.',
+}
+
+const TOP_LEVEL = ':matches(Program, ExportNamedDeclaration)'
+
+const NO_UPPER_CASE_CONSTANT_OUTSIDE_CONSTANTS = {
+  selector: `${TOP_LEVEL} > VariableDeclaration > VariableDeclarator[id.name=/^[A-Z][A-Z0-9_]*$/][init.type!='Identifier']`,
+  message: 'A named constant lives in a `*.constants.ts`.',
+}
+
+const NO_SCHEMA_OUTSIDE_SCHEMA_FILE = {
+  selector: "CallExpression[callee.object.name='z']",
+  message: 'A zod schema lives in a `*.schema.ts`, never built inline.',
+}
+
+const NO_TOP_LEVEL_FUNCTION = {
+  selector: [
+    `${TOP_LEVEL} > FunctionDeclaration`,
+    `${TOP_LEVEL} > VariableDeclaration > VariableDeclarator[init.type=/^(Arrow)?FunctionExpression$/]`,
+  ].join(', '),
+  message:
+    'A helper function lives in a `*.utils.ts`: this file holds its class only.',
+}
+
 const NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY = {
   selector:
     "MemberExpression[property.name='db']:matches([object.name='prisma'], [object.property.name='prisma'])",
@@ -81,6 +113,54 @@ const apiImportGroups = [
   controllerGroup,
   generatedGroup,
   ...otherSiblingGroups,
+]
+
+const TYPES_FILES = '**/*.{types,d}.ts'
+const CLASS_FILES = '**/*.{service,controller,guard}.ts'
+const CONSTANT_HOLDER_FILES = '**/*.{constants,schema,swagger,sql,config,content}.ts'
+
+const apiBase = [NO_INTERSECTION_WITH_LITERAL]
+const apiShaped = [...apiBase, NO_INLINE_TYPE_LITERAL]
+const apiDeclared = [...apiShaped, NO_TYPE_DECLARATION_OUTSIDE_TYPES]
+const apiNoConstants = [
+  ...apiDeclared,
+  NO_UPPER_CASE_CONSTANT_OUTSIDE_CONSTANTS,
+  NO_SCHEMA_OUTSIDE_SCHEMA_FILE,
+]
+const apiClass = [...apiNoConstants, NO_TOP_LEVEL_FUNCTION]
+
+const syntaxRules = (selectors) => ({
+  'no-restricted-syntax': ['error', ...selectors],
+})
+
+const sourceBlock = (pattern, ignores, selectors) => ({
+  files: [[API_SOURCE_FILES, pattern]],
+  ignores,
+  rules: syntaxRules(selectors),
+})
+
+const moduleBlock = (pattern, ignores, selectors) => ({
+  files: [[API_MODULE_FILES, pattern]],
+  ignores,
+  rules: syntaxRules([...selectors, NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY]),
+})
+
+const SPECIAL_FILES = [
+  TYPES_FILES,
+  CONSTANT_HOLDER_FILES,
+  REPOSITORY_FILES,
+  CLASS_FILES,
+]
+
+const apiSyntaxBlocks = [
+  { files: [API_FILES], rules: syntaxRules(apiBase) },
+  sourceBlock('**/*.ts', SPECIAL_FILES, apiNoConstants),
+  moduleBlock('**/*.ts', SPECIAL_FILES, apiNoConstants),
+  sourceBlock(TYPES_FILES, [], apiShaped),
+  sourceBlock(CONSTANT_HOLDER_FILES, [], apiDeclared),
+  sourceBlock(REPOSITORY_FILES, [], apiClass),
+  sourceBlock(CLASS_FILES, [], apiClass),
+  moduleBlock(CLASS_FILES, [], apiClass),
 ]
 
 export default defineConfig([
@@ -158,17 +238,7 @@ export default defineConfig([
       ],
     },
   },
-  {
-    files: [API_MODULE_FILES],
-    ignores: [REPOSITORY_FILES],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        NO_INTERSECTION_WITH_LITERAL,
-        NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY,
-      ],
-    },
-  },
+  ...apiSyntaxBlocks,
   {
     files: [API_SOURCE_FILES],
     ignores: [REALTIME_FILES, APP_MODULE_FILE],
@@ -238,7 +308,7 @@ export default defineConfig([
   prettier,
   {
     rules: {
-      curly: ['error', 'multi-line'],
+      curly: ['error', 'multi-line', 'consistent'],
     },
   },
 ])

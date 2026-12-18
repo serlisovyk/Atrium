@@ -20,3 +20,7 @@ export const DEMO_CLOCK_GAP_MS = 150
 export const DEMO_CLOCK_DEFAULT_HOUR = 9
 
 export const DEMO_FUTURE_MESSAGE = 'The virtual moment is in the future:'
+
+export const COLUMN_GAP = '  '
+
+export const DATE_ONLY_LENGTH = 10

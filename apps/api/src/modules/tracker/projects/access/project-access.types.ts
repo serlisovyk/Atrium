@@ -4,7 +4,11 @@ export interface ProjectArchivedRow {
   archivedAt: Date | null
 }
 
+export interface VisibilityWorkspace {
+  id: string
+}
+
 export interface ProjectVisibility {
-  workspace: { id: string }
+  workspace: VisibilityWorkspace
   role: WorkspaceRole
 }

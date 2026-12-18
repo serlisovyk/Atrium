@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import {
   NOTIFICATION_CURSOR_SEPARATOR,
   notificationSchema,
@@ -6,6 +5,7 @@ import {
   type NotificationCursor,
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
+import { countSchema } from './notifications.schema'
 import {
   JOB_ID_SEPARATOR,
   NEW_NOTIFICATION_COUNT,
@@ -17,8 +17,6 @@ import type {
   NotificationPosition,
   NotificationRow,
 } from './notifications.types'
-
-const countSchema = z.object({ count: z.number().int().positive() })
 
 export function toNotifyJobId(
   name: string,

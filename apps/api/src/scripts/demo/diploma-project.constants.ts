@@ -23,3 +23,5 @@ export const LIT_TASK = {
 
 export const LIT_NOTE =
   'a project of the second workspace, for the workspace switcher: «Мої задачі» show only the open workspace'
+
+export const LEAD = 'maksym'

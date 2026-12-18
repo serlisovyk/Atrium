@@ -3,9 +3,13 @@ export interface TaskWatchState {
   watcherCount: number
 }
 
+export interface WatcherTotals {
+  _all: number
+}
+
 export interface WatcherCount {
   taskId: string
-  _count: { _all: number }
+  _count: WatcherTotals
 }
 
 export interface WatchedRef {
