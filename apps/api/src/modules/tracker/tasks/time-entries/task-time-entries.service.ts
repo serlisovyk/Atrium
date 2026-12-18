@@ -73,7 +73,7 @@ export class TaskTimeEntriesService {
 
     const event: TaskTimeEntryChangedPayload = { projectId, taskId, entry }
 
-    this.eventEmitter.emit(TASK_TIME_ENTRY_BUS_EVENT.CREATED, event)
+    await this.eventEmitter.emitAsync(TASK_TIME_ENTRY_BUS_EVENT.CREATED, event)
 
     return { entry }
   }
@@ -109,7 +109,7 @@ export class TaskTimeEntriesService {
 
     const event: TaskTimeEntryChangedPayload = { projectId, taskId, entry }
 
-    this.eventEmitter.emit(TASK_TIME_ENTRY_BUS_EVENT.UPDATED, event)
+    await this.eventEmitter.emitAsync(TASK_TIME_ENTRY_BUS_EVENT.UPDATED, event)
 
     return { entry }
   }
@@ -136,7 +136,7 @@ export class TaskTimeEntriesService {
 
     const event: TaskTimeEntryDeletedPayload = { projectId, taskId, entryId }
 
-    this.eventEmitter.emit(TASK_TIME_ENTRY_BUS_EVENT.DELETED, event)
+    await this.eventEmitter.emitAsync(TASK_TIME_ENTRY_BUS_EVENT.DELETED, event)
   }
 
   private async findTargetForWrite(

@@ -134,7 +134,7 @@ export class ProjectsService {
 
       const event: ProjectChangedPayload = { workspaceId: workspace.id, project }
 
-      this.eventEmitter.emit(PROJECT_BUS_EVENT.CREATED, event)
+      await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.CREATED, event)
 
       return { project: { ...project, isSaved: false } }
     } catch (error) {
@@ -189,7 +189,7 @@ export class ProjectsService {
       project: updated,
     }
 
-    this.eventEmitter.emit(PROJECT_BUS_EVENT.UPDATED, event)
+    await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.UPDATED, event)
 
     return { project: await this.markSaved(userId, row) }
   }
@@ -245,7 +245,7 @@ export class ProjectsService {
       return { userIds: viewerIds, timers: running }
     })
 
-    this.taskTimersService.announceDiscarded(timers)
+    await this.taskTimersService.announceDiscarded(timers)
 
     const event: ProjectDeletedPayload = {
       workspaceId: context.workspace.id,
@@ -295,7 +295,7 @@ export class ProjectsService {
       project: updated,
     }
 
-    this.eventEmitter.emit(
+    await this.eventEmitter.emitAsync(
       isArchived ? PROJECT_BUS_EVENT.ARCHIVED : PROJECT_BUS_EVENT.RESTORED,
       event,
     )

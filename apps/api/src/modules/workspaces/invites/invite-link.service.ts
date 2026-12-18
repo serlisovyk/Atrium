@@ -75,7 +75,7 @@ export class InviteLinkService {
         role,
       }
 
-      this.eventEmitter.emit(INVITE_BUS_EVENT.ACCEPTED, event)
+      await this.eventEmitter.emitAsync(INVITE_BUS_EVENT.ACCEPTED, event)
     }
 
     return { workspaceSlug: workspace.slug }

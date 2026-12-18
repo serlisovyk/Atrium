@@ -113,7 +113,7 @@ export class TaskTemplatesService {
 
       const event: TaskTemplateChangedPayload = { projectId, template }
 
-      this.eventEmitter.emit(TASK_TEMPLATE_BUS_EVENT.CREATED, event)
+      await this.eventEmitter.emitAsync(TASK_TEMPLATE_BUS_EVENT.CREATED, event)
 
       return { template }
     } catch (error) {
@@ -163,7 +163,7 @@ export class TaskTemplatesService {
 
       const event: TaskTemplateChangedPayload = { projectId, template }
 
-      this.eventEmitter.emit(TASK_TEMPLATE_BUS_EVENT.UPDATED, event)
+      await this.eventEmitter.emitAsync(TASK_TEMPLATE_BUS_EVENT.UPDATED, event)
 
       return { template }
     } catch (error) {
@@ -192,7 +192,7 @@ export class TaskTemplatesService {
 
     const event: TaskTemplateDeletedPayload = { projectId, templateId: id }
 
-    this.eventEmitter.emit(TASK_TEMPLATE_BUS_EVENT.DELETED, event)
+    await this.eventEmitter.emitAsync(TASK_TEMPLATE_BUS_EVENT.DELETED, event)
   }
 
   async createTask(

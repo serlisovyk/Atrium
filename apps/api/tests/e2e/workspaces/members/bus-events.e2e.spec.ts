@@ -72,7 +72,7 @@ describe('member events on the bus', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(bus.sentAsync(MEMBER_BUS_EVENT.ROLE_CHANGED)).toEqual([
+    expect(bus.sent(MEMBER_BUS_EVENT.ROLE_CHANGED)).toEqual([
       {
         workspaceId: teamId,
         userId: users[MEMBER].id,
@@ -92,7 +92,7 @@ describe('member events on the bus', () => {
       role: GUEST,
     })
 
-    expect(bus.sentAsync(MEMBER_BUS_EVENT.ROLE_CHANGED)).toEqual([
+    expect(bus.sent(MEMBER_BUS_EVENT.ROLE_CHANGED)).toEqual([
       expect.objectContaining({
         userId: users[MEMBER].id,
         isAccessRevoked: true,
@@ -127,7 +127,7 @@ describe('member events on the bus', () => {
     )
 
     expect(response.status).toBe(204)
-    expect(bus.sentAsync(MEMBER_BUS_EVENT.REMOVED)).toEqual([
+    expect(bus.sent(MEMBER_BUS_EVENT.REMOVED)).toEqual([
       {
         workspaceId: teamId,
         userId: users[MEMBER].id,
@@ -167,7 +167,7 @@ describe('member events on the bus', () => {
     const response = await send('delete', users[MEMBER].id, `${MEMBERS_PATH}/me`)
 
     expect(response.status).toBe(204)
-    expect(bus.sentAsync(MEMBER_BUS_EVENT.REMOVED)).toEqual([
+    expect(bus.sent(MEMBER_BUS_EVENT.REMOVED)).toEqual([
       expect.objectContaining({
         userId: users[MEMBER].id,
         actorId: users[MEMBER].id,

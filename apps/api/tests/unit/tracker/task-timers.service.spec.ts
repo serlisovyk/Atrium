@@ -24,7 +24,7 @@ import {
   join,
 } from '../../support/seed'
 
-const bus = { emit: vi.fn() }
+const bus = { emitAsync: vi.fn() }
 
 let service: TaskTimersService
 
@@ -52,7 +52,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetFakePrisma()
-  bus.emit.mockClear()
+  bus.emitAsync.mockClear()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-11T10:30:00.000Z'))
 })
@@ -111,7 +111,7 @@ describe('TaskTimersService, the stops of the server', () => {
 
       await service.closeInProject(project.id)
 
-      expect(bus.emit).not.toHaveBeenCalled()
+      expect(bus.emitAsync).not.toHaveBeenCalled()
     })
   })
 
@@ -147,7 +147,7 @@ describe('TaskTimersService, the stops of the server', () => {
 
       await service.closeOnTasks([task.id])
 
-      expect(bus.emit).not.toHaveBeenCalled()
+      expect(bus.emitAsync).not.toHaveBeenCalled()
     })
   })
 
@@ -207,7 +207,7 @@ describe('TaskTimersService, the stops of the server', () => {
         author: { id: user.id, name: 'Owen' },
       })
 
-      expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
+      expect(bus.emitAsync).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
         userId: user.id,
         taskId: task.id,
         projectId: project.id,
@@ -224,7 +224,7 @@ describe('TaskTimersService, the stops of the server', () => {
 
       await service.announceStops(await service.closeInProject(project.id))
 
-      expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
+      expect(bus.emitAsync).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
         userId: user.id,
         taskId: task.id,
         projectId: project.id,
@@ -294,7 +294,7 @@ describe('TaskTimersService, the forgotten timers', () => {
 
     await service.stopForgotten()
 
-    expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
+    expect(bus.emitAsync).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {
       userId: user.id,
       taskId: task.id,
       projectId: project.id,
@@ -325,8 +325,8 @@ describe('TaskTimersService, a failure while stopping the forgotten timers', () 
     await expect(service.stopForgotten()).rejects.toThrow('database is gone')
 
     expect(db.timeEntries).toHaveLength(1)
-    expect(bus.emit).toHaveBeenCalledTimes(1)
-    expect(bus.emit).toHaveBeenCalledWith(
+    expect(bus.emitAsync).toHaveBeenCalledTimes(1)
+    expect(bus.emitAsync).toHaveBeenCalledWith(
       TASK_TIMER_BUS_EVENT.STOPPED,
       expect.objectContaining({
         userId: user.id,
@@ -355,12 +355,12 @@ describe('TaskTimersService, the discarded timers', () => {
     expect(await service.findInProject(project.id)).toEqual([])
   })
 
-  test('announces to those people that the timer is gone, with no entry', () => {
+  test('announces to those people that the timer is gone, with no entry', async () => {
     const { user, task } = seed()
 
-    service.announceDiscarded([{ userId: user.id, taskId: task.id }])
+    await service.announceDiscarded([{ userId: user.id, taskId: task.id }])
 
-    expect(bus.emit).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.DISCARDED, {
+    expect(bus.emitAsync).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.DISCARDED, {
       userId: user.id,
       taskId: task.id,
     })

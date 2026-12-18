@@ -140,7 +140,7 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
   test('announces the creation like an ordinary project', async () => {
     const team = await createTeam()
 
-    bus.emit.mockClear()
+    bus.emitAsync.mockClear()
 
     const response = await createSample(team.owner, team)
 

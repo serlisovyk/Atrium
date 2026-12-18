@@ -30,7 +30,7 @@ let server: App
 let emit: ReturnType<typeof spyOnBus>
 
 function spyOnBus() {
-  return vi.spyOn(app.get(EventEmitter2, { strict: false }), 'emit')
+  return vi.spyOn(app.get(EventEmitter2, { strict: false }), 'emitAsync')
 }
 
 function emitted(name: string): unknown[] {

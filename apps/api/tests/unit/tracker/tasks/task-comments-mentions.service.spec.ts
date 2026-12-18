@@ -50,7 +50,7 @@ const repository = {
   updateBody: vi.fn(),
 }
 
-const emit = vi.fn()
+const emitAsync = vi.fn()
 
 const findProjectViewerIds = vi.fn()
 
@@ -69,7 +69,7 @@ beforeEach(async () => {
           findForWrite: vi.fn().mockResolvedValue({ id: PROJECT_ID }),
         },
       },
-      { provide: EventEmitter2, useValue: { emit } },
+      { provide: EventEmitter2, useValue: { emitAsync } },
       {
         provide: TasksReadService,
         useValue: { findId: vi.fn().mockResolvedValue(TASK_ID) },
@@ -89,7 +89,7 @@ describe('TaskCommentsService mentions', () => {
 
     await service.create(context, AUTHOR, 'WEB', 1, { body })
 
-    expect(emit).toHaveBeenCalledWith(
+    expect(emitAsync).toHaveBeenCalledWith(
       TASK_COMMENT_BUS_EVENT.MENTIONED,
       expect.objectContaining({ userIds: [BOB] }),
     )
@@ -103,7 +103,7 @@ describe('TaskCommentsService mentions', () => {
     ).rejects.toThrow('db down')
 
     expect(repository.create).not.toHaveBeenCalled()
-    expect(emit).not.toHaveBeenCalled()
+    expect(emitAsync).not.toHaveBeenCalled()
   })
 
   test('update saves nothing when the recipients lookup fails', async () => {
@@ -117,7 +117,7 @@ describe('TaskCommentsService mentions', () => {
     ).rejects.toThrow('db down')
 
     expect(repository.updateBody).not.toHaveBeenCalled()
-    expect(emit).not.toHaveBeenCalled()
+    expect(emitAsync).not.toHaveBeenCalled()
   })
 
   test('update announces only the new mentions', async () => {
@@ -128,7 +128,7 @@ describe('TaskCommentsService mentions', () => {
 
     await service.update(context, AUTHOR, 'WEB', 1, COMMENT_ID, { body })
 
-    expect(emit).toHaveBeenCalledWith(
+    expect(emitAsync).toHaveBeenCalledWith(
       TASK_COMMENT_BUS_EVENT.MENTIONED,
       expect.objectContaining({ userIds: [CAROL] }),
     )

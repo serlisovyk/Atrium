@@ -128,7 +128,7 @@ export class SprintsService {
 
     const event: SprintCreatedPayload = { projectId, sprint }
 
-    this.eventEmitter.emit(SPRINT_BUS_EVENT.CREATED, event)
+    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.CREATED, event)
 
     return { sprint }
   }
@@ -172,7 +172,7 @@ export class SprintsService {
 
     const event: SprintUpdatedPayload = { projectId, sprint, movedCount: 0 }
 
-    this.eventEmitter.emit(SPRINT_BUS_EVENT.UPDATED, event)
+    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -213,7 +213,7 @@ export class SprintsService {
 
     const event: SprintUpdatedPayload = { projectId, sprint, movedCount: 0 }
 
-    this.eventEmitter.emit(SPRINT_BUS_EVENT.UPDATED, event)
+    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -257,7 +257,7 @@ export class SprintsService {
 
     const event: SprintUpdatedPayload = { projectId, sprint, movedCount }
 
-    this.eventEmitter.emit(SPRINT_BUS_EVENT.UPDATED, event)
+    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -282,7 +282,7 @@ export class SprintsService {
 
     const event: SprintDeletedPayload = { projectId, sprintId: id, movedCount }
 
-    this.eventEmitter.emit(SPRINT_BUS_EVENT.DELETED, event)
+    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.DELETED, event)
   }
 
   async assertAssignable(project: SprintsProject, sprintId: string): Promise<void> {

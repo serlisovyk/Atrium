@@ -98,9 +98,9 @@ export class TaskCommentsService {
 
     const event: TaskCommentChangedPayload = { projectId, taskId, comment }
 
-    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.CREATED, event)
+    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.CREATED, event)
 
-    this.announceMentions(projectId, comment, mentionedIds)
+    await this.announceMentions(projectId, comment, mentionedIds)
 
     return { comment }
   }
@@ -143,9 +143,9 @@ export class TaskCommentsService {
 
     const event: TaskCommentChangedPayload = { projectId, taskId, comment }
 
-    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.UPDATED, event)
+    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.UPDATED, event)
 
-    this.announceMentions(projectId, comment, mentionedIds)
+    await this.announceMentions(projectId, comment, mentionedIds)
 
     return { comment }
   }
@@ -180,7 +180,7 @@ export class TaskCommentsService {
 
     const event: TaskCommentDeletedPayload = { projectId, taskId, commentId }
 
-    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.DELETED, event)
+    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.DELETED, event)
   }
 
   private async findMentionRecipients(
@@ -201,11 +201,11 @@ export class TaskCommentsService {
     return mentionedIds.filter((userId) => viewerIds.has(userId))
   }
 
-  private announceMentions(
+  private async announceMentions(
     projectId: string,
     comment: TaskComment,
     userIds: string[],
-  ): void {
+  ): Promise<void> {
     if (userIds.length === 0) return
 
     const { id: commentId, taskId, authorId, editedAt } = comment
@@ -219,7 +219,7 @@ export class TaskCommentsService {
       userIds,
     }
 
-    this.eventEmitter.emit(TASK_COMMENT_BUS_EVENT.MENTIONED, event)
+    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.MENTIONED, event)
   }
 
   private async saveBody(

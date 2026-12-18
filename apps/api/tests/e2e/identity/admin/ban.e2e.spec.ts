@@ -278,7 +278,7 @@ describe('session events on the bus after a ban', () => {
     const response = await banAs(ADMIN_ID, ADA_ID)
 
     expect(response.status).toBe(200)
-    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: ADA_ID }])
+    expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: ADA_ID }])
   })
 
   test('announces nothing when the admin bans themselves', async () => {

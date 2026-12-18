@@ -57,7 +57,7 @@ describe('workspace events on the bus', () => {
 
     expect(response.status).toBe(204)
 
-    expect(bus.sentAsync(WORKSPACE_BUS_EVENT.DELETED)).toEqual([
+    expect(bus.sent(WORKSPACE_BUS_EVENT.DELETED)).toEqual([
       {
         workspaceId: teamId,
         userIds: expect.arrayContaining([users[OWNER].id, users[ADMIN].id]),

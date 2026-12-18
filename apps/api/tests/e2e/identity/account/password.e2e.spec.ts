@@ -361,7 +361,7 @@ describe('session events on the bus after a password change', () => {
     const response = await changePassword(accessToken, validChange())
 
     expect(response.status).toBe(204)
-    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
+    expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
   })
 
   test('announces nothing when the current password is wrong', async () => {

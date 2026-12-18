@@ -170,7 +170,7 @@ describe('project events on the bus', () => {
 
     expect(response.status).toBe(204)
 
-    expect(bus.sentAsync(PROJECT_BUS_EVENT.DELETED)).toEqual([
+    expect(bus.sent(PROJECT_BUS_EVENT.DELETED)).toEqual([
       {
         workspaceId: teamId,
         projectId: project.id,
@@ -205,7 +205,7 @@ describe('project events on the bus', () => {
 
     await send('delete', users[OWNER].id, `${PROJECTS_PATH}/WEB`, { key: 'WEB' })
 
-    expect(bus.emit).toHaveBeenCalledWith('timer.discarded', {
+    expect(bus.emitAsync).toHaveBeenCalledWith('timer.discarded', {
       userId: users[MEMBER].id,
       taskId: task.id,
     })
@@ -227,7 +227,7 @@ describe('project guest events on the bus', () => {
     )
 
     expect(response.status).toBe(204)
-    expect(bus.sentAsync(PROJECT_GUEST_BUS_EVENT.REMOVED)).toEqual([
+    expect(bus.sent(PROJECT_GUEST_BUS_EVENT.REMOVED)).toEqual([
       {
         workspaceId: teamId,
         projectId: project.id,

@@ -151,11 +151,11 @@ export class TaskTimersService {
     return this.taskTimersRepository.findRefsInProject(projectId)
   }
 
-  announceDiscarded(timers: readonly TimerRef[]): void {
+  async announceDiscarded(timers: readonly TimerRef[]): Promise<void> {
     for (const { userId, taskId } of timers) {
       const event: TaskTimerDiscardedPayload = { userId, taskId }
 
-      this.eventEmitter.emit(TASK_TIMER_BUS_EVENT.DISCARDED, event)
+      await this.eventEmitter.emitAsync(TASK_TIMER_BUS_EVENT.DISCARDED, event)
     }
   }
 
@@ -176,7 +176,7 @@ export class TaskTimersService {
 
     const event: TaskTimerStartedPayload = { userId, timer }
 
-    this.eventEmitter.emit(TASK_TIMER_BUS_EVENT.STARTED, event)
+    await this.eventEmitter.emitAsync(TASK_TIMER_BUS_EVENT.STARTED, event)
 
     return { timer, entry }
   }
@@ -274,7 +274,7 @@ export class TaskTimersService {
     for (const { timer, entry: row } of closed) {
       const entry = findPresented(row, byId)
 
-      this.announceStop(timer, entry, source)
+      await this.announceStop(timer, entry, source)
 
       entries.push(entry)
     }
@@ -282,11 +282,11 @@ export class TaskTimersService {
     return entries
   }
 
-  private announceStop(
+  private async announceStop(
     timer: TaskTimerRow,
     entry: TimeEntry | null,
     source: StopSource,
-  ): void {
+  ): Promise<void> {
     const { userId, taskId, task } = timer
 
     const event: TaskTimerStoppedPayload = {
@@ -297,6 +297,6 @@ export class TaskTimersService {
       source,
     }
 
-    this.eventEmitter.emit(TASK_TIMER_BUS_EVENT.STOPPED, event)
+    await this.eventEmitter.emitAsync(TASK_TIMER_BUS_EVENT.STOPPED, event)
   }
 }

@@ -137,7 +137,7 @@ export class StatusesService {
 
     const event: StatusCreatedPayload = { projectId, status }
 
-    this.eventEmitter.emit(STATUS_BUS_EVENT.CREATED, event)
+    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.CREATED, event)
 
     return { status }
   }
@@ -185,7 +185,7 @@ export class StatusesService {
 
     const event: StatusUpdatedPayload = { projectId, status, isCategoryChanged }
 
-    this.eventEmitter.emit(STATUS_BUS_EVENT.UPDATED, event)
+    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.UPDATED, event)
 
     return { status }
   }
@@ -226,7 +226,7 @@ export class StatusesService {
 
     const event: StatusMovedPayload = { projectId, status, afterId }
 
-    this.eventEmitter.emit(STATUS_BUS_EVENT.MOVED, event)
+    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.MOVED, event)
 
     return { status }
   }
@@ -273,7 +273,7 @@ export class StatusesService {
       movedCount,
     }
 
-    this.eventEmitter.emit(STATUS_BUS_EVENT.DELETED, event)
+    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.DELETED, event)
   }
 
   private async moveTasks(

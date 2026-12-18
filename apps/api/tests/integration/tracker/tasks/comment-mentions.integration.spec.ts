@@ -109,7 +109,7 @@ beforeAll(async () => {
   bus = spyOnBus(app)
 })
 
-beforeEach(() => bus.emit.mockClear())
+beforeEach(() => bus.emitAsync.mockClear())
 
 afterAll(async () => {
   await deleteTestData()
@@ -181,7 +181,7 @@ describe('the people a comment mentions, on PostgreSQL', () => {
 
     const comment = await post(team, task.number, team.owner, mention(bob))
 
-    bus.emit.mockClear()
+    bus.emitAsync.mockClear()
 
     const response = await edit(
       team,
@@ -210,7 +210,7 @@ describe('the people a comment mentions, on PostgreSQL', () => {
 
     const comment = await post(team, task.number, team.owner, mention(bob))
 
-    bus.emit.mockClear()
+    bus.emitAsync.mockClear()
 
     await edit(team, task.number, team.owner, comment.id, `Again ${mention(bob)}`)
     await edit(team, task.number, team.owner, comment.id, 'Nobody now')

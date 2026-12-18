@@ -45,7 +45,7 @@ export class NotificationsService {
     const refs = await this.prisma.runTransaction(() => this.write(inputs))
 
     for (const ref of refs) {
-      this.eventEmitter.emit(NOTIFICATION_BUS_EVENT.CREATED, ref)
+      await this.eventEmitter.emitAsync(NOTIFICATION_BUS_EVENT.CREATED, ref)
     }
   }
 

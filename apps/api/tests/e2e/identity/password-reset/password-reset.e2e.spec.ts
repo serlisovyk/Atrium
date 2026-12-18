@@ -474,7 +474,7 @@ describe('session events on the bus after a password reset', () => {
     const response = await resetWith(token)
 
     expect(response.status).toBe(204)
-    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: ADA_ID }])
+    expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: ADA_ID }])
   })
 
   test('announces nothing for an unknown link', async () => {

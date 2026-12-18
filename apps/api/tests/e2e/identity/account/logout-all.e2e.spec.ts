@@ -135,7 +135,7 @@ describe('session events on the bus after a logout everywhere', () => {
       .set('Authorization', `Bearer ${accessToken}`)
 
     expect(response.status).toBe(204)
-    expect(bus.sentAsync(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
+    expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
   })
 
   test('announces nothing without a token', async () => {

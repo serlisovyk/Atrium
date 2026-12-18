@@ -17,7 +17,7 @@ const repository = {
   collapseInto: vi.fn(),
 }
 
-const emit = vi.fn((name: string) => calls.push(`emit ${name}`))
+const emitAsync = vi.fn((name: string) => calls.push(`emit ${name}`))
 
 const prisma = {
   runTransaction: vi.fn(async (work: () => Promise<unknown>) => {
@@ -56,7 +56,7 @@ function createService() {
   return new NotificationsService(
     repository as unknown as NotificationsRepository,
     prisma as unknown as PrismaService,
-    { emit } as unknown as EventEmitter2,
+    { emitAsync } as unknown as EventEmitter2,
   )
 }
 
@@ -77,7 +77,7 @@ describe('NotificationsService.publish', () => {
     await createService().publish([])
 
     expect(prisma.runTransaction).not.toHaveBeenCalled()
-    expect(emit).not.toHaveBeenCalled()
+    expect(emitAsync).not.toHaveBeenCalled()
   })
 
   test('inserts one row per recipient with the count of one, in one call', async () => {
@@ -101,7 +101,7 @@ describe('NotificationsService.publish', () => {
       `emit ${NOTIFICATION_BUS_EVENT.CREATED}`,
       `emit ${NOTIFICATION_BUS_EVENT.CREATED}`,
     ])
-    expect(emit).toHaveBeenNthCalledWith(
+    expect(emitAsync).toHaveBeenNthCalledWith(
       1,
       NOTIFICATION_BUS_EVENT.CREATED,
       created('a', 'id-a'),
@@ -131,7 +131,7 @@ describe('NotificationsService.publish', () => {
     expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ userId: 'b' }),
     ])
-    expect(emit).toHaveBeenCalledWith(
+    expect(emitAsync).toHaveBeenCalledWith(
       NOTIFICATION_BUS_EVENT.CREATED,
       created('a', 'old'),
     )
@@ -148,7 +148,7 @@ describe('NotificationsService.publish', () => {
     expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ userId: 'a', data: { count: 1 } }),
     ])
-    expect(emit).toHaveBeenCalledExactlyOnceWith(
+    expect(emitAsync).toHaveBeenCalledExactlyOnceWith(
       NOTIFICATION_BUS_EVENT.CREATED,
       created('a', 'id-a'),
     )

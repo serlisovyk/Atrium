@@ -103,7 +103,7 @@ export class LabelsService {
 
       const event: LabelChangedPayload = { projectId, label }
 
-      this.eventEmitter.emit(LABEL_BUS_EVENT.CREATED, event)
+      await this.eventEmitter.emitAsync(LABEL_BUS_EVENT.CREATED, event)
 
       return { label }
     } catch (error) {
@@ -135,7 +135,7 @@ export class LabelsService {
 
       const event: LabelChangedPayload = { projectId, label }
 
-      this.eventEmitter.emit(LABEL_BUS_EVENT.UPDATED, event)
+      await this.eventEmitter.emitAsync(LABEL_BUS_EVENT.UPDATED, event)
 
       return { label }
     } catch (error) {
@@ -173,7 +173,7 @@ export class LabelsService {
 
     const event: LabelDeletedPayload = { projectId, labelId: id, taskCount }
 
-    this.eventEmitter.emit(LABEL_BUS_EVENT.DELETED, event)
+    await this.eventEmitter.emitAsync(LABEL_BUS_EVENT.DELETED, event)
   }
 
   private rethrowNameTaken(error: unknown): never {

@@ -109,7 +109,7 @@ export class ProjectGuestsService {
         addedAt: row.createdAt.toISOString(),
       }
 
-      this.eventEmitter.emit(PROJECT_GUEST_BUS_EVENT.ADDED, event)
+      await this.eventEmitter.emitAsync(PROJECT_GUEST_BUS_EVENT.ADDED, event)
 
       return { guest: toProjectGuest(row) }
     } catch (error) {
