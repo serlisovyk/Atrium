@@ -36,21 +36,21 @@ async function renderSprintProject(url = PROJECT_URL) {
 describe('ProjectViewSwitch', () => {
   beforeEach(() => stubMatchMedia(true))
 
-  describe('the backlog', () => {
-    test('is a third option when the project has sprints', async () => {
+  describe('the backlog view, which exists only when the project has sprints', () => {
+    test('is an option of the switch when sprints are on in the project', async () => {
       await renderSprintProject()
 
       expect(screen.getAllByRole('radio')).toHaveLength(4)
       expect(screen.getByRole('radio', { name: 'Беклог' })).not.toBeChecked()
     })
 
-    test('is no option in a project without sprints', async () => {
+    test('is no option of the switch when sprints are off in the project', async () => {
       await renderProject()
 
       expect(screen.queryByRole('radio', { name: 'Беклог' })).toBeNull()
     })
 
-    test('is chosen by the address and shows the backlog', async () => {
+    test('is chosen by ?view=backlog and shows the backlog when sprints are on', async () => {
       await renderSprintProject(`${PROJECT_URL}?view=backlog`)
 
       expect(screen.getByRole('radio', { name: 'Беклог' })).toBeChecked()
@@ -60,7 +60,7 @@ describe('ProjectViewSwitch', () => {
       expect(screen.queryByRole('region', BOARD)).toBeNull()
     })
 
-    test('shows the board for the address of a project without sprints', async () => {
+    test('shows the board for ?view=backlog when sprints are off', async () => {
       await renderProject(`${PROJECT_URL}?view=backlog`)
 
       expect(screen.getByRole('radio', { name: 'Дошка' })).toBeChecked()
