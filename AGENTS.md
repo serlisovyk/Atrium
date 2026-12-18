@@ -92,8 +92,8 @@ Run before handing over any change:
 pnpm format:check && pnpm lint && pnpm lint:css && pnpm build && pnpm typecheck && pnpm test
 ```
 
-- The build goes before the tests: an app tests against the built `@atrium/shared`. Every script is
-  in `README.md`; one package: `pnpm --filter @atrium/<name> <script>`.
+- The build goes before the tests: an app tests against the built `@atrium/shared`.
+  Scripts: `README.md` and an app's README; one package: `pnpm --filter @atrium/<name> <script>`.
 - A change to an endpoint, a schema, a service or an error is also called by hand
   (`ai/rules/testing/manual-api-check.md`); a change to the web app is also used in the browser
   (`pnpm --filter @atrium/web dev`) at desktop width and 390 px, keyboard and mouse, both schemes.

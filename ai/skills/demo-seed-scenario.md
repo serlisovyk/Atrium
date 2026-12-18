@@ -25,4 +25,4 @@ Rules: `ai/rules/architecture/api.md` (Demo seed), decision `demo-seed-moves-dem
    project; the report prints all three.
 7. **Test first.** Extend `tests/integration/scripts/demo-seed.integration.spec.ts`: the counts of the new data on an
    empty database, and that the second run and `--reset` still hold. Run it on a throwaway Postgres.
-8. **Docs.** The map line of the area, the demo logins of the README if a person is added.
+8. **Docs.** The map line of the area, the demo logins of `apps/api/README.md` if a person is added.

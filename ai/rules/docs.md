@@ -25,8 +25,8 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   exports or props, a retelling of a component or a hook.
 - **Limits.** The index `ai/map.md`: at most 100 lines and 6 KB; the map of an area in `ai/map/`: at
   most 120 lines and 8 KB, each as stored in git; a list item at most about 150 characters, a table
-  cell at most 80. A rules file: about 150 lines. A decision record: about 30 lines. README: Features
-  at most 10 one-line items.
+  cell at most 80. A rules file: about 150 lines. A decision record: about 30 lines. The root
+  `README.md`: at most 200 lines, Features at most 10 one-line items.
 - **A rules file or a map that outgrows its limit becomes a folder, not a shorter file.** It splits
   into files by topic along its `##` sections (`ai/rules/<name>/`, `ai/map/<name>/`), with a
   `README.md` holding the introduction and one line per file; the limit applies to each file. A rule
@@ -38,8 +38,12 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   script or tooling file added, renamed or removed → the map of its area (the index only for a
   package or a repo-level file); a pattern reshaped → the rule; a durable decision → a record
   (criteria in `ai/decisions/README.md`); what a user sees, setup, scripts, env or the structure → a
-  short line in `README.md`.
+  short line in the README of its area: an app's or a package's own `README.md` for its env, scripts
+  and how to run it, the root `README.md` for the overview, the quick start and the root scripts.
 - **Links.** Relative, and kept working: a moved or renamed doc updates every link to it in the same
   change.
-- **Language.** Everything in `ai/`, `AGENTS.md`, `CLAUDE.md` and `README.md` is English; tasks
-  are Russian.
+- **README and map.** A README is for people ("how to run it"), a map for agents ("where it lives");
+  a README does not list endpoints (OpenAPI) or folders (the map); it shows the minimal `.env`
+  needed to start and leaves the description of each key to `.env.sample`.
+- **Language.** Everything in `ai/`, `AGENTS.md`, `CLAUDE.md` and every `README.md` is English;
+  tasks are Russian.

@@ -24,7 +24,8 @@ does not: `ai/rules/docs.md`.
 | `.size-limit.json`                                   | the gzip budgets of the built web bundle (`pnpm size`) |
 | `docker-compose.dev.yml`                             | the dev PostgreSQL and Redis (`db:up`, `db:down`)      |
 | `.github/workflows/ci.yml`, `.github/dependabot.yml` | CI per push; dependency updates                        |
-| `README.md`                                          | for people: features, stack, env, scripts              |
+| `README.md`                                          | for people: overview, quick start, the root scripts    |
+| `apps/*/README.md`, `packages/*/README.md`           | for people: env, scripts and how to run that part      |
 | `AGENTS.md`, `CLAUDE.md`                             | the entry point for agents; `CLAUDE.md` points to it   |
 | `ai/`                                                | agent docs: maps, workflow, rules, skills, decisions   |
 | `ai/prompts/`                                        | prompts that start agent sessions (task, orchestrator) |
