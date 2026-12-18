@@ -1,11 +1,11 @@
 # Task Workflow
 
-End-to-end sequence for taking a Linear task in this repo. `AGENTS.md` states the non-negotiable
-rules; this file is the full flow.
+End-to-end sequence for taking a task in this repo. `AGENTS.md` states the non-negotiable rules;
+this file is the full flow.
 
 ## 1. Pick up the task
 
-- Read the Linear issue (`MY-<n>`) in full, including its «Порядок» section, its checklists, its
+- Read the task (`MY-<n>`) in full, including its «Порядок» section, its checklists, its
   «Решения автора» section and its "blocked by" relations. Do not start a task whose blockers are not
   `Done`.
 - Check `ai/decisions/` for anything the task would contradict, especially the ideas
@@ -16,16 +16,17 @@ rules; this file is the full flow.
 
 ## 2. Branch
 
-- Branch off the latest `main`, named `my-<n>-<slug>` (e.g. `my-<n>-kanban-columns`): lowercase issue
+- Branch off the latest `main`, named `my-<n>-<slug>` (e.g. `my-<n>-kanban-columns`): lowercase task
   id, short English slug.
-- Do not use Linear's `gitBranchName` as-is: it prepends a username and its slug is a transliteration
-  of the Russian title. Write your own short English slug.
+- Do not use the tracker's generated branch name as-is: it prepends a username and its slug is a
+  transliteration of the Russian title. Write your own short English slug.
 - Never commit task work directly on `main`.
 - Each task works in its own `git worktree` under `.claude/worktrees/`, see "Parallel work" below.
 
 ## 3. Move the task to In Progress
 
-Set the Linear issue state to `In Progress` when work actually starts, not when it is merely planned.
+Set the task status to `In Progress` ("Tracker" in `AGENTS.md`) when work actually starts, not when
+it is merely planned.
 
 ## 4. Orient
 
@@ -49,9 +50,9 @@ archive of past tasks: read only the plan or spec of the feature you change.
   shape, status codes, validation, error codes, access), or what a screen shows and how it reacts to
   keyboard, errors and empty data.
 - Write them under `ai/superpowers/plans/` and `ai/superpowers/specs/` as `<YYYY-MM-DD>-<slug>.md`,
-  reusing the branch slug so spec, plan, branch and issue pair up.
+  reusing the branch slug so spec, plan, branch and task pair up.
 - Commit spec + plan together as a **single commit**, before any implementation commit.
-- If the issue says something is to be "decided in the plan" («решить в плане»), stop after the plan
+- If the task says something is to be "decided in the plan" («решить в плане»), stop after the plan
   commit and hand the plan to the author. Continue only after approval, updating the plan with the
   author's answers.
 - A trivial, single-file, single-approach change does not need a plan file: use judgment, do not
@@ -165,13 +166,14 @@ git branch -d my-<n>-<slug>
 - Remove the worktree if one was used (`git worktree remove <path>`).
 - If CI runs on `main`, wait for the pushed run to go green, polling a few minutes apart; a red `main`
   is fixed right away with a follow-up commit.
-- Move the Linear issue to `Done` once the checks on `main` are green, and comment with the merged
+- Move the task to `Done` once the checks on `main` are green, and comment with the merged
   commit SHAs, the author's decisions, what was checked and what was not.
 
 ## Bot pull requests
 
-Dependabot (`.github/dependabot.yml`) opens a pull request per group of updates. There is no automerge: the
-author merges it locally like any branch, with no plan and no Linear issue (decision `dependabot-for-dependency-updates`).
+Dependabot (`.github/dependabot.yml`) opens a pull request per group of updates. There is no
+automerge: the author merges it locally like any branch, with no plan and no task (decision
+`dependabot-for-dependency-updates`).
 
 ```bash
 git fetch origin
@@ -209,9 +211,9 @@ git branch -d deps-<name>
 - Subagents that implement a task, or a task of a plan, run on Sonnet 5.5 (`claude-sonnet-5-5`) unless
   the author names another model. The orchestrator, plans and the final review of a branch stay on the
   session's model.
-- One issue is one branch and one worktree: the tasks of its plan are commits on that branch, never
-  branches of their own. Work too large for one branch is split into more Linear issues
-  (decision `small-issues-one-branch`); an issue that depends on another starts after its blocker is
+- One task is one branch and one worktree: the tasks of its plan are commits on that branch, never
+  branches of their own. Work too large for one branch is split into more tasks
+  (decision `small-issues-one-branch`); a task that depends on another starts after its blocker is
   merged.
 - Merge one branch at a time; every branch merged after the first rebases onto the updated `main`
   before its merge.

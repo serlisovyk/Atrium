@@ -17,7 +17,7 @@ A pnpm monorepo in strict TypeScript: `apps/web` is a Vite + React SPA, `apps/ap
 on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is still planned:
 `ai/map.md` says what exists today.
 
-- Tasks: Linear, project **Atrium** (team `MY`, issues `MY-<n>`, labels `Frontend` / `Backend`)
+- Tasks: the tracker (see "Tracker"), task ids `MY-<n>`
 - Design: `ai/superpowers/specs/2026-12-04-atrium-design.md` (intent, phases, non-goals, security)
 
 ## Stack
@@ -75,21 +75,21 @@ Propose a new record, without being asked, when a decision meets the criteria in
 
 ## Workflow
 
-`ai/workflow.md` is the end-to-end flow for a Linear task: orient, plan (+ spec when behavior
+`ai/workflow.md` is the end-to-end flow for a task: orient, plan (+ spec when behavior
 changes), implement test-first, docs, verify, Definition of Done, self-review, report, author approval,
 local merge into `main`.
 
 The parts that never bend:
 
 - Never commit task work directly on `main`: use a `my-<n>-<slug>` branch with an English slug, never
-  Linear's `gitBranchName`; one issue is one branch and one worktree under `.claude/worktrees/`, its
-  plan's tasks are commits on it (`ai/workflow.md`, "Parallel work").
+  the tracker's own branch name; one task is one branch and one worktree under
+  `.claude/worktrees/`, its plan's tasks are commits on it (`ai/workflow.md`, "Parallel work").
 - Write a **plan** for anything non-trivial, and a **spec** when observable behavior changes, under
   `ai/superpowers/`: one commit, before any code.
 - **TDD**: the test is written first and seen failing, then committed together with the code that passes
   it (no separate `test:` commit), then the refactor; a bug starts with a test that reproduces it
   (`ai/rules/testing/`).
-- Nothing is merged and no issue is marked `Done` without the author's explicit approval.
+- Nothing is merged and no task is marked `Done` without the author's explicit approval.
 - Merges happen locally into `main` (rebase, then fast-forward), then `main` is pushed. No pull
   requests, and never a force-push of `main` (decision `local-merge-without-pr`).
 - Never bypass the pre-commit hook (`--no-verify`): it runs lint-staged; fix what it reports.
@@ -97,8 +97,24 @@ The parts that never bend:
   `test:`, `docs:`, `style:`, `build:`, `ci:`, `chore:`): specific, never `update` or `changes`.
 
 Prompts to start agent sessions live in `ai/prompts/` (index in `ai/prompts/README.md`):
-`orchestrator.md` runs up to three tasks from one session, `task.md` runs a single task. Linear
-issues follow `ai/task-template.md`.
+`orchestrator.md` runs up to three tasks from one session, `task.md` runs a single task. Tasks
+follow `ai/task-template.md`.
+
+## Tracker
+
+The only place that names the tracker; everything else says "task" and "tracker" and links here.
+Tasks follow `ai/task-template.md`.
+
+- Linear, project **Atrium**, team `MY`; a task is `MY-<n>`.
+- Labels: the area (`Frontend` / `Backend`) plus the type (`Feature`, `Improvement`, `Bug`, `Infra`,
+  `AI`, `UI`, and `Auth` for auth work).
+- A milestone is a stage, numbered in the order of work.
+- Statuses: a new task is `Backlog`; then `Todo` (the author sets it when the task is ready to be
+  taken), `In Progress` (the agent, when work actually starts), `In Review` (the agent, when it
+  reports and stops at the author-approval gate), `Done` (the agent, after the author's approval,
+  the merge and green checks on `main`).
+- The branch is `my-<n>-<slug>`, from the lowercase task id and your own short English slug; the
+  tracker's generated branch name is not used (it prepends a username and transliterates the title).
 
 ## Skills
 
@@ -159,7 +175,7 @@ One package: `pnpm --filter @atrium/<name> <script>`.
 
 - Chat with the author in Russian.
 - Code, commit messages and `ai/` docs stay in English.
-- Linear issues are written in Russian, following `ai/task-template.md`.
+- Tasks are written in Russian, following `ai/task-template.md`.
 
 ## Verification
 

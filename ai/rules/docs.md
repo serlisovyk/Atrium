@@ -7,10 +7,10 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
 - **One fact, one home.** Grep before adding a fact; link instead of copying. A doc does not retell
   the code (parameters, response shapes, constants) or another doc. The map names where to look.
 - **No history in current docs.** No task numbers, "since MY-...", measurements or check logs: they
-  belong to commits, plans, reports and Linear. A rule says what holds now; a decision says why. The
-  one exception is a short note on a part a later task will build (a _planned_ mark in the map, a
-  temporary exception in a rule): it may name that task (`MY-<n>`), and the task that builds it
-  deletes the note.
+  belong to commits, plans, reports and the tracker. A rule says what holds now; a decision says
+  why. The one exception is a short note on a part a later task will build (a _planned_ mark in
+  the map, a temporary exception in a rule): it may name that task (`MY-<n>`), and the task that
+  builds it deletes the note.
 - **Planned is marked.** A map never presents an unbuilt package, module, endpoint or file as
   existing.
 - **No other projects.** A doc never cites or compares with another of the author's projects; a rule
@@ -34,5 +34,5 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   short line in `README.md`.
 - **Links.** Relative, and kept working: a moved or renamed doc updates every link to it in the same
   change.
-- **Language.** Everything in `ai/`, `AGENTS.md`, `CLAUDE.md` and `README.md` is English; Linear
-  issues are Russian.
+- **Language.** Everything in `ai/`, `AGENTS.md`, `CLAUDE.md` and `README.md` is English; tasks
+  are Russian.

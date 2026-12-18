@@ -6,21 +6,21 @@ chosen.
 
 ---
 
-Pick up Linear issue MY-**{ISSUE}** in the Atrium repo.
+Pick up task MY-**{ISSUE}** in the Atrium repo.
 
 First, set up the environment:
 
-- Fetch the issue from Linear. Check its "blocked by" relations: if a blocker is not `Done`, stop
-  and say so. Read its «Порядок» section and its «Решения автора» section if there is one: those
-  answers are final.
-- Work on branch `my-{ISSUE}-<slug>` off the latest `main`: lowercase issue id, your own short
-  English slug (do not use Linear's `gitBranchName`: it prepends a username and transliterates the
-  Russian title).
+- Fetch the task from the tracker ("Tracker" in `AGENTS.md`). Check its "blocked by" relations: if a
+  blocker is not `Done`, stop and say so. Read its «Порядок» section and its «Решения автора»
+  section if there is one: those answers are final.
+- Work on branch `my-{ISSUE}-<slug>` off the latest `main`: lowercase task id, your own short
+  English slug (do not use the tracker's generated branch name: it prepends a username and
+  transliterates the Russian title).
 - If you were given a worktree, work only inside it. Otherwise create one:
   `git worktree add .claude/worktrees/my-{ISSUE}-<slug> -b my-{ISSUE}-<slug> main`, enter it
   (`EnterWorktree` with that `path` in Claude Code), and run `pnpm install` there.
 
-Then follow `ai/workflow.md` end to end for this issue, from `In Progress` to the author-approval
+Then follow `ai/workflow.md` end to end for this task, from `In Progress` to the author-approval
 gate. In particular:
 
 - Read `AGENTS.md`, orient via `ai/map.md` and the map of the area in `ai/map/`, the rules of the
@@ -49,10 +49,10 @@ gate. In particular:
 Constraints:
 
 - Chat with the author in Russian. Spec, plan, code, and commits stay in English.
-- Touch only what this issue needs.
+- Touch only what this task needs.
 - Keep the tests green and write the ones the change needs before its code.
 - Stop at the author-approval gate (workflow step 11): do not merge, do not push `main`, do not mark
-  the issue `Done`.
+  the task `Done`.
 - Never use `--no-verify`: the pre-commit hook runs ESLint, Stylelint and Prettier on the staged
   files; fix what it reports.
 - If the scope is ambiguous or conflicts with a rule or decision record, stop and ask in a plain

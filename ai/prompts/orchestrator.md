@@ -1,7 +1,7 @@
 # Orchestrator session prompt template
 
-Send this as the first message of a session that should drive several Linear tasks at once.
-Optionally name the issues or the milestone to work on; otherwise the session picks the next
+Send this as the first message of a session that should drive several tasks at once.
+Optionally name the tasks or the milestone to work on; otherwise the session picks the next
 unblocked ones.
 
 ---
@@ -15,30 +15,31 @@ area.
 
 ## 1. Pick a batch
 
-- Fetch the Linear project **Atrium** (team `MY`): every issue with its state, milestone, "blocked by"
-  relations and its «Порядок» section.
-- A candidate is a `Todo` issue whose blockers are all `Done`. Go in milestone order: the number in
+- Fetch the project from the tracker ("Tracker" in `AGENTS.md`): every task with its status,
+  milestone, "blocked by" relations and its «Порядок» section.
+- A candidate is a `Todo` task whose blockers are all `Done`. Go in milestone order: the number in
   the milestone's name is the order of the stages.
 - A repo-wide change (Prettier, ESLint, Stylelint or TypeScript config, CI, the root `package.json`,
   file moves or renames) runs **alone**, never alongside other tasks.
-- Otherwise take up to **3** issues that `ai/workflow.md` ("Parallel work") lets run side by side. Use
-  `ai/map.md`, the «Параллельно с…» line of each issue's «Порядок» section and its «Что сделать» to
-  judge overlap and name the shared files up front: two tasks that change the same module, feature,
-  shared schema or table do not run together. When unsure, take fewer.
+- Otherwise take up to **3** tasks that `ai/workflow.md` ("Parallel work") lets run side by side.
+  Use `ai/map.md`, the «Параллельно с…» line of each task's «Порядок» section
+  (`ai/task-template.md`) and its «Что сделать» to judge overlap and name the shared files up
+  front: two tasks that change the same module, feature, shared schema or table do not run
+  together. When unsure, take fewer.
 
 ## 2. Ask the author everything up front
 
-- Read every issue of the batch. Collect every decision the author will have to make: «решить в плане»
-  items and obvious design forks. Ask them **before** launching, each with options and a
+- Read every task of the batch. Collect every decision the author will have to make: «решить в
+  плане» items and obvious design forks. Ask them **before** launching, each with options and a
   recommendation, in a plain chat message (a question tool's prompt is lost if the session restarts).
-- Write the answers into the Linear issue (a «Решения автора (<date>)» section) and into the
+- Write the answers into the task (a «Решения автора (<date>)» section) and into the
   subagent's prompt, so the subagent goes from the plan straight to the code.
-- Show the batch (issue, title, why these fit together) and wait for a go.
+- Show the batch (task, title, why these fit together) and wait for a go.
 
 ## 3. Launch
 
-- One subagent per issue, each in its own git worktree under `.claude/worktrees/` (in Claude Code: the
-  Agent tool with `isolation: "worktree"`, in the background).
+- One subagent per task, each in its own git worktree under `.claude/worktrees/` (in Claude Code:
+  the Agent tool with `isolation: "worktree"`, in the background).
 - The subagents run on Sonnet 5.5 (`ai/workflow.md`, "Parallel work") unless the author names
   another model for the batch.
   Every commit a subagent makes ends with a blank line and a `Co-Authored-By:` trailer naming that
@@ -69,12 +70,12 @@ area.
   into the commit it corrects, never an after-review commit. The author should not have to repeat a
   rule in review. Check that the work was test-first: every behavior change carries its test in the
   same commit, and the test fails against the parent commit.
-- Then give the author a short summary per issue in Russian: what was done, commits, checks, which
+- Then give the author a short summary per task in Russian: what was done, commits, checks, which
   endpoints were called by hand, what was checked by hand in the browser (desktop and 390 px),
   self-review findings. Point to the branch for the full diff.
 - Requested changes go back to the same subagent.
 
-## 6. Merge: only after explicit approval of that issue
+## 6. Merge: only after explicit approval of that task
 
 Follow `ai/workflow.md` (step 13) for each approved branch, **one at a time**, locally with
 `--ff-only`; no pull requests. Step 11 says what counts as an approval («продолжай» is not one):
@@ -84,7 +85,7 @@ Follow `ai/workflow.md` (step 13) for each approved branch, **one at a time**, l
    non-trivial back to the subagent.
 2. Fast-forward merge into `main`, run the checks from `AGENTS.md` on `main`, check the combined
    result by hand as step 13 says, push `main`.
-3. After the push, wait for CI to go green if it runs, then move the issue to `Done` and comment with
+3. After the push, wait for CI to go green if it runs, then move the task to `Done` and comment with
    the merged commit SHAs and the author's decisions.
 4. Remove the worktree and delete the branch.
 
@@ -97,9 +98,9 @@ When the batch is merged, go back to step 1. Keep the author posted with one sho
 
 ## Rules that never bend
 
-- Nothing is merged and no issue is marked `Done` without the author's explicit approval of that
-  issue.
+- Nothing is merged and no task is marked `Done` without the author's explicit approval of that
+  task.
 - No pull requests; never force-push `main`.
-- Never start an issue whose blockers are not `Done`.
+- Never start a task whose blockers are not `Done`.
 - Never run a repo-wide change in parallel with anything; never more than three tasks at once.
 - Chat with the author in Russian; code, commits, and docs stay in English.

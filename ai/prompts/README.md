@@ -4,10 +4,10 @@ Ready-to-send prompts that start an agent session in this repo. Each file explai
 above a `---` line; everything below the line is the prompt itself: copy it, fill in the
 placeholders, and send it as the session's first message.
 
-| Prompt            | When to use                                                                                                   | Placeholders |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- | ------------ |
-| `orchestrator.md` | Drive several Linear issues from one session: pick a batch, delegate each to a subagent in a worktree, merge. | none         |
-| `task.md`         | Take one Linear issue end to end (`ai/workflow.md`). The orchestrator also sends it to each subagent.         | `{ISSUE}`    |
+| Prompt            | When to use                                                                                           | Placeholders |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------ |
+| `orchestrator.md` | Drive several tasks from one session: pick a batch, delegate each to a subagent in a worktree, merge. | none         |
+| `task.md`         | Take one task end to end (`ai/workflow.md`). The orchestrator also sends it to each subagent.         | `{ISSUE}`    |
 
 Conventions:
 
@@ -17,4 +17,4 @@ Conventions:
   repeating them, so it stays short and does not drift from the rules. The checks are the ones under
   "Verification" in `AGENTS.md`, never a list of their own.
 - When the workflow changes, update the prompts in the same change.
-- The Linear issue template is not a prompt: it stays in `ai/task-template.md`.
+- The task template is not a prompt: it stays in `ai/task-template.md`.
