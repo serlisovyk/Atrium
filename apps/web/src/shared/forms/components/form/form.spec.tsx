@@ -1191,4 +1191,26 @@ describe('Form change and initial values', () => {
 
     await waitFor(() => expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue(''))
   })
+
+  test('keeps the focus in the field the member sent from after the reset', async () => {
+    render(
+      <Form
+        schema={loginRequestSchema}
+        defaultValues={DEFAULT_VALUES}
+        fields={FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={() => Promise.resolve()}
+        isResetOnSuccess
+      />,
+    )
+
+    fillField(EMAIL_LABEL, 'ada@example.com')
+    fillField(PASSWORD_LABEL, 'correct horse')
+    screen.getByLabelText(EMAIL_LABEL).focus()
+
+    submit()
+
+    await waitFor(() => expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue(''))
+    await waitFor(() => expect(screen.getByLabelText(EMAIL_LABEL)).toHaveFocus())
+  })
 })

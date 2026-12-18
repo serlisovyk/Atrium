@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react'
+import { Fragment, type KeyboardEvent } from 'react'
 import type { FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { parseApiError } from '@shared/api'
@@ -28,18 +28,25 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
 
   const translateFieldError = useTranslateFieldError()
 
-  const { register, control, getFieldError, formError, isSubmitting, submit } =
-    useFormController({
-      schema,
-      defaultValues,
-      initialValues,
-      fields,
-      parseError: parseApiError,
-      onSubmit,
-      onChange,
-      onSuccess,
-      isResetOnSuccess,
-    })
+  const {
+    register,
+    control,
+    getFieldError,
+    formError,
+    isSubmitting,
+    resetKey,
+    submit,
+  } = useFormController({
+    schema,
+    defaultValues,
+    initialValues,
+    fields,
+    parseError: parseApiError,
+    onSubmit,
+    onChange,
+    onSuccess,
+    isResetOnSuccess,
+  })
 
   const chipFields = fields.filter(({ variant }) => variant === 'chip')
 
@@ -69,21 +76,23 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
       onSubmit={submit}
       onKeyDown={handleKeyDown}
     >
-      {plainFields.map((field) => renderField(field))}
-      {chipFields.length > 0 && (
-        <div className={styles.chips}>
-          {chipFields.map((field) => (
-            <FormFieldChip
-              key={field.name}
-              field={field}
-              control={control}
-              hasError={getFieldError(field.name) !== undefined}
-            >
-              {renderField({ ...field, variant: undefined })}
-            </FormFieldChip>
-          ))}
-        </div>
-      )}
+      <Fragment key={resetKey}>
+        {plainFields.map((field) => renderField(field))}
+        {chipFields.length > 0 && (
+          <div className={styles.chips}>
+            {chipFields.map((field) => (
+              <FormFieldChip
+                key={field.name}
+                field={field}
+                control={control}
+                hasError={getFieldError(field.name) !== undefined}
+              >
+                {renderField({ ...field, variant: undefined })}
+              </FormFieldChip>
+            ))}
+          </div>
+        )}
+      </Fragment>
       {chipFields.map(({ name, label }) => {
         const message = translateFieldError(getFieldError(name))
 

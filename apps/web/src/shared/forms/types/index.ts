@@ -29,3 +29,4 @@ export type {
   MentionSuggestionsProps,
   UseMentionAutocompleteProps,
 } from './mention-autocomplete.types'
+export type { RememberedFocus } from './remembered-focus.types'

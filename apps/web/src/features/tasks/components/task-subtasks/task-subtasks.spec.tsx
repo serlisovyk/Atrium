@@ -112,10 +112,11 @@ describe('TaskSubtasks', () => {
 
     await dialog.findByRole('link', { name: /Check the footer/ })
 
-    await waitFor(() => expect(title).toHaveValue(''))
+    await waitFor(() =>
+      expect(dialog.getByLabelText('Нова підзадача')).toHaveValue(''),
+    )
 
-    expect(title).toBeInTheDocument()
-    expect(title).toHaveFocus()
+    expect(dialog.getByLabelText('Нова підзадача')).toHaveFocus()
   })
 
   test('requires a title for a subtask and sends nothing', async () => {

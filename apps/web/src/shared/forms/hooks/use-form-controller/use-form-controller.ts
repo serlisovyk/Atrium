@@ -60,6 +60,8 @@ export function useFormController<Values extends FieldValues>(
 
   const [formError, setFormError] = useState<FormErrorKind>()
 
+  const [resetKey, setResetKey] = useState(0)
+
   const { isSubmitting, isSubmitted } = formState
 
   const rememberFocus = useRestoreFocus(isSubmitting)
@@ -126,7 +128,10 @@ export function useFormController<Values extends FieldValues>(
       const isSent = await send(values)
 
       if (isSent) {
-        if (isResetOnSuccess) reset(defaultValues)
+        if (isResetOnSuccess) {
+          reset(defaultValues)
+          setResetKey((key) => key + 1)
+        }
 
         await onSuccess?.(values)
       }
@@ -139,5 +144,13 @@ export function useFormController<Values extends FieldValues>(
     void handleSubmit(submitValues)(event)
   }
 
-  return { register, control, getFieldError, formError, isSubmitting, submit }
+  return {
+    register,
+    control,
+    getFieldError,
+    formError,
+    isSubmitting,
+    resetKey,
+    submit,
+  }
 }

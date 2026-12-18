@@ -289,3 +289,54 @@ describe('MarkdownField mentions', () => {
     expect(screen.getByText('@Олена')).toBeVisible()
   })
 })
+
+describe('MarkdownField reset', () => {
+  function renderResettingForm(onSubmit: () => Promise<unknown>) {
+    render(
+      <Form
+        schema={z.object({ body: z.string() })}
+        defaultValues={{ body: '' }}
+        fields={[FIELD]}
+        submitLabel="tasks.create.submit"
+        onSubmit={onSubmit}
+        isResetOnSuccess
+      />,
+    )
+  }
+
+  function openPreview() {
+    fillField(LABEL, 'Some **text**')
+    fireEvent.click(screen.getByRole('radio', { name: 'Перегляд' }))
+  }
+
+  test('returns to the edit mode with an empty text area after the form is sent', async () => {
+    renderResettingForm(() => Promise.resolve())
+
+    openPreview()
+
+    expect(screen.getByLabelText(LABEL)).not.toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(() => expect(screen.getByLabelText(LABEL)).toBeVisible())
+
+    expect(screen.getByLabelText(LABEL)).toHaveValue('')
+    expect(screen.getByRole('radio', { name: 'Редагувати' })).toBeChecked()
+    expect(screen.queryByText('text')).toBeNull()
+  })
+
+  test('keeps the preview when the sending fails', async () => {
+    const onSubmit = vi.fn(() => Promise.reject(new Error('Failed')))
+
+    renderResettingForm(onSubmit)
+
+    openPreview()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+
+    expect(screen.getByRole('radio', { name: 'Перегляд' })).toBeChecked()
+    expect(screen.getByText('text')).toBeVisible()
+  })
+})
