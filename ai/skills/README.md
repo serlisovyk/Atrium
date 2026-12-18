@@ -15,7 +15,6 @@ follow it.`` The content stays here; no symlinks (decision
 
 - [`api-repository.md`](api-repository.md): move the Prisma queries of one API module into a repository, behavior unchanged; open it for a "repository in <domain>" task.
 - [`scheduled-job.md`](scheduled-job.md): add a nightly or repeating job to a BullMQ queue; open it for a "scheduled cleanup" or "job" task.
-- [`demo-seed-scenario.md`](demo-seed-scenario.md): add the scenario of a module to the demo seed; open it when a module adds data.
 - [`web-feature.md`](web-feature.md): a new feature or screen of the web app, from an empty folder
   to a screen checked in the browser; open it for a "new web feature, screen or page" task.
 - [`merge.md`](merge.md): merge an approved task branch, or a Dependabot pull request, into `main`
@@ -23,6 +22,6 @@ follow it.`` The content stays here; no symlinks (decision
 - [`self-review.md`](self-review.md): read the whole diff of a task branch before it is handed over;
   open it at the self-review step, as a subagent and as the orchestrator.
 - [`prisma-migration.md`](prisma-migration.md): change the schema from the model to a migration run
-  on an empty and on a seeded database; open it when a task adds a field, a table or an enum value.
+  on an empty and on a filled database; open it when a task adds a field, a table or an enum value.
 - [`api-endpoint.md`](api-endpoint.md): add an endpoint or a module to the API, from the shared
   contract to the manual check; open it for a "new endpoint" or "API module" task.

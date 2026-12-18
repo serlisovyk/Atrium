@@ -70,11 +70,10 @@ spec, a new list is paged.
 10. **The audit or the task history**, when the change needs one: an account, role, project or
     workspace change is an audit event (`ai/rules/security/invites-admin-roles.md`), a task field a
     history event (decision `task-history-apart-from-audit`), both in the transaction of the change.
-11. **The demo seed**, when the module adds data: `ai/skills/demo-seed-scenario.md`.
-12. **Docs**, in the `docs:` commit: the line of the module in `ai/map/api/folders/`, the owner of
+11. **Docs**, in the `docs:` commit: the line of the module in `ai/map/api/folders/`, the owner of
     a new model in `ai/map/api/models.md`, the README only for what a user sees
     (`ai/rules/docs.md`). Endpoints are not listed: OpenAPI has them.
-13. **Check.** The checks of `AGENTS.md`; the manual API check
+12. **Check.** The checks of `AGENTS.md`; the manual API check
     (`ai/rules/testing/manual-api-check.md`): each route with curl, the happy path and every error
     status of its swagger, and `/openapi.json` shows them; the integration suite
     (`pnpm --filter @atrium/api test:integration`) on the same throwaway database after

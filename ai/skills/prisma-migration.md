@@ -18,9 +18,11 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
    console script, a pattern the API does not have yet: agree it with the author in the plan.
 2. **A throwaway database with rows.** Start the Postgres and Redis containers of
    `ai/rules/testing/manual-api-check.md`: their own names and ports, never the author's database.
-   Before the model changes: `prisma migrate deploy`, `pnpm build`, then
-   `pnpm --filter @atrium/api demo:seed` with the env of the API pointed at the containers. The new
-   migration then meets rows, not empty tables.
+   Before the model changes: `prisma migrate deploy`, `pnpm build`, start the API on the containers,
+   register a user, create a workspace and press the «sample project» button
+   (`POST /api/v1/workspaces/<id>/projects/sample`): its labels and tasks are rows for the new
+   migration. What the migration touches and the sample lacks, it needs for itself: insert those
+   rows by SQL on the throwaway database. The migration then meets rows, not empty tables.
 3. **The test, then the model.** The integration spec of the feature that needs the new shape comes
    first and fails (`ai/rules/testing/`). Then edit `prisma/models/<model>.prisma`, or add a file
    for a new model with its relation on both sides. An enum that `packages/shared` mirrors
@@ -44,10 +46,10 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
    like `create_task_watchers`: only the rows the new shape covers, filtered by the same access the
    code applies, correct on any data. A script backfill (step 1) has run on every database before
    the contract task starts.
-6. **Run it on data, then on nothing.** `prisma migrate dev` applies the file to the seeded
-   database. A failure here is what the step is for: fix the SQL, start a new container and repeat
+6. **Run it on data, then on nothing.** `prisma migrate dev` applies the file to the database
+   with rows. A failure here is what the step is for: fix the SQL, start a new container and repeat
    from step 2. Then `prisma migrate reset --force` (the throwaway database only) replays every
-   migration on an empty database, and `demo:seed` runs again on the new schema. Last, the schema
+   migration on an empty database. Last, the schema
    and the migrations agree when this exits with `0`:
    `prisma migrate diff --from-config-datasource --to-schema prisma --exit-code`.
 7. **The client and the tests.** `prisma generate`: the `migrate dev` of Prisma 7 does not run it.
@@ -56,8 +58,6 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
 8. **Commit and docs.** The model and its migration go into the `feat:` or `fix:` commit with the
    code and the tests that need them. After a rebase onto a `main` that got a migration of its own,
    repeat step 6 on a new container. The map of models (`ai/map/api/models.md`) changes when a model
-   is added or removed or changes its owner. A new model, and a new type or enum value the interface
-   shows, goes into the demo seed scenario of its module (playbook `demo-seed-scenario`). Stop the
-   containers.
-9. **Report** which migrations ran on the seeded and on the empty database, the drift check, the
+   is added or removed or changes its owner. Stop the containers.
+9. **Report** which migrations ran on the database with rows and on the empty one, the drift check, the
    integration run and the contract task, if there is one.

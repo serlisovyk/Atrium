@@ -27,7 +27,6 @@ delay those requests or fail them.
 
 - A notification appears a moment after the request, and not at all while Redis is down: the action succeeds, the loss is logged.
 - A retry after the rows were written can count a collapsed series twice; the socket send is the last, non-throwing step.
-- `pnpm demo:seed` waits for the queue, deletes what the story made and leaves a few notifications of one task, so it needs Redis.
 
 ## Rejected
 

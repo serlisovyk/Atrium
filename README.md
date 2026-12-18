@@ -60,7 +60,6 @@ API_URL=http://localhost:3000
 pnpm --filter @atrium/api exec prisma migrate deploy   # the schema of a fresh database
 pnpm build        # the apps run against the built @atrium/shared and @atrium/ui
 pnpm dev          # the API on :3000 and the web app on :5173, which proxies /api to it
-pnpm demo:seed    # optional: demo data and logins, see apps/api/README.md
 ```
 
 Open `http://localhost:5173`. Swagger UI is at `http://localhost:3000/docs` and the OpenAPI document at
@@ -107,7 +106,6 @@ are in its README.
 | `pnpm size`                        | gzip size of the built web bundle against `.size-limit.json`; build first           |
 | `pnpm audit:deps`                  | `high` and `critical` vulnerabilities in production dependencies; needs the network |
 | `pnpm db:up`, `pnpm db:down`       | starts and stops the dev PostgreSQL and Redis                                       |
-| `pnpm demo:seed`                   | demo data on a migrated database, after `pnpm build` (`--reset` recreates it)       |
 
 Integration tests of the API need a database: [`apps/api`](apps/api/README.md).
 

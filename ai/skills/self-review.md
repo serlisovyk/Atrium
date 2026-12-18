@@ -25,7 +25,7 @@ only what the rules do not catch by themselves.
    focus order; a pointer action has its key and command (`ai/rules/react/components.md`).
 6. **Texts.** Every new text exists in both locales, as does the `uk` / `en` help section if the
    behavior it describes changed; a new route has its tab title; see `ai/rules/i18n.md`.
-7. **Data.** A module with new data extends the demo seed; a migration was run on an empty database
+7. **Data.** A migration was run on an empty database
    and on one with data and follows `ai/rules/database.md` (no query in a loop, paginated lists,
    indexes).
 8. **API style.** The import order of the API (decision `api-import-order-utils-after-swagger`) and

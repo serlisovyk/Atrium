@@ -126,15 +126,3 @@ Each part has one job:
 - Each variable's rule is written inline in the one `envSchema`; no part of it is extracted or
   exported for reuse.
 - `.env.sample` lists every key with a description as its value; `.env*` stays out of git.
-
-## Demo seed
-
-- `pnpm demo:seed` (`apps/api/src/scripts/demo/`) fills an empty database with one story, through the services of the
-  modules, never raw Prisma inserts: numbers, history and audit come from the same code as the API. It refuses to run
-  with `NODE_ENV=production`; everything it creates is marked as test data (`@demo.test`, `demo-…`, «Демо»).
-- A module that adds data extends the seed with its own scenario in its own task: one `<area>.scenario.ts`, registered in
-  `demo.scenarios.ts` after the scenarios it builds on. The playbook is `ai/skills/demo-seed-scenario.md`.
-- Where an owner service has no method the seed needs, add a narrow method to that service. Data with a past is written in
-  virtual time (`DemoClock.at` before each step) and its dates are moved once, at the end, by `DemoDatesRepository`, the one
-  exception to "through the services": it touches only the rows of the demo workspaces (decision
-  `demo-seed-moves-demo-dates-in-one-step`).

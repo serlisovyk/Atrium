@@ -17,8 +17,8 @@ transactions: `ai/rules/architecture/api.md` (Data access). Why Prisma: decision
   an optional reference, `Restrict` or `NoAction` to refuse the delete.
 - Every foreign key has an index that starts with its column; every filter or sort of a new query
   has an index that serves it, equality columns first, then the sort.
-- A migration runs on an empty database and on one filled by `pnpm demo:seed`; after it, `prisma
-generate`.
+- A migration runs on an empty database and on one with rows (the sample project of `POST …/projects/sample`
+  plus the rows the migration itself needs); after it, `prisma generate`.
 - Field groups are separated by a blank line: data, an optional reference (`lastWorkspaceId` beside
   `lastWorkspace`), the dates, the relations, then the indexes and `@@map`.
 

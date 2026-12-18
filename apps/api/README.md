@@ -48,7 +48,6 @@ Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scri
 | `build`, `start`   | builds to `dist/`; runs the built API                                                     |
 | `admin:reset-link` | prints `<WEB_URL>/reset/<token>` for the server admin (needs `ADMIN_EMAIL` and `WEB_URL`) |
 | `maintenance:run`  | runs the nightly maintenance at once, without the queue, and prints what it did           |
-| `demo:seed`        | fills an empty, migrated database with demo data (below)                                  |
 | `test`             | unit and e2e tests, no database (`test:watch`, `test:coverage` are its variants)          |
 | `test:integration` | integration tests on a database                                                           |
 | `typecheck`        | `tsc --noEmit`                                                                            |
@@ -62,38 +61,6 @@ Integration tests use the database of `DATABASE_URL` (and the Redis of `REDIS_UR
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api test:integration
 ```
-
-### 🌱 Demo data
-
-`pnpm demo:seed` (also at the repo root) creates the studio «Зерно» with its people, roles, invites,
-bans, journals and a tracker with seven weeks of history (projects, sprints, tasks, comments, time).
-It refuses to run with `NODE_ENV=production`. Everything it creates is marked as test data (emails
-`@demo.test`, workspace slugs `demo-…`); run again, it changes nothing, and `pnpm demo:seed --reset`
-deletes the demo data and creates it again, leaving everything else.
-
-All demo people share `DEMO_PASSWORD` (default `demo-pass-123`). Set `ADMIN_EMAIL=admin@demo.test`
-before the first run to get the admin and the bans and reset links in its log; any other
-`ADMIN_EMAIL` skips them. The command prints the logins at the end:
-
-| Email                 | Role                                                 | Look at                               |
-| --------------------- | ---------------------------------------------------- | ------------------------------------- |
-| `admin@demo.test`     | server admin                                         | users, bans, reset links, account log |
-| `olena@demo.test`     | owner of Зерно, member of Дипломна робота            | journal, boards, sprints, a timer     |
-| `taras@demo.test`     | admin of both, the founder who handed ownership over | the transfer in the journal           |
-| `nadiia@demo.test`    | guest of Зерно and of the project WEB                | the view of a guest                   |
-| `emma@demo.test`      | member of Зерно                                      | the English interface                 |
-| `viktoriia@demo.test` | no workspace                                         | the first login                       |
-| `boris@demo.test`     | banned                                               | cannot log in                         |
-
-The projects, all in «Студія «Зерно» (Демо)» but `LIT`:
-
-| Project | Look at                                                                    |
-| ------- | -------------------------------------------------------------------------- |
-| `WEB`   | a kanban of 60+ tasks: labels, subtasks, links, a guest; the filtered list |
-| `APP`   | the backlog, velocity of three sprints, burndown, the time report          |
-| `THS`   | its own statuses                                                           |
-| `PROMO` | an archived project; `OLD` was deleted and is only in the journal          |
-| `LIT`   | a project of «Дипломна робота (Демо)», for the workspace switcher          |
 
 ## 🌐 Production
 
