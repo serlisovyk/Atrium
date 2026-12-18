@@ -1,6 +1,6 @@
 # A rules file or a map over its limit becomes a folder of files by topic
 
-Date: 2026-12-11 · Status: accepted
+Date: 2026-12-11 · Status: partly superseded by 2026-12-18-map-is-navigation-only.md
 
 ## Context
 
@@ -12,6 +12,8 @@ map. The only way to fit was to cut rules, and a cut rule is a rule an agent no 
 
 - A rules file or a map that outgrows its limit is not cut. It becomes a folder (`ai/rules/<name>/`,
   `ai/map/<name>/`) of files by topic, each within the limit, along the existing `##` sections.
+  Replaced by `map-is-navigation-only`: a map is not split to keep a line that is not navigation;
+  that line leaves the map. A rules file is never cut.
 - The folder has a `README.md` with the introduction of the old file and one line for each file. A link to
   the whole area points to the folder.
 - The limit applies to each file of the folder, not to the folder. The rules move word for word.

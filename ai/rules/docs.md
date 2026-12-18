@@ -17,6 +17,12 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   or a decision stands on its own reasons.
 - **Name packages, modules, components and functions, not file paths,** where that is enough: paths
   change, names last.
+- **A map is navigation only** (decision `map-is-navigation-only`). It holds: a folder or module and
+  what is in it (a table, a cell at most 80 characters), the borders between modules, the owner of
+  each model, what is planned, what the project deliberately lacks. It does not hold: behavior (the
+  code and its tests say it), a reason (a decision), what is generated (routes: `route-tree.gen.ts`,
+  endpoints: OpenAPI, model fields: `schema.prisma`, env variables: `.env.sample`), a list of
+  exports or props, a retelling of a component or a hook.
 - **Limits.** The index `ai/map.md`: at most 100 lines and 6 KB; the map of an area in `ai/map/`: at
   most 120 lines and 8 KB, each as stored in git; a list item at most about 150 characters, a table
   cell at most 80. A rules file: about 150 lines. A decision record: about 30 lines. README: Features
@@ -24,7 +30,8 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
 - **A rules file or a map that outgrows its limit becomes a folder, not a shorter file.** It splits
   into files by topic along its `##` sections (`ai/rules/<name>/`, `ai/map/<name>/`), with a
   `README.md` holding the introduction and one line per file; the limit applies to each file. A rule
-  or a map line is never dropped or reworded to fit a limit (decision `rules-and-maps-split-into-folders`).
+  is never dropped or reworded to fit a limit (decision `rules-and-maps-split-into-folders`); a map
+  line leaves only when it is not navigation, never to fit a limit.
 - **A task adds a line or two per doc, and trims or splits when a limit is crossed**: in the same
   change, the doc that went over (a rules file or a map is split, as above, never cut).
 - **Update only what the change made wrong:** a package, module, folder, endpoint, env variable,
