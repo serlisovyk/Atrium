@@ -84,6 +84,17 @@ describe('useProjectMembersQuery', () => {
     ).toEqual({ members: [ADMIN_PROJECT_MEMBER] })
   })
 
+  test('asks for nobody while there is no search', () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ members: [] }))
+
+    const { result } = renderHookWithQuery(() =>
+      useProjectMembersQuery(SLUG, 'WEB', null),
+    )
+
+    expect(result.current.members).toBeUndefined()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   test('keeps the previous people while the next search loads', async () => {
     stubFetchHandler((request) => {
       const query = new URL(request.url).searchParams.get('query')

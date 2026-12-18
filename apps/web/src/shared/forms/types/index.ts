@@ -24,3 +24,8 @@ export type { ParsedFormError } from './parsed-form-error.types'
 export type { SubmitButtonProps } from './submit-button.types'
 export type { UseFormControllerProps } from './use-form-controller.types'
 export type { UseLinkedFieldsProps } from './use-linked-fields.types'
+export type { MentionTrigger } from './mention-trigger.types'
+export type {
+  MentionSuggestionsProps,
+  UseMentionAutocompleteProps,
+} from './mention-autocomplete.types'

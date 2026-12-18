@@ -1124,6 +1124,7 @@ export const uk = {
       mode: 'Режим тексту',
       edit: 'Редагувати',
       preview: 'Перегляд',
+      mentions: 'Учасники проєкту',
     },
     date: {
       empty: 'Не вибрано',

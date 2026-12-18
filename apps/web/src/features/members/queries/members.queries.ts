@@ -13,11 +13,16 @@ export function useMembersQuery(slug: string) {
   return { members: data?.members, isPending, isError, refetch }
 }
 
-export function useProjectMembersQuery(slug: string, key: string, query: string) {
+export function useProjectMembersQuery(
+  slug: string,
+  key: string,
+  query: string | null,
+) {
   const { data } = useQuery({
-    queryKey: API_QUERY_KEYS.projectMembers(slug, key, query),
-    queryFn: () => membersService.listOfProject(slug, key, query),
+    queryKey: API_QUERY_KEYS.projectMembers(slug, key, query ?? ''),
+    queryFn: () => membersService.listOfProject(slug, key, query ?? ''),
     placeholderData: keepPreviousData,
+    enabled: query !== null,
   })
 
   return { members: data?.members }

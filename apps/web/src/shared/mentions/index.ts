@@ -1,7 +1,2 @@
 export { MentionDirectoryContext, MentionSourceContext } from './contexts'
-export type {
-  MentionCandidate,
-  MentionCandidates,
-  MentionDirectory,
-  UseMentionCandidates,
-} from './types'
+export type { MentionCandidate, MentionDirectory, MentionSource } from './types'

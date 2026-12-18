@@ -1107,6 +1107,7 @@ export const en = {
       mode: 'Text mode',
       edit: 'Edit',
       preview: 'Preview',
+      mentions: 'Project members',
     },
     date: {
       empty: 'Not set',

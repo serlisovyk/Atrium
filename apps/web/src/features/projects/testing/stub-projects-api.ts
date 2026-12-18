@@ -12,7 +12,7 @@ import {
 } from '@atrium/shared'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { MEMBERS } from '@features/members/testing'
+import { MEMBERS, toProjectMember } from '@features/members/testing'
 import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
 import { PROJECT, SAMPLE_PROJECT, SECOND_PROJECT } from './project.fixture'
 
@@ -20,6 +20,9 @@ const PROJECTS_PATH_PATTERN =
   /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+)(?:\/(archive|restore|guests)(?:\/([^/]+))?)?)?$/
 
 const MEMBERS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/members$/
+
+const PROJECT_MEMBERS_PATH_PATTERN =
+  /^\/api\/v1\/workspaces\/[^/]+\/projects\/[^/]+\/members$/
 
 interface StubProjectsApiOptions {
   members?: readonly Member[]
@@ -63,6 +66,16 @@ export function stubProjectsApi(
 
     if (request.method === 'GET' && MEMBERS_PATH_PATTERN.test(pathname)) {
       return Response.json({ members })
+    }
+
+    if (request.method === 'GET' && PROJECT_MEMBERS_PATH_PATTERN.test(pathname)) {
+      const query = new URL(request.url).searchParams.get('query') ?? ''
+
+      return Response.json({
+        members: members
+          .filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()))
+          .map(toProjectMember),
+      })
     }
 
     const match = PROJECTS_PATH_PATTERN.exec(pathname)

@@ -4,6 +4,7 @@ import type { TaskFeedItem, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { fillField } from '@shared/testing/fill-field'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { ADMIN_MEMBER } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import {
@@ -97,6 +98,29 @@ describe('The comment form', () => {
     expect(section.getByLabelText('Коментар')).toHaveValue('')
     await expect(bodiesOf(fetchMock, 'POST')).resolves.toEqual([
       { body: 'Done **today**' },
+    ])
+  })
+
+  test('mentions a person: the list follows the typed letters, Enter writes the mention and it is sent', async () => {
+    const { section, fetchMock } = await renderFeed()
+
+    const textarea = section.getByLabelText('Коментар')
+
+    fillField('Коментар', 'Thanks @Gra')
+
+    expect(await section.findByRole('option', { name: /Grace/ })).toBeVisible()
+    expect(section.queryByRole('option', { name: /Linus/ })).toBeNull()
+
+    fireEvent.keyDown(textarea, { key: 'Enter' })
+
+    expect(textarea).toHaveValue(`Thanks @[Grace](user:${ADMIN_MEMBER.userId}) `)
+    expect(section.queryByRole('listbox')).toBeNull()
+
+    fireEvent.click(section.getByRole('button', { name: 'Надіслати' }))
+
+    expect(await section.findByText('@Grace')).toBeVisible()
+    await expect(bodiesOf(fetchMock, 'POST')).resolves.toEqual([
+      { body: `Thanks @[Grace](user:${ADMIN_MEMBER.userId})` },
     ])
   })
 

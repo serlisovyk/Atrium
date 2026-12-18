@@ -1,4 +1,4 @@
 import { createContext } from 'react'
-import type { UseMentionCandidates } from '../../types'
+import type { MentionSource } from '../../types'
 
-export const MentionSourceContext = createContext<UseMentionCandidates | null>(null)
+export const MentionSourceContext = createContext<MentionSource | null>(null)

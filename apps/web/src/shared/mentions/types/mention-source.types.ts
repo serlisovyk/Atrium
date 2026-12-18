@@ -4,8 +4,7 @@ export interface MentionCandidate {
   email: string
 }
 
-export interface MentionCandidates {
+export interface MentionSource {
   candidates: readonly MentionCandidate[]
+  search: (query: string | null) => void
 }
-
-export type UseMentionCandidates = (query: string) => MentionCandidates
