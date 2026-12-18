@@ -20,6 +20,7 @@ export const NOTIFICATION_TEXT_TYPES = [
   'task_assigned',
   'task_status_changed',
   'task_commented',
+  'comment_mention',
   'project_guest_added',
   'invite_accepted',
 ] as const
@@ -28,6 +29,7 @@ export const COLLAPSIBLE_NOTIFICATION_TYPES = [
   'task_assigned',
   'task_status_changed',
   'task_commented',
+  'comment_mention',
 ] as const
 
 export const NOTIFICATION_SUBSCRIPTIONS: readonly SocketSubscription<NotificationCreatedEvent>[] =

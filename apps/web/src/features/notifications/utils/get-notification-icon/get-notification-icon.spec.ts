@@ -10,6 +10,9 @@ describe('getNotificationIcon', () => {
     expect(getNotificationIcon('invite_accepted').icon).toBe(
       NOTIFICATION_ICONS.invite_accepted,
     )
+    expect(getNotificationIcon('comment_mention').icon).toBe(
+      NOTIFICATION_ICONS.comment_mention,
+    )
   })
 
   test('gives an unknown type the default icon', () => {

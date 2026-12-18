@@ -18,6 +18,7 @@ describe('useNotificationText', () => {
     ['task_assigned', 'Вас призначено на WEB-12 Fix the login'],
     ['task_status_changed', 'Змінено статус задачі WEB-12 Fix the login'],
     ['task_commented', 'Новий коментар у WEB-12 Fix the login'],
+    ['comment_mention', 'Вас згадали в WEB-12 Fix the login'],
     ['project_guest_added', 'Вас додано гостем до проєкту Website'],
     ['invite_accepted', 'Прийнято запрошення до простору Ada Lab'],
   ])('writes %s in Ukrainian', (type, text) => {
@@ -30,6 +31,14 @@ describe('useNotificationText', () => {
     [21, 'Вас призначено на WEB-12 Fix the login (21 раз)'],
   ])('says a collapsed assignment happened %i times', (count, text) => {
     expect(readText({ data: { count } }, 'task_assigned')).toBe(text)
+  })
+
+  test.each([
+    [2, 'Вас згадали в WEB-12 Fix the login (2 рази)'],
+    [5, 'Вас згадали в WEB-12 Fix the login (5 разів)'],
+    [21, 'Вас згадали в WEB-12 Fix the login (21 раз)'],
+  ])('says a collapsed mention happened %i times', (count, text) => {
+    expect(readText({ data: { count } }, 'comment_mention')).toBe(text)
   })
 
   test.each([
@@ -65,6 +74,13 @@ describe('useNotificationText', () => {
 
   test('writes the collapsed text in English', async () => {
     await i18n.changeLanguage('en')
+
+    expect(readText({}, 'comment_mention')).toBe(
+      'You were mentioned in WEB-12 Fix the login',
+    )
+    expect(readText({ data: { count: 3 } }, 'comment_mention')).toBe(
+      'You were mentioned in WEB-12 Fix the login (3 times)',
+    )
 
     expect(readText({ data: { count: 3 } }, 'task_commented')).toBe(
       '3 new comments on WEB-12 Fix the login',

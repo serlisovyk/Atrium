@@ -484,6 +484,7 @@ export const en = {
       task_assigned: 'You were assigned to {{task}}',
       task_status_changed: 'The status of {{task}} changed',
       task_commented: 'New comment on {{task}}',
+      comment_mention: 'You were mentioned in {{task}}',
       project_guest_added: 'You were added as a guest to the project {{project}}',
       invite_accepted: 'An invite to the workspace {{workspace}} was accepted',
       unknown: 'New notification',
@@ -501,6 +502,10 @@ export const en = {
       task_commented_few: '{{count}} new comments on {{task}}',
       task_commented_many: '{{count}} new comments on {{task}}',
       task_commented_other: '{{count}} new comments on {{task}}',
+      comment_mention_one: 'You were mentioned in {{task}} ({{count}} time)',
+      comment_mention_few: 'You were mentioned in {{task}} ({{count}} times)',
+      comment_mention_many: 'You were mentioned in {{task}} ({{count}} times)',
+      comment_mention_other: 'You were mentioned in {{task}} ({{count}} times)',
     },
   },
   saved: {

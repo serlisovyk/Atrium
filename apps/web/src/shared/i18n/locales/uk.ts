@@ -501,6 +501,7 @@ export const uk = {
       task_assigned: 'Вас призначено на {{task}}',
       task_status_changed: 'Змінено статус задачі {{task}}',
       task_commented: 'Новий коментар у {{task}}',
+      comment_mention: 'Вас згадали в {{task}}',
       project_guest_added: 'Вас додано гостем до проєкту {{project}}',
       invite_accepted: 'Прийнято запрошення до простору {{workspace}}',
       unknown: 'Нове сповіщення',
@@ -518,6 +519,10 @@ export const uk = {
       task_commented_few: '{{count}} нових коментарі у {{task}}',
       task_commented_many: '{{count}} нових коментарів у {{task}}',
       task_commented_other: '{{count}} нових коментарі у {{task}}',
+      comment_mention_one: 'Вас згадали в {{task}} ({{count}} раз)',
+      comment_mention_few: 'Вас згадали в {{task}} ({{count}} рази)',
+      comment_mention_many: 'Вас згадали в {{task}} ({{count}} разів)',
+      comment_mention_other: 'Вас згадали в {{task}} ({{count}} рази)',
     },
   },
   saved: {
