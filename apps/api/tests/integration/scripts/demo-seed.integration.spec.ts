@@ -139,7 +139,7 @@ describe('the demo seed', () => {
     ])
   })
 
-  test('leaves a few notifications of one task for its people: two unread and one read for the owner, no flood of the story', async () => {
+  test('leaves a few notifications of one task for its people: three unread and one read for the owner, one of them a mention, no flood of the story', async () => {
     const olena = await prisma.db.user.findUniqueOrThrow({
       where: { email: `olena${EMAIL_DOMAIN}` },
     })
@@ -172,9 +172,11 @@ describe('the demo seed', () => {
     expect(forOlena.map(({ type, isRead }) => [type, isRead])).toEqual([
       ['task_assigned', true],
       ['task_commented', false],
+      ['comment_mention', false],
       ['task_status_changed', false],
     ])
     expect(forOlena[1]?.data).toMatchObject({ count: 2 })
+    expect(forOlena[2]?.data).toMatchObject({ count: 1 })
     expect(new Set(forOlena.map(({ taskId }) => taskId)).size).toBe(1)
     expect((await summarize(andrii.id)).map(({ type }) => type)).toEqual([
       'task_commented',
@@ -187,7 +189,7 @@ describe('the demo seed', () => {
       await prisma.db.notification.count({
         where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
       }),
-    ).toBe(6)
+    ).toBe(7)
   })
 
   test('names the workspace and every account as test data', async () => {
@@ -345,7 +347,7 @@ describe('the demo seed', () => {
         await prisma.db.notification.count({
           where: { workspace: { slug: { startsWith: SLUG_PREFIX } } },
         }),
-      ).toBe(6)
+      ).toBe(7)
       expect(olenaAfter.id).not.toBe(olena.id)
       expect(projects).toHaveLength(PROJECTS)
       expect(projectsAfter).toHaveLength(PROJECTS)

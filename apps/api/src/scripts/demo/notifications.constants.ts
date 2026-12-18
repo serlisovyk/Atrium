@@ -16,6 +16,7 @@ export const NOTIFICATIONS_TASK = {
     'Скинув референси палітри в папку проєкту.',
     'Додав ще два варіанти для акцентного кольору.',
   ],
+  MENTION_COMMENT: ['Погодьте, будь ласка, фінальну палітру, ', '.'],
 } as const
 
 export const NOTIFICATIONS_DAY = -1

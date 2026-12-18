@@ -1,5 +1,6 @@
 import {
   createTaskRequestSchema,
+  formatMention,
   NOTIFICATION_TYPE,
   updateTaskRequestSchema,
 } from '@atrium/shared'
@@ -100,6 +101,12 @@ async function runNotifications(demo: DemoContext): Promise<void> {
       body,
     })
   }
+
+  const [before, after] = STORY.MENTION_COMMENT
+
+  await commentsService.create(commenterContext, commenter.id, KEY, task.number, {
+    body: `${before}${formatMention(assignee.id, assignee.name)}${after}`,
+  })
 
   const statusId = await findStatusId(demo, mover, STORY.STATUS)
 
