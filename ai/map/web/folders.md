@@ -29,7 +29,7 @@
 | `src/shared/i18n/`                | i18next in `uk` and `en`, the locales                            |
 | `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                  |
 | `public/`, `index.html`           | favicons, manifest, `robots.txt`; the meta tags                  |
-| `vite.config.ts`                  | router plugin, React Compiler, dev proxy; `vitest.config.ts`     |
+| `vite.config.ts`                  | plugins, module side effects, dev proxy; `vitest.config.ts`      |
 | `e2e/`                            | Playwright: the config (starts both servers), the scenarios      |
 
 Scripts: `apps/web/package.json`; `dev` listens on port 5173 and proxies `/api` to `API_URL`.

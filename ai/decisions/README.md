@@ -126,6 +126,7 @@ The records in force, by theme.
 - [dnd-kit for dragging cards and columns](2026-12-09-dnd-kit-for-drag-and-drop.md)
 - [Real-time events only invalidate the web cache](2026-12-09-events-invalidate-the-cache.md)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
+- [The web budget measures the entry and the route chunks apart](2026-12-18-bundle-budget-entry-and-route-chunks.md)
 - [Route guards live in the router](2026-12-05-route-guards-in-the-router.md)
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md)
 - [A form is a schema and a field array](2026-12-05-config-driven-forms.md)
