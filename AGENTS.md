@@ -98,7 +98,7 @@ The parts that never bend:
 
 Prompts to start agent sessions live in `ai/prompts/` (index in `ai/prompts/README.md`):
 `orchestrator.md` runs up to three tasks from one session, `task.md` runs a single task. Linear
-issues follow `ai/linear-task-template.md`.
+issues follow `ai/task-template.md`.
 
 ## Skills
 
@@ -159,7 +159,7 @@ One package: `pnpm --filter @atrium/<name> <script>`.
 
 - Chat with the author in Russian.
 - Code, commit messages and `ai/` docs stay in English.
-- Linear issues are written in Russian, following `ai/linear-task-template.md`.
+- Linear issues are written in Russian, following `ai/task-template.md`.
 
 ## Verification
 

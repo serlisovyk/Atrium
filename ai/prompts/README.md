@@ -17,4 +17,4 @@ Conventions:
   repeating them, so it stays short and does not drift from the rules. The checks are the ones under
   "Verification" in `AGENTS.md`, never a list of their own.
 - When the workflow changes, update the prompts in the same change.
-- The Linear issue template is not a prompt: it stays in `ai/linear-task-template.md`.
+- The Linear issue template is not a prompt: it stays in `ai/task-template.md`.

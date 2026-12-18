@@ -23,7 +23,7 @@ an area is in `ai/map/`: a task edits the map of the area it changes.
 - `README.md` — for people: features, stack, env, scripts, endpoints.
 - `AGENTS.md` — the entry point for agents; `CLAUDE.md` points to it.
 - `ai/` — agent docs: this map and `map/`, `workflow.md`, `rules/`, `skills/`, `decisions/`, `prompts/`,
-  `linear-task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
+  `task-template.md`, and the archive `superpowers/` (`plans/`, `specs/`).
 - `.claude/skills/` — a thin Claude Code skill per playbook of `ai/skills/`.
 - `.claude/worktrees/` (a worktree each), `.claude/settings.local.json`, `.superpowers/` (agent scratch),
   `.playwright-mcp/` (browser tool output): git-ignored.

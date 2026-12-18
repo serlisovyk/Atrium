@@ -1,34 +1,40 @@
-# Linear task template (Atrium)
+# Task template (Atrium)
 
-Every Linear issue for this repo follows the structure below. **The issue itself is written in
-Russian**: the title, the section headings exactly as shown, the body, and the checklist lines. This
-file explains each section in English. The `linear-tasks` skill uses it as the source of structure
-when creating issues.
+Every task for this repo follows the structure below, whatever tracker or tool holds it. **The task
+itself is written in Russian**: the title, the section headings exactly as shown, the body, and the
+checklist lines. This file explains each section in English. Where the tracker keeps the tasks and
+how it is set up is in "Tracker" in `AGENTS.md`.
 
 Drop empty or irrelevant sections: no placeholders. Sections marked _(optional)_ are added only when
 there is something to say.
 
-Issue size: one issue is one focused change that one branch delivers and the author reviews in one
+Task size: one task is one focused change that one branch delivers and the author reviews in one
 sitting: one API module's endpoints, one screen, one set of `packages/ui` components, one process
-change. Larger work becomes several issues; no parent issues with sub-issues, no slice issues split
+change. Larger work becomes several tasks; no parent tasks with sub-tasks, no slice tasks split
 into branches (decision `small-issues-one-branch`).
 
-Issue metadata: project **Atrium**, team `MY`, the area label (`Frontend` / `Backend`) plus the type
-(`Feature` / `Improvement` / `Bug` / `Infra` / `AI` / `UI`, and `Auth` for auth work), the milestone
-of its stage (a milestone is a stage that ends shown, numbered in the order of work; the stages of a
-later phase are added when that phase is planned), state `Todo`. Use a "blocked by" relation only for
-a real technical dependency; otherwise "related".
+Task metadata: the project, the stage it belongs to (a stage ends shown and is numbered in the order
+of work; the stages of a later phase are added when that phase is planned), the status of work not
+yet started, the area (`Frontend` / `Backend`) and the type (`Feature` / `Improvement` / `Bug` /
+`Infra` / `AI` / `UI`, and `Auth` for auth work). Mark a task as "blocks" or "blocked by" another
+only for a real technical dependency; otherwise it is "related".
 
 The title starts with its area: `API:`, `Веб:`, `UI:`, `Playwright:` or `Процесс:`, then stays
-short; specifics go into the body. An API issue names the module or the endpoints; a web issue names
+short; specifics go into the body. An API task names the module or the endpoints; a web task names
 the feature or the screen.
 
 ---
 
 ## Порядок _(optional)_
 
-Which issues (`MY-<n>`) this one comes after and why, which run alongside it, and which issues build
-on it.
+Three lines, each only when it applies:
+
+- the tasks this one comes after and why;
+- «Параллельно с…»: the tasks that touch other files and can run alongside it; the orchestrator
+  builds a batch from this line;
+- the tasks that build on it.
+
+Tasks are named by their id (`MY-<n>`, see "Tracker" in `AGENTS.md`).
 
 ## Зачем
 
@@ -64,15 +70,15 @@ answers Y" or "when the user does X, the screen shows Y".
 ## Риски и крайние случаи _(optional)_
 
 What can break: data migration, timezones, concurrent writes, real-time updates arriving out of
-order, and which other issues or which side of the contract it affects.
+order, and which other tasks or which side of the contract it affects.
 
 ## Вне скоупа _(optional)_
 
-What is deliberately excluded; adjacent work goes into separate issues, linked.
+What is deliberately excluded; adjacent work goes into separate tasks, linked.
 
 ## Обязательно проверить и обновить
 
-Keep the relevant lines, delete the rest. Copy them into the issue as-is:
+Keep the relevant lines, delete the rest. Copy them into the task as-is:
 
 - [ ] `ai/superpowers/` — план (+ спека, если меняется поведение) одним коммитом до кода
 - [ ] Тест до кода, в одном коммите с кодом; баг — сначала тест, который его воспроизводит
@@ -89,7 +95,7 @@ Keep the relevant lines, delete the rest. Copy them into the issue as-is:
 
 ## Проверка
 
-Copy into the issue, one line per check under "Verification" in `AGENTS.md`, plus the manual line for
+Copy into the task, one line per check under "Verification" in `AGENTS.md`, plus the manual line for
 an API change and the one for a web change:
 
 - [ ] `pnpm format:check`
