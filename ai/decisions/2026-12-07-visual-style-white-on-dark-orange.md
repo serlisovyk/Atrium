@@ -32,4 +32,4 @@ states were orange text on a soft orange tint: formally 5:1 to 7:1, but heavy to
 - Rejected: black text on the bright fill (the author's dislike); a strip on the active link (the
   author's last answer); `--color-on-accent` turned white (it would name a failing pair); `#c2410c` as
   light accent text (4.2:1 on the page); the fill orange as the light focus ring (2.3:1); a font CDN and
-  `system-ui`.
+  `system-ui`; the "Calm" and "Structure" directions mocked up for the style.

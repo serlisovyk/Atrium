@@ -4,7 +4,7 @@ Date: 2026-12-06 · Status: accepted
 
 ## Context
 
-The account events of `audit-events-without-foreign-keys` needed ids, a type and a ban reason. The
+The first account events needed ids, a type and a ban reason. The
 workspace events say more (the old and the new name of a rename, the role of an invite) and some have no
 account as their target (a workspace created, an invite revoked).
 

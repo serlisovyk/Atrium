@@ -4,7 +4,7 @@ Date: 2026-12-08 · Status: accepted
 
 ## Context
 
-`2026-12-04-health-checks-database.md` made the health check query the database and said that a new
+The first health check queried the database and said that a new
 dependency the API cannot serve without adds its check in the same change. Redis is now one: without
 it the Socket.IO gateway (`2026-12-08-socket-io-with-redis-adapter.md`) cannot start or share rooms.
 

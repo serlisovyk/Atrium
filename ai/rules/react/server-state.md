@@ -8,7 +8,7 @@
   (`<name>.service.ts`), a class that extends `BaseService` of `shared/api`: its `get`, `post`, `patch`
   and `delete` take the schema from `@atrium/shared`, throw on a non-2xx status and return the parsed
   answer. A payload that fails its schema is an error, not data. The `Bearer` header and the refresh
-  on `401` belong to the axios instance (decision `axios-base-service`), never to a service.
+  on `401` belong to the axios instance (decision `axios-instance-and-shared-refresh`), never to a service.
 - The feature's `queries/<name>.queries.ts` holds every hook over the service: `use<Name>Query` and
   `use<Name>Mutation`. A hook returns ready values (`{ user, isPending, isError, refetch }`,
   `{ login, isPending }`), never the result of `useQuery` / `useMutation`; a component never calls

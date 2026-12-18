@@ -6,7 +6,7 @@ Date: 2026-12-13 · Status: accepted
 
 The workspace log and the account log are paged lists, and a person looks for one event in them
 (who deleted a project, when an invite was used). The events keep no foreign keys and their `details`
-is a JSON object of strings (`audit-events-without-foreign-keys`, `audit-event-details`).
+is a JSON object of strings (`audit-log-append-only-trigger`, `audit-event-details`).
 
 ## Decision
 

@@ -4,7 +4,7 @@ Date: 2026-12-06 · Status: accepted
 
 ## Context
 
-`audit-events-without-foreign-keys` kept the log append-only only because the API never updates or
+The first audit record kept the log append-only only because the API never updates or
 deletes a row, and rejected a database trigger as setup without a second writer to stop. The thesis
 wants a trail that nobody can rewrite, and the writer to stop is a bug in the API or a hand-written
 query on the database.
@@ -15,7 +15,7 @@ query on the database.
   raises `restrict_violation`: no `UPDATE` or `DELETE` of an `audit_events` row succeeds, from the API
   or from `psql`. Reads and `INSERT` are untouched; there is no route that changes the log.
 - `TRUNCATE` is not blocked, so a development or test database can still be reset.
-- Still in force from `audit-events-without-foreign-keys`: `actorId`, `targetId` and `workspaceId` are
+- Still in force from the first audit record: `actorId`, `targetId` and `workspaceId` are
   plain `uuid` columns with no foreign key, so deleting an account or a workspace never touches an
   event; an event is written through the client of the transaction that makes the change
   (`AuditService.record`); it holds ids, a type, a ban reason and `details`, never a secret; the

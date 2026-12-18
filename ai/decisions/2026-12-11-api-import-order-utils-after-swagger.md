@@ -4,7 +4,7 @@ Date: 2026-12-11 · Status: accepted
 
 ## Context
 
-`2026-12-10-api-import-order-by-role.md` ordered the imports of `apps/api` by the role of the file and put the
+The first import order ordered the imports of `apps/api` by the role of the file and put the
 constants and utilities last: `… swagger → config → constants → types → utils`. The author wants the
 utilities, which are code, to come before the values and the types they use: `… swagger → utils → config →
 constants → types`. Everything else of that record stays.

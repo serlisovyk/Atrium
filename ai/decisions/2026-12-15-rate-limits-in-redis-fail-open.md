@@ -4,7 +4,7 @@ Date: 2026-12-15 · Status: accepted
 
 ## Context
 
-The limits of `auth-rate-limits` kept their counters in the memory of one process. Behind a reverse proxy the API saw the
+The first limits kept their counters in the memory of one process. Behind a reverse proxy the API saw the
 address of the proxy, so one limit covered every user; a restart or a second instance reset the counters, which let the
 failed-login limit be dodged. Redis was already a dependency (health, Socket.IO).
 
@@ -18,7 +18,7 @@ failed-login limit be dodged. Redis was already a dependency (health, Socket.IO)
   through Nest's `Logger`. A refused login or registration for every user would be a worse outage than a pause in the limits.
 - `TRUST_PROXY` is the number of trusted reverse proxies, `0` by default; above zero `request.ip` is read from
   `X-Forwarded-For`. `.env.sample` warns that without a real proxy a client can forge its address with a header.
-- Everything else of `auth-rate-limits` stays: limits only where a route asks, per address and per email, never per
+- Everything else of the first limits stays: limits only where a route asks, per address and per email, never per
   account lockout.
 
 ## Consequences
@@ -28,4 +28,5 @@ failed-login limit be dodged. Redis was already a dependency (health, Socket.IO)
   login) before it passes; a circuit breaker that skips Redis for a while would cut that and is not built.
 - Rejected: fail closed with `503` (the limit would take the login down with Redis); the `@nest-lab/throttler-storage-redis`
   package (a dependency for a ten-line storage); a Lua script for the window (a `MULTI` does the same and the tests
-  run on an in-memory fake without it).
+  run on an in-memory fake without it); a per-account lockout (a denial of service against a known email); a
+  global default limit with `@SkipThrottle` on the rest; limits switched off by `NODE_ENV` in the tests.

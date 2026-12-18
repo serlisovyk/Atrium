@@ -4,7 +4,7 @@ Date: 2026-12-16 · Status: accepted
 
 ## Context
 
-What others do with my tasks and my access must reach me: a bell and a list, not a chat (`chat-and-calls-are-ideas`). The events
+What others do with my tasks and my access must reach me: a bell and a list, not a chat (`chat-and-calls-are-ideas-availability-in-the-planner`). The events
 come from request handlers (`internal-events-through-event-emitter`); working out recipients, checking access and writing rows must not
 delay those requests or fail them.
 

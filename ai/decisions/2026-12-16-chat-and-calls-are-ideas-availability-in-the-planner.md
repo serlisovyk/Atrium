@@ -4,7 +4,7 @@ Date: 2026-12-16 · Status: accepted
 
 ## Context
 
-Decision `chat-and-calls-are-ideas` made chat and calls ideas, removed phase 7 and moved project
+An earlier decision made chat and calls ideas, removed phase 7 and moved project
 analytics and team availability to the backlog; the design spec then kept team availability among
 its ideas. With the backlog nearly done, the author sorted the remaining ideas (2026-12-16).
 Availability reads the planner's blocks, so it cannot come before phase 4.

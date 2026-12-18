@@ -4,13 +4,13 @@ Date: 2026-12-05 · Status: accepted
 
 ## Context
 
-`axios-base-service` put the access token in a hand-written module variable, told the screens about a
+The first axios design put the access token in a hand-written module variable, told the screens about a
 lost session through a small emitter, and ran the refresh under a Web Lock. The author's review of
 that code found it strange and heavy for the job.
 
 ## Decision
 
-- What stays from `axios-base-service`: one axios instance in `shared/api` (`/api/v1`,
+- What stays from the first design: one axios instance in `shared/api` (`/api/v1`,
   `withCredentials`, the `fetch` adapter), a `BaseService` whose methods validate the answer with the
   shared zod schema, the `Bearer` header and the refresh on `401` as interceptors, each request
   repeated once.

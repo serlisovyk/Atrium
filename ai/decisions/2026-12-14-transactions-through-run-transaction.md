@@ -1,10 +1,10 @@
 # A model is queried only through the service of its owner, and a transaction is not passed along
 
-Date: 2026-12-14 · Status: accepted
+Date: 2026-12-14 · Status: partly superseded by 2026-12-14-repository-per-model-access-leaf.md
 
 ## Context
 
-`model-owner-services` made the caller's transaction client the last parameter of every method of an owner (66
+The first owner rule made the caller's transaction client the last parameter of every method of an owner (66
 signatures, 21 files). A caller that forgot it sent the query outside the transaction, and no type or test noticed.
 
 ## Decision
@@ -28,4 +28,6 @@ signatures, 21 files). A caller that forgot it sent the query outside the transa
 - `requestContextStorage` stays a separate `AsyncLocalStorage`.
 - Rejected: the client as a parameter (the old way); a `@RunTransaction()` decorator (it fits about 5 of 37
   transactions, the rest publish, throw or catch after the commit; to revisit with a repository layer); a proxy for a
-  nested `$transaction`; transaction options until one is needed; a repository layer (`scope.md`).
+  nested `$transaction`; transaction options until one is needed; a repository layer
+  (`scope.md`; `repository-per-model-access-leaf` replaced this point: the queries are written in a
+  repository per model).

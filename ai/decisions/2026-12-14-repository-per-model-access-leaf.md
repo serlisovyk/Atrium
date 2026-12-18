@@ -4,7 +4,7 @@ Date: 2026-12-14 · Status: accepted
 
 ## Context
 
-`repository-per-model` put every query of a model in one repository of the owner module, not exported. `workspaces/access`
+The first repository decision put every query of a model in one repository of the owner module, not exported. `workspaces/access`
 is a leaf (`leaf-access-services`) and the second reader of `membership`, whose owner is `workspaces/members`. `members`
 imports `access` for the guard behind `@WorkspaceMember`, so `access` calling `MembersService` would be a cycle, and
 `MembershipsRepository` is not exported.
@@ -32,5 +32,4 @@ imports `access` for the guard behind `@WorkspaceMember`, so `access` calling `M
   `WorkspaceAccessRepository` (the leaf); a change of the model touches both.
 - Rejected: `WorkspaceAccessService` calling `MembersService` (a module cycle with the guard); exporting
   `MembershipsRepository` (it brings back the reads that `transactions-through-run-transaction` removed); one generic
-  repository for every model, selects and row types inside the repository file, a `@RunTransaction()` decorator (as
-  in `repository-per-model`).
+  repository for every model, selects and row types inside the repository file, a `@RunTransaction()` decorator.

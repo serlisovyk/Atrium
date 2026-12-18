@@ -4,13 +4,13 @@ Date: 2026-12-15 · Status: accepted
 
 ## Context
 
-`demo-seed-through-services` moved only an invite into the past and left the audit log alone. The tracker story needs
+The first seed moved only an invite into the past and left the audit log alone. The tracker story needs
 seven weeks of history: task events, sprints with a velocity and a burndown, time, closed tasks the board hides, a journal
 that matches. Services write «now»; there is no way to give them another time.
 
 ## Decision
 
-Still in force from `demo-seed-through-services`: the seed writes through the services (a narrow method on the owner service
+Still in force from the first seed: the seed writes through the services (a narrow method on the owner service
 where one is missing, no raw inserts), refuses `NODE_ENV=production`, marks everything as test data, `--reset` deletes only
 that, one scenario per area, Playwright keeps its own fixtures. What changes:
 
