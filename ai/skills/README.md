@@ -22,3 +22,5 @@ follow it.`` The content stays here; no symlinks (decision
   open it at the self-review step, as a subagent and as the orchestrator.
 - [`prisma-migration.md`](prisma-migration.md): change the schema from the model to a migration run
   on an empty and on a seeded database; open it when a task adds a field, a table or an enum value.
+- [`api-endpoint.md`](api-endpoint.md): add an endpoint or a module to the API, from the shared
+  contract to the manual check; open it for a "new endpoint" or "API module" task.

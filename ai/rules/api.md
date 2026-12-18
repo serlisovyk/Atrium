@@ -75,8 +75,9 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
   `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.
 - An archived project is read-only. Every write into a project or its content (tasks, comments, time)
-  first calls `ProjectsService.findForWrite`: `404` when the caller may not see the project, `409`
-  `PROJECT_ARCHIVED` when it is archived. It is a service method, not a guard; reads never call it.
+  first calls `ProjectAccessService.findForWrite`: `404` when the caller may not see the project,
+  `409` `PROJECT_ARCHIVED` when it is archived. It is a service method, not a guard; reads never
+  call it.
 - A service throws NestJS's own HTTP exceptions (`NotFoundException`, `ConflictException`, …), never
   a home-made error class; a controller never builds an error response.
 - `AllExceptionsFilter` (`common/errors`) maps the status of every HTTP exception, and of every
