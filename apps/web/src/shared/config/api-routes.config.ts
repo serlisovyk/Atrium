@@ -123,6 +123,10 @@ class ApiRoutes {
     return `${this.projectTasks(slug, key)}/${number}`
   }
 
+  projectTaskWatch(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/watch`
+  }
+
   projectTaskRestore(slug: string, key: string, number: number) {
     return `${this.projectTask(slug, key, number)}/restore`
   }

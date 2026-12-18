@@ -1,0 +1,20 @@
+.button {
+  --button-padding-inline: var(--space-2);
+  --button-min-height: var(--control-compact-height);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.text {
+  @media (width < 40rem) {
+    display: none;
+  }
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}

@@ -521,6 +521,16 @@ export const en = {
     saveError: 'Could not save',
     removeError: 'Could not remove from saved',
   },
+  watching: {
+    watch: 'Watch',
+    unwatch: 'Unwatch',
+    named_one: '{{action}}, {{count}} watcher',
+    named_few: '{{action}}, {{count}} watchers',
+    named_many: '{{action}}, {{count}} watchers',
+    named_other: '{{action}}, {{count}} watchers',
+    watchError: 'Could not start watching',
+    unwatchError: 'Could not stop watching',
+  },
   workspaces: {
     lost: 'You are no longer in this workspace',
     switcher: {

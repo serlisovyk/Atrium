@@ -22,7 +22,7 @@ import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { OWNER_MEMBER } from '@features/members/testing'
 import { PROJECT, SECOND_PROJECT, stubProjectsApi } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
-import { filterBoardTasks, filterTasks } from './filter-tasks'
+import { filterBoardTasks, filterTasks, type TaskWatch } from './filter-tasks'
 import { stubTaskFeed } from './stub-task-feed'
 import { stubTaskTemplates, type NewTaskFields } from './stub-task-templates'
 import { stubTimeEntries } from './stub-time-entries'
@@ -57,6 +57,7 @@ interface StubTasksApiOptions {
   trash?: readonly TrashedTask[]
   isTaskSaved?: (task: Task) => boolean
   isProjectSaved?: (project: Project) => boolean
+  getWatch?: (task: Task) => TaskWatch
 }
 
 export function stubTasksApi(
@@ -77,6 +78,7 @@ export function stubTasksApi(
     trash: initialTrash = [],
     isTaskSaved = () => false,
     isProjectSaved,
+    getWatch,
   } = options
 
   const projectsApi = stubProjectsApi(workspace, projects, {
@@ -431,7 +433,9 @@ export function stubTasksApi(
 
       const { searchParams } = new URL(request.url)
 
-      return Response.json(filterTasks(tasksOf(key), searchParams, isTaskSaved))
+      return Response.json(
+        filterTasks(tasksOf(key), searchParams, isTaskSaved, getWatch),
+      )
     }
 
     if (project.archivedAt !== null) return errorResponse(409, 'PROJECT_ARCHIVED')

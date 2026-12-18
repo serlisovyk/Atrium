@@ -1,4 +1,4 @@
-import { VALUE_SEPARATOR, type Task } from '@atrium/shared'
+import { VALUE_SEPARATOR, type Task, type TaskWithWatch } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 
 const PAGE_SIZE = 50
@@ -6,6 +6,10 @@ const PAGE_SIZE = 50
 const BOARD_CLOSED_DAYS = 14
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+export type TaskWatch = Pick<TaskWithWatch, 'isWatching' | 'watcherCount'>
+
+const NOT_WATCHED = (): TaskWatch => ({ isWatching: false, watcherCount: 0 })
 
 function listOf(params: URLSearchParams, name: string) {
   const value = params.get(name)
@@ -53,6 +57,7 @@ export function filterTasks(
   tasks: readonly Task[],
   params: URLSearchParams,
   isSaved: (task: Task) => boolean,
+  getWatch: (task: Task) => TaskWatch = NOT_WATCHED,
 ) {
   const statusIds = listOf(params, 'statusId')
   const priorities = listOf(params, 'priority')
@@ -82,8 +87,7 @@ export function filterTasks(
     list.map((task) => ({
       ...task,
       isSaved: isSaved(task),
-      isWatching: false,
-      watcherCount: 0,
+      ...getWatch(task),
     }))
 
   if (!page) return { tasks: withFlag(matching), total: matching.length }

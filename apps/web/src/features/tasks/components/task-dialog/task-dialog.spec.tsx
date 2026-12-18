@@ -11,6 +11,7 @@ import {
   createSavedApi,
   stubSavedAlongside,
 } from '@features/saved/testing'
+import { createWatchApi, stubWatchAlongside } from '@features/watching/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import {
   CONTACT_TASK,
@@ -47,6 +48,24 @@ async function renderSavedTask(saved: ReturnType<typeof createSavedApi>) {
   const dialog = await screen.findByRole('dialog', TASK_DIALOG)
 
   return { dialog: within(dialog), fetchMock: savedFetchMock }
+}
+
+async function renderWatchedTask(
+  watch: ReturnType<typeof createWatchApi>,
+  { url = TASK_URL, project = PROJECT, key = 'WEB-1' } = {},
+) {
+  const { fetchMock } = stubTasksApi(WORKSPACE, [project], {
+    tasks: [{ ...FOOTER_TASK, key }],
+    getWatch: watch.getWatch,
+  })
+
+  const watchFetchMock = stubWatchAlongside(fetchMock, watch)
+
+  await renderRoute(url)
+
+  const dialog = await screen.findByRole('dialog', { name: key })
+
+  return { dialog: within(dialog), fetchMock: watchFetchMock }
 }
 
 describe('TaskDialog', () => {
@@ -323,6 +342,106 @@ describe('TaskDialog', () => {
       expect(
         await dialog.findByRole('button', { name: 'Прибрати зі збереженого' }),
       ).toHaveAttribute('aria-pressed', 'true')
+    })
+  })
+
+  describe('the watch button', () => {
+    test('watches the task: it is pressed at once, the count grows and stays after the refresh', async () => {
+      const watch = createWatchApi({ others: 1 })
+      const { dialog, fetchMock } = await renderWatchedTask(watch)
+
+      const button = await dialog.findByRole('button', {
+        name: 'Стежити, 1 спостерігач',
+      })
+
+      expect(button).toHaveAttribute('aria-pressed', 'false')
+
+      const loaded = countRequests(fetchMock, TASKS_PATH)
+
+      fireEvent.click(button)
+
+      expect(
+        await dialog.findByRole('button', { name: 'Не стежити, 2 спостерігачі' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+      await waitFor(() =>
+        expect(countRequests(fetchMock, TASKS_PATH)).toBeGreaterThan(loaded),
+      )
+
+      expect(watch.writes).toEqual(['PUT WEB-1'])
+      expect(
+        dialog.getByRole('button', { name: 'Не стежити, 2 спостерігачі' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('stops watching on the second press', async () => {
+      const watch = createWatchApi({ watching: ['WEB-1'], others: 1 })
+      const { dialog } = await renderWatchedTask(watch)
+
+      fireEvent.click(
+        await dialog.findByRole('button', { name: 'Не стежити, 2 спостерігачі' }),
+      )
+
+      expect(
+        await dialog.findByRole('button', { name: 'Стежити, 1 спостерігач' }),
+      ).toHaveAttribute('aria-pressed', 'false')
+      await waitFor(() => expect(watch.writes).toEqual(['DELETE WEB-1']))
+    })
+
+    test('has no count in its name while nobody watches', async () => {
+      const { dialog } = await renderWatchedTask(createWatchApi())
+
+      expect(await dialog.findByRole('button', { name: 'Стежити' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      )
+    })
+
+    test('flips back and shows a toast when watching fails', async () => {
+      const watch = createWatchApi({ others: 1 })
+      const { dialog } = await renderWatchedTask(watch)
+
+      watch.failWrites(true)
+
+      fireEvent.click(
+        await dialog.findByRole('button', { name: 'Стежити, 1 спостерігач' }),
+      )
+
+      expect(await screen.findByText('Не вдалося почати стежити')).toBeVisible()
+      expect(
+        await dialog.findByRole('button', { name: 'Стежити, 1 спостерігач' }),
+      ).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    test('flips back and shows a toast when unwatching fails', async () => {
+      const watch = createWatchApi({ watching: ['WEB-1'] })
+      const { dialog } = await renderWatchedTask(watch)
+
+      watch.failWrites(true)
+
+      fireEvent.click(
+        await dialog.findByRole('button', { name: 'Не стежити, 1 спостерігач' }),
+      )
+
+      expect(await screen.findByText('Не вдалося припинити стежити')).toBeVisible()
+      expect(
+        await dialog.findByRole('button', { name: 'Не стежити, 1 спостерігач' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('works in an archived project', async () => {
+      const watch = createWatchApi()
+      const { dialog } = await renderWatchedTask(watch, {
+        url: '/workspaces/ada-lab/projects/OLD/tasks/1',
+        project: ARCHIVED_PROJECT,
+        key: 'OLD-1',
+      })
+
+      fireEvent.click(await dialog.findByRole('button', { name: 'Стежити' }))
+
+      expect(
+        await dialog.findByRole('button', { name: 'Не стежити, 1 спостерігач' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+      await waitFor(() => expect(watch.writes).toEqual(['PUT OLD-1']))
     })
   })
 })
