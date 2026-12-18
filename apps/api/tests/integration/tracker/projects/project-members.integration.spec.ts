@@ -1,0 +1,286 @@
+import type { INestApplication } from '@nestjs/common'
+import type { App } from 'supertest/types'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import {
+  errorResponseSchema,
+  PROJECT_MEMBERS_LIMIT,
+  projectMembersResponseSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
+import type { PrismaService } from '@common/prisma'
+import {
+  createIntegrationApp,
+  createIntegrationHelpers,
+  type Session,
+  type Team,
+} from '../../../support/integration'
+import {
+  addGuest,
+  callAs,
+  createProject,
+  workspacePath,
+} from '../../../support/watchers'
+
+const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
+
+const EMAIL_DOMAIN = '@project-members-integration.test'
+
+const OTHER_KEY = 'OPS'
+
+let app: INestApplication
+let prisma: PrismaService
+let server: App
+
+const { registerUser, createTeam, addMember, deleteTestData } =
+  createIntegrationHelpers(
+    () => server,
+    () => prisma,
+    EMAIL_DOMAIN,
+  )
+
+function membersPath(team: Pick<Team, 'slug'>, key = 'WEB', query = '') {
+  return workspacePath(team, `/projects/${key}/members${query}`)
+}
+
+function nameOf({ id }: Session, name: string) {
+  return prisma.db.user.update({ where: { id }, data: { name } })
+}
+
+async function namesOf(team: Team, as: Session, query = '', key = 'WEB') {
+  const response = await callAs(server, 'get', as, membersPath(team, key, query))
+
+  return projectMembersResponseSchema
+    .parse(response.body)
+    .members.map(({ name }) => name)
+}
+
+async function createScene() {
+  const team = await createTeam('Team')
+
+  await createProject(server, team)
+  await createProject(server, team, OTHER_KEY)
+
+  const scene = {
+    team,
+    admin: await addMember(team, ADMIN),
+    bob: await addMember(team, MEMBER),
+    guest: await addMember(team, GUEST),
+    otherGuest: await addMember(team, GUEST),
+  }
+
+  await addGuest(server, team, scene.guest)
+  await addGuest(server, team, scene.otherGuest, OTHER_KEY)
+
+  await nameOf(team.owner, 'Olena')
+  await nameOf(scene.admin, 'Oksana')
+  await nameOf(scene.bob, 'Bohdan')
+  await nameOf(scene.guest, 'Hanna Guest')
+  await nameOf(scene.otherGuest, 'Ivan Guest')
+
+  return scene
+}
+
+beforeAll(async () => {
+  ;({ app, prisma, server } = await createIntegrationApp())
+})
+
+afterAll(async () => {
+  await deleteTestData()
+  await app.close()
+})
+
+describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
+  test('lists the people of the workspace and the guests of this project, by name', async () => {
+    const { team, bob } = await createScene()
+
+    expect(await namesOf(team, bob)).toEqual([
+      'Bohdan',
+      'Hanna Guest',
+      'Oksana',
+      'Olena',
+    ])
+  })
+
+  test('answers with the id, the name, the email and the role, nothing else', async () => {
+    const { team, bob } = await createScene()
+
+    const response = await callAs(
+      server,
+      'get',
+      bob,
+      membersPath(team, 'WEB', '?query=bohdan'),
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({
+      members: [
+        {
+          userId: bob.id,
+          name: 'Bohdan',
+          email: expect.stringContaining(EMAIL_DOMAIN) as string,
+          role: MEMBER,
+        },
+      ],
+    })
+  })
+
+  test('a guest of the project may call it and sees the same people', async () => {
+    const { team, guest } = await createScene()
+
+    expect(await namesOf(team, guest)).toEqual([
+      'Bohdan',
+      'Hanna Guest',
+      'Oksana',
+      'Olena',
+    ])
+  })
+
+  test('lists the guests of the other project there, and not here', async () => {
+    const { team, bob } = await createScene()
+
+    expect(await namesOf(team, bob, '', OTHER_KEY)).toEqual([
+      'Bohdan',
+      'Ivan Guest',
+      'Oksana',
+      'Olena',
+    ])
+  })
+
+  test('searches by the name, ignoring the case, and trims the query', async () => {
+    const { team, bob } = await createScene()
+
+    expect(await namesOf(team, bob, '?query=%20OK%20')).toEqual(['Oksana'])
+    expect(await namesOf(team, bob, '?query=guest')).toEqual(['Hanna Guest'])
+    expect(await namesOf(team, bob, '?query=nobody')).toEqual([])
+  })
+
+  test('an empty query is no query', async () => {
+    const { team, bob } = await createScene()
+
+    expect(await namesOf(team, bob, '?query=')).toHaveLength(4)
+  })
+
+  test('reads a percent sign and an underscore as text, not as wildcards', async () => {
+    const { team, bob, admin } = await createScene()
+
+    await nameOf(admin, '100%_done')
+
+    expect(await namesOf(team, bob, '?query=%25')).toEqual(['100%_done'])
+    expect(await namesOf(team, bob, '?query=_')).toEqual(['100%_done'])
+    expect(await namesOf(team, bob, '?query=%25_d')).toEqual(['100%_done'])
+    expect(await namesOf(team, bob, '?query=0d')).toEqual([])
+  })
+
+  test('returns at most the limit of people', async () => {
+    const { team, bob } = await createScene()
+
+    for (let index = 0; index < PROJECT_MEMBERS_LIMIT; index += 1) {
+      const member = await addMember(team, MEMBER)
+
+      await nameOf(member, `Crowd ${String(index).padStart(2, '0')}`)
+    }
+
+    const names = await namesOf(team, bob)
+
+    expect(names).toHaveLength(PROJECT_MEMBERS_LIMIT)
+    expect(names[0]).toBe('Bohdan')
+  })
+
+  test('works for an archived project: it only reads', async () => {
+    const { team, bob } = await createScene()
+
+    await callAs(
+      server,
+      'post',
+      team.owner,
+      workspacePath(team, '/projects/WEB/archive'),
+    )
+
+    expect(await namesOf(team, bob)).toContain('Bohdan')
+  })
+
+  describe('refusals', () => {
+    test('answers 401 without a token', async () => {
+      const { team } = await createScene()
+
+      const response = await callAs(
+        server,
+        'get',
+        { id: '', token: 'x' },
+        membersPath(team),
+      )
+
+      expect(response.status).toBe(401)
+    })
+
+    test('answers 400 for a query longer than 100 characters', async () => {
+      const { team, bob } = await createScene()
+
+      const response = await callAs(
+        server,
+        'get',
+        bob,
+        membersPath(team, 'WEB', `?query=${'a'.repeat(101)}`),
+      )
+
+      expect(response.status).toBe(400)
+    })
+
+    test('answers 400 for a malformed key', async () => {
+      const { team, bob } = await createScene()
+
+      const response = await callAs(server, 'get', bob, membersPath(team, 'web1'))
+
+      expect(response.status).toBe(400)
+    })
+
+    test('answers 404 for a project that does not exist', async () => {
+      const { team, bob } = await createScene()
+
+      const response = await callAs(server, 'get', bob, membersPath(team, 'NOPE'))
+
+      expect(response.status).toBe(404)
+      expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
+    })
+
+    test('answers 404 to a guest of another project, as for a missing one', async () => {
+      const { team, otherGuest } = await createScene()
+
+      const response = await callAs(server, 'get', otherGuest, membersPath(team))
+
+      expect(response.status).toBe(404)
+    })
+
+    test('answers 404 to a person of another workspace', async () => {
+      const { team } = await createScene()
+
+      const stranger = await registerUser()
+
+      const response = await callAs(server, 'get', stranger, membersPath(team))
+
+      expect(response.status).toBe(404)
+    })
+
+    test('answers 404 for the key of a project of another workspace', async () => {
+      const { team, bob } = await createScene()
+
+      const other = await createTeam('Other')
+
+      await createProject(server, other, 'ZZZ')
+
+      const response = await callAs(server, 'get', bob, membersPath(team, 'ZZZ'))
+
+      expect(response.status).toBe(404)
+    })
+
+    test('does not list the people of another workspace', async () => {
+      const { team, bob } = await createScene()
+
+      const other = await createTeam('Other')
+
+      await nameOf(other.owner, 'Outsider')
+
+      expect(await namesOf(team, bob, '?query=outsider')).toEqual([])
+    })
+  })
+})

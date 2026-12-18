@@ -5,6 +5,11 @@ export type {
   ProjectGuestsResponse,
 } from './project-guest.types'
 export type {
+  ProjectMember,
+  ProjectMembersQuery,
+  ProjectMembersResponse,
+} from './project-member.types'
+export type {
   CreateProjectRequest,
   DeleteProjectRequest,
   Project,

@@ -6,6 +6,11 @@ export {
   projectGuestsResponseSchema,
 } from './project-guest.schemas'
 export {
+  projectMemberSchema,
+  projectMembersQuerySchema,
+  projectMembersResponseSchema,
+} from './project-member.schemas'
+export {
   createProjectRequestSchema,
   deleteProjectRequestSchema,
   projectListItemSchema,

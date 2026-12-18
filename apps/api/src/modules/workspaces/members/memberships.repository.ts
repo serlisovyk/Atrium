@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { toProjectMembersWhere } from './members.utils'
 import {
   MEMBER_ORDER,
+  PROJECT_MEMBER_ORDER,
   MEMBER_SELECT,
   MEMBER_WORKSPACE_SELECT,
 } from './members.constants'
@@ -17,6 +19,20 @@ export class MembershipsRepository {
       where: { workspaceId },
       select: MEMBER_SELECT,
       orderBy: [...MEMBER_ORDER],
+    })
+  }
+
+  findOfProject(
+    workspaceId: string,
+    projectId: string,
+    searchTerm: string | undefined,
+    take: number,
+  ): Promise<MemberRow[]> {
+    return this.prisma.db.membership.findMany({
+      where: toProjectMembersWhere(workspaceId, projectId, searchTerm),
+      select: MEMBER_SELECT,
+      orderBy: [...PROJECT_MEMBER_ORDER],
+      take,
     })
   }
 

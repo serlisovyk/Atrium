@@ -2,6 +2,8 @@ export {
   PROJECT_DESCRIPTION_MAX_LENGTH,
   PROJECT_KEY_MAX_LENGTH,
   PROJECT_KEY_MIN_LENGTH,
+  PROJECT_MEMBERS_LIMIT,
+  PROJECT_MEMBERS_SEARCH_MAX_LENGTH,
   PROJECT_NAME_MAX_LENGTH,
 } from './constants'
 export {
@@ -12,6 +14,9 @@ export {
   projectGuestResponseSchema,
   projectGuestSchema,
   projectGuestsResponseSchema,
+  projectMemberSchema,
+  projectMembersQuerySchema,
+  projectMembersResponseSchema,
   projectParamsSchema,
   projectResponseSchema,
   projectListItemSchema,
@@ -27,6 +32,9 @@ export type {
   ProjectGuest,
   ProjectGuestResponse,
   ProjectGuestsResponse,
+  ProjectMember,
+  ProjectMembersQuery,
+  ProjectMembersResponse,
   Project,
   ProjectListItem,
   ProjectResponse,
