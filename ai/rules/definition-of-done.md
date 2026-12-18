@@ -26,6 +26,8 @@ approval.
 - A module that adds data extends the demo seed with its scenario (`ai/rules/architecture/api.md`, Demo seed).
 - A schema change comes with its Prisma migration, committed in the same change; the migration runs
   on an empty database and on one with data.
+- The migrations and the queries of the change follow `ai/rules/database.md`: no query in a loop,
+  every list paginated, an index under every new foreign key and filter.
 
 ## Web
 

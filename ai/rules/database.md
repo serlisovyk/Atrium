@@ -1,0 +1,34 @@
+# Database Rules
+
+The schema, its migrations and the Prisma queries. Who may query a model, repositories and
+transactions: `ai/rules/architecture/api.md` (Data access). Why Prisma: decision `prisma-orm`.
+
+## Schema and migrations
+
+- The schema changes only through a Prisma migration committed to the repo.
+- One migration per change, named by what it does (`create_task_watchers`, `add_task_trash`). A
+  migration that is merged is never edited: a mistake is fixed by a new migration.
+- A destructive change (a dropped or renamed column or table, a narrower type) goes in steps, each
+  its own migration: expand (add the new shape), backfill (copy the data), contract (drop the old
+  one once no code reads it).
+- A `NOT NULL` column on a table that can hold rows comes with a `DEFAULT` or a backfill: add it
+  nullable, fill it, then set `NOT NULL`.
+- Every relation names its `onDelete`: `Cascade` for what cannot outlive its parent, `SetNull` for
+  an optional reference, `Restrict` or `NoAction` to refuse the delete.
+- Every foreign key has an index that starts with its column; every filter or sort of a new query
+  has an index that serves it, equality columns first, then the sort.
+- A migration runs on an empty database and on one filled by `pnpm demo:seed`; after it, `prisma
+generate`.
+- Field groups are separated by a blank line: data, an optional reference (`lastWorkspaceId` beside
+  `lastWorkspace`), the dates, the relations, then the indexes and `@@map`.
+
+## Queries
+
+- No query inside a loop or a `map`: read related rows with a nested `select` or one `in` query,
+  write with `createMany` / `updateMany`.
+- Every list is paginated with a maximum page size (`ai/rules/api.md`, Validation). A set the API
+  caps on write is the only exception, and the cap is a named constant.
+- A read has a `select`, never an `include`; a `*_SELECT` constant lists only the fields the
+  response or the logic uses.
+- Raw SQL lives where `ai/rules/architecture/api.md` puts it and has a test that fails without it.
+- Transactions: `ai/rules/architecture/api.md` (Data access).

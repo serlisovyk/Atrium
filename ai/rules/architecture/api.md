@@ -78,15 +78,13 @@ Each part has one job:
   (`selectCycleStats`); the service only runs it and maps the rows. A one-line statement
   (`ProjectsService.lock`) may stay inline. SQL aliases are whole words, never single letters.
 - A list that matches nothing is not an error.
-- The schema changes only through a Prisma migration committed to the repo.
+- Migrations, indexes, field order and the rules of queries: `ai/rules/database.md`.
 - One model per file in `prisma/models/<name>.prisma`; `prisma/schema.prisma` holds only the
   generator and the datasource (`prisma.config.ts` points `schema` at the folder).
 - Ids are `String @id @default(uuid(7)) @db.Uuid`.
 - Every `DateTime` is `@db.Timestamptz(3)`: a moment in UTC with millisecond precision.
 - Fields are camelCase and mapped with `@map` to snake_case columns; tables are plural snake_case
   (`@@map("users")`).
-- Field groups are separated by a blank line: data, an optional reference (`lastWorkspaceId` beside
-  `lastWorkspace`), the dates, the relations, then the indexes and `@@map`.
 - An enum is named in `UPPER_SNAKE_CASE` like a constant (`WORKSPACE_ROLE`), mapped to a snake_case
   type (`@@map("workspace_role")`), and declared below the model that uses it, in the model's file.
 
