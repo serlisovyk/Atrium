@@ -1,6 +1,6 @@
 # One repository per model, inside the owner module; the access leaf keeps its own reads
 
-Date: 2026-12-14 · Status: accepted
+Date: 2026-12-14 · Status: partly superseded by 2026-12-18-repository-per-module-and-method-names-by-layer.md
 
 ## Context
 
@@ -11,7 +11,8 @@ imports `access` for the guard behind `@WorkspaceMember`, so `access` calling `M
 
 ## Decision
 
-- Every model has one repository in its owner module: `<model>.repository.ts`, class `<Model>Repository`, a provider
+- Every model has one repository in its owner module (the name, one per module, and the method names are replaced by
+  `repository-per-module-and-method-names-by-layer`): `<model>.repository.ts`, class `<Model>Repository`, a provider
   of the module and **not** exported. Another module still calls the owner's service, which keeps a thin method over
   the repository for it.
 - The repository file holds only the class and its Prisma queries, and reads `this.prisma.db`, so it joins an open

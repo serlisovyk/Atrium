@@ -11,7 +11,7 @@
   most two levels: `./name`, `../constants`, `../../types`; a folder below is imported through its
   index (`./constants`, `./sidebar`), never through a file inside it, and a unit's styles are
   `./name.module.css`. Across features, layers or `shared/` areas, or deeper than two levels, an alias
-  or a package name: `@common/*`, `@modules/*`, `@shared/*` and, for the tests, `@app/module` in the
+  or a package name: `@common/*`, `@modules/*`, `@shared/*`, `@scripts/*` and, for the tests, `@app/module` in the
   API; `@app/*`, `@pages/*`, `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside
   `packages/shared`, `@atrium/shared` everywhere. `main.tsx` imports the layers through aliases. No
   file extensions in imports.

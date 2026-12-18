@@ -29,7 +29,15 @@ only what the rules do not catch by themselves.
    and on one with data and follows `ai/rules/database.md` (no query in a loop, paginated lists,
    indexes).
 8. **API style.** The import order of the API (decision `api-import-order-utils-after-swagger`) and
-   the owner services: a module reads another module's data through its service, not its tables.
+   the owner services: a module reads another module's data through its service, not its tables. Then
+   one line per rule:
+   - the files and the repository of a module, the method names of both layers, inline or `*_SELECT`
+     (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
+   - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
+     uses (`ai/rules/style/files-and-names.md`);
+   - a `do…while`, a `for (let i …)`, an `else` without braces (`ai/rules/style/general.md`);
+   - an inline object type, a type or a schema outside its own file (`ai/rules/style/typescript.md`,
+     `ai/rules/style/files-and-names.md`).
 9. **Size.** The web bundle stays inside the budget of `.size-limit.json`; `pnpm size` after
    `pnpm build`.
 10. **Scope.** Nothing from `ai/rules/scope.md`, no rewrite of working code that the task did not

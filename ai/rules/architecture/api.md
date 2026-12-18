@@ -48,16 +48,14 @@ Each part has one job:
 ## Data access
 
 - The layers are controller → service → repository → `PrismaService`. A repository is a provider of the owner
-  module, not exported, one per model, named after it (`users.repository.ts`, `UsersRepository`). It holds the
-  Prisma queries only (the `*_SELECT` constants stay in `<module>.constants.ts`, the row types in
-  `<module>.types.ts`), reads only `this.prisma.db`, and names a method by what
-  the query means (`deleteOfUser`, `markRotated`), never a generic `findById` / `update` for everything. A service
-  holds the access checks, the errors, the dates and the mapping into the response; it never reads `this.prisma.db`,
-  and opens a transaction with `this.prisma.runTransaction`. A unique or not-found error passes through the
-  repository; the service catches it. A leaf that reads or writes a model it does not own (`WorkspaceAccessService`
-  reads `membership`, `TaskCascadeService` writes `task`) has its own repository with only those queries (decisions
-  `repository-per-model-access-leaf`, `cascade-leaf-writes-own-repository`). ESLint enforces it: `this.prisma.db` in
-  `apps/api/src/modules` outside a `*.repository.ts` is an error (`no-restricted-syntax`).
+  module, not exported, one per module (`ai/rules/architecture/api-modules.md`: its name, its methods, its `select`). It
+  holds the Prisma queries only, reads only `this.prisma.db`, and never takes a client. A service holds the access
+  checks, the errors, the dates and the mapping into the response; it never reads `this.prisma.db`, and opens a
+  transaction with `this.prisma.runTransaction`. A unique or not-found error passes through the repository; the
+  service catches it. A leaf that reads or writes a model it does not own (`WorkspaceAccessService` reads
+  `membership`, `TaskCascadeService` writes `task`) has its own repository with only those queries (decisions
+  `repository-per-module-and-method-names-by-layer`, `cascade-leaf-writes-own-repository`). ESLint enforces it:
+  `this.prisma.db` in `apps/api/src/modules` outside a `*.repository.ts` is an error (`no-restricted-syntax`).
 - Every model has one owner module (the table in `ai/map/api/models.md`). Another module reads or writes it only
   through a method of the owner's service. A relation filter and a nested `select` in a query of one's own model are fine; a nested
   write into another model is not (decision `transactions-through-run-transaction`).
@@ -73,16 +71,17 @@ Each part has one job:
   `from`, `to`) and the raw SQL (`deleted_at IS NULL`). A query that must also reach trashed tasks is named
   `…IncludingTrashed`. A module outside `tasks` imports the constant from `tasks/active`; no Prisma extension adds the
   filter (decision `soft-delete-with-an-explicit-filter`).
-- A raw query (`$queryRaw` with `Prisma.sql`) longer than one statement line lives in `<name>.sql.ts` next
-  to its owner service, as functions returning `Prisma.Sql` named after what they select
-  (`selectCycleStats`); the service only runs it and maps the rows. A one-line statement
-  (`ProjectsService.lock`) may stay inline. SQL aliases are whole words, never single letters.
+- A raw query (`$queryRaw` with `Prisma.sql`), a one-line statement too (`lock`), lives in `<name>.sql.ts` next
+  to its owner repository, as functions returning `Prisma.Sql` named after what they select
+  (`selectCycleStats`); the repository only runs it and maps the rows. SQL aliases are whole words, never single
+  letters.
 - A list that matches nothing is not an error.
 - Migrations, indexes, field order and the rules of queries: `ai/rules/database.md`.
 - One model per file in `prisma/models/<name>.prisma`; `prisma/schema.prisma` holds only the
   generator and the datasource (`prisma.config.ts` points `schema` at the folder).
 - Ids are `String @id @default(uuid(7)) @db.Uuid`.
 - Every `DateTime` is `@db.Timestamptz(3)`: a moment in UTC with millisecond precision.
+  A calendar day without a time (`Sprint.startDate`, `TaskTimer.date`) is `@db.Date`.
 - Fields are camelCase and mapped with `@map` to snake_case columns; tables are plural snake_case
   (`@@map("users")`).
 - An enum is named in `UPPER_SNAKE_CASE` like a constant (`WORKSPACE_ROLE`), mapped to a snake_case

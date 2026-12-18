@@ -12,6 +12,12 @@
   or the constant it is inferred from. A local alias (`type Role = Workspace['role']`) is no exception:
   a type both apps need is exported from `packages/shared` (`WorkspaceRole`).
   A `*.repository.ts` holds only its class: its selects and row types are in the module's `constants` and `types` files.
+- **`*.constants.ts` goes in groups, in this order:** `*_MESSAGE`, scalars and limits, option objects, enum objects
+  and roles, `*_SELECT`, `*_ORDER`, queues and DI tokens, `*_BUS_EVENT`.
+- **Utils:** the mappers `to*` stay in `<name>.utils.ts`. A utils file over about 300 lines splits by meaning
+  (`tasks-move.utils.ts`, `tasks-where.utils.ts`), never by layer.
+- **Swagger:** the parameters and descriptions several modules use are in
+  `shared/constants/swagger.constants.ts`; a `*.swagger.ts` holds only the constants of its own routes.
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles
   sit next to it as `task-card.module.css`.
 - **Every unit has its own folder**: a component, a hook, a utility, a store, one exported function or

@@ -50,8 +50,8 @@ spec, a new list is paged.
    into a project through `ProjectAccessService.findForWrite` (`ai/rules/api.md`, Errors), another
    module's data through its owner service; failures are NestJS HTTP exceptions, their messages in
    `<name>.constants.ts`.
-7. **The repository** (`<model>.repository.ts`): the queries by `ai/rules/database.md`, the
-   `*_SELECT` constants and row types beside it; the shape is the one of
+7. **The repository** (`<module>.repository.ts`, names and methods by `ai/rules/architecture/api-modules.md`): the
+   queries by `ai/rules/database.md`, the `*_SELECT` constants and row types beside it; the shape is the one of
    `ai/skills/api-repository.md`, built new instead of moved.
 8. **The module and `index.ts`.** The module lists the controller and the providers and imports
    the owner and leaf modules it calls; it exports only the service other modules call. `index.ts`
