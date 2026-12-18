@@ -26,6 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm lint:css
+      - run: pnpm docs:check
       - run: pnpm format:check
       - run: pnpm build
       - run: pnpm size
