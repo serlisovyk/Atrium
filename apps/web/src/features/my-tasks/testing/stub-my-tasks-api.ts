@@ -20,6 +20,7 @@ interface StubMyTasksApiOptions {
   myTasks?: readonly MyTask[]
   tasks?: readonly Task[]
   statuses?: readonly Status[]
+  projectStatuses?: Readonly<Record<string, readonly Status[]>>
 }
 
 export function stubMyTasksApi(
@@ -27,9 +28,18 @@ export function stubMyTasksApi(
   projects: readonly Project[] = [PROJECT, SECOND_PROJECT],
   options: StubMyTasksApiOptions = {},
 ) {
-  const { myTasks: initialMyTasks = [], tasks = [], statuses = STATUSES } = options
+  const {
+    myTasks: initialMyTasks = [],
+    tasks = [],
+    statuses = STATUSES,
+    projectStatuses,
+  } = options
 
-  const tasksApi = stubTasksApi(workspace, projects, { tasks, statuses })
+  const tasksApi = stubTasksApi(workspace, projects, {
+    tasks,
+    statuses,
+    projectStatuses,
+  })
   const { fetchMock, failUpdate, holdUpdate } = tasksApi
 
   const answerOthers = fetchMock.getMockImplementation()

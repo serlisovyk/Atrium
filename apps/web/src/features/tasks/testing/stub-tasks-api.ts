@@ -47,6 +47,7 @@ const NEW_TASK_CATEGORIES: readonly string[] = ['backlog', 'unstarted']
 interface StubTasksApiOptions {
   tasks?: readonly Task[]
   statuses?: readonly Status[]
+  projectStatuses?: Readonly<Record<string, readonly Status[]>>
   members?: readonly Member[]
   feed?: readonly TaskFeedItem[]
   labels?: readonly Label[]
@@ -68,6 +69,7 @@ export function stubTasksApi(
   const {
     tasks: initialTasks = [],
     statuses: initialStatuses = STATUSES,
+    projectStatuses,
     members,
     feed: initialFeed = [],
     labels: initialLabels = [],
@@ -361,7 +363,9 @@ export function stubTasksApi(
     if (resource === 'statuses') {
       if (areStatusesFailing) return errorResponse(500, 'INTERNAL')
 
-      return Response.json({ statuses })
+      const projectStatusList = projectStatuses?.[key] ?? statuses
+
+      return Response.json({ statuses: projectStatusList })
     }
 
     if (number !== undefined) {

@@ -29,6 +29,7 @@ const BOARD_URL = '/workspaces/ada-lab/my-tasks?view=board'
 const MY_TASKS_PATH = '/api/v1/workspaces/ada-lab/my-tasks'
 
 const SPACE = { code: 'Space', key: ' ' }
+const ARROW_DOWN = { code: 'ArrowDown', key: 'ArrowDown' }
 const ARROW_RIGHT = { code: 'ArrowRight', key: 'ArrowRight' }
 const ESCAPE = { code: 'Escape', key: 'Escape' }
 
@@ -46,17 +47,20 @@ interface RenderBoardOptions {
   role?: WorkspaceRole
   myTasks?: readonly MyTask[]
   statuses?: readonly Status[]
+  projectStatuses?: Readonly<Record<string, readonly Status[]>>
 }
 
 async function renderBoard({
   role = 'member',
   myTasks = MY_TASKS,
   statuses = STATUSES,
+  projectStatuses,
 }: RenderBoardOptions = {}) {
   const api = stubMyTasksApi({ ...WORKSPACE, role }, [PROJECT, SECOND_PROJECT], {
     myTasks,
     tasks: TASKS,
     statuses,
+    projectStatuses,
   })
 
   const rendered = await renderRoute(BOARD_URL)
@@ -247,7 +251,7 @@ describe('MyTasksBoard', () => {
   })
 
   describe('drag and drop', () => {
-    test('puts a card in the first status of the column and shows it there at once', async () => {
+    test('a move sets the first status of the column and shows the card there at once', async () => {
       const { fetchMock, holdUpdate } = await renderBoard()
 
       const release = holdUpdate()
@@ -277,7 +281,7 @@ describe('MyTasksBoard', () => {
       expect(await titlesIn('В роботі')).toEqual(['Draw the footer', 'Fix the menu'])
     })
 
-    test('takes the first status of the category by rank', async () => {
+    test('a move sets the first status of the category by rank', async () => {
       const { fetchMock } = await renderBoard({
         statuses: [
           BACKLOG_STATUS,
@@ -289,6 +293,27 @@ describe('MyTasksBoard', () => {
       })
 
       await pickUp('Draw the footer')
+
+      press(ARROW_RIGHT)
+
+      await screen.findByText(/над «Fix the menu»/)
+
+      press(SPACE)
+
+      await waitFor(async () => expect(await patchesOf(fetchMock)).toHaveLength(1))
+      expect(await patchesOf(fetchMock)).toEqual([{ statusId: REVIEW_STATUS.id }])
+    })
+
+    test('a move sets the first status of the column in the project of the task, not of another project', async () => {
+      const { fetchMock } = await renderBoard({
+        statuses: [...STATUSES, REVIEW_STATUS],
+        projectStatuses: {
+          [PROJECT.key]: STATUSES,
+          [SECOND_PROJECT.key]: [TODO_STATUS, REVIEW_STATUS, DONE_STATUS],
+        },
+      })
+
+      await pickUp('Ship the build')
 
       press(ARROW_RIGHT)
 
@@ -315,7 +340,7 @@ describe('MyTasksBoard', () => {
       expect(await patchesOf(fetchMock)).toEqual([{ statusId: DONE_STATUS.id }])
     })
 
-    test('forbids a column the project has no status for and sends nothing', async () => {
+    test('blocks a column the project of the task has no status for, and sends nothing', async () => {
       const { fetchMock } = await renderBoard({
         statuses: [BACKLOG_STATUS, TODO_STATUS, DONE_STATUS],
       })
@@ -340,16 +365,21 @@ describe('MyTasksBoard', () => {
       expect(screen.queryByText(NO_STATUS)).toBeNull()
     })
 
-    test('sends nothing when a card is dropped on its own column', async () => {
+    test('keeps the order inside a column: a drop within it changes and sends nothing', async () => {
       const { fetchMock } = await renderBoard()
 
+      const order = await titlesIn('Не розпочато')
+
       await pickUp('Draw the footer')
+
+      press(ARROW_DOWN)
 
       press(SPACE)
 
       await screen.findByText(/покладено/)
 
       expect(await patchesOf(fetchMock)).toEqual([])
+      expect(await titlesIn('Не розпочато')).toEqual(order)
     })
 
     test('puts the card back on Escape and sends nothing', async () => {
