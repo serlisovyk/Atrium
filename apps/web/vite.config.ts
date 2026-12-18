@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
         routesDirectory: './src/app/routes',
         generatedRouteTree: './src/app/route-tree.gen.ts',
         autoCodeSplitting: true,
+        routeFileIgnorePattern: '\\.spec\\.',
       }),
       react(),
       babel({ presets: [reactCompilerPreset()] }),
