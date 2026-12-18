@@ -54,6 +54,7 @@ with the record that replaced it.
 - [Dependabot opens the dependency updates, no automerge](2026-12-15-dependabot-for-dependency-updates.md)
 - [Playbooks live in `ai/skills/`, Claude Code reaches them through thin wrappers](2026-12-18-playbooks-in-ai-skills-wrapped-for-claude-code.md)
 - [Small issues, one branch each](2026-12-05-small-issues-one-branch.md)
+- [The task template names no tracker](2026-12-18-task-template-without-a-tracker.md)
 - [Playwright lives in the web app and starts its own servers](2026-12-05-playwright-in-the-web-app.md)
 - [No email, links instead of letters](2026-12-04-no-email-links-instead.md)
 
