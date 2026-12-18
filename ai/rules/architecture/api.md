@@ -95,10 +95,10 @@ Each part has one job:
 - An event is a fact in the past tense, `<domain>.<action>` with a dot (`task.updated`); a socket event keeps its colon
   (`task:updated`). Its name is a `<NAME>_BUS_EVENT` constant in the source module's `*.constants.ts`, its payload an
   interface in `*.types.ts`, both exported through `index.ts`; never in `packages/shared`.
-- The event is emitted after the commit, never inside `runTransaction`: `emit` when the listener sends at once,
-  `emitAsync` (awaited) for `task.*`, whose listener reads before it sends, and for every event that revokes access
-  (project, guest, member, workspace), so the rooms are gone before the response. A listener stays light: a heavy
-  subscriber hands its work to a queue.
+- The event is emitted after the commit, never inside `runTransaction`, always as `await this.eventEmitter.emitAsync(...)`:
+  the response leaves after its listeners (the task listeners read before they send, the access events take the rooms
+  away). `emit` is forbidden by ESLint in `apps/api/src`. A listener stays light: a heavy subscriber hands its work to
+  a queue.
 - The payload is plain data: the entity as the response gives it, the ids and counts the listener needs (`parentIds`,
   `movedSubtasks`), never a row or a client.
 - A listener is a provider with `@OnEvent` in the consumer's `listeners/` folder (`realtime/listeners/`), one class per
