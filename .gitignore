@@ -16,6 +16,7 @@ playwright-report
 generated
 
 .claude/worktrees/
+.claude/settings.local.json
 
 .planning/
 
