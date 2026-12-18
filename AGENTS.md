@@ -51,9 +51,9 @@ phase.
 
 - `ai/map.md` and the map of your area in `ai/map/`: where things live, what is planned or absent.
 - The rules of your area in `ai/rules/` (a folder lists its files in its `README.md`):
-  `architecture/`, `api.md`, `database.md`, `security/`, `style/`, `react/`, `css.md`, `testing/`,
-  `git.md`, `tooling.md`, `scope.md` (working principles, what not to add), `docs.md` (one fact one
-  home, size limits), `definition-of-done.md` (the gate before handing over).
+  `architecture/`, `api.md`, `database.md`, `security/`, `style/`, `react/`, `i18n.md`, `css.md`,
+  `testing/`, `git.md`, `tooling.md`, `scope.md` (working principles, what not to add), `docs.md`
+  (one fact one home, size limits), `definition-of-done.md` (the gate before handing over).
 - `ai/superpowers/` is the archive of plans and specs: read only that of the feature you change.
 - `ai/decisions/` records durable decisions and **why**: read those of what you touch (index in its
   `README.md`) before changing or "restoring" anything. Reversing one means a new dated record;

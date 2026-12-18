@@ -1,9 +1,10 @@
 # React Rules
 
 The web app is a single-page app behind a login: everything renders in the browser and the data
-comes from the API. Why: decisions `vite-react-spa-over-nextjs`, `tanstack-query-for-server-state`
-and `own-components-and-css-modules`. Layers: `ai/rules/architecture/`; code style:
-`ai/rules/style/`; styles: `ai/rules/css.md`.
+comes from the API. Why: decisions `vite-react-spa-over-nextjs`,
+`tanstack-query-for-server-state` and `own-components-and-css-modules`. Layers:
+`ai/rules/architecture/`; code style: `ai/rules/style/`; styles: `ai/rules/css.md`; interface texts
+and translations: `ai/rules/i18n.md`.
 
 ## Files
 

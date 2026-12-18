@@ -5,10 +5,11 @@
 - A form is one `<Form>` of `shared/forms`: a zod schema of `@atrium/shared`, `defaultValues`, a
   `fields` array, `submitLabel`, `onSubmit` (usually the action of a mutation hook) and `onSuccess` for what follows. There is
   no hook per form, and a form never calls `useForm` itself.
-- The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`: `name`
-  is a key of the schema, `type` is `text`, `email`, `password`, `select`, `combobox` (a list of ready values, own text allowed), `date` (`YYYY-MM-DD`, a calendar), `markdown` or `multiselect`, the texts are i18n keys (`<feature>.fields.<name>`;
-  `<feature>.<form>.submit` for the button). `Form` translates them, so a typo is a type error.
-  A hint key ends with `Hint` (`auth.register.passwordHint`): `FormFieldHint` accepts only those, so a text
+- The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`:
+  `name` is a key of the schema, `type` is `text`, `email`, `password`, `select`, `combobox` (a list
+  of ready values, own text allowed), `date` (`YYYY-MM-DD`, a calendar), `markdown` or
+  `multiselect`, the texts are i18n keys named as `ai/rules/i18n.md` says. `Form` translates them,
+  so a typo is a type error. `FormFieldHint` accepts only a hint key (the `Hint` suffix), so a text
   that takes other variables (`{{name}}`) never meets the hint's `values`.
 - A field of the array may `normalize` what is typed (the key is upper-cased) and `suggestFrom` another
   field (`toProjectKey` follows the name until the key is typed in by hand): `useFormController` does it
@@ -22,9 +23,10 @@
 - A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
   feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
   knows no form library, schema or i18n, and `FormField` binds it to the form.
-- The field error message is a field error code, never text; `Form` shows it translated. A failed
-  submit goes through `parseApiError` (`shared/api`): the field codes of `details` land on the fields
-  named in `fields`, any other error is a form-level `role="alert"` chosen by the error `code` (`errors.form.*`).
+- The field error message is a field error code, never text; `Form` shows it translated (the keys:
+  `ai/rules/i18n.md`). A failed submit goes through `parseApiError` (`shared/api`): the field codes
+  of `details` land on the fields named in `fields`, any other error is a form-level
+  `role="alert"` chosen by the error `code`.
 - The submit button is disabled with a `Spinner` while the submit runs and a second submit sends
   nothing; `onSuccess` runs only after `onSubmit` resolved.
 - A property edited in place (a task dialog, an inspector) is not a `<Form>`: each field saves on its own
