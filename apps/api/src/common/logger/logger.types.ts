@@ -1,4 +1,6 @@
 import type { Writable } from 'node:stream'
+import type { z } from 'zod'
+import type { loggedRequestUrlSchema } from './logger.schema'
 
 export type LogDestination = Writable | null
 
@@ -16,7 +18,19 @@ export interface LogRedact {
   censor: string
 }
 
-export interface RequestProps {
+export interface LoggedRequestProps {
   userId?: string
   workspaceId?: string
 }
+
+export interface LogPaths {
+  secretSegments: readonly string[]
+  quietPaths: readonly string[]
+}
+
+export interface PathRules {
+  secretPattern: RegExp
+  quietPaths: ReadonlySet<string>
+}
+
+export type ParsedRequestUrl = z.infer<typeof loggedRequestUrlSchema>

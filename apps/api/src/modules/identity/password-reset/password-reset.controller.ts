@@ -19,10 +19,13 @@ import {
   PasswordResetStatusDocs,
   PasswordResetTagDocs,
 } from './password-reset.swagger'
-import { PASSWORD_RESET_RATE_LIMIT } from './password-reset.constants'
+import {
+  PASSWORD_RESET_RATE_LIMIT,
+  PASSWORD_RESET_SEGMENT,
+} from './password-reset.constants'
 
 @PasswordResetTagDocs()
-@Controller('password-reset/:token')
+@Controller(`${PASSWORD_RESET_SEGMENT}/:token`)
 export class PasswordResetController {
   constructor(private readonly passwordResetService: PasswordResetService) {}
 

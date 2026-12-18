@@ -19,11 +19,12 @@ import { LoggerModule } from '@common/logger'
 import { PrismaModule } from '@common/prisma'
 import { QueueModule } from '@common/queue'
 import { RedisModule } from '@common/redis'
+import { REQUEST_LOG_PATHS } from './app.constants'
 
 @Module({
   imports: [
     ConfigModule,
-    LoggerModule,
+    LoggerModule.forRoot(REQUEST_LOG_PATHS),
     EventsModule,
     PrismaModule,
     RedisModule,

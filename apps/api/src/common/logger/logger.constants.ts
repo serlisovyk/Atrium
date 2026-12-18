@@ -1,4 +1,3 @@
-import { API_PREFIX } from '@shared/constants'
 import type { LogRedact } from './logger.types'
 
 export const LOG_STREAM = Symbol('LOG_STREAM')
@@ -23,11 +22,7 @@ export const LOG_REDACT: LogRedact = {
   censor: REDACTED_SEGMENT,
 }
 
-export const SECRET_PATH_PATTERN = new RegExp(
-  `^(/${API_PREFIX}/(?:invites|password-reset)/)[^/]+`,
-)
-
-export const HEALTH_PATH = `/${API_PREFIX}/health`
+export const LOG_ATTRIBUTE_KEYS = { reqId: 'requestId' } as const
 
 export const PRETTY_TRANSPORT = {
   target: 'pino-pretty',

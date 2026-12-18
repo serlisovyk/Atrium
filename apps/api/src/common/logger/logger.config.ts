@@ -1,57 +1,45 @@
-import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Params } from 'nestjs-pino'
 import type { LevelWithSilent } from 'pino'
-import { getRequestId } from '@common/request-context'
 import {
-  readRequestPath,
+  createPathRules,
   readRequestProps,
-  toLoggedPath,
-  toLogLevel,
+  serializeRequest,
+  serializeResponse,
+  toErrorLogObject,
+  toRequestId,
+  toRequestLogLevel,
+  toRequestMessage,
 } from './logger.utils'
-import { LOG_REDACT, PRETTY_TRANSPORT } from './logger.constants'
-import type {
-  LogDestination,
-  SerializedRequest,
-  SerializedResponse,
-} from './logger.types'
-
-function describeRequest(
-  request: IncomingMessage,
-  response: ServerResponse,
-): string {
-  return `${request.method} ${readRequestPath(request)} ${response.statusCode}`
-}
+import { LOG_ATTRIBUTE_KEYS, LOG_REDACT, PRETTY_TRANSPORT } from './logger.constants'
+import type { LogDestination, LogPaths, SerializedRequest } from './logger.types'
 
 export function getLoggerConfig(
   level: LevelWithSilent,
   isProduction: boolean,
   destination: LogDestination,
+  paths: LogPaths,
 ): Params {
+  const rules = createPathRules(paths)
+
   const options = {
     level,
     redact: LOG_REDACT,
-    genReqId: () => getRequestId() ?? randomUUID(),
+    genReqId: toRequestId,
     quietReqLogger: true,
-    customAttributeKeys: { reqId: 'requestId' },
+    customAttributeKeys: LOG_ATTRIBUTE_KEYS,
     serializers: {
-      req: ({ method, url }: SerializedRequest) => ({
-        method,
-        path: toLoggedPath(url),
-      }),
-      res: ({ statusCode }: SerializedResponse) => ({ statusCode }),
+      req: (request: SerializedRequest) => serializeRequest(request, rules),
+      res: serializeResponse,
     },
     customProps: readRequestProps,
     customLogLevel: (request: IncomingMessage, response: ServerResponse) =>
-      toLogLevel(response.statusCode, readRequestPath(request)),
-    customSuccessMessage: describeRequest,
-    customErrorMessage: describeRequest,
-    customErrorObject: (
-      _request: IncomingMessage,
-      _response: ServerResponse,
-      _error: Error,
-      values: Record<string, unknown>,
-    ) => ({ res: values.res, responseTime: values.responseTime }),
+      toRequestLogLevel(request, response, rules),
+    customSuccessMessage: (request: IncomingMessage, response: ServerResponse) =>
+      toRequestMessage(request, response, rules),
+    customErrorMessage: (request: IncomingMessage, response: ServerResponse) =>
+      toRequestMessage(request, response, rules),
+    customErrorObject: toErrorLogObject,
   }
 
   if (destination) return { pinoHttp: [options, destination] }

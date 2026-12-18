@@ -1,5 +1,5 @@
 export { InvitesModule } from './invites.module'
 export { InviteLinkService } from './invite-link.service'
 export { InvitesService } from './invites.service'
-export { INVITE_BUS_EVENT } from './invites.constants'
+export { INVITE_BUS_EVENT, INVITE_LINK_SEGMENT } from './invites.constants'
 export type { InviteAcceptedPayload } from './invites.types'

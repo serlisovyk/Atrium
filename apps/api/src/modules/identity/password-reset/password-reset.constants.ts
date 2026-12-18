@@ -1,6 +1,8 @@
 import type { RateLimitOptions } from '@common/throttler'
 import { MS_PER_HOUR, MS_PER_MINUTE } from '@shared/constants'
 
+export const PASSWORD_RESET_SEGMENT = 'password-reset'
+
 export const RESET_LINK_NOT_FOUND_MESSAGE = 'Reset link not found'
 
 export const RESET_LINK_SELECT = { expiresAt: true } as const

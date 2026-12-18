@@ -14,13 +14,14 @@ import {
   InviteLinkPreviewDocs,
   InvitesTagDocs,
 } from './invites.swagger'
+import { INVITE_LINK_SEGMENT } from './invites.constants'
 import {
   INVITE_ACCEPT_RATE_LIMIT,
   INVITE_PREVIEW_RATE_LIMIT,
 } from './invites.constants'
 
 @InvitesTagDocs()
-@Controller('invites/:token')
+@Controller(`${INVITE_LINK_SEGMENT}/:token`)
 export class InviteLinkController {
   constructor(private readonly inviteLinkService: InviteLinkService) {}
 

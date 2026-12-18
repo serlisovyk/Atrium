@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common'
 import { Public } from '@modules/identity/auth'
 import { SystemService } from './system.service'
 import { SystemHealthDocs, SystemHelloDocs, SystemTagDocs } from './system.swagger'
+import { HEALTH_SEGMENT } from './system.constants'
 
 @SystemTagDocs()
 @Public()
@@ -16,7 +17,7 @@ export class SystemController {
   }
 
   @SystemHealthDocs()
-  @Get('health')
+  @Get(HEALTH_SEGMENT)
   health() {
     return this.systemService.health()
   }

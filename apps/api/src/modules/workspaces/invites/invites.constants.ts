@@ -1,6 +1,8 @@
 import type { RateLimitOptions } from '@common/throttler'
 import { MS_PER_DAY, MS_PER_MINUTE } from '@shared/constants'
 
+export const INVITE_LINK_SEGMENT = 'invites'
+
 export const INVITE_NOT_FOUND_MESSAGE = 'Invite not found'
 
 export const INVITE_LINK_INVALID_MESSAGE = 'Invite link is not valid'
