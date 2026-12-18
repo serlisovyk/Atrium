@@ -20,3 +20,5 @@ follow it.`` The content stays here; no symlinks (decision
   locally; open it only after the author's approval of that branch.
 - [`self-review.md`](self-review.md): read the whole diff of a task branch before it is handed over;
   open it at the self-review step, as a subagent and as the orchestrator.
+- [`prisma-migration.md`](prisma-migration.md): change the schema from the model to a migration run
+  on an empty and on a seeded database; open it when a task adds a field, a table or an enum value.
