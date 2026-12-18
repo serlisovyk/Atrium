@@ -6,10 +6,10 @@
     "limit": "520 kB"
   },
   {
-    "name": "All JS",
-    "path": "apps/web/dist/assets/*.js",
+    "name": "Route JS",
+    "path": ["apps/web/dist/assets/*.js", "!apps/web/dist/assets/index-*.js"],
     "gzip": true,
-    "limit": "550 kB"
+    "limit": "360 kB"
   },
   {
     "name": "All CSS",
