@@ -3,14 +3,9 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { validateEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
 import { DATABASE_QUERY_TIMEOUT_MS } from '@common/prisma/prisma.constants'
+import { TEST_ENV } from '../support/env'
 
 const UNREACHABLE_DATABASE_URL = 'postgresql://atrium:atrium@localhost:1/atrium'
-
-const REDIS_URL = 'redis://localhost:6379'
-
-const WEB_URL = 'http://localhost:5173'
-
-const JWT_ACCESS_SECRET = 'test-access-secret-of-at-least-32-chars'
 
 const EMAIL_DOMAIN = '@run-transaction.test'
 
@@ -63,12 +58,7 @@ describe('PrismaService', () => {
   })
 
   test('reports an unreachable database as down', async () => {
-    const source = {
-      DATABASE_URL: UNREACHABLE_DATABASE_URL,
-      REDIS_URL,
-      WEB_URL,
-      JWT_ACCESS_SECRET,
-    }
+    const source = { ...TEST_ENV, DATABASE_URL: UNREACHABLE_DATABASE_URL }
 
     const isUp = await withPrisma(source, (prisma) => prisma.isDatabaseUp())
 

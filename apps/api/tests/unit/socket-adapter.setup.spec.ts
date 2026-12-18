@@ -4,16 +4,12 @@ import { describe, expect, test } from 'vitest'
 import { validateEnv, type AppEnv } from '@common/config'
 import { RedisIoAdapter, RedisService } from '@common/redis'
 import { setupSocketAdapter } from '@shared/setup'
+import { TEST_ENV } from '../support/env'
 
 describe('setupSocketAdapter', () => {
   test('sets the Redis adapter as the WebSocket adapter of the app', async () => {
     const config = new ConfigService<AppEnv, true>(
-      validateEnv({
-        DATABASE_URL: 'postgresql://atrium:atrium@localhost:5432/atrium',
-        REDIS_URL: 'redis://localhost:1',
-        WEB_URL: 'http://localhost:5173',
-        JWT_ACCESS_SECRET: 'test-access-secret-of-at-least-32-chars',
-      }),
+      validateEnv({ ...TEST_ENV, REDIS_URL: 'redis://localhost:1' }),
     )
     const moduleRef = await Test.createTestingModule({
       providers: [RedisService, { provide: ConfigService, useValue: config }],

@@ -8,21 +8,8 @@ export {
   SWAGGER_DOCS_PATH,
   UNAUTHORIZED_MESSAGE,
 } from './api.constants'
-export {
-  DEFAULT_LOG_LEVEL,
-  DEFAULT_PORT,
-  JWT_SECRET_MIN_LENGTH,
-  LOG_LEVEL,
-  MAX_PORT,
-  MIN_PORT,
-  NODE_ENV,
-  POSTGRES_PROTOCOL_PATTERN,
-  QUEUE_PREFIX,
-  REDIS_PROTOCOL_PATTERN,
-  TEST_QUEUE_PREFIX,
-  TRAILING_SLASHES_PATTERN,
-} from './env.constants'
 export { LIKE_WILDCARD_PATTERN } from './like.constants'
+export { LOG_LEVEL } from './log.constants'
 export {
   ARCHIVED_DESCRIPTION,
   FORBIDDEN_DESCRIPTION,

@@ -38,7 +38,14 @@ export default defineConfig({
       command:
         'pnpm --filter @atrium/api exec prisma migrate deploy && pnpm --filter @atrium/api start',
       url: `${API_URL}/api/v1/health`,
-      env: { PORT: API_PORT, WEB_URL },
+      env: {
+        NODE_ENV: 'test',
+        LOG_LEVEL: 'error',
+        PORT: API_PORT,
+        TRUST_PROXY: '0',
+        WEB_URL,
+        ADMIN_EMAIL: '',
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },

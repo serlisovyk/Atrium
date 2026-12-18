@@ -73,10 +73,15 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      NODE_ENV: test
+      LOG_LEVEL: error
+      PORT: 3000
+      TRUST_PROXY: 0
       DATABASE_URL: postgresql://atrium:atrium@localhost:5432/atrium
       REDIS_URL: redis://localhost:6379
       WEB_URL: http://localhost:5173
       JWT_ACCESS_SECRET: ci-access-secret-of-at-least-32-characters
+      ADMIN_EMAIL: ''
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

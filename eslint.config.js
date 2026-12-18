@@ -124,12 +124,14 @@ const apiImportGroups = [
 
 const TYPES_FILES = '**/*.{types,d}.ts'
 const CLASS_FILES = '**/*.{service,controller,guard}.ts'
-const CONSTANT_HOLDER_FILES = '**/*.{constants,schema,swagger,sql,config,content}.ts'
+const SCHEMA_FILES = '**/*.schema.ts'
+const CONSTANT_HOLDER_FILES = '**/*.{constants,swagger,sql,config,content}.ts'
 
 const apiBase = [NO_INTERSECTION_WITH_LITERAL]
 const apiSource = [...apiBase, NO_SYNC_EVENT_EMIT]
 const apiShaped = [...apiSource, NO_INLINE_TYPE_LITERAL]
 const apiDeclared = [...apiShaped, NO_TYPE_DECLARATION_OUTSIDE_TYPES]
+const apiSchema = [...apiDeclared, NO_UPPER_CASE_CONSTANT_OUTSIDE_CONSTANTS]
 const apiNoConstants = [
   ...apiDeclared,
   NO_UPPER_CASE_CONSTANT_OUTSIDE_CONSTANTS,
@@ -155,6 +157,7 @@ const moduleBlock = (pattern, ignores, selectors) => ({
 
 const SPECIAL_FILES = [
   TYPES_FILES,
+  SCHEMA_FILES,
   CONSTANT_HOLDER_FILES,
   REPOSITORY_FILES,
   CLASS_FILES,
@@ -165,6 +168,7 @@ const apiSyntaxBlocks = [
   sourceBlock('**/*.ts', SPECIAL_FILES, apiNoConstants),
   moduleBlock('**/*.ts', SPECIAL_FILES, apiNoConstants),
   sourceBlock(TYPES_FILES, [], apiShaped),
+  sourceBlock(SCHEMA_FILES, [], apiSchema),
   sourceBlock(CONSTANT_HOLDER_FILES, [], apiDeclared),
   sourceBlock(REPOSITORY_FILES, [], apiClass),
   sourceBlock(CLASS_FILES, [], apiClass),

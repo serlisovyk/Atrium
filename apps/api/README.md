@@ -10,18 +10,23 @@ queues and the Socket.IO gateway.
 
 ## ⚙️ Environment
 
-The API reads `apps/api/.env` when it exists. `apps/api/.env.sample` lists every key with its meaning
-and default; create the file with real values, at least:
+The API reads `apps/api/.env` when it exists. `apps/api/.env.sample` lists every key with its meaning;
+every key is required, none has a default. Create the file with real values:
 
 ```bash
+NODE_ENV=development
+LOG_LEVEL=debug
+PORT=3000
+TRUST_PROXY=0
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium
 REDIS_URL=redis://localhost:6379
 WEB_URL=http://localhost:5173
 JWT_ACCESS_SECRET=<at least 32 random characters>
+ADMIN_EMAIL=
 ```
 
 The URLs point at the database and the Redis of `pnpm db:up`. The env is validated at startup: a
-missing or malformed value stops the API at once and names every offending key, never its value.
+missing, empty or malformed value stops the API at once and names every offending key, never its value.
 
 ## 🐳 Docker and the database
 
@@ -55,8 +60,8 @@ Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scri
 `admin:reset-link` exists because the API refuses a reset link for the admin's own account on purpose:
 an admin who cannot sign in makes theirs from the console.
 
-Integration tests use the database of `DATABASE_URL` (and the Redis of `REDIS_URL`, default
-`redis://localhost:6379`); the tests do not read `apps/api/.env`, the variables come from the shell:
+Integration tests use the database of `DATABASE_URL` (and the Redis of `REDIS_URL`); the tests do not read `apps/api/.env`, the variables come from the shell, and a
+variable they do not need to point somewhere gets a test value:
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api test:integration
