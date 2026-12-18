@@ -14,46 +14,29 @@ import {
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
 import {
+  ARCHIVED_DESCRIPTION,
+  KEY_PARAM,
+  SLUG_PARAM,
+  TASK_NUMBER_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+  TASK_NOT_FOUND_DESCRIPTION,
+} from '@shared/constants'
+import {
   TimeEntriesResponseDto,
   TimeEntryResponseDto,
 } from './task-time-entries.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
-
-const NUMBER_PARAM = {
-  name: 'number',
-  description: 'The number of the task in its project: the `12` of `WEB-12`.',
-  example: 12,
-} as const
 
 const ENTRY_ID_PARAM = {
   name: 'entryId',
   description: 'The id of the time entry.',
 } as const
 
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const ARCHIVED_DESCRIPTION = 'The project is archived: `PROJECT_ARCHIVED`.'
-
-const TASK_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace, the caller is not a member of it, the workspace has no project with this key that the caller may see, or the project has no task with this number: the same answer for all.'
-
 const ENTRY_NOT_FOUND_DESCRIPTION = `${TASK_NOT_FOUND_DESCRIPTION} Or the task has no time entry with this id.`
 
 const BODY_DESCRIPTION =
   '`date` is not a calendar day (`YYYY-MM-DD`), `minutes` is not a whole number from 1 to 1440, `note` is over 500 characters, or a path parameter is malformed (`details` maps the field to its code).'
 
-const FORBIDDEN_DESCRIPTION =
+const TIME_ENTRY_FORBIDDEN_DESCRIPTION =
   'A guest who is not the assignee of the task, or the caller is not the author of the entry: an owner and an admin may not change the entry of someone else either.'
 
 export function TaskTimeEntriesTagDocs() {
@@ -65,7 +48,7 @@ export function TaskTimeEntriesListDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'List the time entries of a task',
       description:
@@ -96,7 +79,7 @@ export function TaskTimeEntriesCreateDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'Log time on a task',
       description:
@@ -116,7 +99,7 @@ export function TaskTimeEntriesCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: TIME_ENTRY_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -135,7 +118,7 @@ export function TaskTimeEntriesUpdateDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiParam(ENTRY_ID_PARAM),
     ApiOperation({
       summary: 'Change a time entry',
@@ -156,7 +139,7 @@ export function TaskTimeEntriesUpdateDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: TIME_ENTRY_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -175,7 +158,7 @@ export function TaskTimeEntriesDeleteDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiParam(ENTRY_ID_PARAM),
     ApiOperation({
       summary: 'Delete a time entry',
@@ -192,7 +175,7 @@ export function TaskTimeEntriesDeleteDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: TIME_ENTRY_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

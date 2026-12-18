@@ -13,28 +13,22 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import {
+  SLUG_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+  WORKSPACE_NOT_FOUND_DESCRIPTION,
+} from '@shared/constants'
 import { MemberResponseDto, MembersResponseDto } from './members.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
 
 const USER_ID_PARAM = {
   name: 'userId',
   description: 'The id of the member.',
 } as const
 
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const WORKSPACE_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace or the caller is not a member of it: the same answer for both.'
-
 const MEMBER_NOT_FOUND_DESCRIPTION =
   'There is no such workspace, the caller is not a member of it, or the user is not a member of this workspace.'
 
-const FORBIDDEN_DESCRIPTION =
+const MEMBER_FORBIDDEN_DESCRIPTION =
   'The role of the caller does not allow it: the owner and an equal role are untouchable, and an admin gives only `member` and `guest`.'
 
 export function MembersTagDocs() {
@@ -91,7 +85,7 @@ export function MembersUpdateDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: MEMBER_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -121,7 +115,7 @@ export function MembersRemoveDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: MEMBER_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

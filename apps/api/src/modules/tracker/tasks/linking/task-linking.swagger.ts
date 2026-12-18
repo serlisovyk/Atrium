@@ -14,41 +14,25 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import {
+  KEY_PARAM,
+  SLUG_PARAM,
+  TASK_NUMBER_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+  TASK_NOT_FOUND_DESCRIPTION,
+} from '@shared/constants'
 import { TaskLinksResponseDto } from './task-linking.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
-
-const NUMBER_PARAM = {
-  name: 'number',
-  description: 'The number of the task in its project: the `12` of `WEB-12`.',
-  example: 12,
-} as const
 
 const LINK_ID_PARAM = {
   name: 'linkId',
   description: 'The id of the link, as the links of a task give it.',
 } as const
 
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const ARCHIVED_DESCRIPTION =
+const LINK_ARCHIVED_DESCRIPTION =
   'The project of the task, or of the other task, is archived: `PROJECT_ARCHIVED`.'
 
-const FORBIDDEN_DESCRIPTION =
+const LINK_FORBIDDEN_DESCRIPTION =
   'A guest may change the links only of a task assigned to them, and only to a task of the same project.'
-
-const TASK_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace, the caller is not a member of it, the workspace has no project with this key that the caller may see, or the project has no task with this number: the same answer for all.'
 
 export function TaskLinkingTagDocs() {
   return ApiTags('Task links')
@@ -59,7 +43,7 @@ export function TaskLinkingCreateDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'Link a task to another task',
       description:
@@ -80,7 +64,7 @@ export function TaskLinkingCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: LINK_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -88,7 +72,7 @@ export function TaskLinkingCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: `${ARCHIVED_DESCRIPTION} Or the tasks are already linked this way, a relation from either side: \`taskKey: ALREADY_LINKED\`.`,
+      description: `${LINK_ARCHIVED_DESCRIPTION} Or the tasks are already linked this way, a relation from either side: \`taskKey: ALREADY_LINKED\`.`,
       type: ErrorResponseDto,
     }),
     ApiUnprocessableEntityResponse({
@@ -104,7 +88,7 @@ export function TaskLinkingDeleteDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiParam(LINK_ID_PARAM),
     ApiOperation({
       summary: 'Remove a link of a task',
@@ -121,7 +105,7 @@ export function TaskLinkingDeleteDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: LINK_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -129,7 +113,7 @@ export function TaskLinkingDeleteDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: ARCHIVED_DESCRIPTION,
+      description: LINK_ARCHIVED_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )

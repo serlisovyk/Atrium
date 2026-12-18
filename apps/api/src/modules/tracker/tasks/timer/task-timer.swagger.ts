@@ -13,30 +13,16 @@ import {
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
 import {
+  KEY_PARAM,
+  SLUG_PARAM,
+  TASK_NUMBER_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+} from '@shared/constants'
+import {
   StartTimerResponseDto,
   StopTimerResponseDto,
   TimerResponseDto,
 } from './task-timer.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
-
-const NUMBER_PARAM = {
-  name: 'number',
-  description: 'The number of the task in its project: the `12` of `WEB-12`.',
-  example: 12,
-} as const
-
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
 
 export function TaskTimerTagDocs() {
   return ApiTags('Timer')
@@ -67,7 +53,7 @@ export function TaskTimerStartDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'Start a timer on a task',
       description:

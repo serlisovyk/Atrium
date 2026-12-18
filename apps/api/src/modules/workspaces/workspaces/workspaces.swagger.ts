@@ -14,6 +14,7 @@ import {
 import { ZodResponse } from 'nestjs-zod'
 import { AuditEventsResponseDto } from '@modules/audit'
 import { ErrorResponseDto } from '@common/errors'
+import { SLUG_PARAM, WORKSPACE_NOT_FOUND_DESCRIPTION } from '@shared/constants'
 import { WorkspaceResponseDto, WorkspacesResponseDto } from './workspaces.dto'
 
 export function WorkspacesTagDocs() {
@@ -70,15 +71,6 @@ export function WorkspacesListDocs() {
   )
 }
 
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const NOT_FOUND_DESCRIPTION =
-  'There is no such workspace or the caller is not a member of it: the same answer for both.'
-
 export function WorkspacesGetDocs() {
   return applyDecorators(
     ApiBearerAuth(),
@@ -98,7 +90,7 @@ export function WorkspacesGetDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_FOUND_DESCRIPTION,
+      description: WORKSPACE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -128,7 +120,7 @@ export function WorkspacesDeleteDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_FOUND_DESCRIPTION,
+      description: WORKSPACE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -197,7 +189,7 @@ export function WorkspacesUpdateDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_FOUND_DESCRIPTION,
+      description: WORKSPACE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({

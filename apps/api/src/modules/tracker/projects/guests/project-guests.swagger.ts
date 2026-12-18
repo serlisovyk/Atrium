@@ -15,34 +15,23 @@ import {
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
 import {
+  KEY_PARAM,
+  PROJECT_NOT_FOUND_DESCRIPTION,
+  SLUG_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+} from '@shared/constants'
+import {
   ProjectGuestResponseDto,
   ProjectGuestsResponseDto,
 } from './project-guests.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
 
 const USER_ID_PARAM = {
   name: 'userId',
   description: 'The id of the guest.',
 } as const
 
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const FORBIDDEN_DESCRIPTION =
+const GUESTS_FORBIDDEN_DESCRIPTION =
   'The caller is a member or a guest of the workspace: only an owner or an admin manages the guests of a project.'
-
-const PROJECT_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key.'
 
 export function ProjectGuestsTagDocs() {
   return ApiTags('Projects')
@@ -72,7 +61,7 @@ export function ProjectGuestsListDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: GUESTS_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -107,7 +96,7 @@ export function ProjectGuestsAddDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: GUESTS_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -147,7 +136,7 @@ export function ProjectGuestsRemoveDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: GUESTS_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

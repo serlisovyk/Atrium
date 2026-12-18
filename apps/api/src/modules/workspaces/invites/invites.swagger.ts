@@ -14,17 +14,16 @@ import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
 import { RateLimitDocs } from '@common/throttler'
 import {
+  SLUG_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+  WORKSPACE_NOT_FOUND_DESCRIPTION,
+} from '@shared/constants'
+import {
   AcceptInviteResponseDto,
   CreateInviteResponseDto,
   InvitePreviewResponseDto,
   InvitesResponseDto,
 } from './invites.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
 
 const TOKEN_PARAM = {
   name: 'token',
@@ -36,12 +35,7 @@ const INVALID_LINK_DESCRIPTION =
 
 const BAD_TOKEN_DESCRIPTION = 'The token is empty or longer than 128 characters.'
 
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const WORKSPACE_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace or the caller is not a member of it: the same answer for both.'
-
-const FORBIDDEN_DESCRIPTION =
+const INVITE_FORBIDDEN_DESCRIPTION =
   'The caller is a member or a guest, or an admin asking for the role `admin`.'
 
 export function InvitesTagDocs() {
@@ -72,7 +66,7 @@ export function InvitesCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: INVITE_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -101,7 +95,7 @@ export function InvitesListDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: INVITE_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
@@ -131,7 +125,7 @@ export function InvitesRevokeDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
+      description: INVITE_FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

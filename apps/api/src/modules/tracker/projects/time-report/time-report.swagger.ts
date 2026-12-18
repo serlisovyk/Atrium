@@ -11,29 +11,18 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import {
+  KEY_PARAM,
+  PROJECT_NOT_FOUND_DESCRIPTION,
+  SLUG_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+} from '@shared/constants'
 import { TimeReportResponseDto } from './time-report.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
 
 const ID_PARAM = {
   name: 'id',
   description: 'The id of the sprint.',
 } as const
-
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const PROJECT_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see: the same answer for all.'
 
 const REPORT_DESCRIPTION =
   'For everyone who can open the project, an archived one too. One row per top-level task with its estimate, the time spent (its subtasks included) and the difference, and the time per person. `owner` and `admin` see every person; everyone else sees only their own row, and the team total in `spentMinutes`. Only saved time entries count, never a running timer.'

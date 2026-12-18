@@ -15,41 +15,28 @@ import {
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
 import {
+  ARCHIVED_DESCRIPTION,
+  FORBIDDEN_DESCRIPTION,
+  KEY_PARAM,
+  PROJECT_NOT_FOUND_DESCRIPTION,
+  SLUG_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+} from '@shared/constants'
+import {
   TaskFromTemplateResponseDto,
   TaskTemplateResponseDto,
   TaskTemplatesResponseDto,
 } from './task-templates.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
 
 const ID_PARAM = {
   name: 'id',
   description: 'The id of the task template.',
 } as const
 
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
 const MANAGER_FORBIDDEN_DESCRIPTION =
   'The caller is a member or a guest of the workspace: only an owner and an admin manage the templates.'
 
-const CREATOR_FORBIDDEN_DESCRIPTION = 'The caller is a guest of the workspace.'
-
-const PROJECT_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see: the same answer for all.'
-
 const TEMPLATE_NOT_FOUND_DESCRIPTION = `${PROJECT_NOT_FOUND_DESCRIPTION} Or the project has no task template with this id.`
-
-const ARCHIVED_DESCRIPTION = 'The project is archived: `PROJECT_ARCHIVED`.'
 
 const NAME_TAKEN_DESCRIPTION =
   'Another template of the project has this name, in any case; `details` is `{ "name": "NAME_TAKEN" }`.'
@@ -228,7 +215,7 @@ export function TaskTemplatesCreateTaskDocs() {
       type: ErrorResponseDto,
     }),
     ApiForbiddenResponse({
-      description: CREATOR_FORBIDDEN_DESCRIPTION,
+      description: FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

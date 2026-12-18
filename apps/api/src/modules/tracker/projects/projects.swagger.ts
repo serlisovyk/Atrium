@@ -13,32 +13,19 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import {
+  KEY_PARAM,
+  PROJECT_NOT_FOUND_DESCRIPTION,
+  SLUG_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+  WORKSPACE_NOT_FOUND_DESCRIPTION,
+} from '@shared/constants'
 import { ProjectResponseDto, ProjectsResponseDto } from './projects.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
-
-const PROJECT_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see.'
 
 const KEY_BAD_REQUEST_DESCRIPTION = 'The key is not 2 to 5 Latin capital letters.'
 
 const ARCHIVED_CONFLICT_DESCRIPTION =
   'The project is archived: the error code is `PROJECT_ARCHIVED`. Restore it first.'
-
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const WORKSPACE_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace or the caller is not a member of it: the same answer for both.'
 
 export function ProjectsTagDocs() {
   return ApiTags('Projects')

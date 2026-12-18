@@ -10,19 +10,8 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import { KEY_PARAM, SLUG_PARAM } from '@shared/constants'
 import { ProjectMembersResponseDto } from './project-members.dto'
-
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
 
 export function ProjectMembersTagDocs() {
   return ApiTags('Projects')

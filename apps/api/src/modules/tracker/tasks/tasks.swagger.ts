@@ -15,6 +15,14 @@ import {
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
 import {
+  ARCHIVED_DESCRIPTION,
+  KEY_PARAM,
+  PROJECT_NOT_FOUND_DESCRIPTION,
+  SLUG_PARAM,
+  TASK_NUMBER_PARAM,
+  UNAUTHORIZED_DESCRIPTION,
+} from '@shared/constants'
+import {
   BoardResponseDto,
   MyTasksResponseDto,
   TaskDetailResponseDto,
@@ -22,35 +30,10 @@ import {
   TasksResponseDto,
 } from './tasks.dto'
 
-const SLUG_PARAM = {
-  name: 'slug',
-  description: 'The slug of the workspace.',
-  example: 'my-team',
-} as const
-
-const KEY_PARAM = {
-  name: 'key',
-  description: 'The key of the project: 2 to 5 Latin capital letters.',
-  example: 'WEB',
-} as const
-
-const NUMBER_PARAM = {
-  name: 'number',
-  description: 'The number of the task in its project: the `12` of `WEB-12`.',
-  example: 12,
-} as const
-
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
-
-const ARCHIVED_DESCRIPTION = 'The project is archived: `PROJECT_ARCHIVED`.'
-
-const PROJECT_NOT_FOUND_DESCRIPTION =
-  'There is no such workspace, the caller is not a member of it, or the workspace has no project with this key that the caller may see: the same answer for all.'
-
 const PARENT_OR_ASSIGNEE_DESCRIPTION =
   'The parent is not a task of this project, is a subtask itself or would make a task with subtasks a subtask: `INVALID_PARENT`. Or the assignee cannot see the project: `INVALID_ASSIGNEE`. Or the points are for a subtask: `NOT_FOR_SUBTASK`.'
 
-const TASK_NOT_FOUND_DESCRIPTION = `${PROJECT_NOT_FOUND_DESCRIPTION} Or the project has no task with this number.`
+const TASK_ROUTE_NOT_FOUND_DESCRIPTION = `${PROJECT_NOT_FOUND_DESCRIPTION} Or the project has no task with this number.`
 
 export function TasksTagDocs() {
   return ApiTags('Tasks')
@@ -149,7 +132,7 @@ export function TasksOpenDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'Open a task by its number',
       description:
@@ -170,7 +153,7 @@ export function TasksOpenDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: TASK_NOT_FOUND_DESCRIPTION,
+      description: TASK_ROUTE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -224,7 +207,7 @@ export function TasksUpdateDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'Change a task',
       description:
@@ -250,7 +233,7 @@ export function TasksUpdateDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: TASK_NOT_FOUND_DESCRIPTION,
+      description: TASK_ROUTE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
@@ -269,7 +252,7 @@ export function TasksMoveDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'Move a task to a column and a place',
       description:
@@ -294,7 +277,7 @@ export function TasksMoveDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: TASK_NOT_FOUND_DESCRIPTION,
+      description: TASK_ROUTE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
@@ -314,7 +297,7 @@ export function TasksDeleteDocs() {
     ApiBearerAuth(),
     ApiParam(SLUG_PARAM),
     ApiParam(KEY_PARAM),
-    ApiParam(NUMBER_PARAM),
+    ApiParam(TASK_NUMBER_PARAM),
     ApiOperation({
       summary: 'Delete a task',
       description:
@@ -335,7 +318,7 @@ export function TasksDeleteDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: TASK_NOT_FOUND_DESCRIPTION,
+      description: TASK_ROUTE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({

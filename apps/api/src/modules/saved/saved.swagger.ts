@@ -11,9 +11,8 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import { UNAUTHORIZED_DESCRIPTION } from '@shared/constants'
 import { SavedResponseDto } from './saved.dto'
-
-const UNAUTHORIZED_DESCRIPTION = 'The token is missing, malformed or expired.'
 
 export function SavedTagDocs() {
   return ApiTags('Saved')
