@@ -44,7 +44,9 @@ spec, a new list is paged.
 5. **The OpenAPI decorators** (`<name>.swagger.ts`): a tag decorator for the controller and one per
    route, with `ApiOperation`, `ApiParam` per path parameter, `ZodResponse` per success status and
    every error status the route answers, `ErrorResponseDto` as the type (`ai/rules/api.md`,
-   Responses; `RateLimitDocs` of `common/throttler` for `429`).
+   Responses; `RateLimitDocs` of `common/throttler` for `429`). The path parameters and
+   answers other modules repeat (`SLUG_PARAM`, `KEY_PARAM`, `TASK_NUMBER_PARAM`, `UNAUTHORIZED_DESCRIPTION`, ...)
+   come from `@shared/constants`; a file declares only the constants of its own routes.
 6. **The service** (`<name>.service.ts`): plain values in, plain data out. Access through the leaf
    services (`WorkspaceAccessService`, `ProjectAccessService`: `findVisible`, `canSee`), a write
    into a project through `ProjectAccessService.findForWrite` (`ai/rules/api.md`, Errors), another
