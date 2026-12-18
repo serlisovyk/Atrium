@@ -13,7 +13,8 @@
 | `src/shared/filters/`             | `ListFilters`, `useSearchText`, filter utils                     |
 | `src/shared/api/`                 | `API`, `BaseService`, the `401` refresh, query client            |
 | `src/shared/components/`          | components used by several features                              |
-| `src/shared/markdown/`            | `Markdown`: the one renderer                                     |
+| `src/shared/markdown/`            | `Markdown`: the one renderer, mentions included                  |
+| `src/shared/mentions/`            | contexts of mentions: names shown, people listed for `@`         |
 | `src/shared/drafts/`              | text drafts in `localStorage`                                    |
 | `src/shared/recent-tasks/`        | the last opened tasks in `localStorage`                          |
 | `src/shared/command-usage/`       | how often each palette command ran, in `localStorage`            |

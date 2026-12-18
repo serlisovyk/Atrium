@@ -18,7 +18,7 @@ A project holds the tasks of one piece of work. The owner and admins open "Proje
 
 ## Notifications
 
-The bell in the header shows how many notifications you have not read. Press it to see the list: who assigned you a task, changed its status or commented, and where you were added. A click on a notification opens the task, the project or the workspace and marks it read, "Mark all as read" resets the counter and "Show more" loads the older ones. Several equal unread notifications about one task merge into one.
+The bell in the header shows how many notifications you have not read. Press it to see the list: who assigned you a task, changed its status, commented or mentioned you in a comment, and where you were added. A click on a notification opens the task, the project or the workspace and marks it read, "Mark all as read" resets the counter and "Show more" loads the older ones. Several equal unread notifications about one task merge into one. To mention a colleague, type `@` and a few letters of their name in a comment and pick the person with the arrows and Enter: they get a notification.
 
 ## Work from the keyboard
 
