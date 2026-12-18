@@ -85,6 +85,7 @@ with the record that replaced it.
 - [Notifications are deleted when access is lost, not filtered when read](2026-12-16-notifications-deleted-on-access-loss.md)
 - [Notifications are their own stage, made by a queue job and collapsed in the API](2026-12-16-notifications-through-a-queue.md)
 - [A manual unwatch is remembered on the row, and nothing watches for the person again](2026-12-17-task-watchers-remember-unwatch.md)
+- [A mention in a comment names a person by id, and beats the watching notification](2026-12-18-mentions-keyed-by-id.md)
 - [Scheduled jobs are BullMQ job schedulers, run by a worker in the API process](2026-12-15-bullmq-job-schedulers-over-nest-schedule.md)
 - [Sockets end with the session](2026-12-09-sockets-end-with-the-session.md)
 - [Presence is read from the live sockets of the room](2026-12-09-presence-from-live-sockets.md)

@@ -19,7 +19,7 @@
 | `src/modules/tracker/tasks/purge/`          | `TaskPurgeService`: deletes the trashed tasks past the retention in batches; leaf, own repository |
 | `src/modules/tracker/tasks/active/`         | `ACTIVE_TASK`, the filter of live tasks, for modules outside `tasks`; a leaf                      |
 | `src/modules/tracker/tasks/{board,my}/`     | the board of a project, my tasks of a workspace: controllers, services of `TasksModule`           |
-| `src/modules/tracker/tasks/comments/`       | comments of a task: list, add, change, delete; `TaskCommentsRepository`                           |
+| `src/modules/tracker/tasks/comments/`       | comments of a task: list, add, change, delete, mentions (`comment.mentioned`)                     |
 | `src/modules/tracker/sample-project/`       | `POST .../projects/sample`: a filled project through the tracker services                         |
 | `src/modules/tracker/search/`               | search over tasks, projects and comments of a workspace: `SearchModule`, raw SQL, own repository  |
 | `src/modules/tracker/time-entries/`         | `TimeEntriesService`: entries, sums; `TimeEntriesRepository`; `TasksModule`, timers import it     |

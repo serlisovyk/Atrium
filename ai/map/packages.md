@@ -10,6 +10,7 @@
   schema (`schemas/error.schemas.ts`, its test beside it):
   - `errors` (`ERROR_CODE`, `FIELD_ERROR_CODE`, `toFieldErrorCode`, the envelope schemas) and `health`.
   - `audit` (event types), `auth` (register, login, me), `users` (`userSchema`, `emailSchema`, languages, themes, text sizes), `account`, `admin`, `workspaces` (role matrix), `invites`, `password-reset`, `slugs`, `projects` (`toProjectKey`), `statuses` (categories, colour palette, `OPEN_STATUS_CATEGORIES`, `CLOSED_STATUS_CATEGORIES`), `labels` (label, name limits), `sprints` (sprint, states, request bodies), `tasks` (task, create and update bodies, list query, priorities, limits, history event kinds, comments, feed, links), `time-entries` (entry, request bodies, limits), `timers` (timer, start request and answers), `realtime` (socket path, event names, `X-Tab-Id` and its schema, join and event schemas, the presence event).
+  - `mentions` (`findMentions`, `findMentionedUserIds`, `formatMention`: the `@[Name](user:<uuid>)` of a comment, code skipped).
   - `ranks` (`rankBetween`, `initialRanks`: base-62 fractional ranks, plain-string order, `COLLATE "C"` in the database; `testing/` holds the arbitraries and limits of its property tests, not exported).
 - `tsconfig.json` `paths` — `@/*` is the alias of the package for its own `src`, read by the build
   and the tests; each app repeats it to typecheck the source.
