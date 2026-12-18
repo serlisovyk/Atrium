@@ -2,7 +2,13 @@ import type { QueryClient } from '@tanstack/react-query'
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { API_QUERY_KEYS } from '@shared/config'
-import { ADMIN_MEMBER, MEMBERS, REGULAR_MEMBER } from '../testing'
+import {
+  ADMIN_MEMBER,
+  ADMIN_PROJECT_MEMBER,
+  MEMBERS,
+  REGULAR_MEMBER,
+  REGULAR_PROJECT_MEMBER,
+} from '../testing'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { WORKSPACE } from '@features/workspaces/testing'
@@ -10,6 +16,7 @@ import {
   useLeaveWorkspaceMutation,
   useMemberActions,
   useMembersQuery,
+  useProjectMembersQuery,
   useTransferWorkspaceMutation,
 } from './members.queries'
 
@@ -50,6 +57,60 @@ describe('useMembersQuery', () => {
     await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(result.current.members).toBeUndefined()
+  })
+})
+
+describe('useProjectMembersQuery', () => {
+  test('holds the people of the project that match the search', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ members: [ADMIN_PROJECT_MEMBER] }),
+    )
+
+    const { result, queryClient } = renderHookWithQuery(() =>
+      useProjectMembersQuery(SLUG, 'WEB', 'Gra'),
+    )
+
+    expect(result.current.members).toBeUndefined()
+
+    await waitFor(() =>
+      expect(result.current.members).toEqual([ADMIN_PROJECT_MEMBER]),
+    )
+
+    expect(
+      new URL(fetchMock.mock.calls[0]?.[0].url ?? '').searchParams.get('query'),
+    ).toBe('Gra')
+    expect(
+      queryClient.getQueryData(API_QUERY_KEYS.projectMembers(SLUG, 'WEB', 'Gra')),
+    ).toEqual({ members: [ADMIN_PROJECT_MEMBER] })
+  })
+
+  test('keeps the previous people while the next search loads', async () => {
+    stubFetchHandler((request) => {
+      const query = new URL(request.url).searchParams.get('query')
+
+      return Response.json({
+        members: query === 'Gra' ? [ADMIN_PROJECT_MEMBER] : [REGULAR_PROJECT_MEMBER],
+      })
+    })
+
+    let search = 'Gra'
+
+    const { result, rerender } = renderHookWithQuery(() =>
+      useProjectMembersQuery(SLUG, 'WEB', search),
+    )
+
+    await waitFor(() =>
+      expect(result.current.members).toEqual([ADMIN_PROJECT_MEMBER]),
+    )
+
+    search = 'Lin'
+    rerender()
+
+    expect(result.current.members).toEqual([ADMIN_PROJECT_MEMBER])
+
+    await waitFor(() =>
+      expect(result.current.members).toEqual([REGULAR_PROJECT_MEMBER]),
+    )
   })
 })
 

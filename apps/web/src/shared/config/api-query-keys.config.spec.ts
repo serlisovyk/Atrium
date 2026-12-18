@@ -36,6 +36,17 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the key of the people of a project under the project, by search', () => {
+    expect(API_QUERY_KEYS.projectMembers('ada-lab', 'WEB', 'Gra')).toEqual([
+      'workspace',
+      'ada-lab',
+      'projects',
+      'WEB',
+      'members',
+      'Gra',
+    ])
+  })
+
   test('builds the key of the guests of a project under the project', () => {
     expect(API_QUERY_KEYS.projectGuests('ada-lab', 'WEB')).toEqual([
       'workspace',

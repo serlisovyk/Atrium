@@ -1,7 +1,10 @@
 export {
-  MEMBERS,
-  REGULAR_MEMBER,
   ADMIN_MEMBER,
+  ADMIN_PROJECT_MEMBER,
   GUEST_MEMBER,
+  MEMBERS,
   OWNER_MEMBER,
+  REGULAR_MEMBER,
+  REGULAR_PROJECT_MEMBER,
+  toProjectMember,
 } from './member.fixture'

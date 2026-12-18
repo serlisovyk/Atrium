@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { countRequests } from '@shared/testing/count-requests'
-import { MEMBERS, REGULAR_MEMBER } from '../testing'
+import { ADMIN_PROJECT_MEMBER, MEMBERS, REGULAR_MEMBER } from '../testing'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { membersService } from './members.service'
@@ -26,6 +26,29 @@ describe('membersService', () => {
     expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').pathname).toBe(
       '/api/v1/workspaces/..%2Fauth%2Fme/members',
     )
+  })
+
+  test('listOfProject gets the people of a project, searching by the typed name', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ members: [ADMIN_PROJECT_MEMBER] }),
+    )
+
+    await expect(
+      membersService.listOfProject('ada-lab', 'WEB', 'Gra'),
+    ).resolves.toEqual({ members: [ADMIN_PROJECT_MEMBER] })
+
+    const url = new URL(fetchMock.mock.calls[0]?.[0].url ?? '')
+
+    expect(url.pathname).toBe('/api/v1/workspaces/ada-lab/projects/WEB/members')
+    expect(url.searchParams.get('query')).toBe('Gra')
+  })
+
+  test('listOfProject sends no query for an empty search', async () => {
+    const fetchMock = stubFetchHandler(() => Response.json({ members: [] }))
+
+    await membersService.listOfProject('ada-lab', 'WEB', '')
+
+    expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').search).toBe('')
   })
 
   test('changeRole patches the role of one member and returns the member', async () => {

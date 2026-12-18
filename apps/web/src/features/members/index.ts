@@ -4,4 +4,4 @@ export {
   MembersOverview,
   TransferWorkspaceSection,
 } from './components'
-export { useMembersQuery } from './queries'
+export { useMembersQuery, useProjectMembersQuery } from './queries'

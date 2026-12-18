@@ -50,6 +50,10 @@ class ApiQueryKeys {
     return [...this.projects(slug), key]
   }
 
+  projectMembers(slug: string, key: string, query: string) {
+    return [...this.project(slug, key), 'members', query]
+  }
+
   projectGuests(slug: string, key: string) {
     return [...this.project(slug, key), 'guests']
   }

@@ -107,6 +107,10 @@ class ApiRoutes {
     return `${this.project(slug, key)}/restore`
   }
 
+  projectMembers(slug: string, key: string) {
+    return `${this.project(slug, key)}/members`
+  }
+
   projectGuests(slug: string, key: string) {
     return `${this.project(slug, key)}/guests`
   }

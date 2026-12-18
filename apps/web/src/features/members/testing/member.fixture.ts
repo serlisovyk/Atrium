@@ -1,4 +1,4 @@
-import type { Member } from '@atrium/shared'
+import type { Member, ProjectMember } from '@atrium/shared'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 
 export const OWNER_MEMBER: Member = {
@@ -48,3 +48,16 @@ export const MEMBERS: readonly Member[] = [
   REGULAR_MEMBER,
   GUEST_MEMBER,
 ]
+
+export function toProjectMember({
+  userId,
+  name,
+  email,
+  role,
+}: Member): ProjectMember {
+  return { userId, name, email, role }
+}
+
+export const ADMIN_PROJECT_MEMBER = toProjectMember(ADMIN_MEMBER)
+
+export const REGULAR_PROJECT_MEMBER = toProjectMember(REGULAR_MEMBER)

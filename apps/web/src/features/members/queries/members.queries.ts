@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import type { MemberRole, TransferWorkspaceRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
 import { membersService } from '../members-service'
@@ -11,6 +11,16 @@ export function useMembersQuery(slug: string) {
   })
 
   return { members: data?.members, isPending, isError, refetch }
+}
+
+export function useProjectMembersQuery(slug: string, key: string, query: string) {
+  const { data } = useQuery({
+    queryKey: API_QUERY_KEYS.projectMembers(slug, key, query),
+    queryFn: () => membersService.listOfProject(slug, key, query),
+    placeholderData: keepPreviousData,
+  })
+
+  return { members: data?.members }
 }
 
 function useChangeMemberRoleMutation(slug: string) {

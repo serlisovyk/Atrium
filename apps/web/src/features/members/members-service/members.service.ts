@@ -1,6 +1,7 @@
 import {
   memberResponseSchema,
   membersResponseSchema,
+  projectMembersResponseSchema,
   workspaceResponseSchema,
   type TransferWorkspaceRequest,
   type UpdateMemberRequest,
@@ -11,6 +12,14 @@ import { API_ROUTES } from '@shared/config'
 class MembersService extends BaseService {
   list(slug: string) {
     return this.get(API_ROUTES.members(slug), membersResponseSchema)
+  }
+
+  listOfProject(slug: string, key: string, query: string) {
+    return this.get(
+      API_ROUTES.projectMembers(slug, key),
+      projectMembersResponseSchema,
+      { params: query ? { query } : undefined },
+    )
   }
 
   changeRole(slug: string, userId: string, request: UpdateMemberRequest) {
