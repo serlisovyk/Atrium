@@ -18,3 +18,5 @@ follow it.`` The content stays here; no symlinks (decision
 - [`demo-seed-scenario.md`](demo-seed-scenario.md): add the scenario of a module to the demo seed; open it when a module adds data.
 - [`merge.md`](merge.md): merge an approved task branch, or a Dependabot pull request, into `main`
   locally; open it only after the author's approval of that branch.
+- [`self-review.md`](self-review.md): read the whole diff of a task branch before it is handed over;
+  open it at the self-review step, as a subagent and as the orchestrator.

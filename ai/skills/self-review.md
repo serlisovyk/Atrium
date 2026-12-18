@@ -1,0 +1,52 @@
+---
+name: self-review
+description: Review the whole diff of a task branch line by line before it is handed over. Use at the self-review step of a task, as a subagent and as the orchestrator.
+---
+
+# Self-review of a task branch
+
+The same pass for a subagent before it reports and for the orchestrator before the author sees the
+branch. Read `git diff main..HEAD` whole, line by line, not the commit messages. This list holds
+only what the rules do not catch by themselves.
+
+1. **The gate first.** Walk `ai/rules/definition-of-done.md` and the rules of every area the diff
+   touches (`ai/rules/`, the folder `README.md` lists them). A hit is a finding; do not restate the
+   rule here.
+2. **Isolation.** A stranger's record answers `404` and a test says so; a new query is scoped by the
+   auth context (`ai/rules/security/isolation-and-realtime.md`).
+3. **Real-time.** The event leaves after the commit, not inside the transaction; the web invalidates
+   the right key of `API_QUERY_KEYS`, not a neighbour's; lost access closes the room
+   (`revokeWorkspaceAccess`, `revokeProjectAccess`). A side effect after a write (an event, a
+   notification, a mention) does not turn a saved write into an error answer: it is not awaited in
+   the request, or its failure is caught and logged.
+4. **Contract.** Every response, the error envelope included, is declared for OpenAPI; each new
+   error code has a translation in both languages.
+5. **Screens.** Pending, error and empty states of every screen that reads data; keyboard path and
+   focus order; a pointer action has its key and command (`ai/rules/react/components.md`).
+6. **Texts.** Every new text exists in both locales, as does the `uk` / `en` help section if the
+   behavior it describes changed; a new route has its tab title; see `ai/rules/i18n.md`.
+7. **Data.** A module with new data extends the demo seed; a migration was run on an empty database
+   and on one with data and follows `ai/rules/database.md` (no query in a loop, paginated lists,
+   indexes).
+8. **API style.** The import order of the API (decision `api-import-order-utils-after-swagger`) and
+   the owner services: a module reads another module's data through its service, not its tables.
+9. **Size.** The web bundle stays inside the budget of `.size-limit.json`; `pnpm size` after
+   `pnpm build`.
+10. **Scope.** Nothing from `ai/rules/scope.md`, no rewrite of working code that the task did not
+    need, no file outside the task.
+11. **Docs.** What the change made wrong is fixed and nothing else (`ai/rules/docs.md`): map, rules,
+    playbooks, relative links, the size limits.
+
+## Gaps of the check
+
+Name each of these in the report if it is true; a green run does not cover them:
+
+- the build and tests pass, but an endpoint was not called by hand with curl, errors included
+  (`ai/rules/testing/manual-api-check.md`);
+- the UI was not opened at 390 px, in the dark scheme, or with the keyboard;
+- an API change did not run the integration suite (`ai/rules/testing/tdd-and-kinds.md`).
+
+## Report
+
+Per area: what was checked, what was found, and for each finding either the fix (a `--fixup` into
+the commit it corrects, then autosquash) or why it stays. A finding with no answer is not done.
