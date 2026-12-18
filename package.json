@@ -28,8 +28,7 @@
     "size": "size-limit",
     "audit:deps": "pnpm audit --prod --audit-level=high",
     "db:up": "docker compose -f docker-compose.dev.yml up -d",
-    "db:down": "docker compose -f docker-compose.dev.yml down",
-    "demo:seed": "pnpm --filter @atrium/api demo:seed"
+    "db:down": "docker compose -f docker-compose.dev.yml down"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

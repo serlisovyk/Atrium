@@ -130,16 +130,4 @@ export class UsersRepository {
       data: { lastWorkspaceId: workspaceId },
     })
   }
-
-  countByEmailSuffix(suffix: string): Promise<number> {
-    return this.prisma.db.user.count({ where: { email: { endsWith: suffix } } })
-  }
-
-  async deleteByEmailSuffix(suffix: string): Promise<number> {
-    const { count } = await this.prisma.db.user.deleteMany({
-      where: { email: { endsWith: suffix } },
-    })
-
-    return count
-  }
 }

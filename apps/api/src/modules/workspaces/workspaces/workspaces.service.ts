@@ -177,10 +177,6 @@ export class WorkspacesService {
     await this.eventEmitter.emitAsync(WORKSPACE_BUS_EVENT.DELETED, event)
   }
 
-  deleteBySlugPrefix(prefix: string): Promise<number> {
-    return this.workspacesRepository.deleteBySlugPrefix(prefix)
-  }
-
   async transfer(
     userId: string,
     { workspace }: WorkspaceContext,
