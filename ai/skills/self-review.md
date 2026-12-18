@@ -35,7 +35,8 @@ only what the rules do not catch by themselves.
      (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
    - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
-   - a `do…while`, a `for (let i …)` (`ai/rules/style/general.md`).
+   - a `do…while`, a `for (let i …)`, a library options object with a lambda that holds logic instead of
+     forwarding to a named function (`ai/rules/style/general.md`).
 
    ESLint already catches an inline object type, an `interface`, a constant, a schema or a helper outside its own
    file, and an `else` without braces: do not read for those.

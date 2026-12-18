@@ -44,6 +44,9 @@
   next line is written with `{}`: `return` the value, or no `return` when it gives nothing back
   (`const leave = () => { mutate(…) }`). A body that fits on the line stays without braces; an inline
   callback argument follows Prettier.
+- **A library options object is built from names.** The options of a library (pino, a queue, a throttler) list
+  named functions and constants; an inline lambda there only forwards its arguments to a named function and
+  holds no logic.
 - **A clean `return`:** a name, a literal, one call or a boolean of names; a field of a returned object
   is a name, a literal or one call too. A `reduce`, a `map`, a comparison, an arithmetic expression, an
   `await` or a ternary is computed into a `const` first:
