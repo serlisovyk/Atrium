@@ -5,7 +5,7 @@ import { RESET_LINK_SELECT } from './password-reset.constants'
 import type { NewResetLink } from './password-reset.types'
 
 @Injectable()
-export class PasswordResetLinksRepository {
+export class PasswordResetRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async deleteUnusedOfUser(userId: string): Promise<void> {

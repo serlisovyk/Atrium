@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { AuditService } from '@modules/audit'
 import { PasswordResetService } from '@modules/identity/password-reset'
-import { PasswordResetLinksRepository } from '@modules/identity/password-reset/password-reset-links.repository'
+import { PasswordResetRepository } from '@modules/identity/password-reset/password-reset.repository'
 import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
 import { FailureLimiter } from '@common/failure-limiter'
@@ -20,7 +20,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       PasswordResetService,
-      PasswordResetLinksRepository,
+      PasswordResetRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: UsersService, useValue: {} },
       { provide: SessionsService, useValue: {} },

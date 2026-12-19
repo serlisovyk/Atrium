@@ -13,7 +13,7 @@ import { UsersService } from '@modules/identity/users'
 import { FailureLimiter } from '@common/failure-limiter'
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
-import { PasswordResetLinksRepository } from './password-reset-links.repository'
+import { PasswordResetRepository } from './password-reset.repository'
 import { toResetLinkExpiresAt } from './password-reset.utils'
 import { RESET_LINK_NOT_FOUND_MESSAGE } from './password-reset.constants'
 
@@ -21,7 +21,7 @@ import { RESET_LINK_NOT_FOUND_MESSAGE } from './password-reset.constants'
 export class PasswordResetService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly passwordResetLinksRepository: PasswordResetLinksRepository,
+    private readonly passwordResetRepository: PasswordResetRepository,
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
@@ -29,7 +29,7 @@ export class PasswordResetService {
   ) {}
 
   deleteExpired(): Promise<number> {
-    return this.passwordResetLinksRepository.deleteExpiredOrUsed(new Date())
+    return this.passwordResetRepository.deleteExpiredOrUsed(new Date())
   }
 
   async createLink(
@@ -44,9 +44,9 @@ export class PasswordResetService {
 
       if (!isKnown) return null
 
-      await this.passwordResetLinksRepository.deleteUnusedOfUser(userId)
+      await this.passwordResetRepository.deleteUnusedOfUser(userId)
 
-      const created = await this.passwordResetLinksRepository.create({
+      const created = await this.passwordResetRepository.create({
         userId,
         tokenHash: hashToken(token),
         expiresAt: toResetLinkExpiresAt(new Date()),
@@ -68,7 +68,7 @@ export class PasswordResetService {
   }
 
   async getStatus(token: string): Promise<PasswordResetStatusResponse> {
-    const link = await this.passwordResetLinksRepository.findUsable(
+    const link = await this.passwordResetRepository.findUsable(
       hashToken(token),
       new Date(),
     )
@@ -82,7 +82,7 @@ export class PasswordResetService {
     const passwordHash = await hash(password)
 
     const { email, userId } = await this.prisma.runTransaction(async () => {
-      const link = await this.passwordResetLinksRepository.findUsableUserId(
+      const link = await this.passwordResetRepository.findUsableUserId(
         hashToken(token),
         new Date(),
       )
@@ -93,7 +93,7 @@ export class PasswordResetService {
 
       if (!user) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
-      const isUsed = await this.passwordResetLinksRepository.markUsed(
+      const isUsed = await this.passwordResetRepository.markUsed(
         hashToken(token),
         new Date(),
       )
