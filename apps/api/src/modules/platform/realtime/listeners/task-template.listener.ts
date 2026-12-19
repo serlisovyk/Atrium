@@ -4,7 +4,7 @@ import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type TaskTemplateChangedPayload,
   type TaskTemplateDeletedPayload,
-} from '@modules/tracker/task-templates'
+} from '@modules/tracker/tasks/templates'
 import { TASK_TEMPLATE_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 

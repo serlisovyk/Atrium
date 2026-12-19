@@ -25,8 +25,8 @@ const ALL = [
   `${INTEGRATION}/tracker/projects/guests.integration.spec.ts`,
   `${INTEGRATION}/tracker/projects/projects.integration.spec.ts`,
   `${INTEGRATION}/tracker/projects/sample.integration.spec.ts`,
-  `${INTEGRATION}/tracker/task-templates.integration.spec.ts`,
   `${INTEGRATION}/tracker/tasks/tasks.integration.spec.ts`,
+  `${INTEGRATION}/tracker/tasks/templates.integration.spec.ts`,
   `${INTEGRATION}/tracker/tasks/timer.integration.spec.ts`,
   `${INTEGRATION}/tracker/tasks/time-entries.integration.spec.ts`,
   `${INTEGRATION}/workspaces/members.integration.spec.ts`,
@@ -88,15 +88,12 @@ describe('selectSpecs: a feature of a group', () => {
   })
 
   it('matches the realtime specs of a plural feature by its stem', () => {
-    expect(select('apps/api/src/modules/tracker/task-templates/a.ts')).toEqual([
-      `${INTEGRATION}/platform/realtime-events/task-template.integration.spec.ts`,
-      `${INTEGRATION}/tracker/task-templates.integration.spec.ts`,
-    ])
     expect(select('apps/api/src/modules/tracker/tasks/a.ts')).toEqual([
       `${INTEGRATION}/platform/realtime-events/task-link.integration.spec.ts`,
       `${INTEGRATION}/platform/realtime-events/task-template.integration.spec.ts`,
       `${INTEGRATION}/platform/realtime-events/task.integration.spec.ts`,
       `${INTEGRATION}/tracker/tasks/tasks.integration.spec.ts`,
+      `${INTEGRATION}/tracker/tasks/templates.integration.spec.ts`,
       `${INTEGRATION}/tracker/tasks/time-entries.integration.spec.ts`,
       `${INTEGRATION}/tracker/tasks/timer.integration.spec.ts`,
     ])

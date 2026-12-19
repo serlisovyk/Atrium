@@ -18,7 +18,6 @@ import {
 } from '@atrium/shared'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
-import { TasksService } from '@modules/tracker/tasks'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
   isNotFoundError,
@@ -26,6 +25,7 @@ import {
   PrismaService,
 } from '@common/prisma'
 import { TASK_TEMPLATE_BUS_EVENT } from '@shared/constants'
+import { TasksService } from '../tasks.service'
 import { TaskTemplatesRepository } from './task-templates.repository'
 import {
   isTitleTooLong,

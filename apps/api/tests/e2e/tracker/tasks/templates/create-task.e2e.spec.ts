@@ -9,9 +9,9 @@ import {
   taskTemplatesResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
-import { labelsPath } from '../../../support/labels'
-import { sendAs } from '../../../support/requests'
+import { db, resetFakePrisma } from '../../../../support/fake-prisma'
+import { labelsPath } from '../../../../support/labels'
+import { sendAs } from '../../../../support/requests'
 import {
   addLabel,
   addProject,
@@ -22,10 +22,10 @@ import {
   addUser,
   addWorkspace,
   join,
-} from '../../../support/seed'
-import { taskTemplatesPath } from '../../../support/task-templates'
-import { seedTaskProject, taskEventsOf, UNKNOWN_ID } from '../../../support/tasks'
-import { createTestApp } from '../../../support/test-app'
+} from '../../../../support/seed'
+import { taskTemplatesPath } from '../../../../support/task-templates'
+import { seedTaskProject, taskEventsOf, UNKNOWN_ID } from '../../../../support/tasks'
+import { createTestApp } from '../../../../support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

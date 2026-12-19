@@ -13,13 +13,13 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_TEMPLATE_BUS_EVENT } from '@shared/constants'
-import { spyOnBus, type BusSpy } from '../../../support/bus-events'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
-import { addProject, addTaskTemplate, seedTeam } from '../../../support/seed'
-import { taskTemplatesPath } from '../../../support/task-templates'
-import { TEAM_SLUG, UNKNOWN_ID } from '../../../support/tasks'
-import { createTestApp } from '../../../support/test-app'
+import { spyOnBus, type BusSpy } from '../../../../support/bus-events'
+import { resetFakePrisma } from '../../../../support/fake-prisma'
+import { sendAs } from '../../../../support/requests'
+import { addProject, addTaskTemplate, seedTeam } from '../../../../support/seed'
+import { taskTemplatesPath } from '../../../../support/task-templates'
+import { TEAM_SLUG, UNKNOWN_ID } from '../../../../support/tasks'
+import { createTestApp } from '../../../../support/test-app'
 
 const { OWNER } = WORKSPACE_ROLE
 

@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest'
 import type { CreateTaskFromTemplateRequest } from '@atrium/shared'
-import type { TaskTemplateRow } from '@modules/tracker/task-templates/task-templates.types'
+import type { TaskTemplateRow } from '@modules/tracker/tasks/templates/task-templates.types'
 import {
   isTitleTooLong,
   toTaskLabelIds,
   toTaskRequest,
   toTaskTemplate,
   toTemplateTitle,
-} from '@modules/tracker/task-templates/task-templates.utils'
+} from '@modules/tracker/tasks/templates/task-templates.utils'
 
 const FIRST_ID = '0195d6c0-0000-7000-8000-000000000001'
 
