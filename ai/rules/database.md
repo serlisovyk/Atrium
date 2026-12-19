@@ -32,7 +32,8 @@ transactions: `ai/rules/architecture/api.md` (Data access). Why Prisma: decision
   values per row. The exception is a background sweep that must not fail as a whole: it works one
   item per transaction: `stopForgotten` of the task timers.
 - Every list is paginated with a maximum page size (`ai/rules/api.md`, Validation). A set the API
-  caps on write is the only exception, and the cap is a named constant.
+  caps on write is the only exception, and the cap is a named constant (`*_PER_PROJECT_MAX` of
+  labels, statuses, sprints and task templates, `PROJECT_GUESTS_MAX`, `TASK_LINKS_MAX`).
 - A read has a `select`, never an `include`; a `*_SELECT` constant lists only the fields the
   response or the logic uses.
 - Raw SQL lives where `ai/rules/architecture/api.md` puts it and has a test that fails without it.
