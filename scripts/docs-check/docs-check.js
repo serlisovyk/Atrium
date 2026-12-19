@@ -1,4 +1,4 @@
-import { checkDocs } from './index.js'
+import { checkDocs } from './docs-check.runner.js'
 
 const printIssue = ({ level, file, line, message }) => {
   console.log(`${level}: ${file}:${line}: ${message}`)
