@@ -3,3 +3,19 @@
   width: var(--icon-size);
   height: var(--icon-size);
 }
+
+.label {
+  display: none;
+
+  @container header (width >= 75rem) {
+    display: inline;
+  }
+}
+
+.keys {
+  display: none;
+
+  @container header (width >= 75rem) {
+    display: inline-flex;
+  }
+}
