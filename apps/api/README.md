@@ -47,18 +47,19 @@ migration and `pnpm --filter @atrium/api exec prisma generate` refreshes the cli
 Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scripts need the built API
 (`pnpm build`) and a reachable database.
 
-| Script             | What it does                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `dev`              | the API in watch mode on `http://localhost:3000` (also started by `pnpm dev`)             |
-| `build`, `start`   | builds to `dist/`; runs the built API                                                     |
-| `admin:reset-link` | prints `<WEB_URL>/reset/<token>` for the server admin (needs `ADMIN_EMAIL` and `WEB_URL`) |
-| `maintenance:run`  | runs the nightly maintenance at once, without the queue, and prints what it did           |
-| `test`             | unit and e2e tests, no database (`test:watch`, `test:coverage` are its variants)          |
-| `test:integration` | integration tests on a database                                                           |
-| `typecheck`        | `tsc --noEmit`                                                                            |
+| Script             | What it does                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `dev`              | the API in watch mode on `http://localhost:3000` (also started by `pnpm dev`)                                           |
+| `build`, `start`   | builds to `dist/`; runs the built API                                                                                   |
+| `admin:reset-link` | `pnpm admin:reset-link <email>` prints `<WEB_URL>/reset/<token>` for that server admin (the email is in `ADMIN_EMAILS`) |
+| `maintenance:run`  | runs the nightly maintenance at once, without the queue, and prints what it did                                         |
+| `test`             | unit and e2e tests, no database (`test:watch`, `test:coverage` are its variants)                                        |
+| `test:integration` | integration tests on a database                                                                                         |
+| `typecheck`        | `tsc --noEmit`                                                                                                          |
 
-`admin:reset-link` exists because the API refuses a reset link for the admin's own account on purpose:
-an admin who cannot sign in makes theirs from the console.
+`ADMIN_EMAILS` lists the server admins, separated by a comma without spaces (an empty value means none; it replaces
+the old `ADMIN_EMAIL`: rename the line in an existing `.env`). `admin:reset-link` exists because the API refuses a
+reset link for an account of the list on purpose: an admin who cannot sign in makes theirs from the console.
 
 Integration tests use the database of `DATABASE_URL` (and the Redis of `REDIS_URL`); the tests do not read `apps/api/.env`, the variables come from the shell, and a
 variable they do not need to point somewhere gets a test value:

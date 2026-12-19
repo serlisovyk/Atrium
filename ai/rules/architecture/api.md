@@ -131,7 +131,7 @@ Each part has one job:
   code that uses it.
 - No env variable has a default in code (`.default(...)`, a `DEFAULT_*` constant, a fallback per
   environment): each is required, listed in `.env.sample`, and a missing or empty one stops the start.
-  An empty value is valid only where it means "off" (`ADMIN_EMAIL`: no admin).
+  An empty value is valid only where it means "off" (`ADMIN_EMAILS`: no admin).
 - Each variable's rule is written inline in the one `envSchema`; only the building of the object is split
   into named functions, and the input type (`RawEnv`) is inferred from the schema. The constants only the schema uses live in `common/config/config.constants.ts`.
 - `.env.sample` lists every key with a description as its value; `.env*` stays out of git.

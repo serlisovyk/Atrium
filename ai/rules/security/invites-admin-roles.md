@@ -8,13 +8,13 @@
 
 ## Server admin
 
-- The server admin is the account whose email is `ADMIN_EMAIL`; empty means none (decision `server-admin-by-env`). A
-  route under `/admin` uses `@ServerAdmin()` of `modules/admin` (the accounts in `admin/accounts`, the jobs in
-  `admin/jobs`): a caller who is not the admin, with no admin configured too, gets `404`, so the area does not announce
-  itself.
+- A server admin is an account whose email is in `ADMIN_EMAILS`, a comma-separated list; empty means none (decision
+  `server-admins-by-env`). The list is read only by `ServerAdminsService` of `identity/users`. A route under `/admin` uses
+  `@ServerAdmin()` of `modules/admin` (the accounts in `admin/accounts`, the jobs in `admin/jobs`): a caller who is not
+  an admin, with no admin configured too, gets `404`, so the area does not announce itself.
 - The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
-  path into one. The admin cannot ban themself, and no reset link is made for the admin's account
-  (`403`): the console script `admin:reset-link` is the way back in, with no endpoint.
+  path into one. An admin cannot ban themself (`400`) or another admin of the list (`403`), and no reset link is made for an
+  account of the list (`403`): the console script `admin:reset-link <email>` is the way back in, with no endpoint.
 - A login is limited per email as well as per address (`FailureLimiter`: failed attempts only, the same
   limit for an unknown email), so one account cannot be guessed from many addresses.
 - The audit log (decision `audit-log-append-only-trigger`) is append-only: a database trigger rejects

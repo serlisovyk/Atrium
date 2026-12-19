@@ -4,7 +4,7 @@ Date: 2026-12-05 · Status: accepted
 
 ## Context
 
-Without email only the server admin can stop an abusive account (`server-admin-by-env`). A ban has to
+Without email only the server admin can stop an abusive account (`server-admins-by-env`). A ban has to
 say that the account is blocked, since when and why, and the login, the refresh and `me` must check it
 on every call.
 

@@ -108,7 +108,7 @@ The records in force, by theme.
 - [Rate limit counters live in Redis, fail open, behind an optional proxy count](2026-12-15-rate-limits-in-redis-fail-open.md)
 - [One origin in production, behind a reverse proxy](2026-12-15-one-origin-behind-a-proxy.md)
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)
-- [The server admin is set by an env variable](2026-12-04-server-admin-by-env.md)
+- [The server admins are set by an env variable](2026-12-19-server-admins-by-env.md)
 - [A ban is two fields of the user](2026-12-05-ban-fields-on-user.md)
 - [The audit log is append-only in the database, and holds no foreign keys](2026-12-06-audit-log-append-only-trigger.md)
 - [Audit events carry a details object and may have no target](2026-12-06-audit-event-details.md)

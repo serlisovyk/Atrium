@@ -58,7 +58,7 @@
   return { taskIds, hasTasks }
   ```
 
-  A predicate (`isNotFoundError`, `isServerAdminEmail`) returns its final comparison, or a boolean of
+  A predicate (`isNotFoundError`, `isServerAdmin`) returns its final comparison, or a boolean of
   comparisons, directly: `return error.code === NOT_FOUND_ERROR_CODE`; a `const` would only repeat
   the function's name.
 

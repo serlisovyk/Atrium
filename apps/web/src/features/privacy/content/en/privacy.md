@@ -37,7 +37,7 @@ Only what you chose or typed in this browser stays here. There is no token and n
 ## Who sees what
 
 - Members of a workspace see it by role. An owner, an admin and a member see every project; only an owner and an admin see the log of the workspace. A guest sees only the projects they were added to, with their tasks and comments.
-- The server admin sees accounts only: the name, the email, the registration date, the ban state and the account log (a password change, a sign-out everywhere, a password reset link, a ban). Workspaces, tasks and comments are out of their reach.
+- A server admin sees accounts only: the name, the email, the registration date, the ban state and the account log (a password change, a sign-out everywhere, a password reset link, a ban). Workspaces, tasks and comments are out of their reach.
 
 ## How long it is kept
 
