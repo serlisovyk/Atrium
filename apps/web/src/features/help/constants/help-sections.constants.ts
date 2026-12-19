@@ -5,6 +5,7 @@ import {
   Keyboard,
   Rocket,
   SquareCheckBig,
+  Star,
   Users,
 } from 'lucide-react'
 import { HELP_SECTION_ID } from '@shared/constants'
@@ -39,6 +40,12 @@ export const HELP_SECTIONS = [
     icon: SquareCheckBig,
     titleKey: 'help.sections.tasks',
     descriptionKey: 'help.cards.tasks',
+  },
+  {
+    id: HELP_SECTION_ID.SAVED,
+    icon: Star,
+    titleKey: 'help.sections.saved',
+    descriptionKey: 'help.cards.saved',
   },
   {
     id: HELP_SECTION_ID.SHORTCUTS,
