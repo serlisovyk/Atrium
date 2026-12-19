@@ -5,8 +5,8 @@
 | Folder / file                 | Holds                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------ |
 | `src/main.ts`                 | the entry: app, `setupApp`, `setupSocketAdapter`, port                   |
-| `src/app.module.ts`           | the root module: config, the three groups, cross-cutting modules         |
-| `src/modules/<group>/`        | `identity`, `workspaces`, `tracker`: a folder per feature                |
+| `src/app.module.ts`           | the root module: config, the groups, cross-cutting modules               |
+| `src/modules/<group>/`        | `identity`, `workspaces`, `tracker`, `admin`: a folder per feature       |
 | `src/common/config/`          | `ConfigModule`, env schema and constants, `validateEnv`                  |
 | `src/common/events/`          | `EventsModule`: the bus of the internal events                           |
 | `src/common/errors/`          | `AllExceptionsFilter`, status-to-code map, `ErrorResponseDto`            |
@@ -22,7 +22,7 @@
 | `src/shared/sql/`             | SQL fragments two modules share (`toRankValues`)                         |
 | `src/modules/system/`         | `GET /api/v1` and the health check                                       |
 | `src/modules/maintenance/`    | queue `maintenance`: worker, schedule, `MaintenanceService`              |
-| `src/modules/jobs/`           | `/admin/jobs`: schedulers and last runs, a manual run                    |
+| `src/modules/admin/`          | `accounts/` (`/admin/users`, `/admin/audit`), `jobs/`; `@ServerAdmin()`  |
 | `src/modules/realtime/`       | the Socket.IO gateway, `RealtimeService`, `listeners/`, presence         |
 | `src/modules/notifications/`  | `/notifications`; queue `notify`: listeners, worker, dispatch            |
 | `src/modules/saved/`          | `/saved`: `SavedService`, `listeners/` (clean-up)                        |

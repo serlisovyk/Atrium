@@ -40,11 +40,12 @@
   side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
   `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of the API are not in
   `src`: they live in `apps/api/tests/` (`ai/rules/testing/`).
-- **A domain group** is a folder of `src/modules/` that holds the features of one domain: `identity`,
-  `workspaces`, `tracker` (decision `api-domain-groups`); `system`, `audit` and `realtime` are
-  cross-cutting and stay outside. A group has no `index.ts`: code imports the feature folder
-  (`@modules/identity/auth`), never the group, or `identity` ↔ `realtime` ↔ `workspaces` become import
-  cycles. The one file import is the group module in `AppModule`.
+- **A domain group** is a folder of `src/modules/` that holds the features of one domain:
+  `identity`, `workspaces`, `tracker`, `admin` (decisions `api-domain-groups`, `api-admin-group`);
+  `system`, `audit` and `realtime` are cross-cutting and stay outside. A group has no `index.ts`,
+  except `admin`: code imports the feature folder (`@modules/identity/auth`), never the group, or
+  `identity` ↔ `realtime` ↔ `workspaces` become import cycles. The one file import is the group
+  module in `AppModule`.
 - **A sub-feature** is a part of a feature with routes or providers of its own (`tasks/comments/`,
   `projects/guests/`): a folder inside the feature, flat like any other, with its own `index.ts`
   (decision `api-subfeatures-in-the-parent-folder`). It keeps its file names (`task-comments.service.ts`)

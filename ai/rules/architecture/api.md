@@ -30,8 +30,9 @@ Each part has one job:
   `AppModule` lists modules and no options; `JwtModule` of `common/jwt` wraps `NestJwtModule` alike.
 - A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
   changes the app, takes it and returns nothing (`main.ts` reads the port itself).
-- One feature, one folder: `src/modules/<group>/<name>/` (`src/modules/<name>/` for `system`, `audit`,
-  `realtime`, `notifications`, `saved`). A file appears only when the module needs it.
+- One feature, one folder: `src/modules/<group>/<name>/`; the groups are `identity`, `workspaces`, `tracker` and
+  `admin` (`src/modules/<name>/` for `system`, `audit`, `realtime`, `notifications`, `saved`). A file appears only
+  when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
 - A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
   things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates, changes and

@@ -12,7 +12,7 @@ the layout should say so.
 ## Decision
 
 - `modules/` holds three groups and three cross-cutting modules: `identity` (`users`, `sessions`, `auth`, `account`,
-  `password-reset`, `admin`), `workspaces` (`workspaces`, `members`, `invites`), `tracker` (`projects`, `statuses`,
+  `password-reset`), `workspaces` (`workspaces`, `members`, `invites`), `tracker` (`projects`, `statuses`,
   `labels`, `tasks`, each with its sub-features); `system`, `audit` and `realtime` stay outside the groups.
 - One rule `group/feature`: the feature `workspaces` lives in `modules/workspaces/workspaces/` and keeps the name
   `WorkspacesModule`; the group module is `WorkspacesGroupModule` in `workspaces-group.module.ts`.
@@ -20,6 +20,7 @@ the layout should say so.
   modules of its group; `AppModule` lists `ConfigModule`, `PrismaModule`, `RedisModule`, the three groups and the
   cross-cutting modules, at most nine. The order of the imports keeps the order of the controllers, so the OpenAPI
   document does not change.
+- The server admin area is a fourth group, `admin` (`api-admin-group`).
 - A group has no `index.ts`: code imports a feature folder (`@modules/identity/auth`), never the group; group
   indexes would give import cycles between `identity`, `realtime` and `workspaces`. `AppModule` imports each group
   module by its file, the one exception to "import the folder, not a file inside".

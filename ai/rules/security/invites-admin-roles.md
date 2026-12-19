@@ -8,9 +8,10 @@
 
 ## Server admin
 
-- The server admin is the account whose email is `ADMIN_EMAIL`; empty means none (decision
-  `server-admin-by-env`). A route under `/admin` uses `@ServerAdmin()` of `modules/identity/admin`: a caller who is
-  not the admin, with no admin configured too, gets `404`, so the area does not announce itself.
+- The server admin is the account whose email is `ADMIN_EMAIL`; empty means none (decision `server-admin-by-env`). A
+  route under `/admin` uses `@ServerAdmin()` of `modules/admin` (the accounts in `admin/accounts`, the jobs in
+  `admin/jobs`): a caller who is not the admin, with no admin configured too, gets `404`, so the area does not announce
+  itself.
 - The admin area handles accounts only: no workspace, task or document data reaches it, and it has no
   path into one. The admin cannot ban themself, and no reset link is made for the admin's account
   (`403`): the console script `admin:reset-link` is the way back in, with no endpoint.

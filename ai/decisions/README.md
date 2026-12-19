@@ -77,6 +77,7 @@ The records in force, by theme.
 - [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)
 - [The parts of a feature of the API live in sub-folders of the feature](2026-12-10-api-subfeatures-in-the-parent-folder.md)
 - [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md)
+- [The server admin area of the API is one group, `admin`](2026-12-19-api-admin-group.md)
 - [There is no demo seed in the repository](2026-12-18-no-demo-seed-in-the-repository.md)
 - [Who a person is in a workspace and which project they see is read in two leaf services](2026-12-10-leaf-access-services.md)
 - [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md) (partly superseded)

@@ -6,9 +6,9 @@
 | ------------------------------------------------- | ----------------------------------------------------- |
 | `src/modules/identity/auth/`                      | register, login, refresh, logout, `me`; `AuthGuard`   |
 | `src/modules/identity/account/`                   | the account: update, password, log out everywhere     |
-| `src/modules/identity/admin/`                     | `/admin`: users, ban, unban, audit (`@ServerAdmin()`) |
 | `src/modules/identity/password-reset/`            | reset links: the public check and reset               |
 | `src/modules/identity/{users,sessions}/`          | `UsersService`, `SessionsService`; no routes          |
+| `src/modules/admin/accounts/`                     | `/admin`: users, ban, unban, audit (`@ServerAdmin()`) |
 | `src/modules/audit/`                              | `AuditService`, `AuditRepository`, raw filters        |
 | `src/modules/workspaces/access/`                  | `WorkspaceAccessService` (leaf), `@WorkspaceMember`   |
 | `src/modules/workspaces/workspaces/`              | workspace CRUD, transfer, audit                       |
