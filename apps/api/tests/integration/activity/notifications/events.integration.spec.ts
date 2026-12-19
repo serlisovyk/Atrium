@@ -16,7 +16,7 @@ import {
   WORKSPACE_ROLE,
   type NotificationType,
 } from '@atrium/shared'
-import { NotificationsQueueService } from '@modules/activity/notifications'
+import { NotificationsQueueService } from '@modules/activity/notifications/queue'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,

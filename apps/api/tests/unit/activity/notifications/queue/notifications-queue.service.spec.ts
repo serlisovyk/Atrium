@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common'
 import type { Queue } from 'bullmq'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
-import { NotificationsQueueService } from '@modules/activity/notifications'
+import { NotificationsQueueService } from '@modules/activity/notifications/queue'
 
 const add = vi.fn()
 

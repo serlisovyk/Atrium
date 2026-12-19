@@ -4,8 +4,8 @@ import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import type { Prisma } from '@common/prisma'
-import { NotificationsService } from './notifications.service'
-import { toCandidateIds } from './notifications.utils'
+import { NotificationsService } from '../notifications.service'
+import { toCandidateIds } from '../notifications.utils'
 import type {
   CommentMentionJobData,
   InviteAcceptedJobData,
@@ -15,7 +15,7 @@ import type {
   TaskJobData,
   TaskNotification,
   TaskStatusChangedJobData,
-} from './notifications.types'
+} from '../notifications.types'
 
 @Injectable()
 export class NotificationsDispatchService {

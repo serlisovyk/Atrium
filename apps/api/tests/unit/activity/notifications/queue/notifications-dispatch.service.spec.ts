@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, WORKSPACE_ROLE } from '@atrium/shared'
 import type { NotificationsService } from '@modules/activity/notifications'
-import { NotificationsDispatchService } from '@modules/activity/notifications/notifications-dispatch.service'
+import { NotificationsDispatchService } from '@modules/activity/notifications/queue'
 import type { TasksReadService } from '@modules/tracker/tasks'
 import type { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import type { WorkspaceAccessService } from '@modules/workspaces/access'

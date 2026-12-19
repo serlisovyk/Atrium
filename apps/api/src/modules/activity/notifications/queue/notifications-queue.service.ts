@@ -2,9 +2,9 @@ import { InjectQueue } from '@nestjs/bullmq'
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common'
 import type { Queue } from 'bullmq'
 import { warnOnQueueError } from '@common/queue'
-import { toNotifyJobId } from './notifications.utils'
-import { NOTIFY_QUEUE } from './notifications.constants'
-import type { NotifyJobData, NotifyJobName } from './notifications.types'
+import { toNotifyJobId } from '../notifications.utils'
+import { NOTIFY_QUEUE } from '../notifications.constants'
+import type { NotifyJobData, NotifyJobName } from '../notifications.types'
 
 @Injectable()
 export class NotificationsQueueService implements OnModuleInit {

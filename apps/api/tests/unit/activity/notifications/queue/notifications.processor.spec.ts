@@ -1,8 +1,10 @@
 import { Logger } from '@nestjs/common'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, WORKSPACE_ROLE } from '@atrium/shared'
-import type { NotificationsDispatchService } from '@modules/activity/notifications/notifications-dispatch.service'
-import { NotificationsProcessor } from '@modules/activity/notifications/notifications.processor'
+import {
+  NotificationsProcessor,
+  type NotificationsDispatchService,
+} from '@modules/activity/notifications/queue'
 
 const dispatch = {
   notifyTaskAssigned: vi.fn(),

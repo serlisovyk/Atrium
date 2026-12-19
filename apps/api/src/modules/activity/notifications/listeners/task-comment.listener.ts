@@ -6,7 +6,7 @@ import {
   type TaskCommentMentionedPayload,
 } from '@modules/tracker/tasks/comments'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
-import { NotificationsQueueService } from '../notifications-queue.service'
+import { NotificationsQueueService } from '../queue'
 
 @Injectable()
 export class TaskCommentNotificationsListener {

@@ -6,8 +6,8 @@ import {
   type ProjectGuestRemovedPayload,
 } from '@modules/tracker/projects/guests'
 import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
-import { NotificationsQueueService } from '../notifications-queue.service'
 import { NotificationsService } from '../notifications.service'
+import { NotificationsQueueService } from '../queue'
 
 @Injectable()
 export class ProjectGuestNotificationsListener {

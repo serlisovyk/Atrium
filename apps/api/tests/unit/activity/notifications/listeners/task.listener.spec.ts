@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, type Task } from '@atrium/shared'
-import type { NotificationsQueueService } from '@modules/activity/notifications'
 import { TaskNotificationsListener } from '@modules/activity/notifications/listeners/task.listener'
+import type { NotificationsQueueService } from '@modules/activity/notifications/queue'
 import type { TaskPriorPayload } from '@modules/tracker/tasks'
 
 const enqueue = vi.fn()

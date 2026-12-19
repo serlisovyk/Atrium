@@ -3,7 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
 import { type InviteAcceptedPayload } from '@modules/workspaces/invites'
 import { INVITE_BUS_EVENT } from '@shared/constants'
-import { NotificationsQueueService } from '../notifications-queue.service'
+import { NotificationsQueueService } from '../queue'
 
 @Injectable()
 export class InviteNotificationsListener {

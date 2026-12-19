@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 import { vi } from 'vitest'
 import { NOTIFY_QUEUE } from '@modules/activity/notifications/notifications.constants'
-import { NotificationsProcessor } from '@modules/activity/notifications/notifications.processor'
+import { NotificationsProcessor } from '@modules/activity/notifications/queue'
 import { MAINTENANCE_QUEUE } from '@modules/platform/maintenance/maintenance.constants'
 import { MaintenanceProcessor } from '@modules/platform/maintenance/maintenance.processor'
 

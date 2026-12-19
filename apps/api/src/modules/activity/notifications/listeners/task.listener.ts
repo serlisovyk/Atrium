@@ -8,7 +8,7 @@ import {
   type TaskUpdatedPayload,
 } from '@modules/tracker/tasks'
 import { TASK_BUS_EVENT } from '@shared/constants'
-import { NotificationsQueueService } from '../notifications-queue.service'
+import { NotificationsQueueService } from '../queue'
 
 @Injectable()
 export class TaskNotificationsListener {

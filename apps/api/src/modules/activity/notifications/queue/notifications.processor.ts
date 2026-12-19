@@ -2,9 +2,9 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq'
 import { Logger } from '@nestjs/common'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
 import { toErrorReason } from '@shared/utils'
+import { NOTIFY_QUEUE } from '../notifications.constants'
+import type { NotifyJob, NotifyJobAttempt } from '../notifications.types'
 import { NotificationsDispatchService } from './notifications-dispatch.service'
-import { NOTIFY_QUEUE } from './notifications.constants'
-import type { NotifyJob, NotifyJobAttempt } from './notifications.types'
 
 @Processor(NOTIFY_QUEUE)
 export class NotificationsProcessor extends WorkerHost {

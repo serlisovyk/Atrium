@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, WORKSPACE_ROLE, type TaskComment } from '@atrium/shared'
-import type {
-  NotificationsQueueService,
-  NotificationsService,
-} from '@modules/activity/notifications'
+import type { NotificationsService } from '@modules/activity/notifications'
 import { InviteNotificationsListener } from '@modules/activity/notifications/listeners/invite.listener'
 import { ProjectGuestNotificationsListener } from '@modules/activity/notifications/listeners/project-guest.listener'
 import { TaskCommentNotificationsListener } from '@modules/activity/notifications/listeners/task-comment.listener'
+import type { NotificationsQueueService } from '@modules/activity/notifications/queue'
 
 const enqueue = vi.fn()
 
