@@ -17,7 +17,7 @@ import type {
 } from './audit.types'
 
 @Injectable()
-export class AuditEventsRepository {
+export class AuditRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(event: AuditEventInput): Promise<void> {

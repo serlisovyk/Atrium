@@ -1,19 +1,19 @@
 import { Injectable } from '@nestjs/common'
 import type { AuditEventsQuery, AuditEventsResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
-import { AuditEventsRepository } from './audit-events.repository'
+import { AuditRepository } from './audit.repository'
 import { toAuditEvent } from './audit.utils'
 import type { AuditEventInput, AuditEventRow, AuditScope } from './audit.types'
 
 @Injectable()
 export class AuditService {
   constructor(
-    private readonly auditEventsRepository: AuditEventsRepository,
+    private readonly auditRepository: AuditRepository,
     private readonly usersService: UsersService,
   ) {}
 
   record(event: AuditEventInput): Promise<void> {
-    return this.auditEventsRepository.create(event)
+    return this.auditRepository.create(event)
   }
 
   listAccountEvents(query: AuditEventsQuery): Promise<AuditEventsResponse> {
@@ -37,7 +37,7 @@ export class AuditService {
     scope: AuditScope,
     ids: string[],
   ): Promise<AuditEventRow[]> {
-    const rows = await this.auditEventsRepository.findByIds(scope, ids)
+    const rows = await this.auditRepository.findByIds(scope, ids)
 
     const rowsById = new Map(rows.map((row) => [row.id, row]))
 
@@ -52,7 +52,7 @@ export class AuditService {
 
     const textAccountIds = await this.findAccountIds(searchTerm)
 
-    const { ids, total } = await this.auditEventsRepository.findPageOfIds(
+    const { ids, total } = await this.auditRepository.findPageOfIds(
       scope,
       query,
       textAccountIds,
