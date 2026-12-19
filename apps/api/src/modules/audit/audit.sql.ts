@@ -26,7 +26,7 @@ export function toAuditConditions(
   query: AuditEventsQuery,
   accountIds: string[],
 ): Prisma.Sql {
-  const { q, type, actorId, from, to } = query
+  const { searchTerm, type, actorId, from, to } = query
 
   const conditions = [toScopeCondition(scope)]
 
@@ -38,7 +38,9 @@ export function toAuditConditions(
 
   if (to) conditions.push(Prisma.sql`created_at < ${new Date(addDays(to, 1))}`)
 
-  if (q !== undefined) conditions.push(toTextCondition(q, accountIds))
+  if (searchTerm !== undefined) {
+    conditions.push(toTextCondition(searchTerm, accountIds))
+  }
 
   return Prisma.join(conditions, CONDITION_SEPARATOR)
 }

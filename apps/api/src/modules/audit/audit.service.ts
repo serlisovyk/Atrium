@@ -48,9 +48,9 @@ export class AuditService {
     scope: AuditScope,
     query: AuditEventsQuery,
   ): Promise<AuditEventsResponse> {
-    const { page, pageSize, q } = query
+    const { page, pageSize, searchTerm } = query
 
-    const textAccountIds = await this.findAccountIds(q)
+    const textAccountIds = await this.findAccountIds(searchTerm)
 
     const { ids, total } = await this.auditEventsRepository.findPageOfIds(
       scope,

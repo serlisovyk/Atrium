@@ -121,14 +121,14 @@ describe('auditEventsQuerySchema', () => {
   test('reads the filters of a query string', () => {
     expect(
       auditEventsQuerySchema.parse({
-        q: '  Marta ',
+        searchTerm: '  Marta ',
         type: 'project_deleted, project_archived',
         actorId: ACCOUNT.id,
         from: '2026-11-01',
         to: '2026-11-30',
       }),
     ).toEqual({
-      q: 'Marta',
+      searchTerm: 'Marta',
       type: ['project_deleted', 'project_archived'],
       actorId: ACCOUNT.id,
       from: '2026-11-01',
@@ -145,9 +145,9 @@ describe('auditEventsQuerySchema', () => {
   })
 
   test.each([
-    ['an empty text', { q: '' }],
-    ['a blank text', { q: '   ' }],
-    ['a text over 100 characters', { q: 'a'.repeat(101) }],
+    ['an empty text', { searchTerm: '' }],
+    ['a blank text', { searchTerm: '   ' }],
+    ['a text over 100 characters', { searchTerm: 'a'.repeat(101) }],
     ['an empty type', { type: '' }],
     ['a type that does not exist', { type: 'login' }],
     ['a list with a type that does not exist', { type: 'project_deleted,login' }],

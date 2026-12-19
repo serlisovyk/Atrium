@@ -69,7 +69,7 @@ describe('toAuditConditions', () => {
   test('matches the text by the accounts and by the details, the text a parameter with its wildcards escaped', () => {
     const sql = toAuditConditions(
       { workspaceId: null },
-      { ...QUERY, q: "50%_x'; --" },
+      { ...QUERY, searchTerm: "50%_x'; --" },
       ['account-1'],
     )
 

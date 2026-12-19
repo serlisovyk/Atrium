@@ -44,7 +44,7 @@ beforeEach(() => {
 
 describe('GET /api/v1/admin/audit with filters', () => {
   test('sends every filter to both queries behind the scope of the events without a workspace', async () => {
-    const query = `?type=account_banned&actorId=${ADMIN_ID}&q=ADA&from=2026-11-01&to=2026-11-30`
+    const query = `?type=account_banned&actorId=${ADMIN_ID}&searchTerm=ADA&from=2026-11-01&to=2026-11-30`
 
     const response = await getAudit(ADMIN_ID, query)
 
@@ -66,8 +66,17 @@ describe('GET /api/v1/admin/audit with filters', () => {
     expect(count?.values).toEqual(conditions)
   })
 
+  test('no longer filters by the old q parameter', async () => {
+    const response = await getAudit(ADMIN_ID, '?q=ada')
+
+    const [ids] = sentSqls()
+
+    expect(response.status).toBe(200)
+    expect(ids?.values).toEqual([20, 0])
+  })
+
   test.each([
-    ['q=', 'q'],
+    ['searchTerm=', 'searchTerm'],
     ['type=login', 'type.0'],
     ['actorId=ada', 'actorId'],
     ['from=2026-13-01', 'from'],
@@ -83,14 +92,14 @@ describe('GET /api/v1/admin/audit with filters', () => {
   })
 
   test('answers 404 to an account that is not the admin, filters or not', async () => {
-    const response = await getAudit(ADA_ID, '?q=ada&type=password_changed')
+    const response = await getAudit(ADA_ID, '?searchTerm=ada&type=password_changed')
 
     expect(response.status).toBe(404)
     expect(fakePrisma.$queryRaw).not.toHaveBeenCalled()
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).get(`${AUDIT_PATH}?q=ada`)
+    const response = await request(server).get(`${AUDIT_PATH}?searchTerm=ada`)
 
     expect(response.status).toBe(401)
   })

@@ -53,7 +53,7 @@ export const auditEventSchema = z.object({
 
 export const auditEventsQuerySchema = z
   .object({
-    q: z.string().trim().min(1).max(AUDIT_SEARCH_MAX_LENGTH).optional(),
+    searchTerm: z.string().trim().min(1).max(AUDIT_SEARCH_MAX_LENGTH).optional(),
     type: auditTypeListSchema.optional(),
     actorId: z.uuid().optional(),
     from: z.iso.date().optional(),

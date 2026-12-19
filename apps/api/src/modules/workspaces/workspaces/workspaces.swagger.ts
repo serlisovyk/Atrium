@@ -207,7 +207,7 @@ export function WorkspacesAuditDocs() {
     ApiOperation({
       summary: 'List the audit log of a workspace',
       description:
-        'Only an owner or an admin. The events of this workspace (created, renamed, slug changed, ownership transferred, invites made, revoked and used, roles changed, members removed or left), newest first, paged by `page` and `pageSize`. Filters, all optional and combined: `q` (a part of the name or the email of the actor or the target, or of the details, in any letter case), `type` (event types separated by a comma), `actorId`, `from` and `to` (days `YYYY-MM-DD` in UTC, both included; `from` after `to` is a 400). `total` counts the found events. An event names its actor and its target and holds its details; it never holds a password, a token or a link. The events of a deleted workspace are kept and not listed.',
+        'Only an owner or an admin. The events of this workspace (created, renamed, slug changed, ownership transferred, invites made, revoked and used, roles changed, members removed or left), newest first, paged by `page` and `pageSize`. Filters, all optional and combined: `searchTerm` (a part of the name or the email of the actor or the target, or of the details, in any letter case), `type` (event types separated by a comma), `actorId`, `from` and `to` (days `YYYY-MM-DD` in UTC, both included; `from` after `to` is a 400). `total` counts the found events. An event names its actor and its target and holds its details; it never holds a password, a token or a link. The events of a deleted workspace are kept and not listed.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

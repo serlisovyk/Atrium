@@ -122,7 +122,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
     const found = await findDetails(
       team.owner,
       workspaceLog(team),
-      `?q=QUARTERLY-${needle}`,
+      `?searchTerm=QUARTERLY-${needle}`,
     )
 
     expect(found).toEqual({ marks: [`Quarterly-${needle}`], total: 1, status: 200 })
@@ -146,7 +146,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
     const byName = await findDetails(
       team.owner,
       workspaceLog(team),
-      `?q=marta ${needle}`,
+      `?searchTerm=marta ${needle}`,
     )
 
     const email = (
@@ -156,7 +156,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
     const byEmail = await findDetails(
       team.owner,
       workspaceLog(team),
-      `?q=${encodeURIComponent(email.toUpperCase())}`,
+      `?searchTerm=${encodeURIComponent(email.toUpperCase())}`,
     )
 
     expect(byName.marks.toSorted()).toEqual(['as-actor', 'as-target'])
@@ -177,7 +177,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
     const result = await findDetails(
       team.owner,
       workspaceLog(team),
-      `?q=${encodeURIComponent(text)}`,
+      `?searchTerm=${encodeURIComponent(text)}`,
     )
 
     expect(result.marks).toEqual(expected)
@@ -190,7 +190,11 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const text = encodeURIComponent(`'; DROP TABLE audit_events; --`)
 
-    const found = await findDetails(team.owner, workspaceLog(team), `?q=${text}`)
+    const found = await findDetails(
+      team.owner,
+      workspaceLog(team),
+      `?searchTerm=${text}`,
+    )
 
     const all = await findDetails(team.owner, workspaceLog(team), '')
 
@@ -213,16 +217,20 @@ describe('the search of the workspace log on PostgreSQL', () => {
     const byDetails = await findDetails(
       team.owner,
       workspaceLog(team),
-      `?q=${needle}`,
+      `?searchTerm=${needle}`,
     )
 
     const byActor = await findDetails(
       team.owner,
       workspaceLog(team),
-      `?q=Ada&actorId=${team.owner.id}`,
+      `?searchTerm=Ada&actorId=${team.owner.id}`,
     )
 
-    const foreign = await getLog(team.owner, workspaceLog(other), `?q=${needle}`)
+    const foreign = await getLog(
+      team.owner,
+      workspaceLog(other),
+      `?searchTerm=${needle}`,
+    )
 
     expect(byDetails.marks).toEqual([`mine-${needle}`])
     expect(byActor.marks).not.toContain(`foreign-actor-${needle}`)
@@ -308,9 +316,13 @@ describe('the filters of the workspace log on PostgreSQL', () => {
       at: '2026-11-16T09:00:00.000Z',
     })
 
-    const all = await findDetails(team.owner, workspaceLog(team), '?q=tie-')
+    const all = await findDetails(team.owner, workspaceLog(team), '?searchTerm=tie-')
 
-    const past = await findDetails(team.owner, workspaceLog(team), '?q=tie-&page=9')
+    const past = await findDetails(
+      team.owner,
+      workspaceLog(team),
+      '?searchTerm=tie-&page=9',
+    )
 
     expect(all.marks).toEqual(['tie-newer', 'tie-1', 'tie-0'])
     expect(past).toEqual({ marks: [], total: 3, status: 200 })
@@ -332,12 +344,16 @@ describe('the search and the filters of the admin log on PostgreSQL', () => {
       type: PASSWORD_CHANGED,
     })
 
-    const byDetails = await findDetails(admin, ADMIN_AUDIT_PATH, `?q=${needle}`)
+    const byDetails = await findDetails(
+      admin,
+      ADMIN_AUDIT_PATH,
+      `?searchTerm=${needle}`,
+    )
 
     const byType = await findDetails(
       admin,
       ADMIN_AUDIT_PATH,
-      `?type=password_changed&actorId=${team.owner.id}&q=${needle}`,
+      `?type=password_changed&actorId=${team.owner.id}&searchTerm=${needle}`,
     )
 
     expect(byDetails).toEqual({
@@ -353,7 +369,7 @@ describe('the search and the filters of the admin log on PostgreSQL', () => {
 
     const team = await createTeam('Plain')
 
-    const asOwner = await getLog(team.owner, ADMIN_AUDIT_PATH, '?q=a')
+    const asOwner = await getLog(team.owner, ADMIN_AUDIT_PATH, '?searchTerm=a')
 
     const wrong = await getLog(
       admin,
