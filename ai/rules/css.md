@@ -88,9 +88,11 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   block for the first frame, and lists `display` and `overlay` with `allow-discrete` in its `transition`,
   so the exit is painted before it leaves the top layer. A popover grows from the side Floating UI put it
   on (`[data-placement^='top']` and the others set `transform-origin`). No `display` on the base rule of a
-  `<dialog>`, no timers, no `reduce` block (the tokens do it). A component outside the top layer (the
-  toast) takes the native `hidden` attribute as its closed state. One that must stay mounted for the
-  exit drops its content on `transitionend`, or at once when `hasTransition` is false.
+  `<dialog>`; a popover's `display` (`grid`, `flex`) only in its `:popover-open` rule, else it beats the
+  browser's `display: none` and the closed list stays in the layout and takes clicks. No timers, no `reduce`
+  block (the tokens do it). A component outside the top layer (the toast) takes the native `hidden`
+  attribute as its closed state. One that must stay mounted for the exit drops its content on
+  `transitionend`, or at once when `hasTransition` is false.
 - **A list row's motion is the `data-row-motion` attribute** (`enter`, `new`), styled once in `row-motion.css` of `ui`; a feature sets it from `useRowMotion` and never animates a row itself.
 - The theme is written to the document only by `applyTheme`, which cross-fades with a view transition
   where the browser has one and motion is not reduced. A page change is the router's view transition of
