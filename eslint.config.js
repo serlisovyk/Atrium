@@ -67,6 +67,20 @@ const NO_SYNC_EVENT_EMIT = {
     'Send an internal event with `await this.eventEmitter.emitAsync(…)`: the response waits for its listeners.',
 }
 
+const DATA_PREFIXES =
+  'select|count|exists|insert|update|upsert|delete|increment|lock'
+
+const REPOSITORY_METHOD_NAME = {
+  selector: `MethodDefinition[kind='method'][key.name!=/^(${DATA_PREFIXES})($|[A-Z])/]`,
+  message: `A repository method speaks the language of data: it starts with one of ${DATA_PREFIXES.replaceAll('|', ', ')}.`,
+}
+
+const SERVICE_METHOD_NAME = {
+  selector: `MethodDefinition[kind='method'][key.name=/^(${DATA_PREFIXES})($|[A-Z])/]`,
+  message:
+    'A service method speaks the language of the domain: never a repository prefix (use find, get, list, create, change, remove or a verb of the feature).',
+}
+
 const API_ROLES = [
   ['module'],
   ['controller'],
@@ -124,6 +138,7 @@ const apiImportGroups = [
 
 const TYPES_FILES = '**/*.{types,d}.ts'
 const CLASS_FILES = '**/*.{service,controller,guard}.ts'
+const SERVICE_FILES = '**/*.service.ts'
 const SCHEMA_FILES = '**/*.schema.ts'
 const CONSTANT_HOLDER_FILES = '**/*.{constants,swagger,sql,config,content}.ts'
 
@@ -138,6 +153,8 @@ const apiNoConstants = [
   NO_SCHEMA_OUTSIDE_SCHEMA_FILE,
 ]
 const apiClass = [...apiNoConstants, NO_TOP_LEVEL_FUNCTION]
+const apiRepository = [...apiClass, REPOSITORY_METHOD_NAME]
+const apiService = [...apiClass, SERVICE_METHOD_NAME]
 
 const syntaxRules = (selectors) => ({
   'no-restricted-syntax': ['error', ...selectors],
@@ -170,9 +187,11 @@ const apiSyntaxBlocks = [
   sourceBlock(TYPES_FILES, [], apiShaped),
   sourceBlock(SCHEMA_FILES, [], apiSchema),
   sourceBlock(CONSTANT_HOLDER_FILES, [], apiDeclared),
-  sourceBlock(REPOSITORY_FILES, [], apiClass),
-  sourceBlock(CLASS_FILES, [], apiClass),
-  moduleBlock(CLASS_FILES, [], apiClass),
+  sourceBlock(REPOSITORY_FILES, [], apiRepository),
+  sourceBlock(CLASS_FILES, [SERVICE_FILES], apiClass),
+  moduleBlock(CLASS_FILES, [SERVICE_FILES], apiClass),
+  sourceBlock(SERVICE_FILES, [], apiService),
+  moduleBlock(SERVICE_FILES, [], apiService),
 ]
 
 export default defineConfig([
