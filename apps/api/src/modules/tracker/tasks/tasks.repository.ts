@@ -14,7 +14,6 @@ import {
 } from './tasks-list.utils'
 import { toSprintTasksWhere, toTrashListWhere } from './tasks.utils'
 import {
-  ACTIVE_TASK,
   ASSIGNED_TASK_SELECT,
   RANKED_TASK_SELECT,
   SUBTASK_LINK_SELECT,
@@ -54,6 +53,7 @@ import type {
   TrashedAccessRow,
   TrashedTaskRow,
 } from './tasks.types'
+import { ACTIVE_TASK } from './active'
 
 @Injectable()
 export class TasksRepository {

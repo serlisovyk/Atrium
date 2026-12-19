@@ -13,11 +13,7 @@ import {
 import type { Prisma } from '@common/prisma'
 import { toDateOnly, withInitialRanks } from '@shared/utils'
 import { toClosedAt } from './tasks-closed.utils'
-import {
-  ACTIVE_TASK,
-  GUEST_TASK_FIELD,
-  TASK_RANK_MAX_LENGTH,
-} from './tasks.constants'
+import { GUEST_TASK_FIELD, TASK_RANK_MAX_LENGTH } from './tasks.constants'
 import type {
   FeedCursor,
   RankedTask,
@@ -31,6 +27,7 @@ import type {
   TaskSnapshotSource,
   TaskSpent,
 } from './tasks.types'
+import { ACTIVE_TASK } from './active'
 import type { TaskWatchState } from './watchers'
 
 function toLabelIds(labels: TaskRow['labels']): string[] {

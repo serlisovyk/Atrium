@@ -15,7 +15,6 @@ import type { Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { escapeLikeText } from '@shared/utils'
 import {
-  ACTIVE_TASK,
   DAYS_IN_WEEK,
   MONDAY_OFFSET_OF_SUNDAY,
   NUMBER_PATTERN,
@@ -24,6 +23,7 @@ import {
   TASK_TIE_BREAK,
 } from './tasks.constants'
 import type { TaskListScope, TaskPagination, WeekRange } from './tasks.types'
+import { ACTIVE_TASK } from './active'
 
 export function weekOf(today: string): WeekRange {
   const day = new Date(today)

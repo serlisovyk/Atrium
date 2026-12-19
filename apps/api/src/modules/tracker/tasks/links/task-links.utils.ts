@@ -9,7 +9,7 @@ import { toVisibleProjectsWhere } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import type { Prisma } from '@common/prisma'
 import { toTaskKey } from '../tasks.utils'
-import { ACTIVE_TASK } from '../tasks.constants'
+import { ACTIVE_TASK } from '../active'
 import type { TaskLinkEnds, TaskLinkViewRow } from './task-links.types'
 
 export function toLinkEnds(

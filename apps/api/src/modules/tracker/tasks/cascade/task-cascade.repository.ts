@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { OPEN_STATUS_CATEGORIES, STATUS_CATEGORY } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
-import { ACTIVE_TASK } from '../tasks.constants'
+import { ACTIVE_TASK } from '../active'
 import type { AssignedTask, SprintTask, TaskPoints } from './task-cascade.types'
 
 @Injectable()
