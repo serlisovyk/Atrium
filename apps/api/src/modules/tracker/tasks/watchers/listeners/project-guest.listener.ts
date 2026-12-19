@@ -12,6 +12,6 @@ export class TaskWatchersGuestListener {
   onRemoved(event: ProjectGuestRemovedPayload): Promise<void> {
     const { userId, projectId } = event
 
-    return this.taskWatchersService.deleteOfGuest(userId, projectId)
+    return this.taskWatchersService.removeOfGuest(userId, projectId)
   }
 }

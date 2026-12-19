@@ -47,13 +47,13 @@ export class LabelsService {
       key,
     )
 
-    const labels = await this.labelsRepository.findOfProject(projectId)
+    const labels = await this.labelsRepository.selectOfProject(projectId)
 
     return { labels }
   }
 
   findByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
-    return this.labelsRepository.findByIds(projectId, labelIds)
+    return this.labelsRepository.selectByIds(projectId, labelIds)
   }
 
   async areInProject(
@@ -69,13 +69,13 @@ export class LabelsService {
   }
 
   replaceTaskLabels(taskId: string, labelIds: readonly string[]): Promise<void> {
-    return this.labelsRepository.replaceOfTask(taskId, labelIds)
+    return this.labelsRepository.updateOfTask(taskId, labelIds)
   }
 
   async copy(sourceProjectId: string, projectId: string): Promise<void> {
-    const seeds = await this.labelsRepository.findSeeds(sourceProjectId)
+    const seeds = await this.labelsRepository.selectSeeds(sourceProjectId)
 
-    await this.labelsRepository.createMany(projectId, seeds)
+    await this.labelsRepository.insertMany(projectId, seeds)
   }
 
   async create(
@@ -93,7 +93,7 @@ export class LabelsService {
     )
 
     try {
-      const label = await this.labelsRepository.create(projectId, {
+      const label = await this.labelsRepository.insert(projectId, {
         name,
         nameKey: toNameKey(name),
         color,
@@ -109,7 +109,7 @@ export class LabelsService {
     }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -158,7 +158,7 @@ export class LabelsService {
     )
 
     const taskCount = await this.prisma.runTransaction(async () => {
-      const label = await this.labelsRepository.findIdInProject(projectId, id)
+      const label = await this.labelsRepository.selectIdInProject(projectId, id)
 
       if (!label) throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
 

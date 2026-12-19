@@ -52,7 +52,7 @@ export class TaskTrashService {
       key,
     )
 
-    const rows = await this.tasksRepository.findTrashed(projectId)
+    const rows = await this.tasksRepository.selectTrashed(projectId)
 
     const personIds = new Set(rows.flatMap(({ deletedById }) => deletedById ?? []))
 
@@ -79,7 +79,7 @@ export class TaskTrashService {
       key,
     )
 
-    const task = await this.tasksRepository.findTrashedAccessByNumber(
+    const task = await this.tasksRepository.selectTrashedAccessByNumber(
       projectId,
       number,
     )
@@ -100,7 +100,7 @@ export class TaskTrashService {
     const { deletedAt } = task
 
     const restored = await this.prisma.runTransaction(async () => {
-      const isRestored = await this.tasksRepository.markRestored(
+      const isRestored = await this.tasksRepository.updateRestored(
         task.id,
         projectId,
         deletedAt,
@@ -108,7 +108,7 @@ export class TaskTrashService {
 
       if (!isRestored) throw new NotFoundException(TASK_NOT_IN_TRASH_MESSAGE)
 
-      const subtaskCount = await this.tasksRepository.markSubtasksRestored(
+      const subtaskCount = await this.tasksRepository.updateSubtasksRestored(
         task.id,
         projectId,
         deletedAt,
@@ -124,7 +124,7 @@ export class TaskTrashService {
         },
       ])
 
-      const row = await this.tasksRepository.findInProject(projectId, task.id)
+      const row = await this.tasksRepository.selectInProject(projectId, task.id)
 
       return { row, subtaskCount }
     })
@@ -158,7 +158,7 @@ export class TaskTrashService {
       key,
     )
 
-    const task = await this.tasksRepository.findTrashedAccessByNumber(
+    const task = await this.tasksRepository.selectTrashedAccessByNumber(
       projectId,
       number,
     )

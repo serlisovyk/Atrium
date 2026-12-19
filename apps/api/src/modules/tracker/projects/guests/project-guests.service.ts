@@ -54,7 +54,7 @@ export class ProjectGuestsService {
   ): Promise<ProjectGuestsResponse> {
     const project = await this.findProject(workspace.id, key)
 
-    const rows = await this.projectsRepository.findGuestsOfProject(project.id)
+    const rows = await this.projectsRepository.selectGuestsOfProject(project.id)
 
     return { guests: rows.map(toProjectGuest) }
   }
@@ -175,7 +175,7 @@ export class ProjectGuestsService {
   }
 
   private async findProject(workspaceId: string, key: string) {
-    const project = await this.projectsRepository.findRefByKey(workspaceId, key)
+    const project = await this.projectsRepository.selectRefByKey(workspaceId, key)
 
     if (!project) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
 

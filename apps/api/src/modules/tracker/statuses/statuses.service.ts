@@ -73,33 +73,33 @@ export class StatusesService {
   }
 
   findAll(projectId: string): Promise<StatusRow[]> {
-    return this.statusesRepository.findOfProject(projectId)
+    return this.statusesRepository.selectOfProject(projectId)
   }
 
   findOfProjects(projectIds: readonly string[]): Promise<StatusRow[]> {
-    return this.statusesRepository.findOfProjects(projectIds)
+    return this.statusesRepository.selectOfProjects(projectIds)
   }
 
   findByIds(projectId: string, statusIds: readonly string[]): Promise<StatusRow[]> {
-    return this.statusesRepository.findByIds(projectId, statusIds)
+    return this.statusesRepository.selectByIds(projectId, statusIds)
   }
 
   async findCategory(
     projectId: string,
     statusId: string,
   ): Promise<StatusCategory | null> {
-    const status = await this.statusesRepository.findCategory(projectId, statusId)
+    const status = await this.statusesRepository.selectCategory(projectId, statusId)
 
     return status?.category ?? null
   }
 
   async findNewTaskStatus(projectId: string): Promise<NewTaskStatus | null> {
     const newTaskStatus =
-      (await this.statusesRepository.findFirstInCategories(
+      (await this.statusesRepository.selectFirstInCategories(
         projectId,
         NEW_TASK_CATEGORIES,
       )) ??
-      (await this.statusesRepository.findFirstInCategories(
+      (await this.statusesRepository.selectFirstInCategories(
         projectId,
         OPEN_STATUS_CATEGORIES,
       ))
@@ -114,7 +114,7 @@ export class StatusesService {
   }
 
   async copy(sourceProjectId: string, projectId: string): Promise<void> {
-    const seeds = await this.statusesRepository.findSeeds(sourceProjectId)
+    const seeds = await this.statusesRepository.selectSeeds(sourceProjectId)
 
     await this.createRanked(projectId, seeds)
   }
@@ -127,9 +127,9 @@ export class StatusesService {
   ): Promise<StatusResponse> {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
-    const lastStatus = await this.statusesRepository.findLastRank(projectId)
+    const lastStatus = await this.statusesRepository.selectLastRank(projectId)
 
-    const status = await this.statusesRepository.create(
+    const status = await this.statusesRepository.insert(
       projectId,
       body,
       rankBetween(lastStatus?.rank ?? null, null),
@@ -142,7 +142,7 @@ export class StatusesService {
     return { status }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -153,7 +153,7 @@ export class StatusesService {
 
     const { status, isCategoryChanged } = await this.prisma.runTransaction(
       async () => {
-        const currentStatus = await this.statusesRepository.findCategory(
+        const currentStatus = await this.statusesRepository.selectCategory(
           projectId,
           id,
         )
@@ -200,7 +200,7 @@ export class StatusesService {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
     const status = await this.prisma.runTransaction(async () => {
-      const siblings = await this.statusesRepository.findRanked(projectId)
+      const siblings = await this.statusesRepository.selectRanked(projectId)
 
       if (!siblings.some((sibling) => sibling.id === id)) {
         throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
@@ -215,7 +215,7 @@ export class StatusesService {
         })
       }
 
-      await this.statusesRepository.setRanks(projectId, plan.renumbered)
+      await this.statusesRepository.updateRanks(projectId, plan.renumbered)
 
       return this.statusesRepository.updateRank(id, projectId, plan.rank)
     })
@@ -237,7 +237,7 @@ export class StatusesService {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
 
     const movedCount = await this.prisma.runTransaction(async () => {
-      const currentStatus = await this.statusesRepository.findMoveTarget(
+      const currentStatus = await this.statusesRepository.selectMoveTarget(
         projectId,
         id,
       )
@@ -297,7 +297,7 @@ export class StatusesService {
     projectId: string,
     seeds: readonly StatusSeed[],
   ): Promise<void> {
-    await this.statusesRepository.createMany(projectId, withInitialRanks(seeds))
+    await this.statusesRepository.insertMany(projectId, withInitialRanks(seeds))
   }
 
   private async findProjectIdForWriting(
@@ -334,7 +334,7 @@ export class StatusesService {
   ): Promise<MoveTarget | null> {
     if (otherId === id) return null
 
-    return this.statusesRepository.findMoveTarget(projectId, otherId)
+    return this.statusesRepository.selectMoveTarget(projectId, otherId)
   }
 
   private async assertRequiredStatuses(

@@ -17,7 +17,7 @@ export class ProjectAccessService {
     userId: string,
     key: string,
   ): Promise<ProjectRow> {
-    const row = await this.projectAccessRepository.findVisibleByKey(
+    const row = await this.projectAccessRepository.selectVisibleByKey(
       context,
       userId,
       key,
@@ -58,7 +58,7 @@ export class ProjectAccessService {
   }
 
   async assertActive(projectId: string): Promise<void> {
-    const row = await this.projectAccessRepository.findArchivedAt(projectId)
+    const row = await this.projectAccessRepository.selectArchivedAt(projectId)
 
     if (!row) throw new NotFoundException(PROJECT_NOT_FOUND_MESSAGE)
 
@@ -74,10 +74,10 @@ export class ProjectAccessService {
     context: WorkspaceContext,
     userId: string,
   ): Promise<ProjectRow[]> {
-    return this.projectAccessRepository.findVisibleActive(context, userId)
+    return this.projectAccessRepository.selectVisibleActive(context, userId)
   }
 
   canSee(userId: string, projectId: string): Promise<boolean> {
-    return this.projectAccessRepository.isVisibleToUser(userId, projectId)
+    return this.projectAccessRepository.existsVisibleToUser(userId, projectId)
   }
 }

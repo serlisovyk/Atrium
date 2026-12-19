@@ -69,7 +69,7 @@ export class SprintsService {
       key,
     )
 
-    const rows = await this.sprintsRepository.findOfProject(projectId)
+    const rows = await this.sprintsRepository.selectOfProject(projectId)
 
     return { sprints: rows.map(toSprint) }
   }
@@ -83,22 +83,22 @@ export class SprintsService {
   }
 
   findOne(projectId: string, id: string): Promise<SprintRow | null> {
-    return this.sprintsRepository.findInProject(projectId, id)
+    return this.sprintsRepository.selectInProject(projectId, id)
   }
 
   findActive(projectId: string): Promise<SprintRow | null> {
-    return this.sprintsRepository.findActive(projectId)
+    return this.sprintsRepository.selectActive(projectId)
   }
 
   findLatestCompleted(projectId: string, size: number): Promise<SprintRow[]> {
-    return this.sprintsRepository.findLatestCompleted(projectId, size)
+    return this.sprintsRepository.selectLatestCompleted(projectId, size)
   }
 
   findRefs(
     projectId: string,
     sprintIds: readonly string[],
   ): Promise<SprintRefRow[]> {
-    return this.sprintsRepository.findRefs(projectId, sprintIds)
+    return this.sprintsRepository.selectRefs(projectId, sprintIds)
   }
 
   async create(
@@ -114,7 +114,7 @@ export class SprintsService {
     const row = await this.prisma.runTransaction(async () => {
       const number = await this.projectsService.nextSprintNumber(projectId)
 
-      return this.sprintsRepository.create({
+      return this.sprintsRepository.insert({
         projectId,
         number,
         name: name ?? toDefaultSprintName(number),
@@ -133,7 +133,7 @@ export class SprintsService {
     return { sprint }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -186,7 +186,7 @@ export class SprintsService {
     const projectId = await this.findWritableProjectId(context, userId, key)
 
     const row = await this.prisma.runTransaction(async () => {
-      await this.projectsService.lock(projectId)
+      await this.projectsService.takeLock(projectId)
 
       const stored = await this.findInState(projectId, id, SPRINT_STATE.PLANNED)
 
@@ -201,7 +201,7 @@ export class SprintsService {
 
       const startPoints = await this.taskCascadeService.sumPoints(id)
 
-      return this.sprintsRepository.markActive(
+      return this.sprintsRepository.updateStateToActive(
         id,
         projectId,
         startPoints,
@@ -230,7 +230,7 @@ export class SprintsService {
     const projectId = await this.findWritableProjectId(context, userId, key)
 
     const { row, movedCount } = await this.prisma.runTransaction(async () => {
-      await this.projectsService.lock(projectId)
+      await this.projectsService.takeLock(projectId)
 
       await this.findInState(projectId, id, SPRINT_STATE.ACTIVE)
 
@@ -244,7 +244,7 @@ export class SprintsService {
         userId,
       )
 
-      const row = await this.sprintsRepository.markCompleted(
+      const row = await this.sprintsRepository.updateStateToCompleted(
         id,
         projectId,
         completedPoints,
@@ -344,7 +344,7 @@ export class SprintsService {
     id: string,
     state: SprintState,
   ): Promise<SprintRow> {
-    const row = await this.sprintsRepository.findInProject(projectId, id)
+    const row = await this.sprintsRepository.selectInProject(projectId, id)
 
     if (!row) throw new NotFoundException(SPRINT_NOT_FOUND_MESSAGE)
 

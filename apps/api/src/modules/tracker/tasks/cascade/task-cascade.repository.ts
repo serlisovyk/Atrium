@@ -8,7 +8,7 @@ import type { AssignedTask, SprintTask, TaskPoints } from './task-cascade.types'
 export class TaskCascadeRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findIdsInStatus(statusId: string): Promise<string[]> {
+  async selectIdsInStatus(statusId: string): Promise<string[]> {
     const tasks = await this.prisma.db.task.findMany({
       where: { statusId, ...ACTIVE_TASK },
       select: { id: true },
@@ -17,7 +17,7 @@ export class TaskCascadeRepository {
     return tasks.map(({ id }) => id)
   }
 
-  async hasTrashedInStatus(statusId: string): Promise<boolean> {
+  async existsTrashedInStatus(statusId: string): Promise<boolean> {
     const count = await this.prisma.db.task.count({
       where: { statusId, deletedAt: { not: null } },
     })
@@ -25,7 +25,7 @@ export class TaskCascadeRepository {
     return count > 0
   }
 
-  async moveToStatusIncludingTrashed(
+  async updateStatusIncludingTrashed(
     sourceId: string,
     targetId: string,
   ): Promise<void> {
@@ -35,7 +35,7 @@ export class TaskCascadeRepository {
     })
   }
 
-  async closeOpenInStatusIncludingTrashed(
+  async updateClosedAtInStatusIncludingTrashed(
     statusId: string,
     closedAt: Date,
   ): Promise<void> {
@@ -45,21 +45,23 @@ export class TaskCascadeRepository {
     })
   }
 
-  async reopenClosedInStatusIncludingTrashed(statusId: string): Promise<void> {
+  async updateClosedAtToNullInStatusIncludingTrashed(
+    statusId: string,
+  ): Promise<void> {
     await this.prisma.db.task.updateMany({
       where: { statusId, closedAt: { not: null } },
       data: { closedAt: null },
     })
   }
 
-  findRootPointsInSprint(sprintId: string): Promise<TaskPoints[]> {
+  selectRootPointsInSprint(sprintId: string): Promise<TaskPoints[]> {
     return this.prisma.db.task.findMany({
       where: { sprintId, parentId: null, ...ACTIVE_TASK },
       select: { points: true },
     })
   }
 
-  findDoneRootPointsInSprint(sprintId: string): Promise<TaskPoints[]> {
+  selectDoneRootPointsInSprint(sprintId: string): Promise<TaskPoints[]> {
     return this.prisma.db.task.findMany({
       where: {
         sprintId,
@@ -71,7 +73,7 @@ export class TaskCascadeRepository {
     })
   }
 
-  async findOpenRootIdsInSprint(sprintId: string): Promise<string[]> {
+  async selectOpenRootIdsInSprint(sprintId: string): Promise<string[]> {
     const parents = await this.prisma.db.task.findMany({
       where: {
         sprintId,
@@ -85,7 +87,7 @@ export class TaskCascadeRepository {
     return parents.map(({ id }) => id)
   }
 
-  async findSubtaskIdsInSprint(
+  async selectSubtaskIdsInSprint(
     sprintId: string,
     parentIds: readonly string[],
   ): Promise<string[]> {
@@ -97,14 +99,14 @@ export class TaskCascadeRepository {
     return subtasks.map(({ id }) => id)
   }
 
-  findSubtasks(parentId: string): Promise<SprintTask[]> {
+  selectSubtasks(parentId: string): Promise<SprintTask[]> {
     return this.prisma.db.task.findMany({
       where: { parentId, ...ACTIVE_TASK },
       select: { id: true, sprintId: true },
     })
   }
 
-  async findIdsInSprint(sprintId: string): Promise<string[]> {
+  async selectIdsInSprint(sprintId: string): Promise<string[]> {
     const tasks = await this.prisma.db.task.findMany({
       where: { sprintId, ...ACTIVE_TASK },
       select: { id: true },
@@ -113,7 +115,7 @@ export class TaskCascadeRepository {
     return tasks.map(({ id }) => id)
   }
 
-  async setSprint(
+  async updateSprint(
     taskIds: readonly string[],
     sprintId: string | null,
   ): Promise<void> {
@@ -123,14 +125,14 @@ export class TaskCascadeRepository {
     })
   }
 
-  async clearSprint(sprintId: string): Promise<void> {
+  async updateSprintToNull(sprintId: string): Promise<void> {
     await this.prisma.db.task.updateMany({
       where: { sprintId, ...ACTIVE_TASK },
       data: { sprintId: null },
     })
   }
 
-  findAssignedIncludingTrashed(
+  selectAssignedIncludingTrashed(
     userId: string,
     scope: Prisma.TaskWhereInput,
   ): Promise<AssignedTask[]> {
@@ -140,7 +142,7 @@ export class TaskCascadeRepository {
     })
   }
 
-  async clearAssignee(taskIds: readonly string[]): Promise<void> {
+  async updateAssigneeToNull(taskIds: readonly string[]): Promise<void> {
     await this.prisma.db.task.updateMany({
       where: { id: { in: [...taskIds] } },
       data: { assigneeId: null },

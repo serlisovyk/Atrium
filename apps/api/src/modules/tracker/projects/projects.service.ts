@@ -55,7 +55,7 @@ export class ProjectsService {
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
-    const rows = await this.projectsRepository.findVisible(context, userId)
+    const rows = await this.projectsRepository.selectVisible(context, userId)
 
     const savedIds = await this.savedService.findSavedProjectIds(
       userId,
@@ -75,16 +75,16 @@ export class ProjectsService {
     return this.projectsRepository.incrementSprintCounter(projectId)
   }
 
-  lock(projectId: string): Promise<void> {
+  takeLock(projectId: string): Promise<void> {
     return this.projectsRepository.lock(projectId)
   }
 
   findKeysIn(workspaceId: string, keys: readonly string[]): Promise<string[]> {
-    return this.projectsRepository.findKeysIn(workspaceId, keys)
+    return this.projectsRepository.selectKeysIn(workspaceId, keys)
   }
 
   findIds(workspaceId: string): Promise<string[]> {
-    return this.projectsRepository.findIdsOfWorkspace(workspaceId)
+    return this.projectsRepository.selectIdsOfWorkspace(workspaceId)
   }
 
   async open(
@@ -111,7 +111,7 @@ export class ProjectsService {
           copyStatusesFrom,
         )
 
-        const created = await this.projectsRepository.create({
+        const created = await this.projectsRepository.insert({
           workspaceId: workspace.id,
           name,
           key,
@@ -147,7 +147,7 @@ export class ProjectsService {
     }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -210,7 +210,7 @@ export class ProjectsService {
     return this.setArchived(context, userId, key, false)
   }
 
-  async delete(
+  async remove(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -269,7 +269,7 @@ export class ProjectsService {
     }
 
     const { row, closed } = await this.prisma.runTransaction(async () => {
-      const updatedProject = await this.projectsRepository.setArchivedAt(
+      const updatedProject = await this.projectsRepository.updateArchivedAt(
         project.id,
         isArchived ? new Date() : null,
       )
@@ -329,7 +329,7 @@ export class ProjectsService {
   ): Promise<string | null> {
     if (!copyStatusesFrom) return null
 
-    const source = await this.projectsRepository.findRefByKey(
+    const source = await this.projectsRepository.selectRefByKey(
       workspaceId,
       copyStatusesFrom,
     )

@@ -165,7 +165,7 @@ export class SampleProjectService {
       taskIds.set(title, created.id)
 
       if (isClosed) {
-        await this.tasksService.update(
+        await this.tasksService.change(
           context,
           userId,
           key,

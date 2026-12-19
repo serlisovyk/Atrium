@@ -34,7 +34,7 @@ export class MyTasksService {
 
     const projectById = new Map(projects.map((project) => [project.id, project]))
 
-    const rows = await this.tasksRepository.findAssignedInProjects(
+    const rows = await this.tasksRepository.selectAssignedInProjects(
       [...projectById.keys()],
       userId,
       closedSince,

@@ -62,7 +62,7 @@ export class TaskCommentsService {
     const taskId = await this.tasksReadService.findId(projectId, number)
 
     const [rows, total] = await Promise.all([
-      this.taskCommentsRepository.findPage(taskId, page, pageSize),
+      this.taskCommentsRepository.selectPage(taskId, page, pageSize),
       this.taskCommentsRepository.countOfTask(taskId),
     ])
 
@@ -92,7 +92,7 @@ export class TaskCommentsService {
       userId,
     )
 
-    const row = await this.taskCommentsRepository.create(taskId, userId, body)
+    const row = await this.taskCommentsRepository.insert(taskId, userId, body)
 
     const comment = toTaskComment(row)
 
@@ -105,7 +105,7 @@ export class TaskCommentsService {
     return { comment }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -250,14 +250,14 @@ export class TaskCommentsService {
     size: number,
     before?: FeedCursor,
   ): Promise<TaskCommentFeedRow[]> {
-    return this.taskCommentsRepository.findFeedPage(taskId, size, before)
+    return this.taskCommentsRepository.selectFeedPage(taskId, size, before)
   }
 
   private async findComment(
     taskId: string,
     commentId: string,
   ): Promise<TaskCommentRow> {
-    const comment = await this.taskCommentsRepository.findInTask(taskId, commentId)
+    const comment = await this.taskCommentsRepository.selectInTask(taskId, commentId)
 
     if (!comment) throw new NotFoundException(COMMENT_NOT_FOUND_MESSAGE)
 

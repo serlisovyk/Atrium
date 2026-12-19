@@ -21,7 +21,7 @@ export class TaskHistoryService {
   async record(events: readonly TaskEventInput[]): Promise<void> {
     if (events.length === 0) return
 
-    await this.taskHistoryRepository.createMany(events)
+    await this.taskHistoryRepository.insertMany(events)
   }
 
   async recordChanges(
@@ -41,7 +41,7 @@ export class TaskHistoryService {
   }
 
   async findSprintTaskIds(sprintId: string): Promise<string[]> {
-    const events = await this.taskHistoryRepository.findOfSprintChanges(sprintId)
+    const events = await this.taskHistoryRepository.selectOfSprintChanges(sprintId)
 
     const taskIds = new Set(events.map(({ taskId }) => taskId))
 
@@ -51,7 +51,7 @@ export class TaskHistoryService {
   }
 
   findChartEvents(taskIds: readonly string[]): Promise<TaskChartEventRow[]> {
-    return this.taskHistoryRepository.findChartEvents(taskIds)
+    return this.taskHistoryRepository.selectChartEvents(taskIds)
   }
 
   findCompletionsByWeek(
@@ -62,7 +62,7 @@ export class TaskHistoryService {
   ): Promise<TaskWeekCompletion[]> {
     const query = { projectId, doneStatusIds, from, timeZone }
 
-    return this.taskHistoryRepository.findCompletionsByWeek(query)
+    return this.taskHistoryRepository.selectCompletionsByWeek(query)
   }
 
   async findCycleStats(
@@ -73,7 +73,7 @@ export class TaskHistoryService {
   ): Promise<TaskCycleStats> {
     const query = { projectId, doneStatusIds, from, timeZone }
 
-    const stats = await this.taskHistoryRepository.findCycleStats(query)
+    const stats = await this.taskHistoryRepository.selectCycleStats(query)
 
     return stats ?? EMPTY_CYCLE_STATS
   }
@@ -83,6 +83,6 @@ export class TaskHistoryService {
     size: number,
     before?: FeedCursor,
   ): Promise<TaskEventFeedRow[]> {
-    return this.taskHistoryRepository.findFeedPage(taskId, size, before)
+    return this.taskHistoryRepository.selectFeedPage(taskId, size, before)
   }
 }

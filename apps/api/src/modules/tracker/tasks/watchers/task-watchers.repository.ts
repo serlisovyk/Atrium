@@ -17,14 +17,14 @@ export class TaskWatchersRepository {
     })
   }
 
-  async clearUnwatched(taskId: string, userId: string): Promise<void> {
+  async updateUnwatchedAtToNull(taskId: string, userId: string): Promise<void> {
     await this.prisma.db.taskWatcher.updateMany({
       where: { taskId, userId },
       data: { unwatchedAt: null },
     })
   }
 
-  async markUnwatched(
+  async updateUnwatchedAt(
     taskId: string,
     userId: string,
     unwatchedAt: Date,
@@ -35,7 +35,7 @@ export class TaskWatchersRepository {
     })
   }
 
-  findWatchers(taskId: string): Promise<WatcherRef[]> {
+  selectWatchers(taskId: string): Promise<WatcherRef[]> {
     return this.prisma.db.taskWatcher.findMany({
       where: { taskId, unwatchedAt: null },
       select: { userId: true },
@@ -50,7 +50,10 @@ export class TaskWatchersRepository {
     })
   }
 
-  findWatchedBy(userId: string, taskIds: readonly string[]): Promise<WatchedRef[]> {
+  selectWatchedBy(
+    userId: string,
+    taskIds: readonly string[],
+  ): Promise<WatchedRef[]> {
     return this.prisma.db.taskWatcher.findMany({
       where: { userId, taskId: { in: [...taskIds] }, unwatchedAt: null },
       select: { taskId: true },

@@ -61,9 +61,9 @@ export class ProjectAnalyticsService {
       spentMinutes,
       sprints,
     ] = await Promise.all([
-      this.tasksStatsService.countByStatus(projectId),
-      this.tasksStatsService.countByPriority(projectId),
-      this.tasksStatsService.countOverdue(projectId, period.to),
+      this.tasksStatsService.getCountByStatus(projectId),
+      this.tasksStatsService.getCountByPriority(projectId),
+      this.tasksStatsService.getOverdueCount(projectId, period.to),
       this.taskHistoryService.findCompletionsByWeek(
         projectId,
         doneStatusIds,

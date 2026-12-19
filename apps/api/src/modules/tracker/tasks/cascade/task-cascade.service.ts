@@ -14,11 +14,11 @@ export class TaskCascadeService {
   ) {}
 
   findIdsInStatus(statusId: string): Promise<string[]> {
-    return this.taskCascadeRepository.findIdsInStatus(statusId)
+    return this.taskCascadeRepository.selectIdsInStatus(statusId)
   }
 
   hasTrashedInStatus(statusId: string): Promise<boolean> {
-    return this.taskCascadeRepository.hasTrashedInStatus(statusId)
+    return this.taskCascadeRepository.existsTrashedInStatus(statusId)
   }
 
   async moveToStatus(
@@ -27,7 +27,7 @@ export class TaskCascadeService {
     target: StatusRef,
     actorId: string,
   ): Promise<void> {
-    await this.taskCascadeRepository.moveToStatusIncludingTrashed(
+    await this.taskCascadeRepository.updateStatusIncludingTrashed(
       source.id,
       target.id,
     )
@@ -47,7 +47,7 @@ export class TaskCascadeService {
 
   async syncClosedAt(statusId: string, category: StatusCategory): Promise<void> {
     if (isClosedCategory(category)) {
-      await this.taskCascadeRepository.closeOpenInStatusIncludingTrashed(
+      await this.taskCascadeRepository.updateClosedAtInStatusIncludingTrashed(
         statusId,
         new Date(),
       )
@@ -55,11 +55,13 @@ export class TaskCascadeService {
       return
     }
 
-    await this.taskCascadeRepository.reopenClosedInStatusIncludingTrashed(statusId)
+    await this.taskCascadeRepository.updateClosedAtToNullInStatusIncludingTrashed(
+      statusId,
+    )
   }
 
   async sumPoints(sprintId: string): Promise<number> {
-    const tasks = await this.taskCascadeRepository.findRootPointsInSprint(sprintId)
+    const tasks = await this.taskCascadeRepository.selectRootPointsInSprint(sprintId)
 
     const total = tasks.reduce((sum, { points }) => sum + (points ?? 0), 0)
 
@@ -68,7 +70,7 @@ export class TaskCascadeService {
 
   async sumDonePoints(sprintId: string): Promise<number> {
     const tasks =
-      await this.taskCascadeRepository.findDoneRootPointsInSprint(sprintId)
+      await this.taskCascadeRepository.selectDoneRootPointsInSprint(sprintId)
 
     const total = tasks.reduce((sum, { points }) => sum + (points ?? 0), 0)
 
@@ -81,18 +83,18 @@ export class TaskCascadeService {
     actorId: string,
   ): Promise<number> {
     const parentIds =
-      await this.taskCascadeRepository.findOpenRootIdsInSprint(sprintId)
+      await this.taskCascadeRepository.selectOpenRootIdsInSprint(sprintId)
 
     if (parentIds.length === 0) return 0
 
-    const subtaskIds = await this.taskCascadeRepository.findSubtaskIdsInSprint(
+    const subtaskIds = await this.taskCascadeRepository.selectSubtaskIdsInSprint(
       sprintId,
       parentIds,
     )
 
     const taskIds = [...parentIds, ...subtaskIds]
 
-    await this.taskCascadeRepository.setSprint(taskIds, targetSprintId)
+    await this.taskCascadeRepository.updateSprint(taskIds, targetSprintId)
 
     await this.taskHistoryService.record(
       taskIds.map((taskId) => ({
@@ -112,13 +114,13 @@ export class TaskCascadeService {
     sprintId: string | null,
     actorId: string,
   ): Promise<number> {
-    const subtasks = await this.taskCascadeRepository.findSubtasks(parentId)
+    const subtasks = await this.taskCascadeRepository.selectSubtasks(parentId)
 
     const changed = subtasks.filter((subtask) => subtask.sprintId !== sprintId)
 
     if (changed.length === 0) return 0
 
-    await this.taskCascadeRepository.setSprint(
+    await this.taskCascadeRepository.updateSprint(
       changed.map(({ id }) => id),
       sprintId,
     )
@@ -137,11 +139,11 @@ export class TaskCascadeService {
   }
 
   async clearSprint(sprintId: string, actorId: string): Promise<number> {
-    const taskIds = await this.taskCascadeRepository.findIdsInSprint(sprintId)
+    const taskIds = await this.taskCascadeRepository.selectIdsInSprint(sprintId)
 
     if (taskIds.length === 0) return 0
 
-    await this.taskCascadeRepository.clearSprint(sprintId)
+    await this.taskCascadeRepository.updateSprintToNull(sprintId)
 
     await this.taskHistoryService.record(
       taskIds.map((taskId) => ({
@@ -161,14 +163,14 @@ export class TaskCascadeService {
     scope: Prisma.TaskWhereInput,
     actorId: string,
   ): Promise<string[]> {
-    const tasks = await this.taskCascadeRepository.findAssignedIncludingTrashed(
+    const tasks = await this.taskCascadeRepository.selectAssignedIncludingTrashed(
       userId,
       scope,
     )
 
     if (tasks.length === 0) return []
 
-    await this.taskCascadeRepository.clearAssignee(tasks.map(({ id }) => id))
+    await this.taskCascadeRepository.updateAssigneeToNull(tasks.map(({ id }) => id))
 
     await this.taskHistoryService.record(
       tasks.map(({ id }) => ({

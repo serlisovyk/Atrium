@@ -25,11 +25,11 @@ export class TimeEntriesService {
   ) {}
 
   findByTask(taskId: string): Promise<TimeEntryRow[]> {
-    return this.timeEntriesRepository.findByTask(taskId)
+    return this.timeEntriesRepository.selectByTask(taskId)
   }
 
   findInTask(taskId: string, entryId: string): Promise<TimeEntryRow | null> {
-    return this.timeEntriesRepository.findInTask(taskId, entryId)
+    return this.timeEntriesRepository.selectInTask(taskId, entryId)
   }
 
   create(
@@ -37,7 +37,7 @@ export class TimeEntriesService {
     authorId: string,
     entry: CreateTimeEntryRequest,
   ): Promise<TimeEntryRow> {
-    return this.timeEntriesRepository.create({
+    return this.timeEntriesRepository.insert({
       ...entry,
       date: new Date(entry.date),
       taskId,
@@ -48,10 +48,10 @@ export class TimeEntriesService {
   createMany(entries: NewTimeEntry[]): Promise<TimeEntryRow[]> {
     if (entries.length === 0) return Promise.resolve([])
 
-    return this.timeEntriesRepository.createManyAndReturn(entries)
+    return this.timeEntriesRepository.insertManyAndReturn(entries)
   }
 
-  async update(
+  async change(
     taskId: string,
     entryId: string,
     authorId: string,
@@ -82,7 +82,7 @@ export class TimeEntriesService {
 
     if (taskIds.length === 0) return sums
 
-    const groups = await this.timeEntriesRepository.sumMinutesByTask(taskIds)
+    const groups = await this.timeEntriesRepository.selectSumMinutesByTask(taskIds)
 
     for (const { taskId, _sum } of groups) sums.set(taskId, _sum.minutes ?? 0)
 
@@ -90,7 +90,7 @@ export class TimeEntriesService {
   }
 
   async sumByProject(projectId: string, from: Date, to: Date): Promise<number> {
-    const { _sum } = await this.timeEntriesRepository.sumMinutesInProject(
+    const { _sum } = await this.timeEntriesRepository.selectSumMinutesInProject(
       projectId,
       from,
       to,
@@ -104,7 +104,7 @@ export class TimeEntriesService {
     from: Date,
     to: Date,
   ): Promise<TimeEntryPersonSum[]> {
-    const groups = await this.timeEntriesRepository.sumMinutesByAuthor(
+    const groups = await this.timeEntriesRepository.selectSumMinutesByAuthor(
       projectId,
       from,
       to,
@@ -121,7 +121,7 @@ export class TimeEntriesService {
     from: Date,
     to: Date,
   ): Promise<TimeEntryAuthorSum[]> {
-    const groups = await this.timeEntriesRepository.sumMinutesByTaskAndAuthor(
+    const groups = await this.timeEntriesRepository.selectSumMinutesByTaskAndAuthor(
       projectId,
       from,
       to,
@@ -141,7 +141,7 @@ export class TimeEntriesService {
   ): Promise<TimeEntryDaySum[]> {
     if (taskIds.length === 0) return []
 
-    const groups = await this.timeEntriesRepository.sumMinutesByTaskAuthorDay(
+    const groups = await this.timeEntriesRepository.selectSumMinutesByTaskAuthorDay(
       taskIds,
       from,
       to,

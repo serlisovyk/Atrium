@@ -39,7 +39,7 @@ export class ProjectWorkloadService {
     const period = toPeriod(toRange(new Date(), weeks, tz))
 
     const [loads, sums] = await Promise.all([
-      this.tasksStatsService.countByAssignee(projectId, toLoadRange(period)),
+      this.tasksStatsService.getCountByAssignee(projectId, toLoadRange(period)),
       this.timeEntriesService.sumByAuthor(
         projectId,
         new Date(period.from),

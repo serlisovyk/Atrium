@@ -14,7 +14,7 @@ import type { TaskCommentFeedRow, TaskCommentRow } from './task-comments.types'
 export class TaskCommentsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findPage(
+  selectPage(
     taskId: string,
     page: number,
     pageSize: number,
@@ -32,14 +32,14 @@ export class TaskCommentsRepository {
     return this.prisma.db.taskComment.count({ where: { taskId } })
   }
 
-  create(taskId: string, authorId: string, body: string): Promise<TaskCommentRow> {
+  insert(taskId: string, authorId: string, body: string): Promise<TaskCommentRow> {
     return this.prisma.db.taskComment.create({
       data: { taskId, authorId, body },
       select: TASK_COMMENT_SELECT,
     })
   }
 
-  findInTask(taskId: string, commentId: string): Promise<TaskCommentRow | null> {
+  selectInTask(taskId: string, commentId: string): Promise<TaskCommentRow | null> {
     return this.prisma.db.taskComment.findFirst({
       where: { id: commentId, taskId },
       select: TASK_COMMENT_SELECT,
@@ -68,7 +68,7 @@ export class TaskCommentsRepository {
     return count > 0
   }
 
-  findFeedPage(
+  selectFeedPage(
     taskId: string,
     size: number,
     before?: FeedCursor,

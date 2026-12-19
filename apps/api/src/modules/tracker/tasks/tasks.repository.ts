@@ -58,7 +58,7 @@ import type {
 export class TasksRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findLastRank(projectId: string): Promise<string | null> {
+  async selectLastRank(projectId: string): Promise<string | null> {
     const lastTask = await this.prisma.db.task.findFirst({
       where: { projectId, ...ACTIVE_TASK },
       select: { rank: true },
@@ -68,7 +68,7 @@ export class TasksRepository {
     return lastTask?.rank ?? null
   }
 
-  create(data: NewTask): Promise<TaskRow> {
+  insert(data: NewTask): Promise<TaskRow> {
     return this.prisma.db.task.create({ data, select: TASK_SELECT })
   }
 
@@ -80,13 +80,16 @@ export class TasksRepository {
     })
   }
 
-  async setRanks(projectId: string, renumbered: readonly RankedId[]): Promise<void> {
+  async updateRanks(
+    projectId: string,
+    renumbered: readonly RankedId[],
+  ): Promise<void> {
     if (renumbered.length === 0) return
 
     await this.prisma.db.$executeRaw(updateTaskRanks(projectId, renumbered))
   }
 
-  async markDeleted(
+  async updateDeleted(
     taskId: string,
     projectId: string,
     deletion: TaskDeletion,
@@ -99,7 +102,7 @@ export class TasksRepository {
     return count > 0
   }
 
-  async markSubtasksDeleted(
+  async updateSubtasksDeleted(
     parentId: string,
     projectId: string,
     deletion: TaskDeletion,
@@ -110,7 +113,7 @@ export class TasksRepository {
     })
   }
 
-  async markRestored(
+  async updateRestored(
     taskId: string,
     projectId: string,
     deletedAt: Date,
@@ -123,7 +126,7 @@ export class TasksRepository {
     return count > 0
   }
 
-  async markSubtasksRestored(
+  async updateSubtasksRestored(
     parentId: string,
     projectId: string,
     deletedAt: Date,
@@ -152,7 +155,7 @@ export class TasksRepository {
     return count
   }
 
-  findTrashed(projectId: string): Promise<TrashedTaskRow[]> {
+  selectTrashed(projectId: string): Promise<TrashedTaskRow[]> {
     return this.prisma.db.task.findMany({
       where: { projectId, deletedAt: { not: null } },
       select: TRASHED_TASK_SELECT,
@@ -160,7 +163,7 @@ export class TasksRepository {
     })
   }
 
-  findTrashedAccessByNumber(
+  selectTrashedAccessByNumber(
     projectId: string,
     number: number,
   ): Promise<TrashedAccessRow | null> {
@@ -170,14 +173,14 @@ export class TasksRepository {
     })
   }
 
-  findSubtaskIds(taskId: string, projectId: string): Promise<TaskIdRow[]> {
+  selectSubtaskIds(taskId: string, projectId: string): Promise<TaskIdRow[]> {
     return this.prisma.db.task.findMany({
       where: { parentId: taskId, projectId, ...ACTIVE_TASK },
       select: { id: true },
     })
   }
 
-  findColumn(projectId: string, statusId: string): Promise<RankedTask[]> {
+  selectColumn(projectId: string, statusId: string): Promise<RankedTask[]> {
     return this.prisma.db.task.findMany({
       where: { projectId, statusId, ...ACTIVE_TASK },
       select: RANKED_TASK_SELECT,
@@ -185,7 +188,7 @@ export class TasksRepository {
     })
   }
 
-  findListed(scope: TaskListScope, query: TasksQuery): Promise<TaskRow[]> {
+  selectListed(scope: TaskListScope, query: TasksQuery): Promise<TaskRow[]> {
     const { sort, direction, page, pageSize } = query
 
     return this.prisma.db.task.findMany({
@@ -200,7 +203,7 @@ export class TasksRepository {
     return this.prisma.db.task.count({ where: toTaskListWhere(scope, query) })
   }
 
-  findOnBoard(
+  selectOnBoard(
     projectId: string,
     closedSince: Date,
     sprintValues: readonly string[] | undefined,
@@ -220,7 +223,7 @@ export class TasksRepository {
     })
   }
 
-  findAssignedInProjects(
+  selectAssignedInProjects(
     projectIds: readonly string[],
     assigneeId: string,
     closedSince: Date,
@@ -236,28 +239,28 @@ export class TasksRepository {
     })
   }
 
-  findByNumber(projectId: string, number: number): Promise<TaskRow | null> {
+  selectByNumber(projectId: string, number: number): Promise<TaskRow | null> {
     return this.prisma.db.task.findFirst({
       where: { projectId, number, ...ACTIVE_TASK },
       select: TASK_SELECT,
     })
   }
 
-  findInProject(projectId: string, taskId: string): Promise<TaskRow | null> {
+  selectInProject(projectId: string, taskId: string): Promise<TaskRow | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, projectId, ...ACTIVE_TASK },
       select: TASK_SELECT,
     })
   }
 
-  findIdByNumber(projectId: string, number: number): Promise<TaskIdRow | null> {
+  selectIdByNumber(projectId: string, number: number): Promise<TaskIdRow | null> {
     return this.prisma.db.task.findFirst({
       where: { projectId, number, ...ACTIVE_TASK },
       select: { id: true },
     })
   }
 
-  findAccessByNumber(
+  selectAccessByNumber(
     projectId: string,
     number: number,
   ): Promise<TaskAccessRow | null> {
@@ -267,21 +270,24 @@ export class TasksRepository {
     })
   }
 
-  findHistoryRow(projectId: string, taskId: string): Promise<TaskHistoryRow | null> {
+  selectHistoryRow(
+    projectId: string,
+    taskId: string,
+  ): Promise<TaskHistoryRow | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, projectId, ...ACTIVE_TASK },
       select: TASK_HISTORY_SELECT,
     })
   }
 
-  findNotificationTarget(taskId: string): Promise<TaskNotificationRow | null> {
+  selectNotificationTarget(taskId: string): Promise<TaskNotificationRow | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, ...ACTIVE_TASK },
       select: TASK_NOTIFICATION_SELECT,
     })
   }
 
-  findVisibleRefs(
+  selectVisibleRefs(
     context: WorkspaceContext,
     userId: string,
     taskIds: readonly string[],
@@ -296,7 +302,7 @@ export class TasksRepository {
     })
   }
 
-  findChartRowsInSprint(
+  selectChartRowsInSprint(
     projectId: string,
     sprintId: string,
     taskIds: readonly string[],
@@ -307,7 +313,7 @@ export class TasksRepository {
     })
   }
 
-  findReportRowsInSprint(
+  selectReportRowsInSprint(
     projectId: string,
     sprintId: string,
     taskIds: readonly string[],
@@ -318,7 +324,7 @@ export class TasksRepository {
     })
   }
 
-  findReportRows(
+  selectReportRows(
     projectId: string,
     taskIds: readonly string[],
   ): Promise<TaskReportRow[]> {
@@ -328,21 +334,21 @@ export class TasksRepository {
     })
   }
 
-  findSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
+  selectSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
     return this.prisma.db.task.findMany({
       where: { parentId: { in: [...parentIds] }, ...ACTIVE_TASK },
       select: SUBTASK_LINK_SELECT,
     })
   }
 
-  findSprintId(taskId: string): Promise<TaskSprintRow | null> {
+  selectSprintId(taskId: string): Promise<TaskSprintRow | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, ...ACTIVE_TASK },
       select: { sprintId: true },
     })
   }
 
-  findParentRef(projectId: string, taskId: string): Promise<TaskParentRow | null> {
+  selectParentRef(projectId: string, taskId: string): Promise<TaskParentRow | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, projectId, ...ACTIVE_TASK },
       select: { parentId: true },

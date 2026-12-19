@@ -73,7 +73,7 @@ export class SprintsController {
   ) {
     const { key, id } = params
 
-    return this.sprintsService.update(context, user.id, key, id, body)
+    return this.sprintsService.change(context, user.id, key, id, body)
   }
 
   @SprintsStartDocs()

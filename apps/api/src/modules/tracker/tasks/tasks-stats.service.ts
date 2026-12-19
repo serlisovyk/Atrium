@@ -12,23 +12,23 @@ import type {
 export class TasksStatsService {
   constructor(private readonly tasksRepository: TasksRepository) {}
 
-  async countByStatus(projectId: string): Promise<TaskStatusCount[]> {
+  async getCountByStatus(projectId: string): Promise<TaskStatusCount[]> {
     const groups = await this.tasksRepository.countByStatus(projectId)
 
     return groups.map(({ statusId, _count }) => ({ statusId, count: _count._all }))
   }
 
-  async countByPriority(projectId: string): Promise<TaskPriorityCount[]> {
+  async getCountByPriority(projectId: string): Promise<TaskPriorityCount[]> {
     const groups = await this.tasksRepository.countByPriority(projectId)
 
     return groups.map(({ priority, _count }) => ({ priority, count: _count._all }))
   }
 
-  countOverdue(projectId: string, today: string): Promise<number> {
+  getOverdueCount(projectId: string, today: string): Promise<number> {
     return this.tasksRepository.countOverdue(projectId, today)
   }
 
-  async countByAssignee(
+  async getCountByAssignee(
     projectId: string,
     range: TaskLoadRange,
   ): Promise<TaskAssigneeLoad[]> {

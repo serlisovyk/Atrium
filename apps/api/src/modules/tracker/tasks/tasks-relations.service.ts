@@ -135,7 +135,7 @@ export class TasksRelationsService {
   ): Promise<string | null | undefined> {
     if (!parentId) return sprintId
 
-    const parent = await this.tasksRepository.findSprintId(parentId)
+    const parent = await this.tasksRepository.selectSprintId(parentId)
 
     return parent?.sprintId ?? null
   }
@@ -159,9 +159,12 @@ export class TasksRelationsService {
     parentId: string,
     taskId?: string,
   ): Promise<void> {
-    const parentTask = await this.tasksRepository.findParentRef(projectId, parentId)
+    const parentTask = await this.tasksRepository.selectParentRef(
+      projectId,
+      parentId,
+    )
 
-    const subtaskCount = await this.countSubtasks(taskId)
+    const subtaskCount = await this.getSubtaskCount(taskId)
 
     const isTopLevel = parentTask?.parentId === null
     const isOwnParent = parentId === taskId
@@ -174,7 +177,7 @@ export class TasksRelationsService {
     })
   }
 
-  private async countSubtasks(taskId?: string): Promise<number> {
+  private async getSubtaskCount(taskId?: string): Promise<number> {
     if (taskId === undefined) return 0
 
     return this.tasksRepository.countSubtasks(taskId)

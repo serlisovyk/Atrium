@@ -13,7 +13,7 @@ import type {
 export class LabelsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findOfProject(projectId: string): Promise<LabelRow[]> {
+  selectOfProject(projectId: string): Promise<LabelRow[]> {
     return this.prisma.db.label.findMany({
       where: { projectId },
       select: LABEL_SELECT,
@@ -21,7 +21,7 @@ export class LabelsRepository {
     })
   }
 
-  findByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
+  selectByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
     return this.prisma.db.label.findMany({
       where: { id: { in: [...labelIds] }, projectId },
       select: LABEL_SELECT,
@@ -34,14 +34,14 @@ export class LabelsRepository {
     })
   }
 
-  findIdInProject(projectId: string, id: string): Promise<LabelIdRow | null> {
+  selectIdInProject(projectId: string, id: string): Promise<LabelIdRow | null> {
     return this.prisma.db.label.findFirst({
       where: { id, projectId },
       select: { id: true },
     })
   }
 
-  findSeeds(projectId: string): Promise<LabelSeedRow[]> {
+  selectSeeds(projectId: string): Promise<LabelSeedRow[]> {
     return this.prisma.db.label.findMany({
       where: { projectId },
       select: LABEL_SEED_SELECT,
@@ -49,7 +49,7 @@ export class LabelsRepository {
     })
   }
 
-  async createMany(
+  async insertMany(
     projectId: string,
     seeds: readonly LabelSeedRow[],
   ): Promise<void> {
@@ -58,7 +58,7 @@ export class LabelsRepository {
     })
   }
 
-  create(projectId: string, label: NewLabel): Promise<LabelRow> {
+  insert(projectId: string, label: NewLabel): Promise<LabelRow> {
     return this.prisma.db.label.create({
       data: { projectId, ...label },
       select: LABEL_SELECT,
@@ -77,7 +77,7 @@ export class LabelsRepository {
     await this.prisma.db.label.delete({ where: { id, projectId } })
   }
 
-  async replaceOfTask(taskId: string, labelIds: readonly string[]): Promise<void> {
+  async updateOfTask(taskId: string, labelIds: readonly string[]): Promise<void> {
     await this.prisma.db.taskLabel.deleteMany({ where: { taskId } })
 
     await this.prisma.db.taskLabel.createMany({

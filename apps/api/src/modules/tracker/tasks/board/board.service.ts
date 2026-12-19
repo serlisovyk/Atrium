@@ -42,7 +42,7 @@ export class BoardService {
 
     const [statuses, rows] = await Promise.all([
       this.statusesService.findAll(projectId),
-      this.tasksRepository.findOnBoard(projectId, closedSince, sprintValues),
+      this.tasksRepository.selectOnBoard(projectId, closedSince, sprintValues),
     ])
 
     const tasks = await this.tasksReadService.presentTasks(key, rows)

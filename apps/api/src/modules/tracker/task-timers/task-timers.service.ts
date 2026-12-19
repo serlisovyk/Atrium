@@ -75,7 +75,7 @@ export class TaskTimersService {
   }
 
   async closeInProject(projectId: string): Promise<ClosedTimer[]> {
-    const rows = await this.taskTimersRepository.findRowsInProject(projectId)
+    const rows = await this.taskTimersRepository.selectRowsInProject(projectId)
 
     return this.closeRows(rows)
   }
@@ -83,7 +83,7 @@ export class TaskTimersService {
   async closeOnTasks(taskIds: readonly string[]): Promise<ClosedTimer[]> {
     if (taskIds.length === 0) return []
 
-    const rows = await this.taskTimersRepository.findRowsOnTasks(taskIds)
+    const rows = await this.taskTimersRepository.selectRowsOnTasks(taskIds)
 
     return this.closeRows(rows)
   }
@@ -92,7 +92,7 @@ export class TaskTimersService {
     userId: string,
     workspaceId: string,
   ): Promise<ClosedTimer[]> {
-    const rows = await this.taskTimersRepository.findRowsOfUserInWorkspace(
+    const rows = await this.taskTimersRepository.selectRowsOfUserInWorkspace(
       userId,
       workspaceId,
     )
@@ -104,7 +104,7 @@ export class TaskTimersService {
     userId: string,
     projectId: string,
   ): Promise<ClosedTimer[]> {
-    const rows = await this.taskTimersRepository.findRowsOfUserInProject(
+    const rows = await this.taskTimersRepository.selectRowsOfUserInProject(
       userId,
       projectId,
     )
@@ -115,7 +115,7 @@ export class TaskTimersService {
   async stopForgotten(): Promise<number> {
     const cutoff = new Date(Date.now() - FORGOTTEN_TIMER_MS)
 
-    const rows = await this.taskTimersRepository.findRowsStartedBefore(cutoff)
+    const rows = await this.taskTimersRepository.selectRowsStartedBefore(cutoff)
 
     const closed: ClosedTimer[] = []
 
@@ -145,7 +145,7 @@ export class TaskTimersService {
   }
 
   findInProject(projectId: string): Promise<TimerRef[]> {
-    return this.taskTimersRepository.findRefsInProject(projectId)
+    return this.taskTimersRepository.selectRefsInProject(projectId)
   }
 
   async announceDiscarded(timers: readonly TimerRef[]): Promise<void> {
@@ -191,7 +191,7 @@ export class TaskTimersService {
 
         const closed = await this.closeRunning(running, now)
 
-        const row = await this.taskTimersRepository.create({
+        const row = await this.taskTimersRepository.insert({
           userId,
           taskId,
           date: new Date(date),
@@ -245,7 +245,7 @@ export class TaskTimersService {
   }
 
   private findRow(userId: string): Promise<TaskTimerRow | null> {
-    return this.taskTimersRepository.findOfUser(userId)
+    return this.taskTimersRepository.selectOfUser(userId)
   }
 
   private async closeRunning(

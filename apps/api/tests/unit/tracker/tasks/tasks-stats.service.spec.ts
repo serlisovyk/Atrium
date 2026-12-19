@@ -41,7 +41,7 @@ function seedProjects() {
 }
 
 describe('TasksStatsService', () => {
-  describe('countByStatus', () => {
+  describe('getCountByStatus', () => {
     test('counts the tasks of the project in each status, subtasks included', async () => {
       const { project, otherProject, user, status, doneStatus, otherStatus } =
         seedProjects()
@@ -52,7 +52,7 @@ describe('TasksStatsService', () => {
       addTask(project, doneStatus.id, user.id)
       addTask(otherProject, otherStatus.id, user.id)
 
-      const counts = await service.countByStatus(project.id)
+      const counts = await service.getCountByStatus(project.id)
 
       expect(counts).toHaveLength(2)
       expect(counts).toContainEqual({ statusId: status.id, count: 2 })
@@ -62,11 +62,11 @@ describe('TasksStatsService', () => {
     test('answers an empty list for a project without tasks', async () => {
       const { project } = seedProjects()
 
-      expect(await service.countByStatus(project.id)).toEqual([])
+      expect(await service.getCountByStatus(project.id)).toEqual([])
     })
   })
 
-  describe('countByPriority', () => {
+  describe('getCountByPriority', () => {
     test('counts the tasks of the project with each priority', async () => {
       const { project, otherProject, user, status, otherStatus } = seedProjects()
 
@@ -75,7 +75,7 @@ describe('TasksStatsService', () => {
       addTask(project, status.id, user.id)
       addTask(otherProject, otherStatus.id, user.id, { priority: 'urgent' })
 
-      const counts = await service.countByPriority(project.id)
+      const counts = await service.getCountByPriority(project.id)
 
       expect(counts).toHaveLength(2)
       expect(counts).toContainEqual({ priority: 'high', count: 2 })
@@ -83,7 +83,7 @@ describe('TasksStatsService', () => {
     })
   })
 
-  describe('countOverdue', () => {
+  describe('getOverdueCount', () => {
     const TODAY = '2026-12-11'
 
     test('counts the open tasks due before today', async () => {
@@ -95,7 +95,7 @@ describe('TasksStatsService', () => {
       addTask(project, status.id, user.id, { dueDate: new Date('2026-12-12') })
       addTask(project, status.id, user.id)
 
-      expect(await service.countOverdue(project.id, TODAY)).toBe(2)
+      expect(await service.getOverdueCount(project.id, TODAY)).toBe(2)
     })
 
     test('leaves out a closed task and the tasks of another project', async () => {
@@ -105,11 +105,11 @@ describe('TasksStatsService', () => {
       addTask(project, status.id, user.id, { dueDate, closedAt: new Date() })
       addTask(otherProject, otherStatus.id, user.id, { dueDate })
 
-      expect(await service.countOverdue(project.id, TODAY)).toBe(0)
+      expect(await service.getOverdueCount(project.id, TODAY)).toBe(0)
     })
   })
 
-  describe('countByAssignee', () => {
+  describe('getCountByAssignee', () => {
     const QUERY = {
       today: '2026-12-11',
       closedFrom: new Date('2026-12-07T00:00:00.000Z'),
@@ -131,7 +131,7 @@ describe('TasksStatsService', () => {
       addTask(project, status.id, user.id, { assigneeId: user.id })
       addTask(project, status.id, user.id, { assigneeId: colleague.id })
 
-      const loads = await service.countByAssignee(project.id, QUERY)
+      const loads = await service.getCountByAssignee(project.id, QUERY)
 
       expect(loads).toHaveLength(2)
       expect(loads).toContainEqual({
@@ -155,7 +155,7 @@ describe('TasksStatsService', () => {
 
       addTask(project, status.id, user.id, { estimateMinutes: 45 })
 
-      const loads = await service.countByAssignee(project.id, QUERY)
+      const loads = await service.getCountByAssignee(project.id, QUERY)
 
       expect(loads).toEqual([
         {
@@ -186,7 +186,7 @@ describe('TasksStatsService', () => {
         closedAt: new Date('2026-12-02T10:00:00.000Z'),
       })
 
-      const [load] = await service.countByAssignee(project.id, QUERY)
+      const [load] = await service.getCountByAssignee(project.id, QUERY)
 
       expect(load?.openTasks).toBe(2)
       expect(load?.overdueTasks).toBe(1)
@@ -208,7 +208,7 @@ describe('TasksStatsService', () => {
         })
       }
 
-      const loads = await service.countByAssignee(project.id, QUERY)
+      const loads = await service.getCountByAssignee(project.id, QUERY)
 
       expect(loads).toEqual([
         {
@@ -226,7 +226,7 @@ describe('TasksStatsService', () => {
 
       addTask(otherProject, otherStatus.id, user.id, { assigneeId: user.id })
 
-      expect(await service.countByAssignee(project.id, QUERY)).toEqual([])
+      expect(await service.getCountByAssignee(project.id, QUERY)).toEqual([])
     })
   })
 })

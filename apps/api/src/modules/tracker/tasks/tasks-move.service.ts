@@ -54,7 +54,7 @@ export class TasksMoveService {
     }
 
     const { row, prior } = await this.prisma.runTransaction(async () => {
-      await this.projectsService.lock(projectId)
+      await this.projectsService.takeLock(projectId)
 
       const prior = await this.tasksReadService.findPrior(projectId, task.id)
 
@@ -63,7 +63,7 @@ export class TasksMoveService {
         statusId,
       )
 
-      const column = await this.tasksRepository.findColumn(projectId, statusId)
+      const column = await this.tasksRepository.selectColumn(projectId, statusId)
 
       const plan = planTaskMove(column, task.id, beforeId, afterId)
 
@@ -74,7 +74,7 @@ export class TasksMoveService {
         })
       }
 
-      await this.tasksRepository.setRanks(projectId, plan.renumbered)
+      await this.tasksRepository.updateRanks(projectId, plan.renumbered)
 
       const updated = await this.tasksRepository.update(task.id, projectId, {
         statusId,

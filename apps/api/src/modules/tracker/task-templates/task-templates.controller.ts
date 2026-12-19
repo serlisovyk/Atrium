@@ -75,7 +75,7 @@ export class TaskTemplatesController {
   ) {
     const { key, id } = params
 
-    return this.taskTemplatesService.update(context, user.id, key, id, body)
+    return this.taskTemplatesService.change(context, user.id, key, id, body)
   }
 
   @TaskTemplatesDeleteDocs()

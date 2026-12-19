@@ -81,7 +81,7 @@ export class ProjectsController {
     @Param() { key }: ProjectParamsDto,
     @Body() body: UpdateProjectRequestDto,
   ) {
-    return this.projectsService.update(context, user.id, key, body)
+    return this.projectsService.change(context, user.id, key, body)
   }
 
   @ProjectsArchiveDocs()
@@ -118,6 +118,6 @@ export class ProjectsController {
     @Param() { key }: ProjectParamsDto,
     @Body() body: DeleteProjectRequestDto,
   ) {
-    await this.projectsService.delete(context, user.id, key, body)
+    await this.projectsService.remove(context, user.id, key, body)
   }
 }

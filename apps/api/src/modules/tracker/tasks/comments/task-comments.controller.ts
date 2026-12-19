@@ -75,7 +75,7 @@ export class TaskCommentsController {
   ) {
     const { key, number, commentId } = params
 
-    return this.taskCommentsService.update(
+    return this.taskCommentsService.change(
       context,
       user.id,
       key,

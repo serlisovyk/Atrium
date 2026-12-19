@@ -22,7 +22,7 @@ import type {
 export class TaskLinksRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: NewTaskLinkData): Promise<TaskLinkRow> {
+  insert(data: NewTaskLinkData): Promise<TaskLinkRow> {
     return this.prisma.db.taskLink.create({ data, select: TASK_LINK_SELECT })
   }
 
@@ -30,7 +30,7 @@ export class TaskLinksRepository {
     await this.prisma.db.taskLink.deleteMany({ where: { id: linkId } })
   }
 
-  findReadable(
+  selectReadable(
     context: WorkspaceContext,
     userId: string,
     taskId: string,
@@ -42,7 +42,7 @@ export class TaskLinksRepository {
     })
   }
 
-  findReadableOfTask(
+  selectReadableOfTask(
     context: WorkspaceContext,
     userId: string,
     taskId: string,
@@ -54,7 +54,7 @@ export class TaskLinksRepository {
     })
   }
 
-  findBlockingOpenTasks(taskIds: readonly string[]): Promise<TaskLinkTargetRow[]> {
+  selectBlockingOpenTasks(taskIds: readonly string[]): Promise<TaskLinkTargetRow[]> {
     return this.prisma.db.taskLink.findMany({
       where: {
         type: TASK_LINK_TYPE.BLOCKS,
@@ -65,7 +65,7 @@ export class TaskLinksRepository {
     })
   }
 
-  async isReachable(fromTaskId: string, toTaskId: string): Promise<boolean> {
+  async existsReachable(fromTaskId: string, toTaskId: string): Promise<boolean> {
     const [path] = await this.prisma.db.$queryRaw<TaskPathRow[]>(
       selectBlocksPath(fromTaskId, toTaskId),
     )

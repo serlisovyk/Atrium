@@ -61,12 +61,12 @@ describe('ProjectsService', () => {
     })
   })
 
-  describe('lock', () => {
+  describe('takeLock', () => {
     test('locks the row of the project for update', async () => {
       const workspace = addWorkspace('team')
       const project = addProject(workspace.id, 'WEB')
 
-      await service.lock(project.id)
+      await service.takeLock(project.id)
 
       expect(fakePrisma.$queryRaw).toHaveBeenCalledTimes(1)
       expect(fakePrisma.$queryRaw).toHaveBeenCalledWith(

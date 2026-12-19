@@ -95,7 +95,7 @@ export class TasksController {
   ) {
     const { key, number } = params
 
-    return this.tasksService.update(context, user.id, key, number, body)
+    return this.tasksService.change(context, user.id, key, number, body)
   }
 
   @TasksMoveDocs()

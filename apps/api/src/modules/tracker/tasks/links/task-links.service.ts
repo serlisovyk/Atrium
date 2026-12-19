@@ -28,7 +28,7 @@ export class TaskLinksService {
     }
 
     try {
-      return await this.taskLinksRepository.create({
+      return await this.taskLinksRepository.insert({
         type,
         createdById,
         ...toLinkEnds(type, sourceTaskId, targetTaskId),
@@ -53,7 +53,7 @@ export class TaskLinksService {
     taskId: string,
     linkId: string,
   ): Promise<TaskLinkViewRow> {
-    const link = await this.taskLinksRepository.findReadable(
+    const link = await this.taskLinksRepository.selectReadable(
       context,
       userId,
       taskId,
@@ -70,7 +70,7 @@ export class TaskLinksService {
     userId: string,
     taskId: string,
   ): Promise<TaskLinks> {
-    const rows = await this.taskLinksRepository.findReadableOfTask(
+    const rows = await this.taskLinksRepository.selectReadableOfTask(
       context,
       userId,
       taskId,
@@ -82,7 +82,7 @@ export class TaskLinksService {
   async findBlockedIds(taskIds: readonly string[]): Promise<Set<string>> {
     if (taskIds.length === 0) return new Set()
 
-    const rows = await this.taskLinksRepository.findBlockingOpenTasks(taskIds)
+    const rows = await this.taskLinksRepository.selectBlockingOpenTasks(taskIds)
 
     return new Set(rows.map(({ toTaskId }) => toTaskId))
   }
@@ -91,7 +91,7 @@ export class TaskLinksService {
     sourceTaskId: string,
     targetTaskId: string,
   ): Promise<void> {
-    const isReachable = await this.taskLinksRepository.isReachable(
+    const isReachable = await this.taskLinksRepository.existsReachable(
       targetTaskId,
       sourceTaskId,
     )

@@ -66,7 +66,7 @@ export class TaskTemplatesService {
       key,
     )
 
-    const rows = await this.taskTemplatesRepository.findAllInProject(projectId)
+    const rows = await this.taskTemplatesRepository.selectAllInProject(projectId)
 
     const templates = rows.map(toTaskTemplate)
 
@@ -93,7 +93,7 @@ export class TaskTemplatesService {
 
     try {
       const row = await this.prisma.runTransaction(async () => {
-        const created = await this.taskTemplatesRepository.create({
+        const created = await this.taskTemplatesRepository.insert({
           ...fields,
           projectId,
           name,
@@ -119,7 +119,7 @@ export class TaskTemplatesService {
     }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -142,7 +142,10 @@ export class TaskTemplatesService {
 
     try {
       const row = await this.prisma.runTransaction(async () => {
-        const isFound = await this.taskTemplatesRepository.isInProject(id, projectId)
+        const isFound = await this.taskTemplatesRepository.existsInProject(
+          id,
+          projectId,
+        )
 
         if (!isFound) throw new NotFoundException(TASK_TEMPLATE_NOT_FOUND_MESSAGE)
 
@@ -225,7 +228,7 @@ export class TaskTemplatesService {
 
     if (labelIds.length === 0) return created
 
-    return this.tasksService.update(context, userId, key, created.task.number, {
+    return this.tasksService.change(context, userId, key, created.task.number, {
       labelIds,
     })
   }
@@ -234,7 +237,10 @@ export class TaskTemplatesService {
     projectId: string,
     id: string,
   ): Promise<TaskTemplateRow> {
-    const template = await this.taskTemplatesRepository.findInProject(id, projectId)
+    const template = await this.taskTemplatesRepository.selectInProject(
+      id,
+      projectId,
+    )
 
     if (!template) throw new NotFoundException(TASK_TEMPLATE_NOT_FOUND_MESSAGE)
 
@@ -259,7 +265,7 @@ export class TaskTemplatesService {
     templateId: string,
     labelIds: readonly string[],
   ): Promise<void> {
-    await this.taskTemplatesRepository.replaceOfTemplate(templateId, labelIds)
+    await this.taskTemplatesRepository.updateOfTemplate(templateId, labelIds)
   }
 
   private rethrowWriteError(error: unknown): never {

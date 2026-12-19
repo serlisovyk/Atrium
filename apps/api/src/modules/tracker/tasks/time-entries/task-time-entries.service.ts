@@ -78,7 +78,7 @@ export class TaskTimeEntriesService {
     return { entry }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -101,7 +101,7 @@ export class TaskTimeEntriesService {
       return { entry: unchanged }
     }
 
-    const row = await this.timeEntriesService.update(taskId, entryId, userId, body)
+    const row = await this.timeEntriesService.change(taskId, entryId, userId, body)
 
     if (!row) throw new NotFoundException(TIME_ENTRY_NOT_FOUND_MESSAGE)
 

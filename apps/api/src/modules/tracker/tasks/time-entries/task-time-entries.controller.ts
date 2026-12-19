@@ -73,7 +73,7 @@ export class TaskTimeEntriesController {
   ) {
     const { key, number, entryId } = params
 
-    return this.taskTimeEntriesService.update(
+    return this.taskTimeEntriesService.change(
       context,
       user.id,
       key,

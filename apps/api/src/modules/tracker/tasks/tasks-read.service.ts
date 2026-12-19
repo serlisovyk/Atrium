@@ -56,7 +56,7 @@ export class TasksReadService {
     const scope = { projectId, key, userId }
 
     const [rows, total] = await Promise.all([
-      this.tasksRepository.findListed(scope, query),
+      this.tasksRepository.selectListed(scope, query),
       this.tasksRepository.countListed(scope, query),
     ])
 
@@ -91,7 +91,7 @@ export class TasksReadService {
       key,
     )
 
-    const row = await this.tasksRepository.findByNumber(projectId, number)
+    const row = await this.tasksRepository.selectByNumber(projectId, number)
 
     if (!row) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -137,11 +137,11 @@ export class TasksReadService {
   ): Promise<TaskRefRow[]> {
     if (taskIds.length === 0) return Promise.resolve([])
 
-    return this.tasksRepository.findVisibleRefs(context, userId, taskIds)
+    return this.tasksRepository.selectVisibleRefs(context, userId, taskIds)
   }
 
   async findId(projectId: string, number: number): Promise<string> {
-    const task = await this.tasksRepository.findIdByNumber(projectId, number)
+    const task = await this.tasksRepository.selectIdByNumber(projectId, number)
 
     if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -149,11 +149,11 @@ export class TasksReadService {
   }
 
   findNotificationTarget(taskId: string): Promise<TaskNotificationRow | null> {
-    return this.tasksRepository.findNotificationTarget(taskId)
+    return this.tasksRepository.selectNotificationTarget(taskId)
   }
 
   async findAccessRow(projectId: string, number: number): Promise<TaskAccessRow> {
-    const task = await this.tasksRepository.findAccessByNumber(projectId, number)
+    const task = await this.tasksRepository.selectAccessByNumber(projectId, number)
 
     if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -161,7 +161,7 @@ export class TasksReadService {
   }
 
   async findPrior(projectId: string, taskId: string): Promise<TaskHistoryRow> {
-    const prior = await this.tasksRepository.findHistoryRow(projectId, taskId)
+    const prior = await this.tasksRepository.selectHistoryRow(projectId, taskId)
 
     if (!prior) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
@@ -173,7 +173,7 @@ export class TasksReadService {
     sprintId: string,
     taskIds: readonly string[],
   ): Promise<TaskChartRow[]> {
-    return this.tasksRepository.findChartRowsInSprint(projectId, sprintId, taskIds)
+    return this.tasksRepository.selectChartRowsInSprint(projectId, sprintId, taskIds)
   }
 
   findSprintReportTasks(
@@ -181,7 +181,11 @@ export class TasksReadService {
     sprintId: string,
     taskIds: readonly string[],
   ): Promise<TaskReportRow[]> {
-    return this.tasksRepository.findReportRowsInSprint(projectId, sprintId, taskIds)
+    return this.tasksRepository.selectReportRowsInSprint(
+      projectId,
+      sprintId,
+      taskIds,
+    )
   }
 
   async findReportTasks(
@@ -190,7 +194,7 @@ export class TasksReadService {
   ): Promise<TaskReportRow[]> {
     if (taskIds.length === 0) return []
 
-    const rows = await this.tasksRepository.findReportRows(projectId, taskIds)
+    const rows = await this.tasksRepository.selectReportRows(projectId, taskIds)
 
     const foundIds = new Set(rows.map(({ id }) => id))
 
@@ -202,7 +206,7 @@ export class TasksReadService {
 
     if (parentIds.size === 0) return rows
 
-    const parents = await this.tasksRepository.findReportRows(projectId, [
+    const parents = await this.tasksRepository.selectReportRows(projectId, [
       ...parentIds,
     ])
 
@@ -210,7 +214,7 @@ export class TasksReadService {
   }
 
   findSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
-    return this.tasksRepository.findSubtaskLinks(parentIds)
+    return this.tasksRepository.selectSubtaskLinks(parentIds)
   }
 
   async presentTask(key: string, row: TaskRow): Promise<Task> {
@@ -253,7 +257,7 @@ export class TasksReadService {
     projectId: string,
     taskId: string,
   ): Promise<Task | null> {
-    const row = await this.tasksRepository.findInProject(projectId, taskId)
+    const row = await this.tasksRepository.selectInProject(projectId, taskId)
 
     if (!row) return null
 

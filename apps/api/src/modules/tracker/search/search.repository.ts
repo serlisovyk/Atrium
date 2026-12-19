@@ -18,15 +18,15 @@ import type {
 export class SearchRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findTasks(params: SearchTasksParams): Promise<SearchTaskRow[]> {
+  selectTasks(params: SearchTasksParams): Promise<SearchTaskRow[]> {
     return this.prisma.db.$queryRaw<SearchTaskRow[]>(selectSearchTasks(params))
   }
 
-  findProjects(params: SearchQueryParams): Promise<SearchProjectRow[]> {
+  selectProjects(params: SearchQueryParams): Promise<SearchProjectRow[]> {
     return this.prisma.db.$queryRaw<SearchProjectRow[]>(selectSearchProjects(params))
   }
 
-  findComments(params: SearchWordsParams): Promise<SearchCommentRow[]> {
+  selectComments(params: SearchWordsParams): Promise<SearchCommentRow[]> {
     return this.prisma.db.$queryRaw<SearchCommentRow[]>(selectSearchComments(params))
   }
 }

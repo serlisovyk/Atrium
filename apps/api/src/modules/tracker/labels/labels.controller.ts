@@ -70,7 +70,7 @@ export class LabelsController {
   ) {
     const { key, id } = params
 
-    return this.labelsService.update(context, user.id, key, id, body)
+    return this.labelsService.change(context, user.id, key, id, body)
   }
 
   @LabelsDeleteDocs()

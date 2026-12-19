@@ -12,7 +12,7 @@ import type {
 export class TimeEntriesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findByTask(taskId: string): Promise<TimeEntryRow[]> {
+  selectByTask(taskId: string): Promise<TimeEntryRow[]> {
     return this.prisma.db.timeEntry.findMany({
       where: { taskId },
       select: TIME_ENTRY_SELECT,
@@ -20,18 +20,18 @@ export class TimeEntriesRepository {
     })
   }
 
-  findInTask(taskId: string, entryId: string): Promise<TimeEntryRow | null> {
+  selectInTask(taskId: string, entryId: string): Promise<TimeEntryRow | null> {
     return this.prisma.db.timeEntry.findFirst({
       where: { id: entryId, taskId },
       select: TIME_ENTRY_SELECT,
     })
   }
 
-  create(data: NewTimeEntry): Promise<TimeEntryRow> {
+  insert(data: NewTimeEntry): Promise<TimeEntryRow> {
     return this.prisma.db.timeEntry.create({ data, select: TIME_ENTRY_SELECT })
   }
 
-  createManyAndReturn(data: NewTimeEntry[]): Promise<TimeEntryRow[]> {
+  insertManyAndReturn(data: NewTimeEntry[]): Promise<TimeEntryRow[]> {
     return this.prisma.db.timeEntry.createManyAndReturn({
       data,
       select: TIME_ENTRY_SELECT,
@@ -63,7 +63,7 @@ export class TimeEntriesRepository {
     return count > 0
   }
 
-  sumMinutesByTask(taskIds: readonly string[]) {
+  selectSumMinutesByTask(taskIds: readonly string[]) {
     return this.prisma.db.timeEntry.groupBy({
       by: ['taskId'],
       where: { taskId: { in: [...taskIds] } },
@@ -71,14 +71,14 @@ export class TimeEntriesRepository {
     })
   }
 
-  sumMinutesInProject(projectId: string, from: Date, to: Date) {
+  selectSumMinutesInProject(projectId: string, from: Date, to: Date) {
     return this.prisma.db.timeEntry.aggregate({
       where: { task: { projectId, ...ACTIVE_TASK }, date: { gte: from, lte: to } },
       _sum: { minutes: true },
     })
   }
 
-  sumMinutesByAuthor(projectId: string, from: Date, to: Date) {
+  selectSumMinutesByAuthor(projectId: string, from: Date, to: Date) {
     return this.prisma.db.timeEntry.groupBy({
       by: ['authorId'],
       where: { task: { projectId, ...ACTIVE_TASK }, date: { gte: from, lte: to } },
@@ -86,7 +86,7 @@ export class TimeEntriesRepository {
     })
   }
 
-  sumMinutesByTaskAndAuthor(projectId: string, from: Date, to: Date) {
+  selectSumMinutesByTaskAndAuthor(projectId: string, from: Date, to: Date) {
     return this.prisma.db.timeEntry.groupBy({
       by: ['taskId', 'authorId'],
       where: { task: { projectId, ...ACTIVE_TASK }, date: { gte: from, lte: to } },
@@ -94,7 +94,7 @@ export class TimeEntriesRepository {
     })
   }
 
-  sumMinutesByTaskAuthorDay(taskIds: readonly string[], from: Date, to: Date) {
+  selectSumMinutesByTaskAuthorDay(taskIds: readonly string[], from: Date, to: Date) {
     return this.prisma.db.timeEntry.groupBy({
       by: ['taskId', 'authorId', 'date'],
       where: { taskId: { in: [...taskIds] }, date: { gte: from, lte: to } },

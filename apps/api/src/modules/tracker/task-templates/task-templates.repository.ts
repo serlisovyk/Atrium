@@ -14,7 +14,7 @@ import type {
 export class TaskTemplatesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAllInProject(projectId: string): Promise<TaskTemplateRow[]> {
+  selectAllInProject(projectId: string): Promise<TaskTemplateRow[]> {
     return this.prisma.db.taskTemplate.findMany({
       where: { projectId },
       select: TASK_TEMPLATE_SELECT,
@@ -22,14 +22,14 @@ export class TaskTemplatesRepository {
     })
   }
 
-  findInProject(id: string, projectId: string): Promise<TaskTemplateRow | null> {
+  selectInProject(id: string, projectId: string): Promise<TaskTemplateRow | null> {
     return this.prisma.db.taskTemplate.findFirst({
       where: { id, projectId },
       select: TASK_TEMPLATE_SELECT,
     })
   }
 
-  async isInProject(id: string, projectId: string): Promise<boolean> {
+  async existsInProject(id: string, projectId: string): Promise<boolean> {
     const found = await this.prisma.db.taskTemplate.findFirst({
       where: { id, projectId },
       select: { id: true },
@@ -38,7 +38,7 @@ export class TaskTemplatesRepository {
     return found !== null
   }
 
-  create(data: NewTaskTemplate): Promise<TaskTemplateRow> {
+  insert(data: NewTaskTemplate): Promise<TaskTemplateRow> {
     return this.prisma.db.taskTemplate.create({
       data,
       select: TASK_TEMPLATE_SELECT,
@@ -65,7 +65,7 @@ export class TaskTemplatesRepository {
     return count > 0
   }
 
-  async replaceOfTemplate(
+  async updateOfTemplate(
     templateId: string,
     labelIds: readonly string[],
   ): Promise<void> {

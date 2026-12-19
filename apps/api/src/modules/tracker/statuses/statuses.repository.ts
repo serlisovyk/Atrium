@@ -32,7 +32,7 @@ import type {
 export class StatusesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findOfProject(projectId: string): Promise<StatusRow[]> {
+  selectOfProject(projectId: string): Promise<StatusRow[]> {
     return this.prisma.db.status.findMany({
       where: { projectId },
       select: STATUS_SELECT,
@@ -40,28 +40,31 @@ export class StatusesRepository {
     })
   }
 
-  findOfProjects(projectIds: readonly string[]): Promise<StatusRow[]> {
+  selectOfProjects(projectIds: readonly string[]): Promise<StatusRow[]> {
     return this.prisma.db.status.findMany({
       where: { projectId: { in: [...projectIds] } },
       select: STATUS_SELECT,
     })
   }
 
-  findByIds(projectId: string, statusIds: readonly string[]): Promise<StatusRow[]> {
+  selectByIds(
+    projectId: string,
+    statusIds: readonly string[],
+  ): Promise<StatusRow[]> {
     return this.prisma.db.status.findMany({
       where: { id: { in: [...statusIds] }, projectId },
       select: STATUS_SELECT,
     })
   }
 
-  findCategory(projectId: string, id: string): Promise<StatusCategoryRow | null> {
+  selectCategory(projectId: string, id: string): Promise<StatusCategoryRow | null> {
     return this.prisma.db.status.findFirst({
       where: { id, projectId },
       select: { category: true },
     })
   }
 
-  findFirstInCategories(
+  selectFirstInCategories(
     projectId: string,
     categories: readonly StatusCategory[],
   ): Promise<NewTaskStatusRow | null> {
@@ -72,7 +75,7 @@ export class StatusesRepository {
     })
   }
 
-  findSeeds(projectId: string): Promise<StatusSeed[]> {
+  selectSeeds(projectId: string): Promise<StatusSeed[]> {
     return this.prisma.db.status.findMany({
       where: { projectId },
       select: STATUS_SEED_SELECT,
@@ -80,7 +83,7 @@ export class StatusesRepository {
     })
   }
 
-  findLastRank(projectId: string): Promise<StatusRankRow | null> {
+  selectLastRank(projectId: string): Promise<StatusRankRow | null> {
     return this.prisma.db.status.findFirst({
       where: { projectId },
       select: { rank: true },
@@ -88,7 +91,7 @@ export class StatusesRepository {
     })
   }
 
-  findRanked(projectId: string): Promise<RankedStatus[]> {
+  selectRanked(projectId: string): Promise<RankedStatus[]> {
     return this.prisma.db.status.findMany({
       where: { projectId },
       select: RANKED_STATUS_SELECT,
@@ -96,7 +99,7 @@ export class StatusesRepository {
     })
   }
 
-  findMoveTarget(projectId: string, id: string): Promise<MoveTarget | null> {
+  selectMoveTarget(projectId: string, id: string): Promise<MoveTarget | null> {
     return this.prisma.db.status.findFirst({
       where: { id, projectId },
       select: MOVE_TARGET_SELECT,
@@ -119,7 +122,7 @@ export class StatusesRepository {
     })
   }
 
-  async createMany(
+  async insertMany(
     projectId: string,
     seeds: readonly RankedStatusSeed[],
   ): Promise<void> {
@@ -128,7 +131,7 @@ export class StatusesRepository {
     })
   }
 
-  create(
+  insert(
     projectId: string,
     body: CreateStatusRequest,
     rank: string,
@@ -151,7 +154,10 @@ export class StatusesRepository {
     })
   }
 
-  async setRanks(projectId: string, renumbered: readonly RankedId[]): Promise<void> {
+  async updateRanks(
+    projectId: string,
+    renumbered: readonly RankedId[],
+  ): Promise<void> {
     if (renumbered.length === 0) return
 
     await this.prisma.db.$executeRaw(updateStatusRanks(projectId, renumbered))

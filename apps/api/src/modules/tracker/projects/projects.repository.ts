@@ -25,7 +25,10 @@ import type { ProjectGuestRow } from './guests/project-guests.types'
 export class ProjectsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findVisible(context: WorkspaceContext, userId: string): Promise<ProjectListRow[]> {
+  selectVisible(
+    context: WorkspaceContext,
+    userId: string,
+  ): Promise<ProjectListRow[]> {
     return this.prisma.db.project.findMany({
       where: toVisibleProjectsWhere(context, userId),
       select: PROJECT_LIST_SELECT,
@@ -58,7 +61,7 @@ export class ProjectsRepository {
       .$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
   }
 
-  async findIdsOfWorkspace(workspaceId: string): Promise<string[]> {
+  async selectIdsOfWorkspace(workspaceId: string): Promise<string[]> {
     const projects = await this.prisma.db.project.findMany({
       where: { workspaceId },
       select: { id: true },
@@ -67,14 +70,17 @@ export class ProjectsRepository {
     return projects.map(({ id }) => id)
   }
 
-  findRefByKey(workspaceId: string, key: string): Promise<ProjectRefRow | null> {
+  selectRefByKey(workspaceId: string, key: string): Promise<ProjectRefRow | null> {
     return this.prisma.db.project.findFirst({
       where: { workspaceId, key },
       select: PROJECT_REF_SELECT,
     })
   }
 
-  async findKeysIn(workspaceId: string, keys: readonly string[]): Promise<string[]> {
+  async selectKeysIn(
+    workspaceId: string,
+    keys: readonly string[],
+  ): Promise<string[]> {
     const rows = await this.prisma.db.project.findMany({
       where: { workspaceId, key: { in: [...keys] } },
       select: { key: true },
@@ -83,7 +89,7 @@ export class ProjectsRepository {
     return rows.map(({ key }) => key)
   }
 
-  create(data: NewProject): Promise<ProjectRow> {
+  insert(data: NewProject): Promise<ProjectRow> {
     return this.prisma.db.project.create({ data, select: PROJECT_SELECT })
   }
 
@@ -95,7 +101,7 @@ export class ProjectsRepository {
     })
   }
 
-  setArchivedAt(id: string, archivedAt: Date | null): Promise<ProjectRow> {
+  updateArchivedAt(id: string, archivedAt: Date | null): Promise<ProjectRow> {
     return this.prisma.db.project.update({
       where: { id },
       data: { archivedAt },
@@ -107,7 +113,7 @@ export class ProjectsRepository {
     await this.prisma.db.project.delete({ where: { id } })
   }
 
-  findGuestsOfProject(projectId: string): Promise<ProjectGuestRow[]> {
+  selectGuestsOfProject(projectId: string): Promise<ProjectGuestRow[]> {
     return this.prisma.db.projectGuest.findMany({
       where: { projectId },
       select: PROJECT_GUEST_SELECT,

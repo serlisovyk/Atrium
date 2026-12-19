@@ -10,7 +10,7 @@ export class TaskWatchersService {
   async watch(userId: string, taskId: string): Promise<void> {
     await this.taskWatchersRepository.insert(taskId, [userId], null)
 
-    await this.taskWatchersRepository.clearUnwatched(taskId, userId)
+    await this.taskWatchersRepository.updateUnwatchedAtToNull(taskId, userId)
   }
 
   async unwatch(userId: string, taskId: string): Promise<void> {
@@ -18,7 +18,7 @@ export class TaskWatchersService {
 
     await this.taskWatchersRepository.insert(taskId, [userId], unwatchedAt)
 
-    await this.taskWatchersRepository.markUnwatched(taskId, userId, unwatchedAt)
+    await this.taskWatchersRepository.updateUnwatchedAt(taskId, userId, unwatchedAt)
   }
 
   async autoWatch(
@@ -33,7 +33,7 @@ export class TaskWatchersService {
   }
 
   async findWatcherIds(taskId: string): Promise<string[]> {
-    const watchers = await this.taskWatchersRepository.findWatchers(taskId)
+    const watchers = await this.taskWatchersRepository.selectWatchers(taskId)
 
     return watchers.map(({ userId }) => userId)
   }
@@ -46,21 +46,21 @@ export class TaskWatchersService {
 
     const [counts, watched] = await Promise.all([
       this.taskWatchersRepository.countWatchers(taskIds),
-      this.taskWatchersRepository.findWatchedBy(userId, taskIds),
+      this.taskWatchersRepository.selectWatchedBy(userId, taskIds),
     ])
 
     return toWatchStates(counts, watched)
   }
 
-  deleteOfMember(userId: string, workspaceId: string): Promise<void> {
+  removeOfMember(userId: string, workspaceId: string): Promise<void> {
     return this.taskWatchersRepository.deleteOfMember(userId, workspaceId)
   }
 
-  deleteOfProjects(userId: string, projectIds: string[]): Promise<void> {
+  removeOfProjects(userId: string, projectIds: string[]): Promise<void> {
     return this.taskWatchersRepository.deleteOfProjects(userId, projectIds)
   }
 
-  deleteOfGuest(userId: string, projectId: string): Promise<void> {
+  removeOfGuest(userId: string, projectId: string): Promise<void> {
     return this.taskWatchersRepository.deleteOfGuest(userId, projectId)
   }
 }

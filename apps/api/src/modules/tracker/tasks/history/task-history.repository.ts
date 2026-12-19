@@ -25,7 +25,7 @@ import type {
 export class TaskHistoryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createMany(events: readonly TaskEventInput[]): Promise<void> {
+  async insertMany(events: readonly TaskEventInput[]): Promise<void> {
     await this.prisma.db.taskEvent.createMany({
       data: events.map(({ taskId, actorId, type, before, after }) => ({
         taskId,
@@ -37,7 +37,7 @@ export class TaskHistoryRepository {
     })
   }
 
-  findOfSprintChanges(sprintId: string): Promise<TaskEventTaskRow[]> {
+  selectOfSprintChanges(sprintId: string): Promise<TaskEventTaskRow[]> {
     return this.prisma.db.taskEvent.findMany({
       where: {
         type: TASK_EVENT_TYPE.SPRINT_CHANGED,
@@ -50,7 +50,7 @@ export class TaskHistoryRepository {
     })
   }
 
-  findChartEvents(taskIds: readonly string[]): Promise<TaskChartEventRow[]> {
+  selectChartEvents(taskIds: readonly string[]): Promise<TaskChartEventRow[]> {
     return this.prisma.db.taskEvent.findMany({
       where: {
         taskId: { in: [...taskIds] },
@@ -61,13 +61,13 @@ export class TaskHistoryRepository {
     })
   }
 
-  findCompletionsByWeek(query: CompletionsQuery): Promise<TaskWeekCompletion[]> {
+  selectCompletionsByWeek(query: CompletionsQuery): Promise<TaskWeekCompletion[]> {
     return this.prisma.db.$queryRaw<TaskWeekCompletion[]>(
       selectCompletionsByWeek(query),
     )
   }
 
-  async findCycleStats(
+  async selectCycleStats(
     query: CompletionsQuery,
   ): Promise<TaskCycleStats | undefined> {
     const [stats] = await this.prisma.db.$queryRaw<TaskCycleStats[]>(
@@ -77,7 +77,7 @@ export class TaskHistoryRepository {
     return stats
   }
 
-  findFeedPage(
+  selectFeedPage(
     taskId: string,
     size: number,
     before?: FeedCursor,

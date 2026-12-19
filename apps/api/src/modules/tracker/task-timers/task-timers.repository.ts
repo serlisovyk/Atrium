@@ -13,21 +13,21 @@ import type {
 export class TaskTimersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findOfUser(userId: string): Promise<TaskTimerRow | null> {
+  selectOfUser(userId: string): Promise<TaskTimerRow | null> {
     return this.prisma.db.taskTimer.findUnique({
       where: { userId },
       select: TASK_TIMER_SELECT,
     })
   }
 
-  findRowsInProject(projectId: string): Promise<TaskTimerRow[]> {
+  selectRowsInProject(projectId: string): Promise<TaskTimerRow[]> {
     return this.prisma.db.taskTimer.findMany({
       where: { task: { projectId } },
       select: TASK_TIMER_SELECT,
     })
   }
 
-  findRowsOfUserInWorkspace(
+  selectRowsOfUserInWorkspace(
     userId: string,
     workspaceId: string,
   ): Promise<TaskTimerRow[]> {
@@ -37,7 +37,7 @@ export class TaskTimersRepository {
     })
   }
 
-  findRowsOfUserInProject(
+  selectRowsOfUserInProject(
     userId: string,
     projectId: string,
   ): Promise<TaskTimerRow[]> {
@@ -47,28 +47,28 @@ export class TaskTimersRepository {
     })
   }
 
-  findRowsStartedBefore(cutoff: Date): Promise<TaskTimerRow[]> {
+  selectRowsStartedBefore(cutoff: Date): Promise<TaskTimerRow[]> {
     return this.prisma.db.taskTimer.findMany({
       where: { startedAt: { lt: cutoff } },
       select: TASK_TIMER_SELECT,
     })
   }
 
-  findRowsOnTasks(taskIds: readonly string[]): Promise<TaskTimerRow[]> {
+  selectRowsOnTasks(taskIds: readonly string[]): Promise<TaskTimerRow[]> {
     return this.prisma.db.taskTimer.findMany({
       where: { taskId: { in: [...taskIds] } },
       select: TASK_TIMER_SELECT,
     })
   }
 
-  findRefsInProject(projectId: string): Promise<TimerRef[]> {
+  selectRefsInProject(projectId: string): Promise<TimerRef[]> {
     return this.prisma.db.taskTimer.findMany({
       where: { task: { projectId } },
       select: TIMER_REF_SELECT,
     })
   }
 
-  create(data: NewTaskTimer): Promise<TaskTimerRow> {
+  insert(data: NewTaskTimer): Promise<TaskTimerRow> {
     return this.prisma.db.taskTimer.create({ data, select: TASK_TIMER_SELECT })
   }
 

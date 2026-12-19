@@ -24,9 +24,9 @@ export class SearchService {
     }
 
     const [tasks, projects, comments] = await Promise.all([
-      this.searchRepository.findTasks({ ...params, tsQuery, taskKey }),
-      this.searchRepository.findProjects(params),
-      this.searchRepository.findComments({ ...params, tsQuery }),
+      this.searchRepository.selectTasks({ ...params, tsQuery, taskKey }),
+      this.searchRepository.selectProjects(params),
+      this.searchRepository.selectComments({ ...params, tsQuery }),
     ])
 
     return {

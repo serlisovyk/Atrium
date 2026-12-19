@@ -104,9 +104,9 @@ export class TasksService {
 
       const taskNumber = await this.projectsService.nextTaskNumber(projectId)
 
-      const lastRank = await this.tasksRepository.findLastRank(projectId)
+      const lastRank = await this.tasksRepository.selectLastRank(projectId)
 
-      const created = await this.tasksRepository.create({
+      const created = await this.tasksRepository.insert({
         ...fields,
         points,
         sprintId: taskSprintId,
@@ -154,7 +154,7 @@ export class TasksService {
     return { task: await this.tasksReadService.markNew(userId, task) }
   }
 
-  async update(
+  async change(
     context: WorkspaceContext,
     userId: string,
     key: string,
@@ -277,7 +277,7 @@ export class TasksService {
     const deletion = { deletedAt: new Date(), deletedById: userId }
 
     const trashed = await this.prisma.runTransaction(async () => {
-      const isDeleted = await this.tasksRepository.markDeleted(
+      const isDeleted = await this.tasksRepository.updateDeleted(
         task.id,
         projectId,
         deletion,
@@ -285,9 +285,12 @@ export class TasksService {
 
       if (!isDeleted) return null
 
-      const subtasks = await this.tasksRepository.findSubtaskIds(task.id, projectId)
+      const subtasks = await this.tasksRepository.selectSubtaskIds(
+        task.id,
+        projectId,
+      )
 
-      await this.tasksRepository.markSubtasksDeleted(task.id, projectId, deletion)
+      await this.tasksRepository.updateSubtasksDeleted(task.id, projectId, deletion)
 
       const subtaskIds = subtasks.map(({ id }) => id)
 

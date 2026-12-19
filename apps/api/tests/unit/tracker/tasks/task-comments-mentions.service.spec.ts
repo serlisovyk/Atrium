@@ -45,8 +45,8 @@ function row(body: string) {
 }
 
 const repository = {
-  create: vi.fn(),
-  findInTask: vi.fn(),
+  insert: vi.fn(),
+  selectInTask: vi.fn(),
   updateBody: vi.fn(),
 }
 
@@ -84,7 +84,7 @@ beforeEach(async () => {
 describe('TaskCommentsService mentions', () => {
   test('create announces the mentioned project viewers after the write', async () => {
     const body = `${mention(BOB)} ${mention(CAROL)}`
-    repository.create.mockResolvedValue(row(body))
+    repository.insert.mockResolvedValue(row(body))
     findProjectViewerIds.mockResolvedValue([BOB])
 
     await service.create(context, AUTHOR, 'WEB', 1, { body })
@@ -102,16 +102,16 @@ describe('TaskCommentsService mentions', () => {
       service.create(context, AUTHOR, 'WEB', 1, { body: mention(BOB) }),
     ).rejects.toThrow('db down')
 
-    expect(repository.create).not.toHaveBeenCalled()
+    expect(repository.insert).not.toHaveBeenCalled()
     expect(emitAsync).not.toHaveBeenCalled()
   })
 
   test('update saves nothing when the recipients lookup fails', async () => {
-    repository.findInTask.mockResolvedValue(row('old'))
+    repository.selectInTask.mockResolvedValue(row('old'))
     findProjectViewerIds.mockRejectedValue(new Error('db down'))
 
     await expect(
-      service.update(context, AUTHOR, 'WEB', 1, COMMENT_ID, {
+      service.change(context, AUTHOR, 'WEB', 1, COMMENT_ID, {
         body: mention(BOB),
       }),
     ).rejects.toThrow('db down')
@@ -122,11 +122,11 @@ describe('TaskCommentsService mentions', () => {
 
   test('update announces only the new mentions', async () => {
     const body = `${mention(BOB)} ${mention(CAROL)}`
-    repository.findInTask.mockResolvedValue(row(mention(BOB)))
+    repository.selectInTask.mockResolvedValue(row(mention(BOB)))
     repository.updateBody.mockResolvedValue(row(body))
     findProjectViewerIds.mockResolvedValue([BOB, CAROL])
 
-    await service.update(context, AUTHOR, 'WEB', 1, COMMENT_ID, { body })
+    await service.change(context, AUTHOR, 'WEB', 1, COMMENT_ID, { body })
 
     expect(emitAsync).toHaveBeenCalledWith(
       TASK_COMMENT_BUS_EVENT.MENTIONED,
@@ -135,7 +135,7 @@ describe('TaskCommentsService mentions', () => {
   })
 
   test('a body without new mentions does not look up the viewers', async () => {
-    repository.create.mockResolvedValue(row('plain'))
+    repository.insert.mockResolvedValue(row('plain'))
 
     await service.create(context, AUTHOR, 'WEB', 1, { body: 'plain' })
 

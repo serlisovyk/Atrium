@@ -17,13 +17,13 @@ export class TaskWatchersMemberListener {
 
     if (!isAccessRevoked) return
 
-    await this.taskWatchersService.deleteOfProjects(userId, projectIds)
+    await this.taskWatchersService.removeOfProjects(userId, projectIds)
   }
 
   @OnEvent(MEMBER_BUS_EVENT.REMOVED)
   onRemoved(event: MemberRemovedPayload): Promise<void> {
     const { userId, workspaceId } = event
 
-    return this.taskWatchersService.deleteOfMember(userId, workspaceId)
+    return this.taskWatchersService.removeOfMember(userId, workspaceId)
   }
 }

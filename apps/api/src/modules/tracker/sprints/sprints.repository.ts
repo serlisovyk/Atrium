@@ -13,7 +13,7 @@ import type {
 export class SprintsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findOfProject(projectId: string): Promise<SprintRow[]> {
+  selectOfProject(projectId: string): Promise<SprintRow[]> {
     return this.prisma.db.sprint.findMany({
       where: { projectId },
       select: SPRINT_SELECT,
@@ -21,21 +21,21 @@ export class SprintsRepository {
     })
   }
 
-  findInProject(projectId: string, id: string): Promise<SprintRow | null> {
+  selectInProject(projectId: string, id: string): Promise<SprintRow | null> {
     return this.prisma.db.sprint.findFirst({
       where: { id, projectId },
       select: SPRINT_SELECT,
     })
   }
 
-  findActive(projectId: string): Promise<SprintRow | null> {
+  selectActive(projectId: string): Promise<SprintRow | null> {
     return this.prisma.db.sprint.findFirst({
       where: { projectId, state: SPRINT_STATE.ACTIVE },
       select: SPRINT_SELECT,
     })
   }
 
-  findLatestCompleted(projectId: string, size: number): Promise<SprintRow[]> {
+  selectLatestCompleted(projectId: string, size: number): Promise<SprintRow[]> {
     return this.prisma.db.sprint.findMany({
       where: { projectId, state: SPRINT_STATE.COMPLETED },
       select: SPRINT_SELECT,
@@ -44,7 +44,7 @@ export class SprintsRepository {
     })
   }
 
-  findRefs(
+  selectRefs(
     projectId: string,
     sprintIds: readonly string[],
   ): Promise<SprintRefRow[]> {
@@ -76,7 +76,7 @@ export class SprintsRepository {
     })
   }
 
-  create(data: NewSprint): Promise<SprintRow> {
+  insert(data: NewSprint): Promise<SprintRow> {
     return this.prisma.db.sprint.create({ data, select: SPRINT_SELECT })
   }
 
@@ -88,7 +88,7 @@ export class SprintsRepository {
     })
   }
 
-  markActive(
+  updateStateToActive(
     id: string,
     projectId: string,
     startPoints: number,
@@ -101,7 +101,7 @@ export class SprintsRepository {
     })
   }
 
-  markCompleted(
+  updateStateToCompleted(
     id: string,
     projectId: string,
     completedPoints: number,

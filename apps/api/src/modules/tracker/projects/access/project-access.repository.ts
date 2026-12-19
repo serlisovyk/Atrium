@@ -12,7 +12,7 @@ import type { ProjectArchivedRow, ProjectVisibility } from './project-access.typ
 export class ProjectAccessRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findVisibleByKey(
+  selectVisibleByKey(
     visibility: ProjectVisibility,
     userId: string,
     key: string,
@@ -23,14 +23,14 @@ export class ProjectAccessRepository {
     })
   }
 
-  findArchivedAt(projectId: string): Promise<ProjectArchivedRow | null> {
+  selectArchivedAt(projectId: string): Promise<ProjectArchivedRow | null> {
     return this.prisma.db.project.findFirst({
       where: { id: projectId },
       select: { archivedAt: true },
     })
   }
 
-  findVisibleActive(
+  selectVisibleActive(
     visibility: ProjectVisibility,
     userId: string,
   ): Promise<ProjectRow[]> {
@@ -41,7 +41,7 @@ export class ProjectAccessRepository {
     })
   }
 
-  async isVisibleToUser(userId: string, projectId: string): Promise<boolean> {
+  async existsVisibleToUser(userId: string, projectId: string): Promise<boolean> {
     const count = await this.prisma.db.project.count({
       where: { id: projectId, ...toProjectsOfUserWhere(userId) },
     })

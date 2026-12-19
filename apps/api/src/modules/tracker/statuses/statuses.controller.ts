@@ -74,7 +74,7 @@ export class StatusesController {
   ) {
     const { key, id } = params
 
-    return this.statusesService.update(context, user.id, key, id, body)
+    return this.statusesService.change(context, user.id, key, id, body)
   }
 
   @StatusesMoveDocs()
