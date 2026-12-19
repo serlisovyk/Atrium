@@ -88,6 +88,10 @@ export const CLOCK_PART_LENGTH = 2
 
 export const TICK_INTERVAL = 250
 
+export const TASK_PREFETCH_DELAY = 150
+
+export const TASK_PREFETCH_POINTERS: readonly string[] = ['mouse', 'pen']
+
 export const TIMER_SUBSCRIPTIONS: readonly SocketSubscription<TimerRoomEvent>[] = [
   { name: SOCKET_EVENT.TIMER_STARTED, schema: timerStartedEventSchema },
   { name: SOCKET_EVENT.TIMER_STOPPED, schema: timerStoppedEventSchema },

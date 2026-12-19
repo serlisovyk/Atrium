@@ -9,5 +9,6 @@ export interface BoardCardContentProps extends Pick<
   projectKey: string
   projectName?: string
   isLifted?: boolean
+  isPrefetchPaused?: boolean
   linkRef?: (element: HTMLElement | null) => void
 }

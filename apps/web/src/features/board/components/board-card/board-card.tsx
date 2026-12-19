@@ -35,6 +35,7 @@ export function BoardCard(props: BoardCardProps) {
         card={card}
         projectKey={projectKey}
         projectName={projectName}
+        isPrefetchPaused={isSorting}
         linkRef={isDraggable ? setActivatorNodeRef : undefined}
         aria-describedby={isDraggable ? attributes['aria-describedby'] : undefined}
       />

@@ -5,5 +5,6 @@ export interface TaskLinkProps
   projectKey: string
   number: number
   isReplace?: boolean
+  isPrefetchPaused?: boolean
   className?: string
 }

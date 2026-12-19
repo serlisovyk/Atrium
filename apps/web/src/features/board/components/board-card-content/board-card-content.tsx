@@ -14,6 +14,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
     projectKey,
     projectName,
     isLifted = false,
+    isPrefetchPaused = false,
     linkRef,
     'aria-describedby': describedBy,
   } = props
@@ -61,6 +62,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
           projectKey={projectKey}
           number={number}
           className={styles.link}
+          isPrefetchPaused={isLifted || isPrefetchPaused}
           ref={linkRef}
           aria-describedby={describedBy}
         >

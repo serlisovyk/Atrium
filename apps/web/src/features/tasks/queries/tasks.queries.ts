@@ -1,4 +1,5 @@
 import {
+  infiniteQueryOptions,
   queryOptions,
   type QueryClient,
   useInfiniteQuery,
@@ -16,6 +17,7 @@ import type {
 } from '@atrium/shared'
 import { parseApiError } from '@shared/api'
 import { API_QUERY_KEYS } from '@shared/config'
+import { PREFETCH_STALE_TIME } from '@shared/constants'
 import { FEED_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
 import type {
@@ -176,6 +178,16 @@ export function useCreateTaskFromTemplateMutation(slug: string, key: string) {
   return { createTask, isPending }
 }
 
+export function taskFeedQueryOptions(slug: string, key: string, number: number) {
+  return infiniteQueryOptions({
+    queryKey: API_QUERY_KEYS.taskFeed(slug, key, number),
+    queryFn: ({ pageParam }) => tasksService.feed(slug, key, number, pageParam),
+    initialPageParam: FEED_FIRST_PAGE,
+    getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
+    staleTime: PREFETCH_STALE_TIME,
+  })
+}
+
 export function useTaskFeedQuery(slug: string, key: string, number: number) {
   const {
     data,
@@ -185,12 +197,7 @@ export function useTaskFeedQuery(slug: string, key: string, number: number) {
     isFetchingNextPage: isFetchingOlder,
     fetchNextPage,
     refetch,
-  } = useInfiniteQuery({
-    queryKey: API_QUERY_KEYS.taskFeed(slug, key, number),
-    queryFn: ({ pageParam }) => tasksService.feed(slug, key, number, pageParam),
-    initialPageParam: FEED_FIRST_PAGE,
-    getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
-  })
+  } = useInfiniteQuery(taskFeedQueryOptions(slug, key, number))
 
   const items = data?.pages.flatMap((page) => page.items).reverse()
 
@@ -210,11 +217,18 @@ function invalidateLinksOf(queryClient: QueryClient, slug: string, taskKey: stri
   })
 }
 
-export function useTaskLinksQuery(slug: string, key: string, number: number) {
-  const { data, isPending, isError, refetch } = useQuery({
+export function taskLinksQueryOptions(slug: string, key: string, number: number) {
+  return queryOptions({
     queryKey: API_QUERY_KEYS.taskLinks(slug, key, number),
     queryFn: () => tasksService.links(slug, key, number),
+    staleTime: PREFETCH_STALE_TIME,
   })
+}
+
+export function useTaskLinksQuery(slug: string, key: string, number: number) {
+  const { data, isPending, isError, refetch } = useQuery(
+    taskLinksQueryOptions(slug, key, number),
+  )
 
   return { links: data?.links, isPending, isError, refetch }
 }
@@ -339,11 +353,22 @@ export function useDeleteCommentMutation(slug: string, key: string, number: numb
   return { deleteComment, isError }
 }
 
-export function useTimeEntriesQuery(slug: string, key: string, number: number) {
-  const { data, isPending, isError, refetch } = useQuery({
+export function taskTimeEntriesQueryOptions(
+  slug: string,
+  key: string,
+  number: number,
+) {
+  return queryOptions({
     queryKey: API_QUERY_KEYS.taskTimeEntries(slug, key, number),
     queryFn: () => tasksService.timeEntries(slug, key, number),
+    staleTime: PREFETCH_STALE_TIME,
   })
+}
+
+export function useTimeEntriesQuery(slug: string, key: string, number: number) {
+  const { data, isPending, isError, refetch } = useQuery(
+    taskTimeEntriesQueryOptions(slug, key, number),
+  )
 
   return { entries: data?.entries, isPending, isError, refetch }
 }

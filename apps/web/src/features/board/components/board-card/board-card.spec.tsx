@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Label, Task, Timer } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { countRequests } from '@shared/testing/count-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import {
   BUG_LABEL,
@@ -22,6 +23,8 @@ import {
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
+
+const TASKS_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks'
 
 async function renderCard(
   task: Task,
@@ -44,7 +47,7 @@ async function renderCard(
 
   if (!card) throw new Error('No card')
 
-  return { ...result, card: within(card), link }
+  return { ...result, fetchMock: api.fetchMock, card: within(card), link }
 }
 
 describe('BoardCard', () => {
@@ -310,5 +313,24 @@ describe('BoardCard', () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`${PROJECT_URL}/tasks/1`),
     )
+  })
+
+  test('does not prefetch the dialog of a card hovered during a drag', async () => {
+    const { fetchMock, link } = await renderCard(FOOTER_TASK, [CONTACT_TASK])
+
+    const other = screen.getByRole('link', { name: CONTACT_TASK.title })
+
+    link.focus()
+    fireEvent.keyDown(link, { key: ' ', code: 'Space' })
+
+    await waitFor(() =>
+      expect(link.closest('li')).toHaveAttribute('data-dragging', 'true'),
+    )
+
+    fireEvent.pointerEnter(other, { pointerType: 'mouse' })
+
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
+    expect(countRequests(fetchMock, `${TASKS_PATH}/2/feed`)).toBe(0)
   })
 })
