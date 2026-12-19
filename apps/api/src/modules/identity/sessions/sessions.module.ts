@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common'
 import { SessionsService } from './sessions.service'
-import { RefreshTokensRepository } from './refresh-tokens.repository'
+import { SessionsRepository } from './sessions.repository'
 
 @Module({
-  providers: [RefreshTokensRepository, SessionsService],
+  providers: [SessionsRepository, SessionsService],
   exports: [SessionsService],
 })
 export class SessionsModule {}

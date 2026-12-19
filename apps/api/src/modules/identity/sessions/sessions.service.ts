@@ -4,7 +4,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter'
 import { PrismaService } from '@common/prisma'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { generateToken, hashToken } from '@shared/utils'
-import { RefreshTokensRepository } from './refresh-tokens.repository'
+import { SessionsRepository } from './sessions.repository'
 import { isOutsideReuseWindow } from './sessions.utils'
 import { REFRESH_TOKEN_TTL_MS, UNAUTHORIZED_MESSAGE } from './sessions.constants'
 import type {
@@ -17,7 +17,7 @@ import type {
 export class SessionsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly refreshTokensRepository: RefreshTokensRepository,
+    private readonly sessionsRepository: SessionsRepository,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -26,7 +26,7 @@ export class SessionsService {
   }
 
   isOpen(userId: string, sessionId: string): Promise<boolean> {
-    return this.refreshTokensRepository.hasUnexpired(userId, sessionId, new Date())
+    return this.sessionsRepository.hasUnexpired(userId, sessionId, new Date())
   }
 
   async rotate(refreshToken: string): Promise<RotatedSession> {
@@ -35,14 +35,11 @@ export class SessionsService {
     const now = new Date()
 
     const rotation = await this.prisma.runTransaction(async () => {
-      const storedToken = await this.refreshTokensRepository.findByHash(tokenHash)
+      const storedToken = await this.sessionsRepository.findByHash(tokenHash)
 
       if (!storedToken || storedToken.expiresAt <= now) return
 
-      const isRotated = await this.refreshTokensRepository.markRotated(
-        tokenHash,
-        now,
-      )
+      const isRotated = await this.sessionsRepository.markRotated(tokenHash, now)
 
       const isReplay = !isRotated
 
@@ -63,7 +60,7 @@ export class SessionsService {
     const { userId, session } = rotation
 
     if (!session) {
-      await this.refreshTokensRepository.deleteOfUser(userId)
+      await this.sessionsRepository.deleteOfUser(userId)
 
       throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
     }
@@ -74,25 +71,25 @@ export class SessionsService {
   async close(refreshToken: string): Promise<void> {
     const tokenHash = hashToken(refreshToken)
 
-    const storedToken = await this.refreshTokensRepository.findByHash(tokenHash)
+    const storedToken = await this.sessionsRepository.findByHash(tokenHash)
 
     if (!storedToken) return
 
     const { userId, sessionId } = storedToken
 
-    await this.refreshTokensRepository.deleteOfSession(userId, sessionId)
+    await this.sessionsRepository.deleteOfSession(userId, sessionId)
   }
 
   closeOthers(userId: string, sessionId: string): Promise<void> {
-    return this.refreshTokensRepository.deleteOfUserExceptSession(userId, sessionId)
+    return this.sessionsRepository.deleteOfUserExceptSession(userId, sessionId)
   }
 
   closeAll(userId: string): Promise<void> {
-    return this.refreshTokensRepository.deleteOfUser(userId)
+    return this.sessionsRepository.deleteOfUser(userId)
   }
 
   deleteExpired(): Promise<number> {
-    return this.refreshTokensRepository.deleteExpired(new Date())
+    return this.sessionsRepository.deleteExpired(new Date())
   }
 
   async announceEnded(userId: string): Promise<void> {
@@ -104,7 +101,7 @@ export class SessionsService {
   private async issue(userId: string, sessionId: string): Promise<SessionToken> {
     const refreshToken = generateToken()
 
-    await this.refreshTokensRepository.create({
+    await this.sessionsRepository.create({
       userId,
       sessionId,
       tokenHash: hashToken(refreshToken),

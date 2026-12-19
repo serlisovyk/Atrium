@@ -3,7 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { SessionsService } from '@modules/identity/sessions'
-import { RefreshTokensRepository } from '@modules/identity/sessions/refresh-tokens.repository'
+import { SessionsRepository } from '@modules/identity/sessions/sessions.repository'
 import { PrismaService } from '@common/prisma'
 import { MS_PER_HOUR } from '@shared/constants'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
@@ -17,7 +17,7 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
       SessionsService,
-      RefreshTokensRepository,
+      SessionsRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: EventEmitter2, useValue: {} },
     ],

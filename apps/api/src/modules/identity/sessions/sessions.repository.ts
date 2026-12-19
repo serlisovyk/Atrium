@@ -4,7 +4,7 @@ import { REFRESH_TOKEN_ROTATION_SELECT } from './sessions.constants'
 import type { NewRefreshToken, RefreshTokenRotationRow } from './sessions.types'
 
 @Injectable()
-export class RefreshTokensRepository {
+export class SessionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async hasUnexpired(

@@ -1,27 +1,27 @@
 import { randomUUID } from 'node:crypto'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { RefreshTokensRepository } from '@modules/identity/sessions/refresh-tokens.repository'
+import { SessionsRepository } from '@modules/identity/sessions/sessions.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import { addUser } from '../../support/seed'
 
-let repository: RefreshTokensRepository
+let repository: SessionsRepository
 
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
-      RefreshTokensRepository,
+      SessionsRepository,
       { provide: PrismaService, useValue: fakePrisma },
     ],
   }).compile()
 
-  repository = moduleRef.get(RefreshTokensRepository)
+  repository = moduleRef.get(SessionsRepository)
 })
 
 beforeEach(() => resetFakePrisma())
 
-describe('RefreshTokensRepository', () => {
+describe('SessionsRepository', () => {
   describe('findByHash', () => {
     test('answers only the fields the rotation uses', async () => {
       const user = addUser('Owen')
