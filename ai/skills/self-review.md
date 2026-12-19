@@ -37,6 +37,8 @@ messages. This list holds only what the rules do not catch by themselves.
    - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
    - a new constant, util or file in `apps/api/src/shared` that has one owner (several areas must use it);
+   - a sub-feature with a route prefix or a provider of its own lying among the files of its parent, or a controller of one
+     endpoint beside another of the same tag and module (`ai/rules/architecture/api.md`, one folder per feature);
    - an export of an `index.ts` that nothing outside its folder imports (grep the name in `src` and `tests`);
    - a default for an env variable in `common/config` (`.default(`, a `DEFAULT_*` constant);
    - a name of whole words, a query parameter too (`searchTerm`, never `q`) (`ai/rules/style/files-and-names.md`);

@@ -21,7 +21,7 @@ Each model has one owner, each module one repository; other modules go through i
 | `status`                            | `tracker/statuses`                | `search` (own repository, reads only)                                |
 | `label`, `taskLabel`                | `tracker/labels`                  |                                                                      |
 | `sprint`                            | `tracker/sprints`                 |                                                                      |
-| `taskTemplate`, `taskTemplateLabel` | `tracker/task-templates`          |                                                                      |
+| `taskTemplate`, `taskTemplateLabel` | `tracker/tasks/templates`         |                                                                      |
 | `task`                              | `tracker/tasks`                   | `tasks/cascade`, `purge` (own repos, bulk writes), `search`, `saved` |
 | `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)                 |
 | `taskWatcher`                       | `tasks/watchers`                  |                                                                      |

@@ -16,8 +16,10 @@ spec, a new list is paged.
    (`ai/map/api/models.md`), not the one its path names: a route over another module's resource is
    a sub-feature of the owner (decision `api-subfeatures-in-the-parent-folder`;
    `workspaces/members/project-members` serves `.../projects/:key/members`). A new feature is a
-   folder of its group (`ai/rules/architecture/api.md`, API layers). A schema change (a table, a
-   column, an enum value) first goes through `ai/skills/prisma-migration.md`.
+   folder of its group (`ai/rules/architecture/api.md`, API layers). A part with a route prefix or
+   a provider of its own is a folder inside its feature (`invites/invite-link/`); one more endpoint
+   of a tag is a method of the controller that has the tag, not a controller of its own. A schema
+   change (a table, a column, an enum value) first goes through `ai/skills/prisma-migration.md`.
 2. **The contract in `packages/shared`.** The schemas of the params, the query, the body and the
    response in the topic's `schemas/<resource>.schemas.ts`, the `z.infer` types in `types/`, the
    limits in `constants/` (decision `shared-schema-file-per-resource`; `ai/rules/api.md`,

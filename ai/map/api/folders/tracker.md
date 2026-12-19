@@ -6,18 +6,19 @@
 | ------------------------------------------- | ---------------------------------------------------------------- |
 | `src/modules/tracker/projects/`             | projects: CRUD, archive, statuses at creation                    |
 | `src/modules/tracker/projects/access/`      | `ProjectAccessService`: who sees and writes a project            |
-| `src/modules/tracker/projects/analytics/`   | analytics: summary, workload (owner services only)               |
+| `src/modules/tracker/projects/analytics/`   | analytics: summary and workload in one service                   |
 | `src/modules/tracker/projects/time-report/` | time report by sprint and by period; owner services only         |
 | `src/modules/tracker/projects/guests/`      | guests of a project                                              |
+| `src/modules/tracker/projects/sample/`      | a filled project made through the tracker services               |
 | `src/modules/tracker/statuses/`             | statuses of a project                                            |
 | `src/modules/tracker/labels/`               | labels of a project                                              |
-| `src/modules/tracker/task-templates/`       | task templates, a task made from one                             |
 | `src/modules/tracker/sprints/`              | sprints: CRUD, start, complete                                   |
 | `src/modules/tracker/sprints/charts/`       | velocity and burndown                                            |
 | `src/modules/tracker/tasks/`                | tasks: `TasksService`, `TasksMoveService`, `TasksReadService`    |
 | `src/modules/tracker/tasks/trash/`          | the trash: list, restore, delete for good, empty                 |
 | `src/modules/tracker/tasks/purge/`          | `TaskPurgeService`: deletes expired trash (leaf)                 |
 | `src/modules/tracker/tasks/active/`         | `ACTIVE_TASK`: the filter of live tasks (leaf)                   |
+| `src/modules/tracker/tasks/templates/`      | task templates, a task made from one                             |
 | `src/modules/tracker/tasks/{board,my}/`     | the board of a project, my tasks of a workspace                  |
 | `src/modules/tracker/tasks/comments/`       | comments of a task and their mentions                            |
 | `src/modules/tracker/tasks/feed/`           | the feed of a task: events and comments                          |
@@ -29,7 +30,8 @@
 | `src/modules/tracker/tasks/timer/`          | the timer routes                                                 |
 | `src/modules/tracker/time-entries/`         | `TimeEntriesService`: entries and sums                           |
 | `src/modules/tracker/task-timers/`          | `TaskTimersService`: the timer and its stop into an entry        |
-| `src/modules/tracker/sample-project/`       | a filled project made through the tracker services               |
 | `src/modules/tracker/search/`               | search over tasks, projects and comments                         |
+
+`time-entries` and `task-timers` stay in `tracker/`: `tasks.module` imports them, so inside `tasks` they would make a runtime cycle.
 
 Every tracker module emits `*_BUS_EVENT` events (`shared/constants`); `realtime/listeners/` sends them to sockets.

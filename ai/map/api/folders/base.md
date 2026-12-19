@@ -24,7 +24,7 @@
 | `src/modules/admin/`                | `accounts/` (`/admin/users`, `/admin/audit`), `jobs/`; `@ServerAdmin()`  |
 | `src/modules/platform/realtime/`    | the Socket.IO gateway, `RealtimeService`, `listeners/`, presence         |
 | `src/modules/platform/maintenance/` | queue `maintenance`: worker, schedule, `MaintenanceService`              |
-| `src/modules/activity/`             | `notifications/` (`/notifications`, queue `notify`), `saved/` (`/saved`) |
+| `src/modules/activity/`             | `notifications/` (`/notifications`, `queue/`: queue `notify`), `saved/`  |
 | `prisma/`                           | `schema.prisma`, `models/` (a file per model), `migrations/`             |
 | `tests/`                            | `e2e/`, `integration/`, `unit/`, helpers in `support/`                   |
 | `.swcrc`, `nest-cli.json`           | the build: SWC to CommonJS in `dist`                                     |

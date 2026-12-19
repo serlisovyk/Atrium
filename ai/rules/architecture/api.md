@@ -34,6 +34,12 @@ Each part has one job:
   `admin`, `activity` (`notifications`, `saved`) and `platform` (`system`, `audit`, `realtime`, `maintenance`); no
   module lies outside a group. A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
+- A part of a feature with its own route prefix or its own provider is a sub-feature: a folder of its own inside the feature,
+  with an `index.ts` (`invites/invite-link/`, `notifications/queue/`, `projects/sample/`, `tasks/templates/`); its files keep
+  their names and import the parent's files relatively. An endpoint that shares the tag, the guard and the module of a
+  controller (`GET workspaces/:slug/audit` of `WorkspacesController`) is a method of it, not a controller of its own: one
+  entry point per tag while its endpoints are few. A sub-feature whose move would close a runtime cycle stays outside
+  (`time-entries` and `task-timers` are imported by `tasks.module`).
 - A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
   things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates, changes and
   deletes, `TasksMoveService` moves, `TasksRelationsService` checks what a task points at. A helper two
