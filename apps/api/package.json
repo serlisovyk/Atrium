@@ -14,7 +14,8 @@
     "test": "vitest run --project unit",
     "test:coverage": "vitest run --project unit --coverage",
     "test:watch": "vitest --project unit",
-    "test:integration": "vitest run --project integration"
+    "test:integration": "vitest run --project integration",
+    "test:integration:affected": "node ../../scripts/api-affected/api-affected.js"
   },
   "dependencies": {
     "@atrium/shared": "workspace:*",
