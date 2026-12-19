@@ -12,10 +12,10 @@ import {
 } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { LabelsService } from '@modules/tracker/labels'
-import { ProjectsService } from '@modules/tracker/projects'
 import { StatusesService } from '@modules/tracker/statuses'
 import { TasksService } from '@modules/tracker/tasks'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { ProjectsService } from '../projects.service'
 import {
   takeId,
   toFreeSampleKeys,

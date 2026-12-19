@@ -1,5 +1,4 @@
 export { ProjectsModule } from './projects.module'
-export { ProjectResponseDto } from './projects.dto'
 export { ProjectsService } from './projects.service'
 export { ProjectGuestsService } from './guests'
 export type { ProjectChangedPayload, ProjectDeletedPayload } from './projects.types'

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import { createProjectRequestSchema } from '@atrium/shared'
-import { SAMPLE_KEYS } from '@modules/tracker/sample-project/sample-project.constants'
+import { SAMPLE_KEYS } from '@modules/tracker/projects/sample/sample-project.constants'
 import {
   toFreeSampleKeys,
   toSampleDueDate,
   toSampleStatusName,
-} from '@modules/tracker/sample-project/sample-project.utils'
+} from '@modules/tracker/projects/sample/sample-project.utils'
 
 describe('SAMPLE_KEYS', () => {
   test('are DEMO and DEMOA to DEMOZ, 27 valid project keys', () => {

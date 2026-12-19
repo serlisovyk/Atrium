@@ -10,8 +10,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
-import { ProjectResponseDto } from '@modules/tracker/projects'
 import { ErrorResponseDto } from '@common/errors'
+import { ProjectResponseDto } from '../projects.dto'
 
 export function SampleProjectTagDocs() {
   return ApiTags('Projects')

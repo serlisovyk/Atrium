@@ -109,7 +109,7 @@ describe('selectSpecs: a feature of a group', () => {
     expect(select('apps/api/src/modules/tracker/time-entries/a.ts')).toContain(
       `${INTEGRATION}/platform/realtime-events/time-entry.integration.spec.ts`,
     )
-    expect(select('apps/api/src/modules/tracker/sample-project/a.ts')).toContain(
+    expect(select('apps/api/src/modules/tracker/projects/sample/a.ts')).toContain(
       `${INTEGRATION}/platform/realtime-events/project.integration.spec.ts`,
     )
   })
