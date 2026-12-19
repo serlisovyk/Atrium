@@ -1,5 +1,5 @@
 import type { JwtService } from '@nestjs/jwt'
-import { SOCKET_ERROR_CODE, type PresenceUser } from '@atrium/shared'
+import type { PresenceUser } from '@atrium/shared'
 import { MS_PER_SECOND } from '@shared/constants'
 import {
   PROJECT_ROOM_PREFIX,
@@ -49,9 +49,7 @@ export function toPresenceUsers(
   )
 }
 
-export function toSocketError(
-  code: SocketErrorCode = SOCKET_ERROR_CODE.UNAUTHORIZED,
-): SocketError {
+export function toSocketError(code: SocketErrorCode): SocketError {
   return Object.assign(new Error(code), { data: { code } })
 }
 

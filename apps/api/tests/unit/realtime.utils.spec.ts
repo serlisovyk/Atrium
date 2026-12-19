@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest'
+import { SOCKET_ERROR_CODE } from '@atrium/shared'
 import {
   readHandshakeToken,
   readProjectId,
   toPresenceUsers,
   toProjectRoom,
+  toSocketError,
   toUserRoom,
   toWorkspaceRoom,
 } from '@modules/realtime/realtime.utils'
@@ -63,4 +65,17 @@ describe('readHandshakeToken', () => {
     expect(readHandshakeToken(undefined)).toBeUndefined()
     expect(readHandshakeToken('token')).toBeUndefined()
   })
+})
+
+describe('toSocketError', () => {
+  test.each([SOCKET_ERROR_CODE.UNAUTHORIZED, SOCKET_ERROR_CODE.INTERNAL])(
+    'carries the code %s in the message and in data.code',
+    (code) => {
+      const error = toSocketError(code)
+
+      expect(error).toBeInstanceOf(Error)
+      expect(error.message).toBe(code)
+      expect(error.data).toEqual({ code })
+    },
+  )
 })
