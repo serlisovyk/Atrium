@@ -7,18 +7,18 @@ import {
   type AuthUser,
 } from '@modules/identity/auth'
 import { RateLimit } from '@common/throttler'
-import { InviteLinkService } from './invite-link.service'
-import { InviteTokenParamsDto } from './invites.dto'
+import { InviteTokenParamsDto } from '../invites.dto'
 import {
   InviteLinkAcceptDocs,
   InviteLinkPreviewDocs,
   InvitesTagDocs,
-} from './invites.swagger'
-import { INVITE_LINK_SEGMENT } from './invites.constants'
+} from '../invites.swagger'
 import {
   INVITE_ACCEPT_RATE_LIMIT,
+  INVITE_LINK_SEGMENT,
   INVITE_PREVIEW_RATE_LIMIT,
-} from './invites.constants'
+} from '../invites.constants'
+import { InviteLinkService } from './invite-link.service'
 
 @InvitesTagDocs()
 @Controller(`${INVITE_LINK_SEGMENT}/:token`)
