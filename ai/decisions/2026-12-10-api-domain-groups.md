@@ -1,6 +1,6 @@
 # The features of the API are grouped by domain
 
-Date: 2026-12-10 · Status: accepted
+Date: 2026-12-10 · Status: partly superseded by 2026-12-19-api-activity-platform-groups.md
 
 ## Context
 
@@ -11,19 +11,19 @@ the layout should say so.
 
 ## Decision
 
-- `modules/` holds three groups and three cross-cutting modules: `identity` (`users`, `sessions`, `auth`, `account`,
-  `password-reset`), `workspaces` (`workspaces`, `members`, `invites`), `tracker` (`projects`, `statuses`,
-  `labels`, `tasks`, each with its sub-features); `system`, `audit` and `realtime` stay outside the groups.
+- `modules/` holds groups: `identity` (`users`, `sessions`, `auth`, `account`, `password-reset`), `workspaces`
+  (`workspaces`, `members`, `invites`), `tracker` (`projects`, `statuses`, `labels`, `tasks`, each with its
+  sub-features).
 - One rule `group/feature`: the feature `workspaces` lives in `modules/workspaces/workspaces/` and keeps the name
   `WorkspacesModule`; the group module is `WorkspacesGroupModule` in `workspaces-group.module.ts`.
 - A group module (`IdentityModule`, `WorkspacesGroupModule`, `TrackerModule`) holds only the `imports` of the
-  modules of its group; `AppModule` lists `ConfigModule`, `PrismaModule`, `RedisModule`, the three groups and the
-  cross-cutting modules, at most nine. The order of the imports keeps the order of the controllers, so the OpenAPI
+  modules of its group; `AppModule` lists the `common` modules and the groups
+  (`api-activity-platform-groups`). The order of the imports keeps the order of the controllers, so the OpenAPI
   document does not change.
 - The server admin area is a fourth group, `admin` (`api-admin-group`).
-- A group has no `index.ts`: code imports a feature folder (`@modules/identity/auth`), never the group; group
-  indexes would give import cycles between `identity`, `realtime` and `workspaces`. `AppModule` imports each group
-  module by its file, the one exception to "import the folder, not a file inside".
+- A feature imports a feature folder (`@modules/identity/auth`), never a group: a group index would give import
+  cycles between `identity`, `realtime` and `workspaces`. `api-activity-platform-groups` gives the groups an index
+  for `AppModule`.
 - The tests mirror the groups (`ai/rules/testing/`).
 
 ## Consequences

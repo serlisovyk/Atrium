@@ -5,7 +5,7 @@ description: Add a repeating background job to a BullMQ queue of the API. Use wh
 
 # Add a scheduled job
 
-Why and the conventions: decision `bullmq-job-schedulers-over-nest-schedule`. The pattern to copy: `modules/maintenance/`
+Why and the conventions: decision `bullmq-job-schedulers-over-nest-schedule`. The pattern to copy: `modules/platform/maintenance/`
 (`cleanup-expired`, `stop-forgotten-timers`, `trash-purge`), the connection and defaults in `common/queue/`.
 
 1. **The work is a method of the owner service**, never in the processor: `removeExpired()` on the

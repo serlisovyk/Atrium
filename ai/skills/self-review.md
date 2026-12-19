@@ -37,6 +37,7 @@ messages. This list holds only what the rules do not catch by themselves.
    - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
    - a new constant, util or file in `apps/api/src/shared` that has one owner (several areas must use it);
+   - an export of an `index.ts` that nothing outside its folder imports (grep the name in `src` and `tests`);
    - a default for an env variable in `common/config` (`.default(`, a `DEFAULT_*` constant);
    - a name of whole words, a query parameter too (`searchTerm`, never `q`) (`ai/rules/style/files-and-names.md`);
    - the field order of a model (`ai/rules/database.md`);

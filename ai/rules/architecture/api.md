@@ -8,7 +8,7 @@ Each part has one job:
 | Layer                                         | Owns                                                     | Must not                                            |
 | --------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
 | `main.ts`                                     | the start: `setupApp`, `setupSocketAdapter`, the port    | hold routes or logic                                |
-| `app.module.ts`                               | `ConfigModule`, the group and cross-cutting modules      | hold a feature's providers                          |
+| `app.module.ts`                               | the `common` modules and the groups                      | hold a feature's providers                          |
 | `modules/<group>/<group>.module.ts`           | the list of the feature modules of the group             | hold controllers, providers, logic                  |
 | `common/<name>/`                              | a NestJS module or filter and what only it uses          | know about a feature                                |
 | `shared/`                                     | code without DI: `setup*`, constants, types, utils       | hold a module or a provider                         |
@@ -30,9 +30,9 @@ Each part has one job:
   `AppModule` lists modules and no options; `JwtModule` of `common/jwt` wraps `NestJwtModule` alike.
 - A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
   changes the app, takes it and returns nothing (`main.ts` reads the port itself).
-- One feature, one folder: `src/modules/<group>/<name>/`; the groups are `identity`, `workspaces`, `tracker` and
-  `admin` (`src/modules/<name>/` for `system`, `audit`, `realtime`, `notifications`, `saved`). A file appears only
-  when the module needs it.
+- One feature, one folder: `src/modules/<group>/<name>/`; the groups are `identity`, `workspaces`, `tracker`,
+  `admin`, `activity` (`notifications`, `saved`) and `platform` (`system`, `audit`, `realtime`, `maintenance`); no
+  module lies outside a group. A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
 - A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
   things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates, changes and
@@ -45,8 +45,10 @@ Each part has one job:
   such as `Public` of `modules/identity/auth`; never through its controller. Who a person is in a workspace and
   which project they see is asked of the leaf modules `WorkspaceAccessModule` (`modules/workspaces/access`, global)
   and `ProjectAccessModule` (`modules/tracker/projects/access`) (decision `leaf-access-services`).
-- Modules are imported explicitly: the features in their group module, the groups in `AppModule`; no
-  auto-discovery.
+- Modules are imported explicitly: the features in their group module, the groups in `AppModule` through their
+  `index.ts`; no auto-discovery. A group module is `<Group>Module`; the one exception is `WorkspacesGroupModule`,
+  because `WorkspacesModule` is the feature `workspaces/workspaces`.
+- Every export of an `index.ts` is imported from outside its folder, in `src` or in the tests; an unused one is removed.
 
 ## Data access
 
@@ -111,9 +113,9 @@ Each part has one job:
   `*ListenersModule`). It takes what it needs from the payload or from an owner service, never from `this.prisma.db`.
   The bus catches and logs its error: no `try` / `catch` of its own, and the response does not change.
 - `EventsModule` (`common/events`) wraps the library module like `ConfigModule` does; a service injects `EventEmitter2`.
-- Only `modules/realtime` imports `RealtimeService` and `@modules/realtime` (ESLint `no-restricted-imports`):
-  `AppModule`, which imports `RealtimeModule`, is the only exception; a service sends a socket event, and cuts a user's
-  sockets, by emitting an event.
+- Only `modules/platform/realtime` imports `RealtimeService` and `@modules/platform/realtime` (ESLint
+  `no-restricted-imports`): `PlatformModule`, which imports `RealtimeModule`, is the only exception; a service
+  sends a socket event, and cuts a user's sockets, by emitting an event.
 
 ## Configuration
 
