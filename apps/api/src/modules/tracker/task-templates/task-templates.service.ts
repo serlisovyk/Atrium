@@ -24,7 +24,6 @@ import {
   PrismaService,
 } from '@common/prisma'
 import { TASK_TEMPLATE_BUS_EVENT } from '@shared/constants'
-import { TaskTemplateLabelsRepository } from './task-template-labels.repository'
 import { TaskTemplatesRepository } from './task-templates.repository'
 import {
   isTitleTooLong,
@@ -50,7 +49,6 @@ export class TaskTemplatesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly taskTemplatesRepository: TaskTemplatesRepository,
-    private readonly taskTemplateLabelsRepository: TaskTemplateLabelsRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly labelsService: LabelsService,
     private readonly tasksService: TasksService,
@@ -261,7 +259,7 @@ export class TaskTemplatesService {
     templateId: string,
     labelIds: readonly string[],
   ): Promise<void> {
-    await this.taskTemplateLabelsRepository.replaceOfTemplate(templateId, labelIds)
+    await this.taskTemplatesRepository.replaceOfTemplate(templateId, labelIds)
   }
 
   private rethrowWriteError(error: unknown): never {

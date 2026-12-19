@@ -64,4 +64,15 @@ export class TaskTemplatesRepository {
 
     return count > 0
   }
+
+  async replaceOfTemplate(
+    templateId: string,
+    labelIds: readonly string[],
+  ): Promise<void> {
+    await this.prisma.db.taskTemplateLabel.deleteMany({ where: { templateId } })
+
+    await this.prisma.db.taskTemplateLabel.createMany({
+      data: labelIds.map((labelId) => ({ templateId, labelId })),
+    })
+  }
 }
