@@ -6,8 +6,8 @@ import {
   taskCommentResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { TASK_COMMENT_BUS_EVENT } from '@modules/tracker/tasks/comments'
 import type { PrismaService } from '@common/prisma'
+import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import {
   createIntegrationApp,

@@ -23,11 +23,11 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { ProjectsRepository } from './projects.repository'
 import { toProject, toProjectListItem, toProjectWithSaved } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
-  PROJECT_BUS_EVENT,
   PROJECT_KEY_MISMATCH_MESSAGE,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'

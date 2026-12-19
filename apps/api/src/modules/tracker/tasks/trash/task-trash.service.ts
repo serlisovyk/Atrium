@@ -15,12 +15,12 @@ import { UsersService } from '@modules/identity/users'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { TASK_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
 import { TasksRepository } from '../tasks.repository'
 import { canDeleteTask, toParentIds } from '../tasks.utils'
 import {
   PARENT_IN_TRASH_MESSAGE,
-  TASK_BUS_EVENT,
   TASK_FORBIDDEN_MESSAGE,
   TASK_NOT_FOUND_MESSAGE,
   TASK_NOT_IN_TRASH_MESSAGE,

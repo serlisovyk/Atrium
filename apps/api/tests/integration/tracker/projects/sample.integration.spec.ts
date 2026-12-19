@@ -10,9 +10,9 @@ import {
   WORKSPACE_ROLE,
   type Language,
 } from '@atrium/shared'
-import { PROJECT_BUS_EVENT } from '@modules/tracker/projects'
 import { SAMPLE_KEYS } from '@modules/tracker/sample-project/sample-project.constants'
 import type { PrismaService } from '@common/prisma'
+import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import {
   createIntegrationApp,

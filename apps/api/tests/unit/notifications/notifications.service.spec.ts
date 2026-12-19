@@ -1,13 +1,10 @@
 import type { EventEmitter2 } from '@nestjs/event-emitter'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, type NotificationType } from '@atrium/shared'
-import {
-  NOTIFICATION_BUS_EVENT,
-  NotificationsService,
-  type NewNotification,
-} from '@modules/notifications'
+import { NotificationsService, type NewNotification } from '@modules/notifications'
 import type { NotificationsRepository } from '@modules/notifications/notifications.repository'
 import type { PrismaService } from '@common/prisma'
+import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 
 const calls: string[] = []
 

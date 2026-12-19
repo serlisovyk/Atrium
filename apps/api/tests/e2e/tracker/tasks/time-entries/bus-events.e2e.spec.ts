@@ -13,7 +13,7 @@ import {
   vi,
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { TASK_TIME_ENTRY_BUS_EVENT } from '@modules/tracker/tasks/time-entries'
+import { TASK_TIME_ENTRY_BUS_EVENT } from '@shared/constants'
 import { resetFakePrisma } from '../../../../support/fake-prisma'
 import { sendAs } from '../../../../support/requests'
 import { addTimeEntry } from '../../../../support/seed'

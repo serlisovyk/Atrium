@@ -23,6 +23,7 @@ import {
   isUniqueConstraintError,
   PrismaService,
 } from '@common/prisma'
+import { TASK_TEMPLATE_BUS_EVENT } from '@shared/constants'
 import { TaskTemplateLabelsRepository } from './task-template-labels.repository'
 import { TaskTemplatesRepository } from './task-templates.repository'
 import {
@@ -33,7 +34,6 @@ import {
   toTaskTemplate,
 } from './task-templates.utils'
 import {
-  TASK_TEMPLATE_BUS_EVENT,
   TASK_TEMPLATE_LABELS_INVALID_MESSAGE,
   TASK_TEMPLATE_NAME_TAKEN_MESSAGE,
   TASK_TEMPLATE_NOT_FOUND_MESSAGE,

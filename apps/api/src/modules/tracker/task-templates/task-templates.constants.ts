@@ -34,9 +34,3 @@ export const TASK_TEMPLATE_SELECT = {
   points: true,
   labels: { select: { labelId: true } },
 } as const
-
-export const TASK_TEMPLATE_BUS_EVENT = {
-  CREATED: 'task-template.created',
-  UPDATED: 'task-template.updated',
-  DELETED: 'task-template.deleted',
-} as const

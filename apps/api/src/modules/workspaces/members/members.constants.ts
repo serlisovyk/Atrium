@@ -23,8 +23,3 @@ export const PROJECT_MEMBER_ORDER = [
   { user: { name: 'asc' } },
   { userId: 'asc' },
 ] as const
-
-export const MEMBER_BUS_EVENT = {
-  ROLE_CHANGED: 'member.role-changed',
-  REMOVED: 'member.removed',
-} as const

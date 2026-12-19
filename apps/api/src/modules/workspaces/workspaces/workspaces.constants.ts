@@ -11,7 +11,3 @@ export const OWNER_TRANSFER_TO_SELF_MESSAGE =
 
 export const WORKSPACE_NAME_MISMATCH_MESSAGE =
   'The name does not match the workspace'
-
-export const WORKSPACE_BUS_EVENT = {
-  DELETED: 'workspace.deleted',
-} as const

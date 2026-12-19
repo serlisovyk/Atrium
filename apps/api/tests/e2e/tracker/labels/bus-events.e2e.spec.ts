@@ -12,7 +12,7 @@ import {
   vi,
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { LABEL_BUS_EVENT } from '@modules/tracker/labels'
+import { LABEL_BUS_EVENT } from '@shared/constants'
 import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import { resetFakePrisma } from '../../../support/fake-prisma'
 import { labelsPath } from '../../../support/labels'

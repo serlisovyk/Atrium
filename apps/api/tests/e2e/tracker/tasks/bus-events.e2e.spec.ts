@@ -15,7 +15,7 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { TASK_BUS_EVENT } from '@modules/tracker/tasks'
+import { TASK_BUS_EVENT } from '@shared/constants'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'
 import { addTask } from '../../../support/seed'

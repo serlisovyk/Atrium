@@ -23,6 +23,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { STATUS_BUS_EVENT } from '@shared/constants'
 import { withInitialRanks } from '@shared/utils'
 import { StatusesRepository } from './statuses.repository'
 import { hasRequiredStatuses, planMove } from './statuses.utils'
@@ -31,7 +32,6 @@ import {
   MOVE_TO_INVALID_MESSAGE,
   MOVE_TO_REQUIRED_MESSAGE,
   NEW_TASK_CATEGORIES,
-  STATUS_BUS_EVENT,
   STATUS_NOT_FOUND_MESSAGE,
   STATUS_REQUIRED_MESSAGE,
 } from './statuses.constants'

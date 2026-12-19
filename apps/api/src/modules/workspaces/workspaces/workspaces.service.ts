@@ -33,6 +33,7 @@ import {
 } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { WORKSPACE_BUS_EVENT } from '@shared/constants'
 import { WorkspacesRepository } from './workspaces.repository'
 import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
 import {
@@ -40,7 +41,6 @@ import {
   MAX_SLUG_ATTEMPTS,
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   SLUG_TAKEN_MESSAGE,
-  WORKSPACE_BUS_EVENT,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
 } from './workspaces.constants'
 import type { WorkspaceDeletedPayload } from './workspaces.types'

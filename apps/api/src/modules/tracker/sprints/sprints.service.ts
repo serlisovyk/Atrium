@@ -21,6 +21,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { SPRINT_BUS_EVENT } from '@shared/constants'
 import { SprintsRepository } from './sprints.repository'
 import {
   areSprintDatesInOrder,
@@ -31,7 +32,6 @@ import {
 } from './sprints.utils'
 import {
   SPRINT_ALREADY_ACTIVE_MESSAGE,
-  SPRINT_BUS_EVENT,
   SPRINT_MOVE_TO_MESSAGE,
   SPRINT_NOT_FOUND_MESSAGE,
   SPRINT_NOT_OPEN_MESSAGE,

@@ -12,7 +12,7 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
-import { SESSION_BUS_EVENT } from '@modules/identity/sessions'
+import { SESSION_BUS_EVENT } from '@shared/constants'
 import { spyOnBus } from '../../../support/bus-events'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import {

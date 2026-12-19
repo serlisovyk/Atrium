@@ -13,6 +13,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { TASK_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
@@ -26,7 +27,7 @@ import {
   toPoints,
   toUpdateClosedAt,
 } from './tasks.utils'
-import { TASK_BUS_EVENT, TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
+import { TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import type {
   TaskCreatedPayload,
   TaskDeletedPayload,

@@ -26,10 +26,6 @@ export const NOTIFY_QUEUE = 'notify'
 
 export const JOB_ID_SEPARATOR = '_'
 
-export const NOTIFICATION_BUS_EVENT = {
-  CREATED: 'notification.created',
-} as const
-
 export const NOTIFICATION_REF_SELECT = {
   id: true,
   userId: true,

@@ -5,14 +5,12 @@ import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
-import {
-  TASK_TIMER_BUS_EVENT,
-  TaskTimersService,
-} from '@modules/tracker/task-timers'
+import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskTimersRepository } from '@modules/tracker/task-timers/task-timers.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
 import { PrismaService } from '@common/prisma'
+import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 import {
   addProject,

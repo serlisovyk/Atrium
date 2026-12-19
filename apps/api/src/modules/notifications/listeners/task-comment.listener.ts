@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { findMentionedUserIds, NOTIFICATION_TYPE } from '@atrium/shared'
 import {
-  TASK_COMMENT_BUS_EVENT,
   type TaskCommentChangedPayload,
   type TaskCommentMentionedPayload,
 } from '@modules/tracker/tasks/comments'
+import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { NotificationsQueueService } from '../notifications-queue.service'
 
 @Injectable()

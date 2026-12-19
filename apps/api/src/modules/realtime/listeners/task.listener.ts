@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
-  TASK_BUS_EVENT,
   TasksReadService,
   type TaskCreatedPayload,
   type TaskDeletedPayload,
@@ -13,6 +12,7 @@ import {
   type TaskRestoredPayload,
   type TaskUpdatedPayload,
 } from '@modules/tracker/tasks'
+import { TASK_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()

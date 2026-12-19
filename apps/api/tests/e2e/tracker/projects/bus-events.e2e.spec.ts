@@ -12,8 +12,7 @@ import {
   vi,
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { PROJECT_BUS_EVENT } from '@modules/tracker/projects'
-import { PROJECT_GUEST_BUS_EVENT } from '@modules/tracker/projects/guests'
+import { PROJECT_BUS_EVENT, PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import { resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'

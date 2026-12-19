@@ -5,12 +5,12 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
 import { TaskCommentsService } from '@modules/tracker/tasks/comments'
-import { TASK_COMMENT_BUS_EVENT } from '@modules/tracker/tasks/comments/task-comments.constants'
 import { TaskCommentsRepository } from '@modules/tracker/tasks/comments/task-comments.repository'
 import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 
 const AUTHOR = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2a'
 

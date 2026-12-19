@@ -14,7 +14,3 @@ export const REFRESH_TOKEN_ROTATION_SELECT = {
   expiresAt: true,
   rotatedAt: true,
 } as const
-
-export const SESSION_BUS_EVENT = {
-  ENDED: 'session.ended',
-} as const

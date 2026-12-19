@@ -13,6 +13,7 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { isNotFoundError } from '@common/prisma'
+import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
 import type { FeedCursor } from '../tasks.types'
 import { TaskCommentsRepository } from './task-comments.repository'
@@ -24,7 +25,6 @@ import {
 import {
   COMMENT_FORBIDDEN_MESSAGE,
   COMMENT_NOT_FOUND_MESSAGE,
-  TASK_COMMENT_BUS_EVENT,
 } from './task-comments.constants'
 import type {
   TaskCommentChangedPayload,

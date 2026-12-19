@@ -10,7 +10,7 @@ import {
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
 } from '@atrium/shared'
-import { SESSION_BUS_EVENT } from '@modules/identity/sessions'
+import { SESSION_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { spyOnBus } from '../../../support/bus-events'
 import {

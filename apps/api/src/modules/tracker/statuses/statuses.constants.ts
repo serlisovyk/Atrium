@@ -39,10 +39,3 @@ export const NEW_TASK_CATEGORIES = [
   STATUS_CATEGORY.BACKLOG,
   STATUS_CATEGORY.UNSTARTED,
 ] as const
-
-export const STATUS_BUS_EVENT = {
-  CREATED: 'status.created',
-  UPDATED: 'status.updated',
-  MOVED: 'status.moved',
-  DELETED: 'status.deleted',
-} as const

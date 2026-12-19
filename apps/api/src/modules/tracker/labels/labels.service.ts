@@ -14,11 +14,11 @@ import {
   isUniqueConstraintError,
   PrismaService,
 } from '@common/prisma'
+import { LABEL_BUS_EVENT } from '@shared/constants'
 import { LabelsRepository } from './labels.repository'
 import { TaskLabelsRepository } from './task-labels.repository'
 import { toNameKey } from './labels.utils'
 import {
-  LABEL_BUS_EVENT,
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
 } from './labels.constants'

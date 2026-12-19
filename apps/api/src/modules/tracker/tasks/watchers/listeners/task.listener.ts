@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import type { Task } from '@atrium/shared'
-import { TASK_BUS_EVENT } from '../../tasks.constants'
+import { TASK_BUS_EVENT } from '@shared/constants'
 import type {
   TaskCreatedPayload,
   TaskMovedPayload,

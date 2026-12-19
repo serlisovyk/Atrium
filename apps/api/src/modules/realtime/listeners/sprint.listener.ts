@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
-  SPRINT_BUS_EVENT,
   type SprintCreatedPayload,
   type SprintDeletedPayload,
   type SprintUpdatedPayload,
 } from '@modules/tracker/sprints'
+import { SPRINT_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()

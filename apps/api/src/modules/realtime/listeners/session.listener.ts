@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
-import {
-  SESSION_BUS_EVENT,
-  type SessionEndedPayload,
-} from '@modules/identity/sessions'
+import { type SessionEndedPayload } from '@modules/identity/sessions'
+import { SESSION_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()

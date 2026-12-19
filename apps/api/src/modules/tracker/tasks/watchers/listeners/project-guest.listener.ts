@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
-import {
-  PROJECT_GUEST_BUS_EVENT,
-  type ProjectGuestRemovedPayload,
-} from '@modules/tracker/projects/guests'
+import { type ProjectGuestRemovedPayload } from '@modules/tracker/projects/guests'
+import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { TaskWatchersService } from '../task-watchers.service'
 
 @Injectable()

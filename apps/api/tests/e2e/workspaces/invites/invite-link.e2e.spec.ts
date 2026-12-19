@@ -20,8 +20,7 @@ import {
   invitePreviewResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { INVITE_BUS_EVENT } from '@modules/workspaces/invites'
-import { MS_PER_DAY } from '@shared/constants'
+import { MS_PER_DAY, INVITE_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import { db, resetFakePrisma, type StoredInvite } from '../../../support/fake-prisma'

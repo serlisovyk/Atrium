@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
-import {
-  INVITE_BUS_EVENT,
-  type InviteAcceptedPayload,
-} from '@modules/workspaces/invites'
+import { type InviteAcceptedPayload } from '@modules/workspaces/invites'
+import { INVITE_BUS_EVENT } from '@shared/constants'
 import { NotificationsQueueService } from '../notifications-queue.service'
 
 @Injectable()

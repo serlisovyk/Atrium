@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
 import {
-  PROJECT_GUEST_BUS_EVENT,
   type ProjectGuestAddedPayload,
   type ProjectGuestRemovedPayload,
 } from '@modules/tracker/projects/guests'
+import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { NotificationsQueueService } from '../notifications-queue.service'
 import { NotificationsService } from '../notifications.service'
 

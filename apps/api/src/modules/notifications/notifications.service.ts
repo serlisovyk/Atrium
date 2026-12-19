@@ -8,6 +8,7 @@ import {
   type UnreadCountResponse,
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 import { NotificationsRepository } from './notifications.repository'
 import {
   decodeNotificationCursor,
@@ -17,10 +18,7 @@ import {
   toNewData,
   toNotification,
 } from './notifications.utils'
-import {
-  NOTIFICATION_BUS_EVENT,
-  NOTIFICATION_NOT_FOUND_MESSAGE,
-} from './notifications.constants'
+import { NOTIFICATION_NOT_FOUND_MESSAGE } from './notifications.constants'
 import type {
   NewNotification,
   NotificationCollapseResult,

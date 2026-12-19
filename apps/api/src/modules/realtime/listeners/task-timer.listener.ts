@@ -7,11 +7,11 @@ import {
   type TimerStoppedEvent,
 } from '@atrium/shared'
 import {
-  TASK_TIMER_BUS_EVENT,
   type TaskTimerDiscardedPayload,
   type TaskTimerStartedPayload,
   type TaskTimerStoppedPayload,
 } from '@modules/tracker/task-timers'
+import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()

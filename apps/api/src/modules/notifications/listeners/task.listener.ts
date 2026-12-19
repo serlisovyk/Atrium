@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { NOTIFICATION_TYPE, type Task } from '@atrium/shared'
 import {
-  TASK_BUS_EVENT,
   type TaskCreatedPayload,
   type TaskMovedPayload,
   type TaskPriorPayload,
   type TaskUpdatedPayload,
 } from '@modules/tracker/tasks'
+import { TASK_BUS_EVENT } from '@shared/constants'
 import { NotificationsQueueService } from '../notifications-queue.service'
 
 @Injectable()

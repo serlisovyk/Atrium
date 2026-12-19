@@ -9,10 +9,11 @@ import { AuditService } from '@modules/audit'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
 import { PrismaService } from '@common/prisma'
+import { INVITE_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { InvitesRepository } from './invites.repository'
 import { toInvitePreview, toMemberInvitePreview } from './invites.utils'
-import { INVITE_BUS_EVENT, INVITE_LINK_INVALID_MESSAGE } from './invites.constants'
+import { INVITE_LINK_INVALID_MESSAGE } from './invites.constants'
 import type { InviteAcceptedPayload } from './invites.types'
 
 @Injectable()

@@ -9,11 +9,11 @@ import {
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService, type TimeEntryRow } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { TASK_TIME_ENTRY_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
 import { canMoveTask } from '../tasks.utils'
 import { isUnchanged } from './task-time-entries.utils'
 import {
-  TASK_TIME_ENTRY_BUS_EVENT,
   TIME_ENTRY_FORBIDDEN_MESSAGE,
   TIME_ENTRY_NOT_FOUND_MESSAGE,
 } from './task-time-entries.constants'

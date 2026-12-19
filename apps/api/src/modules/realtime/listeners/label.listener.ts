@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
-  LABEL_BUS_EVENT,
   type LabelChangedPayload,
   type LabelDeletedPayload,
 } from '@modules/tracker/labels'
+import { LABEL_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()

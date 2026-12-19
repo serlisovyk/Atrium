@@ -13,7 +13,7 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/realtime'
-import { MEMBER_BUS_EVENT } from '@modules/workspaces/members'
+import { MEMBER_BUS_EVENT } from '@shared/constants'
 import { spyOnBus, type BusSpy } from '../../../support/bus-events'
 import { resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'

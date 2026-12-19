@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
-  TASK_COMMENT_BUS_EVENT,
   type TaskCommentChangedPayload,
   type TaskCommentDeletedPayload,
 } from '@modules/tracker/tasks/comments'
+import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()

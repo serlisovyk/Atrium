@@ -2,14 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import { PrismaService } from '@common/prisma'
+import { SESSION_BUS_EVENT } from '@shared/constants'
 import { generateToken, hashToken } from '@shared/utils'
 import { RefreshTokensRepository } from './refresh-tokens.repository'
 import { isOutsideReuseWindow } from './sessions.utils'
-import {
-  REFRESH_TOKEN_TTL_MS,
-  SESSION_BUS_EVENT,
-  UNAUTHORIZED_MESSAGE,
-} from './sessions.constants'
+import { REFRESH_TOKEN_TTL_MS, UNAUTHORIZED_MESSAGE } from './sessions.constants'
 import type {
   RotatedSession,
   SessionEndedPayload,

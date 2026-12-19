@@ -22,6 +22,7 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { ProjectsRepository } from '../projects.repository'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import { ProjectGuestsRepository } from './project-guests.repository'
@@ -30,7 +31,6 @@ import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
   GUEST_NOT_IN_PROJECT_MESSAGE,
   NOT_A_GUEST_MESSAGE,
-  PROJECT_GUEST_BUS_EVENT,
 } from './project-guests.constants'
 import type {
   ProjectGuestAddedPayload,

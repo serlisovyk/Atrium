@@ -29,11 +29,3 @@ export const PROJECT_LIST_SELECT = {
 export const PROJECT_REF_SELECT = { id: true, name: true, key: true } as const
 
 export const PROJECT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
-
-export const PROJECT_BUS_EVENT = {
-  CREATED: 'project.created',
-  UPDATED: 'project.updated',
-  ARCHIVED: 'project.archived',
-  RESTORED: 'project.restored',
-  DELETED: 'project.deleted',
-} as const

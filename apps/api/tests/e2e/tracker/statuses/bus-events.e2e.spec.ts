@@ -13,7 +13,7 @@ import {
   vi,
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { STATUS_BUS_EVENT } from '@modules/tracker/statuses'
+import { STATUS_BUS_EVENT } from '@shared/constants'
 import { resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'
 import { addTask } from '../../../support/seed'

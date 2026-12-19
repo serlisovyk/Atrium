@@ -25,9 +25,3 @@ export const TIMER_REF_SELECT = { userId: true, taskId: true } as const
 
 export const TIMER_CONFLICT_MESSAGE =
   'Another request has just started a timer for this person'
-
-export const TASK_TIMER_BUS_EVENT = {
-  STARTED: 'timer.started',
-  STOPPED: 'timer.stopped',
-  DISCARDED: 'timer.discarded',
-} as const

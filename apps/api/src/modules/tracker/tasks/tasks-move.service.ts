@@ -9,16 +9,13 @@ import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { TASK_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
 import { toClosedAt } from './tasks-closed.utils'
 import { canMoveTask, planTaskMove, toParentIds } from './tasks.utils'
-import {
-  INVALID_NEIGHBOUR_MESSAGE,
-  TASK_BUS_EVENT,
-  TASK_FORBIDDEN_MESSAGE,
-} from './tasks.constants'
+import { INVALID_NEIGHBOUR_MESSAGE, TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import type { TaskMovedPayload } from './tasks.types'
 import { TaskHistoryService } from './history'
 

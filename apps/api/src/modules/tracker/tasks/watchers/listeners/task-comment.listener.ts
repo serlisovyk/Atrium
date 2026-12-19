@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
+import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import {
-  TASK_COMMENT_BUS_EVENT,
   type TaskCommentChangedPayload,
   type TaskCommentMentionedPayload,
 } from '../../comments'

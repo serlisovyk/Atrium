@@ -9,14 +9,11 @@ import {
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
+import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { toDateOnly } from '@shared/utils'
 import { TaskTimersRepository } from './task-timers.repository'
 import { findPresented, toTimer, toWholeMinutes } from './task-timers.utils'
-import {
-  FORGOTTEN_TIMER_MS,
-  TASK_TIMER_BUS_EVENT,
-  TIMER_CONFLICT_MESSAGE,
-} from './task-timers.constants'
+import { FORGOTTEN_TIMER_MS, TIMER_CONFLICT_MESSAGE } from './task-timers.constants'
 import type {
   ClosedTimer,
   StartedTimer,

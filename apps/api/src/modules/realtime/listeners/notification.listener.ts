@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT, type NotificationCreatedEvent } from '@atrium/shared'
-import { NOTIFICATION_BUS_EVENT, type NotificationRef } from '@modules/notifications'
+import { type NotificationRef } from '@modules/notifications'
+import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()

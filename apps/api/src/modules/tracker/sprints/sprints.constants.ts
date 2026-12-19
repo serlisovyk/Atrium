@@ -40,9 +40,3 @@ export const SPRINT_SELECT = {
 } as const
 
 export const SPRINT_REF_SELECT = { id: true, name: true } as const
-
-export const SPRINT_BUS_EVENT = {
-  CREATED: 'sprint.created',
-  UPDATED: 'sprint.updated',
-  DELETED: 'sprint.deleted',
-} as const

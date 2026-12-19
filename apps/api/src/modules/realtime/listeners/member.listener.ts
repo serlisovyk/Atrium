@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import {
-  MEMBER_BUS_EVENT,
   type MemberRemovedPayload,
   type MemberRoleChangedPayload,
 } from '@modules/workspaces/members'
+import { MEMBER_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
 @Injectable()
