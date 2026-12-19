@@ -101,10 +101,10 @@ are in its README.
 | `pnpm build`                       | builds every package; build before the tests                                        |
 | `pnpm dev`                         | the dev script of every package, in parallel                                        |
 | `pnpm typecheck`                   | `tsc --noEmit` in every package                                                     |
-| `pnpm lint`, `pnpm lint:fix`       | ESLint with the strict type-checked rules; `lint:fix` fixes what it can             |
+| `pnpm lint`, `pnpm lint:fix`       | ESLint, strict type-checked rules, cached; `lint:fix` fixes what it can             |
 | `pnpm lint:css`                    | Stylelint on every CSS file                                                         |
 | `pnpm docs:check`                  | size limits and relative links of the agent docs; limits: `ai/rules/docs.md`        |
-| `pnpm format`, `pnpm format:check` | applies Prettier; checks only                                                       |
+| `pnpm format`, `pnpm format:check` | applies Prettier; checks only; cached                                               |
 | `pnpm test`                        | unit and e2e tests of every package and of the root scripts, without a database     |
 | `pnpm test:coverage`               | the same tests, one package after another, with a report in `coverage/`             |
 | `pnpm test:e2e`                    | Playwright, outside `pnpm test`: [`apps/web`](apps/web/README.md)                   |

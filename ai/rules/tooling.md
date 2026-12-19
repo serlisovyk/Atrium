@@ -10,3 +10,7 @@
   Stylelint (`stylelint-config-standard`). `pnpm format` applies Prettier.
 - Pre-commit: Husky runs lint-staged (`.lintstagedrc.json`): ESLint, Stylelint and Prettier on
   staged files; fix what it reports.
+- Linter cache: `pnpm lint` and `pnpm format:check` keep one in `node_modules/.cache/eslint` and
+  `node_modules/.cache/prettier` (not in git; CI starts without it). The cache does not see links
+  between files: a type change in file A does not recheck an unchanged file B, CI without a cache
+  catches it. To clear it by hand, delete those two folders; nothing resets it automatically.
