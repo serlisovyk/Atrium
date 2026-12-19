@@ -80,7 +80,6 @@
 .list {
   position: fixed;
   inset: auto;
-  display: grid;
   margin: 0;
   padding: var(--space-2);
   overflow-y: auto;
@@ -109,6 +108,7 @@
   }
 
   &:popover-open {
+    display: grid;
     opacity: 1;
     scale: 1;
 

@@ -1,7 +1,6 @@
 .list {
   position: fixed;
   inset: auto;
-  display: grid;
   margin: 0;
   padding: var(--space-2);
   overflow-y: auto;
@@ -13,6 +12,10 @@
   background-color: var(--color-surface-raised);
   box-shadow: var(--shadow-popover);
   z-index: var(--z-popover);
+
+  &:popover-open {
+    display: grid;
+  }
 }
 
 .option {
