@@ -209,6 +209,31 @@ describe('Form', () => {
       apiError(409, 'TASK_LINKS_LIMIT'),
       'У задачі вже максимум зв’язків',
     ],
+    [
+      'a project over the label limit',
+      apiError(409, 'LABELS_LIMIT'),
+      'У проєкті вже максимум міток',
+    ],
+    [
+      'a project over the status limit',
+      apiError(409, 'STATUSES_LIMIT'),
+      'У проєкті вже максимум статусів',
+    ],
+    [
+      'a project over the sprint limit',
+      apiError(409, 'SPRINTS_LIMIT'),
+      'У проєкті вже максимум спринтів',
+    ],
+    [
+      'a project over the template limit',
+      apiError(409, 'TASK_TEMPLATES_LIMIT'),
+      'У проєкті вже максимум шаблонів задач',
+    ],
+    [
+      'a project over the guest limit',
+      apiError(409, 'PROJECT_GUESTS_LIMIT'),
+      'У проєкті вже максимум гостей',
+    ],
     ['a server error', apiError(500, 'INTERNAL'), GENERAL_ERROR_TEXT],
     ['a network failure', new TypeError('Failed to fetch'), GENERAL_ERROR_TEXT],
   ])('announces %s as a form error', async (_name, error, text) => {

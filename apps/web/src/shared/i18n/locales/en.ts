@@ -1152,6 +1152,11 @@ export const en = {
       STATUS_REQUIRED:
         'The project needs at least one open status and at least one "Done" status',
       TASK_LINKS_LIMIT: 'The task has the most links it can have',
+      LABELS_LIMIT: 'The project has the most labels it can have',
+      STATUSES_LIMIT: 'The project has the most statuses it can have',
+      SPRINTS_LIMIT: 'The project has the most sprints it can have',
+      TASK_TEMPLATES_LIMIT: 'The project has the most task templates it can have',
+      PROJECT_GUESTS_LIMIT: 'The project has the most guests it can have',
       GENERAL: 'Something went wrong. Try again',
     },
   },

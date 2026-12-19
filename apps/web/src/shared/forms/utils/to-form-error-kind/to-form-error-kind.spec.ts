@@ -26,6 +26,26 @@ describe('toFormErrorKind', () => {
     expect(toFormErrorKind('TASK_LINKS_LIMIT')).toBe('TASK_LINKS_LIMIT')
   })
 
+  test('gives a project over the label limit its own kind', () => {
+    expect(toFormErrorKind('LABELS_LIMIT')).toBe('LABELS_LIMIT')
+  })
+
+  test('gives a project over the status limit its own kind', () => {
+    expect(toFormErrorKind('STATUSES_LIMIT')).toBe('STATUSES_LIMIT')
+  })
+
+  test('gives a project over the sprint limit its own kind', () => {
+    expect(toFormErrorKind('SPRINTS_LIMIT')).toBe('SPRINTS_LIMIT')
+  })
+
+  test('gives a project over the template limit its own kind', () => {
+    expect(toFormErrorKind('TASK_TEMPLATES_LIMIT')).toBe('TASK_TEMPLATES_LIMIT')
+  })
+
+  test('gives a project over the guest limit its own kind', () => {
+    expect(toFormErrorKind('PROJECT_GUESTS_LIMIT')).toBe('PROJECT_GUESTS_LIMIT')
+  })
+
   test('calls every other code and a missing code a general error', () => {
     expect(toFormErrorKind('INTERNAL')).toBe('GENERAL')
     expect(toFormErrorKind('SERVICE_UNAVAILABLE')).toBe('GENERAL')
