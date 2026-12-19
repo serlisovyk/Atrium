@@ -14,7 +14,7 @@ export function HelpSearch() {
   const { text, setText } = useSearchText(query || undefined, (value) => {
     void navigate({
       to: '.',
-      search: (previous) => ({ ...previous, q: value }),
+      search: (previous) => ({ ...previous, searchTerm: value }),
       replace: true,
     })
   })

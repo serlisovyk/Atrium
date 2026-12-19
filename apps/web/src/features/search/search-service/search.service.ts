@@ -5,7 +5,7 @@ import { API_ROUTES } from '@shared/config'
 class SearchService extends BaseService {
   search(slug: string, searchTerm: string, signal?: AbortSignal) {
     return this.get(API_ROUTES.workspaceSearch(slug), searchResponseSchema, {
-      params: { q: searchTerm },
+      params: { searchTerm },
       signal,
     })
   }

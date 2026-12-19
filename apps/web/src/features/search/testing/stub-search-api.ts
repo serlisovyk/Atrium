@@ -36,7 +36,7 @@ export function stubSearchApi(
     fetchMock.mock.calls
       .map(([request]) => new URL(request.url))
       .filter(({ pathname }) => pathname === SEARCH_PATH)
-      .map(({ searchParams }) => searchParams.get('q'))
+      .map(({ searchParams }) => searchParams.get('searchTerm'))
 
   return {
     getSearchTerms,

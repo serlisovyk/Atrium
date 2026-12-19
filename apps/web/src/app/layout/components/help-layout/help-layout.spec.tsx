@@ -175,7 +175,7 @@ describe('HelpLayout', () => {
     })
 
     test('reads the text from the address', async () => {
-      await renderRoute('/help/start?q=клавіатур', GUEST)
+      await renderRoute('/help/start?searchTerm=клавіатур', GUEST)
 
       expect(screen.getByLabelText('Пошук у довідці')).toHaveValue('клавіатур')
       expect(

@@ -16,7 +16,7 @@ describe('searchService', () => {
 
     expect(request?.method).toBe('GET')
     expect(url.pathname).toBe('/api/v1/workspaces/ada-lab/search')
-    expect(Object.fromEntries(url.searchParams)).toEqual({ q: 'foot' })
+    expect(Object.fromEntries(url.searchParams)).toEqual({ searchTerm: 'foot' })
   })
 
   test('search stops the request when the signal aborts', async () => {
