@@ -25,7 +25,6 @@ import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { ProjectsRepository } from '../projects.repository'
 import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
-import { ProjectGuestsRepository } from './project-guests.repository'
 import { toProjectGuest } from './project-guests.utils'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
@@ -41,7 +40,6 @@ import type {
 export class ProjectGuestsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly projectGuestsRepository: ProjectGuestsRepository,
     private readonly projectsRepository: ProjectsRepository,
     private readonly auditService: AuditService,
     private readonly taskCascadeService: TaskCascadeService,
@@ -56,7 +54,7 @@ export class ProjectGuestsService {
   ): Promise<ProjectGuestsResponse> {
     const project = await this.findProject(workspace.id, key)
 
-    const rows = await this.projectGuestsRepository.findOfProject(project.id)
+    const rows = await this.projectsRepository.findGuestsOfProject(project.id)
 
     return { guests: rows.map(toProjectGuest) }
   }
@@ -85,7 +83,7 @@ export class ProjectGuestsService {
 
     try {
       const row = await this.prisma.runTransaction(async () => {
-        const created = await this.projectGuestsRepository.create(
+        const created = await this.projectsRepository.insertGuest(
           project.id,
           membership.id,
         )
@@ -128,7 +126,7 @@ export class ProjectGuestsService {
     const project = await this.findProject(workspace.id, key)
 
     const removed = await this.prisma.runTransaction(async () => {
-      const isDeleted = await this.projectGuestsRepository.deleteOfUser(
+      const isDeleted = await this.projectsRepository.deleteGuestOfUser(
         project.id,
         workspace.id,
         userId,
@@ -173,7 +171,7 @@ export class ProjectGuestsService {
   }
 
   removeFromAll(workspaceId: string, userId: string): Promise<void> {
-    return this.projectGuestsRepository.deleteOfUserInWorkspace(workspaceId, userId)
+    return this.projectsRepository.deleteGuestsOfUserInWorkspace(workspaceId, userId)
   }
 
   private async findProject(workspaceId: string, key: string) {

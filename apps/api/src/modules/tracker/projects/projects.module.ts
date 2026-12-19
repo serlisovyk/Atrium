@@ -11,7 +11,6 @@ import { ProjectsService } from './projects.service'
 import { ProjectsRepository } from './projects.repository'
 import { ProjectAccessModule } from './access'
 import { ProjectGuestsController, ProjectGuestsService } from './guests'
-import { ProjectGuestsRepository } from './guests/project-guests.repository'
 
 @Module({
   imports: [
@@ -25,12 +24,7 @@ import { ProjectGuestsRepository } from './guests/project-guests.repository'
     SavedModule,
   ],
   controllers: [ProjectsController, ProjectGuestsController],
-  providers: [
-    ProjectsRepository,
-    ProjectsService,
-    ProjectGuestsRepository,
-    ProjectGuestsService,
-  ],
+  providers: [ProjectsRepository, ProjectsService, ProjectGuestsService],
   exports: [ProjectsService, ProjectGuestsService],
 })
 export class ProjectsModule {}

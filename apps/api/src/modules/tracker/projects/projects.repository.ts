@@ -15,6 +15,11 @@ import type {
   ProjectRow,
 } from './projects.types'
 import { toVisibleProjectsWhere } from './access'
+import {
+  PROJECT_GUEST_ORDER,
+  PROJECT_GUEST_SELECT,
+} from './guests/project-guests.constants'
+import type { ProjectGuestRow } from './guests/project-guests.types'
 
 @Injectable()
 export class ProjectsRepository {
@@ -100,5 +105,41 @@ export class ProjectsRepository {
 
   async delete(id: string): Promise<void> {
     await this.prisma.db.project.delete({ where: { id } })
+  }
+
+  findGuestsOfProject(projectId: string): Promise<ProjectGuestRow[]> {
+    return this.prisma.db.projectGuest.findMany({
+      where: { projectId },
+      select: PROJECT_GUEST_SELECT,
+      orderBy: [...PROJECT_GUEST_ORDER],
+    })
+  }
+
+  insertGuest(projectId: string, membershipId: string): Promise<ProjectGuestRow> {
+    return this.prisma.db.projectGuest.create({
+      data: { projectId, membershipId },
+      select: PROJECT_GUEST_SELECT,
+    })
+  }
+
+  async deleteGuestOfUser(
+    projectId: string,
+    workspaceId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.db.projectGuest.deleteMany({
+      where: { projectId, membership: { userId, workspaceId } },
+    })
+
+    return count > 0
+  }
+
+  async deleteGuestsOfUserInWorkspace(
+    workspaceId: string,
+    userId: string,
+  ): Promise<void> {
+    await this.prisma.db.projectGuest.deleteMany({
+      where: { membership: { userId, workspaceId } },
+    })
   }
 }
