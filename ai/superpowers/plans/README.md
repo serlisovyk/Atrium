@@ -269,3 +269,4 @@ only the plan of the feature you change.
 - [Global timeouts for the cold start of the web specs](2026-12-19-my-799-web-cold-waits.md): MY-799, the measurements, `testTimeout` 15 s and `asyncUtilTimeout` 3 s in the web config, the steps.
 - [Parallel integration specs](2026-12-19-my-797-api-parallel-integration.md): MY-797, a Postgres database and a Redis database per vitest worker, the per-worker adapter channel, the steps.
 - [UI: closed combobox list](2026-12-19-my-792-ui-combobox-closed-list.md): MY-792, `display` of a popover list only in its open state, a CSS-text spec, the steps.
+- [Sub-features of the API in their own folders](2026-12-19-my-761-api-subfeature-folders.md): MY-761, a folder per sub-feature with its own route or provider, the audit route in its controller, the steps.
