@@ -17,6 +17,8 @@ import {
   toCollapsedData,
   toNewData,
   toNotification,
+  toRecipientKey,
+  toUnreadTargets,
 } from './notifications.utils'
 import { NOTIFICATION_NOT_FOUND_MESSAGE } from './notifications.constants'
 import type {
@@ -96,59 +98,64 @@ export class NotificationsService {
   private async write(
     inputs: readonly NewNotification[],
   ): Promise<NotificationRef[]> {
-    const refs: NotificationRef[] = []
+    const { collapsed, remaining } = await this.collapse(groupByTarget(inputs))
 
-    const fresh: NewNotification[] = []
+    if (remaining.length === 0) return collapsed
 
-    for (const group of groupByTarget(inputs)) {
-      const { collapsed, remaining } = await this.collapse(group)
-
-      refs.push(...collapsed)
-      fresh.push(...remaining)
-    }
-
-    if (fresh.length === 0) return refs
-
-    const rows = fresh.map((input) => ({ ...input, data: toNewData(input) }))
+    const rows = remaining.map((input) => ({ ...input, data: toNewData(input) }))
 
     const created = await this.notificationsRepository.createManyAndReturn(rows)
 
-    return [...refs, ...created]
+    return [...collapsed, ...created]
   }
 
   private async collapse(
-    group: readonly NewNotification[],
+    groups: readonly (readonly NewNotification[])[],
   ): Promise<NotificationCollapseResult> {
-    const [first] = group
+    const inputs = groups.flat()
 
-    if (!first?.taskId) return { collapsed: [], remaining: [...group] }
+    const targets = toUnreadTargets(groups)
 
-    const unread = await this.notificationsRepository.findUnreadOfTask(
-      first.type,
-      first.taskId,
-      group.map(({ userId }) => userId),
+    if (targets.length === 0) return { collapsed: [], remaining: inputs }
+
+    const unread = await this.notificationsRepository.findUnreadOfTargets(targets)
+
+    const rowByKey = new Map(unread.map((row) => [toRecipientKey(row), row]))
+
+    const candidates = inputs.flatMap((input) => {
+      const row = rowByKey.get(toRecipientKey(input))
+
+      if (!row) return []
+
+      return [{ input, row }]
+    })
+
+    if (candidates.length === 0) return { collapsed: [], remaining: inputs }
+
+    const changes = new Map(
+      candidates.map(({ input, row }) => [
+        row.id,
+        {
+          id: row.id,
+          actorId: input.actorId,
+          data: toCollapsedData(input, row.data),
+        },
+      ]),
     )
 
-    const byUser = new Map(unread.map((row) => [row.userId, row]))
-
-    const createdAt = new Date()
+    const collapsedIds = await this.notificationsRepository.collapseUnread(
+      [...changes.values()],
+      new Date(),
+    )
 
     const collapsed: NotificationRef[] = []
 
     const remaining: NewNotification[] = []
 
-    for (const input of group) {
-      const row = byUser.get(input.userId)
+    for (const input of inputs) {
+      const row = rowByKey.get(toRecipientKey(input))
 
-      const isCollapsed =
-        row !== undefined &&
-        (await this.notificationsRepository.collapseInto(row.id, {
-          actorId: input.actorId,
-          data: toCollapsedData(input, row.data),
-          createdAt,
-        }))
-
-      if (isCollapsed) {
+      if (row && collapsedIds.has(row.id)) {
         collapsed.push({ id: row.id, userId: input.userId, type: input.type })
       } else {
         remaining.push(input)

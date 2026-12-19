@@ -16,6 +16,8 @@ import type {
   NotificationPageQuery,
   NotificationPosition,
   NotificationRow,
+  RecipientKeyParts,
+  UnreadTarget,
 } from './notifications.types'
 
 export function toNotifyJobId(
@@ -53,6 +55,28 @@ export function toCollapsedData(
   previousData: unknown,
 ): Prisma.InputJsonObject {
   return { ...input.data, count: readCount(previousData) + 1 }
+}
+
+export function toRecipientKey({ type, taskId, userId }: RecipientKeyParts): string {
+  return [type, taskId ?? '', userId].join(TARGET_KEY_SEPARATOR)
+}
+
+export function toUnreadTargets(
+  groups: readonly (readonly NewNotification[])[],
+): UnreadTarget[] {
+  return groups.flatMap((group) => {
+    const [first] = group
+
+    if (!first?.taskId) return []
+
+    return [
+      {
+        type: first.type,
+        taskId: first.taskId,
+        userIds: group.map(({ userId }) => userId),
+      },
+    ]
+  })
 }
 
 export function groupByTarget(

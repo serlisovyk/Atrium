@@ -15,6 +15,7 @@ import {
   type Team,
 } from '../../support/integration'
 import { callAs, countFor, listAs, READ_ALL_PATH } from '../../support/notifications'
+import { startQueryCounter, type QueryCounter } from '../../support/query-count'
 import { WORKSPACES_PATH } from '../../support/requests'
 
 const EMAIL_DOMAIN = '@notifications-publish-integration.test'
@@ -25,6 +26,7 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 let notificationsService: NotificationsService
+let queries: QueryCounter
 
 const { registerUser, createTeam, deleteTestData } = createIntegrationHelpers(
   () => server,
@@ -102,9 +104,11 @@ async function publishComments(
 beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
   notificationsService = app.get(NotificationsService)
+  queries = await startQueryCounter()
 })
 
 afterAll(async () => {
+  queries.stop()
   await deleteTestData()
   await app.close()
 })
@@ -214,6 +218,53 @@ describe('NotificationsService.publish on PostgreSQL', () => {
 
     expect((await listAs(server, recipient)).items).toHaveLength(3)
     expect(await countFor(server, recipient)).toBe(3)
+  })
+
+  test('collapses any number of groups in the same number of queries', async () => {
+    const scene = await createScene()
+
+    const { team, project, tasks } = scene
+
+    const recipient = await registerUser()
+
+    const [first, second] = tasks.map(({ id }) => id)
+
+    const assigned = (taskId: string | undefined) => ({
+      ...commentOn(team, project.id, taskId ?? '', recipient.id, team.owner.id, 'c'),
+      type: NOTIFICATION_TYPE.TASK_ASSIGNED,
+      data: {},
+    })
+
+    await publishComments(scene, 0, [recipient], team.owner, 'c1')
+
+    queries.reset()
+    await publishComments(scene, 0, [recipient], team.owner, 'c2')
+
+    const forOneGroup = queries.count()
+
+    await publishComments(scene, 1, [recipient], team.owner, 'c1')
+    await notificationsService.publish([assigned(first)])
+
+    queries.reset()
+    await notificationsService.publish([
+      commentOn(team, project.id, first ?? '', recipient.id, team.owner.id, 'c3'),
+      commentOn(team, project.id, second ?? '', recipient.id, team.owner.id, 'c3'),
+      assigned(first),
+    ])
+
+    const forThreeGroups = queries.count()
+
+    const { items } = await listAs(server, recipient)
+
+    expect(items).toHaveLength(3)
+    expect(items.map(({ data }) => data)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ count: 3, commentId: 'c3' }),
+        expect.objectContaining({ count: 2, commentId: 'c3' }),
+        expect.objectContaining({ count: 2 }),
+      ]),
+    )
+    expect(forThreeGroups).toBe(forOneGroup)
   })
 
   test('collapses nothing for a notification without a task', async () => {

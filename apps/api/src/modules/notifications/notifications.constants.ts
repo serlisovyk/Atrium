@@ -35,6 +35,8 @@ export const NOTIFICATION_REF_SELECT = {
 export const UNREAD_NOTIFICATION_SELECT = {
   id: true,
   userId: true,
+  type: true,
+  taskId: true,
   data: true,
 } as const
 

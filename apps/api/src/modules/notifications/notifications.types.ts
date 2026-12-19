@@ -20,9 +20,25 @@ export type UnreadNotificationRow = Prisma.NotificationGetPayload<
 >
 
 export interface NotificationCollapse {
+  id: string
   actorId: string | undefined
   data: Prisma.InputJsonObject
-  createdAt: Date
+}
+
+export interface NotificationIdRow {
+  id: string
+}
+
+export interface UnreadTarget {
+  type: NotificationType
+  taskId: string
+  userIds: string[]
+}
+
+export interface RecipientKeyParts {
+  type: NotificationType
+  taskId?: string | null | undefined
+  userId: string
 }
 
 export interface NotificationCollapseResult {

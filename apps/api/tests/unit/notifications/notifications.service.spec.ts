@@ -10,8 +10,8 @@ const calls: string[] = []
 
 const repository = {
   createManyAndReturn: vi.fn(),
-  findUnreadOfTask: vi.fn(),
-  collapseInto: vi.fn(),
+  findUnreadOfTargets: vi.fn(),
+  collapseUnread: vi.fn(),
 }
 
 const emitAsync = vi.fn((name: string) => calls.push(`emit ${name}`))
@@ -60,8 +60,10 @@ function createService() {
 beforeEach(() => {
   calls.length = 0
   vi.clearAllMocks()
-  repository.findUnreadOfTask.mockResolvedValue([])
-  repository.collapseInto.mockResolvedValue(true)
+  repository.findUnreadOfTargets.mockResolvedValue([])
+  repository.collapseUnread.mockImplementation((changes: { id: string }[]) =>
+    Promise.resolve(new Set(changes.map(({ id }) => id))),
+  )
   repository.createManyAndReturn.mockImplementation((rows: NewNotification[]) =>
     Promise.resolve(
       rows.map(({ userId, type }) => created(userId, `id-${userId}`, type)),
@@ -106,8 +108,14 @@ describe('NotificationsService.publish', () => {
   })
 
   test('updates an unread notification of the same task instead of adding a row', async () => {
-    repository.findUnreadOfTask.mockResolvedValue([
-      { id: 'old', userId: 'a', data: { count: 2, commentId: 'c1' } },
+    repository.findUnreadOfTargets.mockResolvedValue([
+      {
+        id: 'old',
+        userId: 'a',
+        type: NOTIFICATION_TYPE.TASK_COMMENTED,
+        taskId: 'task',
+        data: { count: 2, commentId: 'c1' },
+      },
     ])
 
     await createService().publish([
@@ -115,16 +123,23 @@ describe('NotificationsService.publish', () => {
       comment('b', { commentId: 'c2' }),
     ])
 
-    expect(repository.findUnreadOfTask).toHaveBeenCalledExactlyOnceWith(
-      NOTIFICATION_TYPE.TASK_COMMENTED,
-      'task',
-      ['a', 'b'],
+    expect(repository.findUnreadOfTargets).toHaveBeenCalledExactlyOnceWith([
+      {
+        type: NOTIFICATION_TYPE.TASK_COMMENTED,
+        taskId: 'task',
+        userIds: ['a', 'b'],
+      },
+    ])
+    expect(repository.collapseUnread).toHaveBeenCalledExactlyOnceWith(
+      [
+        {
+          id: 'old',
+          actorId: 'actor',
+          data: { count: 3, commentId: 'c2' },
+        },
+      ],
+      expect.any(Date),
     )
-    expect(repository.collapseInto).toHaveBeenCalledExactlyOnceWith('old', {
-      actorId: 'actor',
-      data: { count: 3, commentId: 'c2' },
-      createdAt: expect.any(Date),
-    })
     expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ userId: 'b' }),
     ])
@@ -135,10 +150,16 @@ describe('NotificationsService.publish', () => {
   })
 
   test('adds a row when the unread one was read between the lookup and the update', async () => {
-    repository.findUnreadOfTask.mockResolvedValue([
-      { id: 'old', userId: 'a', data: {} },
+    repository.findUnreadOfTargets.mockResolvedValue([
+      {
+        id: 'old',
+        userId: 'a',
+        type: NOTIFICATION_TYPE.TASK_COMMENTED,
+        taskId: 'task',
+        data: {},
+      },
     ])
-    repository.collapseInto.mockResolvedValue(false)
+    repository.collapseUnread.mockResolvedValue(new Set())
 
     await createService().publish([comment('a')])
 
@@ -161,18 +182,21 @@ describe('NotificationsService.publish', () => {
       },
     ])
 
-    expect(repository.findUnreadOfTask).not.toHaveBeenCalled()
+    expect(repository.findUnreadOfTargets).not.toHaveBeenCalled()
     expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ data: { role: 'member' } }),
     ])
   })
 
-  test('looks for the unread rows of each type and task on its own', async () => {
+  test('looks for the unread rows of every type and task in one query', async () => {
     await createService().publish([
       comment('a'),
       { ...comment('a'), type: NOTIFICATION_TYPE.TASK_ASSIGNED },
     ])
 
-    expect(repository.findUnreadOfTask).toHaveBeenCalledTimes(2)
+    expect(repository.findUnreadOfTargets).toHaveBeenCalledExactlyOnceWith([
+      { type: NOTIFICATION_TYPE.TASK_COMMENTED, taskId: 'task', userIds: ['a'] },
+      { type: NOTIFICATION_TYPE.TASK_ASSIGNED, taskId: 'task', userIds: ['a'] },
+    ])
   })
 })

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
-import type { NotificationType } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { collapseUnreadNotifications } from './notifications.sql'
 import { toPageWhere } from './notifications.utils'
 import {
   NOTIFICATION_ORDER,
@@ -11,10 +11,12 @@ import {
 import type {
   NewNotification,
   NotificationCollapse,
+  NotificationIdRow,
   NotificationPageQuery,
   NotificationRef,
   NotificationRow,
   UnreadNotificationRow,
+  UnreadTarget,
 } from './notifications.types'
 
 @Injectable()
@@ -37,24 +39,31 @@ export class NotificationsRepository {
     })
   }
 
-  findUnreadOfTask(
-    type: NotificationType,
-    taskId: string,
-    userIds: string[],
+  findUnreadOfTargets(
+    targets: readonly UnreadTarget[],
   ): Promise<UnreadNotificationRow[]> {
     return this.prisma.db.notification.findMany({
-      where: { type, taskId, userId: { in: userIds }, readAt: null },
+      where: {
+        readAt: null,
+        OR: targets.map(({ type, taskId, userIds }) => ({
+          type,
+          taskId,
+          userId: { in: userIds },
+        })),
+      },
       select: UNREAD_NOTIFICATION_SELECT,
     })
   }
 
-  async collapseInto(id: string, change: NotificationCollapse): Promise<boolean> {
-    const { count } = await this.prisma.db.notification.updateMany({
-      where: { id, readAt: null },
-      data: change,
-    })
+  async collapseUnread(
+    changes: readonly NotificationCollapse[],
+    createdAt: Date,
+  ): Promise<Set<string>> {
+    const rows = await this.prisma.db.$queryRaw<NotificationIdRow[]>(
+      collapseUnreadNotifications(changes, createdAt),
+    )
 
-    return count > 0
+    return new Set(rows.map(({ id }) => id))
   }
 
   findPage(query: NotificationPageQuery): Promise<NotificationRow[]> {
