@@ -41,6 +41,36 @@ function getGroup(name: string) {
 }
 
 describe('SavedScreen', () => {
+  test('loads the next page with the show-more button and hides it on the last one', async () => {
+    const items = Array.from({ length: 51 }, (_value, index) => ({
+      ...SAVED_TASK_ITEM,
+      id: `0195d6c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+      task: { ...SAVED_TASK_ITEM.task, title: `Task ${index}` },
+    }))
+
+    await renderScreen(items)
+
+    const tasks = await screen.findByRole('region', { name: 'Задачі' })
+
+    expect(within(tasks).getAllByRole('listitem')).toHaveLength(50)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Показати ще' }))
+
+    await waitFor(() => {
+      expect(within(tasks).getAllByRole('listitem')).toHaveLength(51)
+    })
+
+    expect(screen.queryByRole('button', { name: 'Показати ще' })).toBeNull()
+  })
+
+  test('has no show-more button when everything fits on one page', async () => {
+    await renderScreen([SAVED_TASK_ITEM])
+
+    await screen.findByRole('region', { name: 'Задачі' })
+
+    expect(screen.queryByRole('button', { name: 'Показати ще' })).toBeNull()
+  })
+
   test('shows the saved tasks and projects in two groups', async () => {
     await renderScreen([SAVED_TASK_ITEM, SAVED_PROJECT_ITEM])
 

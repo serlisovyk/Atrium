@@ -61,7 +61,9 @@ function FakeSource({ children }: PropsWithChildren) {
         )
 
   return (
-    <MentionSourceContext value={{ candidates, search }}>
+    <MentionSourceContext
+      value={{ candidates, hasMore: false, loadMore: vi.fn(), search }}
+    >
       {children}
     </MentionSourceContext>
   )

@@ -10,7 +10,7 @@ export function InvitesOverview() {
 
   const { slug } = useWorkspace()
 
-  const { invites, isPending, isError, refetch } = useInvitesQuery(slug)
+  const { total, isPending, isError, refetch } = useInvitesQuery(slug)
 
   return (
     <Card
@@ -26,9 +26,9 @@ export function InvitesOverview() {
           <Skeleton />
         </SkeletonList>
       )}
-      {invites?.length === 0 && <p>{t('invites.empty')}</p>}
-      {invites && invites.length > 0 && (
-        <p>{t('invites.overview.active', { count: invites.length })}</p>
+      {total === 0 && <p>{t('invites.empty')}</p>}
+      {total !== undefined && total > 0 && (
+        <p>{t('invites.overview.active', { count: total })}</p>
       )}
       {isError && (
         <LoadError

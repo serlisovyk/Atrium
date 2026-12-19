@@ -16,10 +16,17 @@ import {
 
 const SLUG = 'ada-lab'
 
+function pageOf<Item>(invites: readonly Item[], page: number) {
+  return { invites, total: invites.length, page, pageSize: 50 }
+}
+
 const REQUEST = { role: 'member', expiresInDays: 7, maxUses: 1 } as const
 
 function seedCaches(queryClient: QueryClient) {
-  queryClient.setQueryData(API_QUERY_KEYS.invites(SLUG), { invites: INVITES })
+  queryClient.setQueryData(API_QUERY_KEYS.invites(SLUG), {
+    pages: [{ invites: INVITES, total: INVITES.length, page: 1, pageSize: 50 }],
+    pageParams: [1],
+  })
   queryClient.setQueryData(API_QUERY_KEYS.members(SLUG), { members: [] })
 }
 
@@ -29,18 +36,52 @@ function isInvalidated(queryClient: QueryClient, key: string[]) {
 
 describe('useInvitesQuery', () => {
   test('is loading until the list answers, then holds the invites', async () => {
-    stubFetchHandler(() => Response.json({ invites: INVITES }))
+    stubFetchHandler(() => Response.json(pageOf(INVITES, 1)))
 
-    const { result, queryClient } = renderHookWithQuery(() => useInvitesQuery(SLUG))
+    const { result } = renderHookWithQuery(() => useInvitesQuery(SLUG))
 
     expect(result.current).toMatchObject({ invites: undefined, isPending: true })
 
     await waitFor(() => expect(result.current.invites).toEqual(INVITES))
 
-    expect(result.current).toMatchObject({ isPending: false, isError: false })
-    expect(queryClient.getQueryData(API_QUERY_KEYS.invites(SLUG))).toEqual({
-      invites: INVITES,
+    expect(result.current).toMatchObject({
+      total: INVITES.length,
+      hasMore: false,
+      isPending: false,
+      isError: false,
     })
+  })
+
+  test('loads the next page on demand and keeps the first one', async () => {
+    const [first, second] = INVITES
+
+    if (!first || !second) throw new Error('Two invites are needed')
+
+    const fetchMock = stubFetchHandler((request) => {
+      const page = Number(new URL(request.url).searchParams.get('page'))
+
+      return Response.json({
+        invites: [page === 1 ? first : second],
+        total: 2,
+        page,
+        pageSize: 1,
+      })
+    })
+
+    const { result } = renderHookWithQuery(() => useInvitesQuery(SLUG))
+
+    await waitFor(() => expect(result.current.invites).toEqual([first]))
+
+    expect(result.current).toMatchObject({ hasMore: true, total: 2 })
+
+    act(() => {
+      result.current.loadMore()
+    })
+
+    await waitFor(() => expect(result.current.invites).toEqual([first, second]))
+
+    expect(result.current.hasMore).toBe(false)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   test('reports an error and no invites when the request fails', async () => {

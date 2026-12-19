@@ -3,6 +3,7 @@ export const uk = {
     cancel: 'Скасувати',
     draftRestored: 'Відновлено чернетку',
     retry: 'Спробувати ще раз',
+    showMore: 'Показати ще',
     dateRange: '{{start}} – {{end}}',
     filters: {
       search: 'Пошук',
@@ -1167,6 +1168,7 @@ export const uk = {
       NOT_A_GUEST: 'Цей учасник більше не гість',
       STATUS_REQUIRED:
         'У проєкті має лишитися хоча б один відкритий статус і хоча б один зі статусом «Виконано»',
+      TASK_LINKS_LIMIT: 'У задачі вже максимум зв’язків',
       GENERAL: 'Щось пішло не так. Спробуйте ще раз',
     },
   },

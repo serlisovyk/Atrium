@@ -29,13 +29,12 @@ describe('membersService', () => {
   })
 
   test('listOfProject gets the people of a project, searching by the typed name', async () => {
-    const fetchMock = stubFetchHandler(() =>
-      Response.json({ members: [ADMIN_PROJECT_MEMBER] }),
-    )
+    const answer = { members: [ADMIN_PROJECT_MEMBER], nextCursor: null }
+    const fetchMock = stubFetchHandler(() => Response.json(answer))
 
     await expect(
       membersService.listOfProject('ada-lab', 'WEB', 'Gra'),
-    ).resolves.toEqual({ members: [ADMIN_PROJECT_MEMBER] })
+    ).resolves.toEqual(answer)
 
     const url = new URL(fetchMock.mock.calls[0]?.[0].url ?? '')
 
@@ -44,11 +43,31 @@ describe('membersService', () => {
   })
 
   test('listOfProject sends no query for an empty search', async () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ members: [] }))
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ members: [], nextCursor: null }),
+    )
 
     await membersService.listOfProject('ada-lab', 'WEB', '')
 
     expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').search).toBe('')
+  })
+
+  test('listOfProject sends the cursor of the page it asks for', async () => {
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ members: [], nextCursor: null }),
+    )
+
+    await membersService.listOfProject(
+      'ada-lab',
+      'WEB',
+      'Gra',
+      ADMIN_PROJECT_MEMBER.userId,
+    )
+
+    const { searchParams } = new URL(fetchMock.mock.calls[0]?.[0].url ?? '')
+
+    expect(searchParams.get('cursor')).toBe(ADMIN_PROJECT_MEMBER.userId)
+    expect(searchParams.get('query')).toBe('Gra')
   })
 
   test('changeRole patches the role of one member and returns the member', async () => {

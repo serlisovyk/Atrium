@@ -1,6 +1,12 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+} from '@tanstack/react-query'
 import type { MemberRole, TransferWorkspaceRequest } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
+import { PROJECT_MEMBERS_FIRST_PAGE } from '../constants'
 import { membersService } from '../members-service'
 import type { ChangeMemberRoleVariables } from '../types'
 
@@ -18,14 +24,28 @@ export function useProjectMembersQuery(
   key: string,
   query: string | null,
 ) {
-  const { data } = useQuery({
+  const {
+    data,
+    hasNextPage: hasMore,
+    fetchNextPage,
+  } = useInfiniteQuery({
     queryKey: API_QUERY_KEYS.projectMembers(slug, key, query ?? ''),
-    queryFn: () => membersService.listOfProject(slug, key, query ?? ''),
+    queryFn: ({ pageParam }) => {
+      return membersService.listOfProject(slug, key, query ?? '', pageParam)
+    },
+    initialPageParam: PROJECT_MEMBERS_FIRST_PAGE,
+    getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
     placeholderData: keepPreviousData,
     enabled: query !== null,
   })
 
-  return { members: data?.members }
+  const members = data?.pages.flatMap((page) => page.members)
+
+  const loadMore = () => {
+    void fetchNextPage()
+  }
+
+  return { members, hasMore, loadMore }
 }
 
 function useChangeMemberRoleMutation(slug: string) {

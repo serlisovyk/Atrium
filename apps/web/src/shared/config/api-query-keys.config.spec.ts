@@ -247,6 +247,8 @@ describe('API_QUERY_KEYS', () => {
 
   test('holds one key for everything saved', () => {
     expect(API_QUERY_KEYS.SAVED).toEqual(['saved'])
+    expect(API_QUERY_KEYS.SAVED_LIST).toEqual(['saved', 'list'])
+    expect(API_QUERY_KEYS.SAVED_PROJECTS).toEqual(['saved', 'projects'])
   })
 
   test('nests the keys of a workspace under its own key', () => {

@@ -275,15 +275,15 @@ describe('tasksService', () => {
   })
 
   test('timeEntries gets the entries of a task', async () => {
-    const fetchMock = stubFetchHandler(() =>
-      Response.json({ entries: [OWN_TIME_ENTRY] }),
-    )
+    const answer = { entries: [OWN_TIME_ENTRY], total: 1, page: 2, pageSize: 50 }
+    const fetchMock = stubFetchHandler(() => Response.json(answer))
 
-    await expect(tasksService.timeEntries('ada-lab', 'WEB', 1)).resolves.toEqual({
-      entries: [OWN_TIME_ENTRY],
-    })
+    await expect(tasksService.timeEntries('ada-lab', 'WEB', 1, 2)).resolves.toEqual(
+      answer,
+    )
     expect(countRequests(fetchMock, `${PROJECT_PATH}/tasks/1/time-entries`)).toBe(1)
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
+    expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').search).toBe('?page=2')
   })
 
   test('createTimeEntry posts the day, the minutes and the note', async () => {

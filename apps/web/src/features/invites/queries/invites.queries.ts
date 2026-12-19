@@ -1,5 +1,6 @@
 import {
   queryOptions,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -7,6 +8,8 @@ import {
 import { ERROR_CODE, type CreateInviteRequest } from '@atrium/shared'
 import { parseApiError } from '@shared/api'
 import { API_QUERY_KEYS } from '@shared/config'
+import { getNextPage } from '@shared/utils/get-next-page'
+import { INVITES_FIRST_PAGE } from '../constants'
 import { invitesService } from '../invites-service'
 
 export function invitePreviewQueryOptions(token: string) {
@@ -17,13 +20,40 @@ export function invitePreviewQueryOptions(token: string) {
 }
 
 export function useInvitesQuery(slug: string, isEnabled = true) {
-  const { data, isPending, isError, refetch } = useQuery({
+  const {
+    data,
+    isPending,
+    isError,
+    hasNextPage: hasMore,
+    isFetchingNextPage: isLoadingMore,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
     queryKey: API_QUERY_KEYS.invites(slug),
-    queryFn: () => invitesService.list(slug),
+    queryFn: ({ pageParam }) => invitesService.list(slug, pageParam),
+    initialPageParam: INVITES_FIRST_PAGE,
+    getNextPageParam: getNextPage,
     enabled: isEnabled,
   })
 
-  return { invites: data?.invites, isPending, isError, refetch }
+  const invites = data?.pages.flatMap((page) => page.invites)
+
+  const total = data?.pages.at(-1)?.total
+
+  const loadMore = () => {
+    void fetchNextPage()
+  }
+
+  return {
+    invites,
+    total,
+    hasMore,
+    isLoadingMore,
+    isPending,
+    isError,
+    loadMore,
+    refetch,
+  }
 }
 
 export function useCreateInviteMutation(slug: string) {

@@ -1,10 +1,10 @@
-import { savedResponseSchema } from '@atrium/shared'
+import { savedResponseSchema, type SavedQuery } from '@atrium/shared'
 import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class SavedService extends BaseService {
-  list() {
-    return this.get(API_ROUTES.SAVED, savedResponseSchema)
+  list(query: SavedQuery) {
+    return this.get(API_ROUTES.SAVED, savedResponseSchema, { params: query })
   }
 
   saveTask(taskId: string) {

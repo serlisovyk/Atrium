@@ -24,7 +24,7 @@ export function useFirstSteps() {
     membersQuery.isError ||
     (isManager && invitesQuery.isError)
 
-  const hasInvites = (invitesQuery.invites?.length ?? 0) > 0
+  const hasInvites = (invitesQuery.total ?? 0) > 0
   const hasOtherMembers = (membersQuery.members?.length ?? 0) > 1
 
   const steps = {

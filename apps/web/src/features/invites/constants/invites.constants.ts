@@ -7,6 +7,8 @@ import {
 import type { FormFieldOption } from '@shared/forms'
 import type { InviteFormValues } from '../types'
 
+export const INVITES_FIRST_PAGE = 1
+
 export const UNLIMITED_USES = 'unlimited'
 
 export const INVITE_DEFAULT_VALUES: InviteFormValues = {

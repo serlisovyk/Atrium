@@ -14,6 +14,6 @@ export async function prefetchTaskDialog(
   await Promise.allSettled([
     queryClient.infiniteQuery(taskFeedQueryOptions(slug, key, number)),
     queryClient.query(taskLinksQueryOptions(slug, key, number)),
-    queryClient.query(taskTimeEntriesQueryOptions(slug, key, number)),
+    queryClient.infiniteQuery(taskTimeEntriesQueryOptions(slug, key, number)),
   ])
 }

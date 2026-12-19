@@ -204,6 +204,11 @@ describe('Form', () => {
       apiError(422, 'NOT_A_GUEST'),
       'Цей учасник більше не гість',
     ],
+    [
+      'a task over the link limit',
+      apiError(409, 'TASK_LINKS_LIMIT'),
+      'У задачі вже максимум зв’язків',
+    ],
     ['a server error', apiError(500, 'INTERNAL'), GENERAL_ERROR_TEXT],
     ['a network failure', new TypeError('Failed to fetch'), GENERAL_ERROR_TEXT],
   ])('announces %s as a form error', async (_name, error, text) => {

@@ -116,7 +116,18 @@ export function stubTimeEntries(
 
     const own = entries.filter((entry) => entry.taskId === task.id)
 
-    return Response.json({ entries: own.sort(newestFirst) })
+    const { searchParams } = new URL(request.url)
+
+    const page = Number(searchParams.get('page') ?? 1)
+
+    const pageSize = Number(searchParams.get('pageSize') ?? 50)
+
+    return Response.json({
+      entries: own.sort(newestFirst).slice((page - 1) * pageSize, page * pageSize),
+      total: own.length,
+      page,
+      pageSize,
+    })
   }
 
   const sumOf = (taskIds: readonly string[]) => {

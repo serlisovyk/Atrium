@@ -5,4 +5,4 @@ export {
   SavedScreen,
 } from './components'
 export { useSetProjectSaved } from './hooks'
-export { useSavedQuery } from './queries'
+export { useSavedProjectsQuery } from './queries'

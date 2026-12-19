@@ -66,6 +66,8 @@ export const TASK_TIME_SKELETON_ROWS = 2
 
 export const FEED_FIRST_PAGE: TaskFeedCursor | undefined = undefined
 
+export const TIME_ENTRIES_FIRST_PAGE = 1
+
 export const TASK_COMMENT_SUBSCRIPTIONS: readonly SocketSubscription<TaskCommentRoomEvent>[] =
   [
     { name: SOCKET_EVENT.COMMENT_CREATED, schema: taskCommentEventSchema },

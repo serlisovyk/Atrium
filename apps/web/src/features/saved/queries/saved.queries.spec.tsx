@@ -1,12 +1,16 @@
+import type { QueryClient } from '@tanstack/react-query'
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
+import type { InfiniteData } from '@tanstack/react-query'
 import type {
   ProjectResponse,
   ProjectsResponse,
+  SavedItem,
   SavedResponse,
   TasksResponse,
 } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
+import type { SavedProjects } from '../types'
 import { PROJECT } from '@features/projects/testing'
 import { FOOTER_TASK } from '@features/tasks/testing'
 import { renderHookWithQuery } from '@shared/testing/render-hook-with-query'
@@ -20,6 +24,7 @@ import {
 import {
   useSaveProjectMutation,
   useSaveTaskMutation,
+  useSavedProjectsQuery,
   useSavedQuery,
 } from './saved.queries'
 
@@ -40,7 +45,30 @@ const PROJECTS: ProjectsResponse = {
   projects: [{ ...PROJECT, isSaved: true, taskCount: 0 }],
 }
 
-const SAVED: SavedResponse = { items: [SAVED_TASK_ITEM, SAVED_PROJECT_ITEM] }
+const SAVED_ITEMS = [SAVED_TASK_ITEM, SAVED_PROJECT_ITEM]
+
+const SAVED_PAGES: InfiniteData<SavedResponse> = {
+  pages: [{ items: SAVED_ITEMS, total: 2, page: 1, pageSize: 50 }],
+  pageParams: [1],
+}
+
+const SAVED_PROJECTS = { items: [SAVED_PROJECT_ITEM] }
+
+function seedSaved(view: { queryClient: QueryClient }) {
+  view.queryClient.setQueryData(API_QUERY_KEYS.SAVED_LIST, SAVED_PAGES)
+  view.queryClient.setQueryData(API_QUERY_KEYS.SAVED_PROJECTS, SAVED_PROJECTS)
+}
+
+function manyProjects(count: number): SavedItem[] {
+  return Array.from({ length: count }, (_value, index) => ({
+    ...SAVED_PROJECT_ITEM,
+    id: `0195d6c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+    project: {
+      ...SAVED_PROJECT_ITEM.project,
+      id: `0195d6c0-0000-7000-8001-${String(index).padStart(12, '0')}`,
+    },
+  }))
+}
 
 function holdWrites(gate: Promise<undefined>) {
   const api = createSavedApi([SAVED_TASK_ITEM, SAVED_PROJECT_ITEM])
@@ -56,7 +84,7 @@ function renderSaveTask() {
   const view = renderHookWithQuery(() => useSaveTaskMutation('ada-lab', 'WEB'))
 
   view.queryClient.setQueryData(TASKS_KEY, TASKS)
-  view.queryClient.setQueryData(API_QUERY_KEYS.SAVED, SAVED)
+  seedSaved(view)
 
   return view
 }
@@ -66,20 +94,40 @@ function renderSaveProject() {
 
   view.queryClient.setQueryData(PROJECT_KEY, PROJECT_RESPONSE)
   view.queryClient.setQueryData(PROJECTS_KEY, PROJECTS)
-  view.queryClient.setQueryData(API_QUERY_KEYS.SAVED, SAVED)
+  seedSaved(view)
 
   return view
 }
 
 describe('useSavedQuery', () => {
   test('returns the saved items once they are read', async () => {
-    stubSavedApi([SAVED_TASK_ITEM, SAVED_PROJECT_ITEM])
+    stubSavedApi(SAVED_ITEMS)
 
     const { result } = renderHookWithQuery(() => useSavedQuery())
 
     expect(result.current.isPending).toBe(true)
 
-    await waitFor(() => expect(result.current.items).toEqual(SAVED.items))
+    await waitFor(() => expect(result.current.items).toEqual(SAVED_ITEMS))
+
+    expect(result.current.hasMore).toBe(false)
+  })
+
+  test('loads the next page on demand and keeps the first one', async () => {
+    stubSavedApi(manyProjects(51))
+
+    const { result } = renderHookWithQuery(() => useSavedQuery())
+
+    await waitFor(() => expect(result.current.items).toHaveLength(50))
+
+    expect(result.current.hasMore).toBe(true)
+
+    act(() => {
+      result.current.loadMore()
+    })
+
+    await waitFor(() => expect(result.current.items).toHaveLength(51))
+
+    expect(result.current.hasMore).toBe(false)
   })
 
   test('reports an error when the list cannot be read', async () => {
@@ -90,6 +138,26 @@ describe('useSavedQuery', () => {
     const { result } = renderHookWithQuery(() => useSavedQuery())
 
     await waitFor(() => expect(result.current.isError).toBe(true))
+  })
+})
+
+describe('useSavedProjectsQuery', () => {
+  test('walks every page of the saved projects', async () => {
+    const { fetchMock } = stubSavedApi([SAVED_TASK_ITEM, ...manyProjects(250)])
+
+    const { result } = renderHookWithQuery(() => useSavedProjectsQuery())
+
+    await waitFor(() => expect(result.current.items).toHaveLength(250))
+
+    const searches = fetchMock.mock.calls.map(
+      ([request]) => new URL(request.url).search,
+    )
+
+    expect(searches).toEqual([
+      '?kind=project&page=1&pageSize=100',
+      '?kind=project&page=2&pageSize=100',
+      '?kind=project&page=3&pageSize=100',
+    ])
   })
 })
 
@@ -112,7 +180,9 @@ describe('useSaveTaskMutation', () => {
     })
 
     expect(
-      queryClient.getQueryData<SavedResponse>(API_QUERY_KEYS.SAVED)?.items,
+      queryClient
+        .getQueryData<InfiniteData<SavedResponse>>(API_QUERY_KEYS.SAVED_LIST)
+        ?.pages.flatMap((page) => page.items),
     ).toEqual([SAVED_PROJECT_ITEM])
 
     resolve(undefined)
@@ -134,7 +204,10 @@ describe('useSaveTaskMutation', () => {
     await waitFor(() => expect(result.current.isError).toBe(true))
 
     expect(queryClient.getQueryData(TASKS_KEY)).toEqual(TASKS)
-    expect(queryClient.getQueryData(API_QUERY_KEYS.SAVED)).toEqual(SAVED)
+    expect(queryClient.getQueryData(API_QUERY_KEYS.SAVED_LIST)).toEqual(SAVED_PAGES)
+    expect(queryClient.getQueryData(API_QUERY_KEYS.SAVED_PROJECTS)).toEqual(
+      SAVED_PROJECTS,
+    )
   })
 })
 
@@ -160,8 +233,13 @@ describe('useSaveProjectMutation', () => {
       queryClient.getQueryData<ProjectsResponse>(PROJECTS_KEY)?.projects[0]?.isSaved,
     ).toBe(false)
     expect(
-      queryClient.getQueryData<SavedResponse>(API_QUERY_KEYS.SAVED)?.items,
+      queryClient
+        .getQueryData<InfiniteData<SavedResponse>>(API_QUERY_KEYS.SAVED_LIST)
+        ?.pages.flatMap((page) => page.items),
     ).toEqual([SAVED_TASK_ITEM])
+    expect(
+      queryClient.getQueryData<SavedProjects>(API_QUERY_KEYS.SAVED_PROJECTS)?.items,
+    ).toEqual([])
 
     resolve(undefined)
   })
@@ -183,6 +261,9 @@ describe('useSaveProjectMutation', () => {
 
     expect(queryClient.getQueryData(PROJECT_KEY)).toEqual(PROJECT_RESPONSE)
     expect(queryClient.getQueryData(PROJECTS_KEY)).toEqual(PROJECTS)
-    expect(queryClient.getQueryData(API_QUERY_KEYS.SAVED)).toEqual(SAVED)
+    expect(queryClient.getQueryData(API_QUERY_KEYS.SAVED_LIST)).toEqual(SAVED_PAGES)
+    expect(queryClient.getQueryData(API_QUERY_KEYS.SAVED_PROJECTS)).toEqual(
+      SAVED_PROJECTS,
+    )
   })
 })

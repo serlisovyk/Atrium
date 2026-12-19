@@ -15,6 +15,8 @@ class ApiQueryKeys {
   readonly NOTIFICATIONS_LIST = [...this.NOTIFICATIONS, 'list']
 
   readonly SAVED = ['saved']
+  readonly SAVED_LIST = [...this.SAVED, 'list']
+  readonly SAVED_PROJECTS = [...this.SAVED, 'projects']
 
   readonly DELETE_PROJECT = ['delete-project']
 

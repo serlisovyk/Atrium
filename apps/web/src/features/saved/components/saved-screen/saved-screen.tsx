@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState, ICON_STROKE_WIDTH, LoadError, SkeletonList } from '@atrium/ui'
+import { ShowMoreButton } from '@shared/components/show-more-button'
 import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { useSavedGroups } from '../../hooks'
 import { SavedGroup } from '../saved-group'
@@ -11,7 +12,17 @@ import { SavedTaskItem } from '../saved-task-item'
 export function SavedScreen() {
   const { t } = useTranslation()
 
-  const { tasks, projects, isEmpty, isPending, isFailed, refetch } = useSavedGroups()
+  const {
+    tasks,
+    projects,
+    isEmpty,
+    hasMore,
+    isLoadingMore,
+    isPending,
+    isFailed,
+    loadMore,
+    refetch,
+  } = useSavedGroups()
 
   return (
     <>
@@ -48,6 +59,7 @@ export function SavedScreen() {
           ))}
         </SavedGroup>
       )}
+      {hasMore && <ShowMoreButton isLoading={isLoadingMore} onClick={loadMore} />}
     </>
   )
 }

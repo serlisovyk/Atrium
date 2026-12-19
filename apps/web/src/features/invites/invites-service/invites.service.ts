@@ -9,8 +9,10 @@ import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class InvitesService extends BaseService {
-  list(slug: string) {
-    return this.get(API_ROUTES.invites(slug), invitesResponseSchema)
+  list(slug: string, page: number) {
+    return this.get(API_ROUTES.invites(slug), invitesResponseSchema, {
+      params: { page },
+    })
   }
 
   create(slug: string, request: CreateInviteRequest) {

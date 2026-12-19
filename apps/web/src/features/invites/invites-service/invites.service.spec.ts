@@ -9,11 +9,11 @@ const LINK_PATH = `/api/v1/invites/${INVITE_TOKEN}`
 
 describe('invitesService', () => {
   test('list gets the active invites of the workspace', async () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ invites: INVITES }))
+    const answer = { invites: INVITES, total: INVITES.length, page: 2, pageSize: 50 }
+    const fetchMock = stubFetchHandler(() => Response.json(answer))
 
-    await expect(invitesService.list('ada-lab')).resolves.toEqual({
-      invites: INVITES,
-    })
+    await expect(invitesService.list('ada-lab', 2)).resolves.toEqual(answer)
+    expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').search).toBe('?page=2')
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('GET')
     expect(new URL(fetchMock.mock.calls[0]?.[0].url ?? '').pathname).toBe(
       INVITES_PATH,
@@ -57,7 +57,7 @@ describe('invitesService', () => {
   test('rejects an answer that fails its schema', async () => {
     stubFetchHandler(() => Response.json({ invites: [{ role: 'owner' }] }))
 
-    await expect(invitesService.list('ada-lab')).rejects.toThrow()
+    await expect(invitesService.list('ada-lab', 1)).rejects.toThrow()
   })
 
   test('preview gets the workspace name and the role of a link by its token', async () => {

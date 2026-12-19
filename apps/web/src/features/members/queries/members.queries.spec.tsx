@@ -63,7 +63,7 @@ describe('useMembersQuery', () => {
 describe('useProjectMembersQuery', () => {
   test('holds the people of the project that match the search', async () => {
     const fetchMock = stubFetchHandler(() =>
-      Response.json({ members: [ADMIN_PROJECT_MEMBER] }),
+      Response.json({ members: [ADMIN_PROJECT_MEMBER], nextCursor: null }),
     )
 
     const { result, queryClient } = renderHookWithQuery(() =>
@@ -81,11 +81,53 @@ describe('useProjectMembersQuery', () => {
     ).toBe('Gra')
     expect(
       queryClient.getQueryData(API_QUERY_KEYS.projectMembers(SLUG, 'WEB', 'Gra')),
-    ).toEqual({ members: [ADMIN_PROJECT_MEMBER] })
+    ).toEqual({
+      pages: [{ members: [ADMIN_PROJECT_MEMBER], nextCursor: null }],
+      pageParams: [undefined],
+    })
+  })
+
+  test('loads the next page with the cursor and keeps the first one', async () => {
+    const fetchMock = stubFetchHandler((request) => {
+      const cursor = new URL(request.url).searchParams.get('cursor')
+
+      return Response.json(
+        cursor
+          ? { members: [REGULAR_PROJECT_MEMBER], nextCursor: null }
+          : {
+              members: [ADMIN_PROJECT_MEMBER],
+              nextCursor: ADMIN_PROJECT_MEMBER.userId,
+            },
+      )
+    })
+
+    const { result } = renderHookWithQuery(() =>
+      useProjectMembersQuery(SLUG, 'WEB', ''),
+    )
+
+    await waitFor(() => expect(result.current.hasMore).toBe(true))
+
+    act(() => {
+      result.current.loadMore()
+    })
+
+    await waitFor(() =>
+      expect(result.current.members).toEqual([
+        ADMIN_PROJECT_MEMBER,
+        REGULAR_PROJECT_MEMBER,
+      ]),
+    )
+
+    expect(result.current.hasMore).toBe(false)
+    expect(
+      new URL(fetchMock.mock.calls[1]?.[0].url ?? '').searchParams.get('cursor'),
+    ).toBe(ADMIN_PROJECT_MEMBER.userId)
   })
 
   test('asks for nobody while there is no search', () => {
-    const fetchMock = stubFetchHandler(() => Response.json({ members: [] }))
+    const fetchMock = stubFetchHandler(() =>
+      Response.json({ members: [], nextCursor: null }),
+    )
 
     const { result } = renderHookWithQuery(() =>
       useProjectMembersQuery(SLUG, 'WEB', null),
@@ -101,6 +143,7 @@ describe('useProjectMembersQuery', () => {
 
       return Response.json({
         members: query === 'Gra' ? [ADMIN_PROJECT_MEMBER] : [REGULAR_PROJECT_MEMBER],
+        nextCursor: null,
       })
     })
 

@@ -27,10 +27,23 @@ export function createSavedApi(initial: readonly SavedItem[] = []) {
 
   const writes: string[] = []
 
-  const readList = () => {
+  const readList = (query: URLSearchParams) => {
     if (isListFailing) return errorResponse(500, 'INTERNAL')
 
-    return Response.json({ items })
+    const kind = query.get('kind')
+
+    const page = Number(query.get('page') ?? 1)
+
+    const pageSize = Number(query.get('pageSize') ?? 50)
+
+    const matching = items.filter((item) => !kind || item.kind === kind)
+
+    return Response.json({
+      items: matching.slice((page - 1) * pageSize, page * pageSize),
+      total: matching.length,
+      page,
+      pageSize,
+    })
   }
 
   const write = (request: Request, kind: string, id: string) => {
@@ -51,9 +64,11 @@ export function createSavedApi(initial: readonly SavedItem[] = []) {
   }
 
   const answer = (request: Request) => {
-    const { pathname } = new URL(request.url)
+    const { pathname, searchParams } = new URL(request.url)
 
-    if (request.method === 'GET' && pathname === SAVED_PATH) return readList()
+    if (request.method === 'GET' && pathname === SAVED_PATH) {
+      return readList(searchParams)
+    }
 
     const match = WRITE_PATH_PATTERN.exec(pathname)
 

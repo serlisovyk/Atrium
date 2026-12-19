@@ -6,5 +6,6 @@ export {
 export {
   MENTION_ACTIVE_SELECTOR,
   MENTION_TRIGGER_KEYS,
+  MENTION_END_OFFSET,
   NO_MENTION_CANDIDATES,
 } from './mention.constants'

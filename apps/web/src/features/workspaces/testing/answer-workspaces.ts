@@ -28,7 +28,15 @@ export function answerWorkspaces(
 
   if (child === 'projects') return Response.json({ projects: [] })
 
-  if (child) return Response.json({ members: [], invites: [] })
+  if (child) {
+    return Response.json({
+      members: [],
+      invites: [],
+      total: 0,
+      page: 1,
+      pageSize: 50,
+    })
+  }
 
   return Response.json({ workspace })
 }

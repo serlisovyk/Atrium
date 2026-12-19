@@ -88,6 +88,27 @@ describe('InviteSection', () => {
     },
   )
 
+  test('shows the next page of invites with the show-more button', async () => {
+    const invites = Array.from({ length: 51 }, (_value, index) => ({
+      ...SINGLE_USE_INVITE,
+      id: `6e5b4a8b-0f4c-4e5d-9b4f-${String(index).padStart(12, '0')}`,
+    }))
+
+    await renderMembersPage('owner', { invites })
+
+    const section = await findSection()
+
+    expect(await section.findAllByRole('listitem')).toHaveLength(50)
+
+    fireEvent.click(section.getByRole('button', { name: 'Показати ще' }))
+
+    await waitFor(() => {
+      expect(section.getAllByRole('listitem')).toHaveLength(51)
+    })
+
+    expect(section.queryByRole('button', { name: 'Показати ще' })).toBeNull()
+  })
+
   test.each(['member', 'guest'] as const)(
     'is not shown to a %s and asks the API for nothing',
     async (role) => {

@@ -8,7 +8,11 @@ export function useMentionSource(projectKey: string): MentionSource {
 
   const [query, setQuery] = useState<string | null>(null)
 
-  const { members } = useProjectMembersQuery(slug, projectKey, query)
+  const { members, hasMore, loadMore } = useProjectMembersQuery(
+    slug,
+    projectKey,
+    query,
+  )
 
-  return { candidates: members ?? [], search: setQuery }
+  return { candidates: members ?? [], hasMore, loadMore, search: setQuery }
 }

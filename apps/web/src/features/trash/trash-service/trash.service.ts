@@ -3,8 +3,10 @@ import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
 
 class TrashService extends BaseService {
-  list(slug: string, key: string) {
-    return this.get(API_ROUTES.projectTrash(slug, key), trashResponseSchema)
+  list(slug: string, key: string, page: number) {
+    return this.get(API_ROUTES.projectTrash(slug, key), trashResponseSchema, {
+      params: { page },
+    })
   }
 
   purge(slug: string, key: string, number: number) {

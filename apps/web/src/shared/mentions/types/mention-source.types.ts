@@ -6,5 +6,7 @@ export interface MentionCandidate {
 
 export interface MentionSource {
   candidates: readonly MentionCandidate[]
+  hasMore: boolean
+  loadMore: () => void
   search: (query: string | null) => void
 }

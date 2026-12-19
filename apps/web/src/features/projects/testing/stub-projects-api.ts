@@ -69,12 +69,29 @@ export function stubProjectsApi(
     }
 
     if (request.method === 'GET' && PROJECT_MEMBERS_PATH_PATTERN.test(pathname)) {
-      const query = new URL(request.url).searchParams.get('query') ?? ''
+      const { searchParams } = new URL(request.url)
+
+      const query = searchParams.get('query') ?? ''
+
+      const cursor = searchParams.get('cursor')
+
+      const pageSize = Number(searchParams.get('pageSize') ?? 20)
+
+      const found = members
+        .filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()))
+        .map(toProjectMember)
+
+      const start = cursor
+        ? found.findIndex(({ userId }) => userId === cursor) + 1
+        : 0
+
+      const page = found.slice(start, start + pageSize)
+
+      const isLast = start + pageSize >= found.length
 
       return Response.json({
-        members: members
-          .filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()))
-          .map(toProjectMember),
+        members: page,
+        nextCursor: isLast ? null : (page.at(-1)?.userId ?? null),
       })
     }
 

@@ -6,6 +6,7 @@ export const en = {
     cancel: 'Cancel',
     draftRestored: 'Draft restored',
     retry: 'Try again',
+    showMore: 'Show more',
     dateRange: '{{start}} – {{end}}',
     filters: {
       search: 'Search',
@@ -1150,6 +1151,7 @@ export const en = {
       NOT_A_GUEST: 'This member is no longer a guest',
       STATUS_REQUIRED:
         'The project needs at least one open status and at least one "Done" status',
+      TASK_LINKS_LIMIT: 'The task has the most links it can have',
       GENERAL: 'Something went wrong. Try again',
     },
   },

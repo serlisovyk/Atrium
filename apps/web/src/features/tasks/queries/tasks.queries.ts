@@ -18,7 +18,8 @@ import type {
 import { parseApiError } from '@shared/api'
 import { API_QUERY_KEYS } from '@shared/config'
 import { PREFETCH_STALE_TIME } from '@shared/constants'
-import { FEED_FIRST_PAGE } from '../constants'
+import { getNextPage } from '@shared/utils/get-next-page'
+import { FEED_FIRST_PAGE, TIME_ENTRIES_FIRST_PAGE } from '../constants'
 import { tasksService } from '../tasks-service'
 import type {
   AddTaskLinkVariables,
@@ -358,19 +359,35 @@ export function taskTimeEntriesQueryOptions(
   key: string,
   number: number,
 ) {
-  return queryOptions({
+  return infiniteQueryOptions({
     queryKey: API_QUERY_KEYS.taskTimeEntries(slug, key, number),
-    queryFn: () => tasksService.timeEntries(slug, key, number),
+    queryFn: ({ pageParam }) => {
+      return tasksService.timeEntries(slug, key, number, pageParam)
+    },
+    initialPageParam: TIME_ENTRIES_FIRST_PAGE,
+    getNextPageParam: getNextPage,
     staleTime: PREFETCH_STALE_TIME,
   })
 }
 
 export function useTimeEntriesQuery(slug: string, key: string, number: number) {
-  const { data, isPending, isError, refetch } = useQuery(
-    taskTimeEntriesQueryOptions(slug, key, number),
-  )
+  const {
+    data,
+    isPending,
+    isError,
+    hasNextPage: hasMore,
+    isFetchingNextPage: isLoadingMore,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery(taskTimeEntriesQueryOptions(slug, key, number))
 
-  return { entries: data?.entries, isPending, isError, refetch }
+  const entries = data?.pages.flatMap((page) => page.entries)
+
+  const loadMore = () => {
+    void fetchNextPage()
+  }
+
+  return { entries, hasMore, isLoadingMore, isPending, isError, loadMore, refetch }
 }
 
 export function useCreateTimeEntryMutation(

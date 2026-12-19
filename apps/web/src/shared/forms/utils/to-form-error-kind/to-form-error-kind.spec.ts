@@ -22,6 +22,10 @@ describe('toFormErrorKind', () => {
     expect(toFormErrorKind('STATUS_REQUIRED')).toBe('STATUS_REQUIRED')
   })
 
+  test('gives a task over the link limit its own kind', () => {
+    expect(toFormErrorKind('TASK_LINKS_LIMIT')).toBe('TASK_LINKS_LIMIT')
+  })
+
   test('calls every other code and a missing code a general error', () => {
     expect(toFormErrorKind('INTERNAL')).toBe('GENERAL')
     expect(toFormErrorKind('SERVICE_UNAVAILABLE')).toBe('GENERAL')

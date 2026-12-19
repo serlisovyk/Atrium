@@ -14,4 +14,5 @@ export interface MentionSuggestionsProps {
   optionId: (index: number) => string
   onChoose: (candidate: MentionCandidate) => void
   onHover: (index: number) => void
+  onReachEnd: () => void
 }

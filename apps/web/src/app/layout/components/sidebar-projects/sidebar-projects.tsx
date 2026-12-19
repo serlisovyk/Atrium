@@ -5,7 +5,7 @@ import { LoadError } from '@atrium/ui'
 import type { SidebarProjectsProps } from '@app/types'
 import { ROUTES } from '@shared/config'
 import { useProjectGroups } from '@features/projects'
-import { useSavedQuery } from '@features/saved'
+import { useSavedProjectsQuery } from '@features/saved'
 import { SIDEBAR_PROJECTS_LIMIT } from '../../constants'
 import { useSidebarStore } from '../../sidebar-store'
 import { getVisibleProjects, splitFavouriteProjects } from '../../utils'
@@ -24,7 +24,7 @@ export function SidebarProjects({ slug, isCollapsed }: SidebarProjectsProps) {
 
   const { activeProjects, isFailed, refetch } = useProjectGroups(slug)
 
-  const { items: savedItems } = useSavedQuery()
+  const { items: savedItems } = useSavedProjectsQuery()
 
   const openKey = useParams({ strict: false, select: ({ key }) => key })
 

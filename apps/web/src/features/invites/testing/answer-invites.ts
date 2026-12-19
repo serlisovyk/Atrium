@@ -21,7 +21,20 @@ export async function answerInvites(
     return errorResponse(500, 'INTERNAL')
   }
 
-  if (request.method === 'GET') return Response.json({ invites })
+  if (request.method === 'GET') {
+    const { searchParams } = new URL(request.url)
+
+    const page = Number(searchParams.get('page') ?? 1)
+
+    const pageSize = Number(searchParams.get('pageSize') ?? 50)
+
+    return Response.json({
+      invites: invites.slice((page - 1) * pageSize, page * pageSize),
+      total: invites.length,
+      page,
+      pageSize,
+    })
+  }
 
   if (request.method === 'POST') {
     const { role, expiresInDays, maxUses } = createInviteRequestSchema.parse(

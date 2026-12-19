@@ -14,11 +14,8 @@ export function useTaskTime(props: TaskTimeProps) {
 
   useTaskTimeRealtime(task, projectKey)
 
-  const { entries, isError, refetch } = useTimeEntriesQuery(
-    slug,
-    projectKey,
-    task.number,
-  )
+  const { entries, hasMore, isLoadingMore, isError, loadMore, refetch } =
+    useTimeEntriesQuery(slug, projectKey, task.number)
 
   const canLog = getTimeAccess(role, user?.id, task, isArchived)
 
@@ -29,5 +26,14 @@ export function useTaskTime(props: TaskTimeProps) {
     void refetch()
   }
 
-  return { entries, canLog, isPending, isFailed, retry }
+  return {
+    entries,
+    hasMore,
+    isLoadingMore,
+    canLog,
+    isPending,
+    isFailed,
+    loadMore,
+    retry,
+  }
 }

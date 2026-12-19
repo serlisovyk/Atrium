@@ -131,7 +131,20 @@ export function stubTaskTrash(
     if (request.method === 'GET') {
       if (isReadFailing) return errorResponse(500, 'INTERNAL')
 
-      return Response.json({ tasks: entries.map(({ item }) => item) })
+      const { searchParams } = new URL(request.url)
+
+      const page = Number(searchParams.get('page') ?? 1)
+
+      const pageSize = Number(searchParams.get('pageSize') ?? 50)
+
+      return Response.json({
+        tasks: entries
+          .map(({ item }) => item)
+          .slice((page - 1) * pageSize, page * pageSize),
+        total: entries.length,
+        page,
+        pageSize,
+      })
     }
 
     if (areWritesFailing) return errorResponse(500, 'INTERNAL')

@@ -86,6 +86,7 @@ export function MarkdownField(props: MarkdownFieldProps) {
           optionId={mentions.optionId}
           onChoose={mentions.choose}
           onHover={mentions.setActiveIndex}
+          onReachEnd={mentions.loadMore}
         />
       )}
       {isPreview && (

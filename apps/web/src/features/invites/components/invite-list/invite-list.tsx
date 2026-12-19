@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { LoadError, SkeletonList } from '@atrium/ui'
+import { ShowMoreButton } from '@shared/components/show-more-button'
 import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { useRowMotion } from '@shared/hooks'
 import { useWorkspace } from '@features/workspaces'
@@ -13,7 +14,8 @@ export function InviteList() {
 
   const { slug } = useWorkspace()
 
-  const { invites, isPending, isError, refetch } = useInvitesQuery(slug)
+  const { invites, hasMore, isLoadingMore, isPending, isError, loadMore, refetch } =
+    useInvitesQuery(slug)
 
   const { revokeInvite, isError: isRevokeFailed } = useRevokeInviteMutation(slug)
 
@@ -40,6 +42,7 @@ export function InviteList() {
           ))}
         </ul>
       )}
+      {hasMore && <ShowMoreButton isLoading={isLoadingMore} onClick={loadMore} />}
       {isError && !invites && (
         <LoadError
           message={t('invites.loadError')}

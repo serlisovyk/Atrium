@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import type { TimeEntry } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
@@ -38,6 +38,27 @@ async function renderTime(
 
 describe('TaskTime', () => {
   beforeEach(() => stubMatchMedia(true))
+
+  test('shows the next page of the entries with the show-more button', async () => {
+    const entries = Array.from({ length: 51 }, (_value, index) => ({
+      ...OWN_TIME_ENTRY,
+      id: `0195d6c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+    }))
+
+    const { section } = await renderTime(entries)
+
+    const list = await section.findByRole('list', { name: 'Записи часу' })
+
+    expect(within(list).getAllByRole('listitem')).toHaveLength(50)
+
+    fireEvent.click(section.getByRole('button', { name: 'Показати ще' }))
+
+    await waitFor(() => {
+      expect(within(list).getAllByRole('listitem')).toHaveLength(51)
+    })
+
+    expect(section.queryByRole('button', { name: 'Показати ще' })).toBeNull()
+  })
 
   test('shows the spent time against the estimate', async () => {
     const { section } = await renderTime([OWN_TIME_ENTRY])

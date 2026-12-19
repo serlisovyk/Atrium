@@ -14,11 +14,11 @@ class MembersService extends BaseService {
     return this.get(API_ROUTES.members(slug), membersResponseSchema)
   }
 
-  listOfProject(slug: string, key: string, query: string) {
+  listOfProject(slug: string, key: string, query: string, cursor?: string) {
     return this.get(
       API_ROUTES.projectMembers(slug, key),
       projectMembersResponseSchema,
-      { params: query ? { query } : undefined },
+      { params: { query: query || undefined, cursor } },
     )
   }
 

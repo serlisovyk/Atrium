@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState, ICON_STROKE_WIDTH, LoadError, SkeletonList } from '@atrium/ui'
+import { ShowMoreButton } from '@shared/components/show-more-button'
 import { SKELETON_LIST_ROWS } from '@shared/constants'
 import { useProjectTrash } from '../../hooks'
 import type { ProjectTrashProps } from '../../types'
@@ -12,8 +13,18 @@ import styles from './project-trash.module.css'
 export function ProjectTrash({ projectKey }: ProjectTrashProps) {
   const { t } = useTranslation()
 
-  const { tasks, isPending, isFailed, isEmpty, count, canClear, refetch } =
-    useProjectTrash(projectKey)
+  const {
+    tasks,
+    isPending,
+    isFailed,
+    isEmpty,
+    hasMore,
+    isLoadingMore,
+    count,
+    canClear,
+    loadMore,
+    refetch,
+  } = useProjectTrash(projectKey)
 
   return (
     <section aria-label={t('trash.label')} className={styles.trash}>
@@ -38,6 +49,7 @@ export function ProjectTrash({ projectKey }: ProjectTrashProps) {
         />
       )}
       {tasks && !isEmpty && <TrashList tasks={tasks} projectKey={projectKey} />}
+      {hasMore && <ShowMoreButton isLoading={isLoadingMore} onClick={loadMore} />}
     </section>
   )
 }

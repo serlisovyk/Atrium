@@ -156,10 +156,11 @@ class TasksService extends BaseService {
     )
   }
 
-  timeEntries(slug: string, key: string, number: number) {
+  timeEntries(slug: string, key: string, number: number, page: number) {
     return this.get(
       API_ROUTES.projectTaskTimeEntries(slug, key, number),
       timeEntriesResponseSchema,
+      { params: { page } },
     )
   }
 

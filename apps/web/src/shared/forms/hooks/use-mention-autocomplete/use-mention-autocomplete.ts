@@ -78,6 +78,10 @@ export function useMentionAutocomplete({
     source?.search(null)
   }
 
+  const loadMore = () => {
+    if (source?.hasMore) source.loadMore()
+  }
+
   const choose = (candidate: MentionCandidate) => {
     const textarea = textareaRef.current
 
@@ -142,6 +146,7 @@ export function useMentionAutocomplete({
     close,
     choose,
     setActiveIndex: setRequestedIndex,
+    loadMore,
     handleKeyDown,
   }
 }

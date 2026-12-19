@@ -1,7 +1,7 @@
-import type { SavedResponse } from '@atrium/shared'
 import { SAVED_KIND } from '@atrium/shared'
+import type { SavedProjects } from '../../types'
 
-export function removeSavedItem(list: SavedResponse | undefined, objectId: string) {
+export function removeSavedItem(list: SavedProjects | undefined, objectId: string) {
   if (!list) return list
 
   return {

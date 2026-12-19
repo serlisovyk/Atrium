@@ -1,9 +1,10 @@
 import type { MentionSuggestionsProps } from '../../types'
+import { MENTION_END_OFFSET } from '../../constants'
 import styles from './mention-suggestions.module.css'
 
 export function MentionSuggestions(props: MentionSuggestionsProps) {
   const { listId, candidates, activeIndex, label, listRef } = props
-  const { optionId, onChoose, onHover } = props
+  const { optionId, onChoose, onHover, onReachEnd } = props
 
   return (
     <ul
@@ -13,6 +14,13 @@ export function MentionSuggestions(props: MentionSuggestionsProps) {
       popover="manual"
       aria-label={label}
       className={styles.list}
+      onScroll={({ currentTarget }) => {
+        const { scrollHeight, scrollTop, clientHeight } = currentTarget
+
+        if (scrollHeight - scrollTop - clientHeight <= MENTION_END_OFFSET) {
+          onReachEnd()
+        }
+      }}
     >
       {candidates.map((candidate, index) => (
         <li

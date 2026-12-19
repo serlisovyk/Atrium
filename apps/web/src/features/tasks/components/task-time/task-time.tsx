@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadError, Skeleton, SkeletonList } from '@atrium/ui'
+import { ShowMoreButton } from '@shared/components/show-more-button'
 import { TASK_TIME_SKELETON_ROWS } from '../../constants'
 import { useTaskTime } from '../../hooks'
 import type { TaskTimeProps } from '../../types'
@@ -17,7 +18,16 @@ export function TaskTime(props: TaskTimeProps) {
 
   const headingId = useId()
 
-  const { entries, canLog, isPending, isFailed, retry } = useTaskTime(props)
+  const {
+    entries,
+    hasMore,
+    isLoadingMore,
+    canLog,
+    isPending,
+    isFailed,
+    loadMore,
+    retry,
+  } = useTaskTime(props)
 
   const isEmpty = entries?.length === 0
 
@@ -63,6 +73,7 @@ export function TaskTime(props: TaskTimeProps) {
           ))}
         </ul>
       )}
+      {hasMore && <ShowMoreButton isLoading={isLoadingMore} onClick={loadMore} />}
       {canLog && <TimeEntryForm task={task} projectKey={projectKey} />}
     </section>
   )
