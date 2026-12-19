@@ -6,7 +6,7 @@ import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TaskCascadeModule } from '@modules/tracker/tasks/cascade'
 import { MembersController } from './members.controller'
 import { MembersService } from './members.service'
-import { MembershipsRepository } from './memberships.repository'
+import { MembersRepository } from './members.repository'
 import { ProjectMembersController, ProjectMembersService } from './project-members'
 
 @Module({
@@ -18,7 +18,7 @@ import { ProjectMembersController, ProjectMembersService } from './project-membe
     TaskTimersModule,
   ],
   controllers: [MembersController, ProjectMembersController],
-  providers: [MembersService, MembershipsRepository, ProjectMembersService],
+  providers: [MembersService, MembersRepository, ProjectMembersService],
   exports: [MembersService],
 })
 export class MembersModule {}

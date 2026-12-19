@@ -6,13 +6,13 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
-import { MembershipsRepository } from '../memberships.repository'
+import { MembersRepository } from '../members.repository'
 import { toProjectMember } from '../members.utils'
 
 @Injectable()
 export class ProjectMembersService {
   constructor(
-    private readonly membershipsRepository: MembershipsRepository,
+    private readonly membersRepository: MembersRepository,
     private readonly projectAccessService: ProjectAccessService,
   ) {}
 
@@ -28,7 +28,7 @@ export class ProjectMembersService {
       key,
     )
 
-    const rows = await this.membershipsRepository.findOfProject(
+    const rows = await this.membersRepository.findOfProject(
       context.workspace.id,
       projectId,
       query,

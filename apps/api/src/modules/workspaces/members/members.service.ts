@@ -27,7 +27,7 @@ import {
 } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { MEMBER_BUS_EVENT } from '@shared/constants'
-import { MembershipsRepository } from './memberships.repository'
+import { MembersRepository } from './members.repository'
 import { toMember } from './members.utils'
 import { OWNER_CANNOT_LEAVE_MESSAGE } from './members.constants'
 import type {
@@ -41,7 +41,7 @@ import type {
 export class MembersService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly membershipsRepository: MembershipsRepository,
+    private readonly membersRepository: MembersRepository,
     private readonly auditService: AuditService,
     private readonly taskCascadeService: TaskCascadeService,
     private readonly eventEmitter: EventEmitter2,
@@ -51,7 +51,7 @@ export class MembersService {
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
-    const rows = await this.membershipsRepository.findOfWorkspace(workspace.id)
+    const rows = await this.membersRepository.findOfWorkspace(workspace.id)
 
     const members = rows.map(toMember)
 
@@ -59,27 +59,27 @@ export class MembersService {
   }
 
   findWorkspacesOf(userId: string): Promise<MemberWorkspaceRow[]> {
-    return this.membershipsRepository.findWorkspacesOfUser(userId)
+    return this.membersRepository.findWorkspacesOfUser(userId)
   }
 
   findUserIds(workspaceId: string): Promise<string[]> {
-    return this.membershipsRepository.findUserIds(workspaceId)
+    return this.membersRepository.findUserIds(workspaceId)
   }
 
   promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {
-    return this.membershipsRepository.promoteToOwner(workspaceId, userId)
+    return this.membersRepository.promoteToOwner(workspaceId, userId)
   }
 
   demoteOwner(workspaceId: string, userId: string): Promise<boolean> {
-    return this.membershipsRepository.demoteOwner(workspaceId, userId)
+    return this.membersRepository.demoteOwner(workspaceId, userId)
   }
 
   addOwner(workspaceId: string, userId: string): Promise<void> {
-    return this.membershipsRepository.addOwner(workspaceId, userId)
+    return this.membersRepository.addOwner(workspaceId, userId)
   }
 
   join(workspaceId: string, userId: string, role: WorkspaceRole): Promise<boolean> {
-    return this.membershipsRepository.join(workspaceId, userId, role)
+    return this.membersRepository.join(workspaceId, userId, role)
   }
 
   async changeRole(
@@ -100,7 +100,7 @@ export class MembersService {
       role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST
 
     const changed = await this.prisma.runTransaction(async () => {
-      const isChanged = await this.membershipsRepository.changeRole(
+      const isChanged = await this.membersRepository.changeRole(
         workspace.id,
         userId,
         target.role,
@@ -197,7 +197,7 @@ export class MembersService {
     const { type, workspaceId, userId, role, actorId } = removal
 
     const removed = await this.prisma.runTransaction(async () => {
-      const isDeleted = await this.membershipsRepository.deleteWithRole(
+      const isDeleted = await this.membersRepository.deleteWithRole(
         workspaceId,
         userId,
         role,
@@ -273,7 +273,7 @@ export class MembersService {
   }
 
   private async find(workspaceId: string, userId: string) {
-    const target = await this.membershipsRepository.findMember(workspaceId, userId)
+    const target = await this.membersRepository.findMember(workspaceId, userId)
 
     if (!target) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 

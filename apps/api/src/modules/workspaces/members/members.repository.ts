@@ -11,7 +11,7 @@ import {
 import type { MemberRow, MemberWorkspaceRow } from './members.types'
 
 @Injectable()
-export class MembershipsRepository {
+export class MembersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   findOfWorkspace(workspaceId: string): Promise<MemberRow[]> {
