@@ -260,3 +260,4 @@ only the plan of the feature you change.
 - [The docs check](2026-12-18-my-734-docs-check.md): MY-734, `scripts/docs-check/`, the hard and soft limits, the link check, its test and the root wiring, the steps.
 - [Readable request-logger options](2026-12-18-my-766-logger-options.md): MY-766, named functions for the pino options, one cached parse of the request, the hidden and quiet paths from their owners, the steps.
 - [Env without defaults](2026-12-18-my-763-env-without-defaults.md): MY-763, every variable required, `ADMIN_EMAIL` empty means off, the schema constants and the transform split in `common/config`, the test env helper, CI, the steps.
+- [Order in common and shared](2026-12-19-my-765-common-shared-order.md): MY-765, owners of single-use constants and utils, `shared/request-context`, `APP_OPTIONS`, `toErrorReason`, `runConsoleScript`, the steps.
