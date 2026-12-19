@@ -267,3 +267,4 @@ only the plan of the feature you change.
 - [List pagination](2026-12-19-my-739-list-pagination.md): MY-739, the plan of the pagination of saved, invites, trash, time entries and the project members autocomplete, the cap on task links.
 - [Flaky feed realtime spec](2026-12-19-my-798-web-task-feed-flaky-spec.md): MY-798, the cause of the cold first wait of `use-task-feed-realtime.spec`, a named timeout for that wait, the steps.
 - [Global timeouts for the cold start of the web specs](2026-12-19-my-799-web-cold-waits.md): MY-799, the measurements, `testTimeout` 15 s and `asyncUtilTimeout` 3 s in the web config, the steps.
+- [Parallel integration specs](2026-12-19-my-797-api-parallel-integration.md): MY-797, a Postgres database and a Redis database per vitest worker, the per-worker adapter channel, the steps.
