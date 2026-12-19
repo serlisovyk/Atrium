@@ -13,6 +13,7 @@ import {
 import { toSprintTasksWhere } from './tasks.utils'
 import {
   ACTIVE_TASK,
+  ASSIGNED_TASK_SELECT,
   RANKED_TASK_SELECT,
   SUBTASK_LINK_SELECT,
   TASK_ACCESS_SELECT,
@@ -32,6 +33,7 @@ import type {
   NewTask,
   RankedTask,
   SubtaskLinkRow,
+  AssignedTaskRow,
   TaskAccessRow,
   TaskChanges,
   TaskDeletion,
@@ -217,19 +219,19 @@ export class TasksRepository {
     })
   }
 
-  findAssignedInProject(
-    projectId: string,
+  findAssignedInProjects(
+    projectIds: readonly string[],
     assigneeId: string,
     closedSince: Date,
-  ): Promise<TaskRow[]> {
+  ): Promise<AssignedTaskRow[]> {
     return this.prisma.db.task.findMany({
       where: {
-        projectId,
+        projectId: { in: [...projectIds] },
         assigneeId,
         ...ACTIVE_TASK,
         OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }],
       },
-      select: TASK_SELECT,
+      select: ASSIGNED_TASK_SELECT,
     })
   }
 

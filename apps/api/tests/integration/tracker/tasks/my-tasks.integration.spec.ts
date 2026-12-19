@@ -14,6 +14,7 @@ import {
   type Session,
   type Team,
 } from '../../../support/integration'
+import { startQueryCounter, type QueryCounter } from '../../../support/query-count'
 import { WORKSPACES_PATH } from '../../../support/requests'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
@@ -25,6 +26,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 let app: INestApplication
 let prisma: PrismaService
 let server: App
+let queries: QueryCounter
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   () => server,
@@ -111,9 +113,11 @@ async function readMyTasks(team: Team, session: Session) {
 
 beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
+  queries = await startQueryCounter()
 })
 
 afterAll(async () => {
+  queries.stop()
   await deleteTestData()
   await app.close()
 })
@@ -187,6 +191,32 @@ describe('my tasks on PostgreSQL', () => {
     const tasks = await readMyTasks(team, guest)
 
     expect(tasks.map(({ task }) => task.id)).toEqual([visible.id])
+  })
+
+  test('reads in the same number of queries whatever the number of projects', async () => {
+    const team = await createTeam()
+
+    const anna = await addMember(team, MEMBER)
+
+    await createProject(team, 'ONE')
+    await createTask(team, 'ONE', 'First', anna)
+
+    queries.reset()
+    await readMyTasks(team, anna)
+
+    const forOneProject = queries.count()
+
+    await createProject(team, 'TWO')
+    await createProject(team, 'THR')
+    await createTask(team, 'TWO', 'Second', anna)
+    await createTask(team, 'THR', 'Third', anna)
+
+    queries.reset()
+
+    const tasks = await readMyTasks(team, anna)
+
+    expect(tasks).toHaveLength(3)
+    expect(queries.count()).toBe(forOneProject)
   })
 
   test('answers 404 to someone who is not in the workspace', async () => {

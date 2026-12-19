@@ -17,6 +17,7 @@ import type {
   SubtaskLinkRow,
   SubtaskProgress,
   TaskSpent,
+  KeyedTaskRow,
   TaskAccessRow,
   TaskChartRow,
   TaskHistoryRow,
@@ -259,8 +260,12 @@ export class TasksReadService {
     return this.presentTask(key, row)
   }
 
-  async presentTasks(key: string, rows: readonly TaskRow[]): Promise<Task[]> {
-    const taskIds = rows.map(({ id }) => id)
+  presentTasks(key: string, rows: readonly TaskRow[]): Promise<Task[]> {
+    return this.presentKeyed(rows.map((row) => ({ key, row })))
+  }
+
+  async presentKeyed(entries: readonly KeyedTaskRow[]): Promise<Task[]> {
+    const taskIds = entries.map(({ row }) => row.id)
 
     const [progress, spent, blockedIds] = await Promise.all([
       this.findProgress(taskIds),
@@ -268,7 +273,7 @@ export class TasksReadService {
       this.taskLinksService.findBlockedIds(taskIds),
     ])
 
-    return rows.map((row) =>
+    return entries.map(({ key, row }) =>
       toTask(
         row,
         key,

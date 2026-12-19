@@ -52,6 +52,8 @@ export const TASK_SELECT = {
   parent: { select: { number: true } },
 } as const
 
+export const ASSIGNED_TASK_SELECT = { ...TASK_SELECT, projectId: true } as const
+
 export const TASK_NOTIFICATION_SELECT = {
   id: true,
   projectId: true,

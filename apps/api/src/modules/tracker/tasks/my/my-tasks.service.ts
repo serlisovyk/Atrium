@@ -32,28 +32,34 @@ export class MyTasksService {
 
     const closedSince = new Date(Date.now() - BOARD_CLOSED_DAYS * MS_PER_DAY)
 
-    const perProject = await Promise.all(
-      projects.map(async (project) => {
-        const rows = await this.tasksRepository.findAssignedInProject(
-          project.id,
-          userId,
-          closedSince,
-        )
+    const projectById = new Map(projects.map((project) => [project.id, project]))
 
-        const tasks = await this.tasksReadService.presentTasks(project.key, rows)
-
-        return tasks.flatMap((task): MyTask[] => {
-          const status = statusById.get(task.statusId)
-
-          if (!status) return []
-
-          return [
-            { task, project: { key: project.key, name: project.name }, status },
-          ]
-        })
-      }),
+    const rows = await this.tasksRepository.findAssignedInProjects(
+      [...projectById.keys()],
+      userId,
+      closedSince,
     )
 
-    return { tasks: sortMyTasks(perProject.flat()) }
+    const keyed = rows.flatMap(({ projectId, ...row }) => {
+      const project = projectById.get(projectId)
+
+      if (!project) return []
+
+      return [{ project, key: project.key, row }]
+    })
+
+    const presented = await this.tasksReadService.presentKeyed(keyed)
+
+    const myTasks = presented.flatMap((task, index): MyTask[] => {
+      const status = statusById.get(task.statusId)
+
+      const project = keyed[index]?.project
+
+      if (!status || !project) return []
+
+      return [{ task, project: { key: project.key, name: project.name }, status }]
+    })
+
+    return { tasks: sortMyTasks(myTasks) }
   }
 }

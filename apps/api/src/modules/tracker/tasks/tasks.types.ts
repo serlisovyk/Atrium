@@ -9,12 +9,22 @@ import type {
   TASK_NOTIFICATION_SELECT,
   TASK_REF_SELECT,
   TASK_REPORT_SELECT,
+  ASSIGNED_TASK_SELECT,
   TASK_SELECT,
   TRASHED_ACCESS_SELECT,
   TRASHED_TASK_SELECT,
 } from './tasks.constants'
 
 export type TaskRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_SELECT>>
+
+export type AssignedTaskRow = Prisma.TaskGetPayload<
+  SelectQuery<typeof ASSIGNED_TASK_SELECT>
+>
+
+export interface KeyedTaskRow {
+  key: string
+  row: TaskRow
+}
 
 export type TaskAccessRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_ACCESS_SELECT>
