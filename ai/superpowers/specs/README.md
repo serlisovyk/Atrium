@@ -164,3 +164,4 @@ of the feature you change.
 - [Task watchers: who hears about a task](2026-12-17-my-593-task-watchers.md): MY-593, the two routes, who watches by themselves, the recipients, `isWatching` and `watcherCount`, losing access.
 - [Audit text filter: searchTerm](2026-12-19-my-776-audit-search-term.md): MY-776, `?searchTerm=` of both audit logs and of their screen addresses instead of `?q=`.
 - [Workspace search: searchTerm](2026-12-19-my-786-search-term.md): MY-786, `?searchTerm=` of the workspace search and of the help address instead of `?q=`.
+- [List pagination](2026-12-19-my-739-list-pagination.md): MY-739, `page`/`pageSize`/`total` on five lists, a cursor on the members autocomplete, «Показати ще» in the web.
