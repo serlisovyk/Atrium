@@ -4,7 +4,7 @@ import {
   TOKEN_ENCODING,
   TOKEN_HASH_ALGORITHM,
   TOKEN_HASH_ENCODING,
-} from '@shared/constants'
+} from '../constants/token.constants'
 
 export function generateToken(): string {
   return randomBytes(TOKEN_BYTES).toString(TOKEN_ENCODING)

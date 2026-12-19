@@ -6,9 +6,8 @@ import {
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { getCurrentUser, type AuthRequest } from '@modules/identity/auth'
-import { UsersService } from '@modules/identity/users'
+import { isServerAdminEmail, UsersService } from '@modules/identity/users'
 import { getEnv, type AppEnv } from '@common/config'
-import { isServerAdminEmail } from '@shared/utils'
 import { ADMIN_NOT_FOUND_MESSAGE } from './admin.constants'
 
 @Injectable()

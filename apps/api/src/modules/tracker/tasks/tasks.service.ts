@@ -13,10 +13,10 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { toClosedAt } from '@shared/utils'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
+import { toClosedAt } from './tasks-closed.utils'
 import {
   canDeleteTask,
   canUpdateTask,

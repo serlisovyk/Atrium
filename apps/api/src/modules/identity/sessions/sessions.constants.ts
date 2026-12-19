@@ -1,5 +1,7 @@
 import { MS_PER_DAY, MS_PER_SECOND } from '@shared/constants'
 
+export const UNAUTHORIZED_MESSAGE = 'Authentication is required'
+
 export const REFRESH_TOKEN_TTL_DAYS = 30
 
 export const REFRESH_TOKEN_TTL_MS = REFRESH_TOKEN_TTL_DAYS * MS_PER_DAY

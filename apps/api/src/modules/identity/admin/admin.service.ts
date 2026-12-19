@@ -19,10 +19,9 @@ import {
 import { AuditService } from '@modules/audit'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
-import { UsersService } from '@modules/identity/users'
+import { isServerAdminEmail, UsersService } from '@modules/identity/users'
 import { getEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
-import { isServerAdminEmail } from '@shared/utils'
 import { toAdminUser } from './admin.utils'
 import {
   ADMIN_ACCOUNT_MISSING_MESSAGE,

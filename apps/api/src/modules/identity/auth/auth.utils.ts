@@ -1,6 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
-import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { UNAUTHORIZED_MESSAGE } from '@modules/identity/sessions'
 import { accessTokenPayloadSchema } from './auth.schema'
 import type { AuthRequest, AuthUser } from './auth.types'
 

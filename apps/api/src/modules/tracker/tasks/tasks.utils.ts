@@ -11,7 +11,8 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
-import { toClosedAt, toDateOnly, withInitialRanks } from '@shared/utils'
+import { toDateOnly, withInitialRanks } from '@shared/utils'
+import { toClosedAt } from './tasks-closed.utils'
 import {
   ACTIVE_TASK,
   GUEST_TASK_FIELD,

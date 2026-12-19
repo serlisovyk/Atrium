@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { isClosedCategory, toClosedAt } from '@shared/utils'
+import {
+  isClosedCategory,
+  toClosedAt,
+} from '@modules/tracker/tasks/tasks-closed.utils'
 
 const NOW = new Date('2026-12-10T12:00:00.000Z')
 

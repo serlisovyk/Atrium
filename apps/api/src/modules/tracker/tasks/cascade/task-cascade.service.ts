@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
-import { isClosedCategory } from '@shared/utils'
+import { isClosedCategory } from '../tasks-closed.utils'
 import { TaskHistoryService } from '../history'
 import { TaskCascadeRepository } from './task-cascade.repository'
 import type { StatusRef } from './task-cascade.types'

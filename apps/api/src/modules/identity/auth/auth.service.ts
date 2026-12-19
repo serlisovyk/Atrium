@@ -9,12 +9,14 @@ import {
   type RegisterRequest,
   type User,
 } from '@atrium/shared'
-import { SessionsService, type SessionToken } from '@modules/identity/sessions'
-import { UsersService } from '@modules/identity/users'
+import {
+  SessionsService,
+  UNAUTHORIZED_MESSAGE,
+  type SessionToken,
+} from '@modules/identity/sessions'
+import { isServerAdminEmail, UsersService } from '@modules/identity/users'
 import { getEnv, type AppEnv } from '@common/config'
 import { FailureLimiter } from '@common/failure-limiter'
-import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
-import { isServerAdminEmail } from '@shared/utils'
 import { toLoginEmailKey } from './auth.utils'
 import {
   DUMMY_PASSWORD,

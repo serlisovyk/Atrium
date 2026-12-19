@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
-import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
+import { UNAUTHORIZED_MESSAGE } from '@modules/identity/sessions'
 import { verifyAccessToken } from './auth.utils'
 import {
   BEARER_TOKEN_PATTERN,

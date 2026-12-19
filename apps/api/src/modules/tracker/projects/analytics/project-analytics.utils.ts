@@ -12,9 +12,9 @@ import type {
   TaskCycleStats,
   TaskWeekCompletion,
 } from '@modules/tracker/tasks/history'
-import { DAYS_PER_WEEK, SECONDS_PER_MINUTE } from '@shared/constants'
+import { DAYS_PER_WEEK } from '@shared/constants'
 import { addDays, toDayOf } from '@shared/utils'
-import { MONDAY_OFFSET } from './project-analytics.constants'
+import { MONDAY_OFFSET, SECONDS_PER_MINUTE } from './project-analytics.constants'
 import type { AnalyticsRange, StatusCategoryRef } from './project-analytics.types'
 
 export function toWeekStart(day: string): string {

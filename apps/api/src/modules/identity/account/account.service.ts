@@ -12,10 +12,9 @@ import {
   type UpdateAccountRequest,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
-import { SessionsService } from '@modules/identity/sessions'
+import { SessionsService, UNAUTHORIZED_MESSAGE } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
 import { PrismaService } from '@common/prisma'
-import { UNAUTHORIZED_MESSAGE } from '@shared/constants'
 import { WRONG_PASSWORD_MESSAGE } from './account.constants'
 
 @Injectable()

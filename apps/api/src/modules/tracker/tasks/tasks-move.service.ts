@@ -9,10 +9,10 @@ import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { toClosedAt } from '@shared/utils'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
+import { toClosedAt } from './tasks-closed.utils'
 import { canMoveTask, planTaskMove, toParentIds } from './tasks.utils'
 import {
   INVALID_NEIGHBOUR_MESSAGE,
