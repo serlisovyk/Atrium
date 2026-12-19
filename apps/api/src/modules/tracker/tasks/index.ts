@@ -15,7 +15,6 @@ export type {
   TaskUpdatedPayload,
   TaskAssigneeLoad,
   TaskChartRow,
-  TaskNotificationRow,
   TaskLoadRange,
   TaskPriorityCount,
   TaskReportRow,

@@ -1,6 +1,5 @@
 export { clearRefreshCookie } from './auth.cookie'
 export { AuthModule } from './auth.module'
-export { AuthService } from './auth.service'
 export type { AuthRequest, AuthUser } from './auth.types'
 export { getCurrentUser, toLoginEmailKey, verifyAccessToken } from './auth.utils'
 export { CurrentUser } from './current-user.decorator'
