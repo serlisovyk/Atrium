@@ -5,13 +5,13 @@ import { toAuditNavigation } from './to-audit-navigation'
 describe('toAuditNavigation', () => {
   test('merges the changes into the search of the address', () => {
     const { search } = toAuditNavigation<AuditSearch>(
-      { q: 'Марта', page: undefined },
+      { searchTerm: 'Марта', page: undefined },
       {},
     )
 
     expect(search({ from: '2026-12-01', page: 3 })).toEqual({
       from: '2026-12-01',
-      q: 'Марта',
+      searchTerm: 'Марта',
       page: undefined,
     })
   })

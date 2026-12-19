@@ -7,7 +7,7 @@ export function toAuditRequest(
   groups: readonly AuditGroup[],
   actorId?: string,
 ): AuditListRequest {
-  const { q, from, to, page = 1 } = search
+  const { searchTerm, from, to, page = 1 } = search
 
   const types = splitFilterValue(search.group).flatMap((id) => {
     const group = groups.find((candidate) => candidate === id)
@@ -17,5 +17,5 @@ export function toAuditRequest(
     return AUDIT_GROUP_TYPES[group]
   })
 
-  return { page, q, type: joinFilterValue(types), actorId, from, to }
+  return { page, searchTerm, type: joinFilterValue(types), actorId, from, to }
 }

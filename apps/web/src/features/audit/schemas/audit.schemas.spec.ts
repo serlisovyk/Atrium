@@ -22,7 +22,7 @@ describe('auditSearchSchema', () => {
 
   test('keeps the text, the groups and the days', () => {
     const search = {
-      q: 'Марта',
+      searchTerm: 'Марта',
       group: 'projects,members',
       from: '2026-12-01',
       to: '2026-12-13',
@@ -32,14 +32,20 @@ describe('auditSearchSchema', () => {
   })
 
   test('reads a text the router parsed into a number or a boolean', () => {
-    expect(auditSearchSchema.parse({ q: 2026 })).toEqual({ q: '2026' })
-    expect(auditSearchSchema.parse({ q: true })).toEqual({ q: 'true' })
+    expect(auditSearchSchema.parse({ searchTerm: 2026 })).toEqual({
+      searchTerm: '2026',
+    })
+    expect(auditSearchSchema.parse({ searchTerm: true })).toEqual({
+      searchTerm: 'true',
+    })
   })
 
   test('trims the text and drops an empty or too long one', () => {
-    expect(auditSearchSchema.parse({ q: ' Марта ' })).toEqual({ q: 'Марта' })
-    expect(auditSearchSchema.parse({ q: '   ' })).toEqual({})
-    expect(auditSearchSchema.parse({ q: 'a'.repeat(101) })).toEqual({})
+    expect(auditSearchSchema.parse({ searchTerm: ' Марта ' })).toEqual({
+      searchTerm: 'Марта',
+    })
+    expect(auditSearchSchema.parse({ searchTerm: '   ' })).toEqual({})
+    expect(auditSearchSchema.parse({ searchTerm: 'a'.repeat(101) })).toEqual({})
   })
 
   test.each(['', 'projects,unknown', 'unknown', ',', 5])(

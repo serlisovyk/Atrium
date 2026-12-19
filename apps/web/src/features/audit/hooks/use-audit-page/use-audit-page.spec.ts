@@ -15,7 +15,9 @@ describe('useAuditPage', () => {
   test('changes the page and scrolls to the top', () => {
     const change = vi.fn()
 
-    const { result } = renderHook(() => useAuditPage({ q: 'Марта' }, change))
+    const { result } = renderHook(() =>
+      useAuditPage({ searchTerm: 'Марта' }, change),
+    )
 
     result.current.changePage(2)
 

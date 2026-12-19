@@ -1,7 +1,7 @@
 export interface AuditListRequest {
   page: number
   pageSize?: number
-  q?: string
+  searchTerm?: string
   type?: string
   actorId?: string
   from?: string

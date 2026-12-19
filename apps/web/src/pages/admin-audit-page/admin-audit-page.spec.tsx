@@ -44,7 +44,7 @@ describe('AdminAuditPage', () => {
   test('sends the search, the groups and the days of the address, never an author', async () => {
     const { fetchMock } = await renderAuditPage(
       {},
-      `${PATH}?q=grace&group=bans&actorId=2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02&from=2026-12-01`,
+      `${PATH}?searchTerm=grace&group=bans&actorId=2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02&from=2026-12-01`,
     )
 
     await screen.findByText(BAN_TEXT)
@@ -57,7 +57,7 @@ describe('AdminAuditPage', () => {
 
     expect(params).toEqual({
       page: '1',
-      q: 'grace',
+      searchTerm: 'grace',
       type: 'account_banned,account_unbanned',
       from: '2026-12-01',
     })

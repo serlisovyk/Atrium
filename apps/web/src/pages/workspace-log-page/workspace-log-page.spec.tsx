@@ -225,14 +225,14 @@ describe('WorkspaceLogPage', () => {
     const { fetchMock } = await renderLogPage(
       'owner',
       {},
-      `${PATH}?q=Марта&group=projects,access&actorId=${ACTOR_ID}&from=2026-12-01&to=2026-12-13&page=2`,
+      `${PATH}?searchTerm=Марта&group=projects,access&actorId=${ACTOR_ID}&from=2026-12-01&to=2026-12-13&page=2`,
     )
 
     await waitFor(() => expect(readLastParams(fetchMock)).toBeDefined())
 
     expect(readLastParams(fetchMock)).toEqual({
       page: '2',
-      q: 'Марта',
+      searchTerm: 'Марта',
       type: PROJECT_AND_ACCESS_TYPES,
       actorId: ACTOR_ID,
       from: '2026-12-01',

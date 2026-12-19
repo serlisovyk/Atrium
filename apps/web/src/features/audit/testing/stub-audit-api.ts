@@ -40,7 +40,7 @@ function matchesText(event: AuditEvent, text: string) {
 }
 
 function matchesFilters(event: AuditEvent, searchParams: URLSearchParams) {
-  const text = searchParams.get('q')
+  const text = searchParams.get('searchTerm')
   const types = searchParams.get('type')?.split(',')
   const actorId = searchParams.get('actorId')
   const from = searchParams.get('from')

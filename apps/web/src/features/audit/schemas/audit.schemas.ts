@@ -21,7 +21,7 @@ function dropReversedEnd<Search extends AuditSearchDays>(search: Search): Search
 }
 
 const auditSearchShape = z.object({
-  q: searchParamTextSchema
+  searchTerm: searchParamTextSchema
     .pipe(z.string().trim().min(1).max(AUDIT_SEARCH_MAX_LENGTH))
     .optional()
     .catch(undefined),

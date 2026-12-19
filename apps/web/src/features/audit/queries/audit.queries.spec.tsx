@@ -52,7 +52,7 @@ describe('useWorkspaceAuditQuery', () => {
 
     await waitFor(() => expect(result.current.events).toHaveLength(3))
 
-    request = { page: 1, q: 'Ada' }
+    request = { page: 1, searchTerm: 'Ada' }
     rerender()
 
     expect(result.current.events).toHaveLength(3)
@@ -64,7 +64,9 @@ describe('useWorkspaceAuditQuery', () => {
 
     const [lastRequest] = fetchMock.mock.calls.at(-1) ?? []
 
-    expect(new URL(lastRequest?.url ?? '').searchParams.get('q')).toBe('Ada')
+    expect(new URL(lastRequest?.url ?? '').searchParams.get('searchTerm')).toBe(
+      'Ada',
+    )
   })
 
   test('reports an error and no events when the request fails', async () => {

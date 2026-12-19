@@ -20,8 +20,8 @@ export function useAuditFilters(props: UseAuditFiltersProps): AuditFiltersState 
 
   const { t } = useTranslation()
 
-  const { text, setText } = useSearchText(search.q, (value) => {
-    onChange({ q: value, page: undefined }, { isReplace: true })
+  const { text, setText } = useSearchText(search.searchTerm, (value) => {
+    onChange({ searchTerm: value, page: undefined }, { isReplace: true })
   })
 
   const periodText = useAuditPeriodText(search)

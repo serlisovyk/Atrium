@@ -10,7 +10,12 @@ describe('toAuditRequest', () => {
   })
 
   test('carries the page, the text, the author and the days', () => {
-    const search = { q: 'Марта', from: '2026-12-01', to: '2026-12-13', page: 3 }
+    const search = {
+      searchTerm: 'Марта',
+      from: '2026-12-01',
+      to: '2026-12-13',
+      page: 3,
+    }
 
     expect(toAuditRequest(search, WORKSPACE_AUDIT_GROUPS, ACTOR_ID)).toEqual({
       ...search,

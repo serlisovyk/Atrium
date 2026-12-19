@@ -175,12 +175,14 @@ describe('AuditFilters in the workspace log', () => {
 
     expect(router.state.location.search).toEqual({})
 
-    await waitFor(() => expect(router.state.location.search).toEqual({ q: 'Grace' }))
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ searchTerm: 'Grace' }),
+    )
     await waitFor(() => expect(getEventRows()).toHaveLength(2))
 
     expect(lastParams(fetchMock, WORKSPACE_AUDIT_PATH)).toEqual({
       page: '1',
-      q: 'Grace',
+      searchTerm: 'Grace',
     })
     expect(screen.queryByRole('list', CHIP_LIST)).toBeNull()
     expect(screen.queryByRole('button', { name: /^Фільтри \d/ })).toBeNull()
@@ -355,7 +357,7 @@ describe('AuditFilters in the workspace log', () => {
 
   test('draws the chips and the count from the address and shows the same list', async () => {
     const { fetchMock } = await renderLog(
-      `${LOG_PATH}?q=Alpha&group=projects&actorId=${ADA.id}&from=2026-12-01&to=2026-12-13`,
+      `${LOG_PATH}?searchTerm=Alpha&group=projects&actorId=${ADA.id}&from=2026-12-01&to=2026-12-13`,
     )
 
     expect(await screen.findByText('Тип події: Проєкти')).toBeVisible()
@@ -367,7 +369,7 @@ describe('AuditFilters in the workspace log', () => {
     expect(screen.getByRole('button', { name: 'Фільтри 3' })).toBeVisible()
     expect(lastParams(fetchMock, WORKSPACE_AUDIT_PATH)).toEqual({
       page: '1',
-      q: 'Alpha',
+      searchTerm: 'Alpha',
       type: PROJECT_TYPES,
       actorId: ADA.id,
       from: '2026-12-01',
@@ -389,7 +391,7 @@ describe('AuditFilters in the workspace log', () => {
   })
 
   test('shows the nothing-found state with a reset, and the reset brings the list back', async () => {
-    const { router } = await renderLog(`${LOG_PATH}?q=nobody&group=access`)
+    const { router } = await renderLog(`${LOG_PATH}?searchTerm=nobody&group=access`)
 
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Нічого не знайдено' }),
@@ -411,7 +413,7 @@ describe('AuditFilters in the workspace log', () => {
 
   test('resets every filter and the search with the reset of the chip row', async () => {
     const { router } = await renderLog(
-      `${LOG_PATH}?q=Alpha&group=projects&from=2026-12-01&page=1`,
+      `${LOG_PATH}?searchTerm=Alpha&group=projects&from=2026-12-01&page=1`,
     )
 
     await screen.findByText('Тип події: Проєкти')
@@ -458,7 +460,7 @@ describe('AuditFilters in the workspace log', () => {
   test('shows the retry alert, not the nothing-found state, when a filtered load fails', async () => {
     stubAuditApi({ isListFailing: true })
 
-    await renderRoute(`${LOG_PATH}?q=Alpha`)
+    await renderRoute(`${LOG_PATH}?searchTerm=Alpha`)
 
     expect(await screen.findByText('Не вдалося завантажити журнал')).toBeVisible()
     expect(screen.queryByText('Нічого не знайдено')).toBeNull()
@@ -521,26 +523,31 @@ describe('AuditFilters in the admin audit', () => {
       target: { value: 'grace' },
     })
 
-    await waitFor(() => expect(router.state.location.search).toEqual({ q: 'grace' }))
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ searchTerm: 'grace' }),
+    )
 
     openFilters()
     await choose('Тип події', 'Блокування')
 
     await waitFor(() =>
-      expect(router.state.location.search).toEqual({ q: 'grace', group: 'bans' }),
+      expect(router.state.location.search).toEqual({
+        searchTerm: 'grace',
+        group: 'bans',
+      }),
     )
     await waitFor(() => expect(getEventRows()).toHaveLength(1))
 
     expect(lastParams(fetchMock, ADMIN_AUDIT_PATH)).toEqual({
       page: '1',
-      q: 'grace',
+      searchTerm: 'grace',
       type: 'account_banned,account_unbanned',
     })
     expect(screen.getByText('Тип події: Блокування')).toBeVisible()
   })
 
   test('shows the nothing-found state with a reset', async () => {
-    const { router } = await renderAdmin(`${ADMIN_PATH}?q=nobody`)
+    const { router } = await renderAdmin(`${ADMIN_PATH}?searchTerm=nobody`)
 
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Нічого не знайдено' }),

@@ -61,7 +61,7 @@ describe('auditService', () => {
 
     await auditService.listWorkspaceEvents('ada-lab', {
       page: 1,
-      q: 'Марта',
+      searchTerm: 'Марта',
       type: 'project_created,project_deleted',
       actorId: 'a-user',
       from: '2026-12-01',
@@ -70,7 +70,7 @@ describe('auditService', () => {
 
     expect(readRequest(fetchMock).params).toEqual({
       page: '1',
-      q: 'Марта',
+      searchTerm: 'Марта',
       type: 'project_created,project_deleted',
       actorId: 'a-user',
       from: '2026-12-01',
@@ -83,11 +83,15 @@ describe('auditService', () => {
       Response.json({ events: [], total: 0, page: 1, pageSize: 20 }),
     )
 
-    await auditService.listAccountEvents({ page: 2, q: 'grace', from: '2026-12-01' })
+    await auditService.listAccountEvents({
+      page: 2,
+      searchTerm: 'grace',
+      from: '2026-12-01',
+    })
 
     expect(readRequest(fetchMock).params).toEqual({
       page: '2',
-      q: 'grace',
+      searchTerm: 'grace',
       from: '2026-12-01',
     })
   })

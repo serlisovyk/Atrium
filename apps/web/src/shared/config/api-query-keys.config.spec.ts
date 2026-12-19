@@ -129,9 +129,9 @@ describe('API_QUERY_KEYS', () => {
     expect(
       API_QUERY_KEYS.workspaceAudit('ada-lab', { page: 1, pageSize: 5 }),
     ).toEqual(['workspace', 'ada-lab', 'audit', { page: 1, pageSize: 5 }])
-    expect(API_QUERY_KEYS.accountAudit({ page: 3, q: 'grace' })).toEqual([
+    expect(API_QUERY_KEYS.accountAudit({ page: 3, searchTerm: 'grace' })).toEqual([
       'account-audit',
-      { page: 3, q: 'grace' },
+      { page: 3, searchTerm: 'grace' },
     ])
   })
 
