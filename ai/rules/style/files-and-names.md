@@ -43,4 +43,4 @@
 - Names in code: types, classes and components PascalCase, functions camelCase verbs, hooks
   `use<Name>`, constants `UPPER_SNAKE_CASE`, zod schemas camelCase with a `Schema` ending
   (`healthResponseSchema`) and their types without it (`HealthResponse`). A name is whole words, a
-  query parameter too: `searchTerm`, never `q`.
+  query parameter too: `searchTerm`, never `q`; never one letter, tests included (`harness`, never `h`).

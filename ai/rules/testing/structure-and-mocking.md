@@ -52,9 +52,13 @@
 - An integration test reads and counts only its own data (`where` its user, workspace or id; never a bare
   `count()` or a `total` over a shared table), and each integration spec has its own `EMAIL_DOMAIN`:
   a cleanup by domain deletes the accounts of every file that shares it.
-- Integration files run one at a time (`fileParallelism: false`): they share one Redis, and its Socket.IO
-  adapter joins the apps of every file into one cluster, so a file that closes its apps stalls
-  `fetchSockets` (presence) of another for seconds.
+- Integration files run in parallel, four workers, each with its own database copied from the template of
+  `DATABASE_URL` (`<name>_w<n>`) and its own Redis database (`/<n>`); decision
+  `parallel-integration-per-worker-resources`. Inside a worker the files run one at a time on that
+  worker's database and Redis; a test still touches only its own rows and keys (no bare `count()`, no
+  `flushdb`, no key pattern of another test) and never a fixed port or a counter shared between files.
+  A spec that makes an app on another Redis database passes its own URL; the adapter channel carries
+  the database number, so apps of two databases never meet.
 - Keep a mock small and explicit.
 - A test is changed only when the behavior it describes changed on purpose; none is deleted or
   skipped to make a change pass.

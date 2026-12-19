@@ -32,5 +32,5 @@
 
 - Scripts: `apps/api/package.json`; the console entries are in `src/scripts/`;
   the root `scripts/api-affected/` maps changed files to integration specs.
-- `test` runs unit and e2e tests (no database); `test:integration` needs a migrated `DATABASE_URL`.
+- `test` runs unit and e2e tests (no database); `test:integration` migrates `DATABASE_URL` and copies it per worker.
 - `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it after a schema change.

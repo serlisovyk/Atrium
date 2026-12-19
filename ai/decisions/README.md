@@ -102,6 +102,7 @@ The records in force, by theme.
 - [Sockets end with the session](2026-12-09-sockets-end-with-the-session.md)
 - [Presence is read from the live sockets of the room](2026-12-09-presence-from-live-sockets.md)
 - [API tests live outside `src`, by kind](2026-12-05-api-tests-outside-src.md)
+- [Integration specs in parallel, a database and a Redis database per worker](2026-12-19-parallel-integration-per-worker-resources.md)
 - [Errors are translated by code, in the web app](2026-12-05-errors-translated-by-code.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md)
 - [The design of the auth tokens](2026-12-05-auth-tokens.md)

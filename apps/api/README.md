@@ -62,8 +62,11 @@ Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scri
 the old `ADMIN_EMAIL`: rename the line in an existing `.env`). `admin:reset-link` exists because the API refuses a
 reset link for an account of the list on purpose: an admin who cannot sign in makes theirs from the console.
 
-Integration tests use the database of `DATABASE_URL` (and the Redis of `REDIS_URL`); the tests do not read `apps/api/.env`, the variables come from the shell, and a
-variable they do not need to point somewhere gets a test value:
+Integration tests take `DATABASE_URL` (and `REDIS_URL`) as a template: the run migrates that database, copies it for
+each of the four workers (`<name>_w<n>`, dropped at the end; the user must be allowed to create databases and the
+server must have a `postgres` database) and gives each worker a Redis database of its number (`/1` to `/4`, so
+keep those free). The tests do not read `apps/api/.env`, the variables come from the shell, and a variable they do
+not need to point somewhere gets a test value:
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api test:integration
