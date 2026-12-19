@@ -23,6 +23,7 @@ does not: `ai/rules/docs.md`.
 | `.husky/pre-commit`, `.lintstagedrc.json`            | the pre-commit hook                                    |
 | `.gitattributes`                                     | LF line endings for every text file                    |
 | `scripts/docs-check/`                                | `pnpm docs:check`: the entry `docs-check.js`, the spec |
+| `scripts/api-affected/`                              | `test:integration:affected` of the API: file to spec   |
 | `vitest.config.js`                                   | the root Vitest run of `scripts/` (`pnpm test`)        |
 | `.size-limit.json`                                   | the gzip budgets of the built web bundle (`pnpm size`) |
 | `docker-compose.dev.yml`                             | the dev PostgreSQL and Redis (`db:up`, `db:down`)      |

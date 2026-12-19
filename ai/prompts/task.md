@@ -38,7 +38,8 @@ gate, where you set the task to `In Review`. In particular:
   curl, error cases included, as `ai/rules/testing/manual-api-check.md` says: your own ports and
   your own throwaway Postgres container, never the author's database, `.env` or compose stack. A
   change to the web app is used in the browser at desktop width and at 390 px, with keyboard and
-  mouse, in the light and the dark scheme. Stop your servers and your container when done.
+  mouse, in the light and the dark scheme. Stop your servers and your container when done. An API
+  change also runs `pnpm --filter @atrium/api test:integration:affected` on that database.
 - A long check (the full chain, the integration suite, a package's `pnpm test`) runs in the
   foreground with a long enough timeout, or in the background until its completion notice: never
   `sleep N`. Write its whole output to a temp file outside the repo

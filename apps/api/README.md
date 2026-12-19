@@ -47,15 +47,16 @@ migration and `pnpm --filter @atrium/api exec prisma generate` refreshes the cli
 Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scripts need the built API
 (`pnpm build`) and a reachable database.
 
-| Script             | What it does                                                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `dev`              | the API in watch mode on `http://localhost:3000` (also started by `pnpm dev`)                                           |
-| `build`, `start`   | builds to `dist/`; runs the built API                                                                                   |
-| `admin:reset-link` | `pnpm admin:reset-link <email>` prints `<WEB_URL>/reset/<token>` for that server admin (the email is in `ADMIN_EMAILS`) |
-| `maintenance:run`  | runs the nightly maintenance at once, without the queue, and prints what it did                                         |
-| `test`             | unit and e2e tests, no database (`test:watch`, `test:coverage` are its variants)                                        |
-| `test:integration` | integration tests on a database                                                                                         |
-| `typecheck`        | `tsc --noEmit`                                                                                                          |
+| Script                      | What it does                                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `dev`                       | the API in watch mode on `http://localhost:3000` (also started by `pnpm dev`)                                           |
+| `build`, `start`            | builds to `dist/`; runs the built API                                                                                   |
+| `admin:reset-link`          | `pnpm admin:reset-link <email>` prints `<WEB_URL>/reset/<token>` for that server admin (the email is in `ADMIN_EMAILS`) |
+| `maintenance:run`           | runs the nightly maintenance at once, without the queue, and prints what it did                                         |
+| `test`                      | unit and e2e tests, no database (`test:watch`, `test:coverage` are its variants)                                        |
+| `test:integration`          | integration tests on a database                                                                                         |
+| `test:integration:affected` | only the integration specs the diff against `main` can affect (all, if a shared file changed)                           |
+| `typecheck`                 | `tsc --noEmit`                                                                                                          |
 
 `ADMIN_EMAILS` lists the server admins, separated by a comma without spaces (an empty value means none; it replaces
 the old `ADMIN_EMAIL`: rename the line in an existing `.env`). `admin:reset-link` exists because the API refuses a
@@ -67,6 +68,12 @@ variable they do not need to point somewhere gets a test value:
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api test:integration
 ```
+
+On a branch `test:integration:affected` takes the same variables and runs the specs the changed files map to, the
+uncommitted ones included (`src/modules/<group>/<feature>` to `tests/integration/<group>/<feature>` and the
+`realtime-events` of the feature). It runs the whole suite when a changed file is in `src/common/`, `src/shared/`,
+`src/app.*`, `src/main.ts`, `prisma/`, `tests/support/`, `packages/shared/src/`, or is `vitest.config.mts`,
+`apps/api/package.json` or `pnpm-lock.yaml`. `main` after a merge and CI run the whole suite.
 
 ## 🌐 Production
 

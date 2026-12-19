@@ -26,6 +26,9 @@
 | Browser     | `apps/web/e2e/*.e2e.spec.ts`  | `test:e2e`, not `pnpm test` | the few flows listed below        |
 
 - `pnpm test` needs no database and no Docker: integration tests are excluded from it.
+- On a branch the integration specs run through `test:integration:affected`: only the specs the changed files map to
+  (`apps/api/README.md` lists what selects the whole suite). `main` after the merge and CI run the full
+  `test:integration`.
 - **API tests live in `apps/api/tests/`, never in `src`**, by kind, mirroring `src/modules`:
   `e2e/<group>/<feature>/`, `integration/<group>/<feature>/`, `unit/<group>/`: a folder when the feature has
   several specs, a file named after it when one (`unit/identity/auth.utils.spec.ts`); the specs of `common` stay

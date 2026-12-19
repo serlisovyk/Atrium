@@ -30,8 +30,8 @@ git branch -d my-<n>-<slug>
   equals the tree checked before the hand-over and the chain is not run again (decision
   `full-chain-once-one-review`).
 - `prisma generate` comes before the checks: the merged branches may have changed the schema.
-- A change to the API also runs the integration suite on a throwaway database before the push
-  (`pnpm --filter @atrium/api test:integration`).
+- A change to the API also runs the full integration suite on a throwaway database before the push
+  (`pnpm --filter @atrium/api test:integration`), not the affected one of the branch.
 - After a rebase that brings in another branch's work, check the combined result by hand too: a
   change in one branch can break an endpoint or a screen of the other.
 - If the branch was pushed, delete it on the remote too (`git push origin --delete my-<n>-<slug>`).

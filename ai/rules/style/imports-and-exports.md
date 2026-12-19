@@ -44,4 +44,5 @@
   `index.ts`.
 - **A barrel exports only what is imported from outside its folder, a package root only what another
   workspace package imports.** An unused export is removed; a folder that nothing outside imports has
-  no index. A test counts as a user only when it imports through the barrel.
+  no index. A test counts as a user only when it imports through the barrel. The files of one folder,
+  its spec and its entry included, import each other directly, never through their own index.

@@ -30,6 +30,7 @@
 | `.swcrc`, `nest-cli.json`           | the build: SWC to CommonJS in `dist`                                     |
 | `vitest.config.mts`                 | the test projects `unit` and `integration`                               |
 
-- Scripts: `apps/api/package.json`; the console entries are in `src/scripts/`.
+- Scripts: `apps/api/package.json`; the console entries are in `src/scripts/`;
+  the root `scripts/api-affected/` maps changed files to integration specs.
 - `test` runs unit and e2e tests (no database); `test:integration` needs a migrated `DATABASE_URL`.
 - `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it after a schema change.
