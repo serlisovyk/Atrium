@@ -12,6 +12,6 @@ export class ProjectGuestSavedListener {
   onRemoved(event: ProjectGuestRemovedPayload): Promise<void> {
     const { userId, projectId } = event
 
-    return this.savedService.deleteOfGuest(userId, projectId)
+    return this.savedService.removeOfGuest(userId, projectId)
   }
 }

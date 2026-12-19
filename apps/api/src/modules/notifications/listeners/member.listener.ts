@@ -17,13 +17,13 @@ export class MemberNotificationsListener {
 
     if (!isAccessRevoked) return
 
-    await this.notificationsService.deleteOfProjects(userId, projectIds)
+    await this.notificationsService.removeOfProjects(userId, projectIds)
   }
 
   @OnEvent(MEMBER_BUS_EVENT.REMOVED)
   onRemoved(event: MemberRemovedPayload): Promise<void> {
     const { userId, workspaceId } = event
 
-    return this.notificationsService.deleteOfMember(userId, workspaceId)
+    return this.notificationsService.removeOfMember(userId, workspaceId)
   }
 }

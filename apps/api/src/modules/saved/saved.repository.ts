@@ -15,7 +15,7 @@ import type {
 export class SavedRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findOfUser(userId: string, kind: SavedKind | undefined): Promise<SavedRow[]> {
+  selectOfUser(userId: string, kind: SavedKind | undefined): Promise<SavedRow[]> {
     return this.prisma.db.savedItem.findMany({
       where: toSavedWhere(userId, kind),
       orderBy: [...SAVED_ORDER],
@@ -23,14 +23,17 @@ export class SavedRepository {
     })
   }
 
-  findTaskRefs(userId: string, taskIds: readonly string[]): Promise<SavedTaskRef[]> {
+  selectTaskRefs(
+    userId: string,
+    taskIds: readonly string[],
+  ): Promise<SavedTaskRef[]> {
     return this.prisma.db.savedItem.findMany({
       where: { userId, taskId: { in: [...taskIds] } },
       select: { taskId: true },
     })
   }
 
-  findProjectRefs(
+  selectProjectRefs(
     userId: string,
     projectIds: readonly string[],
   ): Promise<SavedProjectRef[]> {
@@ -89,7 +92,7 @@ export class SavedRepository {
     })
   }
 
-  findActiveTaskProject(taskId: string): Promise<TaskProjectRef | null> {
+  selectActiveTaskProject(taskId: string): Promise<TaskProjectRef | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, ...ACTIVE_TASK },
       select: { projectId: true },

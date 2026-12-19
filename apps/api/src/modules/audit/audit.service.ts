@@ -13,7 +13,7 @@ export class AuditService {
   ) {}
 
   record(event: AuditEventInput): Promise<void> {
-    return this.auditRepository.create(event)
+    return this.auditRepository.insert(event)
   }
 
   listAccountEvents(query: AuditEventsQuery): Promise<AuditEventsResponse> {
@@ -37,7 +37,7 @@ export class AuditService {
     scope: AuditScope,
     ids: string[],
   ): Promise<AuditEventRow[]> {
-    const rows = await this.auditRepository.findByIds(scope, ids)
+    const rows = await this.auditRepository.selectByIds(scope, ids)
 
     const rowsById = new Map(rows.map((row) => [row.id, row]))
 
@@ -52,7 +52,7 @@ export class AuditService {
 
     const textAccountIds = await this.findAccountIds(searchTerm)
 
-    const { ids, total } = await this.auditRepository.findPageOfIds(
+    const { ids, total } = await this.auditRepository.selectPageOfIds(
       scope,
       query,
       textAccountIds,

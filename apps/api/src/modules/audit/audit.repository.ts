@@ -20,7 +20,7 @@ import type {
 export class AuditRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(event: AuditEventInput): Promise<void> {
+  async insert(event: AuditEventInput): Promise<void> {
     const { type, actorId, targetId, workspaceId, reason, details } = event
 
     await this.prisma.db.auditEvent.create({
@@ -35,7 +35,7 @@ export class AuditRepository {
     })
   }
 
-  async findPageOfIds(
+  async selectPageOfIds(
     scope: AuditScope,
     query: AuditEventsQuery,
     textAccountIds: string[],
@@ -59,7 +59,7 @@ export class AuditRepository {
     }
   }
 
-  findByIds(scope: AuditScope, ids: string[]): Promise<AuditEventRow[]> {
+  selectByIds(scope: AuditScope, ids: string[]): Promise<AuditEventRow[]> {
     return this.prisma.db.auditEvent.findMany({
       where: { ...scope, id: { in: ids } },
       select: AUDIT_EVENT_SELECT,

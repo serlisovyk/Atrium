@@ -16,13 +16,13 @@ export class SavedService {
   ) {}
 
   async list(userId: string, query: SavedQuery): Promise<SavedResponse> {
-    const rows = await this.savedRepository.findOfUser(userId, query.kind)
+    const rows = await this.savedRepository.selectOfUser(userId, query.kind)
 
     return { items: rows.flatMap((row) => toSavedItem(row) ?? []) }
   }
 
   async saveTask(userId: string, taskId: string): Promise<void> {
-    const task = await this.savedRepository.findActiveTaskProject(taskId)
+    const task = await this.savedRepository.selectActiveTaskProject(taskId)
 
     if (!task) throw new NotFoundException(SAVED_TASK_NOT_FOUND_MESSAGE)
 
@@ -51,7 +51,7 @@ export class SavedService {
   ): Promise<ReadonlySet<string>> {
     if (taskIds.length === 0) return new Set()
 
-    const refs = await this.savedRepository.findTaskRefs(userId, taskIds)
+    const refs = await this.savedRepository.selectTaskRefs(userId, taskIds)
 
     return new Set(refs.flatMap(({ taskId }) => taskId ?? []))
   }
@@ -62,20 +62,20 @@ export class SavedService {
   ): Promise<ReadonlySet<string>> {
     if (projectIds.length === 0) return new Set()
 
-    const refs = await this.savedRepository.findProjectRefs(userId, projectIds)
+    const refs = await this.savedRepository.selectProjectRefs(userId, projectIds)
 
     return new Set(refs.flatMap(({ projectId }) => projectId ?? []))
   }
 
-  deleteOfMember(userId: string, workspaceId: string): Promise<void> {
+  removeOfMember(userId: string, workspaceId: string): Promise<void> {
     return this.savedRepository.deleteOfMember(userId, workspaceId)
   }
 
-  deleteOfProjects(userId: string, projectIds: string[]): Promise<void> {
+  removeOfProjects(userId: string, projectIds: string[]): Promise<void> {
     return this.savedRepository.deleteOfProjects(userId, projectIds)
   }
 
-  deleteOfGuest(userId: string, projectId: string): Promise<void> {
+  removeOfGuest(userId: string, projectId: string): Promise<void> {
     return this.savedRepository.deleteOfGuest(userId, projectId)
   }
 

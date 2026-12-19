@@ -9,9 +9,9 @@ import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 const calls: string[] = []
 
 const repository = {
-  createManyAndReturn: vi.fn(),
-  findUnreadOfTargets: vi.fn(),
-  collapseUnread: vi.fn(),
+  insertManyAndReturn: vi.fn(),
+  selectUnreadOfTargets: vi.fn(),
+  updateUnreadCollapsed: vi.fn(),
 }
 
 const emitAsync = vi.fn((name: string) => calls.push(`emit ${name}`))
@@ -60,11 +60,11 @@ function createService() {
 beforeEach(() => {
   calls.length = 0
   vi.clearAllMocks()
-  repository.findUnreadOfTargets.mockResolvedValue([])
-  repository.collapseUnread.mockImplementation((changes: { id: string }[]) =>
+  repository.selectUnreadOfTargets.mockResolvedValue([])
+  repository.updateUnreadCollapsed.mockImplementation((changes: { id: string }[]) =>
     Promise.resolve(new Set(changes.map(({ id }) => id))),
   )
-  repository.createManyAndReturn.mockImplementation((rows: NewNotification[]) =>
+  repository.insertManyAndReturn.mockImplementation((rows: NewNotification[]) =>
     Promise.resolve(
       rows.map(({ userId, type }) => created(userId, `id-${userId}`, type)),
     ),
@@ -85,7 +85,7 @@ describe('NotificationsService.publish', () => {
       comment('b', { commentId: 'c1' }),
     ])
 
-    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+    expect(repository.insertManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ userId: 'a', data: { count: 1, commentId: 'c1' } }),
       expect.objectContaining({ userId: 'b', data: { count: 1, commentId: 'c1' } }),
     ])
@@ -108,7 +108,7 @@ describe('NotificationsService.publish', () => {
   })
 
   test('updates an unread notification of the same task instead of adding a row', async () => {
-    repository.findUnreadOfTargets.mockResolvedValue([
+    repository.selectUnreadOfTargets.mockResolvedValue([
       {
         id: 'old',
         userId: 'a',
@@ -123,14 +123,14 @@ describe('NotificationsService.publish', () => {
       comment('b', { commentId: 'c2' }),
     ])
 
-    expect(repository.findUnreadOfTargets).toHaveBeenCalledExactlyOnceWith([
+    expect(repository.selectUnreadOfTargets).toHaveBeenCalledExactlyOnceWith([
       {
         type: NOTIFICATION_TYPE.TASK_COMMENTED,
         taskId: 'task',
         userIds: ['a', 'b'],
       },
     ])
-    expect(repository.collapseUnread).toHaveBeenCalledExactlyOnceWith(
+    expect(repository.updateUnreadCollapsed).toHaveBeenCalledExactlyOnceWith(
       [
         {
           id: 'old',
@@ -140,7 +140,7 @@ describe('NotificationsService.publish', () => {
       ],
       expect.any(Date),
     )
-    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+    expect(repository.insertManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ userId: 'b' }),
     ])
     expect(emitAsync).toHaveBeenCalledWith(
@@ -150,7 +150,7 @@ describe('NotificationsService.publish', () => {
   })
 
   test('adds a row when the unread one was read between the lookup and the update', async () => {
-    repository.findUnreadOfTargets.mockResolvedValue([
+    repository.selectUnreadOfTargets.mockResolvedValue([
       {
         id: 'old',
         userId: 'a',
@@ -159,11 +159,11 @@ describe('NotificationsService.publish', () => {
         data: {},
       },
     ])
-    repository.collapseUnread.mockResolvedValue(new Set())
+    repository.updateUnreadCollapsed.mockResolvedValue(new Set())
 
     await createService().publish([comment('a')])
 
-    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+    expect(repository.insertManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ userId: 'a', data: { count: 1 } }),
     ])
     expect(emitAsync).toHaveBeenCalledExactlyOnceWith(
@@ -182,8 +182,8 @@ describe('NotificationsService.publish', () => {
       },
     ])
 
-    expect(repository.findUnreadOfTargets).not.toHaveBeenCalled()
-    expect(repository.createManyAndReturn).toHaveBeenCalledExactlyOnceWith([
+    expect(repository.selectUnreadOfTargets).not.toHaveBeenCalled()
+    expect(repository.insertManyAndReturn).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ data: { role: 'member' } }),
     ])
   })
@@ -194,7 +194,7 @@ describe('NotificationsService.publish', () => {
       { ...comment('a'), type: NOTIFICATION_TYPE.TASK_ASSIGNED },
     ])
 
-    expect(repository.findUnreadOfTargets).toHaveBeenCalledExactlyOnceWith([
+    expect(repository.selectUnreadOfTargets).toHaveBeenCalledExactlyOnceWith([
       { type: NOTIFICATION_TYPE.TASK_COMMENTED, taskId: 'task', userIds: ['a'] },
       { type: NOTIFICATION_TYPE.TASK_ASSIGNED, taskId: 'task', userIds: ['a'] },
     ])

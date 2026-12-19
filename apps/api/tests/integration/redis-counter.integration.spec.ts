@@ -30,7 +30,7 @@ beforeAll(() => {
 afterEach(async () => {
   vi.restoreAllMocks()
 
-  await Promise.all(keys.splice(0).map((key) => counter.delete(key)))
+  await Promise.all(keys.splice(0).map((key) => counter.remove(key)))
 })
 
 afterAll(() => redis.onModuleDestroy())
@@ -78,7 +78,7 @@ describe('RedisCounter', () => {
     const key = newKey()
     await counter.hit(key, WINDOW_MS)
 
-    await counter.delete(key)
+    await counter.remove(key)
 
     expect(await counter.peek(key)).toEqual(EMPTY_COUNTER)
   })
@@ -111,7 +111,7 @@ describe('RedisCounter with Redis down', () => {
         const hit = await downCounter.hit(newKey(), WINDOW_MS)
         const peek = await downCounter.peek(newKey())
 
-        await expect(downCounter.delete(newKey())).resolves.toBeUndefined()
+        await expect(downCounter.remove(newKey())).resolves.toBeUndefined()
 
         expect(hit).toEqual(EMPTY_COUNTER)
         expect(peek).toEqual(EMPTY_COUNTER)

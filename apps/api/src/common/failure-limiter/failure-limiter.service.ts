@@ -24,7 +24,7 @@ export class FailureLimiter {
   }
 
   async clear(key: string): Promise<void> {
-    await this.counter.delete(this.toCounterKey(key))
+    await this.counter.remove(this.toCounterKey(key))
   }
 
   private toCounterKey(key: string): string {

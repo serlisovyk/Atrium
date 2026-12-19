@@ -23,7 +23,7 @@ import type {
 export class NotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(notification: NewNotification): Promise<string> {
+  async insert(notification: NewNotification): Promise<string> {
     const { id } = await this.prisma.db.notification.create({
       data: notification,
       select: { id: true },
@@ -32,14 +32,14 @@ export class NotificationsRepository {
     return id
   }
 
-  createManyAndReturn(notifications: NewNotification[]): Promise<NotificationRef[]> {
+  insertManyAndReturn(notifications: NewNotification[]): Promise<NotificationRef[]> {
     return this.prisma.db.notification.createManyAndReturn({
       data: notifications,
       select: NOTIFICATION_REF_SELECT,
     })
   }
 
-  findUnreadOfTargets(
+  selectUnreadOfTargets(
     targets: readonly UnreadTarget[],
   ): Promise<UnreadNotificationRow[]> {
     return this.prisma.db.notification.findMany({
@@ -55,7 +55,7 @@ export class NotificationsRepository {
     })
   }
 
-  async collapseUnread(
+  async updateUnreadCollapsed(
     changes: readonly NotificationCollapse[],
     createdAt: Date,
   ): Promise<Set<string>> {
@@ -66,7 +66,7 @@ export class NotificationsRepository {
     return new Set(rows.map(({ id }) => id))
   }
 
-  findPage(query: NotificationPageQuery): Promise<NotificationRow[]> {
+  selectPage(query: NotificationPageQuery): Promise<NotificationRow[]> {
     return this.prisma.db.notification.findMany({
       where: toPageWhere(query),
       orderBy: [...NOTIFICATION_ORDER],
@@ -87,14 +87,14 @@ export class NotificationsRepository {
     return count > 0
   }
 
-  async markRead(id: string, userId: string, readAt: Date): Promise<void> {
+  async updateReadAt(id: string, userId: string, readAt: Date): Promise<void> {
     await this.prisma.db.notification.updateMany({
       where: { id, userId, readAt: null },
       data: { readAt },
     })
   }
 
-  async markAllRead(userId: string, readAt: Date): Promise<void> {
+  async updateReadAtOfUser(userId: string, readAt: Date): Promise<void> {
     await this.prisma.db.notification.updateMany({
       where: { userId, readAt: null },
       data: { readAt },

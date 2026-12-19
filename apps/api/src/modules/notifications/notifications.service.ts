@@ -36,7 +36,7 @@ export class NotificationsService {
   ) {}
 
   create(notification: NewNotification): Promise<string> {
-    return this.notificationsRepository.create(notification)
+    return this.notificationsRepository.insert(notification)
   }
 
   async publish(inputs: readonly NewNotification[]): Promise<void> {
@@ -59,7 +59,7 @@ export class NotificationsService {
 
     const isUnreadOnly = unread === NOTIFICATION_UNREAD_FILTER
 
-    const rows = await this.notificationsRepository.findPage({
+    const rows = await this.notificationsRepository.selectPage({
       userId,
       isUnreadOnly,
       before,
@@ -77,7 +77,7 @@ export class NotificationsService {
     return { items: page.map(toNotification), nextCursor }
   }
 
-  async countUnread(userId: string): Promise<UnreadCountResponse> {
+  async getUnreadCount(userId: string): Promise<UnreadCountResponse> {
     const count = await this.notificationsRepository.countUnread(userId)
 
     return { count }
@@ -88,11 +88,11 @@ export class NotificationsService {
 
     if (!isOwned) throw new NotFoundException(NOTIFICATION_NOT_FOUND_MESSAGE)
 
-    await this.notificationsRepository.markRead(id, userId, new Date())
+    await this.notificationsRepository.updateReadAt(id, userId, new Date())
   }
 
   markAllRead(userId: string): Promise<void> {
-    return this.notificationsRepository.markAllRead(userId, new Date())
+    return this.notificationsRepository.updateReadAtOfUser(userId, new Date())
   }
 
   private async write(
@@ -104,7 +104,7 @@ export class NotificationsService {
 
     const rows = remaining.map((input) => ({ ...input, data: toNewData(input) }))
 
-    const created = await this.notificationsRepository.createManyAndReturn(rows)
+    const created = await this.notificationsRepository.insertManyAndReturn(rows)
 
     return [...collapsed, ...created]
   }
@@ -118,7 +118,7 @@ export class NotificationsService {
 
     if (targets.length === 0) return { collapsed: [], remaining: inputs }
 
-    const unread = await this.notificationsRepository.findUnreadOfTargets(targets)
+    const unread = await this.notificationsRepository.selectUnreadOfTargets(targets)
 
     const rowByKey = new Map(unread.map((row) => [toRecipientKey(row), row]))
 
@@ -143,7 +143,7 @@ export class NotificationsService {
       ]),
     )
 
-    const collapsedIds = await this.notificationsRepository.collapseUnread(
+    const collapsedIds = await this.notificationsRepository.updateUnreadCollapsed(
       [...changes.values()],
       new Date(),
     )
@@ -165,15 +165,15 @@ export class NotificationsService {
     return { collapsed, remaining }
   }
 
-  deleteOfMember(userId: string, workspaceId: string): Promise<void> {
+  removeOfMember(userId: string, workspaceId: string): Promise<void> {
     return this.notificationsRepository.deleteOfMember(userId, workspaceId)
   }
 
-  deleteOfProjects(userId: string, projectIds: string[]): Promise<void> {
+  removeOfProjects(userId: string, projectIds: string[]): Promise<void> {
     return this.notificationsRepository.deleteOfProjects(userId, projectIds)
   }
 
-  deleteOfGuest(userId: string, projectId: string): Promise<void> {
+  removeOfGuest(userId: string, projectId: string): Promise<void> {
     return this.notificationsRepository.deleteOfGuest(userId, projectId)
   }
 }

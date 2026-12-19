@@ -32,7 +32,7 @@ export class NotificationsController {
   @NotificationsUnreadCountDocs()
   @Get('unread-count')
   countUnread(@CurrentUser() user: AuthUser) {
-    return this.notificationsService.countUnread(user.id)
+    return this.notificationsService.getUnreadCount(user.id)
   }
 
   @NotificationsReadAllDocs()

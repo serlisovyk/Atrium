@@ -17,13 +17,13 @@ export class MemberSavedListener {
 
     if (!isAccessRevoked) return
 
-    await this.savedService.deleteOfProjects(userId, projectIds)
+    await this.savedService.removeOfProjects(userId, projectIds)
   }
 
   @OnEvent(MEMBER_BUS_EVENT.REMOVED)
   onRemoved(event: MemberRemovedPayload): Promise<void> {
     const { userId, workspaceId } = event
 
-    return this.savedService.deleteOfMember(userId, workspaceId)
+    return this.savedService.removeOfMember(userId, workspaceId)
   }
 }

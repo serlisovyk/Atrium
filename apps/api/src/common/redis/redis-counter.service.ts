@@ -49,7 +49,7 @@ export class RedisCounter {
     }
   }
 
-  async delete(key: string): Promise<void> {
+  async remove(key: string): Promise<void> {
     try {
       await this.redis.del(this.toStoredKey(key))
     } catch (error) {

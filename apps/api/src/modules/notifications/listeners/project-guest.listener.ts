@@ -31,6 +31,6 @@ export class ProjectGuestNotificationsListener {
   onRemoved(event: ProjectGuestRemovedPayload): Promise<void> {
     const { userId, projectId } = event
 
-    return this.notificationsService.deleteOfGuest(userId, projectId)
+    return this.notificationsService.removeOfGuest(userId, projectId)
   }
 }
