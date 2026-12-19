@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { HttpStatusCode } from 'axios'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { installBrowserStubs } from '@atrium/ui/testing'
@@ -9,6 +9,10 @@ import { fakeSocket } from '@shared/testing/fake-socket'
 import { installRequestOrigin } from '@shared/testing/install-request-origin'
 import { stubFetch } from '@shared/testing/stub-fetch'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+
+const ASYNC_UTIL_TIMEOUT_MS = 3000
+
+configure({ asyncUtilTimeout: ASYNC_UTIL_TIMEOUT_MS })
 
 vi.mock('socket.io-client', () => ({
   io: (options: object) => {

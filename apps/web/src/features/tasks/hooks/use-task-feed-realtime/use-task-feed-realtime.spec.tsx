@@ -24,8 +24,6 @@ const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 
 const FEED_PATH = '/api/v1/workspaces/ada-lab/projects/WEB/tasks/1/feed'
 
-const FEED_LOAD_TIMEOUT = 3_000
-
 const OTHER_TAB_ID = '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b'
 
 const NEW_COMMENT: TaskFeedItem = {
@@ -70,7 +68,7 @@ async function openFeed() {
 
   const dialog = within(await screen.findByRole('dialog'))
 
-  await dialog.findByText('Please add a test', {}, { timeout: FEED_LOAD_TIMEOUT })
+  await dialog.findByText('Please add a test')
 
   act(() => fakeSocket.serverConnects())
 
