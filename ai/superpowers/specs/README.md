@@ -163,3 +163,4 @@ of the feature you change.
 - [Saved items in the web app: the star and the «Збережене» page](2026-12-17-my-600-saved-web.md): MY-600, the star in the task dialog and the project page, the `/saved` page, its states.
 - [Task watchers: who hears about a task](2026-12-17-my-593-task-watchers.md): MY-593, the two routes, who watches by themselves, the recipients, `isWatching` and `watcherCount`, losing access.
 - [Audit text filter: searchTerm](2026-12-19-my-776-audit-search-term.md): MY-776, `?searchTerm=` of both audit logs and of their screen addresses instead of `?q=`.
+- [Workspace search: searchTerm](2026-12-19-my-786-search-term.md): MY-786, `?searchTerm=` of the workspace search and of the help address instead of `?q=`.
