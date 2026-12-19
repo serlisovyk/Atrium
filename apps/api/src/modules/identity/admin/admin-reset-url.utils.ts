@@ -1,6 +1,5 @@
 import type { INestApplicationContext } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
-import { getEnv, type AppEnv } from '@common/config'
+import { getConfigService, getEnv } from '@common/config'
 import { AdminService } from './admin.service'
 
 export function toResetUrl(webUrl: string, token: string): string {
@@ -10,7 +9,7 @@ export function toResetUrl(webUrl: string, token: string): string {
 export async function createAdminResetUrl(
   context: INestApplicationContext,
 ): Promise<string> {
-  const configService = context.get<ConfigService<AppEnv, true>>(ConfigService)
+  const configService = getConfigService(context)
 
   const webUrl = getEnv(configService, 'app.webUrl')
 

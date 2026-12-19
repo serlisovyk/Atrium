@@ -1,27 +1,12 @@
-import { Logger, type INestApplicationContext } from '@nestjs/common'
-import { NestFactory } from '@nestjs/core'
+import type { INestApplicationContext } from '@nestjs/common'
 import { formatMaintenanceReport, MaintenanceService } from '@modules/maintenance'
+import { runConsoleScript } from '@shared/utils'
 import { MaintenanceRunModule } from './maintenance-run.module'
 
-async function run(): Promise<void> {
-  Logger.overrideLogger(false)
+async function runMaintenance(context: INestApplicationContext): Promise<string> {
+  const report = await context.get(MaintenanceService).runAll()
 
-  let context: INestApplicationContext | undefined
-
-  try {
-    context = await NestFactory.createApplicationContext(MaintenanceRunModule)
-
-    const report = await context.get(MaintenanceService).runAll()
-
-    console.log(formatMaintenanceReport(report))
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error)
-
-    console.error(message)
-    process.exitCode = 1
-  } finally {
-    await context?.close()
-  }
+  return formatMaintenanceReport(report)
 }
 
-void run()
+void runConsoleScript(MaintenanceRunModule, false, runMaintenance)

@@ -1,25 +1,24 @@
-import { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface'
 import { NestFactory } from '@nestjs/core'
 import type { NestExpressApplication } from '@nestjs/platform-express'
-import { getEnv } from '@common/config'
+import { getConfigService, getEnv } from '@common/config'
 import { PinoLogger } from '@common/logger'
+import { APP_OPTIONS } from '@shared/constants'
 import { setupApp, setupSocketAdapter } from '@shared/setup'
 import { AppModule } from './app.module'
 
 async function bootstrap(): Promise<void> {
-  const options = Object.assign(new NestApplicationContextOptions(), {
-    bufferLogs: true,
-  })
-
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, options)
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule,
+    APP_OPTIONS,
+  )
 
   app.useLogger(app.get(PinoLogger))
 
-  const configService = setupApp(app)
+  setupApp(app)
 
   setupSocketAdapter(app)
 
-  const port = getEnv(configService, 'app.port')
+  const port = getEnv(getConfigService(app), 'app.port')
 
   await app.listen(port)
 }

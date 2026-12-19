@@ -8,6 +8,7 @@ export {
   SWAGGER_DOCS_PATH,
 } from './api.constants'
 export { LOG_LEVEL } from './log.constants'
+export { APP_OPTIONS } from './nest.constants'
 export {
   ARCHIVED_DESCRIPTION,
   FORBIDDEN_DESCRIPTION,

@@ -1,4 +1,5 @@
-import type { ConfigService, Path, PathValue } from '@nestjs/config'
+import type { INestApplicationContext } from '@nestjs/common'
+import { ConfigService, type Path, type PathValue } from '@nestjs/config'
 import { envSchema } from './config.schema'
 import { NODE_ENV, QUEUE_PREFIX, TEST_QUEUE_PREFIX } from './config.constants'
 import type {
@@ -8,6 +9,12 @@ import type {
   QueueConfig,
   RawEnv,
 } from './config.types'
+
+export function getConfigService(
+  context: INestApplicationContext,
+): ConfigService<AppEnv, true> {
+  return context.get<ConfigService<AppEnv, true>>(ConfigService)
+}
 
 export function getEnv<P extends Path<AppEnv>>(
   configService: ConfigService<AppEnv, true>,

@@ -1,4 +1,5 @@
 export { toErrorReason } from './error.utils'
+export { runConsoleScript } from './console-script.utils'
 export { addDays, toDateOnly, toDayOf } from './date.utils'
 export { escapeLikeText } from './like.utils'
 export { withInitialRanks } from './rank.utils'
