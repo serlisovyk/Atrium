@@ -123,6 +123,7 @@ The records in force, by theme.
 - [Own components and CSS Modules](2026-12-04-own-components-and-css-modules.md)
 - [TanStack Query owns server state](2026-12-04-tanstack-query-for-server-state.md)
 - [The axios instance, the token in Zustand, a refresh without a Web Lock](2026-12-05-axios-instance-and-shared-refresh.md)
+- [Route and dialog data is warmed through the query cache, not the router's](2026-12-19-route-data-warmed-through-the-query-cache.md)
 - [One query client sets what a mutation refreshes and when a query retries](2026-12-06-query-client-defaults.md)
 - [dnd-kit for dragging cards and columns](2026-12-09-dnd-kit-for-drag-and-drop.md)
 - [Real-time events only invalidate the web cache](2026-12-09-events-invalidate-the-cache.md)

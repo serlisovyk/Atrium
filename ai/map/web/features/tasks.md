@@ -5,7 +5,7 @@
 | `features/tasks`      | the create dialog (`CreateTaskButton`), its store, task queries |
 | `features/tasks`      | the task dialog (`TaskDialog`): properties, description, feed   |
 | `features/tasks`      | subtasks, task labels, comments (`CommentForm`), `TaskFeed`     |
-| `features/tasks`      | task time (`TaskTime`), task links (`TaskLinks`)                |
+| `features/tasks`      | task time (`TaskTime`), task links (`TaskLinks`), `TaskLink`    |
 | `features/tasks`      | the timer: `TimerChip`, `TimerStopButton`, `TaskTimerButton`    |
 | `features/watching`   | `WatchTaskButton` and its mutation                              |
 
