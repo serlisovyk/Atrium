@@ -17,6 +17,7 @@ import {
   errorResponseSchema,
   projectGuestResponseSchema,
   projectGuestsResponseSchema,
+  PROJECT_GUESTS_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
@@ -448,5 +449,60 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
     expect(stranger.status).toBe(404)
     expect(anonymous.status).toBe(401)
     expect(guestRows()).toBe(1)
+  })
+})
+
+describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', () => {
+  function fill(project: ReturnType<typeof seedTeam>['project'], count: number) {
+    Array.from({ length: count }, (_value, index) => {
+      const guest = addUser(`Guest ${project.key}${index}`)
+
+      join(guest.id, teamId, GUEST)
+
+      return addProjectGuest(project, guest.id)
+    })
+  }
+
+  test('takes the last guest under the limit', async () => {
+    const { users, project } = seedTeam()
+
+    fill(project, PROJECT_GUESTS_MAX - 1)
+
+    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
+      userId: users[GUEST].id,
+    })
+
+    expect(response.status).toBe(201)
+    expect(guestRows()).toBe(PROJECT_GUESTS_MAX)
+  })
+
+  test('answers 409 PROJECT_GUESTS_LIMIT at the limit and saves nothing', async () => {
+    const { users, project } = seedTeam()
+
+    fill(project, PROJECT_GUESTS_MAX)
+
+    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
+      userId: users[GUEST].id,
+    })
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'PROJECT_GUESTS_LIMIT',
+    )
+    expect(guestRows()).toBe(PROJECT_GUESTS_MAX)
+    expect(db.auditEvents).toHaveLength(0)
+    expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toEqual([])
+  })
+
+  test('does not count the guests of another project', async () => {
+    const { users } = seedTeam()
+
+    fill(addProject(teamId, 'OTH'), PROJECT_GUESTS_MAX)
+
+    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
+      userId: users[GUEST].id,
+    })
+
+    expect(response.status).toBe(201)
   })
 })

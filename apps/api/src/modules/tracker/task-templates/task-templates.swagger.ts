@@ -110,7 +110,7 @@ export function TaskTemplatesCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: `${ARCHIVED_DESCRIPTION} Or ${NAME_TAKEN_DESCRIPTION}`,
+      description: `${ARCHIVED_DESCRIPTION} Or ${NAME_TAKEN_DESCRIPTION} Or the project holds the most templates: code \`TASK_TEMPLATES_LIMIT\`.`,
       type: ErrorResponseDto,
     }),
   )

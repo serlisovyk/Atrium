@@ -101,7 +101,7 @@ export function SprintsCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: WRITE_CONFLICT_DESCRIPTION,
+      description: `${WRITE_CONFLICT_DESCRIPTION} Or the project holds the most sprints, completed ones too: code \`SPRINTS_LIMIT\`.`,
       type: ErrorResponseDto,
     }),
   )

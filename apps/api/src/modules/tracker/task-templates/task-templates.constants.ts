@@ -11,6 +11,9 @@ export const TASK_TEMPLATE_LABELS_INVALID_MESSAGE =
 export const TASK_TEMPLATE_TITLE_TOO_LONG_MESSAGE =
   'The title with the prefix of the template is too long'
 
+export const TASK_TEMPLATES_LIMIT_MESSAGE =
+  'The project has the most task templates it can have'
+
 export const TASK_TEMPLATE_MANAGER_ROLES = [
   WORKSPACE_ROLE.OWNER,
   WORKSPACE_ROLE.ADMIN,

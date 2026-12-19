@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
   labelResponseSchema,
+  LABELS_PER_PROJECT_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
@@ -253,5 +254,48 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
     expect(error.code).toBe('VALIDATION_FAILED')
     expect(error.details).toEqual(details)
     expect(db.labels).toHaveLength(0)
+  })
+})
+
+describe('POST /api/v1/workspaces/:slug/projects/:key/labels over the limit', () => {
+  function fill(projectId: string, count: number) {
+    Array.from({ length: count }, (_value, index) =>
+      addLabel(projectId, `label ${index}`),
+    )
+  }
+
+  test('takes the last label under the limit', async () => {
+    const { users, project } = seedProject()
+
+    fill(project.id, LABELS_PER_PROJECT_MAX - 1)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
+    expect(db.labels).toHaveLength(LABELS_PER_PROJECT_MAX)
+  })
+
+  test('answers 409 LABELS_LIMIT at the limit and saves nothing', async () => {
+    const { users, project } = seedProject()
+
+    fill(project.id, LABELS_PER_PROJECT_MAX)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe('LABELS_LIMIT')
+    expect(db.labels).toHaveLength(LABELS_PER_PROJECT_MAX)
+  })
+
+  test('does not count the labels of another project', async () => {
+    const { teamId, users } = seedProject()
+
+    const other = addProject(teamId, 'OTH')
+
+    fill(other.id, LABELS_PER_PROJECT_MAX)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
   })
 })

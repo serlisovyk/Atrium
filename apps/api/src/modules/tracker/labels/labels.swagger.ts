@@ -100,7 +100,7 @@ export function LabelsCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: `${ARCHIVED_DESCRIPTION} Or ${NAME_TAKEN_DESCRIPTION}`,
+      description: `${ARCHIVED_DESCRIPTION} Or ${NAME_TAKEN_DESCRIPTION} Or the project holds the most labels: code \`LABELS_LIMIT\`.`,
       type: ErrorResponseDto,
     }),
   )

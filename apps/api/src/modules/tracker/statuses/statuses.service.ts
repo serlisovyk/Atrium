@@ -11,6 +11,7 @@ import {
   FIELD_ERROR_CODE,
   OPEN_STATUS_CATEGORIES,
   rankBetween,
+  STATUSES_PER_PROJECT_MAX,
   type CreateStatusRequest,
   type Language,
   type StatusCategory,
@@ -34,6 +35,7 @@ import {
   NEW_TASK_CATEGORIES,
   STATUS_NOT_FOUND_MESSAGE,
   STATUS_REQUIRED_MESSAGE,
+  STATUSES_LIMIT_MESSAGE,
 } from './statuses.constants'
 import type {
   MoveTarget,
@@ -126,6 +128,8 @@ export class StatusesService {
     body: CreateStatusRequest,
   ): Promise<StatusResponse> {
     const projectId = await this.findProjectIdForWriting(context, userId, key)
+
+    await this.assertUnderLimit(projectId)
 
     const lastStatus = await this.statusesRepository.selectLastRank(projectId)
 
@@ -352,6 +356,17 @@ export class StatusesService {
     throw new ConflictException({
       message: STATUS_REQUIRED_MESSAGE,
       code: ERROR_CODE.STATUS_REQUIRED,
+    })
+  }
+
+  private async assertUnderLimit(projectId: string): Promise<void> {
+    const count = await this.statusesRepository.countOfProject(projectId)
+
+    if (count < STATUSES_PER_PROJECT_MAX) return
+
+    throw new ConflictException({
+      message: STATUSES_LIMIT_MESSAGE,
+      code: ERROR_CODE.STATUSES_LIMIT,
     })
   }
 }

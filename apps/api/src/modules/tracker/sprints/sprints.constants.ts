@@ -15,6 +15,8 @@ export const SPRINTS_DISABLED_MESSAGE = 'Sprints are switched off in this projec
 
 export const SPRINT_STATE_MESSAGE = 'The state of the sprint does not allow this'
 
+export const SPRINTS_LIMIT_MESSAGE = 'The project has the most sprints it can have'
+
 export const SPRINT_DEFAULT_NAME_PREFIX = 'Sprint'
 
 export const SPRINT_EDITOR_ROLES = [

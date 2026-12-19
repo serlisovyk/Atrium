@@ -16,6 +16,8 @@ export const MOVE_TARGET_SELECT = { id: true, category: true } as const
 export const AFTER_INVALID_MESSAGE =
   'The status to put this one after is not another status of this project'
 
+export const STATUSES_LIMIT_MESSAGE = 'The project has the most statuses it can have'
+
 export const RANKED_STATUS_SELECT = { id: true, rank: true } as const
 
 export const STATUS_ORDER = [{ rank: 'asc' }, { id: 'asc' }] as const

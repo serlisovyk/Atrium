@@ -6,6 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
   statusResponseSchema,
+  STATUSES_PER_PROJECT_MAX,
+  type StatusCategory,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
@@ -27,6 +29,8 @@ const SLUG = 'team'
 
 const STATUSES_PATH = `/api/v1/workspaces/${SLUG}/projects/WEB/statuses`
 
+const SEEDED_CATEGORIES: StatusCategory[] = ['backlog', 'started', 'done']
+
 const QA = { name: 'QA', category: 'started' }
 
 let app: INestApplication
@@ -41,7 +45,7 @@ function seedProject() {
   teamId = id
   projectId = addProject(teamId, 'WEB').id
 
-  addStatuses(projectId, ['backlog', 'started', 'done'])
+  addStatuses(projectId, SEEDED_CATEGORIES)
 
   return users
 }
@@ -243,5 +247,46 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     expect(error.code).toBe('VALIDATION_FAILED')
     expect(error.details).toEqual(details)
     expect(db.statuses).toHaveLength(3)
+  })
+})
+
+describe('POST /api/v1/workspaces/:slug/projects/:key/statuses over the limit', () => {
+  function fill(id: string, count: number) {
+    addStatuses(id, Array<StatusCategory>(count).fill('started'))
+  }
+
+  test('takes the last status under the limit', async () => {
+    const users = seedProject()
+
+    fill(projectId, STATUSES_PER_PROJECT_MAX - SEEDED_CATEGORIES.length - 1)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
+    expect(db.statuses).toHaveLength(STATUSES_PER_PROJECT_MAX)
+  })
+
+  test('answers 409 STATUSES_LIMIT at the limit and saves nothing', async () => {
+    const users = seedProject()
+
+    fill(projectId, STATUSES_PER_PROJECT_MAX - SEEDED_CATEGORIES.length)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'STATUSES_LIMIT',
+    )
+    expect(db.statuses).toHaveLength(STATUSES_PER_PROJECT_MAX)
+  })
+
+  test('does not count the statuses of another project', async () => {
+    const users = seedProject()
+
+    fill(addProject(teamId, 'OTH').id, STATUSES_PER_PROJECT_MAX)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
   })
 })

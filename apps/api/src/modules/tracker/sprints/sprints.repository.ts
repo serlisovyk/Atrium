@@ -13,6 +13,10 @@ import type {
 export class SprintsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  countOfProject(projectId: string): Promise<number> {
+    return this.prisma.db.sprint.count({ where: { projectId } })
+  }
+
   selectOfProject(projectId: string): Promise<SprintRow[]> {
     return this.prisma.db.sprint.findMany({
       where: { projectId },

@@ -100,7 +100,7 @@ export function StatusesCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: ARCHIVED_DESCRIPTION,
+      description: `${ARCHIVED_DESCRIPTION} Or the project holds the most statuses: code \`STATUSES_LIMIT\`.`,
       type: ErrorResponseDto,
     }),
   )

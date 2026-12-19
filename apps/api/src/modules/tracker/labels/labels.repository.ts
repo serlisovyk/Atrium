@@ -21,6 +21,10 @@ export class LabelsRepository {
     })
   }
 
+  countOfProject(projectId: string): Promise<number> {
+    return this.prisma.db.label.count({ where: { projectId } })
+  }
+
   selectByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
     return this.prisma.db.label.findMany({
       where: { id: { in: [...labelIds] }, projectId },

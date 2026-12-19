@@ -1,7 +1,9 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
+  ERROR_CODE,
   FIELD_ERROR_CODE,
+  LABELS_PER_PROJECT_MAX,
   type CreateLabelRequest,
   type LabelResponse,
   type LabelsResponse,
@@ -20,6 +22,7 @@ import { toNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
+  LABELS_LIMIT_MESSAGE,
 } from './labels.constants'
 import type {
   LabelChangedPayload,
@@ -91,6 +94,8 @@ export class LabelsService {
       userId,
       key,
     )
+
+    await this.assertUnderLimit(projectId)
 
     try {
       const label = await this.labelsRepository.insert(projectId, {
@@ -172,6 +177,17 @@ export class LabelsService {
     const event: LabelDeletedPayload = { projectId, labelId: id, taskCount }
 
     await this.eventEmitter.emitAsync(LABEL_BUS_EVENT.DELETED, event)
+  }
+
+  private async assertUnderLimit(projectId: string): Promise<void> {
+    const count = await this.labelsRepository.countOfProject(projectId)
+
+    if (count < LABELS_PER_PROJECT_MAX) return
+
+    throw new ConflictException({
+      message: LABELS_LIMIT_MESSAGE,
+      code: ERROR_CODE.LABELS_LIMIT,
+    })
   }
 
   private rethrowNameTaken(error: unknown): never {

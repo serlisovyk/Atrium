@@ -32,6 +32,10 @@ import type {
 export class StatusesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  countOfProject(projectId: string): Promise<number> {
+    return this.prisma.db.status.count({ where: { projectId } })
+  }
+
   selectOfProject(projectId: string): Promise<StatusRow[]> {
     return this.prisma.db.status.findMany({
       where: { projectId },

@@ -5,6 +5,7 @@ export {
   SPRINT_NAME_MIN_LENGTH,
   SPRINT_STATE,
   SPRINT_VELOCITY_MAX,
+  SPRINTS_PER_PROJECT_MAX,
   TIME_ZONE_DEFAULT,
 } from './constants'
 export {

@@ -6,7 +6,9 @@ import {
 } from '@nestjs/common'
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
+  ERROR_CODE,
   FIELD_ERROR_CODE,
+  TASK_TEMPLATES_PER_PROJECT_MAX,
   type CreateTaskFromTemplateRequest,
   type CreateTaskTemplateRequest,
   type TaskResponse,
@@ -37,6 +39,7 @@ import {
   TASK_TEMPLATE_NAME_TAKEN_MESSAGE,
   TASK_TEMPLATE_NOT_FOUND_MESSAGE,
   TASK_TEMPLATE_TITLE_TOO_LONG_MESSAGE,
+  TASK_TEMPLATES_LIMIT_MESSAGE,
 } from './task-templates.constants'
 import type {
   TaskTemplateChangedPayload,
@@ -86,6 +89,8 @@ export class TaskTemplatesService {
       userId,
       key,
     )
+
+    await this.assertUnderLimit(projectId)
 
     const uniqueLabelIds = [...new Set(labelIds)]
 
@@ -278,6 +283,17 @@ export class TaskTemplatesService {
     throw new ConflictException({
       message: TASK_TEMPLATE_NAME_TAKEN_MESSAGE,
       details: { name: FIELD_ERROR_CODE.NAME_TAKEN },
+    })
+  }
+
+  private async assertUnderLimit(projectId: string): Promise<void> {
+    const count = await this.taskTemplatesRepository.countOfProject(projectId)
+
+    if (count < TASK_TEMPLATES_PER_PROJECT_MAX) return
+
+    throw new ConflictException({
+      message: TASK_TEMPLATES_LIMIT_MESSAGE,
+      code: ERROR_CODE.TASK_TEMPLATES_LIMIT,
     })
   }
 }

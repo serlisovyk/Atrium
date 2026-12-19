@@ -8,6 +8,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
   ERROR_CODE,
+  PROJECT_GUESTS_MAX,
   WORKSPACE_ROLE,
   type AddProjectGuestRequest,
   type ProjectGuestResponse,
@@ -30,6 +31,7 @@ import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,
   GUEST_NOT_IN_PROJECT_MESSAGE,
   NOT_A_GUEST_MESSAGE,
+  PROJECT_GUESTS_LIMIT_MESSAGE,
 } from './project-guests.constants'
 import type {
   ProjectGuestAddedPayload,
@@ -80,6 +82,8 @@ export class ProjectGuestsService {
         code: ERROR_CODE.NOT_A_GUEST,
       })
     }
+
+    await this.assertUnderLimit(project.id)
 
     try {
       const row = await this.prisma.runTransaction(async () => {
@@ -172,6 +176,17 @@ export class ProjectGuestsService {
 
   removeFromAll(workspaceId: string, userId: string): Promise<void> {
     return this.projectsRepository.deleteGuestsOfUserInWorkspace(workspaceId, userId)
+  }
+
+  private async assertUnderLimit(projectId: string): Promise<void> {
+    const count = await this.projectsRepository.countGuestsOfProject(projectId)
+
+    if (count < PROJECT_GUESTS_MAX) return
+
+    throw new ConflictException({
+      message: PROJECT_GUESTS_LIMIT_MESSAGE,
+      code: ERROR_CODE.PROJECT_GUESTS_LIMIT,
+    })
   }
 
   private async findProject(workspaceId: string, key: string) {

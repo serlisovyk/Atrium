@@ -80,3 +80,5 @@ export const DEFAULT_STATUSES = {
     },
   ],
 } as const
+
+export const STATUSES_PER_PROJECT_MAX = 50

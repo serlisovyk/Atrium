@@ -14,6 +14,10 @@ import type {
 export class TaskTemplatesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  countOfProject(projectId: string): Promise<number> {
+    return this.prisma.db.taskTemplate.count({ where: { projectId } })
+  }
+
   selectAllInProject(projectId: string): Promise<TaskTemplateRow[]> {
     return this.prisma.db.taskTemplate.findMany({
       where: { projectId },

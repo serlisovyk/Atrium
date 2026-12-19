@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
   taskTemplateResponseSchema,
+  TASK_TEMPLATES_PER_PROJECT_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
@@ -284,5 +285,48 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
     expect(error.code).toBe('VALIDATION_FAILED')
     expect(error.details).toMatchObject(details)
     expect(db.taskTemplates).toHaveLength(0)
+  })
+})
+
+describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates over the limit', () => {
+  function fill(projectId: string, count: number) {
+    Array.from({ length: count }, (_value, index) =>
+      addTaskTemplate(projectId, `template ${index}`),
+    )
+  }
+
+  test('takes the last template under the limit', async () => {
+    const { users, project } = seedProject()
+
+    fill(project.id, TASK_TEMPLATES_PER_PROJECT_MAX - 1)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
+    expect(db.taskTemplates).toHaveLength(TASK_TEMPLATES_PER_PROJECT_MAX)
+  })
+
+  test('answers 409 TASK_TEMPLATES_LIMIT at the limit and saves nothing', async () => {
+    const { users, project } = seedProject()
+
+    fill(project.id, TASK_TEMPLATES_PER_PROJECT_MAX)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'TASK_TEMPLATES_LIMIT',
+    )
+    expect(db.taskTemplates).toHaveLength(TASK_TEMPLATES_PER_PROJECT_MAX)
+  })
+
+  test('does not count the templates of another project', async () => {
+    const { teamId, users } = seedProject()
+
+    fill(addProject(teamId, 'OTH').id, TASK_TEMPLATES_PER_PROJECT_MAX)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
   })
 })

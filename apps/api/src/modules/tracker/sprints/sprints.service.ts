@@ -9,6 +9,7 @@ import {
   ERROR_CODE,
   FIELD_ERROR_CODE,
   SPRINT_STATE,
+  SPRINTS_PER_PROJECT_MAX,
   type CompleteSprintRequest,
   type CreateSprintRequest,
   type SprintResponse,
@@ -37,6 +38,7 @@ import {
   SPRINT_NOT_OPEN_MESSAGE,
   SPRINT_STATE_MESSAGE,
   SPRINTS_DISABLED_MESSAGE,
+  SPRINTS_LIMIT_MESSAGE,
 } from './sprints.constants'
 import type {
   SprintCreatedPayload,
@@ -113,6 +115,8 @@ export class SprintsService {
 
     const row = await this.prisma.runTransaction(async () => {
       const number = await this.projectsService.nextSprintNumber(projectId)
+
+      await this.assertUnderLimit(projectId)
 
       return this.sprintsRepository.insert({
         projectId,
@@ -353,6 +357,17 @@ export class SprintsService {
     throw new ConflictException({
       message: SPRINT_STATE_MESSAGE,
       code: ERROR_CODE.SPRINT_STATE,
+    })
+  }
+
+  private async assertUnderLimit(projectId: string): Promise<void> {
+    const count = await this.sprintsRepository.countOfProject(projectId)
+
+    if (count < SPRINTS_PER_PROJECT_MAX) return
+
+    throw new ConflictException({
+      message: SPRINTS_LIMIT_MESSAGE,
+      code: ERROR_CODE.SPRINTS_LIMIT,
     })
   }
 }

@@ -21,3 +21,5 @@ export const SPRINT_BURNDOWN_DAYS_MAX = 366
 export const TIME_ZONE_PROBE_LOCALE = 'en-US'
 
 export const TIME_ZONE_NAME_PATTERN = /^[A-Za-z]/
+
+export const SPRINTS_PER_PROJECT_MAX = 200

@@ -6,11 +6,14 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
   sprintResponseSchema,
+  SPRINT_STATE,
+  SPRINTS_PER_PROJECT_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { sendAs } from '../../../support/requests'
 import {
+  addProject,
   addProjectGuest,
   addSprint,
   addUser,
@@ -204,5 +207,48 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints', () => {
 
     expect(response.status).toBe(404)
     expect(db.sprints).toHaveLength(0)
+  })
+})
+
+describe('POST /api/v1/workspaces/:slug/projects/:key/sprints over the limit', () => {
+  function fill(project: Parameters<typeof addSprint>[0], count: number) {
+    Array.from({ length: count }, (_value, index) =>
+      addSprint(project, {
+        state: index % 2 === 0 ? SPRINT_STATE.COMPLETED : SPRINT_STATE.PLANNED,
+      }),
+    )
+  }
+
+  test('takes the last sprint under the limit', async () => {
+    const { users, project } = seedSprintProject()
+
+    fill(project, SPRINTS_PER_PROJECT_MAX - 1)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
+    expect(db.sprints).toHaveLength(SPRINTS_PER_PROJECT_MAX)
+  })
+
+  test('counts the completed sprints too and answers 409 SPRINTS_LIMIT', async () => {
+    const { users, project } = seedSprintProject()
+
+    fill(project, SPRINTS_PER_PROJECT_MAX)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(409)
+    expect(codeOf(response)).toBe('SPRINTS_LIMIT')
+    expect(db.sprints).toHaveLength(SPRINTS_PER_PROJECT_MAX)
+  })
+
+  test('does not count the sprints of another project', async () => {
+    const { teamId, users } = seedSprintProject()
+
+    fill(addProject(teamId, 'OTH'), SPRINTS_PER_PROJECT_MAX)
+
+    const response = await create(users[OWNER].id)
+
+    expect(response.status).toBe(201)
   })
 })

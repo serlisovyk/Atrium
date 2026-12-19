@@ -113,6 +113,10 @@ export class ProjectsRepository {
     await this.prisma.db.project.delete({ where: { id } })
   }
 
+  countGuestsOfProject(projectId: string): Promise<number> {
+    return this.prisma.db.projectGuest.count({ where: { projectId } })
+  }
+
   selectGuestsOfProject(projectId: string): Promise<ProjectGuestRow[]> {
     return this.prisma.db.projectGuest.findMany({
       where: { projectId },

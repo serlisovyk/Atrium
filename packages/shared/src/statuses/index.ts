@@ -4,6 +4,7 @@ export {
   OPEN_STATUS_CATEGORIES,
   STATUS_CATEGORY,
   STATUS_COLOR,
+  STATUSES_PER_PROJECT_MAX,
 } from './constants'
 export {
   createStatusRequestSchema,

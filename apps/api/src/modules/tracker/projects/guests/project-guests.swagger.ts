@@ -104,7 +104,8 @@ export function ProjectGuestsAddDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: 'The guest is already in the project.',
+      description:
+        'The guest is already in the project. Or the project holds the most guests: code `PROJECT_GUESTS_LIMIT`.',
       type: ErrorResponseDto,
     }),
     ApiUnprocessableEntityResponse({

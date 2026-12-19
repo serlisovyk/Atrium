@@ -7,4 +7,5 @@ export {
   STATUS_COLOR,
   STATUS_NAME_MAX_LENGTH,
   STATUS_NAME_MIN_LENGTH,
+  STATUSES_PER_PROJECT_MAX,
 } from './status.constants'
