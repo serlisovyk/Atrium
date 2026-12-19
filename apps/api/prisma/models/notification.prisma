@@ -4,19 +4,19 @@ model Notification {
   type   NOTIFICATION_TYPE
   data   Json              @default("{}")
 
-  actorId     String? @map("actor_id") @db.Uuid
-  workspaceId String? @map("workspace_id") @db.Uuid
-  projectId   String? @map("project_id") @db.Uuid
-  taskId      String? @map("task_id") @db.Uuid
+  actorId     String?    @map("actor_id") @db.Uuid
+  actor       User?      @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  workspaceId String?    @map("workspace_id") @db.Uuid
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  projectId   String?    @map("project_id") @db.Uuid
+  project     Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskId      String?    @map("task_id") @db.Uuid
+  task        Task?      @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   readAt    DateTime? @map("read_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user      User       @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
-  actor     User?      @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
-  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  project   Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  task      Task?      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([workspaceId])

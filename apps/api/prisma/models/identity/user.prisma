@@ -5,6 +5,7 @@ model User {
   passwordHash String   @map("password_hash")
   language     LANGUAGE @default(uk)
   theme        THEME    @default(system)
+  banReason    String?  @map("ban_reason")
 
   textSize       TEXT_SIZE @default(standard) @map("text_size")
   highContrast   Boolean   @default(false) @map("high_contrast")
@@ -15,10 +16,8 @@ model User {
   lastWorkspace   Workspace? @relation("LastWorkspace", fields: [lastWorkspaceId], references: [id], onDelete: SetNull)
 
   bannedAt  DateTime? @map("banned_at") @db.Timestamptz(3)
-  banReason String?   @map("ban_reason")
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   refreshTokens      RefreshToken[]
   memberships        Membership[]

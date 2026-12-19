@@ -1,11 +1,12 @@
 model AuditEvent {
-  id          String           @id @default(uuid(7)) @db.Uuid
-  type        AUDIT_EVENT_TYPE
-  actorId     String           @map("actor_id") @db.Uuid
-  targetId    String?          @map("target_id") @db.Uuid
-  workspaceId String?          @map("workspace_id") @db.Uuid
-  reason      String?
-  details     Json?
+  id      String           @id @default(uuid(7)) @db.Uuid
+  type    AUDIT_EVENT_TYPE
+  actorId String           @map("actor_id") @db.Uuid
+  reason  String?
+  details Json?
+
+  targetId    String? @map("target_id") @db.Uuid
+  workspaceId String? @map("workspace_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 

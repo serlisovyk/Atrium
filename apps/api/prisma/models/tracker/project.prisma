@@ -1,16 +1,16 @@
 model Project {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  workspaceId    String    @map("workspace_id") @db.Uuid
+  id             String  @id @default(uuid(7)) @db.Uuid
+  workspaceId    String  @map("workspace_id") @db.Uuid
   name           String
   key            String
-  description    String    @default("")
-  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
-  taskCounter    Int       @default(0) @map("task_counter")
-  sprintCounter  Int       @default(0) @map("sprint_counter")
-  sprintsEnabled Boolean   @default(false) @map("sprints_enabled")
+  description    String  @default("")
+  taskCounter    Int     @default(0) @map("task_counter")
+  sprintCounter  Int     @default(0) @map("sprint_counter")
+  sprintsEnabled Boolean @default(false) @map("sprints_enabled")
 
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   guests        ProjectGuest[]
