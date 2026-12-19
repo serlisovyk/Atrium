@@ -91,7 +91,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm --filter @atrium/api exec prisma migrate deploy
       - run: pnpm --filter @atrium/api test:integration
 
   e2e:

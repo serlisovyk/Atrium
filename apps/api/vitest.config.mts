@@ -1,6 +1,8 @@
 import swc from 'unplugin-swc'
 import { defineConfig } from 'vitest/config'
 
+const INTEGRATION_WORKERS = 4
+
 export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
   resolve: {
@@ -37,7 +39,8 @@ export default defineConfig({
             'tests/support/setup-keep-alive.ts',
           ],
           include: ['tests/integration/**/*.spec.ts'],
-          fileParallelism: false,
+          globalSetup: ['tests/support/global-setup-integration.ts'],
+          maxWorkers: INTEGRATION_WORKERS,
         },
       },
     ],
