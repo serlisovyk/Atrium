@@ -262,3 +262,4 @@ only the plan of the feature you change.
 - [Env without defaults](2026-12-18-my-763-env-without-defaults.md): MY-763, every variable required, `ADMIN_EMAIL` empty means off, the schema constants and the transform split in `common/config`, the test env helper, CI, the steps.
 - [Order in common and shared](2026-12-19-my-765-common-shared-order.md): MY-765, owners of single-use constants and utils, `shared/request-context`, `APP_OPTIONS`, `toErrorReason`, `runConsoleScript`, the steps.
 - [Audit text filter: searchTerm](2026-12-19-my-776-audit-search-term.md): MY-776, `q` to `searchTerm` in the shared schema, the API and the web audit feature, the other `q` parameters left, the steps.
+- [Required code in toSocketError](2026-12-19-my-747-socket-error-code.md): MY-747, no default code, the unit spec for both codes, the steps.
