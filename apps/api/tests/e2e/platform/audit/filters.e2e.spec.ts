@@ -30,7 +30,7 @@ async function getAudit(userId: string, query: string) {
 
 beforeAll(async () => {
   ;({ app, server, jwtService } = await createTestApp({
-    config: { 'auth.adminEmail': 'admin@example.com' },
+    config: { 'auth.adminEmails': ['admin@example.com'] },
   }))
 })
 

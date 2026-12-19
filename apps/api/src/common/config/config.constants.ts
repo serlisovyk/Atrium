@@ -21,3 +21,5 @@ export const JWT_SECRET_MIN_LENGTH = 32
 export const POSTGRES_PROTOCOL_PATTERN = /^postgres(ql)?$/
 
 export const REDIS_PROTOCOL_PATTERN = /^rediss?$/
+
+export const EMAIL_LIST_SEPARATOR = ','

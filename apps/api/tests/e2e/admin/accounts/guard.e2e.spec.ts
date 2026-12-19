@@ -15,6 +15,10 @@ const ADMIN_EMAIL = 'admin@example.com'
 
 const ADMIN_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 
+const ADA_EMAIL = 'ada@example.com'
+
+const GRACE_ID = '7d2e4b63-2e4f-4b9c-8c5a-6f7e8d9c0a44'
+
 const ADA_ID = '0b9a2a52-6a6f-4a5e-9f4f-8f2b1c7f3e22'
 
 const listedRows = [
@@ -40,8 +44,10 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmail: string | null) {
-  const testApp = await createTestApp({ config: { 'auth.adminEmail': adminEmail } })
+async function createApp(adminEmails: string[]) {
+  const testApp = await createTestApp({
+    config: { 'auth.adminEmails': adminEmails },
+  })
 
   jwtService = testApp.jwtService
   server = testApp.server
@@ -85,6 +91,7 @@ beforeEach(() => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
+  addUser('Grace', { id: GRACE_ID })
   fakePrisma.user.findMany.mockResolvedValue(listedRows)
   fakePrisma.user.count.mockResolvedValue(41)
 })
@@ -93,15 +100,27 @@ afterEach(() => app.close())
 
 describe('the server admin guard', () => {
   test('lets the account of ADMIN_EMAIL in', async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
 
     const response = await getUsers(ADMIN_ID)
 
     expect(response.status).toBe(200)
   })
 
+  test('lets every account of the list in and answers a third one 404', async () => {
+    app = await createApp([ADMIN_EMAIL, ADA_EMAIL])
+
+    const first = await getUsers(ADMIN_ID)
+    const second = await getUsers(ADA_ID)
+    const third = await getUsers(GRACE_ID)
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect(third.status).toBe(404)
+  })
+
   test('answers another account 404 NOT_FOUND and reads no accounts', async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
 
     const response = await getUsers(ADA_ID)
 
@@ -111,7 +130,7 @@ describe('the server admin guard', () => {
   })
 
   test('answers every account 404 when no admin is configured', async () => {
-    app = await createApp(null)
+    app = await createApp([])
 
     const admin = await getUsers(ADMIN_ID)
     const ada = await getUsers(ADA_ID)
@@ -122,7 +141,7 @@ describe('the server admin guard', () => {
   })
 
   test('answers 404 when the account of a valid token no longer exists', async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
     db.users.splice(
       db.users.findIndex(({ id }) => id === ADMIN_ID),
       1,
@@ -134,7 +153,7 @@ describe('the server admin guard', () => {
   })
 
   test('answers 401 without a token and with a bad one', async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
 
     const missing = await getUsers(null)
     const bad = await request(server)
@@ -148,7 +167,7 @@ describe('the server admin guard', () => {
 
 describe('the admin routes when no admin is configured', () => {
   test('answers 404 to ban and unban, whoever asks', async () => {
-    app = await createApp(null)
+    app = await createApp([])
 
     const ban = await banAs(ADMIN_ID, ADA_ID)
     const unban = await unbanAs(ADMIN_ID, ADA_ID)

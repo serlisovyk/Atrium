@@ -8,6 +8,7 @@ export function toResetUrl(webUrl: string, token: string): string {
 
 export async function createAdminResetUrl(
   context: INestApplicationContext,
+  email: string | undefined,
 ): Promise<string> {
   const configService = getConfigService(context)
 
@@ -15,7 +16,7 @@ export async function createAdminResetUrl(
 
   const adminAccountsService = context.get(AdminAccountsService, { strict: false })
 
-  const { token } = await adminAccountsService.createConsoleResetLink()
+  const { token } = await adminAccountsService.createConsoleResetLink(email)
 
   return toResetUrl(webUrl, token)
 }

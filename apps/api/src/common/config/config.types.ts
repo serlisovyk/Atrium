@@ -18,7 +18,7 @@ export interface QueueConfig {
 
 export interface AuthConfig {
   jwtAccessSecret: string
-  adminEmail: string | null
+  adminEmails: string[]
 }
 
 export interface UrlConfig {

@@ -19,7 +19,7 @@ import {
 import { PASSWORD, REGISTER_PATH, WORKSPACES_PATH } from '../../../support/requests'
 
 vi.hoisted(() => {
-  vi.stubEnv('ADMIN_EMAIL', 'admin@audit-search-integration.test')
+  vi.stubEnv('ADMIN_EMAILS', 'admin@audit-search-integration.test')
 })
 
 const EMAIL_DOMAIN = '@audit-search-integration.test'

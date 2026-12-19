@@ -17,7 +17,7 @@ const EMAIL_DOMAIN = '@admin-reset-link-integration.test'
 const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 
 vi.hoisted(() =>
-  vi.stubEnv('ADMIN_EMAIL', 'admin@admin-reset-link-integration.test'),
+  vi.stubEnv('ADMIN_EMAILS', 'admin@admin-reset-link-integration.test'),
 )
 
 const NEW_PASSWORD = 'a new password of the admin'
@@ -62,13 +62,13 @@ afterAll(async () => {
 
 describe('the console reset link of the admin', () => {
   test('fails with a clear message while the admin has no account', async () => {
-    await expect(createAdminResetUrl(app)).rejects.toThrow(/no account/)
+    await expect(createAdminResetUrl(app, ADMIN_EMAIL)).rejects.toThrow(/no account/)
   })
 
   test('makes a link that changes the admin password and logs the event', async () => {
     const admin = await registerAdmin()
 
-    const url = await createAdminResetUrl(app)
+    const url = await createAdminResetUrl(app, ADMIN_EMAIL)
 
     const token = RESET_PATH_PATTERN.exec(url)?.groups?.token ?? ''
 
@@ -98,7 +98,7 @@ describe('the console reset link of the admin', () => {
   test('makes a link that works once', async () => {
     await registerAdmin()
 
-    const url = await createAdminResetUrl(app)
+    const url = await createAdminResetUrl(app, ADMIN_EMAIL)
 
     const token = RESET_PATH_PATTERN.exec(url)?.groups?.token ?? ''
 

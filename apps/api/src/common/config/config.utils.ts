@@ -43,7 +43,7 @@ export function toQueueConfig(env: RawEnv): QueueConfig {
 export function toAuthConfig(env: RawEnv): AuthConfig {
   return {
     jwtAccessSecret: env.JWT_ACCESS_SECRET,
-    adminEmail: env.ADMIN_EMAIL || null,
+    adminEmails: env.ADMIN_EMAILS,
   }
 }
 

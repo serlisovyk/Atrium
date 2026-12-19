@@ -30,7 +30,7 @@ describe('validateEnv', () => {
       database: { url: DATABASE_URL },
       redis: { url: REDIS_URL },
       queue: { prefix: 'atrium-test' },
-      auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmail: null },
+      auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmails: [] },
     })
   })
 
@@ -40,7 +40,7 @@ describe('validateEnv', () => {
     )
   })
 
-  test.each(VARIABLES.filter((name) => name !== 'ADMIN_EMAIL'))(
+  test.each(VARIABLES.filter((name) => name !== 'ADMIN_EMAILS'))(
     'rejects an empty %s and names it',
     (name) => {
       expect(() => validateEnv(withEnv({ [name]: '' }))).toThrow(
@@ -51,7 +51,7 @@ describe('validateEnv', () => {
 
   test('names every missing variable at once', () => {
     expect(() => validateEnv({})).toThrow(
-      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAIL/,
+      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAILS/,
     )
   })
 
@@ -148,21 +148,29 @@ describe('validateEnv', () => {
     expect(() => validateEnv(withEnv({ WEB_URL: 'atrium' }))).toThrow(/WEB_URL/)
   })
 
-  test.each(['', '   '])('has no server admin for ADMIN_EMAIL "%s"', (value) => {
-    const env = validateEnv(withEnv({ ADMIN_EMAIL: value }))
+  test.each(['', '   '])('has no server admin for ADMIN_EMAILS "%s"', (value) => {
+    const env = validateEnv(withEnv({ ADMIN_EMAILS: value }))
 
-    expect(env.auth.adminEmail).toBeNull()
+    expect(env.auth.adminEmails).toEqual([])
   })
 
-  test('trims and lowercases ADMIN_EMAIL', () => {
-    const env = validateEnv(withEnv({ ADMIN_EMAIL: '  Admin@Example.COM ' }))
+  test('reads the emails of ADMIN_EMAILS as a list, trimmed and lowercased', () => {
+    const env = validateEnv(
+      withEnv({ ADMIN_EMAILS: '  Admin@Example.COM,second@example.com ' }),
+    )
 
-    expect(env.auth.adminEmail).toBe('admin@example.com')
+    expect(env.auth.adminEmails).toEqual(['admin@example.com', 'second@example.com'])
   })
 
-  test('rejects an ADMIN_EMAIL that is not an email', () => {
-    expect(() => validateEnv(withEnv({ ADMIN_EMAIL: 'admin' }))).toThrow(
-      /ADMIN_EMAIL/,
+  test.each([
+    'admin',
+    'a@example.com,',
+    ',a@example.com',
+    'a@example.com, b@example.com',
+    'a@example.com;b@example.com',
+  ])('rejects the ADMIN_EMAILS "%s" and names it', (value) => {
+    expect(() => validateEnv(withEnv({ ADMIN_EMAILS: value }))).toThrow(
+      / {2}- ADMIN_EMAILS/,
     )
   })
 

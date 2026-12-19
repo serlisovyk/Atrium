@@ -49,8 +49,10 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmail: string | null) {
-  const testApp = await createTestApp({ config: { 'auth.adminEmail': adminEmail } })
+async function createApp(adminEmails: string[]) {
+  const testApp = await createTestApp({
+    config: { 'auth.adminEmails': adminEmails },
+  })
 
   jwtService = testApp.jwtService
   server = testApp.server
@@ -80,7 +82,7 @@ afterEach(() => app.close())
 
 describe('GET /api/v1/admin/users', () => {
   beforeEach(async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
   })
 
   test('answers a page of accounts with the ban fields and the total', async () => {

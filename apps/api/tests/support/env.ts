@@ -7,5 +7,5 @@ export const TEST_ENV = {
   REDIS_URL: 'redis://localhost:6379',
   WEB_URL: 'http://localhost:5173',
   JWT_ACCESS_SECRET: 'test-access-secret-of-at-least-32-chars',
-  ADMIN_EMAIL: '',
+  ADMIN_EMAILS: '',
 }

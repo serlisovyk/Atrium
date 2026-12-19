@@ -55,7 +55,7 @@ DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium
 REDIS_URL=redis://localhost:6379
 WEB_URL=http://localhost:5173
 JWT_ACCESS_SECRET=<at least 32 random characters>
-ADMIN_EMAIL=
+ADMIN_EMAILS=
 
 # apps/web/.env
 API_URL=http://localhost:3000

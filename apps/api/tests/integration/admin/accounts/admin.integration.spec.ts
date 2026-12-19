@@ -21,7 +21,7 @@ const EMAIL_DOMAIN = '@admin-integration.test'
 
 const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 
-vi.hoisted(() => vi.stubEnv('ADMIN_EMAIL', 'Admin@Admin-Integration.test'))
+vi.hoisted(() => vi.stubEnv('ADMIN_EMAILS', 'Admin@Admin-Integration.test'))
 
 const USERS_PATH = '/api/v1/admin/users'
 

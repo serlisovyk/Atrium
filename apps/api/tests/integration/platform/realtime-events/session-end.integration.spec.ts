@@ -19,7 +19,7 @@ import { PASSWORD, REGISTER_PATH } from '../../../support/requests'
 const EMAIL_DOMAIN = '@realtime-session-end-integration.test'
 
 vi.hoisted(() => {
-  vi.stubEnv('ADMIN_EMAIL', 'admin@realtime-session-end-integration.test')
+  vi.stubEnv('ADMIN_EMAILS', 'admin@realtime-session-end-integration.test')
 })
 
 const NEW_PASSWORD = 'battery staple correct'

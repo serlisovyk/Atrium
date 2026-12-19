@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { LOG_LEVEL } from '@shared/constants'
+import { toEmailList } from './email-list.utils'
 import {
   JWT_SECRET_MIN_LENGTH,
   MAX_PORT,
@@ -28,9 +29,10 @@ export const envSchema = z.object({
   REDIS_URL: z.url({ protocol: REDIS_PROTOCOL_PATTERN }),
   WEB_URL: z.url().transform((url) => url.replace(TRAILING_SLASHES_PATTERN, '')),
   JWT_ACCESS_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
-  ADMIN_EMAIL: z
+  ADMIN_EMAILS: z
     .string(NOT_SET_MESSAGE)
     .trim()
     .toLowerCase()
-    .pipe(z.union([z.literal(''), z.email()])),
+    .transform(toEmailList)
+    .pipe(z.array(z.email())),
 })

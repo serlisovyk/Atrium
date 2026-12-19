@@ -16,6 +16,6 @@ export function toSearchFilter(
   }
 }
 
-export function isServerAdminEmail(adminEmail: string | null, email: string) {
-  return adminEmail !== null && email === adminEmail
+export function isServerAdmin(adminEmails: string[], email: string) {
+  return adminEmails.includes(email)
 }

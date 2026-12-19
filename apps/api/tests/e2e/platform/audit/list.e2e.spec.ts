@@ -48,8 +48,10 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmail: string | null) {
-  const testApp = await createTestApp({ config: { 'auth.adminEmail': adminEmail } })
+async function createApp(adminEmails: string[]) {
+  const testApp = await createTestApp({
+    config: { 'auth.adminEmails': adminEmails },
+  })
 
   jwtService = testApp.jwtService
   server = testApp.server
@@ -96,7 +98,7 @@ beforeEach(async () => {
   resetRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  app = await createApp(ADMIN_EMAIL)
+  app = await createApp([ADMIN_EMAIL])
 })
 
 afterEach(() => app.close())
@@ -248,7 +250,7 @@ describe('GET /api/v1/admin/audit', () => {
 describe('GET /api/v1/admin/audit without an admin', () => {
   test('answers 404 to everyone', async () => {
     await app.close()
-    app = await createApp(null)
+    app = await createApp([])
 
     const response = await getAudit(ADMIN_ID)
 

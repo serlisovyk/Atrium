@@ -57,8 +57,10 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmail: string | null) {
-  const testApp = await createTestApp({ config: { 'auth.adminEmail': adminEmail } })
+async function createApp(adminEmails: string[]) {
+  const testApp = await createTestApp({
+    config: { 'auth.adminEmails': adminEmails },
+  })
 
   jwtService = testApp.jwtService
   server = testApp.server
@@ -111,7 +113,7 @@ beforeEach(async () => {
   addUser('Ada', { id: ADA_ID, passwordHash: 'old-hash' })
   resetRateLimits()
 
-  app = await createApp(ADMIN_EMAIL)
+  app = await createApp([ADMIN_EMAIL])
 })
 
 afterEach(() => app.close())
@@ -191,6 +193,19 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     expect(fakePrisma.auditEvent.create).not.toHaveBeenCalled()
   })
 
+  test('answers 403 CANNOT_RESET_ADMIN_LINK for every account of the list', async () => {
+    await app.close()
+    app = await createApp([ADMIN_EMAIL, 'ada@example.com'])
+
+    const response = await makeLink(ADMIN_ID, ADA_ID)
+
+    expect(response.status).toBe(403)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'CANNOT_RESET_ADMIN_LINK',
+    )
+    expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
+  })
+
   test('answers 404 for an unknown account and stores no link', async () => {
     const response = await makeLink(ADMIN_ID, UNKNOWN_ID)
 
@@ -216,7 +231,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
 
   test('answers 404 to everyone when no admin is configured', async () => {
     await app.close()
-    app = await createApp(null)
+    app = await createApp([])
 
     const response = await makeLink(ADMIN_ID)
 

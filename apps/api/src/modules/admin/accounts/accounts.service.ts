@@ -4,7 +4,6 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
 import {
   AUDIT_EVENT_TYPE,
   ERROR_CODE,
@@ -18,14 +17,14 @@ import {
 } from '@atrium/shared'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
-import { isServerAdminEmail, UsersService } from '@modules/identity/users'
+import { ServerAdminsService, UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
-import { getEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
 import { toAdminUser } from './accounts.utils'
 import {
   ADMIN_ACCOUNT_MISSING_MESSAGE,
-  ADMIN_EMAIL_NOT_SET_MESSAGE,
+  ADMIN_EMAIL_NOT_LISTED_MESSAGE,
+  ADMIN_EMAIL_REQUIRED_MESSAGE,
   CANNOT_BAN_SELF_MESSAGE,
   CANNOT_RESET_ADMIN_LINK_MESSAGE,
   CONSOLE_AUDIT_DETAILS,
@@ -34,18 +33,14 @@ import {
 
 @Injectable()
 export class AdminAccountsService {
-  private readonly adminEmail: string | null
-
   constructor(
-    configService: ConfigService<AppEnv, true>,
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
+    private readonly serverAdminsService: ServerAdminsService,
     private readonly sessionsService: SessionsService,
     private readonly passwordResetService: PasswordResetService,
     private readonly auditService: AuditService,
-  ) {
-    this.adminEmail = getEnv(configService, 'auth.adminEmail')
-  }
+  ) {}
 
   async listUsers(query: AdminUsersQuery): Promise<AdminUsersResponse> {
     const { searchTerm, page, pageSize } = query
@@ -109,7 +104,7 @@ export class AdminAccountsService {
 
     if (!target) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
 
-    if (isServerAdminEmail(this.adminEmail, target.email)) {
+    if (this.serverAdminsService.isServerAdmin(target.email)) {
       throw new ForbiddenException({
         message: CANNOT_RESET_ADMIN_LINK_MESSAGE,
         code: ERROR_CODE.CANNOT_RESET_ADMIN_LINK,
@@ -123,10 +118,18 @@ export class AdminAccountsService {
     return link
   }
 
-  async createConsoleResetLink(): Promise<PasswordResetLinkResponse> {
-    if (!this.adminEmail) throw new Error(ADMIN_EMAIL_NOT_SET_MESSAGE)
+  async createConsoleResetLink(
+    email: string | undefined,
+  ): Promise<PasswordResetLinkResponse> {
+    if (!email) throw new Error(ADMIN_EMAIL_REQUIRED_MESSAGE)
 
-    const adminId = await this.usersService.findIdByEmail(this.adminEmail)
+    const adminEmail = email.trim().toLowerCase()
+
+    if (!this.serverAdminsService.isServerAdmin(adminEmail)) {
+      throw new Error(ADMIN_EMAIL_NOT_LISTED_MESSAGE)
+    }
+
+    const adminId = await this.usersService.findIdByEmail(adminEmail)
 
     if (!adminId) throw new Error(ADMIN_ACCOUNT_MISSING_MESSAGE)
 

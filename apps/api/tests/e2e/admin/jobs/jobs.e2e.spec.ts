@@ -32,8 +32,10 @@ let jwtService: JwtService
 let queue: FakeQueue
 let server: App
 
-async function createApp(adminEmail: string | null = ADMIN_EMAIL) {
-  const testApp = await createTestApp({ config: { 'auth.adminEmail': adminEmail } })
+async function createApp(adminEmails: string[] = [ADMIN_EMAIL]) {
+  const testApp = await createTestApp({
+    config: { 'auth.adminEmails': adminEmails },
+  })
 
   jwtService = testApp.jwtService
   server = testApp.server
@@ -141,7 +143,7 @@ describe('GET /admin/jobs', () => {
 
   test('answers every account 404 when no admin is configured', async () => {
     await app.close()
-    app = await createApp(null)
+    app = await createApp([])
 
     const response = await listAs(ADMIN_ID)
 

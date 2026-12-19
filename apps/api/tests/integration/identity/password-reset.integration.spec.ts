@@ -24,7 +24,7 @@ const EMAIL_DOMAIN = '@reset-integration.test'
 const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 
 vi.hoisted(() => {
-  vi.stubEnv('ADMIN_EMAIL', 'admin@reset-integration.test')
+  vi.stubEnv('ADMIN_EMAILS', 'admin@reset-integration.test')
 })
 
 const NEW_PASSWORD = 'battery staple correct'

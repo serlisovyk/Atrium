@@ -81,7 +81,7 @@ jobs:
       REDIS_URL: redis://localhost:6379
       WEB_URL: http://localhost:5173
       JWT_ACCESS_SECRET: ci-access-secret-of-at-least-32-characters
-      ADMIN_EMAIL: ''
+      ADMIN_EMAILS: ''
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

@@ -24,7 +24,9 @@ let jwtService: JwtService
 let server: App
 
 async function createApp() {
-  const testApp = await createTestApp({ config: { 'auth.adminEmail': ADMIN_EMAIL } })
+  const testApp = await createTestApp({
+    config: { 'auth.adminEmails': [ADMIN_EMAIL] },
+  })
 
   jwtService = testApp.jwtService
   server = testApp.server

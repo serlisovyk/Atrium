@@ -44,7 +44,7 @@ export default defineConfig({
         PORT: API_PORT,
         TRUST_PROXY: '0',
         WEB_URL,
-        ADMIN_EMAIL: '',
+        ADMIN_EMAILS: '',
       },
       reuseExistingServer: false,
       timeout: 60_000,

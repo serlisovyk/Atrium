@@ -98,9 +98,9 @@ describe('GET /api/v1/auth/me', () => {
     ])
   })
 
-  test('answers isServerAdmin true for the account of ADMIN_EMAIL', async () => {
+  test('answers isServerAdmin true for the account of ADMIN_EMAILS', async () => {
     const adminApp = await createTestApp({
-      config: { 'auth.adminEmail': REGISTRATION.email },
+      config: { 'auth.adminEmails': [REGISTRATION.email] },
     })
     const { accessToken } = await logInTo(adminApp.server)
 
@@ -114,9 +114,24 @@ describe('GET /api/v1/auth/me', () => {
     expect(response.body.isServerAdmin).toBe(true)
   })
 
-  test('answers isServerAdmin false for the others when ADMIN_EMAIL is another', async () => {
+  test('answers isServerAdmin true for an account of a list of several emails', async () => {
     const adminApp = await createTestApp({
-      config: { 'auth.adminEmail': 'admin@example.com' },
+      config: { 'auth.adminEmails': ['admin@example.com', REGISTRATION.email] },
+    })
+    const { accessToken } = await logInTo(adminApp.server)
+
+    const response = await request(adminApp.server)
+      .get(ME_PATH)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    await adminApp.app.close()
+
+    expect(response.body.isServerAdmin).toBe(true)
+  })
+
+  test('answers isServerAdmin false for the others when ADMIN_EMAILS names another', async () => {
+    const adminApp = await createTestApp({
+      config: { 'auth.adminEmails': ['admin@example.com'] },
     })
     const { accessToken } = await logInTo(adminApp.server)
 

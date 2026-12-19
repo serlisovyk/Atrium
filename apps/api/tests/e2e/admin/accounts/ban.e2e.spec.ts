@@ -51,8 +51,10 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmail: string | null) {
-  const testApp = await createTestApp({ config: { 'auth.adminEmail': adminEmail } })
+async function createApp(adminEmails: string[]) {
+  const testApp = await createTestApp({
+    config: { 'auth.adminEmails': adminEmails },
+  })
 
   jwtService = testApp.jwtService
   server = testApp.server
@@ -94,7 +96,7 @@ afterEach(() => app.close())
 
 describe('POST /api/v1/admin/users/:id/ban', () => {
   beforeEach(async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
   })
 
   test('answers 200 with the banned account, its time and its reason', async () => {
@@ -203,7 +205,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
 
 describe('POST /api/v1/admin/users/:id/unban', () => {
   beforeEach(async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
   })
 
   test('answers 500 without the cause when the database fails', async () => {
@@ -269,7 +271,7 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
 
 describe('session events on the bus after a ban', () => {
   beforeEach(async () => {
-    app = await createApp(ADMIN_EMAIL)
+    app = await createApp([ADMIN_EMAIL])
   })
 
   test('announces the end of the sessions of the banned account and waits for the listeners', async () => {

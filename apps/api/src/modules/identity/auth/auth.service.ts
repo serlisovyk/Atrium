@@ -1,5 +1,4 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { hash, verify } from 'argon2'
 import {
@@ -14,8 +13,7 @@ import {
   UNAUTHORIZED_MESSAGE,
   type SessionToken,
 } from '@modules/identity/sessions'
-import { isServerAdminEmail, UsersService } from '@modules/identity/users'
-import { getEnv, type AppEnv } from '@common/config'
+import { ServerAdminsService, UsersService } from '@modules/identity/users'
 import { FailureLimiter } from '@common/failure-limiter'
 import { toLoginEmailKey } from './auth.utils'
 import {
@@ -29,17 +27,13 @@ import type { AuthResult, AuthUser } from './auth.types'
 export class AuthService {
   private readonly dummyPasswordHash = hash(DUMMY_PASSWORD)
 
-  private readonly adminEmail: string | null
-
   constructor(
-    configService: ConfigService<AppEnv, true>,
     private readonly usersService: UsersService,
+    private readonly serverAdminsService: ServerAdminsService,
     private readonly jwtService: JwtService,
     private readonly sessionsService: SessionsService,
     private readonly failureLimiter: FailureLimiter,
-  ) {
-    this.adminEmail = getEnv(configService, 'auth.adminEmail')
-  }
+  ) {}
 
   async register(request: RegisterRequest): Promise<AuthResult> {
     const { email, name, password } = request
@@ -127,7 +121,7 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    const isServerAdmin = isServerAdminEmail(this.adminEmail, user.email)
+    const isServerAdmin = this.serverAdminsService.isServerAdmin(user.email)
 
     return { user, isServerAdmin }
   }
