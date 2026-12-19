@@ -76,7 +76,7 @@ export class WorkspacesController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Body() body: DeleteWorkspaceRequestDto,
   ) {
-    await this.workspacesService.delete(user.id, context, body)
+    await this.workspacesService.remove(user.id, context, body)
   }
 
   @WorkspacesTransferDocs()
@@ -101,7 +101,7 @@ export class WorkspacesController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Body() body: UpdateWorkspaceRequestDto,
   ) {
-    const workspace = await this.workspacesService.update(user.id, context, body)
+    const workspace = await this.workspacesService.change(user.id, context, body)
 
     return { workspace }
   }

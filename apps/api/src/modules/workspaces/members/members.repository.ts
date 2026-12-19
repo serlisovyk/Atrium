@@ -14,7 +14,7 @@ import type { MemberRow, MemberWorkspaceRow } from './members.types'
 export class MembersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findOfWorkspace(workspaceId: string): Promise<MemberRow[]> {
+  selectOfWorkspace(workspaceId: string): Promise<MemberRow[]> {
     return this.prisma.db.membership.findMany({
       where: { workspaceId },
       select: MEMBER_SELECT,
@@ -22,7 +22,7 @@ export class MembersRepository {
     })
   }
 
-  findOfProject(
+  selectOfProject(
     workspaceId: string,
     projectId: string,
     searchTerm: string | undefined,
@@ -36,14 +36,14 @@ export class MembersRepository {
     })
   }
 
-  findMember(workspaceId: string, userId: string): Promise<MemberRow | null> {
+  selectMember(workspaceId: string, userId: string): Promise<MemberRow | null> {
     return this.prisma.db.membership.findUnique({
       where: { userId_workspaceId: { userId, workspaceId } },
       select: MEMBER_SELECT,
     })
   }
 
-  findWorkspacesOfUser(userId: string): Promise<MemberWorkspaceRow[]> {
+  selectWorkspacesOfUser(userId: string): Promise<MemberWorkspaceRow[]> {
     return this.prisma.db.membership.findMany({
       where: { userId },
       select: MEMBER_WORKSPACE_SELECT,
@@ -51,7 +51,7 @@ export class MembersRepository {
     })
   }
 
-  async findUserIds(workspaceId: string): Promise<string[]> {
+  async selectUserIds(workspaceId: string): Promise<string[]> {
     const members = await this.prisma.db.membership.findMany({
       where: { workspaceId },
       select: { userId: true },
@@ -60,13 +60,13 @@ export class MembersRepository {
     return members.map(({ userId }) => userId)
   }
 
-  async addOwner(workspaceId: string, userId: string): Promise<void> {
+  async insertOwner(workspaceId: string, userId: string): Promise<void> {
     await this.prisma.db.membership.create({
       data: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
     })
   }
 
-  async join(
+  async insertMember(
     workspaceId: string,
     userId: string,
     role: WorkspaceRole,
@@ -79,25 +79,7 @@ export class MembersRepository {
     return count > 0
   }
 
-  async promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {
-    const { count } = await this.prisma.db.membership.updateMany({
-      where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.OWNER } },
-      data: { role: WORKSPACE_ROLE.OWNER },
-    })
-
-    return count > 0
-  }
-
-  async demoteOwner(workspaceId: string, userId: string): Promise<boolean> {
-    const { count } = await this.prisma.db.membership.updateMany({
-      where: { userId, workspaceId, role: WORKSPACE_ROLE.OWNER },
-      data: { role: WORKSPACE_ROLE.ADMIN },
-    })
-
-    return count > 0
-  }
-
-  async changeRole(
+  async updateRole(
     workspaceId: string,
     userId: string,
     from: WorkspaceRole,

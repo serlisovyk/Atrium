@@ -46,6 +46,14 @@ export function toActiveInviteWhere(
   }
 }
 
+export function toActiveOfWorkspaceInviteWhere(
+  maxUsesField: Prisma.InviteFieldRefs['maxUses'],
+  workspaceId: string,
+  now: Date,
+): Prisma.InviteWhereInput {
+  return { workspaceId, ...toActiveInviteWhere(maxUsesField, now) }
+}
+
 export function toInvitePreview(row: InvitePreviewRow): InvitePreviewResponse {
   const { role, workspace } = row
 

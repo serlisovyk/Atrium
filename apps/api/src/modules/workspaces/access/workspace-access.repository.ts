@@ -12,7 +12,7 @@ import type { WorkspaceContext, WorkspaceMembership } from './workspace-access.t
 export class WorkspaceAccessRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findMembership(
+  selectMembership(
     userId: string,
     workspaceId: string,
   ): Promise<WorkspaceMembership | null> {
@@ -22,14 +22,17 @@ export class WorkspaceAccessRepository {
     })
   }
 
-  findContextBySlug(userId: string, slug: string): Promise<WorkspaceContext | null> {
+  selectContextBySlug(
+    userId: string,
+    slug: string,
+  ): Promise<WorkspaceContext | null> {
     return this.prisma.db.membership.findFirst({
       where: { userId, workspace: { slug } },
       select: WORKSPACE_CONTEXT_SELECT,
     })
   }
 
-  async hasFullMembership(userId: string, workspaceId: string): Promise<boolean> {
+  async existsFullMembership(userId: string, workspaceId: string): Promise<boolean> {
     const count = await this.prisma.db.membership.count({
       where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.GUEST } },
     })
@@ -37,7 +40,7 @@ export class WorkspaceAccessRepository {
     return count > 0
   }
 
-  async findEditorIds(workspaceId: string): Promise<string[]> {
+  async selectEditorIds(workspaceId: string): Promise<string[]> {
     const editors = await this.prisma.db.membership.findMany({
       where: { workspaceId, role: { in: [...WORKSPACE_EDITOR_ROLES] } },
       select: { userId: true },
@@ -46,7 +49,7 @@ export class WorkspaceAccessRepository {
     return editors.map(({ userId }) => userId)
   }
 
-  async findProjectViewerIds(
+  async selectProjectViewerIds(
     workspaceId: string,
     projectId: string,
   ): Promise<string[]> {

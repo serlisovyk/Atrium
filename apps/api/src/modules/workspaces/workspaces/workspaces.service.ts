@@ -63,7 +63,7 @@ export class WorkspacesService {
 
     if (!slug) return this.createFromName(userId, name)
 
-    const workspace = await this.insert(userId, name, slug)
+    const workspace = await this.createWorkspace(userId, name, slug)
 
     if (!workspace) throw this.createSlugTakenException()
 
@@ -112,7 +112,7 @@ export class WorkspacesService {
     return this.auditService.listWorkspaceEvents(workspace.id, query)
   }
 
-  async update(
+  async change(
     userId: string,
     context: WorkspaceContext,
     data: UpdateWorkspaceRequest,
@@ -139,7 +139,7 @@ export class WorkspacesService {
     }
   }
 
-  async delete(
+  async remove(
     userId: string,
     { workspace }: WorkspaceContext,
     { name }: DeleteWorkspaceRequest,
@@ -224,7 +224,7 @@ export class WorkspacesService {
     ) {
       const slug = toSlugCandidate(baseSlug, attempt)
 
-      const workspace = await this.insert(userId, name, slug)
+      const workspace = await this.createWorkspace(userId, name, slug)
 
       if (workspace) return workspace
     }
@@ -232,14 +232,14 @@ export class WorkspacesService {
     throw this.createSlugTakenException()
   }
 
-  private async insert(
+  private async createWorkspace(
     userId: string,
     name: string,
     slug: string,
   ): Promise<Workspace | null> {
     try {
       return await this.prisma.runTransaction(async () => {
-        const workspace = await this.workspacesRepository.create({ name, slug })
+        const workspace = await this.workspacesRepository.insert({ name, slug })
 
         await this.membersService.addOwner(workspace.id, userId)
 

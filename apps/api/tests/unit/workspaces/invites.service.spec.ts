@@ -70,13 +70,13 @@ function seed() {
 }
 
 describe('InvitesService', () => {
-  describe('deleteExpired', () => {
+  describe('removeExpired', () => {
     test('deletes an invite that expired more than 30 days ago and returns how many', async () => {
       const { addInvite } = seed()
       addInvite(-31)
       addInvite(-90)
 
-      const count = await service.deleteExpired()
+      const count = await service.removeExpired()
 
       expect(count).toBe(2)
       expect(db.invites).toHaveLength(0)
@@ -86,7 +86,7 @@ describe('InvitesService', () => {
       const { addInvite } = seed()
       const recent = addInvite(-29)
 
-      const count = await service.deleteExpired()
+      const count = await service.removeExpired()
 
       expect(count).toBe(0)
       expect(db.invites).toEqual([recent])
@@ -96,7 +96,7 @@ describe('InvitesService', () => {
       const { addInvite } = seed()
       addInvite(10, -31)
 
-      expect(await service.deleteExpired()).toBe(1)
+      expect(await service.removeExpired()).toBe(1)
       expect(db.invites).toHaveLength(0)
     })
 
@@ -104,7 +104,7 @@ describe('InvitesService', () => {
       const { addInvite } = seed()
       const revoked = addInvite(10, -29)
 
-      expect(await service.deleteExpired()).toBe(0)
+      expect(await service.removeExpired()).toBe(0)
       expect(db.invites).toEqual([revoked])
     })
 
@@ -114,7 +114,7 @@ describe('InvitesService', () => {
       const foreign = addInvite(5, null, addWorkspace('other').id)
       addInvite(-40)
 
-      const count = await service.deleteExpired()
+      const count = await service.removeExpired()
 
       expect(count).toBe(1)
       expect(db.invites.map(({ id }) => id)).toEqual([live.id, foreign.id])

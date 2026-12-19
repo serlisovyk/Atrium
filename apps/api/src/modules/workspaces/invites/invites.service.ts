@@ -39,7 +39,7 @@ export class InvitesService {
     const token = generateToken()
 
     const row = await this.prisma.runTransaction(async () => {
-      const created = await this.invitesRepository.create({
+      const created = await this.invitesRepository.insert({
         workspaceId: workspace.id,
         createdById: userId,
         tokenHash: hashToken(token),
@@ -62,7 +62,7 @@ export class InvitesService {
   }
 
   async list({ workspace }: WorkspaceContext): Promise<InvitesResponse> {
-    const rows = await this.invitesRepository.findActiveOfWorkspace(
+    const rows = await this.invitesRepository.selectActiveOfWorkspace(
       workspace.id,
       new Date(),
     )
@@ -72,7 +72,7 @@ export class InvitesService {
     return { invites }
   }
 
-  deleteExpired(): Promise<number> {
+  removeExpired(): Promise<number> {
     const cutoff = new Date(Date.now() - INVITE_RETENTION_MS)
 
     return this.invitesRepository.deleteEndedBefore(cutoff)
@@ -85,7 +85,7 @@ export class InvitesService {
   ): Promise<void> {
     const { workspace, role: actorRole } = context
 
-    const invite = await this.invitesRepository.findActiveOfWorkspaceById(
+    const invite = await this.invitesRepository.selectActiveOfWorkspaceById(
       workspace.id,
       id,
       new Date(),
@@ -98,7 +98,7 @@ export class InvitesService {
     }
 
     const isRevoked = await this.prisma.runTransaction(async () => {
-      const isMarked = await this.invitesRepository.markRevoked(
+      const isMarked = await this.invitesRepository.updateRevokedAt(
         workspace.id,
         id,
         new Date(),

@@ -32,7 +32,7 @@ export class InviteLinkService {
 
     if (memberPreview) return memberPreview
 
-    const invite = await this.invitesRepository.findActivePreviewByTokenHash(
+    const invite = await this.invitesRepository.selectActivePreviewByTokenHash(
       hashToken(token),
       new Date(),
     )
@@ -43,7 +43,9 @@ export class InviteLinkService {
   }
 
   async accept(userId: string, token: string): Promise<AcceptInviteResponse> {
-    const invite = await this.invitesRepository.findLinkByTokenHash(hashToken(token))
+    const invite = await this.invitesRepository.selectLinkByTokenHash(
+      hashToken(token),
+    )
 
     if (!invite) throw this.createInvalidException()
 
@@ -54,7 +56,7 @@ export class InviteLinkService {
 
       if (!isNew) return false
 
-      const isSpent = await this.invitesRepository.markUsed(id, new Date())
+      const isSpent = await this.invitesRepository.incrementUsedCount(id, new Date())
 
       if (!isSpent) throw this.createInvalidException()
 
@@ -88,7 +90,7 @@ export class InviteLinkService {
   ): Promise<InvitePreviewResponse | undefined> {
     if (userId === undefined) return
 
-    const invite = await this.invitesRepository.findMemberPreviewByTokenHash(
+    const invite = await this.invitesRepository.selectMemberPreviewByTokenHash(
       hashToken(token),
     )
 

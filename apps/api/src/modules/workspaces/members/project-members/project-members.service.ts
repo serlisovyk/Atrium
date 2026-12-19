@@ -28,7 +28,7 @@ export class ProjectMembersService {
       key,
     )
 
-    const rows = await this.membersRepository.findOfProject(
+    const rows = await this.membersRepository.selectOfProject(
       context.workspace.id,
       projectId,
       query,

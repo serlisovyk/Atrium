@@ -51,7 +51,7 @@ export class MembersService {
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
-    const rows = await this.membersRepository.findOfWorkspace(workspace.id)
+    const rows = await this.membersRepository.selectOfWorkspace(workspace.id)
 
     const members = rows.map(toMember)
 
@@ -59,27 +59,41 @@ export class MembersService {
   }
 
   findWorkspacesOf(userId: string): Promise<MemberWorkspaceRow[]> {
-    return this.membersRepository.findWorkspacesOfUser(userId)
+    return this.membersRepository.selectWorkspacesOfUser(userId)
   }
 
   findUserIds(workspaceId: string): Promise<string[]> {
-    return this.membersRepository.findUserIds(workspaceId)
+    return this.membersRepository.selectUserIds(workspaceId)
   }
 
-  promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {
-    return this.membersRepository.promoteToOwner(workspaceId, userId)
+  async promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {
+    const member = await this.membersRepository.selectMember(workspaceId, userId)
+
+    if (!member || member.role === WORKSPACE_ROLE.OWNER) return false
+
+    return this.membersRepository.updateRole(
+      workspaceId,
+      userId,
+      member.role,
+      WORKSPACE_ROLE.OWNER,
+    )
   }
 
   demoteOwner(workspaceId: string, userId: string): Promise<boolean> {
-    return this.membersRepository.demoteOwner(workspaceId, userId)
+    return this.membersRepository.updateRole(
+      workspaceId,
+      userId,
+      WORKSPACE_ROLE.OWNER,
+      WORKSPACE_ROLE.ADMIN,
+    )
   }
 
   addOwner(workspaceId: string, userId: string): Promise<void> {
-    return this.membersRepository.addOwner(workspaceId, userId)
+    return this.membersRepository.insertOwner(workspaceId, userId)
   }
 
   join(workspaceId: string, userId: string, role: WorkspaceRole): Promise<boolean> {
-    return this.membersRepository.join(workspaceId, userId, role)
+    return this.membersRepository.insertMember(workspaceId, userId, role)
   }
 
   async changeRole(
@@ -100,7 +114,7 @@ export class MembersService {
       role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST
 
     const changed = await this.prisma.runTransaction(async () => {
-      const isChanged = await this.membersRepository.changeRole(
+      const isChanged = await this.membersRepository.updateRole(
         workspace.id,
         userId,
         target.role,
@@ -162,7 +176,7 @@ export class MembersService {
       })
     }
 
-    await this.deleteMembership({
+    await this.removeMembership({
       type: AUDIT_EVENT_TYPE.MEMBER_LEFT,
       workspaceId: workspace.id,
       userId,
@@ -184,7 +198,7 @@ export class MembersService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    await this.deleteMembership({
+    await this.removeMembership({
       type: AUDIT_EVENT_TYPE.MEMBER_REMOVED,
       workspaceId: workspace.id,
       userId,
@@ -193,7 +207,7 @@ export class MembersService {
     })
   }
 
-  private async deleteMembership(removal: MembershipRemoval): Promise<void> {
+  private async removeMembership(removal: MembershipRemoval): Promise<void> {
     const { type, workspaceId, userId, role, actorId } = removal
 
     const removed = await this.prisma.runTransaction(async () => {
@@ -273,7 +287,7 @@ export class MembersService {
   }
 
   private async find(workspaceId: string, userId: string) {
-    const target = await this.membersRepository.findMember(workspaceId, userId)
+    const target = await this.membersRepository.selectMember(workspaceId, userId)
 
     if (!target) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 

@@ -8,7 +8,7 @@ import type { NewWorkspace } from './workspaces.types'
 export class WorkspacesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: NewWorkspace): Promise<WorkspaceRow> {
+  insert(data: NewWorkspace): Promise<WorkspaceRow> {
     return this.prisma.db.workspace.create({ data, select: WORKSPACE_SELECT })
   }
 

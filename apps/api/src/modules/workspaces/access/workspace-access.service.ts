@@ -12,23 +12,23 @@ export class WorkspaceAccessService {
     userId: string,
     workspaceId: string,
   ): Promise<WorkspaceMembership | null> {
-    return this.workspaceAccessRepository.findMembership(userId, workspaceId)
+    return this.workspaceAccessRepository.selectMembership(userId, workspaceId)
   }
 
   findContext(userId: string, slug: string): Promise<WorkspaceContext | null> {
-    return this.workspaceAccessRepository.findContextBySlug(userId, slug)
+    return this.workspaceAccessRepository.selectContextBySlug(userId, slug)
   }
 
   isFullMember(userId: string, workspaceId: string): Promise<boolean> {
-    return this.workspaceAccessRepository.hasFullMembership(userId, workspaceId)
+    return this.workspaceAccessRepository.existsFullMembership(userId, workspaceId)
   }
 
   findEditorIds(workspaceId: string): Promise<string[]> {
-    return this.workspaceAccessRepository.findEditorIds(workspaceId)
+    return this.workspaceAccessRepository.selectEditorIds(workspaceId)
   }
 
   findProjectViewerIds(workspaceId: string, projectId: string): Promise<string[]> {
-    return this.workspaceAccessRepository.findProjectViewerIds(
+    return this.workspaceAccessRepository.selectProjectViewerIds(
       workspaceId,
       projectId,
     )

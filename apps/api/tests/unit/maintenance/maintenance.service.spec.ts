@@ -10,7 +10,7 @@ import { InvitesService } from '@modules/workspaces/invites'
 
 const sessions = { removeExpired: vi.fn() }
 
-const invites = { deleteExpired: vi.fn() }
+const invites = { removeExpired: vi.fn() }
 
 const passwordReset = { removeExpired: vi.fn() }
 
@@ -37,7 +37,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   sessions.removeExpired.mockResolvedValue(3)
-  invites.deleteExpired.mockResolvedValue(2)
+  invites.removeExpired.mockResolvedValue(2)
   passwordReset.removeExpired.mockResolvedValue(1)
   timers.stopForgotten.mockResolvedValue(4)
   trash.purgeExpired.mockResolvedValue(6)
@@ -51,7 +51,7 @@ describe('MaintenanceService', () => {
       const report = await service.cleanupExpired()
 
       expect(sessions.removeExpired).toHaveBeenCalledTimes(1)
-      expect(invites.deleteExpired).toHaveBeenCalledTimes(1)
+      expect(invites.removeExpired).toHaveBeenCalledTimes(1)
       expect(passwordReset.removeExpired).toHaveBeenCalledTimes(1)
       expect(report).toEqual({ refreshTokens: 3, invites: 2, passwordResetLinks: 1 })
     })
