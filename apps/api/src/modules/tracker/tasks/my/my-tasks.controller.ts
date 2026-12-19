@@ -5,8 +5,9 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { MyTasksReadDocs, TasksTagDocs } from '../tasks.swagger'
+import { TasksTagDocs } from '../tasks.swagger'
 import { MyTasksService } from './my-tasks.service'
+import { MyTasksReadDocs } from './my-tasks.swagger'
 
 @TasksTagDocs()
 @Controller('workspaces/:slug/my-tasks')

@@ -5,9 +5,11 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import { BoardQueryDto, TasksParamsDto } from '../tasks.dto'
-import { BoardReadDocs, TasksTagDocs } from '../tasks.swagger'
+import { TasksParamsDto } from '../tasks.dto'
+import { TasksTagDocs } from '../tasks.swagger'
 import { BoardService } from './board.service'
+import { BoardQueryDto } from './board.dto'
+import { BoardReadDocs } from './board.swagger'
 
 @TasksTagDocs()
 @Controller('workspaces/:slug/projects/:key/board')

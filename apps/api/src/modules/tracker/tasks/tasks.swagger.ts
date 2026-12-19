@@ -23,8 +23,6 @@ import {
   UNAUTHORIZED_DESCRIPTION,
 } from '@shared/constants'
 import {
-  BoardResponseDto,
-  MyTasksResponseDto,
   TaskDetailResponseDto,
   TaskResponseDto,
   TasksResponseDto,
@@ -66,62 +64,6 @@ export function TasksListDocs() {
     }),
     ApiNotFoundResponse({
       description: PROJECT_NOT_FOUND_DESCRIPTION,
-      type: ErrorResponseDto,
-    }),
-  )
-}
-
-export function BoardReadDocs() {
-  return applyDecorators(
-    ApiBearerAuth(),
-    ApiParam(SLUG_PARAM),
-    ApiParam(KEY_PARAM),
-    ApiOperation({
-      summary: 'Read the board of a project',
-      description:
-        'For everyone who can open the project, an archived one too. The statuses in board order and the tasks in rank order, subtasks included (a column is the tasks with its `statusId`). A task in a `done` or `canceled` status that was closed more than 14 days ago is left out; the list of tasks still has it. `sprint` filters like the list (ids, `none`, `active`, `all`); without it a project with sprints switched on and an active sprint shows only that sprint.',
-    }),
-    ZodResponse({
-      status: HttpStatus.OK,
-      description: 'The statuses and the tasks of the board.',
-      type: BoardResponseDto,
-    }),
-    ApiBadRequestResponse({
-      description: 'The key is not 2 to 5 Latin capital letters.',
-      type: ErrorResponseDto,
-    }),
-    ApiUnauthorizedResponse({
-      description: UNAUTHORIZED_DESCRIPTION,
-      type: ErrorResponseDto,
-    }),
-    ApiNotFoundResponse({
-      description: PROJECT_NOT_FOUND_DESCRIPTION,
-      type: ErrorResponseDto,
-    }),
-  )
-}
-
-export function MyTasksReadDocs() {
-  return applyDecorators(
-    ApiBearerAuth(),
-    ApiParam(SLUG_PARAM),
-    ApiOperation({
-      summary: 'List the tasks assigned to the caller',
-      description:
-        'For every role of the workspace. The tasks whose assignee is the caller, from every active project of the workspace the caller can see (an owner, an admin and a member: all of them; a guest: the ones they were added to); the tasks of an archived project are left out, and so is a task in a `done` or `canceled` status that was closed more than 14 days ago. Subtasks are rows of their own. A row is the task, its project (`key`, `name`) and its status. One list without paging, ordered by the category of the status (`started`, `unstarted`, `backlog`, `done`, `canceled`), then the earliest deadline (none last), then the priority (`urgent` first), then the project key and the task number.',
-    }),
-    ZodResponse({
-      status: HttpStatus.OK,
-      description: 'The tasks of the caller, an empty list when there are none.',
-      type: MyTasksResponseDto,
-    }),
-    ApiUnauthorizedResponse({
-      description: UNAUTHORIZED_DESCRIPTION,
-      type: ErrorResponseDto,
-    }),
-    ApiNotFoundResponse({
-      description:
-        'There is no such workspace, or the caller is not a member of it: the same answer for both.',
       type: ErrorResponseDto,
     }),
   )
