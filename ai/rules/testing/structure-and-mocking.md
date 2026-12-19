@@ -20,8 +20,9 @@
   re-exports it. `shared/testing/` holds generic helpers only.
 - Query the page as a user does: `getByRole` with a name, then `getByLabelText`, then `getByText`;
   a test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
-  timeout. The first wait after `renderRoute` is the cold one: when it needs more than the 1 s default it takes a
-  named timeout constant in its spec, below the 5 s test timeout, never the global `asyncUtilTimeout`.
+  timeout. The cold start of a web spec (the import of the route, the first render) is covered by
+  the global config of `apps/web` (`testTimeout` 15 s, `asyncUtilTimeout` 3 s): a spec takes no
+  timeout of its own, neither on a wait nor on a test.
 
 ## Coverage
 

@@ -53,7 +53,9 @@ messages. This list holds only what the rules do not catch by themselves.
 10. **Scope.** Nothing from `ai/rules/scope.md`, no rewrite of working code that the task did not
     need, no file outside the task.
 11. **Docs.** What the change made wrong is fixed and nothing else (`ai/rules/docs.md`): map, rules,
-    playbooks, relative links, the size limits.
+    playbooks, relative links, the size limits. They sit in their own `docs:` commit after the code
+    commits (`ai/rules/git.md`): check `git log --stat main..HEAD`, no `README.md` or `ai/` file in a
+    `feat:`, `fix:` or `refactor:` commit.
 12. **Comments and casts.** No comment and no `as` cast (except `as const`) in the diff, tests and
     `tests/support` included.
 

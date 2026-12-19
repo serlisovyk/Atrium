@@ -147,6 +147,7 @@ The records in force, by theme.
 - [react-markdown is the single markdown renderer, without raw HTML](2026-12-08-react-markdown-single-renderer.md)
 - [GitHub-flavoured markdown in the one renderer, with task items as checkboxes](2026-12-14-gfm-in-the-markdown-renderer.md)
 - [Charts are our own SVG components in `packages/ui`](2026-12-12-own-svg-charts.md)
+- [The web tests get their timeouts from the global config](2026-12-19-web-test-timeouts-are-global.md)
 
 ### Product modules
 
