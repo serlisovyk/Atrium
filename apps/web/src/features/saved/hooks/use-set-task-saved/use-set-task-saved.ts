@@ -7,7 +7,7 @@ export function useSetTaskSaved(slug: string, projectKey: string) {
 
   const showToast = useShowToast()
 
-  const { setTaskSaved } = useSaveTaskMutation(slug, projectKey)
+  const { setTaskSaved, isError } = useSaveTaskMutation(slug, projectKey)
 
   const setSaved = (taskId: string, isSaved: boolean) => {
     const errorKey = isSaved ? 'saved.saveError' : 'saved.removeError'
@@ -15,5 +15,5 @@ export function useSetTaskSaved(slug: string, projectKey: string) {
     setTaskSaved({ id: taskId, isSaved }, { onError: () => showToast(t(errorKey)) })
   }
 
-  return { setSaved }
+  return { setSaved, isError }
 }

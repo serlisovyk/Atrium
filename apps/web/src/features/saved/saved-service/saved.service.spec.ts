@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { SAVED_PROJECT_ITEM, SAVED_TASK_ITEM } from '../testing'
 import { savedService } from './saved.service'
@@ -28,6 +29,18 @@ describe('savedService', () => {
     stubFetchHandler(() => Response.json({ items: [{ id: 1 }] }))
 
     await expect(savedService.list()).rejects.toThrow()
+  })
+
+  test.each([
+    ['list', () => savedService.list()],
+    ['saveTask', () => savedService.saveTask(ID)],
+    ['removeTask', () => savedService.removeTask(ID)],
+    ['saveProject', () => savedService.saveProject(ID)],
+    ['removeProject', () => savedService.removeProject(ID)],
+  ])('%s rejects a non-2xx answer', async (_name, send) => {
+    stubFetchHandler(() => errorResponse(500, 'INTERNAL'))
+
+    await expect(send()).rejects.toThrow()
   })
 
   test.each([

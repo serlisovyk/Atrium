@@ -41,7 +41,7 @@ export function useSaveTaskMutation(slug: string, key: string) {
 
   const tasksKey = API_QUERY_KEYS.projectTasks(slug, key)
 
-  const { mutate: setTaskSaved } = useMutation({
+  const { mutate: setTaskSaved, isError } = useMutation({
     mutationFn: sendTaskSaved,
     onMutate: async ({ id, isSaved }): Promise<SaveTaskContext> => {
       await Promise.all([
@@ -76,7 +76,7 @@ export function useSaveTaskMutation(slug: string, key: string) {
     meta: { invalidates: [tasksKey, API_QUERY_KEYS.SAVED] },
   })
 
-  return { setTaskSaved }
+  return { setTaskSaved, isError }
 }
 
 export function useSaveProjectMutation(slug: string, key: string) {
@@ -85,7 +85,7 @@ export function useSaveProjectMutation(slug: string, key: string) {
   const projectKey = API_QUERY_KEYS.project(slug, key)
   const projectsKey = API_QUERY_KEYS.projects(slug)
 
-  const { mutate: setProjectSaved } = useMutation({
+  const { mutate: setProjectSaved, isError } = useMutation({
     mutationFn: sendProjectSaved,
     onMutate: async ({ id, isSaved }): Promise<SaveProjectContext> => {
       await Promise.all([
@@ -131,5 +131,5 @@ export function useSaveProjectMutation(slug: string, key: string) {
     meta: { invalidates: [projectsKey, API_QUERY_KEYS.SAVED] },
   })
 
-  return { setProjectSaved }
+  return { setProjectSaved, isError }
 }

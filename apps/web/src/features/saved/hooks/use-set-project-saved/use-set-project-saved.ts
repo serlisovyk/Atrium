@@ -7,7 +7,7 @@ export function useSetProjectSaved(slug: string, projectKey: string) {
 
   const showToast = useShowToast()
 
-  const { setProjectSaved } = useSaveProjectMutation(slug, projectKey)
+  const { setProjectSaved, isError } = useSaveProjectMutation(slug, projectKey)
 
   const setSaved = (projectId: string, isSaved: boolean) => {
     const errorKey = isSaved ? 'saved.saveError' : 'saved.removeError'
@@ -18,5 +18,5 @@ export function useSetProjectSaved(slug: string, projectKey: string) {
     )
   }
 
-  return { setSaved }
+  return { setSaved, isError }
 }
