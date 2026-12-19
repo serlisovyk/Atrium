@@ -19,8 +19,11 @@ transactions: `ai/rules/architecture/api.md` (Data access). Why Prisma: decision
   has an index that serves it, equality columns first, then the sort.
 - A migration runs on an empty database and on one with rows (the sample project of `POST …/projects/sample`
   plus the rows the migration itself needs); after it, `prisma generate`.
-- Field groups are separated by a blank line: data, an optional reference (`lastWorkspaceId` beside
-  `lastWorkspace`), the dates, the relations, then the indexes and `@@map`.
+- Field groups are separated by a blank line, in this order: data (the id, the required foreign
+  keys, then the fields; a calendar day `@db.Date` and a generated `search` column are data, the
+  `search` last); the optional references, each scalar with its relation beside it
+  (`lastWorkspaceId` beside `lastWorkspace`); the points in time, the nullable ones before
+  `createdAt`; the other relations; then the indexes and `@@map`.
 
 ## Queries
 

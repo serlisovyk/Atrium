@@ -79,8 +79,9 @@ Each part has one job:
   letters.
 - A list that matches nothing is not an error.
 - Migrations, indexes, field order and the rules of queries: `ai/rules/database.md`.
-- One model per file in `prisma/models/<name>.prisma`; `prisma/schema.prisma` holds only the
-  generator and the datasource (`prisma.config.ts` points `schema` at the folder).
+- One model per file in `prisma/models/<group>/<name>.prisma` (`identity/`, `workspaces/`, `tracker/`, `tracker/tasks/`:
+  the owner of `ai/map/api/models.md`; a model of no group in the root); `prisma/schema.prisma` holds only the generator
+  and the datasource (`prisma.config.ts` points `schema` at the folder).
 - Ids are `String @id @default(uuid(7)) @db.Uuid`.
 - Every `DateTime` is `@db.Timestamptz(3)`: a moment in UTC with millisecond precision.
   A calendar day without a time (`Sprint.startDate`, `TaskTimer.date`) is `@db.Date`.

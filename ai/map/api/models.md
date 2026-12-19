@@ -1,5 +1,8 @@
 # Map: API, models
 
+The model files lie in `apps/api/prisma/models/` by owner: `identity/`, `workspaces/`, `tracker/`,
+`tracker/tasks/`; the shared `auditEvent`, `notification` and `savedItem` in the root.
+
 Each model has one owner, each module one repository; other modules go through its service
 (`ai/rules/architecture/`, Data access):
 

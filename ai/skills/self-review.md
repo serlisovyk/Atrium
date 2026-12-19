@@ -38,6 +38,7 @@ only what the rules do not catch by themselves.
    - a new constant, util or file in `apps/api/src/shared` that has one owner (several areas must use it);
    - a default for an env variable in `common/config` (`.default(`, a `DEFAULT_*` constant);
    - a name of whole words, a query parameter too (`searchTerm`, never `q`) (`ai/rules/style/files-and-names.md`);
+   - the field order of a model (`ai/rules/database.md`);
    - a `do…while`, a `for (let i …)`, a library options object with a lambda that holds logic instead of
      forwarding to a named function (`ai/rules/style/general.md`).
 

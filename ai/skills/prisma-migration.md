@@ -6,7 +6,7 @@ description: Change the database schema through a Prisma migration, from the mod
 # Change the schema with a Prisma migration
 
 What must hold: `ai/rules/database.md`; the format of a model: `ai/rules/architecture/api.md` (Data
-access); why Prisma: decision `prisma-orm`. The models are in `apps/api/prisma/models/`, the
+access); why Prisma: decision `prisma-orm`. The models are in `apps/api/prisma/models/<group>/`, the
 migrations in `apps/api/prisma/migrations/`. Every `prisma <command>` below runs as
 `pnpm --filter @atrium/api exec prisma <command>` with the `DATABASE_URL` of the throwaway database
 set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
@@ -24,7 +24,7 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
    migration. What the migration touches and the sample lacks, it needs for itself: insert those
    rows by SQL on the throwaway database. The migration then meets rows, not empty tables.
 3. **The test, then the model.** The integration spec of the feature that needs the new shape comes
-   first and fails (`ai/rules/testing/`). Then edit `prisma/models/<model>.prisma`, or add a file
+   first and fails (`ai/rules/testing/`). Then edit `prisma/models/<group>/<model>.prisma`, or add a file
    for a new model with its relation on both sides. An enum that `packages/shared` mirrors
    (`NOTIFICATION_TYPE`) changes there too, with its schema spec. A model that the e2e tests reach
    gets its entry in the fake Prisma (`tests/support/fake-prisma/`): rows, unique keys, defaults and
