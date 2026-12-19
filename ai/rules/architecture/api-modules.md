@@ -21,10 +21,13 @@
 ## Names of methods
 
 - A repository speaks the language of data: a method starts with `select`, `count`, `exists`, `insert`, `update`,
-  `upsert`, `delete`, `increment` or `lock` (`selectLanguage`, `updatePasswordHash`, `updateRotated`).
+  `upsert`, `delete`, `increment` or `lock` (`selectLanguage`, `updatePasswordHash`, `updateRotatedAt`); only the prefix
+  differs from the old name (`findByEmail` is `selectByEmail`), a domain verb becomes the field it sets (`markRead` is
+  `updateReadAt`, `promoteToOwner` and `demoteOwner` are one `updateRole`).
 - A service speaks the language of the domain: `find`, `get`, `list`, `create`, `change`, `remove` and the verbs of
   the feature (`rotate`, `archive`), never a repository prefix. A service method and the repository method under it
-  do not share a name.
+  do not share a name. ESLint checks both (`no-restricted-syntax` on the methods of every `*.repository.ts` and
+  `*.service.ts` in `apps/api/src`, private ones included; the constructor is exempt).
 
 ## The `select`
 

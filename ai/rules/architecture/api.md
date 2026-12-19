@@ -57,7 +57,8 @@ Each part has one job:
   service catches it. A leaf that reads or writes a model it does not own (`WorkspaceAccessService` reads
   `membership`, `TaskCascadeService` writes `task`) has its own repository with only those queries (decisions
   `repository-per-module-and-method-names-by-layer`, `cascade-leaf-writes-own-repository`). ESLint enforces it:
-  `this.prisma.db` in `apps/api/src/modules` outside a `*.repository.ts` is an error (`no-restricted-syntax`).
+  `this.prisma.db` in `apps/api/src/modules` outside a `*.repository.ts` is an error (`no-restricted-syntax`), and so is
+  a repository method without a data prefix or a service method with one (`api-modules.md`, "Names of methods").
 - Every model has one owner module (the table in `ai/map/api/models.md`). Another module reads or writes it only
   through a method of the owner's service. A relation filter and a nested `select` in a query of one's own model are fine; a nested
   write into another model is not (decision `transactions-through-run-transaction`).

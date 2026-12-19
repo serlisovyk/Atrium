@@ -8,9 +8,10 @@ description: Add a repeating background job to a BullMQ queue of the API. Use wh
 Why and the conventions: decision `bullmq-job-schedulers-over-nest-schedule`. The pattern to copy: `modules/maintenance/`
 (`cleanup-expired`, `stop-forgotten-timers`, `trash-purge`), the connection and defaults in `common/queue/`.
 
-1. **The work is a method of the owner service**, never in the processor: `deleteExpired()` on the service of the model's
-   owner module (a repository method behind it, `new Date()` passed in), returning the number of rows. Test it first over
-   the fake Prisma: only what is due goes; live rows and other users' rows stay.
+1. **The work is a method of the owner service**, never in the processor: `removeExpired()` on the
+   service of the model's owner module (a `deleteExpired` repository method behind it, `new Date()`
+   passed in), returning the number of rows. Test it first over the fake Prisma: only what is due
+   goes; live rows and other users' rows stay.
 2. **Name the job** in `<area>.constants.ts` (`MAINTENANCE_JOB`), a verb phrase in kebab-case, and its cron pattern in UTC.
    A job of the same kind goes to the existing queue; a new area gets a queue of its own.
 3. **The area service** (`MaintenanceService`) calls the owner services and writes one log line with the counts. The

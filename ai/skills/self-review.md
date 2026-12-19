@@ -31,7 +31,7 @@ only what the rules do not catch by themselves.
 8. **API style.** The import order of the API (decision `api-import-order-utils-after-swagger`) and
    the owner services: a module reads another module's data through its service, not its tables. Then
    one line per rule:
-   - the files and the repository of a module, the method names of both layers, inline or `*_SELECT`
+   - the files and the repository of a module, inline or `*_SELECT`
      (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
    - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
@@ -42,8 +42,9 @@ only what the rules do not catch by themselves.
    - a `do…while`, a `for (let i …)`, a library options object with a lambda that holds logic instead of
      forwarding to a named function (`ai/rules/style/general.md`).
 
-   ESLint already catches an inline object type, an `interface`, a constant, a schema or a helper outside its own
-   file, and an `else` without braces: do not read for those.
+   ESLint already catches the method names of both layers, an inline object type, an `interface`, a
+   constant, a schema or a helper outside its own file, and an `else` without braces: do not read
+   for those.
 
 9. **Size.** The web bundle stays inside the budget of `.size-limit.json`; `pnpm size` after
    `pnpm build`.

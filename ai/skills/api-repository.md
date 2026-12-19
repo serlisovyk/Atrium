@@ -13,10 +13,14 @@ Rules: `ai/rules/architecture/api.md` (Data access), decisions `repository-per-m
 2. **One repository per module**: `<module>.repository.ts` (`SessionsRepository`, not `RefreshTokensRepository`) next to the owner
    service, holding the models of the module (`ai/map/api/models.md`), `@Injectable()`, constructor `PrismaService`, queries on `this.prisma.db` only. Add it to the module's
    `providers`, never to `exports`.
-3. **Move, do not rewrite.** Take each query as it is, with its `where`, `select`, `orderBy`; only the queries move: the `*_SELECT` constants stay in
-   `<module>.constants.ts`, the row types, page shapes and input types (`NewUser`) in `<module>.types.ts`; the
-   repository file holds the class only (a constant used by the service only for a message stays). Name the method
-   with the prefix of data (`deleteOfUser`, `updateRotated`); the service keeps its own domain name (`rotate`); two queries of one meaning in the service are one method.
+3. **Move, do not rewrite.** Take each query as it is, with its `where`, `select`, `orderBy`; only
+   the queries move: the `*_SELECT` constants stay in `<module>.constants.ts`, the row types, page
+   shapes and input types (`NewUser`) in `<module>.types.ts`; the repository file holds the class
+   only (a constant used by the service only for a message stays). Name the method with the prefix
+   of data and only the prefix changed (`findByEmail` is `selectByEmail`, `deleteOfUser`; a domain
+   verb becomes the field: `markRotated` is `updateRotatedAt`); the service keeps its own domain
+   name (`rotate`, `removeExpired`); two queries of one meaning in the service are one method.
+   ESLint fails a repository method without a prefix and a service method with one.
 4. **A conditional write stays one method.** An `updateMany` that makes a step one-time returns whether it changed a
    row (`updateUsed(...)`: `Promise<boolean>`); the service decides what a `false` means.
 5. **The service keeps** the access checks, the thrown HTTP errors, the `catch` of a unique (`isUniqueConstraintError`) or

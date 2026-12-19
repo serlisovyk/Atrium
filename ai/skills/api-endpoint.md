@@ -51,10 +51,12 @@ spec, a new list is paged.
    services (`WorkspaceAccessService`, `ProjectAccessService`: `findVisible`, `canSee`), a write
    into a project through `ProjectAccessService.findForWrite` (`ai/rules/api.md`, Errors), another
    module's data through its owner service; failures are NestJS HTTP exceptions, their messages in
-   `<name>.constants.ts`.
-7. **The repository** (`<module>.repository.ts`, names and methods by `ai/rules/architecture/api-modules.md`): the
-   queries by `ai/rules/database.md`, the `*_SELECT` constants and row types beside it; the shape is the one of
-   `ai/skills/api-repository.md`, built new instead of moved.
+   `<name>.constants.ts`. Its methods are named `find`, `get`, `list`, `create`, `change`, `remove`
+   or a verb of the feature, never with a repository prefix (`select`, `update`, `delete`: ESLint).
+7. **The repository** (`<module>.repository.ts`, names and methods by
+   `ai/rules/architecture/api-modules.md`; ESLint requires a prefix of data on every method): the
+   queries by `ai/rules/database.md`, the `*_SELECT` constants and row types beside it; the shape is
+   the one of `ai/skills/api-repository.md`, built new instead of moved.
 8. **The module and `index.ts`.** The module lists the controller and the providers and imports the
    owner and leaf modules it calls; it exports only the service other modules call. `index.ts`
    exports the module, that service and the payload types. Register the module in its group module
