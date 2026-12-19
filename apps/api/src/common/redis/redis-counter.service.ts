@@ -1,7 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common'
+import { toErrorReason } from '@shared/utils'
 import { RedisService } from './redis.service'
-import { COUNTER_KEY_PREFIX, EMPTY_COUNTER } from './redis.constants'
-import type { CounterState } from './redis.types'
+import {
+  COUNTER_KEY_PREFIX,
+  EMPTY_COUNTER,
+  HIT_COUNT_INDEX,
+  HIT_TTL_INDEX,
+  SET_EXPIRY_MODE,
+  SET_IF_ABSENT,
+} from './redis.constants'
+import type { CounterState, PipelineResult, PipelineResults } from './redis.types'
 
 @Injectable()
 export class RedisCounter {
@@ -15,7 +23,7 @@ export class RedisCounter {
     try {
       const results = await this.redis
         .multi()
-        .set(storedKey, 0, 'PX', ttl, 'NX')
+        .set(storedKey, 0, SET_EXPIRY_MODE, ttl, SET_IF_ABSENT)
         .incr(storedKey)
         .pttl(storedKey)
         .exec()
@@ -49,17 +57,14 @@ export class RedisCounter {
     }
   }
 
-  private readHit(results: [Error | null, unknown][] | null): CounterState {
-    const [, hits] = this.pick(results, 1)
-    const [, ttlMs] = this.pick(results, 2)
+  private readHit(results: PipelineResults): CounterState {
+    const [, hits] = this.pick(results, HIT_COUNT_INDEX)
+    const [, ttlMs] = this.pick(results, HIT_TTL_INDEX)
 
     return { hits: Number(hits), ttlMs: Math.max(Number(ttlMs), 0) }
   }
 
-  private pick(
-    results: [Error | null, unknown][] | null,
-    index: number,
-  ): [Error | null, unknown] {
+  private pick(results: PipelineResults, index: number): PipelineResult {
     const result = results?.[index]
 
     if (!result) throw new Error('Redis returned no result for the counter')
@@ -72,10 +77,9 @@ export class RedisCounter {
   }
 
   private failOpen<T>(error: unknown, answer: T): T {
-    const reason =
-      error instanceof Error ? error.message || error.name : String(error)
-
-    this.logger.error(`Redis counter failed, the limit is not applied: ${reason}`)
+    this.logger.error(
+      `Redis counter failed, the limit is not applied: ${toErrorReason(error)}`,
+    )
 
     return answer
   }

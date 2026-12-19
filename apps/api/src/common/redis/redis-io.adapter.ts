@@ -3,20 +3,10 @@ import { IoAdapter } from '@nestjs/platform-socket.io'
 import { createAdapter } from '@socket.io/redis-adapter'
 import type { Redis } from 'ioredis'
 import { Server, type ServerOptions } from 'socket.io'
+import { toErrorReason } from '@shared/utils'
 import { RedisService } from './redis.service'
+import { ignoreDroppedRejections } from './redis.utils'
 import { ADAPTER_CLIENT_OPTIONS } from './redis.constants'
-
-function ignoreDroppedRejections(client: Redis): void {
-  const sendCommand = client.sendCommand.bind(client)
-
-  client.sendCommand = (...args) => {
-    const result = sendCommand(...args)
-
-    if (result instanceof Promise) result.catch(() => undefined)
-
-    return result
-  }
-}
 
 export class RedisIoAdapter extends IoAdapter {
   private readonly redisLogger = new Logger(RedisIoAdapter.name)
@@ -35,7 +25,7 @@ export class RedisIoAdapter extends IoAdapter {
       ignoreDroppedRejections(client)
 
       client.on('error', (error: Error) => {
-        this.redisLogger.warn(`Redis error: ${error.message || error.name}`)
+        this.redisLogger.warn(`Redis error: ${toErrorReason(error)}`)
       })
     }
   }

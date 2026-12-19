@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Redis } from 'ioredis'
 import { getEnv, type AppEnv } from '@common/config'
+import { toErrorReason } from '@shared/utils'
 import {
   REDIS_COMMAND_TIMEOUT_MS,
   REDIS_CONNECT_TIMEOUT_MS,
@@ -21,7 +22,7 @@ export class RedisService extends Redis implements OnModuleDestroy {
     })
 
     this.on('error', (error: Error) => {
-      this.logger.warn(`Redis error: ${error.message || error.name}`)
+      this.logger.warn(`Redis error: ${toErrorReason(error)}`)
     })
   }
 

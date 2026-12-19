@@ -1,5 +1,6 @@
 import type { Logger } from '@nestjs/common'
 import type { ConnectionOptions, Queue } from 'bullmq'
+import { toErrorReason } from '@shared/utils'
 import { DEFAULT_REDIS_PORT, SECURE_REDIS_PROTOCOL } from './queue.constants'
 
 export function toQueueConnection(redisUrl: string): ConnectionOptions {
@@ -22,6 +23,6 @@ export function toQueueConnection(redisUrl: string): ConnectionOptions {
 
 export function warnOnQueueError(queue: Queue, logger: Logger): void {
   queue.on('error', (error: Error) => {
-    logger.warn(`Queue error: ${error.message || error.name}`)
+    logger.warn(`Queue error: ${toErrorReason(error)}`)
   })
 }

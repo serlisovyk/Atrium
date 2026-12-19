@@ -1,6 +1,7 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq'
 import { Logger } from '@nestjs/common'
 import type { JobResult } from '@atrium/shared'
+import { toErrorReason } from '@shared/utils'
 import { MaintenanceService } from './maintenance.service'
 import {
   toCleanupResult,
@@ -50,6 +51,6 @@ export class MaintenanceProcessor extends WorkerHost {
 
   @OnWorkerEvent('error')
   onError(error: Error): void {
-    this.logger.warn(`Queue worker error: ${error.message || error.name}`)
+    this.logger.warn(`Queue worker error: ${toErrorReason(error)}`)
   }
 }

@@ -12,4 +12,12 @@ export const ADAPTER_CLIENT_OPTIONS = {
 
 export const COUNTER_KEY_PREFIX = 'counter:'
 
+export const SET_EXPIRY_MODE = 'PX'
+
+export const SET_IF_ABSENT = 'NX'
+
+export const HIT_COUNT_INDEX = 1
+
+export const HIT_TTL_INDEX = 2
+
 export const EMPTY_COUNTER = { hits: 0, ttlMs: 0 } as const

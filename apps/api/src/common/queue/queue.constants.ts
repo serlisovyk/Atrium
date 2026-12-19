@@ -1,4 +1,9 @@
-import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from '@shared/constants'
+import {
+  DAYS_PER_WEEK,
+  MS_PER_DAY,
+  MS_PER_MINUTE,
+  MS_PER_SECOND,
+} from '@shared/constants'
 
 export const DEFAULT_REDIS_PORT = 6379
 
@@ -12,7 +17,8 @@ export const KEPT_COMPLETED_JOBS = 50
 
 export const KEPT_FAILED_JOBS = 200
 
-export const KEPT_FAILED_JOBS_AGE_SECONDS = (7 * MS_PER_DAY) / MS_PER_SECOND
+export const KEPT_FAILED_JOBS_AGE_SECONDS =
+  (DAYS_PER_WEEK * MS_PER_DAY) / MS_PER_SECOND
 
 export const DEFAULT_JOB_OPTIONS = {
   attempts: JOB_ATTEMPTS,
