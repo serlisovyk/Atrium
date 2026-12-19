@@ -26,6 +26,7 @@ import {
   ADMIN_EMAIL_NOT_LISTED_MESSAGE,
   ADMIN_EMAIL_REQUIRED_MESSAGE,
   CANNOT_BAN_SELF_MESSAGE,
+  CANNOT_BAN_SERVER_ADMIN_MESSAGE,
   CANNOT_RESET_ADMIN_LINK_MESSAGE,
   CONSOLE_AUDIT_DETAILS,
   USER_NOT_FOUND_MESSAGE,
@@ -69,6 +70,17 @@ export class AdminAccountsService {
       throw new BadRequestException({
         message: CANNOT_BAN_SELF_MESSAGE,
         code: ERROR_CODE.CANNOT_BAN_SELF,
+      })
+    }
+
+    const target = await this.usersService.findSummaryById(id)
+
+    if (!target) throw new NotFoundException(USER_NOT_FOUND_MESSAGE)
+
+    if (this.serverAdminsService.isServerAdmin(target.email)) {
+      throw new ForbiddenException({
+        message: CANNOT_BAN_SERVER_ADMIN_MESSAGE,
+        code: ERROR_CODE.CANNOT_BAN_SERVER_ADMIN,
       })
     }
 

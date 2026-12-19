@@ -159,6 +159,21 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
   })
 
+  test('answers 403 CANNOT_BAN_SERVER_ADMIN for another admin of the list and changes nothing', async () => {
+    await app.close()
+    app = await createApp([ADMIN_EMAIL, 'ada@example.com'])
+
+    const response = await banAs(ADMIN_ID, ADA_ID)
+
+    expect(response.status).toBe(403)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'CANNOT_BAN_SERVER_ADMIN',
+    )
+    expect(fakePrisma.user.update).not.toHaveBeenCalled()
+    expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
+    expect(fakePrisma.auditEvent.create).not.toHaveBeenCalled()
+  })
+
   test('answers 404 for an unknown account and closes no session', async () => {
     const response = await banAs(ADMIN_ID, '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33')
 
