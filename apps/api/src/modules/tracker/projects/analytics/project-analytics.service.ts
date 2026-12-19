@@ -4,7 +4,9 @@ import {
   type AnalyticsSprints,
   type ProjectAnalyticsQuery,
   type ProjectAnalyticsResponse,
+  type ProjectWorkloadResponse,
 } from '@atrium/shared'
+import { UsersService } from '@modules/identity/users'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService } from '@modules/tracker/sprints'
 import { SprintChartsService } from '@modules/tracker/sprints/charts'
@@ -16,9 +18,13 @@ import type { WorkspaceContext } from '@modules/workspaces/access'
 import {
   toCategoryCounts,
   toCycleTime,
+  toLoadRange,
+  toPeriod,
+  toPersonIds,
   toPriorityCounts,
   toRange,
   toThroughput,
+  toWorkload,
 } from './project-analytics.utils'
 
 @Injectable()
@@ -31,6 +37,7 @@ export class ProjectAnalyticsService {
     private readonly timeEntriesService: TimeEntriesService,
     private readonly sprintsService: SprintsService,
     private readonly sprintChartsService: SprintChartsService,
+    private readonly usersService: UsersService,
   ) {}
 
   async summarize(
@@ -100,6 +107,44 @@ export class ProjectAnalyticsService {
     const analytics = { period, tasks, throughput, cycleTime, spentMinutes, sprints }
 
     return { analytics }
+  }
+
+  async findWorkload(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    query: ProjectAnalyticsQuery,
+  ): Promise<ProjectWorkloadResponse> {
+    const { id: projectId } = await this.projectAccessService.findVisibleToEditor(
+      context,
+      userId,
+      key,
+    )
+
+    const { weeks, tz } = query
+
+    const period = toPeriod(toRange(new Date(), weeks, tz))
+
+    const [loads, sums] = await Promise.all([
+      this.tasksStatsService.getCountByAssignee(projectId, toLoadRange(period)),
+      this.timeEntriesService.sumByAuthor(
+        projectId,
+        new Date(period.from),
+        new Date(period.to),
+      ),
+    ])
+
+    const users = await this.usersService.findSummariesByIds(
+      toPersonIds(loads, sums),
+    )
+
+    const names = new Map(users.map(({ id, name }) => [id, name]))
+
+    const { people, unassigned } = toWorkload({ loads, sums, names })
+
+    const workload = { period, people, unassigned }
+
+    return { workload }
   }
 
   private async findSprints(

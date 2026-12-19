@@ -9,7 +9,6 @@ import { TaskHistoryModule } from '@modules/tracker/tasks/history'
 import { TimeEntriesModule } from '@modules/tracker/time-entries'
 import { ProjectAnalyticsController } from './project-analytics.controller'
 import { ProjectAnalyticsService } from './project-analytics.service'
-import { ProjectWorkloadService } from './project-workload.service'
 
 @Module({
   imports: [
@@ -23,6 +22,6 @@ import { ProjectWorkloadService } from './project-workload.service'
     SprintChartsModule,
   ],
   controllers: [ProjectAnalyticsController],
-  providers: [ProjectAnalyticsService, ProjectWorkloadService],
+  providers: [ProjectAnalyticsService],
 })
 export class ProjectAnalyticsModule {}

@@ -6,7 +6,6 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { ProjectAnalyticsService } from './project-analytics.service'
-import { ProjectWorkloadService } from './project-workload.service'
 import {
   ProjectAnalyticsParamsDto,
   ProjectAnalyticsQueryDto,
@@ -20,10 +19,7 @@ import {
 @ProjectAnalyticsTagDocs()
 @Controller('workspaces/:slug/projects/:key/analytics')
 export class ProjectAnalyticsController {
-  constructor(
-    private readonly projectAnalyticsService: ProjectAnalyticsService,
-    private readonly projectWorkloadService: ProjectWorkloadService,
-  ) {}
+  constructor(private readonly projectAnalyticsService: ProjectAnalyticsService) {}
 
   @ProjectAnalyticsDocs()
   @WorkspaceMember()
@@ -46,6 +42,6 @@ export class ProjectAnalyticsController {
     @Param() { key }: ProjectAnalyticsParamsDto,
     @Query() query: ProjectAnalyticsQueryDto,
   ) {
-    return this.projectWorkloadService.findWorkload(context, user.id, key, query)
+    return this.projectAnalyticsService.findWorkload(context, user.id, key, query)
   }
 }
