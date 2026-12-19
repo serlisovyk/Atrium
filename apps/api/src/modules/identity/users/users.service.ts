@@ -19,7 +19,7 @@ export class UsersService {
 
   async create(data: NewUser): Promise<User> {
     try {
-      return await this.usersRepository.create(data)
+      return await this.usersRepository.insert(data)
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -31,38 +31,38 @@ export class UsersService {
   }
 
   findByEmail(email: string): Promise<UserCredentialsRow | null> {
-    return this.usersRepository.findByEmail(email)
+    return this.usersRepository.selectByEmail(email)
   }
 
   findIdByEmail(email: string): Promise<string | null> {
-    return this.usersRepository.findIdByEmail(email)
+    return this.usersRepository.selectIdByEmail(email)
   }
 
   findPasswordHash(id: string): Promise<string | null> {
-    return this.usersRepository.findPasswordHash(id)
+    return this.usersRepository.selectPasswordHash(id)
   }
 
   findSummaryById(id: string): Promise<UserSummaryRow | null> {
-    return this.usersRepository.findSummaryById(id)
+    return this.usersRepository.selectSummaryById(id)
   }
 
-  exists(id: string): Promise<boolean> {
+  isKnown(id: string): Promise<boolean> {
     return this.usersRepository.exists(id)
   }
 
   findLanguage(id: string): Promise<Language | null> {
-    return this.usersRepository.findLanguage(id)
+    return this.usersRepository.selectLanguage(id)
   }
 
-  updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+  changePasswordHash(id: string, passwordHash: string): Promise<void> {
     return this.usersRepository.updatePasswordHash(id, passwordHash)
   }
 
   findPublicById(id: string): Promise<User | null> {
-    return this.usersRepository.findPublicOfActiveUser(id)
+    return this.usersRepository.selectPublicOfActiveUser(id)
   }
 
-  async update(id: string, changes: UserChanges): Promise<User | null> {
+  async change(id: string, changes: UserChanges): Promise<User | null> {
     try {
       return await this.usersRepository.updateProfile(id, changes)
     } catch (error) {
@@ -77,23 +77,23 @@ export class UsersService {
     page: number,
     pageSize: number,
   ): Promise<AdminUserPage> {
-    return this.usersRepository.findPage(searchTerm, page, pageSize)
+    return this.usersRepository.selectPage(searchTerm, page, pageSize)
   }
 
   findIdsBySearchTerm(searchTerm: string): Promise<string[]> {
-    return this.usersRepository.findIdsBySearchTerm(searchTerm)
+    return this.usersRepository.selectIdsBySearchTerm(searchTerm)
   }
 
   findSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {
-    return this.usersRepository.findSummariesByIds(ids)
+    return this.usersRepository.selectSummariesByIds(ids)
   }
 
   ban(id: string, reason: string): Promise<AdminUserRow | null> {
-    return this.updateBan(id, { bannedAt: new Date(), banReason: reason })
+    return this.changeBan(id, { bannedAt: new Date(), banReason: reason })
   }
 
   unban(id: string): Promise<AdminUserRow | null> {
-    return this.updateBan(id, { bannedAt: null, banReason: null })
+    return this.changeBan(id, { bannedAt: null, banReason: null })
   }
 
   setLastWorkspace(id: string, workspaceId: string): Promise<void> {
@@ -101,10 +101,10 @@ export class UsersService {
   }
 
   findLastWorkspaceId(id: string): Promise<string | null> {
-    return this.usersRepository.findLastWorkspaceId(id)
+    return this.usersRepository.selectLastWorkspaceId(id)
   }
 
-  private async updateBan(
+  private async changeBan(
     id: string,
     changes: UserBanChanges,
   ): Promise<AdminUserRow | null> {

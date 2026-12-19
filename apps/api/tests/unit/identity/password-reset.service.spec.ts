@@ -62,13 +62,13 @@ function addLink(
 }
 
 describe('PasswordResetService', () => {
-  describe('deleteExpired', () => {
+  describe('removeExpired', () => {
     test('deletes the expired links at once and returns how many', async () => {
       const owen = addUser('Owen')
       addLink(owen.id, -1)
       addLink(owen.id, 0)
 
-      const count = await service.deleteExpired()
+      const count = await service.removeExpired()
 
       expect(count).toBe(2)
       expect(db.passwordResetLinks).toHaveLength(0)
@@ -78,7 +78,7 @@ describe('PasswordResetService', () => {
       const owen = addUser('Owen')
       addLink(owen.id, 12, -1)
 
-      expect(await service.deleteExpired()).toBe(1)
+      expect(await service.removeExpired()).toBe(1)
       expect(db.passwordResetLinks).toHaveLength(0)
     })
 
@@ -89,7 +89,7 @@ describe('PasswordResetService', () => {
       const foreign = addLink(olga.id, 20)
       addLink(olga.id, -5)
 
-      const count = await service.deleteExpired()
+      const count = await service.removeExpired()
 
       expect(count).toBe(1)
       expect(db.passwordResetLinks.map(({ id }) => id)).toEqual([own.id, foreign.id])

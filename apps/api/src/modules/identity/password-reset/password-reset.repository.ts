@@ -22,28 +22,28 @@ export class PasswordResetRepository {
     return count
   }
 
-  create(data: NewResetLink) {
+  insert(data: NewResetLink) {
     return this.prisma.db.passwordResetLink.create({
       data,
       select: RESET_LINK_SELECT,
     })
   }
 
-  findUsable(tokenHash: string, now: Date) {
+  selectUsable(tokenHash: string, now: Date) {
     return this.prisma.db.passwordResetLink.findFirst({
       where: toUsableLinkWhere(tokenHash, now),
       select: RESET_LINK_SELECT,
     })
   }
 
-  findUsableUserId(tokenHash: string, now: Date) {
+  selectUsableUserId(tokenHash: string, now: Date) {
     return this.prisma.db.passwordResetLink.findFirst({
       where: toUsableLinkWhere(tokenHash, now),
       select: { userId: true },
     })
   }
 
-  async markUsed(tokenHash: string, now: Date): Promise<boolean> {
+  async updateUsedAt(tokenHash: string, now: Date): Promise<boolean> {
     const { count } = await this.prisma.db.passwordResetLink.updateMany({
       where: toUsableLinkWhere(tokenHash, now),
       data: { usedAt: now },

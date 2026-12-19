@@ -24,18 +24,18 @@ import type {
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: NewUser): Promise<User> {
+  insert(data: NewUser): Promise<User> {
     return this.prisma.db.user.create({ data, select: PUBLIC_USER_SELECT })
   }
 
-  findByEmail(email: string): Promise<UserCredentialsRow | null> {
+  selectByEmail(email: string): Promise<UserCredentialsRow | null> {
     return this.prisma.db.user.findUnique({
       where: { email },
       select: USER_CREDENTIALS_SELECT,
     })
   }
 
-  async findIdByEmail(email: string): Promise<string | null> {
+  async selectIdByEmail(email: string): Promise<string | null> {
     const user = await this.prisma.db.user.findUnique({
       where: { email },
       select: USER_ID_SELECT,
@@ -44,7 +44,7 @@ export class UsersRepository {
     return user?.id ?? null
   }
 
-  async findPasswordHash(id: string): Promise<string | null> {
+  async selectPasswordHash(id: string): Promise<string | null> {
     const user = await this.prisma.db.user.findUnique({
       where: { id },
       select: USER_PASSWORD_HASH_SELECT,
@@ -53,7 +53,7 @@ export class UsersRepository {
     return user?.passwordHash ?? null
   }
 
-  findSummaryById(id: string): Promise<UserSummaryRow | null> {
+  selectSummaryById(id: string): Promise<UserSummaryRow | null> {
     return this.prisma.db.user.findUnique({
       where: { id },
       select: USER_SUMMARY_SELECT,
@@ -69,7 +69,7 @@ export class UsersRepository {
     return user !== null
   }
 
-  async findLanguage(id: string): Promise<Language | null> {
+  async selectLanguage(id: string): Promise<Language | null> {
     const user = await this.prisma.db.user.findUnique({
       where: { id },
       select: { language: true },
@@ -78,7 +78,7 @@ export class UsersRepository {
     return user?.language ?? null
   }
 
-  async findLastWorkspaceId(id: string): Promise<string | null> {
+  async selectLastWorkspaceId(id: string): Promise<string | null> {
     const user = await this.prisma.db.user.findUnique({
       where: { id },
       select: { lastWorkspaceId: true },
@@ -87,14 +87,14 @@ export class UsersRepository {
     return user?.lastWorkspaceId ?? null
   }
 
-  findPublicOfActiveUser(id: string): Promise<User | null> {
+  selectPublicOfActiveUser(id: string): Promise<User | null> {
     return this.prisma.db.user.findUnique({
       where: { id, bannedAt: null },
       select: PUBLIC_USER_SELECT,
     })
   }
 
-  async findPage(
+  async selectPage(
     searchTerm: string | undefined,
     page: number,
     pageSize: number,
@@ -115,7 +115,7 @@ export class UsersRepository {
     return { rows, total }
   }
 
-  async findIdsBySearchTerm(searchTerm: string): Promise<string[]> {
+  async selectIdsBySearchTerm(searchTerm: string): Promise<string[]> {
     const rows = await this.prisma.db.user.findMany({
       where: toSearchFilter(searchTerm),
       select: USER_ID_SELECT,
@@ -124,7 +124,7 @@ export class UsersRepository {
     return rows.map(({ id }) => id)
   }
 
-  findSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {
+  selectSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {
     return this.prisma.db.user.findMany({
       where: { id: { in: ids } },
       select: USER_SUMMARY_SELECT,

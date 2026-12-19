@@ -34,11 +34,11 @@ export class AccountService {
     return { user }
   }
 
-  async updateAccount(
+  async changeAccount(
     userId: string,
     changes: UpdateAccountRequest,
   ): Promise<AccountResponse> {
-    const user = await this.usersService.update(userId, changes)
+    const user = await this.usersService.change(userId, changes)
 
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
@@ -68,7 +68,7 @@ export class AccountService {
     const passwordHash = await hash(newPassword)
 
     await this.prisma.runTransaction(async () => {
-      await this.usersService.updatePasswordHash(userId, passwordHash)
+      await this.usersService.changePasswordHash(userId, passwordHash)
 
       await this.sessionsService.closeOthers(userId, sessionId)
 

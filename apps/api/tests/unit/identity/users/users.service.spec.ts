@@ -86,17 +86,17 @@ describe('UsersService', () => {
     })
   })
 
-  describe('exists', () => {
+  describe('isKnown', () => {
     test('is true for a user that exists', async () => {
       const user = addUser('Owen')
 
-      expect(await service.exists(user.id)).toBe(true)
+      expect(await service.isKnown(user.id)).toBe(true)
     })
 
     test('is false for an unknown user', async () => {
       addUser('Owen')
 
-      expect(await service.exists('missing')).toBe(false)
+      expect(await service.isKnown('missing')).toBe(false)
     })
   })
 

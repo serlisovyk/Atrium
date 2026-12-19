@@ -8,11 +8,11 @@ import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskPurgeService } from '@modules/tracker/tasks/purge'
 import { InvitesService } from '@modules/workspaces/invites'
 
-const sessions = { deleteExpired: vi.fn() }
+const sessions = { removeExpired: vi.fn() }
 
 const invites = { deleteExpired: vi.fn() }
 
-const passwordReset = { deleteExpired: vi.fn() }
+const passwordReset = { removeExpired: vi.fn() }
 
 const timers = { stopForgotten: vi.fn() }
 
@@ -36,9 +36,9 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
-  sessions.deleteExpired.mockResolvedValue(3)
+  sessions.removeExpired.mockResolvedValue(3)
   invites.deleteExpired.mockResolvedValue(2)
-  passwordReset.deleteExpired.mockResolvedValue(1)
+  passwordReset.removeExpired.mockResolvedValue(1)
   timers.stopForgotten.mockResolvedValue(4)
   trash.purgeExpired.mockResolvedValue(6)
 })
@@ -50,9 +50,9 @@ describe('MaintenanceService', () => {
     test('asks the owner of each kind of record to delete its expired rows and counts them', async () => {
       const report = await service.cleanupExpired()
 
-      expect(sessions.deleteExpired).toHaveBeenCalledTimes(1)
+      expect(sessions.removeExpired).toHaveBeenCalledTimes(1)
       expect(invites.deleteExpired).toHaveBeenCalledTimes(1)
-      expect(passwordReset.deleteExpired).toHaveBeenCalledTimes(1)
+      expect(passwordReset.removeExpired).toHaveBeenCalledTimes(1)
       expect(report).toEqual({ refreshTokens: 3, invites: 2, passwordResetLinks: 1 })
     })
 

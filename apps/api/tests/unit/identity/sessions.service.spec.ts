@@ -51,14 +51,14 @@ function addToken(userId: string, expiresInHours: number) {
 }
 
 describe('SessionsService', () => {
-  describe('deleteExpired', () => {
+  describe('removeExpired', () => {
     test('deletes the expired refresh tokens of every user and returns how many', async () => {
       const owen = addUser('Owen')
       const olga = addUser('Olga')
       addToken(owen.id, -1)
       addToken(olga.id, -48)
 
-      const count = await service.deleteExpired()
+      const count = await service.removeExpired()
 
       expect(count).toBe(2)
       expect(db.refreshTokens).toHaveLength(0)
@@ -71,7 +71,7 @@ describe('SessionsService', () => {
       const live = addToken(owen.id, 1)
       const foreign = addToken(olga.id, 24)
 
-      const count = await service.deleteExpired()
+      const count = await service.removeExpired()
 
       expect(count).toBe(1)
       expect(db.refreshTokens.map(({ id }) => id)).toEqual([live.id, foreign.id])
@@ -80,7 +80,7 @@ describe('SessionsService', () => {
     test('returns zero when nothing has expired', async () => {
       addToken(addUser('Owen').id, 1)
 
-      expect(await service.deleteExpired()).toBe(0)
+      expect(await service.removeExpired()).toBe(0)
     })
   })
 })

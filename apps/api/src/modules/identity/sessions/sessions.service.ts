@@ -26,7 +26,7 @@ export class SessionsService {
   }
 
   isOpen(userId: string, sessionId: string): Promise<boolean> {
-    return this.sessionsRepository.hasUnexpired(userId, sessionId, new Date())
+    return this.sessionsRepository.existsUnexpired(userId, sessionId, new Date())
   }
 
   async rotate(refreshToken: string): Promise<RotatedSession> {
@@ -35,11 +35,11 @@ export class SessionsService {
     const now = new Date()
 
     const rotation = await this.prisma.runTransaction(async () => {
-      const storedToken = await this.sessionsRepository.findByHash(tokenHash)
+      const storedToken = await this.sessionsRepository.selectByHash(tokenHash)
 
       if (!storedToken || storedToken.expiresAt <= now) return
 
-      const isRotated = await this.sessionsRepository.markRotated(tokenHash, now)
+      const isRotated = await this.sessionsRepository.updateRotatedAt(tokenHash, now)
 
       const isReplay = !isRotated
 
@@ -71,7 +71,7 @@ export class SessionsService {
   async close(refreshToken: string): Promise<void> {
     const tokenHash = hashToken(refreshToken)
 
-    const storedToken = await this.sessionsRepository.findByHash(tokenHash)
+    const storedToken = await this.sessionsRepository.selectByHash(tokenHash)
 
     if (!storedToken) return
 
@@ -88,7 +88,7 @@ export class SessionsService {
     return this.sessionsRepository.deleteOfUser(userId)
   }
 
-  deleteExpired(): Promise<number> {
+  removeExpired(): Promise<number> {
     return this.sessionsRepository.deleteExpired(new Date())
   }
 
@@ -101,7 +101,7 @@ export class SessionsService {
   private async issue(userId: string, sessionId: string): Promise<SessionToken> {
     const refreshToken = generateToken()
 
-    await this.sessionsRepository.create({
+    await this.sessionsRepository.insert({
       userId,
       sessionId,
       tokenHash: hashToken(refreshToken),

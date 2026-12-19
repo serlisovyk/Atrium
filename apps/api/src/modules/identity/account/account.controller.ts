@@ -52,7 +52,7 @@ export class AccountController {
     @CurrentUser() user: AuthUser,
     @Body() body: UpdateAccountRequestDto,
   ) {
-    return this.accountService.updateAccount(user.id, body)
+    return this.accountService.changeAccount(user.id, body)
   }
 
   @AccountChangePasswordDocs()

@@ -7,7 +7,7 @@ import type { NewRefreshToken, RefreshTokenRotationRow } from './sessions.types'
 export class SessionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async hasUnexpired(
+  async existsUnexpired(
     userId: string,
     sessionId: string,
     now: Date,
@@ -19,18 +19,18 @@ export class SessionsRepository {
     return count > 0
   }
 
-  findByHash(tokenHash: string): Promise<RefreshTokenRotationRow | null> {
+  selectByHash(tokenHash: string): Promise<RefreshTokenRotationRow | null> {
     return this.prisma.db.refreshToken.findUnique({
       where: { tokenHash },
       select: REFRESH_TOKEN_ROTATION_SELECT,
     })
   }
 
-  async create(data: NewRefreshToken): Promise<void> {
+  async insert(data: NewRefreshToken): Promise<void> {
     await this.prisma.db.refreshToken.create({ data })
   }
 
-  async markRotated(tokenHash: string, now: Date): Promise<boolean> {
+  async updateRotatedAt(tokenHash: string, now: Date): Promise<boolean> {
     const { count } = await this.prisma.db.refreshToken.updateMany({
       where: { tokenHash, rotatedAt: null },
       data: { rotatedAt: now },

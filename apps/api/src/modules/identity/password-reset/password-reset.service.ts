@@ -28,7 +28,7 @@ export class PasswordResetService {
     private readonly failureLimiter: FailureLimiter,
   ) {}
 
-  deleteExpired(): Promise<number> {
+  removeExpired(): Promise<number> {
     return this.passwordResetRepository.deleteExpiredOrUsed(new Date())
   }
 
@@ -40,13 +40,13 @@ export class PasswordResetService {
     const token = generateToken()
 
     const link = await this.prisma.runTransaction(async () => {
-      const isKnown = await this.usersService.exists(userId)
+      const isKnown = await this.usersService.isKnown(userId)
 
       if (!isKnown) return null
 
       await this.passwordResetRepository.deleteUnusedOfUser(userId)
 
-      const created = await this.passwordResetRepository.create({
+      const created = await this.passwordResetRepository.insert({
         userId,
         tokenHash: hashToken(token),
         expiresAt: toResetLinkExpiresAt(new Date()),
@@ -68,7 +68,7 @@ export class PasswordResetService {
   }
 
   async getStatus(token: string): Promise<PasswordResetStatusResponse> {
-    const link = await this.passwordResetRepository.findUsable(
+    const link = await this.passwordResetRepository.selectUsable(
       hashToken(token),
       new Date(),
     )
@@ -82,7 +82,7 @@ export class PasswordResetService {
     const passwordHash = await hash(password)
 
     const { email, userId } = await this.prisma.runTransaction(async () => {
-      const link = await this.passwordResetRepository.findUsableUserId(
+      const link = await this.passwordResetRepository.selectUsableUserId(
         hashToken(token),
         new Date(),
       )
@@ -93,14 +93,14 @@ export class PasswordResetService {
 
       if (!user) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
-      const isUsed = await this.passwordResetRepository.markUsed(
+      const isUsed = await this.passwordResetRepository.updateUsedAt(
         hashToken(token),
         new Date(),
       )
 
       if (!isUsed) throw new NotFoundException(RESET_LINK_NOT_FOUND_MESSAGE)
 
-      await this.usersService.updatePasswordHash(link.userId, passwordHash)
+      await this.usersService.changePasswordHash(link.userId, passwordHash)
 
       await this.sessionsService.closeAll(link.userId)
 

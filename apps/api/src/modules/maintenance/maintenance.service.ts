@@ -24,11 +24,11 @@ export class MaintenanceService {
   ) {}
 
   async cleanupExpired(): Promise<CleanupReport> {
-    const refreshTokens = await this.sessionsService.deleteExpired()
+    const refreshTokens = await this.sessionsService.removeExpired()
 
     const invites = await this.invitesService.deleteExpired()
 
-    const passwordResetLinks = await this.passwordResetService.deleteExpired()
+    const passwordResetLinks = await this.passwordResetService.removeExpired()
 
     const report = { refreshTokens, invites, passwordResetLinks }
 

@@ -10,11 +10,11 @@ import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskPurgeService } from '@modules/tracker/tasks/purge'
 import { InvitesService } from '@modules/workspaces/invites'
 
-const sessions = { deleteExpired: vi.fn() }
+const sessions = { removeExpired: vi.fn() }
 
 const invites = { deleteExpired: vi.fn() }
 
-const passwordReset = { deleteExpired: vi.fn() }
+const passwordReset = { removeExpired: vi.fn() }
 
 const timers = { stopForgotten: vi.fn() }
 
@@ -39,9 +39,9 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
-  sessions.deleteExpired.mockResolvedValue(0)
+  sessions.removeExpired.mockResolvedValue(0)
   invites.deleteExpired.mockResolvedValue(0)
-  passwordReset.deleteExpired.mockResolvedValue(0)
+  passwordReset.removeExpired.mockResolvedValue(0)
   timers.stopForgotten.mockResolvedValue(0)
   trash.purgeExpired.mockResolvedValue(0)
   vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
@@ -57,15 +57,15 @@ describe('MaintenanceProcessor', () => {
   test('runs every cleanup for the cleanup-expired job and no timer stop', async () => {
     await processor.process(toJob(MAINTENANCE_JOB.CLEANUP_EXPIRED))
 
-    expect(sessions.deleteExpired).toHaveBeenCalledTimes(1)
+    expect(sessions.removeExpired).toHaveBeenCalledTimes(1)
     expect(invites.deleteExpired).toHaveBeenCalledTimes(1)
-    expect(passwordReset.deleteExpired).toHaveBeenCalledTimes(1)
+    expect(passwordReset.removeExpired).toHaveBeenCalledTimes(1)
     expect(timers.stopForgotten).not.toHaveBeenCalled()
   })
 
   test('returns the counts of the cleanup-expired job with a summary', async () => {
-    sessions.deleteExpired.mockResolvedValue(5)
-    passwordReset.deleteExpired.mockResolvedValue(2)
+    sessions.removeExpired.mockResolvedValue(5)
+    passwordReset.removeExpired.mockResolvedValue(2)
 
     const result = await processor.process(toJob(MAINTENANCE_JOB.CLEANUP_EXPIRED))
 
@@ -104,14 +104,14 @@ describe('MaintenanceProcessor', () => {
     await processor.process(toJob(MAINTENANCE_JOB.STOP_FORGOTTEN_TIMERS))
 
     expect(timers.stopForgotten).toHaveBeenCalledTimes(1)
-    expect(sessions.deleteExpired).not.toHaveBeenCalled()
+    expect(sessions.removeExpired).not.toHaveBeenCalled()
   })
 
   test('purges the trash for the trash-purge job and nothing else', async () => {
     await processor.process(toJob(MAINTENANCE_JOB.TRASH_PURGE))
 
     expect(trash.purgeExpired).toHaveBeenCalledTimes(1)
-    expect(sessions.deleteExpired).not.toHaveBeenCalled()
+    expect(sessions.removeExpired).not.toHaveBeenCalled()
     expect(timers.stopForgotten).not.toHaveBeenCalled()
   })
 

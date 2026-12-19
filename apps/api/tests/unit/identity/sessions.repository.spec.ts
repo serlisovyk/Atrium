@@ -22,7 +22,7 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 describe('SessionsRepository', () => {
-  describe('findByHash', () => {
+  describe('selectByHash', () => {
     test('answers only the fields the rotation uses', async () => {
       const user = addUser('Owen')
       const expiresAt = new Date('2027-01-01T00:00:00.000Z')
@@ -38,7 +38,7 @@ describe('SessionsRepository', () => {
         createdAt: new Date(),
       })
 
-      expect(await repository.findByHash('token-hash')).toEqual({
+      expect(await repository.selectByHash('token-hash')).toEqual({
         userId: user.id,
         sessionId,
         expiresAt,
@@ -47,7 +47,7 @@ describe('SessionsRepository', () => {
     })
 
     test('answers null for an unknown hash', async () => {
-      expect(await repository.findByHash('missing')).toBeNull()
+      expect(await repository.selectByHash('missing')).toBeNull()
     })
   })
 })
