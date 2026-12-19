@@ -7,9 +7,11 @@ import {
   HttpStatus,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
+import { AuditEventsQueryDto } from '@modules/platform/audit'
 import {
   WORKSPACE_EDITOR_ROLES,
   CurrentWorkspace,
@@ -24,6 +26,7 @@ import {
   UpdateWorkspaceRequestDto,
 } from './workspaces.dto'
 import {
+  WorkspacesAuditDocs,
   WorkspacesCreateDocs,
   WorkspacesDeleteDocs,
   WorkspacesGetDocs,
@@ -104,5 +107,15 @@ export class WorkspacesController {
     const workspace = await this.workspacesService.change(user.id, context, body)
 
     return { workspace }
+  }
+
+  @WorkspacesAuditDocs()
+  @WorkspaceMember()
+  @Get(':slug/audit')
+  listAudit(
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Query() query: AuditEventsQueryDto,
+  ) {
+    return this.workspacesService.listAudit(context, query)
   }
 }
