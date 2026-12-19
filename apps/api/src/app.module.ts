@@ -6,7 +6,6 @@ import { MaintenanceModule } from '@modules/maintenance'
 import { NotificationsModule } from '@modules/notifications'
 import { NotificationsListenersModule } from '@modules/notifications/listeners'
 import { RealtimeModule } from '@modules/realtime'
-import { RealtimeListenersModule } from '@modules/realtime/listeners'
 import { SavedModule } from '@modules/saved'
 import { SystemModule } from '@modules/system'
 import { TrackerModule } from '@modules/tracker/tracker.module'
@@ -33,7 +32,6 @@ import { REQUEST_LOG_PATHS } from './app.constants'
     TrackerModule,
     AuditModule,
     RealtimeModule,
-    RealtimeListenersModule,
     NotificationsModule,
     NotificationsListenersModule,
     SavedModule,
