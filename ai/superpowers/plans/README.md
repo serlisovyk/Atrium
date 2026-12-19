@@ -265,3 +265,4 @@ only the plan of the feature you change.
 - [Required code in toSocketError](2026-12-19-my-747-socket-error-code.md): MY-747, no default code, the unit spec for both codes, the steps.
 - [Workspace search: searchTerm](2026-12-19-my-786-search-term.md): MY-786, `q` to `searchTerm` in the shared search schema, the API and the web search and help features, the steps.
 - [List pagination](2026-12-19-my-739-list-pagination.md): MY-739, the plan of the pagination of saved, invites, trash, time entries and the project members autocomplete, the cap on task links.
+- [Flaky feed realtime spec](2026-12-19-my-798-web-task-feed-flaky-spec.md): MY-798, the cause of the cold first wait of `use-task-feed-realtime.spec`, a named timeout for that wait, the steps.
