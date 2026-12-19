@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
+import { deleteTimers } from './task-timers.sql'
 import { TASK_TIMER_SELECT, TIMER_REF_SELECT } from './task-timers.constants'
-import type { NewTaskTimer, TaskTimerRow, TimerRef } from './task-timers.types'
+import type {
+  NewTaskTimer,
+  TaskTimerRow,
+  TimerIdRow,
+  TimerRef,
+} from './task-timers.types'
 
 @Injectable()
 export class TaskTimersRepository {
@@ -64,6 +70,12 @@ export class TaskTimersRepository {
 
   create(data: NewTaskTimer): Promise<TaskTimerRow> {
     return this.prisma.db.taskTimer.create({ data, select: TASK_TIMER_SELECT })
+  }
+
+  async deleteByIds(timerIds: readonly string[]): Promise<Set<string>> {
+    const rows = await this.prisma.db.$queryRaw<TimerIdRow[]>(deleteTimers(timerIds))
+
+    return new Set(rows.map(({ id }) => id))
   }
 
   async deleteById(timerId: string): Promise<boolean> {

@@ -549,10 +549,41 @@ function applyRankUpdate({ sql, values }: RawStatement): number {
   return count
 }
 
+function isRawStatement(query: unknown): query is RawStatement {
+  return (
+    typeof query === 'object' &&
+    query !== null &&
+    'sql' in query &&
+    typeof query.sql === 'string' &&
+    'values' in query &&
+    Array.isArray(query.values)
+  )
+}
+
+function applyTimerDelete({ values }: RawStatement): { id: string }[] {
+  const [ids] = values
+
+  if (!Array.isArray(ids)) return []
+
+  const deleted = db.taskTimers.filter(({ id }) => ids.includes(id))
+
+  removeWhere(db.taskTimers, ({ id }) => ids.includes(id))
+
+  return deleted.map(({ id }) => ({ id }))
+}
+
+function applyRawQuery(query: unknown): unknown[] {
+  if (isRawStatement(query) && query.sql.includes('DELETE FROM task_timers')) {
+    return applyTimerDelete(query)
+  }
+
+  return []
+}
+
 const client = {
   ...models,
-  $queryRaw: vi.fn<(query?: unknown) => Promise<unknown[]>>(() =>
-    Promise.resolve([]),
+  $queryRaw: vi.fn<(query?: unknown) => Promise<unknown[]>>((query) =>
+    Promise.resolve(applyRawQuery(query)),
   ),
   $executeRaw: vi.fn((statement: RawStatement) =>
     Promise.resolve(applyRankUpdate(statement)),

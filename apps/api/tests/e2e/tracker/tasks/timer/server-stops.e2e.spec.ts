@@ -202,7 +202,7 @@ describe('a stop of the server is part of the change that causes it', () => {
       .mockImplementation(() => undefined)
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
-    fakePrisma.timeEntry.create.mockRejectedValueOnce(new Error('down'))
+    fakePrisma.timeEntry.createManyAndReturn.mockRejectedValueOnce(new Error('down'))
 
     const response = await send(
       'delete',
@@ -252,7 +252,9 @@ describe('a stop of the server is part of the change that causes it', () => {
     addTaskTimer(task.id, users[GUEST].id, { startedAt: STARTED_AT })
 
     for (let call = 0; call < 3; call++) {
-      fakePrisma.timeEntry.create.mockRejectedValueOnce(new Error('down'))
+      fakePrisma.timeEntry.createManyAndReturn.mockRejectedValueOnce(
+        new Error('down'),
+      )
     }
 
     const left = await send(
@@ -288,7 +290,7 @@ describe('a stop of the server is part of the change that causes it', () => {
       .mockImplementation(() => undefined)
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
-    fakePrisma.timeEntry.create.mockRejectedValueOnce(new Error('down'))
+    fakePrisma.timeEntry.createManyAndReturn.mockRejectedValueOnce(new Error('down'))
 
     const response = await send(
       'post',

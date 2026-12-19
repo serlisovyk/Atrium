@@ -31,6 +31,13 @@ export class TimeEntriesRepository {
     return this.prisma.db.timeEntry.create({ data, select: TIME_ENTRY_SELECT })
   }
 
+  createManyAndReturn(data: NewTimeEntry[]): Promise<TimeEntryRow[]> {
+    return this.prisma.db.timeEntry.createManyAndReturn({
+      data,
+      select: TIME_ENTRY_SELECT,
+    })
+  }
+
   update(
     taskId: string,
     entryId: string,

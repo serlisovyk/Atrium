@@ -68,6 +68,13 @@ export function createModel(options: ModelOptions) {
 
       return Promise.resolve({ count: added.length })
     }),
+    createManyAndReturn: vi.fn(({ data = [], select }: CreateManyArgs) => {
+      const added = data.map((item) => ({ ...defaults(), ...item }))
+
+      rows.push(...added)
+
+      return Promise.resolve(added.map((row) => read(row, select)))
+    }),
     findUnique: vi.fn(({ where, select }: Args) => {
       const [row] = find(where)
 

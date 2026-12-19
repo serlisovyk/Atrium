@@ -16,6 +16,10 @@ export type TimerRef = Prisma.TaskTimerGetPayload<
   SelectQuery<typeof TIMER_REF_SELECT>
 >
 
+export interface TimerIdRow {
+  id: string
+}
+
 export interface TimerStart {
   userId: string
   projectId: string

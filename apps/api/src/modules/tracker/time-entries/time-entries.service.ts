@@ -10,6 +10,7 @@ import { isNotFoundError } from '@common/prisma'
 import { TimeEntriesRepository } from './time-entries.repository'
 import { toTimeEntry, toTimeEntryChanges } from './time-entries.utils'
 import type {
+  NewTimeEntry,
   TimeEntryAuthorSum,
   TimeEntryDaySum,
   TimeEntryPersonSum,
@@ -42,6 +43,12 @@ export class TimeEntriesService {
       taskId,
       authorId,
     })
+  }
+
+  createMany(entries: NewTimeEntry[]): Promise<TimeEntryRow[]> {
+    if (entries.length === 0) return Promise.resolve([])
+
+    return this.timeEntriesRepository.createManyAndReturn(entries)
   }
 
   async update(

@@ -208,17 +208,40 @@ export class TaskTimersService {
   }
 
   private async closeRows(rows: readonly TaskTimerRow[]): Promise<ClosedTimer[]> {
+    if (rows.length === 0) return []
+
     const now = new Date()
 
-    const closed: ClosedTimer[] = []
+    const deletedIds = await this.taskTimersRepository.deleteByIds(
+      rows.map(({ id }) => id),
+    )
 
-    for (const row of rows) {
-      const timer = await this.close(row, now)
+    const deleted = rows.filter(({ id }) => deletedIds.has(id))
 
-      if (timer) closed.push(timer)
-    }
+    const entries = await this.timeEntriesService.createMany(
+      deleted.flatMap((timer) => {
+        const minutes = toWholeMinutes(timer.startedAt, now)
 
-    return closed
+        if (minutes < 1) return []
+
+        return [
+          {
+            taskId: timer.taskId,
+            authorId: timer.userId,
+            date: new Date(toDateOnly(timer.date)),
+            minutes,
+            note: '',
+          },
+        ]
+      }),
+    )
+
+    const entryByAuthor = new Map(entries.map((entry) => [entry.authorId, entry]))
+
+    return deleted.map((timer) => ({
+      timer,
+      entry: entryByAuthor.get(timer.userId) ?? null,
+    }))
   }
 
   private findRow(userId: string): Promise<TaskTimerRow | null> {

@@ -18,6 +18,7 @@ import {
   type Session,
   type Team,
 } from '../../../support/integration'
+import { startQueryCounter, type QueryCounter } from '../../../support/query-count'
 import { WORKSPACES_PATH } from '../../../support/requests'
 import { TIMER_PATH } from '../../../support/tasks'
 
@@ -34,6 +35,7 @@ const MINUTE_MS = 60_000
 let app: INestApplication
 let prisma: PrismaService
 let server: App
+let queries: QueryCounter
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   () => server,
@@ -98,9 +100,11 @@ async function backdate(session: Session, minutes: number) {
 
 beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
+  queries = await startQueryCounter()
 })
 
 afterAll(async () => {
+  queries.stop()
   await deleteTestData()
   await app.close()
 })
@@ -232,6 +236,46 @@ describe('the timer of a task on PostgreSQL', () => {
     expect(
       await prisma.db.timeEntry.findMany({ where: { taskId: first.id } }),
     ).toMatchObject([{ authorId: member.id, minutes: 12 }])
+  })
+
+  test('archiving saves the timers in the same number of queries whatever their number', async () => {
+    async function archiveWithTimers(minutes: number[]) {
+      const { team, first } = await createScene()
+
+      for (const age of minutes) {
+        const member = await addMember(team, MEMBER)
+
+        await startOn(team, member, first.number)
+        await backdate(member, age)
+      }
+
+      queries.reset()
+
+      const response = await callAs(
+        'post',
+        team.owner,
+        projectPath(team, `/${KEY}/archive`),
+      )
+
+      expect(response.status).toBe(200)
+
+      return { count: queries.count(), taskId: first.id }
+    }
+
+    const one = await archiveWithTimers([7])
+
+    const four = await archiveWithTimers([7, 8, 9, 0])
+
+    const entries = await prisma.db.timeEntry.findMany({
+      where: { taskId: four.taskId },
+      select: { minutes: true },
+    })
+
+    expect(entries.map(({ minutes }) => minutes).toSorted()).toEqual([7, 8, 9])
+    expect(four.count).toBe(one.count)
+    expect(await prisma.db.taskTimer.count({ where: { taskId: four.taskId } })).toBe(
+      0,
+    )
   })
 
   test('removing a member saves their timer', async () => {
