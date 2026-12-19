@@ -16,7 +16,7 @@
 | `src/common/prisma/`          | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`               |
 | `src/common/redis/`           | `RedisService`, `RedisCounter`, `RedisIoAdapter`                         |
 | `src/common/queue/`           | `QueueModule`: BullMQ connection and defaults                            |
-| `src/common/request-context/` | `X-Tab-Id` and `X-Request-Id` of a request                               |
+| `src/shared/request-context/` | `X-Tab-Id` and `X-Request-Id` of a request                               |
 | `src/common/logger/`          | `LoggerModule.forRoot(paths)`; hidden paths in `app.constants.ts`        |
 | `src/shared/`                 | `setup/` (app, proxy, headers, Swagger, sockets), `constants/`, `utils/` |
 | `src/modules/system/`         | `GET /api/v1` and the health check                                       |

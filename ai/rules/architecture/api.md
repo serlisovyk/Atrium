@@ -21,13 +21,15 @@ Each part has one job:
   with everything that belongs to it, DI-free or not: `common/config` keeps the env schemas,
   `validateEnv` and `getEnv` beside its `ConfigModule`, `common/prisma` keeps
   `isUniqueConstraintError`, `common/jwt` keeps the lifetime and the algorithm of the access token.
-  What several parts use without DI goes to `shared/`. `shared/` never imports `common/`, except
+  What several areas use without DI goes to `shared/`: `setup/`, `constants/`, `utils/` and `request-context/` (a
+  middleware and an `AsyncLocalStorage`, no module). A constant or a util that one feature (or one group's base
+  module, `sessions` of `identity`) uses lives there, not in `shared/`. `shared/` never imports `common/`, except
   `shared/setup`, which wires the app: `setupApp` registers the global filter.
 - A module of `common/` that wraps a library's module takes its name and imports the library's under
   a `Nest` prefix: `ConfigModule` of `common/config` holds `NestConfigModule.forRoot(...)`, so
   `AppModule` lists modules and no options; `JwtModule` of `common/jwt` wraps `NestJwtModule` alike.
 - A `get<Name>Config` function returns options and has no side effect; a `setup<Name>(app)` function
-  changes the app and is the only kind that takes it.
+  changes the app, takes it and returns nothing (`main.ts` reads the port itself).
 - One feature, one folder: `src/modules/<group>/<name>/` (`src/modules/<name>/` for `system`, `audit`,
   `realtime`, `notifications`, `saved`). A file appears only when the module needs it.
 - A controller is thin: it reads the validated input, calls the service and returns its result.
