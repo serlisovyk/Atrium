@@ -22,7 +22,7 @@ import type {
 } from './task-history.types'
 
 @Injectable()
-export class TaskEventsRepository {
+export class TaskHistoryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async createMany(events: readonly TaskEventInput[]): Promise<void> {

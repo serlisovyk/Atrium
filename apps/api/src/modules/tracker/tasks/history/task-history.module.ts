@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common'
 import { TaskHistoryService } from './task-history.service'
-import { TaskEventsRepository } from './task-events.repository'
+import { TaskHistoryRepository } from './task-history.repository'
 
 @Module({
-  providers: [TaskEventsRepository, TaskHistoryService],
+  providers: [TaskHistoryRepository, TaskHistoryService],
   exports: [TaskHistoryService],
 })
 export class TaskHistoryModule {}

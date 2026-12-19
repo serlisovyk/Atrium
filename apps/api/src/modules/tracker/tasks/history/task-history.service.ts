@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import type { StatusCategory } from '@atrium/shared'
 import { toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import type { FeedCursor } from '../tasks.types'
-import { TaskEventsRepository } from './task-events.repository'
+import { TaskHistoryRepository } from './task-history.repository'
 import { EMPTY_CYCLE_STATS } from './task-history.constants'
 import type {
   TaskChartEventRow,
@@ -16,12 +16,12 @@ import type {
 
 @Injectable()
 export class TaskHistoryService {
-  constructor(private readonly taskEventsRepository: TaskEventsRepository) {}
+  constructor(private readonly taskHistoryRepository: TaskHistoryRepository) {}
 
   async record(events: readonly TaskEventInput[]): Promise<void> {
     if (events.length === 0) return
 
-    await this.taskEventsRepository.createMany(events)
+    await this.taskHistoryRepository.createMany(events)
   }
 
   async recordChanges(
@@ -41,7 +41,7 @@ export class TaskHistoryService {
   }
 
   async findSprintTaskIds(sprintId: string): Promise<string[]> {
-    const events = await this.taskEventsRepository.findOfSprintChanges(sprintId)
+    const events = await this.taskHistoryRepository.findOfSprintChanges(sprintId)
 
     const taskIds = new Set(events.map(({ taskId }) => taskId))
 
@@ -51,7 +51,7 @@ export class TaskHistoryService {
   }
 
   findChartEvents(taskIds: readonly string[]): Promise<TaskChartEventRow[]> {
-    return this.taskEventsRepository.findChartEvents(taskIds)
+    return this.taskHistoryRepository.findChartEvents(taskIds)
   }
 
   findCompletionsByWeek(
@@ -62,7 +62,7 @@ export class TaskHistoryService {
   ): Promise<TaskWeekCompletion[]> {
     const query = { projectId, doneStatusIds, from, timeZone }
 
-    return this.taskEventsRepository.findCompletionsByWeek(query)
+    return this.taskHistoryRepository.findCompletionsByWeek(query)
   }
 
   async findCycleStats(
@@ -73,7 +73,7 @@ export class TaskHistoryService {
   ): Promise<TaskCycleStats> {
     const query = { projectId, doneStatusIds, from, timeZone }
 
-    const stats = await this.taskEventsRepository.findCycleStats(query)
+    const stats = await this.taskHistoryRepository.findCycleStats(query)
 
     return stats ?? EMPTY_CYCLE_STATS
   }
@@ -83,6 +83,6 @@ export class TaskHistoryService {
     size: number,
     before?: FeedCursor,
   ): Promise<TaskEventFeedRow[]> {
-    return this.taskEventsRepository.findFeedPage(taskId, size, before)
+    return this.taskHistoryRepository.findFeedPage(taskId, size, before)
   }
 }

@@ -4,7 +4,7 @@ import { STATUS_CATEGORY, TASK_EVENT_TYPE } from '@atrium/shared'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { TaskCascadeRepository } from '@modules/tracker/tasks/cascade/task-cascade.repository'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
-import { TaskEventsRepository } from '@modules/tracker/tasks/history/task-events.repository'
+import { TaskHistoryRepository } from '@modules/tracker/tasks/history/task-history.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
 import {
@@ -23,7 +23,7 @@ beforeAll(async () => {
       TaskCascadeService,
       TaskCascadeRepository,
       TaskHistoryService,
-      TaskEventsRepository,
+      TaskHistoryRepository,
       { provide: PrismaService, useValue: fakePrisma },
     ],
   }).compile()
