@@ -21,7 +21,7 @@
 | `src/modules/tracker/tasks/{board,my}/`     | the board of a project, my tasks of a workspace                  |
 | `src/modules/tracker/tasks/comments/`       | comments of a task and their mentions                            |
 | `src/modules/tracker/tasks/feed/`           | the feed of a task: events and comments                          |
-| `src/modules/tracker/tasks/history/`        | `TaskHistoryService`, `TaskEventsRepository`                     |
+| `src/modules/tracker/tasks/history/`        | `TaskHistoryService`, `TaskHistoryRepository`                    |
 | `src/modules/tracker/tasks/cascade/`        | `TaskCascadeService`: task writes caused by statuses and members |
 | `src/modules/tracker/tasks/link{s,ing}/`    | `links/`: `TaskLinksService` (leaf); `linking/`: routes          |
 | `src/modules/tracker/tasks/watch{ers,ing}/` | `watchers/`: service, listeners; `watching/`: routes             |

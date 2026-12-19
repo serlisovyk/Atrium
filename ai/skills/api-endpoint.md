@@ -8,7 +8,7 @@ description: Add an endpoint or a module to the API, from the shared contract to
 The path of a new route, from nothing to a checked endpoint. What must hold is in the rules each
 step names: `ai/rules/api.md`, `ai/rules/architecture/api.md`, `ai/rules/security/`,
 `ai/rules/database.md`, `ai/rules/testing/`. The module to copy: `modules/saved` (controller,
-swagger, service, a repository per model, the listeners of lost access); with workspace routes and
+swagger, service, the repository, the listeners of lost access); with workspace routes and
 bus events: `tracker/tasks/comments`. Do not copy the list of `GET /saved`: it is unpaged by its
 spec, a new list is paged.
 

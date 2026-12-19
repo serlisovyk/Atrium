@@ -9,7 +9,7 @@
 | `src/modules/identity/admin/`                     | `/admin`: users, ban, unban, audit (`@ServerAdmin()`) |
 | `src/modules/identity/password-reset/`            | reset links: the public check and reset               |
 | `src/modules/identity/{users,sessions}/`          | `UsersService`, `SessionsService`; no routes          |
-| `src/modules/audit/`                              | `AuditService`, `AuditEventsRepository`, raw filters  |
+| `src/modules/audit/`                              | `AuditService`, `AuditRepository`, raw filters        |
 | `src/modules/workspaces/access/`                  | `WorkspaceAccessService` (leaf), `@WorkspaceMember`   |
 | `src/modules/workspaces/workspaces/`              | workspace CRUD, transfer, audit                       |
 | `src/modules/workspaces/members/`                 | members: list, change a role, remove, leave           |

@@ -1,6 +1,7 @@
 # Map: API, models
 
-Each model has one owner; other modules go through its service (`ai/rules/architecture/`, Data access):
+Each model has one owner, each module one repository; other modules go through its service
+(`ai/rules/architecture/`, Data access):
 
 | Model                               | Owner                             | Also read by                                                         |
 | ----------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
@@ -18,7 +19,7 @@ Each model has one owner; other modules go through its service (`ai/rules/archit
 | `label`, `taskLabel`                | `tracker/labels`                  |                                                                      |
 | `sprint`                            | `tracker/sprints`                 |                                                                      |
 | `taskTemplate`, `taskTemplateLabel` | `tracker/task-templates`          |                                                                      |
-| `task`                              | `tracker/tasks`                   | `tasks/cascade` (own repository, the bulk writes), `search`, `saved` |
+| `task`                              | `tracker/tasks`                   | `tasks/cascade`, `purge` (own repos, bulk writes), `search`, `saved` |
 | `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)                 |
 | `taskWatcher`                       | `tasks/watchers`                  |                                                                      |
 | `taskLink`                          | `tasks/links`                     | `tasks/linking`: the routes and the rules                            |
