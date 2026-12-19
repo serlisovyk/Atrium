@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common'
 import type { SavedKind } from '@atrium/shared'
+import { ACTIVE_TASK } from '@modules/tracker/tasks/active'
 import { PrismaService } from '@common/prisma'
 import { toSavedWhere } from './saved.utils'
 import { SAVED_ORDER, SAVED_SELECT } from './saved.constants'
-import type { SavedProjectRef, SavedRow, SavedTaskRef } from './saved.types'
+import type {
+  SavedProjectRef,
+  SavedRow,
+  SavedTaskRef,
+  TaskProjectRef,
+} from './saved.types'
 
 @Injectable()
 export class SavedRepository {
@@ -80,6 +86,13 @@ export class SavedRepository {
   async deleteOfGuest(userId: string, projectId: string): Promise<void> {
     await this.prisma.db.savedItem.deleteMany({
       where: { userId, OR: [{ task: { projectId } }, { projectId }] },
+    })
+  }
+
+  findActiveTaskProject(taskId: string): Promise<TaskProjectRef | null> {
+    return this.prisma.db.task.findFirst({
+      where: { id: taskId, ...ACTIVE_TASK },
+      select: { projectId: true },
     })
   }
 }
