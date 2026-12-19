@@ -3,6 +3,8 @@ import { STATUS_CATEGORY, type TasksQuery } from '@atrium/shared'
 import { toVisibleProjectsWhere } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
+import type { RankedId } from '@shared/sql'
+import { updateTaskRanks } from './tasks.sql'
 import {
   toOverdueWhere,
   toPagination,
@@ -78,11 +80,10 @@ export class TasksRepository {
     })
   }
 
-  async setRank(taskId: string, projectId: string, rank: string): Promise<void> {
-    await this.prisma.db.task.update({
-      where: { id: taskId, projectId, ...ACTIVE_TASK },
-      data: { rank },
-    })
+  async setRanks(projectId: string, renumbered: readonly RankedId[]): Promise<void> {
+    if (renumbered.length === 0) return
+
+    await this.prisma.db.$executeRaw(updateTaskRanks(projectId, renumbered))
   }
 
   async markDeleted(

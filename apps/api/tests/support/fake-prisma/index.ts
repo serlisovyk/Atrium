@@ -514,10 +514,48 @@ function restoreRows(snapshot: ReturnType<typeof snapshotRows>) {
   }
 }
 
+interface RawStatement {
+  sql: string
+  values: unknown[]
+}
+
+function applyRankUpdate({ sql, values }: RawStatement): number {
+  const [projectId] = values.slice(-1)
+
+  const ranks = new Map<unknown, string>()
+
+  for (let index = 0; index < values.length - 1; index += 2) {
+    ranks.set(values[index], String(values[index + 1]))
+  }
+
+  const rows: {
+    id: string
+    projectId: string
+    rank: string
+    deletedAt?: Date | null
+  }[] = sql.includes('UPDATE tasks') ? db.tasks : db.statuses
+
+  let count = 0
+
+  for (const row of rows) {
+    const rank = ranks.get(row.id)
+
+    if (rank === undefined || row.projectId !== projectId || row.deletedAt) continue
+
+    row.rank = rank
+    count += 1
+  }
+
+  return count
+}
+
 const client = {
   ...models,
   $queryRaw: vi.fn<(query?: unknown) => Promise<unknown[]>>(() =>
     Promise.resolve([]),
+  ),
+  $executeRaw: vi.fn((statement: RawStatement) =>
+    Promise.resolve(applyRankUpdate(statement)),
   ),
 }
 
@@ -544,6 +582,7 @@ export function resetFakePrisma() {
 
   fakePrisma.runTransaction.mockClear()
   fakePrisma.$queryRaw.mockReset()
+  fakePrisma.$executeRaw.mockClear()
 
   for (const model of Object.values(models)) {
     for (const method of Object.values(model)) {

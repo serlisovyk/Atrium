@@ -74,11 +74,7 @@ export class TasksMoveService {
         })
       }
 
-      await Promise.all(
-        plan.renumbered.map(({ id, rank }) =>
-          this.tasksRepository.setRank(id, projectId, rank),
-        ),
-      )
+      await this.tasksRepository.setRanks(projectId, plan.renumbered)
 
       const updated = await this.tasksRepository.update(task.id, projectId, {
         statusId,

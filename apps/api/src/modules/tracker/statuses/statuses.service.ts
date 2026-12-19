@@ -215,11 +215,7 @@ export class StatusesService {
         })
       }
 
-      await Promise.all(
-        plan.renumbered.map(({ id: renumberedId, rank }) =>
-          this.statusesRepository.updateRank(renumberedId, projectId, rank),
-        ),
-      )
+      await this.statusesRepository.setRanks(projectId, plan.renumbered)
 
       return this.statusesRepository.updateRank(id, projectId, plan.rank)
     })

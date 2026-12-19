@@ -7,6 +7,8 @@ import {
   type UpdateStatusRequest,
 } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import type { RankedId } from '@shared/sql'
+import { updateStatusRanks } from './statuses.sql'
 import {
   MOVE_TARGET_SELECT,
   NEW_TASK_STATUS_SELECT,
@@ -147,6 +149,12 @@ export class StatusesRepository {
       data: changes,
       select: STATUS_SELECT,
     })
+  }
+
+  async setRanks(projectId: string, renumbered: readonly RankedId[]): Promise<void> {
+    if (renumbered.length === 0) return
+
+    await this.prisma.db.$executeRaw(updateStatusRanks(projectId, renumbered))
   }
 
   updateRank(id: string, projectId: string, rank: string): Promise<StatusRow> {

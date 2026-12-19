@@ -18,6 +18,7 @@ import {
   type Session,
   type Team,
 } from '../../support/integration'
+import { startQueryCounter, type QueryCounter } from '../../support/query-count'
 import { WORKSPACES_PATH } from '../../support/requests'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
@@ -42,6 +43,7 @@ const DEFAULT_NAMES = [BACKLOG, TODO, IN_PROGRESS, REVIEW, DONE, CANCELED]
 let app: INestApplication
 let prisma: PrismaService
 let server: App
+let queries: QueryCounter
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
@@ -103,9 +105,11 @@ async function statusesOf(session: Session, path: string) {
 
 beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
+  queries = await startQueryCounter()
 })
 
 afterAll(async () => {
+  queries.stop()
   await deleteTestData()
   await app.close()
 })
@@ -515,6 +519,50 @@ describe('moving a status on PostgreSQL', () => {
       before[5]?.id,
       ...before.slice(1, 5).map(({ id }) => id),
     ])
+  })
+
+  test('renumbers in the same number of queries whatever the number of statuses', async () => {
+    const team = await createTeam()
+
+    const created = await createProject(team.owner, team)
+
+    const { project } = projectResponseSchema.parse(created.body)
+
+    async function measureMove() {
+      await prisma.db.status.updateMany({
+        where: { projectId: project.id },
+        data: { rank: 'V' },
+      })
+
+      const statuses = await statusesOf(team.owner, statusesPath(team))
+
+      queries.reset()
+
+      const response = await moveAs(
+        team.owner,
+        team,
+        statuses[0]?.id,
+        statuses[1]?.id,
+      )
+
+      expect(response.status).toBe(200)
+
+      return queries.count()
+    }
+
+    const six = await measureMove()
+
+    await prisma.db.status.createMany({
+      data: ['One', 'Two', 'Three', 'Four'].map((name) => ({
+        projectId: project.id,
+        name,
+        color: 'gray' as const,
+        category: 'started' as const,
+        rank: 'V',
+      })),
+    })
+
+    expect(await measureMove()).toBe(six)
   })
 
   test('answers 400 for an afterId of another project and 404 for a status of another workspace', async () => {
