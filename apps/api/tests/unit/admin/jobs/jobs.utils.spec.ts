@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { toAdminJob } from '@modules/jobs/jobs.utils'
+import { toAdminJob } from '@modules/admin/jobs/jobs.utils'
 
 const QUEUE = 'maintenance'
 

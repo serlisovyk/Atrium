@@ -22,7 +22,7 @@ import { SessionsService } from '@modules/identity/sessions'
 import { isServerAdminEmail, UsersService } from '@modules/identity/users'
 import { getEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
-import { toAdminUser } from './admin.utils'
+import { toAdminUser } from './accounts.utils'
 import {
   ADMIN_ACCOUNT_MISSING_MESSAGE,
   ADMIN_EMAIL_NOT_SET_MESSAGE,
@@ -30,10 +30,10 @@ import {
   CANNOT_RESET_ADMIN_LINK_MESSAGE,
   CONSOLE_AUDIT_DETAILS,
   USER_NOT_FOUND_MESSAGE,
-} from './admin.constants'
+} from './accounts.constants'
 
 @Injectable()
-export class AdminService {
+export class AdminAccountsService {
   private readonly adminEmail: string | null
 
   constructor(

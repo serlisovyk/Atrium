@@ -20,9 +20,9 @@ import {
   createIntegrationApp,
   createIntegrationHelpers,
   resetRateLimits,
-} from '../../support/integration'
-import { createRedisService } from '../../support/redis'
-import { PASSWORD, REGISTER_PATH } from '../../support/requests'
+} from '../../../support/integration'
+import { createRedisService } from '../../../support/redis'
+import { PASSWORD, REGISTER_PATH } from '../../../support/requests'
 
 const EMAIL_DOMAIN = '@jobs-integration.test'
 

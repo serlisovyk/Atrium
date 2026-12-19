@@ -2,10 +2,10 @@ import { ConflictException, NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { AUDIT_EVENT_TYPE } from '@atrium/shared'
+import { JOB_QUEUES_TOKEN } from '@modules/admin/jobs/jobs.constants'
+import { JobsService } from '@modules/admin/jobs/jobs.service'
 import { AuditService } from '@modules/audit'
-import { JOB_QUEUES_TOKEN } from '@modules/jobs/jobs.constants'
-import { JobsService } from '@modules/jobs/jobs.service'
-import { createFakeQueue } from '../../support/queues'
+import { createFakeQueue } from '../../../support/queues'
 
 const ADMIN_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 

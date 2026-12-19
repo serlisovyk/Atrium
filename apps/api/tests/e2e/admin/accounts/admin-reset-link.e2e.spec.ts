@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { createAdminResetUrl } from '@modules/identity/admin'
+import { createAdminResetUrl } from '@modules/admin'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { addUser } from '../../../support/seed'
 import { createTestApp, resetRateLimits } from '../../../support/test-app'

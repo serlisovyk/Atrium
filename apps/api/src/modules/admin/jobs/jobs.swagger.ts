@@ -11,13 +11,13 @@ import {
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
+import { ADMIN_SWAGGER_TAG, NOT_ADMIN_DESCRIPTION } from '../admin.constants'
 import { AdminJobRunResponseDto, AdminJobsResponseDto } from './jobs.dto'
 
-const NOT_ADMIN_DESCRIPTION =
-  'The caller is not the server admin, or no admin is configured: the same answer for both. For a run it is also the answer for a name no scheduler has.'
+const JOB_NOT_FOUND_DESCRIPTION = `${NOT_ADMIN_DESCRIPTION} For a run it is also the answer for a name no scheduler has.`
 
 export function JobsTagDocs() {
-  return ApiTags('Admin')
+  return ApiTags(ADMIN_SWAGGER_TAG)
 }
 
 export function AdminListJobsDocs() {
@@ -38,7 +38,7 @@ export function AdminListJobsDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_ADMIN_DESCRIPTION,
+      description: JOB_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -67,7 +67,7 @@ export function AdminRunJobDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_ADMIN_DESCRIPTION,
+      description: JOB_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({

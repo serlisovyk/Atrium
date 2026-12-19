@@ -13,15 +13,15 @@ import { ZodResponse } from 'nestjs-zod'
 import { AuditEventsResponseDto } from '@modules/audit'
 import { PasswordResetLinkResponseDto } from '@modules/identity/password-reset'
 import { ErrorResponseDto } from '@common/errors'
-import { AdminUserResponseDto, AdminUsersResponseDto } from './admin.dto'
+import { ADMIN_SWAGGER_TAG, NOT_ADMIN_DESCRIPTION } from '../admin.constants'
+import { AdminUserResponseDto, AdminUsersResponseDto } from './accounts.dto'
 
-const NOT_ADMIN_DESCRIPTION =
-  'The caller is not the server admin, or no admin is configured: the same answer for both. For a ban, an unban or a reset link it is also the answer for an unknown account.'
+const ACCOUNT_NOT_FOUND_DESCRIPTION = `${NOT_ADMIN_DESCRIPTION} For a ban, an unban or a reset link it is also the answer for an unknown account.`
 
 const ID_PARAM = { name: 'id', description: 'The id of the account.' } as const
 
 export function AdminTagDocs() {
-  return ApiTags('Admin')
+  return ApiTags(ADMIN_SWAGGER_TAG)
 }
 
 export function AdminListUsersDocs() {
@@ -48,7 +48,7 @@ export function AdminListUsersDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_ADMIN_DESCRIPTION,
+      description: ACCOUNT_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -109,7 +109,7 @@ export function AdminBanUserDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_ADMIN_DESCRIPTION,
+      description: ACCOUNT_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -138,7 +138,7 @@ export function AdminUnbanUserDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_ADMIN_DESCRIPTION,
+      description: ACCOUNT_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )
@@ -172,7 +172,7 @@ export function AdminResetLinkDocs() {
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({
-      description: NOT_ADMIN_DESCRIPTION,
+      description: ACCOUNT_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )

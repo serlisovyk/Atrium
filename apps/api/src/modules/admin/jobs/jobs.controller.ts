@@ -1,6 +1,6 @@
 import { Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common'
-import { ServerAdmin } from '@modules/identity/admin'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
+import { ServerAdmin } from '../server-admin.decorator'
 import { JobsService } from './jobs.service'
 import { AdminJobParamsDto } from './jobs.dto'
 import { AdminListJobsDocs, AdminRunJobDocs, JobsTagDocs } from './jobs.swagger'

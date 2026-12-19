@@ -3,12 +3,12 @@ import { AuditModule } from '@modules/audit'
 import { PasswordResetModule } from '@modules/identity/password-reset'
 import { SessionsModule } from '@modules/identity/sessions'
 import { UsersModule } from '@modules/identity/users'
-import { AdminController } from './admin.controller'
-import { AdminService } from './admin.service'
+import { AdminAccountsController } from './accounts.controller'
+import { AdminAccountsService } from './accounts.service'
 
 @Module({
   imports: [AuditModule, PasswordResetModule, SessionsModule, UsersModule],
-  controllers: [AdminController],
-  providers: [AdminService],
+  controllers: [AdminAccountsController],
+  providers: [AdminAccountsService],
 })
-export class AdminModule {}
+export class AdminAccountsModule {}

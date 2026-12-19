@@ -3,7 +3,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
-import { createAdminResetUrl } from '@modules/identity/admin'
+import { createAdminResetUrl } from '@modules/admin'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,

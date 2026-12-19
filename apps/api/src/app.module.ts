@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common'
+import { AdminModule } from '@modules/admin'
 import { AuditModule } from '@modules/audit'
 import { IdentityModule } from '@modules/identity/identity.module'
-import { JobsModule } from '@modules/jobs'
 import { MaintenanceModule } from '@modules/maintenance'
 import { NotificationsModule } from '@modules/notifications'
 import { RealtimeModule } from '@modules/realtime'
@@ -34,7 +34,7 @@ import { REQUEST_LOG_PATHS } from './app.constants'
     NotificationsModule,
     SavedModule,
     MaintenanceModule,
-    JobsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}
