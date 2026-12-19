@@ -5,7 +5,7 @@ import {
   type AccessRevokedEvent,
   type SessionEndedEvent,
 } from '@atrium/shared'
-import { getTabId } from '@common/request-context'
+import { getTabId } from '@shared/request-context'
 import { RealtimeGateway } from './realtime.gateway'
 import { toProjectRoom, toUserRoom, toWorkspaceRoom } from './realtime.utils'
 import type { ProjectEventData, WorkspaceEventData } from './realtime.types'

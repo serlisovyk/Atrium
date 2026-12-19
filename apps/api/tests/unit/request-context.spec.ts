@@ -6,7 +6,7 @@ import {
   getRequestId,
   getTabId,
   requestContextMiddleware,
-} from '@common/request-context'
+} from '@shared/request-context'
 
 const TAB_ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
 
