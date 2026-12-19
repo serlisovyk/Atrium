@@ -39,6 +39,10 @@ gate, where you set the task to `In Review`. In particular:
   your own throwaway Postgres container, never the author's database, `.env` or compose stack. A
   change to the web app is used in the browser at desktop width and at 390 px, with keyboard and
   mouse, in the light and the dark scheme. Stop your servers and your container when done.
+- A long check (the full chain, the integration suite, a package's `pnpm test`) runs in the
+  foreground with a long enough timeout, or in the background until its completion notice: never
+  `sleep N`. Write its whole output to a temp file outside the repo
+  (`> "$TEMP/my-<n>-<check>.log" 2>&1`), grep it for `FAIL` and `×`: never `| tail`.
 - Between commits check only the package you touch (`ai/workflow.md` step 6); run the full chain
   once, last, before the report (step 8).
 - Walk `ai/rules/definition-of-done.md` point by point. The line-by-line review of the diff
