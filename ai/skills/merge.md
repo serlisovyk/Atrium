@@ -19,15 +19,15 @@ git switch main
 git merge --ff-only my-<n>-<slug>
 pnpm install --frozen-lockfile
 pnpm --filter @atrium/api exec prisma generate
-pnpm format:check && pnpm lint && pnpm lint:css && pnpm build && pnpm typecheck && pnpm test
+pnpm verify:full
 git push origin main
 git branch -d my-<n>-<slug>
 ```
 
 - While the repo has no remote, the `pull` and `push` lines are skipped; the rest stays the same.
-- The full chain runs once, on `main` after the fast-forward: its tree is what the branch had after
-  the rebase. If the rebase brought in no new commits (the branch already sat on `main`), `main`
-  equals the tree checked before the hand-over and the chain is not run again (decision
+- `pnpm verify:full` runs once, on `main` after the fast-forward: its tree is what the branch had
+  after the rebase. If the rebase brought in no new commits (the branch already sat on `main`),
+  `main` equals the tree checked before the hand-over and the checks are not run again (decision
   `full-chain-once-one-review`).
 - `prisma generate` comes before the checks: the merged branches may have changed the schema.
 - A change to the API also runs the full integration suite on a throwaway database before the push
@@ -53,7 +53,7 @@ git switch -c deps-<name> origin/dependabot/<branch>
 git rebase main
 pnpm install --frozen-lockfile
 pnpm --filter @atrium/api exec prisma generate
-pnpm format:check && pnpm lint && pnpm lint:css && pnpm build && pnpm typecheck && pnpm test
+pnpm verify:full
 git switch main
 git merge --ff-only deps-<name>
 git push origin main

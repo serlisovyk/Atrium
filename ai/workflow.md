@@ -49,7 +49,7 @@ moved; a _planned_ mark replaced by what was built); `ai/rules/*`, `ai/skills/*`
 
 ## 8. Verify
 
-- The full chain of `AGENTS.md` runs **once**, last, after the fixes of steps 9–10; an edit
+- `pnpm verify` ("Verification" in `AGENTS.md`) runs **once**, last, after the fixes of steps 9–10; an edit
   after it means one more run (decision `full-chain-once-one-review`). Changed behavior has a test.
 - An API change: `ai/rules/testing/manual-api-check.md`, errors included, and `test:integration:affected`.
 - A web change used in the browser: desktop and 390 px, keyboard and mouse, both schemes, loading,
