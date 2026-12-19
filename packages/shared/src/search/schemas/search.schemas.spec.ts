@@ -36,29 +36,32 @@ const COMMENT = {
 
 describe('searchQuerySchema', () => {
   test('trims the text and takes the default limit', () => {
-    expect(searchQuerySchema.parse({ q: '  логін ' })).toEqual({
-      q: 'логін',
+    expect(searchQuerySchema.parse({ searchTerm: '  логін ' })).toEqual({
+      searchTerm: 'логін',
       limit: SEARCH_LIMIT_DEFAULT,
     })
   })
 
   test('reads the limit from a string', () => {
-    expect(searchQuerySchema.parse({ q: 'ab', limit: '50' }).limit).toBe(
+    expect(searchQuerySchema.parse({ searchTerm: 'ab', limit: '50' }).limit).toBe(
       SEARCH_LIMIT_MAX,
     )
   })
 
   test.each([
     ['no text', {}],
-    ['an empty text', { q: '' }],
-    ['spaces only', { q: '   ' }],
-    ['one character', { q: 'a' }],
-    ['one character with spaces', { q: ' a ' }],
-    ['a text over 100 characters', { q: 'a'.repeat(101) }],
-    ['a zero limit', { q: 'ab', limit: '0' }],
-    ['a limit over the maximum', { q: 'ab', limit: String(SEARCH_LIMIT_MAX + 1) }],
-    ['a fractional limit', { q: 'ab', limit: '2.5' }],
-    ['a limit that is not a number', { q: 'ab', limit: 'many' }],
+    ['an empty text', { searchTerm: '' }],
+    ['spaces only', { searchTerm: '   ' }],
+    ['one character', { searchTerm: 'a' }],
+    ['one character with spaces', { searchTerm: ' a ' }],
+    ['a text over 100 characters', { searchTerm: 'a'.repeat(101) }],
+    ['a zero limit', { searchTerm: 'ab', limit: '0' }],
+    [
+      'a limit over the maximum',
+      { searchTerm: 'ab', limit: String(SEARCH_LIMIT_MAX + 1) },
+    ],
+    ['a fractional limit', { searchTerm: 'ab', limit: '2.5' }],
+    ['a limit that is not a number', { searchTerm: 'ab', limit: 'many' }],
   ])('rejects %s', (_label, query) => {
     expect(searchQuerySchema.safeParse(query).success).toBe(false)
   })

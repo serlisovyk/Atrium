@@ -13,7 +13,7 @@ export class SearchService {
     userId: string,
     query: SearchQuery,
   ): Promise<SearchResponse> {
-    const { text, tsQuery, taskKey } = parseSearchQuery(query.q)
+    const { text, tsQuery, taskKey } = parseSearchQuery(query.searchTerm)
 
     if (tsQuery === null) return { tasks: [], projects: [], comments: [] }
 

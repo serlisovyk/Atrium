@@ -85,7 +85,11 @@ function search(team: Pick<Team, 'slug'>, session: Session, query: string) {
 }
 
 async function find(team: Pick<Team, 'slug'>, session: Session, text: string) {
-  const response = await search(team, session, `q=${encodeURIComponent(text)}`)
+  const response = await search(
+    team,
+    session,
+    `searchTerm=${encodeURIComponent(text)}`,
+  )
 
   const { tasks, projects, comments } = searchResponseSchema.parse(response.body)
 
@@ -329,12 +333,12 @@ describe('the search on PostgreSQL', () => {
     await createProject(other, 'WEB', 'Website')
     await createTask(other, 'WEB', 'Login of the other team')
 
-    const foreign = await search(team, other.owner, 'q=login')
+    const foreign = await search(team, other.owner, 'searchTerm=login')
 
     const unknown = await search(
       { slug: 'no-such-workspace' },
       team.owner,
-      'q=login',
+      'searchTerm=login',
     )
 
     const own = await find(other, other.owner, 'login')
@@ -351,13 +355,14 @@ describe('the search on PostgreSQL', () => {
   test('answers 400 for a missing, an empty and a one-character text and a bad limit', async () => {
     const bad = [
       '',
-      'q=',
-      'q=a',
-      'q=%20a%20',
-      `q=${'a'.repeat(101)}`,
-      'q=login&limit=51',
-      'q=login&limit=0',
-      'q=login&limit=x',
+      'q=login',
+      'searchTerm=',
+      'searchTerm=a',
+      'searchTerm=%20a%20',
+      `searchTerm=${'a'.repeat(101)}`,
+      'searchTerm=login&limit=51',
+      'searchTerm=login&limit=0',
+      'searchTerm=login&limit=x',
     ]
 
     const statuses = await Promise.all(
@@ -388,7 +393,7 @@ describe('the search on PostgreSQL', () => {
 
     const byDefault = await find(crowded, crowded.owner, 'bulk')
 
-    const limited = await search(crowded, crowded.owner, 'q=bulk&limit=2')
+    const limited = await search(crowded, crowded.owner, 'searchTerm=bulk&limit=2')
 
     const { tasks, projects } = searchResponseSchema.parse(limited.body)
 
@@ -560,7 +565,11 @@ describe('the search on PostgreSQL', () => {
 
       const byDefault = await find(crowded, crowded.owner, 'narwhal')
 
-      const limited = await search(crowded, crowded.owner, 'q=narwhal&limit=2')
+      const limited = await search(
+        crowded,
+        crowded.owner,
+        'searchTerm=narwhal&limit=2',
+      )
 
       const { comments } = searchResponseSchema.parse(limited.body)
 

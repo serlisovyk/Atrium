@@ -10,7 +10,11 @@ import {
 } from '../constants'
 
 export const searchQuerySchema = z.object({
-  q: z.string().trim().min(SEARCH_QUERY_MIN_LENGTH).max(SEARCH_QUERY_MAX_LENGTH),
+  searchTerm: z
+    .string()
+    .trim()
+    .min(SEARCH_QUERY_MIN_LENGTH)
+    .max(SEARCH_QUERY_MAX_LENGTH),
   limit: z.coerce
     .number()
     .int()

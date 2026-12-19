@@ -89,7 +89,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
     serveRows()
 
-    const response = await searchAs(users[OWNER].id, '?q=login')
+    const response = await searchAs(users[OWNER].id, '?searchTerm=login')
 
     expect(response.status).toBe(200)
     expect(searchResponseSchema.parse(response.body)).toEqual({
@@ -143,7 +143,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
       return Promise.resolve([])
     })
 
-    const response = await searchAs(users[OWNER].id, '?q=oauth')
+    const response = await searchAs(users[OWNER].id, '?searchTerm=oauth')
 
     expect(searchResponseSchema.parse(response.body).comments[0]?.author).toBeNull()
   })
@@ -153,7 +153,10 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
     const hostile = "x'; DROP TABLE tasks; --"
 
-    await searchAs(users[OWNER].id, `?q=${encodeURIComponent(hostile)}&limit=7`)
+    await searchAs(
+      users[OWNER].id,
+      `?searchTerm=${encodeURIComponent(hostile)}&limit=7`,
+    )
 
     const sqls = sentSqls()
 
@@ -177,8 +180,8 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
   test('scopes the statements of a guest to their own projects and leaves the others unscoped', async () => {
     const { users } = seedTaskProject()
 
-    await searchAs(users[GUEST].id, '?q=login')
-    await searchAs(users[OWNER].id, '?q=login')
+    await searchAs(users[GUEST].id, '?searchTerm=login')
+    await searchAs(users[OWNER].id, '?searchTerm=login')
 
     const [
       guestTasks,
@@ -202,7 +205,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
   test('does not ask the database for a text without a word', async () => {
     const { users } = seedTaskProject()
 
-    const response = await searchAs(users[OWNER].id, '?q=--')
+    const response = await searchAs(users[OWNER].id, '?searchTerm=--')
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ tasks: [], projects: [], comments: [] })
@@ -211,13 +214,14 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
   test.each([
     ['no text', ''],
-    ['an empty text', '?q='],
-    ['a blank text', '?q=%20%20'],
-    ['a one-character text', '?q=a'],
-    ['a text of 101 characters', `?q=${'a'.repeat(101)}`],
-    ['a limit above 50', '?q=login&limit=51'],
-    ['a zero limit', '?q=login&limit=0'],
-    ['a limit that is not a number', '?q=login&limit=many'],
+    ['the old q parameter', '?q=login'],
+    ['an empty text', '?searchTerm='],
+    ['a blank text', '?searchTerm=%20%20'],
+    ['a one-character text', '?searchTerm=a'],
+    ['a text of 101 characters', `?searchTerm=${'a'.repeat(101)}`],
+    ['a limit above 50', '?searchTerm=login&limit=51'],
+    ['a zero limit', '?searchTerm=login&limit=0'],
+    ['a limit that is not a number', '?searchTerm=login&limit=many'],
   ])('answers 400 for %s', async (_label, query) => {
     const { users } = seedTaskProject()
 
@@ -233,7 +237,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(searchPath('?q=login'))
+    const response = await request(server).get(searchPath('?searchTerm=login'))
 
     expect(response.status).toBe(401)
   })
@@ -243,9 +247,13 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
     const stranger = addUser('Sam')
 
-    const ofStranger = await searchAs(stranger.id, '?q=login')
+    const ofStranger = await searchAs(stranger.id, '?searchTerm=login')
 
-    const ofUnknown = await searchAs(stranger.id, '?q=login', 'no-such-team')
+    const ofUnknown = await searchAs(
+      stranger.id,
+      '?searchTerm=login',
+      'no-such-team',
+    )
 
     expect(ofStranger.status).toBe(404)
     expect(ofStranger.body).toEqual(ofUnknown.body)
