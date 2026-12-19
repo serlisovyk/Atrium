@@ -4,7 +4,6 @@ import { IdentityModule } from '@modules/identity/identity.module'
 import { JobsModule } from '@modules/jobs'
 import { MaintenanceModule } from '@modules/maintenance'
 import { NotificationsModule } from '@modules/notifications'
-import { NotificationsListenersModule } from '@modules/notifications/listeners'
 import { RealtimeModule } from '@modules/realtime'
 import { SavedModule } from '@modules/saved'
 import { SystemModule } from '@modules/system'
@@ -33,7 +32,6 @@ import { REQUEST_LOG_PATHS } from './app.constants'
     AuditModule,
     RealtimeModule,
     NotificationsModule,
-    NotificationsListenersModule,
     SavedModule,
     MaintenanceModule,
     JobsModule,
