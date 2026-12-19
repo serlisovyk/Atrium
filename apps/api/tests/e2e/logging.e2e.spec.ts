@@ -12,7 +12,7 @@ import {
   test,
   vi,
 } from 'vitest'
-import { SystemService } from '@modules/system/system.service'
+import { SystemService } from '@modules/platform/system/system.service'
 import { PinoLogger } from '@common/logger'
 import { resetFakePrisma } from '../support/fake-prisma'
 import { createLogCapture } from '../support/log-capture'

@@ -14,7 +14,7 @@ import {
   type AdminJobRunResponse,
   type AdminJobsResponse,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
+import { AuditService } from '@modules/platform/audit'
 import {
   KEPT_COMPLETED_JOBS,
   KEPT_FAILED_JOBS,

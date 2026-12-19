@@ -1,4 +1,4 @@
-import { MAINTENANCE_QUEUE } from '@modules/maintenance'
+import { MAINTENANCE_QUEUE } from '@modules/platform/maintenance'
 
 export const JOB_QUEUE_NAMES = [MAINTENANCE_QUEUE]
 

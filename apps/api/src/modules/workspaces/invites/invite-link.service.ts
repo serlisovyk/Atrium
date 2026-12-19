@@ -5,7 +5,7 @@ import {
   type AcceptInviteResponse,
   type InvitePreviewResponse,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
+import { AuditService } from '@modules/platform/audit'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
 import { PrismaService } from '@common/prisma'

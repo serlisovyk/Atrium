@@ -16,7 +16,7 @@ import {
   type UpdateMemberRequest,
   type WorkspaceRole,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
+import { AuditService } from '@modules/platform/audit'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'

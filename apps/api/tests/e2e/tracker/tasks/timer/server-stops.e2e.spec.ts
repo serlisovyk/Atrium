@@ -13,7 +13,7 @@ import {
   vi,
 } from 'vitest'
 import { SOCKET_EVENT, TAB_ID_HEADER, WORKSPACE_ROLE } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { db, fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
 import { bearerOf, sendAs } from '../../../../support/requests'

@@ -10,8 +10,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
-import { AuditEventsResponseDto } from '@modules/audit'
 import { PasswordResetLinkResponseDto } from '@modules/identity/password-reset'
+import { AuditEventsResponseDto } from '@modules/platform/audit'
 import { ErrorResponseDto } from '@common/errors'
 import { ADMIN_SWAGGER_TAG, NOT_ADMIN_DESCRIPTION } from '../admin.constants'
 import { AdminUserResponseDto, AdminUsersResponseDto } from './accounts.dto'

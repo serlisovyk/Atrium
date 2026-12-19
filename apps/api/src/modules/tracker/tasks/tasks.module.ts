@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
+import { SavedModule } from '@modules/activity/saved'
 import { UsersModule } from '@modules/identity/users'
-import { SavedModule } from '@modules/saved'
 import { LabelsModule } from '@modules/tracker/labels'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'

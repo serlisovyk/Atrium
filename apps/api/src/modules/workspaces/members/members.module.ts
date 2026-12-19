@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { AuditModule } from '@modules/audit'
+import { AuditModule } from '@modules/platform/audit'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAccessModule } from '@modules/tracker/projects/access'
 import { TaskTimersModule } from '@modules/tracker/task-timers'

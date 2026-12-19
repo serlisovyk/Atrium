@@ -18,7 +18,7 @@ import {
   startTimerResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { db, fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
 import { createError } from '../../../../support/fake-prisma/query'
 import { sendAs } from '../../../../support/requests'

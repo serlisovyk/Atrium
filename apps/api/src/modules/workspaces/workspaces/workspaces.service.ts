@@ -20,8 +20,8 @@ import {
   type WorkspaceRole,
   type WorkspacesResponse,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
 import { UsersService } from '@modules/identity/users'
+import { AuditService } from '@modules/platform/audit'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import {
   MEMBER_NOT_FOUND_MESSAGE,

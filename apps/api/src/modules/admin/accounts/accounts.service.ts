@@ -16,10 +16,10 @@ import {
   type BanUserRequest,
   type PasswordResetLinkResponse,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
 import { isServerAdminEmail, UsersService } from '@modules/identity/users'
+import { AuditService } from '@modules/platform/audit'
 import { getEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
 import { toAdminUser } from './accounts.utils'

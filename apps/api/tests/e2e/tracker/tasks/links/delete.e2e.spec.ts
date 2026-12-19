@@ -4,7 +4,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { db, resetFakePrisma } from '../../../../support/fake-prisma'
 import { sendAs } from '../../../../support/requests'
 import {

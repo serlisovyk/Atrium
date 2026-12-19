@@ -6,7 +6,7 @@ import {
   type InvitesResponse,
   type PageQuery,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
+import { AuditService } from '@modules/platform/audit'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,

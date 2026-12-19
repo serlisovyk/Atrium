@@ -1,7 +1,7 @@
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { AuditService } from '@modules/audit'
+import { AuditService } from '@modules/platform/audit'
 import { ProjectGuestsService } from '@modules/tracker/projects'
 import { ProjectsRepository } from '@modules/tracker/projects/projects.repository'
 import { TaskTimersService } from '@modules/tracker/task-timers'

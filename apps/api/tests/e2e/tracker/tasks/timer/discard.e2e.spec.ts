@@ -12,7 +12,7 @@ import {
   vi,
 } from 'vitest'
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { db, resetFakePrisma } from '../../../../support/fake-prisma'
 import { sendAs } from '../../../../support/requests'
 import { addTask, addTaskTimer } from '../../../../support/seed'

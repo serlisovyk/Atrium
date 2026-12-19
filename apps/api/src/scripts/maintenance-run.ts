@@ -1,5 +1,8 @@
 import type { INestApplicationContext } from '@nestjs/common'
-import { formatMaintenanceReport, MaintenanceService } from '@modules/maintenance'
+import {
+  formatMaintenanceReport,
+  MaintenanceService,
+} from '@modules/platform/maintenance'
 import { runConsoleScript } from '@shared/utils'
 import { MaintenanceRunModule } from './maintenance-run.module'
 

@@ -2,10 +2,10 @@ import { getQueueToken } from '@nestjs/bullmq'
 import type { INestApplication } from '@nestjs/common'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 import { vi } from 'vitest'
-import { MAINTENANCE_QUEUE } from '@modules/maintenance/maintenance.constants'
-import { MaintenanceProcessor } from '@modules/maintenance/maintenance.processor'
-import { NOTIFY_QUEUE } from '@modules/notifications/notifications.constants'
-import { NotificationsProcessor } from '@modules/notifications/notifications.processor'
+import { NOTIFY_QUEUE } from '@modules/activity/notifications/notifications.constants'
+import { NotificationsProcessor } from '@modules/activity/notifications/notifications.processor'
+import { MAINTENANCE_QUEUE } from '@modules/platform/maintenance/maintenance.constants'
+import { MaintenanceProcessor } from '@modules/platform/maintenance/maintenance.processor'
 
 export function createFakeQueue(name = MAINTENANCE_QUEUE) {
   return {

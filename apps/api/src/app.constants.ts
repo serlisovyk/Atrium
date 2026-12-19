@@ -1,5 +1,5 @@
 import { PASSWORD_RESET_SEGMENT } from '@modules/identity/password-reset'
-import { HEALTH_SEGMENT } from '@modules/system'
+import { HEALTH_SEGMENT } from '@modules/platform/system'
 import { INVITE_LINK_SEGMENT } from '@modules/workspaces/invites'
 import type { LogPaths } from '@common/logger'
 import { API_PREFIX } from '@shared/constants'

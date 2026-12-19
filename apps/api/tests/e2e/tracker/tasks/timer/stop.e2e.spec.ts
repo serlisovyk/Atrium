@@ -18,7 +18,7 @@ import {
   stopTimerResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { RealtimeService } from '@modules/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { db, fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
 import { sendAs } from '../../../../support/requests'
 import { addTaskTimer } from '../../../../support/seed'

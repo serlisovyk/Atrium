@@ -12,7 +12,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
-import { AuditEventsResponseDto } from '@modules/audit'
+import { AuditEventsResponseDto } from '@modules/platform/audit'
 import { ErrorResponseDto } from '@common/errors'
 import { SLUG_PARAM, WORKSPACE_NOT_FOUND_DESCRIPTION } from '@shared/constants'
 import { WorkspaceResponseDto, WorkspacesResponseDto } from './workspaces.dto'

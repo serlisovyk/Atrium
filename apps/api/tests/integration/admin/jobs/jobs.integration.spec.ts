@@ -10,11 +10,11 @@ import {
   authResponseSchema,
   AUDIT_EVENT_TYPE,
 } from '@atrium/shared'
-import { MaintenanceScheduleService } from '@modules/maintenance/maintenance-schedule.service'
+import { MaintenanceScheduleService } from '@modules/platform/maintenance/maintenance-schedule.service'
 import {
   MAINTENANCE_JOB,
   MAINTENANCE_QUEUE,
-} from '@modules/maintenance/maintenance.constants'
+} from '@modules/platform/maintenance/maintenance.constants'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,

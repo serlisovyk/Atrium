@@ -8,8 +8,8 @@ import {
   Post,
   Query,
 } from '@nestjs/common'
-import { AuditEventsQueryDto } from '@modules/audit'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
+import { AuditEventsQueryDto } from '@modules/platform/audit'
 import { ServerAdmin } from '../server-admin.decorator'
 import { AdminAccountsService } from './accounts.service'
 import {

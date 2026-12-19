@@ -6,7 +6,7 @@ import {
   type TasksResponse,
   type TaskWithWatch,
 } from '@atrium/shared'
-import { SavedService } from '@modules/saved'
+import { SavedService } from '@modules/activity/saved'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'

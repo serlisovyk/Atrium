@@ -11,9 +11,9 @@ import {
   type ChangePasswordRequest,
   type UpdateAccountRequest,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
 import { SessionsService, UNAUTHORIZED_MESSAGE } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
+import { AuditService } from '@modules/platform/audit'
 import { PrismaService } from '@common/prisma'
 import { WRONG_PASSWORD_MESSAGE } from './account.constants'
 

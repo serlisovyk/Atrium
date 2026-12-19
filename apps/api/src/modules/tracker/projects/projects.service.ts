@@ -12,9 +12,9 @@ import {
   type ProjectsResponse,
   type UpdateProjectRequest,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
+import { SavedService } from '@modules/activity/saved'
 import { UsersService } from '@modules/identity/users'
-import { SavedService } from '@modules/saved'
+import { AuditService } from '@modules/platform/audit'
 import { LabelsService } from '@modules/tracker/labels'
 import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'

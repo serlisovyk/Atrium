@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
-import { AuditModule } from '@modules/audit'
 import { UsersModule } from '@modules/identity/users'
+import { AuditModule } from '@modules/platform/audit'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { MembersModule } from '@modules/workspaces/members'
 import { WorkspaceAuditController } from './workspace-audit.controller'

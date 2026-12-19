@@ -6,10 +6,10 @@ import {
   type PasswordResetLinkResponse,
   type PasswordResetStatusResponse,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
 import { toLoginEmailKey } from '@modules/identity/auth'
 import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
+import { AuditService } from '@modules/platform/audit'
 import { FailureLimiter } from '@common/failure-limiter'
 import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'

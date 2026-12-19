@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common'
-import { AuditEventsQueryDto } from '@modules/audit'
+import { AuditEventsQueryDto } from '@modules/platform/audit'
 import {
   CurrentWorkspace,
   WorkspaceMember,

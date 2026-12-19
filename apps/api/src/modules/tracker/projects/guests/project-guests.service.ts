@@ -13,7 +13,7 @@ import {
   type ProjectGuestResponse,
   type ProjectGuestsResponse,
 } from '@atrium/shared'
-import { AuditService } from '@modules/audit'
+import { AuditService } from '@modules/platform/audit'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import {

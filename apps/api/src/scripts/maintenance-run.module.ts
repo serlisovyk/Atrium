@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { MaintenanceTasksModule } from '@modules/maintenance'
+import { MaintenanceTasksModule } from '@modules/platform/maintenance'
 import { WorkspaceAccessModule } from '@modules/workspaces/access'
 import { ConfigModule } from '@common/config'
 import { EventsModule } from '@common/events'
