@@ -32,4 +32,4 @@
 | `src/modules/tracker/sample-project/`       | a filled project made through the tracker services               |
 | `src/modules/tracker/search/`               | search over tasks, projects and comments                         |
 
-Every tracker module emits `*_BUS_EVENT` events (`*.constants.ts`); `realtime/listeners/` sends them to sockets.
+Every tracker module emits `*_BUS_EVENT` events (`shared/constants`); `realtime/listeners/` sends them to sockets.

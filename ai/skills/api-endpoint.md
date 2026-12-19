@@ -55,20 +55,20 @@ spec, a new list is paged.
 7. **The repository** (`<module>.repository.ts`, names and methods by `ai/rules/architecture/api-modules.md`): the
    queries by `ai/rules/database.md`, the `*_SELECT` constants and row types beside it; the shape is the one of
    `ai/skills/api-repository.md`, built new instead of moved.
-8. **The module and `index.ts`.** The module lists the controller and the providers and imports
-   the owner and leaf modules it calls; it exports only the service other modules call. `index.ts`
-   exports the module, that service, the bus event constants and the payload types. Register the
-   module in its group module (a top-level one in `AppModule`). `pnpm lint:fix` orders the imports
-   (decision `api-import-order-utils-after-swagger`).
+8. **The module and `index.ts`.** The module lists the controller and the providers and imports the
+   owner and leaf modules it calls; it exports only the service other modules call. `index.ts`
+   exports the module, that service and the payload types. Register the module in its group module
+   (a top-level one in `AppModule`). `pnpm lint:fix` orders the imports (decision
+   `api-import-order-utils-after-swagger`).
 9. **The bus event and its listeners**, when others see the change (`ai/rules/api.md`, An event
-   after saving; `ai/rules/architecture/api.md`, Internal events): a `<NAME>_BUS_EVENT` and its
-   payload, a listener in `realtime/listeners/` with the socket event and its schema in the
-   `realtime` topic of `@atrium/shared`, a lost access through `revokeWorkspaceAccess` or
-   `revokeProjectAccess`. A module that keeps data per person removes it on lost access with its
-   own `listeners/` (`saved`); a notification is a new type and a listener (decision
-   `notifications-through-a-queue`). A step after the save never fails the saved request
-   (`ai/skills/self-review.md`, Real-time). Tests: a `bus-events.e2e.spec.ts` with `spyOnBus`,
-   the socket in `tests/integration/realtime-events/`.
+   after saving; `ai/rules/architecture/api.md`, Internal events): a `<NAME>_BUS_EVENT` in
+   `shared/constants/bus-events.constants.ts` and its payload, a listener in `realtime/listeners/`
+   with the socket event and its schema in the `realtime` topic of `@atrium/shared`, a lost access
+   through `revokeWorkspaceAccess` or `revokeProjectAccess`. A module that keeps data per person
+   removes it on lost access with its own `listeners/`, registered in its own module (`saved`); a
+   notification is a new type and a listener (decision `notifications-through-a-queue`). A step
+   after the save never fails the saved request (`ai/skills/self-review.md`, Real-time). Tests: a
+   `bus-events.e2e.spec.ts` with `spyOnBus`, the socket in `tests/integration/realtime-events/`.
 10. **The audit or the task history**, when the change needs one: an account, role, project or
     workspace change is an audit event (`ai/rules/security/invites-admin-roles.md`), a task field a
     history event (decision `task-history-apart-from-audit`), both in the transaction of the change.

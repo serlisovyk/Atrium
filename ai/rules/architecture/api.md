@@ -95,8 +95,8 @@ Each part has one job:
   (the task history, the audit, a cascade write): inside the transaction. It emits an event when it only reports a fact
   that others may react to and needs no answer (the sockets, the notifications, later the planner).
 - An event is a fact in the past tense, `<domain>.<action>` with a dot (`task.updated`); a socket event keeps its colon
-  (`task:updated`). Its name is a `<NAME>_BUS_EVENT` constant in the source module's `*.constants.ts`, its payload an
-  interface in `*.types.ts`, both exported through `index.ts`; never in `packages/shared`.
+  (`task:updated`). Its name is a `<NAME>_BUS_EVENT` constant in `shared/constants/bus-events.constants.ts`, its payload
+  an interface in the source module's `*.types.ts`, exported through `index.ts`; never in `packages/shared`.
 - The event is emitted after the commit, never inside `runTransaction`, always as `await this.eventEmitter.emitAsync(...)`:
   the response leaves after its listeners (the task listeners read before they send, the access events take the rooms
   away). `emit` is forbidden by ESLint in `apps/api/src`. A listener stays light: a heavy subscriber hands its work to
@@ -104,12 +104,12 @@ Each part has one job:
 - The payload is plain data: the entity as the response gives it, the ids and counts the listener needs (`parentIds`,
   `movedSubtasks`), never a row or a client.
 - A listener is a provider with `@OnEvent` in the consumer's `listeners/` folder (`realtime/listeners/`), one class per
-  source area, in a module of its own that imports the owner modules (the owners cannot import the consumer). It takes
-  what it needs from the payload or from an owner service, never from `this.prisma.db`. The bus catches and logs its
-  error: no `try` / `catch` of its own, and the response does not change.
+  source area, a provider of the consumer's own module, which imports the owner modules it calls (no
+  `*ListenersModule`). It takes what it needs from the payload or from an owner service, never from `this.prisma.db`.
+  The bus catches and logs its error: no `try` / `catch` of its own, and the response does not change.
 - `EventsModule` (`common/events`) wraps the library module like `ConfigModule` does; a service injects `EventEmitter2`.
-- Only `modules/realtime` imports `RealtimeService` and `@modules/realtime` (ESLint `no-restricted-imports`): the root
-  module that imports the listeners module is the only exception; a service sends a socket event, and cuts a user's
+- Only `modules/realtime` imports `RealtimeService` and `@modules/realtime` (ESLint `no-restricted-imports`):
+  `AppModule`, which imports `RealtimeModule`, is the only exception; a service sends a socket event, and cuts a user's
   sockets, by emitting an event.
 
 ## Configuration

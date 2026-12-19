@@ -17,4 +17,4 @@
 | `src/modules/workspaces/invites/`                 | invite links: create, list, revoke, preview, join     |
 | `src/scripts/`                                    | the console entries: reset link, maintenance          |
 
-Each module keeps its Prisma queries in its own `*Repository`; a module's bus events are its `*_BUS_EVENT` constants.
+Each module keeps its Prisma queries in its own `*Repository`; the bus event names are in `shared/constants`.
