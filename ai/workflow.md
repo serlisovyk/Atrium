@@ -36,7 +36,9 @@ the code when the map answers. Of `ai/superpowers/` read only the plan or spec y
 
 Follow the plan, test first (`ai/rules/testing/`), in logical commits (`ai/rules/git.md`). A schema
 change comes with its Prisma migration; a request or response change starts in `packages/shared`. If
-the plan diverges from reality, update it in the same change.
+the plan diverges from reality, update it in the same change. Between commits check only the touched
+package: `pnpm --filter @atrium/<name> typecheck` and `test`, `pnpm exec eslint <paths>`; a change
+in `packages/shared` or `packages/ui` also its dependents.
 
 ## 7. Docs in the same change
 
@@ -47,11 +49,11 @@ moved; a _planned_ mark replaced by what was built); `ai/rules/*`, `ai/skills/*`
 
 ## 8. Verify
 
-- The checks under "Verification" in `AGENTS.md`; new or changed behavior has its test.
+- The full chain of `AGENTS.md` runs **once**, last, after the fixes of steps 9–10; an edit
+  after it means one more run (decision `full-chain-once-one-review`). Changed behavior has a test.
 - An API change: `ai/rules/testing/manual-api-check.md`, errors included.
 - A web change used in the browser: desktop and 390 px, keyboard and mouse, both schemes, loading,
-  empty and error states. If the built-in browser refuses `localhost`, use headless Chrome over the
-  DevTools protocol; never skip it.
+  empty and error states; headless Chrome if the built-in browser refuses `localhost`; never skip.
 
 ## 9. Definition of Done gate
 
@@ -59,9 +61,9 @@ Walk `ai/rules/definition-of-done.md` point by point; fix what fails.
 
 ## 10. Self-review
 
-Follow `ai/skills/self-review.md` over the whole `git diff main..HEAD`. A subagent does it before it
-reports, the orchestrator again before the author sees it. Fix, or state why a finding stays; fixes
-are folded into their commits (`ai/rules/git.md`).
+Follow `ai/skills/self-review.md` over `git diff main..HEAD`, line by line, **once**, by whoever
+hands the branch to the author: the orchestrator in a batch (a subagent passes only step 9), else
+the session itself. Fixes are folded into their commits (`ai/rules/git.md`).
 
 ## 11. Author approval: required stop
 

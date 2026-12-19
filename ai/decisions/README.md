@@ -51,6 +51,7 @@ The records in force, by theme.
 - [LF line endings in the whole repo, on every OS](2026-12-18-lf-line-endings.md)
 - [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
+- [The full chain once per hand-over, one line-by-line review](2026-12-19-full-chain-once-one-review.md)
 - [The repo map is split by area](2026-12-06-map-split-by-area.md)
 - [A rules file or a map over its limit becomes a folder of files by topic](2026-12-11-rules-and-maps-split-into-folders.md) (partly superseded)
 - [Only the decision records in force are kept](2026-12-18-only-decisions-in-force.md)

@@ -68,10 +68,11 @@ area.
 
 ## 5. Review
 
-- When a subagent finishes (it sets its task to `In Review` at the gate), first read its whole diff
-  yourself with `ai/skills/self-review.md`, as `ai/workflow.md` step 10 says, and send every hit
-  back to the same subagent, which folds each fix into the commit it corrects, never an after-review
-  commit. The author should not have to repeat a rule in review. Check that the work was test-first:
+- When a subagent finishes (it sets its task to `In Review` at the gate), read its whole diff
+  yourself with `ai/skills/self-review.md`, as `ai/workflow.md` step 10 says: yours is the only
+  line-by-line review of the branch. Send every hit back to the same subagent, which folds each fix
+  into the commit it corrects, never an after-review commit, and runs the full chain once more. The
+  author should not have to repeat a rule in review. Check that the work was test-first:
   every behavior change carries its test in the same commit, and the test fails against the parent
   commit.
 - Then give the author a short summary per task in Russian: what was done, commits, checks, which
@@ -85,11 +86,12 @@ Follow `ai/skills/merge.md` for each approved branch, **one at a time**, locally
 no pull requests. `ai/workflow.md` step 11 says what counts as an approval («продолжай» is not
 one):
 
-1. Rebase the branch onto the latest `main`. Resolve the trivial conflicts yourself (usually in
-   `ai/map.md`, `ai/map/`, `ai/decisions/README.md` or a package's `index.ts`); send anything
-   non-trivial back to the subagent.
-2. Fast-forward merge into `main`, run the checks from `AGENTS.md` on `main`, check the combined
-   result by hand as the playbook says, push `main`.
+1. Rebase the branch onto the latest `main`; the checks are not repeated on the branch. Resolve the
+   trivial conflicts yourself (usually in `ai/map.md`, `ai/map/`, `ai/decisions/README.md` or a
+   package's `index.ts`); send anything non-trivial back to the subagent.
+2. Fast-forward merge into `main`, run the full chain from `AGENTS.md` once on `main` (not when the
+   rebase brought no new commits), check the combined result by hand as the playbook says, push
+   `main`.
 3. After the push, do not wait for CI: the gate is the local checks on `main`. Then move the task to
    `Done` and comment with the merged commit SHAs and the author's decisions.
 4. Remove the worktree and delete the branch.

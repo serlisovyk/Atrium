@@ -1,13 +1,14 @@
 ---
 name: self-review
-description: Review the whole diff of a task branch line by line before it is handed over. Use at the self-review step of a task, as a subagent and as the orchestrator.
+description: Review the whole diff of a task branch line by line before it is handed over. Use at the self-review step of a task: the orchestrator of a batch, or a session that works alone.
 ---
 
 # Self-review of a task branch
 
-The same pass for a subagent before it reports and for the orchestrator before the author sees the
-branch. Read `git diff main..HEAD` whole, line by line, not the commit messages. This list holds
-only what the rules do not catch by themselves.
+One pass, by whoever hands the branch to the author: the orchestrator in a batch, the session itself
+when it works alone. A subagent of a batch does not repeat it and passes only the gate of
+`ai/rules/definition-of-done.md`. Read `git diff main..HEAD` whole, line by line, not the commit
+messages. This list holds only what the rules do not catch by themselves.
 
 1. **The gate first.** Walk `ai/rules/definition-of-done.md` and the rules of every area the diff
    touches (`ai/rules/`, the folder `README.md` lists them). A hit is a finding; do not restate the

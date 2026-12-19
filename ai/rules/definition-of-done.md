@@ -88,7 +88,7 @@ The hand-over message, in Russian (it is chat, not a file):
 - **what was done**: a short plain-language list, point by point, readable without opening the
   diff or the plan;
 - branch (and worktree path, if any) and the commit list, what each commit does;
-- verification output, which endpoints were called by hand and with what result, and what was
-  checked by hand in the browser (desktop and 390 px);
+- verification output: which chain passed last and on which commit, which endpoints were called by
+  hand and with what result, and what was checked by hand in the browser (desktop and 390 px);
 - self-review findings and what was done about each;
 - anything deliberately left out of scope.

@@ -20,7 +20,7 @@ follow it.`` The content stays here; no symlinks (decision
 - [`merge.md`](merge.md): merge an approved task branch, or a Dependabot pull request, into `main`
   locally; open it only after the author's approval of that branch.
 - [`self-review.md`](self-review.md): read the whole diff of a task branch before it is handed over;
-  open it at the self-review step, as a subagent and as the orchestrator.
+  open it at the self-review step, as the orchestrator or a session that works alone.
 - [`prisma-migration.md`](prisma-migration.md): change the schema from the model to a migration run
   on an empty and on a filled database; open it when a task adds a field, a table or an enum value.
 - [`api-endpoint.md`](api-endpoint.md): add an endpoint or a module to the API, from the shared

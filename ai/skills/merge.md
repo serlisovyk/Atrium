@@ -14,7 +14,7 @@ branch; one branch at a time.
 git switch main
 git pull --ff-only
 git switch my-<n>-<slug>
-git rebase main            # re-run the checks if the rebase brought in new commits
+git rebase main            # the checks are not repeated on the branch
 git switch main
 git merge --ff-only my-<n>-<slug>
 pnpm install --frozen-lockfile
@@ -25,7 +25,13 @@ git branch -d my-<n>-<slug>
 ```
 
 - While the repo has no remote, the `pull` and `push` lines are skipped; the rest stays the same.
+- The full chain runs once, on `main` after the fast-forward: its tree is what the branch had after
+  the rebase. If the rebase brought in no new commits (the branch already sat on `main`), `main`
+  equals the tree checked before the hand-over and the chain is not run again (decision
+  `full-chain-once-one-review`).
 - `prisma generate` comes before the checks: the merged branches may have changed the schema.
+- A change to the API also runs the integration suite on a throwaway database before the push
+  (`pnpm --filter @atrium/api test:integration`).
 - After a rebase that brings in another branch's work, check the combined result by hand too: a
   change in one branch can break an endpoint or a screen of the other.
 - If the branch was pushed, delete it on the remote too (`git push origin --delete my-<n>-<slug>`).

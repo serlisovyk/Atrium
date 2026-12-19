@@ -34,14 +34,17 @@ gate, where you set the task to `In Review`. In particular:
   `Co-Authored-By: Claude <model> <noreply@anthropic.com>`.
 - Update docs in the same change: only what the change made wrong, within the limits of
   `ai/rules/docs.md`.
-- Verify: the checks under "Verification" in `AGENTS.md`. A change to the API is called with curl,
-  error cases included, as `ai/rules/testing/manual-api-check.md` says: your own ports and your own
-  throwaway Postgres container, never the author's database, `.env` or compose stack. A change to the
-  web app is used in the browser at desktop width and at 390 px, with keyboard and mouse, in the
-  light and the dark scheme. Stop your servers and your container when done.
-- Walk `ai/rules/definition-of-done.md` point by point, then self-review as `ai/workflow.md` step 10
-  says, with the playbook `ai/skills/self-review.md`. A fix from any review is folded into the
-  commit it corrects (`--fixup` + autosquash), never a commit of its own.
+- Verify: the full chain under "Verification" in `AGENTS.md`. A change to the API is called with
+  curl, error cases included, as `ai/rules/testing/manual-api-check.md` says: your own ports and
+  your own throwaway Postgres container, never the author's database, `.env` or compose stack. A
+  change to the web app is used in the browser at desktop width and at 390 px, with keyboard and
+  mouse, in the light and the dark scheme. Stop your servers and your container when done.
+- Between commits check only the package you touch (`ai/workflow.md` step 6); run the full chain
+  once, last, before the report (step 8).
+- Walk `ai/rules/definition-of-done.md` point by point. The line-by-line review of the diff
+  (`ai/workflow.md` step 10) is yours only when no orchestrator hands the branch over; in a batch
+  the orchestrator reads it. A fix from any review is folded into the commit it corrects
+  (`--fixup` + autosquash), never a commit of its own.
 
 Constraints:
 

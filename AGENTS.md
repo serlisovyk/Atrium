@@ -86,7 +86,7 @@ The only place that names the tracker; everything else says "task" and "tracker"
 
 ## Verification
 
-Run before handing over any change:
+Run once before handing over a change, after the review fixes (`ai/workflow.md`, steps 6 and 8):
 
 ```bash
 pnpm format:check && pnpm lint && pnpm lint:css && pnpm docs:check && pnpm build && pnpm typecheck && pnpm test
