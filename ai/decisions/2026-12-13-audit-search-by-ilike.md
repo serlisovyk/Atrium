@@ -10,7 +10,7 @@ is a JSON object of strings (`audit-log-append-only-trigger`, `audit-event-detai
 
 ## Decision
 
-- The text filter `q` is an `ILIKE` without letter case over the name and the email of the actor and
+- The text filter `searchTerm` is an `ILIKE` without letter case over the name and the email of the actor and
   of the target (the accounts are found through `UsersService`) and over `details::text`. The `reason`
   of a ban is not searched.
 - Reading a log is raw parameterised SQL: the ids of a page and the count share one list of conditions,
