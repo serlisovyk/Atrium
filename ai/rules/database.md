@@ -28,7 +28,9 @@ transactions: `ai/rules/architecture/api.md` (Data access). Why Prisma: decision
 ## Queries
 
 - No query inside a loop or a `map`: read related rows with a nested `select` or one `in` query,
-  write with `createMany` / `updateMany`.
+  write with `createMany` / `updateMany`, or with one `UPDATE … FROM (VALUES …)` for different
+  values per row. The exception is a background sweep that must not fail as a whole: it works one
+  item per transaction: `stopForgotten` of the task timers.
 - Every list is paginated with a maximum page size (`ai/rules/api.md`, Validation). A set the API
   caps on write is the only exception, and the cap is a named constant.
 - A read has a `select`, never an `include`; a `*_SELECT` constant lists only the fields the

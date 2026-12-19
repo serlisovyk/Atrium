@@ -19,6 +19,7 @@
 | `src/shared/request-context/` | `X-Tab-Id` and `X-Request-Id` of a request                               |
 | `src/common/logger/`          | `LoggerModule.forRoot(paths)`; hidden paths in `app.constants.ts`        |
 | `src/shared/`                 | `setup/` (app, proxy, headers, Swagger, sockets), `constants/`, `utils/` |
+| `src/shared/sql/`             | SQL fragments two modules share (`toRankValues`)                         |
 | `src/modules/system/`         | `GET /api/v1` and the health check                                       |
 | `src/modules/maintenance/`    | queue `maintenance`: worker, schedule, `MaintenanceService`              |
 | `src/modules/jobs/`           | `/admin/jobs`: schedulers and last runs, a manual run                    |

@@ -51,6 +51,8 @@ only what the rules do not catch by themselves.
     need, no file outside the task.
 11. **Docs.** What the change made wrong is fixed and nothing else (`ai/rules/docs.md`): map, rules,
     playbooks, relative links, the size limits.
+12. **Comments and casts.** No comment and no `as` cast (except `as const`) in the diff, tests and
+    `tests/support` included.
 
 ## Gaps of the check
 

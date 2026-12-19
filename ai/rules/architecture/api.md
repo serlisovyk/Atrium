@@ -76,7 +76,7 @@ Each part has one job:
 - A raw query (`$queryRaw` with `Prisma.sql`), a one-line statement too (`lock`), lives in `<name>.sql.ts` next
   to its owner repository, as functions returning `Prisma.Sql` named after what they select
   (`selectCycleStats`); the repository only runs it and maps the rows. SQL aliases are whole words, never single
-  letters.
+  letters. A fragment two modules share (`toRankValues`) lives in `shared/sql/<name>.sql.ts`.
 - A list that matches nothing is not an error.
 - Migrations, indexes, field order and the rules of queries: `ai/rules/database.md`.
 - One model per file in `prisma/models/<group>/<name>.prisma` (`identity/`, `workspaces/`, `tracker/`, `tracker/tasks/`:
