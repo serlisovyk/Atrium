@@ -4,7 +4,13 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common'
-import { FIELD_ERROR_CODE, TASK_LINK_TYPE, type TaskLinks } from '@atrium/shared'
+import {
+  ERROR_CODE,
+  FIELD_ERROR_CODE,
+  TASK_LINK_TYPE,
+  TASK_LINKS_MAX,
+  type TaskLinks,
+} from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { isUniqueConstraintError } from '@common/prisma'
 import { TaskLinksRepository } from './task-links.repository'
@@ -13,6 +19,7 @@ import {
   TASK_LINK_CYCLE_MESSAGE,
   TASK_LINK_EXISTS_MESSAGE,
   TASK_LINK_NOT_FOUND_MESSAGE,
+  TASK_LINKS_LIMIT_MESSAGE,
 } from './task-links.constants'
 import type { NewTaskLink, TaskLinkRow, TaskLinkViewRow } from './task-links.types'
 
@@ -22,6 +29,8 @@ export class TaskLinksService {
 
   async create(link: NewTaskLink): Promise<TaskLinkRow> {
     const { type, sourceTaskId, targetTaskId, createdById } = link
+
+    await this.assertUnderLimit(sourceTaskId, targetTaskId)
 
     if (type === TASK_LINK_TYPE.BLOCKS) {
       await this.assertNoCycle(sourceTaskId, targetTaskId)
@@ -101,6 +110,23 @@ export class TaskLinksService {
     throw new UnprocessableEntityException({
       message: TASK_LINK_CYCLE_MESSAGE,
       details: { taskKey: FIELD_ERROR_CODE.LINK_CYCLE },
+    })
+  }
+
+  private async assertUnderLimit(
+    sourceTaskId: string,
+    targetTaskId: string,
+  ): Promise<void> {
+    const [sourceCount, targetCount] = await Promise.all([
+      this.taskLinksRepository.countOfTask(sourceTaskId),
+      this.taskLinksRepository.countOfTask(targetTaskId),
+    ])
+
+    if (Math.max(sourceCount, targetCount) < TASK_LINKS_MAX) return
+
+    throw new ConflictException({
+      message: TASK_LINKS_LIMIT_MESSAGE,
+      code: ERROR_CODE.TASK_LINKS_LIMIT,
     })
   }
 }

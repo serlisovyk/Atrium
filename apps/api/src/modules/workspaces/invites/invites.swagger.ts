@@ -83,7 +83,7 @@ export function InvitesListDocs() {
     ApiOperation({
       summary: 'List the active invite links',
       description:
-        'For an owner or an admin. Newest first; a link that is revoked, expired or used up is not listed. Never carries a token.',
+        'For an owner or an admin. Newest first, in pages of `pageSize` (1 to 100, 50 by default) from `page`; `total` counts every active link, a page past the end is empty. A link that is revoked, expired or used up is not listed. Never carries a token.',
     }),
     ZodResponse({
       status: HttpStatus.OK,

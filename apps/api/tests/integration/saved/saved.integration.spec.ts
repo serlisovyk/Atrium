@@ -6,6 +6,7 @@ import {
   errorResponseSchema,
   projectResponseSchema,
   SAVED_KIND,
+  savedResponseSchema,
   taskResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
@@ -397,20 +398,62 @@ describe('the list of the saved items, on PostgreSQL', () => {
     ])
   })
 
-  test('has more than one page worth of items, with no cursor', async () => {
+  test('cuts the list into pages, the newest first, and counts them all', async () => {
     const { team, project } = await seedWorkspace()
 
-    const total = 25
+    const total = 5
+
+    const taskIds: string[] = []
 
     for (let index = 0; index < total; index += 1) {
       const task = await createTask(team, project.key, `Task ${index}`)
 
+      taskIds.push(task.id)
+
       await callAs(server, 'put', team.owner, savedTaskPath(task.id))
     }
 
-    const response = await callAs(server, 'get', team.owner, SAVED_PATH)
+    const second = await callAs(
+      server,
+      'get',
+      team.owner,
+      `${SAVED_PATH}?page=2&pageSize=2`,
+    )
 
-    expect((response.body as { items: unknown[] }).items).toHaveLength(total)
+    const page = savedResponseSchema.parse(second.body)
+
+    expect(second.status).toBe(200)
+    expect(page).toMatchObject({ total, page: 2, pageSize: 2 })
+    expect(page.items.map((item) => item.kind === 'task' && item.task.id)).toEqual([
+      taskIds[2],
+      taskIds[1],
+    ])
+  })
+
+  test('answers an empty page past the end, and the page size narrows with kind', async () => {
+    const { team, project, task } = await seedWorkspace()
+
+    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
+    await callAs(server, 'put', team.owner, savedProjectPath(project.id))
+
+    const past = await callAs(server, 'get', team.owner, `${SAVED_PATH}?page=9`)
+
+    const projects = await callAs(
+      server,
+      'get',
+      team.owner,
+      `${SAVED_PATH}?kind=project&pageSize=1`,
+    )
+
+    expect(savedResponseSchema.parse(past.body)).toMatchObject({
+      items: [],
+      total: 2,
+      page: 9,
+    })
+    expect(savedResponseSchema.parse(projects.body)).toMatchObject({
+      total: 1,
+      pageSize: 1,
+    })
   })
 
   test('never shows the items of another person', async () => {
@@ -436,7 +479,7 @@ describe('the list of the saved items, on PostgreSQL', () => {
     const response = await callAs(server, 'get', team.owner, SAVED_PATH)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ items: [] })
+    expect(response.body).toEqual({ items: [], total: 0, page: 1, pageSize: 50 })
   })
 })
 
@@ -448,6 +491,10 @@ describe('the validation and the token, on PostgreSQL', () => {
     ['delete', '/projects/WEB'],
     ['get', '?kind=document'],
     ['get', '?kind='],
+    ['get', '?page=0'],
+    ['get', '?page=x'],
+    ['get', '?pageSize=0'],
+    ['get', '?pageSize=101'],
   ] as const)('answers 400 to %s %s', async (method, suffix) => {
     const { team } = await seedWorkspace()
 

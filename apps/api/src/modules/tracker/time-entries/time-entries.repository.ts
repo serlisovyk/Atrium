@@ -12,12 +12,22 @@ import type {
 export class TimeEntriesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  selectByTask(taskId: string): Promise<TimeEntryRow[]> {
+  selectPageOfTask(
+    taskId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<TimeEntryRow[]> {
     return this.prisma.db.timeEntry.findMany({
       where: { taskId },
       select: TIME_ENTRY_SELECT,
       orderBy: [...TIME_ENTRY_ORDER],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     })
+  }
+
+  countOfTask(taskId: string): Promise<number> {
+    return this.prisma.db.timeEntry.count({ where: { taskId } })
   }
 
   selectInTask(taskId: string, entryId: string): Promise<TimeEntryRow | null> {

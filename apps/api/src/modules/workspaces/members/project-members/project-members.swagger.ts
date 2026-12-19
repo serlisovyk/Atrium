@@ -25,7 +25,7 @@ export function ProjectMembersListDocs() {
     ApiOperation({
       summary: 'List the people who can be mentioned in a project',
       description:
-        'For the autocomplete of mentions. The owner, the admins and the members of the workspace and the guests of this project, sorted by name, at most 20. `query` is a part of the name, any case, plain text. A guest of the project may call it. Works for an archived project too.',
+        'For the autocomplete of mentions. The owner, the admins and the members of the workspace and the guests of this project, sorted by name, in pages of `pageSize` (1 to 50, 20 by default). `nextCursor` is the `userId` to send as `cursor` for the next page, `null` on the last one; a `cursor` that names nobody of the project gives an empty page. `query` is a part of the name, any case, plain text. A guest of the project may call it. Works for an archived project too.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -34,7 +34,7 @@ export function ProjectMembersListDocs() {
     }),
     ApiBadRequestResponse({
       description:
-        'The key is not 2 to 5 Latin capital letters, or the query is longer than 100 characters.',
+        'The key is not 2 to 5 Latin capital letters, the query is longer than 100 characters, the cursor is not a uuid, or `pageSize` is not 1 to 50.',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

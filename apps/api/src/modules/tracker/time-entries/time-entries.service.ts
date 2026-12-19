@@ -24,8 +24,16 @@ export class TimeEntriesService {
     private readonly usersService: UsersService,
   ) {}
 
-  findByTask(taskId: string): Promise<TimeEntryRow[]> {
-    return this.timeEntriesRepository.selectByTask(taskId)
+  findPageOfTask(
+    taskId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<TimeEntryRow[]> {
+    return this.timeEntriesRepository.selectPageOfTask(taskId, page, pageSize)
+  }
+
+  findTotalOfTask(taskId: string): Promise<number> {
+    return this.timeEntriesRepository.countOfTask(taskId)
   }
 
   findInTask(taskId: string, entryId: string): Promise<TimeEntryRow | null> {

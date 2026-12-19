@@ -44,4 +44,5 @@ export {
   TASK_KEY_SEPARATOR,
   TASK_LINK_GROUP,
   TASK_LINK_TYPE,
+  TASK_LINKS_MAX,
 } from './task-link.constants'

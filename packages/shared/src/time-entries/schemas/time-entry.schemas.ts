@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pageMetaSchema } from '@/pagination/schemas'
 import { taskFeedUserSchema, taskParamsSchema } from '@/tasks/schemas'
 import {
   TIME_ENTRY_MAX_MINUTES,
@@ -47,6 +48,6 @@ export const updateTimeEntryRequestSchema = z
 
 export const timeEntryResponseSchema = z.object({ entry: timeEntrySchema })
 
-export const timeEntriesResponseSchema = z.object({
+export const timeEntriesResponseSchema = pageMetaSchema.extend({
   entries: z.array(timeEntrySchema),
 })

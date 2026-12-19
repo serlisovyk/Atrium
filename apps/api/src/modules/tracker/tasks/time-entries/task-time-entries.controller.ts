@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
@@ -19,6 +20,7 @@ import { TaskTimeEntriesService } from './task-time-entries.service'
 import {
   CreateTimeEntryRequestDto,
   TaskTimeEntriesParamsDto,
+  TaskTimeEntriesQueryDto,
   TaskTimeEntryParamsDto,
   UpdateTimeEntryRequestDto,
 } from './task-time-entries.dto'
@@ -42,10 +44,11 @@ export class TaskTimeEntriesController {
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() params: TaskTimeEntriesParamsDto,
+    @Query() query: TaskTimeEntriesQueryDto,
   ) {
     const { key, number } = params
 
-    return this.taskTimeEntriesService.list(context, user.id, key, number)
+    return this.taskTimeEntriesService.list(context, user.id, key, number, query)
   }
 
   @TaskTimeEntriesCreateDocs()

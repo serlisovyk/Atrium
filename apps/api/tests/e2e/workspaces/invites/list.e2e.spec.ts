@@ -111,7 +111,7 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     const response = await send('get', team[OWNER].id, INVITES_PATH)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ invites: [] })
+    expect(response.body).toEqual({ invites: [], total: 0, page: 1, pageSize: 50 })
   })
 
   test('leaves out revoked, expired and used-up invites', async () => {
@@ -145,8 +145,60 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
 
     const response = await send('get', team[OWNER].id, INVITES_PATH)
 
-    expect(response.body).toEqual({ invites: [] })
+    expect(invitesResponseSchema.parse(response.body)).toMatchObject({
+      invites: [],
+      total: 0,
+    })
   })
+
+  test('cuts the list into pages, the newest first, and counts them all', async () => {
+    const team = seedTeam()
+    const invites = Array.from({ length: 5 }, () =>
+      storeInvite({ createdById: team[OWNER].id }),
+    )
+
+    const response = await send(
+      'get',
+      team[OWNER].id,
+      `${INVITES_PATH}?page=2&pageSize=2`,
+    )
+
+    const page = invitesResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(200)
+    expect(page.invites.map(({ id }) => id)).toEqual([
+      invites[2]?.id,
+      invites[1]?.id,
+    ])
+    expect(page).toMatchObject({ total: 5, page: 2, pageSize: 2 })
+  })
+
+  test('answers an empty page past the end with the real total', async () => {
+    const team = seedTeam()
+    storeInvite({ createdById: team[OWNER].id })
+
+    const response = await send('get', team[OWNER].id, `${INVITES_PATH}?page=9`)
+
+    expect(invitesResponseSchema.parse(response.body)).toMatchObject({
+      invites: [],
+      total: 1,
+      page: 9,
+    })
+  })
+
+  test.each([['?page=0'], ['?page=x'], ['?pageSize=0'], ['?pageSize=101']])(
+    'answers 400 to %s',
+    async (query) => {
+      const team = seedTeam()
+
+      const response = await send('get', team[OWNER].id, INVITES_PATH + query)
+
+      expect(response.status).toBe(400)
+      expect(errorResponseSchema.parse(response.body).error.code).toBe(
+        'VALIDATION_FAILED',
+      )
+    },
+  )
 
   test('answers no token and no hash', async () => {
     const team = seedTeam()

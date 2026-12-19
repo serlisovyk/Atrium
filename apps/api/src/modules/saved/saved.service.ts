@@ -16,9 +16,19 @@ export class SavedService {
   ) {}
 
   async list(userId: string, query: SavedQuery): Promise<SavedResponse> {
-    const rows = await this.savedRepository.selectOfUser(userId, query.kind)
+    const { kind, page, pageSize } = query
 
-    return { items: rows.flatMap((row) => toSavedItem(row) ?? []) }
+    const [rows, total] = await Promise.all([
+      this.savedRepository.selectPageOfUser(userId, kind, page, pageSize),
+      this.savedRepository.countOfUser(userId, kind),
+    ])
+
+    return {
+      items: rows.flatMap((row) => toSavedItem(row) ?? []),
+      total,
+      page,
+      pageSize,
+    }
   }
 
   async saveTask(userId: string, taskId: string): Promise<void> {

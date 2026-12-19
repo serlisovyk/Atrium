@@ -24,7 +24,7 @@ export function SavedListDocs() {
     ApiOperation({
       summary: 'List my saved tasks and projects',
       description:
-        'The whole list of the caller, the newest first, with no cursor. `kind` narrows it to `task` or `project`. A task item carries the number, the key, the title and the project of the task; a project item the key and the name; both the workspace. The names are read when the list is read. A saved item is deleted when the caller loses access to its workspace or project, and a task in the trash is not listed until it is restored.',
+        'The list of the caller, the newest first, in pages of `pageSize` (1 to 100, 50 by default) from `page` (1 by default); `total` counts every item of the caller, a page past the end is empty. `kind` narrows it to `task` or `project`. A task item carries the number, the key, the title and the project of the task; a project item the key and the name; both the workspace. The names are read when the list is read. A saved item is deleted when the caller loses access to its workspace or project, and a task in the trash is not listed until it is restored.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -33,7 +33,7 @@ export function SavedListDocs() {
     }),
     ApiBadRequestResponse({
       description:
-        '`kind` is not `task` or `project`: `details` maps it to its code.',
+        '`kind` is not `task` or `project`, or `page` or `pageSize` is not an integer in its range: `details` maps it to its code.',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

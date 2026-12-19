@@ -185,6 +185,11 @@ export interface TaskDeletion {
   deletedById: string
 }
 
+export interface TaskSubtaskCountRow {
+  parentId: string | null
+  count: number
+}
+
 export interface TaskIdRow {
   id: string
 }

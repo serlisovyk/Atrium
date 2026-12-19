@@ -1,6 +1,7 @@
 import { createZodDto } from 'nestjs-zod'
 import {
   createTimeEntryRequestSchema,
+  pageQuerySchema,
   taskParamsSchema,
   timeEntriesResponseSchema,
   timeEntryParamsSchema,
@@ -11,6 +12,8 @@ import {
 export class TaskTimeEntriesParamsDto extends createZodDto(taskParamsSchema) {}
 
 export class TaskTimeEntryParamsDto extends createZodDto(timeEntryParamsSchema) {}
+
+export class TaskTimeEntriesQueryDto extends createZodDto(pageQuerySchema) {}
 
 export class CreateTimeEntryRequestDto extends createZodDto(
   createTimeEntryRequestSchema,

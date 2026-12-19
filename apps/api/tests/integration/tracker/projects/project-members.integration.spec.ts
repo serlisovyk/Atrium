@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
-  PROJECT_MEMBERS_LIMIT,
+  PROJECT_MEMBERS_PAGE_SIZE_DEFAULT,
   projectMembersResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
@@ -121,6 +122,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
           role: MEMBER,
         },
       ],
+      nextCursor: null,
     })
   })
 
@@ -171,10 +173,10 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
     expect(await namesOf(team, bob, '?query=0d')).toEqual([])
   })
 
-  test('returns at most the limit of people', async () => {
+  test('returns at most the default page of people', async () => {
     const { team, bob } = await createScene()
 
-    for (let index = 0; index < PROJECT_MEMBERS_LIMIT; index += 1) {
+    for (let index = 0; index < PROJECT_MEMBERS_PAGE_SIZE_DEFAULT; index += 1) {
       const member = await addMember(team, MEMBER)
 
       await nameOf(member, `Crowd ${String(index).padStart(2, '0')}`)
@@ -182,8 +184,83 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
 
     const names = await namesOf(team, bob)
 
-    expect(names).toHaveLength(PROJECT_MEMBERS_LIMIT)
+    expect(names).toHaveLength(PROJECT_MEMBERS_PAGE_SIZE_DEFAULT)
     expect(names[0]).toBe('Bohdan')
+  })
+
+  test('walks the people with a cursor, by name, and ends with a null cursor', async () => {
+    const { team, bob } = await createScene()
+
+    const read = async (query: string) => {
+      const response = await callAs(
+        server,
+        'get',
+        bob,
+        membersPath(team, 'WEB', query),
+      )
+
+      return projectMembersResponseSchema.parse(response.body)
+    }
+
+    const first = await read('?pageSize=3')
+
+    expect(first.members.map(({ name }) => name)).toEqual([
+      'Bohdan',
+      'Hanna Guest',
+      'Oksana',
+    ])
+    expect(first.nextCursor).toBe(first.members[2]?.userId)
+
+    const second = await read(`?pageSize=3&cursor=${first.nextCursor}`)
+
+    expect(second.members.map(({ name }) => name)).toEqual(['Olena'])
+    expect(second.nextCursor).toBeNull()
+  })
+
+  test('answers no cursor when the last page is full', async () => {
+    const { team, bob } = await createScene()
+
+    const response = await callAs(
+      server,
+      'get',
+      bob,
+      membersPath(team, 'WEB', '?pageSize=4'),
+    )
+
+    expect(projectMembersResponseSchema.parse(response.body).nextCursor).toBeNull()
+  })
+
+  test('keeps the query while it pages', async () => {
+    const { team, bob } = await createScene()
+
+    const response = await callAs(
+      server,
+      'get',
+      bob,
+      membersPath(team, 'WEB', '?query=o&pageSize=1'),
+    )
+
+    const page = projectMembersResponseSchema.parse(response.body)
+
+    expect(page.members.map(({ name }) => name)).toEqual(['Bohdan'])
+    expect(page.nextCursor).toBe(page.members[0]?.userId)
+  })
+
+  test('answers an empty page for a cursor that names nobody of the project', async () => {
+    const { team, bob } = await createScene()
+
+    const response = await callAs(
+      server,
+      'get',
+      bob,
+      membersPath(team, 'WEB', `?cursor=${randomUUID()}`),
+    )
+
+    expect(response.status).toBe(200)
+    expect(projectMembersResponseSchema.parse(response.body)).toEqual({
+      members: [],
+      nextCursor: null,
+    })
   })
 
   test('works for an archived project: it only reads', async () => {
@@ -225,6 +302,22 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
 
       expect(response.status).toBe(400)
     })
+
+    test.each([['?cursor=Bohdan'], ['?pageSize=0'], ['?pageSize=51']])(
+      'answers 400 to %s',
+      async (query) => {
+        const { team, bob } = await createScene()
+
+        const response = await callAs(
+          server,
+          'get',
+          bob,
+          membersPath(team, 'WEB', query),
+        )
+
+        expect(response.status).toBe(400)
+      },
+    )
 
     test('answers 400 for a malformed key', async () => {
       const { team, bob } = await createScene()

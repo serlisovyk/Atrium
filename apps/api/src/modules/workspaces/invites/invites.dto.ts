@@ -7,6 +7,7 @@ import {
   invitePreviewResponseSchema,
   inviteTokenParamsSchema,
   invitesResponseSchema,
+  pageQuerySchema,
 } from '@atrium/shared'
 
 export class CreateInviteRequestDto extends createZodDto(
@@ -18,6 +19,8 @@ export class CreateInviteResponseDto extends createZodDto(
 ) {}
 
 export class InviteParamsDto extends createZodDto(inviteParamsSchema) {}
+
+export class InvitesQueryDto extends createZodDto(pageQuerySchema) {}
 
 export class InvitesResponseDto extends createZodDto(invitesResponseSchema) {}
 

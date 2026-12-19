@@ -41,7 +41,7 @@ export function TaskTrashListDocs() {
     ApiOperation({
       summary: 'List the deleted tasks of a project',
       description:
-        'For everyone who can open the project, an archived one too. The newest deletion first. `purgeAt` is when the nightly job deletes the task for good: 30 days after `deletedAt`. A subtask that was deleted together with its parent is not listed, it is counted in `subtaskCount` of the parent; a subtask deleted on its own is listed on its own.',
+        'For everyone who can open the project, an archived one too. The newest deletion first, in pages of `pageSize` (1 to 100, 50 by default) from `page`; `total` counts every listed task, a page past the end is empty. `purgeAt` is when the nightly job deletes the task for good: 30 days after `deletedAt`. A subtask that was deleted together with its parent is not listed, it is counted in `subtaskCount` of the parent; a subtask deleted on its own is listed on its own.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -49,7 +49,8 @@ export function TaskTrashListDocs() {
       type: TrashResponseDto,
     }),
     ApiBadRequestResponse({
-      description: 'The key is not 2 to 5 Latin capital letters.',
+      description:
+        'The key is not 2 to 5 Latin capital letters, or `page` or `pageSize` is not valid.',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

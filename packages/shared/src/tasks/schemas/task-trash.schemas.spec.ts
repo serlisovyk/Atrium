@@ -51,11 +51,18 @@ describe('trashedTaskSchema', () => {
 
 describe('trashResponseSchema', () => {
   test('holds the list of tasks, empty included', () => {
-    expect(trashResponseSchema.parse({ tasks: [ITEM] }).tasks).toHaveLength(1)
-    expect(trashResponseSchema.parse({ tasks: [] }).tasks).toEqual([])
+    const meta = { total: 1, page: 1, pageSize: 50 }
+
+    expect(trashResponseSchema.parse({ tasks: [ITEM], ...meta }).tasks).toHaveLength(
+      1,
+    )
+    expect(trashResponseSchema.parse({ tasks: [], ...meta }).tasks).toEqual([])
   })
 
   test('rejects a body without the list', () => {
-    expect(trashResponseSchema.safeParse({}).success).toBe(false)
+    expect(
+      trashResponseSchema.safeParse({ total: 0, page: 1, pageSize: 50 }).success,
+    ).toBe(false)
+    expect(trashResponseSchema.safeParse({ tasks: [] }).success).toBe(false)
   })
 })

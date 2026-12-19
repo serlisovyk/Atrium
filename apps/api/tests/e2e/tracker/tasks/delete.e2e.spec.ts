@@ -134,6 +134,12 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     expect(group).toHaveLength(3)
     expect(group[0]?.deletedAt).toBeInstanceOf(Date)
     expect(new Set(group.map(({ deletedAt }) => deletedAt?.getTime())).size).toBe(1)
+    expect(group.map(({ deletedWithParent }) => deletedWithParent)).toEqual([
+      false,
+      true,
+      true,
+    ])
+    expect(earlier.deletedWithParent).toBe(false)
   })
 
   test('keeps the history of the task and adds a deleted event', async () => {

@@ -180,6 +180,7 @@ export interface StoredTask {
   closedAt: Date | null
   deletedAt: Date | null
   deletedById: string | null
+  deletedWithParent: boolean
   createdAt: Date
   updatedAt: Date
 }

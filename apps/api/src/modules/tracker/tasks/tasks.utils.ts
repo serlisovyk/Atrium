@@ -399,3 +399,7 @@ export function toSprintTasksWhere(
 export function toParentIds(parentIds: readonly (string | null)[]): string[] {
   return [...new Set(parentIds)].filter((parentId) => parentId !== null)
 }
+
+export function toTrashListWhere(projectId: string): Prisma.TaskWhereInput {
+  return { projectId, deletedAt: { not: null }, deletedWithParent: false }
+}

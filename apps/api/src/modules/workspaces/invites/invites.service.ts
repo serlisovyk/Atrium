@@ -4,6 +4,7 @@ import {
   type CreateInviteRequest,
   type CreateInviteResponse,
   type InvitesResponse,
+  type PageQuery,
 } from '@atrium/shared'
 import { AuditService } from '@modules/audit'
 import {
@@ -61,15 +62,23 @@ export class InvitesService {
     return { invite: toInvite(row), token }
   }
 
-  async list({ workspace }: WorkspaceContext): Promise<InvitesResponse> {
-    const rows = await this.invitesRepository.selectActiveOfWorkspace(
-      workspace.id,
-      new Date(),
-    )
+  async list(
+    { workspace }: WorkspaceContext,
+    { page, pageSize }: PageQuery,
+  ): Promise<InvitesResponse> {
+    const now = new Date()
 
-    const invites = rows.map(toInvite)
+    const [rows, total] = await Promise.all([
+      this.invitesRepository.selectActivePageOfWorkspace(
+        workspace.id,
+        now,
+        page,
+        pageSize,
+      ),
+      this.invitesRepository.countActiveOfWorkspace(workspace.id, now),
+    ])
 
-    return { invites }
+    return { invites: rows.map(toInvite), total, page, pageSize }
   }
 
   removeExpired(): Promise<number> {

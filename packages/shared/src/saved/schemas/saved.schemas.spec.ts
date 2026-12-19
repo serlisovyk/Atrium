@@ -37,7 +37,22 @@ const PROJECT_ITEM = {
 
 describe('savedQuerySchema', () => {
   test.each([{}, { kind: 'task' }, { kind: 'project' }])('accepts %j', (query) => {
-    expect(savedQuerySchema.parse(query)).toEqual(query)
+    expect(savedQuerySchema.parse(query)).toEqual({
+      page: 1,
+      pageSize: 50,
+      ...query,
+    })
+  })
+
+  test('cuts pages', () => {
+    expect(savedQuerySchema.parse({ page: '2', pageSize: '100' })).toEqual({
+      page: 2,
+      pageSize: 100,
+    })
+  })
+
+  test.each([[{ page: '0' }], [{ pageSize: '101' }]])('rejects %j', (query) => {
+    expect(savedQuerySchema.safeParse(query).success).toBe(false)
   })
 
   test.each(['tasks', '', 'document'])('rejects the kind %j', (kind) => {
@@ -87,7 +102,13 @@ describe('savedResponseSchema', () => {
   test('accepts a list and an empty list', () => {
     const items = [TASK_ITEM, PROJECT_ITEM]
 
-    expect(savedResponseSchema.parse({ items })).toEqual({ items })
-    expect(savedResponseSchema.parse({ items: [] })).toEqual({ items: [] })
+    const meta = { total: 2, page: 1, pageSize: 50 }
+
+    expect(savedResponseSchema.parse({ items, ...meta })).toEqual({ items, ...meta })
+    expect(savedResponseSchema.parse({ items: [], ...meta }).items).toEqual([])
+  })
+
+  test('rejects an answer without the numbers of the page', () => {
+    expect(savedResponseSchema.safeParse({ items: [] }).success).toBe(false)
   })
 })

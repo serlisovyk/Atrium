@@ -4,6 +4,7 @@ import {
   INVITE_EXPIRY_DAYS,
   INVITE_SINGLE_USE,
 } from '@/invites/constants'
+import { pageMetaSchema } from '@/pagination/schemas'
 import { slugSchema } from '@/slugs/schemas'
 import { memberRoleSchema } from '@/workspaces/schemas'
 import { INVITE_TOKEN_MAX_LENGTH } from '../constants'
@@ -41,6 +42,8 @@ export const createInviteResponseSchema = z.object({
   token: z.string().min(1),
 })
 
-export const invitesResponseSchema = z.object({ invites: z.array(inviteSchema) })
+export const invitesResponseSchema = pageMetaSchema.extend({
+  invites: z.array(inviteSchema),
+})
 
 export const acceptInviteResponseSchema = z.object({ workspaceSlug: slugSchema })

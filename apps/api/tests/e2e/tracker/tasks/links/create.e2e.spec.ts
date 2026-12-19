@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import {
   errorResponseSchema,
   SOCKET_EVENT,
+  TASK_LINKS_MAX,
   taskLinksResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
@@ -29,6 +30,20 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 let app: INestApplication
 let jwtService: JwtService
 let server: App
+
+function fillLinks(
+  seeded: ReturnType<typeof seedLinkedTasks>,
+  taskId: string,
+  count: number,
+) {
+  const { users, project, backlog } = seeded
+
+  for (let index = 0; index < count; index += 1) {
+    const other = addTask(project, backlog, users[OWNER].id)
+
+    addTaskLink(taskId, other.id, 'relates', users[OWNER].id)
+  }
+}
 
 function link(userId: string, body: object, path = linksPath()) {
   return sendAs(server, jwtService, 'post', userId, path, body)
@@ -129,6 +144,54 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
       taskKey: 'ALREADY_LINKED',
     })
     expect(db.taskLinks).toHaveLength(1)
+  })
+
+  test('answers 409 TASK_LINKS_LIMIT when the task of the path holds the most links', async () => {
+    const seeded = seedLinkedTasks()
+
+    fillLinks(seeded, seeded.first.id, TASK_LINKS_MAX)
+
+    const response = await link(seeded.users[OWNER].id, {
+      type: 'blocks',
+      taskKey: 'WEB-2',
+    })
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'TASK_LINKS_LIMIT',
+    )
+    expect(db.taskLinks).toHaveLength(TASK_LINKS_MAX)
+  })
+
+  test('answers 409 TASK_LINKS_LIMIT when the linked task holds the most links', async () => {
+    const seeded = seedLinkedTasks()
+
+    fillLinks(seeded, seeded.second.id, TASK_LINKS_MAX)
+
+    const response = await link(seeded.users[OWNER].id, {
+      type: 'blocks',
+      taskKey: 'WEB-2',
+    })
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'TASK_LINKS_LIMIT',
+    )
+    expect(db.taskLinks).toHaveLength(TASK_LINKS_MAX)
+  })
+
+  test('takes the last link under the limit', async () => {
+    const seeded = seedLinkedTasks()
+
+    fillLinks(seeded, seeded.first.id, TASK_LINKS_MAX - 1)
+
+    const response = await link(seeded.users[OWNER].id, {
+      type: 'blocks',
+      taskKey: 'WEB-2',
+    })
+
+    expect(response.status).toBe(201)
+    expect(db.taskLinks).toHaveLength(TASK_LINKS_MAX)
   })
 
   test('lets two tasks hold links of different types', async () => {

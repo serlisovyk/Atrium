@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
 } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
@@ -15,6 +16,7 @@ import {
 } from '@modules/workspaces/access'
 import { TaskParamsDto, TasksParamsDto } from '../tasks.dto'
 import { TaskTrashService } from './task-trash.service'
+import { TaskTrashQueryDto } from './task-trash.dto'
 import {
   TaskTrashDeleteAllDocs,
   TaskTrashDeleteDocs,
@@ -36,8 +38,9 @@ export class TaskTrashController {
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { key }: TasksParamsDto,
+    @Query() query: TaskTrashQueryDto,
   ) {
-    return this.taskTrashService.list(context, user.id, key)
+    return this.taskTrashService.list(context, user.id, key, query)
   }
 
   @TaskTrashRestoreDocs()

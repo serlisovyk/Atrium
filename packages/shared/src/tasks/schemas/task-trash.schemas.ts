@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pageMetaSchema } from '@/pagination/schemas'
 import { taskFeedUserSchema } from './task-feed.schemas'
 
 export const trashedTaskSchema = z.object({
@@ -14,6 +15,6 @@ export const trashedTaskSchema = z.object({
   creatorId: z.uuid(),
 })
 
-export const trashResponseSchema = z.object({
+export const trashResponseSchema = pageMetaSchema.extend({
   tasks: z.array(trashedTaskSchema),
 })

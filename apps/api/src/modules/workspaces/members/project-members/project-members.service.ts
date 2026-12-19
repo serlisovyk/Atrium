@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common'
 import {
-  PROJECT_MEMBERS_LIMIT,
   type ProjectMembersQuery,
   type ProjectMembersResponse,
 } from '@atrium/shared'
@@ -20,7 +19,7 @@ export class ProjectMembersService {
     context: WorkspaceContext,
     userId: string,
     key: string,
-    { query }: ProjectMembersQuery,
+    { query, cursor, pageSize }: ProjectMembersQuery,
   ): Promise<ProjectMembersResponse> {
     const { id: projectId } = await this.projectAccessService.findVisible(
       context,
@@ -32,9 +31,16 @@ export class ProjectMembersService {
       context.workspace.id,
       projectId,
       query,
-      PROJECT_MEMBERS_LIMIT,
+      pageSize + 1,
+      cursor,
     )
 
-    return { members: rows.map(toProjectMember) }
+    const page = rows.slice(0, pageSize)
+
+    const last = page.at(-1)
+
+    const nextCursor = rows.length > pageSize && last ? last.user.id : null
+
+    return { members: page.map(toProjectMember), nextCursor }
   }
 }

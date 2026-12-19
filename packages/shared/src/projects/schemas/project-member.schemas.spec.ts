@@ -45,20 +45,42 @@ describe('projectMemberSchema', () => {
 })
 
 describe('projectMembersQuerySchema', () => {
-  test('allows no query', () => {
-    expect(projectMembersQuerySchema.parse({})).toEqual({})
+  test('allows no query and takes the default page size', () => {
+    expect(projectMembersQuerySchema.parse({})).toEqual({ pageSize: 20 })
+  })
+
+  test('reads a cursor and a page size', () => {
+    const cursor = MEMBER.userId
+
+    expect(projectMembersQuerySchema.parse({ cursor, pageSize: '50' })).toEqual({
+      cursor,
+      pageSize: 50,
+    })
+  })
+
+  test.each([
+    [{ cursor: 'one' }],
+    [{ pageSize: '0' }],
+    [{ pageSize: '51' }],
+    [{ pageSize: 'x' }],
+  ])('rejects %j', (value) => {
+    expect(projectMembersQuerySchema.safeParse(value).success).toBe(false)
   })
 
   test('trims the query', () => {
     expect(projectMembersQuerySchema.parse({ query: '  ole ' })).toEqual({
       query: 'ole',
+      pageSize: 20,
     })
   })
 
   test('accepts a query of exactly 100 characters', () => {
     const query = 'a'.repeat(100)
 
-    expect(projectMembersQuerySchema.parse({ query })).toEqual({ query })
+    expect(projectMembersQuerySchema.parse({ query })).toEqual({
+      query,
+      pageSize: 20,
+    })
   })
 
   test.each([[{ query: 'a'.repeat(101) }], [{ query: 7 }]])(
@@ -71,15 +93,27 @@ describe('projectMembersQuerySchema', () => {
 
 describe('projectMembersResponseSchema', () => {
   test('accepts a list and an empty list', () => {
-    expect(projectMembersResponseSchema.parse({ members: [MEMBER] })).toEqual({
-      members: [MEMBER],
-    })
-    expect(projectMembersResponseSchema.parse({ members: [] })).toEqual({
-      members: [],
-    })
+    expect(
+      projectMembersResponseSchema.parse({ members: [MEMBER], nextCursor: null }),
+    ).toEqual({ members: [MEMBER], nextCursor: null })
+    expect(
+      projectMembersResponseSchema.parse({ members: [], nextCursor: null }),
+    ).toEqual({ members: [], nextCursor: null })
+  })
+
+  test('carries the cursor of the next page', () => {
+    const nextCursor = MEMBER.userId
+
+    expect(
+      projectMembersResponseSchema.parse({ members: [MEMBER], nextCursor })
+        .nextCursor,
+    ).toBe(nextCursor)
   })
 
   test('rejects an answer without the list', () => {
     expect(projectMembersResponseSchema.safeParse({}).success).toBe(false)
+    expect(projectMembersResponseSchema.safeParse({ members: [] }).success).toBe(
+      false,
+    )
   })
 })

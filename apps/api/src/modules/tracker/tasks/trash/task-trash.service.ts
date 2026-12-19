@@ -8,6 +8,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   ERROR_CODE,
   TASK_EVENT_TYPE,
+  type PageQuery,
   type TaskResponse,
   type TrashResponse,
 } from '@atrium/shared'
@@ -45,6 +46,7 @@ export class TaskTrashService {
     context: WorkspaceContext,
     userId: string,
     key: string,
+    { page, pageSize }: PageQuery,
   ): Promise<TrashResponse> {
     const { id: projectId } = await this.projectAccessService.findVisible(
       context,
@@ -52,19 +54,26 @@ export class TaskTrashService {
       key,
     )
 
-    const rows = await this.tasksRepository.selectTrashed(projectId)
+    const [rows, total] = await Promise.all([
+      this.tasksRepository.selectTrashedPage(projectId, page, pageSize),
+      this.tasksRepository.countTrashed(projectId),
+    ])
 
     const personIds = new Set(rows.flatMap(({ deletedById }) => deletedById ?? []))
 
-    const people = await this.usersService.findSummariesByIds([...personIds])
+    const [people, subtaskCounts] = await Promise.all([
+      this.usersService.findSummariesByIds([...personIds]),
+      this.tasksRepository.selectTrashedSubtaskCounts(rows.map(({ id }) => id)),
+    ])
 
     const tasks = toTrashedTasks(
       rows,
       key,
       new Map(people.map((person) => [person.id, person])),
+      subtaskCounts,
     )
 
-    return { tasks }
+    return { tasks, total, page, pageSize }
   }
 
   async restore(

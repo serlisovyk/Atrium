@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
 } from '@nestjs/common'
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
@@ -16,7 +17,11 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { InvitesService } from './invites.service'
-import { CreateInviteRequestDto, InviteParamsDto } from './invites.dto'
+import {
+  CreateInviteRequestDto,
+  InviteParamsDto,
+  InvitesQueryDto,
+} from './invites.dto'
 import {
   InvitesCreateDocs,
   InvitesListDocs,
@@ -43,8 +48,11 @@ export class InvitesController {
   @InvitesListDocs()
   @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @Get()
-  list(@CurrentWorkspace() context: WorkspaceContext) {
-    return this.invitesService.list(context)
+  list(
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Query() query: InvitesQueryDto,
+  ) {
+    return this.invitesService.list(context, query)
   }
 
   @InvitesRevokeDocs()

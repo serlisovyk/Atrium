@@ -364,6 +364,7 @@ const models = {
       closedAt: null,
       deletedAt: null,
       deletedById: null,
+      deletedWithParent: false,
       createdAt: new Date(),
       updatedAt: new Date(),
     }),

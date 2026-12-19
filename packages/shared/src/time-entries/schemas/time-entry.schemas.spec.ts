@@ -52,10 +52,15 @@ describe('timeEntrySchema', () => {
 
   test('wraps one entry and a list', () => {
     expect(timeEntryResponseSchema.safeParse({ entry: ENTRY }).success).toBe(true)
-    expect(timeEntriesResponseSchema.safeParse({ entries: [ENTRY] }).success).toBe(
-      true,
-    )
-    expect(timeEntriesResponseSchema.safeParse({ entries: [] }).success).toBe(true)
+    const meta = { total: 1, page: 1, pageSize: 50 }
+
+    expect(
+      timeEntriesResponseSchema.safeParse({ entries: [ENTRY], ...meta }).success,
+    ).toBe(true)
+    expect(
+      timeEntriesResponseSchema.safeParse({ entries: [], ...meta }).success,
+    ).toBe(true)
+    expect(timeEntriesResponseSchema.safeParse({ entries: [] }).success).toBe(false)
   })
 })
 

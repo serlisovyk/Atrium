@@ -24,7 +24,12 @@ export class InvitesRepository {
     return this.prisma.db.invite.create({ data, select: INVITE_SELECT })
   }
 
-  selectActiveOfWorkspace(workspaceId: string, now: Date): Promise<InviteRow[]> {
+  selectActivePageOfWorkspace(
+    workspaceId: string,
+    now: Date,
+    page: number,
+    pageSize: number,
+  ): Promise<InviteRow[]> {
     return this.prisma.db.invite.findMany({
       where: toActiveOfWorkspaceInviteWhere(
         this.prisma.db.invite.fields.maxUses,
@@ -33,6 +38,18 @@ export class InvitesRepository {
       ),
       select: INVITE_SELECT,
       orderBy: [...INVITE_ORDER],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    })
+  }
+
+  countActiveOfWorkspace(workspaceId: string, now: Date): Promise<number> {
+    return this.prisma.db.invite.count({
+      where: toActiveOfWorkspaceInviteWhere(
+        this.prisma.db.invite.fields.maxUses,
+        workspaceId,
+        now,
+      ),
     })
   }
 

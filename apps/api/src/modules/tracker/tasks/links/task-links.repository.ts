@@ -26,6 +26,12 @@ export class TaskLinksRepository {
     return this.prisma.db.taskLink.create({ data, select: TASK_LINK_SELECT })
   }
 
+  countOfTask(taskId: string): Promise<number> {
+    return this.prisma.db.taskLink.count({
+      where: { OR: [{ fromTaskId: taskId }, { toTaskId: taskId }] },
+    })
+  }
+
   async deleteById(linkId: string): Promise<void> {
     await this.prisma.db.taskLink.deleteMany({ where: { id: linkId } })
   }

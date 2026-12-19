@@ -9,7 +9,11 @@ export const PARENT_IN_TRASH_MESSAGE =
 
 export const ACTIVE_TASK = { deletedAt: null } as const
 
-export const TASK_RESTORATION = { deletedAt: null, deletedById: null } as const
+export const TASK_RESTORATION = {
+  deletedAt: null,
+  deletedById: null,
+  deletedWithParent: false,
+} as const
 
 export const TRASH_ORDER = [{ deletedAt: 'desc' }, { id: 'desc' }] as const
 
@@ -17,11 +21,10 @@ export const TRASHED_TASK_SELECT = {
   id: true,
   number: true,
   title: true,
-  parentId: true,
   creatorId: true,
   deletedAt: true,
   deletedById: true,
-  parent: { select: { number: true, deletedAt: true } },
+  parent: { select: { number: true } },
 } as const
 
 export const TASK_REF_SELECT = {

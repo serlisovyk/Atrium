@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   type CreateTimeEntryRequest,
+  type PageQuery,
   type TimeEntriesResponse,
   type TimeEntryResponse,
   type UpdateTimeEntryRequest,
@@ -37,6 +38,7 @@ export class TaskTimeEntriesService {
     userId: string,
     key: string,
     number: number,
+    { page, pageSize }: PageQuery,
   ): Promise<TimeEntriesResponse> {
     const { id: projectId } = await this.projectAccessService.findVisible(
       context,
@@ -46,11 +48,14 @@ export class TaskTimeEntriesService {
 
     const taskId = await this.tasksReadService.findId(projectId, number)
 
-    const rows = await this.timeEntriesService.findByTask(taskId)
+    const [rows, total] = await Promise.all([
+      this.timeEntriesService.findPageOfTask(taskId, page, pageSize),
+      this.timeEntriesService.findTotalOfTask(taskId),
+    ])
 
     const entries = await this.timeEntriesService.presentMany(rows)
 
-    return { entries }
+    return { entries, total, page, pageSize }
   }
 
   async create(

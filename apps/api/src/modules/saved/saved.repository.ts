@@ -15,12 +15,23 @@ import type {
 export class SavedRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  selectOfUser(userId: string, kind: SavedKind | undefined): Promise<SavedRow[]> {
+  selectPageOfUser(
+    userId: string,
+    kind: SavedKind | undefined,
+    page: number,
+    pageSize: number,
+  ): Promise<SavedRow[]> {
     return this.prisma.db.savedItem.findMany({
       where: toSavedWhere(userId, kind),
       orderBy: [...SAVED_ORDER],
       select: SAVED_SELECT,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     })
+  }
+
+  countOfUser(userId: string, kind: SavedKind | undefined): Promise<number> {
+    return this.prisma.db.savedItem.count({ where: toSavedWhere(userId, kind) })
   }
 
   selectTaskRefs(

@@ -25,5 +25,7 @@ export const TASK_LINK_NOT_FOUND_MESSAGE = 'Link not found'
 
 export const TASK_LINK_EXISTS_MESSAGE = 'These tasks are already linked this way'
 
+export const TASK_LINKS_LIMIT_MESSAGE = 'A task holds the most links already'
+
 export const TASK_LINK_CYCLE_MESSAGE =
   'The link would make the tasks block each other in a circle'

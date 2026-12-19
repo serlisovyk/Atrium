@@ -202,18 +202,27 @@ const LIMITLESS_INVITE = {
 
 describe('invitesResponseSchema', () => {
   test('accepts a list and an empty list', () => {
-    expect(invitesResponseSchema.parse({ invites: [LIMITLESS_INVITE] })).toEqual({
-      invites: [LIMITLESS_INVITE],
-    })
-    expect(invitesResponseSchema.parse({ invites: [] })).toEqual({ invites: [] })
+    const meta = { total: 1, page: 1, pageSize: 50 }
+
+    expect(
+      invitesResponseSchema.parse({ invites: [LIMITLESS_INVITE], ...meta }),
+    ).toEqual({ invites: [LIMITLESS_INVITE], ...meta })
+    expect(invitesResponseSchema.parse({ invites: [], ...meta }).invites).toEqual([])
   })
 
   test('rejects an invite that fails its schema', () => {
     const result = invitesResponseSchema.safeParse({
       invites: [{ ...LIMITLESS_INVITE, role: 'owner' }],
+      total: 1,
+      page: 1,
+      pageSize: 50,
     })
 
     expect(result.success).toBe(false)
+  })
+
+  test('rejects an answer without the numbers of the page', () => {
+    expect(invitesResponseSchema.safeParse({ invites: [] }).success).toBe(false)
   })
 })
 

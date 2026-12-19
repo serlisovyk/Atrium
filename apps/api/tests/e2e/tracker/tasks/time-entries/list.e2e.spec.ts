@@ -27,8 +27,8 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function list(userId: string, path = timeEntriesPath()) {
-  return sendAs(server, jwtService, 'get', userId, path)
+function list(userId: string, path = timeEntriesPath(), suffix = '') {
+  return sendAs(server, jwtService, 'get', userId, path + suffix)
 }
 
 beforeAll(async () => {
@@ -82,8 +82,62 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
     const response = await list(users[MEMBER].id)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ entries: [] })
+    expect(response.body).toEqual({ entries: [], total: 0, page: 1, pageSize: 50 })
   })
+
+  test('cuts the entries into pages and counts them all', async () => {
+    const { users, task } = seedCommentedTask()
+
+    const created = Date.UTC(2026, 11, 11, 10)
+
+    const entries = Array.from({ length: 5 }, (_value, index) =>
+      addTimeEntry(task.id, users[MEMBER].id, {
+        createdAt: new Date(created + index * MINUTE_MS),
+      }),
+    )
+
+    const response = await list(
+      users[OWNER].id,
+      timeEntriesPath(),
+      '?page=2&pageSize=2',
+    )
+
+    const page = timeEntriesResponseSchema.parse(response.body)
+
+    expect(page.entries.map(({ id }) => id)).toEqual([
+      entries[2]?.id,
+      entries[1]?.id,
+    ])
+    expect(page).toMatchObject({ total: 5, page: 2, pageSize: 2 })
+  })
+
+  test('answers an empty page past the end with the real total', async () => {
+    const { users, task } = seedCommentedTask()
+
+    addTimeEntry(task.id, users[MEMBER].id)
+
+    const response = await list(users[OWNER].id, timeEntriesPath(), '?page=9')
+
+    expect(timeEntriesResponseSchema.parse(response.body)).toMatchObject({
+      entries: [],
+      total: 1,
+      page: 9,
+    })
+  })
+
+  test.each([['?page=0'], ['?page=x'], ['?pageSize=0'], ['?pageSize=101']])(
+    'answers 400 to %s',
+    async (query) => {
+      const { users } = seedCommentedTask()
+
+      const response = await list(users[OWNER].id, timeEntriesPath(), query)
+
+      expect(response.status).toBe(400)
+      expect(errorResponseSchema.parse(response.body).error.code).toBe(
+        'VALIDATION_FAILED',
+      )
+    },
+  )
 
   test('puts the newest day first, then the newest record', async () => {
     const { users, task } = seedCommentedTask()

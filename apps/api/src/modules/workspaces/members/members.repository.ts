@@ -27,11 +27,16 @@ export class MembersRepository {
     projectId: string,
     searchTerm: string | undefined,
     take: number,
+    after: string | undefined,
   ): Promise<MemberRow[]> {
     return this.prisma.db.membership.findMany({
       where: toProjectMembersWhere(workspaceId, projectId, searchTerm),
       select: MEMBER_SELECT,
       orderBy: [...PROJECT_MEMBER_ORDER],
+      ...(after && {
+        cursor: { userId_workspaceId: { userId: after, workspaceId } },
+        skip: 1,
+      }),
       take,
     })
   }

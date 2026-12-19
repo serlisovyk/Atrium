@@ -72,7 +72,7 @@ export function TaskLinkingCreateDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: `${LINK_ARCHIVED_DESCRIPTION} Or the tasks are already linked this way, a relation from either side: \`taskKey: ALREADY_LINKED\`.`,
+      description: `${LINK_ARCHIVED_DESCRIPTION} Or the tasks are already linked this way, a relation from either side: \`taskKey: ALREADY_LINKED\`. Or one of the two tasks holds 100 links already: code \`TASK_LINKS_LIMIT\`.`,
       type: ErrorResponseDto,
     }),
     ApiUnprocessableEntityResponse({

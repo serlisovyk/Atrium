@@ -12,7 +12,7 @@ import {
   toTaskListOrder,
   toTaskListWhere,
 } from './tasks-list.utils'
-import { toSprintTasksWhere } from './tasks.utils'
+import { toSprintTasksWhere, toTrashListWhere } from './tasks.utils'
 import {
   ACTIVE_TASK,
   ASSIGNED_TASK_SELECT,
@@ -39,6 +39,7 @@ import type {
   TaskAccessRow,
   TaskChanges,
   TaskDeletion,
+  TaskSubtaskCountRow,
   TaskChartRow,
   TaskHistoryRow,
   TaskIdRow,
@@ -109,7 +110,7 @@ export class TasksRepository {
   ): Promise<void> {
     await this.prisma.db.task.updateMany({
       where: { parentId, projectId, ...ACTIVE_TASK },
-      data: deletion,
+      data: { ...deletion, deletedWithParent: true },
     })
   }
 
@@ -155,12 +156,34 @@ export class TasksRepository {
     return count
   }
 
-  selectTrashed(projectId: string): Promise<TrashedTaskRow[]> {
+  selectTrashedPage(
+    projectId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<TrashedTaskRow[]> {
     return this.prisma.db.task.findMany({
-      where: { projectId, deletedAt: { not: null } },
+      where: toTrashListWhere(projectId),
       select: TRASHED_TASK_SELECT,
       orderBy: [...TRASH_ORDER],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     })
+  }
+
+  countTrashed(projectId: string): Promise<number> {
+    return this.prisma.db.task.count({ where: toTrashListWhere(projectId) })
+  }
+
+  async selectTrashedSubtaskCounts(
+    parentIds: readonly string[],
+  ): Promise<TaskSubtaskCountRow[]> {
+    const groups = await this.prisma.db.task.groupBy({
+      by: ['parentId'],
+      where: { parentId: { in: [...parentIds] }, deletedWithParent: true },
+      _count: { _all: true },
+    })
+
+    return groups.map(({ parentId, _count }) => ({ parentId, count: _count._all }))
   }
 
   selectTrashedAccessByNumber(

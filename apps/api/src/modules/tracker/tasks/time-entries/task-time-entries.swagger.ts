@@ -52,7 +52,7 @@ export function TaskTimeEntriesListDocs() {
     ApiOperation({
       summary: 'List the time entries of a task',
       description:
-        'For everyone who can open the project, an archived one too. The newest day first, then the newest record; every author. An author is `{ id, name }`, found by account, so a person who left the workspace keeps their name; `null` only when the account is gone.',
+        'For everyone who can open the project, an archived one too. The newest day first, then the newest record; every author. In pages of `pageSize` (1 to 100, 50 by default) from `page`; `total` counts every entry of the task, a page past the end is empty. An author is `{ id, name }`, found by account, so a person who left the workspace keeps their name; `null` only when the account is gone.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -60,7 +60,7 @@ export function TaskTimeEntriesListDocs() {
       type: TimeEntriesResponseDto,
     }),
     ApiBadRequestResponse({
-      description: 'The key or the number is not valid.',
+      description: 'The key, the number, `page` or `pageSize` is not valid.',
       type: ErrorResponseDto,
     }),
     ApiUnauthorizedResponse({

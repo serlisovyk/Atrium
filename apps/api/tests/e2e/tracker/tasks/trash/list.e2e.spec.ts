@@ -3,7 +3,11 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { trashResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import {
+  errorResponseSchema,
+  trashResponseSchema,
+  WORKSPACE_ROLE,
+} from '@atrium/shared'
 import { resetFakePrisma } from '../../../../support/fake-prisma'
 import { sendAs } from '../../../../support/requests'
 import {
@@ -83,16 +87,65 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
     const response = await read(users[OWNER].id)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ tasks: [] })
+    expect(response.body).toEqual({ tasks: [], total: 0, page: 1, pageSize: 50 })
   })
+
+  test('cuts the trash into pages, counts every deleted task and never a subtask', async () => {
+    const { users, trash } = seedTrash()
+
+    const tasks = Array.from({ length: 5 }, (_value, index) =>
+      trash({ deletedAt: new Date(Date.UTC(2026, 11, 1 + index)) }),
+    )
+
+    trash({
+      parentId: tasks[0]?.id,
+      deletedAt: tasks[0]?.deletedAt,
+      deletedWithParent: true,
+    })
+
+    const response = await read(users[OWNER].id, `${trashPath()}?page=2&pageSize=2`)
+
+    const page = trashResponseSchema.parse(response.body)
+
+    expect(page.tasks.map(({ id }) => id)).toEqual([tasks[2]?.id, tasks[1]?.id])
+    expect(page).toMatchObject({ total: 5, page: 2, pageSize: 2 })
+  })
+
+  test('answers an empty page past the end with the real total', async () => {
+    const { users, trash } = seedTrash()
+
+    trash()
+
+    const response = await read(users[OWNER].id, `${trashPath()}?page=9`)
+
+    expect(trashResponseSchema.parse(response.body)).toMatchObject({
+      tasks: [],
+      total: 1,
+      page: 9,
+    })
+  })
+
+  test.each([['?page=0'], ['?page=x'], ['?pageSize=0'], ['?pageSize=101']])(
+    'answers 400 to %s',
+    async (query) => {
+      const { users } = seedTrash()
+
+      const response = await read(users[OWNER].id, trashPath() + query)
+
+      expect(response.status).toBe(400)
+      expect(errorResponseSchema.parse(response.body).error.code).toBe(
+        'VALIDATION_FAILED',
+      )
+    },
+  )
 
   test('counts the subtasks that went with a task and does not list them', async () => {
     const { users, trash } = seedTrash()
 
     const parent = trash()
 
-    trash({ parentId: parent.id })
-    trash({ parentId: parent.id })
+    trash({ parentId: parent.id, deletedWithParent: true })
+    trash({ parentId: parent.id, deletedWithParent: true })
 
     const response = await read(users[OWNER].id)
 
@@ -113,7 +166,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
       deletedAt: new Date('2026-12-01T00:00:00.000Z'),
     })
 
-    trash({ parentId: parent.id })
+    trash({ parentId: parent.id, deletedWithParent: true })
 
     const response = await read(users[OWNER].id)
 
@@ -128,7 +181,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     const parent = trash()
 
-    trash({ parentId: parent.id })
+    trash({ parentId: parent.id, deletedWithParent: true })
 
     const earlier = trash({
       parentId: parent.id,
@@ -218,7 +271,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
     const response = await read(users[OWNER].id, trashPath('', 'WEB', 'other'))
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ tasks: [] })
+    expect(trashResponseSchema.parse(response.body)).toMatchObject({
+      tasks: [],
+      total: 0,
+    })
   })
 
   test('answers 404 for a project that does not exist', async () => {

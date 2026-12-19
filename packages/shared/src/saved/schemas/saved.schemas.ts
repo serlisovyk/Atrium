@@ -1,9 +1,12 @@
 import { z } from 'zod'
+import { pageMetaSchema, pageQuerySchema } from '@/pagination/schemas'
 import { SAVED_KIND } from '../constants'
 
 export const savedKindSchema = z.enum(SAVED_KIND)
 
-export const savedQuerySchema = z.object({ kind: savedKindSchema.optional() })
+export const savedQuerySchema = pageQuerySchema.extend({
+  kind: savedKindSchema.optional(),
+})
 
 export const savedTaskParamsSchema = z.object({ taskId: z.uuid() })
 
@@ -48,4 +51,6 @@ export const savedItemSchema = z.discriminatedUnion('kind', [
   savedProjectItemSchema,
 ])
 
-export const savedResponseSchema = z.object({ items: z.array(savedItemSchema) })
+export const savedResponseSchema = pageMetaSchema.extend({
+  items: z.array(savedItemSchema),
+})

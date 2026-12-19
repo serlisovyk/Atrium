@@ -103,9 +103,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
 
     const parent = trash()
 
-    const first = trash({ parentId: parent.id })
+    const first = trash({ parentId: parent.id, deletedWithParent: true })
 
-    const second = trash({ parentId: parent.id })
+    const second = trash({ parentId: parent.id, deletedWithParent: true })
 
     const earlier = trash({
       parentId: parent.id,
@@ -122,6 +122,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
       null,
       null,
     ])
+    expect(
+      [first, second].map(({ deletedWithParent }) => deletedWithParent),
+    ).toEqual([false, false])
     expect(earlier.deletedAt).toEqual(new Date('2026-12-01T00:00:00.000Z'))
   })
 
