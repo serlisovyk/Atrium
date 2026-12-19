@@ -16,7 +16,6 @@ import {
 } from '@common/prisma'
 import { LABEL_BUS_EVENT } from '@shared/constants'
 import { LabelsRepository } from './labels.repository'
-import { TaskLabelsRepository } from './task-labels.repository'
 import { toNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
@@ -33,7 +32,6 @@ export class LabelsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly labelsRepository: LabelsRepository,
-    private readonly taskLabelsRepository: TaskLabelsRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
@@ -71,7 +69,7 @@ export class LabelsService {
   }
 
   replaceTaskLabels(taskId: string, labelIds: readonly string[]): Promise<void> {
-    return this.taskLabelsRepository.replaceOfTask(taskId, labelIds)
+    return this.labelsRepository.replaceOfTask(taskId, labelIds)
   }
 
   async copy(sourceProjectId: string, projectId: string): Promise<void> {
@@ -164,7 +162,7 @@ export class LabelsService {
 
       if (!label) throw new NotFoundException(LABEL_NOT_FOUND_MESSAGE)
 
-      const attachedCount = await this.taskLabelsRepository.countOfLabel(id)
+      const attachedCount = await this.labelsRepository.countOfLabel(id)
 
       await this.labelsRepository.delete(id, projectId)
 

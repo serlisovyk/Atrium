@@ -3,12 +3,11 @@ import { ProjectAccessModule } from '@modules/tracker/projects/access'
 import { LabelsController } from './labels.controller'
 import { LabelsService } from './labels.service'
 import { LabelsRepository } from './labels.repository'
-import { TaskLabelsRepository } from './task-labels.repository'
 
 @Module({
   imports: [ProjectAccessModule],
   controllers: [LabelsController],
-  providers: [LabelsRepository, TaskLabelsRepository, LabelsService],
+  providers: [LabelsRepository, LabelsService],
   exports: [LabelsService],
 })
 export class LabelsModule {}
