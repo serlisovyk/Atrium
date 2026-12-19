@@ -5,7 +5,7 @@ import type { Redis } from 'ioredis'
 import { Server, type ServerOptions } from 'socket.io'
 import { toErrorReason } from '@shared/utils'
 import { RedisService } from './redis.service'
-import { ignoreDroppedRejections } from './redis.utils'
+import { ignoreDroppedRejections, toAdapterKey } from './redis.utils'
 import { ADAPTER_CLIENT_OPTIONS } from './redis.constants'
 
 export class RedisIoAdapter extends IoAdapter {
@@ -37,7 +37,11 @@ export class RedisIoAdapter extends IoAdapter {
       throw new TypeError('The Socket.IO server was not created')
     }
 
-    server.adapter(createAdapter(this.publisher, this.subscriber))
+    server.adapter(
+      createAdapter(this.publisher, this.subscriber, {
+        key: toAdapterKey(this.publisher),
+      }),
+    )
 
     return server
   }

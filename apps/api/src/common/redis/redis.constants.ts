@@ -21,3 +21,5 @@ export const HIT_COUNT_INDEX = 1
 export const HIT_TTL_INDEX = 2
 
 export const EMPTY_COUNTER = { hits: 0, ttlMs: 0 } as const
+
+export const ADAPTER_KEY_PREFIX = 'socket.io'

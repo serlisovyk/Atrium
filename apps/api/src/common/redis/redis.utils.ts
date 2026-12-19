@@ -1,4 +1,5 @@
 import type { Redis } from 'ioredis'
+import { ADAPTER_KEY_PREFIX } from './redis.constants'
 
 export function ignoreDroppedRejections(client: Redis): void {
   const sendCommand = client.sendCommand.bind(client)
@@ -10,4 +11,8 @@ export function ignoreDroppedRejections(client: Redis): void {
 
     return result
   }
+}
+
+export function toAdapterKey(client: Redis): string {
+  return `${ADAPTER_KEY_PREFIX}-db${client.options.db ?? 0}`
 }
