@@ -19,6 +19,7 @@
 | `invites`        | invite links                                                          |
 | `password-reset` | reset links                                                           |
 | `slugs`          | slug format and `toSlug`                                              |
+| `pagination`     | `page`/`pageSize` query, `total`/`page`/`pageSize` answer, limits     |
 | `projects`       | projects, guests, `toProjectKey`                                      |
 | `statuses`       | statuses, categories, colour palette                                  |
 | `labels`         | labels                                                                |
