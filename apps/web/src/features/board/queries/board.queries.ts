@@ -1,14 +1,24 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type { BoardResponse } from '@atrium/shared'
 import { API_QUERY_KEYS } from '@shared/config'
+import { PREFETCH_STALE_TIME } from '@shared/constants'
 import { boardService } from '../board-service'
 import type { MoveCardVariables } from '../types'
 import { canPlaceTask, placeTask } from '../utils'
 
-export function useBoardQuery(slug: string, key: string, sprint?: string) {
-  const queryClient = useQueryClient()
-
-  const { data, isPending, isError, refetch } = useQuery({
+export function boardQueryOptions(
+  queryClient: QueryClient,
+  slug: string,
+  key: string,
+  sprint?: string,
+) {
+  return queryOptions({
     queryKey: API_QUERY_KEYS.projectBoard(slug, key, sprint),
     queryFn: async () => {
       const board = await boardService.read(slug, key, sprint)
@@ -19,7 +29,16 @@ export function useBoardQuery(slug: string, key: string, sprint?: string) {
 
       return board
     },
+    staleTime: PREFETCH_STALE_TIME,
   })
+}
+
+export function useBoardQuery(slug: string, key: string, sprint?: string) {
+  const queryClient = useQueryClient()
+
+  const { data, isPending, isError, refetch } = useQuery(
+    boardQueryOptions(queryClient, slug, key, sprint),
+  )
 
   return { board: data, isPending, isError, refetch }
 }

@@ -94,7 +94,7 @@ export function useTransferWorkspaceMutation(slug: string) {
       return membersService.transfer(slug, request)
     },
     meta: {
-      invalidates: [API_QUERY_KEYS.WORKSPACES, API_QUERY_KEYS.members(slug)],
+      invalidates: [API_QUERY_KEYS.WORKSPACES, API_QUERY_KEYS.workspace(slug)],
     },
   })
 

@@ -349,7 +349,7 @@ export function stubTasksApi(
       const activeSprintId = project.sprintsEnabled ? getActiveSprintId() : null
 
       return Response.json({
-        statuses,
+        statuses: projectStatuses?.[key] ?? statuses,
         tasks: filterBoardTasks(tasksOf(key), searchParams, activeSprintId),
       })
     }

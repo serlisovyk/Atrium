@@ -1,7 +1,20 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import { API_QUERY_KEYS } from '@shared/config'
+import { PREFETCH_STALE_TIME } from '@shared/constants'
 import { taskListService } from '../task-list-service'
 import type { TaskListRequest } from '../types'
+
+export function taskListQueryOptions(
+  slug: string,
+  key: string,
+  request: TaskListRequest,
+) {
+  return queryOptions({
+    queryKey: API_QUERY_KEYS.projectTaskList(slug, key, request),
+    queryFn: () => taskListService.list(slug, key, request),
+    staleTime: PREFETCH_STALE_TIME,
+  })
+}
 
 export function useTaskListQuery(
   slug: string,
@@ -10,8 +23,7 @@ export function useTaskListQuery(
 ) {
   const { data, isPending, isError, isSuccess, isPlaceholderData, refetch } =
     useQuery({
-      queryKey: API_QUERY_KEYS.projectTaskList(slug, key, request),
-      queryFn: () => taskListService.list(slug, key, request),
+      ...taskListQueryOptions(slug, key, request),
       placeholderData: keepPreviousData,
     })
 

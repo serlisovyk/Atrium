@@ -12,7 +12,7 @@ export async function loadProject(
   try {
     const { project } = await queryClient.query({
       ...projectQueryOptions(slug, key),
-      staleTime: 0,
+      staleTime: 'static',
     })
 
     return project

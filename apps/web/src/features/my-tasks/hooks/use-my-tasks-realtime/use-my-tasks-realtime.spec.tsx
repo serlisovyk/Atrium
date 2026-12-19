@@ -53,13 +53,19 @@ describe('useMyTasksRealtime', () => {
   test('joins the room of every active project, not an archived one', async () => {
     await openPage()
 
-    expect(fakeSocket.emit).toHaveBeenCalledWith(...joinOf(PROJECT.id))
+    await waitFor(() => {
+      expect(fakeSocket.emit).toHaveBeenCalledWith(...joinOf(PROJECT.id))
+    })
     expect(fakeSocket.emit).toHaveBeenCalledWith(...joinOf(SECOND_PROJECT.id))
     expect(fakeSocket.emit).not.toHaveBeenCalledWith(...joinOf(ARCHIVED_PROJECT.id))
   })
 
   test('leaves the rooms when the page is left', async () => {
     const { router } = await openPage()
+
+    await waitFor(() => {
+      expect(fakeSocket.emit).toHaveBeenCalledWith(...joinOf(PROJECT.id))
+    })
 
     fakeSocket.emit.mockClear()
 

@@ -577,7 +577,9 @@ describe('TaskList', () => {
       await renderList(LIST_URL, [])
 
       expect(await screen.findByText('У проєкті ще немає задач')).toBeVisible()
-      expect(screen.queryByText('Нічого не знайдено')).toBeNull()
+      await waitFor(() =>
+        expect(screen.queryByText('Нічого не знайдено')).toBeNull(),
+      )
       expect(screen.queryByRole('table')).toBeNull()
     })
 

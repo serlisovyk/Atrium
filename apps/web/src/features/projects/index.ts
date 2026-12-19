@@ -24,4 +24,5 @@ export {
   isSprintsEnabled,
   loadProject,
   requireProjectSettingsSection,
+  loadProjectView,
 } from './utils'

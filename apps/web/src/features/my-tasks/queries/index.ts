@@ -1,1 +1,1 @@
-export { useMyTasksQuery } from './my-tasks.queries'
+export { myTasksQueryOptions, useMyTasksQuery } from './my-tasks.queries'

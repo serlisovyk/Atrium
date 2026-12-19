@@ -10,6 +10,8 @@ export function createAppRouter(queryClient: QueryClient, history?: RouterHistor
     routeTree,
     history,
     context: { queryClient },
+    defaultPreload: 'intent',
+    defaultPreloadStaleTime: 0,
     defaultViewTransition: getPageViewTransition(),
     defaultErrorComponent: RouteError,
     InnerWrap: TitleHost,

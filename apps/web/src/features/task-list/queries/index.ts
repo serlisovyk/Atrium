@@ -1,1 +1,1 @@
-export { useTaskListQuery } from './task-list.queries'
+export { taskListQueryOptions, useTaskListQuery } from './task-list.queries'

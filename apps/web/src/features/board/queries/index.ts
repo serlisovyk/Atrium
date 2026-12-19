@@ -1,1 +1,5 @@
-export { useBoardQuery, useMoveCardMutation } from './board.queries'
+export {
+  boardQueryOptions,
+  useBoardQuery,
+  useMoveCardMutation,
+} from './board.queries'

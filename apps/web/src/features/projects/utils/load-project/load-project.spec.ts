@@ -4,6 +4,7 @@ import { HttpStatusCode } from 'axios'
 import { describe, expect, test } from 'vitest'
 import { ERROR_CODE } from '@atrium/shared'
 import { parseApiError } from '@shared/api'
+import { API_QUERY_KEYS } from '@shared/config'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { PROJECT } from '../../testing'
@@ -18,6 +19,21 @@ async function readFailure(status: number, code: string) {
 }
 
 describe('loadProject', () => {
+  test('answers from the cache without asking the API again', async () => {
+    const fetchMock = stubFetchHandler(() => errorResponse(500, ERROR_CODE.INTERNAL))
+
+    const queryClient = new QueryClient()
+
+    queryClient.setQueryData(API_QUERY_KEYS.project('ada-lab', 'WEB'), {
+      project: PROJECT,
+    })
+
+    await expect(loadProject(queryClient, 'ada-lab', 'WEB')).resolves.toEqual(
+      PROJECT,
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   test('returns the project', async () => {
     stubFetchHandler(() =>
       Response.json({ project: { ...PROJECT, isSaved: false } }),

@@ -4,8 +4,10 @@ import { HttpStatusCode } from 'axios'
 import { describe, expect, test } from 'vitest'
 import { ERROR_CODE } from '@atrium/shared'
 import { parseApiError } from '@shared/api'
+import { API_QUERY_KEYS } from '@shared/config'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
+import { WORKSPACE } from '../../testing'
 import { loadWorkspace } from './load-workspace'
 
 const SLUG = 'ada-lab'
@@ -17,6 +19,19 @@ async function readFailure(status: number, code: string) {
 }
 
 describe('loadWorkspace', () => {
+  test('answers from the cache without asking the API again', async () => {
+    const fetchMock = stubFetchHandler(() => errorResponse(500, ERROR_CODE.INTERNAL))
+
+    const queryClient = new QueryClient()
+
+    queryClient.setQueryData(API_QUERY_KEYS.workspace(SLUG), {
+      workspace: WORKSPACE,
+    })
+
+    await expect(loadWorkspace(queryClient, SLUG)).resolves.toEqual(WORKSPACE)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   test('turns a NOT_FOUND answer into the not-found of the router', async () => {
     const failure = await readFailure(HttpStatusCode.NotFound, ERROR_CODE.NOT_FOUND)
 

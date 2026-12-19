@@ -17,3 +17,4 @@ export type {
 export type { ProjectStatusesHintProps } from './project-statuses-hint.types'
 export type { ProjectSubpageHeaderProps } from './project-subpage-header.types'
 export type { UpdateProjectFormValues } from './update-project-form-values.types'
+export type { ProjectViewDeps } from './project-view-deps.types'

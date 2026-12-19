@@ -8,7 +8,7 @@ export async function loadWorkspace(queryClient: QueryClient, slug: string) {
   try {
     const { workspace } = await queryClient.query({
       ...workspaceQueryOptions(slug),
-      staleTime: 0,
+      staleTime: 'static',
     })
 
     return workspace

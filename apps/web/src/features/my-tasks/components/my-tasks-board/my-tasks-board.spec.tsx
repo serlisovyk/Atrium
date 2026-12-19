@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { MyTask, Status, WorkspaceRole } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
+import { countRequests } from '@shared/testing/count-requests'
 import { holdRequests } from '@shared/testing/hold-requests'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { AUTH_RESPONSE } from '@features/auth/testing'
@@ -25,6 +26,8 @@ import {
 } from '../../testing'
 
 const BOARD_URL = '/workspaces/ada-lab/my-tasks?view=board'
+
+const SECOND_STATUSES_PATH = `/api/v1/workspaces/ada-lab/projects/${SECOND_PROJECT.key}/statuses`
 
 const MY_TASKS_PATH = '/api/v1/workspaces/ada-lab/my-tasks'
 
@@ -92,6 +95,22 @@ function press(key: { code: string; key: string }) {
 
 function settle() {
   return act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+}
+
+async function statusesLoaded(
+  fetchMock: Awaited<ReturnType<typeof renderBoard>>['fetchMock'],
+) {
+  await waitFor(() => {
+    expect(countRequests(fetchMock, SECOND_STATUSES_PATH)).toBe(1)
+  })
+
+  const index = fetchMock.mock.calls.findIndex(([request]) => {
+    return new URL(request.url).pathname === SECOND_STATUSES_PATH
+  })
+
+  await fetchMock.mock.results[index]?.value
+
+  await settle()
 }
 
 async function pickUp(title: string) {
@@ -312,6 +331,8 @@ describe('MyTasksBoard', () => {
           [SECOND_PROJECT.key]: [TODO_STATUS, REVIEW_STATUS, DONE_STATUS],
         },
       })
+
+      await statusesLoaded(fetchMock)
 
       await pickUp('Ship the build')
 

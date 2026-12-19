@@ -6,4 +6,6 @@ export {
   TaskListStatus,
 } from './components'
 export { useProjectView } from './hooks'
-export { parseTaskListSearch, resolveProjectView } from './utils'
+export { taskListQueryOptions } from './queries'
+export { parseTaskListSearch, resolveProjectView, toTaskListRequest } from './utils'
+export type { TaskListSearch } from './types'
