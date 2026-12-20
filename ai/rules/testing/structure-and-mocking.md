@@ -44,6 +44,10 @@
   a spec that mocks `argon2` itself wraps the real module with `withCheapArgon2`): the production
   defaults starve the CPU when several test runs share a machine. The services keep the library
   defaults; a timeout is never the fix for a slow test.
+- API tests take their timeouts from `apps/api/vitest.config.mts` (tests 15 s in both projects, hooks 30 s): the
+  first test of a file pays its app's cold start on a loaded machine. A spec sets none of its own. Data that a
+  test only needs to exist (the crowd of a page or a limit) is inserted with `createMany`, never made by the
+  request of every row: 20 registrations took 5 s under load, one insert does not.
 - An API app builder replaces the BullMQ queue and its processor with a fake (`withoutQueues`): no worker starts and no
   Redis key is written. A spec that needs the real queue passes its own random `queue.prefix` and deletes its keys.
 - A test never depends on `.env`: it passes the values it needs.
