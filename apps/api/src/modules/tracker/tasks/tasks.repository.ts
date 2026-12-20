@@ -22,6 +22,10 @@ import {
   TASK_ORDER,
   TASK_REF_SELECT,
   TASK_SELECT,
+  TASK_RANK_DESC_ORDER,
+  TASK_ID_SELECT,
+  TASK_SPRINT_SELECT,
+  TASK_PARENT_SELECT,
 } from './tasks.constants'
 import type {
   NewTask,
@@ -51,7 +55,7 @@ export class TasksRepository {
     const lastTask = await this.prisma.db.task.findFirst({
       where: { projectId, ...ACTIVE_TASK },
       select: { rank: true },
-      orderBy: [{ rank: 'desc' }, { id: 'desc' }],
+      orderBy: [...TASK_RANK_DESC_ORDER],
     })
 
     return lastTask?.rank ?? null
@@ -105,7 +109,7 @@ export class TasksRepository {
   selectSubtaskIds(taskId: string, projectId: string): Promise<TaskIdRow[]> {
     return this.prisma.db.task.findMany({
       where: { parentId: taskId, projectId, ...ACTIVE_TASK },
-      select: { id: true },
+      select: TASK_ID_SELECT,
     })
   }
 
@@ -183,7 +187,7 @@ export class TasksRepository {
   selectIdByNumber(projectId: string, number: number): Promise<TaskIdRow | null> {
     return this.prisma.db.task.findFirst({
       where: { projectId, number, ...ACTIVE_TASK },
-      select: { id: true },
+      select: TASK_ID_SELECT,
     })
   }
 
@@ -239,14 +243,14 @@ export class TasksRepository {
   selectSprintId(taskId: string): Promise<TaskSprintRow | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, ...ACTIVE_TASK },
-      select: { sprintId: true },
+      select: TASK_SPRINT_SELECT,
     })
   }
 
   selectParentRef(projectId: string, taskId: string): Promise<TaskParentRow | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, projectId, ...ACTIVE_TASK },
-      select: { parentId: true },
+      select: TASK_PARENT_SELECT,
     })
   }
 

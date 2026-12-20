@@ -19,4 +19,10 @@ export const SAVED_SELECT = {
   project: { select: PROJECT_SELECT },
 } as const
 
+export const SAVED_TASK_REF_SELECT = { taskId: true } as const
+
+export const SAVED_PROJECT_REF_SELECT = { projectId: true } as const
+
+export const TASK_PROJECT_REF_SELECT = { projectId: true } as const
+
 export const SAVED_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const

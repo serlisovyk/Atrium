@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import { SPRINT_STATE } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
-import { SPRINT_ORDER, SPRINT_REF_SELECT, SPRINT_SELECT } from './sprints.constants'
+import {
+  SPRINT_ORDER,
+  SPRINT_REF_SELECT,
+  SPRINT_SELECT,
+  SPRINT_LATEST_ORDER,
+} from './sprints.constants'
 import type {
   NewSprint,
   SprintChanges,
@@ -43,7 +48,7 @@ export class SprintsRepository {
     return this.prisma.db.sprint.findMany({
       where: { projectId, state: SPRINT_STATE.COMPLETED },
       select: SPRINT_SELECT,
-      orderBy: [{ number: 'desc' }],
+      orderBy: [...SPRINT_LATEST_ORDER],
       take: size,
     })
   }

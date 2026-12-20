@@ -9,6 +9,7 @@ import {
   TASK_LINK_ORDER,
   TASK_LINK_SELECT,
   TASK_LINK_VIEW_SELECT,
+  TASK_LINK_TARGET_SELECT,
 } from './task-links.constants'
 import type {
   NewTaskLinkData,
@@ -67,7 +68,7 @@ export class TaskLinksRepository {
         toTaskId: { in: [...taskIds] },
         from: { closedAt: null, ...ACTIVE_TASK },
       },
-      select: { toTaskId: true },
+      select: TASK_LINK_TARGET_SELECT,
     })
   }
 

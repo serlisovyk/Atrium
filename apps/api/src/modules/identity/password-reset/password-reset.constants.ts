@@ -22,3 +22,5 @@ export const PASSWORD_RESET_RATE_LIMIT: RateLimitOptions = {
 }
 
 export const RESET_LINK_SELECT = { expiresAt: true } as const
+
+export const RESET_LINK_USER_SELECT = { userId: true } as const

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
+import { WATCHER_SELECT, WATCHED_SELECT } from './task-watchers.constants'
 import type { WatchedRef, WatcherRef } from './task-watchers.types'
 
 @Injectable()
@@ -38,7 +39,7 @@ export class TaskWatchersRepository {
   selectWatchers(taskId: string): Promise<WatcherRef[]> {
     return this.prisma.db.taskWatcher.findMany({
       where: { taskId, unwatchedAt: null },
-      select: { userId: true },
+      select: WATCHER_SELECT,
     })
   }
 
@@ -56,7 +57,7 @@ export class TaskWatchersRepository {
   ): Promise<WatchedRef[]> {
     return this.prisma.db.taskWatcher.findMany({
       where: { userId, taskId: { in: [...taskIds] }, unwatchedAt: null },
-      select: { taskId: true },
+      select: WATCHED_SELECT,
     })
   }
 

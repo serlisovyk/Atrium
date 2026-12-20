@@ -9,6 +9,7 @@ import {
   USER_ID_SELECT,
   USER_PASSWORD_HASH_SELECT,
   USER_SUMMARY_SELECT,
+  ADMIN_USER_ORDER,
 } from './users.constants'
 import type {
   AdminUserPage,
@@ -105,7 +106,7 @@ export class UsersRepository {
       this.prisma.db.user.findMany({
         where,
         select: ADMIN_USER_SELECT,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        orderBy: [...ADMIN_USER_ORDER],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),

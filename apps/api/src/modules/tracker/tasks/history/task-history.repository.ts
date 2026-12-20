@@ -10,6 +10,7 @@ import {
   TASK_CHART_EVENT_SELECT,
   TASK_CHART_EVENT_TYPES,
   TASK_EVENT_FEED_SELECT,
+  TASK_EVENT_TASK_SELECT,
 } from './task-history.constants'
 import type {
   CompletionsQuery,
@@ -46,7 +47,7 @@ export class TaskHistoryRepository {
           { after: { path: ['sprintId'], equals: sprintId } },
         ],
       },
-      select: { taskId: true },
+      select: TASK_EVENT_TASK_SELECT,
     })
   }
 

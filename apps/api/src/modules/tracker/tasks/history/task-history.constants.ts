@@ -31,4 +31,6 @@ export const TASK_EVENT_FEED_SELECT = {
   createdAt: true,
 } as const
 
+export const TASK_EVENT_TASK_SELECT = { taskId: true } as const
+
 export const TASK_CHART_EVENT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const

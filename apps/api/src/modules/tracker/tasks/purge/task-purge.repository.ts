@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
+import { TRASH_PURGE_ORDER } from './task-purge.constants'
 
 @Injectable()
 export class TaskPurgeRepository {
@@ -11,7 +12,7 @@ export class TaskPurgeRepository {
     const rows = await this.prisma.db.task.findMany({
       where: due,
       select: { id: true },
-      orderBy: [{ deletedAt: 'asc' }, { id: 'asc' }],
+      orderBy: [...TRASH_PURGE_ORDER],
       take: limit,
     })
 

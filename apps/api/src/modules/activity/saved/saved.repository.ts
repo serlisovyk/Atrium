@@ -3,7 +3,13 @@ import type { SavedKind } from '@atrium/shared'
 import { ACTIVE_TASK } from '@modules/tracker/tasks/active'
 import { PrismaService } from '@common/prisma'
 import { toSavedWhere } from './saved.utils'
-import { SAVED_ORDER, SAVED_SELECT } from './saved.constants'
+import {
+  SAVED_ORDER,
+  SAVED_SELECT,
+  SAVED_TASK_REF_SELECT,
+  SAVED_PROJECT_REF_SELECT,
+  TASK_PROJECT_REF_SELECT,
+} from './saved.constants'
 import type {
   SavedProjectRef,
   SavedRow,
@@ -40,7 +46,7 @@ export class SavedRepository {
   ): Promise<SavedTaskRef[]> {
     return this.prisma.db.savedItem.findMany({
       where: { userId, taskId: { in: [...taskIds] } },
-      select: { taskId: true },
+      select: SAVED_TASK_REF_SELECT,
     })
   }
 
@@ -50,7 +56,7 @@ export class SavedRepository {
   ): Promise<SavedProjectRef[]> {
     return this.prisma.db.savedItem.findMany({
       where: { userId, projectId: { in: [...projectIds] } },
-      select: { projectId: true },
+      select: SAVED_PROJECT_REF_SELECT,
     })
   }
 
@@ -106,7 +112,7 @@ export class SavedRepository {
   selectActiveTaskProject(taskId: string): Promise<TaskProjectRef | null> {
     return this.prisma.db.task.findFirst({
       where: { id: taskId, ...ACTIVE_TASK },
-      select: { projectId: true },
+      select: TASK_PROJECT_REF_SELECT,
     })
   }
 }

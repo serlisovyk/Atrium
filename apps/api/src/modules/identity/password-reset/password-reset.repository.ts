@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
 import { toUsableLinkWhere } from './password-reset.utils'
-import { RESET_LINK_SELECT } from './password-reset.constants'
+import {
+  RESET_LINK_SELECT,
+  RESET_LINK_USER_SELECT,
+} from './password-reset.constants'
 import type { NewResetLink } from './password-reset.types'
 
 @Injectable()
@@ -39,7 +42,7 @@ export class PasswordResetRepository {
   selectUsableUserId(tokenHash: string, now: Date) {
     return this.prisma.db.passwordResetLink.findFirst({
       where: toUsableLinkWhere(tokenHash, now),
-      select: { userId: true },
+      select: RESET_LINK_USER_SELECT,
     })
   }
 

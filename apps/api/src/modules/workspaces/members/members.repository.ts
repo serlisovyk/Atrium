@@ -7,6 +7,7 @@ import {
   PROJECT_MEMBER_ORDER,
   MEMBER_SELECT,
   MEMBER_WORKSPACE_SELECT,
+  MEMBER_WORKSPACE_ORDER,
 } from './members.constants'
 import type { MemberRow, MemberWorkspaceRow } from './members.types'
 
@@ -52,7 +53,7 @@ export class MembersRepository {
     return this.prisma.db.membership.findMany({
       where: { userId },
       select: MEMBER_WORKSPACE_SELECT,
-      orderBy: { createdAt: 'asc' },
+      orderBy: [...MEMBER_WORKSPACE_ORDER],
     })
   }
 

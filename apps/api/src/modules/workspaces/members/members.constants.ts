@@ -23,3 +23,5 @@ export const PROJECT_MEMBER_ORDER = [
   { user: { name: 'asc' } },
   { userId: 'asc' },
 ] as const
+
+export const MEMBER_WORKSPACE_ORDER = [{ createdAt: 'asc' }] as const

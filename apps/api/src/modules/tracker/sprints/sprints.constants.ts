@@ -36,3 +36,5 @@ export const SPRINT_SELECT = {
 export const SPRINT_REF_SELECT = { id: true, name: true } as const
 
 export const SPRINT_ORDER = [{ number: 'asc' }] as const
+
+export const SPRINT_LATEST_ORDER = [{ number: 'desc' }] as const

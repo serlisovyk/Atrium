@@ -2,6 +2,11 @@ import { Injectable } from '@nestjs/common'
 import { OPEN_STATUS_CATEGORIES, STATUS_CATEGORY } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { ACTIVE_TASK, TRASHED_TASK } from '../active'
+import {
+  TASK_POINTS_SELECT,
+  SPRINT_TASK_SELECT,
+  TASK_ASSIGNMENT_SELECT,
+} from './task-cascade.constants'
 import type { AssignedTask, SprintTask, TaskPoints } from './task-cascade.types'
 
 @Injectable()
@@ -57,7 +62,7 @@ export class TaskCascadeRepository {
   selectRootPointsInSprint(sprintId: string): Promise<TaskPoints[]> {
     return this.prisma.db.task.findMany({
       where: { sprintId, parentId: null, ...ACTIVE_TASK },
-      select: { points: true },
+      select: TASK_POINTS_SELECT,
     })
   }
 
@@ -69,7 +74,7 @@ export class TaskCascadeRepository {
         ...ACTIVE_TASK,
         status: { category: STATUS_CATEGORY.DONE },
       },
-      select: { points: true },
+      select: TASK_POINTS_SELECT,
     })
   }
 
@@ -102,7 +107,7 @@ export class TaskCascadeRepository {
   selectSubtasks(parentId: string): Promise<SprintTask[]> {
     return this.prisma.db.task.findMany({
       where: { parentId, ...ACTIVE_TASK },
-      select: { id: true, sprintId: true },
+      select: SPRINT_TASK_SELECT,
     })
   }
 
@@ -138,7 +143,7 @@ export class TaskCascadeRepository {
   ): Promise<AssignedTask[]> {
     return this.prisma.db.task.findMany({
       where: { projectId, assigneeId: userId },
-      select: { id: true, projectId: true },
+      select: TASK_ASSIGNMENT_SELECT,
     })
   }
 
@@ -148,7 +153,7 @@ export class TaskCascadeRepository {
   ): Promise<AssignedTask[]> {
     return this.prisma.db.task.findMany({
       where: { project: { workspaceId }, assigneeId: userId },
-      select: { id: true, projectId: true },
+      select: TASK_ASSIGNMENT_SELECT,
     })
   }
 

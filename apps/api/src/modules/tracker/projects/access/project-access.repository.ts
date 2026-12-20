@@ -6,6 +6,7 @@ import {
   toProjectsOfUserWhere,
   toVisibleProjectsWhere,
 } from './project-access.utils'
+import { PROJECT_ARCHIVED_SELECT } from './project-access.constants'
 import type { ProjectArchivedRow, ProjectVisibility } from './project-access.types'
 
 @Injectable()
@@ -26,7 +27,7 @@ export class ProjectAccessRepository {
   selectArchivedAt(projectId: string): Promise<ProjectArchivedRow | null> {
     return this.prisma.db.project.findFirst({
       where: { id: projectId },
-      select: { archivedAt: true },
+      select: PROJECT_ARCHIVED_SELECT,
     })
   }
 

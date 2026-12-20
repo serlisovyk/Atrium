@@ -36,3 +36,5 @@ export const USER_CREDENTIALS_SELECT = {
   passwordHash: true,
   bannedAt: true,
 } as const
+
+export const ADMIN_USER_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const

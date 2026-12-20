@@ -28,4 +28,6 @@ export const TASK_LINK_VIEW_SELECT = {
   to: { select: LINKED_TASK_SELECT },
 } as const
 
+export const TASK_LINK_TARGET_SELECT = { toTaskId: true } as const
+
 export const TASK_LINK_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const

@@ -107,8 +107,16 @@ export const RANKED_TASK_SELECT = { id: true, rank: true } as const
 
 export const SUBTASK_LINK_SELECT = { id: true, parentId: true } as const
 
+export const TASK_ID_SELECT = { id: true } as const
+
+export const TASK_SPRINT_SELECT = { sprintId: true } as const
+
+export const TASK_PARENT_SELECT = { parentId: true } as const
+
 export const TASK_ORDER = [{ rank: 'asc' }, { id: 'asc' }] as const
 
 export const TASK_TIE_BREAK = { number: 'asc' } as const
 
 export const FEED_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
+
+export const TASK_RANK_DESC_ORDER = [{ rank: 'desc' }, { id: 'desc' }] as const

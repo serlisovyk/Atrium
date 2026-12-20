@@ -40,4 +40,10 @@ export const STATUS_SEED_SELECT = {
 
 export const NEW_TASK_STATUS_SELECT = { id: true, category: true } as const
 
+export const STATUS_CATEGORY_SELECT = { category: true } as const
+
+export const STATUS_RANK_SELECT = { rank: true } as const
+
 export const STATUS_ORDER = [{ rank: 'asc' }, { id: 'asc' }] as const
+
+export const STATUS_RANK_DESC_ORDER = [{ rank: 'desc' }, { id: 'desc' }] as const

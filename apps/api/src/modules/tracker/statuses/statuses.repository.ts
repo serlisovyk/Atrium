@@ -16,6 +16,9 @@ import {
   STATUS_ORDER,
   STATUS_SEED_SELECT,
   STATUS_SELECT,
+  STATUS_CATEGORY_SELECT,
+  STATUS_RANK_SELECT,
+  STATUS_RANK_DESC_ORDER,
 } from './statuses.constants'
 import type {
   MoveTarget,
@@ -64,7 +67,7 @@ export class StatusesRepository {
   selectCategory(projectId: string, id: string): Promise<StatusCategoryRow | null> {
     return this.prisma.db.status.findFirst({
       where: { id, projectId },
-      select: { category: true },
+      select: STATUS_CATEGORY_SELECT,
     })
   }
 
@@ -90,8 +93,8 @@ export class StatusesRepository {
   selectLastRank(projectId: string): Promise<StatusRankRow | null> {
     return this.prisma.db.status.findFirst({
       where: { projectId },
-      select: { rank: true },
-      orderBy: [{ rank: 'desc' }, { id: 'desc' }],
+      select: STATUS_RANK_SELECT,
+      orderBy: [...STATUS_RANK_DESC_ORDER],
     })
   }
 

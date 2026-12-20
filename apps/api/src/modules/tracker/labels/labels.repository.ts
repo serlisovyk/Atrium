@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
-import { LABEL_ORDER, LABEL_SEED_SELECT, LABEL_SELECT } from './labels.constants'
+import {
+  LABEL_ORDER,
+  LABEL_SEED_SELECT,
+  LABEL_SELECT,
+  LABEL_ID_SELECT,
+} from './labels.constants'
 import type {
   LabelChanges,
   LabelIdRow,
@@ -41,7 +46,7 @@ export class LabelsRepository {
   selectIdInProject(projectId: string, id: string): Promise<LabelIdRow | null> {
     return this.prisma.db.label.findFirst({
       where: { id, projectId },
-      select: { id: true },
+      select: LABEL_ID_SELECT,
     })
   }
 
