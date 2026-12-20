@@ -1,5 +1,10 @@
 import { ConflictException, Injectable } from '@nestjs/common'
-import { FIELD_ERROR_CODE, type Language, type User } from '@atrium/shared'
+import {
+  DEFAULT_LANGUAGE,
+  FIELD_ERROR_CODE,
+  type Language,
+  type User,
+} from '@atrium/shared'
 import { isNotFoundError, isUniqueConstraintError } from '@common/prisma'
 import { UsersRepository } from './users.repository'
 import { toUserCredentials } from './users.utils'
@@ -55,8 +60,10 @@ export class UsersService {
     return this.usersRepository.exists(id)
   }
 
-  findLanguage(id: string): Promise<Language | null> {
-    return this.usersRepository.selectLanguage(id)
+  async findLanguage(id: string): Promise<Language> {
+    const language = await this.usersRepository.selectLanguage(id)
+
+    return language ?? DEFAULT_LANGUAGE
   }
 
   changePasswordHash(id: string, passwordHash: string): Promise<void> {

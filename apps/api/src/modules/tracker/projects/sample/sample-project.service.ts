@@ -3,7 +3,6 @@ import {
   createLabelRequestSchema,
   createProjectRequestSchema,
   createTaskRequestSchema,
-  DEFAULT_LANGUAGE,
   ERROR_CODE,
   updateTaskRequestSchema,
   type Language,
@@ -46,8 +45,7 @@ export class SampleProjectService {
   ) {}
 
   async create(context: WorkspaceContext, userId: string): Promise<ProjectResponse> {
-    const language =
-      (await this.usersService.findLanguage(userId)) ?? DEFAULT_LANGUAGE
+    const language = await this.usersService.findLanguage(userId)
 
     const content = SAMPLE_CONTENT[language]
 

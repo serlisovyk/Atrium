@@ -96,19 +96,11 @@ export class StatusesService {
   }
 
   async findNewTaskStatus(projectId: string): Promise<NewTaskStatus | null> {
-    const newTaskStatus =
-      (await this.statusesRepository.selectFirstInCategories(
-        projectId,
-        NEW_TASK_CATEGORIES,
-      )) ??
-      (await this.statusesRepository.selectFirstInCategories(
-        projectId,
-        OPEN_STATUS_CATEGORIES,
-      ))
+    const preferred = await this.findFirstIn(projectId, NEW_TASK_CATEGORIES)
 
-    if (!newTaskStatus) return null
+    if (preferred) return preferred
 
-    return { statusId: newTaskStatus.id, category: newTaskStatus.category }
+    return this.findFirstIn(projectId, OPEN_STATUS_CATEGORIES)
   }
 
   async createDefaults(projectId: string, language: Language): Promise<void> {
@@ -302,6 +294,20 @@ export class StatusesService {
     seeds: readonly StatusSeed[],
   ): Promise<void> {
     await this.statusesRepository.insertMany(projectId, withInitialRanks(seeds))
+  }
+
+  private async findFirstIn(
+    projectId: string,
+    categories: readonly StatusCategory[],
+  ): Promise<NewTaskStatus | null> {
+    const status = await this.statusesRepository.selectFirstInCategories(
+      projectId,
+      categories,
+    )
+
+    if (!status) return null
+
+    return { statusId: status.id, category: status.category }
   }
 
   private async findProjectIdForWriting(

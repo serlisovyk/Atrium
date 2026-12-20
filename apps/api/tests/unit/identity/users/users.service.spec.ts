@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { DEFAULT_LANGUAGE } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
 import { PrismaService } from '@common/prisma'
@@ -118,10 +119,10 @@ describe('UsersService', () => {
       },
     )
 
-    test('answers null for an unknown user', async () => {
+    test('answers the default language for an unknown user', async () => {
       addUser('Owen')
 
-      expect(await service.findLanguage('missing')).toBeNull()
+      expect(await service.findLanguage('missing')).toBe(DEFAULT_LANGUAGE)
     })
   })
 })

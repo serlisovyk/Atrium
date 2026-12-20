@@ -2,11 +2,9 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
-  DEFAULT_LANGUAGE,
   FIELD_ERROR_CODE,
   type CreateProjectRequest,
   type DeleteProjectRequest,
-  type Language,
   type ProjectResponse,
   type ProjectWithSaved,
   type ProjectsResponse,
@@ -342,19 +340,13 @@ export class ProjectsService {
     })
   }
 
-  private async findLanguage(userId: string): Promise<Language> {
-    const language = await this.usersService.findLanguage(userId)
-
-    return language ?? DEFAULT_LANGUAGE
-  }
-
   private async seed(
     projectId: string,
     sourceProjectId: string | null,
     authorId: string,
   ): Promise<void> {
     if (!sourceProjectId) {
-      const language = await this.findLanguage(authorId)
+      const language = await this.usersService.findLanguage(authorId)
 
       await this.statusesService.createDefaults(projectId, language)
 
