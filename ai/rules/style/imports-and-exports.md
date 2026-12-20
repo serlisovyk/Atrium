@@ -11,8 +11,9 @@
   most two levels: `./name`, `../constants`, `../../types`; a folder below is imported through its
   index (`./constants`, `./sidebar`), never through a file inside it, and a unit's styles are
   `./name.module.css`. Across features, layers or `shared/` areas, or deeper than two levels, an alias
-  or a package name: `@common/*`, `@modules/*`, `@shared/*`, `@scripts/*` and, for the tests, `@app/module` in the
-  API; `@app/*`, `@pages/*`, `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside
+  or a package name: `@common/*`, `@modules/*`, `@shared/*`, `@scripts/*`, `@tests/*` (the helpers of
+  `apps/api/tests/support`) and, for the tests, `@app/module` in the API; `@app/*`, `@pages/*`,
+  `@features/*`, `@shared/*` in the web app, `@ui/*` inside `packages/ui`; `@/*` inside
   `packages/shared`, `@atrium/shared` everywhere. `main.tsx` imports the layers through aliases. No
   file extensions in imports.
 - `@/*` is the alias of `packages/shared` for its own `src` (`@/errors/constants`). An app
@@ -25,17 +26,19 @@
   (`react`, `vite`, `@nestjs/*`), then the rest alphabetically.
   The imports are one block: no blank line between the groups, one blank line after the last
   import. In `apps/web` and the packages nothing enforces it, so a review checks it.
+- In `apps/api` a relative import deeper than two levels (`../../../`) is an ESLint error
+  (`no-restricted-imports`), in `src` and in `tests`.
 - **Import order in `apps/api`** is checked by ESLint (`perfectionist/sort-imports`, `pnpm lint:fix` applies
   it; decision `api-import-order-utils-after-swagger`). The groups are the ones above, with the Node built-ins
   (`node:*`) first, then `@nestjs/*`, then the other packages, and the aliases in the order `@app/module`,
-  `@modules/*`, `@common/*`, `@shared/*`. The `./` siblings go by the role of the file: `module`,
-  `controller`, `generated` (a path into a `generated/` folder), `gateway`, `mcp`, `service`, `repository`,
-  `sql`, `dto`, `decorator`, `guard`, `filter` / `middleware` / `exception`, `schema`, `swagger`, `utils`,
-  `config`, `constants`, `types`; a sibling of another role or with none comes after them, alphabetically.
-  The `../` imports form levels by the number of `../`, the farthest first, and inside each level go by the
-  same roles (without `generated`), the others after them. An `import type` line is ordered by its path like
-  a value import. The root `scripts/` keep the same role order for their `./` siblings (`utils` before
-  `constants`); there a review checks it.
+  `@modules/*`, `@common/*`, `@shared/*`, `@scripts/*`, `@tests/*`. The `./` siblings go by the role of the
+  file: `module`, `controller`, `generated` (a path into a `generated/` folder), `gateway`, `mcp`,
+  `service`, `repository`, `sql`, `dto`, `decorator`, `guard`, `filter` / `middleware` / `exception`,
+  `schema`, `swagger`, `utils`, `config`, `constants`, `types`; a sibling of another role or with none
+  comes after them, alphabetically. The `../` imports form levels by the number of `../`, the farthest
+  first, and inside each level go by the same roles (without `generated`), the others after them. An
+  `import type` line is ordered by its path like a value import. The root `scripts/` keep the same role
+  order for their `./` siblings (`utils` before `constants`); there a review checks it.
 - **Names inside an import:** the values first, then the `type` names together at the end:
   `import { Catch, HttpStatus, type ArgumentsHost, type HttpServer } from '@nestjs/common'`. A module
   is imported once per file; when every name is a type, the import is `import type { … }`. Nothing

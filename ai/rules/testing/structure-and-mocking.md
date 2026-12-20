@@ -8,6 +8,8 @@
   (`names every invalid variable`).
 - A package's Vitest setup file is `vitest.setup.ts` in the package root, next to `vitest.config.ts`;
   test helpers stay in `testing/`.
+- A spec of the API imports its helpers from `apps/api/tests/support/` as `@tests/support/<name>`, never
+  through `../../../`.
 - Shared test helpers of the web app live in `src/shared/testing/`: rendering with the providers, a
   `fetch` stub (`stubFetchHandler` answers by request; `errorResponse`, `fillField`), the `Request` origin stub
   that `vitest.setup.ts` installs, and `fakeSocket`, which replaces `socket.io-client` there (`serverConnects`, `serverEmits`); it also stubs `fetch` with an anonymous `401` before each test, so

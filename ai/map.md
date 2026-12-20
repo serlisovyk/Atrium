@@ -53,13 +53,14 @@ Git-ignored: `.claude/worktrees/`, `.claude/settings.local.json`, `.superpowers/
 
 ## Path aliases
 
-Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, repeated in the API
-`.swcrc`: `ai/rules/style/`.
+Declared in each app's `tsconfig.json` (`paths`), read by Vite and Vitest, the `src` aliases of the
+API repeated in its `.swcrc` (the build compiles only `src`): `ai/rules/style/`.
 
-| App        | Aliases                                                                    |
-| ---------- | -------------------------------------------------------------------------- |
-| `apps/api` | `@common/*`, `@modules/*`, `@scripts/*`, `@shared/*`; tests: `@app/module` |
-| `apps/web` | `@app/*`, `@pages/*`, `@features/*`, `@shared/*`, `@ui/*`                  |
+| App              | Aliases                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `apps/api`       | `@common/*`, `@modules/*`, `@scripts/*`, `@shared/*`      |
+| `apps/api` tests | `@app/module`, `@tests/*`                                 |
+| `apps/web`       | `@app/*`, `@pages/*`, `@features/*`, `@shared/*`, `@ui/*` |
 
 ## Environment
 
