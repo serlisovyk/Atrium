@@ -9,14 +9,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  resetRateLimits,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import { WORKSPACES_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -62,7 +59,7 @@ beforeAll(async () => {
 })
 
 beforeEach(async () => {
-  await resetRateLimits()
+  await resetRedisRateLimits()
   await deleteTestData()
 })
 

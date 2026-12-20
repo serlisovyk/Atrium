@@ -4,15 +4,12 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { membersResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { ROLE_ORDER } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import {
-  addUser,
-  join,
-  ROLE_ORDER,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { addUser } from '@tests/support/seed/users'
+import { join, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 

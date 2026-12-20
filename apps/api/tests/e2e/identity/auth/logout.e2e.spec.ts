@@ -12,20 +12,22 @@ import {
   vi,
 } from 'vitest'
 import { generateToken } from '@shared/utils'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   CLEARED_COOKIE_PATTERN,
   findRefreshCookie,
   logInUser,
   logOutWith,
-  ME_PATH,
   readRefreshToken,
   refreshWith,
-  REGISTER_PATH,
   REGISTRATION,
   registerUser,
-} from '@tests/support/requests'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/http/auth'
+import { ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const SECOND_USER_EMAIL = 'grace@example.com'
 
@@ -40,7 +42,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

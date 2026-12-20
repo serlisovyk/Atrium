@@ -8,17 +8,14 @@ import {
   sprintResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import {
-  addProjectGuest,
-  addSprint,
-  addStatuses,
-  addTask,
-} from '@tests/support/seed'
-import { seedSprintProject, sprintsPath } from '@tests/support/sprints'
-import { taskEventsOf, UNKNOWN_ID } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { sprintsPath } from '@tests/support/paths/sprints'
+import { addProjectGuest, addStatuses } from '@tests/support/seed/projects'
+import { addSprint, seedSprintProject } from '@tests/support/seed/sprints'
+import { addTask, taskEventsOf } from '@tests/support/seed/tasks'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

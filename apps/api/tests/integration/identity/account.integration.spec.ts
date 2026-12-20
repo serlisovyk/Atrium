@@ -9,20 +9,16 @@ import {
   DEFAULT_THEME,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  resetRateLimits,
-} from '../../support/integration'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PASSWORD } from '@tests/support/constants'
 import {
   CLEARED_COOKIE_PATTERN,
-  LOGIN_PATH,
-  PASSWORD,
   readRefreshToken,
   REFRESH_COOKIE_NAME,
-  REFRESH_PATH,
-  REGISTER_PATH,
-} from '../../support/requests'
+} from '@tests/support/http/auth'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import { LOGIN_PATH, REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 
@@ -104,7 +100,7 @@ beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
 
-beforeEach(() => resetRateLimits())
+beforeEach(() => resetRedisRateLimits())
 
 afterAll(async () => {
   await deleteTestData()

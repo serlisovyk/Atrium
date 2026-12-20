@@ -1,7 +1,7 @@
-import request from 'supertest'
 import type { App } from 'supertest/types'
 import { savedResponseSchema, type SavedKind } from '@atrium/shared'
-import type { Session } from './integration'
+import { callAs } from '@tests/support/http/call-as'
+import type { Session } from '@tests/support/integration/types'
 
 export const SAVED_PATH = '/api/v1/saved'
 
@@ -11,15 +11,6 @@ export function savedTaskPath(taskId: string) {
 
 export function savedProjectPath(projectId: string) {
   return `${SAVED_PATH}/projects/${projectId}`
-}
-
-export function callAs(
-  server: App,
-  method: 'get' | 'put' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-) {
-  return request(server)[method](path).set('Authorization', `Bearer ${token}`)
 }
 
 export async function listSavedAs(server: App, session: Session, kind?: SavedKind) {

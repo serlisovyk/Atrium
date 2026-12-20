@@ -1,0 +1,67 @@
+import { randomUUID } from 'node:crypto'
+import { WORKSPACE_ROLE } from '@atrium/shared'
+import {
+  db,
+  type StoredTaskTimer,
+  type StoredTimeEntry,
+} from '@tests/support/fake-prisma'
+import { addStatuses } from './projects'
+import { seedSprintProject } from './sprints'
+import { addTask } from './tasks'
+
+export function addTimeEntry(
+  taskId: string,
+  authorId: string,
+  changes: Partial<StoredTimeEntry> = {},
+) {
+  const entry: StoredTimeEntry = {
+    id: randomUUID(),
+    taskId,
+    authorId,
+    date: new Date('2026-12-11'),
+    minutes: 30,
+    note: '',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...changes,
+  }
+
+  db.timeEntries.push(entry)
+
+  return entry
+}
+
+export function addTaskTimer(
+  taskId: string,
+  userId: string,
+  changes: Partial<StoredTaskTimer> = {},
+) {
+  const timer: StoredTaskTimer = {
+    id: randomUUID(),
+    userId,
+    taskId,
+    date: new Date('2026-12-11'),
+    startedAt: new Date('2026-12-11T10:00:00.000Z'),
+    ...changes,
+  }
+
+  db.taskTimers.push(timer)
+
+  return timer
+}
+
+export function seedReportProject(isSprintsEnabled = true) {
+  const seeded = seedSprintProject(isSprintsEnabled)
+
+  const [status] = addStatuses(seeded.project.id, ['started'])
+
+  const statusId = status?.id ?? ''
+
+  const owner = seeded.users[WORKSPACE_ROLE.OWNER].id
+
+  function addReportTask(changes: Parameters<typeof addTask>[3] = {}) {
+    return addTask(seeded.project, statusId, owner, changes)
+  }
+
+  return { ...seeded, addReportTask }
+}

@@ -8,20 +8,17 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
+import { callAs } from '@tests/support/http/call-as'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import {
-  callAs,
   createProject,
   createTask,
   taskPath,
   workspacePath,
-  WATCH_KEY,
-} from '@tests/support/watchers'
+} from '@tests/support/integration/tracker'
+import type { Session, Team } from '@tests/support/integration/types'
 
 const { MEMBER } = WORKSPACE_ROLE
 
@@ -113,7 +110,7 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
       server,
       'post',
       team.owner,
-      workspacePath(team, `/projects/${WATCH_KEY}/tasks`),
+      workspacePath(team, `/projects/${PROJECT_KEY}/tasks`),
     ).send({ title: 'New', assigneeId: bob.id })
 
     const { task } = taskResponseSchema.parse(response.body)
@@ -144,7 +141,7 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
     ).send({ title: 'Renamed' })
 
     const statuses = await prisma.db.status.findMany({
-      where: { project: { key: WATCH_KEY, workspaceId: team.id } },
+      where: { project: { key: PROJECT_KEY, workspaceId: team.id } },
     })
 
     const moved = await callAs(
@@ -195,7 +192,7 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
       server,
       'get',
       bob,
-      workspacePath(team, `/projects/${WATCH_KEY}/tasks`),
+      workspacePath(team, `/projects/${PROJECT_KEY}/tasks`),
     )
 
     const queries = [counts.mock.calls.length, own.mock.calls.length]

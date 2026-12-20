@@ -14,10 +14,11 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_BUS_EVENT } from '@shared/constants'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { seedTrash, tasksPath, trashPath } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { tasksPath, trashPath } from '@tests/support/paths/tasks'
+import { seedTrash } from '@tests/support/seed/tasks'
 
 const { OWNER } = WORKSPACE_ROLE
 

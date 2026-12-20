@@ -1,5 +1,6 @@
-import { TASK_PRIORITY, WORKSPACE_ROLE } from '@atrium/shared'
+import { TASK_PRIORITY } from '@atrium/shared'
 import { Prisma } from '@common/prisma'
+import { ROLE_ORDER } from '@tests/support/constants'
 import type { Args, Row } from './types'
 
 const OPERATORS = [
@@ -13,8 +14,6 @@ const OPERATORS = [
   'contains',
   'mode',
 ]
-
-const ROLE_ORDER: string[] = Object.values(WORKSPACE_ROLE)
 
 const PRIORITY_ORDER: string[] = Object.values(TASK_PRIORITY)
 
@@ -183,7 +182,7 @@ function isEmpty(value: unknown) {
 }
 
 function weightOf(field: string, row: Row) {
-  if (field === 'role') return ROLE_ORDER.indexOf(row[field] as string)
+  if (field === 'role') return ROLE_ORDER.findIndex((role) => role === row[field])
 
   if (field === 'priority') return PRIORITY_ORDER.indexOf(row[field] as string)
 

@@ -23,11 +23,14 @@ import {
 } from '@atrium/shared'
 import { MS_PER_DAY, INVITE_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
-import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
-import { bearerOf } from '@tests/support/requests'
-import { addWorkspace, join } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import { bearerOf } from '@tests/support/http/bearer'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -107,7 +110,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
   seedTeam()
   bus = spyOnBus(app)
 })

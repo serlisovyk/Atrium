@@ -7,8 +7,13 @@ import { TaskPurgeRepository } from '@modules/tracker/tasks/purge/task-purge.rep
 import { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { addComment, addProject, addTask, addTaskEvent } from '@tests/support/seed'
-import { seedTrash } from '@tests/support/tasks'
+import { addProject } from '@tests/support/seed/projects'
+import {
+  addComment,
+  addTask,
+  addTaskEvent,
+  seedTrash,
+} from '@tests/support/seed/tasks'
 
 const RESTORED = {
   type: TASK_EVENT_TYPE.RESTORED,

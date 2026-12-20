@@ -9,16 +9,16 @@ import {
   errorResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { isCountQuery, sentSqls, toIdRows } from '@tests/support/audit-log'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import {
   db,
   fakePrisma,
   resetFakePrisma,
   type StoredAuditEvent,
 } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { seedTeam } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { isCountQuery, sentSqls, toIdRows } from '@tests/support/fakes/audit-log'
+import { sendAs } from '@tests/support/http/bearer'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 

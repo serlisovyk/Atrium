@@ -4,22 +4,18 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskTemplatesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
+import { sendAs } from '@tests/support/http/bearer'
+import { taskTemplatesPath } from '@tests/support/paths/task-templates'
+import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import {
-  addLabel,
-  addProject,
-  addProjectGuest,
   addTaskTemplate,
   addTaskTemplateLabel,
-  addUser,
-  addWorkspace,
-  join,
-  seedTeam,
-} from '@tests/support/seed'
-import { taskTemplatesPath } from '@tests/support/task-templates'
-import { TEAM_SLUG } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+} from '@tests/support/seed/task-templates'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

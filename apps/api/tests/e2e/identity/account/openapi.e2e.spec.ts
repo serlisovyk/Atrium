@@ -11,8 +11,11 @@ import {
   test,
   vi,
 } from 'vitest'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 
@@ -31,7 +34,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

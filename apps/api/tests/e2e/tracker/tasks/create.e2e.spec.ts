@@ -9,25 +9,19 @@ import {
   WORKSPACE_ROLE,
   type StatusCategory,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
+import { sendAs } from '@tests/support/http/bearer'
+import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
   addStatuses,
-  addTask,
-  addUser,
-  addWorkspace,
-  join,
-  seedTeam,
-} from '@tests/support/seed'
-import {
-  seedTaskProject,
-  tasksPath,
-  TEAM_SLUG,
-  UNKNOWN_ID,
-} from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+} from '@tests/support/seed/projects'
+import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

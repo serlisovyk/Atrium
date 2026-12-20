@@ -2,8 +2,10 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { createIntegrationApp, resetRateLimits } from '@tests/support/integration'
-import { LOGIN_PATH, PASSWORD, REGISTER_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PASSWORD } from '@tests/support/constants'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@rate-limits-integration.test'
 
@@ -71,7 +73,7 @@ function uniqueEmail() {
   return `${crypto.randomUUID()}${EMAIL_DOMAIN}`
 }
 
-beforeEach(() => resetRateLimits())
+beforeEach(() => resetRedisRateLimits())
 
 afterEach(async () => {
   await app?.close()

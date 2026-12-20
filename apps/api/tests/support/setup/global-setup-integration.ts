@@ -4,7 +4,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import type { TestProject } from 'vitest/node'
 import { PrismaClient } from '@common/prisma/generated/client'
 import { withDatabaseName } from './database-url'
-import { TEST_ENV } from './env'
+import { TEST_ENV } from './test-env'
 import { toWorkerDatabaseName } from './worker-resources'
 
 declare module 'vitest' {

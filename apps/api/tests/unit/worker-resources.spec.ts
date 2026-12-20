@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { withDatabaseName } from '../support/database-url'
-import { toWorkerDatabaseName, toWorkerResources } from '../support/worker-resources'
+import { withDatabaseName } from '@tests/support/setup/database-url'
+import {
+  toWorkerDatabaseName,
+  toWorkerResources,
+} from '@tests/support/setup/worker-resources'
 
 const DATABASE_URL = 'postgresql://atrium:atrium@localhost:15760/atrium'
 

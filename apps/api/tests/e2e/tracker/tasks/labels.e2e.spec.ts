@@ -9,26 +9,20 @@ import {
   tasksResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { labelsPath } from '@tests/support/labels'
-import { sendAs } from '@tests/support/requests'
+import { sendAs } from '@tests/support/http/bearer'
+import { labelsPath } from '@tests/support/paths/labels'
+import { tasksPath, trashPath } from '@tests/support/paths/tasks'
+import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import {
-  addLabel,
-  addProject,
-  addProjectGuest,
   addTask,
   addTaskLabel,
-  addUser,
-  addWorkspace,
-  join,
-} from '@tests/support/seed'
-import {
   seedTaskProject,
   taskEventsOf,
-  tasksPath,
-  trashPath,
-} from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+} from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

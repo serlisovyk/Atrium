@@ -8,11 +8,13 @@ import {
   taskCommentsResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addComment, addProjectGuest, addTask, addUser } from '@tests/support/seed'
-import { commentsPath, seedCommentedTask } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { commentsPath } from '@tests/support/paths/tasks'
+import { addProjectGuest } from '@tests/support/seed/projects'
+import { addComment, addTask, seedCommentedTask } from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 

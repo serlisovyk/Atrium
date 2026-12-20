@@ -8,21 +8,18 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
-import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { watchRowOf } from '@tests/support/domain/watchers'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import { callAs } from '@tests/support/http/call-as'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   addGuest,
-  callAs,
   createProject,
   createTask,
   taskPath,
-  watchRowOf,
-} from '@tests/support/watchers'
+} from '@tests/support/integration/tracker'
+import type { Session, Team } from '@tests/support/integration/types'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 

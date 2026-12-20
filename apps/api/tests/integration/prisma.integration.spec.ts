@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { validateEnv, type AppEnv } from '@common/config'
 import { PrismaService } from '@common/prisma'
 import { DATABASE_QUERY_TIMEOUT_MS } from '@common/prisma/prisma.constants'
-import { TEST_ENV } from '../support/env'
+import { TEST_ENV } from '@tests/support/setup/test-env'
 
 const UNREACHABLE_DATABASE_URL = 'postgresql://atrium:atrium@localhost:1/atrium'
 

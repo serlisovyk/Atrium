@@ -12,10 +12,14 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { REGISTER_PATH, REGISTRATION } from '@tests/support/requests'
-import { userByEmail } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+import { REGISTRATION } from '@tests/support/http/auth'
+import { REGISTER_PATH } from '@tests/support/paths/auth'
+import { userByEmail } from '@tests/support/seed/users'
 
 let app: INestApplication
 let server: App
@@ -28,7 +32,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

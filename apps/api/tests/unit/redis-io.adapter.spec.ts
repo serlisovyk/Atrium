@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing'
 import { afterEach, describe, expect, test } from 'vitest'
 import { validateEnv, type AppEnv } from '@common/config'
 import { RedisIoAdapter, RedisService } from '@common/redis'
-import { TEST_ENV } from '../support/env'
+import { TEST_ENV } from '@tests/support/setup/test-env'
 
 const UNREACHABLE_REDIS_URL = 'redis://localhost:1'
 

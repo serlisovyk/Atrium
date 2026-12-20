@@ -3,13 +3,16 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { authResponseSchema, AUDIT_EVENT_TYPE } from '@atrium/shared'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   readRefreshToken,
   REGISTRATION,
   registerUser,
-} from '@tests/support/requests'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/http/auth'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 
@@ -51,7 +54,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 describe('the audit event of a password change', () => {

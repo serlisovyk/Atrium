@@ -4,13 +4,11 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { workspaceResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  resetRateLimits,
-  type Session,
-} from '@tests/support/integration'
-import { WORKSPACES_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import type { Session } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@workspaces-integration.test'
 
@@ -47,7 +45,7 @@ beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
 
-beforeEach(() => resetRateLimits())
+beforeEach(() => resetRedisRateLimits())
 
 afterAll(async () => {
   await deleteTestData()

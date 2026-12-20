@@ -14,17 +14,20 @@ import {
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { SESSION_BUS_EVENT } from '@shared/constants'
-import { spyOnBus } from '@tests/support/bus-events'
-import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
-  LOGIN_PATH,
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { ONE_SECOND_MS } from '@tests/support/constants'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { spyOnBus } from '@tests/support/fakes/bus-events'
+import {
   logInUser,
-  ONE_SECOND_MS,
   REGISTRATION,
   registerUser,
   RETRY_AFTER_PATTERN,
-} from '@tests/support/requests'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/http/auth'
+import { LOGIN_PATH } from '@tests/support/paths/auth'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 
@@ -96,7 +99,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

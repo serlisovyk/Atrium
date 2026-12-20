@@ -16,13 +16,12 @@ import {
   MAINTENANCE_QUEUE,
 } from '@modules/platform/maintenance/maintenance.constants'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  resetRateLimits,
-} from '@tests/support/integration'
-import { createRedisService } from '@tests/support/redis'
-import { PASSWORD, REGISTER_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createRedisService } from '@tests/support/app/create-redis-service'
+import { PASSWORD } from '@tests/support/constants'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import { REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@jobs-integration.test'
 
@@ -90,7 +89,7 @@ beforeAll(async () => {
   ))
   await app.get(MaintenanceScheduleService).register()
   await deleteTestData()
-  await resetRateLimits()
+  await resetRedisRateLimits()
   await registerAdmin()
 })
 

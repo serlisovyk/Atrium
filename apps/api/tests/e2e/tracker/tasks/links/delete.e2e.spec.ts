@@ -5,18 +5,22 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
+import { sendAs } from '@tests/support/http/bearer'
+import { linksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
   addStatuses,
+} from '@tests/support/seed/projects'
+import {
   addTask,
   addTaskLink,
-  addUser,
-} from '@tests/support/seed'
-import { linksPath, seedLinkedTasks, taskEventsOf } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+  seedLinkedTasks,
+  taskEventsOf,
+} from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

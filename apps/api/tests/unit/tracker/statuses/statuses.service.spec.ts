@@ -12,9 +12,9 @@ import {
   addProject,
   addStatus,
   addStatuses,
-  addWorkspace,
   listStatuses,
-} from '@tests/support/seed'
+} from '@tests/support/seed/projects'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 let service: StatusesService
 

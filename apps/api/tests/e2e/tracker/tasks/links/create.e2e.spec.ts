@@ -11,19 +11,23 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
+import { sendAs } from '@tests/support/http/bearer'
+import { linksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
   addStatuses,
+} from '@tests/support/seed/projects'
+import {
   addTask,
   addTaskLink,
-  addUser,
-  addWorkspace,
-} from '@tests/support/seed'
-import { linksPath, seedLinkedTasks, taskEventsOf } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+  seedLinkedTasks,
+  taskEventsOf,
+} from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

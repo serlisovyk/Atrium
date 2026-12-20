@@ -7,11 +7,12 @@ import {
   tasksResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addSprint, addTask } from '@tests/support/seed'
-import { seedTaskProject, tasksPath } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { tasksPath } from '@tests/support/paths/tasks'
+import { addSprint } from '@tests/support/seed/sprints'
+import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 
 const { OWNER } = WORKSPACE_ROLE
 

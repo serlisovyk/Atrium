@@ -1,4 +1,3 @@
-import request from 'supertest'
 import type { App } from 'supertest/types'
 import {
   notificationsResponseSchema,
@@ -6,7 +5,8 @@ import {
   unreadCountResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import type { Session } from './integration'
+import { callAs } from '@tests/support/http/call-as'
+import type { Session } from '@tests/support/integration/types'
 
 export const NOTIFICATIONS_PATH = '/api/v1/notifications'
 
@@ -32,15 +32,6 @@ export function seedNotification(prisma: PrismaService, seed: NotificationSeed) 
   return prisma.db.notification.create({
     data: { type: NOTIFICATION_TYPE.TASK_ASSIGNED, ...seed },
   })
-}
-
-export function callAs(
-  server: App,
-  method: 'get' | 'put' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-) {
-  return request(server)[method](path).set('Authorization', `Bearer ${token}`)
 }
 
 export async function listAs(server: App, session: Session, query = '') {

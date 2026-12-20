@@ -12,16 +12,21 @@ import {
 } from '@atrium/shared'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
-import { spyOnBus } from '@tests/support/bus-events'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { SESSION_ID } from '@tests/support/constants'
 import {
   db,
   fakePrisma,
   resetFakePrisma,
   type StoredResetLink,
 } from '@tests/support/fake-prisma'
-import { LOGIN_PATH, RETRY_AFTER_PATTERN, SESSION_ID } from '@tests/support/requests'
-import { addUser } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+import { spyOnBus } from '@tests/support/fakes/bus-events'
+import { RETRY_AFTER_PATTERN } from '@tests/support/http/auth'
+import { LOGIN_PATH } from '@tests/support/paths/auth'
+import { addUser } from '@tests/support/seed/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -107,7 +112,7 @@ beforeEach(async () => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID, passwordHash: 'admin-hash' })
   addUser('Ada', { id: ADA_ID, passwordHash: 'old-hash' })
-  resetRateLimits()
+  resetFakeRateLimits()
 
   app = await createApp([ADMIN_EMAIL])
 })
@@ -329,11 +334,11 @@ describe('POST /api/v1/password-reset/:token', () => {
 
     for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT; attempt += 1) {
       await logIn('wrong password')
-      resetRateLimits()
+      resetFakeRateLimits()
     }
 
     const locked = await logIn('wrong password')
-    resetRateLimits()
+    resetFakeRateLimits()
 
     await resetWith(await makeToken())
     const afterReset = await logIn(NEW_PASSWORD)

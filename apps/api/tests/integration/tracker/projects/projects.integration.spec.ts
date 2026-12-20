@@ -10,13 +10,10 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import { WORKSPACES_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 

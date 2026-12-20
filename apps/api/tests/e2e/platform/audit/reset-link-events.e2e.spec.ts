@@ -5,10 +5,13 @@ import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE, passwordResetLinkResponseSchema } from '@atrium/shared'
 import { hashToken } from '@shared/utils'
+import {
+  createTestApp as buildApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { SESSION_ID } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { SESSION_ID } from '@tests/support/requests'
-import { addUser } from '@tests/support/seed'
-import { createTestApp as buildApp, resetRateLimits } from '@tests/support/test-app'
+import { addUser } from '@tests/support/seed/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -55,7 +58,7 @@ function resetWith(token: string) {
 
 beforeEach(async () => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
   app = await createApp([ADMIN_EMAIL])

@@ -5,14 +5,10 @@ import { LabelsService } from '@modules/tracker/labels'
 import { LabelsRepository } from '@modules/tracker/labels/labels.repository'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { PrismaService } from '@common/prisma'
+import { addLabel, addProject } from '@tests/support/seed/projects'
+import { addTask, addTaskLabel } from '@tests/support/seed/tasks'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
-import {
-  addLabel,
-  addProject,
-  addTask,
-  addTaskLabel,
-  addWorkspace,
-} from '../../support/seed'
 
 let service: LabelsService
 

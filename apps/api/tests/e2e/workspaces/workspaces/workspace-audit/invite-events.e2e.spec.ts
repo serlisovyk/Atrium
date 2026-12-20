@@ -8,10 +8,11 @@ import {
   WORKSPACE_ROLE,
   type WorkspaceRole,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addUser, roleOf, seedTeam as seedTeamOf } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { addUser } from '@tests/support/seed/users'
+import { roleOf, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

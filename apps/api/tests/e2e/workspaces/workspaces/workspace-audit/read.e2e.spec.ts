@@ -9,15 +9,16 @@ import {
   errorResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { serveAuditLog } from '@tests/support/audit-log'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import {
   db,
   resetFakePrisma,
   type StoredAuditEvent,
 } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addUser, seedTeam } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { serveAuditLog } from '@tests/support/fakes/audit-log'
+import { sendAs } from '@tests/support/http/bearer'
+import { addUser } from '@tests/support/seed/users'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

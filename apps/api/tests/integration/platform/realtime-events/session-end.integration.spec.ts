@@ -7,14 +7,15 @@ import {
   SOCKET_DISCONNECT_REASON,
   SOCKET_EVENT,
 } from '@atrium/shared'
-import { resetRateLimits } from '@tests/support/integration'
+import { PASSWORD } from '@tests/support/constants'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import { REGISTER_PATH } from '@tests/support/paths/auth'
 import {
   createRealtimeHarness,
   next,
   receivesNothing,
   whenClosed,
-} from '@tests/support/realtime-events'
-import { PASSWORD, REGISTER_PATH } from '@tests/support/requests'
+} from '@tests/support/realtime/harness'
 
 const EMAIL_DOMAIN = '@realtime-session-end-integration.test'
 
@@ -42,7 +43,7 @@ afterEach(h.disconnectAll)
 afterAll(h.stop)
 
 async function registerAdmin() {
-  await resetRateLimits()
+  await resetRedisRateLimits()
 
   const response = await request(h.server)
     .post(REGISTER_PATH)

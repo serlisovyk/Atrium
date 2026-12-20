@@ -4,15 +4,10 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
 import { PrismaService } from '@common/prisma'
+import { addProject, addProjectGuest } from '@tests/support/seed/projects'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 import { fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
-import {
-  addProject,
-  addProjectGuest,
-  addUser,
-  addWorkspace,
-  join,
-  seedTeam,
-} from '../../support/seed'
 
 let service: WorkspaceAccessService
 

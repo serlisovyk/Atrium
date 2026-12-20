@@ -3,10 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { projectResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addProject, addTaskTemplate, seedTeam } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { addProject } from '@tests/support/seed/projects'
+import { addTaskTemplate } from '@tests/support/seed/task-templates'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER } = WORKSPACE_ROLE
 

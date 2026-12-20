@@ -7,8 +7,9 @@ import { InvitesService } from '@modules/workspaces/invites'
 import { InvitesRepository } from '@modules/workspaces/invites/invites.repository'
 import { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
-import { addUser, addWorkspace } from '../../support/seed'
 
 const NOW = new Date('2026-12-15T03:00:00.000Z')
 

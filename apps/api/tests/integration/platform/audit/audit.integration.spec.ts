@@ -9,12 +9,11 @@ import {
   passwordResetLinkResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  resetRateLimits,
-} from '@tests/support/integration'
-import { PASSWORD, REGISTER_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PASSWORD } from '@tests/support/constants'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import { REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@audit-integration.test'
 
@@ -72,7 +71,7 @@ beforeAll(async () => {
 })
 
 beforeEach(async () => {
-  await resetRateLimits()
+  await resetRedisRateLimits()
   await deleteTestData()
 })
 

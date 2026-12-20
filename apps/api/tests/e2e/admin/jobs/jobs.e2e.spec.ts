@@ -9,11 +9,11 @@ import {
   AUDIT_EVENT_TYPE,
   errorResponseSchema,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { getFakeQueue, type FakeQueue } from '@tests/support/app/queues'
+import { SESSION_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { getFakeQueue, type FakeQueue } from '@tests/support/queues'
-import { SESSION_ID } from '@tests/support/requests'
-import { addUser } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { addUser } from '@tests/support/seed/users'
 
 const JOBS_PATH = '/api/v1/admin/jobs'
 

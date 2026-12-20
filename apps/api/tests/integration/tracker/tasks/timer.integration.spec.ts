@@ -12,15 +12,15 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import { startQueryCounter, type QueryCounter } from '@tests/support/query-count'
-import { WORKSPACES_PATH } from '@tests/support/requests'
-import { TIMER_PATH } from '@tests/support/tasks'
+  startQueryCounter,
+  type QueryCounter,
+} from '@tests/support/integration/query-count'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import { TIMER_PATH } from '@tests/support/paths/tasks'
 
 const { MEMBER } = WORKSPACE_ROLE
 

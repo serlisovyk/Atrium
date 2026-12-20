@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { validateEnv } from '@common/config'
-import { TEST_ENV } from '../support/env'
+import { TEST_ENV } from '@tests/support/setup/test-env'
 
 const { DATABASE_URL, REDIS_URL, WEB_URL, JWT_ACCESS_SECRET } = TEST_ENV
 

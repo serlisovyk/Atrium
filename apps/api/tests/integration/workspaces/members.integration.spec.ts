@@ -4,13 +4,10 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { membersResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '../../support/integration'
-import { WORKSPACES_PATH } from '../../support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

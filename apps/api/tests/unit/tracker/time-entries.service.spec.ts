@@ -5,15 +5,12 @@ import { UsersRepository } from '@modules/identity/users/users.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
 import { PrismaService } from '@common/prisma'
+import { addProject, addStatus } from '@tests/support/seed/projects'
+import { addTask } from '@tests/support/seed/tasks'
+import { addTimeEntry } from '@tests/support/seed/time'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 import { fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
-import {
-  addProject,
-  addStatus,
-  addTask,
-  addTimeEntry,
-  addUser,
-  addWorkspace,
-} from '../../support/seed'
 
 let service: TimeEntriesService
 

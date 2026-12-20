@@ -9,14 +9,9 @@ import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import {
-  addProject,
-  addProjectGuest,
-  addUser,
-  addWorkspace,
-  join,
-  seedTeam,
-} from '@tests/support/seed'
+import { addProject, addProjectGuest } from '@tests/support/seed/projects'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 let service: ProjectGuestsService
 

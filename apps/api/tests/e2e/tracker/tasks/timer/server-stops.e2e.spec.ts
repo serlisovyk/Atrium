@@ -15,17 +15,12 @@ import {
 import { SOCKET_EVENT, TAB_ID_HEADER, WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { bearerOf, sendAs } from '@tests/support/requests'
-import {
-  addProject,
-  addProjectGuest,
-  addStatus,
-  addTask,
-  addTaskTimer,
-} from '@tests/support/seed'
-import { seedCommentedTask } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { bearerOf, sendAs } from '@tests/support/http/bearer'
+import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
+import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
+import { addTaskTimer } from '@tests/support/seed/time'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

@@ -15,20 +15,22 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   findRefreshCookie,
-  LOGIN_PATH,
   logInUser,
   readRefreshToken,
-  REGISTER_PATH,
   REGISTRATION,
-} from '@tests/support/requests'
-import { banUser, refreshTokenOf, userByEmail } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/http/auth'
+import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
+import { banUser, refreshTokenOf, userByEmail } from '@tests/support/seed/users'
 
 vi.mock('argon2', async (importOriginal) => {
-  const { withCheapArgon2 } = await import('@tests/support/cheap-argon2')
+  const { withCheapArgon2 } = await import('@tests/support/fakes/cheap-argon2')
   const actual = withCheapArgon2(await importOriginal<typeof argon2>())
 
   return { ...actual, verify: vi.fn(actual.verify) }
@@ -48,7 +50,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

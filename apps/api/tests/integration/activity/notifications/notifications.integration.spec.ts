@@ -11,12 +11,8 @@ import {
 } from '@atrium/shared'
 import { NotificationsService } from '@modules/activity/notifications'
 import type { PrismaService } from '@common/prisma'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-} from '@tests/support/integration'
-import {
-  callAs,
   countFor,
   listAs,
   NOTIFICATIONS_PATH,
@@ -24,8 +20,10 @@ import {
   readPath,
   seedNotification,
   UNREAD_COUNT_PATH,
-} from '@tests/support/notifications'
-import { WORKSPACES_PATH } from '@tests/support/requests'
+} from '@tests/support/domain/notifications'
+import { callAs } from '@tests/support/http/call-as'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@notifications-integration.test'
 

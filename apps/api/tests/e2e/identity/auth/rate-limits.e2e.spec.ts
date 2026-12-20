@@ -14,29 +14,28 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
-import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { fakeRedis } from '@tests/support/fake-redis'
 import {
-  LOGIN_PATH,
+  createTestApp,
+  resetFakeFailureLimits,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { ONE_SECOND_MS } from '@tests/support/constants'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { fakeRedis } from '@tests/support/fakes/fake-redis'
+import {
   logInUser,
   logOutWith,
-  ME_PATH,
-  ONE_SECOND_MS,
   readRefreshToken,
   refreshWith,
   REGISTRATION,
   registerUser,
   RETRY_AFTER_PATTERN,
-} from '@tests/support/requests'
-import { refreshTokenOf } from '@tests/support/seed'
-import {
-  createTestApp,
-  resetFailureLimits,
-  resetRateLimits,
-} from '@tests/support/test-app'
+} from '@tests/support/http/auth'
+import { LOGIN_PATH, ME_PATH } from '@tests/support/paths/auth'
+import { refreshTokenOf } from '@tests/support/seed/users'
 
 vi.mock('argon2', async (importOriginal) => {
-  const { withCheapArgon2 } = await import('@tests/support/cheap-argon2')
+  const { withCheapArgon2 } = await import('@tests/support/fakes/cheap-argon2')
   const actual = withCheapArgon2(await importOriginal<typeof argon2>())
 
   return { ...actual, verify: vi.fn(actual.verify) }
@@ -67,8 +66,8 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
-  resetFailureLimits()
+  resetFakeRateLimits()
+  resetFakeFailureLimits()
 })
 
 afterEach(() => {
@@ -261,11 +260,11 @@ describe('the login limit per email', () => {
 
   async function failFromOtherAddresses(email: string, count: number) {
     for (let attempt = 0; attempt < count; attempt += 1) {
-      resetRateLimits()
+      resetFakeRateLimits()
       await logInAs(email, 'wrong password')
     }
 
-    resetRateLimits()
+    resetFakeRateLimits()
   }
 
   test('refuses the eleventh failed login on one email from another address, even with the right password', async () => {
@@ -300,7 +299,7 @@ describe('the login limit per email', () => {
     await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
 
     const tenth = await logInAs(email, 'wrong password')
-    resetRateLimits()
+    resetFakeRateLimits()
     const other = await logInAs('other@example.com', REGISTRATION.password)
 
     expect(tenth.status).toBe(401)
@@ -312,7 +311,7 @@ describe('the login limit per email', () => {
     await registerUser(server, { ...REGISTRATION, email })
 
     for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT + 2; attempt += 1) {
-      resetRateLimits()
+      resetFakeRateLimits()
       const response = await logInAs(email, REGISTRATION.password)
 
       expect(response.status).toBe(200)
@@ -327,7 +326,7 @@ describe('the login limit per email', () => {
     const success = await logInAs(email, REGISTRATION.password)
     await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
     const stillAllowed = await logInAs(email, 'wrong password')
-    resetRateLimits()
+    resetFakeRateLimits()
     const refused = await logInAs(email, 'wrong password')
 
     expect(success.status).toBe(200)
@@ -354,7 +353,7 @@ describe('the login limit per email', () => {
     const almost = await logInAs(email, REGISTRATION.password)
 
     vi.setSystemTime(Date.now() + 2 * ONE_SECOND_MS)
-    resetRateLimits()
+    resetFakeRateLimits()
     const later = await logInAs(email, REGISTRATION.password)
 
     expect(almost.status).toBe(429)

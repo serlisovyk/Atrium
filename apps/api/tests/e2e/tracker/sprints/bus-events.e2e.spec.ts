@@ -13,13 +13,15 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { SPRINT_BUS_EVENT } from '@shared/constants'
-import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addSprint, addStatuses, addTask } from '@tests/support/seed'
-import { seedSprintProject, sprintsPath } from '@tests/support/sprints'
-import { UNKNOWN_ID } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import { sendAs } from '@tests/support/http/bearer'
+import { sprintsPath } from '@tests/support/paths/sprints'
+import { addStatuses } from '@tests/support/seed/projects'
+import { addSprint, seedSprintProject } from '@tests/support/seed/sprints'
+import { addTask } from '@tests/support/seed/tasks'
 
 const { OWNER } = WORKSPACE_ROLE
 

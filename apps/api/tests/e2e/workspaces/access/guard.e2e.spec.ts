@@ -10,10 +10,11 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { bearerOf } from '@tests/support/requests'
-import { addUser, addWorkspace, join } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { bearerOf } from '@tests/support/http/bearer'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const PROBE_PATH = '/api/v1/probe'
 

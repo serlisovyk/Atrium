@@ -13,15 +13,18 @@ import {
 } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
 import { SESSION_BUS_EVENT } from '@shared/constants'
-import { spyOnBus } from '@tests/support/bus-events'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { spyOnBus } from '@tests/support/fakes/bus-events'
 import {
   CLEARED_COOKIE_PATTERN,
   logInUser,
   REGISTRATION,
   registerUser,
-} from '@tests/support/requests'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/http/auth'
 
 const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
 
@@ -64,7 +67,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

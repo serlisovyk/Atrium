@@ -4,8 +4,7 @@ import { TaskLinksService } from '@modules/tracker/tasks/links'
 import { TaskLinksRepository } from '@modules/tracker/tasks/links/task-links.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { addTask, addTaskLink } from '@tests/support/seed'
-import { seedLinkedTasks } from '@tests/support/tasks'
+import { addTask, addTaskLink, seedLinkedTasks } from '@tests/support/seed/tasks'
 
 let service: TaskLinksService
 

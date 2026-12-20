@@ -11,8 +11,9 @@ import type { WorkspaceContext } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
 import { MembersRepository } from '@modules/workspaces/members/members.repository'
 import { PrismaService } from '@common/prisma'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join, roleOf, seedTeam } from '@tests/support/seed/workspaces'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
-import { addUser, addWorkspace, join, roleOf, seedTeam } from '../../support/seed'
 
 let service: MembersService
 

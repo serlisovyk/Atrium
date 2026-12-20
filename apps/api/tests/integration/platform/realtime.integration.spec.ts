@@ -17,19 +17,16 @@ import {
 import { RealtimeService } from '@modules/platform/realtime'
 import { getEnv } from '@common/config'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '../../support/integration'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 import {
   isJoinRefused,
   joinRoom,
   next,
   whenClosed,
-} from '../../support/realtime-events'
-import { WORKSPACES_PATH } from '../../support/requests'
+} from '@tests/support/realtime/harness'
 
 const EMAIL_DOMAIN = '@realtime-integration.test'
 

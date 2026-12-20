@@ -14,10 +14,12 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { bearerOf, WORKSPACES_PATH } from '@tests/support/requests'
-import { addUser, addWorkspace, join } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { bearerOf } from '@tests/support/http/bearer'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const ADA_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 

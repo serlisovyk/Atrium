@@ -14,11 +14,11 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addComment } from '@tests/support/seed'
-import { commentsPath, seedCommentedTask } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { commentsPath } from '@tests/support/paths/tasks'
+import { addComment, seedCommentedTask } from '@tests/support/seed/tasks'
 
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 

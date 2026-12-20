@@ -18,11 +18,9 @@ import {
 } from '@modules/platform/maintenance/maintenance.constants'
 import type { PrismaService } from '@common/prisma'
 import { MS_PER_DAY, MS_PER_HOUR } from '@shared/constants'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-} from '@tests/support/integration'
-import { createRedisService } from '@tests/support/redis'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createRedisService } from '@tests/support/app/create-redis-service'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 
 const EMAIL_DOMAIN = '@maintenance-integration.test'
 

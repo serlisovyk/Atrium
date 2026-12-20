@@ -10,13 +10,10 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import { WORKSPACES_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

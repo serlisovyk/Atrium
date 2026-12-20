@@ -14,7 +14,7 @@ import {
   next,
   receivesNothing,
   TAB_ID,
-} from '@tests/support/realtime-events'
+} from '@tests/support/realtime/harness'
 
 const h = createRealtimeHarness('@realtime-project-events-integration.test')
 

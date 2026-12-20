@@ -9,18 +9,14 @@ import {
   tasksResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import {
-  addProject,
-  addProjectGuest,
-  addTask,
-  addUser,
-  addWorkspace,
-  join,
-} from '@tests/support/seed'
-import { seedTaskProject, taskEventsOf, tasksPath } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { tasksPath } from '@tests/support/paths/tasks'
+import { addProject, addProjectGuest } from '@tests/support/seed/projects'
+import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

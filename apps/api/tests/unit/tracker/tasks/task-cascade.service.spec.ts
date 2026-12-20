@@ -7,13 +7,10 @@ import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { TaskHistoryRepository } from '@modules/tracker/tasks/history/task-history.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import {
-  addProject,
-  addStatus,
-  addTask,
-  addUser,
-  addWorkspace,
-} from '@tests/support/seed'
+import { addProject, addStatus } from '@tests/support/seed/projects'
+import { addTask } from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 let service: TaskCascadeService
 

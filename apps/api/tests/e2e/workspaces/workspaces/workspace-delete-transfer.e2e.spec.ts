@@ -10,17 +10,13 @@ import {
   workspaceResponseSchema,
   type WorkspaceRole,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { ROLE_ORDER } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import {
-  addProject,
-  addProjectGuest,
-  addUser,
-  join,
-  ROLE_ORDER,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { addProject, addProjectGuest } from '@tests/support/seed/projects'
+import { addUser } from '@tests/support/seed/users'
+import { join, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

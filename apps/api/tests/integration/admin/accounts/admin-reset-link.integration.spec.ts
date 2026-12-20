@@ -5,12 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import { authResponseSchema } from '@atrium/shared'
 import { AdminAccountsService } from '@modules/admin'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  resetRateLimits,
-} from '@tests/support/integration'
-import { LOGIN_PATH, PASSWORD, REGISTER_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PASSWORD } from '@tests/support/constants'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@admin-reset-link-integration.test'
 
@@ -55,7 +54,7 @@ beforeAll(async () => {
 })
 
 beforeEach(async () => {
-  await resetRateLimits()
+  await resetRedisRateLimits()
   await deleteTestData()
 })
 

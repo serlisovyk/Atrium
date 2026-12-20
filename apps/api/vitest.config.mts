@@ -24,9 +24,9 @@ export default defineConfig({
         test: {
           name: 'unit',
           setupFiles: [
-            'tests/support/setup-env.ts',
-            'tests/support/setup-argon2.ts',
-            'tests/support/setup-keep-alive.ts',
+            'tests/support/setup/setup-env.ts',
+            'tests/support/setup/setup-argon2.ts',
+            'tests/support/setup/setup-keep-alive.ts',
           ],
           testTimeout: TEST_TIMEOUT,
           include: ['tests/unit/**/*.spec.ts', 'tests/e2e/**/*.spec.ts'],
@@ -37,13 +37,13 @@ export default defineConfig({
         test: {
           name: 'integration',
           setupFiles: [
-            'tests/support/setup-integration-env.ts',
-            'tests/support/setup-argon2.ts',
-            'tests/support/setup-keep-alive.ts',
+            'tests/support/setup/setup-integration-env.ts',
+            'tests/support/setup/setup-argon2.ts',
+            'tests/support/setup/setup-keep-alive.ts',
           ],
           testTimeout: TEST_TIMEOUT,
           include: ['tests/integration/**/*.spec.ts'],
-          globalSetup: ['tests/support/global-setup-integration.ts'],
+          globalSetup: ['tests/support/setup/global-setup-integration.ts'],
           maxWorkers: INTEGRATION_WORKERS,
         },
       },

@@ -9,12 +9,13 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { Prisma } from '@common/prisma'
-import { sentSqls } from '@tests/support/audit-log'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addUser } from '@tests/support/seed'
-import { seedTaskProject, TEAM_SLUG } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sentSqls } from '@tests/support/fakes/audit-log'
+import { sendAs } from '@tests/support/http/bearer'
+import { seedTaskProject } from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
 
 const { OWNER, GUEST } = WORKSPACE_ROLE
 

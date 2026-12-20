@@ -1,7 +1,10 @@
 import { Logger } from '@nestjs/common'
 import { afterEach, beforeAll, afterAll, describe, expect, test, vi } from 'vitest'
 import { RedisCounter, type RedisService } from '@common/redis'
-import { createRedisService, UNREACHABLE_REDIS_URL } from '../support/redis'
+import {
+  createRedisService,
+  UNREACHABLE_REDIS_URL,
+} from '@tests/support/app/create-redis-service'
 
 const WINDOW_MS = 60_000
 

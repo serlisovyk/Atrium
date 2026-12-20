@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { createTestApp } from '@tests/support/test-app'
+import { createTestApp } from '@tests/support/app/create-test-app'
 
 const RESET_LINK_PATH = '/api/v1/admin/users/{id}/reset-link'
 

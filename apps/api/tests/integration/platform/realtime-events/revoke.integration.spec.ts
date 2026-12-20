@@ -17,7 +17,7 @@ import {
   receivesNothing,
   SILENCE_MS,
   type Scene,
-} from '@tests/support/realtime-events'
+} from '@tests/support/realtime/harness'
 
 const h = createRealtimeHarness('@realtime-revoke-integration.test')
 

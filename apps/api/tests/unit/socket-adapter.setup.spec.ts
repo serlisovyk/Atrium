@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest'
 import { validateEnv, type AppEnv } from '@common/config'
 import { RedisIoAdapter, RedisService } from '@common/redis'
 import { setupSocketAdapter } from '@shared/setup'
-import { TEST_ENV } from '../support/env'
+import { TEST_ENV } from '@tests/support/setup/test-env'
 
 describe('setupSocketAdapter', () => {
   test('sets the Redis adapter as the WebSocket adapter of the app', async () => {

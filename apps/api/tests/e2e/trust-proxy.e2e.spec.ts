@@ -2,8 +2,11 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { LOGIN_PATH } from '../support/requests'
-import { createTestApp, resetRateLimits } from '../support/test-app'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { LOGIN_PATH } from '@tests/support/paths/auth'
 
 const LOGIN_LIMIT = 5
 
@@ -32,7 +35,7 @@ async function statusesFrom(address: string, count: number) {
   return statuses
 }
 
-beforeEach(() => resetRateLimits())
+beforeEach(() => resetFakeRateLimits())
 
 afterEach(() => app.close())
 

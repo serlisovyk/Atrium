@@ -1,7 +1,7 @@
 import { pino } from 'pino'
 import { describe, expect, test } from 'vitest'
 import { LOG_REDACT } from '@common/logger'
-import { createLogCapture } from '../../support/log-capture'
+import { createLogCapture } from '@tests/support/app/log-capture'
 
 const SECRET = 's3cret-value'
 

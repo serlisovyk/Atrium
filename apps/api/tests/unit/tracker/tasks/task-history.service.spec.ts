@@ -5,14 +5,10 @@ import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { TaskHistoryRepository } from '@modules/tracker/tasks/history/task-history.repository'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import {
-  addProject,
-  addStatus,
-  addTask,
-  addTaskEvent,
-  addUser,
-  addWorkspace,
-} from '@tests/support/seed'
+import { addProject, addStatus } from '@tests/support/seed/projects'
+import { addTask, addTaskEvent } from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 const CREATED = { type: TASK_EVENT_TYPE.CREATED, before: null, after: null } as const
 

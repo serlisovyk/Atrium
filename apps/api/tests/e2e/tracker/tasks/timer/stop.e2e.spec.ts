@@ -19,11 +19,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addTaskTimer } from '@tests/support/seed'
-import { seedCommentedTask } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { seedCommentedTask } from '@tests/support/seed/tasks'
+import { addTaskTimer } from '@tests/support/seed/time'
 
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 

@@ -13,18 +13,14 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { PROJECT_BUS_EVENT, PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
-import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import {
-  addProject,
-  addProjectGuest,
-  addTask,
-  addTaskTimer,
-  addStatus,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import { sendAs } from '@tests/support/http/bearer'
+import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
+import { addTask } from '@tests/support/seed/tasks'
+import { addTaskTimer } from '@tests/support/seed/time'
+import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 

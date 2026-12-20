@@ -4,10 +4,10 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { SESSION_ID } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { SESSION_ID } from '@tests/support/requests'
-import { addUser } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { addUser } from '@tests/support/seed/users'
 
 const USERS_PATH = '/api/v1/admin/users'
 

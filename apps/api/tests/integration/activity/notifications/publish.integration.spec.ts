@@ -8,20 +8,16 @@ import {
 } from '@atrium/shared'
 import { NotificationsService } from '@modules/activity/notifications'
 import type { PrismaService } from '@common/prisma'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { countFor, listAs, READ_ALL_PATH } from '@tests/support/domain/notifications'
+import { callAs } from '@tests/support/http/call-as'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import {
-  callAs,
-  countFor,
-  listAs,
-  READ_ALL_PATH,
-} from '@tests/support/notifications'
-import { startQueryCounter, type QueryCounter } from '@tests/support/query-count'
-import { WORKSPACES_PATH } from '@tests/support/requests'
+  startQueryCounter,
+  type QueryCounter,
+} from '@tests/support/integration/query-count'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@notifications-publish-integration.test'
 

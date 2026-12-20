@@ -5,7 +5,7 @@ import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { addUser } from '@tests/support/seed'
+import { addUser } from '@tests/support/seed/users'
 
 let service: UsersService
 

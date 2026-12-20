@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import { createIntegrationApp } from '@tests/support/integration'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 
 const APPEND_ONLY = /append-only/
 

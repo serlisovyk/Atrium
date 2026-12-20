@@ -13,11 +13,12 @@ import {
 } from 'vitest'
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addTask, addTaskTimer } from '@tests/support/seed'
-import { seedCommentedTask, tasksPath } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { tasksPath } from '@tests/support/paths/tasks'
+import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
+import { addTaskTimer } from '@tests/support/seed/time'
 
 const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
 

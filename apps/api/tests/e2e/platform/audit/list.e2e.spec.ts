@@ -11,15 +11,19 @@ import {
   passwordResetLinkResponseSchema,
   type AuditEventType,
 } from '@atrium/shared'
-import { serveAuditLog } from '@tests/support/audit-log'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { SESSION_ID } from '@tests/support/constants'
 import {
   db,
   resetFakePrisma,
   type StoredAuditEvent,
 } from '@tests/support/fake-prisma'
-import { REGISTRATION, registerUser, SESSION_ID } from '@tests/support/requests'
-import { addUser } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+import { serveAuditLog } from '@tests/support/fakes/audit-log'
+import { REGISTRATION, registerUser } from '@tests/support/http/auth'
+import { addUser } from '@tests/support/seed/users'
 
 const AUDIT_PATH = '/api/v1/admin/audit'
 
@@ -95,7 +99,7 @@ function addEvent(changes: Partial<StoredAuditEvent> = {}) {
 beforeEach(async () => {
   resetFakePrisma()
   serveAuditLog()
-  resetRateLimits()
+  resetFakeRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
   app = await createApp([ADMIN_EMAIL])

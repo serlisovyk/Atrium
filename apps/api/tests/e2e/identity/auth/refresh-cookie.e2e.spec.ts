@@ -11,17 +11,20 @@ import {
   test,
   vi,
 } from 'vitest'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   findRefreshCookie,
-  LOGIN_PATH,
   logInUser,
   readRefreshToken,
   REGISTRATION,
   registerUser,
-} from '@tests/support/requests'
-import { refreshTokenOf } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/http/auth'
+import { LOGIN_PATH } from '@tests/support/paths/auth'
+import { refreshTokenOf } from '@tests/support/seed/users'
 
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -38,7 +41,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

@@ -14,20 +14,22 @@ import {
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { generateToken } from '@shared/utils'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   CLEARED_COOKIE_PATTERN,
   findRefreshCookie,
   logInUser,
-  ME_PATH,
   readRefreshToken,
   refreshWith,
-  REGISTER_PATH,
   REGISTRATION,
   registerUser,
-} from '@tests/support/requests'
-import { banUser, refreshTokenOf, setRotatedAgo } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/http/auth'
+import { ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
+import { banUser, refreshTokenOf, setRotatedAgo } from '@tests/support/seed/users'
 
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -51,7 +53,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

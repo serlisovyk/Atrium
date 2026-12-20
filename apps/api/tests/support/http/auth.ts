@@ -1,19 +1,12 @@
-import { randomUUID } from 'node:crypto'
-import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
-
-export const REGISTER_PATH = '/api/v1/auth/register'
-
-export const LOGIN_PATH = '/api/v1/auth/login'
-
-export const ME_PATH = '/api/v1/auth/me'
-
-export const REFRESH_PATH = '/api/v1/auth/refresh'
-
-export const LOGOUT_PATH = '/api/v1/auth/logout'
-
-export const WORKSPACES_PATH = '/api/v1/workspaces'
+import { PASSWORD, USER_NAME } from '@tests/support/constants'
+import {
+  REGISTER_PATH,
+  LOGIN_PATH,
+  REFRESH_PATH,
+  LOGOUT_PATH,
+} from '@tests/support/paths/auth'
 
 export const REFRESH_COOKIE_NAME = 'atrium_refresh'
 
@@ -21,15 +14,9 @@ export const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
 
 export const RETRY_AFTER_PATTERN = /^\d+$/
 
-export const ONE_SECOND_MS = 1000
-
-export const SESSION_ID = '0195d6c0-0000-7000-8000-000000000002'
-
-export const PASSWORD = 'correct horse battery'
-
 export const REGISTRATION = {
   email: 'ada@example.com',
-  name: 'Ada Lovelace',
+  name: USER_NAME,
   password: PASSWORD,
 }
 
@@ -57,27 +44,6 @@ export function logOutWith(server: App, token?: string) {
   if (!token) return call
 
   return call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`)
-}
-
-export async function bearerOf(jwtService: JwtService, userId: string) {
-  return `Bearer ${await jwtService.signAsync({ sub: userId, sid: randomUUID() })}`
-}
-
-export async function sendAs(
-  server: App,
-  jwtService: JwtService,
-  method: 'get' | 'post' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  const pending = request(server)
-    [method](path)
-    .set('Authorization', await bearerOf(jwtService, userId))
-
-  if (!body) return pending
-
-  return pending.send(body)
 }
 
 export function findRefreshCookie(response: request.Response) {

@@ -17,16 +17,15 @@ import {
   errorResponseSchema,
   meResponseSchema,
 } from '@atrium/shared'
-import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
-  LOGIN_PATH,
-  ME_PATH,
-  REGISTER_PATH,
-  REGISTRATION,
-  SESSION_ID,
-} from '@tests/support/requests'
-import { banUser } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { SESSION_ID } from '@tests/support/constants'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { REGISTRATION } from '@tests/support/http/auth'
+import { LOGIN_PATH, ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
+import { banUser } from '@tests/support/seed/users'
 
 let app: INestApplication
 let jwtService: JwtService
@@ -40,7 +39,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

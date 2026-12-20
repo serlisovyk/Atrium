@@ -1,15 +1,13 @@
-import request from 'supertest'
 import type { App } from 'supertest/types'
 import {
   projectResponseSchema,
   taskResponseSchema,
   type CreateTaskRequest,
 } from '@atrium/shared'
-import type { PrismaService } from '@common/prisma'
-import type { Session, Team } from './integration'
-import { WORKSPACES_PATH } from './requests'
-
-export const WATCH_KEY = 'WEB'
+import { PROJECT_KEY } from '@tests/support/constants'
+import { callAs } from '@tests/support/http/call-as'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Session, Team } from './types'
 
 export function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
   return `${WORKSPACES_PATH}/${team.slug}${suffix}`
@@ -19,21 +17,12 @@ export function taskPath(
   team: Pick<Team, 'slug'>,
   number: number,
   suffix = '',
-  key = WATCH_KEY,
+  key = PROJECT_KEY,
 ) {
   return workspacePath(team, `/projects/${key}/tasks/${number}${suffix}`)
 }
 
-export function callAs(
-  server: App,
-  method: 'get' | 'put' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-) {
-  return request(server)[method](path).set('Authorization', `Bearer ${token}`)
-}
-
-export async function createProject(server: App, team: Team, key = WATCH_KEY) {
+export async function createProject(server: App, team: Team, key = PROJECT_KEY) {
   const response = await callAs(
     server,
     'post',
@@ -49,7 +38,7 @@ export async function createTask(
   team: Team,
   as: Session,
   body: Partial<CreateTaskRequest> = {},
-  key = WATCH_KEY,
+  key = PROJECT_KEY,
 ) {
   const response = await callAs(
     server,
@@ -65,7 +54,7 @@ export async function addGuest(
   server: App,
   team: Team,
   guest: Session,
-  key = WATCH_KEY,
+  key = PROJECT_KEY,
 ) {
   await callAs(
     server,
@@ -73,23 +62,4 @@ export async function addGuest(
     team.owner,
     workspacePath(team, `/projects/${key}/guests`),
   ).send({ userId: guest.id })
-}
-
-export async function watchRowOf(
-  prisma: PrismaService,
-  taskId: string,
-  { id }: Session,
-) {
-  return prisma.db.taskWatcher.findUnique({
-    where: { taskId_userId: { taskId, userId: id } },
-  })
-}
-
-export async function watcherIdsOf(prisma: PrismaService, taskId: string) {
-  const rows = await prisma.db.taskWatcher.findMany({
-    where: { taskId, unwatchedAt: null },
-    select: { userId: true },
-  })
-
-  return rows.map(({ userId }) => userId).toSorted()
 }

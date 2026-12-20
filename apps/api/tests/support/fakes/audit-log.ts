@@ -1,5 +1,5 @@
 import { Prisma } from '@common/prisma'
-import { db, fakePrisma } from './fake-prisma'
+import { db, fakePrisma } from '@tests/support/fake-prisma'
 
 const COUNT_MARK = 'count(*)'
 

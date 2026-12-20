@@ -9,20 +9,14 @@ import {
   LABELS_PER_PROJECT_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { labelsPath } from '@tests/support/labels'
-import { sendAs } from '@tests/support/requests'
-import {
-  addLabel,
-  addProject,
-  addProjectGuest,
-  addUser,
-  addWorkspace,
-  join,
-  seedTeam,
-} from '@tests/support/seed'
-import { TEAM_SLUG } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { labelsPath } from '@tests/support/paths/labels'
+import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

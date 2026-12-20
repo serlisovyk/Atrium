@@ -10,22 +10,19 @@ import {
   type NotificationType,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import { countFor, listAs } from '@tests/support/notifications'
-import { createRedisService } from '@tests/support/redis'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { createRedisService } from '@tests/support/app/create-redis-service'
+import { countFor, listAs } from '@tests/support/domain/notifications'
+import { watchRowOf } from '@tests/support/domain/watchers'
+import { callAs } from '@tests/support/http/call-as'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   addGuest,
-  callAs,
   createProject,
   createTask,
   taskPath,
-  watchRowOf,
-} from '@tests/support/watchers'
+} from '@tests/support/integration/tracker'
+import type { Session, Team } from '@tests/support/integration/types'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 

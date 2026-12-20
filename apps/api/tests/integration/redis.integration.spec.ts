@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import type { RedisService } from '@common/redis'
-import { createRedisService, UNREACHABLE_REDIS_URL } from '../support/redis'
+import {
+  createRedisService,
+  UNREACHABLE_REDIS_URL,
+} from '@tests/support/app/create-redis-service'
 
 async function withRedis<T>(
   redisUrl: string,

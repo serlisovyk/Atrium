@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { SessionsRepository } from '@modules/identity/sessions/sessions.repository'
 import { PrismaService } from '@common/prisma'
+import { addUser } from '@tests/support/seed/users'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
-import { addUser } from '../../support/seed'
 
 let repository: SessionsRepository
 

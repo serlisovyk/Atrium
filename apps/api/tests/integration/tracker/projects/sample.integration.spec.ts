@@ -13,14 +13,11 @@ import {
 import { SAMPLE_KEYS } from '@modules/tracker/projects/sample/sample-project.constants'
 import type { PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
-import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import { WORKSPACES_PATH } from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import type { Session, Team } from '@tests/support/integration/types'
+import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { ADMIN, MEMBER } = WORKSPACE_ROLE
 

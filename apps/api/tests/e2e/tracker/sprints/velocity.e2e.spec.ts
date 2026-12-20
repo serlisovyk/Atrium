@@ -8,18 +8,14 @@ import {
   velocityResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import {
-  addProject,
-  addProjectGuest,
-  addSprint,
-  addUser,
-  addWorkspace,
-  join,
-} from '@tests/support/seed'
-import { seedSprintProject, sprintsPath } from '@tests/support/sprints'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { sprintsPath } from '@tests/support/paths/sprints'
+import { addProject, addProjectGuest } from '@tests/support/seed/projects'
+import { addSprint, seedSprintProject } from '@tests/support/seed/sprints'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

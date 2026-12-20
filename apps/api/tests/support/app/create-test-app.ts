@@ -1,6 +1,5 @@
 import type { Writable } from 'node:stream'
 import type { INestApplication, Type } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
@@ -12,12 +11,14 @@ import { PrismaService } from '@common/prisma'
 import { COUNTER_KEY_PREFIX, RedisService } from '@common/redis'
 import { THROTTLER_KEY_PREFIX } from '@common/throttler'
 import { setupApp } from '@shared/setup'
-import { fakePrisma } from './fake-prisma'
-import { fakeRedis } from './fake-redis'
+import { fakePrisma } from '@tests/support/fake-prisma'
+import { fakeRedis } from '@tests/support/fakes/fake-redis'
 import { createDiscardStream } from './log-capture'
+import { overrideConfig } from './override-config'
 import { withoutQueues } from './queues'
 
 interface TestAppOptions {
+  adminEmails?: string[]
   config?: Record<string, unknown>
   controllers?: Type[]
   hasFakeDatabase?: boolean
@@ -30,11 +31,11 @@ export interface TestApp {
   jwtService: JwtService
 }
 
-export function resetRateLimits(): void {
+export function resetFakeRateLimits(): void {
   fakeRedis.flush(`${COUNTER_KEY_PREFIX}${THROTTLER_KEY_PREFIX}`)
 }
 
-export function resetFailureLimits(): void {
+export function resetFakeFailureLimits(): void {
   fakeRedis.flush(`${COUNTER_KEY_PREFIX}${FAILURE_KEY_PREFIX}`)
 }
 
@@ -57,19 +58,13 @@ function createBuilder(options: TestAppOptions) {
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const builder = createBuilder(options)
 
-  if (options.config) {
-    const baseConfig = (await createBuilder(options).compile()).get(ConfigService)
+  const { adminEmails } = options
 
-    const { config } = options
+  const config = adminEmails
+    ? { 'auth.adminEmails': adminEmails, ...options.config }
+    : options.config
 
-    builder.overrideProvider(ConfigService).useValue({
-      get: (key: string): unknown => {
-        if (key in config) return config[key]
-
-        return baseConfig.get(key)
-      },
-    })
-  }
+  if (config) await overrideConfig(builder, createBuilder(options), config)
 
   const moduleRef = await builder.compile()
 

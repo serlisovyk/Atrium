@@ -5,17 +5,12 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { DEFAULT_LANGUAGE, DEFAULT_TEXT_SIZE, DEFAULT_THEME } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  resetRateLimits,
-} from '@tests/support/integration'
-import {
-  LOGIN_PATH,
-  PASSWORD,
-  readRefreshToken,
-  REGISTER_PATH,
-} from '@tests/support/requests'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PASSWORD } from '@tests/support/constants'
+import { readRefreshToken } from '@tests/support/http/auth'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
+import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const ME_PATH = '/api/v1/auth/me'
 
@@ -59,7 +54,7 @@ beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
 
-beforeEach(() => resetRateLimits())
+beforeEach(() => resetRedisRateLimits())
 
 afterAll(async () => {
   await deleteTestData()

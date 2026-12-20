@@ -11,13 +11,10 @@ import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { PrismaService } from '@common/prisma'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import {
-  addProject,
-  addStatus,
-  addTask,
-  addUser,
-  addWorkspace,
-} from '@tests/support/seed'
+import { addProject, addStatus } from '@tests/support/seed/projects'
+import { addTask } from '@tests/support/seed/tasks'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 let service: TasksReadService
 

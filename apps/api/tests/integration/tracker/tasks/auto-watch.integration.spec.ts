@@ -3,20 +3,16 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
+import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { watcherIdsOf, watchRowOf } from '@tests/support/domain/watchers'
+import { callAs } from '@tests/support/http/call-as'
+import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
-  createIntegrationApp,
-  createIntegrationHelpers,
-  type Session,
-  type Team,
-} from '@tests/support/integration'
-import {
-  callAs,
   createProject,
   createTask,
   taskPath,
-  watcherIdsOf,
-  watchRowOf,
-} from '@tests/support/watchers'
+} from '@tests/support/integration/tracker'
+import type { Session, Team } from '@tests/support/integration/types'
 
 const { MEMBER } = WORKSPACE_ROLE
 

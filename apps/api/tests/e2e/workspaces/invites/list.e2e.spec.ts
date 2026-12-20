@@ -11,10 +11,11 @@ import {
 } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
+import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
-import { addUser, addWorkspace, seedTeam as seedTeamOf } from '@tests/support/seed'
-import { createTestApp } from '@tests/support/test-app'
+import { sendAs } from '@tests/support/http/bearer'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

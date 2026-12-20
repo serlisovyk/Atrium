@@ -19,7 +19,7 @@ import {
 import { errorResponseSchema, healthResponseSchema } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { RedisService } from '@common/redis'
-import { createTestApp } from '../../support/test-app'
+import { createTestApp } from '@tests/support/app/create-test-app'
 
 const OVERSIZED_BODY_LENGTH = 200_000
 

@@ -13,26 +13,22 @@ import {
   vi,
 } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { createTestApp } from '@tests/support/app/create-test-app'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/requests'
+import { sendAs } from '@tests/support/http/bearer'
+import { readTimeReport } from '@tests/support/http/time-report'
+import { sprintReportPath } from '@tests/support/paths/time-report'
+import { addProject, addProjectGuest } from '@tests/support/seed/projects'
+import { addSprint } from '@tests/support/seed/sprints'
+import { addTaskEvent } from '@tests/support/seed/tasks'
 import {
-  addProject,
-  addProjectGuest,
-  addSprint,
-  addTaskEvent,
   addTaskTimer,
   addTimeEntry,
-  addUser,
-  addWorkspace,
-  join,
-} from '@tests/support/seed'
-import { UNKNOWN_ID } from '@tests/support/tasks'
-import { createTestApp } from '@tests/support/test-app'
-import {
-  readTimeReport,
   seedReportProject,
-  sprintReportPath,
-} from '@tests/support/time-report'
+} from '@tests/support/seed/time'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

@@ -2,9 +2,12 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AdminAccountsService } from '@modules/admin'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { addUser } from '@tests/support/seed'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+import { addUser } from '@tests/support/seed/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -38,7 +41,7 @@ function tokenOf(url: string) {
 beforeEach(() => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID })
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => app.close())

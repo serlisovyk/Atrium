@@ -13,7 +13,8 @@ import { TaskTimersService } from '@modules/tracker/task-timers'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { addProject, addWorkspace } from '@tests/support/seed'
+import { addProject } from '@tests/support/seed/projects'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 let service: ProjectsService
 

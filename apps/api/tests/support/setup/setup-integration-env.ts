@@ -1,5 +1,5 @@
 import { inject } from 'vitest'
-import { TEST_ENV } from './env'
+import { TEST_ENV } from './test-env'
 import { toWorkerResources } from './worker-resources'
 
 for (const [name, value] of Object.entries(TEST_ENV)) {

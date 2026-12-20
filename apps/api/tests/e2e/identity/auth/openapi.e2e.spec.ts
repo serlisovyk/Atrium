@@ -11,6 +11,10 @@ import {
   test,
   vi,
 } from 'vitest'
+import {
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   LOGIN_PATH,
@@ -18,8 +22,7 @@ import {
   ME_PATH,
   REFRESH_PATH,
   REGISTER_PATH,
-} from '@tests/support/requests'
-import { createTestApp, resetRateLimits } from '@tests/support/test-app'
+} from '@tests/support/paths/auth'
 
 let app: INestApplication
 let server: App
@@ -32,7 +35,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
 })
 
 afterEach(() => vi.useRealTimers())

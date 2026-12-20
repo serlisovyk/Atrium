@@ -14,16 +14,17 @@ import {
 } from 'vitest'
 import { SystemService } from '@modules/platform/system/system.service'
 import { PinoLogger } from '@common/logger'
-import { resetFakePrisma } from '../support/fake-prisma'
-import { createLogCapture } from '../support/log-capture'
 import {
-  bearerOf,
-  LOGIN_PATH,
-  REGISTER_PATH,
-  REGISTRATION,
-} from '../support/requests'
-import { addUser, addWorkspace, join } from '../support/seed'
-import { createTestApp, resetRateLimits } from '../support/test-app'
+  createTestApp,
+  resetFakeRateLimits,
+} from '@tests/support/app/create-test-app'
+import { createLogCapture } from '@tests/support/app/log-capture'
+import { REGISTRATION } from '@tests/support/http/auth'
+import { bearerOf } from '@tests/support/http/bearer'
+import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
+import { addUser } from '@tests/support/seed/users'
+import { addWorkspace, join } from '@tests/support/seed/workspaces'
+import { resetFakePrisma } from '../support/fake-prisma'
 
 const REQUEST_ID = '5f0b6c1e-2a4d-4c8e-9b7a-1d2e3f4a5b6c'
 
@@ -56,7 +57,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  resetRateLimits()
+  resetFakeRateLimits()
   capture.clear()
 })
 
