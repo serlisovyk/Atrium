@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AUDIT_EVENTS_PAGE_MAX, AUDIT_SEARCH_MAX_LENGTH } from '@atrium/shared'
+import { AUDIT_SEARCH_MAX_LENGTH, LIST_PAGE_MAX } from '@atrium/shared'
 import { searchParamTextSchema, splitFilterValue } from '@shared/filters'
 import { AUDIT_GROUP } from '../constants'
 import type { AuditSearchDays } from '../types'
@@ -35,7 +35,7 @@ const auditSearchShape = z.object({
     .number()
     .int()
     .min(1)
-    .max(AUDIT_EVENTS_PAGE_MAX)
+    .max(LIST_PAGE_MAX)
     .optional()
     .catch(undefined),
 })

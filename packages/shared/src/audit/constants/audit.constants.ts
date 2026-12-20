@@ -26,11 +26,7 @@ export const AUDIT_EVENT_TYPE = {
   JOB_RUN_REQUESTED: 'job_run_requested',
 } as const
 
-export const AUDIT_EVENTS_PAGE_MAX = 10_000
-
 export const AUDIT_EVENTS_PAGE_SIZE_DEFAULT = 20
-
-export const AUDIT_EVENTS_PAGE_SIZE_MAX = 100
 
 export const AUDIT_SEARCH_MAX_LENGTH = 100
 

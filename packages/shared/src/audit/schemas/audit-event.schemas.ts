@@ -2,13 +2,12 @@ import { z } from 'zod'
 import {
   AUDIT_DATES_ORDER_ISSUE,
   AUDIT_EVENT_TYPE,
-  AUDIT_EVENTS_PAGE_MAX,
   AUDIT_EVENTS_PAGE_SIZE_DEFAULT,
-  AUDIT_EVENTS_PAGE_SIZE_MAX,
   AUDIT_FILTER_VALUE_SEPARATOR,
   AUDIT_FILTER_VALUES_MAX,
   AUDIT_SEARCH_MAX_LENGTH,
 } from '@/audit/constants'
+import { createPageQuerySchema, pageMetaSchema } from '@/pagination/schemas'
 import type { AuditDateRange } from '@/audit/types'
 
 export const auditEventTypeSchema = z.enum(AUDIT_EVENT_TYPE)
@@ -51,26 +50,18 @@ export const auditEventSchema = z.object({
   createdAt: z.iso.datetime(),
 })
 
-export const auditEventsQuerySchema = z
-  .object({
+export const auditEventsQuerySchema = createPageQuerySchema(
+  AUDIT_EVENTS_PAGE_SIZE_DEFAULT,
+)
+  .extend({
     searchTerm: z.string().trim().min(1).max(AUDIT_SEARCH_MAX_LENGTH).optional(),
     type: auditTypeListSchema.optional(),
     actorId: z.uuid().optional(),
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
-    page: z.coerce.number().int().min(1).max(AUDIT_EVENTS_PAGE_MAX).default(1),
-    pageSize: z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(AUDIT_EVENTS_PAGE_SIZE_MAX)
-      .default(AUDIT_EVENTS_PAGE_SIZE_DEFAULT),
   })
   .refine(areDatesInOrder, AUDIT_DATES_ORDER_ISSUE)
 
-export const auditEventsResponseSchema = z.object({
+export const auditEventsResponseSchema = pageMetaSchema.extend({
   events: z.array(auditEventSchema),
-  total: z.number().int().min(0),
-  page: z.number().int(),
-  pageSize: z.number().int(),
 })
