@@ -110,10 +110,13 @@ export class MembersService {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)
     }
 
-    const becomesGuest =
+    const isBecomingGuest =
       role === WORKSPACE_ROLE.GUEST && target.role !== WORKSPACE_ROLE.GUEST
 
-    const changed = await this.prisma.runTransaction(async () => {
+    const isLeavingGuest =
+      target.role === WORKSPACE_ROLE.GUEST && role !== WORKSPACE_ROLE.GUEST
+
+    const effects = await this.prisma.runTransaction(async () => {
       const isChanged = await this.membersRepository.updateRole(
         workspace.id,
         userId,
@@ -123,7 +126,7 @@ export class MembersService {
 
       if (!isChanged) return null
 
-      if (target.role === WORKSPACE_ROLE.GUEST && role !== WORKSPACE_ROLE.GUEST) {
+      if (isLeavingGuest) {
         await this.projectGuestsService.removeFromAll(workspace.id, userId)
       }
 
@@ -134,7 +137,11 @@ export class MembersService {
         actorId,
       )
 
-      const closed = await this.closeGuestTimers(becomesGuest, workspace.id, userId)
+      const closedTimers = await this.closeGuestTimers(
+        isBecomingGuest,
+        workspace.id,
+        userId,
+      )
 
       await this.auditService.record({
         type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
@@ -144,24 +151,24 @@ export class MembersService {
         details: { from: target.role, to: role },
       })
 
-      return { resyncIds: projectIds, closed }
+      return { resyncIds: projectIds, closedTimers }
     })
 
-    if (!changed) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!effects) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
     const projectIds = await this.projectsService.findIds(workspace.id)
 
     const event: MemberRoleChangedPayload = {
       workspaceId: workspace.id,
       userId,
-      resyncProjectIds: changed.resyncIds,
-      isAccessRevoked: becomesGuest,
+      resyncProjectIds: effects.resyncIds,
+      isAccessRevoked: isBecomingGuest,
       projectIds,
     }
 
     await this.eventEmitter.emitAsync(MEMBER_BUS_EVENT.ROLE_CHANGED, event)
 
-    await this.taskTimersService.announceStops(changed.closed)
+    await this.taskTimersService.announceStops(effects.closedTimers)
 
     const member = toMember({ ...target, role })
 
@@ -222,7 +229,7 @@ export class MembersService {
   private async removeMembership(removal: MembershipRemoval): Promise<void> {
     const { type, workspaceId, userId, role, actorId } = removal
 
-    const removed = await this.prisma.runTransaction(async () => {
+    const effects = await this.prisma.runTransaction(async () => {
       const isDeleted = await this.membersRepository.deleteWithRole(
         workspaceId,
         userId,
@@ -233,7 +240,7 @@ export class MembersService {
 
       const projectIds = await this.clearAssignee(workspaceId, userId, actorId)
 
-      const closed = await this.taskTimersService.closeOfUserInWorkspace(
+      const closedTimers = await this.taskTimersService.closeOfUserInWorkspace(
         userId,
         workspaceId,
       )
@@ -245,10 +252,10 @@ export class MembersService {
         workspaceId,
       })
 
-      return { resyncIds: projectIds, closed }
+      return { resyncIds: projectIds, closedTimers }
     })
 
-    if (!removed) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    if (!effects) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
 
     const projectIds = await this.projectsService.findIds(workspaceId)
 
@@ -256,21 +263,21 @@ export class MembersService {
       workspaceId,
       userId,
       actorId,
-      resyncProjectIds: removed.resyncIds,
+      resyncProjectIds: effects.resyncIds,
       projectIds,
     }
 
     await this.eventEmitter.emitAsync(MEMBER_BUS_EVENT.REMOVED, event)
 
-    await this.taskTimersService.announceStops(removed.closed)
+    await this.taskTimersService.announceStops(effects.closedTimers)
   }
 
   private async closeGuestTimers(
-    becomesGuest: boolean,
+    isBecomingGuest: boolean,
     workspaceId: string,
     userId: string,
   ): Promise<ClosedTimer[]> {
-    if (!becomesGuest) return []
+    if (!isBecomingGuest) return []
 
     return this.taskTimersService.closeOfUserInWorkspace(userId, workspaceId)
   }
@@ -291,9 +298,9 @@ export class MembersService {
     userId: string,
     actorId: string,
   ): Promise<string[]> {
-    return this.taskCascadeService.clearAssignee(
+    return this.taskCascadeService.clearAssigneeInWorkspace(
       userId,
-      { project: { workspaceId } },
+      workspaceId,
       actorId,
     )
   }

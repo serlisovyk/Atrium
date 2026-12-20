@@ -121,8 +121,8 @@ describe('TaskCascadeService', () => {
     })
   })
 
-  describe('clearAssignee', () => {
-    test('unassigns the user in the scope and returns the projects', async () => {
+  describe('clearAssigneeInProject', () => {
+    test('unassigns the user in the project and returns it', async () => {
       const { workspace, project, user } = seedProject()
       const otherProject = addProject(workspace.id, 'APP')
       const status = addStatus(project.id, 'a')
@@ -133,9 +133,9 @@ describe('TaskCascadeService', () => {
         assigneeId: assignee.id,
       })
 
-      const projectIds = await service.clearAssignee(
+      const projectIds = await service.clearAssigneeInProject(
         assignee.id,
-        { projectId: project.id },
+        project.id,
         user.id,
       )
 
@@ -155,7 +155,43 @@ describe('TaskCascadeService', () => {
       const { project, user } = seedProject()
 
       expect(
-        await service.clearAssignee(user.id, { projectId: project.id }, user.id),
+        await service.clearAssigneeInProject(user.id, project.id, user.id),
+      ).toEqual([])
+    })
+  })
+
+  describe('clearAssigneeInWorkspace', () => {
+    test('unassigns the user in every project of the workspace and returns them', async () => {
+      const { workspace, project, user } = seedProject()
+      const otherProject = addProject(workspace.id, 'APP')
+      const foreignWorkspace = addWorkspace('foreign')
+      const foreignProject = addProject(foreignWorkspace.id, 'FOR')
+      const assignee = addUser('Gus')
+      const tasks = [project, otherProject, foreignProject].map((target) => {
+        const status = addStatus(target.id, 'a')
+
+        return addTask(target, status.id, user.id, { assigneeId: assignee.id })
+      })
+
+      const projectIds = await service.clearAssigneeInWorkspace(
+        assignee.id,
+        workspace.id,
+        user.id,
+      )
+
+      expect(projectIds.toSorted()).toEqual([project.id, otherProject.id].toSorted())
+      expect(tasks.map(({ id }) => taskOf(id)?.assigneeId)).toEqual([
+        null,
+        null,
+        assignee.id,
+      ])
+    })
+
+    test('returns no projects when the user has no tasks', async () => {
+      const { workspace, user } = seedProject()
+
+      expect(
+        await service.clearAssigneeInWorkspace(user.id, workspace.id, user.id),
       ).toEqual([])
     })
   })

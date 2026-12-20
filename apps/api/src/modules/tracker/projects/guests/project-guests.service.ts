@@ -138,9 +138,9 @@ export class ProjectGuestsService {
 
       if (!isDeleted) return null
 
-      const projectIds = await this.taskCascadeService.clearAssignee(
+      const projectIds = await this.taskCascadeService.clearAssigneeInProject(
         userId,
-        { projectId: project.id },
+        project.id,
         actorId,
       )
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { OPEN_STATUS_CATEGORIES, STATUS_CATEGORY } from '@atrium/shared'
-import { PrismaService, type Prisma } from '@common/prisma'
+import { PrismaService } from '@common/prisma'
 import { ACTIVE_TASK, TRASHED_TASK } from '../active'
 import type { AssignedTask, SprintTask, TaskPoints } from './task-cascade.types'
 
@@ -132,12 +132,22 @@ export class TaskCascadeRepository {
     })
   }
 
-  selectAssignedIncludingTrashed(
+  selectAssignedInProjectIncludingTrashed(
     userId: string,
-    scope: Prisma.TaskWhereInput,
+    projectId: string,
   ): Promise<AssignedTask[]> {
     return this.prisma.db.task.findMany({
-      where: { ...scope, assigneeId: userId },
+      where: { projectId, assigneeId: userId },
+      select: { id: true, projectId: true },
+    })
+  }
+
+  selectAssignedInWorkspaceIncludingTrashed(
+    userId: string,
+    workspaceId: string,
+  ): Promise<AssignedTask[]> {
+    return this.prisma.db.task.findMany({
+      where: { project: { workspaceId }, assigneeId: userId },
       select: { id: true, projectId: true },
     })
   }

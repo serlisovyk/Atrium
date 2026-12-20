@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common'
 import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
-import type { Prisma } from '@common/prisma'
 import { isClosedCategory } from '../tasks-closed.utils'
 import { TaskHistoryService } from '../history'
 import { TaskCascadeRepository } from './task-cascade.repository'
-import type { StatusRef } from './task-cascade.types'
+import type { AssignedTask, StatusRef } from './task-cascade.types'
 
 @Injectable()
 export class TaskCascadeService {
@@ -158,16 +157,39 @@ export class TaskCascadeService {
     return taskIds.length
   }
 
-  async clearAssignee(
+  async clearAssigneeInProject(
     userId: string,
-    scope: Prisma.TaskWhereInput,
+    projectId: string,
     actorId: string,
   ): Promise<string[]> {
-    const tasks = await this.taskCascadeRepository.selectAssignedIncludingTrashed(
-      userId,
-      scope,
-    )
+    const tasks =
+      await this.taskCascadeRepository.selectAssignedInProjectIncludingTrashed(
+        userId,
+        projectId,
+      )
 
+    return this.clearAssignee(userId, tasks, actorId)
+  }
+
+  async clearAssigneeInWorkspace(
+    userId: string,
+    workspaceId: string,
+    actorId: string,
+  ): Promise<string[]> {
+    const tasks =
+      await this.taskCascadeRepository.selectAssignedInWorkspaceIncludingTrashed(
+        userId,
+        workspaceId,
+      )
+
+    return this.clearAssignee(userId, tasks, actorId)
+  }
+
+  private async clearAssignee(
+    userId: string,
+    tasks: AssignedTask[],
+    actorId: string,
+  ): Promise<string[]> {
     if (tasks.length === 0) return []
 
     await this.taskCascadeRepository.updateAssigneeToNull(tasks.map(({ id }) => id))
