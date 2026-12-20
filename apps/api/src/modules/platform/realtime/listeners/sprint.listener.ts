@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type SprintCreatedPayload,
   type SprintDeletedPayload,
   type SprintUpdatedPayload,
 } from '@modules/tracker/sprints'
+import { OnBusEvent } from '@common/events'
 import { SPRINT_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -13,7 +13,7 @@ import { RealtimeService } from '../realtime.service'
 export class SprintListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(SPRINT_BUS_EVENT.CREATED)
+  @OnBusEvent(SPRINT_BUS_EVENT.CREATED)
   onCreated(event: SprintCreatedPayload): void {
     const { projectId, sprint } = event
 
@@ -23,7 +23,7 @@ export class SprintListener {
     })
   }
 
-  @OnEvent(SPRINT_BUS_EVENT.UPDATED)
+  @OnBusEvent(SPRINT_BUS_EVENT.UPDATED)
   onUpdated(event: SprintUpdatedPayload): void {
     const { projectId, sprint } = event
 
@@ -35,7 +35,7 @@ export class SprintListener {
     if (event.movedCount > 0) this.realtimeService.publishResync(projectId)
   }
 
-  @OnEvent(SPRINT_BUS_EVENT.DELETED)
+  @OnBusEvent(SPRINT_BUS_EVENT.DELETED)
   onDeleted(event: SprintDeletedPayload): void {
     const { projectId, sprintId } = event
 

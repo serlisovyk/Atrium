@@ -18,6 +18,7 @@ const DEEP_RELATIVE_IMPORT = {
     'A relative import goes up at most two levels: use an alias (@modules/*, @common/*, @shared/*, @tests/*).',
 }
 const REALTIME_FILES = 'apps/api/src/modules/platform/realtime/**'
+const EVENTS_FILES = 'apps/api/src/common/events/**'
 const PLATFORM_MODULE_FILE = 'apps/api/src/modules/platform/platform.module.ts'
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 
@@ -70,6 +71,13 @@ const NO_DIRECT_EVENT_EMIT = {
     "CallExpression[callee.property.name=/^emit(Async)?$/][callee.object.property.name='eventEmitter']",
   message:
     'Send an internal event with `await emitBusEvent(this.eventEmitter, NAME, payload)`: the payload is checked against the event, the response waits for its listeners.',
+}
+
+const NO_RAW_ON_EVENT = {
+  name: '@nestjs/event-emitter',
+  importNames: ['OnEvent'],
+  message:
+    'Subscribe with `@OnBusEvent(NAME)` of `@common/events`: the handler is checked against the payload of the event and the bus catches its error.',
 }
 
 const DATA_PREFIXES =
@@ -266,6 +274,12 @@ export default defineConfig([
     },
   },
   {
+    files: [REALTIME_FILES, PLATFORM_MODULE_FILE],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [NO_RAW_ON_EVENT] }],
+    },
+  },
+  {
     files: [API_FILES],
     rules: {
       '@typescript-eslint/no-extraneous-class': [
@@ -283,11 +297,12 @@ export default defineConfig([
   },
   {
     files: [API_SOURCE_FILES],
-    ignores: [REALTIME_FILES, PLATFORM_MODULE_FILE],
+    ignores: [REALTIME_FILES, PLATFORM_MODULE_FILE, EVENTS_FILES],
     rules: {
       'no-restricted-imports': [
         'error',
         {
+          paths: [NO_RAW_ON_EVENT],
           patterns: [
             DEEP_RELATIVE_IMPORT,
             {

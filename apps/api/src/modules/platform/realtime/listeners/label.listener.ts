@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type LabelChangedPayload,
   type LabelDeletedPayload,
 } from '@modules/tracker/labels'
+import { OnBusEvent } from '@common/events'
 import { LABEL_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -12,7 +12,7 @@ import { RealtimeService } from '../realtime.service'
 export class LabelListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(LABEL_BUS_EVENT.CREATED)
+  @OnBusEvent(LABEL_BUS_EVENT.CREATED)
   onCreated(event: LabelChangedPayload): void {
     const { projectId, label } = event
 
@@ -22,7 +22,7 @@ export class LabelListener {
     })
   }
 
-  @OnEvent(LABEL_BUS_EVENT.UPDATED)
+  @OnBusEvent(LABEL_BUS_EVENT.UPDATED)
   onUpdated(event: LabelChangedPayload): void {
     const { projectId, label } = event
 
@@ -32,7 +32,7 @@ export class LabelListener {
     })
   }
 
-  @OnEvent(LABEL_BUS_EVENT.DELETED)
+  @OnBusEvent(LABEL_BUS_EVENT.DELETED)
   onDeleted(event: LabelDeletedPayload): void {
     const { projectId, labelId } = event
 

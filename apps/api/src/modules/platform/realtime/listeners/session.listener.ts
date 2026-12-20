@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { type SessionEndedPayload } from '@modules/identity/sessions'
+import { OnBusEvent } from '@common/events'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -8,7 +8,7 @@ import { RealtimeService } from '../realtime.service'
 export class SessionListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(SESSION_BUS_EVENT.ENDED)
+  @OnBusEvent(SESSION_BUS_EVENT.ENDED)
   onEnded(event: SessionEndedPayload): void {
     this.realtimeService.disconnectUser(event.userId)
   }

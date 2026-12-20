@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type TaskCommentChangedPayload,
   type TaskCommentDeletedPayload,
 } from '@modules/tracker/tasks/comments'
+import { OnBusEvent } from '@common/events'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -12,7 +12,7 @@ import { RealtimeService } from '../realtime.service'
 export class TaskCommentListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(TASK_COMMENT_BUS_EVENT.CREATED)
+  @OnBusEvent(TASK_COMMENT_BUS_EVENT.CREATED)
   onCreated(event: TaskCommentChangedPayload): void {
     this.realtimeService.publishToProject(
       event.projectId,
@@ -21,7 +21,7 @@ export class TaskCommentListener {
     )
   }
 
-  @OnEvent(TASK_COMMENT_BUS_EVENT.UPDATED)
+  @OnBusEvent(TASK_COMMENT_BUS_EVENT.UPDATED)
   onUpdated(event: TaskCommentChangedPayload): void {
     this.realtimeService.publishToProject(
       event.projectId,
@@ -30,7 +30,7 @@ export class TaskCommentListener {
     )
   }
 
-  @OnEvent(TASK_COMMENT_BUS_EVENT.DELETED)
+  @OnBusEvent(TASK_COMMENT_BUS_EVENT.DELETED)
   onDeleted(event: TaskCommentDeletedPayload): void {
     this.realtimeService.publishToProject(
       event.projectId,

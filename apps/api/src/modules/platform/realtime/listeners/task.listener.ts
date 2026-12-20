@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   TasksReadService,
@@ -12,6 +11,7 @@ import {
   type TaskRestoredPayload,
   type TaskUpdatedPayload,
 } from '@modules/tracker/tasks'
+import { OnBusEvent } from '@common/events'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -22,7 +22,7 @@ export class TaskListener {
     private readonly tasksReadService: TasksReadService,
   ) {}
 
-  @OnEvent(TASK_BUS_EVENT.CREATED)
+  @OnBusEvent(TASK_BUS_EVENT.CREATED)
   async onCreated(event: TaskCreatedPayload): Promise<void> {
     const { projectId, task } = event
 
@@ -34,7 +34,7 @@ export class TaskListener {
     await this.publishParents(event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.UPDATED)
+  @OnBusEvent(TASK_BUS_EVENT.UPDATED)
   async onUpdated(event: TaskUpdatedPayload): Promise<void> {
     const { projectId, task } = event
 
@@ -48,7 +48,7 @@ export class TaskListener {
     await this.publishParents(event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.MOVED)
+  @OnBusEvent(TASK_BUS_EVENT.MOVED)
   async onMoved(event: TaskMovedPayload): Promise<void> {
     const { projectId, task, beforeId, afterId } = event
 
@@ -62,7 +62,7 @@ export class TaskListener {
     await this.publishParents(event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.DELETED)
+  @OnBusEvent(TASK_BUS_EVENT.DELETED)
   async onDeleted(event: TaskDeletedPayload): Promise<void> {
     const { projectId, taskId, subtaskIds } = event
 
@@ -75,7 +75,7 @@ export class TaskListener {
     await this.publishParents(event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.RESTORED)
+  @OnBusEvent(TASK_BUS_EVENT.RESTORED)
   async onRestored(event: TaskRestoredPayload): Promise<void> {
     const { projectId, task } = event
 
@@ -89,7 +89,7 @@ export class TaskListener {
     await this.publishParents(event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.PURGED)
+  @OnBusEvent(TASK_BUS_EVENT.PURGED)
   onPurged(event: TaskPurgedPayload): void {
     const { projectId } = event
 
@@ -98,12 +98,12 @@ export class TaskListener {
     })
   }
 
-  @OnEvent(TASK_BUS_EVENT.LINKED)
+  @OnBusEvent(TASK_BUS_EVENT.LINKED)
   async onLinked(event: TaskLinkedPayload): Promise<void> {
     await this.publishEnds(event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.UNLINKED)
+  @OnBusEvent(TASK_BUS_EVENT.UNLINKED)
   async onUnlinked(event: TaskLinkedPayload): Promise<void> {
     await this.publishEnds(event)
   }

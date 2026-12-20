@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type TaskTemplateChangedPayload,
   type TaskTemplateDeletedPayload,
 } from '@modules/tracker/tasks/templates'
+import { OnBusEvent } from '@common/events'
 import { TASK_TEMPLATE_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -12,7 +12,7 @@ import { RealtimeService } from '../realtime.service'
 export class TaskTemplateListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(TASK_TEMPLATE_BUS_EVENT.CREATED)
+  @OnBusEvent(TASK_TEMPLATE_BUS_EVENT.CREATED)
   onCreated(event: TaskTemplateChangedPayload): void {
     const { projectId, template } = event
 
@@ -23,7 +23,7 @@ export class TaskTemplateListener {
     )
   }
 
-  @OnEvent(TASK_TEMPLATE_BUS_EVENT.UPDATED)
+  @OnBusEvent(TASK_TEMPLATE_BUS_EVENT.UPDATED)
   onUpdated(event: TaskTemplateChangedPayload): void {
     const { projectId, template } = event
 
@@ -34,7 +34,7 @@ export class TaskTemplateListener {
     )
   }
 
-  @OnEvent(TASK_TEMPLATE_BUS_EVENT.DELETED)
+  @OnBusEvent(TASK_TEMPLATE_BUS_EVENT.DELETED)
   onDeleted(event: TaskTemplateDeletedPayload): void {
     const { projectId, templateId } = event
 

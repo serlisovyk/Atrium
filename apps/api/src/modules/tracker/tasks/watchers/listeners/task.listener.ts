@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import type { Task } from '@atrium/shared'
+import { OnBusEvent } from '@common/events'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import type {
   TaskCreatedPayload,
@@ -14,19 +14,19 @@ import { TaskWatchersService } from '../task-watchers.service'
 export class TaskWatchersTaskListener {
   constructor(private readonly taskWatchersService: TaskWatchersService) {}
 
-  @OnEvent(TASK_BUS_EVENT.CREATED)
+  @OnBusEvent(TASK_BUS_EVENT.CREATED)
   onCreated(event: TaskCreatedPayload): Promise<void> {
     const { id, creatorId, assigneeId } = event.task
 
     return this.taskWatchersService.autoWatch(id, [creatorId, assigneeId])
   }
 
-  @OnEvent(TASK_BUS_EVENT.UPDATED)
+  @OnBusEvent(TASK_BUS_EVENT.UPDATED)
   onUpdated(event: TaskUpdatedPayload): Promise<void> {
     return this.watchNewAssignee(event.task, event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.MOVED)
+  @OnBusEvent(TASK_BUS_EVENT.MOVED)
   onMoved(event: TaskMovedPayload): Promise<void> {
     return this.watchNewAssignee(event.task, event)
   }

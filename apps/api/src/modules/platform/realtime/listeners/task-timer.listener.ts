@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import {
   SOCKET_EVENT,
   type TimerStartedEvent,
@@ -11,6 +10,7 @@ import {
   type TaskTimerStartedPayload,
   type TaskTimerStoppedPayload,
 } from '@modules/tracker/task-timers'
+import { OnBusEvent } from '@common/events'
 import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -18,7 +18,7 @@ import { RealtimeService } from '../realtime.service'
 export class TaskTimerListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(TASK_TIMER_BUS_EVENT.STARTED)
+  @OnBusEvent(TASK_TIMER_BUS_EVENT.STARTED)
   onStarted(event: TaskTimerStartedPayload): void {
     const { userId, timer } = event
 
@@ -27,7 +27,7 @@ export class TaskTimerListener {
     this.realtimeService.toUser(userId, SOCKET_EVENT.TIMER_STARTED, started)
   }
 
-  @OnEvent(TASK_TIMER_BUS_EVENT.STOPPED)
+  @OnBusEvent(TASK_TIMER_BUS_EVENT.STOPPED)
   onStopped(event: TaskTimerStoppedPayload): void {
     const { userId, taskId, projectId, entry, source } = event
 
@@ -55,7 +55,7 @@ export class TaskTimerListener {
     )
   }
 
-  @OnEvent(TASK_TIMER_BUS_EVENT.DISCARDED)
+  @OnBusEvent(TASK_TIMER_BUS_EVENT.DISCARDED)
   onDiscarded(event: TaskTimerDiscardedPayload): void {
     const { userId, taskId } = event
 

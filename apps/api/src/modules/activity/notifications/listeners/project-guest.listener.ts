@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
 import {
   type ProjectGuestAddedPayload,
   type ProjectGuestRemovedPayload,
 } from '@modules/tracker/projects/guests'
+import { OnBusEvent } from '@common/events'
 import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { NotificationsService } from '../notifications.service'
 import { NotificationsQueueService } from '../queue'
@@ -16,7 +16,7 @@ export class ProjectGuestNotificationsListener {
     private readonly queueService: NotificationsQueueService,
   ) {}
 
-  @OnEvent(PROJECT_GUEST_BUS_EVENT.ADDED)
+  @OnBusEvent(PROJECT_GUEST_BUS_EVENT.ADDED)
   onAdded(event: ProjectGuestAddedPayload): void {
     const { workspaceId, projectId, actorId, userId, addedAt } = event
 
@@ -27,7 +27,7 @@ export class ProjectGuestNotificationsListener {
     )
   }
 
-  @OnEvent(PROJECT_GUEST_BUS_EVENT.REMOVED)
+  @OnBusEvent(PROJECT_GUEST_BUS_EVENT.REMOVED)
   onRemoved(event: ProjectGuestRemovedPayload): Promise<void> {
     const { userId, projectId } = event
 

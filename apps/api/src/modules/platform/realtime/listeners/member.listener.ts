@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import {
   type MemberRemovedPayload,
   type MemberRoleChangedPayload,
 } from '@modules/workspaces/members'
+import { OnBusEvent } from '@common/events'
 import { MEMBER_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -11,7 +11,7 @@ import { RealtimeService } from '../realtime.service'
 export class MemberListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(MEMBER_BUS_EVENT.ROLE_CHANGED)
+  @OnBusEvent(MEMBER_BUS_EVENT.ROLE_CHANGED)
   onRoleChanged(event: MemberRoleChangedPayload): void {
     const { workspaceId, userId, resyncProjectIds, projectIds } = event
 
@@ -22,7 +22,7 @@ export class MemberListener {
     this.realtimeService.revokeWorkspaceAccess([userId], workspaceId, projectIds)
   }
 
-  @OnEvent(MEMBER_BUS_EVENT.REMOVED)
+  @OnBusEvent(MEMBER_BUS_EVENT.REMOVED)
   onRemoved(event: MemberRemovedPayload): void {
     const { workspaceId, userId, resyncProjectIds, projectIds } = event
 

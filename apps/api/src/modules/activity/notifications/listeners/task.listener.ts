@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { NOTIFICATION_TYPE, type Task } from '@atrium/shared'
 import {
   type TaskCreatedPayload,
@@ -7,6 +6,7 @@ import {
   type TaskPriorPayload,
   type TaskUpdatedPayload,
 } from '@modules/tracker/tasks'
+import { OnBusEvent } from '@common/events'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { NotificationsQueueService } from '../queue'
 
@@ -14,19 +14,19 @@ import { NotificationsQueueService } from '../queue'
 export class TaskNotificationsListener {
   constructor(private readonly queueService: NotificationsQueueService) {}
 
-  @OnEvent(TASK_BUS_EVENT.CREATED)
+  @OnBusEvent(TASK_BUS_EVENT.CREATED)
   onCreated(event: TaskCreatedPayload): void {
     const { task } = event
 
     this.enqueueAssignment(task, task.creatorId)
   }
 
-  @OnEvent(TASK_BUS_EVENT.UPDATED)
+  @OnBusEvent(TASK_BUS_EVENT.UPDATED)
   onUpdated(event: TaskUpdatedPayload): void {
     this.enqueueChanges(event.task, event)
   }
 
-  @OnEvent(TASK_BUS_EVENT.MOVED)
+  @OnBusEvent(TASK_BUS_EVENT.MOVED)
   onMoved(event: TaskMovedPayload): void {
     this.enqueueChanges(event.task, event)
   }

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { findMentionedUserIds, NOTIFICATION_TYPE } from '@atrium/shared'
 import {
   type TaskCommentChangedPayload,
   type TaskCommentMentionedPayload,
 } from '@modules/tracker/tasks/comments'
+import { OnBusEvent } from '@common/events'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { NotificationsQueueService } from '../queue'
 
@@ -12,7 +12,7 @@ import { NotificationsQueueService } from '../queue'
 export class TaskCommentNotificationsListener {
   constructor(private readonly queueService: NotificationsQueueService) {}
 
-  @OnEvent(TASK_COMMENT_BUS_EVENT.CREATED)
+  @OnBusEvent(TASK_COMMENT_BUS_EVENT.CREATED)
   onCreated(event: TaskCommentChangedPayload): void {
     const { taskId, comment } = event
 
@@ -28,7 +28,7 @@ export class TaskCommentNotificationsListener {
     )
   }
 
-  @OnEvent(TASK_COMMENT_BUS_EVENT.MENTIONED)
+  @OnBusEvent(TASK_COMMENT_BUS_EVENT.MENTIONED)
   onMentioned(event: TaskCommentMentionedPayload): void {
     const { taskId, authorId, commentId, editedAt, userIds } = event
 

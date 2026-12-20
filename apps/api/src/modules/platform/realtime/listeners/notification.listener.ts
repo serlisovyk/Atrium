@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT, type NotificationCreatedEvent } from '@atrium/shared'
 import { type NotificationRef } from '@modules/activity/notifications'
+import { OnBusEvent } from '@common/events'
 import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -9,7 +9,7 @@ import { RealtimeService } from '../realtime.service'
 export class NotificationListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(NOTIFICATION_BUS_EVENT.CREATED)
+  @OnBusEvent(NOTIFICATION_BUS_EVENT.CREATED)
   onCreated(event: NotificationRef): void {
     const { id, userId, type } = event
 

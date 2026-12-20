@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type TaskTimeEntryChangedPayload,
   type TaskTimeEntryDeletedPayload,
 } from '@modules/tracker/tasks/time-entries'
+import { OnBusEvent } from '@common/events'
 import { TASK_TIME_ENTRY_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -12,7 +12,7 @@ import { RealtimeService } from '../realtime.service'
 export class TaskTimeEntryListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(TASK_TIME_ENTRY_BUS_EVENT.CREATED)
+  @OnBusEvent(TASK_TIME_ENTRY_BUS_EVENT.CREATED)
   onCreated(event: TaskTimeEntryChangedPayload): void {
     this.realtimeService.publishToProject(
       event.projectId,
@@ -21,7 +21,7 @@ export class TaskTimeEntryListener {
     )
   }
 
-  @OnEvent(TASK_TIME_ENTRY_BUS_EVENT.UPDATED)
+  @OnBusEvent(TASK_TIME_ENTRY_BUS_EVENT.UPDATED)
   onUpdated(event: TaskTimeEntryChangedPayload): void {
     this.realtimeService.publishToProject(
       event.projectId,
@@ -30,7 +30,7 @@ export class TaskTimeEntryListener {
     )
   }
 
-  @OnEvent(TASK_TIME_ENTRY_BUS_EVENT.DELETED)
+  @OnBusEvent(TASK_TIME_ENTRY_BUS_EVENT.DELETED)
   onDeleted(event: TaskTimeEntryDeletedPayload): void {
     this.realtimeService.publishToProject(
       event.projectId,

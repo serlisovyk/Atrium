@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type ProjectChangedPayload,
   type ProjectDeletedPayload,
 } from '@modules/tracker/projects'
+import { OnBusEvent } from '@common/events'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -12,7 +12,7 @@ import { RealtimeService } from '../realtime.service'
 export class ProjectListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(PROJECT_BUS_EVENT.CREATED)
+  @OnBusEvent(PROJECT_BUS_EVENT.CREATED)
   onCreated(event: ProjectChangedPayload): void {
     const { workspaceId, project } = event
 
@@ -23,7 +23,7 @@ export class ProjectListener {
     )
   }
 
-  @OnEvent(PROJECT_BUS_EVENT.UPDATED)
+  @OnBusEvent(PROJECT_BUS_EVENT.UPDATED)
   onUpdated(event: ProjectChangedPayload): void {
     const { workspaceId, project } = event
 
@@ -34,7 +34,7 @@ export class ProjectListener {
     )
   }
 
-  @OnEvent(PROJECT_BUS_EVENT.ARCHIVED)
+  @OnBusEvent(PROJECT_BUS_EVENT.ARCHIVED)
   onArchived(event: ProjectChangedPayload): void {
     const { workspaceId, project } = event
 
@@ -45,7 +45,7 @@ export class ProjectListener {
     )
   }
 
-  @OnEvent(PROJECT_BUS_EVENT.RESTORED)
+  @OnBusEvent(PROJECT_BUS_EVENT.RESTORED)
   onRestored(event: ProjectChangedPayload): void {
     const { workspaceId, project } = event
 
@@ -56,7 +56,7 @@ export class ProjectListener {
     )
   }
 
-  @OnEvent(PROJECT_BUS_EVENT.DELETED)
+  @OnBusEvent(PROJECT_BUS_EVENT.DELETED)
   onDeleted(event: ProjectDeletedPayload): void {
     const { workspaceId, projectId, userIds } = event
 

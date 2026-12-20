@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common'
-import { OnEvent } from '@nestjs/event-emitter'
 import { SOCKET_EVENT } from '@atrium/shared'
 import {
   type StatusCreatedPayload,
@@ -7,6 +6,7 @@ import {
   type StatusMovedPayload,
   type StatusUpdatedPayload,
 } from '@modules/tracker/statuses'
+import { OnBusEvent } from '@common/events'
 import { STATUS_BUS_EVENT } from '@shared/constants'
 import { RealtimeService } from '../realtime.service'
 
@@ -14,7 +14,7 @@ import { RealtimeService } from '../realtime.service'
 export class StatusListener {
   constructor(private readonly realtimeService: RealtimeService) {}
 
-  @OnEvent(STATUS_BUS_EVENT.CREATED)
+  @OnBusEvent(STATUS_BUS_EVENT.CREATED)
   onCreated(event: StatusCreatedPayload): void {
     const { projectId, status } = event
 
@@ -24,7 +24,7 @@ export class StatusListener {
     })
   }
 
-  @OnEvent(STATUS_BUS_EVENT.UPDATED)
+  @OnBusEvent(STATUS_BUS_EVENT.UPDATED)
   onUpdated(event: StatusUpdatedPayload): void {
     const { projectId, status } = event
 
@@ -36,7 +36,7 @@ export class StatusListener {
     if (event.isCategoryChanged) this.realtimeService.publishResync(projectId)
   }
 
-  @OnEvent(STATUS_BUS_EVENT.MOVED)
+  @OnBusEvent(STATUS_BUS_EVENT.MOVED)
   onMoved(event: StatusMovedPayload): void {
     const { projectId, status, afterId } = event
 
@@ -47,7 +47,7 @@ export class StatusListener {
     })
   }
 
-  @OnEvent(STATUS_BUS_EVENT.DELETED)
+  @OnBusEvent(STATUS_BUS_EVENT.DELETED)
   onDeleted(event: StatusDeletedPayload): void {
     const { projectId, statusId, moveTo } = event
 
