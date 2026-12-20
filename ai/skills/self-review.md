@@ -44,6 +44,9 @@ messages. This list holds only what the rules do not catch by themselves.
    - a `.then` chain where `await` works, an `await` inside `&&` / `||` / `??`, a string or `{}` inline
      where a constant names it, a comparison with a string literal (`source === 'request'`: a constant);
    - a name of whole words, a query parameter too (`searchTerm`, never `q`) (`ai/rules/style/files-and-names.md`);
+   - a controller with a branch or a wrapped response; one method serving two scenarios (a repeated argument is the
+     sign: `createOwnLink(userId)` next to `createLink(adminId, userId)`, not `createLink(id, id)`); a Prisma `where` across
+     a module border (`ai/rules/architecture/api.md`);
    - the field order of a model (`ai/rules/database.md`);
    - a `do…while`, a `for (let i …)`, a library options object with a lambda that holds logic instead of
      forwarding to a named function (`ai/rules/style/general.md`).

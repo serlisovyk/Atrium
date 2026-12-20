@@ -33,7 +33,8 @@ Each part has one job:
 - One feature, one folder: `src/modules/<group>/<name>/`; the groups are `identity`, `workspaces`, `tracker`,
   `admin`, `activity` (`notifications`, `saved`) and `platform` (`system`, `audit`, `realtime`, `maintenance`); no
   module lies outside a group. A file appears only when the module needs it.
-- A controller is thin: it reads the validated input, calls the service and returns its result.
+- A controller is thin: it reads the validated input, calls the service and returns its result: no branch, and no
+  wrapping of the response (`{ workspace }`), which is the service's job.
 - A part of a feature with its own route prefix or its own provider is a sub-feature: a folder of its own inside the feature,
   with an `index.ts` (`invites/invite-link/`, `notifications/queue/`, `projects/sample/`, `tasks/templates/`); its files keep
   their names and import the parent's files relatively. An endpoint that shares the tag, the guard and the module of a
@@ -44,7 +45,9 @@ Each part has one job:
   things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates and changes,
   `TaskTrashService` puts into the trash and restores, `TasksMoveService` moves, `TasksRelationsService` checks what a task points at. A helper two
   services need lives once, with its owner (`recordChanges` in `TaskHistoryService`), not in both.
-- A service takes plain values (the user id, the validated body) and returns plain data. It signals a
+- A service takes plain values (the user id, the validated body) and returns plain data. Across a module border only
+  values go (ids, plain data), never a Prisma `where` or `select`: the owner builds its query
+  (`TaskCascadeService.clearAssigneeInProject(userId, projectId, actorId)`). It signals a
   failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never
   sets a status or builds a response.
 - A module uses another module only through what its `index.ts` exports: a service, or a decorator
