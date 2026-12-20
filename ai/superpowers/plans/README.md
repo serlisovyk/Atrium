@@ -273,3 +273,4 @@ only the plan of the feature you change.
 - [Sub-features of the API in their own folders](2026-12-19-my-761-api-subfeature-folders.md): MY-761, a folder per sub-feature with its own route or provider, the audit route in its controller, the steps.
 - [Simpler queue processors](2026-12-20-my-767-api-queue-processors.md): MY-767, worker logging as functions in `common/queue`, await in the maintenance processor, notify job types, the steps.
 - [Verify: lint and test of the change](2026-12-20-my-800-verify-changed-lint-test.md): MY-800, lint of the changed files, tests of the affected packages by the package graph, when a full lint is forced, the steps.
+- [API: unload tasks](2026-12-20-my-769-api-tasks-unload.md): MY-769, utils by meaning, a trash repository, reports service and repository, constants by group, files under ~300 lines, the steps.
