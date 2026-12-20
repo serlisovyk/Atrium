@@ -15,7 +15,7 @@
 | `src/common/failure-limiter/`       | `FailureLimiter` and its module: the failure counters                    |
 | `src/common/prisma/`                | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`               |
 | `src/common/redis/`                 | `RedisService`, `RedisCounter`, `RedisIoAdapter`                         |
-| `src/common/queue/`                 | `QueueModule`: BullMQ connection and defaults                            |
+| `src/common/queue/`                 | `QueueModule`: BullMQ connection, defaults, worker logging               |
 | `src/shared/request-context/`       | `X-Tab-Id` and `X-Request-Id` of a request                               |
 | `src/common/logger/`                | `LoggerModule.forRoot(paths)`; hidden paths in `app.constants.ts`        |
 | `src/shared/`                       | `setup/` (app, proxy, headers, Swagger, sockets), `constants/`, `utils/` |

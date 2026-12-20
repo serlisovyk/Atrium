@@ -41,6 +41,7 @@ messages. This list holds only what the rules do not catch by themselves.
      endpoint beside another of the same tag and module (`ai/rules/architecture/api.md`, one folder per feature);
    - an export of an `index.ts` that nothing outside its folder imports (grep the name in `src` and `tests`);
    - a default for an env variable in `common/config` (`.default(`, a `DEFAULT_*` constant);
+   - a `.then` chain where `await` works, a string or `{}` inline where a constant names it;
    - a name of whole words, a query parameter too (`searchTerm`, never `q`) (`ai/rules/style/files-and-names.md`);
    - the field order of a model (`ai/rules/database.md`);
    - a `do…while`, a `for (let i …)`, a library options object with a lambda that holds logic instead of
