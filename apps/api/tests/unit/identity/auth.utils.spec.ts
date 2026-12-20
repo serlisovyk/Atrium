@@ -1,6 +1,10 @@
 import { UnauthorizedException } from '@nestjs/common'
 import { describe, expect, test } from 'vitest'
-import { getCurrentUser } from '@modules/identity/auth/auth.utils'
+import {
+  getCurrentUser,
+  toBearerToken,
+  toLoginEmailKey,
+} from '@modules/identity/auth/auth.utils'
 
 describe('getCurrentUser', () => {
   test('answers the user the guard put on the request', () => {
@@ -14,5 +18,27 @@ describe('getCurrentUser', () => {
 
   test('answers 401 when the guard put no user on the request', () => {
     expect(() => getCurrentUser({ headers: {} })).toThrow(UnauthorizedException)
+  })
+})
+
+describe('toBearerToken', () => {
+  test('takes the token of a Bearer header, case aside', () => {
+    expect(toBearerToken('Bearer abc.def')).toBe('abc.def')
+    expect(toBearerToken('bearer abc')).toBe('abc')
+  })
+
+  test.each([
+    ['no header', undefined],
+    ['a repeated header', ['Bearer a', 'Bearer b']],
+    ['another scheme', 'Basic abc'],
+    ['no token', 'Bearer '],
+  ])('is nothing for %s', (_label, authorization) => {
+    expect(toBearerToken(authorization)).toBeUndefined()
+  })
+})
+
+describe('toLoginEmailKey', () => {
+  test('prefixes the email with the login key', () => {
+    expect(toLoginEmailKey('ada@example.com')).toBe('login-email:ada@example.com')
   })
 })

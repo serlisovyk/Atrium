@@ -2,6 +2,7 @@ import { ConflictException, Injectable } from '@nestjs/common'
 import { FIELD_ERROR_CODE, type Language, type User } from '@atrium/shared'
 import { isNotFoundError, isUniqueConstraintError } from '@common/prisma'
 import { UsersRepository } from './users.repository'
+import { toUserCredentials } from './users.utils'
 import { EMAIL_TAKEN_MESSAGE } from './users.constants'
 import type {
   AdminUserPage,
@@ -9,7 +10,7 @@ import type {
   NewUser,
   UserBanChanges,
   UserChanges,
-  UserCredentialsRow,
+  UserCredentials,
   UserSummaryRow,
 } from './users.types'
 
@@ -30,8 +31,12 @@ export class UsersService {
     }
   }
 
-  findByEmail(email: string): Promise<UserCredentialsRow | null> {
-    return this.usersRepository.selectByEmail(email)
+  async findByEmail(email: string): Promise<UserCredentials | null> {
+    const row = await this.usersRepository.selectByEmail(email)
+
+    if (!row) return null
+
+    return toUserCredentials(row)
   }
 
   findIdByEmail(email: string): Promise<string | null> {

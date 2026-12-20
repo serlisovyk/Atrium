@@ -8,6 +8,10 @@ export const DUMMY_PASSWORD = 'dummy password of an account that does not exist'
 
 export const BEARER_TOKEN_PATTERN = /^Bearer (\S+)$/i
 
+export const HTTP_CONTEXT_TYPE = 'http'
+
+export const LOGIN_EMAIL_KEY_PREFIX = 'login-email:'
+
 export const IS_PUBLIC_KEY = 'isPublic'
 
 export const IS_OPTIONAL_AUTH_KEY = 'isOptionalAuth'

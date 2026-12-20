@@ -54,15 +54,13 @@ export class AuthService {
 
     await this.failureLimiter.assertBelowLimit(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
 
-    const storedUser = await this.usersService.findByEmail(email)
+    const credentials = await this.usersService.findByEmail(email)
 
-    const passwordHash = storedUser?.passwordHash ?? (await this.dummyPasswordHash)
+    const passwordHash = credentials?.passwordHash ?? (await this.dummyPasswordHash)
 
     const isPasswordValid = await verify(passwordHash, password)
 
-    const isBanned = Boolean(storedUser?.bannedAt)
-
-    if (!storedUser || isBanned || !isPasswordValid) {
+    if (!credentials || credentials.isBanned || !isPasswordValid) {
       await this.failureLimiter.recordFailure(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
 
       throw new UnauthorizedException({
@@ -73,25 +71,11 @@ export class AuthService {
 
     await this.failureLimiter.clear(failureKey)
 
-    const { id, name, language, theme } = storedUser
-    const { textSize, highContrast, underlineLinks, reduceMotion } = storedUser
+    const { user } = credentials
 
-    const session = await this.sessionsService.open(id)
+    const session = await this.sessionsService.open(user.id)
 
-    return this.buildResult(
-      {
-        id,
-        email,
-        name,
-        language,
-        theme,
-        textSize,
-        highContrast,
-        underlineLinks,
-        reduceMotion,
-      },
-      session,
-    )
+    return this.buildResult(user, session)
   }
 
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {

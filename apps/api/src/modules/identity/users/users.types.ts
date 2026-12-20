@@ -25,6 +25,12 @@ export type UserCredentialsRow = Prisma.UserGetPayload<
   SelectQuery<typeof USER_CREDENTIALS_SELECT>
 >
 
+export interface UserCredentials {
+  user: User
+  passwordHash: string
+  isBanned: boolean
+}
+
 export type UserSummaryRow = Prisma.UserGetPayload<
   SelectQuery<typeof USER_SUMMARY_SELECT>
 >

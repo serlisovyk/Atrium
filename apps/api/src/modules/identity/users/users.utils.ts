@@ -1,5 +1,6 @@
-import type { Prisma } from '@common/prisma'
+import { Prisma } from '@common/prisma'
 import { escapeLikeText } from '@shared/utils'
+import type { UserCredentials, UserCredentialsRow } from './users.types'
 
 export function toSearchFilter(
   searchTerm: string | undefined,
@@ -10,12 +11,18 @@ export function toSearchFilter(
 
   return {
     OR: [
-      { email: { contains: text, mode: 'insensitive' } },
-      { name: { contains: text, mode: 'insensitive' } },
+      { email: { contains: text, mode: Prisma.QueryMode.insensitive } },
+      { name: { contains: text, mode: Prisma.QueryMode.insensitive } },
     ],
   }
 }
 
 export function isServerAdmin(adminEmails: string[], email: string) {
   return adminEmails.includes(email)
+}
+
+export function toUserCredentials(row: UserCredentialsRow): UserCredentials {
+  const { passwordHash, bannedAt, ...user } = row
+
+  return { user, passwordHash, isBanned: bannedAt !== null }
 }

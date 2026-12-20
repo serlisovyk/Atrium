@@ -24,22 +24,30 @@ beforeEach(() => resetFakePrisma())
 
 describe('UsersService', () => {
   describe('findByEmail', () => {
-    test('answers the credentials row of login: the hash, the ban and the preferences', async () => {
+    test('answers the credentials of login: the user with the preferences, the hash and the ban', async () => {
       const user = addUser('Owen', { passwordHash: 'owen-hash' })
 
       expect(await service.findByEmail(user.email)).toEqual({
-        id: user.id,
-        email: user.email,
-        name: 'Owen',
-        language: 'uk',
-        theme: 'system',
-        textSize: 'standard',
-        highContrast: false,
-        underlineLinks: false,
-        reduceMotion: false,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: 'Owen',
+          language: 'uk',
+          theme: 'system',
+          textSize: 'standard',
+          highContrast: false,
+          underlineLinks: false,
+          reduceMotion: false,
+        },
         passwordHash: 'owen-hash',
-        bannedAt: null,
+        isBanned: false,
       })
+    })
+
+    test('marks a banned user', async () => {
+      const user = addUser('Owen', { bannedAt: new Date() })
+
+      expect(await service.findByEmail(user.email)).toMatchObject({ isBanned: true })
     })
 
     test('answers null for an unknown email', async () => {
