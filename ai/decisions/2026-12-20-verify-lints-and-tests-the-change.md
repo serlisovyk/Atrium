@@ -1,6 +1,6 @@
 # A branch lints its changed files and tests its affected packages
 
-Date: 2026-12-20 · Status: accepted
+Date: 2026-12-20 · Status: partly superseded by 2026-12-20-agent-self-review-one-check-per-merge-batch.md
 
 ## Context
 
