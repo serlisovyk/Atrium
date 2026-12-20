@@ -119,7 +119,7 @@ export function ProjectsCreateDocs() {
     }),
     ApiConflictResponse({
       description:
-        'The key is already used by a project of this workspace; `details` is `{ "key": "KEY_TAKEN" }`.',
+        'The key is already used by a project of this workspace; `details` is `{ "key": "KEY_TAKEN" }`. Or the workspace holds the most projects: code `PROJECTS_LIMIT`.',
       type: ErrorResponseDto,
     }),
   )

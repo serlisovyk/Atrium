@@ -37,6 +37,10 @@ export class ProjectsRepository {
     })
   }
 
+  countOfWorkspace(workspaceId: string): Promise<number> {
+    return this.prisma.db.project.count({ where: { workspaceId } })
+  }
+
   async incrementTaskCounter(projectId: string): Promise<number> {
     const { taskCounter } = await this.prisma.db.project.update({
       where: { id: projectId },

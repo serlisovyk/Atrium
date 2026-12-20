@@ -27,3 +27,5 @@ export const MANAGEABLE_ROLES: Record<WorkspaceRole, readonly WorkspaceRole[]> =
   [WORKSPACE_ROLE.MEMBER]: [],
   [WORKSPACE_ROLE.GUEST]: [],
 }
+
+export const WORKSPACE_MEMBERS_MAX = 200

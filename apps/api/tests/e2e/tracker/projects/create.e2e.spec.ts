@@ -7,11 +7,13 @@ import {
   AUDIT_EVENT_TYPE,
   errorResponseSchema,
   projectResponseSchema,
+  PROJECTS_PER_WORKSPACE_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/requests'
 import {
+  addProject,
   addUser,
   addWorkspace,
   join,
@@ -241,5 +243,60 @@ describe('the audit event of creating a project', () => {
     await create(team[OWNER].id)
 
     expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('POST /api/v1/workspaces/:slug/projects over the limit', () => {
+  function fill(workspaceId: string, count: number) {
+    Array.from({ length: count }, (_value, index) =>
+      addProject(workspaceId, `K${index}`),
+    )
+  }
+
+  test('takes the last project under the limit', async () => {
+    const team = seedTeam()
+
+    fill(teamId, PROJECTS_PER_WORKSPACE_MAX - 1)
+
+    const response = await create(team[OWNER].id)
+
+    expect(response.status).toBe(201)
+    expect(db.projects).toHaveLength(PROJECTS_PER_WORKSPACE_MAX)
+  })
+
+  test('answers 409 PROJECTS_LIMIT at the limit and saves nothing', async () => {
+    const team = seedTeam()
+
+    fill(teamId, PROJECTS_PER_WORKSPACE_MAX)
+
+    const response = await create(team[OWNER].id)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'PROJECTS_LIMIT',
+    )
+    expect(db.projects).toHaveLength(PROJECTS_PER_WORKSPACE_MAX)
+    expect(db.auditEvents).toHaveLength(0)
+  })
+
+  test('counts the archived projects', async () => {
+    const team = seedTeam()
+
+    fill(teamId, PROJECTS_PER_WORKSPACE_MAX - 1)
+    addProject(teamId, 'OLD', { archivedAt: new Date() })
+
+    const response = await create(team[OWNER].id)
+
+    expect(response.status).toBe(409)
+  })
+
+  test('does not count the projects of another workspace', async () => {
+    const team = seedTeam()
+
+    fill(addWorkspace('other').id, PROJECTS_PER_WORKSPACE_MAX)
+
+    const response = await create(team[OWNER].id)
+
+    expect(response.status).toBe(201)
   })
 })

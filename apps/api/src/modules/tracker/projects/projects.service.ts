@@ -2,7 +2,9 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
+  ERROR_CODE,
   FIELD_ERROR_CODE,
+  PROJECTS_PER_WORKSPACE_MAX,
   type CreateProjectRequest,
   type DeleteProjectRequest,
   type ProjectResponse,
@@ -27,6 +29,7 @@ import { ProjectsRepository } from './projects.repository'
 import { toProject, toProjectListItem, toProjectWithSaved } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
+  PROJECTS_LIMIT_MESSAGE,
   PROJECT_KEY_MISMATCH_MESSAGE,
   STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
@@ -107,6 +110,8 @@ export class ProjectsService {
 
     try {
       const row = await this.prisma.runTransaction(async () => {
+        await this.assertUnderLimit(workspace.id)
+
         const sourceProjectId = await this.findSourceProjectId(
           workspace.id,
           copyStatusesFrom,
@@ -247,6 +252,17 @@ export class ProjectsService {
     const savedIds = await this.savedService.findSavedProjectIds(userId, [row.id])
 
     return toProjectWithSaved(row, savedIds.has(row.id))
+  }
+
+  private async assertUnderLimit(workspaceId: string): Promise<void> {
+    const count = await this.projectsRepository.countOfWorkspace(workspaceId)
+
+    if (count < PROJECTS_PER_WORKSPACE_MAX) return
+
+    throw new ConflictException({
+      message: PROJECTS_LIMIT_MESSAGE,
+      code: ERROR_CODE.PROJECTS_LIMIT,
+    })
   }
 
   private async findSourceProjectId(

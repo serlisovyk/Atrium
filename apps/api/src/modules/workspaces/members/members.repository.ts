@@ -42,6 +42,10 @@ export class MembersRepository {
     })
   }
 
+  countOfWorkspace(workspaceId: string): Promise<number> {
+    return this.prisma.db.membership.count({ where: { workspaceId } })
+  }
+
   selectMember(workspaceId: string, userId: string): Promise<MemberRow | null> {
     return this.prisma.db.membership.findUnique({
       where: { userId_workspaceId: { userId, workspaceId } },

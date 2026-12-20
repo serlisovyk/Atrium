@@ -2,6 +2,7 @@ import { applyDecorators, HttpStatus } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -186,6 +187,11 @@ export function InviteLinkAcceptDocs() {
     }),
     ApiNotFoundResponse({
       description: INVALID_LINK_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description:
+        'The workspace holds the most members: code `WORKSPACE_MEMBERS_LIMIT`.',
       type: ErrorResponseDto,
     }),
     RateLimitDocs(),

@@ -7,6 +7,7 @@ export {
   PROJECT_MEMBERS_PAGE_SIZE_MAX,
   PROJECT_MEMBERS_SEARCH_MAX_LENGTH,
   PROJECT_NAME_MAX_LENGTH,
+  PROJECTS_PER_WORKSPACE_MAX,
 } from './constants'
 export {
   addProjectGuestRequestSchema,

@@ -2,6 +2,9 @@ import { WORKSPACE_SELECT } from '@modules/workspaces/access'
 
 export const OWNER_CANNOT_LEAVE_MESSAGE = 'The owner cannot leave the workspace'
 
+export const WORKSPACE_MEMBERS_LIMIT_MESSAGE =
+  'The workspace has the most members it can have'
+
 export const MEMBER_SELECT = {
   role: true,
   createdAt: true,

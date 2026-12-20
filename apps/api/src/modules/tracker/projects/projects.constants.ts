@@ -5,6 +5,9 @@ export const STATUS_SOURCE_NOT_FOUND_MESSAGE =
 
 export const KEY_TAKEN_MESSAGE = 'Key is already taken'
 
+export const PROJECTS_LIMIT_MESSAGE =
+  'The workspace has the most projects it can have'
+
 export const PROJECT_ARCHIVED_MESSAGE = 'Project is archived'
 
 export const PROJECT_KEY_MISMATCH_MESSAGE =

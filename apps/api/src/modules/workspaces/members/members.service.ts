@@ -10,6 +10,7 @@ import {
   canChangeMemberRole,
   canRemoveMember,
   ERROR_CODE,
+  WORKSPACE_MEMBERS_MAX,
   WORKSPACE_ROLE,
   type MemberResponse,
   type MembersResponse,
@@ -30,7 +31,10 @@ import { PrismaService } from '@common/prisma'
 import { MEMBER_BUS_EVENT } from '@shared/constants'
 import { MembersRepository } from './members.repository'
 import { toMember } from './members.utils'
-import { OWNER_CANNOT_LEAVE_MESSAGE } from './members.constants'
+import {
+  OWNER_CANNOT_LEAVE_MESSAGE,
+  WORKSPACE_MEMBERS_LIMIT_MESSAGE,
+} from './members.constants'
 import type {
   MemberRemovedPayload,
   MemberRoleChangedPayload,
@@ -93,7 +97,17 @@ export class MembersService {
     return this.membersRepository.insertOwner(workspaceId, userId)
   }
 
-  join(workspaceId: string, userId: string, role: WorkspaceRole): Promise<boolean> {
+  async join(
+    workspaceId: string,
+    userId: string,
+    role: WorkspaceRole,
+  ): Promise<boolean> {
+    const member = await this.membersRepository.selectMember(workspaceId, userId)
+
+    if (member) return false
+
+    await this.assertUnderLimit(workspaceId)
+
     return this.membersRepository.insertMember(workspaceId, userId, role)
   }
 
@@ -271,6 +285,17 @@ export class MembersService {
     await emitBusEvent(this.eventEmitter, MEMBER_BUS_EVENT.REMOVED, event)
 
     await this.taskTimersService.announceStops(effects.closedTimers)
+  }
+
+  private async assertUnderLimit(workspaceId: string): Promise<void> {
+    const count = await this.membersRepository.countOfWorkspace(workspaceId)
+
+    if (count < WORKSPACE_MEMBERS_MAX) return
+
+    throw new ConflictException({
+      message: WORKSPACE_MEMBERS_LIMIT_MESSAGE,
+      code: ERROR_CODE.WORKSPACE_MEMBERS_LIMIT,
+    })
   }
 
   private async closeGuestTimers(

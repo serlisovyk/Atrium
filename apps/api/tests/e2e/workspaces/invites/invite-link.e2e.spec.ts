@@ -18,6 +18,7 @@ import {
   errorResponseSchema,
   INVITE_TOKEN_MAX_LENGTH,
   invitePreviewResponseSchema,
+  WORKSPACE_MEMBERS_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { MS_PER_DAY, INVITE_BUS_EVENT } from '@shared/constants'
@@ -423,5 +424,65 @@ describe('POST /api/v1/invites/:token/accept', () => {
 
     expect(response.status).toBe(429)
     expect(response.headers['retry-after']).toBeDefined()
+  })
+})
+
+describe('POST /api/v1/invites/:token/accept over the member limit', () => {
+  function fill(workspaceId: string, count: number) {
+    Array.from({ length: count }, () => join(randomUUID(), workspaceId, MEMBER))
+  }
+
+  test('takes the last member under the limit', async () => {
+    const invite = storeInvite()
+
+    fill(teamId, WORKSPACE_MEMBERS_MAX - 1)
+
+    const response = await accept(randomUUID(), TOKEN)
+
+    expect(response.status).toBe(200)
+    expect(db.memberships).toHaveLength(WORKSPACE_MEMBERS_MAX)
+    expect(invite.usedCount).toBe(1)
+  })
+
+  test('answers 409 WORKSPACE_MEMBERS_LIMIT at the limit and spends nothing', async () => {
+    const invite = storeInvite()
+
+    fill(teamId, WORKSPACE_MEMBERS_MAX)
+
+    const response = await accept(randomUUID(), TOKEN)
+
+    expect(response.status).toBe(409)
+    expect(errorResponseSchema.parse(response.body).error.code).toBe(
+      'WORKSPACE_MEMBERS_LIMIT',
+    )
+    expect(db.memberships).toHaveLength(WORKSPACE_MEMBERS_MAX)
+    expect(invite.usedCount).toBe(0)
+    expect(db.auditEvents).toHaveLength(0)
+  })
+
+  test('does not refuse a member who opens the link again', async () => {
+    const invite = storeInvite({ maxUses: null })
+    const userId = randomUUID()
+
+    fill(teamId, WORKSPACE_MEMBERS_MAX - 1)
+    join(userId, teamId, MEMBER)
+
+    const response = await accept(userId, TOKEN)
+
+    expect(response.status).toBe(200)
+    expect(db.memberships).toHaveLength(WORKSPACE_MEMBERS_MAX)
+    expect(invite.usedCount).toBe(0)
+  })
+
+  test('does not count the members of another workspace', async () => {
+    storeInvite()
+
+    const otherId = addWorkspace('other').id
+
+    fill(otherId, WORKSPACE_MEMBERS_MAX)
+
+    const response = await accept(randomUUID(), TOKEN)
+
+    expect(response.status).toBe(200)
   })
 })
