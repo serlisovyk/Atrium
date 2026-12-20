@@ -83,7 +83,7 @@ export class TaskHistoryRepository {
     before?: FeedCursor,
   ): Promise<TaskEventFeedRow[]> {
     return this.prisma.db.taskEvent.findMany({
-      where: { taskId, ...(before && toOlderThan(before)) },
+      where: { taskId, ...toOlderThan(before) },
       select: TASK_EVENT_FEED_SELECT,
       orderBy: [...FEED_ORDER],
       take: size,

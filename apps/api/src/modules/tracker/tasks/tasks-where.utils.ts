@@ -20,6 +20,7 @@ import {
 } from '@shared/constants'
 import { escapeLikeText } from '@shared/utils'
 import {
+  NO_OLDER_THAN,
   NO_PAGINATION,
   NUMBER_PATTERN,
   TASK_ORDER,
@@ -242,7 +243,9 @@ export function toTaskListWhere(
   return { projectId, ...ACTIVE_TASK, AND: filters }
 }
 
-export function toOlderThan(cursor: FeedCursor): OlderThanWhere {
+export function toOlderThan(cursor: FeedCursor | undefined): OlderThanWhere {
+  if (!cursor) return NO_OLDER_THAN
+
   const { createdAt, id } = cursor
 
   return {

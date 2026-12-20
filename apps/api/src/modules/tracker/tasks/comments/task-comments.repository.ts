@@ -74,7 +74,7 @@ export class TaskCommentsRepository {
     before?: FeedCursor,
   ): Promise<TaskCommentFeedRow[]> {
     return this.prisma.db.taskComment.findMany({
-      where: { taskId, ...(before && toOlderThan(before)) },
+      where: { taskId, ...toOlderThan(before) },
       select: TASK_COMMENT_FEED_SELECT,
       orderBy: [...FEED_ORDER],
       take: size,

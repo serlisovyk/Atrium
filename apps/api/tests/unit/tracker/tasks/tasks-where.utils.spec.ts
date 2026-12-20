@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { tasksQuerySchema } from '@atrium/shared'
 import {
   parseTaskNumber,
+  toOlderThan,
   toOpenOrClosedSinceWhere,
   toPagination,
   toTaskListOrder,
@@ -19,6 +20,23 @@ function whereOf(query: Record<string, string> = {}) {
     tasksQuerySchema.parse(query),
   )
 }
+
+describe('toOlderThan', () => {
+  test('keeps what is older than the cursor, or as old with a smaller id', () => {
+    const createdAt = new Date('2026-12-20T10:00:00.000Z')
+
+    expect(toOlderThan({ createdAt, id: 'b' })).toEqual({
+      OR: [
+        { createdAt: { lt: createdAt } },
+        { createdAt: { equals: createdAt }, id: { lt: 'b' } },
+      ],
+    })
+  })
+
+  test('keeps everything without a cursor', () => {
+    expect(toOlderThan(undefined)).toEqual({})
+  })
+})
 
 describe('weekOf', () => {
   test.each([
