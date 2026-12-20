@@ -6,25 +6,23 @@ import type {
   TASK_EVENT_FEED_SELECT,
 } from './task-history.constants'
 
-export type TaskSnapshotSource = Pick<
+export type TaskSnapshotFields = Pick<
   TaskRow,
   | 'title'
   | 'description'
   | 'statusId'
   | 'assigneeId'
-  | 'dueDate'
   | 'estimateMinutes'
   | 'points'
   | 'sprintId'
   | 'priority'
   | 'parentId'
-  | 'labels'
 >
 
-export interface TaskSnapshot extends Omit<
-  TaskSnapshotSource,
-  'dueDate' | 'labels'
-> {
+export interface TaskSnapshotSource
+  extends TaskSnapshotFields, Pick<TaskRow, 'dueDate' | 'labels'> {}
+
+export interface TaskSnapshot extends TaskSnapshotFields {
   dueDate: string | null
   labelIds: string[]
   category: StatusCategory
