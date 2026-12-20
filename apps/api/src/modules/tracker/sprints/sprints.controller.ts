@@ -15,6 +15,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { SprintsLifecycleService } from './sprints-lifecycle.service'
 import { SprintsService } from './sprints.service'
 import {
   CompleteSprintRequestDto,
@@ -37,7 +38,10 @@ import { SPRINT_EDITOR_ROLES } from './sprints.constants'
 @SprintsTagDocs()
 @Controller('workspaces/:slug/projects/:key/sprints')
 export class SprintsController {
-  constructor(private readonly sprintsService: SprintsService) {}
+  constructor(
+    private readonly sprintsService: SprintsService,
+    private readonly sprintsLifecycleService: SprintsLifecycleService,
+  ) {}
 
   @SprintsListDocs()
   @WorkspaceMember()
@@ -87,7 +91,7 @@ export class SprintsController {
   ) {
     const { key, id } = params
 
-    return this.sprintsService.start(context, user.id, key, id)
+    return this.sprintsLifecycleService.start(context, user.id, key, id)
   }
 
   @SprintsCompleteDocs()
@@ -102,7 +106,7 @@ export class SprintsController {
   ) {
     const { key, id } = params
 
-    return this.sprintsService.complete(context, user.id, key, id, body)
+    return this.sprintsLifecycleService.complete(context, user.id, key, id, body)
   }
 
   @SprintsDeleteDocs()
