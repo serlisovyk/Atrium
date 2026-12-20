@@ -17,6 +17,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { StatusesRemovalService } from './statuses-removal.service'
 import { StatusesService } from './statuses.service'
 import {
   CreateStatusRequestDto,
@@ -38,7 +39,10 @@ import {
 @StatusesTagDocs()
 @Controller('workspaces/:slug/projects/:key/statuses')
 export class StatusesController {
-  constructor(private readonly statusesService: StatusesService) {}
+  constructor(
+    private readonly statusesService: StatusesService,
+    private readonly statusesRemovalService: StatusesRemovalService,
+  ) {}
 
   @StatusesListDocs()
   @WorkspaceMember()
@@ -103,6 +107,6 @@ export class StatusesController {
   ) {
     const { key, id } = params
 
-    return this.statusesService.remove(context, user.id, key, id, moveTo)
+    return this.statusesRemovalService.remove(context, user.id, key, id, moveTo)
   }
 }

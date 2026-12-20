@@ -30,18 +30,14 @@ import { StatusesRepository } from './statuses.repository'
 import { hasRequiredStatuses, planMove } from './statuses.utils'
 import {
   AFTER_INVALID_MESSAGE,
-  MOVE_TO_INVALID_MESSAGE,
-  MOVE_TO_REQUIRED_MESSAGE,
   NEW_TASK_CATEGORIES,
   STATUS_NOT_FOUND_MESSAGE,
   STATUS_REQUIRED_MESSAGE,
   STATUSES_LIMIT_MESSAGE,
 } from './statuses.constants'
 import type {
-  MoveTarget,
   NewTaskStatus,
   StatusCreatedPayload,
-  StatusDeletedPayload,
   StatusMovedPayload,
   StatusRow,
   StatusSeed,
@@ -223,72 +219,6 @@ export class StatusesService {
     return { status }
   }
 
-  async remove(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-    id: string,
-    moveTo: string | undefined,
-  ): Promise<void> {
-    const projectId = await this.findProjectIdForWriting(context, userId, key)
-
-    const movedCount = await this.prisma.runTransaction(async () => {
-      const currentStatus = await this.statusesRepository.selectMoveTarget(
-        projectId,
-        id,
-      )
-
-      if (!currentStatus) throw new NotFoundException(STATUS_NOT_FOUND_MESSAGE)
-
-      const targetStatus = await this.findMoveTarget(projectId, id, moveTo)
-
-      await this.assertRequiredStatuses(projectId, id, null)
-
-      const taskIds = await this.taskCascadeService.findIdsInStatus(id)
-
-      const holdsTasks =
-        taskIds.length > 0 || (await this.taskCascadeService.hasTrashedInStatus(id))
-
-      if (holdsTasks) {
-        await this.moveTasks(taskIds, currentStatus, targetStatus, userId)
-      }
-
-      await this.statusesRepository.delete(id, projectId)
-
-      return taskIds.length
-    })
-
-    const event: StatusDeletedPayload = {
-      projectId,
-      statusId: id,
-      moveTo: moveTo ?? null,
-      movedCount,
-    }
-
-    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.DELETED, event)
-  }
-
-  private async moveTasks(
-    taskIds: readonly string[],
-    source: MoveTarget,
-    targetStatus: MoveTarget | null,
-    actorId: string,
-  ): Promise<void> {
-    if (!targetStatus) {
-      throw new BadRequestException({
-        message: MOVE_TO_REQUIRED_MESSAGE,
-        details: { moveTo: FIELD_ERROR_CODE.REQUIRED },
-      })
-    }
-
-    await this.taskCascadeService.moveToStatus(
-      taskIds,
-      source,
-      targetStatus,
-      actorId,
-    )
-  }
-
   private async createRanked(
     projectId: string,
     seeds: readonly StatusSeed[],
@@ -320,34 +250,7 @@ export class StatusesService {
     return id
   }
 
-  private async findMoveTarget(
-    projectId: string,
-    id: string,
-    moveTo: string | undefined,
-  ): Promise<MoveTarget | null> {
-    if (moveTo === undefined) return null
-
-    const targetStatus = await this.findOtherStatus(projectId, id, moveTo)
-
-    if (targetStatus) return targetStatus
-
-    throw new BadRequestException({
-      message: MOVE_TO_INVALID_MESSAGE,
-      details: { moveTo: FIELD_ERROR_CODE.INVALID },
-    })
-  }
-
-  private async findOtherStatus(
-    projectId: string,
-    id: string,
-    otherId: string,
-  ): Promise<MoveTarget | null> {
-    if (otherId === id) return null
-
-    return this.statusesRepository.selectMoveTarget(projectId, otherId)
-  }
-
-  private async assertRequiredStatuses(
+  async assertRequiredStatuses(
     projectId: string,
     changedId: string,
     replacement: StatusCategory | null,
