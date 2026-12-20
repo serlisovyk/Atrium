@@ -15,7 +15,7 @@ import { UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
 import { LabelsService } from '@modules/tracker/labels'
 import { StatusesService } from '@modules/tracker/statuses'
-import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
+import { TaskTimersService } from '@modules/tracker/task-timers'
 import {
   WorkspaceAccessService,
   type WorkspaceContext,
@@ -196,22 +196,6 @@ export class ProjectsService {
     return { project: markedProject }
   }
 
-  archive(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-  ): Promise<ProjectResponse> {
-    return this.setArchived(context, userId, key, true)
-  }
-
-  restore(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-  ): Promise<ProjectResponse> {
-    return this.setArchived(context, userId, key, false)
-  }
-
   async remove(
     context: WorkspaceContext,
     userId: string,
@@ -258,75 +242,10 @@ export class ProjectsService {
     await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.DELETED, event)
   }
 
-  private async setArchived(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-    isArchived: boolean,
-  ): Promise<ProjectResponse> {
-    const project = await this.projectAccessService.findVisible(context, userId, key)
-
-    if (Boolean(project.archivedAt) === isArchived) {
-      const markedProject = await this.markSaved(userId, project)
-
-      return { project: markedProject }
-    }
-
-    const { row, closed } = await this.prisma.runTransaction(async () => {
-      const updatedProject = await this.projectsRepository.updateArchivedAt(
-        project.id,
-        isArchived ? new Date() : null,
-      )
-
-      await this.auditService.record({
-        type: isArchived
-          ? AUDIT_EVENT_TYPE.PROJECT_ARCHIVED
-          : AUDIT_EVENT_TYPE.PROJECT_RESTORED,
-        actorId: userId,
-        workspaceId: context.workspace.id,
-        details: { projectId: project.id, name: project.name, key: project.key },
-      })
-
-      const stopped = await this.closeTimers(isArchived, project.id)
-
-      return { row: updatedProject, closed: stopped }
-    })
-
-    const updated = toProject(row)
-
-    const event: ProjectChangedPayload = {
-      workspaceId: context.workspace.id,
-      project: updated,
-    }
-
-    await this.eventEmitter.emitAsync(
-      isArchived ? PROJECT_BUS_EVENT.ARCHIVED : PROJECT_BUS_EVENT.RESTORED,
-      event,
-    )
-
-    await this.taskTimersService.announceStops(closed)
-
-    const markedProject = await this.markSaved(userId, row)
-
-    return { project: markedProject }
-  }
-
-  private async markSaved(
-    userId: string,
-    row: ProjectRow,
-  ): Promise<ProjectWithSaved> {
+  async markSaved(userId: string, row: ProjectRow): Promise<ProjectWithSaved> {
     const savedIds = await this.savedService.findSavedProjectIds(userId, [row.id])
 
     return toProjectWithSaved(row, savedIds.has(row.id))
-  }
-
-  private async closeTimers(
-    isArchived: boolean,
-    projectId: string,
-  ): Promise<ClosedTimer[]> {
-    if (!isArchived) return []
-
-    return this.taskTimersService.closeInProject(projectId)
   }
 
   private async findSourceProjectId(

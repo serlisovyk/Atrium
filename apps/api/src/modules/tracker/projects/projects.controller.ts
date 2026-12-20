@@ -17,6 +17,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { ProjectsArchiveService } from './projects-archive.service'
 import { ProjectsService } from './projects.service'
 import {
   CreateProjectRequestDto,
@@ -38,7 +39,10 @@ import {
 @ProjectsTagDocs()
 @Controller('workspaces/:slug/projects')
 export class ProjectsController {
-  constructor(private readonly projectsService: ProjectsService) {}
+  constructor(
+    private readonly projectsService: ProjectsService,
+    private readonly projectsArchiveService: ProjectsArchiveService,
+  ) {}
 
   @ProjectsCreateDocs()
   @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
@@ -93,7 +97,7 @@ export class ProjectsController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { key }: ProjectParamsDto,
   ) {
-    return this.projectsService.archive(context, user.id, key)
+    return this.projectsArchiveService.archive(context, user.id, key)
   }
 
   @ProjectsRestoreDocs()
@@ -105,7 +109,7 @@ export class ProjectsController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { key }: ProjectParamsDto,
   ) {
-    return this.projectsService.restore(context, user.id, key)
+    return this.projectsArchiveService.restore(context, user.id, key)
   }
 
   @ProjectsDeleteDocs()
