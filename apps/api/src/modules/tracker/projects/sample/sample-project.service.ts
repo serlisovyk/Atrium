@@ -2,7 +2,6 @@ import { ConflictException, Injectable } from '@nestjs/common'
 import {
   createLabelRequestSchema,
   createProjectRequestSchema,
-  createTaskRequestSchema,
   ERROR_CODE,
   updateTaskRequestSchema,
   type Language,
@@ -16,18 +15,19 @@ import { TasksService } from '@modules/tracker/tasks'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { ProjectsService } from '../projects.service'
 import {
+  isClosedSampleStatus,
   takeId,
   toFreeSampleKeys,
-  toSampleDueDate,
   toSampleStatusName,
+  toSampleTaskRequest,
 } from './sample-project.utils'
 import {
-  CLOSED_SAMPLE_STATUSES,
   SAMPLE_KEYS,
   SAMPLE_KEYS_EXHAUSTED_MESSAGE,
 } from './sample-project.constants'
 import type {
   SampleContent,
+  SampleIds,
   SampleLabelSpec,
   SampleScope,
   SampleTaskSpec,
@@ -133,36 +133,27 @@ export class SampleProjectService {
   ): Promise<void> {
     const { context, userId, key } = scope
 
-    const taskIds = new Map<string, string>()
+    const ids: SampleIds = {
+      userId,
+      language,
+      statuses: statusIds,
+      labels: labelIds,
+      tasks: new Map<string, string>(),
+    }
 
     for (const task of tasks) {
-      const { title, status, dueDay, estimate, labels, parent } = task
-
-      const isClosed = CLOSED_SAMPLE_STATUSES.includes(status)
+      const { title, status } = task
 
       const { task: created } = await this.tasksService.create(
         context,
         userId,
         key,
-        createTaskRequestSchema.parse({
-          title,
-          description: task.description,
-          priority: task.priority,
-          assigneeId: userId,
-          dueDate: toSampleDueDate(dueDay),
-          estimateMinutes: estimate,
-          parentId: parent ? takeId(taskIds, parent) : undefined,
-          statusId: takeId(
-            statusIds,
-            toSampleStatusName(language, isClosed ? 'todo' : status),
-          ),
-          labelIds: labels?.map((name) => takeId(labelIds, name)),
-        }),
+        toSampleTaskRequest(task, ids),
       )
 
-      taskIds.set(title, created.id)
+      ids.tasks.set(title, created.id)
 
-      if (isClosed) {
+      if (isClosedSampleStatus(status)) {
         await this.tasksService.change(
           context,
           userId,

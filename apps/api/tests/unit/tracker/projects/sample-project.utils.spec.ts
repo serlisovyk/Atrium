@@ -1,10 +1,15 @@
 import { describe, expect, test } from 'vitest'
 import { createProjectRequestSchema } from '@atrium/shared'
 import { SAMPLE_KEYS } from '@modules/tracker/projects/sample/sample-project.constants'
+import type {
+  SampleIds,
+  SampleTaskSpec,
+} from '@modules/tracker/projects/sample/sample-project.types'
 import {
   toFreeSampleKeys,
   toSampleDueDate,
   toSampleStatusName,
+  toSampleTaskRequest,
 } from '@modules/tracker/projects/sample/sample-project.utils'
 
 describe('SAMPLE_KEYS', () => {
@@ -61,6 +66,71 @@ describe('toSampleStatusName', () => {
     expect(toSampleStatusName('en', 'doing')).toBe('In progress')
     expect(toSampleStatusName('uk', 'done')).not.toBe(
       toSampleStatusName('en', 'done'),
+    )
+  })
+})
+
+describe('toSampleTaskRequest', () => {
+  const ids: SampleIds = {
+    userId: '0195d6c0-0000-7000-8000-0000000000a1',
+    language: 'en',
+    statuses: new Map([
+      ['To do', '0195d6c0-0000-7000-8000-0000000000b1'],
+      ['In progress', '0195d6c0-0000-7000-8000-0000000000b2'],
+      ['Done', '0195d6c0-0000-7000-8000-0000000000b3'],
+    ]),
+    labels: new Map([['Guide', '0195d6c0-0000-7000-8000-0000000000c1']]),
+    tasks: new Map([['Parent', '0195d6c0-0000-7000-8000-0000000000d1']]),
+  }
+
+  const spec: SampleTaskSpec = {
+    title: 'Child',
+    description: 'Text',
+    status: 'doing',
+    priority: 'high',
+    estimate: 30,
+    labels: ['Guide'],
+    parent: 'Parent',
+  }
+
+  test('assigns the author and takes the ids of the status, the labels and the parent', () => {
+    const request = toSampleTaskRequest(spec, ids)
+
+    expect(request).toMatchObject({
+      title: 'Child',
+      description: 'Text',
+      priority: 'high',
+      assigneeId: ids.userId,
+      estimateMinutes: 30,
+      parentId: '0195d6c0-0000-7000-8000-0000000000d1',
+      statusId: '0195d6c0-0000-7000-8000-0000000000b2',
+      labelIds: ['0195d6c0-0000-7000-8000-0000000000c1'],
+    })
+  })
+
+  test('creates a task that ends closed in the open status first', () => {
+    const request = toSampleTaskRequest({ ...spec, status: 'done' }, ids)
+
+    expect(request.statusId).toBe('0195d6c0-0000-7000-8000-0000000000b1')
+  })
+
+  test('leaves the parent and the labels empty when the task has none', () => {
+    const bare: SampleTaskSpec = {
+      title: 'Alone',
+      description: 'Text',
+      status: 'todo',
+      priority: 'low',
+    }
+
+    const request = toSampleTaskRequest(bare, ids)
+
+    expect(request.parentId).toBeNull()
+    expect(request.labelIds).toBeUndefined()
+  })
+
+  test('fails on a name the sample does not have', () => {
+    expect(() => toSampleTaskRequest({ ...spec, parent: 'Missing' }, ids)).toThrow(
+      'Missing',
     )
   })
 })
