@@ -1,6 +1,6 @@
 # Real-time events only invalidate the web cache
 
-Date: 2026-12-09 · Status: accepted
+Date: 2026-12-09 · Status: partly superseded by 2026-12-20-rooms-left-by-event-for-projects.md
 
 ## Context
 
@@ -23,7 +23,5 @@ touch as stale and let them refetch.
   delay on a big board.
 - The code of an event is a list of keys; a placement by `beforeId` and `afterId` is never written twice
   (the optimistic move of the board is the only patch, and it stays).
-- The API has no event to leave a room, so a tab may still hear a workspace or a project it left; a handler
-  acts only on the open one.
 - Rejected: patching from the start (a second implementation of the board order that must agree with the
   server's ranks); ignoring the echo by `updatedAt` (statuses have none).
