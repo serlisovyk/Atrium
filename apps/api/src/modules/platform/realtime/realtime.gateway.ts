@@ -24,6 +24,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { RealtimeAuthService } from './realtime-auth.service'
 import {
+  ignoreError,
   readHandshakeToken,
   readProjectId,
   toPresenceUsers,
@@ -32,7 +33,12 @@ import {
   toUserRoom,
   toWorkspaceRoom,
 } from './realtime.utils'
-import { JOINED, PRESENCE_DISCONNECT_DELAY_MS, REFUSED } from './realtime.constants'
+import {
+  JOINED,
+  PRESENCE_DISCONNECT_DELAY_MS,
+  REFUSED,
+  SOCKET_IO_EVENT,
+} from './realtime.constants'
 import type { AuthServer, AuthSocket } from './realtime.types'
 
 @WebSocketGateway({ path: SOCKET_PATH })
@@ -41,7 +47,7 @@ export class RealtimeGateway
 {
   private readonly logger = new Logger(RealtimeGateway.name)
 
-  private readonly queues = new WeakMap<AuthSocket, Promise<void>>()
+  private readonly queues = new WeakMap<AuthSocket, Promise<unknown>>()
 
   private readonly announcements = new Map<string, NodeJS.Timeout>()
 
@@ -67,13 +73,13 @@ export class RealtimeGateway
 
     this.logger.debug({ userId: user.id }, 'Socket connected')
 
-    socket.once('disconnect', () => {
+    socket.once(SOCKET_IO_EVENT.DISCONNECT, () => {
       this.logger.debug({ userId: user.id }, 'Socket disconnected')
     })
 
     if (expiresAt !== undefined) this.endAtExpiry(socket, expiresAt)
 
-    socket.on('disconnecting', () => {
+    socket.on(SOCKET_IO_EVENT.DISCONNECTING, () => {
       for (const room of socket.rooms) {
         const projectId = readProjectId(room)
 
@@ -198,15 +204,17 @@ export class RealtimeGateway
 
       const authenticated = await this.authService.authenticate(token)
 
-      if (authenticated) {
-        socket.data.user = authenticated.user
-        socket.data.name = authenticated.name
-        socket.data.expiresAt = authenticated.expiresAt
-
-        next()
-      } else {
+      if (!authenticated) {
         next(toSocketError(SOCKET_ERROR_CODE.UNAUTHORIZED))
+
+        return
       }
+
+      socket.data.user = authenticated.user
+      socket.data.name = authenticated.name
+      socket.data.expiresAt = authenticated.expiresAt
+
+      next()
     } catch (error) {
       this.logger.error(error)
 
@@ -227,7 +235,7 @@ export class RealtimeGateway
       Math.max(expiresAt - Date.now(), 0),
     )
 
-    socket.once('disconnect', () => clearTimeout(timer))
+    socket.once(SOCKET_IO_EVENT.DISCONNECT, () => clearTimeout(timer))
   }
 
   private announceAfterDelay(projectId: string): void {
@@ -248,13 +256,7 @@ export class RealtimeGateway
   ): Promise<Result> {
     const run = (this.queues.get(socket) ?? Promise.resolve()).then(task)
 
-    this.queues.set(
-      socket,
-      run.then(
-        () => undefined,
-        () => undefined,
-      ),
-    )
+    this.queues.set(socket, run.catch(ignoreError))
 
     return run
   }

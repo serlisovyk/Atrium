@@ -3,6 +3,7 @@ import type { PresenceUser } from '@atrium/shared'
 import { MS_PER_SECOND } from '@shared/constants'
 import {
   PROJECT_ROOM_PREFIX,
+  ROOM_SEPARATOR,
   USER_ROOM_PREFIX,
   WORKSPACE_ROOM_PREFIX,
 } from './realtime.constants'
@@ -13,19 +14,19 @@ import type {
 } from './realtime.types'
 
 export function toUserRoom(userId: string): string {
-  return `${USER_ROOM_PREFIX}:${userId}`
+  return `${USER_ROOM_PREFIX}${ROOM_SEPARATOR}${userId}`
 }
 
 export function toWorkspaceRoom(workspaceId: string): string {
-  return `${WORKSPACE_ROOM_PREFIX}:${workspaceId}`
+  return `${WORKSPACE_ROOM_PREFIX}${ROOM_SEPARATOR}${workspaceId}`
 }
 
 export function toProjectRoom(projectId: string): string {
-  return `${PROJECT_ROOM_PREFIX}:${projectId}`
+  return `${PROJECT_ROOM_PREFIX}${ROOM_SEPARATOR}${projectId}`
 }
 
 export function readProjectId(room: string): string | null {
-  const prefix = `${PROJECT_ROOM_PREFIX}:`
+  const prefix = `${PROJECT_ROOM_PREFIX}${ROOM_SEPARATOR}`
 
   if (!room.startsWith(prefix)) return null
 
@@ -61,8 +62,12 @@ export function readTokenExpiry(jwtService: JwtService, token: string): number {
 
 export function readHandshakeToken(auth: unknown): unknown {
   if (typeof auth !== 'object' || auth === null || !('token' in auth)) {
-    return undefined
+    return
   }
 
   return auth.token
+}
+
+export function ignoreError(): void {
+  return
 }
