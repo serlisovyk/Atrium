@@ -10,14 +10,13 @@ import {
 } from '@atrium/shared'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
-import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
-import { canDeleteTask, canUpdateTask } from './tasks-access.utils'
+import { canUpdateTask } from './tasks-access.utils'
 import { toClosedAt } from './tasks-closed.utils'
 import {
   toDueDate,
@@ -29,7 +28,6 @@ import { toParentIds } from './tasks.utils'
 import { TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import type {
   TaskCreatedPayload,
-  TaskDeletedPayload,
   TaskHistoryRow,
   TaskRow,
   TaskUpdatedPayload,
@@ -49,7 +47,6 @@ export class TasksService {
     private readonly eventEmitter: EventEmitter2,
     private readonly tasksReadService: TasksReadService,
     private readonly taskCascadeService: TaskCascadeService,
-    private readonly taskTimersService: TaskTimersService,
   ) {}
 
   async create(
@@ -253,77 +250,6 @@ export class TasksService {
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.UPDATED, event)
 
     return { task: await this.tasksReadService.markForCaller(userId, changedTask) }
-  }
-
-  async remove(
-    context: WorkspaceContext,
-    userId: string,
-    key: string,
-    number: number,
-  ): Promise<void> {
-    const { id: projectId } = await this.projectAccessService.findForWrite(
-      context,
-      userId,
-      key,
-    )
-
-    const task = await this.tasksReadService.findAccessRow(projectId, number)
-
-    if (!canDeleteTask(context.role, userId, task)) {
-      throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
-    }
-
-    const deletion = { deletedAt: new Date(), deletedById: userId }
-
-    const trashed = await this.prisma.runTransaction(async () => {
-      const isDeleted = await this.tasksRepository.updateDeleted(
-        task.id,
-        projectId,
-        deletion,
-      )
-
-      if (!isDeleted) return null
-
-      const subtasks = await this.tasksRepository.selectSubtaskIds(
-        task.id,
-        projectId,
-      )
-
-      await this.tasksRepository.updateSubtasksDeleted(task.id, projectId, deletion)
-
-      const subtaskIds = subtasks.map(({ id }) => id)
-
-      const closed = await this.taskTimersService.closeOnTasks([
-        task.id,
-        ...subtaskIds,
-      ])
-
-      await this.taskHistoryService.record([
-        {
-          taskId: task.id,
-          actorId: userId,
-          type: TASK_EVENT_TYPE.DELETED,
-          before: null,
-          after: null,
-        },
-      ])
-
-      return { subtaskIds, closed }
-    })
-
-    if (!trashed) return
-
-    await this.taskTimersService.announceStops(trashed.closed)
-
-    const event: TaskDeletedPayload = {
-      projectId,
-      key,
-      taskId: task.id,
-      subtaskIds: trashed.subtaskIds,
-      parentIds: toParentIds([task.parentId]),
-    }
-
-    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.DELETED, event)
   }
 
   private findAffectedParentIds(

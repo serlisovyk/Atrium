@@ -2,29 +2,6 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 
 export const TASK_NOT_FOUND_MESSAGE = 'Task not found'
 
-export const TASK_NOT_IN_TRASH_MESSAGE = 'The task is not in the trash'
-
-export const PARENT_IN_TRASH_MESSAGE =
-  'The parent of the subtask is in the trash: restore the parent first'
-
-export const TASK_RESTORATION = {
-  deletedAt: null,
-  deletedById: null,
-  deletedWithParent: false,
-} as const
-
-export const TRASH_ORDER = [{ deletedAt: 'desc' }, { id: 'desc' }] as const
-
-export const TRASHED_TASK_SELECT = {
-  id: true,
-  number: true,
-  title: true,
-  creatorId: true,
-  deletedAt: true,
-  deletedById: true,
-  parent: { select: { number: true } },
-} as const
-
 export const TASK_REF_SELECT = {
   id: true,
   number: true,
@@ -87,12 +64,6 @@ export const TASK_ACCESS_SELECT = {
   creatorId: true,
   assigneeId: true,
   parentId: true,
-} as const
-
-export const TRASHED_ACCESS_SELECT = {
-  ...TASK_ACCESS_SELECT,
-  deletedAt: true,
-  parent: { select: { deletedAt: true } },
 } as const
 
 export const RANKED_TASK_SELECT = { id: true, rank: true } as const

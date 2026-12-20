@@ -14,6 +14,7 @@ import {
 } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
@@ -21,25 +22,31 @@ import { TasksReadService } from '../tasks-read.service'
 import { TasksRepository } from '../tasks.repository'
 import { canDeleteTask } from '../tasks-access.utils'
 import { toParentIds } from '../tasks.utils'
+import { TASK_FORBIDDEN_MESSAGE, TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
+import type {
+  TaskDeletedPayload,
+  TaskPurgedPayload,
+  TaskRestoredPayload,
+} from '../tasks.types'
+import { TaskHistoryService } from '../history'
+import { TaskTrashRepository } from './task-trash.repository'
+import { toTrashedTasks } from './task-trash.utils'
 import {
   PARENT_IN_TRASH_MESSAGE,
-  TASK_FORBIDDEN_MESSAGE,
-  TASK_NOT_FOUND_MESSAGE,
   TASK_NOT_IN_TRASH_MESSAGE,
-} from '../tasks.constants'
-import type { TaskPurgedPayload, TaskRestoredPayload } from '../tasks.types'
-import { TaskHistoryService } from '../history'
-import { toTrashedTasks } from './task-trash.utils'
+} from './task-trash.constants'
 
 @Injectable()
 export class TaskTrashService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tasksRepository: TasksRepository,
+    private readonly taskTrashRepository: TaskTrashRepository,
     private readonly projectAccessService: ProjectAccessService,
     private readonly tasksReadService: TasksReadService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly usersService: UsersService,
+    private readonly taskTimersService: TaskTimersService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -56,15 +63,15 @@ export class TaskTrashService {
     )
 
     const [rows, total] = await Promise.all([
-      this.tasksRepository.selectTrashedPage(projectId, page, pageSize),
-      this.tasksRepository.countTrashed(projectId),
+      this.taskTrashRepository.selectTrashedPage(projectId, page, pageSize),
+      this.taskTrashRepository.countTrashed(projectId),
     ])
 
     const personIds = new Set(rows.flatMap(({ deletedById }) => deletedById ?? []))
 
     const [people, subtaskCounts] = await Promise.all([
       this.usersService.findSummariesByIds([...personIds]),
-      this.tasksRepository.selectTrashedSubtaskCounts(rows.map(({ id }) => id)),
+      this.taskTrashRepository.selectTrashedSubtaskCounts(rows.map(({ id }) => id)),
     ])
 
     const tasks = toTrashedTasks(
@@ -75,6 +82,77 @@ export class TaskTrashService {
     )
 
     return { tasks, total, page, pageSize }
+  }
+
+  async trash(
+    context: WorkspaceContext,
+    userId: string,
+    key: string,
+    number: number,
+  ): Promise<void> {
+    const { id: projectId } = await this.projectAccessService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const task = await this.tasksReadService.findAccessRow(projectId, number)
+
+    if (!canDeleteTask(context.role, userId, task)) {
+      throw new ForbiddenException(TASK_FORBIDDEN_MESSAGE)
+    }
+
+    const deletion = { deletedAt: new Date(), deletedById: userId }
+
+    const trashed = await this.prisma.runTransaction(async () => {
+      const isDeleted = await this.tasksRepository.updateDeleted(
+        task.id,
+        projectId,
+        deletion,
+      )
+
+      if (!isDeleted) return null
+
+      const subtasks = await this.tasksRepository.selectSubtaskIds(
+        task.id,
+        projectId,
+      )
+
+      await this.tasksRepository.updateSubtasksDeleted(task.id, projectId, deletion)
+
+      const subtaskIds = subtasks.map(({ id }) => id)
+
+      const closed = await this.taskTimersService.closeOnTasks([
+        task.id,
+        ...subtaskIds,
+      ])
+
+      await this.taskHistoryService.record([
+        {
+          taskId: task.id,
+          actorId: userId,
+          type: TASK_EVENT_TYPE.DELETED,
+          before: null,
+          after: null,
+        },
+      ])
+
+      return { subtaskIds, closed }
+    })
+
+    if (!trashed) return
+
+    await this.taskTimersService.announceStops(trashed.closed)
+
+    const event: TaskDeletedPayload = {
+      projectId,
+      key,
+      taskId: task.id,
+      subtaskIds: trashed.subtaskIds,
+      parentIds: toParentIds([task.parentId]),
+    }
+
+    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.DELETED, event)
   }
 
   async restore(
@@ -89,7 +167,7 @@ export class TaskTrashService {
       key,
     )
 
-    const task = await this.tasksRepository.selectTrashedAccessByNumber(
+    const task = await this.taskTrashRepository.selectTrashedAccessByNumber(
       projectId,
       number,
     )
@@ -110,7 +188,7 @@ export class TaskTrashService {
     const { deletedAt } = task
 
     const restored = await this.prisma.runTransaction(async () => {
-      const isRestored = await this.tasksRepository.updateRestored(
+      const isRestored = await this.taskTrashRepository.updateRestored(
         task.id,
         projectId,
         deletedAt,
@@ -118,7 +196,7 @@ export class TaskTrashService {
 
       if (!isRestored) throw new NotFoundException(TASK_NOT_IN_TRASH_MESSAGE)
 
-      const subtaskCount = await this.tasksRepository.updateSubtasksRestored(
+      const subtaskCount = await this.taskTrashRepository.updateSubtasksRestored(
         task.id,
         projectId,
         deletedAt,
@@ -168,14 +246,17 @@ export class TaskTrashService {
       key,
     )
 
-    const task = await this.tasksRepository.selectTrashedAccessByNumber(
+    const task = await this.taskTrashRepository.selectTrashedAccessByNumber(
       projectId,
       number,
     )
 
     if (!task) throw new NotFoundException(TASK_NOT_IN_TRASH_MESSAGE)
 
-    const isDeleted = await this.tasksRepository.deleteTrashed(task.id, projectId)
+    const isDeleted = await this.taskTrashRepository.deleteTrashed(
+      task.id,
+      projectId,
+    )
 
     if (!isDeleted) throw new NotFoundException(TASK_NOT_IN_TRASH_MESSAGE)
 
@@ -193,7 +274,7 @@ export class TaskTrashService {
       key,
     )
 
-    const count = await this.tasksRepository.deleteAllTrashed(projectId)
+    const count = await this.taskTrashRepository.deleteAllTrashed(projectId)
 
     if (count > 0) await this.announcePurge(projectId)
   }

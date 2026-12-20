@@ -25,11 +25,7 @@ import {
   TASK_ORDER,
   TASK_REF_SELECT,
   TASK_REPORT_SELECT,
-  TASK_RESTORATION,
   TASK_SELECT,
-  TRASH_ORDER,
-  TRASHED_ACCESS_SELECT,
-  TRASHED_TASK_SELECT,
 } from './tasks.constants'
 import type {
   NewTask,
@@ -39,7 +35,6 @@ import type {
   TaskAccessRow,
   TaskChanges,
   TaskDeletion,
-  TaskSubtaskCountRow,
   TaskChartRow,
   TaskHistoryRow,
   TaskIdRow,
@@ -51,11 +46,8 @@ import type {
   TaskReportRow,
   TaskRow,
   TaskSprintRow,
-  TrashedAccessRow,
-  TrashedTaskRow,
 } from './tasks.types'
 import { ACTIVE_TASK } from './active'
-import { toTrashListWhere } from './trash/task-trash.utils'
 
 @Injectable()
 export class TasksRepository {
@@ -113,88 +105,6 @@ export class TasksRepository {
     await this.prisma.db.task.updateMany({
       where: { parentId, projectId, ...ACTIVE_TASK },
       data: { ...deletion, deletedWithParent: true },
-    })
-  }
-
-  async updateRestored(
-    taskId: string,
-    projectId: string,
-    deletedAt: Date,
-  ): Promise<boolean> {
-    const { count } = await this.prisma.db.task.updateMany({
-      where: { id: taskId, projectId, deletedAt },
-      data: TASK_RESTORATION,
-    })
-
-    return count > 0
-  }
-
-  async updateSubtasksRestored(
-    parentId: string,
-    projectId: string,
-    deletedAt: Date,
-  ): Promise<number> {
-    const { count } = await this.prisma.db.task.updateMany({
-      where: { parentId, projectId, deletedAt },
-      data: TASK_RESTORATION,
-    })
-
-    return count
-  }
-
-  async deleteTrashed(taskId: string, projectId: string): Promise<boolean> {
-    const { count } = await this.prisma.db.task.deleteMany({
-      where: { id: taskId, projectId, deletedAt: { not: null } },
-    })
-
-    return count > 0
-  }
-
-  async deleteAllTrashed(projectId: string): Promise<number> {
-    const { count } = await this.prisma.db.task.deleteMany({
-      where: { projectId, deletedAt: { not: null } },
-    })
-
-    return count
-  }
-
-  selectTrashedPage(
-    projectId: string,
-    page: number,
-    pageSize: number,
-  ): Promise<TrashedTaskRow[]> {
-    return this.prisma.db.task.findMany({
-      where: toTrashListWhere(projectId),
-      select: TRASHED_TASK_SELECT,
-      orderBy: [...TRASH_ORDER],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    })
-  }
-
-  countTrashed(projectId: string): Promise<number> {
-    return this.prisma.db.task.count({ where: toTrashListWhere(projectId) })
-  }
-
-  async selectTrashedSubtaskCounts(
-    parentIds: readonly string[],
-  ): Promise<TaskSubtaskCountRow[]> {
-    const groups = await this.prisma.db.task.groupBy({
-      by: ['parentId'],
-      where: { parentId: { in: [...parentIds] }, deletedWithParent: true },
-      _count: { _all: true },
-    })
-
-    return groups.map(({ parentId, _count }) => ({ parentId, count: _count._all }))
-  }
-
-  selectTrashedAccessByNumber(
-    projectId: string,
-    number: number,
-  ): Promise<TrashedAccessRow | null> {
-    return this.prisma.db.task.findFirst({
-      where: { projectId, number, deletedAt: { not: null } },
-      select: TRASHED_ACCESS_SELECT,
     })
   }
 

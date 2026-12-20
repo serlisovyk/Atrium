@@ -11,8 +11,6 @@ import type {
   TASK_REPORT_SELECT,
   ASSIGNED_TASK_SELECT,
   TASK_SELECT,
-  TRASHED_ACCESS_SELECT,
-  TRASHED_TASK_SELECT,
 } from './tasks.constants'
 
 export type TaskRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_SELECT>>
@@ -28,14 +26,6 @@ export interface KeyedTaskRow {
 
 export type TaskAccessRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TASK_ACCESS_SELECT>
->
-
-export type TrashedTaskRow = Prisma.TaskGetPayload<
-  SelectQuery<typeof TRASHED_TASK_SELECT>
->
-
-export type TrashedAccessRow = Prisma.TaskGetPayload<
-  SelectQuery<typeof TRASHED_ACCESS_SELECT>
 >
 
 export type TaskNotificationRow = Prisma.TaskGetPayload<
@@ -162,11 +152,6 @@ export type TaskChanges = Prisma.TaskUncheckedUpdateManyInput
 export interface TaskDeletion {
   deletedAt: Date
   deletedById: string
-}
-
-export interface TaskSubtaskCountRow {
-  parentId: string | null
-  count: number
 }
 
 export interface TaskIdRow {

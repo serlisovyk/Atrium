@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { OPEN_STATUS_CATEGORIES, STATUS_CATEGORY } from '@atrium/shared'
 import { PrismaService, type Prisma } from '@common/prisma'
-import { ACTIVE_TASK } from '../active'
+import { ACTIVE_TASK, TRASHED_TASK } from '../active'
 import type { AssignedTask, SprintTask, TaskPoints } from './task-cascade.types'
 
 @Injectable()
@@ -19,7 +19,7 @@ export class TaskCascadeRepository {
 
   async existsTrashedInStatus(statusId: string): Promise<boolean> {
     const count = await this.prisma.db.task.count({
-      where: { statusId, deletedAt: { not: null } },
+      where: { statusId, ...TRASHED_TASK },
     })
 
     return count > 0

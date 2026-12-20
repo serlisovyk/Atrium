@@ -1,1 +1,1 @@
-export { ACTIVE_TASK } from './active-task.constants'
+export { ACTIVE_TASK, TRASHED_TASK } from './active-task.constants'

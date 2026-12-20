@@ -21,7 +21,7 @@ import { TaskHistoryModule } from './history'
 import { TaskLinkingController, TaskLinkingService } from './linking'
 import { TaskLinksModule } from './links'
 import { MyTasksController, MyTasksService } from './my'
-import { TaskTrashController, TaskTrashService } from './trash'
+import { TaskTrashController, TaskTrashRepository, TaskTrashService } from './trash'
 import { TaskWatchersModule } from './watchers'
 import { TaskWatchingController, TaskWatchingService } from './watching'
 
@@ -59,6 +59,7 @@ import { TaskWatchingController, TaskWatchingService } from './watching'
     BoardService,
     MyTasksService,
     TaskLinkingService,
+    TaskTrashRepository,
     TaskTrashService,
     TaskWatchingService,
   ],

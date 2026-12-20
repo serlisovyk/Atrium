@@ -37,6 +37,7 @@ import {
   TasksUpdateDocs,
 } from './tasks.swagger'
 import { TASK_EDITOR_ROLES } from './tasks.constants'
+import { TaskTrashService } from './trash'
 
 @TasksTagDocs()
 @Controller('workspaces/:slug/projects/:key/tasks')
@@ -45,6 +46,7 @@ export class TasksController {
     private readonly tasksService: TasksService,
     private readonly tasksReadService: TasksReadService,
     private readonly tasksMoveService: TasksMoveService,
+    private readonly taskTrashService: TaskTrashService,
   ) {}
 
   @TasksCreateDocs()
@@ -124,6 +126,6 @@ export class TasksController {
   ) {
     const { key, number } = params
 
-    return this.tasksService.remove(context, user.id, key, number)
+    return this.taskTrashService.trash(context, user.id, key, number)
   }
 }
