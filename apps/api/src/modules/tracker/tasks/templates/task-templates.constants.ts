@@ -12,8 +12,6 @@ export const TASK_TEMPLATE_TITLE_TOO_LONG_MESSAGE =
 export const TASK_TEMPLATES_LIMIT_MESSAGE =
   'The project has the most task templates it can have'
 
-export const TASK_TEMPLATE_ORDER = [{ nameKey: 'asc' }, { id: 'asc' }] as const
-
 export const TASK_TEMPLATE_SELECT = {
   id: true,
   name: true,
@@ -24,3 +22,5 @@ export const TASK_TEMPLATE_SELECT = {
   points: true,
   labels: { select: { labelId: true } },
 } as const
+
+export const TASK_TEMPLATE_ORDER = [{ nameKey: 'asc' }, { id: 'asc' }] as const

@@ -1,3 +1,5 @@
+export const CONDITION_SEPARATOR = ' AND '
+
 export const AUDIT_EVENT_SELECT = {
   id: true,
   type: true,
@@ -7,5 +9,3 @@ export const AUDIT_EVENT_SELECT = {
   details: true,
   createdAt: true,
 } as const
-
-export const CONDITION_SEPARATOR = ' AND '

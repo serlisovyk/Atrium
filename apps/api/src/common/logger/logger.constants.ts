@@ -1,8 +1,8 @@
 import type { LogRedact } from './logger.types'
 
-export const LOG_STREAM = Symbol('LOG_STREAM')
-
 export const REDACTED_SEGMENT = '[redacted]'
+
+export const LOG_ATTRIBUTE_KEYS = { reqId: 'requestId' } as const
 
 export const LOG_REDACT: LogRedact = {
   paths: [
@@ -22,8 +22,6 @@ export const LOG_REDACT: LogRedact = {
   censor: REDACTED_SEGMENT,
 }
 
-export const LOG_ATTRIBUTE_KEYS = { reqId: 'requestId' } as const
-
 export const PRETTY_TRANSPORT = {
   target: 'pino-pretty',
   options: {
@@ -32,3 +30,5 @@ export const PRETTY_TRANSPORT = {
     ignore: 'pid,hostname,req,res',
   },
 } as const
+
+export const LOG_STREAM = Symbol('LOG_STREAM')

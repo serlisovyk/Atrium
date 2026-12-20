@@ -1,3 +1,8 @@
+export const COMMENT_NOT_FOUND_MESSAGE = 'Comment not found'
+
+export const COMMENT_FORBIDDEN_MESSAGE =
+  'The role of the caller may not do this to the comment'
+
 export const TASK_COMMENT_SELECT = {
   id: true,
   taskId: true,
@@ -16,8 +21,3 @@ export const TASK_COMMENT_FEED_SELECT = {
 } as const
 
 export const TASK_COMMENT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
-
-export const COMMENT_NOT_FOUND_MESSAGE = 'Comment not found'
-
-export const COMMENT_FORBIDDEN_MESSAGE =
-  'The role of the caller may not do this to the comment'

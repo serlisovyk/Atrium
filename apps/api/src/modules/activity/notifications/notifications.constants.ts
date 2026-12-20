@@ -1,3 +1,15 @@
+export const NOTIFICATION_NOT_FOUND_MESSAGE = 'Notification not found'
+
+export const UNKNOWN_NOTIFY_JOB_MESSAGE = 'Unknown notify job'
+
+export const JOB_ID_SEPARATOR = '_'
+
+export const TARGET_KEY_SEPARATOR = '|'
+
+export const NEW_NOTIFICATION_COUNT = 1
+
+export const NO_NOTIFICATION_DATA = {}
+
 export const NOTIFICATION_SELECT = {
   id: true,
   type: true,
@@ -18,16 +30,6 @@ export const NOTIFICATION_SELECT = {
   },
 } as const
 
-export const NOTIFICATION_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
-
-export const NOTIFICATION_NOT_FOUND_MESSAGE = 'Notification not found'
-
-export const NOTIFY_QUEUE = 'notify'
-
-export const UNKNOWN_NOTIFY_JOB_MESSAGE = 'Unknown notify job'
-
-export const JOB_ID_SEPARATOR = '_'
-
 export const NOTIFICATION_REF_SELECT = {
   id: true,
   userId: true,
@@ -42,8 +44,6 @@ export const UNREAD_NOTIFICATION_SELECT = {
   data: true,
 } as const
 
-export const TARGET_KEY_SEPARATOR = '|'
+export const NOTIFICATION_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
 
-export const NEW_NOTIFICATION_COUNT = 1
-
-export const NO_NOTIFICATION_DATA = {}
+export const NOTIFY_QUEUE = 'notify'

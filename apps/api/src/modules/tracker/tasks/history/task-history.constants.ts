@@ -1,6 +1,12 @@
 import { TASK_EVENT_TYPE } from '@atrium/shared'
 import type { TaskCycleStats } from './task-history.types'
 
+export const EMPTY_CYCLE_STATS: TaskCycleStats = {
+  tasks: 0,
+  averageSeconds: null,
+  medianSeconds: null,
+}
+
 export const TASK_CHART_EVENT_TYPES = [
   TASK_EVENT_TYPE.CREATED,
   TASK_EVENT_TYPE.STATUS_CHANGED,
@@ -16,8 +22,6 @@ export const TASK_CHART_EVENT_SELECT = {
   createdAt: true,
 } as const
 
-export const TASK_CHART_EVENT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const
-
 export const TASK_EVENT_FEED_SELECT = {
   id: true,
   actorId: true,
@@ -27,8 +31,4 @@ export const TASK_EVENT_FEED_SELECT = {
   createdAt: true,
 } as const
 
-export const EMPTY_CYCLE_STATS: TaskCycleStats = {
-  tasks: 0,
-  averageSeconds: null,
-  medianSeconds: null,
-}
+export const TASK_CHART_EVENT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const

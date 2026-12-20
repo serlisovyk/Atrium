@@ -19,8 +19,6 @@ export const SPRINTS_LIMIT_MESSAGE = 'The project has the most sprints it can ha
 
 export const SPRINT_DEFAULT_NAME_PREFIX = 'Sprint'
 
-export const SPRINT_ORDER = [{ number: 'asc' }] as const
-
 export const SPRINT_SELECT = {
   id: true,
   number: true,
@@ -36,3 +34,5 @@ export const SPRINT_SELECT = {
 } as const
 
 export const SPRINT_REF_SELECT = { id: true, name: true } as const
+
+export const SPRINT_ORDER = [{ number: 'asc' }] as const
