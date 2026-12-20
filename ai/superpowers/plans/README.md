@@ -276,3 +276,4 @@ only the plan of the feature you change.
 - [API: unload tasks](2026-12-20-my-769-api-tasks-unload.md): MY-769, utils by meaning, a trash repository, reports service and repository, constants by group, files under ~300 lines, the steps.
 - [API: readability of notifications, realtime, saved, timers](2026-12-20-my-773-api-notifications-readability.md): MY-773, a named timer stop source, socket event and room constants, a named error handler for the socket queue, `create` dropped, the steps.
 - [API: readability of identity, admin, workspaces, audit](2026-12-20-my-772-api-identity-readability.md): MY-772, createOwnLink, controllers that only call, cascade by ids, toPublicUser, named constants and conditions, the steps.
+- [API: readability of the tracker](2026-12-20-my-774-api-tracker-readability.md): MY-774, grouping instead of a filter in a map, guards, helpers for the feed references, three services split by scenario, the steps.
