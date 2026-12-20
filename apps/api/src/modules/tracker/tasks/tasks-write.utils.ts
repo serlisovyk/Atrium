@@ -8,7 +8,7 @@ export function toUpdateClosedAt(
   prior: Pick<TaskRow, 'closedAt'>,
   now: Date,
 ): Date | null | undefined {
-  if (statusId === undefined) return undefined
+  if (statusId === undefined) return
 
   return toClosedAt(category, prior.closedAt, now)
 }

@@ -27,9 +27,13 @@ export function toLinkEnds(
 export function toLinkGroup(type: TaskLinkType, isFromEnd: boolean): TaskLinkGroup {
   switch (type) {
     case TASK_LINK_TYPE.BLOCKS:
-      return isFromEnd ? TASK_LINK_GROUP.BLOCKS : TASK_LINK_GROUP.BLOCKED_BY
+      if (isFromEnd) return TASK_LINK_GROUP.BLOCKS
+
+      return TASK_LINK_GROUP.BLOCKED_BY
     case TASK_LINK_TYPE.DUPLICATES:
-      return isFromEnd ? TASK_LINK_GROUP.DUPLICATES : TASK_LINK_GROUP.DUPLICATED_BY
+      if (isFromEnd) return TASK_LINK_GROUP.DUPLICATES
+
+      return TASK_LINK_GROUP.DUPLICATED_BY
     default:
       return TASK_LINK_GROUP.RELATES
   }

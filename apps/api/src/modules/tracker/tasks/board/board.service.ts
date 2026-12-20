@@ -57,11 +57,11 @@ export class BoardService {
   ): Promise<readonly string[] | undefined> {
     if (query.sprint !== undefined) return query.sprint
 
-    if (!sprintsEnabled) return undefined
+    if (!sprintsEnabled) return
 
     const hasActive = await this.sprintsService.hasActive(projectId)
 
-    if (!hasActive) return undefined
+    if (!hasActive) return
 
     return [TASK_SPRINT_FILTER.ACTIVE]
   }
