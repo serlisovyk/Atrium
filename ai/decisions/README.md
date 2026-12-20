@@ -76,6 +76,7 @@ The records in force, by theme.
 - [The audit logs are searched with ILIKE, without a search column or an index](2026-12-13-audit-search-by-ilike.md)
 - [Search on PostgreSQL full-text search and `pg_trgm`, no search service](2026-12-15-postgres-full-text-search.md)
 - [Own fractional ranks, sorted with `COLLATE "C"`](2026-12-07-own-fractional-ranks.md)
+- [The board has no page and no cap](2026-12-20-board-without-a-page.md)
 - [Decorator metadata and CommonJS output in the API](2026-12-04-nest-decorator-metadata.md)
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
 - [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)

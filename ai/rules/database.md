@@ -31,9 +31,11 @@ transactions: `ai/rules/architecture/api.md` (Data access). Why Prisma: decision
   write with `createMany` / `updateMany`, or with one `UPDATE … FROM (VALUES …)` for different
   values per row. The exception is a background sweep that must not fail as a whole: it works one
   item per transaction: `stopForgotten` of the task timers.
-- Every list is paginated with a maximum page size (`ai/rules/api.md`, Validation). A set the API
-  caps on write is the only exception, and the cap is a named constant (`*_PER_PROJECT_MAX` of
-  labels, statuses, sprints and task templates, `PROJECT_GUESTS_MAX`, `TASK_LINKS_MAX`).
+- Every list is paginated with a maximum page size (`ai/rules/api.md`, Validation). The exceptions
+  are a set the API caps on write, with a named constant (`*_PER_PROJECT_MAX` of labels, statuses,
+  sprints and task templates, `PROJECT_GUESTS_MAX`, `TASK_LINKS_MAX`, `PROJECTS_PER_WORKSPACE_MAX`,
+  `WORKSPACE_MEMBERS_MAX`), and the board, which has its own record
+  (`ai/decisions/2026-12-20-board-without-a-page.md`).
 - A read has a `select`, never an `include`; a `*_SELECT` constant lists only the fields the
   response or the logic uses.
 - Raw SQL lives where `ai/rules/architecture/api.md` puts it and has a test that fails without it.
