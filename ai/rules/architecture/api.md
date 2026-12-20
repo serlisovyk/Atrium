@@ -41,8 +41,8 @@ Each part has one job:
   entry point per tag while its endpoints are few. A sub-feature whose move would close a runtime cycle stays outside
   (`time-entries` and `task-timers` are imported by `tasks.module`).
 - A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
-  things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates, changes and
-  deletes, `TasksMoveService` moves, `TasksRelationsService` checks what a task points at. A helper two
+  things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates and changes,
+  `TaskTrashService` puts into the trash and restores, `TasksMoveService` moves, `TasksRelationsService` checks what a task points at. A helper two
   services need lives once, with its owner (`recordChanges` in `TaskHistoryService`), not in both.
 - A service takes plain values (the user id, the validated body) and returns plain data. It signals a
   failure by throwing a NestJS HTTP exception (`NotFoundException`, `ConflictException`, …); it never

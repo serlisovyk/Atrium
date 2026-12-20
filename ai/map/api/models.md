@@ -22,7 +22,7 @@ Each model has one owner, each module one repository; other modules go through i
 | `label`, `taskLabel`                | `tracker/labels`                  |                                                                      |
 | `sprint`                            | `tracker/sprints`                 |                                                                      |
 | `taskTemplate`, `taskTemplateLabel` | `tracker/tasks/templates`         |                                                                      |
-| `task`                              | `tracker/tasks`                   | `tasks/cascade`, `purge` (own repos, bulk writes), `search`, `saved` |
+| `task`                              | `tracker/tasks`                   | `tasks/{cascade,purge,trash,reports}` (own repos), `search`, `saved` |
 | `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)                 |
 | `taskWatcher`                       | `tasks/watchers`                  |                                                                      |
 | `taskLink`                          | `tasks/links`                     | `tasks/linking`: the routes and the rules                            |

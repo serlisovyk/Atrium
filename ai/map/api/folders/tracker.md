@@ -15,9 +15,10 @@
 | `src/modules/tracker/sprints/`              | sprints: CRUD, start, complete                                   |
 | `src/modules/tracker/sprints/charts/`       | velocity and burndown                                            |
 | `src/modules/tracker/tasks/`                | tasks: `TasksService`, `TasksMoveService`, `TasksReadService`    |
-| `src/modules/tracker/tasks/trash/`          | the trash: list, restore, delete for good, empty                 |
+| `src/modules/tracker/tasks/trash/`          | the trash: put in, list, restore, purge; own repository (leaf)   |
+| `src/modules/tracker/tasks/reports/`        | `TaskReportsService`, own read-only repository (leaf)            |
 | `src/modules/tracker/tasks/purge/`          | `TaskPurgeService`: deletes expired trash (leaf)                 |
-| `src/modules/tracker/tasks/active/`         | `ACTIVE_TASK`: the filter of live tasks (leaf)                   |
+| `src/modules/tracker/tasks/active/`         | `ACTIVE_TASK`, `TRASHED_TASK`: soft-delete filters (leaf)        |
 | `src/modules/tracker/tasks/templates/`      | task templates, a task made from one                             |
 | `src/modules/tracker/tasks/{board,my}/`     | the board of a project, my tasks of a workspace                  |
 | `src/modules/tracker/tasks/comments/`       | comments of a task and their mentions                            |

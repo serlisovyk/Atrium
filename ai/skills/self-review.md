@@ -34,7 +34,7 @@ messages. This list holds only what the rules do not catch by themselves.
    one line per rule:
    - the files and the repository of a module, inline or `*_SELECT`
      (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
-   - the group order of a `*.constants.ts`, a utils file over 300 lines, a swagger constant a second module
+   - the group order of a `*.constants.ts`, a file over ~300 lines (a service or a repository splits by scenario, utils by meaning), a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
    - a new constant, util or file in `apps/api/src/shared` that has one owner (several areas must use it);
    - a sub-feature with a route prefix or a provider of its own lying among the files of its parent, or a controller of one
