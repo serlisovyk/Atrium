@@ -124,6 +124,19 @@ describe('InviteScreen', () => {
       expect(screen.getByRole('button', { name: JOIN_NAME })).toBeEnabled()
     })
 
+    test('says the workspace is full and keeps the button when it has the most members', async () => {
+      stubInviteLinkApi({ acceptFailure: 'full' })
+
+      await renderRoute(INVITE_PATH)
+
+      fireEvent.click(await findJoinButton())
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'У просторі вже максимум учасників',
+      )
+      expect(screen.getByRole('button', { name: JOIN_NAME })).toBeEnabled()
+    })
+
     test('shows the invalid-link page for a link that cannot be used', async () => {
       const fetchMock = stubInviteLinkApi({ isLinkActive: false })
 

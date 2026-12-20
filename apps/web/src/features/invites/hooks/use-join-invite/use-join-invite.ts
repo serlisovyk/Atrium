@@ -5,7 +5,7 @@ import { useAcceptInviteMutation } from '../../queries'
 export function useJoinInvite(token: string) {
   const navigate = useNavigate()
 
-  const { acceptInvite, isPending, isError } = useAcceptInviteMutation(token)
+  const { acceptInvite, isPending, isError, isFull } = useAcceptInviteMutation(token)
 
   const join = () => {
     acceptInvite(undefined, {
@@ -19,5 +19,5 @@ export function useJoinInvite(token: string) {
     })
   }
 
-  return { join, isPending, isError }
+  return { join, isPending, isFull, isFailed: isError && !isFull }
 }

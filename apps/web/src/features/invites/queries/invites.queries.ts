@@ -107,6 +107,7 @@ export function useAcceptInviteMutation(token: string) {
     mutate: acceptInvite,
     isPending,
     isError,
+    error,
   } = useMutation({
     mutationFn: () => invitesService.accept(token),
     meta: { invalidates: [API_QUERY_KEYS.WORKSPACES] },
@@ -119,5 +120,8 @@ export function useAcceptInviteMutation(token: string) {
     },
   })
 
-  return { acceptInvite, isPending, isError }
+  const isFull =
+    isError && parseApiError(error).code === ERROR_CODE.WORKSPACE_MEMBERS_LIMIT
+
+  return { acceptInvite, isPending, isError, isFull }
 }

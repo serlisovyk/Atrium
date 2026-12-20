@@ -1174,6 +1174,8 @@ export const uk = {
       SPRINTS_LIMIT: 'У проєкті вже максимум спринтів',
       TASK_TEMPLATES_LIMIT: 'У проєкті вже максимум шаблонів задач',
       PROJECT_GUESTS_LIMIT: 'У проєкті вже максимум гостей',
+      PROJECTS_LIMIT: 'У просторі вже максимум проєктів',
+      WORKSPACE_MEMBERS_LIMIT: 'У просторі вже максимум учасників',
       GENERAL: 'Щось пішло не так. Спробуйте ще раз',
     },
   },

@@ -12,7 +12,7 @@ const REFRESH_PATH = '/api/v1/auth/refresh'
 interface InviteLinkApiOptions {
   isLinkActive?: boolean
   isMember?: boolean
-  acceptFailure?: 'dead' | 'broken'
+  acceptFailure?: 'dead' | 'broken' | 'full'
 }
 
 export function stubInviteLinkApi(options: InviteLinkApiOptions = {}) {
@@ -44,6 +44,10 @@ export function stubInviteLinkApi(options: InviteLinkApiOptions = {}) {
       }
 
       if (acceptFailure === 'broken') return errorResponse(500, 'INTERNAL')
+
+      if (acceptFailure === 'full') {
+        return errorResponse(409, 'WORKSPACE_MEMBERS_LIMIT')
+      }
 
       if (!isMember && isLinkDead) return errorResponse(404, 'NOT_FOUND')
 

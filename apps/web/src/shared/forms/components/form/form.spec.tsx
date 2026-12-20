@@ -234,6 +234,16 @@ describe('Form', () => {
       apiError(409, 'PROJECT_GUESTS_LIMIT'),
       'У проєкті вже максимум гостей',
     ],
+    [
+      'a workspace over the project limit',
+      apiError(409, 'PROJECTS_LIMIT'),
+      'У просторі вже максимум проєктів',
+    ],
+    [
+      'a workspace over the member limit',
+      apiError(409, 'WORKSPACE_MEMBERS_LIMIT'),
+      'У просторі вже максимум учасників',
+    ],
     ['a server error', apiError(500, 'INTERNAL'), GENERAL_ERROR_TEXT],
     ['a network failure', new TypeError('Failed to fetch'), GENERAL_ERROR_TEXT],
   ])('announces %s as a form error', async (_name, error, text) => {

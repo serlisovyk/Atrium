@@ -1157,6 +1157,8 @@ export const en = {
       SPRINTS_LIMIT: 'The project has the most sprints it can have',
       TASK_TEMPLATES_LIMIT: 'The project has the most task templates it can have',
       PROJECT_GUESTS_LIMIT: 'The project has the most guests it can have',
+      PROJECTS_LIMIT: 'The workspace has the most projects it can have',
+      WORKSPACE_MEMBERS_LIMIT: 'The workspace has the most members it can have',
       GENERAL: 'Something went wrong. Try again',
     },
   },

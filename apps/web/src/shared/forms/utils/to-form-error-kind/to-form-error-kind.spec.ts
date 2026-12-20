@@ -46,6 +46,16 @@ describe('toFormErrorKind', () => {
     expect(toFormErrorKind('PROJECT_GUESTS_LIMIT')).toBe('PROJECT_GUESTS_LIMIT')
   })
 
+  test('gives a workspace over the project limit its own kind', () => {
+    expect(toFormErrorKind('PROJECTS_LIMIT')).toBe('PROJECTS_LIMIT')
+  })
+
+  test('gives a workspace over the member limit its own kind', () => {
+    expect(toFormErrorKind('WORKSPACE_MEMBERS_LIMIT')).toBe(
+      'WORKSPACE_MEMBERS_LIMIT',
+    )
+  })
+
   test('calls every other code and a missing code a general error', () => {
     expect(toFormErrorKind('INTERNAL')).toBe('GENERAL')
     expect(toFormErrorKind('SERVICE_UNAVAILABLE')).toBe('GENERAL')

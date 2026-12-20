@@ -26,6 +26,10 @@ export function toFormErrorKind(code: string | undefined): FormErrorKind {
       return FORM_ERROR_KIND.TASK_TEMPLATES_LIMIT
     case ERROR_CODE.PROJECT_GUESTS_LIMIT:
       return FORM_ERROR_KIND.PROJECT_GUESTS_LIMIT
+    case ERROR_CODE.PROJECTS_LIMIT:
+      return FORM_ERROR_KIND.PROJECTS_LIMIT
+    case ERROR_CODE.WORKSPACE_MEMBERS_LIMIT:
+      return FORM_ERROR_KIND.WORKSPACE_MEMBERS_LIMIT
     default:
       return FORM_ERROR_KIND.GENERAL
   }
