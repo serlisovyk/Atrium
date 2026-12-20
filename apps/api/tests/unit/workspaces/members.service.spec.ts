@@ -1,11 +1,13 @@
+import { ConflictException, ForbiddenException } from '@nestjs/common'
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
 import { AuditService } from '@modules/platform/audit'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
+import type { WorkspaceContext } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
 import { MembersRepository } from '@modules/workspaces/members/members.repository'
 import { PrismaService } from '@common/prisma'
@@ -33,6 +35,14 @@ beforeAll(async () => {
 })
 
 beforeEach(() => resetFakePrisma())
+
+function contextOf(teamId: string, role: WorkspaceRole): WorkspaceContext {
+  const workspace = db.workspaces.find(({ id }) => id === teamId)
+
+  if (!workspace) throw new Error('The workspace is not seeded')
+
+  return { workspace, role }
+}
 
 describe('MembersService', () => {
   describe('findWorkspacesOf', () => {
@@ -134,6 +144,26 @@ describe('MembersService', () => {
       expect(
         db.memberships.filter(({ workspaceId }) => workspaceId === teamId),
       ).toHaveLength(4)
+    })
+  })
+
+  describe('removeMember', () => {
+    test('treats the own id as leaving: the owner cannot', async () => {
+      const { teamId, users } = seedTeam('team')
+      const context = contextOf(teamId, WORKSPACE_ROLE.OWNER)
+
+      await expect(
+        service.removeMember(context, users.owner.id, users.owner.id),
+      ).rejects.toThrow(ConflictException)
+    })
+
+    test('treats another id as removing: a member cannot remove an admin', async () => {
+      const { teamId, users } = seedTeam('team')
+      const context = contextOf(teamId, WORKSPACE_ROLE.MEMBER)
+
+      await expect(
+        service.removeMember(context, users.member.id, users.admin.id),
+      ).rejects.toThrow(ForbiddenException)
     })
   })
 })

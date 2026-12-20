@@ -1,5 +1,6 @@
 export type {
   Member,
+  MemberResponse,
   MemberRole,
   MembersResponse,
   UpdateMemberRequest,
@@ -10,6 +11,7 @@ export type {
   TransferWorkspaceRequest,
   UpdateWorkspaceRequest,
   Workspace,
+  WorkspaceResponse,
   WorkspaceRole,
   WorkspacesResponse,
 } from './workspace.types'

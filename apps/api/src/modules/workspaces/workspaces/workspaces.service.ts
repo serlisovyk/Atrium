@@ -17,6 +17,7 @@ import {
   type TransferWorkspaceRequest,
   type UpdateWorkspaceRequest,
   type Workspace,
+  type WorkspaceResponse,
   type WorkspaceRole,
   type WorkspacesResponse,
 } from '@atrium/shared'
@@ -35,10 +36,8 @@ import { MembersService } from '@modules/workspaces/members'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { WORKSPACE_BUS_EVENT } from '@shared/constants'
 import { WorkspacesRepository } from './workspaces.repository'
-import { toSlugBase, toSlugCandidate, toWorkspace } from './workspaces.utils'
+import { toSlugBase, toSlugCandidates, toWorkspace } from './workspaces.utils'
 import {
-  FIRST_SLUG_ATTEMPT,
-  MAX_SLUG_ATTEMPTS,
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   SLUG_TAKEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
@@ -58,16 +57,13 @@ export class WorkspacesService {
     private readonly membersService: MembersService,
   ) {}
 
-  async create(userId: string, request: CreateWorkspaceRequest): Promise<Workspace> {
-    const { name, slug } = request
+  async create(
+    userId: string,
+    request: CreateWorkspaceRequest,
+  ): Promise<WorkspaceResponse> {
+    const workspace = await this.createFromRequest(userId, request)
 
-    if (!slug) return this.createFromName(userId, name)
-
-    const workspace = await this.createWorkspace(userId, name, slug)
-
-    if (!workspace) throw this.createSlugTakenException()
-
-    return workspace
+    return { workspace }
   }
 
   async list(userId: string): Promise<WorkspacesResponse> {
@@ -89,12 +85,14 @@ export class WorkspacesService {
     return { workspaces, lastWorkspaceSlug }
   }
 
-  async open(userId: string, context: WorkspaceContext): Promise<Workspace> {
+  async open(userId: string, context: WorkspaceContext): Promise<WorkspaceResponse> {
     const { workspace, role } = context
 
     await this.usersService.setLastWorkspace(userId, workspace.id)
 
-    return toWorkspace(workspace, role)
+    const openedWorkspace = toWorkspace(workspace, role)
+
+    return { workspace: openedWorkspace }
   }
 
   listAudit(
@@ -115,15 +113,15 @@ export class WorkspacesService {
   async change(
     userId: string,
     context: WorkspaceContext,
-    data: UpdateWorkspaceRequest,
-  ): Promise<Workspace> {
+    changes: UpdateWorkspaceRequest,
+  ): Promise<WorkspaceResponse> {
     const { workspace, role } = context
 
     try {
-      const updated = await this.prisma.runTransaction(async () => {
+      const updatedRow = await this.prisma.runTransaction(async () => {
         const row = await this.workspacesRepository.updateSettings(
           workspace.id,
-          data,
+          changes,
         )
 
         await this.recordChanges(userId, workspace, row)
@@ -131,7 +129,9 @@ export class WorkspacesService {
         return row
       })
 
-      return toWorkspace(updated, role)
+      const updatedWorkspace = toWorkspace(updatedRow, role)
+
+      return { workspace: updatedWorkspace }
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -141,10 +141,12 @@ export class WorkspacesService {
 
   async remove(
     userId: string,
-    { workspace }: WorkspaceContext,
-    { name }: DeleteWorkspaceRequest,
+    context: WorkspaceContext,
+    request: DeleteWorkspaceRequest,
   ): Promise<void> {
-    if (name !== workspace.name) {
+    const { workspace } = context
+
+    if (request.name !== workspace.name) {
       throw new BadRequestException({
         message: WORKSPACE_NAME_MISMATCH_MESSAGE,
         details: { name: FIELD_ERROR_CODE.INVALID },
@@ -179,9 +181,13 @@ export class WorkspacesService {
 
   async transfer(
     userId: string,
-    { workspace }: WorkspaceContext,
-    { userId: newOwnerId }: TransferWorkspaceRequest,
-  ): Promise<Workspace> {
+    context: WorkspaceContext,
+    request: TransferWorkspaceRequest,
+  ): Promise<WorkspaceResponse> {
+    const { workspace } = context
+
+    const { userId: newOwnerId } = request
+
     if (newOwnerId === userId) {
       throw new BadRequestException({
         message: OWNER_TRANSFER_TO_SELF_MESSAGE,
@@ -211,19 +217,30 @@ export class WorkspacesService {
       })
     })
 
-    return toWorkspace(workspace, WORKSPACE_ROLE.ADMIN)
+    const transferredWorkspace = toWorkspace(workspace, WORKSPACE_ROLE.ADMIN)
+
+    return { workspace: transferredWorkspace }
+  }
+
+  private async createFromRequest(
+    userId: string,
+    request: CreateWorkspaceRequest,
+  ): Promise<Workspace> {
+    const { name, slug } = request
+
+    if (!slug) return this.createFromName(userId, name)
+
+    const workspace = await this.createWorkspace(userId, name, slug)
+
+    if (!workspace) throw this.createSlugTakenException()
+
+    return workspace
   }
 
   private async createFromName(userId: string, name: string): Promise<Workspace> {
     const baseSlug = toSlugBase(name)
 
-    for (
-      let attempt = FIRST_SLUG_ATTEMPT;
-      attempt <= MAX_SLUG_ATTEMPTS;
-      attempt += 1
-    ) {
-      const slug = toSlugCandidate(baseSlug, attempt)
-
+    for (const slug of toSlugCandidates(baseSlug)) {
       const workspace = await this.createWorkspace(userId, name, slug)
 
       if (workspace) return workspace

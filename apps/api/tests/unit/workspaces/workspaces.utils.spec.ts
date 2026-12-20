@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   toSlugBase,
   toSlugCandidate,
+  toSlugCandidates,
 } from '@modules/workspaces/workspaces/workspaces.utils'
 
 describe('toSlugBase', () => {
@@ -43,5 +44,15 @@ describe('toSlugCandidate', () => {
     const base = `${'a'.repeat(45)}-bc`
 
     expect(toSlugCandidate(base, 2)).toBe(`${'a'.repeat(45)}-2`)
+  })
+})
+
+describe('toSlugCandidates', () => {
+  test('lists the base first and then the numbered slugs up to the last attempt', () => {
+    const candidates = toSlugCandidates('team')
+
+    expect(candidates).toHaveLength(100)
+    expect(candidates.slice(0, 3)).toEqual(['team', 'team-2', 'team-3'])
+    expect(candidates.at(-1)).toBe('team-100')
   })
 })

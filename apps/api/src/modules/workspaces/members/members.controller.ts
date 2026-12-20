@@ -50,20 +50,13 @@ export class MembersController {
   @MembersUpdateDocs()
   @WorkspaceMember()
   @Patch(':userId')
-  async update(
+  update(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { userId }: MemberParamsDto,
     @Body() body: UpdateMemberRequestDto,
   ) {
-    const member = await this.membersService.changeRole(
-      context,
-      user.id,
-      userId,
-      body,
-    )
-
-    return { member }
+    return this.membersService.changeRole(context, user.id, userId, body)
   }
 
   @MembersRemoveDocs()
@@ -75,12 +68,6 @@ export class MembersController {
     @CurrentWorkspace() context: WorkspaceContext,
     @Param() { userId }: MemberParamsDto,
   ) {
-    if (userId === user.id) {
-      await this.membersService.leave(context, user.id)
-
-      return
-    }
-
-    await this.membersService.remove(context, user.id, userId)
+    await this.membersService.removeMember(context, user.id, userId)
   }
 }

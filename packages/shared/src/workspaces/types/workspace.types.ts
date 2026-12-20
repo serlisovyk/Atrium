@@ -4,6 +4,7 @@ import type {
   deleteWorkspaceRequestSchema,
   transferWorkspaceRequestSchema,
   updateWorkspaceRequestSchema,
+  workspaceResponseSchema,
   workspaceRoleSchema,
   workspaceSchema,
   workspacesResponseSchema,
@@ -12,6 +13,8 @@ import type {
 export type WorkspaceRole = z.infer<typeof workspaceRoleSchema>
 
 export type Workspace = z.infer<typeof workspaceSchema>
+
+export type WorkspaceResponse = z.infer<typeof workspaceResponseSchema>
 
 export type WorkspacesResponse = z.infer<typeof workspacesResponseSchema>
 

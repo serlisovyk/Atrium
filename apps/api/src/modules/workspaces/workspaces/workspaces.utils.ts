@@ -6,7 +6,11 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import type { WorkspaceRow } from '@modules/workspaces/access'
-import { DEFAULT_SLUG, FIRST_SLUG_ATTEMPT } from './workspaces.constants'
+import {
+  DEFAULT_SLUG,
+  FIRST_SLUG_ATTEMPT,
+  MAX_SLUG_ATTEMPTS,
+} from './workspaces.constants'
 
 export function toSlugBase(name: string): string {
   return toSlug(name) || DEFAULT_SLUG
@@ -18,6 +22,12 @@ export function toSlugCandidate(baseSlug: string, attempt: number): string {
   const suffix = `-${attempt}`
 
   return `${truncateSlug(baseSlug, SLUG_MAX_LENGTH - suffix.length)}${suffix}`
+}
+
+export function toSlugCandidates(baseSlug: string): string[] {
+  return Array.from({ length: MAX_SLUG_ATTEMPTS }, (_item, index) =>
+    toSlugCandidate(baseSlug, FIRST_SLUG_ATTEMPT + index),
+  )
 }
 
 export function toWorkspace(row: WorkspaceRow, role: WorkspaceRole): Workspace {

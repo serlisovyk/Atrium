@@ -11,7 +11,7 @@ import {
   canRemoveMember,
   ERROR_CODE,
   WORKSPACE_ROLE,
-  type Member,
+  type MemberResponse,
   type MembersResponse,
   type UpdateMemberRequest,
   type WorkspaceRole,
@@ -101,7 +101,7 @@ export class MembersService {
     actorId: string,
     userId: string,
     { role }: UpdateMemberRequest,
-  ): Promise<Member> {
+  ): Promise<MemberResponse> {
     const { workspace, role: actorRole } = context
 
     const target = await this.find(workspace.id, userId)
@@ -163,7 +163,9 @@ export class MembersService {
 
     await this.taskTimersService.announceStops(changed.closed)
 
-    return toMember({ ...target, role })
+    const member = toMember({ ...target, role })
+
+    return { member }
   }
 
   async leave({ workspace }: WorkspaceContext, userId: string): Promise<void> {
@@ -185,7 +187,17 @@ export class MembersService {
     })
   }
 
-  async remove(
+  removeMember(
+    context: WorkspaceContext,
+    actorId: string,
+    userId: string,
+  ): Promise<void> {
+    if (userId === actorId) return this.leave(context, actorId)
+
+    return this.remove(context, actorId, userId)
+  }
+
+  private async remove(
     context: WorkspaceContext,
     actorId: string,
     userId: string,

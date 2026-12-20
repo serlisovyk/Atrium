@@ -43,13 +43,8 @@ export class WorkspacesController {
 
   @WorkspacesCreateDocs()
   @Post()
-  async create(
-    @CurrentUser() user: AuthUser,
-    @Body() body: CreateWorkspaceRequestDto,
-  ) {
-    const workspace = await this.workspacesService.create(user.id, body)
-
-    return { workspace }
+  create(@CurrentUser() user: AuthUser, @Body() body: CreateWorkspaceRequestDto) {
+    return this.workspacesService.create(user.id, body)
   }
 
   @WorkspacesListDocs()
@@ -61,13 +56,8 @@ export class WorkspacesController {
   @WorkspacesGetDocs()
   @WorkspaceMember()
   @Get(':slug')
-  async get(
-    @CurrentUser() user: AuthUser,
-    @CurrentWorkspace() context: WorkspaceContext,
-  ) {
-    const workspace = await this.workspacesService.open(user.id, context)
-
-    return { workspace }
+  get(@CurrentUser() user: AuthUser, @CurrentWorkspace() context: WorkspaceContext) {
+    return this.workspacesService.open(user.id, context)
   }
 
   @WorkspacesDeleteDocs()
@@ -86,27 +76,23 @@ export class WorkspacesController {
   @WorkspaceMember(WORKSPACE_ROLE.OWNER)
   @HttpCode(HttpStatus.OK)
   @Post(':slug/transfer')
-  async transfer(
+  transfer(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Body() body: TransferWorkspaceRequestDto,
   ) {
-    const workspace = await this.workspacesService.transfer(user.id, context, body)
-
-    return { workspace }
+    return this.workspacesService.transfer(user.id, context, body)
   }
 
   @WorkspacesUpdateDocs()
   @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @Patch(':slug')
-  async update(
+  update(
     @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Body() body: UpdateWorkspaceRequestDto,
   ) {
-    const workspace = await this.workspacesService.change(user.id, context, body)
-
-    return { workspace }
+    return this.workspacesService.change(user.id, context, body)
   }
 
   @WorkspacesAuditDocs()
