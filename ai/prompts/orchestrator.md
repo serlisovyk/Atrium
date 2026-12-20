@@ -69,12 +69,12 @@ area.
 ## 5. Review
 
 - When a subagent finishes (it sets its task to `In Review` at the gate), read its whole diff
-  yourself with `ai/skills/self-review.md`, as `ai/workflow.md` step 10 says: yours is the only
-  line-by-line review of the branch. Send every hit back to the same subagent, which folds each fix
-  into the commit it corrects, never an after-review commit, and runs `pnpm verify` once more. The
-  author should not have to repeat a rule in review. Check that the work was test-first:
-  every behavior change carries its test in the same commit, and the test fails against the parent
-  commit.
+  yourself with `ai/skills/self-review.md`, as `ai/workflow.md` step 10 says: the subagent walked it
+  first (its report has the line «Самопроверка»), yours is the gate and does not lean on it. Send
+  every hit back to the same subagent, which folds each fix into the commit it corrects, never an
+  after-review commit, and runs `pnpm verify` once more. The author should not have to repeat a rule
+  in review. Check that the work was test-first: every behavior change carries its test in the same
+  commit, and the test fails against the parent commit.
 - Then give the author a short summary per task in Russian: what was done, commits, checks, which
   endpoints were called by hand, what was checked by hand in the browser (desktop and 390 px),
   self-review findings. Point to the branch for the full diff.

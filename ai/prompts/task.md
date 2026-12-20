@@ -47,10 +47,12 @@ gate, where you set the task to `In Review`. In particular:
   and `×`: never `| tail`.
 - Between commits check only the package you touch (`ai/workflow.md` step 6); run `pnpm verify`
   once, last, before the report (step 8).
-- Walk `ai/rules/definition-of-done.md` point by point. The line-by-line review of the diff
-  (`ai/workflow.md` step 10) is yours only when no orchestrator hands the branch over; in a batch
-  the orchestrator reads it. A fix from any review is folded into the commit it corrects
-  (`--fixup` + autosquash), never a commit of its own.
+- Walk `ai/rules/definition-of-done.md` point by point.
+- Self-review, before the report, after the last edit but before the single `pnpm verify` run: walk
+  `ai/skills/self-review.md` over `git diff main...HEAD` and `git log --stat main..HEAD`, line by
+  line. A hit is folded into the commit it corrects (`--fixup` + autosquash), never a commit of its
+  own. The orchestrator's read of a batch (`ai/workflow.md` step 10) comes after yours and stays the
+  gate: yours does not replace it.
 
 Constraints:
 
@@ -63,4 +65,5 @@ Constraints:
 - If the scope is ambiguous or conflicts with a rule or decision record, stop and ask in a plain
   message, the way `ai/workflow.md` step 1 says: do not guess.
 
-Report back at the end, in Russian, in the format of `ai/rules/definition-of-done.md` ("Report").
+Report back at the end, in Russian, in the format of `ai/rules/definition-of-done.md` ("Report"),
+with the line «Самопроверка: что нашёл и исправил».

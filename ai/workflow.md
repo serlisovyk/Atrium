@@ -61,9 +61,9 @@ Walk `ai/rules/definition-of-done.md` point by point; fix what fails.
 
 ## 10. Self-review
 
-Follow `ai/skills/self-review.md` over `git diff main..HEAD`, line by line, **once**, by whoever
-hands the branch to the author: the orchestrator in a batch (a subagent passes only step 9), else
-the session itself. Fixes are folded into their commits (`ai/rules/git.md`).
+Follow `ai/skills/self-review.md` over `git diff main...HEAD`, line by line: first whoever implements,
+before the report; in a batch the orchestrator then reads the whole diff again and stays the gate.
+Fixes are folded into their commits (`ai/rules/git.md`).
 
 ## 11. Author approval: required stop
 

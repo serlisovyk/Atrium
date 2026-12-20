@@ -90,5 +90,6 @@ The hand-over message, in Russian (it is chat, not a file):
 - branch (and worktree path, if any) and the commit list, what each commit does;
 - verification output: which chain passed last and on which commit, which endpoints were called by
   hand and with what result, and what was checked by hand in the browser (desktop and 390 px);
-- self-review findings and what was done about each;
+- self-review findings and what was done about each (the line «Самопроверка: что нашёл и
+  исправил»);
 - anything deliberately left out of scope.
