@@ -11,7 +11,7 @@ import {
   test,
   vi,
 } from 'vitest'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   findRefreshCookie,
   LOGIN_PATH,
@@ -19,9 +19,9 @@ import {
   readRefreshToken,
   REGISTRATION,
   registerUser,
-} from '../../../support/requests'
-import { refreshTokenOf } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/requests'
+import { refreshTokenOf } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 

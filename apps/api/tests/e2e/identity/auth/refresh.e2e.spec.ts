@@ -14,7 +14,7 @@ import {
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { generateToken } from '@shared/utils'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   CLEARED_COOKIE_PATTERN,
   findRefreshCookie,
@@ -25,9 +25,9 @@ import {
   REGISTER_PATH,
   REGISTRATION,
   registerUser,
-} from '../../../support/requests'
-import { banUser, refreshTokenOf, setRotatedAgo } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/requests'
+import { banUser, refreshTokenOf, setRotatedAgo } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 

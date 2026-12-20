@@ -8,9 +8,9 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../../../support/integration'
-import { callAs, listAs, seedNotification } from '../../../support/notifications'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/integration'
+import { callAs, listAs, seedNotification } from '@tests/support/notifications'
+import { WORKSPACES_PATH } from '@tests/support/requests'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 

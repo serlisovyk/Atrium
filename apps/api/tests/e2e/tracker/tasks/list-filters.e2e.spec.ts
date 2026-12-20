@@ -7,16 +7,16 @@ import {
   WORKSPACE_ROLE,
   type TaskPriority,
 } from '@atrium/shared'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
 import {
   addLabel,
   addProjectGuest,
   addTask,
   addTaskLabel,
-} from '../../../support/seed'
-import { seedTaskProject, tasksPath } from '../../../support/tasks'
-import { createTestApp } from '../../../support/test-app'
+} from '@tests/support/seed'
+import { seedTaskProject, tasksPath } from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 

@@ -11,8 +11,8 @@ import {
   test,
   vi,
 } from 'vitest'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const PASSWORD_PATH = '/api/v1/account/password'
 

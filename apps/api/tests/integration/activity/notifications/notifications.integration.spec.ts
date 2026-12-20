@@ -14,7 +14,7 @@ import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
   createIntegrationHelpers,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   callAs,
   countFor,
@@ -24,8 +24,8 @@ import {
   readPath,
   seedNotification,
   UNREAD_COUNT_PATH,
-} from '../../../support/notifications'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/notifications'
+import { WORKSPACES_PATH } from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@notifications-integration.test'
 

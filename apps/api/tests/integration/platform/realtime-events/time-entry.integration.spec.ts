@@ -17,7 +17,7 @@ import {
   TAB_ID,
   tasksUrl,
   type Scene,
-} from '../../../support/realtime-events'
+} from '@tests/support/realtime-events'
 
 const { MEMBER } = WORKSPACE_ROLE
 

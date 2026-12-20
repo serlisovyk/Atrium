@@ -14,8 +14,8 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { fakeRedis } from '../../../support/fake-redis'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { fakeRedis } from '@tests/support/fake-redis'
 import {
   LOGIN_PATH,
   logInUser,
@@ -27,16 +27,16 @@ import {
   REGISTRATION,
   registerUser,
   RETRY_AFTER_PATTERN,
-} from '../../../support/requests'
-import { refreshTokenOf } from '../../../support/seed'
+} from '@tests/support/requests'
+import { refreshTokenOf } from '@tests/support/seed'
 import {
   createTestApp,
   resetFailureLimits,
   resetRateLimits,
-} from '../../../support/test-app'
+} from '@tests/support/test-app'
 
 vi.mock('argon2', async (importOriginal) => {
-  const { withCheapArgon2 } = await import('../../../support/cheap-argon2')
+  const { withCheapArgon2 } = await import('@tests/support/cheap-argon2')
   const actual = withCheapArgon2(await importOriginal<typeof argon2>())
 
   return { ...actual, verify: vi.fn(actual.verify) }

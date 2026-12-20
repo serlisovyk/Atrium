@@ -15,7 +15,7 @@ import {
   receivesNothing,
   TAB_ID,
   taskTemplatesUrl,
-} from '../../../support/realtime-events'
+} from '@tests/support/realtime-events'
 
 const h = createRealtimeHarness('@realtime-task-template-events-integration.test')
 

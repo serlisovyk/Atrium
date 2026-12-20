@@ -2,8 +2,8 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { createIntegrationApp, resetRateLimits } from '../../../support/integration'
-import { LOGIN_PATH, PASSWORD, REGISTER_PATH } from '../../../support/requests'
+import { createIntegrationApp, resetRateLimits } from '@tests/support/integration'
+import { LOGIN_PATH, PASSWORD, REGISTER_PATH } from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@rate-limits-integration.test'
 

@@ -22,11 +22,11 @@ import {
 } from '@atrium/shared'
 import { MS_PER_DAY, INVITE_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
-import { spyOnBus, type BusSpy } from '../../../support/bus-events'
-import { db, resetFakePrisma, type StoredInvite } from '../../../support/fake-prisma'
-import { bearerOf } from '../../../support/requests'
-import { addWorkspace, join } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
+import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
+import { bearerOf } from '@tests/support/requests'
+import { addWorkspace, join } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 

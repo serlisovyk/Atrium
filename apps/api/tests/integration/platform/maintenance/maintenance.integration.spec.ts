@@ -21,8 +21,8 @@ import { MS_PER_DAY, MS_PER_HOUR } from '@shared/constants'
 import {
   createIntegrationApp,
   createIntegrationHelpers,
-} from '../../../support/integration'
-import { createRedisService } from '../../../support/redis'
+} from '@tests/support/integration'
+import { createRedisService } from '@tests/support/redis'
 
 const EMAIL_DOMAIN = '@maintenance-integration.test'
 

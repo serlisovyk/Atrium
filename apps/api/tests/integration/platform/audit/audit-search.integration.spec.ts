@@ -15,8 +15,8 @@ import {
   resetRateLimits,
   type Session,
   type Team,
-} from '../../../support/integration'
-import { PASSWORD, REGISTER_PATH, WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/integration'
+import { PASSWORD, REGISTER_PATH, WORKSPACES_PATH } from '@tests/support/requests'
 
 vi.hoisted(() => {
   vi.stubEnv('ADMIN_EMAILS', 'admin@audit-search-integration.test')

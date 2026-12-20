@@ -8,17 +8,17 @@ import {
   tasksResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { fakePrisma, resetFakePrisma } from '../../../../support/fake-prisma'
-import { sendAs } from '../../../../support/requests'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
 import {
   addProject,
   addProjectGuest,
   addStatuses,
   addTask,
   addTaskLink,
-} from '../../../../support/seed'
-import { seedLinkedTasks, tasksPath } from '../../../../support/tasks'
-import { createTestApp } from '../../../../support/test-app'
+} from '@tests/support/seed'
+import { seedLinkedTasks, tasksPath } from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 

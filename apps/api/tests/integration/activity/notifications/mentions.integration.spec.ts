@@ -15,9 +15,9 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../../../support/integration'
-import { countFor, listAs } from '../../../support/notifications'
-import { createRedisService } from '../../../support/redis'
+} from '@tests/support/integration'
+import { countFor, listAs } from '@tests/support/notifications'
+import { createRedisService } from '@tests/support/redis'
 import {
   addGuest,
   callAs,
@@ -25,7 +25,7 @@ import {
   createTask,
   taskPath,
   watchRowOf,
-} from '../../../support/watchers'
+} from '@tests/support/watchers'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 

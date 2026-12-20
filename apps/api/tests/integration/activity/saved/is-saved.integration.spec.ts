@@ -14,9 +14,9 @@ import {
   createIntegrationApp,
   createIntegrationHelpers,
   type Team,
-} from '../../../support/integration'
-import { WORKSPACES_PATH } from '../../../support/requests'
-import { callAs, savedProjectPath, savedTaskPath } from '../../../support/saved'
+} from '@tests/support/integration'
+import { WORKSPACES_PATH } from '@tests/support/requests'
+import { callAs, savedProjectPath, savedTaskPath } from '@tests/support/saved'
 
 const EMAIL_DOMAIN = '@saved-flag-integration.test'
 

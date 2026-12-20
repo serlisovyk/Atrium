@@ -2,8 +2,8 @@ import type { INestApplication } from '@nestjs/common'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { RealtimeGateway } from '@modules/platform/realtime/realtime.gateway'
 import { toProjectRoom } from '@modules/platform/realtime/realtime.utils'
-import { createIntegrationApp } from '../../../support/integration'
-import { createRealtimeHarness } from '../../../support/realtime-events'
+import { createIntegrationApp } from '@tests/support/integration'
+import { createRealtimeHarness } from '@tests/support/realtime-events'
 
 const REDIS_DATABASE_COUNT = 16
 

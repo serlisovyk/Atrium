@@ -7,14 +7,14 @@ import {
   SOCKET_DISCONNECT_REASON,
   SOCKET_EVENT,
 } from '@atrium/shared'
-import { resetRateLimits } from '../../../support/integration'
+import { resetRateLimits } from '@tests/support/integration'
 import {
   createRealtimeHarness,
   next,
   receivesNothing,
   whenClosed,
-} from '../../../support/realtime-events'
-import { PASSWORD, REGISTER_PATH } from '../../../support/requests'
+} from '@tests/support/realtime-events'
+import { PASSWORD, REGISTER_PATH } from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@realtime-session-end-integration.test'
 

@@ -15,8 +15,8 @@ import {
   resetRateLimits,
   type Session,
   type Team,
-} from '../../../support/integration'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/integration'
+import { WORKSPACES_PATH } from '@tests/support/requests'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

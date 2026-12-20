@@ -9,8 +9,8 @@ import {
   WORKSPACE_ROLE,
   type StatusCategory,
 } from '@atrium/shared'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
 import {
   addProject,
   addProjectGuest,
@@ -20,14 +20,14 @@ import {
   addWorkspace,
   join,
   seedTeam,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 import {
   seedTaskProject,
   tasksPath,
   TEAM_SLUG,
   UNKNOWN_ID,
-} from '../../../support/tasks'
-import { createTestApp } from '../../../support/test-app'
+} from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

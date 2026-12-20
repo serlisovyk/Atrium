@@ -14,13 +14,13 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   addGuest,
   callAs,
   createProject,
   workspacePath,
-} from '../../../support/watchers'
+} from '@tests/support/watchers'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

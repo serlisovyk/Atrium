@@ -12,10 +12,10 @@ import {
   vi,
 } from 'vitest'
 import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { REGISTER_PATH, REGISTRATION } from '../../../support/requests'
-import { userByEmail } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { REGISTER_PATH, REGISTRATION } from '@tests/support/requests'
+import { userByEmail } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 let app: INestApplication
 let server: App

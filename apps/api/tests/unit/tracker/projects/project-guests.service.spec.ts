@@ -8,7 +8,7 @@ import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addProject,
   addProjectGuest,
@@ -16,7 +16,7 @@ import {
   addWorkspace,
   join,
   seedTeam,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 
 let service: ProjectGuestsService
 

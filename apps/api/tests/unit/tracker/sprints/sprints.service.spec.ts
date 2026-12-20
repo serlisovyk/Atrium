@@ -7,8 +7,8 @@ import { SprintsService } from '@modules/tracker/sprints'
 import { SprintsRepository } from '@modules/tracker/sprints/sprints.repository'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { PrismaService } from '@common/prisma'
-import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { addProject, addSprint, addWorkspace } from '../../../support/seed'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { addProject, addSprint, addWorkspace } from '@tests/support/seed'
 
 let service: SprintsService
 

@@ -3,9 +3,9 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { TaskLinksService } from '@modules/tracker/tasks/links'
 import { TaskLinksRepository } from '@modules/tracker/tasks/links/task-links.repository'
 import { PrismaService } from '@common/prisma'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { addTask, addTaskLink } from '../../../support/seed'
-import { seedLinkedTasks } from '../../../support/tasks'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { addTask, addTaskLink } from '@tests/support/seed'
+import { seedLinkedTasks } from '@tests/support/tasks'
 
 let service: TaskLinksService
 

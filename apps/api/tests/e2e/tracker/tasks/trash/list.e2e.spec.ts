@@ -8,17 +8,17 @@ import {
   trashResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { resetFakePrisma } from '../../../../support/fake-prisma'
-import { sendAs } from '../../../../support/requests'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
 import {
   addProject,
   addProjectGuest,
   addUser,
   addWorkspace,
   join,
-} from '../../../../support/seed'
-import { seedTrash, trashPath } from '../../../../support/tasks'
-import { createTestApp } from '../../../../support/test-app'
+} from '@tests/support/seed'
+import { seedTrash, trashPath } from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

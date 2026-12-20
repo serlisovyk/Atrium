@@ -8,14 +8,14 @@ import {
   createIntegrationApp,
   createIntegrationHelpers,
   resetRateLimits,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   LOGIN_PATH,
   PASSWORD,
   REFRESH_COOKIE_NAME,
   REFRESH_PATH,
   REGISTER_PATH,
-} from '../../../support/requests'
+} from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@admin-integration.test'
 

@@ -16,7 +16,7 @@ import {
   TAB_ID,
   tasksUrl,
   type Scene,
-} from '../../../support/realtime-events'
+} from '@tests/support/realtime-events'
 
 const h = createRealtimeHarness('@realtime-timer-events-integration.test')
 

@@ -9,13 +9,13 @@ import {
   createIntegrationApp,
   createIntegrationHelpers,
   resetRateLimits,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   LOGIN_PATH,
   PASSWORD,
   readRefreshToken,
   REGISTER_PATH,
-} from '../../../support/requests'
+} from '@tests/support/requests'
 
 const ME_PATH = '/api/v1/auth/me'
 

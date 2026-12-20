@@ -7,7 +7,7 @@ import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
   createIntegrationHelpers,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   addGuest,
   callAs,
@@ -15,7 +15,7 @@ import {
   createTask,
   taskPath,
   watchRowOf,
-} from '../../../support/watchers'
+} from '@tests/support/watchers'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 

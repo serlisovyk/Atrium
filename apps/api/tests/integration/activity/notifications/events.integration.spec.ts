@@ -23,10 +23,10 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../../../support/integration'
-import { callAs, countFor, listAs } from '../../../support/notifications'
-import { createRedisService } from '../../../support/redis'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/integration'
+import { callAs, countFor, listAs } from '@tests/support/notifications'
+import { createRedisService } from '@tests/support/redis'
+import { WORKSPACES_PATH } from '@tests/support/requests'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

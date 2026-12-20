@@ -14,11 +14,11 @@ import {
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { MEMBER_BUS_EVENT } from '@shared/constants'
-import { spyOnBus, type BusSpy } from '../../../support/bus-events'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
-import { addProject, seedTeam as seedTeamOf } from '../../../support/seed'
-import { createTestApp } from '../../../support/test-app'
+import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addProject, seedTeam as seedTeamOf } from '@tests/support/seed'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

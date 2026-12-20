@@ -18,7 +18,7 @@ import {
   receivesNothing,
   TAB_ID,
   tasksUrl,
-} from '../../../support/realtime-events'
+} from '@tests/support/realtime-events'
 
 const h = createRealtimeHarness('@realtime-label-events-integration.test')
 

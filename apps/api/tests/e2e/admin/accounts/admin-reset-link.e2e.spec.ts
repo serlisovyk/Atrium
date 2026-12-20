@@ -2,9 +2,9 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AdminAccountsService } from '@modules/admin'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
-import { addUser } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { addUser } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const ADMIN_EMAIL = 'admin@example.com'
 

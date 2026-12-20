@@ -17,16 +17,16 @@ import {
   errorResponseSchema,
   meResponseSchema,
 } from '@atrium/shared'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   LOGIN_PATH,
   ME_PATH,
   REGISTER_PATH,
   REGISTRATION,
   SESSION_ID,
-} from '../../../support/requests'
-import { banUser } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/requests'
+import { banUser } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 let app: INestApplication
 let jwtService: JwtService

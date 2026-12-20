@@ -13,8 +13,8 @@ import {
   createIntegrationApp,
   createIntegrationHelpers,
   resetRateLimits,
-} from '../../../support/integration'
-import { PASSWORD, REGISTER_PATH } from '../../../support/requests'
+} from '@tests/support/integration'
+import { PASSWORD, REGISTER_PATH } from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@audit-integration.test'
 

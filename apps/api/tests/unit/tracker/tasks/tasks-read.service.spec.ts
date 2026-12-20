@@ -10,14 +10,14 @@ import { TasksRepository } from '@modules/tracker/tasks/tasks.repository'
 import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { PrismaService } from '@common/prisma'
-import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addProject,
   addStatus,
   addTask,
   addUser,
   addWorkspace,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 
 let service: TasksReadService
 

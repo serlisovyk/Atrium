@@ -16,16 +16,16 @@ import {
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { TASK_BUS_EVENT } from '@shared/constants'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
-import { addTask } from '../../../support/seed'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addTask } from '@tests/support/seed'
 import {
   linksPath,
   seedTaskProject,
   tasksPath,
   UNKNOWN_ID,
-} from '../../../support/tasks'
-import { createTestApp } from '../../../support/test-app'
+} from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
 

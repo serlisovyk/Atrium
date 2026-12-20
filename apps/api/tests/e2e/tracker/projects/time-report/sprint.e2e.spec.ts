@@ -13,8 +13,8 @@ import {
   vi,
 } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
-import { resetFakePrisma } from '../../../../support/fake-prisma'
-import { sendAs } from '../../../../support/requests'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
 import {
   addProject,
   addProjectGuest,
@@ -25,14 +25,14 @@ import {
   addUser,
   addWorkspace,
   join,
-} from '../../../../support/seed'
-import { UNKNOWN_ID } from '../../../../support/tasks'
-import { createTestApp } from '../../../../support/test-app'
+} from '@tests/support/seed'
+import { UNKNOWN_ID } from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 import {
   readTimeReport,
   seedReportProject,
   sprintReportPath,
-} from '../../../../support/time-report'
+} from '@tests/support/time-report'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

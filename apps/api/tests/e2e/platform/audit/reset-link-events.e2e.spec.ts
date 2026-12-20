@@ -5,13 +5,10 @@ import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE, passwordResetLinkResponseSchema } from '@atrium/shared'
 import { hashToken } from '@shared/utils'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { SESSION_ID } from '../../../support/requests'
-import { addUser } from '../../../support/seed'
-import {
-  createTestApp as buildApp,
-  resetRateLimits,
-} from '../../../support/test-app'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { SESSION_ID } from '@tests/support/requests'
+import { addUser } from '@tests/support/seed'
+import { createTestApp as buildApp, resetRateLimits } from '@tests/support/test-app'
 
 const ADMIN_EMAIL = 'admin@example.com'
 

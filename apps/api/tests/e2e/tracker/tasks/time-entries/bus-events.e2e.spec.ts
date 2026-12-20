@@ -14,11 +14,11 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_TIME_ENTRY_BUS_EVENT } from '@shared/constants'
-import { resetFakePrisma } from '../../../../support/fake-prisma'
-import { sendAs } from '../../../../support/requests'
-import { addTimeEntry } from '../../../../support/seed'
-import { seedCommentedTask, timeEntriesPath } from '../../../../support/tasks'
-import { createTestApp } from '../../../../support/test-app'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addTimeEntry } from '@tests/support/seed'
+import { seedCommentedTask, timeEntriesPath } from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { MEMBER } = WORKSPACE_ROLE
 

@@ -4,8 +4,8 @@ import { DEFAULT_LANGUAGE } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
 import { PrismaService } from '@common/prisma'
-import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { addUser } from '../../../support/seed'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { addUser } from '@tests/support/seed'
 
 let service: UsersService
 

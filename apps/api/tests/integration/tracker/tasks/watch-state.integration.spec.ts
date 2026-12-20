@@ -13,7 +13,7 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   callAs,
   createProject,
@@ -21,7 +21,7 @@ import {
   taskPath,
   workspacePath,
   WATCH_KEY,
-} from '../../../support/watchers'
+} from '@tests/support/watchers'
 
 const { MEMBER } = WORKSPACE_ROLE
 

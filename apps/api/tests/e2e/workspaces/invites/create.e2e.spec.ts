@@ -10,10 +10,10 @@ import {
 } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
-import { addUser, seedTeam as seedTeamOf } from '../../../support/seed'
-import { createTestApp } from '../../../support/test-app'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addUser, seedTeam as seedTeamOf } from '@tests/support/seed'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

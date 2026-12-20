@@ -11,15 +11,15 @@ import {
   passwordResetLinkResponseSchema,
   type AuditEventType,
 } from '@atrium/shared'
-import { serveAuditLog } from '../../../support/audit-log'
+import { serveAuditLog } from '@tests/support/audit-log'
 import {
   db,
   resetFakePrisma,
   type StoredAuditEvent,
-} from '../../../support/fake-prisma'
-import { REGISTRATION, registerUser, SESSION_ID } from '../../../support/requests'
-import { addUser } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/fake-prisma'
+import { REGISTRATION, registerUser, SESSION_ID } from '@tests/support/requests'
+import { addUser } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const AUDIT_PATH = '/api/v1/admin/audit'
 

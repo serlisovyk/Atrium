@@ -12,18 +12,18 @@ import {
   tasksResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
-import { addTask, addTaskLink, addTimeEntry } from '../../../support/seed'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addTask, addTaskLink, addTimeEntry } from '@tests/support/seed'
 import {
   commentsPath,
   linksPath,
   seedTaskProject,
   tasksPath,
   timeEntriesPath,
-} from '../../../support/tasks'
-import { createTestApp } from '../../../support/test-app'
-import { periodReportPath, readTimeReport } from '../../../support/time-report'
+} from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
+import { periodReportPath, readTimeReport } from '@tests/support/time-report'
 
 const { OWNER } = WORKSPACE_ROLE
 

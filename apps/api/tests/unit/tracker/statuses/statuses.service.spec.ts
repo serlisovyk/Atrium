@@ -7,14 +7,14 @@ import { StatusesService } from '@modules/tracker/statuses'
 import { StatusesRepository } from '@modules/tracker/statuses/statuses.repository'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { PrismaService } from '@common/prisma'
-import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addProject,
   addStatus,
   addStatuses,
   addWorkspace,
   listStatuses,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 
 let service: StatusesService
 

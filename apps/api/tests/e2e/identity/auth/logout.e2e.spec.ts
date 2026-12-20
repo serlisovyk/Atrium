@@ -12,7 +12,7 @@ import {
   vi,
 } from 'vitest'
 import { generateToken } from '@shared/utils'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   CLEARED_COOKIE_PATTERN,
   findRefreshCookie,
@@ -24,8 +24,8 @@ import {
   REGISTER_PATH,
   REGISTRATION,
   registerUser,
-} from '../../../support/requests'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/requests'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const SECOND_USER_EMAIL = 'grace@example.com'
 

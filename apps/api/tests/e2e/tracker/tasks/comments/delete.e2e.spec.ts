@@ -4,21 +4,16 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
-import { db, resetFakePrisma } from '../../../../support/fake-prisma'
-import { sendAs } from '../../../../support/requests'
-import {
-  addComment,
-  addProjectGuest,
-  addTask,
-  addUser,
-} from '../../../../support/seed'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addComment, addProjectGuest, addTask, addUser } from '@tests/support/seed'
 import {
   commentsPath,
   seedCommentedTask,
   trashPath,
   UNKNOWN_ID,
-} from '../../../../support/tasks'
-import { createTestApp } from '../../../../support/test-app'
+} from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

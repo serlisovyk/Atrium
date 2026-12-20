@@ -12,8 +12,8 @@ import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { addProject, addWorkspace } from '../../../support/seed'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { addProject, addWorkspace } from '@tests/support/seed'
 
 let service: ProjectsService
 

@@ -16,7 +16,7 @@ import {
   receivesNothing,
   statusesUrl,
   TAB_ID,
-} from '../../../support/realtime-events'
+} from '@tests/support/realtime-events'
 
 const h = createRealtimeHarness('@realtime-status-events-integration.test')
 

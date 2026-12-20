@@ -12,20 +12,16 @@ import {
 } from '@atrium/shared'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
-import { spyOnBus } from '../../../support/bus-events'
+import { spyOnBus } from '@tests/support/bus-events'
 import {
   db,
   fakePrisma,
   resetFakePrisma,
   type StoredResetLink,
-} from '../../../support/fake-prisma'
-import {
-  LOGIN_PATH,
-  RETRY_AFTER_PATTERN,
-  SESSION_ID,
-} from '../../../support/requests'
-import { addUser } from '../../../support/seed'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/fake-prisma'
+import { LOGIN_PATH, RETRY_AFTER_PATTERN, SESSION_ID } from '@tests/support/requests'
+import { addUser } from '@tests/support/seed'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const ADMIN_EMAIL = 'admin@example.com'
 

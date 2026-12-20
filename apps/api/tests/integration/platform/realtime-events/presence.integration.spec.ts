@@ -12,7 +12,7 @@ import {
   createRealtimeHarness,
   receivesNothing,
   WAIT_MS,
-} from '../../../support/realtime-events'
+} from '@tests/support/realtime-events'
 
 const { PROJECT_PRESENCE, LEAVE_PROJECT } = SOCKET_EVENT
 

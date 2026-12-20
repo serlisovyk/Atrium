@@ -13,15 +13,15 @@ import {
 } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
 import { SESSION_BUS_EVENT } from '@shared/constants'
-import { spyOnBus } from '../../../support/bus-events'
-import { db, resetFakePrisma } from '../../../support/fake-prisma'
+import { spyOnBus } from '@tests/support/bus-events'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   CLEARED_COOKIE_PATTERN,
   logInUser,
   REGISTRATION,
   registerUser,
-} from '../../../support/requests'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/requests'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
 

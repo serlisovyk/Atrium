@@ -9,9 +9,9 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../../../support/integration'
-import { startQueryCounter, type QueryCounter } from '../../../support/query-count'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/integration'
+import { startQueryCounter, type QueryCounter } from '@tests/support/query-count'
+import { WORKSPACES_PATH } from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@move-integration.test'
 

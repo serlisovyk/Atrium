@@ -16,9 +16,9 @@ import {
   authResponseSchema,
   errorResponseSchema,
 } from '@atrium/shared'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { logInUser, REGISTRATION, registerUser } from '../../../support/requests'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { logInUser, REGISTRATION, registerUser } from '@tests/support/requests'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 const ACCOUNT_PATH = '/api/v1/account'
 

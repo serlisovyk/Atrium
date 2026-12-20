@@ -4,8 +4,8 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { projectsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { sendAs } from '../../../support/requests'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
 import {
   addProject,
   addProjectGuest,
@@ -15,8 +15,8 @@ import {
   addWorkspace,
   join,
   seedTeam as seedTeamOf,
-} from '../../../support/seed'
-import { createTestApp } from '../../../support/test-app'
+} from '@tests/support/seed'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

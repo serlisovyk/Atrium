@@ -11,15 +11,15 @@ import {
   test,
   vi,
 } from 'vitest'
-import { resetFakePrisma } from '../../../support/fake-prisma'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   LOGIN_PATH,
   LOGOUT_PATH,
   ME_PATH,
   REFRESH_PATH,
   REGISTER_PATH,
-} from '../../../support/requests'
-import { createTestApp, resetRateLimits } from '../../../support/test-app'
+} from '@tests/support/requests'
+import { createTestApp, resetRateLimits } from '@tests/support/test-app'
 
 let app: INestApplication
 let server: App

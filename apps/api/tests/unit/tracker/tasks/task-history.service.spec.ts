@@ -4,7 +4,7 @@ import { TASK_EVENT_TYPE } from '@atrium/shared'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { TaskHistoryRepository } from '@modules/tracker/tasks/history/task-history.repository'
 import { PrismaService } from '@common/prisma'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addProject,
   addStatus,
@@ -12,7 +12,7 @@ import {
   addTaskEvent,
   addUser,
   addWorkspace,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 
 const CREATED = { type: TASK_EVENT_TYPE.CREATED, before: null, after: null } as const
 

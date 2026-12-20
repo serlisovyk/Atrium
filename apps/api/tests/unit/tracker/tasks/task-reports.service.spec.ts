@@ -4,7 +4,7 @@ import { TaskReportsService } from '@modules/tracker/tasks'
 import { TaskReportsRepository } from '@modules/tracker/tasks/reports/task-reports.repository'
 import { TasksRepository } from '@modules/tracker/tasks/tasks.repository'
 import { PrismaService } from '@common/prisma'
-import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addProject,
   addSprint,
@@ -12,7 +12,7 @@ import {
   addTask,
   addUser,
   addWorkspace,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 
 let service: TaskReportsService
 

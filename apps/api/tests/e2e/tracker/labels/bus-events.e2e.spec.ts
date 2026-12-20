@@ -13,10 +13,10 @@ import {
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { LABEL_BUS_EVENT } from '@shared/constants'
-import { spyOnBus, type BusSpy } from '../../../support/bus-events'
-import { resetFakePrisma } from '../../../support/fake-prisma'
-import { labelsPath } from '../../../support/labels'
-import { sendAs } from '../../../support/requests'
+import { spyOnBus, type BusSpy } from '@tests/support/bus-events'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { labelsPath } from '@tests/support/labels'
+import { sendAs } from '@tests/support/requests'
 import {
   addLabel,
   addProject,
@@ -24,9 +24,9 @@ import {
   addTask,
   addTaskLabel,
   seedTeam,
-} from '../../../support/seed'
-import { TEAM_SLUG, UNKNOWN_ID } from '../../../support/tasks'
-import { createTestApp } from '../../../support/test-app'
+} from '@tests/support/seed'
+import { TEAM_SLUG, UNKNOWN_ID } from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER } = WORKSPACE_ROLE
 

@@ -10,7 +10,8 @@
       "@common/*": ["./src/common/*"],
       "@modules/*": ["./src/modules/*"],
       "@scripts/*": ["./src/scripts/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@tests/*": ["./tests/*"]
     }
   },
   "include": ["src", "tests", "vitest.config.mts", "prisma.config.ts"]

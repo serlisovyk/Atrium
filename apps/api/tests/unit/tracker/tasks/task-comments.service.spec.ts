@@ -7,7 +7,7 @@ import { TaskCommentsService } from '@modules/tracker/tasks/comments'
 import { TaskCommentsRepository } from '@modules/tracker/tasks/comments/task-comments.repository'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addComment,
   addProject,
@@ -15,7 +15,7 @@ import {
   addTask,
   addUser,
   addWorkspace,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 
 let service: TaskCommentsService
 

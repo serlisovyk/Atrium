@@ -9,8 +9,8 @@ import {
   createIntegrationHelpers,
   resetRateLimits,
   type Session,
-} from '../../../support/integration'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/integration'
+import { WORKSPACES_PATH } from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@workspaces-integration.test'
 

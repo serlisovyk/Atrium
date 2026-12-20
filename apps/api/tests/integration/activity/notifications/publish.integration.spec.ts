@@ -13,15 +13,15 @@ import {
   createIntegrationHelpers,
   type Session,
   type Team,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   callAs,
   countFor,
   listAs,
   READ_ALL_PATH,
-} from '../../../support/notifications'
-import { startQueryCounter, type QueryCounter } from '../../../support/query-count'
-import { WORKSPACES_PATH } from '../../../support/requests'
+} from '@tests/support/notifications'
+import { startQueryCounter, type QueryCounter } from '@tests/support/query-count'
+import { WORKSPACES_PATH } from '@tests/support/requests'
 
 const EMAIL_DOMAIN = '@notifications-publish-integration.test'
 

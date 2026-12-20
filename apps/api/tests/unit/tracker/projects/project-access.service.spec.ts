@@ -10,7 +10,7 @@ import {
 } from '@modules/workspaces/access'
 import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
 import { PrismaService } from '@common/prisma'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addProject,
   addProjectGuest,
@@ -18,7 +18,7 @@ import {
   addWorkspace,
   join,
   seedTeam,
-} from '../../../support/seed'
+} from '@tests/support/seed'
 
 let service: ProjectAccessService
 

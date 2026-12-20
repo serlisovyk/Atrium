@@ -9,20 +9,11 @@ import {
   timeEntryResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
-import { db, resetFakePrisma } from '../../../../support/fake-prisma'
-import { sendAs } from '../../../../support/requests'
-import {
-  addProjectGuest,
-  addSprint,
-  addTask,
-  addUser,
-} from '../../../../support/seed'
-import {
-  seedCommentedTask,
-  tasksPath,
-  timeEntriesPath,
-} from '../../../../support/tasks'
-import { createTestApp } from '../../../../support/test-app'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addProjectGuest, addSprint, addTask, addUser } from '@tests/support/seed'
+import { seedCommentedTask, tasksPath, timeEntriesPath } from '@tests/support/tasks'
+import { createTestApp } from '@tests/support/test-app'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 

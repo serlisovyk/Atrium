@@ -12,6 +12,11 @@ const API_FILES = 'apps/api/**/*.ts'
 const API_MODULE_FILES = 'apps/api/src/modules/**/*.ts'
 const REPOSITORY_FILES = '**/*.repository.ts'
 const API_SOURCE_FILES = 'apps/api/src/**/*.ts'
+const DEEP_RELATIVE_IMPORT = {
+  group: ['../../../*'],
+  message:
+    'A relative import goes up at most two levels: use an alias (@modules/*, @common/*, @shared/*, @tests/*).',
+}
 const REALTIME_FILES = 'apps/api/src/modules/platform/realtime/**'
 const PLATFORM_MODULE_FILE = 'apps/api/src/modules/platform/platform.module.ts'
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
@@ -271,6 +276,12 @@ export default defineConfig([
   },
   ...apiSyntaxBlocks,
   {
+    files: [API_FILES],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [DEEP_RELATIVE_IMPORT] }],
+    },
+  },
+  {
     files: [API_SOURCE_FILES],
     ignores: [REALTIME_FILES, PLATFORM_MODULE_FILE],
     rules: {
@@ -278,6 +289,7 @@ export default defineConfig([
         'error',
         {
           patterns: [
+            DEEP_RELATIVE_IMPORT,
             {
               group: ['@modules/platform/realtime', '@modules/platform/realtime/*'],
               message:
@@ -305,6 +317,7 @@ export default defineConfig([
             { groupName: 'alias-common', elementNamePattern: '^@common/' },
             { groupName: 'alias-shared', elementNamePattern: '^@shared/' },
             { groupName: 'alias-scripts', elementNamePattern: '^@scripts/' },
+            { groupName: 'alias-tests', elementNamePattern: '^@tests/' },
             ...apiImportGroups,
           ],
           groups: [
@@ -317,6 +330,7 @@ export default defineConfig([
             'alias-common',
             'alias-shared',
             'alias-scripts',
+            'alias-tests',
             'parent',
             ...apiImportGroups.map(({ groupName }) => groupName),
             ['sibling', 'index'],

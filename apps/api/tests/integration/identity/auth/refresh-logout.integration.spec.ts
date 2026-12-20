@@ -9,7 +9,7 @@ import {
   createIntegrationApp,
   createIntegrationHelpers,
   resetRateLimits,
-} from '../../../support/integration'
+} from '@tests/support/integration'
 import {
   CLEARED_COOKIE_PATTERN,
   LOGIN_PATH,
@@ -18,7 +18,7 @@ import {
   REFRESH_COOKIE_NAME,
   REFRESH_PATH,
   REGISTER_PATH,
-} from '../../../support/requests'
+} from '@tests/support/requests'
 
 const ME_PATH = '/api/v1/auth/me'
 

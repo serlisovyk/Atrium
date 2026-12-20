@@ -6,9 +6,9 @@ import { TRASH_PURGE_BATCH_SIZE } from '@modules/tracker/tasks/purge/task-purge.
 import { TaskPurgeRepository } from '@modules/tracker/tasks/purge/task-purge.repository'
 import { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { addComment, addProject, addTask, addTaskEvent } from '../../../support/seed'
-import { seedTrash } from '../../../support/tasks'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { addComment, addProject, addTask, addTaskEvent } from '@tests/support/seed'
+import { seedTrash } from '@tests/support/tasks'
 
 const RESTORED = {
   type: TASK_EVENT_TYPE.RESTORED,

@@ -9,10 +9,10 @@ import {
   workspacesResponseSchema,
 } from '@atrium/shared'
 import { toSlugCandidate } from '@modules/workspaces/workspaces/workspaces.utils'
-import { db, fakePrisma, resetFakePrisma } from '../../../support/fake-prisma'
-import { bearerOf, WORKSPACES_PATH } from '../../../support/requests'
-import { addUser, addWorkspace, join } from '../../../support/seed'
-import { createTestApp } from '../../../support/test-app'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { bearerOf, WORKSPACES_PATH } from '@tests/support/requests'
+import { addUser, addWorkspace, join } from '@tests/support/seed'
+import { createTestApp } from '@tests/support/test-app'
 
 const ADA_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 

@@ -12,15 +12,15 @@ import {
   vi,
 } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { resetFakePrisma } from '../../../../support/fake-prisma'
-import { sendAs } from '../../../../support/requests'
-import { addSprint, addTaskEvent, addTimeEntry } from '../../../../support/seed'
-import { createTestApp } from '../../../../support/test-app'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { sendAs } from '@tests/support/requests'
+import { addSprint, addTaskEvent, addTimeEntry } from '@tests/support/seed'
+import { createTestApp } from '@tests/support/test-app'
 import {
   readTimeReport,
   seedReportProject,
   sprintReportPath,
-} from '../../../../support/time-report'
+} from '@tests/support/time-report'
 
 const { OWNER } = WORKSPACE_ROLE
 
