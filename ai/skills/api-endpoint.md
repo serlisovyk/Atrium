@@ -66,7 +66,7 @@ spec, a new list is paged through `pagination` of `packages/shared` (`ai/rules/a
    `api-import-order-utils-after-swagger`).
 9. **The bus event and its listeners**, when others see the change (`ai/rules/api.md`, An event
    after saving; `ai/rules/architecture/api.md`, Internal events): a `<NAME>_BUS_EVENT` in
-   `shared/constants/bus-events.constants.ts` and its payload, a listener in `realtime/listeners/`
+   `shared/constants/bus-events.constants.ts`, its payload and a line of `BusEventMap` (`shared/types`), a listener in `realtime/listeners/`
    with the socket event and its schema in the `realtime` topic of `@atrium/shared`, a lost access
    through `revokeWorkspaceAccess` or `revokeProjectAccess`. A module that keeps data per person
    removes it on lost access with its own `listeners/`, registered in its own module (`saved`); a

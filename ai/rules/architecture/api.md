@@ -23,8 +23,8 @@ Each part has one job:
   `isUniqueConstraintError`, `common/jwt` keeps the lifetime and the algorithm of the access token.
   What several areas use without DI goes to `shared/`: `setup/`, `constants/`, `utils/` and `request-context/` (a
   middleware and an `AsyncLocalStorage`, no module). A constant or a util that one feature (or one group's base
-  module, `sessions` of `identity`) uses lives there, not in `shared/`. `shared/` never imports `common/`, except
-  `shared/setup`, which wires the app: `setupApp` registers the global filter.
+  module, `sessions` of `identity`) uses lives there, not in `shared/`. `shared/` imports neither `common/` nor
+  `modules/*`, except `shared/setup` (wires the app: `setupApp` registers the global filter) and `import type` of the bus map.
 - A role constant names its set, not its job: `WORKSPACE_EDITOR_ROLES` (owner, admin) and `NON_GUEST_ROLES`
   (owner, admin, member) of `workspaces/access`. "Editor" means owner and admin only; a module never declares
   its own array of roles, it uses these.
@@ -113,18 +113,19 @@ Each part has one job:
   that others may react to and needs no answer (the sockets, the notifications, later the planner).
 - An event is a fact in the past tense, `<domain>.<action>` with a dot (`task.updated`); a socket event keeps its colon
   (`task:updated`). Its name is a `<NAME>_BUS_EVENT` constant in `shared/constants/bus-events.constants.ts`, its payload
-  an interface in the source module's `*.types.ts`, exported through `index.ts`; never in `packages/shared`.
-- The event is emitted after the commit, never inside `runTransaction`, always as `await this.eventEmitter.emitAsync(...)`:
-  the response leaves after its listeners (the task listeners read before they send, the access events take the rooms
-  away). `emit` is forbidden by ESLint in `apps/api/src`. A listener stays light: a heavy subscriber hands its work to
-  a queue.
+  an interface in the source module's `*.types.ts`, exported through `index.ts`; never in `packages/shared`; a line of
+  `BusEventMap` in `shared/types` ties them.
+- The event is emitted after the commit, never inside `runTransaction`, always as
+  `await emitBusEvent(this.eventEmitter, NAME, payload)` (`common/events`, awaits `emitAsync`): the response leaves
+  after its listeners (the task listeners read before they send, the access events take the rooms away). ESLint forbids
+  `emit` and a direct `emitAsync` in `apps/api/src`. A listener stays light: a heavy subscriber hands its work to a queue.
 - The payload is plain data: the entity as the response gives it, the ids and counts the listener needs (`parentIds`,
   `movedSubtasks`), never a row or a client.
-- A listener is a provider with `@OnEvent` in the consumer's `listeners/` folder (`realtime/listeners/`), one class per
-  source area, a provider of the consumer's own module, which imports the owner modules it calls (no
-  `*ListenersModule`). It takes what it needs from the payload or from an owner service, never from `this.prisma.db`.
-  The bus catches and logs its error: no `try` / `catch` of its own, and the response does not change.
-- `EventsModule` (`common/events`) wraps the library module like `ConfigModule` does; a service injects `EventEmitter2`.
+- A listener is a provider with `@OnBusEvent(NAME)` (`common/events`; a raw `@OnEvent` is forbidden by ESLint) in the
+  consumer's `listeners/` folder (`realtime/listeners/`), one class per source area, a provider of the consumer's own
+  module, which imports the owner modules it calls (no `*ListenersModule`). It takes what it needs from the payload or
+  from an owner service, never from `this.prisma.db`. The decorator sets `suppressErrors: true`: the bus logs its error,
+  no `try` / `catch`, the response is unchanged.
 - Only `modules/platform/realtime` imports `RealtimeService` and `@modules/platform/realtime` (ESLint
   `no-restricted-imports`): `PlatformModule`, which imports `RealtimeModule`, is the only exception; a service
   sends a socket event, and cuts a user's sockets, by emitting an event.

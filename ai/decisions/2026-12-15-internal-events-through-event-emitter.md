@@ -1,7 +1,7 @@
 # Internal events go through `@nestjs/event-emitter`
 
 Date: 2026-12-15 · Status: accepted; the choice of `emit` or `emitAsync` is replaced by
-[2026-12-18-every-event-through-emit-async.md](2026-12-18-every-event-through-emit-async.md)
+[2026-12-20-typed-event-bus.md](2026-12-20-typed-event-bus.md)
 
 ## Context
 

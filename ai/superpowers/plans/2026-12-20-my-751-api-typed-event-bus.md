@@ -31,7 +31,7 @@ the observable behavior does not change.
 **Send: a function `emitBusEvent(emitter, name, payload)` in `common/events`**, not a wrapper service. Services keep
 injecting `EventEmitter2`, so the unit specs that provide `{ provide: EventEmitter2, useValue: { emitAsync } }` and the
 e2e specs that spy on `EventEmitter2.emitAsync` stay as they are (also what MY-777 asks: no edits of existing spec
-files). It calls `emitAsync`, so the decision `every-event-through-emit-async` holds; its rejected "wrapper service"
+files). It calls `emitAsync`, so the decision `typed-event-bus` holds; its rejected "wrapper service"
 was a layer for a one-word difference, this one adds the type check. ESLint widens `NO_SYNC_EVENT_EMIT`: neither `emit`
 nor `emitAsync` on `this.eventEmitter` in `apps/api/src`, send through `emitBusEvent`.
 

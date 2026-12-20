@@ -97,7 +97,7 @@ The records in force, by theme.
 - [The Socket.IO Redis adapter is common infrastructure, set by `setupSocketAdapter`](2026-12-10-socket-adapter-lives-in-common-redis.md)
 - [Real-time events after saving, with the tab id](2026-12-09-realtime-events-after-saving.md)
 - [Internal events go through `@nestjs/event-emitter`](2026-12-15-internal-events-through-event-emitter.md)
-- [Every internal event is awaited through `emitAsync`](2026-12-18-every-event-through-emit-async.md)
+- [The internal event bus is typed by the event name; every event is awaited](2026-12-20-typed-event-bus.md)
 - [Notifications are deleted when access is lost, not filtered when read](2026-12-16-notifications-deleted-on-access-loss.md)
 - [Notifications are their own stage, made by a queue job and collapsed in the API](2026-12-16-notifications-through-a-queue.md)
 - [A manual unwatch is remembered on the row, and nothing watches for the person again](2026-12-17-task-watchers-remember-unwatch.md)
