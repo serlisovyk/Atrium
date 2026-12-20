@@ -281,3 +281,4 @@ only the plan of the feature you change.
 - [Shared: paged schemas through `pagination`](2026-12-20-my-791-shared-pagination-schemas.md): MY-791, a page size default parameter of the common query schema, admin users, audit and comments built on it, the tasks list left alone, the steps.
 - [Process: ESLint and Prettier over Biome](2026-12-20-my-803-eslint-prettier-over-biome.md): MY-803, the rejection of Biome recorded after a measurement, what was measured, when to look again, the steps.
 - [API tests: flakes under load](2026-12-20-my-802-api-flaky-tests-under-load.md): MY-802, the members test builds its crowd with createMany, the unreproduced ECONNRESET, the evidence under load.
+- [API: socket token expiry from the verification](2026-12-20-my-746-api-socket-token-expiry.md): MY-746, one verification gives the user and `exp`, `readTokenExpiry` goes, the steps.
