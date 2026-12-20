@@ -279,3 +279,4 @@ only the plan of the feature you change.
 - [API: readability of the tracker](2026-12-20-my-774-api-tracker-readability.md): MY-774, grouping instead of a filter in a map, guards, helpers for the feed references, three services split by scenario, the steps.
 - [Process: agent self-review, one check of main per merge batch](2026-12-20-my-801-agent-self-review-one-main-check.md): MY-801, the agent walks the self-review before the report, one `verify:full` and one integration run per batch of approved branches, the steps.
 - [Shared: paged schemas through `pagination`](2026-12-20-my-791-shared-pagination-schemas.md): MY-791, a page size default parameter of the common query schema, admin users, audit and comments built on it, the tasks list left alone, the steps.
+- [Process: ESLint and Prettier over Biome](2026-12-20-my-803-eslint-prettier-over-biome.md): MY-803, the rejection of Biome recorded after a measurement, what was measured, when to look again, the steps.
