@@ -5,15 +5,19 @@ import {
   LIST_PAGE_SIZE_MAX,
 } from '../constants'
 
-export const pageQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(LIST_PAGE_MAX).default(1),
-  pageSize: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(LIST_PAGE_SIZE_MAX)
-    .default(LIST_PAGE_SIZE_DEFAULT),
-})
+export function createPageQuerySchema(pageSizeDefault = LIST_PAGE_SIZE_DEFAULT) {
+  return z.object({
+    page: z.coerce.number().int().min(1).max(LIST_PAGE_MAX).default(1),
+    pageSize: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(LIST_PAGE_SIZE_MAX)
+      .default(pageSizeDefault),
+  })
+}
+
+export const pageQuerySchema = createPageQuerySchema()
 
 export const pageMetaSchema = z.object({
   total: z.number().int().min(0),

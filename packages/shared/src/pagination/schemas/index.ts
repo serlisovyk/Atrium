@@ -1,1 +1,5 @@
-export { pageMetaSchema, pageQuerySchema } from './pagination.schemas'
+export {
+  createPageQuerySchema,
+  pageMetaSchema,
+  pageQuerySchema,
+} from './pagination.schemas'

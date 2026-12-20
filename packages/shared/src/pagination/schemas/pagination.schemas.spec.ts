@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { pageMetaSchema, pageQuerySchema } from './pagination.schemas'
+import {
+  createPageQuerySchema,
+  pageMetaSchema,
+  pageQuerySchema,
+} from './pagination.schemas'
 
 describe('pageQuerySchema', () => {
   test('defaults to the first page of 50', () => {
@@ -39,4 +43,18 @@ describe('pageMetaSchema', () => {
       expect(pageMetaSchema.safeParse(value).success).toBe(false)
     },
   )
+})
+
+describe('createPageQuerySchema', () => {
+  test('defaults the page size to the given number', () => {
+    expect(createPageQuerySchema(20).parse({})).toEqual({ page: 1, pageSize: 20 })
+  })
+
+  test('keeps the common limits', () => {
+    const schema = createPageQuerySchema(20)
+
+    expect(schema.safeParse({ pageSize: '100' }).success).toBe(true)
+    expect(schema.safeParse({ pageSize: '101' }).success).toBe(false)
+    expect(schema.safeParse({ page: '10001' }).success).toBe(false)
+  })
 })
