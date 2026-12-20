@@ -26,6 +26,9 @@ area.
   «Порядок» section (`ai/task-template.md`) and its «Что сделать» to judge overlap: two tasks that
   change the same module, feature, shared schema or database table never run together. When
   unsure, take fewer.
+- Take tasks of similar size (files, steps of «Что сделать»): the biggest one sets the pace of a
+  batch merged together. A task clearly bigger than the rest goes on its own: the small ones are
+  merged as soon as they are ready and approved, the big one later, with its own check of `main`.
 - Name up front, in the brief of each task, the files both will still touch (usually
   `packages/shared/src/index.ts`, the Prisma schema, `ai/map/` of their area,
   `ai/decisions/README.md`, `README.md`), so the branch merged second expects the conflict.

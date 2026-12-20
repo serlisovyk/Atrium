@@ -39,7 +39,8 @@ gate, where you set the task to `In Review`. In particular:
   your own throwaway Postgres container, never the author's database, `.env` or compose stack. A
   change to the web app is used in the browser at desktop width and at 390 px, with keyboard and
   mouse, in the light and the dark scheme. Stop your servers and your container when done. An API
-  change also runs `pnpm --filter @atrium/api test:integration:affected` on that database.
+  change also runs `pnpm --filter @atrium/api test:integration:affected` on that database, with the
+  variables of CI (sample in `ai/rules/testing/manual-api-check.md`).
 - A long check (`pnpm verify`, the integration suite, a package's `pnpm test`) runs in the
   foreground with a long enough timeout, or in the background until its completion notice: never
   `sleep N`; wait for the completion notice, never poll the log while it runs. Write its whole
