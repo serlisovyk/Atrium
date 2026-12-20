@@ -25,10 +25,9 @@ git branch -d my-<n>-<slug>
 ```
 
 - While the repo has no remote, the `pull` and `push` lines are skipped; the rest stays the same.
-- `pnpm verify:full` runs once, on `main` after the fast-forward: its tree is what the branch had
-  after the rebase. If the rebase brought in no new commits (the branch already sat on `main`),
-  `main` equals the tree checked before the hand-over and the checks are not run again (decision
-  `full-chain-once-one-review`).
+- `pnpm verify:full` runs once, on `main` after the fast-forward (the whole lint and every package's
+  tests, which the branch's `pnpm verify` ran only for its change), always, even when the rebase
+  brought no new commits: the branch's `pnpm verify` did not run all of it.
 - `prisma generate` comes before the checks: the merged branches may have changed the schema.
 - A change to the API also runs the full integration suite on a throwaway database before the push
   (`pnpm --filter @atrium/api test:integration`), not the affected one of the branch.

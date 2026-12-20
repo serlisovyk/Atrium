@@ -42,8 +42,9 @@ gate, where you set the task to `In Review`. In particular:
   change also runs `pnpm --filter @atrium/api test:integration:affected` on that database.
 - A long check (`pnpm verify`, the integration suite, a package's `pnpm test`) runs in the
   foreground with a long enough timeout, or in the background until its completion notice: never
-  `sleep N`. Write its whole output to a temp file outside the repo
-  (`> "$TEMP/my-<n>-<check>.log" 2>&1`), grep it for `FAIL` and `×`: never `| tail`.
+  `sleep N`; wait for the completion notice, never poll the log while it runs. Write its whole
+  output to a temp file outside the repo (`> "$TEMP/my-<n>-<check>.log" 2>&1`), grep it for `FAIL`
+  and `×`: never `| tail`.
 - Between commits check only the package you touch (`ai/workflow.md` step 6); run `pnpm verify`
   once, last, before the report (step 8).
 - Walk `ai/rules/definition-of-done.md` point by point. The line-by-line review of the diff

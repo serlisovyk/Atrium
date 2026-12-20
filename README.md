@@ -105,7 +105,7 @@ are in its README.
 | `pnpm lint:css`                    | Stylelint on every CSS file                                                         |
 | `pnpm docs:check`                  | size limits and relative links of the agent docs; limits: `ai/rules/docs.md`        |
 | `pnpm format`, `pnpm format:check` | applies Prettier; checks only; cached                                               |
-| `pnpm verify`, `pnpm verify:full`  | every check in one run: the format of changed files only / of all files; `main`     |
+| `pnpm verify`, `pnpm verify:full`  | every check in one run: lint, format and tests of the change only / of all; `main`  |
 | `pnpm test`                        | unit and e2e tests of every package and of the root scripts, without a database     |
 | `pnpm test:coverage`               | the same tests, one package after another, with a report in `coverage/`             |
 | `pnpm test:e2e`                    | Playwright, outside `pnpm test`: [`apps/web`](apps/web/README.md)                   |

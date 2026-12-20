@@ -89,10 +89,10 @@ The only place that names the tracker; everything else says "task" and "tracker"
 Run `pnpm verify` once before handing over a change, after the review fixes (`ai/workflow.md`,
 steps 6 and 8).
 
-- It runs `format:check` of the files changed against `main` (all files when the Prettier config
-  or version changed), `lint`, `lint:css`, `docs:check` in parallel, then `build`, `typecheck`,
-  `test` in order (the apps test against the built `@atrium/shared`); a failed step is named with
-  its whole output. On `main` after a merge: `pnpm verify:full`, as CI does. One package:
+- It runs `format:check` and `lint` of the files changed against `main` (all files when the Prettier or
+  ESLint config or version changed), `lint:css`, `docs:check` in parallel, then `build`, `typecheck`
+  (full), `test` of the affected packages, in order; a step names what it took, a failed one prints its
+  whole output. On `main` after a merge: `pnpm verify:full`, as CI does. One package:
   `pnpm --filter @atrium/<name> <script>`; scripts: `README.md`.
 - A change to an endpoint, a schema, a service or an error is also called by hand
   (`ai/rules/testing/manual-api-check.md`); a change to the web app is also used in the browser

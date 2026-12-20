@@ -1,6 +1,6 @@
 # The full chain once per hand-over, one line-by-line review
 
-Date: 2026-12-19 · Status: accepted
+Date: 2026-12-19 · Status: partly superseded by 2026-12-20-verify-lints-and-tests-the-change.md
 
 ## Context
 

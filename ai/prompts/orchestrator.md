@@ -89,9 +89,9 @@ one):
 1. Rebase the branch onto the latest `main`; the checks are not repeated on the branch. Resolve the
    trivial conflicts yourself (usually in `ai/map.md`, `ai/map/`, `ai/decisions/README.md` or a
    package's `index.ts`); send anything non-trivial back to the subagent.
-2. Fast-forward merge into `main`, run `pnpm verify:full` once on `main` (not when the rebase
-   brought no new commits), wait for its end and keep its whole output in a temp file as
-   `ai/prompts/task.md` says, check the combined result by hand as the playbook says, push `main`.
+2. Fast-forward merge into `main`, run `pnpm verify:full` once on `main` (always), wait for its end
+   and keep its whole output in a temp file as `ai/prompts/task.md` says, check the combined result
+   by hand as the playbook says, push `main`.
 3. After the push, do not wait for CI: the gate is the local checks on `main`. Then move the task to
    `Done` and comment with the merged commit SHAs and the author's decisions.
 4. Remove the worktree and delete the branch.
