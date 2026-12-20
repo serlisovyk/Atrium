@@ -11,6 +11,9 @@ import type {
   TASK_REPORT_SELECT,
   ASSIGNED_TASK_SELECT,
   TASK_SELECT,
+  TASK_ID_SELECT,
+  TASK_SPRINT_SELECT,
+  TASK_PARENT_SELECT,
 } from './tasks.constants'
 
 export type TaskRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_SELECT>>
@@ -157,17 +160,15 @@ export interface TaskSubtaskCountRow {
   count: number
 }
 
-export interface TaskIdRow {
-  id: string
-}
+export type TaskIdRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_ID_SELECT>>
 
-export interface TaskSprintRow {
-  sprintId: string | null
-}
+export type TaskSprintRow = Prisma.TaskGetPayload<
+  SelectQuery<typeof TASK_SPRINT_SELECT>
+>
 
-export interface TaskParentRow {
-  parentId: string | null
-}
+export type TaskParentRow = Prisma.TaskGetPayload<
+  SelectQuery<typeof TASK_PARENT_SELECT>
+>
 
 export interface TaskParentsPayload {
   projectId: string

@@ -4,6 +4,7 @@ import type { TaskHistoryRow, TaskRow } from '../tasks.types'
 import type {
   TASK_CHART_EVENT_SELECT,
   TASK_EVENT_FEED_SELECT,
+  TASK_EVENT_TASK_SELECT,
 } from './task-history.constants'
 
 export type TaskSnapshotFields = Pick<
@@ -39,9 +40,9 @@ export type TaskEventFeedRow = Prisma.TaskEventGetPayload<
   SelectQuery<typeof TASK_EVENT_FEED_SELECT>
 >
 
-export interface TaskEventTaskRow {
-  taskId: string
-}
+export type TaskEventTaskRow = Prisma.TaskEventGetPayload<
+  SelectQuery<typeof TASK_EVENT_TASK_SELECT>
+>
 
 export type TaskChartEventRow = Prisma.TaskEventGetPayload<
   SelectQuery<typeof TASK_CHART_EVENT_SELECT>

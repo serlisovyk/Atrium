@@ -1,3 +1,5 @@
+import type { Prisma, SelectQuery } from '@common/prisma'
+import type { WATCHED_SELECT, WATCHER_SELECT } from './task-watchers.constants'
 export interface TaskWatchState {
   isWatching: boolean
   watcherCount: number
@@ -12,10 +14,10 @@ export interface WatcherCount {
   _count: WatcherTotals
 }
 
-export interface WatchedRef {
-  taskId: string
-}
+export type WatchedRef = Prisma.TaskWatcherGetPayload<
+  SelectQuery<typeof WATCHED_SELECT>
+>
 
-export interface WatcherRef {
-  userId: string
-}
+export type WatcherRef = Prisma.TaskWatcherGetPayload<
+  SelectQuery<typeof WATCHER_SELECT>
+>

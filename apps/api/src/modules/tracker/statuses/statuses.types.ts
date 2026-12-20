@@ -5,6 +5,9 @@ import type {
   NEW_TASK_STATUS_SELECT,
   STATUS_SEED_SELECT,
   STATUS_SELECT,
+  STATUS_CATEGORY_SELECT,
+  STATUS_RANK_SELECT,
+  RANKED_STATUS_SELECT,
 } from './statuses.constants'
 
 export type MoveTarget = Prisma.StatusGetPayload<
@@ -21,13 +24,13 @@ export type NewTaskStatusRow = Prisma.StatusGetPayload<
   SelectQuery<typeof NEW_TASK_STATUS_SELECT>
 >
 
-export interface StatusCategoryRow {
-  category: StatusCategory
-}
+export type StatusCategoryRow = Prisma.StatusGetPayload<
+  SelectQuery<typeof STATUS_CATEGORY_SELECT>
+>
 
-export interface StatusRankRow {
-  rank: string
-}
+export type StatusRankRow = Prisma.StatusGetPayload<
+  SelectQuery<typeof STATUS_RANK_SELECT>
+>
 
 export interface RankedStatusSeed extends StatusSeed {
   rank: string
@@ -44,10 +47,9 @@ export interface RequiredStatusCounts {
   replacement: StatusCategory | null
 }
 
-export interface RankedStatus {
-  id: string
-  rank: string
-}
+export type RankedStatus = Prisma.StatusGetPayload<
+  SelectQuery<typeof RANKED_STATUS_SELECT>
+>
 
 export interface MovePlan {
   rank: string
