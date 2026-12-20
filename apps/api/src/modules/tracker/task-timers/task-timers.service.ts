@@ -12,8 +12,18 @@ import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { toDateOnly } from '@shared/utils'
 import { TaskTimersRepository } from './task-timers.repository'
-import { findPresented, toTimer, toWholeMinutes } from './task-timers.utils'
-import { FORGOTTEN_TIMER_MS, TIMER_CONFLICT_MESSAGE } from './task-timers.constants'
+import {
+  findPresented,
+  toStoppedPayload,
+  toTimeEntryInputs,
+  toTimer,
+  toWholeMinutes,
+} from './task-timers.utils'
+import {
+  FORGOTTEN_TIMER_MS,
+  TIMER_CONFLICT_MESSAGE,
+  TIMER_STOP_SOURCE,
+} from './task-timers.constants'
 import type {
   ClosedTimer,
   StartedTimer,
@@ -21,7 +31,6 @@ import type {
   TaskTimerDiscardedPayload,
   TaskTimerRow,
   TaskTimerStartedPayload,
-  TaskTimerStoppedPayload,
   TimerRef,
   TimerStart,
 } from './task-timers.types'
@@ -39,7 +48,7 @@ export class TaskTimersService {
   ) {}
 
   async findCurrent(userId: string): Promise<Timer | null> {
-    const row = await this.findRow(userId)
+    const row = await this.taskTimersRepository.selectOfUser(userId)
 
     if (!row) return null
 
@@ -59,7 +68,7 @@ export class TaskTimersService {
   }
 
   async stop(userId: string): Promise<StopTimerResponse | null> {
-    const running = await this.findRow(userId)
+    const running = await this.taskTimersRepository.selectOfUser(userId)
 
     if (!running) return null
 
@@ -69,7 +78,7 @@ export class TaskTimersService {
 
     if (!closed) return null
 
-    const [entry = null] = await this.announce([closed], 'request')
+    const [entry = null] = await this.announce([closed], TIMER_STOP_SOURCE.REQUEST)
 
     return { entry }
   }
@@ -138,7 +147,7 @@ export class TaskTimersService {
 
   async announceStops(closed: readonly ClosedTimer[]): Promise<void> {
     try {
-      await this.announce(closed, 'server')
+      await this.announce(closed, TIMER_STOP_SOURCE.SERVER)
     } catch (error) {
       this.logger.error(error)
     }
@@ -159,7 +168,7 @@ export class TaskTimersService {
   private async startOnce(request: TimerStart): Promise<StartTimerResponse | null> {
     const { userId, taskId } = request
 
-    const running = await this.findRow(userId)
+    const running = await this.taskTimersRepository.selectOfUser(userId)
 
     if (running?.taskId === taskId) return { timer: toTimer(running), entry: null }
 
@@ -167,7 +176,10 @@ export class TaskTimersService {
 
     if (!started) return null
 
-    const [entry = null] = await this.announce(started.closed, 'request')
+    const [entry = null] = await this.announce(
+      started.closed,
+      TIMER_STOP_SOURCE.REQUEST,
+    )
 
     const timer = toTimer(started.row)
 
@@ -218,23 +230,9 @@ export class TaskTimersService {
 
     const deleted = rows.filter(({ id }) => deletedIds.has(id))
 
-    const entries = await this.timeEntriesService.createMany(
-      deleted.flatMap((timer) => {
-        const minutes = toWholeMinutes(timer.startedAt, now)
+    const inputs = toTimeEntryInputs(deleted, now)
 
-        if (minutes < 1) return []
-
-        return [
-          {
-            taskId: timer.taskId,
-            authorId: timer.userId,
-            date: new Date(toDateOnly(timer.date)),
-            minutes,
-            note: '',
-          },
-        ]
-      }),
-    )
+    const entries = await this.timeEntriesService.createMany(inputs)
 
     const entryByAuthor = new Map(entries.map((entry) => [entry.authorId, entry]))
 
@@ -242,10 +240,6 @@ export class TaskTimersService {
       timer,
       entry: entryByAuthor.get(timer.userId) ?? null,
     }))
-  }
-
-  private findRow(userId: string): Promise<TaskTimerRow | null> {
-    return this.taskTimersRepository.selectOfUser(userId)
   }
 
   private async closeRunning(
@@ -307,15 +301,7 @@ export class TaskTimersService {
     entry: TimeEntry | null,
     source: StopSource,
   ): Promise<void> {
-    const { userId, taskId, task } = timer
-
-    const event: TaskTimerStoppedPayload = {
-      userId,
-      taskId,
-      projectId: task.projectId,
-      entry,
-      source,
-    }
+    const event = toStoppedPayload(timer, entry, source)
 
     await this.eventEmitter.emitAsync(TASK_TIMER_BUS_EVENT.STOPPED, event)
   }

@@ -1,7 +1,11 @@
 import type { TimeEntry, Timer } from '@atrium/shared'
 import type { TimeEntryRow } from '@modules/tracker/time-entries'
 import type { Prisma, SelectQuery } from '@common/prisma'
-import type { TASK_TIMER_SELECT, TIMER_REF_SELECT } from './task-timers.constants'
+import type {
+  TASK_TIMER_SELECT,
+  TIMER_REF_SELECT,
+  TIMER_STOP_SOURCE,
+} from './task-timers.constants'
 
 export type TaskTimerRow = Prisma.TaskTimerGetPayload<
   SelectQuery<typeof TASK_TIMER_SELECT>
@@ -32,7 +36,7 @@ export interface StartedTimer {
   row: TaskTimerRow
 }
 
-export type StopSource = 'request' | 'server'
+export type StopSource = (typeof TIMER_STOP_SOURCE)[keyof typeof TIMER_STOP_SOURCE]
 
 export type NewTaskTimer = Prisma.TaskTimerUncheckedCreateInput
 

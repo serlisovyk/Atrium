@@ -5,7 +5,7 @@ import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
-import { TaskTimersService } from '@modules/tracker/task-timers'
+import { TaskTimersService, TIMER_STOP_SOURCE } from '@modules/tracker/task-timers'
 import { TaskTimersRepository } from '@modules/tracker/task-timers/task-timers.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
@@ -210,7 +210,7 @@ describe('TaskTimersService, the stops of the server', () => {
         taskId: task.id,
         projectId: project.id,
         entry,
-        source: 'server',
+        source: TIMER_STOP_SOURCE.SERVER,
       })
     })
 
@@ -227,7 +227,7 @@ describe('TaskTimersService, the stops of the server', () => {
         taskId: task.id,
         projectId: project.id,
         entry: null,
-        source: 'server',
+        source: TIMER_STOP_SOURCE.SERVER,
       })
     })
   })
@@ -297,7 +297,7 @@ describe('TaskTimersService, the forgotten timers', () => {
       taskId: task.id,
       projectId: project.id,
       entry: expect.objectContaining({ minutes: 720 }),
-      source: 'server',
+      source: TIMER_STOP_SOURCE.SERVER,
     })
   })
 })
@@ -329,7 +329,7 @@ describe('TaskTimersService, a failure while stopping the forgotten timers', () 
       expect.objectContaining({
         userId: user.id,
         projectId: project.id,
-        source: 'server',
+        source: TIMER_STOP_SOURCE.SERVER,
       }),
     )
   })

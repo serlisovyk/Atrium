@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type TimeEntry, type Timer } from '@atrium/shared'
 import type { RealtimeService } from '@modules/platform/realtime'
 import { TaskTimerListener } from '@modules/platform/realtime/listeners/task-timer.listener'
+import { TIMER_STOP_SOURCE } from '@modules/tracker/task-timers'
 
 const USER_ID = 'user-1'
 
@@ -48,7 +49,7 @@ describe('TaskTimerListener', () => {
       taskId: TASK_ID,
       projectId: PROJECT_ID,
       entry: ENTRY,
-      source: 'request',
+      source: TIMER_STOP_SOURCE.REQUEST,
     })
 
     expect(toUser).toHaveBeenCalledWith(USER_ID, SOCKET_EVENT.TIMER_STOPPED, {
@@ -71,7 +72,7 @@ describe('TaskTimerListener', () => {
       taskId: TASK_ID,
       projectId: PROJECT_ID,
       entry: ENTRY,
-      source: 'server',
+      source: TIMER_STOP_SOURCE.SERVER,
     })
 
     expect(toProject).toHaveBeenCalledWith(
@@ -90,7 +91,7 @@ describe('TaskTimerListener', () => {
       taskId: TASK_ID,
       projectId: PROJECT_ID,
       entry: null,
-      source: 'request',
+      source: TIMER_STOP_SOURCE.REQUEST,
     })
 
     expect(toUser).toHaveBeenCalledWith(USER_ID, SOCKET_EVENT.TIMER_STOPPED, {

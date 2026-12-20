@@ -1,8 +1,12 @@
 import type { TimeEntry, Timer } from '@atrium/shared'
-import type { TimeEntryRow } from '@modules/tracker/time-entries'
+import type { NewTimeEntry, TimeEntryRow } from '@modules/tracker/time-entries'
 import { MS_PER_MINUTE } from '@shared/constants'
 import { toDateOnly } from '@shared/utils'
-import type { TaskTimerRow } from './task-timers.types'
+import type {
+  StopSource,
+  TaskTimerRow,
+  TaskTimerStoppedPayload,
+} from './task-timers.types'
 
 export function toTimer(row: TaskTimerRow): Timer {
   const { id, date, startedAt, task } = row
@@ -33,4 +37,35 @@ export function findPresented(
   if (!row) return null
 
   return presented.get(row.id) ?? null
+}
+
+export function toTimeEntryInputs(
+  timers: readonly TaskTimerRow[],
+  stoppedAt: Date,
+): NewTimeEntry[] {
+  return timers.flatMap((timer) => {
+    const minutes = toWholeMinutes(timer.startedAt, stoppedAt)
+
+    if (minutes < 1) return []
+
+    return [
+      {
+        taskId: timer.taskId,
+        authorId: timer.userId,
+        date: new Date(toDateOnly(timer.date)),
+        minutes,
+        note: '',
+      },
+    ]
+  })
+}
+
+export function toStoppedPayload(
+  timer: TaskTimerRow,
+  entry: TimeEntry | null,
+  source: StopSource,
+): TaskTimerStoppedPayload {
+  const { userId, taskId, task } = timer
+
+  return { userId, taskId, projectId: task.projectId, entry, source }
 }

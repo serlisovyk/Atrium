@@ -7,6 +7,7 @@ import {
   type TimerStoppedEvent,
 } from '@atrium/shared'
 import {
+  TIMER_STOP_SOURCE,
   type TaskTimerDiscardedPayload,
   type TaskTimerStartedPayload,
   type TaskTimerStoppedPayload,
@@ -37,7 +38,7 @@ export class TaskTimerListener {
 
     if (!entry) return
 
-    if (source === 'request') {
+    if (source === TIMER_STOP_SOURCE.REQUEST) {
       this.realtimeService.publishToProject(
         projectId,
         SOCKET_EVENT.TIME_ENTRY_CREATED,
