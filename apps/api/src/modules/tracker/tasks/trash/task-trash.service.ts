@@ -19,7 +19,8 @@ import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
 import { TasksRepository } from '../tasks.repository'
-import { canDeleteTask, toParentIds } from '../tasks.utils'
+import { canDeleteTask } from '../tasks-access.utils'
+import { toParentIds } from '../tasks.utils'
 import {
   PARENT_IN_TRASH_MESSAGE,
   TASK_FORBIDDEN_MESSAGE,

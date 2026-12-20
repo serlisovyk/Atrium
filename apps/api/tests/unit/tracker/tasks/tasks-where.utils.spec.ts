@@ -2,11 +2,12 @@ import { describe, expect, test } from 'vitest'
 import { tasksQuerySchema } from '@atrium/shared'
 import {
   parseTaskNumber,
+  toOpenOrClosedSinceWhere,
   toPagination,
   toTaskListOrder,
   toTaskListWhere,
   weekOf,
-} from '@modules/tracker/tasks/tasks-list.utils'
+} from '@modules/tracker/tasks/tasks-where.utils'
 
 const PROJECT_ID = '0195d6c0-0000-7000-8000-000000000001'
 
@@ -163,6 +164,16 @@ describe('toTaskListWhere', () => {
       projectId: PROJECT_ID,
       deletedAt: null,
       AND: [{ OR: [{ assigneeId: null }] }],
+    })
+  })
+})
+
+describe('toOpenOrClosedSinceWhere', () => {
+  test('keeps the open tasks and those closed since the given moment', () => {
+    const closedSince = new Date('2026-12-01T00:00:00.000Z')
+
+    expect(toOpenOrClosedSinceWhere(closedSince)).toEqual({
+      OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }],
     })
   })
 })

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import type { StatusCategory } from '@atrium/shared'
-import { toTaskChanges, toTaskSnapshot } from '../tasks.utils'
 import type { FeedCursor } from '../tasks.types'
 import { TaskHistoryRepository } from './task-history.repository'
+import { toTaskChanges, toTaskSnapshot } from './task-history.utils'
 import { EMPTY_CYCLE_STATS } from './task-history.constants'
 import type {
   TaskChartEventRow,

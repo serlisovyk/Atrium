@@ -1,5 +1,6 @@
 import type { TrashedTask } from '@atrium/shared'
 import type { UserSummaryRow } from '@modules/identity/users'
+import type { Prisma } from '@common/prisma'
 import { toTaskKey } from '../tasks.utils'
 import { TRASH_RETENTION_MS } from '../purge/task-purge.constants'
 import type { TaskSubtaskCountRow, TrashedTaskRow } from '../tasks.types'
@@ -50,4 +51,8 @@ export function toTrashedTasks(
   }
 
   return items
+}
+
+export function toTrashListWhere(projectId: string): Prisma.TaskWhereInput {
+  return { projectId, deletedAt: { not: null }, deletedWithParent: false }
 }

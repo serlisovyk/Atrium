@@ -6,13 +6,14 @@ import { PrismaService, type Prisma } from '@common/prisma'
 import type { RankedId } from '@shared/sql'
 import { updateTaskRanks } from './tasks.sql'
 import {
+  toOpenOrClosedSinceWhere,
   toOverdueWhere,
   toPagination,
+  toSprintTasksWhere,
   toSprintWhere,
   toTaskListOrder,
   toTaskListWhere,
-} from './tasks-list.utils'
-import { toSprintTasksWhere, toTrashListWhere } from './tasks.utils'
+} from './tasks-where.utils'
 import {
   ASSIGNED_TASK_SELECT,
   RANKED_TASK_SELECT,
@@ -54,6 +55,7 @@ import type {
   TrashedTaskRow,
 } from './tasks.types'
 import { ACTIVE_TASK } from './active'
+import { toTrashListWhere } from './trash/task-trash.utils'
 
 @Injectable()
 export class TasksRepository {
@@ -231,9 +233,7 @@ export class TasksRepository {
     closedSince: Date,
     sprintValues: readonly string[] | undefined,
   ): Promise<TaskRow[]> {
-    const filters: Prisma.TaskWhereInput[] = [
-      { OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }] },
-    ]
+    const filters: Prisma.TaskWhereInput[] = [toOpenOrClosedSinceWhere(closedSince)]
 
     const sprintWhere = toSprintWhere(sprintValues)
 
@@ -256,7 +256,7 @@ export class TasksRepository {
         projectId: { in: [...projectIds] },
         assigneeId,
         ...ACTIVE_TASK,
-        OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }],
+        ...toOpenOrClosedSinceWhere(closedSince),
       },
       select: ASSIGNED_TASK_SELECT,
     })

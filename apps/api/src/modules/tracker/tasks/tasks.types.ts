@@ -1,4 +1,4 @@
-import type { StatusCategory, Task, TaskPriority } from '@atrium/shared'
+import type { Task, TaskPriority } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   RANKED_TASK_SELECT,
@@ -84,30 +84,6 @@ export type SubtaskProgress = Task['subtaskProgress']
 
 export type TaskSpent = Pick<Task, 'spentMinutes' | 'spentWithSubtasksMinutes'>
 
-export type TaskSnapshotSource = Pick<
-  TaskRow,
-  | 'title'
-  | 'description'
-  | 'statusId'
-  | 'assigneeId'
-  | 'dueDate'
-  | 'estimateMinutes'
-  | 'points'
-  | 'sprintId'
-  | 'priority'
-  | 'parentId'
-  | 'labels'
->
-
-export interface TaskSnapshot extends Omit<
-  TaskSnapshotSource,
-  'dueDate' | 'labels'
-> {
-  dueDate: string | null
-  labelIds: string[]
-  category: StatusCategory
-}
-
 export interface TaskListScope {
   projectId: string
   key: string
@@ -118,6 +94,9 @@ export interface FeedCursor {
   createdAt: Date
   id: string
 }
+
+export type OlderThanWhere = Prisma.TaskEventWhereInput &
+  Prisma.TaskCommentWhereInput
 
 export interface WeekRange {
   start: Date

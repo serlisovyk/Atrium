@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
-import { toOlderThan } from '../tasks.utils'
+import { toOlderThan } from '../tasks-where.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
 import {

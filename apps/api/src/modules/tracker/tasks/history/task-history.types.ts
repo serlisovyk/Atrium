@@ -1,10 +1,34 @@
-import type { TaskEventChange } from '@atrium/shared'
+import type { StatusCategory, TaskEventChange } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
-import type { TaskHistoryRow, TaskRow, TaskSnapshotSource } from '../tasks.types'
+import type { TaskHistoryRow, TaskRow } from '../tasks.types'
 import type {
   TASK_CHART_EVENT_SELECT,
   TASK_EVENT_FEED_SELECT,
 } from './task-history.constants'
+
+export type TaskSnapshotSource = Pick<
+  TaskRow,
+  | 'title'
+  | 'description'
+  | 'statusId'
+  | 'assigneeId'
+  | 'dueDate'
+  | 'estimateMinutes'
+  | 'points'
+  | 'sprintId'
+  | 'priority'
+  | 'parentId'
+  | 'labels'
+>
+
+export interface TaskSnapshot extends Omit<
+  TaskSnapshotSource,
+  'dueDate' | 'labels'
+> {
+  dueDate: string | null
+  labelIds: string[]
+  category: StatusCategory
+}
 
 export interface TaskEventTarget {
   taskId: string

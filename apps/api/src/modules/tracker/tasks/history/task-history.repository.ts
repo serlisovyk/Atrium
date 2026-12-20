@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { TASK_EVENT_TYPE } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
-import { toOlderThan } from '../tasks.utils'
+import { toOlderThan } from '../tasks-where.utils'
 import { FEED_ORDER } from '../tasks.constants'
 import type { FeedCursor } from '../tasks.types'
 import { selectCompletionsByWeek, selectCycleStats } from './task-history.sql'

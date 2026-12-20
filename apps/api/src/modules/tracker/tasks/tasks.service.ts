@@ -17,16 +17,15 @@ import { TASK_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
+import { canDeleteTask, canUpdateTask } from './tasks-access.utils'
 import { toClosedAt } from './tasks-closed.utils'
 import {
-  canDeleteTask,
-  canUpdateTask,
   toDueDate,
   toParentId,
-  toParentIds,
   toPoints,
   toUpdateClosedAt,
-} from './tasks.utils'
+} from './tasks-write.utils'
+import { toParentIds } from './tasks.utils'
 import { TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import type {
   TaskCreatedPayload,

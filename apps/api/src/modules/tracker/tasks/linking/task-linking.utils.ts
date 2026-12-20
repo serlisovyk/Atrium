@@ -1,5 +1,5 @@
 import { TASK_EVENT_TYPE, WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
-import { canMoveTask } from '../tasks.utils'
+import { canMoveTask } from '../tasks-access.utils'
 import type { TaskAccessRow } from '../tasks.types'
 import type { TaskEventInput } from '../history'
 import { toLinkGroup, type TaskLinkRow } from '../links'

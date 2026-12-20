@@ -12,7 +12,7 @@ import { TimeEntriesService, type TimeEntryRow } from '@modules/tracker/time-ent
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { TASK_TIME_ENTRY_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
-import { canMoveTask } from '../tasks.utils'
+import { canMoveTask } from '../tasks-access.utils'
 import { isUnchanged } from './task-time-entries.utils'
 import {
   TIME_ENTRY_FORBIDDEN_MESSAGE,

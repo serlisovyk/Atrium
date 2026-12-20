@@ -9,7 +9,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { TasksReadService } from '../tasks-read.service'
-import { canMoveTask } from '../tasks.utils'
+import { canMoveTask } from '../tasks-access.utils'
 import {
   TIMER_FORBIDDEN_MESSAGE,
   TIMER_NOT_FOUND_MESSAGE,

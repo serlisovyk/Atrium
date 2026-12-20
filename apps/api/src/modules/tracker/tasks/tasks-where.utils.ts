@@ -22,7 +22,13 @@ import {
   TASK_ORDER,
   TASK_TIE_BREAK,
 } from './tasks.constants'
-import type { TaskListScope, TaskPagination, WeekRange } from './tasks.types'
+import type {
+  FeedCursor,
+  OlderThanWhere,
+  TaskListScope,
+  TaskPagination,
+  WeekRange,
+} from './tasks.types'
 import { ACTIVE_TASK } from './active'
 
 export function weekOf(today: string): WeekRange {
@@ -231,4 +237,32 @@ export function toTaskListWhere(
   if (filters.length === 0) return { projectId, ...ACTIVE_TASK }
 
   return { projectId, ...ACTIVE_TASK, AND: filters }
+}
+
+export function toOlderThan(cursor: FeedCursor): OlderThanWhere {
+  const { createdAt, id } = cursor
+
+  return {
+    OR: [
+      { createdAt: { lt: createdAt } },
+      { createdAt: { equals: createdAt }, id: { lt: id } },
+    ],
+  }
+}
+
+export function toSprintTasksWhere(
+  projectId: string,
+  sprintId: string,
+  taskIds: readonly string[],
+): Prisma.TaskWhereInput {
+  return {
+    projectId,
+    parentId: null,
+    ...ACTIVE_TASK,
+    OR: [{ sprintId }, { id: { in: [...taskIds] } }],
+  }
+}
+
+export function toOpenOrClosedSinceWhere(closedSince: Date): Prisma.TaskWhereInput {
+  return { OR: [{ closedAt: null }, { closedAt: { gte: closedSince } }] }
 }
