@@ -11,7 +11,7 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService } from '@modules/tracker/sprints'
 import { SprintChartsService } from '@modules/tracker/sprints/charts'
 import { StatusesService } from '@modules/tracker/statuses'
-import { TasksStatsService } from '@modules/tracker/tasks'
+import { TaskReportsService } from '@modules/tracker/tasks'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
@@ -32,7 +32,7 @@ export class ProjectAnalyticsService {
   constructor(
     private readonly projectAccessService: ProjectAccessService,
     private readonly statusesService: StatusesService,
-    private readonly tasksStatsService: TasksStatsService,
+    private readonly taskReportsService: TaskReportsService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly sprintsService: SprintsService,
@@ -68,9 +68,9 @@ export class ProjectAnalyticsService {
       spentMinutes,
       sprints,
     ] = await Promise.all([
-      this.tasksStatsService.getCountByStatus(projectId),
-      this.tasksStatsService.getCountByPriority(projectId),
-      this.tasksStatsService.getOverdueCount(projectId, period.to),
+      this.taskReportsService.getCountByStatus(projectId),
+      this.taskReportsService.getCountByPriority(projectId),
+      this.taskReportsService.getOverdueCount(projectId, period.to),
       this.taskHistoryService.findCompletionsByWeek(
         projectId,
         doneStatusIds,
@@ -126,7 +126,7 @@ export class ProjectAnalyticsService {
     const period = toPeriod(toRange(new Date(), weeks, tz))
 
     const [loads, sums] = await Promise.all([
-      this.tasksStatsService.getCountByAssignee(projectId, toLoadRange(period)),
+      this.taskReportsService.getCountByAssignee(projectId, toLoadRange(period)),
       this.timeEntriesService.sumByAuthor(
         projectId,
         new Date(period.from),

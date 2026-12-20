@@ -74,6 +74,12 @@ export type SubtaskProgress = Task['subtaskProgress']
 
 export type TaskSpent = Pick<Task, 'spentMinutes' | 'spentWithSubtasksMinutes'>
 
+export interface TaskExtras {
+  progress: ReadonlyMap<string, SubtaskProgress>
+  spent: ReadonlyMap<string, TaskSpent>
+  blockedIds: ReadonlySet<string>
+}
+
 export interface TaskListScope {
   projectId: string
   key: string
@@ -122,27 +128,19 @@ export interface TaskAssigneeLoad {
   closedTasks: number
 }
 
-export interface GroupCount {
-  _all: number
-}
-
-export interface EstimateSum {
-  estimateMinutes: number | null
-}
-
-export interface AssigneeCountGroup {
+export interface TaskAssigneeCountRow {
   assigneeId: string | null
-  _count: GroupCount
+  count: number
 }
 
-export interface AssigneeEstimateGroup extends AssigneeCountGroup {
-  _sum: EstimateSum
+export interface TaskAssigneeOpenRow extends TaskAssigneeCountRow {
+  estimateMinutes: number
 }
 
 export interface AssigneeGroups {
-  open: AssigneeEstimateGroup[]
-  overdue: AssigneeCountGroup[]
-  closed: AssigneeCountGroup[]
+  open: TaskAssigneeOpenRow[]
+  overdue: TaskAssigneeCountRow[]
+  closed: TaskAssigneeCountRow[]
 }
 
 export type NewTask = Prisma.TaskUncheckedCreateInput
@@ -152,6 +150,11 @@ export type TaskChanges = Prisma.TaskUncheckedUpdateManyInput
 export interface TaskDeletion {
   deletedAt: Date
   deletedById: string
+}
+
+export interface TaskSubtaskCountRow {
+  parentId: string | null
+  count: number
 }
 
 export interface TaskIdRow {

@@ -1,6 +1,6 @@
 export { TasksModule } from './tasks.module'
 export { TasksReadService } from './tasks-read.service'
-export { TasksStatsService } from './tasks-stats.service'
+export { TaskReportsService } from './reports'
 export { TasksService } from './tasks.service'
 export { parseTaskKey, toTaskKey } from './tasks.utils'
 export type {

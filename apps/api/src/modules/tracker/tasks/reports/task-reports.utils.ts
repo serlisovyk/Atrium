@@ -1,4 +1,4 @@
-import type { AssigneeGroups, TaskAssigneeLoad } from './tasks.types'
+import type { AssigneeGroups, TaskAssigneeLoad } from '../tasks.types'
 
 function toEmptyLoad(assigneeId: string | null): TaskAssigneeLoad {
   return {
@@ -23,19 +23,19 @@ export function toAssigneeLoads(groups: AssigneeGroups): TaskAssigneeLoad[] {
     return load
   }
 
-  for (const { assigneeId, _count, _sum } of open) {
+  for (const { assigneeId, count, estimateMinutes } of open) {
     const load = loadOf(assigneeId)
 
-    load.openTasks = _count._all
-    load.openEstimateMinutes = _sum.estimateMinutes ?? 0
+    load.openTasks = count
+    load.openEstimateMinutes = estimateMinutes
   }
 
-  for (const { assigneeId, _count } of overdue) {
-    loadOf(assigneeId).overdueTasks = _count._all
+  for (const { assigneeId, count } of overdue) {
+    loadOf(assigneeId).overdueTasks = count
   }
 
-  for (const { assigneeId, _count } of closed) {
-    loadOf(assigneeId).closedTasks = _count._all
+  for (const { assigneeId, count } of closed) {
+    loadOf(assigneeId).closedTasks = count
   }
 
   return [...loads.values()]

@@ -12,7 +12,6 @@ import { TasksController } from './tasks.controller'
 import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
-import { TasksStatsService } from './tasks-stats.service'
 import { TasksService } from './tasks.service'
 import { TasksRepository } from './tasks.repository'
 import { BoardController, BoardService } from './board'
@@ -21,6 +20,7 @@ import { TaskHistoryModule } from './history'
 import { TaskLinkingController, TaskLinkingService } from './linking'
 import { TaskLinksModule } from './links'
 import { MyTasksController, MyTasksService } from './my'
+import { TaskReportsRepository, TaskReportsService } from './reports'
 import { TaskTrashController, TaskTrashRepository, TaskTrashService } from './trash'
 import { TaskWatchersModule } from './watchers'
 import { TaskWatchingController, TaskWatchingService } from './watching'
@@ -54,7 +54,8 @@ import { TaskWatchingController, TaskWatchingService } from './watching'
     TasksService,
     TasksMoveService,
     TasksReadService,
-    TasksStatsService,
+    TaskReportsRepository,
+    TaskReportsService,
     TasksRelationsService,
     BoardService,
     MyTasksService,
@@ -63,6 +64,6 @@ import { TaskWatchingController, TaskWatchingService } from './watching'
     TaskTrashService,
     TaskWatchingService,
   ],
-  exports: [TasksService, TasksReadService, TasksStatsService],
+  exports: [TasksService, TasksReadService, TaskReportsService],
 })
 export class TasksModule {}

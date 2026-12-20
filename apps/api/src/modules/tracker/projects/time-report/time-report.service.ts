@@ -19,7 +19,7 @@ import {
   toCompletionMatcher,
   toCutoff,
 } from '@modules/tracker/sprints/charts'
-import { TasksReadService, type TaskReportRow } from '@modules/tracker/tasks'
+import { TaskReportsService, type TaskReportRow } from '@modules/tracker/tasks'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import {
   TimeEntriesService,
@@ -43,7 +43,7 @@ export class TimeReportService {
   constructor(
     private readonly projectAccessService: ProjectAccessService,
     private readonly sprintsService: SprintsService,
-    private readonly tasksReadService: TasksReadService,
+    private readonly taskReportsService: TaskReportsService,
     private readonly taskHistoryService: TaskHistoryService,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly usersService: UsersService,
@@ -72,7 +72,7 @@ export class TimeReportService {
 
     const sprintTaskIds = await this.taskHistoryService.findSprintTaskIds(sprint.id)
 
-    const tasks = await this.tasksReadService.findSprintReportTasks(
+    const tasks = await this.taskReportsService.findSprintReportTasks(
       projectId,
       sprint.id,
       sprintTaskIds,
@@ -80,7 +80,7 @@ export class TimeReportService {
 
     const taskIds = tasks.map((task) => task.id)
 
-    const links = await this.tasksReadService.findSubtaskLinks(taskIds)
+    const links = await this.taskReportsService.findSubtaskLinks(taskIds)
 
     const parentOf = toParentMap(links)
 
@@ -139,7 +139,7 @@ export class TimeReportService {
       new Date(to),
     )
 
-    const tasks = await this.tasksReadService.findReportTasks(
+    const tasks = await this.taskReportsService.findReportTasks(
       projectId,
       entries.map(({ taskId }) => taskId),
     )

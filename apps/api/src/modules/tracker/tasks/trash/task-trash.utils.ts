@@ -3,8 +3,9 @@ import type { UserSummaryRow } from '@modules/identity/users'
 import type { Prisma } from '@common/prisma'
 import { toTaskKey } from '../tasks.utils'
 import { TRASH_RETENTION_MS } from '../purge/task-purge.constants'
+import type { TaskSubtaskCountRow } from '../tasks.types'
 import { TRASHED_TASK } from '../active'
-import type { TaskSubtaskCountRow, TrashedTaskRow } from './task-trash.types'
+import type { TrashedTaskRow } from './task-trash.types'
 
 function toPurgeAt(deletedAt: Date): string {
   const purgeAt = deletedAt.getTime() + TRASH_RETENTION_MS

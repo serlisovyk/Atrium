@@ -11,7 +11,7 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { SprintsService } from '@modules/tracker/sprints'
-import { TasksReadService } from '@modules/tracker/tasks'
+import { TaskReportsService } from '@modules/tracker/tasks'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { SPRINT_NOT_FOUND_MESSAGE, SPRINT_STATE_MESSAGE } from '../sprints.constants'
@@ -23,7 +23,7 @@ export class SprintChartsService {
   constructor(
     private readonly projectAccessService: ProjectAccessService,
     private readonly sprintsService: SprintsService,
-    private readonly tasksReadService: TasksReadService,
+    private readonly taskReportsService: TaskReportsService,
     private readonly taskHistoryService: TaskHistoryService,
   ) {}
 
@@ -88,7 +88,7 @@ export class SprintChartsService {
   ): Promise<Burndown> {
     const sprintTaskIds = await this.taskHistoryService.findSprintTaskIds(sprint.id)
 
-    const tasks = await this.tasksReadService.findChartTasks(
+    const tasks = await this.taskReportsService.findChartTasks(
       projectId,
       sprint.id,
       sprintTaskIds,

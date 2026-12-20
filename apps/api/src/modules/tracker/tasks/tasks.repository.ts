@@ -7,9 +7,7 @@ import type { RankedId } from '@shared/sql'
 import { updateTaskRanks } from './tasks.sql'
 import {
   toOpenOrClosedSinceWhere,
-  toOverdueWhere,
   toPagination,
-  toSprintTasksWhere,
   toSprintWhere,
   toTaskListOrder,
   toTaskListWhere,
@@ -19,12 +17,10 @@ import {
   RANKED_TASK_SELECT,
   SUBTASK_LINK_SELECT,
   TASK_ACCESS_SELECT,
-  TASK_CHART_SELECT,
   TASK_HISTORY_SELECT,
   TASK_NOTIFICATION_SELECT,
   TASK_ORDER,
   TASK_REF_SELECT,
-  TASK_REPORT_SELECT,
   TASK_SELECT,
 } from './tasks.constants'
 import type {
@@ -35,15 +31,13 @@ import type {
   TaskAccessRow,
   TaskChanges,
   TaskDeletion,
-  TaskChartRow,
   TaskHistoryRow,
   TaskIdRow,
+  TaskSubtaskCountRow,
   TaskListScope,
   TaskNotificationRow,
-  TaskLoadRange,
   TaskParentRow,
   TaskRefRow,
-  TaskReportRow,
   TaskRow,
   TaskSprintRow,
 } from './tasks.types'
@@ -235,38 +229,6 @@ export class TasksRepository {
     })
   }
 
-  selectChartRowsInSprint(
-    projectId: string,
-    sprintId: string,
-    taskIds: readonly string[],
-  ): Promise<TaskChartRow[]> {
-    return this.prisma.db.task.findMany({
-      where: toSprintTasksWhere(projectId, sprintId, taskIds),
-      select: TASK_CHART_SELECT,
-    })
-  }
-
-  selectReportRowsInSprint(
-    projectId: string,
-    sprintId: string,
-    taskIds: readonly string[],
-  ): Promise<TaskReportRow[]> {
-    return this.prisma.db.task.findMany({
-      where: toSprintTasksWhere(projectId, sprintId, taskIds),
-      select: TASK_REPORT_SELECT,
-    })
-  }
-
-  selectReportRows(
-    projectId: string,
-    taskIds: readonly string[],
-  ): Promise<TaskReportRow[]> {
-    return this.prisma.db.task.findMany({
-      where: { projectId, id: { in: [...taskIds] }, ...ACTIVE_TASK },
-      select: TASK_REPORT_SELECT,
-    })
-  }
-
   selectSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
     return this.prisma.db.task.findMany({
       where: { parentId: { in: [...parentIds] }, ...ACTIVE_TASK },
@@ -294,16 +256,22 @@ export class TasksRepository {
     })
   }
 
-  countSubtasksByParent(parentIds: readonly string[]) {
-    return this.prisma.db.task.groupBy({
+  async countSubtasksByParent(
+    parentIds: readonly string[],
+  ): Promise<TaskSubtaskCountRow[]> {
+    const groups = await this.prisma.db.task.groupBy({
       by: ['parentId'],
       where: { parentId: { in: [...parentIds] }, ...ACTIVE_TASK },
       _count: { _all: true },
     })
+
+    return groups.map(({ parentId, _count }) => ({ parentId, count: _count._all }))
   }
 
-  countDoneSubtasksByParent(parentIds: readonly string[]) {
-    return this.prisma.db.task.groupBy({
+  async countDoneSubtasksByParent(
+    parentIds: readonly string[],
+  ): Promise<TaskSubtaskCountRow[]> {
+    const groups = await this.prisma.db.task.groupBy({
       by: ['parentId'],
       where: {
         parentId: { in: [...parentIds] },
@@ -312,58 +280,7 @@ export class TasksRepository {
       },
       _count: { _all: true },
     })
-  }
 
-  countByStatus(projectId: string) {
-    return this.prisma.db.task.groupBy({
-      by: ['statusId'],
-      where: { projectId, ...ACTIVE_TASK },
-      _count: { _all: true },
-    })
-  }
-
-  countByPriority(projectId: string) {
-    return this.prisma.db.task.groupBy({
-      by: ['priority'],
-      where: { projectId, ...ACTIVE_TASK },
-      _count: { _all: true },
-    })
-  }
-
-  countOverdue(projectId: string, today: string): Promise<number> {
-    return this.prisma.db.task.count({
-      where: { projectId, ...ACTIVE_TASK, ...toOverdueWhere(today) },
-    })
-  }
-
-  countOpenByAssignee(projectId: string) {
-    return this.prisma.db.task.groupBy({
-      by: ['assigneeId'],
-      where: { projectId, closedAt: null, ...ACTIVE_TASK },
-      _count: { _all: true },
-      _sum: { estimateMinutes: true },
-    })
-  }
-
-  countOverdueByAssignee(projectId: string, today: string) {
-    return this.prisma.db.task.groupBy({
-      by: ['assigneeId'],
-      where: { projectId, ...ACTIVE_TASK, ...toOverdueWhere(today) },
-      _count: { _all: true },
-    })
-  }
-
-  countClosedByAssignee(projectId: string, range: TaskLoadRange) {
-    const { closedFrom, closedTo } = range
-
-    return this.prisma.db.task.groupBy({
-      by: ['assigneeId'],
-      where: {
-        projectId,
-        ...ACTIVE_TASK,
-        closedAt: { gte: closedFrom, lt: closedTo },
-      },
-      _count: { _all: true },
-    })
+    return groups.map(({ parentId, _count }) => ({ parentId, count: _count._all }))
   }
 }

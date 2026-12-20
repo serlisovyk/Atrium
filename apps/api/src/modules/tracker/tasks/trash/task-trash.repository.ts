@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@common/prisma'
+import type { TaskSubtaskCountRow } from '../tasks.types'
 import { TRASHED_TASK } from '../active'
 import { toTrashListWhere } from './task-trash.utils'
 import {
@@ -8,11 +9,7 @@ import {
   TRASHED_ACCESS_SELECT,
   TRASHED_TASK_SELECT,
 } from './task-trash.constants'
-import type {
-  TaskSubtaskCountRow,
-  TrashedAccessRow,
-  TrashedTaskRow,
-} from './task-trash.types'
+import type { TrashedAccessRow, TrashedTaskRow } from './task-trash.types'
 
 @Injectable()
 export class TaskTrashRepository {

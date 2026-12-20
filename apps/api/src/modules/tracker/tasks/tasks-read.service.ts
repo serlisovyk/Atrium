@@ -14,21 +14,19 @@ import { TasksRepository } from './tasks.repository'
 import { parseTaskKey, toSpentByTask, toTask, toTaskWithWatch } from './tasks.utils'
 import { NO_SPENT, NO_SUBTASKS, TASK_NOT_FOUND_MESSAGE } from './tasks.constants'
 import type {
-  SubtaskLinkRow,
   SubtaskProgress,
   TaskSpent,
   KeyedTaskRow,
   TaskAccessRow,
-  TaskChartRow,
   TaskHistoryRow,
   TaskNotificationRow,
   TaskRefRow,
-  TaskReportRow,
+  TaskExtras,
   TaskRow,
   TaskTarget,
 } from './tasks.types'
 import { TaskLinksService } from './links'
-import { NOT_WATCHED, TaskWatchersService } from './watchers'
+import { NOT_WATCHED, TaskWatchersService, type TaskWatchState } from './watchers'
 
 @Injectable()
 export class TasksReadService {
@@ -69,11 +67,7 @@ export class TasksReadService {
     ])
 
     const tasks = presented.map((task) =>
-      toTaskWithWatch(
-        task,
-        savedIds.has(task.id),
-        watchStates.get(task.id) ?? NOT_WATCHED,
-      ),
+      this.toWatched(task, savedIds, watchStates),
     )
 
     return { tasks, total }
@@ -103,11 +97,7 @@ export class TasksReadService {
     ])
 
     return {
-      task: toTaskWithWatch(
-        task,
-        savedIds.has(row.id),
-        watchStates.get(row.id) ?? NOT_WATCHED,
-      ),
+      task: this.toWatched(task, savedIds, watchStates),
       links,
     }
   }
@@ -168,55 +158,6 @@ export class TasksReadService {
     return prior
   }
 
-  findChartTasks(
-    projectId: string,
-    sprintId: string,
-    taskIds: readonly string[],
-  ): Promise<TaskChartRow[]> {
-    return this.tasksRepository.selectChartRowsInSprint(projectId, sprintId, taskIds)
-  }
-
-  findSprintReportTasks(
-    projectId: string,
-    sprintId: string,
-    taskIds: readonly string[],
-  ): Promise<TaskReportRow[]> {
-    return this.tasksRepository.selectReportRowsInSprint(
-      projectId,
-      sprintId,
-      taskIds,
-    )
-  }
-
-  async findReportTasks(
-    projectId: string,
-    taskIds: readonly string[],
-  ): Promise<TaskReportRow[]> {
-    if (taskIds.length === 0) return []
-
-    const rows = await this.tasksRepository.selectReportRows(projectId, taskIds)
-
-    const foundIds = new Set(rows.map(({ id }) => id))
-
-    const parentIds = new Set<string>()
-
-    for (const { parentId } of rows) {
-      if (parentId && !foundIds.has(parentId)) parentIds.add(parentId)
-    }
-
-    if (parentIds.size === 0) return rows
-
-    const parents = await this.tasksRepository.selectReportRows(projectId, [
-      ...parentIds,
-    ])
-
-    return [...rows, ...parents]
-  }
-
-  findSubtaskLinks(parentIds: readonly string[]): Promise<SubtaskLinkRow[]> {
-    return this.tasksRepository.selectSubtaskLinks(parentIds)
-  }
-
   async presentTask(key: string, row: TaskRow): Promise<Task> {
     const [progress, spent, blockedIds] = await Promise.all([
       this.findProgress([row.id]),
@@ -224,13 +165,7 @@ export class TasksReadService {
       this.taskLinksService.findBlockedIds([row.id]),
     ])
 
-    return toTask(
-      row,
-      key,
-      progress.get(row.id) ?? NO_SUBTASKS,
-      spent.get(row.id) ?? NO_SPENT,
-      blockedIds.has(row.id),
-    )
+    return this.toPresented(key, row, { progress, spent, blockedIds })
   }
 
   async markForCaller(userId: string, task: Task): Promise<TaskWithWatch> {
@@ -239,11 +174,7 @@ export class TasksReadService {
       this.taskWatchersService.findStates(userId, [task.id]),
     ])
 
-    return toTaskWithWatch(
-      task,
-      savedIds.has(task.id),
-      watchStates.get(task.id) ?? NOT_WATCHED,
-    )
+    return this.toWatched(task, savedIds, watchStates)
   }
 
   async markNew(userId: string, task: Task): Promise<TaskWithWatch> {
@@ -278,13 +209,31 @@ export class TasksReadService {
     ])
 
     return entries.map(({ key, row }) =>
-      toTask(
-        row,
-        key,
-        progress.get(row.id) ?? NO_SUBTASKS,
-        spent.get(row.id) ?? NO_SPENT,
-        blockedIds.has(row.id),
-      ),
+      this.toPresented(key, row, { progress, spent, blockedIds }),
+    )
+  }
+
+  private toWatched(
+    task: Task,
+    savedIds: ReadonlySet<string>,
+    watchStates: ReadonlyMap<string, TaskWatchState>,
+  ): TaskWithWatch {
+    return toTaskWithWatch(
+      task,
+      savedIds.has(task.id),
+      watchStates.get(task.id) ?? NOT_WATCHED,
+    )
+  }
+
+  private toPresented(key: string, row: TaskRow, extras: TaskExtras): Task {
+    const { progress, spent, blockedIds } = extras
+
+    return toTask(
+      row,
+      key,
+      progress.get(row.id) ?? NO_SUBTASKS,
+      spent.get(row.id) ?? NO_SPENT,
+      blockedIds.has(row.id),
     )
   }
 
@@ -293,7 +242,7 @@ export class TasksReadService {
   ): Promise<ReadonlyMap<string, TaskSpent>> {
     if (taskIds.length === 0) return new Map()
 
-    const subtasks = await this.findSubtaskLinks(taskIds)
+    const subtasks = await this.tasksRepository.selectSubtaskLinks(taskIds)
 
     const sums = await this.timeEntriesService.sumByTasks([
       ...taskIds,
@@ -316,15 +265,15 @@ export class TasksReadService {
     ])
 
     const doneByParent = new Map(
-      doneCounts.map(({ parentId, _count }) => [parentId, _count._all]),
+      doneCounts.map(({ parentId, count }) => [parentId, count]),
     )
 
-    for (const { parentId, _count } of totals) {
+    for (const { parentId, count } of totals) {
       if (parentId === null) continue
 
       progress.set(parentId, {
         done: doneByParent.get(parentId) ?? 0,
-        total: _count._all,
+        total: count,
       })
     }
 

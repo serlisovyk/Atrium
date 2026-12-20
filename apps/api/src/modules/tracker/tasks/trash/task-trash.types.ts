@@ -11,8 +11,3 @@ export type TrashedTaskRow = Prisma.TaskGetPayload<
 export type TrashedAccessRow = Prisma.TaskGetPayload<
   SelectQuery<typeof TRASHED_ACCESS_SELECT>
 >
-
-export interface TaskSubtaskCountRow {
-  parentId: string | null
-  count: number
-}
