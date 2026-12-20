@@ -41,7 +41,7 @@ describe('the Socket.IO adapter of two Redis databases', () => {
     const scene = await createScene()
     const stranger = await connect(scene.team.owner, otherApp)
 
-    await joinProject(stranger, scene.projectId)
+    await joinProject(stranger, scene.projectId, otherApp)
 
     const { server } = harness.app.get(RealtimeGateway)
     const sockets = await server.in(toProjectRoom(scene.projectId)).fetchSockets()

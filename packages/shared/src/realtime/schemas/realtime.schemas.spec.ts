@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest'
 import {
   joinProjectRoomRequestSchema,
   joinWorkspaceRoomRequestSchema,
-  roomJoinResponseSchema,
 } from './realtime.schemas'
 
 const ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
@@ -35,14 +34,4 @@ describe('joinProjectRoomRequestSchema', () => {
       expect(joinProjectRoomRequestSchema.safeParse(payload).success).toBe(false)
     },
   )
-})
-
-describe('roomJoinResponseSchema', () => {
-  test.each([{ ok: true }, { ok: false }])('accepts %j', (payload) => {
-    expect(roomJoinResponseSchema.parse(payload)).toEqual(payload)
-  })
-
-  test('rejects an answer that is not a flag', () => {
-    expect(roomJoinResponseSchema.safeParse({ ok: 'yes' }).success).toBe(false)
-  })
 })

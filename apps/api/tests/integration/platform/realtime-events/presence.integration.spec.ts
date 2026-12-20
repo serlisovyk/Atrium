@@ -297,8 +297,8 @@ describe('project presence', () => {
       receivesNothing(outsider, PROJECT_PRESENCE),
     ])
 
-    expect(await joinProject(outsider, scene.projectId)).toBe(false)
-    expect(await joinProject(socket, scene.projectId)).toBe(true)
+    expect(await h.isProjectRefused(outsider, scene.projectId)).toBe(true)
+    await joinProject(socket, scene.projectId)
     leaveProject(socket, scene.projectId)
 
     expect(await quiet).toEqual([true, true, true, true, true])

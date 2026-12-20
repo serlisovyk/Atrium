@@ -17,7 +17,6 @@ import {
   SOCKET_EVENT,
   SOCKET_PATH,
   type ProjectPresenceEvent,
-  type RoomJoinResponse,
   type SessionEndedEvent,
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
@@ -33,12 +32,7 @@ import {
   toUserRoom,
   toWorkspaceRoom,
 } from './realtime.utils'
-import {
-  JOINED,
-  PRESENCE_DISCONNECT_DELAY_MS,
-  REFUSED,
-  SOCKET_IO_EVENT,
-} from './realtime.constants'
+import { PRESENCE_DISCONNECT_DELAY_MS, SOCKET_IO_EVENT } from './realtime.constants'
 import type { AuthServer, AuthSocket } from './realtime.types'
 
 @WebSocketGateway({ path: SOCKET_PATH })
@@ -129,7 +123,7 @@ export class RealtimeGateway
   joinWorkspace(
     @ConnectedSocket() socket: AuthSocket,
     @MessageBody() body: unknown,
-  ): Promise<RoomJoinResponse> {
+  ): Promise<void> {
     return this.join(socket, async (userId) => {
       const request = joinWorkspaceRoomRequestSchema.safeParse(body)
 
@@ -152,10 +146,10 @@ export class RealtimeGateway
   joinProject(
     @ConnectedSocket() socket: AuthSocket,
     @MessageBody() body: unknown,
-  ): Promise<RoomJoinResponse> {
+  ): Promise<void> {
     const request = joinProjectRoomRequestSchema.safeParse(body)
 
-    if (!request.success) return Promise.resolve(REFUSED)
+    if (!request.success) return Promise.resolve()
 
     const { projectId } = request.data
 
@@ -265,24 +259,20 @@ export class RealtimeGateway
     socket: AuthSocket,
     findRoom: (userId: string) => Promise<string | null>,
     afterJoin?: () => Promise<void>,
-  ): Promise<RoomJoinResponse> {
+  ): Promise<void> {
     const user = socket.data.user
 
-    if (!user) return REFUSED
+    if (!user) return
 
     try {
       const room = await findRoom(user.id)
 
-      if (!room) return REFUSED
+      if (!room) return
 
       await socket.join(room)
       void afterJoin?.()
-
-      return JOINED
     } catch (error) {
       this.logger.error(error)
-
-      return REFUSED
     }
   }
 }

@@ -2,17 +2,18 @@ import type { INestApplication } from '@nestjs/common'
 import { io, type Socket } from 'socket.io-client'
 import request from 'supertest'
 import type { App } from 'supertest/types'
+import { expect, vi } from 'vitest'
 import type { z } from 'zod'
 import {
   projectPresenceEventSchema,
   projectResponseSchema,
-  roomJoinResponseSchema,
   SOCKET_EVENT,
   SOCKET_PATH,
   statusesResponseSchema,
   TAB_ID_HEADER,
   taskResponseSchema,
 } from '@atrium/shared'
+import { RealtimeGateway } from '@modules/platform/realtime/realtime.gateway'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
@@ -120,6 +121,53 @@ export async function receivesNothing(socket: Socket, ...events: string[]) {
   return !isReceived
 }
 
+async function roomsOf(target: INestApplication, socket: Socket) {
+  if (!socket.id) throw new Error('The socket is not connected')
+
+  const { server } = target.get(RealtimeGateway)
+
+  const [remote] = await server.in(socket.id).fetchSockets()
+
+  return remote?.rooms ?? new Set<string>()
+}
+
+/**
+ * A join has no reply, so a test reads the rooms of the socket on the server: the
+ * join is in when a room appears, refused when none does within `SILENCE_MS`.
+ */
+export async function joinRoom(
+  target: INestApplication,
+  socket: Socket,
+  event: string,
+  payload: unknown,
+) {
+  const before = (await roomsOf(target, socket)).size
+
+  socket.emit(event, payload)
+
+  await vi.waitFor(
+    async () => {
+      expect((await roomsOf(target, socket)).size).toBeGreaterThan(before)
+    },
+    { timeout: WAIT_MS },
+  )
+}
+
+export async function isJoinRefused(
+  target: INestApplication,
+  socket: Socket,
+  event: string,
+  payload: unknown,
+) {
+  const before = (await roomsOf(target, socket)).size
+
+  socket.emit(event, payload)
+
+  await new Promise((resolve) => setTimeout(resolve, SILENCE_MS))
+
+  return (await roomsOf(target, socket)).size === before
+}
+
 export function createRealtimeHarness(emailDomain: string) {
   let app: INestApplication
   let secondApp: INestApplication
@@ -152,18 +200,16 @@ export function createRealtimeHarness(emailDomain: string) {
     })
   }
 
-  async function join(socket: Socket, event: string, payload: object) {
-    const answer: unknown = await socket.timeout(WAIT_MS).emitWithAck(event, payload)
-
-    return roomJoinResponseSchema.parse(answer).ok
+  function joinWorkspace(socket: Socket, workspaceId: string, target = app) {
+    return joinRoom(target, socket, SOCKET_EVENT.JOIN_WORKSPACE, { workspaceId })
   }
 
-  function joinWorkspace(socket: Socket, workspaceId: string) {
-    return join(socket, SOCKET_EVENT.JOIN_WORKSPACE, { workspaceId })
+  function joinProject(socket: Socket, projectId: string, target = app) {
+    return joinRoom(target, socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
   }
 
-  function joinProject(socket: Socket, projectId: string) {
-    return join(socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
+  function isProjectRefused(socket: Socket, projectId: string) {
+    return isJoinRefused(app, socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
   }
 
   async function createProject(team: Team, key: string) {
@@ -249,6 +295,7 @@ export function createRealtimeHarness(emailDomain: string) {
     connect,
     joinWorkspace,
     joinProject,
+    isProjectRefused,
     createProject,
     createScene,
     createTask,

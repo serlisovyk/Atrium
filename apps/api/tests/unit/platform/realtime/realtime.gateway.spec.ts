@@ -19,14 +19,14 @@ function createGateway() {
 
   vi.spyOn(gateway, 'broadcastPresence').mockResolvedValue()
 
-  return { gateway }
+  return { gateway, canSee }
 }
 
-function createSocket(leave: () => Promise<void>) {
+function createSocket(leave: () => Promise<void>, join = vi.fn()) {
   return {
     data: { user: { id: 'user-1' } },
     rooms: new Set([toProjectRoom(PROJECT_ID)]),
-    join: vi.fn().mockResolvedValue(undefined),
+    join,
     leave,
   } as unknown as AuthSocket
 }
@@ -35,7 +35,12 @@ describe('RealtimeGateway, the tasks of one socket', () => {
   test('runs the next task after one that failed', async () => {
     const { gateway } = createGateway()
 
-    const socket = createSocket(() => Promise.reject(new Error('leave failed')))
+    const join = vi.fn().mockResolvedValue(undefined)
+
+    const socket = createSocket(
+      () => Promise.reject(new Error('leave failed')),
+      join,
+    )
 
     const body = { projectId: PROJECT_ID }
 
@@ -44,7 +49,23 @@ describe('RealtimeGateway, the tasks of one socket', () => {
     const joined = gateway.joinProject(socket, body)
 
     await expect(left).rejects.toThrow('leave failed')
-    await expect(joined).resolves.toEqual({ ok: true })
+    await expect(joined).resolves.toBeUndefined()
+    expect(join).toHaveBeenCalledWith(toProjectRoom(PROJECT_ID))
+  })
+
+  test('says nothing to a socket that may not see the project, and does not let it in', async () => {
+    const { gateway, canSee } = createGateway()
+
+    canSee.mockResolvedValue(false)
+
+    const join = vi.fn()
+
+    const socket = createSocket(() => Promise.resolve(), join)
+
+    await expect(
+      gateway.joinProject(socket, { projectId: PROJECT_ID }),
+    ).resolves.toBeUndefined()
+    expect(join).not.toHaveBeenCalled()
   })
 })
 

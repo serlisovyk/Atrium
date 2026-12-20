@@ -7,7 +7,6 @@ import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectResponseSchema,
-  roomJoinResponseSchema,
   sessionEndedEventSchema,
   SOCKET_DISCONNECT_REASON,
   SOCKET_ERROR_CODE,
@@ -24,7 +23,12 @@ import {
   type Session,
   type Team,
 } from '../../support/integration'
-import { next, whenClosed } from '../../support/realtime-events'
+import {
+  isJoinRefused,
+  joinRoom,
+  next,
+  whenClosed,
+} from '../../support/realtime-events'
 import { WORKSPACES_PATH } from '../../support/requests'
 
 const EMAIL_DOMAIN = '@realtime-integration.test'
@@ -116,18 +120,24 @@ async function receivesNothing(socket: Socket, event = EVENT): Promise<boolean> 
   return !isReceived
 }
 
-async function join(socket: Socket, event: string, payload: unknown) {
-  const answer: unknown = await socket.timeout(WAIT_MS).emitWithAck(event, payload)
-
-  return roomJoinResponseSchema.parse(answer).ok
-}
-
 function joinWorkspace(socket: Socket, { id }: Pick<Team, 'id'>) {
-  return join(socket, SOCKET_EVENT.JOIN_WORKSPACE, { workspaceId: id })
+  return joinRoom(app, socket, SOCKET_EVENT.JOIN_WORKSPACE, { workspaceId: id })
 }
 
 function joinProject(socket: Socket, projectId: string) {
-  return join(socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
+  return joinRoom(app, socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
+}
+
+function isRefused(socket: Socket, event: string, payload: unknown) {
+  return isJoinRefused(app, socket, event, payload)
+}
+
+function isWorkspaceRefused(socket: Socket, { id }: Pick<Team, 'id'>) {
+  return isRefused(socket, SOCKET_EVENT.JOIN_WORKSPACE, { workspaceId: id })
+}
+
+function isProjectRefused(socket: Socket, projectId: string) {
+  return isRefused(socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
 }
 
 async function createProject(team: Team, key: string) {
@@ -271,7 +281,7 @@ describe('joining a workspace room', () => {
     const socket = await connect(member.token)
     const outsider = await connect((await registerUser()).token)
 
-    expect(await joinWorkspace(socket, team)).toBe(true)
+    await joinWorkspace(socket, team)
 
     const received = receive(socket, SOCKET_EVENT.PROJECT_DELETED)
     app
@@ -286,7 +296,7 @@ describe('joining a workspace room', () => {
     const team = await createTeam()
     const stranger = await connect((await registerUser()).token)
 
-    expect(await joinWorkspace(stranger, team)).toBe(false)
+    expect(await isWorkspaceRefused(stranger, team)).toBe(true)
 
     app
       .get(RealtimeService)
@@ -300,7 +310,7 @@ describe('joining a workspace room', () => {
     const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
     const socket = await connect(guest.token)
 
-    expect(await joinWorkspace(socket, team)).toBe(false)
+    expect(await isWorkspaceRefused(socket, team)).toBe(true)
   })
 
   test.each([
@@ -311,7 +321,7 @@ describe('joining a workspace room', () => {
   ])('refuses %s without saying more', async (_name, payload) => {
     const socket = await connect((await registerUser()).token)
 
-    expect(await join(socket, SOCKET_EVENT.JOIN_WORKSPACE, payload)).toBe(false)
+    expect(await isRefused(socket, SOCKET_EVENT.JOIN_WORKSPACE, payload)).toBe(true)
   })
 })
 
@@ -321,7 +331,7 @@ describe('joining a project room', () => {
     const project = await createProject(team, 'ONE')
     const socket = await connect(team.owner.token)
 
-    expect(await joinProject(socket, project.id)).toBe(true)
+    await joinProject(socket, project.id)
 
     const received = receive(socket, SOCKET_EVENT.PROJECT_RESYNC)
     app.get(RealtimeService).publishResync(project.id)
@@ -338,7 +348,7 @@ describe('joining a project room', () => {
     const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
     const socket = await connect(member.token)
 
-    expect(await joinProject(socket, project.id)).toBe(true)
+    await joinProject(socket, project.id)
   })
 
   test('refuses a project of another workspace', async () => {
@@ -347,7 +357,7 @@ describe('joining a project room', () => {
     const otherTeam = await createTeam()
     const socket = await connect(otherTeam.owner.token)
 
-    expect(await joinProject(socket, project.id)).toBe(false)
+    expect(await isProjectRefused(socket, project.id)).toBe(true)
 
     app.get(RealtimeService).publishResync(project.id)
 
@@ -362,8 +372,8 @@ describe('joining a project room', () => {
     await addGuest(team, 'OWN', guest)
     const socket = await connect(guest.token)
 
-    expect(await joinProject(socket, other.id)).toBe(false)
-    expect(await joinProject(socket, own.id)).toBe(true)
+    expect(await isProjectRefused(socket, other.id)).toBe(true)
+    await joinProject(socket, own.id)
   })
 
   test.each([
@@ -374,7 +384,7 @@ describe('joining a project room', () => {
   ])('refuses %s without saying more', async (_name, payload) => {
     const socket = await connect((await registerUser()).token)
 
-    expect(await join(socket, SOCKET_EVENT.JOIN_PROJECT, payload)).toBe(false)
+    expect(await isRefused(socket, SOCKET_EVENT.JOIN_PROJECT, payload)).toBe(true)
   })
 })
 
