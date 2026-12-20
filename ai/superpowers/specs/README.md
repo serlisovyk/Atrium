@@ -165,3 +165,4 @@ of the feature you change.
 - [Audit text filter: searchTerm](2026-12-19-my-776-audit-search-term.md): MY-776, `?searchTerm=` of both audit logs and of their screen addresses instead of `?q=`.
 - [Workspace search: searchTerm](2026-12-19-my-786-search-term.md): MY-786, `?searchTerm=` of the workspace search and of the help address instead of `?q=`.
 - [List pagination](2026-12-19-my-739-list-pagination.md): MY-739, `page`/`pageSize`/`total` on five lists, a cursor on the members autocomplete, «Показати ще» in the web.
+- [Write limits of projects and members](2026-12-20-my-790-api-list-write-limits.md): MY-790, `409` `PROJECTS_LIMIT` and `WORKSPACE_MEMBERS_LIMIT`, the texts of the create-project form and the invite page.
