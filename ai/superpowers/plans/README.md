@@ -291,3 +291,4 @@ only the plan of the feature you change.
 - [Process: leaving a socket room](2026-12-20-my-748-process-room-leave-decision.md): MY-748, `project:leave` exists and the web sends it, the workspace room has no leave event, a new record and the stale line of the old one marked, the steps.
 - [API: typed event bus](2026-12-20-my-751-api-typed-event-bus.md): MY-751 with MY-753, the map event name → payload in `shared/types`, `emitBusEvent` and `@OnBusEvent` in `common/events` with an explicit `suppressErrors`, ESLint for both, the steps.
 - [API: write limits of projects and members](2026-12-20-my-790-api-list-write-limits.md): MY-790, 100 projects and 200 members per workspace like MY-738, the board without a page, the steps.
+- [API: tests support layout](2026-12-20-my-778-api-tests-support-layout.md): MY-778, `tests/support` in folders, one home per shared helper, constants for the repeated values, the steps.
