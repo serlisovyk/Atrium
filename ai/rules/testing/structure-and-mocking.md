@@ -40,8 +40,8 @@
   test, timers and the clock (`vi.useFakeTimers`) for anything that depends on time. A unit test
   never calls a real network or a real database.
 - An API test that calls a rate-limited route runs on the in-memory `FakeRedis` that `createTestApp`
-  puts in place of `RedisService` and empties it before each test (`resetRateLimits`, `resetFailureLimits`); the window is crossed by
-  faking only `Date`, never by waiting.
+  puts in place of `RedisService` and empties it before each test (`resetFakeRateLimits`,
+  `resetFakeFailureLimits`); the window is crossed by faking only `Date`, never by waiting.
 - API tests hash with the cheapest argon2 parameters (`setup-argon2.ts` wraps `hash` in both projects;
   a spec that mocks `argon2` itself wraps the real module with `withCheapArgon2`): the production
   defaults starve the CPU when several test runs share a machine. The services keep the library

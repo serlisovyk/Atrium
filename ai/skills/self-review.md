@@ -37,6 +37,9 @@ the commits, not the commit messages. This list holds only what the rules do not
      (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
    - the group order of a `*.constants.ts`, a file over ~300 lines (a service or a repository splits by scenario, utils by meaning), a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
+   - a helper or a literal in an API spec that `tests/support` has or two specs need (`seedTeam`,
+     `createTestApp`, `errorCodeOf`, `PROJECT_KEY`, `TEAM_SLUG`), a module-level `let teamId`
+     (`ai/rules/testing/tdd-and-kinds.md`);
    - a new constant, util or file in `apps/api/src/shared` that has one owner (several areas must use it);
    - a `*.types.ts` or a constant in `shared/utils/` (each role has its folder: `constants/`, `types/`, `utils/`);
    - a new util or constant written without a search for a twin in `shared/utils` and the owning module;

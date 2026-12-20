@@ -41,12 +41,18 @@
   over HTTP in-process. The helpers listen on one loopback port (`0`) per app and `setup-keep-alive.ts`
   makes `supertest` reuse its connection: a connection per request exhausts the ports of the machine
   (Windows keeps each closed one for minutes) when several runs share it.
-- **API test helpers live in `apps/api/tests/support/`**, never in a spec: `createTestApp` builds the app over
-  the one in-memory fake Prisma (`fake-prisma/`: its rows are `db`, `resetFakePrisma` empties them),
-  `setupFiles` stub the env, `requests`, `seed` and `integration` hold the request, seeding and registration
-  helpers; `query-count.ts` counts the SQL statements of an integration test, to prove a query count does not
-  grow with the rows. A spec builds none of these itself, and takes `generateToken` / `hashToken` from
-  `@shared/utils`. A constant or helper only one spec uses stays in that spec.
+- **API test helpers live in `apps/api/tests/support/`**, never in a spec, in folders: `setup/` (Vitest
+  setup files, `TEST_ENV`), `app/` (`createTestApp({ adminEmails })` over the one in-memory fake Prisma, the
+  integration app, `overrideConfig`, `withoutQueues`), `fakes/`, `fake-prisma/` (rows are `db`,
+  `resetFakePrisma` empties them), `seed/` (per domain; `seedTeam()` returns `{ teamId, users }`), `paths/`,
+  `http/` (`callAs`, `sendAs`, `errorCodeOf`), `integration/` (`createIntegrationHelpers`: users, teams,
+  `uniqueEmail`, `logIn`, `roleOf`; `createProject`, `createTask`; `query-count.ts` proves a query count
+  does not grow with the rows), `realtime/`, `domain/` (reads of one domain) and `constants.ts`
+  (`TEAM_SLUG`, `PROJECT_KEY`, `UNKNOWN_ID`, `PASSWORD`, `USER_NAME`, `ROLE_ORDER`): a repeated literal is
+  taken from there, not typed again. **A helper two specs need lives in support**; one name per action (the
+  fake Redis resets `resetFakeRateLimits`, the real one `resetRedisRateLimits`). A spec takes
+  `generateToken` / `hashToken` from `@shared/utils`. A helper only one spec uses stays in that spec, under a
+  name that says what it does, not the name of a support helper.
 - A spec longer than about 400 lines splits by endpoint into a folder of the feature
   (`e2e/auth/login.e2e.spec.ts`); a file in `apps/api/tests` stays within that size.
 - Playwright covers only the flows unit tests cannot: login, joining by an invite link in a second

@@ -30,7 +30,7 @@ spec, a new list is paged through `pagination` of `packages/shared` (`ai/rules/a
    (`ai/rules/i18n.md`, Forms and errors).
 3. **The test first** (`ai/rules/testing/`). An e2e spec per route or endpoint group in
    `tests/e2e/<group>/<feature>/`, over the fake Prisma (`createTestApp`, `seed`, `requests` of
-   `tests/support/`; a path helper of the feature goes there, like `support/saved.ts`). The cases
+   `tests/support/`; a path helper of the feature goes there, like `support/paths/tasks.ts`). The cases
    of `what-to-test.md`: the happy path with the body parsed by the shared schema; `401` without a
    token; `400` for each input that fails its schema, with `details`; `404` for a record of another
    user or workspace and for a project a guest was not added to (the isolation test); `403` for a
