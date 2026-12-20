@@ -86,14 +86,14 @@ export function createIntegrationHelpers(
   getPrisma: () => PrismaService,
   emailDomain: string,
 ) {
-  async function registerUser(): Promise<Session> {
+  async function registerUser(name = 'Ada Lovelace'): Promise<Session> {
     await resetRateLimits()
 
     const response = await request(getServer())
       .post(REGISTER_PATH)
       .send({
         email: `${crypto.randomUUID()}${emailDomain}`,
-        name: 'Ada Lovelace',
+        name,
         password: PASSWORD,
       })
 
@@ -123,8 +123,12 @@ export function createIntegrationHelpers(
     return { ...(await createWorkspace(owner, name)), owner }
   }
 
-  async function addMember({ id }: Pick<Team, 'id'>, role: WorkspaceRole) {
-    const session = await registerUser()
+  async function addMember(
+    { id }: Pick<Team, 'id'>,
+    role: WorkspaceRole,
+    name?: string,
+  ) {
+    const session = await registerUser(name)
 
     await getPrisma().db.membership.create({
       data: { userId: session.id, workspaceId: id, role },

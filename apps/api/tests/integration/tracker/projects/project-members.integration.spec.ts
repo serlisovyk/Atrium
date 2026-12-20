@@ -55,6 +55,24 @@ async function namesOf(team: Team, as: Session, query = '', key = 'WEB') {
     .members.map(({ name }) => name)
 }
 
+async function addCrowd(team: Team, count: number) {
+  const users = Array.from({ length: count }, (_, index) => ({
+    id: randomUUID(),
+    email: `${randomUUID()}${EMAIL_DOMAIN}`,
+    name: `Crowd ${String(index).padStart(2, '0')}`,
+    passwordHash: 'hash',
+  }))
+
+  await prisma.db.user.createMany({ data: users })
+  await prisma.db.membership.createMany({
+    data: users.map(({ id }) => ({
+      userId: id,
+      workspaceId: team.id,
+      role: MEMBER,
+    })),
+  })
+}
+
 async function createScene() {
   const team = await createTeam('Team')
 
@@ -63,20 +81,16 @@ async function createScene() {
 
   const scene = {
     team,
-    admin: await addMember(team, ADMIN),
-    bob: await addMember(team, MEMBER),
-    guest: await addMember(team, GUEST),
-    otherGuest: await addMember(team, GUEST),
+    admin: await addMember(team, ADMIN, 'Oksana'),
+    bob: await addMember(team, MEMBER, 'Bohdan'),
+    guest: await addMember(team, GUEST, 'Hanna Guest'),
+    otherGuest: await addMember(team, GUEST, 'Ivan Guest'),
   }
 
   await addGuest(server, team, scene.guest)
   await addGuest(server, team, scene.otherGuest, OTHER_KEY)
 
   await nameOf(team.owner, 'Olena')
-  await nameOf(scene.admin, 'Oksana')
-  await nameOf(scene.bob, 'Bohdan')
-  await nameOf(scene.guest, 'Hanna Guest')
-  await nameOf(scene.otherGuest, 'Ivan Guest')
 
   return scene
 }
@@ -176,11 +190,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
   test('returns at most the default page of people', async () => {
     const { team, bob } = await createScene()
 
-    for (let index = 0; index < PROJECT_MEMBERS_PAGE_SIZE_DEFAULT; index += 1) {
-      const member = await addMember(team, MEMBER)
-
-      await nameOf(member, `Crowd ${String(index).padStart(2, '0')}`)
-    }
+    await addCrowd(team, PROJECT_MEMBERS_PAGE_SIZE_DEFAULT)
 
     const names = await namesOf(team, bob)
 
