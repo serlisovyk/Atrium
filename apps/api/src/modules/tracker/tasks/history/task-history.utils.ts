@@ -3,8 +3,7 @@ import {
   type StatusCategory,
   type TaskEventChange,
 } from '@atrium/shared'
-import { toDateOnly } from '@shared/utils'
-import { toLabelIds } from '../tasks.utils'
+import { toDateOnly, toLabelIds } from '@shared/utils'
 import type { TaskSnapshot, TaskSnapshotSource } from './task-history.types'
 
 export function toTaskSnapshot(

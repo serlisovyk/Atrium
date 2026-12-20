@@ -10,13 +10,13 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
+import { toDistinctIds } from '@shared/utils'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
 import { canMoveTask } from './tasks-access.utils'
 import { toClosedAt } from './tasks-closed.utils'
 import { planTaskMove } from './tasks-move.utils'
-import { toParentIds } from './tasks.utils'
 import { INVALID_NEIGHBOUR_MESSAGE, TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import type { TaskMovedPayload } from './tasks.types'
 import { TaskHistoryService } from './history'
@@ -99,7 +99,7 @@ export class TasksMoveService {
       task: movedTask,
       beforeId: beforeId ?? null,
       afterId: afterId ?? null,
-      parentIds: isStatusChanged ? toParentIds([row.parentId]) : [],
+      parentIds: isStatusChanged ? toDistinctIds([row.parentId]) : [],
       actorId: userId,
       priorStatusId: prior.statusId,
       priorAssigneeId: prior.assigneeId,

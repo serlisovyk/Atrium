@@ -13,9 +13,3 @@ export function toWatchStates(
     ]),
   )
 }
-
-export function toUserIds(candidates: readonly (string | null)[]): string[] {
-  const ids = candidates.filter((id): id is string => id !== null)
-
-  return [...new Set(ids)]
-}

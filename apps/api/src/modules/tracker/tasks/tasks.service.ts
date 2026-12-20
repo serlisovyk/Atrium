@@ -13,18 +13,13 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
+import { pickSent, toDistinctIds } from '@shared/utils'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
 import { canUpdateTask } from './tasks-access.utils'
 import { toClosedAt } from './tasks-closed.utils'
-import {
-  toDueDate,
-  toParentId,
-  toPoints,
-  toUpdateClosedAt,
-} from './tasks-write.utils'
-import { toParentIds } from './tasks.utils'
+import { toDueDate, toPoints, toUpdateClosedAt } from './tasks-write.utils'
 import { TASK_FORBIDDEN_MESSAGE } from './tasks.constants'
 import type {
   TaskCreatedPayload,
@@ -142,7 +137,7 @@ export class TasksService {
       projectId,
       key,
       task,
-      parentIds: toParentIds([row.parentId]),
+      parentIds: toDistinctIds([row.parentId]),
     }
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.CREATED, event)
@@ -184,7 +179,7 @@ export class TasksService {
       ...fields
     } = body
 
-    const nextParentId = toParentId(parentId, task.parentId)
+    const nextParentId = pickSent(parentId, task.parentId)
 
     this.tasksRelationsService.assertPointsFit(points, nextParentId)
 
@@ -265,7 +260,7 @@ export class TasksService {
 
     if (parentId === undefined && statusId === undefined) return []
 
-    return toParentIds([prior.parentId, row.parentId])
+    return toDistinctIds([prior.parentId, row.parentId])
   }
 
   private async moveSubtasks(

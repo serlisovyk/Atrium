@@ -26,7 +26,7 @@ import {
   DAYS_PER_WEEK,
   MONDAY_OFFSET_OF_SUNDAY,
 } from '@shared/constants'
-import { addDays, toDayOf } from '@shared/utils'
+import { addDays, toDayOf, toDistinctIds } from '@shared/utils'
 import {
   EMPTY_WORKLOAD_COUNTS,
   SECONDS_PER_MINUTE,
@@ -141,9 +141,7 @@ export function toPersonIds(
 
   const authorIds = sums.map(({ authorId }) => authorId)
 
-  const ids = new Set([...assigneeIds, ...authorIds])
-
-  return [...ids].filter((id) => id !== null)
+  return toDistinctIds([...assigneeIds, ...authorIds])
 }
 
 function toCounts(load: TaskAssigneeLoad | undefined): WorkloadCounts {

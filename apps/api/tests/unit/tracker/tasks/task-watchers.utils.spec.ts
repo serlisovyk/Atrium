@@ -1,8 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import {
-  toUserIds,
-  toWatchStates,
-} from '@modules/tracker/tasks/watchers/task-watchers.utils'
+import { toWatchStates } from '@modules/tracker/tasks/watchers/task-watchers.utils'
 
 describe('toWatchStates', () => {
   test('gives the count of every task and marks the ones the caller watches', () => {
@@ -20,15 +17,5 @@ describe('toWatchStates', () => {
 
   test('has no entry for a task nobody watches', () => {
     expect(toWatchStates([], []).size).toBe(0)
-  })
-})
-
-describe('toUserIds', () => {
-  test('drops the missing people and the repeats, keeping the order', () => {
-    expect(toUserIds(['bob', null, 'carol', 'bob'])).toEqual(['bob', 'carol'])
-  })
-
-  test('is empty for nobody', () => {
-    expect(toUserIds([null])).toEqual([])
   })
 })

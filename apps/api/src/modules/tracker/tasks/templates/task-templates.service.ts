@@ -25,11 +25,11 @@ import {
   PrismaService,
 } from '@common/prisma'
 import { TASK_TEMPLATE_BUS_EVENT } from '@shared/constants'
+import { toNameKey } from '@shared/utils'
 import { TasksService } from '../tasks.service'
 import { TaskTemplatesRepository } from './task-templates.repository'
 import {
   isTitleTooLong,
-  toNameKey,
   toTaskLabelIds,
   toTaskRequest,
   toTaskTemplate,

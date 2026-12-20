@@ -1,6 +1,4 @@
-export function toNameKey(name: string): string {
-  return name.toLowerCase()
-}
+import { toNameKey } from '@shared/utils'
 
 export function toOptionalNameKey(name: string | undefined): string | undefined {
   if (name === undefined) return

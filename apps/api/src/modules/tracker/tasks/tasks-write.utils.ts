@@ -22,15 +22,6 @@ export function toPoints(
   return points
 }
 
-export function toParentId(
-  requested: string | null | undefined,
-  current: string | null,
-): string | null {
-  if (requested === undefined) return current
-
-  return requested
-}
-
 export function toDueDate(dueDate: string | null | undefined) {
   if (dueDate === null || dueDate === undefined) return dueDate
 

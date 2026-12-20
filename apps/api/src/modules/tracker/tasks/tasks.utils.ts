@@ -1,5 +1,5 @@
 import { TASK_KEY_SEPARATOR, type Task, type TaskWithWatch } from '@atrium/shared'
-import { toDateOnly } from '@shared/utils'
+import { toDateOnly, toLabelIds } from '@shared/utils'
 import type {
   SubtaskLinkRow,
   SubtaskProgress,
@@ -8,10 +8,6 @@ import type {
   TaskSpent,
 } from './tasks.types'
 import type { TaskWatchState } from './watchers'
-
-export function toLabelIds(labels: TaskRow['labels']): string[] {
-  return labels.map(({ labelId }) => labelId).toSorted()
-}
 
 export function toTask(
   row: TaskRow,
@@ -83,8 +79,4 @@ export function toSpentByTask(
   }
 
   return spentByTask
-}
-
-export function toParentIds(parentIds: readonly (string | null)[]): string[] {
-  return [...new Set(parentIds)].filter((parentId) => parentId !== null)
 }

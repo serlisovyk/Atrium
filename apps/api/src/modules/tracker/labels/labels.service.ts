@@ -17,8 +17,9 @@ import {
   PrismaService,
 } from '@common/prisma'
 import { LABEL_BUS_EVENT } from '@shared/constants'
+import { toNameKey } from '@shared/utils'
 import { LabelsRepository } from './labels.repository'
-import { toNameKey, toOptionalNameKey } from './labels.utils'
+import { toOptionalNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,

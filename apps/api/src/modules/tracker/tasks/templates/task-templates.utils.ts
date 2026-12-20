@@ -5,17 +5,8 @@ import {
   type CreateTaskRequest,
   type TaskTemplate,
 } from '@atrium/shared'
+import { pickSent, toLabelIds } from '@shared/utils'
 import type { TaskTemplateRow } from './task-templates.types'
-
-export function toNameKey(name: string): string {
-  return name.toLowerCase()
-}
-
-function pick<Value>(sent: Value | undefined, fallback: Value): Value {
-  if (sent === undefined) return fallback
-
-  return sent
-}
 
 function toPoints(points: number | null): CreateTaskRequest['points'] {
   const known = TASK_POINTS.find((value) => value === points)
@@ -26,9 +17,7 @@ function toPoints(points: number | null): CreateTaskRequest['points'] {
 export function toTaskTemplate(row: TaskTemplateRow): TaskTemplate {
   const { labels, ...fields } = row
 
-  const labelIds = labels.map(({ labelId }) => labelId).toSorted()
-
-  return { ...fields, labelIds }
+  return { ...fields, labelIds: toLabelIds(labels) }
 }
 
 export function toTemplateTitle(titlePrefix: string, title: string): string {
@@ -47,9 +36,7 @@ export function toTaskLabelIds(
   template: TaskTemplateRow,
   request: CreateTaskFromTemplateRequest,
 ): string[] {
-  const templateLabelIds = template.labels.map(({ labelId }) => labelId)
-
-  const labelIds = new Set(pick(request.labelIds, templateLabelIds))
+  const labelIds = new Set(pickSent(request.labelIds, toLabelIds(template.labels)))
 
   const uniqueIds = [...labelIds]
 
@@ -69,10 +56,10 @@ export function toTaskRequest(
 
   return {
     title: toTemplateTitle(template.titlePrefix, title),
-    description: pick(request.description, template.description),
-    priority: pick(request.priority, template.priority),
-    estimateMinutes: pick(request.estimateMinutes, template.estimateMinutes),
-    points: pick(request.points, toPoints(template.points)),
+    description: pickSent(request.description, template.description),
+    priority: pickSent(request.priority, template.priority),
+    estimateMinutes: pickSent(request.estimateMinutes, template.estimateMinutes),
+    points: pickSent(request.points, toPoints(template.points)),
     assigneeId,
     dueDate,
     sprintId,

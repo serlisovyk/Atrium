@@ -18,10 +18,10 @@ import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
+import { toDistinctIds } from '@shared/utils'
 import { TasksReadService } from '../tasks-read.service'
 import { TasksRepository } from '../tasks.repository'
 import { canDeleteTask } from '../tasks-access.utils'
-import { toParentIds } from '../tasks.utils'
 import { TASK_FORBIDDEN_MESSAGE, TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
 import type {
   TaskDeletedPayload,
@@ -149,7 +149,7 @@ export class TaskTrashService {
       key,
       taskId: task.id,
       subtaskIds: trashed.subtaskIds,
-      parentIds: toParentIds([task.parentId]),
+      parentIds: toDistinctIds([task.parentId]),
     }
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.DELETED, event)
@@ -226,7 +226,7 @@ export class TaskTrashService {
       key,
       task: restoredTask,
       subtaskCount: restored.subtaskCount,
-      parentIds: toParentIds([restored.row.parentId]),
+      parentIds: toDistinctIds([restored.row.parentId]),
     }
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.RESTORED, event)

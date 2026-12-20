@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
+import { toDistinctIds } from '@shared/utils'
 import { TaskWatchersRepository } from './task-watchers.repository'
-import { toUserIds, toWatchStates } from './task-watchers.utils'
+import { toWatchStates } from './task-watchers.utils'
 import type { TaskWatchState } from './task-watchers.types'
 
 @Injectable()
@@ -25,7 +26,7 @@ export class TaskWatchersService {
     taskId: string,
     candidates: readonly (string | null)[],
   ): Promise<void> {
-    const userIds = toUserIds(candidates)
+    const userIds = toDistinctIds(candidates)
 
     if (userIds.length === 0) return
 
