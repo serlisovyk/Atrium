@@ -111,8 +111,6 @@ export type NotifyJob = {
   [Name in NotifyJobName]: Job<NotifyJobData[Name], void, Name>
 }[NotifyJobName]
 
-export type NotifyJobAttempt = Pick<Job, 'name' | 'id' | 'attemptsMade' | 'opts'>
-
 interface NewNotificationBase {
   userId: string
   type: NotificationType

@@ -1,7 +1,7 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq'
 import { Logger } from '@nestjs/common'
 import type { JobResult } from '@atrium/shared'
-import { toErrorReason } from '@shared/utils'
+import { logFailedJob, logWorkerError, type JobAttempt } from '@common/queue'
 import { MaintenanceService } from './maintenance.service'
 import {
   toCleanupResult,
@@ -9,7 +9,7 @@ import {
   toStoppedTimersResult,
 } from './maintenance.utils'
 import { MAINTENANCE_JOB, MAINTENANCE_QUEUE } from './maintenance.constants'
-import type { JobAttempt, JobName } from './maintenance.types'
+import type { JobName } from './maintenance.types'
 
 @Processor(MAINTENANCE_QUEUE)
 export class MaintenanceProcessor extends WorkerHost {
@@ -36,21 +36,11 @@ export class MaintenanceProcessor extends WorkerHost {
 
   @OnWorkerEvent('failed')
   onFailed(job: JobAttempt | undefined, error: Error): void {
-    if (!job) {
-      this.logger.error(`A job failed: ${error.message}`)
-
-      return
-    }
-
-    const { name, id, attemptsMade, opts } = job
-
-    this.logger.error(
-      `Job ${name} (${id}) failed on attempt ${attemptsMade} of ${opts.attempts}: ${error.message}`,
-    )
+    logFailedJob(this.logger, job, error)
   }
 
   @OnWorkerEvent('error')
   onError(error: Error): void {
-    this.logger.warn(`Queue worker error: ${toErrorReason(error)}`)
+    logWorkerError(this.logger, error)
   }
 }

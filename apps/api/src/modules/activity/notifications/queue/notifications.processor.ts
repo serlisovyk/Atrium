@@ -1,9 +1,9 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq'
 import { Logger } from '@nestjs/common'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
-import { toErrorReason } from '@shared/utils'
+import { logFailedJob, logWorkerError, type JobAttempt } from '@common/queue'
 import { NOTIFY_QUEUE } from '../notifications.constants'
-import type { NotifyJob, NotifyJobAttempt } from '../notifications.types'
+import type { NotifyJob } from '../notifications.types'
 import { NotificationsDispatchService } from './notifications-dispatch.service'
 
 @Processor(NOTIFY_QUEUE)
@@ -36,22 +36,12 @@ export class NotificationsProcessor extends WorkerHost {
   }
 
   @OnWorkerEvent('failed')
-  onFailed(job: NotifyJobAttempt | undefined, error: Error): void {
-    if (!job) {
-      this.logger.error(`A job failed: ${error.message}`)
-
-      return
-    }
-
-    const { name, id, attemptsMade, opts } = job
-
-    this.logger.error(
-      `Job ${name} (${id}) failed on attempt ${attemptsMade} of ${opts.attempts}: ${error.message}`,
-    )
+  onFailed(job: JobAttempt | undefined, error: Error): void {
+    logFailedJob(this.logger, job, error)
   }
 
   @OnWorkerEvent('error')
   onError(error: Error): void {
-    this.logger.warn(`Queue worker error: ${toErrorReason(error)}`)
+    logWorkerError(this.logger, error)
   }
 }
