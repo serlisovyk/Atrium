@@ -15,6 +15,9 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   accepted from a client.
 - Strings have a maximum length, numbers a range, lists a page limit; formats use zod's own (`email`,
   `uuid`, ISO dates) instead of hand-written regexes.
+- A paged list builds its query on `pageQuerySchema` (or `createPageQuerySchema(pageSizeDefault)`
+  for its own default) and its answer on `pageMetaSchema`, both from `pagination` in
+  `packages/shared`: no list declares its own `page`, `pageSize` or `total`.
 - Types come from the schemas (`z.infer`), never as a second hand-written interface.
 
 ## Responses

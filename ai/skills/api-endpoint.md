@@ -10,7 +10,7 @@ step names: `ai/rules/api.md`, `ai/rules/architecture/api.md`, `ai/rules/securit
 `ai/rules/database.md`, `ai/rules/testing/`. The module to copy: `modules/activity/saved` (controller,
 swagger, service, the repository, the listeners of lost access); with workspace routes and
 bus events: `tracker/tasks/comments`. Do not copy the list of `GET /saved`: it is unpaged by its
-spec, a new list is paged.
+spec, a new list is paged through `pagination` of `packages/shared` (`ai/rules/api.md`).
 
 1. **Where it lives.** In the module that owns the model the route reads or writes
    (`ai/map/api/models.md`), not the one its path names: a route over another module's resource is
