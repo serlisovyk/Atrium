@@ -19,7 +19,12 @@ import {
   SUNDAY,
 } from '@shared/constants'
 import { escapeLikeText } from '@shared/utils'
-import { NUMBER_PATTERN, TASK_ORDER, TASK_TIE_BREAK } from './tasks.constants'
+import {
+  NO_PAGINATION,
+  NUMBER_PATTERN,
+  TASK_ORDER,
+  TASK_TIE_BREAK,
+} from './tasks.constants'
 import type {
   FeedCursor,
   OlderThanWhere,
@@ -46,7 +51,7 @@ export function toPagination(
   page: number | undefined,
   pageSize: number,
 ): TaskPagination {
-  if (page === undefined) return {}
+  if (page === undefined) return NO_PAGINATION
 
   const skip = (page - 1) * pageSize
 

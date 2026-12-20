@@ -4,21 +4,16 @@ import {
   type SearchFragmentPiece,
   type SearchTask,
 } from '@atrium/shared'
-import { parseTaskKey, toTaskKey } from '@modules/tracker/tasks'
+import { parseTaskKey, toTaskKey, type TaskKeyParts } from '@modules/tracker/tasks'
 import {
-  SEARCH_MARK_START,
-  SEARCH_MARK_STOP,
+  HEADLINE_MATCH_START,
+  HEADLINE_MATCH_END,
   SEARCH_WORD_SEPARATOR,
   SEARCH_WORDS_MAX,
 } from './search.constants'
-import type {
-  ParsedSearch,
-  SearchCommentRow,
-  SearchTaskKey,
-  SearchTaskRow,
-} from './search.types'
+import type { ParsedSearch, SearchCommentRow, SearchTaskRow } from './search.types'
 
-function toTaskKeyOf(text: string): SearchTaskKey | null {
+function toTaskKeyOf(text: string): TaskKeyParts | null {
   const key = text.toUpperCase()
 
   if (!taskKeySchema.safeParse(key).success) return null
@@ -39,10 +34,10 @@ export function parseSearchQuery(text: string): ParsedSearch {
 }
 
 export function toFragment(headline: string): SearchFragmentPiece[] {
-  const pieces = headline.split(SEARCH_MARK_START).flatMap((part, index) => {
+  const pieces = headline.split(HEADLINE_MATCH_START).flatMap((part, index) => {
     if (index === 0) return [{ text: part, isMatch: false }]
 
-    const [match = '', rest = ''] = part.split(SEARCH_MARK_STOP)
+    const [match = '', rest = ''] = part.split(HEADLINE_MATCH_END)
 
     return [
       { text: match, isMatch: true },

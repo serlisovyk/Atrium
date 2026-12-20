@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
-  SEARCH_MARK_START,
-  SEARCH_MARK_STOP,
+  HEADLINE_MATCH_START,
+  HEADLINE_MATCH_END,
 } from '@modules/tracker/search/search.constants'
 import { parseSearchQuery, toFragment } from '@modules/tracker/search/search.utils'
 
@@ -62,7 +62,8 @@ describe('parseSearchQuery', () => {
 })
 
 describe('toFragment', () => {
-  const wrap = (text: string) => `${SEARCH_MARK_START}${text}${SEARCH_MARK_STOP}`
+  const wrap = (text: string) =>
+    `${HEADLINE_MATCH_START}${text}${HEADLINE_MATCH_END}`
 
   test('cuts a headline into plain and matched pieces', () => {
     expect(toFragment(`Fix the ${wrap('login')} form`)).toEqual([

@@ -3,6 +3,7 @@ import type { SearchQuery, SearchResponse } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { SearchRepository } from './search.repository'
 import { parseSearchQuery, toSearchComment, toSearchTask } from './search.utils'
+import { NO_SEARCH_RESULTS } from './search.constants'
 
 @Injectable()
 export class SearchService {
@@ -15,7 +16,7 @@ export class SearchService {
   ): Promise<SearchResponse> {
     const { text, tsQuery, taskKey } = parseSearchQuery(query.searchTerm)
 
-    if (tsQuery === null) return { tasks: [], projects: [], comments: [] }
+    if (tsQuery === null) return NO_SEARCH_RESULTS
 
     const params = {
       scope: { visibility: context, userId },

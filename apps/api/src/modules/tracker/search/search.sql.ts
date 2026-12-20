@@ -1,10 +1,10 @@
 import { toVisibleProjectsCondition } from '@modules/tracker/projects/access'
+import type { TaskKeyParts } from '@modules/tracker/tasks'
 import { Prisma } from '@common/prisma'
 import { escapeLikeText } from '@shared/utils'
-import { SEARCH_HEADLINE_OPTIONS, SEARCH_MARKS } from './search.constants'
+import { SEARCH_HEADLINE_OPTIONS, HEADLINE_MATCH_MARKS } from './search.constants'
 import type {
   SearchQueryParams,
-  SearchTaskKey,
   SearchTasksParams,
   SearchWordsParams,
 } from './search.types'
@@ -13,7 +13,7 @@ function toTsQuery(tsQuery: string): Prisma.Sql {
   return Prisma.sql`to_tsquery('simple', ${tsQuery})`
 }
 
-function toExactKey(taskKey: SearchTaskKey | null): Prisma.Sql {
+function toExactKey(taskKey: TaskKeyParts | null): Prisma.Sql {
   if (!taskKey) return Prisma.sql`false`
 
   const { projectKey, number } = taskKey
@@ -77,7 +77,7 @@ export function selectSearchTasks(params: SearchTasksParams): Prisma.Sql {
             THEN ranked.description
             ELSE ranked.title
           END,
-          ${SEARCH_MARKS},
+          ${HEADLINE_MATCH_MARKS},
           ''
         ),
         ${query},
@@ -160,7 +160,7 @@ export function selectSearchComments(params: SearchWordsParams): Prisma.Sql {
       ranked.is_archived AS "isArchived",
       ts_headline(
         'simple',
-        translate(ranked.body, ${SEARCH_MARKS}, ''),
+        translate(ranked.body, ${HEADLINE_MATCH_MARKS}, ''),
         ${query},
         ${SEARCH_HEADLINE_OPTIONS}
       ) AS headline

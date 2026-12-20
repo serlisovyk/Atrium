@@ -1,15 +1,11 @@
 import type { StatusCategory, StatusColor } from '@atrium/shared'
 import type { ProjectVisibility } from '@modules/tracker/projects/access'
-
-export interface SearchTaskKey {
-  projectKey: string
-  number: number
-}
+import type { TaskKeyParts } from '@modules/tracker/tasks'
 
 export interface ParsedSearch {
   text: string
   tsQuery: string | null
-  taskKey: SearchTaskKey | null
+  taskKey: TaskKeyParts | null
 }
 
 export interface SearchScope {
@@ -28,7 +24,7 @@ export interface SearchWordsParams extends SearchQueryParams {
 }
 
 export interface SearchTasksParams extends SearchWordsParams {
-  taskKey: SearchTaskKey | null
+  taskKey: TaskKeyParts | null
 }
 
 export interface SearchTaskRow {

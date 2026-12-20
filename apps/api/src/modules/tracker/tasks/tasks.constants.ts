@@ -1,4 +1,5 @@
 import { WORKSPACE_ROLE } from '@atrium/shared'
+import type { TaskPagination } from './tasks.types'
 
 export const TASK_NOT_FOUND_MESSAGE = 'Task not found'
 
@@ -36,6 +37,8 @@ export const NUMBER_PATTERN = /^\d+$/
 export const NO_SUBTASKS = { done: 0, total: 0 } as const
 
 export const NO_SPENT = { spentMinutes: 0, spentWithSubtasksMinutes: 0 } as const
+
+export const NO_PAGINATION: TaskPagination = {}
 
 export const TASK_EDITOR_ROLES = [
   WORKSPACE_ROLE.OWNER,
