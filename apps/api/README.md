@@ -109,7 +109,7 @@ a refresh the client connects again with the new token.
 
 - A connected client is in its personal room and asks for the others with `workspace:join`
   `{ workspaceId }` (owner, admin or member) and `project:join` `{ projectId }` (a member, or a guest
-  added to that project); the answer is `{ ok: true }` or `{ ok: false }`, the same for a stranger's
+  added to that project); a join has no reply, and a refusal is silent, the same for a stranger's
   room and an unknown one. `project:leave` leaves a project room.
 - Whenever a socket joins a project room, leaves it or disconnects, the room gets `project:presence`
   `{ projectId, users }`: everyone with a live socket in it, one entry per person.

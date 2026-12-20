@@ -1,6 +1,6 @@
 # Socket.IO with a Redis adapter
 
-Date: 2026-12-08 · Status: accepted
+Date: 2026-12-08 · Status: partly superseded by 2026-12-20-room-join-has-no-reply.md
 
 ## Context
 
@@ -18,9 +18,9 @@ Socket.IO gateways; plain WebSocket has no rooms, no reconnection and no fallbac
   plus the database: the session is open and the account is not banned. A refusal is always
   `UNAUTHORIZED`. A socket is long-lived, so this read is worth one query, unlike the guard's per request.
 - Rooms: `user:<id>` (joined on connect), `workspace:<id>` and `project:<id>`. A client joins by event
-  with an acknowledgement, and the access is the API's: a member for a workspace (a guest never joins:
-  its events would show projects the guest cannot see), `toVisibleProjectsWhere` for a project. A refusal
-  is `{ ok: false }` and never says whether the room exists.
+  (no reply: `2026-12-20-room-join-has-no-reply.md`), and the access is the API's: a member for a
+  workspace (a guest never joins: its events would show projects the guest cannot see),
+  `toVisibleProjectsWhere` for a project.
 - Services send through `RealtimeService` (`toUser`, `toWorkspace`, `toProject`) after the change is saved.
 
 ## Consequences

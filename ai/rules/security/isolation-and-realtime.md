@@ -26,7 +26,7 @@
   account is not banned. Every refusal is the same `UNAUTHORIZED`, never a reason.
 - A room is joined only by a client's event, and the access is read from the database each time with the
   API's own rules: `isFullMember` for a workspace room, `canSee` for a project room, so a
-  guest gets only their projects and never a workspace room. A refusal is `{ ok: false }`, the same for an
+  guest gets only their projects and never a workspace room. A join has no reply: a refusal is silent, the same for an
   unknown id, a stranger's id and a malformed payload. A room name is built from the checked id, never from the client's text.
 - A change that takes an access away (a removed or demoted member, a guest removed from a project, a deleted
   project or workspace) awaits an event (`emitAsync`) after it is saved, and its listener calls
