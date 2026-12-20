@@ -18,7 +18,6 @@ import {
   type UpdateWorkspaceRequest,
   type Workspace,
   type WorkspaceResponse,
-  type WorkspaceRole,
   type WorkspacesResponse,
 } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
@@ -26,7 +25,7 @@ import { AuditService } from '@modules/platform/audit'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
-  WORKSPACE_EDITOR_ROLES,
+  isWorkspaceEditor,
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,
   type WorkspaceContext,
@@ -101,9 +100,7 @@ export class WorkspacesService {
   ): Promise<AuditEventsResponse> {
     const { workspace, role } = context
 
-    const readerRoles: readonly WorkspaceRole[] = WORKSPACE_EDITOR_ROLES
-
-    if (!readerRoles.includes(role)) {
+    if (!isWorkspaceEditor(role)) {
       throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE)
     }
 

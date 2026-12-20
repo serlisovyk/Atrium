@@ -21,6 +21,12 @@ export const WORKSPACE_EDITOR_ROLES = [
   WORKSPACE_ROLE.ADMIN,
 ] as const
 
+export const NON_GUEST_ROLES = [
+  WORKSPACE_ROLE.OWNER,
+  WORKSPACE_ROLE.ADMIN,
+  WORKSPACE_ROLE.MEMBER,
+] as const
+
 export const WORKSPACE_ROLES_KEY = 'workspaceRoles'
 
 export const WORKSPACE_NOT_FOUND_MESSAGE = 'Workspace not found'

@@ -12,6 +12,8 @@ import {
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
   CurrentWorkspace,
+  NON_GUEST_ROLES,
+  WORKSPACE_EDITOR_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
@@ -31,10 +33,6 @@ import {
   TaskTemplatesTagDocs,
   TaskTemplatesUpdateDocs,
 } from './task-templates.swagger'
-import {
-  TASK_TEMPLATE_CREATOR_ROLES,
-  TASK_TEMPLATE_MANAGER_ROLES,
-} from './task-templates.constants'
 
 @TaskTemplatesTagDocs()
 @Controller('workspaces/:slug/projects/:key/task-templates')
@@ -53,7 +51,7 @@ export class TaskTemplatesController {
   }
 
   @TaskTemplatesCreateDocs()
-  @WorkspaceMember(...TASK_TEMPLATE_MANAGER_ROLES)
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @Post()
   create(
     @CurrentUser() user: AuthUser,
@@ -65,7 +63,7 @@ export class TaskTemplatesController {
   }
 
   @TaskTemplatesUpdateDocs()
-  @WorkspaceMember(...TASK_TEMPLATE_MANAGER_ROLES)
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @Patch(':id')
   update(
     @CurrentUser() user: AuthUser,
@@ -79,7 +77,7 @@ export class TaskTemplatesController {
   }
 
   @TaskTemplatesDeleteDocs()
-  @WorkspaceMember(...TASK_TEMPLATE_MANAGER_ROLES)
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   remove(
@@ -93,7 +91,7 @@ export class TaskTemplatesController {
   }
 
   @TaskTemplatesCreateTaskDocs()
-  @WorkspaceMember(...TASK_TEMPLATE_CREATOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @Post(':id/tasks')
   createTask(
     @CurrentUser() user: AuthUser,

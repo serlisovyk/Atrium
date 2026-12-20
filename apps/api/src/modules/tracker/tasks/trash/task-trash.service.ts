@@ -17,12 +17,12 @@ import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { TASK_BUS_EVENT } from '@shared/constants'
+import { TASK_BUS_EVENT, TASK_NOT_FOUND_MESSAGE } from '@shared/constants'
 import { toDistinctIds } from '@shared/utils'
 import { TasksReadService } from '../tasks-read.service'
 import { TasksRepository } from '../tasks.repository'
 import { canDeleteTask } from '../tasks-access.utils'
-import { TASK_FORBIDDEN_MESSAGE, TASK_NOT_FOUND_MESSAGE } from '../tasks.constants'
+import { TASK_FORBIDDEN_MESSAGE } from '../tasks.constants'
 import type {
   TaskDeletedPayload,
   TaskPurgedPayload,

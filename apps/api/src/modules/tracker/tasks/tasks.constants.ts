@@ -1,7 +1,4 @@
-import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { OlderThanWhere, TaskPagination } from './tasks.types'
-
-export const TASK_NOT_FOUND_MESSAGE = 'Task not found'
 
 export const TASK_FORBIDDEN_MESSAGE =
   'The role of the caller may not do this to the task'
@@ -41,12 +38,6 @@ export const NO_SPENT = { spentMinutes: 0, spentWithSubtasksMinutes: 0 } as cons
 export const NO_PAGINATION: TaskPagination = {}
 
 export const NO_OLDER_THAN: OlderThanWhere = {}
-
-export const TASK_EDITOR_ROLES = [
-  WORKSPACE_ROLE.OWNER,
-  WORKSPACE_ROLE.ADMIN,
-  WORKSPACE_ROLE.MEMBER,
-] as const
 
 export const TASK_SELECT = {
   id: true,

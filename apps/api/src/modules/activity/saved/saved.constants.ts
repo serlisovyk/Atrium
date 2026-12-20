@@ -20,7 +20,3 @@ export const SAVED_SELECT = {
 } as const
 
 export const SAVED_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
-
-export const SAVED_TASK_NOT_FOUND_MESSAGE = 'Task not found'
-
-export const SAVED_PROJECT_NOT_FOUND_MESSAGE = 'Project not found'

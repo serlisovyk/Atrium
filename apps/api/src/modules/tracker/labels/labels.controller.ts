@@ -12,6 +12,7 @@ import {
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
   CurrentWorkspace,
+  NON_GUEST_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
@@ -29,7 +30,6 @@ import {
   LabelsTagDocs,
   LabelsUpdateDocs,
 } from './labels.swagger'
-import { LABEL_EDITOR_ROLES } from './labels.constants'
 
 @LabelsTagDocs()
 @Controller('workspaces/:slug/projects/:key/labels')
@@ -48,7 +48,7 @@ export class LabelsController {
   }
 
   @LabelsCreateDocs()
-  @WorkspaceMember(...LABEL_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @Post()
   create(
     @CurrentUser() user: AuthUser,
@@ -60,7 +60,7 @@ export class LabelsController {
   }
 
   @LabelsUpdateDocs()
-  @WorkspaceMember(...LABEL_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @Patch(':id')
   update(
     @CurrentUser() user: AuthUser,
@@ -74,7 +74,7 @@ export class LabelsController {
   }
 
   @LabelsDeleteDocs()
-  @WorkspaceMember(...LABEL_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   remove(

@@ -13,6 +13,7 @@ import {
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
   CurrentWorkspace,
+  NON_GUEST_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
@@ -36,7 +37,6 @@ import {
   TasksTagDocs,
   TasksUpdateDocs,
 } from './tasks.swagger'
-import { TASK_EDITOR_ROLES } from './tasks.constants'
 import { TaskTrashService } from './trash'
 
 @TasksTagDocs()
@@ -50,7 +50,7 @@ export class TasksController {
   ) {}
 
   @TasksCreateDocs()
-  @WorkspaceMember(...TASK_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @Post()
   create(
     @CurrentUser() user: AuthUser,
@@ -116,7 +116,7 @@ export class TasksController {
   }
 
   @TasksDeleteDocs()
-  @WorkspaceMember(...TASK_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':number')
   remove(

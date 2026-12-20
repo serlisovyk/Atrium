@@ -1,7 +1,5 @@
 import { ACTIVE_TASK } from '@modules/tracker/tasks/active'
 
-export const PROJECT_NOT_FOUND_MESSAGE = 'Project not found'
-
 export const STATUS_SOURCE_NOT_FOUND_MESSAGE =
   'There is no project with this key to copy the statuses from'
 

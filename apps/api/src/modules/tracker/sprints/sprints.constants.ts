@@ -1,5 +1,3 @@
-import { WORKSPACE_ROLE } from '@atrium/shared'
-
 export const SPRINT_NOT_FOUND_MESSAGE = 'Sprint not found'
 
 export const SPRINT_NOT_OPEN_MESSAGE =
@@ -20,12 +18,6 @@ export const SPRINT_STATE_MESSAGE = 'The state of the sprint does not allow this
 export const SPRINTS_LIMIT_MESSAGE = 'The project has the most sprints it can have'
 
 export const SPRINT_DEFAULT_NAME_PREFIX = 'Sprint'
-
-export const SPRINT_EDITOR_ROLES = [
-  WORKSPACE_ROLE.OWNER,
-  WORKSPACE_ROLE.ADMIN,
-  WORKSPACE_ROLE.MEMBER,
-] as const
 
 export const SPRINT_ORDER = [{ number: 'asc' }] as const
 

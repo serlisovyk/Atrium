@@ -1,10 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { ERROR_CODE } from '@atrium/shared'
 import { isWorkspaceEditor, type WorkspaceContext } from '@modules/workspaces/access'
-import {
-  PROJECT_ARCHIVED_MESSAGE,
-  PROJECT_NOT_FOUND_MESSAGE,
-} from '../projects.constants'
+import { PROJECT_NOT_FOUND_MESSAGE } from '@shared/constants'
+import { PROJECT_ARCHIVED_MESSAGE } from '../projects.constants'
 import type { ProjectRow } from '../projects.types'
 import { ProjectAccessRepository } from './project-access.repository'
 

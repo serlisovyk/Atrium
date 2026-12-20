@@ -1,12 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import type { SavedQuery, SavedResponse } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { PROJECT_NOT_FOUND_MESSAGE, TASK_NOT_FOUND_MESSAGE } from '@shared/constants'
 import { SavedRepository } from './saved.repository'
 import { toSavedItem } from './saved.utils'
-import {
-  SAVED_PROJECT_NOT_FOUND_MESSAGE,
-  SAVED_TASK_NOT_FOUND_MESSAGE,
-} from './saved.constants'
 
 @Injectable()
 export class SavedService {
@@ -36,15 +33,15 @@ export class SavedService {
   async saveTask(userId: string, taskId: string): Promise<void> {
     const task = await this.savedRepository.selectActiveTaskProject(taskId)
 
-    if (!task) throw new NotFoundException(SAVED_TASK_NOT_FOUND_MESSAGE)
+    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
 
-    await this.assertCanSee(userId, task.projectId, SAVED_TASK_NOT_FOUND_MESSAGE)
+    await this.assertCanSee(userId, task.projectId, TASK_NOT_FOUND_MESSAGE)
 
     await this.savedRepository.insertTask(userId, taskId)
   }
 
   async saveProject(userId: string, projectId: string): Promise<void> {
-    await this.assertCanSee(userId, projectId, SAVED_PROJECT_NOT_FOUND_MESSAGE)
+    await this.assertCanSee(userId, projectId, PROJECT_NOT_FOUND_MESSAGE)
 
     await this.savedRepository.insertProject(userId, projectId)
   }

@@ -11,6 +11,7 @@ import {
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
   CurrentWorkspace,
+  WORKSPACE_EDITOR_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
@@ -24,7 +25,6 @@ import {
   TaskTrashRestoreDocs,
   TaskTrashTagDocs,
 } from './task-trash.swagger'
-import { TASK_TRASH_PURGE_ROLES } from './task-trash.constants'
 
 @TaskTrashTagDocs()
 @Controller('workspaces/:slug/projects/:key')
@@ -58,7 +58,7 @@ export class TaskTrashController {
   }
 
   @TaskTrashDeleteDocs()
-  @WorkspaceMember(...TASK_TRASH_PURGE_ROLES)
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete('trash/:number')
   remove(
@@ -72,7 +72,7 @@ export class TaskTrashController {
   }
 
   @TaskTrashDeleteAllDocs()
-  @WorkspaceMember(...TASK_TRASH_PURGE_ROLES)
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete('trash')
   removeAll(

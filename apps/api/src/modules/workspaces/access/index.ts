@@ -1,6 +1,7 @@
 export { CurrentWorkspace } from './current-workspace.decorator'
 export {
   MEMBER_NOT_FOUND_MESSAGE,
+  NON_GUEST_ROLES,
   WORKSPACE_EDITOR_ROLES,
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,

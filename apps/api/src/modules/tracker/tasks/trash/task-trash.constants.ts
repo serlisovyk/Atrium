@@ -1,4 +1,3 @@
-import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_ACCESS_SELECT } from '../tasks.constants'
 
 export const TASK_NOT_IN_TRASH_MESSAGE = 'The task is not in the trash'
@@ -11,11 +10,6 @@ export const TASK_RESTORATION = {
   deletedById: null,
   deletedWithParent: false,
 } as const
-
-export const TASK_TRASH_PURGE_ROLES = [
-  WORKSPACE_ROLE.OWNER,
-  WORKSPACE_ROLE.ADMIN,
-] as const
 
 export const TRASHED_TASK_SELECT = {
   id: true,

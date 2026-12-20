@@ -12,6 +12,7 @@ import {
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
   CurrentWorkspace,
+  NON_GUEST_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
@@ -33,7 +34,6 @@ import {
   SprintsTagDocs,
   SprintsUpdateDocs,
 } from './sprints.swagger'
-import { SPRINT_EDITOR_ROLES } from './sprints.constants'
 
 @SprintsTagDocs()
 @Controller('workspaces/:slug/projects/:key/sprints')
@@ -55,7 +55,7 @@ export class SprintsController {
   }
 
   @SprintsCreateDocs()
-  @WorkspaceMember(...SPRINT_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @Post()
   create(
     @CurrentUser() user: AuthUser,
@@ -67,7 +67,7 @@ export class SprintsController {
   }
 
   @SprintsUpdateDocs()
-  @WorkspaceMember(...SPRINT_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @Patch(':id')
   update(
     @CurrentUser() user: AuthUser,
@@ -81,7 +81,7 @@ export class SprintsController {
   }
 
   @SprintsStartDocs()
-  @WorkspaceMember(...SPRINT_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @HttpCode(HttpStatus.OK)
   @Post(':id/start')
   start(
@@ -95,7 +95,7 @@ export class SprintsController {
   }
 
   @SprintsCompleteDocs()
-  @WorkspaceMember(...SPRINT_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @HttpCode(HttpStatus.OK)
   @Post(':id/complete')
   complete(
@@ -110,7 +110,7 @@ export class SprintsController {
   }
 
   @SprintsDeleteDocs()
-  @WorkspaceMember(...SPRINT_EDITOR_ROLES)
+  @WorkspaceMember(...NON_GUEST_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   remove(

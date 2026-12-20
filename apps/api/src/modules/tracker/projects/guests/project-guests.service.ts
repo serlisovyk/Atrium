@@ -23,9 +23,11 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
-import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
+import {
+  PROJECT_GUEST_BUS_EVENT,
+  PROJECT_NOT_FOUND_MESSAGE,
+} from '@shared/constants'
 import { ProjectsRepository } from '../projects.repository'
-import { PROJECT_NOT_FOUND_MESSAGE } from '../projects.constants'
 import { toProjectGuest } from './project-guests.utils'
 import {
   GUEST_ALREADY_IN_PROJECT_MESSAGE,

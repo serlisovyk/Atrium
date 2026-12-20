@@ -1,5 +1,3 @@
-import { WORKSPACE_ROLE } from '@atrium/shared'
-
 export const TASK_TEMPLATE_NOT_FOUND_MESSAGE = 'Task template not found'
 
 export const TASK_TEMPLATE_NAME_TAKEN_MESSAGE =
@@ -13,17 +11,6 @@ export const TASK_TEMPLATE_TITLE_TOO_LONG_MESSAGE =
 
 export const TASK_TEMPLATES_LIMIT_MESSAGE =
   'The project has the most task templates it can have'
-
-export const TASK_TEMPLATE_MANAGER_ROLES = [
-  WORKSPACE_ROLE.OWNER,
-  WORKSPACE_ROLE.ADMIN,
-] as const
-
-export const TASK_TEMPLATE_CREATOR_ROLES = [
-  WORKSPACE_ROLE.OWNER,
-  WORKSPACE_ROLE.ADMIN,
-  WORKSPACE_ROLE.MEMBER,
-] as const
 
 export const TASK_TEMPLATE_ORDER = [{ nameKey: 'asc' }, { id: 'asc' }] as const
 

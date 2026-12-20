@@ -10,9 +10,10 @@ import { SavedService } from '@modules/activity/saved'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { TASK_NOT_FOUND_MESSAGE } from '@shared/constants'
 import { TasksRepository } from './tasks.repository'
 import { parseTaskKey, toSpentByTask, toTask, toTaskWithWatch } from './tasks.utils'
-import { NO_SPENT, NO_SUBTASKS, TASK_NOT_FOUND_MESSAGE } from './tasks.constants'
+import { NO_SPENT, NO_SUBTASKS } from './tasks.constants'
 import type {
   SubtaskProgress,
   TaskSpent,
