@@ -15,13 +15,37 @@ export const PRETTIER_CONFIG_FILES = ['.prettierrc', '.prettierignore']
 export const FULL_FLAG = '--full'
 
 export const STATIC_STEPS = [
-  { name: 'lint', commands: ['pnpm lint'] },
   { name: 'lint:css', commands: ['pnpm lint:css'] },
   { name: 'docs:check', commands: ['pnpm docs:check'] },
 ]
 
-export const SEQUENTIAL_STEPS = [
+export const BUILD_STEPS = [
   { name: 'build', commands: ['pnpm build'] },
   { name: 'typecheck', commands: ['pnpm typecheck'] },
-  { name: 'test', commands: ['pnpm test'] },
 ]
+
+export const LINT_FILE_PATTERN = /\.(js|cjs|mjs|ts|tsx|mts)$/
+
+export const LINT_DEPENDENCY_PATTERN = /eslint|^(globals|typescript)$/
+
+export const ESLINT_CONFIG_PATTERN = /^eslint\.config\.[^/]+$/
+
+export const ESLINT_COMMAND =
+  'pnpm exec eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ --no-warn-ignored'
+
+export const WORKSPACE_FOLDERS = ['apps', 'packages']
+
+export const WORKSPACE_SCOPE = '@atrium/'
+
+export const ALL_PACKAGES_FOLDERS = ['packages/shared/']
+
+export const SCRIPTS_FOLDER = 'scripts/'
+
+export const ROOT_CONFIG_PATTERN =
+  /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig[^/]*|(vitest|eslint)\.config\.[^/]+)$/
+
+export const PACKAGE_SEPARATOR = ', '
+
+export const DOCS_FOLDER = 'ai/'
+
+export const DOCS_FILE_PATTERN = /\.md$/

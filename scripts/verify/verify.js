@@ -1,17 +1,25 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import {
   buildFormatStep,
+  buildLintStep,
+  buildTestStep,
   needsFullFormat,
+  needsFullLint,
+  readLintVersions,
+  readPackage,
   readPrettierRange,
+  selectLintFiles,
+  selectTestScope,
   summarize,
 } from './verify.utils.js'
 import {
   BASE_BRANCH,
+  BUILD_STEPS,
   FULL_FLAG,
   GIT_MAX_BUFFER,
-  SEQUENTIAL_STEPS,
   STATIC_STEPS,
+  WORKSPACE_FOLDERS,
 } from './verify.constants.js'
 import { runChecks } from './verify.runner.js'
 
@@ -34,17 +42,32 @@ const gitLines = (args) => git(args).split('\n').filter(Boolean)
 
 function listChangedFiles() {
   const [base] = gitLines(['merge-base', BASE_BRANCH, 'HEAD'])
-  const tracked = gitLines([
-    'diff',
-    '--name-only',
-    '--no-renames',
-    '--diff-filter=d',
-    base,
-  ])
+  const diff = (filter) =>
+    gitLines(['diff', '--name-only', '--no-renames', ...filter, base])
   const untracked = gitLines(['ls-files', '--others', '--exclude-standard'])
-  const baseRange = readPrettierRange(git(['show', `${base}:package.json`]))
+  const baseJson = git(['show', `${base}:package.json`])
 
-  return { files: [...tracked, ...untracked], baseRange }
+  return {
+    files: [...diff(['--diff-filter=d']), ...untracked],
+    changed: [...diff([]), ...untracked],
+    baseJson,
+  }
+}
+
+function listPackages() {
+  return WORKSPACE_FOLDERS.flatMap((folder) =>
+    readdirSync(folder, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() && existsSync(`${folder}/${entry.name}/package.json`),
+      )
+      .map((entry) =>
+        readPackage(
+          readFileSync(`${folder}/${entry.name}/package.json`, 'utf8'),
+          `${folder}/${entry.name}/`,
+        ),
+      ),
+  )
 }
 
 function runCommand(command) {
@@ -79,28 +102,48 @@ async function execute({ commands }) {
   return { ok: true, output, ms: Date.now() - started }
 }
 
-function buildFormat(isFull) {
-  if (isFull) return buildFormatStep({ full: true, files: [] })
+function buildChangeSteps(isFull) {
+  if (isFull) {
+    return {
+      formatStep: buildFormatStep({ full: true, files: [] }),
+      lintStep: buildLintStep({ full: true, files: [] }),
+      testStep: buildTestStep({ full: true }),
+    }
+  }
 
-  const { files, baseRange } = listChangedFiles()
-  const currentRange = readPrettierRange(readFileSync('package.json', 'utf8'))
-  const full = needsFullFormat({ changed: files, baseRange, currentRange })
+  const { files, changed, baseJson } = listChangedFiles()
+  const currentJson = readFileSync('package.json', 'utf8')
+  const formatFull = needsFullFormat({
+    changed: files,
+    baseRange: readPrettierRange(baseJson),
+    currentRange: readPrettierRange(currentJson),
+  })
+  const lintFull = needsFullLint({
+    changed,
+    baseVersions: readLintVersions(baseJson),
+    currentVersions: readLintVersions(currentJson),
+  })
+  const scope = selectTestScope({ changed, packages: listPackages() })
 
-  return buildFormatStep({ full, files })
+  return {
+    formatStep: buildFormatStep({ full: formatFull, files }),
+    lintStep: buildLintStep({ full: lintFull, files: selectLintFiles(files) }),
+    testStep: buildTestStep({ full: false, scope }),
+  }
 }
 
 async function run() {
   try {
     const isFull = process.argv.includes(FULL_FLAG)
-    const formatStep = buildFormat(isFull)
+    const { formatStep, lintStep, testStep } = buildChangeSteps(isFull)
 
     console.log(
-      `verify: format:check of ${formatStep.detail}, running the checks...`,
+      `verify: format:check of ${formatStep.detail}, lint of ${lintStep.detail}, test of ${testStep.detail}, running the checks...`,
     )
     const { text, exitCode } = summarize(
       await runChecks({
-        staticSteps: [formatStep, ...STATIC_STEPS],
-        sequentialSteps: SEQUENTIAL_STEPS,
+        staticSteps: [formatStep, lintStep, ...STATIC_STEPS],
+        sequentialSteps: [...BUILD_STEPS, testStep],
         execute,
       }),
     )
