@@ -2,7 +2,6 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
@@ -11,6 +10,7 @@ import {
   startQueryCounter,
   type QueryCounter,
 } from '@tests/support/integration/query-count'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -29,7 +29,7 @@ const { createTeam, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function callAs({ token }: Session, path: string, body: object) {
+function postAs({ token }: Session, path: string, body: object) {
   return request(server)
     .post(path)
     .set('Authorization', `Bearer ${token}`)
@@ -44,9 +44,9 @@ async function createTasks(team: Team, titles: string[]) {
   const ids: string[] = []
 
   for (const title of titles) {
-    const response = await callAs(team.owner, projectPath(team, '/tasks'), { title })
+    const task = await createTask(server, team, team.owner, { title })
 
-    ids.push(taskResponseSchema.parse(response.body).task.id)
+    ids.push(task.id)
   }
 
   return ids
@@ -62,14 +62,12 @@ async function columnOf(projectId: string) {
   return rows
 }
 
-async function createProject(team: Team) {
-  const response = await callAs(
-    team.owner,
-    `${WORKSPACES_PATH}/${team.slug}/projects`,
-    { name: 'Website', key: PROJECT_KEY },
-  )
+async function createProjectId(team: Team) {
+  const project = await createProject(server, team, PROJECT_KEY, {
+    name: 'Website',
+  })
 
-  return projectResponseSchema.parse(response.body).project.id
+  return project.id
 }
 
 beforeAll(async () => {
@@ -89,7 +87,7 @@ async function moveBelow(team: Team, taskId: string, beforeId: string | undefine
     select: { number: true, statusId: true },
   })
 
-  return callAs(team.owner, projectPath(team, `/tasks/${number}/move`), {
+  return postAs(team.owner, projectPath(team, `/tasks/${number}/move`), {
     statusId,
     beforeId,
     afterId: null,
@@ -109,7 +107,7 @@ describe('moving a task on PostgreSQL', () => {
   test('renumbers a column whose tasks share a rank, keeping the order', async () => {
     const team = await createTeam()
 
-    const projectId = await createProject(team)
+    const projectId = await createProjectId(team)
 
     await createTasks(team, ['A', 'B', 'C', 'D'])
 
@@ -127,7 +125,7 @@ describe('moving a task on PostgreSQL', () => {
   test('renumbers in the same number of queries whatever the size of the column', async () => {
     const team = await createTeam()
 
-    const projectId = await createProject(team)
+    const projectId = await createProjectId(team)
 
     async function measureMove(titles: string[]) {
       await createTasks(team, titles)

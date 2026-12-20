@@ -9,15 +9,14 @@ import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import {
   CLEARED_COOKIE_PATTERN,
+  logOutWith,
   readRefreshToken,
-  REFRESH_COOKIE_NAME,
+  refreshWith,
 } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { LOGIN_PATH, REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
-
-const ME_PATH = '/api/v1/auth/me'
+import { ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@refresh-logout-integration.test'
 
@@ -27,42 +26,20 @@ const BEYOND_REUSE_WINDOW_MS = 11_000
 
 const UNKNOWN_TOKEN_LENGTH = 43
 
-const LOGOUT_PATH = '/api/v1/auth/logout'
-
 let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { deleteTestData } = createIntegrationHelpers(
+const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
   () => server,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function uniqueEmail() {
-  return `${crypto.randomUUID()}${EMAIL_DOMAIN}`
-}
-
 function register(email: string) {
   return request(server)
     .post(REGISTER_PATH)
     .send({ email, name: USER_NAME, password: PASSWORD })
-}
-
-function logIn(email: string, password = PASSWORD) {
-  return request(server).post(LOGIN_PATH).send({ email, password })
-}
-
-function refreshWith(token?: string) {
-  const call = request(server).post(REFRESH_PATH)
-
-  return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
-}
-
-function logOutWith(token?: string) {
-  const call = request(server).post(LOGOUT_PATH)
-
-  return token ? call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`) : call
 }
 
 function hashToken(token: string) {
@@ -107,7 +84,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
   test('rotates the token: marks it and stores a successor of the same session', async () => {
     const { userId, token } = await startSession()
 
-    const response = await refreshWith(token)
+    const response = await refreshWith(server, token)
 
     const rows = await rowsOf(userId)
     const previous = rows.find((row) => row.tokenHash === hashToken(token))
@@ -125,7 +102,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
   test('answers the new access token that /me accepts', async () => {
     const { userId, token } = await startSession()
 
-    const response = await refreshWith(token)
+    const response = await refreshWith(server, token)
 
     const me = await request(server)
       .get(ME_PATH)
@@ -137,12 +114,12 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
 
   test('issues another successor for a replay within 10 seconds and keeps the session', async () => {
     const { userId, token } = await startSession()
-    const first = await refreshWith(token)
+    const first = await refreshWith(server, token)
     await rotateBack(userId, WITHIN_REUSE_WINDOW_MS)
 
-    const replay = await refreshWith(token)
+    const replay = await refreshWith(server, token)
 
-    const withFirst = await refreshWith(readRefreshToken(first))
+    const withFirst = await refreshWith(server, readRefreshToken(first))
     const rows = await rowsOf(userId)
 
     expect(replay.status).toBe(200)
@@ -154,13 +131,13 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
   test('deletes every session of the user for a replay after 10 seconds', async () => {
     const { email, userId, token } = await startSession()
     const otherDevice = await logIn(email)
-    const first = await refreshWith(token)
+    const first = await refreshWith(server, token)
     await rotateBack(userId, BEYOND_REUSE_WINDOW_MS)
 
-    const replay = await refreshWith(token)
+    const replay = await refreshWith(server, token)
 
-    const withSuccessor = await refreshWith(readRefreshToken(first))
-    const withOtherDevice = await refreshWith(readRefreshToken(otherDevice))
+    const withSuccessor = await refreshWith(server, readRefreshToken(first))
+    const withOtherDevice = await refreshWith(server, readRefreshToken(otherDevice))
 
     expect(replay.status).toBe(401)
     expect(errorCodeOf(replay)).toBe('UNAUTHORIZED')
@@ -172,10 +149,10 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
   test('leaves the sessions of other users alone when a token is replayed', async () => {
     const thief = await startSession()
     const other = await startSession()
-    await refreshWith(thief.token)
+    await refreshWith(server, thief.token)
     await rotateBack(thief.userId, BEYOND_REUSE_WINDOW_MS)
 
-    await refreshWith(thief.token)
+    await refreshWith(server, thief.token)
 
     expect(await rowsOf(thief.userId)).toHaveLength(0)
     expect(await rowsOf(other.userId)).toHaveLength(1)
@@ -188,7 +165,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
       data: { expiresAt: new Date(Date.now() - 1000) },
     })
 
-    const response = await refreshWith(token)
+    const response = await refreshWith(server, token)
 
     const [cookie] = response.get('Set-Cookie') ?? []
     const [row] = await rowsOf(userId)
@@ -203,7 +180,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
     ['a garbage token', 'garbage'],
     ['an unknown token', 'A'.repeat(UNKNOWN_TOKEN_LENGTH)],
   ])('answers 401 with %s', async (_label, token) => {
-    const response = await refreshWith(token)
+    const response = await refreshWith(server, token)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
@@ -213,7 +190,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
     const { email, token } = await startSession()
     await prisma.db.user.delete({ where: { email } })
 
-    const response = await refreshWith(token)
+    const response = await refreshWith(server, token)
 
     expect(response.status).toBe(401)
   })
@@ -222,13 +199,13 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
     const { userId, token } = await startSession()
 
     const [first, second] = await Promise.all([
-      refreshWith(token),
-      refreshWith(token),
+      refreshWith(server, token),
+      refreshWith(server, token),
     ])
 
     const rows = await rowsOf(userId)
-    const withFirst = await refreshWith(readRefreshToken(first))
-    const withSecond = await refreshWith(readRefreshToken(second))
+    const withFirst = await refreshWith(server, readRefreshToken(first))
+    const withSecond = await refreshWith(server, readRefreshToken(second))
 
     expect(first.status).toBe(200)
     expect(second.status).toBe(200)
@@ -246,14 +223,14 @@ describe('POST /api/v1/auth/logout on PostgreSQL', () => {
     const registration = await register(email)
     const otherDevice = await logIn(email)
     const first = readRefreshToken(registration)
-    const second = readRefreshToken(await refreshWith(first))
+    const second = readRefreshToken(await refreshWith(server, first))
     const { id: userId } = authResponseSchema.parse(registration.body).user
 
-    const response = await logOutWith(second)
+    const response = await logOutWith(server, second)
 
-    const withFirst = await refreshWith(first)
-    const withSecond = await refreshWith(second)
-    const withOtherDevice = await refreshWith(readRefreshToken(otherDevice))
+    const withFirst = await refreshWith(server, first)
+    const withSecond = await refreshWith(server, second)
+    const withOtherDevice = await refreshWith(server, readRefreshToken(otherDevice))
     const sessionIds = (
       await prisma.db.refreshToken.findMany({ where: { userId } })
     ).map(({ sessionId }) => sessionId)
@@ -270,9 +247,9 @@ describe('POST /api/v1/auth/logout on PostgreSQL', () => {
     const email = uniqueEmail()
     const token = readRefreshToken(await register(email))
 
-    await logOutWith(token)
+    await logOutWith(server, token)
 
-    const response = await refreshWith(token)
+    const response = await refreshWith(server, token)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
@@ -282,7 +259,7 @@ describe('POST /api/v1/auth/logout on PostgreSQL', () => {
     ['no cookie', undefined],
     ['an unknown token', 'A'.repeat(UNKNOWN_TOKEN_LENGTH)],
   ])('answers 204 with %s', async (_label, token) => {
-    const response = await logOutWith(token)
+    const response = await logOutWith(server, token)
 
     expect(response.status).toBe(204)
   })
@@ -316,7 +293,7 @@ describe('a banned account on PostgreSQL', () => {
   test('refreshes no session and clears the cookie', async () => {
     const { registration } = await registerBanned()
 
-    const response = await refreshWith(readRefreshToken(registration))
+    const response = await refreshWith(server, readRefreshToken(registration))
 
     expect(response.status).toBe(401)
     expect(response.get('Set-Cookie')?.[0]).toMatch(CLEARED_COOKIE_PATTERN)
@@ -325,7 +302,7 @@ describe('a banned account on PostgreSQL', () => {
   test('leaves no session behind after a refresh was tried', async () => {
     const { id, registration } = await registerBanned()
 
-    await refreshWith(readRefreshToken(registration))
+    await refreshWith(server, readRefreshToken(registration))
 
     expect(await prisma.db.refreshToken.count({ where: { userId: id } })).toBe(0)
   })

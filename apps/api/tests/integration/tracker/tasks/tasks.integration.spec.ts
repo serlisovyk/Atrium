@@ -6,19 +6,17 @@ import {
   boardResponseSchema,
   DEFAULT_LANGUAGE,
   DEFAULT_STATUSES,
-  projectResponseSchema,
   taskResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@tasks-integration.test'
-
-const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 const PARALLEL_CREATES = 12
 
@@ -47,16 +45,7 @@ function tasksPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY) {
   return `${projectsPath(team)}/${key}/tasks`
 }
 
-async function createProject({ token }: Session, team: Pick<Team, 'slug'>) {
-  const response = await request(server)
-    .post(projectsPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send(WEBSITE)
-
-  return projectResponseSchema.parse(response.body).project
-}
-
-function createTask({ token }: Session, team: Pick<Team, 'slug'>, title: string) {
+function postTask({ token }: Session, team: Pick<Team, 'slug'>, title: string) {
   return request(server)
     .post(tasksPath(team))
     .set('Authorization', `Bearer ${token}`)
@@ -76,11 +65,13 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('two tasks created at the same moment never get the same number', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
     const responses = await Promise.all(
       Array.from({ length: PARALLEL_CREATES }, (_, index) =>
-        createTask(team.owner, team, `Task ${index}`),
+        postTask(team.owner, team, `Task ${index}`),
       ),
     )
 
@@ -107,15 +98,15 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a deleted number is never handed out again', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
-    await createTask(team.owner, team, 'First')
-    await createTask(team.owner, team, 'Second')
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await postTask(team.owner, team, 'First')
+    await postTask(team.owner, team, 'Second')
 
     const deleted = await request(server)
       .delete(`${tasksPath(team)}/2`)
       .set('Authorization', `Bearer ${team.owner.token}`)
 
-    const response = await createTask(team.owner, team, 'Third')
+    const response = await postTask(team.owner, team, 'Third')
 
     expect(deleted.status).toBe(204)
     expect(taskResponseSchema.parse(response.body).task.key).toBe('WEB-3')
@@ -124,7 +115,7 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a due date is a calendar date and an estimate comes back as sent', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
     const response = await request(server)
       .post(tasksPath(team))
@@ -146,9 +137,11 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('deleting a parent for good deletes its subtasks, and a project goes with its tasks', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
-    const parent = await createTask(team.owner, team, 'Parent')
+    const parent = await postTask(team.owner, team, 'Parent')
 
     const { id: parentId } = taskResponseSchema.parse(parent.body).task
 
@@ -157,7 +150,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       .set('Authorization', `Bearer ${team.owner.token}`)
       .send({ title: 'Child', parentId })
 
-    await createTask(team.owner, team, 'Lone')
+    await postTask(team.owner, team, 'Lone')
 
     await request(server)
       .delete(`${tasksPath(team)}/1`)
@@ -187,9 +180,11 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a status that holds tasks is deleted through moveTo, and the tasks follow', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
-    await createTask(team.owner, team, 'First')
+    await postTask(team.owner, team, 'First')
 
     const statuses = await prisma.db.status.findMany({
       where: { projectId: project.id },
@@ -226,7 +221,9 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     const member = await addMember(team, 'member')
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
     await request(server)
       .post(tasksPath(team))
@@ -249,14 +246,14 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('the numbers of two projects are counted apart', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
     await request(server)
       .post(projectsPath(team))
       .set('Authorization', `Bearer ${team.owner.token}`)
       .send({ name: 'Mobile', key: 'MOB' })
 
-    await createTask(team.owner, team, 'First')
+    await postTask(team.owner, team, 'First')
 
     const response = await request(server)
       .post(tasksPath(team, 'MOB'))
@@ -269,10 +266,12 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('cards moved into the same place at the same moment get different ranks', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
     for (let index = 0; index < PARALLEL_MOVES + 2; index++) {
-      await createTask(team.owner, team, `Task ${index}`)
+      await postTask(team.owner, team, `Task ${index}`)
     }
 
     const first = await prisma.db.status.findFirstOrThrow({
@@ -315,9 +314,11 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a move writes a status change, sets closedAt and the board and the list agree', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
-    await createTask(team.owner, team, 'First')
+    await postTask(team.owner, team, 'First')
 
     const done = await prisma.db.status.findFirstOrThrow({
       where: { projectId: project.id, category: 'done' },

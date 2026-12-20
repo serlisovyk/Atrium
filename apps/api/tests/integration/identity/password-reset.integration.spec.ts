@@ -7,10 +7,10 @@ import type { PrismaService } from '@common/prisma'
 import { hashToken } from '@shared/utils'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
-import { readRefreshToken, REFRESH_COOKIE_NAME } from '@tests/support/http/auth'
+import { readRefreshToken, refreshWith } from '@tests/support/http/auth'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { LOGIN_PATH, REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
+import { REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@reset-integration.test'
 
@@ -26,7 +26,7 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { deleteTestData } = createIntegrationHelpers(
+const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
   () => server,
   () => prisma,
   EMAIL_DOMAIN,
@@ -36,10 +36,6 @@ interface Device {
   userId: string
   accessToken: string
   refreshToken: string
-}
-
-function uniqueEmail(prefix = 'user') {
-  return `${prefix}-${crypto.randomUUID()}${EMAIL_DOMAIN}`
 }
 
 function openDevice(response: request.Response): Device {
@@ -54,16 +50,6 @@ async function register(email: string) {
     .send({ email, name: USER_NAME, password: PASSWORD })
 
   return openDevice(response)
-}
-
-function logIn(email: string, password: string) {
-  return request(server).post(LOGIN_PATH).send({ email, password })
-}
-
-function refreshWith(token: string) {
-  return request(server)
-    .post(REFRESH_PATH)
-    .set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`)
 }
 
 async function makeLink(admin: Device, userId: string) {
@@ -208,9 +194,9 @@ describe('resetting a password', () => {
 
     await resetWith(token)
 
-    expect((await refreshWith(device.refreshToken)).status).toBe(401)
-    expect((await refreshWith(otherDevice.refreshToken)).status).toBe(401)
-    expect((await refreshWith(admin.refreshToken)).status).toBe(200)
+    expect((await refreshWith(server, device.refreshToken)).status).toBe(401)
+    expect((await refreshWith(server, otherDevice.refreshToken)).status).toBe(401)
+    expect((await refreshWith(server, admin.refreshToken)).status).toBe(200)
   })
 
   test('answers a second use like an expired link and keeps the new password', async () => {

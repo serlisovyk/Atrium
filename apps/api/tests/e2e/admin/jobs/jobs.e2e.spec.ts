@@ -32,18 +32,6 @@ let jwtService: JwtService
 let queue: FakeQueue
 let server: App
 
-async function createApp(adminEmails: string[] = [ADMIN_EMAIL]) {
-  const testApp = await createTestApp({
-    config: { 'auth.adminEmails': adminEmails },
-  })
-
-  jwtService = testApp.jwtService
-  server = testApp.server
-  queue = getFakeQueue(testApp.app)
-
-  return testApp.app
-}
-
 async function call(
   method: 'get' | 'post',
   userId: string | null,
@@ -71,7 +59,10 @@ beforeEach(async () => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  app = await createApp()
+  ;({ app, server, jwtService } = await createTestApp({
+    adminEmails: [ADMIN_EMAIL],
+  }))
+  queue = getFakeQueue(app)
   queue.getJobSchedulers.mockResolvedValue([
     { name: 'trash-purge', pattern: '0 3 * * *', next: NEXT },
     { name: 'cleanup-expired', pattern: '0 3 * * *', next: NEXT },
@@ -143,7 +134,8 @@ describe('GET /admin/jobs', () => {
 
   test('answers every account 404 when no admin is configured', async () => {
     await app.close()
-    app = await createApp([])
+    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
+    queue = getFakeQueue(app)
 
     const response = await listAs(ADMIN_ID)
 

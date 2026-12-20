@@ -3,7 +3,6 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
-  projectResponseSchema,
   taskCommentResponseSchema,
   taskCommentsResponseSchema,
   taskResponseSchema,
@@ -13,6 +12,7 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -30,7 +30,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function callAs(
+function sendAs(
   method: 'get' | 'post' | 'patch' | 'delete',
   { token }: Session,
   path: string,
@@ -52,28 +52,17 @@ function commentsPath(team: Pick<Team, 'slug'>, number: number, suffix = '') {
 async function createScene() {
   const team = await createTeam('Team')
 
-  const project = projectResponseSchema.parse(
-    (
-      await callAs('post', team.owner, projectPath(team), {
-        name: 'Website',
-        key: PROJECT_KEY,
-      })
-    ).body,
-  ).project
+  const project = await createProject(server, team, PROJECT_KEY, {
+    name: 'Website',
+  })
 
-  const task = taskResponseSchema.parse(
-    (
-      await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/tasks`), {
-        title: 'Task',
-      })
-    ).body,
-  ).task
+  const task = await createTask(server, team, team.owner, { title: 'Task' })
 
   return { team, project, task }
 }
 
 async function post(team: Team, session: Session, number: number, body: string) {
-  const response = await callAs('post', session, commentsPath(team, number), {
+  const response = await sendAs('post', session, commentsPath(team, number), {
     body,
   })
 
@@ -99,7 +88,7 @@ describe('the comments of a task on PostgreSQL', () => {
     const first = await post(team, member, task.number, 'First')
     const second = await post(team, team.owner, task.number, 'Second')
 
-    const edited = await callAs(
+    const edited = await sendAs(
       'patch',
       member,
       commentsPath(team, task.number, `/${first.id}`),
@@ -118,7 +107,7 @@ describe('the comments of a task on PostgreSQL', () => {
       taskCommentResponseSchema.parse(edited.body).comment.editedAt,
     ).not.toBeNull()
 
-    const removed = await callAs(
+    const removed = await sendAs(
       'delete',
       admin,
       commentsPath(team, task.number, `/${first.id}`),
@@ -126,7 +115,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     expect(removed.status).toBe(204)
 
-    const list = await callAs('get', member, commentsPath(team, task.number))
+    const list = await sendAs('get', member, commentsPath(team, task.number))
 
     expect(taskCommentsResponseSchema.parse(list.body)).toMatchObject({
       comments: [{ id: second.id, body: 'Second', editedAt: null }],
@@ -142,7 +131,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     for (const body of bodies) await post(team, team.owner, task.number, body)
 
-    const response = await callAs(
+    const response = await sendAs(
       'get',
       team.owner,
       `${commentsPath(team, task.number)}?page=2&pageSize=2`,
@@ -177,7 +166,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const comment = await post(team, team.owner, task.number, 'Gone soon')
 
-    const removed = await callAs(
+    const removed = await sendAs(
       'delete',
       team.owner,
       projectPath(team, `/${PROJECT_KEY}/tasks/${task.number}`),
@@ -185,7 +174,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const kept = await prisma.db.taskComment.count({ where: { id: comment.id } })
 
-    const purged = await callAs(
+    const purged = await sendAs(
       'delete',
       team.owner,
       projectPath(team, `/${PROJECT_KEY}/trash/${task.number}`),
@@ -207,10 +196,10 @@ describe('the comments of a task on PostgreSQL', () => {
     const path = commentsPath(team, task.number)
 
     const calls = [
-      callAs('get', other.owner, path),
-      callAs('post', other.owner, path, { body: 'Intruder' }),
-      callAs('patch', other.owner, `${path}/${comment.id}`, { body: 'Hacked' }),
-      callAs('delete', other.owner, `${path}/${comment.id}`),
+      sendAs('get', other.owner, path),
+      sendAs('post', other.owner, path, { body: 'Intruder' }),
+      sendAs('patch', other.owner, `${path}/${comment.id}`, { body: 'Hacked' }),
+      sendAs('delete', other.owner, `${path}/${comment.id}`),
     ]
 
     for (const call of await Promise.all(calls)) expect(call.status).toBe(404)
@@ -225,7 +214,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const second = taskResponseSchema.parse(
       (
-        await callAs(
+        await sendAs(
           'post',
           team.owner,
           projectPath(team, `/${PROJECT_KEY}/tasks`),
@@ -238,7 +227,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const comment = await post(team, team.owner, second.number, 'Elsewhere')
 
-    const response = await callAs(
+    const response = await sendAs(
       'delete',
       team.owner,
       commentsPath(team, task.number, `/${comment.id}`),
@@ -253,13 +242,13 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    const before = await callAs('post', guest, commentsPath(team, task.number), {
+    const before = await sendAs('post', guest, commentsPath(team, task.number), {
       body: 'Let me in',
     })
 
     expect(before.status).toBe(404)
 
-    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/guests`), {
+    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/guests`), {
       userId: guest.id,
     })
 
@@ -267,7 +256,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     expect(comment.authorId).toBe(guest.id)
 
-    const removed = await callAs(
+    const removed = await sendAs(
       'delete',
       guest,
       commentsPath(team, task.number, `/${comment.id}`),
@@ -281,19 +270,19 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const comment = await post(team, team.owner, task.number, 'Before')
 
-    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
+    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
 
     const path = commentsPath(team, task.number)
 
     const writes = await Promise.all([
-      callAs('post', team.owner, path, { body: 'After' }),
-      callAs('patch', team.owner, `${path}/${comment.id}`, { body: 'After' }),
-      callAs('delete', team.owner, `${path}/${comment.id}`),
+      sendAs('post', team.owner, path, { body: 'After' }),
+      sendAs('patch', team.owner, `${path}/${comment.id}`, { body: 'After' }),
+      sendAs('delete', team.owner, `${path}/${comment.id}`),
     ])
 
     for (const write of writes) expect(write.status).toBe(409)
 
-    const list = await callAs('get', team.owner, path)
+    const list = await sendAs('get', team.owner, path)
 
     expect(list.status).toBe(200)
     expect(taskCommentsResponseSchema.parse(list.body).total).toBe(1)

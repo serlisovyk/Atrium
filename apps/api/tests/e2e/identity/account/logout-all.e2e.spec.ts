@@ -36,11 +36,7 @@ function register(email = REGISTRATION.email) {
   return registerUser(server, { ...REGISTRATION, email })
 }
 
-function logIn() {
-  return logInUser(server)
-}
-
-async function startSession(open = logIn) {
+async function startSession(open = () => logInUser(server)) {
   const knownSessionIds = new Set(db.refreshTokens.map((row) => row.sessionId))
 
   const response = await open()

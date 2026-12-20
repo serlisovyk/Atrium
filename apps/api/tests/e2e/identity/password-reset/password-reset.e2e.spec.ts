@@ -54,17 +54,6 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmails: string[]) {
-  const testApp = await createTestApp({
-    config: { 'auth.adminEmails': adminEmails },
-  })
-
-  jwtService = testApp.jwtService
-  server = testApp.server
-
-  return testApp.app
-}
-
 function userOf(id: string) {
   return db.users.find((user) => user.id === id)
 }
@@ -110,7 +99,9 @@ beforeEach(async () => {
   addUser('Ada', { id: ADA_ID, passwordHash: 'old-hash' })
   resetFakeRateLimits()
 
-  app = await createApp([ADMIN_EMAIL])
+  ;({ app, server, jwtService } = await createTestApp({
+    adminEmails: [ADMIN_EMAIL],
+  }))
 })
 
 afterEach(() => app.close())
@@ -190,7 +181,9 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
 
   test('answers 403 CANNOT_RESET_ADMIN_LINK for every account of the list', async () => {
     await app.close()
-    app = await createApp([ADMIN_EMAIL, 'ada@example.com'])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL, 'ada@example.com'],
+    }))
 
     const response = await makeLink(ADMIN_ID, ADA_ID)
 
@@ -224,7 +217,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
 
   test('answers 404 to everyone when no admin is configured', async () => {
     await app.close()
-    app = await createApp([])
+    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
 
     const response = await makeLink(ADMIN_ID)
 
@@ -319,19 +312,19 @@ describe('POST /api/v1/password-reset/:token', () => {
 
     if (ada) ada.passwordHash = await hash('old password of ada')
 
-    const logIn = (password: string) =>
+    const logInWith = (password: string) =>
       request(server).post(LOGIN_PATH).send({ email: 'ada@example.com', password })
 
     for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT; attempt += 1) {
-      await logIn('wrong password')
+      await logInWith('wrong password')
       resetFakeRateLimits()
     }
 
-    const locked = await logIn('wrong password')
+    const locked = await logInWith('wrong password')
     resetFakeRateLimits()
 
     await resetWith(await makeToken())
-    const afterReset = await logIn(NEW_PASSWORD)
+    const afterReset = await logInWith(NEW_PASSWORD)
 
     expect(locked.status).toBe(429)
     expect(afterReset.status).toBe(200)

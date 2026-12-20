@@ -8,7 +8,7 @@ import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -48,7 +48,7 @@ function guestProjectIdsOf(userId: string) {
 describe('ProjectGuestsService', () => {
   describe('removeFromAll', () => {
     test('removes the user from every project of the workspace', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
       const web = addProject(teamId, PROJECT_KEY)
       const app = addProject(teamId, 'APP')
       const otherGuest = addUser('Olga')
@@ -64,7 +64,7 @@ describe('ProjectGuestsService', () => {
     })
 
     test('keeps the projects of another workspace', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
       const other = addWorkspace('other')
       join(users.guest.id, other.id, 'guest')
       const web = addProject(teamId, PROJECT_KEY)

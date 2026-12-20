@@ -68,7 +68,7 @@ describe('MembersService', () => {
 
   describe('findUserIds', () => {
     test('returns the ids of every member of the workspace', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
       seedTeam('other')
 
       const userIds = await service.findUserIds(teamId)
@@ -83,14 +83,14 @@ describe('MembersService', () => {
 
   describe('promoteToOwner', () => {
     test('makes a member the owner', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
 
       expect(await service.promoteToOwner(teamId, users.member.id)).toBe(true)
       expect(roleOf(users.member.id, teamId)).toBe(WORKSPACE_ROLE.OWNER)
     })
 
     test('is false for the owner or a stranger', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
       const stranger = addUser('Sam')
 
       expect(await service.promoteToOwner(teamId, users.owner.id)).toBe(false)
@@ -100,14 +100,14 @@ describe('MembersService', () => {
 
   describe('demoteOwner', () => {
     test('makes the owner an admin', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
 
       expect(await service.demoteOwner(teamId, users.owner.id)).toBe(true)
       expect(roleOf(users.owner.id, teamId)).toBe(WORKSPACE_ROLE.ADMIN)
     })
 
     test('is false for a user who is not the owner', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
 
       expect(await service.demoteOwner(teamId, users.admin.id)).toBe(false)
       expect(roleOf(users.admin.id, teamId)).toBe(WORKSPACE_ROLE.ADMIN)
@@ -137,7 +137,7 @@ describe('MembersService', () => {
     })
 
     test('is false and keeps the role of a member', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
 
       expect(await service.join(teamId, users.admin.id, WORKSPACE_ROLE.GUEST)).toBe(
         false,
@@ -151,7 +151,7 @@ describe('MembersService', () => {
 
   describe('removeMember', () => {
     test('treats the own id as leaving: the owner cannot', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
       const context = contextOf(teamId, WORKSPACE_ROLE.OWNER)
 
       await expect(
@@ -160,7 +160,7 @@ describe('MembersService', () => {
     })
 
     test('treats another id as removing: a member cannot remove an admin', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
       const context = contextOf(teamId, WORKSPACE_ROLE.MEMBER)
 
       await expect(

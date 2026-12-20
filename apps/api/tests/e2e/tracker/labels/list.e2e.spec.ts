@@ -5,7 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { labelsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { labelsPath } from '@tests/support/paths/labels'
@@ -20,7 +20,7 @@ let jwtService: JwtService
 let server: App
 
 function seedProject() {
-  const { teamId, users } = seedTeam(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
   const project = addProject(teamId, PROJECT_KEY)
 

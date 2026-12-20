@@ -18,7 +18,7 @@ import {
 import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-import { addWorkspace, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { addWorkspace, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -27,27 +27,18 @@ const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
 let invitesStored = 0
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 interface InviteChange extends Partial<StoredInvite> {
   createdById: string
 }
 
-function storeInvite(change: InviteChange) {
+function storeInvite(workspaceId: string, change: InviteChange) {
   invitesStored += 1
 
   const invite: StoredInvite = {
     id: randomUUID(),
-    workspaceId: teamId,
+    workspaceId,
     tokenHash: hashToken(randomUUID()),
     role: MEMBER,
     expiresAt: new Date(Date.now() + MS_PER_DAY),
@@ -87,8 +78,8 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   test.each([ADMIN, MEMBER, GUEST])(
     'lets the owner revoke an invite as %s',
     async (role) => {
-      const team = seedTeam()
-      const invite = storeInvite({ createdById: team[ADMIN].id, role })
+      const { teamId, users: team } = seedTeam()
+      const invite = storeInvite(teamId, { createdById: team[ADMIN].id, role })
 
       const response = await send(
         'delete',
@@ -105,8 +96,8 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   test.each([MEMBER, GUEST])(
     'lets an admin revoke an invite as %s',
     async (role) => {
-      const team = seedTeam()
-      const invite = storeInvite({ createdById: team[OWNER].id, role })
+      const { teamId, users: team } = seedTeam()
+      const invite = storeInvite(teamId, { createdById: team[OWNER].id, role })
 
       const response = await send(
         'delete',
@@ -120,8 +111,8 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   )
 
   test('answers 403 FORBIDDEN to an admin who revokes an invite as admin', async () => {
-    const team = seedTeam()
-    const invite = storeInvite({ createdById: team[OWNER].id, role: ADMIN })
+    const { teamId, users: team } = seedTeam()
+    const invite = storeInvite(teamId, { createdById: team[OWNER].id, role: ADMIN })
 
     const response = await send(
       'delete',
@@ -135,9 +126,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   })
 
   test('removes the invite from the list', async () => {
-    const team = seedTeam()
-    const kept = storeInvite({ createdById: team[OWNER].id })
-    const revoked = storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    const kept = storeInvite(teamId, { createdById: team[OWNER].id })
+    const revoked = storeInvite(teamId, { createdById: team[OWNER].id })
 
     await send('delete', team[OWNER].id, `${INVITES_PATH}/${revoked.id}`)
     const response = await send('get', team[OWNER].id, INVITES_PATH)
@@ -150,8 +141,8 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const team = seedTeam()
-    const invite = storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    const invite = storeInvite(teamId, { createdById: team[OWNER].id })
 
     const response = await send(
       'delete',
@@ -164,7 +155,7 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   })
 
   test('answers 400 to an id that is not a uuid', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('delete', team[OWNER].id, `${INVITES_PATH}/nope`)
 
@@ -172,7 +163,7 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   })
 
   test('answers 404 for an id that does not exist', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send(
       'delete',
@@ -184,9 +175,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   })
 
   test('answers 404 for an invite of another workspace, and keeps it', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const foreign = addWorkspace('other')
-    const invite = storeInvite({
+    const invite = storeInvite(teamId, {
       createdById: team[OWNER].id,
       workspaceId: foreign.id,
     })
@@ -206,8 +197,8 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     ['expired', { expiresAt: new Date(Date.now() - 1) }],
     ['used up', { maxUses: 1, usedCount: 1 }],
   ])('answers 404 for an invite that is already %s', async (_label, change) => {
-    const team = seedTeam()
-    const invite = storeInvite({ createdById: team[OWNER].id, ...change })
+    const { teamId, users: team } = seedTeam()
+    const invite = storeInvite(teamId, { createdById: team[OWNER].id, ...change })
 
     const response = await send(
       'delete',
@@ -219,8 +210,8 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   })
 
   test('answers 404 when another request revokes the invite between the check and the write', async () => {
-    const team = seedTeam()
-    const invite = storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    const invite = storeInvite(teamId, { createdById: team[OWNER].id })
     fakePrisma.invite.updateMany.mockImplementationOnce(() => {
       invite.revokedAt = new Date()
 
@@ -238,8 +229,8 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   })
 
   test('answers 404 to a stranger of the workspace and revokes nothing', async () => {
-    const team = seedTeam()
-    const invite = storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    const invite = storeInvite(teamId, { createdById: team[OWNER].id })
     const stranger = addUser('Stranger')
 
     const response = await send(

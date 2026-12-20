@@ -2,13 +2,7 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import {
-  projectResponseSchema,
-  SAVED_KIND,
-  savedResponseSchema,
-  taskResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { SAVED_KIND, savedResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
@@ -21,8 +15,11 @@ import {
 import { callAs } from '@tests/support/http/call-as'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import type { Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import {
+  createProject,
+  createTask,
+  workspacePath,
+} from '@tests/support/integration/tracker'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -40,38 +37,12 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}${suffix}`
-}
-
-async function createProject(team: Team, key: string) {
-  const response = await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, '/projects'),
-  ).send({ name: `Project ${key}`, key })
-
-  return projectResponseSchema.parse(response.body).project
-}
-
-async function createTask(team: Team, projectKey: string, title = 'Fix the login') {
-  const response = await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, `/projects/${projectKey}/tasks`),
-  ).send({ title })
-
-  return taskResponseSchema.parse(response.body).task
-}
-
 async function seedWorkspace(key = PROJECT_KEY) {
   const team = await createTeam('Team')
 
-  const project = await createProject(team, key)
+  const project = await createProject(server, team, key)
 
-  const task = await createTask(team, key)
+  const task = await createTask(server, team, team.owner, {}, key)
 
   return { team, project, task }
 }
@@ -186,7 +157,7 @@ describe('saving a task, on PostgreSQL', () => {
   test('answers 404 for a task of a project where the caller is a guest of another one', async () => {
     const { team, task } = await seedWorkspace('AAA')
 
-    const other = await createProject(team, 'BBB')
+    const other = await createProject(server, team, 'BBB')
 
     const guest = await addMember(team, GUEST)
 
@@ -222,7 +193,13 @@ describe('saving a task, on PostgreSQL', () => {
   test('answers 404 for a task in the trash, and hides a saved one until it is restored', async () => {
     const { team, task } = await seedWorkspace()
 
-    const trashed = await createTask(team, PROJECT_KEY, 'Old')
+    const trashed = await createTask(
+      server,
+      team,
+      team.owner,
+      { title: 'Old' },
+      PROJECT_KEY,
+    )
 
     await callAs(server, 'put', team.owner, savedTaskPath(task.id))
     await callAs(
@@ -330,7 +307,7 @@ describe('saving a project, on PostgreSQL', () => {
   test('answers 404 for a project that does not exist, of another workspace or of a guest of other projects', async () => {
     const { team, project } = await seedWorkspace('AAA')
 
-    const other = await createProject(team, 'BBB')
+    const other = await createProject(server, team, 'BBB')
 
     const guest = await addMember(team, GUEST)
 
@@ -376,7 +353,13 @@ describe('the list of the saved items, on PostgreSQL', () => {
   test('is the whole list, the newest first, and `kind` narrows it', async () => {
     const { team, project, task } = await seedWorkspace()
 
-    const second = await createTask(team, PROJECT_KEY, 'Second')
+    const second = await createTask(
+      server,
+      team,
+      team.owner,
+      { title: 'Second' },
+      PROJECT_KEY,
+    )
 
     await callAs(server, 'put', team.owner, savedTaskPath(task.id))
     await callAs(server, 'put', team.owner, savedProjectPath(project.id))
@@ -405,7 +388,13 @@ describe('the list of the saved items, on PostgreSQL', () => {
     const taskIds: string[] = []
 
     for (let index = 0; index < total; index += 1) {
-      const task = await createTask(team, project.key, `Task ${index}`)
+      const task = await createTask(
+        server,
+        team,
+        team.owner,
+        { title: `Task ${index}` },
+        project.key,
+      )
 
       taskIds.push(task.id)
 

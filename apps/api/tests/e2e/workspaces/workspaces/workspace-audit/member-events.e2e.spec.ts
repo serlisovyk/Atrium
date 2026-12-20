@@ -8,7 +8,7 @@ import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
-import { roleOf, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { roleOf, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -17,15 +17,6 @@ const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'patch' | 'delete',
@@ -46,7 +37,7 @@ beforeEach(resetFakePrisma)
 
 describe('the audit event of changing a role', () => {
   test('is written with the actor, the member and the old and new role', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'patch',
@@ -73,7 +64,7 @@ describe('the audit event of changing a role', () => {
   })
 
   test('is not written when the matrix forbids it, the member is unknown or the role is owner', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const stranger = addUser('Sam')
 
@@ -111,7 +102,7 @@ describe('the audit event of changing a role', () => {
   })
 
   test('keeps the old role when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
@@ -131,7 +122,7 @@ describe('the audit event of changing a role', () => {
 
 describe('the audit event of removing a member', () => {
   test('is written with the actor and the removed member', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'delete',
@@ -155,7 +146,7 @@ describe('the audit event of removing a member', () => {
   })
 
   test('is not written when the matrix forbids it or the member is unknown', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const stranger = addUser('Sam')
 
@@ -176,7 +167,7 @@ describe('the audit event of removing a member', () => {
   })
 
   test('keeps the member when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
@@ -193,7 +184,7 @@ describe('the audit event of removing a member', () => {
 
 describe('the audit event of leaving', () => {
   test('is written with the member as actor and target', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send('delete', team[MEMBER].id, `${MEMBERS_PATH}/me`)
 
@@ -213,7 +204,7 @@ describe('the audit event of leaving', () => {
   })
 
   test('is written for a removal of the caller by their own id', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     await send('delete', team[GUEST].id, `${MEMBERS_PATH}/${team[GUEST].id}`)
 
@@ -223,7 +214,7 @@ describe('the audit event of leaving', () => {
   })
 
   test('is not written for the owner, who cannot leave', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('delete', team[OWNER].id, `${MEMBERS_PATH}/me`)
 

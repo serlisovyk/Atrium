@@ -2,16 +2,12 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import {
-  projectResponseSchema,
-  taskFeedResponseSchema,
-  taskResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { taskFeedResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -31,7 +27,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function callAs(
+function sendAs(
   method: 'get' | 'post' | 'patch' | 'delete',
   { token }: Session,
   path: string,
@@ -47,7 +43,7 @@ function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
 }
 
 async function readFeed(team: Team, session: Session, query = '') {
-  const response = await callAs(
+  const response = await sendAs(
     'get',
     session,
     projectPath(team, `/tasks/1/feed${query}`),
@@ -61,22 +57,11 @@ async function readFeed(team: Team, session: Session, query = '') {
 async function createScene() {
   const team = await createTeam('Team')
 
-  const { project } = projectResponseSchema.parse(
-    (
-      await callAs('post', team.owner, WORKSPACES_PATH + `/${team.slug}/projects`, {
-        name: 'Website',
-        key: PROJECT_KEY,
-      })
-    ).body,
-  )
+  const project = await createProject(server, team, PROJECT_KEY, {
+    name: 'Website',
+  })
 
-  const { task } = taskResponseSchema.parse(
-    (
-      await callAs('post', team.owner, projectPath(team, '/tasks'), {
-        title: 'Task',
-      })
-    ).body,
-  )
+  const task = await createTask(server, team, team.owner, { title: 'Task' })
 
   return { team, project, task }
 }
@@ -100,13 +85,13 @@ describe('the feed of a task on PostgreSQL', () => {
       where: { projectId: project.id, category: 'done' },
     })
 
-    await callAs('patch', team.owner, projectPath(team, '/tasks/1'), {
+    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
       statusId: done.id,
     })
-    await callAs('post', member, projectPath(team, '/tasks/1/comments'), {
+    await sendAs('post', member, projectPath(team, '/tasks/1/comments'), {
       body: 'Finished',
     })
-    await callAs('patch', team.owner, projectPath(team, '/tasks/1'), {
+    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
       assigneeId: member.id,
     })
 
@@ -191,13 +176,13 @@ describe('the feed of a task on PostgreSQL', () => {
       where: { projectId: project.id, category: 'done' },
     })
 
-    await callAs('patch', team.owner, projectPath(team, '/tasks/1'), {
+    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
       assigneeId: member.id,
     })
-    await callAs('patch', team.owner, projectPath(team, '/tasks/1'), {
+    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
       statusId: done.id,
     })
-    await callAs('post', member, projectPath(team, '/tasks/1/comments'), {
+    await sendAs('post', member, projectPath(team, '/tasks/1/comments'), {
       body: 'Bye',
     })
 
@@ -209,7 +194,7 @@ describe('the feed of a task on PostgreSQL', () => {
       data: { statusId: done.id },
     })
 
-    const dropped = await callAs(
+    const dropped = await sendAs(
       'delete',
       team.owner,
       projectPath(team, `/statuses/${task.statusId}`),
@@ -232,7 +217,7 @@ describe('the feed of a task on PostgreSQL', () => {
 
     const outsider = await createTeam('Other')
 
-    const response = await callAs(
+    const response = await sendAs(
       'get',
       outsider.owner,
       projectPath(team, '/tasks/1/feed'),

@@ -32,27 +32,17 @@ const AUDIT_ROUTE = '/api/v1/workspaces/{slug}/audit'
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seed() {
-  const team = seedTeam(TEAM_SLUG)
-
-  teamId = team.teamId
-
-  return team.users
-}
-
 function getAudit(userId: string, query = '', path = AUDIT_PATH) {
   return sendAs(server, jwtService, 'get', userId, `${path}${query}`)
 }
 
-function addEvent(changes: Partial<StoredAuditEvent> = {}) {
+function addEvent(workspaceId: string, changes: Partial<StoredAuditEvent> = {}) {
   db.auditEvents.push({
     id: crypto.randomUUID(),
     type: AUDIT_EVENT_TYPE.WORKSPACE_CREATED,
     actorId: crypto.randomUUID(),
     targetId: null,
-    workspaceId: teamId,
+    workspaceId,
     reason: null,
     details: null,
     createdAt: new Date('2026-12-06T09:00:00.000Z'),
@@ -73,9 +63,9 @@ beforeEach(() => {
 
 describe('GET /api/v1/workspaces/:slug/audit', () => {
   test.each([OWNER, ADMIN])('answers a page of events to the %s', async (role) => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
-    addEvent({
+    addEvent(teamId, {
       type: AUDIT_EVENT_TYPE.MEMBER_ROLE_CHANGED,
       actorId: users[OWNER].id,
       targetId: users[MEMBER].id,
@@ -104,9 +94,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 404 to the %s', async (role) => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
-    addEvent({ details: { name: 'Team', slug: TEAM_SLUG } })
+    addEvent(teamId, { details: { name: 'Team', slug: TEAM_SLUG } })
 
     const response = await getAudit(users[role].id)
 
@@ -118,11 +108,11 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('answers a stranger the same 404 as a member', async () => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
     const stranger = addUser('Sam')
 
-    addEvent()
+    addEvent(teamId)
 
     const member = await getAudit(users[MEMBER].id)
 
@@ -133,7 +123,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('answers 404 for a workspace that does not exist', async () => {
-    const users = seed()
+    const { users } = seedTeam()
 
     const response = await getAudit(users[OWNER].id, '', MISSING_AUDIT_PATH)
 
@@ -141,7 +131,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('answers 401 without a token', async () => {
-    seed()
+    seedTeam()
 
     const response = await request(server).get(AUDIT_PATH)
 
@@ -149,11 +139,11 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('does not let the owner of another workspace read this one', async () => {
-    seed()
+    const { teamId } = seedTeam()
 
     const other = seedTeam('other')
 
-    addEvent()
+    addEvent(teamId)
 
     const response = await getAudit(other.users[OWNER].id)
 
@@ -161,7 +151,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('answers the newest events first and orders equal times by id, newest id first', async () => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
     const events = [
       { id: '0195d6c0-0000-7000-8000-000000000001', time: '09:00' },
@@ -171,7 +161,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
     ]
 
     for (const { id, time } of events) {
-      addEvent({ id, createdAt: new Date(`2026-12-06T${time}:00.000Z`) })
+      addEvent(teamId, { id, createdAt: new Date(`2026-12-06T${time}:00.000Z`) })
     }
 
     const response = await getAudit(users[OWNER].id)
@@ -187,10 +177,10 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('pages the events and counts all of them', async () => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
     for (let minute = 0; minute < 5; minute += 1) {
-      addEvent({ createdAt: new Date(Date.UTC(2026, 11, 6, 9, minute)) })
+      addEvent(teamId, { createdAt: new Date(Date.UTC(2026, 11, 6, 9, minute)) })
     }
 
     const response = await getAudit(users[ADMIN].id, '?page=2&pageSize=2')
@@ -207,9 +197,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('answers an empty list with the real total for a page past the end', async () => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
-    addEvent()
+    addEvent(teamId)
 
     const response = await getAudit(users[OWNER].id, '?page=9')
 
@@ -218,7 +208,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('answers an empty list when there is no event', async () => {
-    const users = seed()
+    const { users } = seedTeam()
 
     const response = await getAudit(users[OWNER].id)
 
@@ -226,9 +216,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   })
 
   test('answers null for an actor that is not an account any more', async () => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
-    addEvent()
+    addEvent(teamId)
 
     const response = await getAudit(users[OWNER].id)
 
@@ -242,7 +232,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
     ['pageSize=0', 'pageSize'],
     ['pageSize=101', 'pageSize'],
   ])('answers 400 for %s and names the field', async (query, field) => {
-    const users = seed()
+    const { users } = seedTeam()
 
     const response = await getAudit(users[OWNER].id, `?${query}`)
 

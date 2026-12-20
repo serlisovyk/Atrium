@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import { EventEmitter2 } from '@nestjs/event-emitter'
 import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import {
@@ -17,6 +16,7 @@ import { STATUS_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 
@@ -27,17 +27,7 @@ const STATUSES_PATH = '/api/v1/workspaces/team/projects/WEB/statuses'
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let emit: ReturnType<typeof spyOnBus>
-
-function spyOnBus() {
-  return vi.spyOn(app.get(EventEmitter2, { strict: false }), 'emitAsync')
-}
-
-function emitted(name: string): unknown[] {
-  return emit.mock.calls
-    .filter(([event]) => event === name)
-    .map(([, payload]) => payload)
-}
+let bus: BusSpy
 
 function as(
   userId: string,
@@ -56,7 +46,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  emit = spyOnBus()
+  bus = spyOnBus(app)
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -71,7 +61,7 @@ describe('status events on the bus', () => {
     })
 
     expect(response.status).toBe(201)
-    expect(emitted(STATUS_BUS_EVENT.CREATED)).toEqual([
+    expect(bus.sent(STATUS_BUS_EVENT.CREATED)).toEqual([
       { projectId: project.id, status: expect.objectContaining({ name: 'Review' }) },
     ])
   })
@@ -82,7 +72,7 @@ describe('status events on the bus', () => {
     const response = await as(users[OWNER].id, 'post', STATUSES_PATH, { name: '' })
 
     expect(response.status).toBe(400)
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
   })
 
   test('a rename is announced without a category change', async () => {
@@ -96,7 +86,7 @@ describe('status events on the bus', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(emitted(STATUS_BUS_EVENT.UPDATED)).toEqual([
+    expect(bus.sent(STATUS_BUS_EVENT.UPDATED)).toEqual([
       {
         projectId: project.id,
         status: expect.objectContaining({ name: 'QA' }),
@@ -112,7 +102,7 @@ describe('status events on the bus', () => {
       category: 'unstarted',
     })
 
-    expect(emitted(STATUS_BUS_EVENT.UPDATED)).toEqual([
+    expect(bus.sent(STATUS_BUS_EVENT.UPDATED)).toEqual([
       expect.objectContaining({ isCategoryChanged: true }),
     ])
   })
@@ -128,7 +118,7 @@ describe('status events on the bus', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
   })
 
   test('a move is announced with the status it follows', async () => {
@@ -142,7 +132,7 @@ describe('status events on the bus', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(emitted(STATUS_BUS_EVENT.MOVED)).toEqual([
+    expect(bus.sent(STATUS_BUS_EVENT.MOVED)).toEqual([
       {
         projectId: project.id,
         status: expect.objectContaining({ id: statuses[3]?.id }),
@@ -162,7 +152,7 @@ describe('status events on the bus', () => {
     )
 
     expect(response.status).toBe(400)
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
   })
 
   test('a deletion names where its tasks went and how many moved', async () => {
@@ -177,7 +167,7 @@ describe('status events on the bus', () => {
     )
 
     expect(response.status).toBe(204)
-    expect(emitted(STATUS_BUS_EVENT.DELETED)).toEqual([
+    expect(bus.sent(STATUS_BUS_EVENT.DELETED)).toEqual([
       {
         projectId: project.id,
         statusId: statuses[1]?.id,
@@ -192,7 +182,7 @@ describe('status events on the bus', () => {
 
     await as(users[OWNER].id, 'delete', `${STATUSES_PATH}/${statuses[1]?.id}`)
 
-    expect(emitted(STATUS_BUS_EVENT.DELETED)).toEqual([
+    expect(bus.sent(STATUS_BUS_EVENT.DELETED)).toEqual([
       expect.objectContaining({ moveTo: null, movedCount: 0 }),
     ])
   })
@@ -209,6 +199,6 @@ describe('status events on the bus', () => {
     )
 
     expect(response.status).toBe(400)
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
   })
 })

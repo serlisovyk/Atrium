@@ -14,7 +14,7 @@ import {
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { LABEL_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
@@ -31,7 +31,7 @@ let server: App
 let bus: BusSpy
 
 function seed() {
-  const { teamId, users } = seedTeam(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
   return { users, project: addProject(teamId, PROJECT_KEY) }
 }

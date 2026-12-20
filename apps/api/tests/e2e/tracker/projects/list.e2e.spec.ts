@@ -11,11 +11,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -24,15 +20,6 @@ const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function list(userId: string, path = PROJECTS_PATH) {
   return sendAs(server, jwtService, 'get', userId, path)
@@ -52,7 +39,7 @@ beforeEach(resetFakePrisma)
 
 describe('GET /api/v1/workspaces/:slug/projects', () => {
   test.each([OWNER, ADMIN, MEMBER])('lists every project to a %s', async (role) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
     addProject(teamId, 'API')
@@ -64,7 +51,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('lists active and archived projects together, oldest first', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, 'OLD', { archivedAt: new Date() })
     addProject(teamId, 'NEW')
@@ -82,7 +69,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('counts the tasks of each project, the trashed ones left out', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const web = addProject(teamId, PROJECT_KEY)
     const api = addProject(teamId, 'API')
 
@@ -108,7 +95,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('does not count the tasks of a project of another workspace', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const { id: otherId } = addWorkspace('other')
     const mine = addProject(teamId, PROJECT_KEY)
     const theirs = addProject(otherId, 'OTH')
@@ -128,7 +115,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('answers an empty list when there are no projects', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await list(team[OWNER].id)
 
@@ -137,7 +124,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('answers an empty list to a guest, who is in no project yet', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -148,7 +135,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('lists to a guest only the projects they were added to, archived ones too', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const other = addUser('Greta')
 
     join(other.id, teamId, GUEST)
@@ -166,7 +153,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('lists only the projects of this workspace', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const { id: otherId } = addWorkspace('other')
 
     addProject(teamId, PROJECT_KEY)
@@ -178,7 +165,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('answers 404 to someone outside the workspace', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -189,7 +176,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('answers 404 for a workspace that does not exist', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await list(
       team[OWNER].id,

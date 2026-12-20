@@ -19,16 +19,12 @@ const GRACE_ID = '7d2e4b63-2e4f-4b9c-8c5a-6f7e8d9c0a44'
 
 const WEB_URL = 'https://atrium.example.com'
 
+const WEB_CONFIG = { 'app.webUrl': WEB_URL }
+
 const RESET_URL_PATTERN =
   /^https:\/\/atrium\.example\.com\/reset\/(?<token>[A-Za-z0-9_-]+)$/
 
 let app: INestApplication
-
-function createApp(adminEmails: string[]) {
-  return createTestApp({
-    config: { 'auth.adminEmails': adminEmails, 'app.webUrl': WEB_URL },
-  })
-}
 
 function createUrl(context: INestApplication, email: string | undefined) {
   return context.get(AdminAccountsService).createConsoleResetUrl(email)
@@ -48,7 +44,10 @@ afterEach(() => app.close())
 
 describe('createConsoleResetUrl', () => {
   test('makes a link of the web address that the reset page accepts', async () => {
-    const testApp = await createApp([ADMIN_EMAIL])
+    const testApp = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+      config: WEB_CONFIG,
+    })
     app = testApp.app
 
     const url = await createUrl(app, ADMIN_EMAIL)
@@ -62,7 +61,12 @@ describe('createConsoleResetUrl', () => {
   })
 
   test('writes a reset_link_created event with the admin as actor and target', async () => {
-    app = (await createApp([ADMIN_EMAIL])).app
+    app = (
+      await createTestApp({
+        adminEmails: [ADMIN_EMAIL],
+        config: WEB_CONFIG,
+      })
+    ).app
 
     await createUrl(app, ADMIN_EMAIL)
 
@@ -78,7 +82,10 @@ describe('createConsoleResetUrl', () => {
 
   test('makes the link of the second admin of the list, case aside', async () => {
     addUser('Grace', { id: GRACE_ID })
-    const testApp = await createApp([ADMIN_EMAIL, GRACE_EMAIL])
+    const testApp = await createTestApp({
+      adminEmails: [ADMIN_EMAIL, GRACE_EMAIL],
+      config: WEB_CONFIG,
+    })
     app = testApp.app
 
     const url = await createUrl(app, ' Grace@Example.com ')
@@ -95,7 +102,12 @@ describe('createConsoleResetUrl', () => {
   })
 
   test('fails without an email', async () => {
-    app = (await createApp([ADMIN_EMAIL])).app
+    app = (
+      await createTestApp({
+        adminEmails: [ADMIN_EMAIL],
+        config: WEB_CONFIG,
+      })
+    ).app
 
     await expect(createUrl(app, undefined)).rejects.toThrow(
       /admin:reset-link <email>/,
@@ -104,7 +116,12 @@ describe('createConsoleResetUrl', () => {
   })
 
   test('fails for an email that is not in ADMIN_EMAILS', async () => {
-    app = (await createApp([ADMIN_EMAIL])).app
+    app = (
+      await createTestApp({
+        adminEmails: [ADMIN_EMAIL],
+        config: WEB_CONFIG,
+      })
+    ).app
 
     await expect(createUrl(app, 'ada@example.com')).rejects.toThrow(
       /not in ADMIN_EMAILS/,
@@ -113,7 +130,12 @@ describe('createConsoleResetUrl', () => {
   })
 
   test('fails when ADMIN_EMAILS is empty', async () => {
-    app = (await createApp([])).app
+    app = (
+      await createTestApp({
+        adminEmails: [],
+        config: WEB_CONFIG,
+      })
+    ).app
 
     await expect(createUrl(app, ADMIN_EMAIL)).rejects.toThrow(/not in ADMIN_EMAILS/)
     expect(db.passwordResetLinks).toHaveLength(0)
@@ -121,7 +143,12 @@ describe('createConsoleResetUrl', () => {
 
   test('fails when no account has the email of the list', async () => {
     db.users.splice(0, db.users.length)
-    app = (await createApp([ADMIN_EMAIL])).app
+    app = (
+      await createTestApp({
+        adminEmails: [ADMIN_EMAIL],
+        config: WEB_CONFIG,
+      })
+    ).app
 
     await expect(createUrl(app, ADMIN_EMAIL)).rejects.toThrow(/no account/)
     expect(db.passwordResetLinks).toHaveLength(0)

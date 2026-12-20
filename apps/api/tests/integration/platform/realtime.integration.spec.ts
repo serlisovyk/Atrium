@@ -6,7 +6,6 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
-  projectResponseSchema,
   sessionEndedEventSchema,
   SOCKET_DISCONNECT_REASON,
   SOCKET_ERROR_CODE,
@@ -19,8 +18,8 @@ import { getEnv } from '@common/config'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { addGuest, createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 import {
   isJoinRefused,
   joinRoom,
@@ -135,22 +134,6 @@ function isWorkspaceRefused(socket: Socket, { id }: Pick<Team, 'id'>) {
 
 function isProjectRefused(socket: Socket, projectId: string) {
   return isRefused(socket, SOCKET_EVENT.JOIN_PROJECT, { projectId })
-}
-
-async function createProject(team: Team, key: string) {
-  const response = await request(server)
-    .post(`${WORKSPACES_PATH}/${team.slug}/projects`)
-    .set('Authorization', `Bearer ${team.owner.token}`)
-    .send({ name: `Project ${key}`, key })
-
-  return projectResponseSchema.parse(response.body).project
-}
-
-async function addGuest(team: Team, key: string, guest: Session) {
-  await request(server)
-    .post(`${WORKSPACES_PATH}/${team.slug}/projects/${key}/guests`)
-    .set('Authorization', `Bearer ${team.owner.token}`)
-    .send({ userId: guest.id })
 }
 
 function sessionIdOf(token: string) {
@@ -325,7 +308,7 @@ describe('joining a workspace room', () => {
 describe('joining a project room', () => {
   test('lets the owner into their project and delivers its events', async () => {
     const team = await createTeam()
-    const project = await createProject(team, 'ONE')
+    const project = await createProject(server, team, 'ONE')
     const socket = await connect(team.owner.token)
 
     await joinProject(socket, project.id)
@@ -341,7 +324,7 @@ describe('joining a project room', () => {
 
   test('lets a member into any project of their workspace', async () => {
     const team = await createTeam()
-    const project = await createProject(team, 'TWO')
+    const project = await createProject(server, team, 'TWO')
     const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
     const socket = await connect(member.token)
 
@@ -350,7 +333,7 @@ describe('joining a project room', () => {
 
   test('refuses a project of another workspace', async () => {
     const team = await createTeam()
-    const project = await createProject(team, 'TRE')
+    const project = await createProject(server, team, 'TRE')
     const otherTeam = await createTeam()
     const socket = await connect(otherTeam.owner.token)
 
@@ -363,10 +346,10 @@ describe('joining a project room', () => {
 
   test('lets a guest into their project only', async () => {
     const team = await createTeam()
-    const own = await createProject(team, 'OWN')
-    const other = await createProject(team, 'OTH')
+    const own = await createProject(server, team, 'OWN')
+    const other = await createProject(server, team, 'OTH')
     const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
-    await addGuest(team, 'OWN', guest)
+    await addGuest(server, team, guest, 'OWN')
     const socket = await connect(guest.token)
 
     expect(await isProjectRefused(socket, other.id)).toBe(true)
@@ -388,7 +371,7 @@ describe('joining a project room', () => {
 describe('several API instances on one Redis', () => {
   test('delivers a send of one instance to a client of the other', async () => {
     const team = await createTeam()
-    const project = await createProject(team, 'RED')
+    const project = await createProject(server, team, 'RED')
     const socket = await connect(team.owner.token)
     await joinProject(socket, project.id)
 

@@ -16,11 +16,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -33,15 +29,6 @@ type Action = (typeof ACTIONS)[number]
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function act(
   action: Action,
@@ -61,7 +48,7 @@ beforeEach(resetFakePrisma)
 
 describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
   test.each([OWNER, ADMIN])('lets the %s archive a project', async (actor) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -75,7 +62,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
   })
 
   test('marks the project as archived in the list and keeps it openable', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -107,7 +94,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
   })
 
   test('answers 200 and writes no event for a project that is already archived', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const archivedAt = new Date('2026-12-01T10:00:00.000Z')
 
@@ -123,7 +110,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
 
 describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
   test.each([OWNER, ADMIN])('lets the %s restore a project', async (actor) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
@@ -135,7 +122,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
   })
 
   test('answers 200 and writes no event for a project that is active', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -147,7 +134,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
   })
 
   test('lets the project be renamed again', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
@@ -168,7 +155,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
 
 describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, {
       archivedAt: action === 'restore' ? new Date() : null,
@@ -184,7 +171,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
   })
 
   test('answers 404 to someone outside the workspace', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
     addProject(teamId, PROJECT_KEY)
 
     const stranger = addUser('Stan')
@@ -196,7 +183,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
   })
 
   test('answers 404 for a key the workspace does not have', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await act(
       action,
@@ -208,7 +195,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
   })
 
   test('answers 404 for the project of another workspace', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
     const { id: otherId } = addWorkspace('other')
 
     join(team[OWNER].id, otherId, OWNER)
@@ -225,7 +212,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
   })
 
   test('answers 400 for a malformed key', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await act(
       action,
@@ -237,7 +224,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
   })
 
   test('answers 401 without a token', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
     addProject(teamId, PROJECT_KEY)
 
     const response = await request(server).post(`${PROJECTS_PATH}/WEB/${action}`)
@@ -248,7 +235,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
 
 describe('the audit events of archiving and restoring', () => {
   test('are written with the actor and the project, each in its own transaction', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const storedProject = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 

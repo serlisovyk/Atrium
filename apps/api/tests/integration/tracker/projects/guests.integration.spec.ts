@@ -17,8 +17,8 @@ import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject, workspacePath } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -35,15 +35,11 @@ const { registerUser, createTeam, addMember, deleteTestData } =
     EMAIL_DOMAIN,
   )
 
-function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}${suffix}`
-}
-
 function guestsPath(team: Pick<Team, 'slug'>, key: string, suffix = '') {
   return workspacePath(team, `/projects/${key}/guests${suffix}`)
 }
 
-function callAs(
+function sendAs(
   method: 'get' | 'post' | 'patch' | 'delete',
   { token }: Session,
   path: string,
@@ -54,32 +50,18 @@ function callAs(
   return body ? call.send(body) : call
 }
 
-async function createProject(team: Team, key: string, name = `Project ${key}`) {
-  const response = await callAs(
-    'post',
-    team.owner,
-    workspacePath(team, '/projects'),
-    {
-      name,
-      key,
-    },
-  )
-
-  return projectResponseSchema.parse(response.body).project
-}
-
-async function addGuest(team: Team, key: string, guest: Session) {
-  return callAs('post', team.owner, guestsPath(team, key), { userId: guest.id })
+async function postGuest(team: Team, key: string, guest: Session) {
+  return sendAs('post', team.owner, guestsPath(team, key), { userId: guest.id })
 }
 
 async function keysSeenBy(team: Team, session: Session) {
-  const response = await callAs('get', session, workspacePath(team, '/projects'))
+  const response = await sendAs('get', session, workspacePath(team, '/projects'))
 
   return projectsResponseSchema.parse(response.body).projects.map(({ key }) => key)
 }
 
 function changeRole(team: Team, target: Session, role: WorkspaceRole) {
-  return callAs('patch', team.owner, workspacePath(team, `/members/${target.id}`), {
+  return sendAs('patch', team.owner, workspacePath(team, `/members/${target.id}`), {
     role,
   })
 }
@@ -102,14 +84,14 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY, 'Site')
-    await createProject(team, 'DIP', 'Diploma')
+    await createProject(server, team, PROJECT_KEY, { name: 'Site' })
+    await createProject(server, team, 'DIP', { name: 'Diploma' })
 
-    const response = await addGuest(team, PROJECT_KEY, guest)
+    const response = await postGuest(team, PROJECT_KEY, guest)
 
-    const opened = await callAs('get', guest, workspacePath(team, '/projects/WEB'))
-    const hidden = await callAs('get', guest, workspacePath(team, '/projects/DIP'))
-    const missing = await callAs('get', guest, workspacePath(team, '/projects/NOPE'))
+    const opened = await sendAs('get', guest, workspacePath(team, '/projects/WEB'))
+    const hidden = await sendAs('get', guest, workspacePath(team, '/projects/DIP'))
+    const missing = await sendAs('get', guest, workspacePath(team, '/projects/NOPE'))
 
     expect(response.status).toBe(201)
     expect(projectGuestResponseSchema.parse(response.body).guest.userId).toBe(
@@ -126,8 +108,8 @@ describe('guests of a project on PostgreSQL', () => {
     const first = await addMember(team, GUEST)
     const second = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await addGuest(team, PROJECT_KEY, first)
+    await createProject(server, team, PROJECT_KEY)
+    await postGuest(team, PROJECT_KEY, first)
 
     expect(await keysSeenBy(team, first)).toEqual([PROJECT_KEY])
     expect(await keysSeenBy(team, second)).toEqual([])
@@ -137,16 +119,16 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await addGuest(team, PROJECT_KEY, guest)
+    await createProject(server, team, PROJECT_KEY)
+    await postGuest(team, PROJECT_KEY, guest)
 
-    const removed = await callAs(
+    const removed = await sendAs(
       'delete',
       team.owner,
       guestsPath(team, PROJECT_KEY, `/${guest.id}`),
     )
-    const opened = await callAs('get', guest, workspacePath(team, '/projects/WEB'))
-    const again = await callAs(
+    const opened = await sendAs('get', guest, workspacePath(team, '/projects/WEB'))
+    const again = await sendAs(
       'delete',
       team.owner,
       guestsPath(team, PROJECT_KEY, `/${guest.id}`),
@@ -163,13 +145,13 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(team, PROJECT_KEY, 'Site')
+    const project = await createProject(server, team, PROJECT_KEY, { name: 'Site' })
 
-    await addGuest(team, PROJECT_KEY, guest)
+    await postGuest(team, PROJECT_KEY, guest)
 
-    const listed = await callAs('get', team.owner, guestsPath(team, PROJECT_KEY))
+    const listed = await sendAs('get', team.owner, guestsPath(team, PROJECT_KEY))
 
-    await callAs('delete', team.owner, guestsPath(team, PROJECT_KEY, `/${guest.id}`))
+    await sendAs('delete', team.owner, guestsPath(team, PROJECT_KEY, `/${guest.id}`))
 
     const events = await prisma.db.auditEvent.findMany({
       where: {
@@ -208,17 +190,17 @@ describe('guests of a project on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
 
     const responses = await Promise.all(
       [team.owner, admin, member].map((session) =>
-        addGuest(team, PROJECT_KEY, session),
+        postGuest(team, PROJECT_KEY, session),
       ),
     )
 
-    await addGuest(team, PROJECT_KEY, guest)
+    await postGuest(team, PROJECT_KEY, guest)
 
-    const repeated = await addGuest(team, PROJECT_KEY, guest)
+    const repeated = await postGuest(team, PROJECT_KEY, guest)
 
     expect(responses.map(({ status }) => status)).toEqual([422, 422, 422])
     expect(errorResponseSchema.parse(responses[0]?.body).error.code).toBe(
@@ -236,15 +218,15 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(team, PROJECT_KEY)
+    const project = await createProject(server, team, PROJECT_KEY)
 
     await prisma.db.project.update({
       where: { id: project.id },
       data: { archivedAt: new Date() },
     })
 
-    const added = await addGuest(team, PROJECT_KEY, guest)
-    const opened = await callAs('get', guest, workspacePath(team, '/projects/WEB'))
+    const added = await postGuest(team, PROJECT_KEY, guest)
+    const opened = await sendAs('get', guest, workspacePath(team, '/projects/WEB'))
 
     expect(added.status).toBe(201)
     expect(
@@ -257,12 +239,12 @@ describe('guests of a project on PostgreSQL', () => {
     const other = await createTeam()
     const foreignGuest = await addMember(other, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await createProject(other, 'OTH')
+    await createProject(server, team, PROJECT_KEY)
+    await createProject(server, other, 'OTH')
 
-    const outsider = await addGuest(team, PROJECT_KEY, foreignGuest)
-    const foreignProject = await addGuest(team, 'OTH', foreignGuest)
-    const stranger = await callAs(
+    const outsider = await postGuest(team, PROJECT_KEY, foreignGuest)
+    const foreignProject = await postGuest(team, 'OTH', foreignGuest)
+    const stranger = await sendAs(
       'get',
       await registerUser(),
       guestsPath(team, PROJECT_KEY),
@@ -280,22 +262,22 @@ describe('guests of a project on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
 
-    const byAdmin = await callAs('post', admin, guestsPath(team, PROJECT_KEY), {
+    const byAdmin = await sendAs('post', admin, guestsPath(team, PROJECT_KEY), {
       userId: guest.id,
     })
 
     const statuses = await Promise.all(
       [member, guest].map(async (session) => [
-        (await callAs('get', session, guestsPath(team, PROJECT_KEY))).status,
+        (await sendAs('get', session, guestsPath(team, PROJECT_KEY))).status,
         (
-          await callAs('post', session, guestsPath(team, PROJECT_KEY), {
+          await sendAs('post', session, guestsPath(team, PROJECT_KEY), {
             userId: guest.id,
           })
         ).status,
         (
-          await callAs(
+          await sendAs(
             'delete',
             session,
             guestsPath(team, PROJECT_KEY, `/${guest.id}`),
@@ -318,15 +300,15 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await addGuest(team, PROJECT_KEY, guest)
+    await createProject(server, team, PROJECT_KEY)
+    await postGuest(team, PROJECT_KEY, guest)
 
-    const left = await callAs('delete', guest, workspacePath(team, '/members/me'))
+    const left = await sendAs('delete', guest, workspacePath(team, '/members/me'))
 
     expect(left.status).toBe(204)
     expect(await countGuestRows(guest.id)).toBe(0)
     expect(
-      (await callAs('get', guest, workspacePath(team, '/projects/WEB'))).status,
+      (await sendAs('get', guest, workspacePath(team, '/projects/WEB'))).status,
     ).toBe(404)
   })
 
@@ -334,10 +316,10 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await addGuest(team, PROJECT_KEY, guest)
+    await createProject(server, team, PROJECT_KEY)
+    await postGuest(team, PROJECT_KEY, guest)
 
-    const removed = await callAs(
+    const removed = await sendAs(
       'delete',
       team.owner,
       workspacePath(team, `/members/${guest.id}`),
@@ -346,7 +328,7 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     expect(removed.status).toBe(204)
     expect(await countGuestRows(guest.id)).toBe(0)
     expect(
-      (await callAs('get', guest, workspacePath(team, '/projects/WEB'))).status,
+      (await sendAs('get', guest, workspacePath(team, '/projects/WEB'))).status,
     ).toBe(404)
   })
 
@@ -354,16 +336,16 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(team, PROJECT_KEY)
+    const project = await createProject(server, team, PROJECT_KEY)
 
-    await addGuest(team, PROJECT_KEY, guest)
+    await postGuest(team, PROJECT_KEY, guest)
     await prisma.db.project.delete({ where: { id: project.id } })
 
     expect(await countGuestRows(guest.id)).toBe(0)
 
-    const second = await createProject(team, 'API')
+    const second = await createProject(server, team, 'API')
 
-    await addGuest(team, 'API', guest)
+    await postGuest(team, 'API', guest)
     await prisma.db.workspace.delete({ where: { id: team.id } })
 
     expect(
@@ -378,9 +360,9 @@ describe('what takes the guest rows away on PostgreSQL', () => {
       const guest = await addMember(team, GUEST)
       const other = await addMember(team, GUEST)
 
-      await createProject(team, PROJECT_KEY)
-      await addGuest(team, PROJECT_KEY, guest)
-      await addGuest(team, PROJECT_KEY, other)
+      await createProject(server, team, PROJECT_KEY)
+      await postGuest(team, PROJECT_KEY, guest)
+      await postGuest(team, PROJECT_KEY, other)
 
       const promoted = await changeRole(team, guest, role)
 
@@ -394,8 +376,8 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await addGuest(team, PROJECT_KEY, guest)
+    await createProject(server, team, PROJECT_KEY)
+    await postGuest(team, PROJECT_KEY, guest)
     await changeRole(team, guest, MEMBER)
 
     const memberKeys = await keysSeenBy(team, guest)
@@ -410,10 +392,10 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await addGuest(team, PROJECT_KEY, guest)
+    await createProject(server, team, PROJECT_KEY)
+    await postGuest(team, PROJECT_KEY, guest)
 
-    const transferred = await callAs(
+    const transferred = await sendAs(
       'post',
       team.owner,
       workspacePath(team, '/transfer'),
@@ -433,7 +415,7 @@ describe('the schema of the guest rows', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(team, PROJECT_KEY)
+    const project = await createProject(server, team, PROJECT_KEY)
     const membership = await prisma.db.membership.findFirstOrThrow({
       where: { userId: guest.id },
     })

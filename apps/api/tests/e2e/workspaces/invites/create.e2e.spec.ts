@@ -16,7 +16,7 @@ import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -27,10 +27,6 @@ const CLOCK_TOLERANCE_MS = 5000
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-
-function seedTeam() {
-  return seedTeamOf(TEAM_SLUG).users
-}
 
 function send(
   method: 'get' | 'post' | 'delete',
@@ -51,7 +47,7 @@ beforeEach(resetFakePrisma)
 
 describe('POST /api/v1/workspaces/:slug/invites', () => {
   test.each([ADMIN, MEMBER, GUEST])('lets the owner invite as %s', async (role) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[OWNER].id, INVITES_PATH, { role })
 
@@ -68,7 +64,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   })
 
   test.each([MEMBER, GUEST])('lets an admin invite as %s', async (role) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[ADMIN].id, INVITES_PATH, { role })
 
@@ -77,7 +73,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('answers 403 FORBIDDEN to an admin who invites as admin, and stores nothing', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[ADMIN].id, INVITES_PATH, {
       role: ADMIN,
@@ -89,7 +85,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[actor].id, INVITES_PATH, {
       role: GUEST,
@@ -102,7 +98,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test.each([OWNER, ADMIN])(
     'answers 400 to the role owner from the %s',
     async (actor) => {
-      const team = seedTeam()
+      const { users: team } = seedTeam()
 
       const response = await send('post', team[actor].id, INVITES_PATH, {
         role: OWNER,
@@ -118,7 +114,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   )
 
   test('expires in seven days and allows one use by default', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[OWNER].id, INVITES_PATH, {
       role: MEMBER,
@@ -132,7 +128,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   })
 
   test.each([1, 7, 30])('expires in %i days when asked', async (days) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[OWNER].id, INVITES_PATH, {
       role: MEMBER,
@@ -147,7 +143,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('allows unlimited uses', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[OWNER].id, INVITES_PATH, {
       role: GUEST,
@@ -160,7 +156,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('keeps only the hash of the token', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[OWNER].id, INVITES_PATH, {
       role: MEMBER,
@@ -175,7 +171,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('answers another token every time', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const first = await send('post', team[OWNER].id, INVITES_PATH, { role: MEMBER })
     const second = await send('post', team[OWNER].id, INVITES_PATH, {
@@ -192,7 +188,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
     ['five uses', { role: 'member', maxUses: 5 }, 'maxUses'],
     ['zero uses', { role: 'member', maxUses: 0 }, 'maxUses'],
   ])('answers 400 to %s', async (_label, body, field) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('post', team[OWNER].id, INVITES_PATH, body)
 

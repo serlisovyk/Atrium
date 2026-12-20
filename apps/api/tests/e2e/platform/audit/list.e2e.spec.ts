@@ -51,17 +51,6 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmails: string[]) {
-  const testApp = await createTestApp({
-    config: { 'auth.adminEmails': adminEmails },
-  })
-
-  jwtService = testApp.jwtService
-  server = testApp.server
-
-  return testApp.app
-}
-
 async function bearer(userId: string) {
   return `Bearer ${await jwtService.signAsync({ sub: userId, sid: SESSION_ID })}`
 }
@@ -101,7 +90,9 @@ beforeEach(async () => {
   resetFakeRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  app = await createApp([ADMIN_EMAIL])
+  ;({ app, server, jwtService } = await createTestApp({
+    adminEmails: [ADMIN_EMAIL],
+  }))
 })
 
 afterEach(() => app.close())
@@ -253,7 +244,7 @@ describe('GET /api/v1/admin/audit', () => {
 describe('GET /api/v1/admin/audit without an admin', () => {
   test('answers 404 to everyone', async () => {
     await app.close()
-    app = await createApp([])
+    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
 
     const response = await getAudit(ADMIN_ID)
 

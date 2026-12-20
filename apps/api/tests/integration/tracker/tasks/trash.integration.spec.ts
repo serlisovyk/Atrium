@@ -5,16 +5,19 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
   projectAnalyticsResponseSchema,
-  projectResponseSchema,
   STATUS_CATEGORY,
   statusesResponseSchema,
-  taskResponseSchema,
   trashResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import {
+  createProject,
+  createTask,
+  taskPath,
+} from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -54,31 +57,15 @@ function call(
 async function createScene() {
   const team = await createTeam('Team')
 
-  const created = await call('post', team.owner, projectPath(team), {
+  const { id: projectId } = await createProject(server, team, PROJECT_KEY, {
     name: 'Website',
-    key: PROJECT_KEY,
   })
 
-  const { id: projectId } = projectResponseSchema.parse(created.body).project
-
-  const first = await createTask(team, 'First')
-  const second = await createTask(team, 'Second')
-  const third = await createTask(team, 'Third')
+  const first = await createTask(server, team, team.owner, { title: 'First' })
+  const second = await createTask(server, team, team.owner, { title: 'Second' })
+  const third = await createTask(server, team, team.owner, { title: 'Third' })
 
   return { team, projectId, first, second, third }
-}
-
-async function createTask(team: Team, title: string, parentId?: string) {
-  const response = await call('post', team.owner, projectPath(team, '/WEB/tasks'), {
-    title,
-    parentId,
-  })
-
-  return taskResponseSchema.parse(response.body).task
-}
-
-function taskPath(team: Team, number: number, suffix = '') {
-  return projectPath(team, `/WEB/tasks/${number}${suffix}`)
 }
 
 async function boardOrder(team: Team) {
@@ -129,9 +116,15 @@ describe('the task trash on PostgreSQL', () => {
   test('a parent takes its subtasks along and brings them back, but not the one deleted before', async () => {
     const { team, first } = await createScene()
 
-    const child = await createTask(team, 'Child', first.id)
+    const child = await createTask(server, team, team.owner, {
+      title: 'Child',
+      parentId: first.id,
+    })
 
-    const earlier = await createTask(team, 'Earlier', first.id)
+    const earlier = await createTask(server, team, team.owner, {
+      title: 'Earlier',
+      parentId: first.id,
+    })
 
     await call('delete', team.owner, taskPath(team, earlier.number))
 
@@ -177,7 +170,10 @@ describe('the task trash on PostgreSQL', () => {
   test('deleting for good removes the task, its subtasks and its history from the database', async () => {
     const { team, first } = await createScene()
 
-    const child = await createTask(team, 'Child', first.id)
+    const child = await createTask(server, team, team.owner, {
+      title: 'Child',
+      parentId: first.id,
+    })
 
     await call('delete', team.owner, taskPath(team, first.number))
 

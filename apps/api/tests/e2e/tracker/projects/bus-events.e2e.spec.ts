@@ -14,14 +14,14 @@ import {
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { PROJECT_BUS_EVENT, PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
-import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -31,15 +31,6 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 let bus: BusSpy
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'post' | 'patch' | 'delete',
@@ -65,7 +56,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('project events on the bus', () => {
   test('a created project is announced with its workspace', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     const response = await send('post', users[OWNER].id, PROJECTS_PATH, {
       name: 'Website',
@@ -82,7 +73,7 @@ describe('project events on the bus', () => {
   })
 
   test('announces nothing when the key is taken', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -96,7 +87,7 @@ describe('project events on the bus', () => {
   })
 
   test('an update is announced', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -114,7 +105,7 @@ describe('project events on the bus', () => {
   })
 
   test('announces nothing for an invalid update', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -127,7 +118,7 @@ describe('project events on the bus', () => {
   })
 
   test('an archive and a restore are announced', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -150,7 +141,7 @@ describe('project events on the bus', () => {
   })
 
   test('announces nothing when the project is already archived', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
@@ -160,7 +151,7 @@ describe('project events on the bus', () => {
   })
 
   test('a deletion names who loses the project and waits for the listeners', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     const project = addProject(teamId, PROJECT_KEY)
 
@@ -182,7 +173,7 @@ describe('project events on the bus', () => {
   })
 
   test('announces no deletion when the key does not match', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -195,7 +186,7 @@ describe('project events on the bus', () => {
   })
 
   test('a deletion discards the running timers first', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     const project = addProject(teamId, PROJECT_KEY)
 
@@ -218,7 +209,7 @@ describe('project events on the bus', () => {
 
 describe('project guest events on the bus', () => {
   test('a removed guest is announced and waits for the listeners', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     const project = addProject(teamId, PROJECT_KEY)
 
@@ -242,7 +233,7 @@ describe('project guest events on the bus', () => {
   })
 
   test('announces nothing when the person is not a guest of the project', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 

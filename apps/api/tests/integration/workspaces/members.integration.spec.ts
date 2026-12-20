@@ -18,7 +18,7 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { registerUser, createTeam, addMember, deleteTestData } =
+const { registerUser, createTeam, addMember, roleOf, deleteTestData } =
   createIntegrationHelpers(
     () => server,
     () => prisma,
@@ -52,14 +52,6 @@ function leaveAs({ token }: Session, team: Team) {
   return request(server)
     .delete(membersPath(team, '/me'))
     .set('Authorization', `Bearer ${token}`)
-}
-
-async function roleOf(team: Team, { id }: Session) {
-  const membership = await prisma.db.membership.findFirst({
-    where: { userId: id, workspaceId: team.id },
-  })
-
-  return membership?.role
 }
 
 beforeAll(async () => {

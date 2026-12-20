@@ -30,7 +30,7 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { registerUser, createTeam, addMember, deleteTestData } =
+const { registerUser, createTeam, addMember, uniqueEmail, deleteTestData } =
   createIntegrationHelpers(
     () => server,
     () => prisma,
@@ -56,7 +56,7 @@ async function namesOf(team: Team, as: Session, query = '', key = PROJECT_KEY) {
 async function addCrowd(team: Team, count: number) {
   const users = Array.from({ length: count }, (_, index) => ({
     id: randomUUID(),
-    email: `${randomUUID()}${EMAIL_DOMAIN}`,
+    email: uniqueEmail(),
     name: `Crowd ${String(index).padStart(2, '0')}`,
     passwordHash: 'hash',
   }))

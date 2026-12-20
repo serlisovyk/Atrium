@@ -5,18 +5,17 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
   errorResponseSchema,
-  projectResponseSchema,
   statusesResponseSchema,
   taskDetailResponseSchema,
   taskFeedResponseSchema,
   taskLinksResponseSchema,
-  taskResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -32,7 +31,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function callAs(
+function sendAs(
   method: 'get' | 'post' | 'patch' | 'delete',
   { token }: Session,
   path: string,
@@ -47,37 +46,15 @@ function projectPath(team: Pick<Team, 'slug'>, key = '', suffix = '') {
   return `${WORKSPACES_PATH}/${team.slug}/projects${key && `/${key}`}${suffix}`
 }
 
-async function createProject(team: Team, key: string) {
-  const response = await callAs('post', team.owner, projectPath(team), {
-    name: `Project ${key}`,
-    key,
-  })
-
-  return projectResponseSchema.parse(response.body).project
-}
-
-async function createTask(team: Team, key: string, title: string) {
-  const response = await callAs(
-    'post',
-    team.owner,
-    projectPath(team, key, '/tasks'),
-    {
-      title,
-    },
-  )
-
-  return taskResponseSchema.parse(response.body).task
-}
-
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(team, PROJECT_KEY)
+  await createProject(server, team, PROJECT_KEY)
 
   const tasks = []
 
   for (const title of ['One', 'Two', 'Three']) {
-    tasks.push(await createTask(team, PROJECT_KEY, title))
+    tasks.push(await createTask(server, team, team.owner, { title }, PROJECT_KEY))
   }
 
   return { team, tasks }
@@ -88,11 +65,11 @@ function linkPath(team: Team, number: number, suffix = '', key = PROJECT_KEY) {
 }
 
 function link(team: Team, number: number, type: string, taskKey: string) {
-  return callAs('post', team.owner, linkPath(team, number), { type, taskKey })
+  return sendAs('post', team.owner, linkPath(team, number), { type, taskKey })
 }
 
 async function doneStatusId(team: Team, key = PROJECT_KEY) {
-  const response = await callAs(
+  const response = await sendAs(
     'get',
     team.owner,
     projectPath(team, key, '/statuses'),
@@ -123,7 +100,7 @@ describe('the links between tasks on PostgreSQL', () => {
       { key: 'WEB-2', title: 'Two', statusCategory: 'backlog' },
     ])
 
-    const blocked = await callAs(
+    const blocked = await sendAs(
       'get',
       team.owner,
       projectPath(team, PROJECT_KEY, '/tasks/2'),
@@ -140,7 +117,7 @@ describe('the links between tasks on PostgreSQL', () => {
     await link(team, 1, 'blocks', 'WEB-2')
 
     const flags = async () => {
-      const board = await callAs(
+      const board = await sendAs(
         'get',
         team.owner,
         projectPath(team, PROJECT_KEY, '/board'),
@@ -157,7 +134,7 @@ describe('the links between tasks on PostgreSQL', () => {
       ['WEB-3', false],
     ])
 
-    await callAs('patch', team.owner, projectPath(team, PROJECT_KEY, '/tasks/1'), {
+    await sendAs('patch', team.owner, projectPath(team, PROJECT_KEY, '/tasks/1'), {
       statusId: await doneStatusId(team),
     })
 
@@ -188,7 +165,7 @@ describe('the links between tasks on PostgreSQL', () => {
 
     expect(rows[0]).toMatchObject({ fromTaskId: low, toTaskId: high })
 
-    const other = await callAs(
+    const other = await sendAs(
       'get',
       team.owner,
       projectPath(team, PROJECT_KEY, '/tasks/2'),
@@ -221,7 +198,13 @@ describe('the links between tasks on PostgreSQL', () => {
     const taskCount = 30
 
     for (let index = 4; index <= taskCount; index++) {
-      await createTask(team, PROJECT_KEY, `Task ${index}`)
+      await createTask(
+        server,
+        team,
+        team.owner,
+        { title: `Task ${index}` },
+        PROJECT_KEY,
+      )
     }
 
     for (let index = 1; index < taskCount; index++) {
@@ -236,16 +219,16 @@ describe('the links between tasks on PostgreSQL', () => {
   test('a link with a task of another project, and a task of another workspace is 404', async () => {
     const { team } = await createScene()
 
-    await createProject(team, 'API')
-    await createTask(team, 'API', 'Backend')
+    await createProject(server, team, 'API')
+    await createTask(server, team, team.owner, { title: 'Backend' }, 'API')
 
     const other = await createScene()
 
     expect((await link(team, 1, 'blocks', 'API-1')).status).toBe(201)
 
-    await createProject(other.team, 'OPS')
+    await createProject(server, other.team, 'OPS')
 
-    await createTask(other.team, 'OPS', 'Ops')
+    await createTask(server, other.team, other.team.owner, { title: 'Ops' }, 'OPS')
 
     expect((await link(team, 1, 'blocks', 'OPS-1')).status).toBe(404)
   })
@@ -276,11 +259,11 @@ describe('the links between tasks on PostgreSQL', () => {
 
     const { id } = taskLinksResponseSchema.parse(created.body).links.blocks[0] ?? {}
 
-    const removed = await callAs('delete', team.owner, linkPath(team, 1, `/${id}`))
+    const removed = await sendAs('delete', team.owner, linkPath(team, 1, `/${id}`))
 
     expect(removed.status).toBe(204)
 
-    const feed = await callAs(
+    const feed = await sendAs(
       'get',
       team.owner,
       projectPath(team, PROJECT_KEY, '/tasks/2/feed'),
@@ -292,9 +275,9 @@ describe('the links between tasks on PostgreSQL', () => {
 
     expect(types).toEqual(['link_removed', 'link_added', 'link_added', 'created'])
 
-    await callAs('delete', team.owner, projectPath(team, PROJECT_KEY, '/tasks/3'))
+    await sendAs('delete', team.owner, projectPath(team, PROJECT_KEY, '/tasks/3'))
 
-    await callAs('delete', team.owner, projectPath(team, PROJECT_KEY, '/trash/3'))
+    await sendAs('delete', team.owner, projectPath(team, PROJECT_KEY, '/trash/3'))
 
     expect(
       await prisma.db.taskLink.count({
@@ -306,23 +289,23 @@ describe('the links between tasks on PostgreSQL', () => {
   test('a guest of one project does not see a link to a task of another project', async () => {
     const { team } = await createScene()
 
-    await createProject(team, 'API')
-    await createTask(team, 'API', 'Backend')
+    await createProject(server, team, 'API')
+    await createTask(server, team, team.owner, { title: 'Backend' }, 'API')
     await link(team, 1, 'relates', 'API-1')
 
     const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
 
-    await callAs('post', team.owner, projectPath(team, PROJECT_KEY, '/guests'), {
+    await sendAs('post', team.owner, projectPath(team, PROJECT_KEY, '/guests'), {
       userId: guest.id,
     })
 
-    const opened = await callAs(
+    const opened = await sendAs(
       'get',
       guest,
       projectPath(team, PROJECT_KEY, '/tasks/1'),
     )
 
-    const owned = await callAs(
+    const owned = await sendAs(
       'get',
       team.owner,
       projectPath(team, PROJECT_KEY, '/tasks/1'),
@@ -332,7 +315,7 @@ describe('the links between tasks on PostgreSQL', () => {
 
     const linkId = taskDetailResponseSchema.parse(owned.body).links.relates[0]?.id
 
-    const refused = await callAs('delete', guest, linkPath(team, 1, `/${linkId}`))
+    const refused = await sendAs('delete', guest, linkPath(team, 1, `/${linkId}`))
 
     expect(refused.status).toBe(404)
   })
@@ -342,7 +325,7 @@ describe('the links between tasks on PostgreSQL', () => {
 
     const outsider = (await createScene()).team.owner
 
-    const response = await callAs('post', outsider, linkPath(team, 1), {
+    const response = await sendAs('post', outsider, linkPath(team, 1), {
       type: 'blocks',
       taskKey: 'WEB-2',
     })

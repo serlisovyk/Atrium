@@ -11,8 +11,8 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject, workspacePath } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@analytics-integration.test'
 
@@ -39,7 +39,7 @@ const { createTeam, deleteTestData } = createIntegrationHelpers(
 afterEach(() => vi.useRealTimers())
 
 function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects/WEB${suffix}`
+  return workspacePath(team, `/projects/WEB${suffix}`)
 }
 
 function send(
@@ -54,11 +54,8 @@ function send(
     .send(body)
 }
 
-async function createProject(team: Team) {
-  await send('post', team.owner, `${WORKSPACES_PATH}/${team.slug}/projects`, {
-    name: 'Website',
-    key: PROJECT_KEY,
-  })
+async function createProjectWithStatuses(team: Team) {
+  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
   const statuses = await send('get', team.owner, projectPath(team, '/statuses'))
 
@@ -125,7 +122,7 @@ async function seedTask(
 }
 
 async function seedHistory(team: Team) {
-  const ids = await createProject(team)
+  const ids = await createProjectWithStatuses(team)
 
   const seed = (
     status: StatusKey,
@@ -265,7 +262,7 @@ describe('the analytics of a project on PostgreSQL', () => {
   test('dates a completion by the close time when the status became done later', async () => {
     const team = await createTeam()
 
-    const ids = await createProject(team)
+    const ids = await createProjectWithStatuses(team)
 
     const review = await send('post', team.owner, projectPath(team, '/statuses'), {
       name: 'Review',
@@ -299,7 +296,7 @@ describe('the analytics of a project on PostgreSQL', () => {
   test('counts only top-level tasks in the throughput and the cycle time', async () => {
     const team = await createTeam()
 
-    const ids = await createProject(team)
+    const ids = await createProjectWithStatuses(team)
 
     const steps: Step[] = [
       { at: '2026-12-08T08:00:00.000Z', from: 'backlog', to: 'started' },
@@ -329,7 +326,7 @@ describe('the analytics of a project on PostgreSQL', () => {
   test('answers an empty history with zeros and no cycle', async () => {
     const team = await createTeam()
 
-    await createProject(team)
+    await createProjectWithStatuses(team)
 
     const { throughput, cycleTime } = await analytics(team, '?weeks=2')
 
@@ -345,7 +342,7 @@ describe('the analytics of a project on PostgreSQL', () => {
     const team = await createTeam()
     const stranger = await createTeam()
 
-    await createProject(team)
+    await createProjectWithStatuses(team)
 
     const response = await send(
       'get',

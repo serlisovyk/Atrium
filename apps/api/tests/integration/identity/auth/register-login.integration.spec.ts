@@ -11,9 +11,7 @@ import { readRefreshToken } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
-
-const ME_PATH = '/api/v1/auth/me'
+import { ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@register-login-integration.test'
 
@@ -27,24 +25,16 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { deleteTestData } = createIntegrationHelpers(
+const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
   () => server,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function uniqueEmail() {
-  return `${crypto.randomUUID()}${EMAIL_DOMAIN}`
-}
-
 function register(email: string) {
   return request(server)
     .post(REGISTER_PATH)
     .send({ email, name: USER_NAME, password: PASSWORD })
-}
-
-function logIn(email: string, password = PASSWORD) {
-  return request(server).post(LOGIN_PATH).send({ email, password })
 }
 
 function hashToken(token: string) {

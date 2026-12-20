@@ -9,7 +9,7 @@ import { ROLE_ORDER, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
-import { join, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -18,15 +18,6 @@ const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'get' | 'patch' | 'delete',
@@ -47,7 +38,7 @@ beforeEach(resetFakePrisma)
 
 describe('GET /api/v1/workspaces/:slug/members', () => {
   test.each(ROLE_ORDER)('lists the members for a %s', async (role) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('get', team[role].id, MEMBERS_PATH)
 
@@ -58,7 +49,7 @@ describe('GET /api/v1/workspaces/:slug/members', () => {
   })
 
   test('answers the public fields of every member and nothing else', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('get', team[GUEST].id, MEMBERS_PATH)
 
@@ -72,7 +63,7 @@ describe('GET /api/v1/workspaces/:slug/members', () => {
   })
 
   test('sorts by role, then by the joining date', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const early = addUser('Early')
     const late = addUser('Late')
     join(late.id, teamId, MEMBER)

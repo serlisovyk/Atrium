@@ -11,8 +11,8 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject, workspacePath } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@workload-integration.test'
 
@@ -36,7 +36,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
 )
 
 function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects/WEB${suffix}`
+  return workspacePath(team, `/projects/WEB${suffix}`)
 }
 
 function send(
@@ -51,11 +51,8 @@ function send(
     .send(body)
 }
 
-async function createProject(team: Team) {
-  await send('post', team.owner, `${WORKSPACES_PATH}/${team.slug}/projects`, {
-    name: 'Website',
-    key: PROJECT_KEY,
-  })
+async function createProjectWithDoneStatus(team: Team) {
+  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
   const response = await send('get', team.owner, projectPath(team, '/statuses'))
 
@@ -124,7 +121,7 @@ describe('the workload by person of a project on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, WORKSPACE_ROLE.ADMIN)
     const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
-    const { doneId } = await createProject(team)
+    const { doneId } = await createProjectWithDoneStatus(team)
 
     const first = await seedTask(team, {
       assigneeId: member.id,
@@ -204,7 +201,7 @@ describe('the workload by person of a project on PostgreSQL', () => {
   test('cuts the period by the days of the time zone', async () => {
     const team = await createTeam()
     const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
-    const { doneId } = await createProject(team)
+    const { doneId } = await createProjectWithDoneStatus(team)
 
     await seedTask(
       team,
@@ -229,7 +226,7 @@ describe('the workload by person of a project on PostgreSQL', () => {
   test('answers an empty project with no people and a zero unassigned row', async () => {
     const team = await createTeam()
 
-    await createProject(team)
+    await createProjectWithDoneStatus(team)
 
     const { people, unassigned } = readWorkload(await workload(team.owner, team))
 
@@ -243,7 +240,7 @@ describe('the workload by person of a project on PostgreSQL', () => {
     const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
     const stranger = await createTeam()
 
-    await createProject(team)
+    await createProjectWithDoneStatus(team)
 
     for (const session of [member, guest, stranger.owner]) {
       const response = await workload(session, team)

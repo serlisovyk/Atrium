@@ -17,11 +17,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addStatuses, listStatuses } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -34,18 +30,15 @@ const QA = { name: 'QA', category: 'started' }
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-let projectId: string
 
 function seedProject() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
-  teamId = id
-  projectId = addProject(teamId, PROJECT_KEY).id
+  const projectId = addProject(teamId, PROJECT_KEY).id
 
   addStatuses(projectId, SEEDED_CATEGORIES)
 
-  return users
+  return { teamId, projectId, users }
 }
 
 function create(userId: string, body: object = QA, path = STATUSES_PATH) {
@@ -62,7 +55,7 @@ beforeEach(resetFakePrisma)
 
 describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   test.each([OWNER, ADMIN])('lets the %s add a status', async (actor) => {
-    const users = seedProject()
+    const { projectId, users } = seedProject()
 
     const response = await create(users[actor].id, {
       name: 'QA',
@@ -81,7 +74,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('puts the new status last, after every rank', async () => {
-    const users = seedProject()
+    const { projectId, users } = seedProject()
 
     const response = await create(users[OWNER].id)
 
@@ -93,7 +86,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('puts the first status of an empty project in', async () => {
-    const users = seedProject()
+    const { users } = seedProject()
 
     db.statuses.length = 0
 
@@ -104,7 +97,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('defaults the colour to gray and trims the name', async () => {
-    const users = seedProject()
+    const { users } = seedProject()
 
     const response = await create(users[OWNER].id, {
       name: '  QA  ',
@@ -119,7 +112,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('ignores an id, a rank and a project sent by the client', async () => {
-    const users = seedProject()
+    const { teamId, projectId, users } = seedProject()
 
     const { id: otherProjectId } = addProject(teamId, 'OTH')
 
@@ -140,7 +133,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const users = seedProject()
+    const { users } = seedProject()
 
     const response = await create(users[actor].id)
 
@@ -159,7 +152,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('answers 404 for a project that does not exist', async () => {
-    const users = seedProject()
+    const { users } = seedProject()
 
     const response = await create(
       users[OWNER].id,
@@ -171,7 +164,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('answers 404 for the project of another workspace', async () => {
-    const users = seedProject()
+    const { users } = seedProject()
 
     const { id: otherId } = addWorkspace('other')
 
@@ -198,7 +191,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('answers 409 PROJECT_ARCHIVED for an archived project, and stores nothing', async () => {
-    const users = seedProject()
+    const { teamId, users } = seedProject()
 
     const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
@@ -233,7 +226,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
       { color: 'INVALID' },
     ],
   ])('answers 400 for %s, and stores nothing', async (_label, body, details) => {
-    const users = seedProject()
+    const { users } = seedProject()
 
     const response = await create(users[OWNER].id, body)
 
@@ -252,7 +245,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses over the limit', 
   }
 
   test('takes the last status under the limit', async () => {
-    const users = seedProject()
+    const { projectId, users } = seedProject()
 
     fill(projectId, STATUSES_PER_PROJECT_MAX - SEEDED_CATEGORIES.length - 1)
 
@@ -263,7 +256,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses over the limit', 
   })
 
   test('answers 409 STATUSES_LIMIT at the limit and saves nothing', async () => {
-    const users = seedProject()
+    const { projectId, users } = seedProject()
 
     fill(projectId, STATUSES_PER_PROJECT_MAX - SEEDED_CATEGORIES.length)
 
@@ -275,7 +268,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses over the limit', 
   })
 
   test('does not count the statuses of another project', async () => {
-    const users = seedProject()
+    const { teamId, users } = seedProject()
 
     fill(addProject(teamId, 'OTH').id, STATUSES_PER_PROJECT_MAX)
 

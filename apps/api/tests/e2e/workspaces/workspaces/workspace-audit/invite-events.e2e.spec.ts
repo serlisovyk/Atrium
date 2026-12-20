@@ -13,7 +13,7 @@ import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
-import { roleOf, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { roleOf, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -24,15 +24,6 @@ const UNKNOWN_TOKEN = 'a'.repeat(43)
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'post' | 'delete',
@@ -67,7 +58,7 @@ beforeEach(resetFakePrisma)
 
 describe('the audit event of creating an invite', () => {
   test('is written with the creator, the id and the role of the invite', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const { invite } = await createInvite(team[ADMIN].id, GUEST)
 
@@ -86,7 +77,7 @@ describe('the audit event of creating an invite', () => {
   })
 
   test('holds neither the token nor its hash', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const { token } = await createInvite(team[OWNER].id)
 
@@ -97,7 +88,7 @@ describe('the audit event of creating an invite', () => {
   })
 
   test('is not written for a role the caller cannot give or a member caller', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const tooHigh = await send('post', team[ADMIN].id, INVITES_PATH, { role: ADMIN })
 
@@ -110,7 +101,7 @@ describe('the audit event of creating an invite', () => {
   })
 
   test('leaves no invite when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
@@ -125,7 +116,7 @@ describe('the audit event of creating an invite', () => {
 
 describe('the audit event of revoking an invite', () => {
   test('is written with the revoker, the id and the role of the invite', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const { invite } = await createInvite(team[OWNER].id, GUEST)
 
@@ -149,7 +140,7 @@ describe('the audit event of revoking an invite', () => {
   })
 
   test('is not written for a link that is revoked, unknown or above the caller', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const { invite } = await createInvite(team[OWNER].id, ADMIN)
 
@@ -178,7 +169,7 @@ describe('the audit event of revoking an invite', () => {
   })
 
   test('keeps the link active when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const { invite } = await createInvite(team[OWNER].id)
 
@@ -197,7 +188,7 @@ describe('the audit event of revoking an invite', () => {
 
 describe('the audit event of using an invite', () => {
   test('is written with the new member as actor and the id and role of the invite', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const sam = addUser('Sam')
 
@@ -219,7 +210,7 @@ describe('the audit event of using an invite', () => {
   })
 
   test('holds neither the token nor its hash', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const { token } = await createInvite(team[OWNER].id)
 
@@ -232,7 +223,7 @@ describe('the audit event of using an invite', () => {
   })
 
   test('is not written again for a member who opens the link', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const { token } = await createInvite(team[OWNER].id, MEMBER, null)
 
@@ -250,7 +241,7 @@ describe('the audit event of using an invite', () => {
   })
 
   test('is not written for an unknown link or one that is spent', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const { token } = await createInvite(team[OWNER].id)
 
@@ -269,7 +260,7 @@ describe('the audit event of using an invite', () => {
   })
 
   test('does not join the person when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const sam = addUser('Sam')
 

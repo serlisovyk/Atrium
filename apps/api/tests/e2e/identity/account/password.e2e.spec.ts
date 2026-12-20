@@ -43,10 +43,6 @@ function register(email = REGISTRATION.email) {
   return registerUser(server, { ...REGISTRATION, email })
 }
 
-function logIn() {
-  return logInUser(server)
-}
-
 function userOf(id: string) {
   return db.users.find((user) => user.id === id)
 }
@@ -58,7 +54,7 @@ function removeUser(id: string) {
   )
 }
 
-async function startSession(open = logIn) {
+async function startSession(open = () => logInUser(server)) {
   const knownSessionIds = new Set(db.refreshTokens.map((row) => row.sessionId))
 
   const response = await open()
@@ -126,7 +122,7 @@ describe('POST /api/v1/account/password', () => {
     const withNew = await request(server)
       .post(LOGIN_PATH)
       .send({ email: REGISTRATION.email, password: NEW_PASSWORD })
-    const withOld = await logIn()
+    const withOld = await logInUser(server)
 
     expect(withNew.status).toBe(200)
     expect(withOld.status).toBe(401)

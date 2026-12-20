@@ -19,7 +19,7 @@ import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject } from '@tests/support/seed/projects'
-import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN } = WORKSPACE_ROLE
 
@@ -51,7 +51,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('workspace events on the bus', () => {
   test('a deletion names every member and project and waits for the listeners', async () => {
-    const { teamId, users } = seedTeamOf(TEAM_SLUG, NAME)
+    const { teamId, users } = seedTeam(TEAM_SLUG, NAME)
 
     const project = addProject(teamId, PROJECT_KEY)
 
@@ -69,7 +69,7 @@ describe('workspace events on the bus', () => {
   })
 
   test('announces nothing when the name does not match', async () => {
-    const { users } = seedTeamOf(TEAM_SLUG, NAME)
+    const { users } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await remove(users[OWNER].id, { name: 'Other' })
 
@@ -78,7 +78,7 @@ describe('workspace events on the bus', () => {
   })
 
   test('announces nothing when the caller is not the owner', async () => {
-    const { users } = seedTeamOf(TEAM_SLUG, NAME)
+    const { users } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await remove(users[ADMIN].id, { name: NAME })
 

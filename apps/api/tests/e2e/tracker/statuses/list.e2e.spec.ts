@@ -11,11 +11,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -24,16 +20,13 @@ const STATUSES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/statuses`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let projectId: string
 
 function seedProject() {
-  const { teamId, users } = seedTeamOf(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
   const project = addProject(teamId, PROJECT_KEY)
 
-  projectId = project.id
-
-  return { teamId, project, users }
+  return { teamId, projectId: project.id, project, users }
 }
 
 function list(userId: string, path = STATUSES_PATH) {
@@ -50,7 +43,7 @@ beforeEach(resetFakePrisma)
 
 describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   test.each([OWNER, ADMIN, MEMBER])('lists the statuses for a %s', async (role) => {
-    const { users } = seedProject()
+    const { projectId, users } = seedProject()
 
     addStatus(projectId, 'a', { name: 'Backlog', category: 'backlog' })
 
@@ -63,7 +56,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('answers every field of a status and no rank', async () => {
-    const { users } = seedProject()
+    const { projectId, users } = seedProject()
 
     const status = addStatus(projectId, 'a', {
       name: 'Review',
@@ -81,7 +74,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('lists the statuses in the order of their ranks as plain strings', async () => {
-    const { users } = seedProject()
+    const { projectId, users } = seedProject()
 
     addStatus(projectId, 'a', { name: 'lower case' })
     addStatus(projectId, 'V', { name: 'middle' })
@@ -98,7 +91,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('breaks a tie of two equal ranks by the id', async () => {
-    const { users } = seedProject()
+    const { projectId, users } = seedProject()
 
     const second = addStatus(projectId, 'a', {
       id: '0195d6c0-0000-7000-8000-000000000002',
@@ -134,7 +127,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('lists only the statuses of this project', async () => {
-    const { teamId, users } = seedProject()
+    const { projectId, teamId, users } = seedProject()
 
     addStatus(projectId, 'a', { name: 'Mine' })
     addStatus(addProject(teamId, 'OTH').id, 'a', { name: 'Other' })
@@ -149,7 +142,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('is a 404 for a guest who was not added to the project', async () => {
-    const { users } = seedProject()
+    const { projectId, users } = seedProject()
 
     addStatus(projectId, 'a')
 
@@ -160,7 +153,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   })
 
   test('lists the statuses for a guest added to the project', async () => {
-    const { project, users } = seedProject()
+    const { projectId, project, users } = seedProject()
 
     addProjectGuest(project, users[GUEST].id)
 

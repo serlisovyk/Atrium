@@ -15,6 +15,7 @@ import {
   startQueryCounter,
   type QueryCounter,
 } from '@tests/support/integration/query-count'
+import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -35,7 +36,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function callAs(
+function sendAs(
   method: 'get' | 'post',
   { token }: Session,
   path: string,
@@ -52,20 +53,13 @@ function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
   return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
 }
 
-async function createProject(team: Team, key: string) {
-  await callAs('post', team.owner, projectsPath(team), {
-    name: `Project ${key}`,
-    key,
-  })
-}
-
-async function createTask(
+async function createAssignedTask(
   team: Team,
   key: string,
   title: string,
   assignee: Session,
 ) {
-  const response = await callAs(
+  const response = await sendAs(
     'post',
     team.owner,
     projectsPath(team, `/${key}/tasks`),
@@ -101,7 +95,7 @@ async function closeTask(taskId: string, daysAgo: number) {
 }
 
 async function readMyTasks(team: Team, session: Session) {
-  const response = await callAs(
+  const response = await sendAs(
     'get',
     session,
     `${WORKSPACES_PATH}/${team.slug}/my-tasks`,
@@ -131,18 +125,18 @@ describe('my tasks on PostgreSQL', () => {
 
     const bob = await addMember(team, MEMBER)
 
-    await createProject(team, PROJECT_KEY)
-    await createProject(team, 'DIP')
-    await createProject(team, 'OLD')
+    await createProject(server, team, PROJECT_KEY)
+    await createProject(server, team, 'DIP')
+    await createProject(server, team, 'OLD')
 
-    const site = await createTask(team, PROJECT_KEY, 'Site', anna)
+    const site = await createAssignedTask(team, PROJECT_KEY, 'Site', anna)
 
-    const thesis = await createTask(team, 'DIP', 'Thesis', anna)
+    const thesis = await createAssignedTask(team, 'DIP', 'Thesis', anna)
 
-    await createTask(team, PROJECT_KEY, 'Bob only', bob)
-    await createTask(team, 'OLD', 'Archived', anna)
+    await createAssignedTask(team, PROJECT_KEY, 'Bob only', bob)
+    await createAssignedTask(team, 'OLD', 'Archived', anna)
 
-    await callAs('post', team.owner, projectsPath(team, '/OLD/archive'))
+    await sendAs('post', team.owner, projectsPath(team, '/OLD/archive'))
 
     const tasks = await readMyTasks(team, anna)
 
@@ -161,11 +155,11 @@ describe('my tasks on PostgreSQL', () => {
 
     const anna = await addMember(team, MEMBER)
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
 
-    const recent = await createTask(team, PROJECT_KEY, 'Recent', anna)
+    const recent = await createAssignedTask(team, PROJECT_KEY, 'Recent', anna)
 
-    const old = await createTask(team, PROJECT_KEY, 'Old', anna)
+    const old = await createAssignedTask(team, PROJECT_KEY, 'Old', anna)
 
     await closeTask(recent.id, 13)
     await closeTask(old.id, 15)
@@ -180,14 +174,14 @@ describe('my tasks on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, PROJECT_KEY)
-    await createProject(team, 'DIP')
+    await createProject(server, team, PROJECT_KEY)
+    await createProject(server, team, 'DIP')
 
-    await callAs('post', team.owner, projectsPath(team, '/WEB/guests'), {
+    await sendAs('post', team.owner, projectsPath(team, '/WEB/guests'), {
       userId: guest.id,
     })
 
-    const visible = await createTask(team, PROJECT_KEY, 'Visible', guest)
+    const visible = await createAssignedTask(team, PROJECT_KEY, 'Visible', guest)
 
     const tasks = await readMyTasks(team, guest)
 
@@ -199,18 +193,18 @@ describe('my tasks on PostgreSQL', () => {
 
     const anna = await addMember(team, MEMBER)
 
-    await createProject(team, 'ONE')
-    await createTask(team, 'ONE', 'First', anna)
+    await createProject(server, team, 'ONE')
+    await createAssignedTask(team, 'ONE', 'First', anna)
 
     queries.reset()
     await readMyTasks(team, anna)
 
     const forOneProject = queries.count()
 
-    await createProject(team, 'TWO')
-    await createProject(team, 'THR')
-    await createTask(team, 'TWO', 'Second', anna)
-    await createTask(team, 'THR', 'Third', anna)
+    await createProject(server, team, 'TWO')
+    await createProject(server, team, 'THR')
+    await createAssignedTask(team, 'TWO', 'Second', anna)
+    await createAssignedTask(team, 'THR', 'Third', anna)
 
     queries.reset()
 
@@ -225,7 +219,7 @@ describe('my tasks on PostgreSQL', () => {
 
     const other = await createTeam()
 
-    const response = await callAs(
+    const response = await sendAs(
       'get',
       other.owner,
       `${WORKSPACES_PATH}/${team.slug}/my-tasks`,

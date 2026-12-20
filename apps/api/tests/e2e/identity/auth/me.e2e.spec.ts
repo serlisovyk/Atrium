@@ -23,7 +23,7 @@ import {
 } from '@tests/support/app/create-test-app'
 import { SESSION_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { REGISTRATION } from '@tests/support/http/auth'
+import { logInUser, REGISTRATION, registerUser } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { LOGIN_PATH, ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 import { banUser } from '@tests/support/seed/users'
@@ -47,17 +47,11 @@ afterEach(() => vi.useRealTimers())
 
 describe('GET /api/v1/auth/me', () => {
   async function logInTo(target: App) {
-    await request(target).post(REGISTER_PATH).send(REGISTRATION)
+    await registerUser(target)
 
-    const response = await request(target)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+    const response = await logInUser(target)
 
     return authResponseSchema.parse(response.body)
-  }
-
-  function logIn() {
-    return logInTo(server)
   }
 
   function getMe(authorization?: string) {
@@ -76,7 +70,7 @@ describe('GET /api/v1/auth/me', () => {
   }
 
   test('answers 200 with the user of the access token', async () => {
-    const { accessToken, user } = await logIn()
+    const { accessToken, user } = await logInTo(server)
 
     const response = await getMe(`Bearer ${accessToken}`)
 
@@ -100,7 +94,7 @@ describe('GET /api/v1/auth/me', () => {
 
   test('answers isServerAdmin true for the account of ADMIN_EMAILS', async () => {
     const adminApp = await createTestApp({
-      config: { 'auth.adminEmails': [REGISTRATION.email] },
+      adminEmails: [REGISTRATION.email],
     })
     const { accessToken } = await logInTo(adminApp.server)
 
@@ -145,7 +139,7 @@ describe('GET /api/v1/auth/me', () => {
   })
 
   test('takes the Bearer scheme in any letter case', async () => {
-    const { accessToken } = await logIn()
+    const { accessToken } = await logInTo(server)
 
     const response = await getMe(`bearer ${accessToken}`)
 
@@ -176,7 +170,7 @@ describe('GET /api/v1/auth/me', () => {
   })
 
   test('answers 401 with an expired token', async () => {
-    const { user } = await logIn()
+    const { user } = await logInTo(server)
 
     const response = await getMe(
       await signToken({ sub: user.id, sid: SESSION_ID }, { expiresIn: -10 }),
@@ -187,7 +181,7 @@ describe('GET /api/v1/auth/me', () => {
   })
 
   test('answers 401 with a token signed with another secret', async () => {
-    const { user } = await logIn()
+    const { user } = await logInTo(server)
     const forged = new JwtService({
       secret: 'another-secret-of-at-least-32-characters',
     })
@@ -199,7 +193,7 @@ describe('GET /api/v1/auth/me', () => {
   })
 
   test('answers 401 with a token signed with another algorithm', async () => {
-    const { user } = await logIn()
+    const { user } = await logInTo(server)
 
     const response = await getMe(
       await signToken({ sub: user.id, sid: SESSION_ID }, { algorithm: 'HS512' }),
@@ -221,7 +215,7 @@ describe('GET /api/v1/auth/me', () => {
     ['no session id', undefined],
     ['a session id that is not an id', 'admin'],
   ])('answers 401 for a token of a real user with %s', async (_label, sid) => {
-    const { user } = await logIn()
+    const { user } = await logInTo(server)
 
     const response = await getMe(await signToken({ sub: user.id, sid }))
 
@@ -237,7 +231,7 @@ describe('GET /api/v1/auth/me', () => {
   })
 
   test('answers 401 when the user of a valid token was deleted', async () => {
-    const { accessToken } = await logIn()
+    const { accessToken } = await logInTo(server)
     db.users.length = 0
 
     const response = await getMe(`Bearer ${accessToken}`)
@@ -247,7 +241,7 @@ describe('GET /api/v1/auth/me', () => {
   })
 
   test('answers 401 for a valid token of a banned account', async () => {
-    const { accessToken } = await logIn()
+    const { accessToken } = await logInTo(server)
     banUser(REGISTRATION.email)
 
     const response = await getMe(`Bearer ${accessToken}`)

@@ -1,9 +1,5 @@
 import type { App } from 'supertest/types'
-import {
-  projectResponseSchema,
-  taskResponseSchema,
-  type CreateTaskRequest,
-} from '@atrium/shared'
+import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { callAs } from '@tests/support/http/call-as'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -22,13 +18,18 @@ export function taskPath(
   return workspacePath(team, `/projects/${key}/tasks/${number}${suffix}`)
 }
 
-export async function createProject(server: App, team: Team, key = PROJECT_KEY) {
+export async function createProject(
+  server: App,
+  team: Team,
+  key = PROJECT_KEY,
+  body: object = {},
+) {
   const response = await callAs(
     server,
     'post',
     team.owner,
     workspacePath(team, '/projects'),
-  ).send({ name: `Project ${key}`, key })
+  ).send({ name: `Project ${key}`, key, ...body })
 
   return projectResponseSchema.parse(response.body).project
 }
@@ -37,7 +38,7 @@ export async function createTask(
   server: App,
   team: Team,
   as: Session,
-  body: Partial<CreateTaskRequest> = {},
+  body: object = {},
   key = PROJECT_KEY,
 ) {
   const response = await callAs(

@@ -16,27 +16,20 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addStatuses } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-let projectId: string
 
 function seedProject(categories: StatusCategory[]) {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
-  teamId = id
-  projectId = addProject(teamId, PROJECT_KEY).id
+  const projectId = addProject(teamId, PROJECT_KEY).id
 
-  return { users, statuses: addStatuses(projectId, categories) }
+  return { teamId, projectId, users, statuses: addStatuses(projectId, categories) }
 }
 
 function statusPath(statusId: string, slug = TEAM_SLUG, key = PROJECT_KEY) {
@@ -201,7 +194,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   })
 
   test('answers 404 for a status of another project of the workspace', async () => {
-    const { users } = seedProject(['backlog', 'done'])
+    const { teamId, users } = seedProject(['backlog', 'done'])
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done'])
 
@@ -233,7 +226,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   })
 
   test('answers 409 PROJECT_ARCHIVED before looking the status up', async () => {
-    const { users } = seedProject(['backlog', 'done'])
+    const { teamId, users } = seedProject(['backlog', 'done'])
 
     const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
 

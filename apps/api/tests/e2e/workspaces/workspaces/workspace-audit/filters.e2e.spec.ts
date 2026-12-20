@@ -10,7 +10,6 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import {
   db,
   fakePrisma,
@@ -28,21 +27,11 @@ const AUDIT_PATH = '/api/v1/workspaces/team/audit'
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seed() {
-  const team = seedTeam(TEAM_SLUG)
-
-  teamId = team.teamId
-
-  return team.users
-}
-
 function getAudit(userId: string, query: string) {
   return sendAs(server, jwtService, 'get', userId, `${AUDIT_PATH}${query}`)
 }
 
-function addEvent(workspaceId: string | null = teamId) {
+function addEvent(workspaceId: string | null) {
   const event: StoredAuditEvent = {
     id: crypto.randomUUID(),
     type: AUDIT_EVENT_TYPE.PROJECT_CREATED,
@@ -77,7 +66,7 @@ beforeEach(resetFakePrisma)
 
 describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   test('sends every filter to both queries, the page and the count, behind the scope of the workspace', async () => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
     const query = `?type=project_deleted,project_archived&actorId=${users[MEMBER].id}&searchTerm=MIA&from=2026-11-01&to=2026-11-30&page=2&pageSize=5`
 
@@ -102,11 +91,11 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   })
 
   test('answers the events the page query names and the total of the count query', async () => {
-    const users = seed()
+    const { teamId, users } = seedTeam()
 
-    const found = addEvent()
+    const found = addEvent(teamId)
 
-    addEvent()
+    addEvent(teamId)
     answerWith([found.id], 7)
 
     const response = await getAudit(
@@ -123,7 +112,7 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   })
 
   test('never answers an event of another workspace or of none, whatever the query names', async () => {
-    const users = seed()
+    const { users } = seedTeam()
 
     const other = seedTeam('other')
 
@@ -139,7 +128,7 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   })
 
   test('answers an empty list with a zero total when nothing is found', async () => {
-    const users = seed()
+    const { users } = seedTeam()
 
     const response = await getAudit(users[OWNER].id, '?searchTerm=zzz')
 
@@ -158,7 +147,7 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
     ['to=2026-02-30', 'to'],
     ['from=2026-11-02&to=2026-11-01', 'to'],
   ])('answers 400 for %s and names the field', async (query, field) => {
-    const users = seed()
+    const { users } = seedTeam()
 
     const response = await getAudit(users[OWNER].id, `?${query}`)
 
@@ -171,7 +160,7 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   })
 
   test('answers 404 to a member who adds filters, and 401 without a token', async () => {
-    const users = seed()
+    const { users } = seedTeam()
 
     const member = await getAudit(users[MEMBER].id, '?type=project_created')
 

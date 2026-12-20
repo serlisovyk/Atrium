@@ -11,11 +11,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -24,15 +20,6 @@ const WEB_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function open(userId: string, path = WEB_PATH) {
   return sendAs(server, jwtService, 'get', userId, path)
@@ -48,7 +35,7 @@ beforeEach(resetFakePrisma)
 
 describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test.each([OWNER, ADMIN, MEMBER])('opens a project for a %s', async (role) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const stored = addProject(teamId, PROJECT_KEY, {
       name: 'Website',
@@ -70,7 +57,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('opens an archived project', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, {
       archivedAt: new Date('2026-12-08T10:00:00.000Z'),
@@ -84,7 +71,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 to a guest, who is in no project yet', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -95,7 +82,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('opens to a guest the projects they were added to, an archived one too, and no other', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
     addProjectGuest(
@@ -122,7 +109,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 to a guest who was added to another project only', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
     addProjectGuest(addProject(teamId, 'API'), team[GUEST].id)
@@ -133,7 +120,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 for a key no project has', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, 'API')
 
@@ -143,7 +130,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 to the owner of another workspace that has the key', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
 
     const { id: otherId } = addWorkspace('other')
     const outsider = addUser('Olga')
@@ -157,7 +144,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('does not open the project of another workspace through this slug', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
     const { id: otherId } = addWorkspace('other')
 
     addProject(otherId, PROJECT_KEY)
@@ -168,7 +155,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 to someone outside the workspace, the same as for a missing project', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -181,7 +168,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test.each(['web', 'W', 'WEBSITE', 'W1B'])(
     'answers 400 VALIDATION_FAILED for the key %s',
     async (key) => {
-      const team = seedTeam()
+      const { users: team } = seedTeam()
 
       const response = await open(
         team[OWNER].id,

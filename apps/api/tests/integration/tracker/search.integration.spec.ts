@@ -3,9 +3,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
-  projectResponseSchema,
   searchResponseSchema,
-  taskResponseSchema,
   WORKSPACE_ROLE,
   type SearchComment,
   type SearchTask,
@@ -14,8 +12,12 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY, USER_NAME } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import {
+  createProject,
+  createTask,
+  workspacePath,
+} from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@search-integration.test'
 
@@ -29,11 +31,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}${suffix}`
-}
-
-function callAs(
+function sendAs(
   method: 'get' | 'post' | 'delete',
   { token }: Session,
   path: string,
@@ -44,33 +42,12 @@ function callAs(
   return body ? call.send(body) : call
 }
 
-async function createProject(team: Team, key: string, name: string) {
-  const response = await callAs(
-    'post',
-    team.owner,
-    workspacePath(team, '/projects'),
-    {
-      name,
-      key,
-    },
-  )
-
-  return projectResponseSchema.parse(response.body).project
-}
-
-async function createTask(team: Team, key: string, title: string, description = '') {
-  const response = await callAs(
-    'post',
-    team.owner,
-    workspacePath(team, `/projects/${key}/tasks`),
-    { title, description },
-  )
-
-  return taskResponseSchema.parse(response.body).task
+async function seedTask(team: Team, key: string, title: string, description = '') {
+  return createTask(server, team, team.owner, { title, description }, key)
 }
 
 async function createComment(team: Team, key: string, number: number, body: string) {
-  await callAs(
+  await sendAs(
     'post',
     team.owner,
     workspacePath(team, `/projects/${key}/tasks/${number}/comments`),
@@ -79,7 +56,7 @@ async function createComment(team: Team, key: string, number: number, body: stri
 }
 
 function search(team: Pick<Team, 'slug'>, session: Session, query: string) {
-  return callAs('get', session, workspacePath(team, `/search?${query}`))
+  return sendAs('get', session, workspacePath(team, `/search?${query}`))
 }
 
 async function find(team: Pick<Team, 'slug'>, session: Session, text: string) {
@@ -119,37 +96,37 @@ function commentMatchesOf({ fragment }: SearchComment) {
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(team, PROJECT_KEY, 'Website')
-  await createProject(team, 'API', 'Backend')
-  await createProject(team, 'OLD', 'Legacy')
-  await createProject(team, 'HID', 'Hidden')
+  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+  await createProject(server, team, 'API', { name: 'Backend' })
+  await createProject(server, team, 'OLD', { name: 'Legacy' })
+  await createProject(server, team, 'HID', { name: 'Hidden' })
 
-  await createTask(
+  await seedTask(
     team,
     PROJECT_KEY,
     'Fix login form validation',
     'The login screen rejects valid emails',
   )
-  await createTask(
+  await seedTask(
     team,
     PROJECT_KEY,
     'Redesign the header',
     'Use the new logo and the authentication banner',
   )
-  await createTask(team, PROJECT_KEY, 'Authentication timeout')
-  await createTask(
+  await seedTask(team, PROJECT_KEY, 'Authentication timeout')
+  await seedTask(
     team,
     PROJECT_KEY,
     'Оновити форму логіну',
     'Додати перевірку пароля',
   )
-  await createTask(team, PROJECT_KEY, 'Нова сторінка', 'Показати логін у заголовку')
-  await createTask(team, 'API', 'Login endpoint')
-  await createTask(team, 'API', 'Web 2 migration')
-  await createTask(team, 'HID', 'Login secret')
-  await createTask(team, 'OLD', 'Login legacy page')
+  await seedTask(team, PROJECT_KEY, 'Нова сторінка', 'Показати логін у заголовку')
+  await seedTask(team, 'API', 'Login endpoint')
+  await seedTask(team, 'API', 'Web 2 migration')
+  await seedTask(team, 'HID', 'Login secret')
+  await seedTask(team, 'OLD', 'Login legacy page')
 
-  const trashed = await createTask(team, PROJECT_KEY, 'Login trashed task')
+  const trashed = await seedTask(team, PROJECT_KEY, 'Login trashed task')
 
   await createComment(
     team,
@@ -173,12 +150,12 @@ async function createScene() {
     'OAuth of a task in the trash',
   )
 
-  await callAs(
+  await sendAs(
     'delete',
     team.owner,
     workspacePath(team, `/projects/WEB/tasks/${trashed.number}`),
   )
-  await callAs('post', team.owner, workspacePath(team, '/projects/OLD/archive'))
+  await sendAs('post', team.owner, workspacePath(team, '/projects/OLD/archive'))
 
   return team
 }
@@ -325,7 +302,7 @@ describe('the search on PostgreSQL', () => {
 
     const before = await find(team, guest, 'login')
 
-    await callAs('post', team.owner, workspacePath(team, '/projects/API/guests'), {
+    await sendAs('post', team.owner, workspacePath(team, '/projects/API/guests'), {
       userId: guest.id,
     })
 
@@ -352,8 +329,8 @@ describe('the search on PostgreSQL', () => {
   test('answers 404 for another workspace and for one the caller is not in', async () => {
     const other = await createTeam('Other')
 
-    await createProject(other, PROJECT_KEY, 'Website')
-    await createTask(other, PROJECT_KEY, 'Login of the other team')
+    await createProject(server, other, PROJECT_KEY, { name: 'Website' })
+    await seedTask(other, PROJECT_KEY, 'Login of the other team')
 
     const foreign = await search(team, other.owner, 'searchTerm=login')
 
@@ -405,12 +382,12 @@ describe('the search on PostgreSQL', () => {
   test('applies the limit to each group and defaults it to 10', async () => {
     const crowded = await createTeam('Crowded')
 
-    await createProject(crowded, 'BUL', 'Bulk one')
-    await createProject(crowded, 'BLK', 'Bulk two')
-    await createProject(crowded, 'BLC', 'Bulk three')
+    await createProject(server, crowded, 'BUL', { name: 'Bulk one' })
+    await createProject(server, crowded, 'BLK', { name: 'Bulk two' })
+    await createProject(server, crowded, 'BLC', { name: 'Bulk three' })
 
     for (let index = 1; index <= 12; index += 1) {
-      await createTask(crowded, 'BUL', `Bulk item ${index}`)
+      await seedTask(crowded, 'BUL', `Bulk item ${index}`)
     }
 
     const byDefault = await find(crowded, crowded.owner, 'bulk')
@@ -516,7 +493,7 @@ describe('the search on PostgreSQL', () => {
 
       const before = await find(team, guest, 'oauth')
 
-      await callAs('post', team.owner, workspacePath(team, '/projects/API/guests'), {
+      await sendAs('post', team.owner, workspacePath(team, '/projects/API/guests'), {
         userId: guest.id,
       })
 
@@ -539,9 +516,9 @@ describe('the search on PostgreSQL', () => {
     test('does not find the comments of another workspace', async () => {
       const other = await createTeam('Elsewhere')
 
-      await createProject(other, PROJECT_KEY, 'Website')
+      await createProject(server, other, PROJECT_KEY, { name: 'Website' })
 
-      const task = await createTask(other, PROJECT_KEY, 'Another task')
+      const task = await seedTask(other, PROJECT_KEY, 'Another task')
 
       await createComment(
         other,
@@ -561,9 +538,9 @@ describe('the search on PostgreSQL', () => {
     test('answers a comment without an author when the account of the author is gone', async () => {
       const lonely = await createTeam('Lonely')
 
-      await createProject(lonely, PROJECT_KEY, 'Website')
+      await createProject(server, lonely, PROJECT_KEY, { name: 'Website' })
 
-      const task = await createTask(lonely, PROJECT_KEY, 'Orphan comment')
+      const task = await seedTask(lonely, PROJECT_KEY, 'Orphan comment')
 
       await prisma.db.taskComment.create({
         data: {
@@ -582,9 +559,9 @@ describe('the search on PostgreSQL', () => {
     test('applies the limit to the comments and orders the newer first', async () => {
       const crowded = await createTeam('Chatty')
 
-      await createProject(crowded, 'CHT', 'Chat')
+      await createProject(server, crowded, 'CHT', { name: 'Chat' })
 
-      const task = await createTask(crowded, 'CHT', 'Many words')
+      const task = await seedTask(crowded, 'CHT', 'Many words')
 
       for (const mood of ['calm', 'busy', 'loud']) {
         await createComment(crowded, 'CHT', task.number, `Narwhal note ${mood}`)

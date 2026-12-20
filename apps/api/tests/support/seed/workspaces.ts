@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
-import { ROLE_ORDER, ONE_SECOND_MS } from '@tests/support/constants'
+import { ONE_SECOND_MS, ROLE_ORDER, TEAM_SLUG } from '@tests/support/constants'
 import { db } from '@tests/support/fake-prisma'
 import { addUser } from './users'
 
@@ -24,7 +24,7 @@ export function join(userId: string, workspaceId: string, role: WorkspaceRole) {
   })
 }
 
-export function seedTeam(slug: string, name = slug) {
+export function seedTeam(slug = TEAM_SLUG, name = slug) {
   const { id: teamId } = addWorkspace(slug, name)
 
   const users = {

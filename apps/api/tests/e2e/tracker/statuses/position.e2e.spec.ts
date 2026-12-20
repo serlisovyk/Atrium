@@ -20,11 +20,7 @@ import {
   listStatuses,
 } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -33,16 +29,13 @@ const FIVE = ['backlog', 'unstarted', 'started', 'done', 'canceled'] as const
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-let projectId: string
 
 function seedProject() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
-  teamId = id
-  projectId = addProject(teamId, PROJECT_KEY).id
+  const projectId = addProject(teamId, PROJECT_KEY).id
 
-  return { users, statuses: addStatuses(projectId, [...FIVE]) }
+  return { teamId, projectId, users, statuses: addStatuses(projectId, [...FIVE]) }
 }
 
 function positionPath(statusId: string, slug = TEAM_SLUG, key = PROJECT_KEY) {
@@ -74,7 +67,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
     ['first when it is first already', 0, null, [0, 1, 2, 3, 4]],
     ['last when it is last already', 4, 3, [0, 1, 2, 3, 4]],
   ] as const)('moves a status %s', async (_label, from, afterIndex, expected) => {
-    const { users, statuses } = seedProject()
+    const { projectId, users, statuses } = seedProject()
 
     const moved = statuses[from]
     const after = afterIndex === null ? null : statuses[afterIndex]
@@ -115,7 +108,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test('puts a status between two neighbours many times in a row', async () => {
-    const { users, statuses } = seedProject()
+    const { projectId, users, statuses } = seedProject()
 
     const [first, second, third] = statuses
 
@@ -136,7 +129,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test('renumbers the project when the neighbours share a rank', async () => {
-    const { users } = seedProject()
+    const { projectId, users } = seedProject()
 
     db.statuses.length = 0
 
@@ -168,7 +161,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test('moves the first status of a project with one status', async () => {
-    const { users } = seedProject()
+    const { projectId, users } = seedProject()
 
     db.statuses.length = 0
 
@@ -182,7 +175,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test('leaves the statuses of another project alone', async () => {
-    const { users, statuses } = seedProject()
+    const { teamId, users, statuses } = seedProject()
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done'])
 
@@ -199,7 +192,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   ])(
     'answers 400 for afterId set to %s, and moves nothing',
     async (_label, index) => {
-      const { users, statuses } = seedProject()
+      const { projectId, users, statuses } = seedProject()
 
       const before = orderOf(projectId)
 
@@ -221,7 +214,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   )
 
   test('answers 400 for an afterId that belongs to another project', async () => {
-    const { users, statuses } = seedProject()
+    const { teamId, users, statuses } = seedProject()
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done'])
 
@@ -252,7 +245,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const { users, statuses } = seedProject()
+    const { projectId, users, statuses } = seedProject()
 
     const before = orderOf(projectId)
 
@@ -293,7 +286,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test('answers 404 for a status of another project of the workspace', async () => {
-    const { users } = seedProject()
+    const { teamId, users } = seedProject()
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done', 'backlog'])
 
@@ -305,7 +298,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test('answers 404 for a status of a project in another workspace, even for its owner', async () => {
-    const { users, statuses } = seedProject()
+    const { projectId, users, statuses } = seedProject()
 
     const { id: otherId } = addWorkspace('other')
 
@@ -326,7 +319,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   })
 
   test('answers 409 PROJECT_ARCHIVED before looking the status up', async () => {
-    const { users } = seedProject()
+    const { teamId, users } = seedProject()
 
     addProject(teamId, 'OLD', { archivedAt: new Date() })
 

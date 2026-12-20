@@ -1,6 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
 import { Logger } from '@nestjs/common'
-import { EventEmitter2 } from '@nestjs/event-emitter'
 import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import {
@@ -19,6 +18,7 @@ import { TASK_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
 import { linksPath, tasksPath } from '@tests/support/paths/tasks'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
@@ -28,20 +28,10 @@ const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let emit: ReturnType<typeof spyOnBus>
-
-function spyOnBus() {
-  return vi.spyOn(app.get(EventEmitter2, { strict: false }), 'emitAsync')
-}
-
-function emitted(name: string): unknown[] {
-  return emit.mock.calls
-    .filter(([event]) => event === name)
-    .map(([, payload]) => payload)
-}
+let bus: BusSpy
 
 function emittedNames(): unknown[] {
-  return emit.mock.calls.map(([event]) => event)
+  return bus.emitAsync.mock.calls.map(([event]) => event)
 }
 
 function as(
@@ -75,7 +65,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  emit = spyOnBus()
+  bus = spyOnBus(app)
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -90,7 +80,7 @@ describe('task events on the bus', () => {
     })
 
     expect(response.status).toBe(201)
-    expect(emitted(TASK_BUS_EVENT.CREATED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.CREATED)).toEqual([
       {
         projectId: project.id,
         key: PROJECT_KEY,
@@ -105,7 +95,7 @@ describe('task events on the bus', () => {
 
     await as(users[OWNER].id, 'post', tasksPath(), { title: 'Plan' })
 
-    expect(emitted(TASK_BUS_EVENT.CREATED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.CREATED)).toEqual([
       expect.objectContaining({ parentIds: [] }),
     ])
   })
@@ -156,7 +146,7 @@ describe('task events on the bus', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(emitted(TASK_BUS_EVENT.UPDATED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.UPDATED)).toEqual([
       {
         projectId: project.id,
         key: PROJECT_KEY,
@@ -184,7 +174,7 @@ describe('task events on the bus', () => {
       assigneeId: null,
     })
 
-    expect(emitted(TASK_BUS_EVENT.UPDATED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.UPDATED)).toEqual([
       expect.objectContaining({
         actorId: users[OWNER].id,
         priorStatusId: backlogId,
@@ -209,7 +199,7 @@ describe('task events on the bus', () => {
       title: 'New',
     })
 
-    expect(emitted(TASK_BUS_EVENT.UPDATED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.UPDATED)).toEqual([
       expect.objectContaining({ parentIds: [] }),
     ])
   })
@@ -247,7 +237,7 @@ describe('task events on the bus', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(emitted(TASK_BUS_EVENT.MOVED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.MOVED)).toEqual([
       {
         projectId: project.id,
         key: PROJECT_KEY,
@@ -289,7 +279,7 @@ describe('task events on the bus', () => {
     )
 
     expect(response.status).toBe(204)
-    expect(emitted(TASK_BUS_EVENT.DELETED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.DELETED)).toEqual([
       {
         projectId: project.id,
         key: PROJECT_KEY,
@@ -305,7 +295,7 @@ describe('task events on the bus', () => {
 
     await as(users[OWNER].id, 'delete', tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'))
 
-    expect(emitted(TASK_BUS_EVENT.DELETED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.DELETED)).toEqual([
       expect.objectContaining({
         taskId: parent.id,
         subtaskIds: [child.id],
@@ -342,7 +332,7 @@ describe('task events on the bus', () => {
       target: { projectId: project.id, key: PROJECT_KEY, taskId: child.id },
     }
 
-    expect(emitted(TASK_BUS_EVENT.LINKED)).toEqual([ends])
+    expect(bus.sent(TASK_BUS_EVENT.LINKED)).toEqual([ends])
 
     const removed = await as(
       users[OWNER].id,
@@ -351,7 +341,7 @@ describe('task events on the bus', () => {
     )
 
     expect(removed.status).toBe(204)
-    expect(emitted(TASK_BUS_EVENT.UNLINKED)).toEqual([ends])
+    expect(bus.sent(TASK_BUS_EVENT.UNLINKED)).toEqual([ends])
   })
 
   test('announces nothing for a link to itself', async () => {

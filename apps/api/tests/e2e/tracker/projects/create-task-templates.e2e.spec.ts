@@ -27,7 +27,7 @@ beforeEach(resetFakePrisma)
 
 describe('the task templates of a new project', () => {
   test('are not copied with the statuses and the labels of another project', async () => {
-    const { teamId, users } = seedTeam(TEAM_SLUG)
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD')
 

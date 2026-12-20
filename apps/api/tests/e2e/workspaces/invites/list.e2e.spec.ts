@@ -13,7 +13,7 @@ import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-pris
 import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-import { addWorkspace, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { addWorkspace, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -22,27 +22,18 @@ const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
 let invitesStored = 0
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 interface InviteChange extends Partial<StoredInvite> {
   createdById: string
 }
 
-function storeInvite(change: InviteChange) {
+function storeInvite(workspaceId: string, change: InviteChange) {
   invitesStored += 1
 
   const invite: StoredInvite = {
     id: randomUUID(),
-    workspaceId: teamId,
+    workspaceId,
     tokenHash: hashToken(randomUUID()),
     role: MEMBER,
     expiresAt: new Date(Date.now() + MS_PER_DAY),
@@ -80,9 +71,9 @@ beforeEach(() => {
 
 describe('GET /api/v1/workspaces/:slug/invites', () => {
   test.each([OWNER, ADMIN])('lists the active invites for the %s', async (actor) => {
-    const team = seedTeam()
-    storeInvite({ createdById: team[OWNER].id, role: ADMIN })
-    storeInvite({
+    const { teamId, users: team } = seedTeam()
+    storeInvite(teamId, { createdById: team[OWNER].id, role: ADMIN })
+    storeInvite(teamId, {
       createdById: team[ADMIN].id,
       role: GUEST,
       maxUses: null,
@@ -103,7 +94,7 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('answers an empty list when there is none', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('get', team[OWNER].id, INVITES_PATH)
 
@@ -112,15 +103,15 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('leaves out revoked, expired and used-up invites', async () => {
-    const team = seedTeam()
-    const active = storeInvite({ createdById: team[OWNER].id })
-    storeInvite({ createdById: team[OWNER].id, revokedAt: new Date() })
-    storeInvite({
+    const { teamId, users: team } = seedTeam()
+    const active = storeInvite(teamId, { createdById: team[OWNER].id })
+    storeInvite(teamId, { createdById: team[OWNER].id, revokedAt: new Date() })
+    storeInvite(teamId, {
       createdById: team[OWNER].id,
       expiresAt: new Date(Date.now() - 1),
     })
-    storeInvite({ createdById: team[OWNER].id, maxUses: 1, usedCount: 1 })
-    const unlimited = storeInvite({
+    storeInvite(teamId, { createdById: team[OWNER].id, maxUses: 1, usedCount: 1 })
+    const unlimited = storeInvite(teamId, {
       createdById: team[OWNER].id,
       maxUses: null,
       usedCount: 50,
@@ -136,9 +127,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('never lists the invites of another workspace', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const foreign = addWorkspace('other')
-    storeInvite({ createdById: team[OWNER].id, workspaceId: foreign.id })
+    storeInvite(teamId, { createdById: team[OWNER].id, workspaceId: foreign.id })
 
     const response = await send('get', team[OWNER].id, INVITES_PATH)
 
@@ -149,9 +140,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('cuts the list into pages, the newest first, and counts them all', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const invites = Array.from({ length: 5 }, () =>
-      storeInvite({ createdById: team[OWNER].id }),
+      storeInvite(teamId, { createdById: team[OWNER].id }),
     )
 
     const response = await send(
@@ -171,8 +162,8 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('answers an empty page past the end with the real total', async () => {
-    const team = seedTeam()
-    storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    storeInvite(teamId, { createdById: team[OWNER].id })
 
     const response = await send('get', team[OWNER].id, `${INVITES_PATH}?page=9`)
 
@@ -186,7 +177,7 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   test.each([['?page=0'], ['?page=x'], ['?pageSize=0'], ['?pageSize=101']])(
     'answers 400 to %s',
     async (query) => {
-      const team = seedTeam()
+      const { users: team } = seedTeam()
 
       const response = await send('get', team[OWNER].id, INVITES_PATH + query)
 
@@ -196,8 +187,8 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   )
 
   test('answers no token and no hash', async () => {
-    const team = seedTeam()
-    const stored = storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    const stored = storeInvite(teamId, { createdById: team[OWNER].id })
 
     const response = await send('get', team[OWNER].id, INVITES_PATH)
 
@@ -214,8 +205,8 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const team = seedTeam()
-    storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    storeInvite(teamId, { createdById: team[OWNER].id })
 
     const response = await send('get', team[actor].id, INVITES_PATH)
 
@@ -224,8 +215,8 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   })
 
   test('answers 404 to a stranger, as to a missing workspace', async () => {
-    const team = seedTeam()
-    storeInvite({ createdById: team[OWNER].id })
+    const { teamId, users: team } = seedTeam()
+    storeInvite(teamId, { createdById: team[OWNER].id })
     const stranger = addUser('Stranger')
 
     const foreign = await send('get', stranger.id, INVITES_PATH)

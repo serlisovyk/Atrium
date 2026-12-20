@@ -15,12 +15,12 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { MEMBER_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject } from '@tests/support/seed/projects'
-import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -30,15 +30,6 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 let bus: BusSpy
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'patch' | 'delete',
@@ -64,7 +55,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('member events on the bus', () => {
   test('a role change keeps the rooms and waits for the listeners', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     const response = await send(
       'patch',
@@ -86,7 +77,7 @@ describe('member events on the bus', () => {
   })
 
   test('a member who becomes a guest loses the rooms of every project', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     const project = addProject(teamId, PROJECT_KEY)
 
@@ -104,7 +95,7 @@ describe('member events on the bus', () => {
   })
 
   test('announces nothing when the role change is forbidden', async () => {
-    const users = seedTeam()
+    const { users } = seedTeam()
 
     const response = await send(
       'patch',
@@ -118,7 +109,7 @@ describe('member events on the bus', () => {
   })
 
   test('a removal names the projects whose rooms the person leaves', async () => {
-    const users = seedTeam()
+    const { teamId, users } = seedTeam()
 
     const project = addProject(teamId, PROJECT_KEY)
 
@@ -141,7 +132,7 @@ describe('member events on the bus', () => {
   })
 
   test('answers a removal and logs the error of a revocation that throws', async () => {
-    const users = seedTeam()
+    const { users } = seedTeam()
 
     const error = vi
       .spyOn(Logger.prototype, 'error')
@@ -164,7 +155,7 @@ describe('member events on the bus', () => {
   })
 
   test('leaving is a removal by the person themselves', async () => {
-    const users = seedTeam()
+    const { users } = seedTeam()
 
     const response = await send('delete', users[MEMBER].id, `${MEMBERS_PATH}/me`)
 
@@ -178,7 +169,7 @@ describe('member events on the bus', () => {
   })
 
   test('announces nothing when the owner tries to leave', async () => {
-    const users = seedTeam()
+    const { users } = seedTeam()
 
     const response = await send('delete', users[OWNER].id, `${MEMBERS_PATH}/me`)
 
@@ -187,7 +178,7 @@ describe('member events on the bus', () => {
   })
 
   test('announces nothing when a removal is forbidden', async () => {
-    const users = seedTeam()
+    const { users } = seedTeam()
 
     const response = await send(
       'delete',

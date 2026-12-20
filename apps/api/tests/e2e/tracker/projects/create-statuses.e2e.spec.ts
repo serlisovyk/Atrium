@@ -12,11 +12,7 @@ import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addStatus, listStatuses } from '@tests/support/seed/projects'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER } = WORKSPACE_ROLE
 
@@ -45,18 +41,9 @@ const UKRAINIAN_STATUSES = [
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-let ownerId: string
 
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-  ownerId = users[OWNER].id
-}
-
-function create(body: object = WEBSITE) {
-  return sendAs(server, jwtService, 'post', ownerId, PROJECTS_PATH, body)
+function create(userId: string, body: object = WEBSITE) {
+  return sendAs(server, jwtService, 'post', userId, PROJECTS_PATH, body)
 }
 
 function describeStatus({ name, color, category }: (typeof db.statuses)[number]) {
@@ -73,9 +60,9 @@ beforeEach(resetFakePrisma)
 
 describe('the statuses of a new project', () => {
   test('are the Ukrainian set for an author with the uk language', async () => {
-    seedTeam()
+    const { users } = seedTeam()
 
-    const response = await create()
+    const response = await create(users[OWNER].id)
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -84,13 +71,13 @@ describe('the statuses of a new project', () => {
   })
 
   test('are the English set for an author with the en language', async () => {
-    seedTeam()
+    const { users } = seedTeam()
 
-    const owner = db.users.find(({ id }) => id === ownerId)
+    const owner = db.users.find(({ id }) => id === users[OWNER].id)
 
     if (owner) owner.language = 'en'
 
-    const response = await create()
+    const response = await create(users[OWNER].id)
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -99,9 +86,9 @@ describe('the statuses of a new project', () => {
   })
 
   test('start with ranks that sort as plain strings', async () => {
-    seedTeam()
+    const { users } = seedTeam()
 
-    const response = await create()
+    const response = await create(users[OWNER].id)
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -112,7 +99,7 @@ describe('the statuses of a new project', () => {
   })
 
   test('are copied from another project of the workspace, in its order', async () => {
-    seedTeam()
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD')
 
@@ -120,7 +107,10 @@ describe('the statuses of a new project', () => {
     addStatus(source.id, 'a', { name: 'Idea', category: 'backlog', color: 'blue' })
     addStatus(source.id, 'c', { name: 'Shipped', category: 'done', color: 'green' })
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -133,12 +123,15 @@ describe('the statuses of a new project', () => {
   })
 
   test('are copied as new rows, and the source keeps its own', async () => {
-    seedTeam()
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD')
     const original = addStatus(source.id, 'a', { category: 'done' })
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -149,7 +142,7 @@ describe('the statuses of a new project', () => {
   })
 
   test('are copied from an archived project too', async () => {
-    seedTeam()
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD', {
       archivedAt: new Date('2026-12-01T10:00:00.000Z'),
@@ -157,7 +150,10 @@ describe('the statuses of a new project', () => {
 
     addStatus(source.id, 'a', { name: 'Only', category: 'done' })
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -170,9 +166,12 @@ describe('the statuses of a new project', () => {
   ])(
     'answers 400 for %s copyStatusesFrom, and stores nothing',
     async (_label, key) => {
-      seedTeam()
+      const { users } = seedTeam()
 
-      const response = await create({ ...WEBSITE, copyStatusesFrom: key })
+      const response = await create(users[OWNER].id, {
+        ...WEBSITE,
+        copyStatusesFrom: key,
+      })
 
       const { error } = errorResponseSchema.parse(response.body)
 
@@ -186,17 +185,20 @@ describe('the statuses of a new project', () => {
   )
 
   test('are never copied from a project of another workspace', async () => {
-    seedTeam()
+    const { users } = seedTeam()
 
     const { id: otherId } = addWorkspace('other')
 
-    join(ownerId, otherId, OWNER)
+    join(users[OWNER].id, otherId, OWNER)
 
     const foreign = addProject(otherId, 'OLD')
 
     addStatus(foreign.id, 'a', { name: 'Secret', category: 'done' })
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { error } = errorResponseSchema.parse(response.body)
 

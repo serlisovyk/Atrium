@@ -8,7 +8,7 @@ import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
-import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
 
@@ -23,15 +23,6 @@ const TRANSFER_PATH = `${WORKSPACE_PATH}/transfer`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG, NAME)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'post' | 'patch' | 'delete',
@@ -101,7 +92,7 @@ describe('the audit event of creating a workspace', () => {
   test('is not written for a slug that is taken or a body that is invalid', async () => {
     const ada = addUser('Ada')
 
-    seedTeam()
+    seedTeam(TEAM_SLUG, NAME)
 
     const taken = await send('post', ada.id, WORKSPACES_PATH, {
       name: 'Other',
@@ -130,7 +121,7 @@ describe('the audit event of creating a workspace', () => {
 
 describe('the audit events of changing a workspace', () => {
   test('writes workspace_renamed with the old and the new name', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send('patch', team[ADMIN].id, WORKSPACE_PATH, {
       name: 'New Name',
@@ -152,7 +143,7 @@ describe('the audit events of changing a workspace', () => {
   })
 
   test('writes workspace_slug_changed with the old and the new slug', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
     await send('patch', team[OWNER].id, WORKSPACE_PATH, { slug: 'new-slug' })
 
@@ -167,7 +158,7 @@ describe('the audit events of changing a workspace', () => {
   })
 
   test('writes both events for a name and a slug changed together', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     await send('patch', team[OWNER].id, WORKSPACE_PATH, {
       name: 'New Name',
@@ -181,7 +172,7 @@ describe('the audit events of changing a workspace', () => {
   })
 
   test('writes nothing for a name and a slug that stay as they are', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send('patch', team[OWNER].id, WORKSPACE_PATH, {
       name: NAME,
@@ -193,9 +184,9 @@ describe('the audit events of changing a workspace', () => {
   })
 
   test('writes nothing for a slug that is taken, a member or an empty body', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    seedTeamOf('other')
+    seedTeam('other')
 
     const taken = await send('patch', team[OWNER].id, WORKSPACE_PATH, {
       slug: 'other',
@@ -212,7 +203,7 @@ describe('the audit events of changing a workspace', () => {
   })
 
   test('keeps the old name when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
@@ -227,7 +218,7 @@ describe('the audit events of changing a workspace', () => {
 
 describe('the audit event of deleting a workspace', () => {
   test('is written with the name and the slug and keeps the earlier events', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
     await send('patch', team[OWNER].id, WORKSPACE_PATH, { name: 'Renamed' })
 
@@ -250,7 +241,7 @@ describe('the audit event of deleting a workspace', () => {
   })
 
   test('is not written for a wrong name or a role that cannot delete', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const mismatch = await send('delete', team[OWNER].id, WORKSPACE_PATH, {
       name: 'Wrong',
@@ -265,7 +256,7 @@ describe('the audit event of deleting a workspace', () => {
   })
 
   test('keeps the workspace when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
@@ -280,7 +271,7 @@ describe('the audit event of deleting a workspace', () => {
 
 describe('the audit event of transferring ownership', () => {
   test('is written with the old owner as actor and the new owner as target', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
       userId: team[MEMBER].id,
@@ -302,7 +293,7 @@ describe('the audit event of transferring ownership', () => {
   })
 
   test('is not written for the owner themselves, a stranger or an admin caller', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const stranger = addUser('Sam')
 
@@ -323,7 +314,7 @@ describe('the audit event of transferring ownership', () => {
   })
 
   test('keeps the owner when the event cannot be written', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 

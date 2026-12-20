@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import { EventEmitter2 } from '@nestjs/event-emitter'
 import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import {
@@ -16,6 +15,7 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
 import { commentsPath } from '@tests/support/paths/tasks'
 import { addComment, seedCommentedTask } from '@tests/support/seed/tasks'
@@ -25,17 +25,7 @@ const { OWNER, MEMBER } = WORKSPACE_ROLE
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let emit: ReturnType<typeof spyOnBus>
-
-function spyOnBus() {
-  return vi.spyOn(app.get(EventEmitter2, { strict: false }), 'emitAsync')
-}
-
-function emitted(name: string): unknown[] {
-  return emit.mock.calls
-    .filter(([event]) => event === name)
-    .map(([, payload]) => payload)
-}
+let bus: BusSpy
 
 function as(
   userId: string,
@@ -54,7 +44,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  emit = spyOnBus()
+  bus = spyOnBus(app)
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -68,7 +58,7 @@ describe('comment events on the bus', () => {
     })
 
     expect(response.status).toBe(201)
-    expect(emitted(TASK_COMMENT_BUS_EVENT.CREATED)).toEqual([
+    expect(bus.sent(TASK_COMMENT_BUS_EVENT.CREATED)).toEqual([
       {
         projectId: project.id,
         taskId: task.id,
@@ -86,13 +76,13 @@ describe('comment events on the bus', () => {
       body: 'Old',
     })
 
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
 
     await as(users[MEMBER].id, 'patch', commentsPath(1, `/${comment.id}`), {
       body: 'New',
     })
 
-    expect(emitted(TASK_COMMENT_BUS_EVENT.UPDATED)).toEqual([
+    expect(bus.sent(TASK_COMMENT_BUS_EVENT.UPDATED)).toEqual([
       {
         projectId: project.id,
         taskId: task.id,
@@ -113,7 +103,7 @@ describe('comment events on the bus', () => {
     )
 
     expect(response.status).toBe(204)
-    expect(emitted(TASK_COMMENT_BUS_EVENT.DELETED)).toEqual([
+    expect(bus.sent(TASK_COMMENT_BUS_EVENT.DELETED)).toEqual([
       { projectId: project.id, taskId: task.id, commentId: comment.id },
     ])
   })
@@ -133,6 +123,6 @@ describe('comment events on the bus', () => {
     )
 
     expect(response.status).toBe(403)
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
   })
 })

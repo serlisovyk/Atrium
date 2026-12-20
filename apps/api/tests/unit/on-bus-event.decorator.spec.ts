@@ -30,7 +30,7 @@ class RunningListener {
   }
 }
 
-async function createApp() {
+async function createListenerApp() {
   const moduleRef = await Test.createTestingModule({
     imports: [EventsModule],
     providers: [FailingListener, RunningListener],
@@ -68,7 +68,7 @@ describe('OnBusEvent', () => {
     const error = vi
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined)
-    const app = await createApp()
+    const app = await createListenerApp()
 
     await expect(
       emitBusEvent(app.get(EventEmitter2), ENDED, { userId: 'u1' }),

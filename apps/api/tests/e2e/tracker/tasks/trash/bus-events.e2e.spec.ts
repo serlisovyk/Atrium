@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import { EventEmitter2 } from '@nestjs/event-emitter'
 import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import {
@@ -17,6 +16,7 @@ import { TASK_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath, trashPath } from '@tests/support/paths/tasks'
 import { seedTrash } from '@tests/support/seed/tasks'
@@ -26,17 +26,7 @@ const { OWNER } = WORKSPACE_ROLE
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let emit: ReturnType<typeof spyOnBus>
-
-function spyOnBus() {
-  return vi.spyOn(app.get(EventEmitter2, { strict: false }), 'emitAsync')
-}
-
-function emitted(name: string): unknown[] {
-  return emit.mock.calls
-    .filter(([event]) => event === name)
-    .map(([, payload]) => payload)
-}
+let bus: BusSpy
 
 function as(userId: string, method: 'post' | 'delete', path: string) {
   return sendAs(server, jwtService, method, userId, path)
@@ -50,7 +40,7 @@ afterAll(() => app.close())
 
 beforeEach(() => {
   resetFakePrisma()
-  emit = spyOnBus()
+  bus = spyOnBus(app)
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -72,7 +62,7 @@ describe('trash events on the bus', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(emitted(TASK_BUS_EVENT.RESTORED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.RESTORED)).toEqual([
       {
         projectId: project.id,
         key: PROJECT_KEY,
@@ -95,7 +85,7 @@ describe('trash events on the bus', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
   })
 
   test('announces the trash changed once when one task or all of them are deleted for good', async () => {
@@ -108,7 +98,7 @@ describe('trash events on the bus', () => {
     await as(users[OWNER].id, 'delete', trashPath(`/${task.number}`))
     await as(users[OWNER].id, 'delete', trashPath())
 
-    expect(emitted(TASK_BUS_EVENT.PURGED)).toEqual([
+    expect(bus.sent(TASK_BUS_EVENT.PURGED)).toEqual([
       { projectId: project.id },
       { projectId: project.id },
     ])
@@ -120,6 +110,6 @@ describe('trash events on the bus', () => {
     const response = await as(users[OWNER].id, 'delete', trashPath())
 
     expect(response.status).toBe(204)
-    expect(emit).not.toHaveBeenCalled()
+    expect(bus.isSilent()).toBe(true)
   })
 })

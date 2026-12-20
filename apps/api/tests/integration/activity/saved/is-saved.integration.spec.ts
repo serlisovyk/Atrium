@@ -15,8 +15,12 @@ import { PROJECT_KEY } from '@tests/support/constants'
 import { savedProjectPath, savedTaskPath } from '@tests/support/domain/saved'
 import { callAs } from '@tests/support/http/call-as'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import {
+  createProject,
+  createTask,
+  workspacePath,
+} from '@tests/support/integration/tracker'
 import type { Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@saved-flag-integration.test'
 
@@ -32,31 +36,21 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}${suffix}`
-}
-
 async function seedProject(team: Team, key: string) {
-  const response = await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, '/projects'),
-  ).send({ name: `Project ${key}`, key })
-
-  const { id } = (response.body as { project: { id: string } }).project
+  const { id } = await createProject(server, team, key)
 
   const tasks: { id: string; number: number }[] = []
 
   for (let index = 0; index < TASK_COUNT; index += 1) {
-    const created = await callAs(
+    const created = await createTask(
       server,
-      'post',
+      team,
       team.owner,
-      workspacePath(team, `/projects/${key}/tasks`),
-    ).send({ title: `Task ${index}` })
+      { title: `Task ${index}` },
+      key,
+    )
 
-    tasks.push((created.body as { task: { id: string; number: number } }).task)
+    tasks.push(created)
   }
 
   return { id, key, tasks }

@@ -10,7 +10,7 @@ import { REFRESH_COOKIE_NAME } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { LOGIN_PATH, REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
+import { REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@admin-integration.test'
 
@@ -24,15 +24,11 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { deleteTestData } = createIntegrationHelpers(
+const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
   () => server,
   () => prisma,
   EMAIL_DOMAIN,
 )
-
-function uniqueEmail(prefix = 'user') {
-  return `${prefix}-${crypto.randomUUID()}${EMAIL_DOMAIN}`
-}
 
 async function register(email: string, name = USER_NAME) {
   const response = await request(server)
@@ -219,10 +215,6 @@ describe('ban and unban on PostgreSQL', () => {
     return request(server)
       .post(`${USERS_PATH}/${id}/unban`)
       .set('Authorization', `Bearer ${accessToken}`)
-  }
-
-  function logIn(email: string) {
-    return request(server).post(LOGIN_PATH).send({ email, password: PASSWORD })
   }
 
   function refreshWith(cookie: string) {

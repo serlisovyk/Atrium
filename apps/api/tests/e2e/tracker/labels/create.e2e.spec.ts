@@ -10,7 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
+import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
@@ -28,7 +28,7 @@ let jwtService: JwtService
 let server: App
 
 function seedProject() {
-  const { teamId, users } = seedTeam(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
   const project = addProject(teamId, PROJECT_KEY)
 

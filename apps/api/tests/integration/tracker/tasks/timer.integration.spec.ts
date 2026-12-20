@@ -6,7 +6,6 @@ import {
   projectResponseSchema,
   startTimerResponseSchema,
   stopTimerResponseSchema,
-  taskResponseSchema,
   timerResponseSchema,
   timeEntriesResponseSchema,
   WORKSPACE_ROLE,
@@ -19,6 +18,11 @@ import {
   startQueryCounter,
   type QueryCounter,
 } from '@tests/support/integration/query-count'
+import {
+  createProject,
+  createTask,
+  taskPath,
+} from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 import { TIMER_PATH } from '@tests/support/paths/tasks'
@@ -42,7 +46,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function callAs(
+function sendAs(
   method: 'get' | 'post' | 'patch' | 'delete',
   { token }: Session,
   path: string,
@@ -57,40 +61,20 @@ function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
   return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
 }
 
-function taskPath(team: Pick<Team, 'slug'>, number: number, suffix = '') {
-  return projectPath(team, `/${PROJECT_KEY}/tasks/${number}${suffix}`)
-}
-
-async function createTask(team: Team, title = 'Task') {
-  const response = await callAs(
-    'post',
-    team.owner,
-    projectPath(team, `/${PROJECT_KEY}/tasks`),
-    {
-      title,
-    },
-  )
-
-  return taskResponseSchema.parse(response.body).task
-}
-
 async function createScene() {
   const team = await createTeam('Team')
 
-  await callAs('post', team.owner, projectPath(team), {
-    name: 'Website',
-    key: PROJECT_KEY,
-  })
+  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
   return {
     team,
-    first: await createTask(team, 'First'),
-    second: await createTask(team, 'Second'),
+    first: await createTask(server, team, team.owner, { title: 'First' }),
+    second: await createTask(server, team, team.owner, { title: 'Second' }),
   }
 }
 
 function startOn(team: Team, session: Session, number: number) {
-  return callAs('post', session, taskPath(team, number, '/timer'), { date: DAY })
+  return sendAs('post', session, taskPath(team, number, '/timer'), { date: DAY })
 }
 
 async function backdate(session: Session, minutes: number) {
@@ -140,11 +124,11 @@ describe('the timer of a task on PostgreSQL', () => {
       author: { id: member.id },
     })
 
-    const current = await callAs('get', member, TIMER_PATH)
+    const current = await sendAs('get', member, TIMER_PATH)
 
     expect(timerResponseSchema.parse(current.body).timer?.id).toBe(timer.id)
 
-    const entries = await callAs(
+    const entries = await sendAs(
       'get',
       member,
       taskPath(team, first.number, '/time-entries'),
@@ -152,7 +136,7 @@ describe('the timer of a task on PostgreSQL', () => {
 
     expect(timeEntriesResponseSchema.parse(entries.body).entries).toHaveLength(1)
     expect(
-      (await callAs('get', member, taskPath(team, first.number))).body,
+      (await sendAs('get', member, taskPath(team, first.number))).body,
     ).toMatchObject({ task: { spentMinutes: 5 } })
   })
 
@@ -162,14 +146,14 @@ describe('the timer of a task on PostgreSQL', () => {
     await startOn(team, team.owner, first.number)
     await backdate(team.owner, 90)
 
-    const stopped = await callAs('post', team.owner, `${TIMER_PATH}/stop`)
+    const stopped = await sendAs('post', team.owner, `${TIMER_PATH}/stop`)
 
     expect(stopTimerResponseSchema.parse(stopped.body).entry).toMatchObject({
       taskId: first.id,
       minutes: 90,
     })
-    expect((await callAs('post', team.owner, `${TIMER_PATH}/stop`)).status).toBe(404)
-    expect((await callAs('get', team.owner, TIMER_PATH)).body).toEqual({
+    expect((await sendAs('post', team.owner, `${TIMER_PATH}/stop`)).status).toBe(404)
+    expect((await sendAs('get', team.owner, TIMER_PATH)).body).toEqual({
       timer: null,
     })
   })
@@ -212,7 +196,7 @@ describe('the timer of a task on PostgreSQL', () => {
     const other = await createTeam('Other')
 
     const foreign = await startOn(team, other.owner, first.number)
-    const read = await callAs('get', other.owner, TIMER_PATH)
+    const read = await sendAs('get', other.owner, TIMER_PATH)
 
     expect(foreign.status).toBe(404)
     expect(read.body).toEqual({ timer: null })
@@ -227,7 +211,7 @@ describe('the timer of a task on PostgreSQL', () => {
     await startOn(team, member, first.number)
     await backdate(member, 12)
 
-    const response = await callAs(
+    const response = await sendAs(
       'post',
       team.owner,
       projectPath(team, `/${PROJECT_KEY}/archive`),
@@ -253,7 +237,7 @@ describe('the timer of a task on PostgreSQL', () => {
 
       queries.reset()
 
-      const response = await callAs(
+      const response = await sendAs(
         'post',
         team.owner,
         projectPath(team, `/${PROJECT_KEY}/archive`),
@@ -288,7 +272,7 @@ describe('the timer of a task on PostgreSQL', () => {
     await startOn(team, member, first.number)
     await backdate(member, 3)
 
-    const response = await callAs(
+    const response = await sendAs(
       'delete',
       team.owner,
       `${WORKSPACES_PATH}/${team.slug}/members/${member.id}`,
@@ -304,14 +288,14 @@ describe('the timer of a task on PostgreSQL', () => {
   test('answers 409 for an archived project and keeps the project readable', async () => {
     const { team, first } = await createScene()
 
-    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
+    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
 
     const response = await startOn(team, team.owner, first.number)
 
     expect(response.status).toBe(409)
     expect(
       projectResponseSchema.parse(
-        (await callAs('get', team.owner, projectPath(team, `/${PROJECT_KEY}`))).body,
+        (await sendAs('get', team.owner, projectPath(team, `/${PROJECT_KEY}`))).body,
       ).project.archivedAt,
     ).not.toBeNull()
   })

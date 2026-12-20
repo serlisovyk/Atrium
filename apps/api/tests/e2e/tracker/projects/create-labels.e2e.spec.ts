@@ -12,11 +12,7 @@ import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addLabel, addProject, addStatus } from '@tests/support/seed/projects'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER } = WORKSPACE_ROLE
 
@@ -27,18 +23,9 @@ const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-let ownerId: string
 
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-  ownerId = users[OWNER].id
-}
-
-function create(body: object = WEBSITE) {
-  return sendAs(server, jwtService, 'post', ownerId, PROJECTS_PATH, body)
+function create(userId: string, body: object = WEBSITE) {
+  return sendAs(server, jwtService, 'post', userId, PROJECTS_PATH, body)
 }
 
 function labelsOf(projectId: string) {
@@ -58,13 +45,13 @@ beforeEach(resetFakePrisma)
 
 describe('the labels of a new project', () => {
   test('are none without copyStatusesFrom', async () => {
-    seedTeam()
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD')
 
     addLabel(source.id, 'bug')
 
-    const response = await create()
+    const response = await create(users[OWNER].id)
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -73,7 +60,7 @@ describe('the labels of a new project', () => {
   })
 
   test('are copied with the statuses from another project of the workspace', async () => {
-    seedTeam()
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD')
 
@@ -81,7 +68,10 @@ describe('the labels of a new project', () => {
     addLabel(source.id, 'bug', { color: 'red' })
     addLabel(source.id, 'Design', { color: 'purple' })
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -93,13 +83,16 @@ describe('the labels of a new project', () => {
   })
 
   test('are copied as new rows, and the source keeps its own', async () => {
-    seedTeam()
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD')
 
     const original = addLabel(source.id, 'bug')
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -113,13 +106,16 @@ describe('the labels of a new project', () => {
   })
 
   test('are copied from an archived project too', async () => {
-    seedTeam()
+    const { teamId, users } = seedTeam()
 
     const source = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
     addLabel(source.id, 'bug')
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -127,17 +123,20 @@ describe('the labels of a new project', () => {
   })
 
   test('are never copied from a project of another workspace, and nothing is stored', async () => {
-    seedTeam()
+    const { users } = seedTeam()
 
     const { id: otherId } = addWorkspace('other')
 
-    join(ownerId, otherId, OWNER)
+    join(users[OWNER].id, otherId, OWNER)
 
     const foreign = addProject(otherId, 'OLD')
 
     addLabel(foreign.id, 'secret')
 
-    const response = await create({ ...WEBSITE, copyStatusesFrom: 'OLD' })
+    const response = await create(users[OWNER].id, {
+      ...WEBSITE,
+      copyStatusesFrom: 'OLD',
+    })
 
     const { error } = errorResponseSchema.parse(response.body)
 

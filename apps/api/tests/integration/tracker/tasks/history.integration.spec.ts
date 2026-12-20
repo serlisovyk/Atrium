@@ -2,18 +2,17 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
-import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
+import { taskResponseSchema } from '@atrium/shared'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@task-history-integration.test'
-
-const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
 let prisma: PrismaService
@@ -33,16 +32,7 @@ function tasksPath(team: Pick<Team, 'slug'>) {
   return `${projectsPath(team)}/WEB/tasks`
 }
 
-async function createProject({ token }: Session, team: Pick<Team, 'slug'>) {
-  const response = await request(server)
-    .post(projectsPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send(WEBSITE)
-
-  return projectResponseSchema.parse(response.body).project
-}
-
-function createTask({ token }: Session, team: Pick<Team, 'slug'>, title: string) {
+function postTask({ token }: Session, team: Pick<Team, 'slug'>, title: string) {
   return request(server)
     .post(tasksPath(team))
     .set('Authorization', `Bearer ${token}`)
@@ -74,9 +64,9 @@ describe('the task history on PostgreSQL', () => {
   test('a created task has one created event, with the JSON columns empty', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
-    const response = await createTask(team.owner, team, 'Plan')
+    const response = await postTask(team.owner, team, 'Plan')
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -90,15 +80,17 @@ describe('the task history on PostgreSQL', () => {
   test('a task whose event cannot be written is not created, nor is its number spent', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
     vi.spyOn(app.get(TaskHistoryService), 'record').mockRejectedValueOnce(
       new Error('the history is down'),
     )
 
-    const failed = await createTask(team.owner, team, 'Lost')
+    const failed = await postTask(team.owner, team, 'Lost')
 
-    const retried = await createTask(team.owner, team, 'Kept')
+    const retried = await postTask(team.owner, team, 'Kept')
 
     const tasks = await prisma.db.task.count({ where: { projectId: project.id } })
 
@@ -116,10 +108,10 @@ describe('the task history on PostgreSQL', () => {
   test('a change writes one event for each changed field and none when nothing changed', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
     const { task } = taskResponseSchema.parse(
-      (await createTask(team.owner, team, 'Plan')).body,
+      (await postTask(team.owner, team, 'Plan')).body,
     )
 
     const patch = (body: object) =>
@@ -161,10 +153,12 @@ describe('the task history on PostgreSQL', () => {
   test('a status change keeps the category of both statuses in the event', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
     const { task } = taskResponseSchema.parse(
-      (await createTask(team.owner, team, 'Plan')).body,
+      (await postTask(team.owner, team, 'Plan')).body,
     )
 
     const done = await prisma.db.status.findFirstOrThrow({
@@ -190,10 +184,10 @@ describe('the task history on PostgreSQL', () => {
   test('a change whose event cannot be written is not kept', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
     const { task } = taskResponseSchema.parse(
-      (await createTask(team.owner, team, 'Plan')).body,
+      (await postTask(team.owner, team, 'Plan')).body,
     )
 
     vi.spyOn(app.get(TaskHistoryService), 'record').mockRejectedValueOnce(
@@ -218,14 +212,16 @@ describe('the task history on PostgreSQL', () => {
   test('a status deleted with moveTo writes a status event for every task that moved', async () => {
     const team = await createTeam()
 
-    const project = await createProject(team.owner, team)
+    const project = await createProject(server, team, PROJECT_KEY, {
+      name: 'Website',
+    })
 
     const first = taskResponseSchema.parse(
-      (await createTask(team.owner, team, 'First')).body,
+      (await postTask(team.owner, team, 'First')).body,
     ).task
 
     const second = taskResponseSchema.parse(
-      (await createTask(team.owner, team, 'Second')).body,
+      (await postTask(team.owner, team, 'Second')).body,
     ).task
 
     const done = await prisma.db.status.findFirstOrThrow({
@@ -262,7 +258,7 @@ describe('the task history on PostgreSQL', () => {
 
     const guest = await addMember(team, 'guest')
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
     await request(server)
       .post(`${projectsPath(team)}/WEB/guests`)
@@ -299,7 +295,7 @@ describe('the task history on PostgreSQL', () => {
 
     const member = await addMember(team, 'member')
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
     const { task } = taskResponseSchema.parse(
       (
@@ -329,9 +325,9 @@ describe('the task history on PostgreSQL', () => {
   test('deleting a task for good deletes its events', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
 
-    const response = await createTask(team.owner, team, 'Plan')
+    const response = await postTask(team.owner, team, 'Plan')
 
     const { task } = taskResponseSchema.parse(response.body)
 

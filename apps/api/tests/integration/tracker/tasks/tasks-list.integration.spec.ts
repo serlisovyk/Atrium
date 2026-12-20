@@ -48,7 +48,7 @@ interface Seed {
   parentNumber?: number
 }
 
-async function createProject({ token }: Session, team: Pick<Team, 'slug'>) {
+async function createProjectId({ token }: Session, team: Pick<Team, 'slug'>) {
   const response = await request(server)
     .post(`${WORKSPACES_PATH}/${team.slug}/projects`)
     .set('Authorization', `Bearer ${token}`)
@@ -58,7 +58,7 @@ async function createProject({ token }: Session, team: Pick<Team, 'slug'>) {
 }
 
 async function seedProject(creator: Session, team: Team, tasks: Seed[]) {
-  const projectId = await createProject(creator, team)
+  const projectId = await createProjectId(creator, team)
 
   const statuses = await prisma.db.status.findMany({
     where: { projectId },

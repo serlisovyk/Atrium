@@ -3,7 +3,6 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
-  projectResponseSchema,
   taskResponseSchema,
   timeEntriesResponseSchema,
   timeEntryResponseSchema,
@@ -13,6 +12,11 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY, USER_NAME } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import {
+  createProject,
+  createTask,
+  taskPath,
+} from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -32,7 +36,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function callAs(
+function sendAs(
   method: 'get' | 'post' | 'patch' | 'delete',
   { token }: Session,
   path: string,
@@ -47,34 +51,18 @@ function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
   return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
 }
 
-function taskPath(team: Pick<Team, 'slug'>, number: number, suffix = '') {
-  return projectPath(team, `/${PROJECT_KEY}/tasks/${number}${suffix}`)
-}
-
-async function createTask(team: Team, body: object = { title: 'Task' }) {
-  const response = await callAs(
-    'post',
-    team.owner,
-    projectPath(team, `/${PROJECT_KEY}/tasks`),
-    body,
-  )
-
-  return taskResponseSchema.parse(response.body).task
-}
-
 async function createScene() {
   const team = await createTeam('Team')
 
-  const project = projectResponseSchema.parse(
-    (
-      await callAs('post', team.owner, projectPath(team), {
-        name: 'Website',
-        key: PROJECT_KEY,
-      })
-    ).body,
-  ).project
+  const project = await createProject(server, team, PROJECT_KEY, {
+    name: 'Website',
+  })
 
-  return { team, project, task: await createTask(team) }
+  return {
+    team,
+    project,
+    task: await createTask(server, team, team.owner, { title: 'Task' }),
+  }
 }
 
 async function log(
@@ -84,7 +72,7 @@ async function log(
   minutes: number,
   extra: object = {},
 ) {
-  const response = await callAs(
+  const response = await sendAs(
     'post',
     session,
     taskPath(team, number, '/time-entries'),
@@ -101,7 +89,7 @@ async function log(
 }
 
 async function readTask(team: Team, session: Session, number: number) {
-  const response = await callAs('get', session, taskPath(team, number))
+  const response = await sendAs('get', session, taskPath(team, number))
 
   return taskResponseSchema.parse(response.body).task
 }
@@ -121,7 +109,10 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const member = await addMember(team, MEMBER)
 
-    const subtask = await createTask(team, { title: 'Sub', parentId: task.id })
+    const subtask = await createTask(server, team, team.owner, {
+      title: 'Sub',
+      parentId: task.id,
+    })
 
     const entry = await log(team, member, task.number, 90, { note: 'Review' })
 
@@ -152,7 +143,7 @@ describe('the time entries of a task on PostgreSQL', () => {
     await log(team, member, task.number, 20)
     await log(team, team.owner, task.number, 25)
 
-    const list = await callAs(
+    const list = await sendAs(
       'get',
       member,
       projectPath(team, `/${PROJECT_KEY}/tasks`),
@@ -173,9 +164,9 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const path = taskPath(team, task.number, `/time-entries/${entry.id}`)
 
-    const byAdmin = await callAs('patch', admin, path, { minutes: 5 })
-    const deletedByAdmin = await callAs('delete', admin, path)
-    const byAuthor = await callAs('patch', member, path, {
+    const byAdmin = await sendAs('patch', admin, path, { minutes: 5 })
+    const deletedByAdmin = await sendAs('delete', admin, path)
+    const byAuthor = await sendAs('patch', member, path, {
       minutes: 45,
       date: '2026-12-10',
     })
@@ -188,7 +179,7 @@ describe('the time entries of a task on PostgreSQL', () => {
       date: '2026-12-10',
     })
 
-    const removed = await callAs('delete', member, path)
+    const removed = await sendAs('delete', member, path)
 
     expect(removed.status).toBe(204)
     expect(await prisma.db.timeEntry.count({ where: { id: entry.id } })).toBe(0)
@@ -199,13 +190,16 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/guests`), {
+    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/guests`), {
       userId: guest.id,
     })
 
-    const own = await createTask(team, { title: 'Mine', assigneeId: guest.id })
+    const own = await createTask(server, team, team.owner, {
+      title: 'Mine',
+      assigneeId: guest.id,
+    })
 
-    const denied = await callAs(
+    const denied = await sendAs(
       'post',
       guest,
       taskPath(team, task.number, '/time-entries'),
@@ -229,7 +223,7 @@ describe('the time entries of a task on PostgreSQL', () => {
       where: { userId: member.id, workspaceId: team.id },
     })
 
-    const response = await callAs(
+    const response = await sendAs(
       'get',
       team.owner,
       taskPath(team, task.number, '/time-entries'),
@@ -243,18 +237,21 @@ describe('the time entries of a task on PostgreSQL', () => {
   test('deletes the entries with their task deleted for good, and a parent takes its subtasks with them', async () => {
     const { team, task } = await createScene()
 
-    const subtask = await createTask(team, { title: 'Sub', parentId: task.id })
+    const subtask = await createTask(server, team, team.owner, {
+      title: 'Sub',
+      parentId: task.id,
+    })
 
     const own = await log(team, team.owner, task.number, 10)
     const inSubtask = await log(team, team.owner, subtask.number, 10)
 
-    const removed = await callAs('delete', team.owner, taskPath(team, task.number))
+    const removed = await sendAs('delete', team.owner, taskPath(team, task.number))
 
     const kept = await prisma.db.timeEntry.count({
       where: { id: { in: [own.id, inSubtask.id] } },
     })
 
-    const purged = await callAs(
+    const purged = await sendAs(
       'delete',
       team.owner,
       taskPath(team, task.number).replace(/\/tasks\/\d+$/, `/trash/${task.number}`),
@@ -280,10 +277,10 @@ describe('the time entries of a task on PostgreSQL', () => {
     const path = taskPath(team, task.number, '/time-entries')
 
     const responses = await Promise.all([
-      callAs('get', other.owner, path),
-      callAs('post', other.owner, path, { date: DAY, minutes: 5 }),
-      callAs('patch', other.owner, `${path}/${entry.id}`, { minutes: 5 }),
-      callAs('delete', other.owner, `${path}/${entry.id}`),
+      sendAs('get', other.owner, path),
+      sendAs('post', other.owner, path, { date: DAY, minutes: 5 }),
+      sendAs('patch', other.owner, `${path}/${entry.id}`, { minutes: 5 }),
+      sendAs('delete', other.owner, `${path}/${entry.id}`),
     ])
 
     expect(responses.map(({ status }) => status)).toEqual([404, 404, 404, 404])
@@ -295,15 +292,15 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const entry = await log(team, team.owner, task.number, 30)
 
-    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
+    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
 
     const path = taskPath(team, task.number, '/time-entries')
 
-    const created = await callAs('post', team.owner, path, { date: DAY, minutes: 5 })
-    const changed = await callAs('patch', team.owner, `${path}/${entry.id}`, {
+    const created = await sendAs('post', team.owner, path, { date: DAY, minutes: 5 })
+    const changed = await sendAs('patch', team.owner, `${path}/${entry.id}`, {
       minutes: 5,
     })
-    const listed = await callAs('get', team.owner, path)
+    const listed = await sendAs('get', team.owner, path)
 
     expect([created.status, changed.status, listed.status]).toEqual([409, 409, 200])
   })

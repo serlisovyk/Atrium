@@ -10,7 +10,6 @@ import {
 } from '@modules/workspaces/access'
 import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
 import { PrismaService } from '@common/prisma'
-import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -46,7 +45,7 @@ function contextOf(
 }
 
 function seedProjects() {
-  const { teamId, users } = seedTeam(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
   const open = addProject(teamId, 'OPN')
   const hidden = addProject(teamId, 'HID')
 

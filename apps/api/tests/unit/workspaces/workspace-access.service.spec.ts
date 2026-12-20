@@ -29,7 +29,7 @@ beforeEach(() => resetFakePrisma())
 describe('WorkspaceAccessService', () => {
   describe('findMember', () => {
     test('returns the id and the role of a member', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
 
       const member = await service.findMember(users.member.id, teamId)
 
@@ -37,7 +37,7 @@ describe('WorkspaceAccessService', () => {
     })
 
     test('returns the guest role of a guest', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
 
       const member = await service.findMember(users.guest.id, teamId)
 
@@ -45,21 +45,21 @@ describe('WorkspaceAccessService', () => {
     })
 
     test('returns null for a stranger', async () => {
-      const { teamId } = seedTeam(TEAM_SLUG)
+      const { teamId } = seedTeam()
       const stranger = addUser('Sam')
 
       expect(await service.findMember(stranger.id, teamId)).toBeNull()
     })
 
     test('returns null for a member of another workspace', async () => {
-      const { users } = seedTeam(TEAM_SLUG)
+      const { users } = seedTeam()
       const other = addWorkspace('other')
 
       expect(await service.findMember(users.member.id, other.id)).toBeNull()
     })
 
     test('returns null for an unknown workspace id', async () => {
-      const { users } = seedTeam(TEAM_SLUG)
+      const { users } = seedTeam()
 
       expect(await service.findMember(users.owner.id, 'missing')).toBeNull()
     })
@@ -83,7 +83,7 @@ describe('WorkspaceAccessService', () => {
     })
 
     test('returns the guest role of a guest', async () => {
-      const { users } = seedTeam(TEAM_SLUG)
+      const { users } = seedTeam()
 
       const context = await service.findContext(users.guest.id, TEAM_SLUG)
 
@@ -91,13 +91,13 @@ describe('WorkspaceAccessService', () => {
     })
 
     test('returns null for an unknown slug', async () => {
-      const { users } = seedTeam(TEAM_SLUG)
+      const { users } = seedTeam()
 
       expect(await service.findContext(users.owner.id, 'missing')).toBeNull()
     })
 
     test('returns null for a member of another workspace', async () => {
-      const { users } = seedTeam(TEAM_SLUG)
+      const { users } = seedTeam()
       addWorkspace('other')
 
       expect(await service.findContext(users.owner.id, 'other')).toBeNull()
@@ -108,7 +108,7 @@ describe('WorkspaceAccessService', () => {
     test.each([WORKSPACE_ROLE.OWNER, WORKSPACE_ROLE.ADMIN, WORKSPACE_ROLE.MEMBER])(
       'is true for the role %s',
       async (role) => {
-        const { teamId } = seedTeam(TEAM_SLUG)
+        const { teamId } = seedTeam()
         const person = addUser('Pat')
         join(person.id, teamId, role)
 
@@ -117,20 +117,20 @@ describe('WorkspaceAccessService', () => {
     )
 
     test('is false for a guest', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
 
       expect(await service.isFullMember(users.guest.id, teamId)).toBe(false)
     })
 
     test('is false for a stranger', async () => {
-      const { teamId } = seedTeam(TEAM_SLUG)
+      const { teamId } = seedTeam()
       const stranger = addUser('Sam')
 
       expect(await service.isFullMember(stranger.id, teamId)).toBe(false)
     })
 
     test('is false for a member of another workspace', async () => {
-      const { users } = seedTeam(TEAM_SLUG)
+      const { users } = seedTeam()
       const other = addWorkspace('other')
 
       expect(await service.isFullMember(users.owner.id, other.id)).toBe(false)
@@ -139,7 +139,7 @@ describe('WorkspaceAccessService', () => {
 
   describe('findProjectViewerIds', () => {
     test('returns the full members and the guests of the project', async () => {
-      const { teamId, users } = seedTeam(TEAM_SLUG)
+      const { teamId, users } = seedTeam()
       const web = addProject(teamId, PROJECT_KEY)
       const app = addProject(teamId, 'APP')
       const otherGuest = addUser('Olga')

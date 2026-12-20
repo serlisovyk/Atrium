@@ -16,11 +16,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -29,15 +25,6 @@ const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function update(userId: string, body: object, path = `${PROJECTS_PATH}/WEB`) {
   return sendAs(server, jwtService, 'patch', userId, path, body)
@@ -53,7 +40,7 @@ beforeEach(resetFakePrisma)
 
 describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   test.each([OWNER, ADMIN])('lets the %s rename a project', async (actor) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const storedProject = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     const response = await update(team[actor].id, { name: '  Web app  ' })
@@ -70,7 +57,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('changes the description and keeps the name', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { name: 'Website', description: 'Old' })
 
@@ -83,7 +70,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('clears the description with an empty string', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { description: 'Old' })
 
@@ -93,7 +80,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('never changes the key or the archive date', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -110,7 +97,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
@@ -122,7 +109,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 to someone outside the workspace', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
     addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     const stranger = addUser('Stan')
@@ -134,7 +121,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 for a key the workspace does not have', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await update(
       team[OWNER].id,
@@ -146,7 +133,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404 for the project of another workspace', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
     const { id: otherId } = addWorkspace('other')
 
     join(team[OWNER].id, otherId, OWNER)
@@ -163,7 +150,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 401 without a token', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
     addProject(teamId, PROJECT_KEY)
 
     const response = await request(server)
@@ -179,7 +166,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
     ['a name over 100 characters', { name: 'n'.repeat(101) }],
     ['a description over 2000 characters', { description: 'd'.repeat(2001) }],
   ])('answers 400 for %s, and changes nothing', async (_label, body) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
@@ -192,7 +179,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 400 for a malformed key in the path', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await update(
       team[OWNER].id,
@@ -204,7 +191,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 409 PROJECT_ARCHIVED for an archived project, and changes nothing', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { name: 'Website', archivedAt: new Date() })
 
@@ -219,7 +206,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 
   test('answers 404, not 409, to a stranger for an archived project', async () => {
-    seedTeam()
+    const { teamId } = seedTeam()
     addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
     const stranger = addUser('Stan')
@@ -232,7 +219,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
 
 describe('the audit event of renaming a project', () => {
   test('is written with the old and the new name in the transaction of the update', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const storedProject = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
@@ -255,7 +242,7 @@ describe('the audit event of renaming a project', () => {
   })
 
   test('is not written when only the description changes or the name stays', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY, { name: 'Website' })
 

@@ -1,11 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import {
-  projectResponseSchema,
-  taskResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import {
@@ -15,8 +11,13 @@ import {
 } from '@tests/support/domain/saved'
 import { callAs } from '@tests/support/http/call-as'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import {
+  addGuest,
+  createProject,
+  createTask,
+  workspacePath,
+} from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -32,28 +33,18 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   EMAIL_DOMAIN,
 )
 
-function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}${suffix}`
-}
+async function createProjectWithTask(team: Team, key: string) {
+  const { id } = await createProject(server, team, key)
 
-async function createProject(team: Team, key: string) {
-  const response = await callAs(
+  const task = await createTask(
     server,
-    'post',
+    team,
     team.owner,
-    workspacePath(team, '/projects'),
-  ).send({ name: `Project ${key}`, key })
+    { title: `Task of ${key}` },
+    key,
+  )
 
-  const { id } = projectResponseSchema.parse(response.body).project
-
-  const task = await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, `/projects/${key}/tasks`),
-  ).send({ title: `Task of ${key}` })
-
-  return { id, key, taskId: taskResponseSchema.parse(task.body).task.id }
+  return { id, key, taskId: task.id }
 }
 
 async function joinWorkspace(team: Team, { id }: Session) {
@@ -73,15 +64,6 @@ async function countOf(session: Session) {
   return items.length
 }
 
-async function addGuest(team: Team, projectKey: string, guest: Session) {
-  await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, `/projects/${projectKey}/guests`),
-  ).send({ userId: guest.id })
-}
-
 beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
@@ -97,9 +79,9 @@ describe('saved items when access is lost, on PostgreSQL', () => {
 
     const otherTeam = await createTeam('Other')
 
-    const project = await createProject(team, 'AAA')
+    const project = await createProjectWithTask(team, 'AAA')
 
-    const otherProject = await createProject(otherTeam, 'BBB')
+    const otherProject = await createProjectWithTask(otherTeam, 'BBB')
 
     const member = await addMember(team, MEMBER)
 
@@ -130,9 +112,9 @@ describe('saved items when access is lost, on PostgreSQL', () => {
 
     const otherTeam = await createTeam('Other')
 
-    const project = await createProject(team, 'AAA')
+    const project = await createProjectWithTask(team, 'AAA')
 
-    const otherProject = await createProject(otherTeam, 'BBB')
+    const otherProject = await createProjectWithTask(otherTeam, 'BBB')
 
     const member = await addMember(team, MEMBER)
 
@@ -154,17 +136,17 @@ describe('saved items when access is lost, on PostgreSQL', () => {
   test('deletes the saved items of a guest taken off a project, of that project only', async () => {
     const team = await createTeam('Team')
 
-    const first = await createProject(team, 'AAA')
+    const first = await createProjectWithTask(team, 'AAA')
 
-    const second = await createProject(team, 'BBB')
+    const second = await createProjectWithTask(team, 'BBB')
 
     const guest = await addMember(team, GUEST)
 
     const otherGuest = await addMember(team, GUEST)
 
     for (const { key } of [first, second]) {
-      await addGuest(team, key, guest)
-      await addGuest(team, key, otherGuest)
+      await addGuest(server, team, guest, key)
+      await addGuest(server, team, otherGuest, key)
     }
 
     await saveBoth(guest, first)
@@ -195,11 +177,11 @@ describe('saved items when access is lost, on PostgreSQL', () => {
 
     const otherTeam = await createTeam('Other')
 
-    const first = await createProject(team, 'AAA')
+    const first = await createProjectWithTask(team, 'AAA')
 
-    const second = await createProject(team, 'BBB')
+    const second = await createProjectWithTask(team, 'BBB')
 
-    const otherProject = await createProject(otherTeam, 'CCC')
+    const otherProject = await createProjectWithTask(otherTeam, 'CCC')
 
     const member = await addMember(team, MEMBER)
 
@@ -226,7 +208,7 @@ describe('saved items when access is lost, on PostgreSQL', () => {
   test('keeps the saved items of a member whose role changes without losing projects', async () => {
     const team = await createTeam('Team')
 
-    const project = await createProject(team, 'AAA')
+    const project = await createProjectWithTask(team, 'AAA')
 
     const member = await addMember(team, MEMBER)
 

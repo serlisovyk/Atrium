@@ -14,14 +14,10 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
-import { addProject } from '@tests/support/seed/projects'
 import { errorCodeOf } from '@tests/support/http/error-code'
+import { addProject } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -32,15 +28,6 @@ const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function create(userId: string, body: object = WEBSITE, path = PROJECTS_PATH) {
   return sendAs(server, jwtService, 'post', userId, path, body)
@@ -56,7 +43,7 @@ beforeEach(resetFakePrisma)
 
 describe('POST /api/v1/workspaces/:slug/projects', () => {
   test.each([OWNER, ADMIN])('lets the %s create a project', async (actor) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await create(team[actor].id, {
       ...WEBSITE,
@@ -77,7 +64,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('stores an empty description when none is sent', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await create(team[OWNER].id)
 
@@ -85,7 +72,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('trims the name', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await create(team[OWNER].id, {
       name: '  Website  ',
@@ -96,7 +83,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await create(team[actor].id)
 
@@ -116,7 +103,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('answers 404 for a workspace that does not exist', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await create(
       team[OWNER].id,
@@ -136,7 +123,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('answers 409 with KEY_TAKEN for a key used in the workspace, and stores nothing', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     await create(team[OWNER].id)
 
@@ -155,7 +142,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('lets another workspace use the same key', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const { id: otherId } = addWorkspace('other')
 
     join(team[OWNER].id, otherId, OWNER)
@@ -193,7 +180,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
       { description: 'TOO_LONG' },
     ],
   ])('answers 400 for %s, and stores nothing', async (_label, body, details) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await create(team[OWNER].id, body)
 
@@ -207,7 +194,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test('ignores an id and an archive date sent by the client', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await create(team[OWNER].id, {
       ...WEBSITE,
@@ -224,7 +211,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
 
 describe('the audit event of creating a project', () => {
   test('is written with the actor and the project in its details', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await create(team[ADMIN].id)
 
@@ -241,7 +228,7 @@ describe('the audit event of creating a project', () => {
   })
 
   test('is written in the transaction of the insert', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     await create(team[OWNER].id)
 
@@ -257,7 +244,7 @@ describe('POST /api/v1/workspaces/:slug/projects over the limit', () => {
   }
 
   test('takes the last project under the limit', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     fill(teamId, PROJECTS_PER_WORKSPACE_MAX - 1)
 
@@ -268,22 +255,20 @@ describe('POST /api/v1/workspaces/:slug/projects over the limit', () => {
   })
 
   test('answers 409 PROJECTS_LIMIT at the limit and saves nothing', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     fill(teamId, PROJECTS_PER_WORKSPACE_MAX)
 
     const response = await create(team[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECTS_LIMIT',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECTS_LIMIT')
     expect(db.projects).toHaveLength(PROJECTS_PER_WORKSPACE_MAX)
     expect(db.auditEvents).toHaveLength(0)
   })
 
   test('counts the archived projects', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     fill(teamId, PROJECTS_PER_WORKSPACE_MAX - 1)
     addProject(teamId, 'OLD', { archivedAt: new Date() })
@@ -294,7 +279,7 @@ describe('POST /api/v1/workspaces/:slug/projects over the limit', () => {
   })
 
   test('does not count the projects of another workspace', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     fill(addWorkspace('other').id, PROJECTS_PER_WORKSPACE_MAX)
 

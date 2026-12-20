@@ -5,7 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
@@ -21,7 +21,7 @@ let jwtService: JwtService
 let server: App
 
 function seedLabel() {
-  const { teamId, users } = seedTeam(TEAM_SLUG)
+  const { teamId, users } = seedTeam()
 
   const project = addProject(teamId, PROJECT_KEY)
 

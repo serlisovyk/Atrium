@@ -47,7 +47,7 @@ let server: App
 let teamId: string
 let bus: BusSpy
 
-function seedTeam() {
+function seedWorkspace() {
   teamId = addWorkspace(TEAM_SLUG, 'Team of Ada').id
 }
 
@@ -112,7 +112,7 @@ afterAll(() => app.close())
 beforeEach(() => {
   resetFakePrisma()
   resetFakeRateLimits()
-  seedTeam()
+  seedWorkspace()
   bus = spyOnBus(app)
 })
 
@@ -454,9 +454,7 @@ describe('POST /api/v1/invites/:token/accept over the member limit', () => {
     const response = await accept(randomUUID(), TOKEN)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'WORKSPACE_MEMBERS_LIMIT',
-    )
+    expect(errorCodeOf(response)).toBe('WORKSPACE_MEMBERS_LIMIT')
     expect(db.memberships).toHaveLength(WORKSPACE_MEMBERS_MAX)
     expect(invite.usedCount).toBe(0)
     expect(db.auditEvents).toHaveLength(0)

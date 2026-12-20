@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE, passwordResetLinkResponseSchema } from '@atrium/shared'
 import { hashToken } from '@shared/utils'
 import {
-  createTestApp as buildApp,
+  createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { SESSION_ID, UNKNOWN_ID, NEW_PASSWORD } from '@tests/support/constants'
@@ -22,15 +22,6 @@ const ADA_ID = '0b9a2a52-6a6f-4a5e-9f4f-8f2b1c7f3e22'
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-
-async function createApp(adminEmails: string[]) {
-  const testApp = await buildApp({ config: { 'auth.adminEmails': adminEmails } })
-
-  jwtService = testApp.jwtService
-  server = testApp.server
-
-  return testApp.app
-}
 
 async function makeLink(userId: string, id = ADA_ID) {
   const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
@@ -57,7 +48,9 @@ beforeEach(async () => {
   resetFakeRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  app = await createApp([ADMIN_EMAIL])
+  ;({ app, server, jwtService } = await createTestApp({
+    adminEmails: [ADMIN_EMAIL],
+  }))
 })
 
 afterEach(() => app.close())

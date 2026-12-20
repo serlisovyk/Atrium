@@ -21,17 +21,6 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp() {
-  const testApp = await createTestApp({
-    config: { 'auth.adminEmails': [ADMIN_EMAIL] },
-  })
-
-  jwtService = testApp.jwtService
-  server = testApp.server
-
-  return testApp.app
-}
-
 async function post(userId: string, path: string, body?: object) {
   const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
 
@@ -57,7 +46,9 @@ beforeEach(async () => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  app = await createApp()
+  ;({ app, server, jwtService } = await createTestApp({
+    adminEmails: [ADMIN_EMAIL],
+  }))
 })
 
 afterEach(() => app.close())

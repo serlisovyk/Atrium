@@ -32,7 +32,7 @@ let app: INestApplication
 let prisma: PrismaService
 let server: App
 
-const { createWorkspace, deleteTestData } = createIntegrationHelpers(
+const { createWorkspace, uniqueEmail, deleteTestData } = createIntegrationHelpers(
   () => server,
   () => prisma,
   EMAIL_DOMAIN,
@@ -82,7 +82,7 @@ afterAll(async () => {
 describe('the audit log on PostgreSQL', () => {
   test('shows the admin the account events of one account, newest first, with the ban reason', async () => {
     const admin = await register(ADMIN_EMAIL)
-    const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+    const ada = await register(uniqueEmail('ada'))
 
     await postAs(ada.token, '/api/v1/account/password', {
       currentPassword: PASSWORD,
@@ -115,7 +115,7 @@ describe('the audit log on PostgreSQL', () => {
 
   test('records a reset link and its use against the account', async () => {
     const admin = await register(ADMIN_EMAIL)
-    const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+    const ada = await register(uniqueEmail('ada'))
 
     const link = await postAs(
       admin.token,
@@ -143,7 +143,7 @@ describe('the audit log on PostgreSQL', () => {
 
   test('holds no password or token in a stored event or in the answer', async () => {
     const admin = await register(ADMIN_EMAIL)
-    const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+    const ada = await register(uniqueEmail('ada'))
 
     await postAs(ada.token, '/api/v1/account/password', {
       currentPassword: PASSWORD,
@@ -168,7 +168,7 @@ describe('the audit log on PostgreSQL', () => {
 
   test('pages through the events with the real total', async () => {
     const admin = await register(ADMIN_EMAIL)
-    const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+    const ada = await register(uniqueEmail('ada'))
 
     await postAs(ada.token, '/api/v1/account/logout-all')
     await postAs(admin.token, `/api/v1/admin/users/${ada.id}/unban`)
@@ -207,7 +207,7 @@ describe('the audit log on PostgreSQL', () => {
 
   test('keeps the events of a deleted workspace and does not list them', async () => {
     const admin = await register(ADMIN_EMAIL)
-    const owner = await register(`owner-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+    const owner = await register(uniqueEmail('owner'))
 
     const { id: workspaceId } = await createWorkspace(owner, 'Doomed')
 
@@ -234,7 +234,7 @@ describe('the audit log on PostgreSQL', () => {
 
   test('keeps the events of an account that is deleted', async () => {
     const admin = await register(ADMIN_EMAIL)
-    const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+    const ada = await register(uniqueEmail('ada'))
 
     await postAs(ada.token, '/api/v1/account/logout-all')
 
@@ -255,7 +255,7 @@ describe('the audit log on PostgreSQL', () => {
 
   test('answers 404 to an account that is not the admin', async () => {
     await register(ADMIN_EMAIL)
-    const ada = await register(`ada-${crypto.randomUUID()}${EMAIL_DOMAIN}`)
+    const ada = await register(uniqueEmail('ada'))
 
     const response = await getAudit(ada.token)
 

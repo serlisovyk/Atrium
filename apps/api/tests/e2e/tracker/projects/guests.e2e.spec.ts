@@ -28,11 +28,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -41,15 +37,14 @@ const GUESTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/guests`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
 let bus: BusSpy
 
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
+function seedProject() {
+  const { teamId, users } = seedTeam()
 
-  teamId = id
+  const project = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
-  return { users, project: addProject(id, PROJECT_KEY, { name: 'Website' }) }
+  return { teamId, users, project }
 }
 
 function send(
@@ -80,7 +75,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([OWNER, ADMIN])('lets a %s add a guest', async (role) => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const response = await send('post', users[role].id, GUESTS_PATH, {
       userId: users[GUEST].id,
@@ -98,7 +93,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('writes project_guest_added to the audit log with the guest as target', async () => {
-    const { users, project } = seedTeam()
+    const { teamId, users, project } = seedProject()
 
     await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
 
@@ -113,7 +108,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('announces the added guest once, with who added them and when the row was made', async () => {
-    const { users, project } = seedTeam()
+    const { teamId, users, project } = seedProject()
 
     await send('post', users[ADMIN].id, GUESTS_PATH, { userId: users[GUEST].id })
 
@@ -129,7 +124,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('announces nothing when the guest is refused', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[MEMBER].id })
 
@@ -137,7 +132,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('announces nothing for a guest who is already in the project', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
     await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
@@ -146,7 +141,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('adds a guest to an archived project too', async () => {
-    const { users, project } = seedTeam()
+    const { users, project } = seedProject()
 
     project.archivedAt = new Date()
 
@@ -160,7 +155,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([OWNER, ADMIN, MEMBER])(
     'answers 422 NOT_A_GUEST for a %s and stores nothing',
     async (role) => {
-      const { users } = seedTeam()
+      const { users } = seedProject()
 
       const response = await send('post', users[OWNER].id, GUESTS_PATH, {
         userId: users[role].id,
@@ -174,7 +169,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   )
 
   test('answers 404 for a user who is not a member of the workspace', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const response = await send('post', users[OWNER].id, GUESTS_PATH, {
       userId: addUser('Stan').id,
@@ -185,7 +180,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('answers 404 for a guest of another workspace', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
     const { id: otherId } = addWorkspace('other')
     const stranger = addUser('Olga')
 
@@ -200,7 +195,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('answers 409 CONFLICT for a guest who is already in the project', async () => {
-    const { users, project } = seedTeam()
+    const { users, project } = seedProject()
 
     addProjectGuest(project, users[GUEST].id)
 
@@ -215,7 +210,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test.each([{}, { userId: 'one' }])('answers 400 for the body %j', async (body) => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const response = await send('post', users[OWNER].id, GUESTS_PATH, body)
 
@@ -224,7 +219,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('answers 404 for a project that does not exist and 400 for a malformed key', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
     const body = { userId: users[GUEST].id }
 
     const missing = await send(
@@ -246,7 +241,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('does not reach the project of another workspace through this slug', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
     const { id: otherId } = addWorkspace('other')
 
     addProject(otherId, 'OTH')
@@ -263,7 +258,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 to a %s', async (role) => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const response = await send('post', users[role].id, GUESTS_PATH, {
       userId: users[GUEST].id,
@@ -274,7 +269,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('answers 404 to someone outside the workspace and 401 without a token', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const stranger = await send('post', addUser('Stan').id, GUESTS_PATH, {
       userId: users[GUEST].id,
@@ -293,7 +288,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([OWNER, ADMIN])(
     'lists the guests of the project to a %s',
     async (role) => {
-      const { users, project } = seedTeam()
+      const { teamId, users, project } = seedProject()
       const second = addUser('Greta')
 
       join(second.id, teamId, GUEST)
@@ -311,7 +306,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   )
 
   test('lists only the guests of this project', async () => {
-    const { users } = seedTeam()
+    const { teamId, users } = seedProject()
     const other = addProject(teamId, 'API')
 
     addProjectGuest(other, users[GUEST].id)
@@ -322,7 +317,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 to a %s', async (role) => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const response = await send('get', users[role].id)
 
@@ -330,7 +325,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('answers 404 for a missing project and for someone outside the workspace', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const missing = await send(
       'get',
@@ -345,7 +340,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   })
 
   test('answers 401 without a token', async () => {
-    seedTeam()
+    seedProject()
 
     const response = await request(server).get(GUESTS_PATH)
 
@@ -355,7 +350,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
 
 describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
   test.each([OWNER, ADMIN])('lets a %s remove a guest', async (role) => {
-    const { users, project } = seedTeam()
+    const { users, project } = seedProject()
 
     addProjectGuest(project, users[GUEST].id)
 
@@ -370,7 +365,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
   })
 
   test('writes project_guest_removed and keeps the membership', async () => {
-    const { users, project } = seedTeam()
+    const { users, project } = seedProject()
 
     addProjectGuest(project, users[GUEST].id)
 
@@ -388,7 +383,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
   })
 
   test('answers 404 for a guest who is not in this project, and keeps the other project', async () => {
-    const { users } = seedTeam()
+    const { teamId, users } = seedProject()
     const other = addProject(teamId, 'API')
 
     addProjectGuest(other, users[GUEST].id)
@@ -405,7 +400,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
   })
 
   test('answers 400 for an id that is not a uuid', async () => {
-    const { users } = seedTeam()
+    const { users } = seedProject()
 
     const response = await send('delete', users[OWNER].id, `${GUESTS_PATH}/one`)
 
@@ -413,7 +408,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
   })
 
   test.each([MEMBER, GUEST])('answers 403 to a %s', async (role) => {
-    const { users, project } = seedTeam()
+    const { users, project } = seedProject()
 
     addProjectGuest(project, users[GUEST].id)
 
@@ -428,7 +423,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
   })
 
   test('answers 404 to someone outside the workspace and 401 without a token', async () => {
-    const { users, project } = seedTeam()
+    const { users, project } = seedProject()
 
     addProjectGuest(project, users[GUEST].id)
 
@@ -449,20 +444,24 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
 })
 
 describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', () => {
-  function fill(project: ReturnType<typeof seedTeam>['project'], count: number) {
+  function fill(
+    workspaceId: string,
+    project: ReturnType<typeof seedProject>['project'],
+    count: number,
+  ) {
     Array.from({ length: count }, (_value, index) => {
       const guest = addUser(`Guest ${project.key}${index}`)
 
-      join(guest.id, teamId, GUEST)
+      join(guest.id, workspaceId, GUEST)
 
       return addProjectGuest(project, guest.id)
     })
   }
 
   test('takes the last guest under the limit', async () => {
-    const { users, project } = seedTeam()
+    const { teamId, users, project } = seedProject()
 
-    fill(project, PROJECT_GUESTS_MAX - 1)
+    fill(teamId, project, PROJECT_GUESTS_MAX - 1)
 
     const response = await send('post', users[OWNER].id, GUESTS_PATH, {
       userId: users[GUEST].id,
@@ -473,9 +472,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', ()
   })
 
   test('answers 409 PROJECT_GUESTS_LIMIT at the limit and saves nothing', async () => {
-    const { users, project } = seedTeam()
+    const { teamId, users, project } = seedProject()
 
-    fill(project, PROJECT_GUESTS_MAX)
+    fill(teamId, project, PROJECT_GUESTS_MAX)
 
     const response = await send('post', users[OWNER].id, GUESTS_PATH, {
       userId: users[GUEST].id,
@@ -489,9 +488,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', ()
   })
 
   test('does not count the guests of another project', async () => {
-    const { users } = seedTeam()
+    const { teamId, users } = seedProject()
 
-    fill(addProject(teamId, 'OTH'), PROJECT_GUESTS_MAX)
+    fill(teamId, addProject(teamId, 'OTH'), PROJECT_GUESTS_MAX)
 
     const response = await send('post', users[OWNER].id, GUESTS_PATH, {
       userId: users[GUEST].id,

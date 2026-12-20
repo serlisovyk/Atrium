@@ -62,7 +62,7 @@ function statusesPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY) {
   return projectsPath(team, `/${key}/statuses`)
 }
 
-function createProject(
+function postProject(
   { token }: Session,
   team: Pick<Team, 'slug'>,
   body: object = WEBSITE,
@@ -120,7 +120,7 @@ describe('the statuses of a project on PostgreSQL', () => {
   test('a new project has the six default statuses in order', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await postProject(team.owner, team)
 
     const response = await getAs(team.owner, statusesPath(team))
 
@@ -141,7 +141,7 @@ describe('the statuses of a project on PostgreSQL', () => {
   test('the rank column sorts in byte order, upper case before lower case', async () => {
     const team = await createTeam()
 
-    const created = await createProject(team.owner, team)
+    const created = await postProject(team.owner, team)
 
     const { project } = projectResponseSchema.parse(created.body)
 
@@ -168,7 +168,7 @@ describe('the statuses of a project on PostgreSQL', () => {
   test('two equal ranks are ordered by the id', async () => {
     const team = await createTeam()
 
-    const created = await createProject(team.owner, team)
+    const created = await postProject(team.owner, team)
 
     const { project } = projectResponseSchema.parse(created.body)
 
@@ -196,7 +196,7 @@ describe('the statuses of a project on PostgreSQL', () => {
   test('copies the statuses of an archived project, in order', async () => {
     const team = await createTeam()
 
-    const source = await createProject(team.owner, team, {
+    const source = await postProject(team.owner, team, {
       name: 'Old',
       key: 'OLD',
     })
@@ -219,7 +219,7 @@ describe('the statuses of a project on PostgreSQL', () => {
       data: { archivedAt: new Date() },
     })
 
-    const copied = await createProject(team.owner, team, {
+    const copied = await postProject(team.owner, team, {
       ...WEBSITE,
       copyStatusesFrom: 'OLD',
     })
@@ -239,9 +239,9 @@ describe('the statuses of a project on PostgreSQL', () => {
     const first = await createTeam()
     const second = await createTeam()
 
-    await createProject(second.owner, second, { name: 'Old', key: 'OLD' })
+    await postProject(second.owner, second, { name: 'Old', key: 'OLD' })
 
-    const response = await createProject(first.owner, first, {
+    const response = await postProject(first.owner, first, {
       ...WEBSITE,
       copyStatusesFrom: 'OLD',
     })
@@ -259,8 +259,8 @@ describe('the statuses of a project on PostgreSQL', () => {
     const team = await createTeam()
     const otherTeam = await createTeam()
 
-    const created = await createProject(team.owner, team)
-    const otherCreated = await createProject(otherTeam.owner, otherTeam)
+    const created = await postProject(team.owner, team)
+    const otherCreated = await postProject(otherTeam.owner, otherTeam)
 
     const { project } = projectResponseSchema.parse(created.body)
     const { project: otherProject } = projectResponseSchema.parse(otherCreated.body)
@@ -283,7 +283,7 @@ describe('the statuses of a project on PostgreSQL', () => {
     const otherGuest = await addMember(team, GUEST)
     const stranger = await registerUser()
 
-    await createProject(team.owner, team)
+    await postProject(team.owner, team)
 
     await request(server)
       .post(projectsPath(team, '/WEB/guests'))
@@ -306,7 +306,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
   test('adds a status last, renames it and deletes it', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await postProject(team.owner, team)
 
     const created = await writeAs('post', team.owner, statusesPath(team), {
       name: 'QA',
@@ -333,7 +333,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
   test('refuses to delete or reclassify the last done status and the last open one', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await postProject(team.owner, team)
 
     const statuses = await statusesOf(team.owner, statusesPath(team))
 
@@ -371,7 +371,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
   test('answers 409 PROJECT_ARCHIVED to every write on an archived project', async () => {
     const team = await createTeam()
 
-    const created = await createProject(team.owner, team)
+    const created = await postProject(team.owner, team)
 
     const { project } = projectResponseSchema.parse(created.body)
 
@@ -400,8 +400,8 @@ describe('changing the statuses of a project on PostgreSQL', () => {
     const otherTeam = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    await createProject(team.owner, team)
-    await createProject(otherTeam.owner, otherTeam)
+    await postProject(team.owner, team)
+    await postProject(otherTeam.owner, otherTeam)
 
     const [foreign] = await statusesOf(otherTeam.owner, statusesPath(otherTeam))
 
@@ -442,7 +442,7 @@ describe('moving a status on PostgreSQL', () => {
   test('moves a status first, in the middle and last, in byte order of the ranks', async () => {
     const team = await createTeam()
 
-    await createProject(team.owner, team)
+    await postProject(team.owner, team)
 
     const [backlog, todo, progress, , done, canceled] = await statusesOf(
       team.owner,
@@ -468,7 +468,7 @@ describe('moving a status on PostgreSQL', () => {
     async () => {
       const team = await createTeam()
 
-      await createProject(team.owner, team)
+      await postProject(team.owner, team)
 
       const [backlog, todo, progress] = await statusesOf(
         team.owner,
@@ -492,7 +492,7 @@ describe('moving a status on PostgreSQL', () => {
   test('renumbers a project whose neighbours share a rank', async () => {
     const team = await createTeam()
 
-    const created = await createProject(team.owner, team)
+    const created = await postProject(team.owner, team)
 
     const { project } = projectResponseSchema.parse(created.body)
 
@@ -524,7 +524,7 @@ describe('moving a status on PostgreSQL', () => {
   test('renumbers in the same number of queries whatever the number of statuses', async () => {
     const team = await createTeam()
 
-    const created = await createProject(team.owner, team)
+    const created = await postProject(team.owner, team)
 
     const { project } = projectResponseSchema.parse(created.body)
 
@@ -569,10 +569,10 @@ describe('moving a status on PostgreSQL', () => {
     const team = await createTeam()
     const otherTeam = await createTeam()
 
-    await createProject(team.owner, team)
-    await createProject(otherTeam.owner, otherTeam)
+    await postProject(team.owner, team)
+    await postProject(otherTeam.owner, otherTeam)
 
-    await createProject(team.owner, team, { name: 'Other', key: 'OTH' })
+    await postProject(team.owner, team, { name: 'Other', key: 'OTH' })
 
     const [mine] = await statusesOf(team.owner, statusesPath(team))
     const [foreign] = await statusesOf(otherTeam.owner, statusesPath(otherTeam))

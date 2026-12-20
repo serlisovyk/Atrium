@@ -9,11 +9,7 @@ import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-import {
-  join,
-  roleOf as roleIn,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { join, roleOf, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -22,19 +18,6 @@ const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function roleOf(userId: string, workspaceId = teamId) {
-  return roleIn(userId, workspaceId)
-}
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'get' | 'patch' | 'delete',
@@ -55,7 +38,7 @@ beforeEach(resetFakePrisma)
 
 describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   test.each([ADMIN, MEMBER, GUEST])('lets the owner remove a %s', async (target) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'delete',
@@ -65,11 +48,11 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
 
     expect(response.status).toBe(204)
     expect(response.text).toBe('')
-    expect(roleOf(team[target].id)).toBeUndefined()
+    expect(roleOf(team[target].id, teamId)).toBeUndefined()
   })
 
   test.each([MEMBER, GUEST])('lets an admin remove a %s', async (target) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'delete',
@@ -78,11 +61,11 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(204)
-    expect(roleOf(team[target].id)).toBeUndefined()
+    expect(roleOf(team[target].id, teamId)).toBeUndefined()
   })
 
   test('answers 403 FORBIDDEN to an admin who removes the owner or another admin', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const other = addUser('Other')
     join(other.id, teamId, ADMIN)
 
@@ -97,14 +80,14 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
       expect(errorCodeOf(response)).toBe('FORBIDDEN')
     }
 
-    expect(roleOf(team[OWNER].id)).toBe(OWNER)
-    expect(roleOf(other.id)).toBe(ADMIN)
+    expect(roleOf(team[OWNER].id, teamId)).toBe(OWNER)
+    expect(roleOf(other.id, teamId)).toBe(ADMIN)
   })
 
   test.each([MEMBER, GUEST])(
     'answers 403 FORBIDDEN to a %s who removes another member',
     async (role) => {
-      const team = seedTeam()
+      const { teamId, users: team } = seedTeam()
       const other = addUser('Other')
       join(other.id, teamId, GUEST)
 
@@ -115,12 +98,12 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
       )
 
       expect(response.status).toBe(403)
-      expect(roleOf(other.id)).toBe(GUEST)
+      expect(roleOf(other.id, teamId)).toBe(GUEST)
     },
   )
 
   test('answers 400 to a user id that is not a uuid', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send('delete', team[OWNER].id, `${MEMBERS_PATH}/nope`)
 
@@ -128,7 +111,7 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('answers 404 for a user who is not in the workspace', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
     const outsider = addUser('Outsider')
 
     const response = await send(
@@ -141,7 +124,7 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('answers 404 when the member is removed between the check and the write', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     fakePrisma.membership.deleteMany.mockImplementationOnce(() => {
       db.memberships.splice(
         db.memberships.findIndex(({ userId }) => userId === team[GUEST].id),
@@ -159,11 +142,11 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
-    expect(roleOf(team[GUEST].id)).toBeUndefined()
+    expect(roleOf(team[GUEST].id, teamId)).toBeUndefined()
   })
 
   test('answers 404 and keeps the member when the role changes between the check and the write', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     fakePrisma.membership.deleteMany.mockImplementationOnce(() => {
       const membership = db.memberships.find(
         ({ userId }) => userId === team[GUEST].id,
@@ -181,11 +164,11 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(roleOf(team[GUEST].id)).toBe(ADMIN)
+    expect(roleOf(team[GUEST].id, teamId)).toBe(ADMIN)
   })
 
   test('answers 404 to a stranger of the workspace and removes nobody', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
     const stranger = addUser('Stranger')
 
     const response = await send(
@@ -199,7 +182,7 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('answers 409 OWNER_CANNOT_LEAVE to the owner who removes themselves by id', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'delete',
@@ -209,13 +192,13 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('OWNER_CANNOT_LEAVE')
-    expect(roleOf(team[OWNER].id)).toBe(OWNER)
+    expect(roleOf(team[OWNER].id, teamId)).toBe(OWNER)
   })
 
   test.each([ADMIN, MEMBER, GUEST])(
     'lets a %s leave by their own id',
     async (role) => {
-      const team = seedTeam()
+      const { teamId, users: team } = seedTeam()
 
       const response = await send(
         'delete',
@@ -224,7 +207,7 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
       )
 
       expect(response.status).toBe(204)
-      expect(roleOf(team[role].id)).toBeUndefined()
+      expect(roleOf(team[role].id, teamId)).toBeUndefined()
     },
   )
 })

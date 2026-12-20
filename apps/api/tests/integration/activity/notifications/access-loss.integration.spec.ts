@@ -1,14 +1,14 @@
 import type { INestApplication } from '@nestjs/common'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { projectResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { listAs, seedNotification } from '@tests/support/domain/notifications'
 import { callAs } from '@tests/support/http/call-as'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject, workspacePath } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -23,21 +23,6 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
   () => prisma,
   EMAIL_DOMAIN,
 )
-
-function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}${suffix}`
-}
-
-async function createProject(team: Team, key: string) {
-  const response = await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, '/projects'),
-  ).send({ name: `Project ${key}`, key })
-
-  return projectResponseSchema.parse(response.body).project
-}
 
 async function joinWorkspace(team: Team, { id }: Session) {
   await prisma.db.membership.create({
@@ -126,9 +111,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
   test('deletes the notifications of a guest taken off a project, of that project only', async () => {
     const team = await createTeam('Team')
 
-    const first = await createProject(team, 'AAA')
+    const first = await createProject(server, team, 'AAA')
 
-    const second = await createProject(team, 'BBB')
+    const second = await createProject(server, team, 'BBB')
 
     const guest = await addMember(team, GUEST)
 
@@ -178,9 +163,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
 
     const otherTeam = await createTeam('Other')
 
-    const first = await createProject(team, 'AAA')
+    const first = await createProject(server, team, 'AAA')
 
-    const second = await createProject(team, 'BBB')
+    const second = await createProject(server, team, 'BBB')
 
     const member = await addMember(team, MEMBER)
 
@@ -227,7 +212,7 @@ describe('notifications when access is lost, on PostgreSQL', () => {
   test('keeps the notifications of a member whose role changes without losing projects', async () => {
     const team = await createTeam('Team')
 
-    const project = await createProject(team, 'AAA')
+    const project = await createProject(server, team, 'AAA')
 
     const member = await addMember(team, MEMBER)
 
@@ -250,7 +235,7 @@ describe('notifications when access is lost, on PostgreSQL', () => {
   test('deletes the notifications of a project and of a workspace deleted for good', async () => {
     const team = await createTeam('Team')
 
-    const project = await createProject(team, 'AAA')
+    const project = await createProject(server, team, 'AAA')
 
     const { owner } = team
 

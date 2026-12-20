@@ -51,7 +51,7 @@ function seedBugTemplate() {
   return { ...seeded, label, template }
 }
 
-function createTask(
+function createFromTemplate(
   userId: string,
   templateId: string,
   body: object = TITLE,
@@ -74,7 +74,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('makes a task with the prefixed title and every field of the template in one request', async () => {
     const { users, label, template } = seedBugTemplate()
 
-    const response = await createTask(users[MEMBER].id, template.id)
+    const response = await createFromTemplate(users[MEMBER].id, template.id)
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -100,7 +100,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test.each([OWNER, ADMIN, MEMBER])('lets the %s make a task', async (role) => {
     const { users, template } = seedBugTemplate()
 
-    const response = await createTask(users[role].id, template.id)
+    const response = await createFromTemplate(users[role].id, template.id)
 
     expect(response.status).toBe(201)
   })
@@ -108,7 +108,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('puts the task in the first status of the project, as a plain create does', async () => {
     const { users, statuses, template } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, template.id)
+    const response = await createFromTemplate(users[OWNER].id, template.id)
 
     expect(taskResponseSchema.parse(response.body).task.statusId).toBe(
       statuses[0]?.id,
@@ -118,7 +118,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('writes the history of a new task and of its labels', async () => {
     const { users, label, template } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, template.id)
+    const response = await createFromTemplate(users[OWNER].id, template.id)
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -134,7 +134,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const template = addTaskTemplate(project.id, 'Review')
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       title: '  Review the plan  ',
     })
 
@@ -156,7 +156,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const other = addLabel(project.id, 'ui')
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       ...TITLE,
       description: 'Mine',
       priority: 'low',
@@ -178,7 +178,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('lets a sent null and an empty list clear what the template sets', async () => {
     const { users, template } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       ...TITLE,
       description: '',
       estimateMinutes: null,
@@ -202,7 +202,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('takes the status, the assignee and the due date from the request', async () => {
     const { users, statuses, template } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       ...TITLE,
       statusId: statuses[2]?.id,
       assigneeId: users[MEMBER].id,
@@ -221,7 +221,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const parent = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       ...TITLE,
       parentId: parent.id,
     })
@@ -236,7 +236,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const parent = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       ...TITLE,
       parentId: parent.id,
       points: null,
@@ -252,7 +252,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('answers 400 for a title that is too long with the prefix, and makes nothing', async () => {
     const { users, template } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       title: 't'.repeat(200),
     })
 
@@ -267,7 +267,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('accepts a title that fits exactly with the prefix', async () => {
     const { users, template } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       title: 't'.repeat(200 - 'Bug: '.length),
     })
 
@@ -279,7 +279,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const foreign = addLabel(addProject(teamId, 'OTH').id, 'bug')
 
-    const response = await createTask(users[OWNER].id, template.id, {
+    const response = await createFromTemplate(users[OWNER].id, template.id, {
       ...TITLE,
       labelIds: [foreign.id],
     })
@@ -302,7 +302,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
       labelsPath(`/${label.id}`),
     )
 
-    const response = await createTask(users[OWNER].id, template.id)
+    const response = await createFromTemplate(users[OWNER].id, template.id)
 
     expect(deleted.status).toBe(204)
     expect(response.status).toBe(201)
@@ -313,7 +313,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('does not change the template', async () => {
     const { users, template } = seedBugTemplate()
 
-    await createTask(users[OWNER].id, template.id, {
+    await createFromTemplate(users[OWNER].id, template.id, {
       ...TITLE,
       priority: 'low',
       labelIds: [],
@@ -341,7 +341,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await createTask(users[GUEST].id, template.id)
+    const response = await createFromTemplate(users[GUEST].id, template.id)
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -351,7 +351,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('answers 404 for a template that does not exist', async () => {
     const { users } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, UNKNOWN_ID)
+    const response = await createFromTemplate(users[OWNER].id, UNKNOWN_ID)
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(0)
@@ -362,7 +362,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const foreign = addTaskTemplate(addProject(teamId, 'OTH').id, 'Review')
 
-    const response = await createTask(users[OWNER].id, foreign.id)
+    const response = await createFromTemplate(users[OWNER].id, foreign.id)
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(0)
@@ -377,7 +377,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const foreign = addTaskTemplate(addProject(otherId, 'FOR').id, 'Review')
 
-    const response = await createTask(users[OWNER].id, foreign.id)
+    const response = await createFromTemplate(users[OWNER].id, foreign.id)
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(0)
@@ -386,7 +386,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('answers 404 to someone outside the workspace', async () => {
     const { template } = seedBugTemplate()
 
-    const response = await createTask(addUser('Stan').id, template.id)
+    const response = await createFromTemplate(addUser('Stan').id, template.id)
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(0)
@@ -409,7 +409,12 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
 
     const template = addTaskTemplate(old.id, 'Old')
 
-    const response = await createTask(users[OWNER].id, template.id, TITLE, 'OLD')
+    const response = await createFromTemplate(
+      users[OWNER].id,
+      template.id,
+      TITLE,
+      'OLD',
+    )
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
@@ -425,7 +430,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   ])('answers 400 for %s, and makes nothing', async (_label, body) => {
     const { users, template } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, template.id, body)
+    const response = await createFromTemplate(users[OWNER].id, template.id, body)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -435,7 +440,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('answers 400 for a template id that is not a uuid', async () => {
     const { users } = seedBugTemplate()
 
-    const response = await createTask(users[OWNER].id, 'one')
+    const response = await createFromTemplate(users[OWNER].id, 'one')
 
     expect(response.status).toBe(400)
   })

@@ -14,12 +14,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import {
-  addWorkspace,
-  join,
-  roleOf as roleIn,
-  seedTeam as seedTeamOf,
-} from '@tests/support/seed/workspaces'
+import { addWorkspace, join, roleOf, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -30,19 +25,6 @@ const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
-
-function roleOf(userId: string, workspaceId = teamId) {
-  return roleIn(userId, workspaceId)
-}
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
-
-  teamId = id
-
-  return users
-}
 
 function send(
   method: 'get' | 'patch' | 'delete',
@@ -63,7 +45,7 @@ beforeEach(resetFakePrisma)
 
 describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test('lets the owner give every role to a member', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     for (const role of [ADMIN, GUEST, MEMBER]) {
       const response = await send(
@@ -77,14 +59,14 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
 
       expect(response.status).toBe(200)
       expect(member).toMatchObject({ userId: team[MEMBER].id, role })
-      expect(roleOf(team[MEMBER].id)).toBe(role)
+      expect(roleOf(team[MEMBER].id, teamId)).toBe(role)
     }
   })
 
   test.each([ADMIN, MEMBER])(
     'deletes the project guest rows of a guest who becomes a %s',
     async (role) => {
-      const team = seedTeam()
+      const { teamId, users: team } = seedTeam()
       const other = addUser('Greta')
 
       join(other.id, teamId, GUEST)
@@ -110,7 +92,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   )
 
   test('starts a member made a guest with no projects', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProject(teamId, PROJECT_KEY)
 
@@ -125,7 +107,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('keeps the project guest rows when a guest stays a guest', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
 
@@ -137,7 +119,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('lets the owner change an admin', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'patch',
@@ -147,11 +129,11 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(roleOf(team[ADMIN].id)).toBe(GUEST)
+    expect(roleOf(team[ADMIN].id, teamId)).toBe(GUEST)
   })
 
   test.each([MEMBER, GUEST])('lets an admin make a %s a guest', async (target) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'patch',
@@ -161,11 +143,11 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(roleOf(team[target].id)).toBe(GUEST)
+    expect(roleOf(team[target].id, teamId)).toBe(GUEST)
   })
 
   test('answers 403 FORBIDDEN to an admin who changes the owner', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'patch',
@@ -176,11 +158,11 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
-    expect(roleOf(team[OWNER].id)).toBe(OWNER)
+    expect(roleOf(team[OWNER].id, teamId)).toBe(OWNER)
   })
 
   test('answers 403 FORBIDDEN to an admin who changes another admin', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const other = addUser('Other')
     join(other.id, teamId, ADMIN)
 
@@ -192,11 +174,11 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(403)
-    expect(roleOf(other.id)).toBe(ADMIN)
+    expect(roleOf(other.id, teamId)).toBe(ADMIN)
   })
 
   test('answers 403 FORBIDDEN to an admin who makes a member an admin', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     const response = await send(
       'patch',
@@ -206,13 +188,13 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(403)
-    expect(roleOf(team[MEMBER].id)).toBe(MEMBER)
+    expect(roleOf(team[MEMBER].id, teamId)).toBe(MEMBER)
   })
 
   test.each([OWNER, ADMIN, MEMBER, GUEST])(
     'answers 403 FORBIDDEN to a %s who changes themselves',
     async (role) => {
-      const team = seedTeam()
+      const { teamId, users: team } = seedTeam()
 
       const response = await send(
         'patch',
@@ -222,12 +204,12 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
       )
 
       expect(response.status).toBe(403)
-      expect(roleOf(team[role].id)).toBe(role)
+      expect(roleOf(team[role].id, teamId)).toBe(role)
     },
   )
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (role) => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const other = addUser('Other')
     join(other.id, teamId, GUEST)
 
@@ -239,13 +221,13 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(403)
-    expect(roleOf(other.id)).toBe(GUEST)
+    expect(roleOf(other.id, teamId)).toBe(GUEST)
   })
 
   test.each([OWNER, ADMIN])(
     'answers 400 to the role owner from an %s',
     async (actor) => {
-      const team = seedTeam()
+      const { teamId, users: team } = seedTeam()
 
       const response = await send(
         'patch',
@@ -259,7 +241,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
       expect(response.status).toBe(400)
       expect(error.code).toBe('VALIDATION_FAILED')
       expect(error.details).toEqual({ role: 'INVALID' })
-      expect(roleOf(team[MEMBER].id)).toBe(MEMBER)
+      expect(roleOf(team[MEMBER].id, teamId)).toBe(MEMBER)
     },
   )
 
@@ -267,7 +249,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     ['an empty body', {}],
     ['an unknown role', { role: 'boss' }],
   ])('answers 400 to %s', async (_label, body) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send(
       'patch',
@@ -280,7 +262,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('answers 400 to a user id that is not a uuid', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
 
     const response = await send(
       'patch',
@@ -293,7 +275,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('answers 404 for a user who is not in the workspace, whoever asks', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
     const outsider = addUser('Outsider')
 
     for (const role of ROLE_ORDER) {
@@ -309,7 +291,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('answers 404 for a member of another workspace', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam()
     const foreignMember = addUser('Foreign')
     const foreign = addWorkspace('other')
     join(foreignMember.id, foreign.id, MEMBER)
@@ -326,7 +308,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   })
 
   test('answers 404 to a stranger of the workspace, never 403', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
     const stranger = addUser('Stranger')
 
     const response = await send(
@@ -337,11 +319,11 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(roleOf(team[MEMBER].id)).toBe(MEMBER)
+    expect(roleOf(team[MEMBER].id, teamId)).toBe(MEMBER)
   })
 
   test('writes only while the target still has the role that was read', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam()
 
     fakePrisma.membership.findUnique.mockImplementationOnce(() => {
       const target = db.memberships.find(({ userId }) => userId === team[MEMBER].id)
@@ -367,6 +349,6 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(roleOf(team[MEMBER].id)).toBe(ADMIN)
+    expect(roleOf(team[MEMBER].id, teamId)).toBe(ADMIN)
   })
 })

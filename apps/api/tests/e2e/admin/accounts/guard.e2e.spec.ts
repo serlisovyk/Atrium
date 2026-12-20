@@ -45,17 +45,6 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmails: string[]) {
-  const testApp = await createTestApp({
-    config: { 'auth.adminEmails': adminEmails },
-  })
-
-  jwtService = testApp.jwtService
-  server = testApp.server
-
-  return testApp.app
-}
-
 async function post(userId: string | null, path: string, body?: object) {
   const call = request(server).post(path).send(body)
 
@@ -101,7 +90,9 @@ afterEach(() => app.close())
 
 describe('the server admin guard', () => {
   test('lets the account of ADMIN_EMAIL in', async () => {
-    app = await createApp([ADMIN_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+    }))
 
     const response = await getUsers(ADMIN_ID)
 
@@ -109,7 +100,9 @@ describe('the server admin guard', () => {
   })
 
   test('lets every account of the list in and answers a third one 404', async () => {
-    app = await createApp([ADMIN_EMAIL, ADA_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL, ADA_EMAIL],
+    }))
 
     const first = await getUsers(ADMIN_ID)
     const second = await getUsers(ADA_ID)
@@ -121,7 +114,9 @@ describe('the server admin guard', () => {
   })
 
   test('answers another account 404 NOT_FOUND and reads no accounts', async () => {
-    app = await createApp([ADMIN_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+    }))
 
     const response = await getUsers(ADA_ID)
 
@@ -131,7 +126,7 @@ describe('the server admin guard', () => {
   })
 
   test('answers every account 404 when no admin is configured', async () => {
-    app = await createApp([])
+    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
 
     const admin = await getUsers(ADMIN_ID)
     const ada = await getUsers(ADA_ID)
@@ -142,7 +137,9 @@ describe('the server admin guard', () => {
   })
 
   test('answers 404 when the account of a valid token no longer exists', async () => {
-    app = await createApp([ADMIN_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+    }))
     db.users.splice(
       db.users.findIndex(({ id }) => id === ADMIN_ID),
       1,
@@ -154,7 +151,9 @@ describe('the server admin guard', () => {
   })
 
   test('answers 401 without a token and with a bad one', async () => {
-    app = await createApp([ADMIN_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+    }))
 
     const missing = await getUsers(null)
     const bad = await request(server)
@@ -168,7 +167,7 @@ describe('the server admin guard', () => {
 
 describe('the admin routes when no admin is configured', () => {
   test('answers 404 to ban and unban, whoever asks', async () => {
-    app = await createApp([])
+    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
 
     const ban = await banAs(ADMIN_ID, ADA_ID)
     const unban = await unbanAs(ADMIN_ID, ADA_ID)

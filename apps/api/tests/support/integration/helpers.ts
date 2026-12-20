@@ -3,7 +3,11 @@ import type { App } from 'supertest/types'
 import { authResponseSchema, type WorkspaceRole } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
-import { REGISTER_PATH, WORKSPACES_PATH } from '@tests/support/paths/auth'
+import {
+  LOGIN_PATH,
+  REGISTER_PATH,
+  WORKSPACES_PATH,
+} from '@tests/support/paths/auth'
 import { resetRedisRateLimits } from './rate-limits'
 import type { Session, Team } from './types'
 
@@ -65,6 +69,25 @@ export function createIntegrationHelpers(
     return session
   }
 
+  function uniqueEmail(prefix = 'user') {
+    return `${prefix}-${crypto.randomUUID()}${emailDomain}`
+  }
+
+  function logIn(email: string, password = PASSWORD) {
+    return request(getServer()).post(LOGIN_PATH).send({ email, password })
+  }
+
+  async function roleOf(
+    { id: workspaceId }: Pick<Team, 'id'>,
+    { id: userId }: Session,
+  ) {
+    const membership = await getPrisma().db.membership.findFirst({
+      where: { userId, workspaceId },
+    })
+
+    return membership?.role
+  }
+
   async function deleteTestData() {
     const prisma = getPrisma()
 
@@ -79,5 +102,14 @@ export function createIntegrationHelpers(
     await prisma.db.user.deleteMany({ where: { email: { endsWith: emailDomain } } })
   }
 
-  return { registerUser, createWorkspace, createTeam, addMember, deleteTestData }
+  return {
+    registerUser,
+    createWorkspace,
+    createTeam,
+    addMember,
+    uniqueEmail,
+    logIn,
+    roleOf,
+    deleteTestData,
+  }
 }

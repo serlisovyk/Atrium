@@ -34,10 +34,6 @@ function register(email = REGISTRATION.email) {
   return registerUser(server, { ...REGISTRATION, email })
 }
 
-function logIn() {
-  return logInUser(server)
-}
-
 function userOf(id: string) {
   return db.users.find((user) => user.id === id)
 }
@@ -49,7 +45,7 @@ function removeUser(id: string) {
   )
 }
 
-async function startSession(open = logIn) {
+async function startSession(open = () => logInUser(server)) {
   const knownSessionIds = new Set(db.refreshTokens.map((row) => row.sessionId))
 
   const response = await open()
@@ -398,7 +394,7 @@ describe('PATCH /api/v1/account', () => {
     const { accessToken } = await startSession(register)
     await patchAccount(accessToken, { language: 'en', theme: 'dark' })
 
-    const login = await logIn()
+    const login = await logInUser(server)
 
     expect(login.body.user).toMatchObject({ language: 'en', theme: 'dark' })
   })

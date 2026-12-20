@@ -17,7 +17,7 @@ import { sendAs } from '@tests/support/http/bearer'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
-import { join, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
+import { join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -30,7 +30,6 @@ const TRANSFER_PATH = `${WORKSPACE_PATH}/transfer`
 let app: INestApplication
 let jwtService: JwtService
 let server: App
-let teamId: string
 
 function rolesOf() {
   return Object.fromEntries(db.memberships.map(({ userId, role }) => [userId, role]))
@@ -38,14 +37,6 @@ function rolesOf() {
 
 function countOwners() {
   return db.memberships.filter(({ role }) => role === OWNER).length
-}
-
-function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(TEAM_SLUG, NAME)
-
-  teamId = id
-
-  return users
 }
 
 function send(
@@ -67,7 +58,7 @@ beforeEach(resetFakePrisma)
 
 describe('DELETE /api/v1/workspaces/:slug', () => {
   test('deletes the workspace for the owner who confirms its name', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send('delete', team[OWNER].id, WORKSPACE_PATH, {
       name: NAME,
@@ -80,7 +71,7 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
   })
 
   test.each([ADMIN, MEMBER, GUEST])('answers 403 to a %s', async (role) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send('delete', team[role].id, WORKSPACE_PATH, {
       name: NAME,
@@ -97,7 +88,7 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
     ['an empty name', { name: '' }, 'REQUIRED'],
     ['no name', {}, 'REQUIRED'],
   ])('answers 400 to %s and deletes nothing', async (_label, body, code) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send('delete', team[OWNER].id, WORKSPACE_PATH, body)
 
@@ -111,7 +102,7 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
   })
 
   test('answers 404 to a non-member, as to a missing workspace', async () => {
-    seedTeam()
+    seedTeam(TEAM_SLUG, NAME)
     const stranger = addUser('Other')
 
     const foreign = await send('delete', stranger.id, WORKSPACE_PATH, { name: NAME })
@@ -125,7 +116,7 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
   })
 
   test('answers 404 to every former member afterwards', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     await send('delete', team[OWNER].id, WORKSPACE_PATH, { name: NAME })
 
@@ -151,7 +142,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   test.each([ADMIN, MEMBER, GUEST])(
     'makes a %s the owner and the former owner an admin',
     async (role) => {
-      const team = seedTeam()
+      const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
       const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
         userId: team[role].id,
@@ -168,7 +159,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   )
 
   test('deletes the project guest rows of a guest who becomes the owner', async () => {
-    const team = seedTeam()
+    const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
     addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
 
@@ -178,7 +169,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   })
 
   test.each([ADMIN, MEMBER, GUEST])('answers 403 to a %s', async (role) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send('post', team[role].id, TRANSFER_PATH, {
       userId: team[role].id === team[MEMBER].id ? team[GUEST].id : team[MEMBER].id,
@@ -190,7 +181,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   })
 
   test('answers 404 when the user is not a member and changes nothing', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
     const stranger = addUser('Other')
 
     const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
@@ -204,7 +195,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   })
 
   test('answers 404 for a member of another workspace', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
     const other = addUser('Other')
     join(other.id, randomUUID(), MEMBER)
 
@@ -218,7 +209,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   })
 
   test('rolls back the promotion when the caller is no longer the owner', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
     const [ownership] = db.memberships
     fakePrisma.membership.updateMany.mockImplementationOnce(({ data }) => {
       if (ownership) ownership.role = ADMIN
@@ -243,7 +234,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     ['a malformed id', () => ({ userId: 'me' })],
     ['no id', () => ({})],
   ])('answers 400 to %s and changes nothing', async (_label, toBody) => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     const response = await send(
       'post',
@@ -259,7 +250,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   })
 
   test('answers 404 to a non-member, as to a missing workspace', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
     const stranger = addUser('Other')
 
     const foreign = await send('post', stranger.id, TRANSFER_PATH, {
@@ -280,7 +271,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   })
 
   test('lets the former owner do nothing more than an admin', async () => {
-    const team = seedTeam()
+    const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
     await send('post', team[OWNER].id, TRANSFER_PATH, { userId: team[MEMBER].id })
 

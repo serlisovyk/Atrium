@@ -13,6 +13,7 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
+import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -42,21 +43,6 @@ function send(
     [method](path)
     .set('Authorization', `Bearer ${token}`)
     .send(body)
-}
-
-async function createProject(team: Team, key: string, body: object = {}) {
-  const response = await send(
-    'post',
-    team.owner,
-    `${WORKSPACES_PATH}/${team.slug}/projects`,
-    {
-      name: `Project ${key}`,
-      key,
-      ...body,
-    },
-  )
-
-  expect(response.status).toBe(201)
 }
 
 async function addLabel(team: Team, name: string) {
@@ -95,7 +81,7 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('creates, lists, changes and deletes a template with its labels', async () => {
     const team = await createTeam()
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const ui = await addLabel(team, 'ui')
@@ -147,7 +133,7 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('the unique index refuses a name that differs by case, 409 NAME_TAKEN', async () => {
     const team = await createTeam()
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
     await send(
       'post',
       team.owner,
@@ -174,7 +160,7 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('a deleted label disappears from the template, and the template stays', async () => {
     const team = await createTeam()
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const ui = await addLabel(team, 'ui')
@@ -202,7 +188,7 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('deleting a project deletes its templates and their label rows', async () => {
     const team = await createTeam()
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
 
@@ -239,7 +225,7 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('makes a task from a template in one request', async () => {
     const team = await createTeam()
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
 
@@ -288,7 +274,7 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('a template is not copied with the settings of another project', async () => {
     const team = await createTeam()
 
-    await createProject(team, PROJECT_KEY)
+    await createProject(server, team, PROJECT_KEY)
     await send(
       'post',
       team.owner,
@@ -297,7 +283,7 @@ describe('the task templates of a project on PostgreSQL', () => {
         name: 'Bug',
       },
     )
-    await createProject(team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
+    await createProject(server, team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
 
     expect(await listTemplates(team, 'NEW')).toEqual([])
     expect(await listTemplates(team, PROJECT_KEY)).toHaveLength(1)

@@ -52,17 +52,6 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-async function createApp(adminEmails: string[]) {
-  const testApp = await createTestApp({
-    config: { 'auth.adminEmails': adminEmails },
-  })
-
-  jwtService = testApp.jwtService
-  server = testApp.server
-
-  return testApp.app
-}
-
 async function post(userId: string | null, path: string, body?: object) {
   const call = request(server).post(path).send(body)
 
@@ -97,7 +86,9 @@ afterEach(() => app.close())
 
 describe('POST /api/v1/admin/users/:id/ban', () => {
   beforeEach(async () => {
-    app = await createApp([ADMIN_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+    }))
   })
 
   test('answers 200 with the banned account, its time and its reason', async () => {
@@ -160,7 +151,9 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
 
   test('answers 403 CANNOT_BAN_SERVER_ADMIN for another admin of the list and changes nothing', async () => {
     await app.close()
-    app = await createApp([ADMIN_EMAIL, 'ada@example.com'])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL, 'ada@example.com'],
+    }))
 
     const response = await banAs(ADMIN_ID, ADA_ID)
 
@@ -217,7 +210,9 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
 
 describe('POST /api/v1/admin/users/:id/unban', () => {
   beforeEach(async () => {
-    app = await createApp([ADMIN_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+    }))
   })
 
   test('answers 500 without the cause when the database fails', async () => {
@@ -283,7 +278,9 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
 
 describe('session events on the bus after a ban', () => {
   beforeEach(async () => {
-    app = await createApp([ADMIN_EMAIL])
+    ;({ app, server, jwtService } = await createTestApp({
+      adminEmails: [ADMIN_EMAIL],
+    }))
   })
 
   test('announces the end of the sessions of the banned account and waits for the listeners', async () => {
