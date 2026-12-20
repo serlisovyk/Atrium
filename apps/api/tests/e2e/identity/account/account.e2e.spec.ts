@@ -20,6 +20,7 @@ import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
+import { USER_NAME } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { logInUser, REGISTRATION, registerUser } from '@tests/support/http/auth'
 
@@ -213,8 +214,8 @@ describe('PATCH /api/v1/account', () => {
 
   test.each([
     [{ name: 'Ada King' }, { name: 'Ada King', language: 'uk', theme: 'system' }],
-    [{ language: 'en' }, { name: 'Ada Lovelace', language: 'en', theme: 'system' }],
-    [{ theme: 'light' }, { name: 'Ada Lovelace', language: 'uk', theme: 'light' }],
+    [{ language: 'en' }, { name: USER_NAME, language: 'en', theme: 'system' }],
+    [{ theme: 'light' }, { name: USER_NAME, language: 'uk', theme: 'light' }],
   ])('leaves the other fields as they were for %o', async (body, expected) => {
     const { accessToken } = await startSession(register)
 

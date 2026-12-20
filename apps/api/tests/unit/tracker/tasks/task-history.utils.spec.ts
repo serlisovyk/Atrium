@@ -7,8 +7,9 @@ import {
   toTaskChanges,
   toTaskSnapshot,
 } from '@modules/tracker/tasks/history/task-history.utils'
+import { UNKNOWN_ID } from '@tests/support/constants'
 
-const STATUS_ID = '0195d6c0-0000-7000-8000-000000000001'
+const STATUS_ID = UNKNOWN_ID
 
 const OTHER_STATUS_ID = '0195d6c0-0000-7000-8000-000000000002'
 

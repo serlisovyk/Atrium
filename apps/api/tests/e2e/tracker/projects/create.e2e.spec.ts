@@ -11,6 +11,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject } from '@tests/support/seed/projects'
@@ -23,11 +24,9 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
+const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 
-const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
-
-const WEBSITE = { name: 'Website', key: 'WEB' }
+const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
 let jwtService: JwtService
@@ -35,7 +34,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -68,7 +67,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
     expect(response.status).toBe(201)
     expect(project).toMatchObject({
       name: 'Website',
-      key: 'WEB',
+      key: PROJECT_KEY,
       description: 'The public site',
       archivedAt: null,
     })
@@ -89,7 +88,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
 
     const response = await create(team[OWNER].id, {
       name: '  Website  ',
-      key: 'WEB',
+      key: PROJECT_KEY,
     })
 
     expect(projectResponseSchema.parse(response.body).project.name).toBe('Website')
@@ -140,7 +139,10 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
 
     await create(team[OWNER].id)
 
-    const response = await create(team[ADMIN].id, { name: 'Web app', key: 'WEB' })
+    const response = await create(team[ADMIN].id, {
+      name: 'Web app',
+      key: PROJECT_KEY,
+    })
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -173,15 +175,15 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 
   test.each([
-    ['a missing name', { key: 'WEB' }, { name: 'REQUIRED' }],
-    ['a blank name', { name: '  ', key: 'WEB' }, { name: 'REQUIRED' }],
+    ['a missing name', { key: PROJECT_KEY }, { name: 'REQUIRED' }],
+    ['a blank name', { name: '  ', key: PROJECT_KEY }, { name: 'REQUIRED' }],
     ['a missing key', { name: 'Website' }, { key: 'REQUIRED' }],
     ['a lowercase key', { name: 'Website', key: 'web' }, { key: 'INVALID' }],
     ['a one-letter key', { name: 'Website', key: 'W' }, { key: 'TOO_SHORT' }],
     ['a six-letter key', { name: 'Website', key: 'WEBSIT' }, { key: 'TOO_LONG' }],
     [
       'a name over 100 characters',
-      { name: 'n'.repeat(101), key: 'WEB' },
+      { name: 'n'.repeat(101), key: PROJECT_KEY },
       { name: 'TOO_LONG' },
     ],
     [
@@ -214,7 +216,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
 
     const { project } = projectResponseSchema.parse(response.body)
 
-    expect(project.id).not.toBe('0195d6c0-0000-7000-8000-000000000001')
+    expect(project.id).not.toBe(UNKNOWN_ID)
     expect(project.archivedAt).toBeNull()
   })
 })
@@ -233,7 +235,7 @@ describe('the audit event of creating a project', () => {
       actorId: team[ADMIN].id,
       workspaceId: teamId,
       targetId: null,
-      details: { projectId: project.id, name: 'Website', key: 'WEB' },
+      details: { projectId: project.id, name: 'Website', key: PROJECT_KEY },
     })
   })
 

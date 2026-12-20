@@ -11,7 +11,7 @@ import {
   type StatusCategory,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { sprintsPath } from '@tests/support/paths/sprints'
@@ -33,7 +33,7 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function burndown(userId: string, id: string, query = '', key = 'WEB') {
+function burndown(userId: string, id: string, query = '', key = PROJECT_KEY) {
   return sendAs(
     server,
     jwtService,

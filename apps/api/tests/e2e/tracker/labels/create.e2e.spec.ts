@@ -10,7 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { labelsPath } from '@tests/support/paths/labels'
@@ -29,7 +29,7 @@ let server: App
 function seedProject() {
   const { teamId, users } = seedTeam(TEAM_SLUG)
 
-  const project = addProject(teamId, 'WEB')
+  const project = addProject(teamId, PROJECT_KEY)
 
   return { teamId, users, project }
 }
@@ -162,7 +162,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     const { label } = labelResponseSchema.parse(response.body)
 
-    expect(label.id).not.toBe('0195d6c0-0000-7000-8000-000000000001')
+    expect(label.id).not.toBe(UNKNOWN_ID)
     expect(db.labels[0]).toMatchObject({ projectId: project.id, nameKey: 'bug' })
   })
 

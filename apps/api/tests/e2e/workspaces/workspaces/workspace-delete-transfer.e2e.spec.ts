@@ -11,7 +11,7 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { ROLE_ORDER } from '@tests/support/constants'
+import { ROLE_ORDER, TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -20,11 +20,9 @@ import { join, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
 const NAME = 'Our Team'
 
-const WORKSPACE_PATH = `/api/v1/workspaces/${SLUG}`
+const WORKSPACE_PATH = `/api/v1/workspaces/${TEAM_SLUG}`
 
 const TRANSFER_PATH = `${WORKSPACE_PATH}/transfer`
 
@@ -42,7 +40,7 @@ function countOwners() {
 }
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG, NAME)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG, NAME)
 
   teamId = id
 
@@ -161,7 +159,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
       const { workspace } = workspaceResponseSchema.parse(response.body)
 
       expect(response.status).toBe(200)
-      expect(workspace).toMatchObject({ id: teamId, slug: SLUG, role: ADMIN })
+      expect(workspace).toMatchObject({ id: teamId, slug: TEAM_SLUG, role: ADMIN })
       expect(rolesOf()[team[role].id]).toBe(OWNER)
       expect(rolesOf()[team[OWNER].id]).toBe(ADMIN)
       expect(countOwners()).toBe(1)
@@ -171,7 +169,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   test('deletes the project guest rows of a guest who becomes the owner', async () => {
     const team = seedTeam()
 
-    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+    addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
 
     await send('post', team[OWNER].id, TRANSFER_PATH, { userId: team[GUEST].id })
 

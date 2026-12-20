@@ -4,6 +4,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskFeedResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { feedPath } from '@tests/support/paths/tasks'
@@ -98,7 +99,7 @@ describe('the links in the feed of a task', () => {
   })
 
   test('lose the task that was deleted', async () => {
-    const { users } = seedLinkEvent('0195d6c0-0000-7000-8000-000000000001')
+    const { users } = seedLinkEvent(UNKNOWN_ID)
 
     const [item] = await feedOf(users[OWNER].id)
 

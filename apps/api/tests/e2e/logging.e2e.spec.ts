@@ -19,6 +19,7 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { createLogCapture } from '@tests/support/app/log-capture'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { REGISTRATION } from '@tests/support/http/auth'
 import { bearerOf } from '@tests/support/http/bearer'
 import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
@@ -122,7 +123,7 @@ describe('the request line', () => {
 
   test('names the user of an authorized request and the workspace of a workspace route', async () => {
     addUser('Ada', { id: USER_ID })
-    const workspace = addWorkspace('team')
+    const workspace = addWorkspace(TEAM_SLUG)
     join(USER_ID, workspace.id, 'owner')
 
     await request(server)

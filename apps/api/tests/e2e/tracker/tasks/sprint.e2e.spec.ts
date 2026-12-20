@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -39,7 +40,7 @@ function update(userId: string, body: object, number = 1) {
     jwtService,
     'patch',
     userId,
-    tasksPath('WEB', 'team', `/${number}`),
+    tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
     body,
   )
 }
@@ -69,7 +70,7 @@ describe('the sprint of a task', () => {
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team', '/1'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
     )
 
     expect(taskResponseSchema.parse(response.body).task.sprintId).toBeNull()

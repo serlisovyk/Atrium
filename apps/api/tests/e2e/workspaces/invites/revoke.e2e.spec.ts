@@ -12,6 +12,7 @@ import {
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import {
   db,
   fakePrisma,
@@ -24,9 +25,7 @@ import { addWorkspace, seedTeam as seedTeamOf } from '@tests/support/seed/worksp
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const INVITES_PATH = `/api/v1/workspaces/${SLUG}/invites`
+const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -35,7 +34,7 @@ let teamId: string
 let invitesStored = 0
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 

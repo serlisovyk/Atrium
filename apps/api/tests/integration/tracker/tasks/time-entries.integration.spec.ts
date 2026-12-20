@@ -11,6 +11,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY, USER_NAME } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -18,8 +19,6 @@ import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@time-entries-integration.test'
-
-const KEY = 'WEB'
 
 const DAY = '2026-12-11'
 
@@ -49,14 +48,14 @@ function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
 }
 
 function taskPath(team: Pick<Team, 'slug'>, number: number, suffix = '') {
-  return projectPath(team, `/${KEY}/tasks/${number}${suffix}`)
+  return projectPath(team, `/${PROJECT_KEY}/tasks/${number}${suffix}`)
 }
 
 async function createTask(team: Team, body: object = { title: 'Task' }) {
   const response = await callAs(
     'post',
     team.owner,
-    projectPath(team, `/${KEY}/tasks`),
+    projectPath(team, `/${PROJECT_KEY}/tasks`),
     body,
   )
 
@@ -70,7 +69,7 @@ async function createScene() {
     (
       await callAs('post', team.owner, projectPath(team), {
         name: 'Website',
-        key: KEY,
+        key: PROJECT_KEY,
       })
     ).body,
   ).project
@@ -133,7 +132,7 @@ describe('the time entries of a task on PostgreSQL', () => {
       date: DAY,
       minutes: 90,
       note: 'Review',
-      author: { id: member.id, name: 'Ada Lovelace' },
+      author: { id: member.id, name: USER_NAME },
     })
     expect(await readTask(team, member, task.number)).toMatchObject({
       spentMinutes: 90,
@@ -153,7 +152,11 @@ describe('the time entries of a task on PostgreSQL', () => {
     await log(team, member, task.number, 20)
     await log(team, team.owner, task.number, 25)
 
-    const list = await callAs('get', member, projectPath(team, `/${KEY}/tasks`))
+    const list = await callAs(
+      'get',
+      member,
+      projectPath(team, `/${PROJECT_KEY}/tasks`),
+    )
 
     expect(list.body).toMatchObject({
       tasks: [{ id: task.id, spentMinutes: 45, spentWithSubtasksMinutes: 45 }],
@@ -196,7 +199,7 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    await callAs('post', team.owner, projectPath(team, `/${KEY}/guests`), {
+    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/guests`), {
       userId: guest.id,
     })
 
@@ -233,7 +236,7 @@ describe('the time entries of a task on PostgreSQL', () => {
     )
 
     expect(timeEntriesResponseSchema.parse(response.body).entries).toMatchObject([
-      { author: { id: member.id, name: 'Ada Lovelace' } },
+      { author: { id: member.id, name: USER_NAME } },
     ])
   })
 
@@ -292,7 +295,7 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const entry = await log(team, team.owner, task.number, 30)
 
-    await callAs('post', team.owner, projectPath(team, `/${KEY}/archive`))
+    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
 
     const path = taskPath(team, task.number, '/time-entries')
 

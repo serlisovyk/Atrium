@@ -10,7 +10,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import { REGISTER_PATH } from '@tests/support/paths/auth'
@@ -24,8 +24,6 @@ vi.hoisted(() => {
 })
 
 const AUDIT_PATH = '/api/v1/admin/audit'
-
-const NEW_PASSWORD = 'battery staple correct'
 
 const MAX_PAGE_SIZE = 100
 
@@ -42,7 +40,7 @@ const { createWorkspace, deleteTestData } = createIntegrationHelpers(
 async function register(email: string) {
   const response = await request(server)
     .post(REGISTER_PATH)
-    .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+    .send({ email, name: USER_NAME, password: PASSWORD })
 
   const { accessToken, user } = authResponseSchema.parse(response.body)
 
@@ -111,7 +109,7 @@ describe('the audit log on PostgreSQL', () => {
     ])
     expect(adaEvents.map(({ reason }) => reason)).toEqual([null, 'Spam', null, null])
     expect(adaEvents[1]?.actor).toMatchObject({ id: admin.id, email: ADMIN_EMAIL })
-    expect(adaEvents[0]?.target).toMatchObject({ id: ada.id, name: 'Ada Lovelace' })
+    expect(adaEvents[0]?.target).toMatchObject({ id: ada.id, name: USER_NAME })
   })
 
   test('records a reset link and its use against the account', async () => {

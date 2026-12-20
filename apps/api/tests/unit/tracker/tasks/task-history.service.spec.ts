@@ -4,6 +4,7 @@ import { TASK_EVENT_TYPE } from '@atrium/shared'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { TaskHistoryRepository } from '@modules/tracker/tasks/history/task-history.repository'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask, addTaskEvent } from '@tests/support/seed/tasks'
@@ -29,8 +30,8 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 function seedTasks() {
-  const workspace = addWorkspace('team')
-  const project = addProject(workspace.id, 'WEB')
+  const workspace = addWorkspace(TEAM_SLUG)
+  const project = addProject(workspace.id, PROJECT_KEY)
   const status = addStatus(project.id, 'a')
   const user = addUser('Owen')
   const task = addTask(project, status.id, user.id)
@@ -134,7 +135,7 @@ describe('TaskHistoryService', () => {
   })
 
   describe('findCompletionsByWeek', () => {
-    const PROJECT_ID = '0195d6c0-0000-7000-8000-000000000001'
+    const PROJECT_ID = UNKNOWN_ID
 
     const DONE_IDS = ['0195d6c0-0000-7000-8000-000000000002']
 
@@ -160,7 +161,7 @@ describe('TaskHistoryService', () => {
   })
 
   describe('findCycleStats', () => {
-    const PROJECT_ID = '0195d6c0-0000-7000-8000-000000000001'
+    const PROJECT_ID = UNKNOWN_ID
 
     test('answers the one row of the query', async () => {
       const row = { tasks: 2, averageSeconds: 5430, medianSeconds: 3600 }

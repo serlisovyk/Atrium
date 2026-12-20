@@ -11,13 +11,14 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@tasks-integration.test'
 
-const WEBSITE = { name: 'Website', key: 'WEB' }
+const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 const PARALLEL_CREATES = 12
 
@@ -42,7 +43,7 @@ function projectsPath(team: Pick<Team, 'slug'>) {
   return `${WORKSPACES_PATH}/${team.slug}/projects`
 }
 
-function tasksPath(team: Pick<Team, 'slug'>, key = 'WEB') {
+function tasksPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY) {
   return `${projectsPath(team)}/${key}/tasks`
 }
 
@@ -174,7 +175,7 @@ describe('the tasks of a project on PostgreSQL', () => {
     const deletedProject = await request(server)
       .delete(`${projectsPath(team)}/WEB`)
       .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ key: 'WEB' })
+      .send({ key: PROJECT_KEY })
 
     const left = await prisma.db.task.count({ where: { projectId: project.id } })
 

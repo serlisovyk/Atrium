@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { linksPath } from '@tests/support/paths/tasks'
@@ -24,7 +25,7 @@ import { addUser } from '@tests/support/seed/users'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const UNKNOWN_LINK_ID = '0195d6c0-0000-7000-8000-000000000001'
+const UNKNOWN_LINK_ID = UNKNOWN_ID
 
 let app: INestApplication
 let jwtService: JwtService

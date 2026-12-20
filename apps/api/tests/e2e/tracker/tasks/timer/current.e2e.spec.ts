@@ -5,6 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { timerResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { TIMER_PATH } from '@tests/support/paths/tasks'
@@ -47,8 +48,8 @@ describe('GET /api/v1/timer', () => {
         number: task.number,
         title: task.title,
         projectId: project.id,
-        projectKey: 'WEB',
-        workspaceSlug: 'team',
+        projectKey: PROJECT_KEY,
+        workspaceSlug: TEAM_SLUG,
       },
     })
   })

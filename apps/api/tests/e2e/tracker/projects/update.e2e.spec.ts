@@ -10,6 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject } from '@tests/support/seed/projects'
@@ -22,9 +23,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
+const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -32,7 +31,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -54,7 +53,7 @@ beforeEach(resetFakePrisma)
 describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   test.each([OWNER, ADMIN])('lets the %s rename a project', async (actor) => {
     const team = seedTeam()
-    const storedProject = addProject(teamId, 'WEB', { name: 'Website' })
+    const storedProject = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     const response = await update(team[actor].id, { name: '  Web app  ' })
 
@@ -64,7 +63,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
     expect(project).toMatchObject({
       id: storedProject.id,
       name: 'Web app',
-      key: 'WEB',
+      key: PROJECT_KEY,
     })
     expect(db.projects[0]?.name).toBe('Web app')
   })
@@ -72,7 +71,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   test('changes the description and keeps the name', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { name: 'Website', description: 'Old' })
+    addProject(teamId, PROJECT_KEY, { name: 'Website', description: 'Old' })
 
     const response = await update(team[OWNER].id, { description: 'New' })
 
@@ -85,7 +84,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   test('clears the description with an empty string', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { description: 'Old' })
+    addProject(teamId, PROJECT_KEY, { description: 'Old' })
 
     const response = await update(team[OWNER].id, { description: '' })
 
@@ -95,7 +94,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   test('never changes the key or the archive date', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await update(team[OWNER].id, {
       name: 'Renamed',
@@ -104,7 +103,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
     })
 
     expect(projectResponseSchema.parse(response.body).project).toMatchObject({
-      key: 'WEB',
+      key: PROJECT_KEY,
       archivedAt: null,
     })
   })
@@ -112,7 +111,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { name: 'Website' })
+    addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     const response = await update(team[actor].id, { name: 'Hacked' })
 
@@ -123,7 +122,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
 
   test('answers 404 to someone outside the workspace', async () => {
     seedTeam()
-    addProject(teamId, 'WEB', { name: 'Website' })
+    addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     const stranger = addUser('Stan')
 
@@ -164,7 +163,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
 
   test('answers 401 without a token', async () => {
     seedTeam()
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await request(server)
       .patch(`${PROJECTS_PATH}/WEB`)
@@ -181,7 +180,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   ])('answers 400 for %s, and changes nothing', async (_label, body) => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { name: 'Website' })
+    addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     const response = await update(team[OWNER].id, body)
 
@@ -208,7 +207,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   test('answers 409 PROJECT_ARCHIVED for an archived project, and changes nothing', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { name: 'Website', archivedAt: new Date() })
+    addProject(teamId, PROJECT_KEY, { name: 'Website', archivedAt: new Date() })
 
     const response = await update(team[OWNER].id, { name: 'Renamed' })
 
@@ -222,7 +221,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
 
   test('answers 404, not 409, to a stranger for an archived project', async () => {
     seedTeam()
-    addProject(teamId, 'WEB', { archivedAt: new Date() })
+    addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
     const stranger = addUser('Stan')
 
@@ -236,7 +235,7 @@ describe('the audit event of renaming a project', () => {
   test('is written with the old and the new name in the transaction of the update', async () => {
     const team = seedTeam()
 
-    const storedProject = addProject(teamId, 'WEB', { name: 'Website' })
+    const storedProject = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     await update(team[ADMIN].id, { name: 'Web app' })
 
@@ -249,7 +248,7 @@ describe('the audit event of renaming a project', () => {
       targetId: null,
       details: {
         projectId: storedProject.id,
-        key: 'WEB',
+        key: PROJECT_KEY,
         from: 'Website',
         to: 'Web app',
       },
@@ -259,7 +258,7 @@ describe('the audit event of renaming a project', () => {
   test('is not written when only the description changes or the name stays', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { name: 'Website' })
+    addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     await update(team[OWNER].id, { description: 'New text' })
     await update(team[OWNER].id, { name: 'Website' })

@@ -14,8 +14,9 @@ import {
 } from '@modules/tracker/projects/time-report/time-report.utils'
 import type { ChartEvent } from '@modules/tracker/sprints/charts'
 import type { SprintRow } from '@modules/tracker/sprints/sprints.types'
+import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 
-const SPRINT_ID = '0195d6c0-0000-7000-8000-000000000001'
+const SPRINT_ID = UNKNOWN_ID
 
 const NEXT_SPRINT_ID = '0195d6c0-0000-7000-8000-000000000002'
 
@@ -282,7 +283,7 @@ describe('toTimeReportTasks', () => {
         { taskId: 'a', authorId: ADA, minutes: 10 },
         { taskId: 'b', authorId: OWEN, minutes: 7 },
       ],
-      'WEB',
+      PROJECT_KEY,
     )
 
     expect(rows).toEqual([
@@ -375,7 +376,7 @@ describe('toTimeReport', () => {
     const report = toTimeReport({
       period: { from: '2026-12-14', to: '2026-12-18', timeZone: 'UTC' },
       sprint: { id: SPRINT_ID, number: 1, name: 'Sprint 1' },
-      projectKey: 'WEB',
+      projectKey: PROJECT_KEY,
       tasks: [
         task({ id: 'a', number: 1, estimateMinutes: 60 }),
         task({ id: 'b', number: 2, estimateMinutes: 30 }),
@@ -401,7 +402,7 @@ describe('toTimeReport', () => {
     const report = toTimeReport({
       period: { from: '2026-12-14', to: '2026-12-18', timeZone: 'UTC' },
       sprint: null,
-      projectKey: 'WEB',
+      projectKey: PROJECT_KEY,
       tasks: [],
       sums: [],
       names: new Map(),

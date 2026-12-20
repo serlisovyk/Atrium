@@ -8,7 +8,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { ROLE_ORDER } from '@tests/support/constants'
+import { ROLE_ORDER, TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -22,11 +22,9 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
+const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
 
-const MEMBERS_PATH = `/api/v1/workspaces/${SLUG}/members`
-
-const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
+const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -38,7 +36,7 @@ function roleOf(userId: string, workspaceId = teamId) {
 }
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -90,7 +88,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
 
       join(other.id, teamId, GUEST)
 
-      const project = addProject(teamId, 'WEB')
+      const project = addProject(teamId, PROJECT_KEY)
 
       addProjectGuest(project, team[GUEST].id)
       addProjectGuest(project, other.id)
@@ -113,7 +111,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test('starts a member made a guest with no projects', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     await send('patch', team[OWNER].id, `${MEMBERS_PATH}/${team[MEMBER].id}`, {
       role: GUEST,
@@ -128,7 +126,7 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test('keeps the project guest rows when a guest stays a guest', async () => {
     const team = seedTeam()
 
-    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+    addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
 
     await send('patch', team[ADMIN].id, `${MEMBERS_PATH}/${team[GUEST].id}`, {
       role: GUEST,

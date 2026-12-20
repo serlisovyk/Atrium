@@ -11,6 +11,7 @@ import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
 import { PrismaService } from '@common/prisma'
 import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
@@ -54,8 +55,8 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 function seed() {
-  const workspace = addWorkspace('team')
-  const project = addProject(workspace.id, 'WEB')
+  const workspace = addWorkspace(TEAM_SLUG)
+  const project = addProject(workspace.id, PROJECT_KEY)
   const status = addStatus(project.id, 'a')
   const user = addUser('Owen')
   const other = addUser('Olga')

@@ -10,6 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import {
   db,
   fakePrisma,
@@ -30,7 +31,7 @@ let server: App
 let teamId: string
 
 function seed() {
-  const team = seedTeam('team')
+  const team = seedTeam(TEAM_SLUG)
 
   teamId = team.teamId
 

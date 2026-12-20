@@ -7,7 +7,7 @@ import {
   SOCKET_DISCONNECT_REASON,
   SOCKET_EVENT,
 } from '@atrium/shared'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, NEW_PASSWORD } from '@tests/support/constants'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import { REGISTER_PATH } from '@tests/support/paths/auth'
 import {
@@ -22,8 +22,6 @@ const EMAIL_DOMAIN = '@realtime-session-end-integration.test'
 vi.hoisted(() => {
   vi.stubEnv('ADMIN_EMAILS', 'admin@realtime-session-end-integration.test')
 })
-
-const NEW_PASSWORD = 'battery staple correct'
 
 const SERVER_DISCONNECT = 'io server disconnect'
 

@@ -15,3 +15,5 @@ export const UNKNOWN_ID = '0195d6c0-0000-7000-8000-000000000001'
 export const PROJECT_KEY = 'WEB'
 
 export const USER_NAME = 'Ada Lovelace'
+
+export const NEW_PASSWORD = 'battery staple correct'

@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { STATUS_CATEGORY } from '@atrium/shared'
 import { toUpdateClosedAt } from '@modules/tracker/tasks/tasks-write.utils'
+import { UNKNOWN_ID } from '@tests/support/constants'
 
-const STATUS_ID = '0195d6c0-0000-7000-8000-000000000001'
+const STATUS_ID = UNKNOWN_ID
 
 describe('toUpdateClosedAt', () => {
   const NOW = new Date('2026-12-11T12:00:00.000Z')

@@ -17,7 +17,7 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { linksPath, tasksPath } from '@tests/support/paths/tasks'
@@ -93,7 +93,7 @@ describe('task events on the bus', () => {
     expect(emitted(TASK_BUS_EVENT.CREATED)).toEqual([
       {
         projectId: project.id,
-        key: 'WEB',
+        key: PROJECT_KEY,
         task: expect.objectContaining({ key: 'WEB-3', title: 'Plan' }),
         parentIds: [parent.id],
       },
@@ -149,7 +149,7 @@ describe('task events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'patch',
-      tasksPath('WEB', 'team', '/2'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
       {
         parentId: other.id,
       },
@@ -159,7 +159,7 @@ describe('task events on the bus', () => {
     expect(emitted(TASK_BUS_EVENT.UPDATED)).toEqual([
       {
         projectId: project.id,
-        key: 'WEB',
+        key: PROJECT_KEY,
         task: expect.objectContaining({ key: 'WEB-2' }),
         parentIds: [parent.id, other.id],
         movedSubtasks: 0,
@@ -175,12 +175,12 @@ describe('task events on the bus', () => {
 
     const backlogId = child.statusId
 
-    await as(users[OWNER].id, 'patch', tasksPath('WEB', 'team', '/2'), {
+    await as(users[OWNER].id, 'patch', tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'), {
       assigneeId: users[MEMBER].id,
       statusId: startedId,
     })
 
-    await as(users[ADMIN].id, 'patch', tasksPath('WEB', 'team', '/2'), {
+    await as(users[ADMIN].id, 'patch', tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'), {
       assigneeId: null,
     })
 
@@ -205,7 +205,7 @@ describe('task events on the bus', () => {
   test('an edit of the title alone leaves the parents out', async () => {
     const { users } = seedTasks()
 
-    await as(users[OWNER].id, 'patch', tasksPath('WEB', 'team', '/2'), {
+    await as(users[OWNER].id, 'patch', tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'), {
       title: 'New',
     })
 
@@ -220,7 +220,7 @@ describe('task events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'patch',
-      tasksPath('WEB', 'team', '/1'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
       {
         parentId: UNKNOWN_ID,
       },
@@ -238,7 +238,7 @@ describe('task events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'post',
-      tasksPath('WEB', 'team', '/2/move'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2/move'),
       {
         statusId: startedId,
         beforeId: null,
@@ -250,7 +250,7 @@ describe('task events on the bus', () => {
     expect(emitted(TASK_BUS_EVENT.MOVED)).toEqual([
       {
         projectId: project.id,
-        key: 'WEB',
+        key: PROJECT_KEY,
         task: expect.objectContaining({ id: child.id }),
         beforeId: null,
         afterId: null,
@@ -268,7 +268,7 @@ describe('task events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'post',
-      tasksPath('WEB', 'team', '/2/move'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2/move'),
       {
         statusId: startedId,
         afterId: UNKNOWN_ID,
@@ -285,14 +285,14 @@ describe('task events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'delete',
-      tasksPath('WEB', 'team', '/2'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
     )
 
     expect(response.status).toBe(204)
     expect(emitted(TASK_BUS_EVENT.DELETED)).toEqual([
       {
         projectId: project.id,
-        key: 'WEB',
+        key: PROJECT_KEY,
         taskId: child.id,
         subtaskIds: [],
         parentIds: [parent.id],
@@ -303,7 +303,7 @@ describe('task events on the bus', () => {
   test('a deletion of a parent lists its subtasks', async () => {
     const { users, parent, child } = seedTasks()
 
-    await as(users[OWNER].id, 'delete', tasksPath('WEB', 'team', '/1'))
+    await as(users[OWNER].id, 'delete', tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'))
 
     expect(emitted(TASK_BUS_EVENT.DELETED)).toEqual([
       expect.objectContaining({
@@ -320,7 +320,7 @@ describe('task events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'delete',
-      tasksPath('WEB', 'team', '/99'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/99'),
     )
 
     expect(response.status).toBe(404)
@@ -338,8 +338,8 @@ describe('task events on the bus', () => {
     expect(response.status).toBe(201)
 
     const ends = {
-      source: { projectId: project.id, key: 'WEB', taskId: parent.id },
-      target: { projectId: project.id, key: 'WEB', taskId: child.id },
+      source: { projectId: project.id, key: PROJECT_KEY, taskId: parent.id },
+      target: { projectId: project.id, key: PROJECT_KEY, taskId: child.id },
     }
 
     expect(emitted(TASK_BUS_EVENT.LINKED)).toEqual([ends])

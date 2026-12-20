@@ -4,6 +4,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
@@ -11,13 +12,11 @@ import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
 const NAME = 'Our Team'
 
 const WORKSPACES_PATH = '/api/v1/workspaces'
 
-const WORKSPACE_PATH = `${WORKSPACES_PATH}/${SLUG}`
+const WORKSPACE_PATH = `${WORKSPACES_PATH}/${TEAM_SLUG}`
 
 const TRANSFER_PATH = `${WORKSPACE_PATH}/transfer`
 
@@ -27,7 +26,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG, NAME)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG, NAME)
 
   teamId = id
 
@@ -106,7 +105,7 @@ describe('the audit event of creating a workspace', () => {
 
     const taken = await send('post', ada.id, WORKSPACES_PATH, {
       name: 'Other',
-      slug: SLUG,
+      slug: TEAM_SLUG,
     })
 
     const invalid = await send('post', ada.id, WORKSPACES_PATH, { name: '' })
@@ -162,7 +161,7 @@ describe('the audit events of changing a workspace', () => {
         type: AUDIT_EVENT_TYPE.WORKSPACE_SLUG_CHANGED,
         actorId: team[OWNER].id,
         workspaceId: teamId,
-        details: { from: SLUG, to: 'new-slug' },
+        details: { from: TEAM_SLUG, to: 'new-slug' },
       },
     ])
   })
@@ -186,7 +185,7 @@ describe('the audit events of changing a workspace', () => {
 
     const response = await send('patch', team[OWNER].id, WORKSPACE_PATH, {
       name: NAME,
-      slug: SLUG,
+      slug: TEAM_SLUG,
     })
 
     expect(response.status).toBe(200)
@@ -245,7 +244,7 @@ describe('the audit event of deleting a workspace', () => {
         actorId: team[OWNER].id,
         targetId: null,
         workspaceId: teamId,
-        details: { name: 'Renamed', slug: SLUG },
+        details: { name: 'Renamed', slug: TEAM_SLUG },
       },
     ])
   })

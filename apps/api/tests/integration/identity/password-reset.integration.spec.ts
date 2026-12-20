@@ -6,7 +6,7 @@ import { authResponseSchema, passwordResetLinkResponseSchema } from '@atrium/sha
 import type { PrismaService } from '@common/prisma'
 import { hashToken } from '@shared/utils'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
 import { readRefreshToken, REFRESH_COOKIE_NAME } from '@tests/support/http/auth'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
@@ -19,8 +19,6 @@ const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 vi.hoisted(() => {
   vi.stubEnv('ADMIN_EMAILS', 'admin@reset-integration.test')
 })
-
-const NEW_PASSWORD = 'battery staple correct'
 
 const PARALLEL_REQUESTS = 5
 
@@ -53,7 +51,7 @@ function openDevice(response: request.Response): Device {
 async function register(email: string) {
   const response = await request(server)
     .post(REGISTER_PATH)
-    .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+    .send({ email, name: USER_NAME, password: PASSWORD })
 
   return openDevice(response)
 }

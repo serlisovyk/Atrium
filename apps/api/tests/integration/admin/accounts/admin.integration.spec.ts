@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import { adminUsersResponseSchema, authResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import { REFRESH_COOKIE_NAME } from '@tests/support/http/auth'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
@@ -33,7 +33,7 @@ function uniqueEmail(prefix = 'user') {
   return `${prefix}-${crypto.randomUUID()}${EMAIL_DOMAIN}`
 }
 
-async function register(email: string, name = 'Ada Lovelace') {
+async function register(email: string, name = USER_NAME) {
   const response = await request(server)
     .post(REGISTER_PATH)
     .send({ email, name, password: PASSWORD })
@@ -41,7 +41,7 @@ async function register(email: string, name = 'Ada Lovelace') {
   return authResponseSchema.parse(response.body)
 }
 
-async function createUser(prefix: string, name = 'Ada Lovelace') {
+async function createUser(prefix: string, name = USER_NAME) {
   return prisma.db.user.create({
     data: { email: uniqueEmail(prefix), name, passwordHash: 'unused' },
   })

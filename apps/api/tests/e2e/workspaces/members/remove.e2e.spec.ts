@@ -4,6 +4,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
@@ -15,9 +16,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const MEMBERS_PATH = `/api/v1/workspaces/${SLUG}/members`
+const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -29,7 +28,7 @@ function roleOf(userId: string, workspaceId = teamId) {
 }
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 

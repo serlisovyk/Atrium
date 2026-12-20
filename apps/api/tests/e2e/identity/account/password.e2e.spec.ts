@@ -18,7 +18,7 @@ import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
-import { ONE_SECOND_MS } from '@tests/support/constants'
+import { ONE_SECOND_MS, NEW_PASSWORD } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
 import {
@@ -34,8 +34,6 @@ const PASSWORD_PATH = '/api/v1/account/password'
 const PASSWORD_LIMIT = 5
 
 const PASSWORD_WINDOW_MS = 15 * 60 * 1000
-
-const NEW_PASSWORD = 'battery staple correct'
 
 let app: INestApplication
 let server: App

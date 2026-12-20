@@ -10,6 +10,7 @@ import {
 } from '@atrium/shared'
 import { toSlugCandidate } from '@modules/workspaces/workspaces/workspaces.utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { bearerOf } from '@tests/support/http/bearer'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -196,7 +197,7 @@ describe('POST /api/v1/workspaces', () => {
 
   test('answers 409 when every suffix of a built slug is taken', async () => {
     for (let attempt = 1; attempt <= MAX_SLUG_ATTEMPTS; attempt += 1) {
-      addWorkspace(toSlugCandidate('team', attempt))
+      addWorkspace(toSlugCandidate(TEAM_SLUG, attempt))
     }
 
     const response = await createAs(ADA_ID, { name: 'Team' })

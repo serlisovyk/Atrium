@@ -20,6 +20,7 @@ import type { PrismaService } from '@common/prisma'
 import { MS_PER_DAY, MS_PER_HOUR } from '@shared/constants'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 
 const EMAIL_DOMAIN = '@maintenance-integration.test'
@@ -219,7 +220,12 @@ describe('the maintenance queue', () => {
       const now = Date.now()
 
       const project = await prisma.db.project.create({
-        data: { workspaceId: team.id, name: 'Website', key: 'WEB', taskCounter: 4 },
+        data: {
+          workspaceId: team.id,
+          name: 'Website',
+          key: PROJECT_KEY,
+          taskCounter: 4,
+        },
       })
 
       const status = await prisma.db.status.create({

@@ -5,7 +5,7 @@ import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { adminUsersResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { SESSION_ID } from '@tests/support/constants'
+import { SESSION_ID, USER_NAME } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addUser } from '@tests/support/seed/users'
 
@@ -30,7 +30,7 @@ const listedRows = [
   {
     id: ADA_ID,
     email: 'ada@example.com',
-    name: 'Ada Lovelace',
+    name: USER_NAME,
     createdAt: new Date('2026-12-05T10:00:00.000Z'),
     bannedAt: null,
     banReason: null,
@@ -94,7 +94,7 @@ describe('GET /api/v1/admin/users', () => {
         {
           id: ADA_ID,
           email: 'ada@example.com',
-          name: 'Ada Lovelace',
+          name: USER_NAME,
           createdAt: '2026-12-05T10:00:00.000Z',
           bannedAt: null,
           banReason: null,

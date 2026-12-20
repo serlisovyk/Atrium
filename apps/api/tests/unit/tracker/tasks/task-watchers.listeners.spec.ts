@@ -3,6 +3,7 @@ import type { Task, TaskComment } from '@atrium/shared'
 import type { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { TaskWatchersCommentListener } from '@modules/tracker/tasks/watchers/listeners/task-comment.listener'
 import { TaskWatchersTaskListener } from '@modules/tracker/tasks/watchers/listeners/task.listener'
+import { PROJECT_KEY } from '@tests/support/constants'
 
 const autoWatch = vi.fn()
 
@@ -20,7 +21,7 @@ function changeOf(
 ) {
   return {
     projectId: 'project',
-    key: 'WEB',
+    key: PROJECT_KEY,
     parentIds: [],
     movedSubtasks: 0,
     beforeId: null,
@@ -37,7 +38,7 @@ describe('TaskWatchersTaskListener', () => {
   test('a created task is watched by its creator and its assignee', async () => {
     await new TaskWatchersTaskListener(service).onCreated({
       projectId: 'project',
-      key: 'WEB',
+      key: PROJECT_KEY,
       parentIds: [],
       task: taskOf('bob'),
     })
@@ -48,7 +49,7 @@ describe('TaskWatchersTaskListener', () => {
   test('a created task without an assignee is watched by its creator alone', async () => {
     await new TaskWatchersTaskListener(service).onCreated({
       projectId: 'project',
-      key: 'WEB',
+      key: PROJECT_KEY,
       parentIds: [],
       task: taskOf(null),
     })

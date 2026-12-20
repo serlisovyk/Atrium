@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { timeEntriesPath } from '@tests/support/paths/tasks'
@@ -234,7 +235,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
     const missing = await list(users[OWNER].id, timeEntriesPath(99))
     const foreign = await list(
       users[OWNER].id,
-      timeEntriesPath(1, '', 'WEB', 'other'),
+      timeEntriesPath(1, '', PROJECT_KEY, 'other'),
     )
 
     expect([missing.status, foreign.status]).toEqual([404, 404])

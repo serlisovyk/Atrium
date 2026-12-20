@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { DEFAULT_LANGUAGE, DEFAULT_TEXT_SIZE, DEFAULT_THEME } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import { readRefreshToken } from '@tests/support/http/auth'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
@@ -39,7 +39,7 @@ function uniqueEmail() {
 function register(email: string) {
   return request(server)
     .post(REGISTER_PATH)
-    .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+    .send({ email, name: USER_NAME, password: PASSWORD })
 }
 
 function logIn(email: string, password = PASSWORD) {

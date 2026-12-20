@@ -7,6 +7,7 @@ import { StatusesService } from '@modules/tracker/statuses'
 import { StatusesRepository } from '@modules/tracker/statuses/statuses.repository'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   addProject,
@@ -36,9 +37,9 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 function seedProjects() {
-  const workspace = addWorkspace('team')
+  const workspace = addWorkspace(TEAM_SLUG)
 
-  const project = addProject(workspace.id, 'WEB')
+  const project = addProject(workspace.id, PROJECT_KEY)
 
   const otherProject = addProject(workspace.id, 'APP')
 

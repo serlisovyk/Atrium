@@ -5,8 +5,9 @@ import {
   toLinkGroup,
   toTaskLinks,
 } from '@modules/tracker/tasks/links/task-links.utils'
+import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 
-const LOW_ID = '0195d6c0-0000-7000-8000-000000000001'
+const LOW_ID = UNKNOWN_ID
 
 const HIGH_ID = '0195d6c0-0000-7000-8000-000000000002'
 
@@ -14,7 +15,7 @@ const LINKED = {
   number: 3,
   title: 'Draw',
   projectId: LOW_ID,
-  project: { key: 'WEB' },
+  project: { key: PROJECT_KEY },
   status: { category: 'started' as const },
 }
 

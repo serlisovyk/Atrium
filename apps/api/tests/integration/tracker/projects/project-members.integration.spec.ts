@@ -10,6 +10,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { callAs } from '@tests/support/http/call-as'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
@@ -36,7 +37,7 @@ const { registerUser, createTeam, addMember, deleteTestData } =
     EMAIL_DOMAIN,
   )
 
-function membersPath(team: Pick<Team, 'slug'>, key = 'WEB', query = '') {
+function membersPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY, query = '') {
   return workspacePath(team, `/projects/${key}/members${query}`)
 }
 
@@ -44,7 +45,7 @@ function nameOf({ id }: Session, name: string) {
   return prisma.db.user.update({ where: { id }, data: { name } })
 }
 
-async function namesOf(team: Team, as: Session, query = '', key = 'WEB') {
+async function namesOf(team: Team, as: Session, query = '', key = PROJECT_KEY) {
   const response = await callAs(server, 'get', as, membersPath(team, key, query))
 
   return projectMembersResponseSchema
@@ -120,7 +121,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
       server,
       'get',
       bob,
-      membersPath(team, 'WEB', '?query=bohdan'),
+      membersPath(team, PROJECT_KEY, '?query=bohdan'),
     )
 
     expect(response.status).toBe(200)
@@ -203,7 +204,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
         server,
         'get',
         bob,
-        membersPath(team, 'WEB', query),
+        membersPath(team, PROJECT_KEY, query),
       )
 
       return projectMembersResponseSchema.parse(response.body)
@@ -231,7 +232,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
       server,
       'get',
       bob,
-      membersPath(team, 'WEB', '?pageSize=4'),
+      membersPath(team, PROJECT_KEY, '?pageSize=4'),
     )
 
     expect(projectMembersResponseSchema.parse(response.body).nextCursor).toBeNull()
@@ -244,7 +245,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
       server,
       'get',
       bob,
-      membersPath(team, 'WEB', '?query=o&pageSize=1'),
+      membersPath(team, PROJECT_KEY, '?query=o&pageSize=1'),
     )
 
     const page = projectMembersResponseSchema.parse(response.body)
@@ -260,7 +261,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
       server,
       'get',
       bob,
-      membersPath(team, 'WEB', `?cursor=${randomUUID()}`),
+      membersPath(team, PROJECT_KEY, `?cursor=${randomUUID()}`),
     )
 
     expect(response.status).toBe(200)
@@ -304,7 +305,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
         server,
         'get',
         bob,
-        membersPath(team, 'WEB', `?query=${'a'.repeat(101)}`),
+        membersPath(team, PROJECT_KEY, `?query=${'a'.repeat(101)}`),
       )
 
       expect(response.status).toBe(400)
@@ -319,7 +320,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
           server,
           'get',
           bob,
-          membersPath(team, 'WEB', query),
+          membersPath(team, PROJECT_KEY, query),
         )
 
         expect(response.status).toBe(400)

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { rankBetween, WORKSPACE_ROLE, type TaskEventChange } from '@atrium/shared'
-import { ONE_SECOND_MS, TEAM_SLUG } from '@tests/support/constants'
+import { ONE_SECOND_MS, TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import {
   db,
   type StoredProject,
@@ -140,7 +140,7 @@ export function seedCommentedTask() {
 export function seedTaskProject() {
   const { teamId, users } = seedTeam(TEAM_SLUG)
 
-  const project = addProject(teamId, 'WEB')
+  const project = addProject(teamId, PROJECT_KEY)
 
   const statuses = addStatuses(project.id, [
     'backlog',

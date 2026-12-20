@@ -5,6 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { trashPath } from '@tests/support/paths/tasks'
@@ -117,9 +118,12 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
 
     join(users[OWNER].id, otherId, OWNER)
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
-    const response = await remove(users[OWNER].id, trashPath('/1', 'WEB', 'other'))
+    const response = await remove(
+      users[OWNER].id,
+      trashPath('/1', PROJECT_KEY, 'other'),
+    )
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(1)

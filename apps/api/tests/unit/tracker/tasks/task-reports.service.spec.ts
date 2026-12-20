@@ -4,6 +4,7 @@ import { TaskReportsService } from '@modules/tracker/tasks'
 import { TaskReportsRepository } from '@modules/tracker/tasks/reports/task-reports.repository'
 import { TasksRepository } from '@modules/tracker/tasks/tasks.repository'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addSprint } from '@tests/support/seed/sprints'
@@ -29,8 +30,8 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 function seedProjects() {
-  const workspace = addWorkspace('team')
-  const project = addProject(workspace.id, 'WEB')
+  const workspace = addWorkspace(TEAM_SLUG)
+  const project = addProject(workspace.id, PROJECT_KEY)
   const otherProject = addProject(workspace.id, 'APP')
   const user = addUser('Owen')
   const status = addStatus(project.id, 'a')
@@ -232,8 +233,8 @@ describe('TaskReportsService', () => {
 
   describe('findSubtaskLinks', () => {
     test('returns the id and the parent of the subtasks of the parents asked', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const status = addStatus(project.id, 'a').id
       const parent = addTask(project, status, user.id)
@@ -250,8 +251,8 @@ describe('TaskReportsService', () => {
 
   describe('findSprintReportTasks', () => {
     test('returns the top-level tasks in the sprint now or listed, with what the report shows', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const status = addStatus(project.id, 'a').id
       const sprint = addSprint(project)
@@ -296,8 +297,8 @@ describe('TaskReportsService', () => {
 
   describe('findReportTasks', () => {
     test('returns the tasks asked and the parents of the subtasks among them', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const status = addStatus(project.id, 'a').id
       const parent = addTask(project, status, user.id)
@@ -314,8 +315,8 @@ describe('TaskReportsService', () => {
     })
 
     test('returns a parent once and skips the tasks of another project', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const other = addProject(workspace.id, 'OTH')
       const user = addUser('Owen')
       const parent = addTask(project, addStatus(project.id, 'a').id, user.id)
@@ -327,8 +328,8 @@ describe('TaskReportsService', () => {
     })
 
     test('answers an empty list for no tasks without asking the database', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
 
       expect(await service.findReportTasks(project.id, [])).toEqual([])
       expect(fakePrisma.task.findMany).not.toHaveBeenCalled()

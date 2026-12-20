@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { commentsPath } from '@tests/support/paths/tasks'
@@ -149,7 +150,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments', (
     const response = await comment(
       users[OWNER].id,
       undefined,
-      commentsPath(1, '', 'WEB', 'other'),
+      commentsPath(1, '', PROJECT_KEY, 'other'),
     )
 
     expect(response.status).toBe(404)

@@ -6,11 +6,12 @@ import {
   getCurrentWorkspace,
   isWorkspaceEditor,
 } from '@modules/workspaces/access/workspace-access.utils'
+import { TEAM_SLUG } from '@tests/support/constants'
 
 describe('getCurrentWorkspace', () => {
   test('answers the workspace the guard put on the request', () => {
     const context: WorkspaceContext = {
-      workspace: { id: 'id', name: 'Team', slug: 'team', createdAt: new Date() },
+      workspace: { id: 'id', name: 'Team', slug: TEAM_SLUG, createdAt: new Date() },
       role: WORKSPACE_ROLE.OWNER,
     }
 

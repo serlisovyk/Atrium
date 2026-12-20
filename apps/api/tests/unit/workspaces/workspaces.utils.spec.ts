@@ -4,6 +4,7 @@ import {
   toSlugCandidate,
   toSlugCandidates,
 } from '@modules/workspaces/workspaces/workspaces.utils'
+import { TEAM_SLUG } from '@tests/support/constants'
 
 describe('toSlugBase', () => {
   test('builds the slug from a Ukrainian name', () => {
@@ -22,7 +23,7 @@ describe('toSlugBase', () => {
 
 describe('toSlugCandidate', () => {
   test('is the base itself on the first attempt', () => {
-    expect(toSlugCandidate('team', 1)).toBe('team')
+    expect(toSlugCandidate(TEAM_SLUG, 1)).toBe(TEAM_SLUG)
   })
 
   test.each([
@@ -30,7 +31,7 @@ describe('toSlugCandidate', () => {
     [3, 'team-3'],
     [10, 'team-10'],
   ])('appends the attempt number: attempt %i is %s', (attempt, slug) => {
-    expect(toSlugCandidate('team', attempt)).toBe(slug)
+    expect(toSlugCandidate(TEAM_SLUG, attempt)).toBe(slug)
   })
 
   test('cuts the base so that the suffix fits in 48 characters', () => {
@@ -49,10 +50,10 @@ describe('toSlugCandidate', () => {
 
 describe('toSlugCandidates', () => {
   test('lists the base first and then the numbered slugs up to the last attempt', () => {
-    const candidates = toSlugCandidates('team')
+    const candidates = toSlugCandidates(TEAM_SLUG)
 
     expect(candidates).toHaveLength(100)
-    expect(candidates.slice(0, 3)).toEqual(['team', 'team-2', 'team-3'])
+    expect(candidates.slice(0, 3)).toEqual([TEAM_SLUG, 'team-2', 'team-3'])
     expect(candidates.at(-1)).toBe('team-100')
   })
 })

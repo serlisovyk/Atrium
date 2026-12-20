@@ -10,6 +10,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -17,8 +18,6 @@ import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 const { MEMBER } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@task-feed-integration.test'
-
-const KEY = 'WEB'
 
 const FIRST_MS = Date.UTC(2026, 11, 9, 10)
 
@@ -44,7 +43,7 @@ function callAs(
 }
 
 function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects/${KEY}${suffix}`
+  return `${WORKSPACES_PATH}/${team.slug}/projects/${PROJECT_KEY}${suffix}`
 }
 
 async function readFeed(team: Team, session: Session, query = '') {
@@ -66,7 +65,7 @@ async function createScene() {
     (
       await callAs('post', team.owner, WORKSPACES_PATH + `/${team.slug}/projects`, {
         name: 'Website',
-        key: KEY,
+        key: PROJECT_KEY,
       })
     ).body,
   )

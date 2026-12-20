@@ -10,7 +10,7 @@ import {
   type StatusCategory,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
+import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -38,7 +38,7 @@ function create(userId: string, body: object = TITLE, path = tasksPath()) {
 function seedWithStatuses(categories: StatusCategory[]) {
   const { teamId, users } = seedTeam(TEAM_SLUG)
 
-  const project = addProject(teamId, 'WEB')
+  const project = addProject(teamId, PROJECT_KEY)
 
   return { teamId, users, project, statuses: addStatuses(project.id, categories) }
 }
@@ -385,7 +385,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
 
     join(users[OWNER].id, otherId, OWNER)
 
-    const response = await create(users[OWNER].id, TITLE, tasksPath('WEB', 'other'))
+    const response = await create(
+      users[OWNER].id,
+      TITLE,
+      tasksPath(PROJECT_KEY, 'other'),
+    )
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(0)

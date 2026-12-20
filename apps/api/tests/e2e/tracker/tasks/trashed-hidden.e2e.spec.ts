@@ -13,6 +13,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { readTimeReport } from '@tests/support/http/time-report'
@@ -77,7 +78,7 @@ describe('a task in the trash', () => {
   ] as const)('is not found when %s', async (_name, method, suffix, body) => {
     const { ownerId, trashed } = seedTrashed()
 
-    const path = tasksPath('WEB', 'team', `/${trashed.number}${suffix}`)
+    const path = tasksPath(PROJECT_KEY, TEAM_SLUG, `/${trashed.number}${suffix}`)
 
     const response = await call(ownerId, method, path, body)
 
@@ -88,7 +89,7 @@ describe('a task in the trash', () => {
   test('is not found when moved', async () => {
     const { ownerId, trashed, backlog } = seedTrashed()
 
-    const path = tasksPath('WEB', 'team', `/${trashed.number}/move`)
+    const path = tasksPath(PROJECT_KEY, TEAM_SLUG, `/${trashed.number}/move`)
 
     const response = await call(ownerId, 'post', path, { statusId: backlog })
 
@@ -128,7 +129,7 @@ describe('a task in the trash', () => {
     const response = await call(
       ownerId,
       'get',
-      tasksPath('WEB', 'team', '?search=Task'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '?search=Task'),
     )
 
     const { tasks } = tasksResponseSchema.parse(response.body)
@@ -177,7 +178,7 @@ describe('a task in the trash', () => {
     const response = await call(
       ownerId,
       'get',
-      tasksPath('WEB', 'team', `/${live.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${live.number}`),
     )
 
     const { task } = taskResponseSchema.parse(response.body)
@@ -240,7 +241,7 @@ describe('a task in the trash', () => {
     const response = await call(
       ownerId,
       'get',
-      tasksPath('WEB', 'team', `/${live.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${live.number}`),
     )
 
     const { task, links } = taskDetailResponseSchema.parse(response.body)

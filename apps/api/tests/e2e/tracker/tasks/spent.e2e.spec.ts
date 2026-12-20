@@ -10,6 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -64,7 +65,7 @@ describe('the spent time of a task', () => {
 
     const response = await read(
       users[MEMBER].id,
-      tasksPath('WEB', 'team', `/${lonely.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${lonely.number}`),
     )
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
@@ -78,7 +79,7 @@ describe('the spent time of a task', () => {
 
     const opened = await read(
       users[MEMBER].id,
-      tasksPath('WEB', 'team', `/${parent.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
     )
 
     expect(taskResponseSchema.parse(opened.body).task).toMatchObject({
@@ -88,7 +89,7 @@ describe('the spent time of a task', () => {
 
     const openedSubtask = await read(
       users[MEMBER].id,
-      tasksPath('WEB', 'team', `/${subtask.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
     )
 
     expect(taskResponseSchema.parse(openedSubtask.body).task).toMatchObject({
@@ -110,7 +111,7 @@ describe('the spent time of a task', () => {
 
     const response = await read(
       users[OWNER].id,
-      tasksPath('WEB', 'team', `/${parent.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
     )
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
@@ -122,7 +123,7 @@ describe('the spent time of a task', () => {
   test('is in the list', async () => {
     const { users, parent, lonely } = seedParentWithSubtask()
 
-    const response = await read(users[MEMBER].id, tasksPath('WEB', 'team'))
+    const response = await read(users[MEMBER].id, tasksPath(PROJECT_KEY, TEAM_SLUG))
 
     const { tasks } = tasksResponseSchema.parse(response.body)
 
@@ -145,7 +146,7 @@ describe('the spent time of a task', () => {
 
     const response = await read(
       users[MEMBER].id,
-      tasksPath('WEB', 'team').replace(/\/tasks$/, '/board'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG).replace(/\/tasks$/, '/board'),
     )
 
     const { tasks } = boardResponseSchema.parse(response.body)
@@ -179,7 +180,7 @@ describe('the spent time of a task', () => {
 
     const response = await read(
       users[MEMBER].id,
-      tasksPath('WEB', 'team', `/${parent.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
     )
 
     expect(

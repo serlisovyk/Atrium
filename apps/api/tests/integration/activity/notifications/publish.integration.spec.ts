@@ -9,6 +9,7 @@ import {
 import { NotificationsService } from '@modules/activity/notifications'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { countFor, listAs, READ_ALL_PATH } from '@tests/support/domain/notifications'
 import { callAs } from '@tests/support/http/call-as'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
@@ -20,8 +21,6 @@ import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@notifications-publish-integration.test'
-
-const KEY = 'WEB'
 
 let app: INestApplication
 let prisma: PrismaService
@@ -43,7 +42,7 @@ async function createScene() {
     'post',
     team.owner,
     `${WORKSPACES_PATH}/${team.slug}/projects`,
-  ).send({ name: 'Website', key: KEY })
+  ).send({ name: 'Website', key: PROJECT_KEY })
 
   const tasks = []
 
@@ -52,7 +51,7 @@ async function createScene() {
       server,
       'post',
       team.owner,
-      `${WORKSPACES_PATH}/${team.slug}/projects/${KEY}/tasks`,
+      `${WORKSPACES_PATH}/${team.slug}/projects/${PROJECT_KEY}/tasks`,
     ).send({ title })
 
     tasks.push(taskResponseSchema.parse(response.body).task)

@@ -9,7 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
+import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { taskTemplatesPath } from '@tests/support/paths/task-templates'
@@ -30,7 +30,7 @@ let server: App
 function seedTemplate() {
   const { teamId, users } = seedTeam(TEAM_SLUG)
 
-  const project = addProject(teamId, 'WEB')
+  const project = addProject(teamId, PROJECT_KEY)
 
   const template = addTaskTemplate(project.id, 'Bug', {
     titlePrefix: 'Bug:',
@@ -43,7 +43,7 @@ function seedTemplate() {
   return { teamId, users, project, template }
 }
 
-function update(userId: string, id: string, body: object, key = 'WEB') {
+function update(userId: string, id: string, body: object, key = PROJECT_KEY) {
   const path = taskTemplatesPath(`/${id}`, key)
 
   return sendAs(server, jwtService, 'patch', userId, path, body)

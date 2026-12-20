@@ -11,6 +11,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -41,7 +42,7 @@ function restore(userId: string, number = 1, path?: string) {
     jwtService,
     'post',
     userId,
-    path ?? tasksPath('WEB', 'team', `/${number}/restore`),
+    path ?? tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}/restore`),
   )
 }
 
@@ -158,7 +159,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team', `/${blocked.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${blocked.number}`),
     )
 
     const { task, links } = taskDetailResponseSchema.parse(response.body)
@@ -184,7 +185,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team', `/${parent.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
     )
 
     expect(taskDetailResponseSchema.parse(opened.body).task.subtaskProgress).toEqual(
@@ -278,7 +279,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     const response = await restore(
       users[OWNER].id,
       1,
-      tasksPath('OTH', 'team', '/1/restore'),
+      tasksPath('OTH', TEAM_SLUG, '/1/restore'),
     )
 
     expect(response.status).toBe(404)
@@ -293,12 +294,12 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
 
     join(users[OWNER].id, otherId, OWNER)
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
     const response = await restore(
       users[OWNER].id,
       task.number,
-      tasksPath('WEB', 'other', `/${task.number}/restore`),
+      tasksPath(PROJECT_KEY, 'other', `/${task.number}/restore`),
     )
 
     expect(response.status).toBe(404)
@@ -319,7 +320,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     const response = await restore(
       users[OWNER].id,
       task.number,
-      tasksPath('OLD', 'team', `/${task.number}/restore`),
+      tasksPath('OLD', TEAM_SLUG, `/${task.number}/restore`),
     )
 
     expect(response.status).toBe(409)
@@ -341,7 +342,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     seedTrash()
 
     const response = await request(server).post(
-      tasksPath('WEB', 'team', '/1/restore'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1/restore'),
     )
 
     expect(response.status).toBe(401)

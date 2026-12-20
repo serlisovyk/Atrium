@@ -15,6 +15,7 @@ import {
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath, trashPath } from '@tests/support/paths/tasks'
@@ -67,14 +68,14 @@ describe('trash events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'post',
-      tasksPath('WEB', 'team', `/${task.number}/restore`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}/restore`),
     )
 
     expect(response.status).toBe(200)
     expect(emitted(TASK_BUS_EVENT.RESTORED)).toEqual([
       {
         projectId: project.id,
-        key: 'WEB',
+        key: PROJECT_KEY,
         task: expect.objectContaining({ id: task.id }),
         subtaskCount: 1,
         parentIds: [parent.id],
@@ -90,7 +91,7 @@ describe('trash events on the bus', () => {
     const response = await as(
       users[OWNER].id,
       'post',
-      tasksPath('WEB', 'team', `/${task.number}/restore`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}/restore`),
     )
 
     expect(response.status).toBe(404)

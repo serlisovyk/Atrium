@@ -12,6 +12,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -32,7 +33,7 @@ function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
   return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
 }
 
-function labelsPath(team: Pick<Team, 'slug'>, key = 'WEB', suffix = '') {
+function labelsPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY, suffix = '') {
   return projectsPath(team, `/${key}/labels${suffix}`)
 }
 
@@ -74,7 +75,7 @@ async function addTask(team: Team, title: string) {
   return taskResponseSchema.parse(response.body).task
 }
 
-async function namesOf(team: Team, key = 'WEB') {
+async function namesOf(team: Team, key = PROJECT_KEY) {
   const response = await send('get', team.owner, labelsPath(team, key))
 
   return labelsResponseSchema.parse(response.body).labels.map(({ name }) => name)
@@ -93,7 +94,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('creates, lists by name, renames and deletes a label', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await send('post', team.owner, labelsPath(team), {
       name: 'bug',
@@ -110,7 +111,7 @@ describe('the labels of a project on PostgreSQL', () => {
     const renamed = await send(
       'patch',
       team.owner,
-      labelsPath(team, 'WEB', `/${label.id}`),
+      labelsPath(team, PROJECT_KEY, `/${label.id}`),
       { name: 'Defect', color: 'orange' },
     )
 
@@ -120,7 +121,7 @@ describe('the labels of a project on PostgreSQL', () => {
     const removed = await send(
       'delete',
       team.owner,
-      labelsPath(team, 'WEB', `/${label.id}`),
+      labelsPath(team, PROJECT_KEY, `/${label.id}`),
     )
 
     expect(removed.status).toBe(204)
@@ -130,7 +131,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('the unique index refuses a name that differs by case, 409 NAME_TAKEN', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await send('post', team.owner, labelsPath(team), { name: 'Bug' })
 
     const response = await send('post', team.owner, labelsPath(team), {
@@ -147,7 +148,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('refuses a rename to the name of another label, and keeps another project free to use it', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await createProject(team, 'OTH')
 
     await send('post', team.owner, labelsPath(team), { name: 'bug' })
@@ -161,7 +162,7 @@ describe('the labels of a project on PostgreSQL', () => {
     const clash = await send(
       'patch',
       team.owner,
-      labelsPath(team, 'WEB', `/${label.id}`),
+      labelsPath(team, PROJECT_KEY, `/${label.id}`),
       { name: 'BUG' },
     )
 
@@ -177,14 +178,14 @@ describe('the labels of a project on PostgreSQL', () => {
   test('a project created from another gets its labels, and the source keeps its own', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await send('post', team.owner, labelsPath(team), { name: 'bug', color: 'red' })
     await send('post', team.owner, labelsPath(team), {
       name: 'Design',
       color: 'purple',
     })
 
-    await createProject(team, 'NEW', { copyStatusesFrom: 'WEB' })
+    await createProject(team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
     await createProject(team, 'BLK')
 
     const copied = await send('get', team.owner, labelsPath(team, 'NEW'))
@@ -193,14 +194,14 @@ describe('the labels of a project on PostgreSQL', () => {
       { name: 'bug', color: 'red' },
       { name: 'Design', color: 'purple' },
     ])
-    expect(await namesOf(team, 'WEB')).toEqual(['bug', 'Design'])
+    expect(await namesOf(team, PROJECT_KEY)).toEqual(['bug', 'Design'])
     expect(await namesOf(team, 'BLK')).toEqual([])
   })
 
   test('sets, replaces and clears the labels of a task', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
@@ -225,7 +226,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('refuses a label of another project with 400 and keeps the old set', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await createProject(team, 'OTH')
 
     const bug = await addLabel(team, 'bug')
@@ -254,7 +255,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('creates a task with its labels in one request, the feed holds only its creation', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
@@ -288,7 +289,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('refuses a label of another project on create with 400 and creates no task', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await createProject(team, 'OTH')
 
     const foreign = await send('post', team.owner, labelsPath(team, 'OTH'), {
@@ -312,7 +313,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('deleting a label takes it off the tasks, and deleting a task keeps the label', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
@@ -332,7 +333,7 @@ describe('the labels of a project on PostgreSQL', () => {
     const removed = await send(
       'delete',
       team.owner,
-      labelsPath(team, 'WEB', `/${bug.id}`),
+      labelsPath(team, PROJECT_KEY, `/${bug.id}`),
     )
 
     const open = await send('get', team.owner, tasksPath(team, `/${first.number}`))
@@ -345,7 +346,7 @@ describe('the labels of a project on PostgreSQL', () => {
   test('writes one labels_changed event and the feed resolves it, a deleted label dropped', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
@@ -376,7 +377,7 @@ describe('the labels of a project on PostgreSQL', () => {
       after: { labels: expect.arrayContaining([bug, design]) as unknown },
     })
 
-    await send('delete', team.owner, labelsPath(team, 'WEB', `/${bug.id}`))
+    await send('delete', team.owner, labelsPath(team, PROJECT_KEY, `/${bug.id}`))
 
     const second = await send('get', team.owner, feedPath)
 
@@ -392,16 +393,16 @@ describe('the labels of a project on PostgreSQL', () => {
   test('the labels go with a deleted project', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await send('post', team.owner, labelsPath(team), { name: 'bug' })
 
     const project = await prisma.db.project.findFirstOrThrow({
-      where: { workspaceId: team.id, key: 'WEB' },
+      where: { workspaceId: team.id, key: PROJECT_KEY },
       select: { id: true },
     })
 
     const removed = await send('delete', team.owner, projectsPath(team, '/WEB'), {
-      key: 'WEB',
+      key: PROJECT_KEY,
     })
 
     expect(removed.status).toBe(204)

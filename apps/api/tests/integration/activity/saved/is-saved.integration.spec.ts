@@ -11,6 +11,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { savedProjectPath, savedTaskPath } from '@tests/support/domain/saved'
 import { callAs } from '@tests/support/http/call-as'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
@@ -74,7 +75,7 @@ describe('isSaved in the task responses, on PostgreSQL', () => {
   test('is true on the task the caller saved, false on the others and false for another person', async () => {
     const team = await createTeam('Team')
 
-    const { key, tasks } = await seedProject(team, 'WEB')
+    const { key, tasks } = await seedProject(team, PROJECT_KEY)
 
     const [saved, plain] = tasks
 
@@ -101,7 +102,7 @@ describe('isSaved in the task responses, on PostgreSQL', () => {
   test('marks each task of a list, with one query for the whole list', async () => {
     const team = await createTeam('Team')
 
-    const { key, tasks } = await seedProject(team, 'WEB')
+    const { key, tasks } = await seedProject(team, PROJECT_KEY)
 
     const [first, , third] = tasks
 
@@ -135,7 +136,7 @@ describe('isSaved in the task responses, on PostgreSQL', () => {
   test('is false again once the task is removed from the saved items', async () => {
     const team = await createTeam('Team')
 
-    const { key, tasks } = await seedProject(team, 'WEB')
+    const { key, tasks } = await seedProject(team, PROJECT_KEY)
 
     const [task] = tasks
 
@@ -223,7 +224,7 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
   test('is false on a new task and true on a saved one that is changed, moved or restored', async () => {
     const team = await createTeam('Team')
 
-    const { key, tasks } = await seedProject(team, 'WEB')
+    const { key, tasks } = await seedProject(team, PROJECT_KEY)
 
     const [saved] = tasks
 

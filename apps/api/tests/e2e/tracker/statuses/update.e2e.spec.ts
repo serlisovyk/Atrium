@@ -10,6 +10,7 @@ import {
   type StatusCategory,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addStatuses } from '@tests/support/seed/projects'
@@ -22,10 +23,6 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const UNKNOWN_ID = '0195d6c0-0000-7000-8000-000000000001'
-
 let app: INestApplication
 let jwtService: JwtService
 let server: App
@@ -33,15 +30,15 @@ let teamId: string
 let projectId: string
 
 function seedProject(categories: StatusCategory[]) {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
-  projectId = addProject(teamId, 'WEB').id
+  projectId = addProject(teamId, PROJECT_KEY).id
 
   return { users, statuses: addStatuses(projectId, categories) }
 }
 
-function statusPath(statusId: string, slug = SLUG, key = 'WEB') {
+function statusPath(statusId: string, slug = TEAM_SLUG, key = PROJECT_KEY) {
   return `/api/v1/workspaces/${slug}/projects/${key}/statuses/${statusId}`
 }
 
@@ -222,7 +219,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     join(users[OWNER].id, otherId, OWNER)
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
     const response = await update(
       users[OWNER].id,
@@ -243,13 +240,13 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const known = await update(
       users[OWNER].id,
-      statusPath(status?.id ?? '', SLUG, 'OLD'),
+      statusPath(status?.id ?? '', TEAM_SLUG, 'OLD'),
       { name: 'Renamed' },
     )
 
     const unknown = await update(
       users[OWNER].id,
-      statusPath(UNKNOWN_ID, SLUG, 'OLD'),
+      statusPath(UNKNOWN_ID, TEAM_SLUG, 'OLD'),
       {
         name: 'Renamed',
       },

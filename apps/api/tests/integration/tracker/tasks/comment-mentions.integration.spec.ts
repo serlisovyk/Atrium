@@ -9,6 +9,7 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { watchRowOf } from '@tests/support/domain/watchers'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { callAs } from '@tests/support/http/call-as'
@@ -26,8 +27,6 @@ const { MEMBER, GUEST } = WORKSPACE_ROLE
 const EMAIL_DOMAIN = '@comment-mentions-integration.test'
 
 const OTHER_KEY = 'OPS'
-
-const UNKNOWN_ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
 
 let app: INestApplication
 let prisma: PrismaService

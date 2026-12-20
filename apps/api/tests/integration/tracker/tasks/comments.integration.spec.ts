@@ -11,6 +11,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -18,8 +19,6 @@ import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@task-comments-integration.test'
-
-const KEY = 'WEB'
 
 let app: INestApplication
 let prisma: PrismaService
@@ -47,7 +46,7 @@ function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
 }
 
 function commentsPath(team: Pick<Team, 'slug'>, number: number, suffix = '') {
-  return projectPath(team, `/${KEY}/tasks/${number}/comments${suffix}`)
+  return projectPath(team, `/${PROJECT_KEY}/tasks/${number}/comments${suffix}`)
 }
 
 async function createScene() {
@@ -57,14 +56,14 @@ async function createScene() {
     (
       await callAs('post', team.owner, projectPath(team), {
         name: 'Website',
-        key: KEY,
+        key: PROJECT_KEY,
       })
     ).body,
   ).project
 
   const task = taskResponseSchema.parse(
     (
-      await callAs('post', team.owner, projectPath(team, `/${KEY}/tasks`), {
+      await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/tasks`), {
         title: 'Task',
       })
     ).body,
@@ -181,7 +180,7 @@ describe('the comments of a task on PostgreSQL', () => {
     const removed = await callAs(
       'delete',
       team.owner,
-      projectPath(team, `/${KEY}/tasks/${task.number}`),
+      projectPath(team, `/${PROJECT_KEY}/tasks/${task.number}`),
     )
 
     const kept = await prisma.db.taskComment.count({ where: { id: comment.id } })
@@ -189,7 +188,7 @@ describe('the comments of a task on PostgreSQL', () => {
     const purged = await callAs(
       'delete',
       team.owner,
-      projectPath(team, `/${KEY}/trash/${task.number}`),
+      projectPath(team, `/${PROJECT_KEY}/trash/${task.number}`),
     )
 
     expect(removed.status).toBe(204)
@@ -226,9 +225,14 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const second = taskResponseSchema.parse(
       (
-        await callAs('post', team.owner, projectPath(team, `/${KEY}/tasks`), {
-          title: 'Second',
-        })
+        await callAs(
+          'post',
+          team.owner,
+          projectPath(team, `/${PROJECT_KEY}/tasks`),
+          {
+            title: 'Second',
+          },
+        )
       ).body,
     ).task
 
@@ -255,7 +259,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     expect(before.status).toBe(404)
 
-    await callAs('post', team.owner, projectPath(team, `/${KEY}/guests`), {
+    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/guests`), {
       userId: guest.id,
     })
 
@@ -277,7 +281,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const comment = await post(team, team.owner, task.number, 'Before')
 
-    await callAs('post', team.owner, projectPath(team, `/${KEY}/archive`))
+    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
 
     const path = commentsPath(team, task.number)
 

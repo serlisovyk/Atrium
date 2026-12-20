@@ -4,6 +4,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -42,7 +43,7 @@ function update(userId: string, body: object) {
     jwtService,
     'patch',
     userId,
-    tasksPath('WEB', 'team', '/1'),
+    tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
     body,
   )
 }
@@ -149,7 +150,7 @@ describe('the history of the labels of a task', () => {
 
     const response = await update(users[OWNER].id, {
       priority: 'high',
-      labelIds: [bug.id, '0195d6c0-0000-7000-8000-000000000001'],
+      labelIds: [bug.id, UNKNOWN_ID],
     })
 
     expect(response.status).toBe(400)

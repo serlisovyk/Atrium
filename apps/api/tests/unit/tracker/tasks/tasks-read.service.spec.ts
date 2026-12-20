@@ -10,6 +10,7 @@ import { TasksRepository } from '@modules/tracker/tasks/tasks.repository'
 import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
@@ -40,8 +41,8 @@ beforeEach(() => resetFakePrisma())
 describe('TasksReadService', () => {
   describe('findId', () => {
     test('returns the id of the task with the number in the project', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const otherProject = addProject(workspace.id, 'APP')
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
@@ -51,8 +52,8 @@ describe('TasksReadService', () => {
     })
 
     test('throws 404 for a number the project does not have', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
 
       await expect(service.findId(project.id, 7)).rejects.toThrow(NotFoundException)
     })
@@ -60,8 +61,8 @@ describe('TasksReadService', () => {
 
   describe('findAccessRow', () => {
     test('returns who may touch the task with the number in the project', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
 
@@ -74,8 +75,8 @@ describe('TasksReadService', () => {
     })
 
     test('throws 404 for a number the project does not have', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
 
       await expect(service.findAccessRow(project.id, 7)).rejects.toThrow(
         NotFoundException,
@@ -85,8 +86,8 @@ describe('TasksReadService', () => {
 
   describe('findPrior', () => {
     test('returns the task with the category of its status', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
 
@@ -97,8 +98,8 @@ describe('TasksReadService', () => {
     })
 
     test('throws 404 for a task of another project', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const otherProject = addProject(workspace.id, 'APP')
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
@@ -110,37 +111,41 @@ describe('TasksReadService', () => {
   })
   describe('presentInProject', () => {
     test('presents a task of the project under its key', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
       const presentTask = vi
         .spyOn(service, 'presentTask')
         .mockResolvedValue({ id: task.id } as Task)
 
-      const presented = await service.presentInProject('WEB', project.id, task.id)
+      const presented = await service.presentInProject(
+        PROJECT_KEY,
+        project.id,
+        task.id,
+      )
 
       expect(presented).toEqual({ id: task.id })
       expect(presentTask).toHaveBeenCalledWith(
-        'WEB',
+        PROJECT_KEY,
         expect.objectContaining({ id: task.id }),
       )
     })
 
     test('answers null for a task of another project', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
 
       expect(
-        await service.presentInProject('WEB', 'other-project', task.id),
+        await service.presentInProject(PROJECT_KEY, 'other-project', task.id),
       ).toBeNull()
     })
 
     test('answers null for a task that does not exist', async () => {
       expect(
-        await service.presentInProject('WEB', 'any', crypto.randomUUID()),
+        await service.presentInProject(PROJECT_KEY, 'any', crypto.randomUUID()),
       ).toBeNull()
     })
   })

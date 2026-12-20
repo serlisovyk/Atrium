@@ -7,6 +7,7 @@ import { TaskCommentsService } from '@modules/tracker/tasks/comments'
 import { TaskCommentsRepository } from '@modules/tracker/tasks/comments/task-comments.repository'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addComment, addTask } from '@tests/support/seed/tasks'
@@ -34,8 +35,8 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 function seedTasks() {
-  const workspace = addWorkspace('team')
-  const project = addProject(workspace.id, 'WEB')
+  const workspace = addWorkspace(TEAM_SLUG)
+  const project = addProject(workspace.id, PROJECT_KEY)
   const status = addStatus(project.id, 'a')
   const user = addUser('Owen')
   const task = addTask(project, status.id, user.id)

@@ -10,7 +10,7 @@ import {
 } from '@atrium/shared'
 import { Prisma } from '@common/prisma'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sentSqls } from '@tests/support/fakes/audit-log'
 import { sendAs } from '@tests/support/http/bearer'
@@ -19,13 +19,13 @@ import { addUser } from '@tests/support/seed/users'
 
 const { OWNER, GUEST } = WORKSPACE_ROLE
 
-const ID = '0195d6c0-0000-7000-8000-000000000001'
+const ID = UNKNOWN_ID
 
 const TASK_ROW = {
   id: ID,
   number: 12,
   title: 'Fix the login form',
-  projectKey: 'WEB',
+  projectKey: PROJECT_KEY,
   projectName: 'Website',
   isArchived: false,
   statusId: ID,
@@ -35,7 +35,7 @@ const TASK_ROW = {
   headline: 'Fix the \u0001login\u0002 form',
 }
 
-const PROJECT_ROW = { id: ID, key: 'WEB', name: 'Website', isArchived: true }
+const PROJECT_ROW = { id: ID, key: PROJECT_KEY, name: 'Website', isArchived: true }
 
 const COMMENT_ROW = {
   id: ID,
@@ -44,7 +44,7 @@ const COMMENT_ROW = {
   authorName: 'Ada',
   taskNumber: 12,
   taskTitle: 'Fix the login form',
-  projectKey: 'WEB',
+  projectKey: PROJECT_KEY,
   projectName: 'Website',
   isArchived: false,
   headline: 'We chose \u0001OAuth\u0002 for it',
@@ -101,7 +101,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
           key: 'WEB-12',
           title: 'Fix the login form',
           status: { id: ID, name: 'Todo', color: 'gray', category: 'unstarted' },
-          project: { key: 'WEB', name: 'Website' },
+          project: { key: PROJECT_KEY, name: 'Website' },
           isArchived: false,
           fragment: [
             { text: 'Fix the ', isMatch: false },
@@ -117,7 +117,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
           author: { id: ID, name: 'Ada' },
           createdAt: '2026-12-16T10:00:00.000Z',
           task: { number: 12, key: 'WEB-12', title: 'Fix the login form' },
-          project: { key: 'WEB', name: 'Website' },
+          project: { key: PROJECT_KEY, name: 'Website' },
           isArchived: false,
           fragment: [
             { text: 'We chose ', isMatch: false },

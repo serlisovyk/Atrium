@@ -9,7 +9,7 @@ import {
   createTestApp as buildApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
-import { SESSION_ID } from '@tests/support/constants'
+import { SESSION_ID, UNKNOWN_ID, NEW_PASSWORD } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addUser } from '@tests/support/seed/users'
 
@@ -18,10 +18,6 @@ const ADMIN_EMAIL = 'admin@example.com'
 const ADMIN_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 
 const ADA_ID = '0b9a2a52-6a6f-4a5e-9f4f-8f2b1c7f3e22'
-
-const UNKNOWN_ID = '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'
-
-const NEW_PASSWORD = 'battery staple correct'
 
 let app: INestApplication
 let jwtService: JwtService

@@ -10,6 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath, timeEntriesPath } from '@tests/support/paths/tasks'
@@ -160,7 +161,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
       jwtService,
       'get',
       users[MEMBER].id,
-      tasksPath('WEB', 'team', `/${task.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}`),
     )
 
     expect(taskResponseSchema.parse(opened.body).task).toMatchObject({
@@ -239,7 +240,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
     const response = await log(
       users[OWNER].id,
       BODY,
-      timeEntriesPath(1, '', 'WEB', 'other'),
+      timeEntriesPath(1, '', PROJECT_KEY, 'other'),
     )
 
     expect(response.status).toBe(404)

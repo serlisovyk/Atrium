@@ -5,6 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { readTimeReport } from '@tests/support/http/time-report'
@@ -28,7 +29,7 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function report(userId: string, query = DECEMBER, key = 'WEB') {
+function report(userId: string, query = DECEMBER, key = PROJECT_KEY) {
   return sendAs(server, jwtService, 'get', userId, periodReportPath(query, key))
 }
 
@@ -225,7 +226,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/time-report', () => {
     const other = addWorkspace('other')
 
     join(stranger.id, other.id, OWNER)
-    addProject(other.id, 'WEB')
+    addProject(other.id, PROJECT_KEY)
 
     const foreign = await report(stranger.id)
     const guest = await report(users[GUEST].id)

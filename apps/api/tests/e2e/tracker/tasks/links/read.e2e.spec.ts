@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -49,9 +50,15 @@ describe('the links of a task', () => {
   test('are in the answer of both tasks, each with its side', async () => {
     const { users } = seedBlocked()
 
-    const blocker = await read(users[MEMBER].id, tasksPath('WEB', 'team', '/1'))
+    const blocker = await read(
+      users[MEMBER].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+    )
 
-    const blocked = await read(users[MEMBER].id, tasksPath('WEB', 'team', '/2'))
+    const blocked = await read(
+      users[MEMBER].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
+    )
 
     expect(taskDetailResponseSchema.parse(blocker.body).links.blocks).toMatchObject([
       { key: 'WEB-2', statusCategory: 'backlog' },
@@ -64,7 +71,10 @@ describe('the links of a task', () => {
   test('are empty for a task without links', async () => {
     const { users } = seedLinkedTasks()
 
-    const response = await read(users[OWNER].id, tasksPath('WEB', 'team', '/1'))
+    const response = await read(
+      users[OWNER].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+    )
 
     expect(taskDetailResponseSchema.parse(response.body).links).toEqual({
       blocks: [],
@@ -88,14 +98,20 @@ describe('the links of a task', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await read(users[GUEST].id, tasksPath('WEB', 'team', '/1'))
+    const response = await read(
+      users[GUEST].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+    )
 
     const { links } = taskDetailResponseSchema.parse(response.body)
 
     expect(links.relates).toEqual([])
     expect(links.blocks.map(({ key }) => key)).toEqual(['WEB-2'])
 
-    const owner = await read(users[OWNER].id, tasksPath('WEB', 'team', '/1'))
+    const owner = await read(
+      users[OWNER].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+    )
 
     expect(
       taskDetailResponseSchema.parse(owner.body).links.relates.map(({ key }) => key),
@@ -109,7 +125,7 @@ describe('isBlocked', () => {
 
     const response = await read(
       users[MEMBER].id,
-      tasksPath('WEB', 'team').replace(/\/tasks$/, '/board'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG).replace(/\/tasks$/, '/board'),
     )
 
     const { tasks } = boardResponseSchema.parse(response.body)
@@ -142,14 +158,17 @@ describe('isBlocked', () => {
         jwtService,
         'patch',
         users[OWNER].id,
-        tasksPath('WEB', 'team', '/1'),
+        tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
         {
           statusId,
         },
       )
 
     const isBlockedNow = async () => {
-      const response = await read(users[OWNER].id, tasksPath('WEB', 'team', '/2'))
+      const response = await read(
+        users[OWNER].id,
+        tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
+      )
 
       return taskDetailResponseSchema.parse(response.body).task.isBlocked
     }

@@ -7,6 +7,7 @@ import { InvitesService } from '@modules/workspaces/invites'
 import { InvitesRepository } from '@modules/workspaces/invites/invites.repository'
 import { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace } from '@tests/support/seed/workspaces'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
@@ -41,7 +42,7 @@ function daysFromNow(days: number): Date {
 }
 
 function seed() {
-  const workspace = addWorkspace('team')
+  const workspace = addWorkspace(TEAM_SLUG)
   const owner = addUser('Owen')
 
   function addInvite(

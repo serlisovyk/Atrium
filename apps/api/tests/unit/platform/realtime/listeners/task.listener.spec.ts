@@ -3,10 +3,9 @@ import { SOCKET_EVENT, type Task } from '@atrium/shared'
 import type { RealtimeService } from '@modules/platform/realtime'
 import { TaskListener } from '@modules/platform/realtime/listeners/task.listener'
 import type { TasksReadService } from '@modules/tracker/tasks'
+import { PROJECT_KEY } from '@tests/support/constants'
 
 const PROJECT_ID = 'project-1'
-
-const KEY = 'WEB'
 
 const PRIOR = { actorId: 'actor', priorStatusId: 'status', priorAssigneeId: null }
 
@@ -42,7 +41,7 @@ describe('TaskListener', () => {
   test('sends a created task, then the update of each parent', async () => {
     await createListener().onCreated({
       projectId: PROJECT_ID,
-      key: KEY,
+      key: PROJECT_KEY,
       task: task('a'),
       parentIds: ['p1', 'gone', 'p2'],
     })
@@ -60,7 +59,7 @@ describe('TaskListener', () => {
         SOCKET_EVENT.TASK_UPDATED,
         {
           projectId: PROJECT_ID,
-          task: { id: 'p1', key: KEY, projectId: PROJECT_ID },
+          task: { id: 'p1', key: PROJECT_KEY, projectId: PROJECT_ID },
         },
       ],
       [
@@ -69,7 +68,7 @@ describe('TaskListener', () => {
         SOCKET_EVENT.TASK_UPDATED,
         {
           projectId: PROJECT_ID,
-          task: { id: 'p2', key: KEY, projectId: PROJECT_ID },
+          task: { id: 'p2', key: PROJECT_KEY, projectId: PROJECT_ID },
         },
       ],
     ])
@@ -78,7 +77,7 @@ describe('TaskListener', () => {
   test('asks for a resync between an updated task and its parents when subtasks moved', async () => {
     await createListener().onUpdated({
       projectId: PROJECT_ID,
-      key: KEY,
+      key: PROJECT_KEY,
       task: task('a'),
       parentIds: ['p1'],
       movedSubtasks: 2,
@@ -96,7 +95,7 @@ describe('TaskListener', () => {
   test('asks for no resync when no subtask moved', async () => {
     await createListener().onUpdated({
       projectId: PROJECT_ID,
-      key: KEY,
+      key: PROJECT_KEY,
       task: task('a'),
       parentIds: [],
       movedSubtasks: 0,
@@ -109,7 +108,7 @@ describe('TaskListener', () => {
   test('sends a moved task with its neighbours', async () => {
     await createListener().onMoved({
       projectId: PROJECT_ID,
-      key: KEY,
+      key: PROJECT_KEY,
       task: task('a'),
       beforeId: 'b',
       afterId: null,
@@ -130,7 +129,7 @@ describe('TaskListener', () => {
   test('sends a deletion with its subtasks, then the update of the parent', async () => {
     await createListener().onDeleted({
       projectId: PROJECT_ID,
-      key: KEY,
+      key: PROJECT_KEY,
       taskId: 'a',
       subtaskIds: ['s1'],
       parentIds: ['p1'],
@@ -145,7 +144,7 @@ describe('TaskListener', () => {
         SOCKET_EVENT.TASK_UPDATED,
         {
           projectId: PROJECT_ID,
-          task: { id: 'p1', key: KEY, projectId: PROJECT_ID },
+          task: { id: 'p1', key: PROJECT_KEY, projectId: PROJECT_ID },
         },
       ],
     ])
@@ -155,7 +154,7 @@ describe('TaskListener', () => {
     '%s refreshes the source and then the target in their own projects',
     async (handler) => {
       await createListener()[handler]({
-        source: { projectId: 'p-1', key: 'WEB', taskId: 'a' },
+        source: { projectId: 'p-1', key: PROJECT_KEY, taskId: 'a' },
         target: { projectId: 'p-2', key: 'API', taskId: 'b' },
       })
 
@@ -164,7 +163,10 @@ describe('TaskListener', () => {
           'project',
           'p-1',
           SOCKET_EVENT.TASK_UPDATED,
-          { projectId: 'p-1', task: { id: 'a', key: 'WEB', projectId: 'p-1' } },
+          {
+            projectId: 'p-1',
+            task: { id: 'a', key: PROJECT_KEY, projectId: 'p-1' },
+          },
         ],
         [
           'project',
@@ -178,8 +180,8 @@ describe('TaskListener', () => {
 
   test('sends nothing for a linked task that is gone', async () => {
     await createListener().onLinked({
-      source: { projectId: 'p-1', key: 'WEB', taskId: 'gone' },
-      target: { projectId: 'p-1', key: 'WEB', taskId: 'gone' },
+      source: { projectId: 'p-1', key: PROJECT_KEY, taskId: 'gone' },
+      target: { projectId: 'p-1', key: PROJECT_KEY, taskId: 'gone' },
     })
 
     expect(publishToProject).not.toHaveBeenCalled()
@@ -188,7 +190,7 @@ describe('TaskListener', () => {
   test('sends a restored task, a resync for its subtasks, then the parent', async () => {
     await createListener().onRestored({
       projectId: PROJECT_ID,
-      key: KEY,
+      key: PROJECT_KEY,
       task: task('a'),
       subtaskCount: 2,
       parentIds: ['p1'],
@@ -204,7 +206,7 @@ describe('TaskListener', () => {
   test('asks for no resync when a restored task had no subtasks', async () => {
     await createListener().onRestored({
       projectId: PROJECT_ID,
-      key: KEY,
+      key: PROJECT_KEY,
       task: task('a'),
       subtaskCount: 0,
       parentIds: [],

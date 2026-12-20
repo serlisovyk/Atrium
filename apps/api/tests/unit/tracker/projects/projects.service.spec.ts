@@ -12,6 +12,7 @@ import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject } from '@tests/support/seed/projects'
 import { addWorkspace } from '@tests/support/seed/workspaces'
@@ -51,8 +52,8 @@ function counterOf(projectId: string) {
 describe('ProjectsService', () => {
   describe('nextTaskNumber', () => {
     test('increments the task counter of the project and returns it', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB', { taskCounter: 4 })
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY, { taskCounter: 4 })
       const otherProject = addProject(workspace.id, 'APP', { taskCounter: 9 })
 
       expect(await service.nextTaskNumber(project.id)).toBe(5)
@@ -64,8 +65,8 @@ describe('ProjectsService', () => {
 
   describe('takeLock', () => {
     test('locks the row of the project for update', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB')
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY)
 
       await service.takeLock(project.id)
 
@@ -81,9 +82,9 @@ describe('ProjectsService', () => {
 
   describe('findIds', () => {
     test('returns the ids of every project of the workspace', async () => {
-      const workspace = addWorkspace('team')
+      const workspace = addWorkspace(TEAM_SLUG)
       const otherWorkspace = addWorkspace('other')
-      const web = addProject(workspace.id, 'WEB')
+      const web = addProject(workspace.id, PROJECT_KEY)
       const archived = addProject(workspace.id, 'OLD', { archivedAt: new Date() })
       addProject(otherWorkspace.id, 'APP')
 
@@ -93,7 +94,7 @@ describe('ProjectsService', () => {
     })
 
     test('returns an empty list for a workspace without projects', async () => {
-      const workspace = addWorkspace('team')
+      const workspace = addWorkspace(TEAM_SLUG)
 
       expect(await service.findIds(workspace.id)).toEqual([])
     })

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import {
   db,
   type StoredProject,
@@ -39,7 +39,7 @@ export function addSprint(
 export function seedSprintProject(isEnabled = true) {
   const { teamId, users } = seedTeam(TEAM_SLUG)
 
-  const project = addProject(teamId, 'WEB', { sprintsEnabled: isEnabled })
+  const project = addProject(teamId, PROJECT_KEY, { sprintsEnabled: isEnabled })
 
   return { teamId, users, project }
 }

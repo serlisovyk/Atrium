@@ -11,6 +11,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addStatuses, listStatuses } from '@tests/support/seed/projects'
@@ -23,9 +24,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const STATUSES_PATH = `/api/v1/workspaces/${SLUG}/projects/WEB/statuses`
+const STATUSES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/statuses`
 
 const SEEDED_CATEGORIES: StatusCategory[] = ['backlog', 'started', 'done']
 
@@ -38,10 +37,10 @@ let teamId: string
 let projectId: string
 
 function seedProject() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
-  projectId = addProject(teamId, 'WEB').id
+  projectId = addProject(teamId, PROJECT_KEY).id
 
   addStatuses(projectId, SEEDED_CATEGORIES)
 
@@ -134,7 +133,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     const stored = db.statuses.find(({ id }) => id === status.id)
 
-    expect(status.id).not.toBe('0195d6c0-0000-7000-8000-000000000001')
+    expect(status.id).not.toBe(UNKNOWN_ID)
     expect(stored).toMatchObject({ projectId })
     expect(stored?.rank).not.toBe('A')
   })
@@ -164,7 +163,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     const response = await create(
       users[OWNER].id,
       QA,
-      `/api/v1/workspaces/${SLUG}/projects/NOPE/statuses`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/NOPE/statuses`,
     )
 
     expect(response.status).toBe(404)
@@ -182,7 +181,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     const response = await create(
       users[OWNER].id,
       QA,
-      `/api/v1/workspaces/${SLUG}/projects/FOR/statuses`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/FOR/statuses`,
     )
 
     expect(response.status).toBe(404)
@@ -205,7 +204,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     const response = await create(
       users[OWNER].id,
       QA,
-      `/api/v1/workspaces/${SLUG}/projects/${archived.key}/statuses`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/${archived.key}/statuses`,
     )
 
     expect(response.status).toBe(409)

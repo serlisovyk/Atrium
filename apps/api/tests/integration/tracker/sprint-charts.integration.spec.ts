@@ -10,6 +10,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -45,7 +46,7 @@ function send(
 async function createSprintProject(team: Team) {
   await send('post', team.owner, `${WORKSPACES_PATH}/${team.slug}/projects`, {
     name: 'Website',
-    key: 'WEB',
+    key: PROJECT_KEY,
   })
 
   await send('patch', team.owner, projectPath(team), { sprintsEnabled: true })

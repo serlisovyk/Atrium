@@ -5,6 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { tasksResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -288,7 +289,11 @@ describe('GET .../tasks errors', () => {
 
     join(userId, otherId, OWNER)
 
-    const response = await get(userId, 'search=Task', tasksPath('WEB', 'other'))
+    const response = await get(
+      userId,
+      'search=Task',
+      tasksPath(PROJECT_KEY, 'other'),
+    )
 
     expect(response.status).toBe(404)
   })

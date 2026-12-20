@@ -4,16 +4,17 @@ import {
   toSpentByTask,
   toTaskKey,
 } from '@modules/tracker/tasks/tasks.utils'
+import { PROJECT_KEY } from '@tests/support/constants'
 
 describe('toTaskKey', () => {
   test('joins the project key and the number of a task', () => {
-    expect(toTaskKey('WEB', 12)).toBe('WEB-12')
+    expect(toTaskKey(PROJECT_KEY, 12)).toBe('WEB-12')
   })
 })
 
 describe('parseTaskKey', () => {
   test('splits the key of a task into the project key and the number', () => {
-    expect(parseTaskKey('WEB-12')).toEqual({ projectKey: 'WEB', number: 12 })
+    expect(parseTaskKey('WEB-12')).toEqual({ projectKey: PROJECT_KEY, number: 12 })
   })
 })
 

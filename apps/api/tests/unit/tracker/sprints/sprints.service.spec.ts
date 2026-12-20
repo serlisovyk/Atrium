@@ -7,6 +7,7 @@ import { SprintsService } from '@modules/tracker/sprints'
 import { SprintsRepository } from '@modules/tracker/sprints/sprints.repository'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject } from '@tests/support/seed/projects'
 import { addSprint } from '@tests/support/seed/sprints'
@@ -35,8 +36,8 @@ beforeEach(() => resetFakePrisma())
 describe('SprintsService', () => {
   describe('findActive', () => {
     test('returns the active sprint of the project', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB', { sprintsEnabled: true })
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY, { sprintsEnabled: true })
 
       addSprint(project, { state: 'completed' })
 
@@ -50,8 +51,8 @@ describe('SprintsService', () => {
     })
 
     test('answers null without an active sprint, one of another project is not it', async () => {
-      const workspace = addWorkspace('team')
-      const project = addProject(workspace.id, 'WEB', { sprintsEnabled: true })
+      const workspace = addWorkspace(TEAM_SLUG)
+      const project = addProject(workspace.id, PROJECT_KEY, { sprintsEnabled: true })
       const other = addProject(workspace.id, 'APP', { sprintsEnabled: true })
 
       addSprint(project, { state: 'planned' })

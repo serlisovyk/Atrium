@@ -10,7 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { labelsPath } from '@tests/support/paths/labels'
@@ -54,7 +54,7 @@ function createTask(
   userId: string,
   templateId: string,
   body: object = TITLE,
-  key = 'WEB',
+  key = PROJECT_KEY,
 ) {
   const path = taskTemplatesPath(`/${templateId}/tasks`, key)
 

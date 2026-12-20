@@ -13,6 +13,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
@@ -25,7 +26,7 @@ const { MEMBER, GUEST } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@statuses-integration.test'
 
-const WEBSITE = { name: 'Website', key: 'WEB' }
+const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 const MANY_MOVES_TIMEOUT_MS = 15_000
 
@@ -56,7 +57,7 @@ function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
   return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
 }
 
-function statusesPath(team: Pick<Team, 'slug'>, key = 'WEB') {
+function statusesPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY) {
   return projectsPath(team, `/${key}/statuses`)
 }
 

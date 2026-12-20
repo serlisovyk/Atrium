@@ -11,6 +11,7 @@ import {
   toSampleStatusName,
   toSampleTaskRequest,
 } from '@modules/tracker/projects/sample/sample-project.utils'
+import { PROJECT_KEY } from '@tests/support/constants'
 
 describe('SAMPLE_KEYS', () => {
   test('are DEMO and DEMOA to DEMOZ, 27 valid project keys', () => {
@@ -39,7 +40,7 @@ describe('toFreeSampleKeys', () => {
   })
 
   test('ignores taken keys that are not sample keys', () => {
-    expect(toFreeSampleKeys(['WEB', 'APP'])).toEqual(SAMPLE_KEYS)
+    expect(toFreeSampleKeys([PROJECT_KEY, 'APP'])).toEqual(SAMPLE_KEYS)
   })
 
   test('is empty when all are taken', () => {

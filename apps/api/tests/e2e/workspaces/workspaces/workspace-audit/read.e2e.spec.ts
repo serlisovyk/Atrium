@@ -10,6 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
 import {
   db,
   resetFakePrisma,
@@ -22,9 +23,7 @@ import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const AUDIT_PATH = `/api/v1/workspaces/${SLUG}/audit`
+const AUDIT_PATH = `/api/v1/workspaces/${TEAM_SLUG}/audit`
 
 const MISSING_AUDIT_PATH = '/api/v1/workspaces/missing/audit'
 
@@ -36,7 +35,7 @@ let server: App
 let teamId: string
 
 function seed() {
-  const team = seedTeam(SLUG)
+  const team = seedTeam(TEAM_SLUG)
 
   teamId = team.teamId
 
@@ -107,7 +106,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   test.each([MEMBER, GUEST])('answers 404 to the %s', async (role) => {
     const users = seed()
 
-    addEvent({ details: { name: 'Team', slug: SLUG } })
+    addEvent({ details: { name: 'Team', slug: TEAM_SLUG } })
 
     const response = await getAudit(users[role].id)
 
@@ -183,7 +182,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
       '0195d6c0-0000-7000-8000-000000000002',
       '0195d6c0-0000-7000-8000-000000000004',
       '0195d6c0-0000-7000-8000-000000000003',
-      '0195d6c0-0000-7000-8000-000000000001',
+      UNKNOWN_ID,
     ])
   })
 

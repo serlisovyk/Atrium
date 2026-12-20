@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import {
@@ -26,10 +27,6 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const UNKNOWN_ID = '0195d6c0-0000-7000-8000-000000000001'
-
 const FIVE = ['backlog', 'unstarted', 'started', 'done', 'canceled'] as const
 
 let app: INestApplication
@@ -39,15 +36,15 @@ let teamId: string
 let projectId: string
 
 function seedProject() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
-  projectId = addProject(teamId, 'WEB').id
+  projectId = addProject(teamId, PROJECT_KEY).id
 
   return { users, statuses: addStatuses(projectId, [...FIVE]) }
 }
 
-function positionPath(statusId: string, slug = SLUG, key = 'WEB') {
+function positionPath(statusId: string, slug = TEAM_SLUG, key = PROJECT_KEY) {
   return `/api/v1/workspaces/${slug}/projects/${key}/statuses/${statusId}/position`
 }
 
@@ -313,7 +310,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     join(users[OWNER].id, otherId, OWNER)
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
     const before = orderOf(projectId)
 
@@ -334,7 +331,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const response = await move(
       users[OWNER].id,
-      positionPath(UNKNOWN_ID, SLUG, 'OLD'),
+      positionPath(UNKNOWN_ID, TEAM_SLUG, 'OLD'),
       { afterId: null },
     )
 

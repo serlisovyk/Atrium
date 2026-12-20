@@ -20,6 +20,7 @@ import {
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { createError } from '@tests/support/fake-prisma/query'
 import { sendAs } from '@tests/support/http/bearer'
@@ -77,8 +78,8 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
             number: task.number,
             title: task.title,
             projectId: project.id,
-            projectKey: 'WEB',
-            workspaceSlug: 'team',
+            projectKey: PROJECT_KEY,
+            workspaceSlug: TEAM_SLUG,
           },
         },
         entry: null,
@@ -354,7 +355,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const foreign = await start(
       users[OWNER].id,
       BODY,
-      taskTimerPath(1, 'WEB', 'other'),
+      taskTimerPath(1, PROJECT_KEY, 'other'),
     )
 
     expect([missing.status, foreign.status]).toEqual([404, 404])

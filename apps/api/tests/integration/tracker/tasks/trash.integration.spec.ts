@@ -13,6 +13,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -55,7 +56,7 @@ async function createScene() {
 
   const created = await call('post', team.owner, projectPath(team), {
     name: 'Website',
-    key: 'WEB',
+    key: PROJECT_KEY,
   })
 
   const { id: projectId } = projectResponseSchema.parse(created.body).project

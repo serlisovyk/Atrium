@@ -5,6 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { projectsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
@@ -18,9 +19,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
+const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -28,7 +27,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -55,13 +54,13 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   test.each([OWNER, ADMIN, MEMBER])('lists every project to a %s', async (role) => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
     addProject(teamId, 'API')
 
     const response = await list(team[role].id)
 
     expect(response.status).toBe(200)
-    expect(keysOf(response.body)).toEqual(['WEB', 'API'])
+    expect(keysOf(response.body)).toEqual([PROJECT_KEY, 'API'])
   })
 
   test('lists active and archived projects together, oldest first', async () => {
@@ -84,7 +83,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
 
   test('counts the tasks of each project, the trashed ones left out', async () => {
     const team = seedTeam()
-    const web = addProject(teamId, 'WEB')
+    const web = addProject(teamId, PROJECT_KEY)
     const api = addProject(teamId, 'API')
 
     addProject(teamId, 'EMP')
@@ -102,7 +101,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
     const { projects } = projectsResponseSchema.parse(response.body)
 
     expect(projects.map(({ key, taskCount }) => [key, taskCount])).toEqual([
-      ['WEB', 2],
+      [PROJECT_KEY, 2],
       ['API', 0],
       ['EMP', 0],
     ])
@@ -111,7 +110,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   test('does not count the tasks of a project of another workspace', async () => {
     const team = seedTeam()
     const { id: otherId } = addWorkspace('other')
-    const mine = addProject(teamId, 'WEB')
+    const mine = addProject(teamId, PROJECT_KEY)
     const theirs = addProject(otherId, 'OTH')
 
     const theirStatus = addStatus(theirs.id, 'a')
@@ -124,7 +123,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
     const { projects } = projectsResponseSchema.parse(response.body)
 
     expect(projects.map(({ key, taskCount }) => [key, taskCount])).toEqual([
-      ['WEB', 0],
+      [PROJECT_KEY, 0],
     ])
   })
 
@@ -140,7 +139,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   test('answers an empty list to a guest, who is in no project yet', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await list(team[GUEST].id)
 
@@ -153,7 +152,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
     const other = addUser('Greta')
 
     join(other.id, teamId, GUEST)
-    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+    addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
     addProject(teamId, 'API')
     addProjectGuest(
       addProject(teamId, 'OLD', { archivedAt: new Date() }),
@@ -163,30 +162,30 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
 
     const response = await list(team[GUEST].id)
 
-    expect(keysOf(response.body)).toEqual(['WEB', 'OLD'])
+    expect(keysOf(response.body)).toEqual([PROJECT_KEY, 'OLD'])
   })
 
   test('lists only the projects of this workspace', async () => {
     const team = seedTeam()
     const { id: otherId } = addWorkspace('other')
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
     addProject(otherId, 'OTH')
 
     const response = await list(team[OWNER].id)
 
-    expect(keysOf(response.body)).toEqual(['WEB'])
+    expect(keysOf(response.body)).toEqual([PROJECT_KEY])
   })
 
   test('answers 404 to someone outside the workspace', async () => {
     seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await list(addUser('Stan').id)
 
     expect(response.status).toBe(404)
-    expect(JSON.stringify(response.body)).not.toContain('WEB')
+    expect(JSON.stringify(response.body)).not.toContain(PROJECT_KEY)
   })
 
   test('answers 404 for a workspace that does not exist', async () => {

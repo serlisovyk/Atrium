@@ -12,6 +12,7 @@ import {
 import { NotificationsService } from '@modules/activity/notifications'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY, USER_NAME, UNKNOWN_ID } from '@tests/support/constants'
 import {
   countFor,
   listAs,
@@ -27,11 +28,9 @@ import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@notifications-integration.test'
 
-const KEY = 'WEB'
-
 const MINUTE_MS = 60_000
 
-const MISSING_ID = '0195d6c0-0000-7000-8000-000000000001'
+const MISSING_ID = UNKNOWN_ID
 
 let app: INestApplication
 let prisma: PrismaService
@@ -67,13 +66,13 @@ async function createScene() {
     'post',
     team.owner,
     `${WORKSPACES_PATH}/${team.slug}/projects`,
-  ).send({ name: 'Website', key: KEY })
+  ).send({ name: 'Website', key: PROJECT_KEY })
 
   const taskResponse = await callAs(
     server,
     'post',
     team.owner,
-    `${WORKSPACES_PATH}/${team.slug}/projects/${KEY}/tasks`,
+    `${WORKSPACES_PATH}/${team.slug}/projects/${PROJECT_KEY}/tasks`,
   ).send({ title: 'Fix the login' })
 
   return {
@@ -134,9 +133,9 @@ describe('notifications on PostgreSQL', () => {
       id,
       type: NOTIFICATION_TYPE.TASK_ASSIGNED,
       readAt: null,
-      actor: { id: team.owner.id, name: 'Ada Lovelace' },
+      actor: { id: team.owner.id, name: USER_NAME },
       workspace: { id: team.id, slug: team.slug, name: 'Team' },
-      project: { id: project.id, key: KEY, name: 'Website' },
+      project: { id: project.id, key: PROJECT_KEY, name: 'Website' },
       task: { id: task.id, number: task.number, title: 'Fix the login' },
       data: { commentId: MISSING_ID },
     })
@@ -175,7 +174,7 @@ describe('notifications on PostgreSQL', () => {
 
     expect(renamed.items[0]?.task?.title).toBe('Renamed')
     expect(trashed.items[0]?.task).toBeNull()
-    expect(trashed.items[0]?.project?.key).toBe(KEY)
+    expect(trashed.items[0]?.project?.key).toBe(PROJECT_KEY)
   })
 
   test('gives null for what a notification does not have and for an actor whose account is gone', async () => {

@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
@@ -21,9 +22,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const STATUSES_PATH = `/api/v1/workspaces/${SLUG}/projects/WEB/statuses`
+const STATUSES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/statuses`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -31,9 +30,9 @@ let server: App
 let projectId: string
 
 function seedProject() {
-  const { teamId, users } = seedTeamOf(SLUG)
+  const { teamId, users } = seedTeamOf(TEAM_SLUG)
 
-  const project = addProject(teamId, 'WEB')
+  const project = addProject(teamId, PROJECT_KEY)
 
   projectId = project.id
 
@@ -130,7 +129,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     const response = await list(
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/OLD/statuses`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/OLD/statuses`,
     )
 
     expect(response.status).toBe(200)
@@ -193,7 +192,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     const response = await list(
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/NOPE/statuses`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/NOPE/statuses`,
     )
 
     expect(response.status).toBe(404)
@@ -210,7 +209,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     const response = await list(
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/FOR/statuses`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/FOR/statuses`,
     )
 
     expect(response.status).toBe(404)
@@ -221,7 +220,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     const response = await list(
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/web/statuses`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/web/statuses`,
     )
 
     expect(response.status).toBe(400)

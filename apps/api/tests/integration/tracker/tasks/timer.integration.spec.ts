@@ -13,6 +13,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
@@ -25,8 +26,6 @@ import { TIMER_PATH } from '@tests/support/paths/tasks'
 const { MEMBER } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@task-timer-integration.test'
-
-const KEY = 'WEB'
 
 const DAY = '2026-12-11'
 
@@ -59,14 +58,14 @@ function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
 }
 
 function taskPath(team: Pick<Team, 'slug'>, number: number, suffix = '') {
-  return projectPath(team, `/${KEY}/tasks/${number}${suffix}`)
+  return projectPath(team, `/${PROJECT_KEY}/tasks/${number}${suffix}`)
 }
 
 async function createTask(team: Team, title = 'Task') {
   const response = await callAs(
     'post',
     team.owner,
-    projectPath(team, `/${KEY}/tasks`),
+    projectPath(team, `/${PROJECT_KEY}/tasks`),
     {
       title,
     },
@@ -78,7 +77,10 @@ async function createTask(team: Team, title = 'Task') {
 async function createScene() {
   const team = await createTeam('Team')
 
-  await callAs('post', team.owner, projectPath(team), { name: 'Website', key: KEY })
+  await callAs('post', team.owner, projectPath(team), {
+    name: 'Website',
+    key: PROJECT_KEY,
+  })
 
   return {
     team,
@@ -128,7 +130,7 @@ describe('the timer of a task on PostgreSQL', () => {
 
     expect(timer.task).toMatchObject({
       id: second.id,
-      projectKey: KEY,
+      projectKey: PROJECT_KEY,
       workspaceSlug: team.slug,
     })
     expect(entry).toMatchObject({
@@ -228,7 +230,7 @@ describe('the timer of a task on PostgreSQL', () => {
     const response = await callAs(
       'post',
       team.owner,
-      projectPath(team, `/${KEY}/archive`),
+      projectPath(team, `/${PROJECT_KEY}/archive`),
     )
 
     expect(response.status).toBe(200)
@@ -254,7 +256,7 @@ describe('the timer of a task on PostgreSQL', () => {
       const response = await callAs(
         'post',
         team.owner,
-        projectPath(team, `/${KEY}/archive`),
+        projectPath(team, `/${PROJECT_KEY}/archive`),
       )
 
       expect(response.status).toBe(200)
@@ -302,14 +304,14 @@ describe('the timer of a task on PostgreSQL', () => {
   test('answers 409 for an archived project and keeps the project readable', async () => {
     const { team, first } = await createScene()
 
-    await callAs('post', team.owner, projectPath(team, `/${KEY}/archive`))
+    await callAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
 
     const response = await startOn(team, team.owner, first.number)
 
     expect(response.status).toBe(409)
     expect(
       projectResponseSchema.parse(
-        (await callAs('get', team.owner, projectPath(team, `/${KEY}`))).body,
+        (await callAs('get', team.owner, projectPath(team, `/${PROJECT_KEY}`))).body,
       ).project.archivedAt,
     ).not.toBeNull()
   })

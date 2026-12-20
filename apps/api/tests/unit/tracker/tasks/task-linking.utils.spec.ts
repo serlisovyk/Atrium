@@ -5,8 +5,9 @@ import {
   toLinkEvents,
 } from '@modules/tracker/tasks/linking/task-linking.utils'
 import type { TaskLinkRow } from '@modules/tracker/tasks/links/task-links.types'
+import { UNKNOWN_ID } from '@tests/support/constants'
 
-const LOW_ID = '0195d6c0-0000-7000-8000-000000000001'
+const LOW_ID = UNKNOWN_ID
 
 const HIGH_ID = '0195d6c0-0000-7000-8000-000000000002'
 

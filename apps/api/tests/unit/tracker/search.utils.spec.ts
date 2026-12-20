@@ -4,6 +4,7 @@ import {
   HEADLINE_MATCH_END,
 } from '@modules/tracker/search/search.constants'
 import { parseSearchQuery, toFragment } from '@modules/tracker/search/search.utils'
+import { PROJECT_KEY } from '@tests/support/constants'
 
 describe('parseSearchQuery', () => {
   test('makes a prefix of every word and joins them with and', () => {
@@ -36,15 +37,15 @@ describe('parseSearchQuery', () => {
   })
 
   test.each([
-    ['WEB-12', { projectKey: 'WEB', number: 12 }],
-    ['web-12', { projectKey: 'WEB', number: 12 }],
+    ['WEB-12', { projectKey: PROJECT_KEY, number: 12 }],
+    ['web-12', { projectKey: PROJECT_KEY, number: 12 }],
     ['Ab-9', { projectKey: 'AB', number: 9 }],
   ])('reads %s as a task key', (text, taskKey) => {
     expect(parseSearchQuery(text).taskKey).toEqual(taskKey)
   })
 
   test.each([
-    'WEB',
+    PROJECT_KEY,
     'WEB-0',
     'WEB-012',
     'W-1',

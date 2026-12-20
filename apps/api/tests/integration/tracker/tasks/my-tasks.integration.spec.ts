@@ -9,6 +9,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
@@ -130,15 +131,15 @@ describe('my tasks on PostgreSQL', () => {
 
     const bob = await addMember(team, MEMBER)
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await createProject(team, 'DIP')
     await createProject(team, 'OLD')
 
-    const site = await createTask(team, 'WEB', 'Site', anna)
+    const site = await createTask(team, PROJECT_KEY, 'Site', anna)
 
     const thesis = await createTask(team, 'DIP', 'Thesis', anna)
 
-    await createTask(team, 'WEB', 'Bob only', bob)
+    await createTask(team, PROJECT_KEY, 'Bob only', bob)
     await createTask(team, 'OLD', 'Archived', anna)
 
     await callAs('post', team.owner, projectsPath(team, '/OLD/archive'))
@@ -150,7 +151,7 @@ describe('my tasks on PostgreSQL', () => {
     )
     expect(tasks.map(({ project }) => project.key).toSorted()).toEqual([
       'DIP',
-      'WEB',
+      PROJECT_KEY,
     ])
     expect(tasks[0]?.status.category).toBe('backlog')
   })
@@ -160,11 +161,11 @@ describe('my tasks on PostgreSQL', () => {
 
     const anna = await addMember(team, MEMBER)
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
-    const recent = await createTask(team, 'WEB', 'Recent', anna)
+    const recent = await createTask(team, PROJECT_KEY, 'Recent', anna)
 
-    const old = await createTask(team, 'WEB', 'Old', anna)
+    const old = await createTask(team, PROJECT_KEY, 'Old', anna)
 
     await closeTask(recent.id, 13)
     await closeTask(old.id, 15)
@@ -179,14 +180,14 @@ describe('my tasks on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
     await createProject(team, 'DIP')
 
     await callAs('post', team.owner, projectsPath(team, '/WEB/guests'), {
       userId: guest.id,
     })
 
-    const visible = await createTask(team, 'WEB', 'Visible', guest)
+    const visible = await createTask(team, PROJECT_KEY, 'Visible', guest)
 
     const tasks = await readMyTasks(team, guest)
 

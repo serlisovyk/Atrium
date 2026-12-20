@@ -15,6 +15,7 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { bearerOf } from '@tests/support/http/bearer'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -98,7 +99,7 @@ describe('GET /api/v1/workspaces/:slug', () => {
   test.each(ALL_ROLES)(
     'opens the workspace for a %s with their role',
     async (role) => {
-      const team = addWorkspace('team', 'Our team')
+      const team = addWorkspace(TEAM_SLUG, 'Our team')
       join(ADA_ID, team.id, role)
 
       const response = await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
@@ -109,14 +110,14 @@ describe('GET /api/v1/workspaces/:slug', () => {
       expect(workspace).toMatchObject({
         id: team.id,
         name: 'Our team',
-        slug: 'team',
+        slug: TEAM_SLUG,
         role,
       })
     },
   )
 
   test('answers only the public fields of a workspace', async () => {
-    const team = addWorkspace('team')
+    const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.MEMBER)
 
     const response = await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
@@ -131,7 +132,7 @@ describe('GET /api/v1/workspaces/:slug', () => {
   })
 
   test('remembers the workspace as the last opened one of the caller', async () => {
-    const team = addWorkspace('team')
+    const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.MEMBER)
 
     await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
@@ -146,7 +147,7 @@ describe('GET /api/v1/workspaces/:slug', () => {
   })
 
   test('answers 404 to a user who is not a member and remembers nothing', async () => {
-    const team = addWorkspace('team')
+    const team = addWorkspace(TEAM_SLUG)
     join(GRACE_ID, team.id, WORKSPACE_ROLE.OWNER)
 
     const response = await getAs(STRANGER_ID, `${WORKSPACES_PATH}/team`)
@@ -174,10 +175,10 @@ describe('GET /api/v1/workspaces/:slug', () => {
 
 describe('PATCH /api/v1/workspaces/:slug', () => {
   test.each(EDITING_ROLES)('lets a %s rename the workspace', async (role) => {
-    const team = addWorkspace('team', 'Team')
+    const team = addWorkspace(TEAM_SLUG, 'Team')
     join(ADA_ID, team.id, role)
 
-    const response = await patchAs(ADA_ID, 'team', { name: '  New name  ' })
+    const response = await patchAs(ADA_ID, TEAM_SLUG, { name: '  New name  ' })
 
     const { workspace } = workspaceResponseSchema.parse(response.body)
 
@@ -185,34 +186,34 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     expect(workspace).toMatchObject({
       id: team.id,
       name: 'New name',
-      slug: 'team',
+      slug: TEAM_SLUG,
       role,
     })
     expect(db.workspaces.find(({ id }) => id === team.id)?.name).toBe('New name')
   })
 
   test('answers 500 without the cause when the database fails on a rename and on a slug change', async () => {
-    const team = addWorkspace('team', 'Team')
+    const team = addWorkspace(TEAM_SLUG, 'Team')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
     for (const body of [{ name: 'New name' }, { slug: 'new-team' }]) {
       fakePrisma.workspace.update.mockRejectedValueOnce(new Error('connection lost'))
 
-      const response = await patchAs(ADA_ID, 'team', body)
+      const response = await patchAs(ADA_ID, TEAM_SLUG, body)
 
       expect(response.status).toBe(500)
       expect(response.body.error.code).toBe('INTERNAL')
       expect(response.text).not.toContain('connection lost')
     }
 
-    expect(workspaceOf(team.id)).toMatchObject({ name: 'Team', slug: 'team' })
+    expect(workspaceOf(team.id)).toMatchObject({ name: 'Team', slug: TEAM_SLUG })
   })
 
   test('changes the slug and answers 404 on the old one', async () => {
-    const team = addWorkspace('team')
+    const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, 'team', { slug: 'new-team' })
+    const response = await patchAs(ADA_ID, TEAM_SLUG, { slug: 'new-team' })
     const oldSlug = await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
     const newSlug = await getAs(ADA_ID, `${WORKSPACES_PATH}/new-team`)
 
@@ -223,19 +224,19 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
   })
 
   test('changes the name and the slug together', async () => {
-    const team = addWorkspace('team', 'Team')
+    const team = addWorkspace(TEAM_SLUG, 'Team')
     join(ADA_ID, team.id, WORKSPACE_ROLE.ADMIN)
 
-    const response = await patchAs(ADA_ID, 'team', { name: 'Crew', slug: 'crew' })
+    const response = await patchAs(ADA_ID, TEAM_SLUG, { name: 'Crew', slug: 'crew' })
 
     expect(response.body.workspace).toMatchObject({ name: 'Crew', slug: 'crew' })
   })
 
   test('does not remember the workspace as the last opened one', async () => {
-    const team = addWorkspace('team')
+    const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    await patchAs(ADA_ID, 'team', { name: 'Crew' })
+    await patchAs(ADA_ID, TEAM_SLUG, { name: 'Crew' })
 
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
   })
@@ -243,10 +244,10 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
   test.each(OTHER_ROLES)(
     'answers a %s with 403 FORBIDDEN and changes nothing',
     async (role) => {
-      const team = addWorkspace('team', 'Team')
+      const team = addWorkspace(TEAM_SLUG, 'Team')
       join(ADA_ID, team.id, role)
 
-      const response = await patchAs(ADA_ID, 'team', {
+      const response = await patchAs(ADA_ID, TEAM_SLUG, {
         name: 'Hijacked',
         slug: 'hijacked',
       })
@@ -255,17 +256,17 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
       expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
       expect(workspaceOf(team.id)).toMatchObject({
         name: 'Team',
-        slug: 'team',
+        slug: TEAM_SLUG,
       })
       expect(fakePrisma.workspace.update).not.toHaveBeenCalled()
     },
   )
 
   test('answers a user who is not a member with 404 and changes nothing', async () => {
-    const team = addWorkspace('team', 'Team')
+    const team = addWorkspace(TEAM_SLUG, 'Team')
     join(GRACE_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(STRANGER_ID, 'team', { name: 'Hijacked' })
+    const response = await patchAs(STRANGER_ID, TEAM_SLUG, { name: 'Hijacked' })
 
     expect(response.status).toBe(404)
     expect(workspaceOf(team.id)?.name).toBe('Team')
@@ -273,11 +274,14 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
   })
 
   test('answers 409 SLUG_TAKEN to the slug of another workspace and changes nothing', async () => {
-    const team = addWorkspace('team', 'Team')
+    const team = addWorkspace(TEAM_SLUG, 'Team')
     addWorkspace('crew')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, 'team', { name: 'Renamed', slug: 'crew' })
+    const response = await patchAs(ADA_ID, TEAM_SLUG, {
+      name: 'Renamed',
+      slug: 'crew',
+    })
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -286,26 +290,26 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     expect(error.details).toEqual({ slug: 'SLUG_TAKEN' })
     expect(workspaceOf(team.id)).toMatchObject({
       name: 'Team',
-      slug: 'team',
+      slug: TEAM_SLUG,
     })
   })
 
   test('accepts the current slug of the workspace', async () => {
-    const team = addWorkspace('team')
+    const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, 'team', { slug: 'team' })
+    const response = await patchAs(ADA_ID, TEAM_SLUG, { slug: TEAM_SLUG })
 
     expect(response.status).toBe(200)
-    expect(response.body.workspace.slug).toBe('team')
+    expect(response.body.workspace.slug).toBe(TEAM_SLUG)
   })
 
   test('updates the workspace the guard found, never an id from the body', async () => {
-    const team = addWorkspace('team')
+    const team = addWorkspace(TEAM_SLUG)
     const other = addWorkspace('other')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    await patchAs(ADA_ID, 'team', { name: 'Crew', id: other.id, role: 'guest' })
+    await patchAs(ADA_ID, TEAM_SLUG, { name: 'Crew', id: other.id, role: 'guest' })
 
     expect(fakePrisma.workspace.update).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: team.id }, data: { name: 'Crew' } }),
@@ -321,10 +325,10 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     ['a slug of 2 characters', { slug: 'ab' }, { slug: 'TOO_SHORT' }],
     ['a slug of 49 characters', { slug: 'a'.repeat(49) }, { slug: 'TOO_LONG' }],
   ])('answers 400 for %s', async (_label, body, details) => {
-    const team = addWorkspace('team', 'Team')
+    const team = addWorkspace(TEAM_SLUG, 'Team')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, 'team', body)
+    const response = await patchAs(ADA_ID, TEAM_SLUG, body)
 
     const { error } = errorResponseSchema.parse(response.body)
 

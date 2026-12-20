@@ -10,6 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { labelsPath } from '@tests/support/paths/labels'
@@ -52,7 +53,7 @@ function update(userId: string, body: object, number = 1) {
     jwtService,
     'patch',
     userId,
-    tasksPath('WEB', 'team', `/${number}`),
+    tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
     body,
   )
 }
@@ -85,7 +86,7 @@ describe('the labels of a task', () => {
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team', '/1'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
     )
     const list = await sendAs(
       server,
@@ -138,7 +139,7 @@ describe('the labels of a task', () => {
       jwtService,
       'get',
       owner,
-      tasksPath('WEB', 'team', '/1'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
     )
     const list = await sendAs(server, jwtService, 'get', owner, tasksPath())
     const board = await sendAs(
@@ -292,7 +293,7 @@ describe('the labels of a task', () => {
 
     const response = await update(users[OWNER].id, {
       title: 'Renamed',
-      labelIds: [bug.id, '0195d6c0-0000-7000-8000-000000000001'],
+      labelIds: [bug.id, UNKNOWN_ID],
     })
 
     const { error } = errorResponseSchema.parse(response.body)
@@ -366,7 +367,7 @@ describe('the labels of a task', () => {
       jwtService,
       'patch',
       users[OWNER].id,
-      tasksPath('OLD', 'team', '/1'),
+      tasksPath('OLD', TEAM_SLUG, '/1'),
       { labelIds: [bug.id] },
     )
 
@@ -437,7 +438,7 @@ describe('the labels of a new task', () => {
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team', '/2'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
     )
 
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([bug.id])
@@ -461,7 +462,7 @@ describe('the labels of a new task', () => {
 
     const response = await create(users[OWNER].id, {
       title: 'Fresh',
-      labelIds: [bug.id, '0195d6c0-0000-7000-8000-000000000001'],
+      labelIds: [bug.id, UNKNOWN_ID],
     })
 
     expect(response.status).toBe(400)

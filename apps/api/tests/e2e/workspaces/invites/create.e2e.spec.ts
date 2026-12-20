@@ -11,6 +11,7 @@ import {
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
@@ -18,9 +19,7 @@ import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const INVITES_PATH = `/api/v1/workspaces/${SLUG}/invites`
+const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
 
 const CLOCK_TOLERANCE_MS = 5000
 
@@ -29,7 +28,7 @@ let jwtService: JwtService
 let server: App
 
 function seedTeam() {
-  return seedTeamOf(SLUG).users
+  return seedTeamOf(TEAM_SLUG).users
 }
 
 function send(

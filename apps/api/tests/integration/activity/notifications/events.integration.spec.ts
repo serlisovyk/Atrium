@@ -20,6 +20,7 @@ import { NotificationsQueueService } from '@modules/activity/notifications/queue
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { countFor, listAs } from '@tests/support/domain/notifications'
 import { callAs } from '@tests/support/http/call-as'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
@@ -33,8 +34,6 @@ const EMAIL_DOMAIN = '@notifications-events-integration.test'
 const WORKER_TIMEOUT_MS = 15_000
 
 const SETTLE_MS = 700
-
-const KEY = 'WEB'
 
 const OTHER_KEY = 'OPS'
 
@@ -80,7 +79,7 @@ async function createProject(team: Team, key: string) {
 async function createScene(): Promise<Scene> {
   const team = await createTeam('Team')
 
-  const project = await createProject(team, KEY)
+  const project = await createProject(team, PROJECT_KEY)
 
   await createProject(team, OTHER_KEY)
 
@@ -99,14 +98,14 @@ async function createTask(scene: Scene, as: Session, body: object = {}) {
     server,
     'post',
     as,
-    path(scene.team, `/projects/${KEY}/tasks`),
+    path(scene.team, `/projects/${PROJECT_KEY}/tasks`),
   ).send({ title: 'Fix the login', ...body })
 
   return taskResponseSchema.parse(response.body).task
 }
 
 function taskPath(scene: Scene, number: number, suffix = '') {
-  return path(scene.team, `/projects/${KEY}/tasks/${number}${suffix}`)
+  return path(scene.team, `/projects/${PROJECT_KEY}/tasks/${number}${suffix}`)
 }
 
 function comment(scene: Scene, as: Session, number: number, body = 'Looks good') {
@@ -314,7 +313,7 @@ describe('notifications made from the events, through the queue and the worker',
         server,
         'get',
         scene.team.owner,
-        path(scene.team, `/projects/${KEY}/statuses`),
+        path(scene.team, `/projects/${PROJECT_KEY}/statuses`),
       )
 
       const statuses = statusesResponseSchema.parse(response.body).statuses

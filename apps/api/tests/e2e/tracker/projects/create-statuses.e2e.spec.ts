@@ -8,6 +8,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addStatus, listStatuses } from '@tests/support/seed/projects'
@@ -19,11 +20,9 @@ import {
 
 const { OWNER } = WORKSPACE_ROLE
 
-const SLUG = 'team'
+const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 
-const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
-
-const WEBSITE = { name: 'Website', key: 'WEB' }
+const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 const ENGLISH_STATUSES = [
   { name: 'Backlog', color: 'gray', category: 'backlog' },
@@ -50,7 +49,7 @@ let teamId: string
 let ownerId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
   ownerId = users[OWNER].id

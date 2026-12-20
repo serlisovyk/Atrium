@@ -9,7 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -33,7 +33,7 @@ let server: App
 function update(
   userId: string,
   body: object,
-  path = tasksPath('WEB', 'team', '/1'),
+  path = tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
 ) {
   return sendAs(server, jwtService, 'patch', userId, path, body)
 }
@@ -245,7 +245,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[MEMBER].id,
       { parentId: task.id },
-      tasksPath('WEB', 'team', `/${subtask.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
     )
 
     expect(response.status).toBe(200)
@@ -265,7 +265,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[OWNER].id,
       { parentId: null },
-      tasksPath('WEB', 'team', `/${subtask.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
     )
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
@@ -286,7 +286,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[OWNER].id,
       { parentId: otherParent.id },
-      tasksPath('WEB', 'team', `/${subtask.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
     )
 
     expect(taskResponseSchema.parse(response.body).task.parentId).toBe(
@@ -306,7 +306,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[OWNER].id,
       { parentId: subtask.id },
-      tasksPath('WEB', 'team', `/${plain.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${plain.number}`),
     )
 
     expect(response.status).toBe(422)
@@ -497,7 +497,7 @@ describe('PATCH a task, access and isolation', () => {
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath('WEB', 'team', '/2'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
     )
 
     expect(response.status).toBe(404)
@@ -510,12 +510,12 @@ describe('PATCH a task, access and isolation', () => {
 
     join(users[OWNER].id, otherId, OWNER)
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath('WEB', 'other', '/1'),
+      tasksPath(PROJECT_KEY, 'other', '/1'),
     )
 
     expect(response.status).toBe(404)
@@ -532,7 +532,7 @@ describe('PATCH a task, access and isolation', () => {
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath('OLD', 'team', '/7'),
+      tasksPath('OLD', TEAM_SLUG, '/7'),
     )
 
     expect(response.status).toBe(409)
@@ -545,7 +545,7 @@ describe('PATCH a task, access and isolation', () => {
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath('WEB', 'team', '/one'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/one'),
     )
 
     expect(response.status).toBe(400)
@@ -555,7 +555,7 @@ describe('PATCH a task, access and isolation', () => {
     seedTask()
 
     const response = await request(server)
-      .patch(tasksPath('WEB', 'team', '/1'))
+      .patch(tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'))
       .send({ title: 'Renamed' })
 
     expect(response.status).toBe(401)

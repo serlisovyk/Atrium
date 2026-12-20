@@ -14,6 +14,7 @@ import {
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -62,7 +63,7 @@ describe('a timer that is discarded', () => {
     const response = await send(
       'delete',
       users[OWNER].id,
-      tasksPath('WEB', 'team', `/${task.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}`),
     )
 
     expect(response.status).toBe(204)
@@ -98,7 +99,7 @@ describe('a timer that is discarded', () => {
       'delete',
       users[OWNER].id,
       `${WORKSPACE_PATH}/projects/WEB`,
-      { key: 'WEB' },
+      { key: PROJECT_KEY },
     )
 
     expect(response.status).toBe(204)
@@ -126,7 +127,7 @@ describe('a timer that is discarded', () => {
     const response = await send(
       'delete',
       users[MEMBER].id,
-      tasksPath('WEB', 'team', `/${task.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}`),
     )
 
     expect(response.status).toBe(403)

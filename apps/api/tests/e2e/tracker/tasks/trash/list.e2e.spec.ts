@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { trashPath } from '@tests/support/paths/tasks'
@@ -263,9 +264,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     join(users[OWNER].id, otherId, OWNER)
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
-    const response = await read(users[OWNER].id, trashPath('', 'WEB', 'other'))
+    const response = await read(users[OWNER].id, trashPath('', PROJECT_KEY, 'other'))
 
     expect(response.status).toBe(200)
     expect(trashResponseSchema.parse(response.body)).toMatchObject({

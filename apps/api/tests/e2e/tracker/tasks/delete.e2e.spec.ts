@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -32,7 +33,7 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function remove(userId: string, path = tasksPath('WEB', 'team', '/1')) {
+function remove(userId: string, path = tasksPath(PROJECT_KEY, TEAM_SLUG, '/1')) {
   return sendAs(server, jwtService, 'delete', userId, path)
 }
 
@@ -158,14 +159,17 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       parentId: task.id,
     })
 
-    await remove(users[OWNER].id, tasksPath('WEB', 'team', `/${subtask.number}`))
+    await remove(
+      users[OWNER].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
+    )
 
     const response = await sendAs(
       server,
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team', '/1'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
     )
 
     expect(taskResponseSchema.parse(response.body).task.subtaskProgress).toEqual({
@@ -184,7 +188,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     await create()
     await create()
-    await remove(users[OWNER].id, tasksPath('WEB', 'team', '/2'))
+    await remove(users[OWNER].id, tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'))
     const response = await create()
 
     expect(taskResponseSchema.parse(response.body).task.key).toBe('WEB-3')
@@ -202,7 +206,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('answers 404 for a number the project does not have', async () => {
     const { users } = seedTask()
 
-    const response = await remove(users[OWNER].id, tasksPath('WEB', 'team', '/2'))
+    const response = await remove(
+      users[OWNER].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
+    )
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(1)
@@ -213,7 +220,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addProject(teamId, 'OTH')
 
-    const response = await remove(users[OWNER].id, tasksPath('OTH', 'team', '/1'))
+    const response = await remove(users[OWNER].id, tasksPath('OTH', TEAM_SLUG, '/1'))
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(1)
@@ -226,9 +233,12 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     join(users[OWNER].id, otherId, OWNER)
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
-    const response = await remove(users[OWNER].id, tasksPath('WEB', 'other', '/1'))
+    const response = await remove(
+      users[OWNER].id,
+      tasksPath(PROJECT_KEY, 'other', '/1'),
+    )
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(1)
@@ -243,7 +253,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addTask(archived, status?.id ?? '', users[OWNER].id)
 
-    const response = await remove(users[OWNER].id, tasksPath('OLD', 'team', '/1'))
+    const response = await remove(users[OWNER].id, tasksPath('OLD', TEAM_SLUG, '/1'))
 
     expect(response.status).toBe(409)
     expect(errorResponseSchema.parse(response.body).error.code).toBe(
@@ -255,7 +265,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('answers 400 for a number that is not a positive integer', async () => {
     const { users } = seedTask()
 
-    const response = await remove(users[OWNER].id, tasksPath('WEB', 'team', '/0'))
+    const response = await remove(
+      users[OWNER].id,
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/0'),
+    )
 
     expect(response.status).toBe(400)
   })
@@ -263,7 +276,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('answers 401 without a token', async () => {
     seedTask()
 
-    const response = await request(server).delete(tasksPath('WEB', 'team', '/1'))
+    const response = await request(server).delete(
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+    )
 
     expect(response.status).toBe(401)
     expect(trashedIds()).toEqual([])

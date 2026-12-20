@@ -6,6 +6,7 @@ import {
   SOCKET_EVENT,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { USER_NAME } from '@tests/support/constants'
 import {
   as,
   basePath,
@@ -86,7 +87,7 @@ describe('project presence', () => {
 
     expect(event.projectId).toBe(scene.projectId)
     expect(event.users).toEqual(
-      expect.arrayContaining([{ id: member.id, name: 'Ada Lovelace' }]),
+      expect.arrayContaining([{ id: member.id, name: USER_NAME }]),
     )
     expect(event.users).toHaveLength(2)
   })

@@ -8,8 +8,9 @@ import {
   toTaskTemplate,
   toTemplateTitle,
 } from '@modules/tracker/tasks/templates/task-templates.utils'
+import { UNKNOWN_ID } from '@tests/support/constants'
 
-const FIRST_ID = '0195d6c0-0000-7000-8000-000000000001'
+const FIRST_ID = UNKNOWN_ID
 
 const SECOND_ID = '0195d6c0-0000-7000-8000-000000000002'
 

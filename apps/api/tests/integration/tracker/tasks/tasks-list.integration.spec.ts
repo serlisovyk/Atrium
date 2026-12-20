@@ -10,6 +10,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -51,7 +52,7 @@ async function createProject({ token }: Session, team: Pick<Team, 'slug'>) {
   const response = await request(server)
     .post(`${WORKSPACES_PATH}/${team.slug}/projects`)
     .set('Authorization', `Bearer ${token}`)
-    .send({ name: 'Website', key: 'WEB' })
+    .send({ name: 'Website', key: PROJECT_KEY })
 
   return (response.body as { project: { id: string } }).project.id
 }

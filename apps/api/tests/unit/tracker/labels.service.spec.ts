@@ -5,6 +5,7 @@ import { LabelsService } from '@modules/tracker/labels'
 import { LabelsRepository } from '@modules/tracker/labels/labels.repository'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { addLabel, addProject } from '@tests/support/seed/projects'
 import { addTask, addTaskLabel } from '@tests/support/seed/tasks'
 import { addWorkspace } from '@tests/support/seed/workspaces'
@@ -29,9 +30,9 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 function seedProjects() {
-  const workspace = addWorkspace('team')
+  const workspace = addWorkspace(TEAM_SLUG)
 
-  const project = addProject(workspace.id, 'WEB')
+  const project = addProject(workspace.id, PROJECT_KEY)
 
   const otherProject = addProject(workspace.id, 'APP')
 

@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import type { MyTask, StatusCategory, TaskPriority } from '@atrium/shared'
 import { sortMyTasks } from '@modules/tracker/tasks/my/my-tasks.utils'
+import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 
-const ID = '0195d6c0-0000-7000-8000-000000000001'
+const ID = UNKNOWN_ID
 
 interface Seed {
   key?: string
@@ -13,7 +14,7 @@ interface Seed {
 }
 
 function row(seed: Seed = {}): MyTask {
-  const { key = 'WEB', number = 1 } = seed
+  const { key = PROJECT_KEY, number = 1 } = seed
 
   return {
     task: {
@@ -109,9 +110,9 @@ describe('sortMyTasks', () => {
 
   test('ends ties with the project key and the task number', () => {
     const rows = [
-      row({ key: 'WEB', number: 10 }),
+      row({ key: PROJECT_KEY, number: 10 }),
       row({ key: 'DIP', number: 2 }),
-      row({ key: 'WEB', number: 2 }),
+      row({ key: PROJECT_KEY, number: 2 }),
     ]
 
     expect(keysOf(rows)).toEqual(['DIP-2', 'WEB-2', 'WEB-10'])

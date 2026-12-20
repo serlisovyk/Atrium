@@ -15,7 +15,7 @@ import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
-import { SESSION_ID } from '@tests/support/constants'
+import { SESSION_ID, UNKNOWN_ID, NEW_PASSWORD } from '@tests/support/constants'
 import {
   db,
   resetFakePrisma,
@@ -43,8 +43,6 @@ const ACCOUNT_EVENT_TYPES: AuditEventType[] = [
   AUDIT_EVENT_TYPE.ACCOUNT_BANNED,
   AUDIT_EVENT_TYPE.ACCOUNT_UNBANNED,
 ]
-
-const NEW_PASSWORD = 'battery staple correct'
 
 const RESET_PASSWORD = 'another long password'
 
@@ -156,7 +154,7 @@ describe('GET /api/v1/admin/audit', () => {
       '0195d6c0-0000-7000-8000-000000000002',
       '0195d6c0-0000-7000-8000-000000000004',
       '0195d6c0-0000-7000-8000-000000000003',
-      '0195d6c0-0000-7000-8000-000000000001',
+      UNKNOWN_ID,
     ])
   })
 

@@ -27,6 +27,7 @@ import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { bearerOf } from '@tests/support/http/bearer'
@@ -47,7 +48,7 @@ let teamId: string
 let bus: BusSpy
 
 function seedTeam() {
-  teamId = addWorkspace('team', 'Team of Ada').id
+  teamId = addWorkspace(TEAM_SLUG, 'Team of Ada').id
 }
 
 function storeInvite(change: Partial<StoredInvite> = {}) {
@@ -203,7 +204,7 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
     expect(invitePreviewResponseSchema.parse(response.body)).toEqual({
       workspaceName: 'Team of Ada',
       role: GUEST,
-      workspaceSlug: 'team',
+      workspaceSlug: TEAM_SLUG,
     })
   })
 
@@ -218,7 +219,7 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
       const response = await previewAs(userId, TOKEN)
 
       expect(response.status).toBe(200)
-      expect(response.body).toMatchObject({ workspaceSlug: 'team' })
+      expect(response.body).toMatchObject({ workspaceSlug: TEAM_SLUG })
     },
   )
 
@@ -328,7 +329,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
 
     expect(response.status).toBe(200)
     expect(acceptInviteResponseSchema.parse(response.body)).toEqual({
-      workspaceSlug: 'team',
+      workspaceSlug: TEAM_SLUG,
     })
     expect(db.memberships).toMatchObject([
       { userId, workspaceId: teamId, role: GUEST },
@@ -368,7 +369,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
     const response = await accept(userId, TOKEN)
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ workspaceSlug: 'team' })
+    expect(response.body).toEqual({ workspaceSlug: TEAM_SLUG })
     expect(db.memberships).toMatchObject([
       { userId, workspaceId: teamId, role: OWNER },
     ])

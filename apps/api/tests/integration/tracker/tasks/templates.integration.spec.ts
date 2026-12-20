@@ -11,6 +11,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -62,7 +63,7 @@ async function addLabel(team: Team, name: string) {
   const response = await send(
     'post',
     team.owner,
-    projectPath(team, 'WEB', '/labels'),
+    projectPath(team, PROJECT_KEY, '/labels'),
     {
       name,
     },
@@ -71,7 +72,7 @@ async function addLabel(team: Team, name: string) {
   return labelResponseSchema.parse(response.body).label
 }
 
-async function listTemplates(team: Team, key = 'WEB') {
+async function listTemplates(team: Team, key = PROJECT_KEY) {
   const response = await send(
     'get',
     team.owner,
@@ -94,7 +95,7 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('creates, lists, changes and deletes a template with its labels', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const ui = await addLabel(team, 'ui')
@@ -102,7 +103,7 @@ describe('the task templates of a project on PostgreSQL', () => {
     const created = await send(
       'post',
       team.owner,
-      projectPath(team, 'WEB', '/task-templates'),
+      projectPath(team, PROJECT_KEY, '/task-templates'),
       {
         name: 'Bug',
         titlePrefix: 'Bug:',
@@ -119,7 +120,7 @@ describe('the task templates of a project on PostgreSQL', () => {
     const changed = await send(
       'patch',
       team.owner,
-      projectPath(team, 'WEB', `/task-templates/${template.id}`),
+      projectPath(team, PROJECT_KEY, `/task-templates/${template.id}`),
       { name: 'Defect', labelIds: [ui.id], points: 5 },
     )
 
@@ -133,7 +134,7 @@ describe('the task templates of a project on PostgreSQL', () => {
     const removed = await send(
       'delete',
       team.owner,
-      projectPath(team, 'WEB', `/task-templates/${template.id}`),
+      projectPath(team, PROJECT_KEY, `/task-templates/${template.id}`),
     )
 
     expect(removed.status).toBe(204)
@@ -146,15 +147,20 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('the unique index refuses a name that differs by case, 409 NAME_TAKEN', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
-    await send('post', team.owner, projectPath(team, 'WEB', '/task-templates'), {
-      name: 'Bug',
-    })
+    await createProject(team, PROJECT_KEY)
+    await send(
+      'post',
+      team.owner,
+      projectPath(team, PROJECT_KEY, '/task-templates'),
+      {
+        name: 'Bug',
+      },
+    )
 
     const response = await send(
       'post',
       team.owner,
-      projectPath(team, 'WEB', '/task-templates'),
+      projectPath(team, PROJECT_KEY, '/task-templates'),
       { name: 'bUG' },
     )
 
@@ -168,20 +174,25 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('a deleted label disappears from the template, and the template stays', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const ui = await addLabel(team, 'ui')
 
-    await send('post', team.owner, projectPath(team, 'WEB', '/task-templates'), {
-      name: 'Bug',
-      labelIds: [bug.id, ui.id],
-    })
+    await send(
+      'post',
+      team.owner,
+      projectPath(team, PROJECT_KEY, '/task-templates'),
+      {
+        name: 'Bug',
+        labelIds: [bug.id, ui.id],
+      },
+    )
 
     const removed = await send(
       'delete',
       team.owner,
-      projectPath(team, 'WEB', `/labels/${bug.id}`),
+      projectPath(team, PROJECT_KEY, `/labels/${bug.id}`),
     )
 
     expect(removed.status).toBe(204)
@@ -191,18 +202,28 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('deleting a project deletes its templates and their label rows', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
 
-    await send('post', team.owner, projectPath(team, 'WEB', '/task-templates'), {
-      name: 'Bug',
-      labelIds: [bug.id],
-    })
+    await send(
+      'post',
+      team.owner,
+      projectPath(team, PROJECT_KEY, '/task-templates'),
+      {
+        name: 'Bug',
+        labelIds: [bug.id],
+      },
+    )
 
-    const removed = await send('delete', team.owner, projectPath(team, 'WEB', ''), {
-      key: 'WEB',
-    })
+    const removed = await send(
+      'delete',
+      team.owner,
+      projectPath(team, PROJECT_KEY, ''),
+      {
+        key: PROJECT_KEY,
+      },
+    )
 
     expect(removed.status).toBe(204)
     expect(
@@ -218,14 +239,14 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('makes a task from a template in one request', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
+    await createProject(team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
 
     const created = await send(
       'post',
       team.owner,
-      projectPath(team, 'WEB', '/task-templates'),
+      projectPath(team, PROJECT_KEY, '/task-templates'),
       {
         name: 'Bug',
         titlePrefix: 'Bug:',
@@ -240,7 +261,7 @@ describe('the task templates of a project on PostgreSQL', () => {
     const made = await send(
       'post',
       team.owner,
-      projectPath(team, 'WEB', `/task-templates/${template.id}/tasks`),
+      projectPath(team, PROJECT_KEY, `/task-templates/${template.id}/tasks`),
       { title: 'Login fails' },
     )
 
@@ -258,7 +279,7 @@ describe('the task templates of a project on PostgreSQL', () => {
     const opened = await send(
       'get',
       team.owner,
-      projectPath(team, 'WEB', '/tasks/1'),
+      projectPath(team, PROJECT_KEY, '/tasks/1'),
     )
 
     expect(taskResponseSchema.parse(opened.body).task.labelIds).toEqual([bug.id])
@@ -267,13 +288,18 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('a template is not copied with the settings of another project', async () => {
     const team = await createTeam()
 
-    await createProject(team, 'WEB')
-    await send('post', team.owner, projectPath(team, 'WEB', '/task-templates'), {
-      name: 'Bug',
-    })
-    await createProject(team, 'NEW', { copyStatusesFrom: 'WEB' })
+    await createProject(team, PROJECT_KEY)
+    await send(
+      'post',
+      team.owner,
+      projectPath(team, PROJECT_KEY, '/task-templates'),
+      {
+        name: 'Bug',
+      },
+    )
+    await createProject(team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
 
     expect(await listTemplates(team, 'NEW')).toEqual([])
-    expect(await listTemplates(team, 'WEB')).toHaveLength(1)
+    expect(await listTemplates(team, PROJECT_KEY)).toHaveLength(1)
   })
 })

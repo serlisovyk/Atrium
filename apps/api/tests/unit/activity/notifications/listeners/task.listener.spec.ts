@@ -3,6 +3,7 @@ import { NOTIFICATION_TYPE, type Task } from '@atrium/shared'
 import { TaskNotificationsListener } from '@modules/activity/notifications/listeners/task.listener'
 import type { NotificationsQueueService } from '@modules/activity/notifications/queue'
 import type { TaskPriorPayload } from '@modules/tracker/tasks'
+import { PROJECT_KEY } from '@tests/support/constants'
 
 const enqueue = vi.fn()
 
@@ -30,7 +31,7 @@ function task(change: Partial<Task> = {}) {
 function event(change: Partial<Task> = {}, prior: Partial<TaskPriorPayload> = {}) {
   return {
     projectId: 'project',
-    key: 'WEB',
+    key: PROJECT_KEY,
     parentIds: [],
     movedSubtasks: 0,
     beforeId: null,

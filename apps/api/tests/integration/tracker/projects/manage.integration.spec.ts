@@ -11,6 +11,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -19,7 +20,7 @@ const { ADMIN, MEMBER } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@projects-manage-integration.test'
 
-const WEBSITE = { name: 'Website', key: 'WEB' }
+const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
 let prisma: PrismaService
@@ -87,7 +88,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     expect(events).toHaveLength(1)
     expect(events[0]).toMatchObject({
       actorId: admin.id,
-      details: { key: 'WEB', from: 'Website', to: 'Web app' },
+      details: { key: PROJECT_KEY, from: 'Website', to: 'Web app' },
     })
   })
 
@@ -102,7 +103,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     const listed = await getAs(team.owner, projectsPath(team))
 
     const storedProject = await prisma.db.project.findFirst({
-      where: { workspaceId: team.id, key: 'WEB' },
+      where: { workspaceId: team.id, key: PROJECT_KEY },
     })
 
     const restored = await postAs(team.owner, projectsPath(team, '/WEB/restore'))
@@ -136,7 +137,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     })
 
     const storedProject = await prisma.db.project.findFirst({
-      where: { workspaceId: team.id, key: 'WEB' },
+      where: { workspaceId: team.id, key: PROJECT_KEY },
     })
 
     expect(response.status).toBe(409)
@@ -165,7 +166,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     ]).then((responses) => responses.map(({ status }) => status))
 
     const storedProject = await prisma.db.project.findFirst({
-      where: { workspaceId: team.id, key: 'WEB' },
+      where: { workspaceId: team.id, key: PROJECT_KEY },
     })
 
     expect(statuses).toEqual([403, 404, 404, 403, 404])
@@ -191,7 +192,7 @@ describe('deleting a project on PostgreSQL', () => {
     await postAs(team.owner, projectsPath(team, '/WEB/archive'))
 
     const response = await deleteAs(team.owner, projectsPath(team, '/WEB'), {
-      key: 'WEB',
+      key: PROJECT_KEY,
     })
 
     const recreated = await createAs(team.owner, team, WEBSITE)
@@ -212,7 +213,7 @@ describe('deleting a project on PostgreSQL', () => {
     expect(events).toHaveLength(1)
     expect(events[0]).toMatchObject({
       actorId: team.owner.id,
-      details: { projectId: project.id, name: 'Website', key: 'WEB' },
+      details: { projectId: project.id, name: 'Website', key: PROJECT_KEY },
     })
     expect(createdEvents).toBe(2)
   })
@@ -227,9 +228,9 @@ describe('deleting a project on PostgreSQL', () => {
     const path = projectsPath(team, '/WEB')
 
     const statuses = await Promise.all([
-      deleteAs(admin, path, { key: 'WEB' }),
+      deleteAs(admin, path, { key: PROJECT_KEY }),
       deleteAs(team.owner, path, { key: 'API' }),
-      deleteAs(stranger, path, { key: 'WEB' }),
+      deleteAs(stranger, path, { key: PROJECT_KEY }),
     ]).then((responses) => responses.map(({ status }) => status))
 
     expect(statuses).toEqual([403, 400, 404])
@@ -246,7 +247,7 @@ describe('deleting a project on PostgreSQL', () => {
     await createAs(second.owner, second, WEBSITE)
 
     const response = await deleteAs(first.owner, projectsPath(first, '/WEB'), {
-      key: 'WEB',
+      key: PROJECT_KEY,
     })
 
     expect(response.status).toBe(204)

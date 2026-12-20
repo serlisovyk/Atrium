@@ -10,6 +10,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -42,7 +43,7 @@ function update(userId: string, body: object, number = 1) {
     jwtService,
     'patch',
     userId,
-    tasksPath('WEB', 'team', `/${number}`),
+    tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
     body,
   )
 }
@@ -72,7 +73,7 @@ describe('the points of a task', () => {
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team', '/1'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
     )
     const list = await sendAs(
       server,
@@ -273,7 +274,7 @@ describe('isolation', () => {
 
     const stranger = addUser('Stranger')
     const other = addWorkspace('other')
-    addProject(other.id, 'WEB')
+    addProject(other.id, PROJECT_KEY)
     join(stranger.id, other.id, OWNER)
 
     const response = await sendAs(
@@ -281,7 +282,7 @@ describe('isolation', () => {
       jwtService,
       'patch',
       stranger.id,
-      tasksPath(project.key, 'team', '/1'),
+      tasksPath(project.key, TEAM_SLUG, '/1'),
       { points: 3 },
     )
 

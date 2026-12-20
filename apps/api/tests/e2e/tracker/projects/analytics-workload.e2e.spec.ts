@@ -18,7 +18,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -35,7 +35,7 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function workloadPath(query = '', key = 'WEB', slug = TEAM_SLUG) {
+function workloadPath(query = '', key = PROJECT_KEY, slug = TEAM_SLUG) {
   return `/api/v1/workspaces/${slug}/projects/${key}/analytics/workload${query}`
 }
 
@@ -43,7 +43,7 @@ function summaryPath() {
   return `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/analytics`
 }
 
-function workload(userId: string, query = '', key = 'WEB', slug = TEAM_SLUG) {
+function workload(userId: string, query = '', key = PROJECT_KEY, slug = TEAM_SLUG) {
   return sendAs(server, jwtService, 'get', userId, workloadPath(query, key, slug))
 }
 
@@ -304,7 +304,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics/workload', () => 
     const other = addWorkspace('other')
 
     join(stranger.id, other.id, OWNER)
-    addProject(other.id, 'WEB')
+    addProject(other.id, PROJECT_KEY)
 
     const foreign = await workload(stranger.id)
     const unknown = await workload(users[OWNER].id, '', 'NOPE')

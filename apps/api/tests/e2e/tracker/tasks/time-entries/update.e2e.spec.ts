@@ -9,7 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { timeEntriesPath } from '@tests/support/paths/tasks'
@@ -185,7 +185,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entrie
       users[MEMBER].id,
       entry.id,
       undefined,
-      timeEntriesPath(1, `/${entry.id}`, 'WEB', 'other'),
+      timeEntriesPath(1, `/${entry.id}`, PROJECT_KEY, 'other'),
     )
 
     expect([stranger.status, guest.status, foreign.status]).toEqual([404, 404, 404])

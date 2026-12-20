@@ -18,7 +18,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -36,11 +36,11 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function analyticsPath(query = '', key = 'WEB') {
+function analyticsPath(query = '', key = PROJECT_KEY) {
   return `/api/v1/workspaces/${TEAM_SLUG}/projects/${key}/analytics${query}`
 }
 
-function analytics(userId: string, query = '', key = 'WEB') {
+function analytics(userId: string, query = '', key = PROJECT_KEY) {
   return sendAs(server, jwtService, 'get', userId, analyticsPath(query, key))
 }
 
@@ -363,7 +363,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics', () => {
     const other = addWorkspace('other')
 
     join(stranger.id, other.id, OWNER)
-    addProject(other.id, 'WEB')
+    addProject(other.id, PROJECT_KEY)
 
     const foreign = await analytics(stranger.id)
     const unknown = await analytics(users[OWNER].id, '', 'NOPE')

@@ -12,6 +12,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY, USER_NAME } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -118,39 +119,59 @@ function commentMatchesOf({ fragment }: SearchComment) {
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(team, 'WEB', 'Website')
+  await createProject(team, PROJECT_KEY, 'Website')
   await createProject(team, 'API', 'Backend')
   await createProject(team, 'OLD', 'Legacy')
   await createProject(team, 'HID', 'Hidden')
 
   await createTask(
     team,
-    'WEB',
+    PROJECT_KEY,
     'Fix login form validation',
     'The login screen rejects valid emails',
   )
   await createTask(
     team,
-    'WEB',
+    PROJECT_KEY,
     'Redesign the header',
     'Use the new logo and the authentication banner',
   )
-  await createTask(team, 'WEB', 'Authentication timeout')
-  await createTask(team, 'WEB', 'Оновити форму логіну', 'Додати перевірку пароля')
-  await createTask(team, 'WEB', 'Нова сторінка', 'Показати логін у заголовку')
+  await createTask(team, PROJECT_KEY, 'Authentication timeout')
+  await createTask(
+    team,
+    PROJECT_KEY,
+    'Оновити форму логіну',
+    'Додати перевірку пароля',
+  )
+  await createTask(team, PROJECT_KEY, 'Нова сторінка', 'Показати логін у заголовку')
   await createTask(team, 'API', 'Login endpoint')
   await createTask(team, 'API', 'Web 2 migration')
   await createTask(team, 'HID', 'Login secret')
   await createTask(team, 'OLD', 'Login legacy page')
 
-  const trashed = await createTask(team, 'WEB', 'Login trashed task')
+  const trashed = await createTask(team, PROJECT_KEY, 'Login trashed task')
 
-  await createComment(team, 'WEB', 1, 'We decided to use OAuth for the login form')
-  await createComment(team, 'WEB', 4, 'Домовились зробити вхід через ключі доступу')
+  await createComment(
+    team,
+    PROJECT_KEY,
+    1,
+    'We decided to use OAuth for the login form',
+  )
+  await createComment(
+    team,
+    PROJECT_KEY,
+    4,
+    'Домовились зробити вхід через ключі доступу',
+  )
   await createComment(team, 'API', 1, 'OAuth tokens expire in an hour')
   await createComment(team, 'HID', 1, 'The OAuth secret lives in the vault')
   await createComment(team, 'OLD', 1, 'The legacy page used OAuth too')
-  await createComment(team, 'WEB', trashed.number, 'OAuth of a task in the trash')
+  await createComment(
+    team,
+    PROJECT_KEY,
+    trashed.number,
+    'OAuth of a task in the trash',
+  )
 
   await callAs(
     'delete',
@@ -187,7 +208,7 @@ describe('the search on PostgreSQL', () => {
       number: 1,
       title: 'Fix login form validation',
       status: { category: 'backlog' },
-      project: { key: 'WEB', name: 'Website' },
+      project: { key: PROJECT_KEY, name: 'Website' },
       isArchived: false,
     })
   })
@@ -262,7 +283,11 @@ describe('the search on PostgreSQL', () => {
     const byKey = await find(team, team.owner, 'api')
 
     expect(byName.projects).toEqual([
-      expect.objectContaining({ key: 'WEB', name: 'Website', isArchived: false }),
+      expect.objectContaining({
+        key: PROJECT_KEY,
+        name: 'Website',
+        isArchived: false,
+      }),
     ])
     expect(byKey.projects.map(({ key }) => key)).toEqual(['API'])
   })
@@ -327,8 +352,8 @@ describe('the search on PostgreSQL', () => {
   test('answers 404 for another workspace and for one the caller is not in', async () => {
     const other = await createTeam('Other')
 
-    await createProject(other, 'WEB', 'Website')
-    await createTask(other, 'WEB', 'Login of the other team')
+    await createProject(other, PROJECT_KEY, 'Website')
+    await createTask(other, PROJECT_KEY, 'Login of the other team')
 
     const foreign = await search(team, other.owner, 'searchTerm=login')
 
@@ -426,9 +451,9 @@ describe('the search on PostgreSQL', () => {
         expect.arrayContaining(['WEB-1', 'API-1', 'HID-1']),
       )
       expect(found).toMatchObject({
-        author: { id: team.owner.id, name: 'Ada Lovelace' },
+        author: { id: team.owner.id, name: USER_NAME },
         task: { number: 1, key: 'WEB-1', title: 'Fix login form validation' },
-        project: { key: 'WEB', name: 'Website' },
+        project: { key: PROJECT_KEY, name: 'Website' },
         isArchived: false,
       })
       expect(found && Date.parse(found.createdAt)).not.toBeNaN()
@@ -514,11 +539,16 @@ describe('the search on PostgreSQL', () => {
     test('does not find the comments of another workspace', async () => {
       const other = await createTeam('Elsewhere')
 
-      await createProject(other, 'WEB', 'Website')
+      await createProject(other, PROJECT_KEY, 'Website')
 
-      const task = await createTask(other, 'WEB', 'Another task')
+      const task = await createTask(other, PROJECT_KEY, 'Another task')
 
-      await createComment(other, 'WEB', task.number, 'Zebra plan of the other team')
+      await createComment(
+        other,
+        PROJECT_KEY,
+        task.number,
+        'Zebra plan of the other team',
+      )
 
       const own = await find(other, other.owner, 'zebra')
 
@@ -531,9 +561,9 @@ describe('the search on PostgreSQL', () => {
     test('answers a comment without an author when the account of the author is gone', async () => {
       const lonely = await createTeam('Lonely')
 
-      await createProject(lonely, 'WEB', 'Website')
+      await createProject(lonely, PROJECT_KEY, 'Website')
 
-      const task = await createTask(lonely, 'WEB', 'Orphan comment')
+      const task = await createTask(lonely, PROJECT_KEY, 'Orphan comment')
 
       await prisma.db.taskComment.create({
         data: {

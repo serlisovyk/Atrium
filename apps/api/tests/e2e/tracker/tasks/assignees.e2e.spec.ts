@@ -4,7 +4,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import {
@@ -82,7 +82,7 @@ describe('a member removed from the workspace', () => {
 
     join(users[MEMBER].id, otherWorkspaceId, MEMBER)
 
-    const foreignProject = addProject(otherWorkspaceId, 'WEB')
+    const foreignProject = addProject(otherWorkspaceId, PROJECT_KEY)
 
     const [foreignStatus] = addStatuses(foreignProject.id, ['backlog', 'done'])
 

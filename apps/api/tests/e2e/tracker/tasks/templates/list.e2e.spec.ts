@@ -5,7 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskTemplatesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { taskTemplatesPath } from '@tests/support/paths/task-templates'
@@ -19,7 +19,7 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const FIRST_ID = '0195d6c0-0000-7000-8000-000000000001'
+const FIRST_ID = UNKNOWN_ID
 
 const SECOND_ID = '0195d6c0-0000-7000-8000-000000000002'
 
@@ -30,7 +30,7 @@ let server: App
 function seedProject() {
   const { teamId, users } = seedTeam(TEAM_SLUG)
 
-  const project = addProject(teamId, 'WEB')
+  const project = addProject(teamId, PROJECT_KEY)
 
   return { teamId, users, project }
 }

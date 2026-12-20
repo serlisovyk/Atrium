@@ -7,6 +7,7 @@ import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
+import { NEW_PASSWORD } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import {
   readRefreshToken,
@@ -17,8 +18,6 @@ import {
 const PASSWORD_PATH = '/api/v1/account/password'
 
 const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
-
-const NEW_PASSWORD = 'battery staple correct'
 
 let app: INestApplication
 let server: App

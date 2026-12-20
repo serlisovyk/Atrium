@@ -11,6 +11,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject } from '@tests/support/seed/projects'
@@ -23,9 +24,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
+const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 
 const ACTIONS = ['archive', 'restore'] as const
 
@@ -37,7 +36,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -64,7 +63,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
   test.each([OWNER, ADMIN])('lets the %s archive a project', async (actor) => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await act('archive', team[actor].id)
 
@@ -78,7 +77,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
   test('marks the project as archived in the list and keeps it openable', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     await act('archive', team[OWNER].id)
 
@@ -112,7 +111,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
 
     const archivedAt = new Date('2026-12-01T10:00:00.000Z')
 
-    addProject(teamId, 'WEB', { archivedAt })
+    addProject(teamId, PROJECT_KEY, { archivedAt })
 
     const response = await act('archive', team[OWNER].id)
 
@@ -126,7 +125,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
   test.each([OWNER, ADMIN])('lets the %s restore a project', async (actor) => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { archivedAt: new Date() })
+    addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
     const response = await act('restore', team[actor].id)
 
@@ -138,7 +137,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
   test('answers 200 and writes no event for a project that is active', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await act('restore', team[OWNER].id)
 
@@ -150,7 +149,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
   test('lets the project be renamed again', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { archivedAt: new Date() })
+    addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
     await act('restore', team[OWNER].id)
 
@@ -171,7 +170,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', {
+    addProject(teamId, PROJECT_KEY, {
       archivedAt: action === 'restore' ? new Date() : null,
     })
 
@@ -186,7 +185,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
 
   test('answers 404 to someone outside the workspace', async () => {
     seedTeam()
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const stranger = addUser('Stan')
 
@@ -239,7 +238,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
 
   test('answers 401 without a token', async () => {
     seedTeam()
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await request(server).post(`${PROJECTS_PATH}/WEB/${action}`)
 
@@ -251,12 +250,16 @@ describe('the audit events of archiving and restoring', () => {
   test('are written with the actor and the project, each in its own transaction', async () => {
     const team = seedTeam()
 
-    const storedProject = addProject(teamId, 'WEB', { name: 'Website' })
+    const storedProject = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     await act('archive', team[ADMIN].id)
     await act('restore', team[OWNER].id)
 
-    const details = { projectId: storedProject.id, name: 'Website', key: 'WEB' }
+    const details = {
+      projectId: storedProject.id,
+      name: 'Website',
+      key: PROJECT_KEY,
+    }
 
     expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(2)
     expect(db.auditEvents).toHaveLength(2)

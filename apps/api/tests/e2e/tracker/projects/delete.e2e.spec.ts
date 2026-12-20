@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject } from '@tests/support/seed/projects'
@@ -21,9 +22,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const PROJECTS_PATH = `/api/v1/workspaces/${SLUG}/projects`
+const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -31,7 +30,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -40,7 +39,7 @@ function seedTeam() {
 
 function remove(
   userId: string,
-  body: object = { key: 'WEB' },
+  body: object = { key: PROJECT_KEY },
   path = `${PROJECTS_PATH}/WEB`,
 ) {
   return sendAs(server, jwtService, 'delete', userId, path, body)
@@ -58,7 +57,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
   test('lets the owner delete a project with its key as the confirmation', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
     addProject(teamId, 'API')
 
     const response = await remove(team[OWNER].id)
@@ -71,7 +70,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
   test('lets the owner delete an archived project', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { archivedAt: new Date() })
+    addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
     const response = await remove(team[OWNER].id)
 
@@ -82,7 +81,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
   test('frees the key for a new project of the workspace', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     await remove(team[OWNER].id)
 
@@ -92,7 +91,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
       'post',
       team[OWNER].id,
       PROJECTS_PATH,
-      { name: 'Website again', key: 'WEB' },
+      { name: 'Website again', key: PROJECT_KEY },
     )
 
     expect(created.status).toBe(201)
@@ -104,7 +103,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
     async (actor) => {
       const team = seedTeam()
 
-      addProject(teamId, 'WEB')
+      addProject(teamId, PROJECT_KEY)
 
       const response = await remove(team[actor].id)
 
@@ -116,7 +115,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
 
   test('answers 404 to someone outside the workspace', async () => {
     seedTeam()
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const stranger = addUser('Stan')
 
@@ -157,11 +156,11 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
 
   test('answers 401 without a token', async () => {
     seedTeam()
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await request(server)
       .delete(`${PROJECTS_PATH}/WEB`)
-      .send({ key: 'WEB' })
+      .send({ key: PROJECT_KEY })
 
     expect(response.status).toBe(401)
     expect(db.projects).toHaveLength(1)
@@ -175,7 +174,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
   ])('answers 400 for %s, and deletes nothing', async (_label, body) => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await remove(team[OWNER].id, body)
 
@@ -191,7 +190,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
   test('answers 400 for a missing body', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await sendAs(
       server,
@@ -208,7 +207,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
   test('answers 400 INVALID for a key that is valid but is not the project key', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await remove(team[OWNER].id, { key: 'API' })
 
@@ -222,7 +221,7 @@ describe('the audit event of deleting a project', () => {
   test('is written in the transaction of the delete and outlives the project', async () => {
     const team = seedTeam()
 
-    const storedProject = addProject(teamId, 'WEB', { name: 'Website' })
+    const storedProject = addProject(teamId, PROJECT_KEY, { name: 'Website' })
 
     await remove(team[OWNER].id)
 
@@ -234,7 +233,7 @@ describe('the audit event of deleting a project', () => {
       actorId: team[OWNER].id,
       workspaceId: teamId,
       targetId: null,
-      details: { projectId: storedProject.id, name: 'Website', key: 'WEB' },
+      details: { projectId: storedProject.id, name: 'Website', key: PROJECT_KEY },
     })
   })
 })

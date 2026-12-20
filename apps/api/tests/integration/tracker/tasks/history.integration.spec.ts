@@ -6,13 +6,14 @@ import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@task-history-integration.test'
 
-const WEBSITE = { name: 'Website', key: 'WEB' }
+const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
 let prisma: PrismaService

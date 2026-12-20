@@ -4,6 +4,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskFeedResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { labelsPath } from '@tests/support/paths/labels'
@@ -162,7 +163,7 @@ describe('the labels in the feed of a task', () => {
       jwtService,
       'patch',
       users[MEMBER].id,
-      tasksPath('WEB', 'team', `/${task.number}`),
+      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}`),
       { labelIds: [bug.id, design.id] },
     )
 

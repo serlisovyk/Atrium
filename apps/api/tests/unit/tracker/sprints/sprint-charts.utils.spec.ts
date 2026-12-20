@@ -5,8 +5,9 @@ import {
   toIdeal,
 } from '@modules/tracker/sprints/charts/sprint-charts.utils'
 import type { SprintRow } from '@modules/tracker/sprints/sprints.types'
+import { UNKNOWN_ID } from '@tests/support/constants'
 
-const SPRINT_ID = '0195d6c0-0000-7000-8000-000000000001'
+const SPRINT_ID = UNKNOWN_ID
 
 const STATUS_ID = '0195d6c0-0000-7000-8000-000000000003'
 

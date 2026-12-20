@@ -5,7 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { myTasksResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import {
@@ -91,7 +91,7 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
         status: { id: diploma.statuses[2]?.id, category: 'started' },
         task: { key: 'DIP-1', priority: 'high', estimateMinutes: 90 },
       })
-      expect(tasks[1]?.project).toEqual({ key: 'WEB', name: 'Project WEB' })
+      expect(tasks[1]?.project).toEqual({ key: PROJECT_KEY, name: 'Project WEB' })
     },
   )
 

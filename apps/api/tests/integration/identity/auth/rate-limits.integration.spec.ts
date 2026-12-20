@@ -3,7 +3,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
@@ -132,7 +132,7 @@ describe('the login limit on Redis', () => {
     const email = `${crypto.randomUUID()}${EMAIL_DOMAIN}`
     await request(server)
       .post(REGISTER_PATH)
-      .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+      .send({ email, name: USER_NAME, password: PASSWORD })
 
     await failFromAddresses(email, EMAIL_FAILURE_LIMIT - 1)
     const success = await logIn(email, nextAddress())

@@ -15,6 +15,7 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { MEMBER_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
@@ -32,7 +33,7 @@ let bus: BusSpy
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf('team')
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -87,7 +88,7 @@ describe('member events on the bus', () => {
   test('a member who becomes a guest loses the rooms of every project', async () => {
     const users = seedTeam()
 
-    const project = addProject(teamId, 'WEB')
+    const project = addProject(teamId, PROJECT_KEY)
 
     await send('patch', users[OWNER].id, `${MEMBERS_PATH}/${users[MEMBER].id}`, {
       role: GUEST,
@@ -119,7 +120,7 @@ describe('member events on the bus', () => {
   test('a removal names the projects whose rooms the person leaves', async () => {
     const users = seedTeam()
 
-    const project = addProject(teamId, 'WEB')
+    const project = addProject(teamId, PROJECT_KEY)
 
     const response = await send(
       'delete',

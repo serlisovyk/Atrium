@@ -5,6 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { boardResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -25,7 +26,7 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function boardPath(key = 'WEB', slug = 'team') {
+function boardPath(key = PROJECT_KEY, slug = TEAM_SLUG) {
   return tasksPath(key, slug).replace(/\/tasks$/, '/board')
 }
 

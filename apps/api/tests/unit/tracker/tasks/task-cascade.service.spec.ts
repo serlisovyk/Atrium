@@ -6,6 +6,7 @@ import { TaskCascadeRepository } from '@modules/tracker/tasks/cascade/task-casca
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import { TaskHistoryRepository } from '@modules/tracker/tasks/history/task-history.repository'
 import { PrismaService } from '@common/prisma'
+import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
@@ -31,9 +32,9 @@ beforeAll(async () => {
 beforeEach(() => resetFakePrisma())
 
 function seedProject() {
-  const workspace = addWorkspace('team')
+  const workspace = addWorkspace(TEAM_SLUG)
 
-  const project = addProject(workspace.id, 'WEB')
+  const project = addProject(workspace.id, PROJECT_KEY)
 
   const user = addUser('Owen')
 

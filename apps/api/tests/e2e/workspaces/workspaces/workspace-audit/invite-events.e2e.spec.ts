@@ -9,6 +9,7 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addUser } from '@tests/support/seed/users'
@@ -16,9 +17,7 @@ import { roleOf, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const INVITES_PATH = `/api/v1/workspaces/${SLUG}/invites`
+const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
 
 const UNKNOWN_TOKEN = 'a'.repeat(43)
 
@@ -28,7 +27,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 

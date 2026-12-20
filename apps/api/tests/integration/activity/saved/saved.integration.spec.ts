@@ -12,6 +12,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import {
   listSavedAs,
   SAVED_PATH,
@@ -27,7 +28,7 @@ const { MEMBER, GUEST } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@saved-integration.test'
 
-const MISSING_ID = '0195d6c0-0000-7000-8000-000000000001'
+const MISSING_ID = UNKNOWN_ID
 
 let app: INestApplication
 let prisma: PrismaService
@@ -65,7 +66,7 @@ async function createTask(team: Team, projectKey: string, title = 'Fix the login
   return taskResponseSchema.parse(response.body).task
 }
 
-async function seedWorkspace(key = 'WEB') {
+async function seedWorkspace(key = PROJECT_KEY) {
   const team = await createTeam('Team')
 
   const project = await createProject(team, key)
@@ -111,7 +112,7 @@ describe('saving a task, on PostgreSQL', () => {
         number: task.number,
         key: task.key,
         title: 'Fix the login',
-        project: { id: project.id, key: 'WEB', name: 'Project WEB' },
+        project: { id: project.id, key: PROJECT_KEY, name: 'Project WEB' },
       },
       workspace: { id: team.id, slug: team.slug, name: 'Team' },
     })
@@ -221,7 +222,7 @@ describe('saving a task, on PostgreSQL', () => {
   test('answers 404 for a task in the trash, and hides a saved one until it is restored', async () => {
     const { team, task } = await seedWorkspace()
 
-    const trashed = await createTask(team, 'WEB', 'Old')
+    const trashed = await createTask(team, PROJECT_KEY, 'Old')
 
     await callAs(server, 'put', team.owner, savedTaskPath(task.id))
     await callAs(
@@ -297,7 +298,7 @@ describe('saving a project, on PostgreSQL', () => {
     expect(items).toHaveLength(1)
     expect(items[0]).toMatchObject({
       kind: SAVED_KIND.PROJECT,
-      project: { id: project.id, key: 'WEB', name: 'Project WEB' },
+      project: { id: project.id, key: PROJECT_KEY, name: 'Project WEB' },
       workspace: { id: team.id, slug: team.slug, name: 'Team' },
     })
   })
@@ -375,7 +376,7 @@ describe('the list of the saved items, on PostgreSQL', () => {
   test('is the whole list, the newest first, and `kind` narrows it', async () => {
     const { team, project, task } = await seedWorkspace()
 
-    const second = await createTask(team, 'WEB', 'Second')
+    const second = await createTask(team, PROJECT_KEY, 'Second')
 
     await callAs(server, 'put', team.owner, savedTaskPath(task.id))
     await callAs(server, 'put', team.owner, savedProjectPath(project.id))

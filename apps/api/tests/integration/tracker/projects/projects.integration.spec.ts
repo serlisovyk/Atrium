@@ -11,6 +11,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -19,7 +20,7 @@ const { MEMBER, GUEST } = WORKSPACE_ROLE
 
 const EMAIL_DOMAIN = '@projects-integration.test'
 
-const WEBSITE = { name: 'Website', key: 'WEB' }
+const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
 let prisma: PrismaService
@@ -77,7 +78,7 @@ describe('creating a project on PostgreSQL', () => {
     expect(stored).toMatchObject({
       workspaceId: team.id,
       name: 'Website',
-      key: 'WEB',
+      key: PROJECT_KEY,
       description: 'The public site',
       archivedAt: null,
     })
@@ -85,7 +86,7 @@ describe('creating a project on PostgreSQL', () => {
     expect(events[0]).toMatchObject({
       actorId: team.owner.id,
       targetId: null,
-      details: { projectId: project.id, name: 'Website', key: 'WEB' },
+      details: { projectId: project.id, name: 'Website', key: PROJECT_KEY },
     })
   })
 
@@ -96,7 +97,7 @@ describe('creating a project on PostgreSQL', () => {
 
     const response = await createAs(team.owner, team, {
       name: 'Another site',
-      key: 'WEB',
+      key: PROJECT_KEY,
     })
 
     const { error } = errorResponseSchema.parse(response.body)
@@ -172,7 +173,7 @@ describe('reading projects on PostgreSQL', () => {
     expect(projectsResponseSchema.parse(ownerList.body).projects).toHaveLength(1)
     expect(projectsResponseSchema.parse(memberList.body).projects).toHaveLength(1)
     expect(opened.status).toBe(200)
-    expect(projectResponseSchema.parse(opened.body).project.key).toBe('WEB')
+    expect(projectResponseSchema.parse(opened.body).project.key).toBe(PROJECT_KEY)
   })
 
   test('lists archived projects too', async () => {
@@ -231,7 +232,7 @@ describe('reading projects on PostgreSQL', () => {
       .parse(response.body)
       .projects.map(({ key }) => key)
 
-    expect(keys).toEqual(['WEB'])
+    expect(keys).toEqual([PROJECT_KEY])
     expect(crossed.status).toBe(404)
   })
 
@@ -266,10 +267,10 @@ describe('reading projects on PostgreSQL', () => {
     await createAs(team.owner, team, { name: 'Empty', key: 'EMP' })
     await createAs(other.owner, other, WEBSITE)
 
-    await addTaskAs(team.owner, team.slug, 'WEB')
-    await addTaskAs(team.owner, team.slug, 'WEB')
-    await addTaskAs(team.owner, team.slug, 'WEB')
-    await addTaskAs(other.owner, other.slug, 'WEB')
+    await addTaskAs(team.owner, team.slug, PROJECT_KEY)
+    await addTaskAs(team.owner, team.slug, PROJECT_KEY)
+    await addTaskAs(team.owner, team.slug, PROJECT_KEY)
+    await addTaskAs(other.owner, other.slug, PROJECT_KEY)
 
     await request(server)
       .delete(`${projectsPath(team)}/WEB/tasks/3`)
@@ -282,7 +283,7 @@ describe('reading projects on PostgreSQL', () => {
       .projects.map(({ key, taskCount }) => [key, taskCount])
 
     expect(counts).toEqual([
-      ['WEB', 2],
+      [PROJECT_KEY, 2],
       ['EMP', 0],
     ])
   })

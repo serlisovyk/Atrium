@@ -11,6 +11,7 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 
 const AUTHOR = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2a'
 
@@ -87,7 +88,7 @@ describe('TaskCommentsService mentions', () => {
     repository.insert.mockResolvedValue(row(body))
     findProjectViewerIds.mockResolvedValue([BOB])
 
-    await service.create(context, AUTHOR, 'WEB', 1, { body })
+    await service.create(context, AUTHOR, PROJECT_KEY, 1, { body })
 
     expect(emitAsync).toHaveBeenCalledWith(
       TASK_COMMENT_BUS_EVENT.MENTIONED,
@@ -99,7 +100,7 @@ describe('TaskCommentsService mentions', () => {
     findProjectViewerIds.mockRejectedValue(new Error('db down'))
 
     await expect(
-      service.create(context, AUTHOR, 'WEB', 1, { body: mention(BOB) }),
+      service.create(context, AUTHOR, PROJECT_KEY, 1, { body: mention(BOB) }),
     ).rejects.toThrow('db down')
 
     expect(repository.insert).not.toHaveBeenCalled()
@@ -111,7 +112,7 @@ describe('TaskCommentsService mentions', () => {
     findProjectViewerIds.mockRejectedValue(new Error('db down'))
 
     await expect(
-      service.change(context, AUTHOR, 'WEB', 1, COMMENT_ID, {
+      service.change(context, AUTHOR, PROJECT_KEY, 1, COMMENT_ID, {
         body: mention(BOB),
       }),
     ).rejects.toThrow('db down')
@@ -126,7 +127,7 @@ describe('TaskCommentsService mentions', () => {
     repository.updateBody.mockResolvedValue(row(body))
     findProjectViewerIds.mockResolvedValue([BOB, CAROL])
 
-    await service.change(context, AUTHOR, 'WEB', 1, COMMENT_ID, { body })
+    await service.change(context, AUTHOR, PROJECT_KEY, 1, COMMENT_ID, { body })
 
     expect(emitAsync).toHaveBeenCalledWith(
       TASK_COMMENT_BUS_EVENT.MENTIONED,
@@ -137,7 +138,7 @@ describe('TaskCommentsService mentions', () => {
   test('a body without new mentions does not look up the viewers', async () => {
     repository.insert.mockResolvedValue(row('plain'))
 
-    await service.create(context, AUTHOR, 'WEB', 1, { body: 'plain' })
+    await service.create(context, AUTHOR, PROJECT_KEY, 1, { body: 'plain' })
 
     expect(findProjectViewerIds).not.toHaveBeenCalled()
   })

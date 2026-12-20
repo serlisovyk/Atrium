@@ -9,14 +9,15 @@ import {
   toTaskListWhere,
   weekOf,
 } from '@modules/tracker/tasks/tasks-where.utils'
+import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 
-const PROJECT_ID = '0195d6c0-0000-7000-8000-000000000001'
+const PROJECT_ID = UNKNOWN_ID
 
 const USER_ID = '0195d6c0-0000-7000-8000-000000000002'
 
 function whereOf(query: Record<string, string> = {}) {
   return toTaskListWhere(
-    { projectId: PROJECT_ID, key: 'WEB', userId: USER_ID },
+    { projectId: PROJECT_ID, key: PROJECT_KEY, userId: USER_ID },
     tasksQuerySchema.parse(query),
   )
 }
@@ -62,19 +63,19 @@ describe('parseTaskNumber', () => {
     ['web-12', 12],
     [' 7 ', 7],
   ])('reads %s as the number %s', (search, number) => {
-    expect(parseTaskNumber(search, 'WEB')).toBe(number)
+    expect(parseTaskNumber(search, PROJECT_KEY)).toBe(number)
   })
 
   test.each(['WEB-', 'API-12', 'WEB-12-3', 'fix 12', '1.5', '-3', 'WEB 12', '0'])(
     'reads %s as no number',
     (search) => {
-      expect(parseTaskNumber(search, 'WEB')).toBeNull()
+      expect(parseTaskNumber(search, PROJECT_KEY)).toBeNull()
     },
   )
 
   test('reads a number past the database integer as no number', () => {
-    expect(parseTaskNumber('2147483648', 'WEB')).toBeNull()
-    expect(parseTaskNumber('2147483647', 'WEB')).toBe(2_147_483_647)
+    expect(parseTaskNumber('2147483648', PROJECT_KEY)).toBeNull()
+    expect(parseTaskNumber('2147483647', PROJECT_KEY)).toBe(2_147_483_647)
   })
 })
 

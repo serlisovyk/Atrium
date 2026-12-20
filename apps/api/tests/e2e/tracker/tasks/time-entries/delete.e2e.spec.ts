@@ -5,7 +5,7 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { timeEntriesPath, trashPath } from '@tests/support/paths/tasks'
@@ -111,7 +111,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entri
     const foreign = await remove(
       users[MEMBER].id,
       entry.id,
-      timeEntriesPath(1, `/${entry.id}`, 'WEB', 'other'),
+      timeEntriesPath(1, `/${entry.id}`, PROJECT_KEY, 'other'),
     )
 
     expect([stranger.status, guest.status, foreign.status]).toEqual([404, 404, 404])

@@ -11,7 +11,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { tasksPath } from '@tests/support/paths/tasks'
@@ -32,13 +32,13 @@ let app: INestApplication
 let jwtService: JwtService
 let server: App
 
-function move(userId: string, number: number, body: object, key = 'WEB') {
+function move(userId: string, number: number, body: object, key = PROJECT_KEY) {
   return sendAs(
     server,
     jwtService,
     'post',
     userId,
-    tasksPath(key, 'team', `/${number}/move`),
+    tasksPath(key, TEAM_SLUG, `/${number}/move`),
     body,
   )
 }
@@ -125,7 +125,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
       jwtService,
       'get',
       users[OWNER].id,
-      tasksPath('WEB', 'team').replace(/\/tasks$/, '/board'),
+      tasksPath(PROJECT_KEY, TEAM_SLUG).replace(/\/tasks$/, '/board'),
     )
 
     const { tasks } = boardResponseSchema.parse(response.body)
@@ -529,7 +529,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
         jwtService,
         'post',
         users[OWNER].id,
-        tasksPath('WEB', 'team', '/zero/move'),
+        tasksPath(PROJECT_KEY, TEAM_SLUG, '/zero/move'),
         { statusId: started },
       )
 
@@ -540,7 +540,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
       const { started } = seedColumns()
 
       const response = await request(server)
-        .post(tasksPath('WEB', 'team', '/3/move'))
+        .post(tasksPath(PROJECT_KEY, TEAM_SLUG, '/3/move'))
         .send({ statusId: started })
 
       expect(response.status).toBe(401)

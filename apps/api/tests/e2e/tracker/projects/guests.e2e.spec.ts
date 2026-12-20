@@ -22,6 +22,7 @@ import {
 } from '@atrium/shared'
 import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
@@ -35,9 +36,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const GUESTS_PATH = `/api/v1/workspaces/${SLUG}/projects/WEB/guests`
+const GUESTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/guests`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -46,11 +45,11 @@ let teamId: string
 let bus: BusSpy
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
-  return { users, project: addProject(id, 'WEB', { name: 'Website' }) }
+  return { users, project: addProject(id, PROJECT_KEY, { name: 'Website' }) }
 }
 
 function send(
@@ -109,7 +108,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
       actorId: users[OWNER].id,
       targetId: users[GUEST].id,
       workspaceId: teamId,
-      details: { projectId: project.id, name: 'Website', key: 'WEB' },
+      details: { projectId: project.id, name: 'Website', key: PROJECT_KEY },
     })
   })
 
@@ -233,14 +232,14 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
     const missing = await send(
       'post',
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/NOPE/guests`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/NOPE/guests`,
       body,
     )
 
     const malformed = await send(
       'post',
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/web/guests`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/web/guests`,
       body,
     )
 
@@ -257,7 +256,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
     const response = await send(
       'post',
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/OTH/guests`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/OTH/guests`,
       { userId: users[GUEST].id },
     )
 
@@ -338,7 +337,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
     const missing = await send(
       'get',
       users[OWNER].id,
-      `/api/v1/workspaces/${SLUG}/projects/NOPE/guests`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/NOPE/guests`,
     )
 
     const stranger = await send('get', addUser('Stan').id)
@@ -383,7 +382,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
       type: AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED,
       actorId: users[OWNER].id,
       targetId: users[GUEST].id,
-      details: { projectId: project.id, name: 'Website', key: 'WEB' },
+      details: { projectId: project.id, name: 'Website', key: PROJECT_KEY },
     })
     expect(db.memberships.some(({ userId }) => userId === users[GUEST].id)).toBe(
       true,

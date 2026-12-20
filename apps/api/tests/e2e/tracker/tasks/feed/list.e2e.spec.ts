@@ -9,7 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { feedPath } from '@tests/support/paths/tasks'
@@ -325,7 +325,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/feed', () => 
     const response = await readFeed(
       users[OWNER].id,
       '',
-      feedPath(1, '', 'WEB', 'other'),
+      feedPath(1, '', PROJECT_KEY, 'other'),
     )
 
     expect(response.status).toBe(404)

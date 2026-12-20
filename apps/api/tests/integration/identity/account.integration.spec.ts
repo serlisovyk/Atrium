@@ -10,7 +10,7 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
 import {
   CLEARED_COOKIE_PATTERN,
   readRefreshToken,
@@ -23,8 +23,6 @@ import { LOGIN_PATH, REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/au
 const PASSWORD_PATH = '/api/v1/account/password'
 
 const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
-
-const NEW_PASSWORD = 'battery staple correct'
 
 const EMAIL_DOMAIN = '@account-integration.test'
 
@@ -57,7 +55,7 @@ function openDevice(response: request.Response): Device {
 async function registerDevice(email: string) {
   const response = await request(server)
     .post(REGISTER_PATH)
-    .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+    .send({ email, name: USER_NAME, password: PASSWORD })
 
   return openDevice(response)
 }
@@ -251,7 +249,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
     expect(response.status).toBe(200)
     expect(response.body.user).toMatchObject({
       id: userId,
-      name: 'Ada Lovelace',
+      name: USER_NAME,
       language: DEFAULT_LANGUAGE,
       theme: DEFAULT_THEME,
       textSize: DEFAULT_TEXT_SIZE,
@@ -308,7 +306,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
     const stored = await prisma.db.user.findUnique({ where: { id: device.userId } })
 
     expect(stored).toMatchObject({
-      name: 'Ada Lovelace',
+      name: USER_NAME,
       language: DEFAULT_LANGUAGE,
       theme: 'light',
     })
@@ -331,7 +329,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
     })
 
     expect(stored).toMatchObject({
-      name: 'Ada Lovelace',
+      name: USER_NAME,
       language: DEFAULT_LANGUAGE,
       theme: DEFAULT_THEME,
       textSize: DEFAULT_TEXT_SIZE,

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { PASSWORD } from '@tests/support/constants'
+import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import {
   CLEARED_COOKIE_PATTERN,
   readRefreshToken,
@@ -45,7 +45,7 @@ function uniqueEmail() {
 function register(email: string) {
   return request(server)
     .post(REGISTER_PATH)
-    .send({ email, name: 'Ada Lovelace', password: PASSWORD })
+    .send({ email, name: USER_NAME, password: PASSWORD })
 }
 
 function logIn(email: string, password = PASSWORD) {

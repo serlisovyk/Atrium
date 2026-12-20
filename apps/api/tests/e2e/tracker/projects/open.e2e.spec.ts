@@ -9,6 +9,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -21,9 +22,7 @@ import {
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const SLUG = 'team'
-
-const WEB_PATH = `/api/v1/workspaces/${SLUG}/projects/WEB`
+const WEB_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB`
 
 let app: INestApplication
 let jwtService: JwtService
@@ -31,7 +30,7 @@ let server: App
 let teamId: string
 
 function seedTeam() {
-  const { teamId: id, users } = seedTeamOf(SLUG)
+  const { teamId: id, users } = seedTeamOf(TEAM_SLUG)
 
   teamId = id
 
@@ -54,7 +53,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test.each([OWNER, ADMIN, MEMBER])('opens a project for a %s', async (role) => {
     const team = seedTeam()
 
-    const stored = addProject(teamId, 'WEB', {
+    const stored = addProject(teamId, PROJECT_KEY, {
       name: 'Website',
       description: 'The public site',
     })
@@ -67,7 +66,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
     expect(project).toMatchObject({
       id: stored.id,
       name: 'Website',
-      key: 'WEB',
+      key: PROJECT_KEY,
       description: 'The public site',
       archivedAt: null,
     })
@@ -76,7 +75,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test('opens an archived project', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB', { archivedAt: new Date('2026-12-08T10:00:00.000Z') })
+    addProject(teamId, PROJECT_KEY, {
+      archivedAt: new Date('2026-12-08T10:00:00.000Z'),
+    })
 
     const response = await open(team[MEMBER].id)
 
@@ -88,7 +89,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test('answers 404 to a guest, who is in no project yet', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await open(team[GUEST].id)
 
@@ -99,7 +100,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test('opens to a guest the projects they were added to, an archived one too, and no other', async () => {
     const team = seedTeam()
 
-    addProjectGuest(addProject(teamId, 'WEB'), team[GUEST].id)
+    addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
     addProjectGuest(
       addProject(teamId, 'OLD', { archivedAt: new Date() }),
       team[GUEST].id,
@@ -110,12 +111,12 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
 
     const archived = await open(
       team[GUEST].id,
-      `/api/v1/workspaces/${SLUG}/projects/OLD`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/OLD`,
     )
 
     const other = await open(
       team[GUEST].id,
-      `/api/v1/workspaces/${SLUG}/projects/API`,
+      `/api/v1/workspaces/${TEAM_SLUG}/projects/API`,
     )
 
     expect(added.status).toBe(200)
@@ -126,7 +127,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test('answers 404 to a guest who was added to another project only', async () => {
     const team = seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
     addProjectGuest(addProject(teamId, 'API'), team[GUEST].id)
 
     const response = await open(team[GUEST].id)
@@ -151,7 +152,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
     const outsider = addUser('Olga')
 
     join(outsider.id, otherId, OWNER)
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await open(outsider.id)
 
@@ -162,7 +163,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
     const team = seedTeam()
     const { id: otherId } = addWorkspace('other')
 
-    addProject(otherId, 'WEB')
+    addProject(otherId, PROJECT_KEY)
 
     const response = await open(team[OWNER].id)
 
@@ -172,7 +173,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test('answers 404 to someone outside the workspace, the same as for a missing project', async () => {
     seedTeam()
 
-    addProject(teamId, 'WEB')
+    addProject(teamId, PROJECT_KEY)
 
     const response = await open(addUser('Stan').id)
 
@@ -187,7 +188,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
 
       const response = await open(
         team[OWNER].id,
-        `/api/v1/workspaces/${SLUG}/projects/${key}`,
+        `/api/v1/workspaces/${TEAM_SLUG}/projects/${key}`,
       )
 
       expect(response.status).toBe(400)
