@@ -13,6 +13,8 @@
   never an inline literal.
 - A function that may return nothing returns early with a bare `return` guard; never
   `return condition ? value : undefined` and never `return undefined`.
+- **Methods of a class:** the public ones above the private ones, the order of the lifecycle hooks and
+  the entry points first.
 - **Shared lines come before the branch:** what every branch uses (a destructuring, class names) is
   computed once above the guard; a branch holds only what differs, never a copy of the lines above.
 - **A decision between returns is a guard or a `switch`**, not a ternary of two returned values. A

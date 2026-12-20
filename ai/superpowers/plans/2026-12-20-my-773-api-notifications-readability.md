@@ -52,3 +52,14 @@ unit test for the new guard in the utils is seen red first). By hand on my own P
 notifications list / read / read-all, saved items, start and stop of a timer, with errors (validation,
 401, 404, another person's record); the realtime integration specs for socket events.
 `test:integration`, then `pnpm verify` once, last.
+
+## As built
+
+- The timer service stays one service (309 lines): `toTimeEntryInputs` and `toStoppedPayload` moved to
+  the utils (unit tests first), the one-line `findRow` wrapper went; `NewTimeEntry` is exported from the
+  `time-entries` index for the util's return type.
+- `readCount` is private; its cases are tested through `toCollapsedData`. `toBeforePosition` is the cursor
+  guard. `ignoreError` is `return` in a function body (the no-comments rule and the empty-function
+  lint rule leave nothing else). A new `realtime.gateway.spec.ts` covers the queue after a failed task
+  and the refused token.
+- `adding` in the queue service no longer exists on `main` (MY-767), nothing to rename.
