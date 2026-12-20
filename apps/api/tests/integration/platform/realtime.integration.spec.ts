@@ -31,6 +31,8 @@ const EMAIL_DOMAIN = '@realtime-integration.test'
 
 const EVENT = 'test:event'
 
+const DELETED = { projectId: crypto.randomUUID() }
+
 const WAIT_MS = 2000
 
 const SILENCE_MS = 300
@@ -89,27 +91,27 @@ async function connectError(auth: object): Promise<ConnectError> {
   return error as ConnectError
 }
 
-function receive(socket: Socket): Promise<unknown> {
+function receive(socket: Socket, event = EVENT): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('no event')), WAIT_MS)
 
-    socket.once(EVENT, (payload: unknown) => {
+    socket.once(event, (payload: unknown) => {
       clearTimeout(timer)
       resolve(payload)
     })
   })
 }
 
-async function receivesNothing(socket: Socket): Promise<boolean> {
+async function receivesNothing(socket: Socket, event = EVENT): Promise<boolean> {
   let isReceived = false
 
   const listener = () => {
     isReceived = true
   }
 
-  socket.on(EVENT, listener)
+  socket.on(event, listener)
   await new Promise((resolve) => setTimeout(resolve, SILENCE_MS))
-  socket.off(EVENT, listener)
+  socket.off(event, listener)
 
   return !isReceived
 }
@@ -271,11 +273,13 @@ describe('joining a workspace room', () => {
 
     expect(await joinWorkspace(socket, team)).toBe(true)
 
-    const received = receive(socket)
-    app.get(RealtimeService).toWorkspace(team.id, EVENT, { n: 2 })
+    const received = receive(socket, SOCKET_EVENT.PROJECT_DELETED)
+    app
+      .get(RealtimeService)
+      .publishToWorkspace(team.id, SOCKET_EVENT.PROJECT_DELETED, DELETED)
 
-    await expect(received).resolves.toEqual({ n: 2 })
-    expect(await receivesNothing(outsider)).toBe(true)
+    await expect(received).resolves.toEqual({ originId: null, ...DELETED })
+    expect(await receivesNothing(outsider, SOCKET_EVENT.PROJECT_DELETED)).toBe(true)
   })
 
   test('refuses a user who is not in the workspace', async () => {
@@ -284,9 +288,11 @@ describe('joining a workspace room', () => {
 
     expect(await joinWorkspace(stranger, team)).toBe(false)
 
-    app.get(RealtimeService).toWorkspace(team.id, EVENT, { n: 3 })
+    app
+      .get(RealtimeService)
+      .publishToWorkspace(team.id, SOCKET_EVENT.PROJECT_DELETED, DELETED)
 
-    expect(await receivesNothing(stranger)).toBe(true)
+    expect(await receivesNothing(stranger, SOCKET_EVENT.PROJECT_DELETED)).toBe(true)
   })
 
   test('refuses a guest of the workspace', async () => {
@@ -317,10 +323,13 @@ describe('joining a project room', () => {
 
     expect(await joinProject(socket, project.id)).toBe(true)
 
-    const received = receive(socket)
-    app.get(RealtimeService).toProject(project.id, EVENT, { n: 4 })
+    const received = receive(socket, SOCKET_EVENT.PROJECT_RESYNC)
+    app.get(RealtimeService).publishResync(project.id)
 
-    await expect(received).resolves.toEqual({ n: 4 })
+    await expect(received).resolves.toEqual({
+      originId: null,
+      projectId: project.id,
+    })
   })
 
   test('lets a member into any project of their workspace', async () => {
@@ -340,9 +349,9 @@ describe('joining a project room', () => {
 
     expect(await joinProject(socket, project.id)).toBe(false)
 
-    app.get(RealtimeService).toProject(project.id, EVENT, { n: 5 })
+    app.get(RealtimeService).publishResync(project.id)
 
-    expect(await receivesNothing(socket)).toBe(true)
+    expect(await receivesNothing(socket, SOCKET_EVENT.PROJECT_RESYNC)).toBe(true)
   })
 
   test('lets a guest into their project only', async () => {
@@ -376,10 +385,13 @@ describe('several API instances on one Redis', () => {
     const socket = await connect(team.owner.token)
     await joinProject(socket, project.id)
 
-    const received = receive(socket)
-    secondApp.get(RealtimeService).toProject(project.id, EVENT, { n: 6 })
+    const received = receive(socket, SOCKET_EVENT.PROJECT_RESYNC)
+    secondApp.get(RealtimeService).publishResync(project.id)
 
-    await expect(received).resolves.toEqual({ n: 6 })
+    await expect(received).resolves.toEqual({
+      originId: null,
+      projectId: project.id,
+    })
   })
 })
 

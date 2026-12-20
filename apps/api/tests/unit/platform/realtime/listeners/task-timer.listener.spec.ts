@@ -15,17 +15,14 @@ const ENTRY = { id: 'entry-1' } as TimeEntry
 function createListener() {
   const toUser = vi.fn()
 
-  const toProject = vi.fn()
-
   const publishToProject = vi.fn()
 
   const listener = new TaskTimerListener({
     toUser,
-    toProject,
     publishToProject,
   } as unknown as RealtimeService)
 
-  return { listener, toUser, toProject, publishToProject }
+  return { listener, toUser, publishToProject }
 }
 
 describe('TaskTimerListener', () => {
@@ -42,7 +39,7 @@ describe('TaskTimerListener', () => {
   })
 
   test('a stop on request tells the person and the project room with the tab id', () => {
-    const { listener, toUser, publishToProject, toProject } = createListener()
+    const { listener, toUser, publishToProject } = createListener()
 
     listener.onStopped({
       userId: USER_ID,
@@ -61,11 +58,10 @@ describe('TaskTimerListener', () => {
       SOCKET_EVENT.TIME_ENTRY_CREATED,
       { projectId: PROJECT_ID, taskId: TASK_ID, entry: ENTRY },
     )
-    expect(toProject).not.toHaveBeenCalled()
   })
 
-  test('a stop by the server sends the entry to the project room with no origin', () => {
-    const { listener, toProject, publishToProject } = createListener()
+  test('a stop by the server sends the entry to the project room with an explicit null origin', () => {
+    const { listener, publishToProject } = createListener()
 
     listener.onStopped({
       userId: USER_ID,
@@ -75,16 +71,16 @@ describe('TaskTimerListener', () => {
       source: TIMER_STOP_SOURCE.SERVER,
     })
 
-    expect(toProject).toHaveBeenCalledWith(
+    expect(publishToProject).toHaveBeenCalledWith(
       PROJECT_ID,
       SOCKET_EVENT.TIME_ENTRY_CREATED,
-      { originId: null, projectId: PROJECT_ID, taskId: TASK_ID, entry: ENTRY },
+      { projectId: PROJECT_ID, taskId: TASK_ID, entry: ENTRY },
+      null,
     )
-    expect(publishToProject).not.toHaveBeenCalled()
   })
 
   test('a stop with no entry tells only the person', () => {
-    const { listener, toUser, toProject, publishToProject } = createListener()
+    const { listener, toUser, publishToProject } = createListener()
 
     listener.onStopped({
       userId: USER_ID,
@@ -98,7 +94,6 @@ describe('TaskTimerListener', () => {
       taskId: TASK_ID,
       entry: null,
     })
-    expect(toProject).not.toHaveBeenCalled()
     expect(publishToProject).not.toHaveBeenCalled()
   })
 

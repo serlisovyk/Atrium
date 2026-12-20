@@ -20,14 +20,6 @@ export class RealtimeService {
     this.emit(toUserRoom(userId), event, payload)
   }
 
-  toWorkspace(workspaceId: string, event: string, payload: unknown): void {
-    this.emit(toWorkspaceRoom(workspaceId), event, payload)
-  }
-
-  toProject(projectId: string, event: string, payload: unknown): void {
-    this.emit(toProjectRoom(projectId), event, payload)
-  }
-
   publishToWorkspace<Event extends keyof WorkspaceEventData>(
     workspaceId: string,
     event: Event,
@@ -40,8 +32,9 @@ export class RealtimeService {
     projectId: string,
     event: Event,
     data: ProjectEventData[Event],
+    originId: string | null = getTabId(),
   ): void {
-    this.toProject(projectId, event, { originId: getTabId(), ...data })
+    this.toProject(projectId, event, { originId, ...data })
   }
 
   publishResync(projectId: string): void {
@@ -81,6 +74,14 @@ export class RealtimeService {
     this.run(() => {
       this.gateway.server.in(toUserRoom(userId)).disconnectSockets()
     })
+  }
+
+  private toWorkspace(workspaceId: string, event: string, payload: unknown): void {
+    this.emit(toWorkspaceRoom(workspaceId), event, payload)
+  }
+
+  private toProject(projectId: string, event: string, payload: unknown): void {
+    this.emit(toProjectRoom(projectId), event, payload)
   }
 
   private revoke(

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common'
 import { OnEvent } from '@nestjs/event-emitter'
 import {
   SOCKET_EVENT,
-  type TimeEntryEvent,
   type TimerStartedEvent,
   type TimerStoppedEvent,
 } from '@atrium/shared'
@@ -48,12 +47,11 @@ export class TaskTimerListener {
       return
     }
 
-    const created: TimeEntryEvent = { originId: null, projectId, taskId, entry }
-
-    this.realtimeService.toProject(
+    this.realtimeService.publishToProject(
       projectId,
       SOCKET_EVENT.TIME_ENTRY_CREATED,
-      created,
+      { projectId, taskId, entry },
+      null,
     )
   }
 

@@ -230,7 +230,7 @@ describe('a stop of the server is part of the change that causes it', () => {
     vi.spyOn(realtime, 'toUser').mockImplementation((_userId, event) => {
       order.push(event)
     })
-    vi.spyOn(realtime, 'toProject').mockImplementation(() => undefined)
+    vi.spyOn(realtime, 'publishToProject').mockImplementation(() => undefined)
     vi.spyOn(realtime, 'publishResync').mockImplementation(() => undefined)
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
@@ -310,7 +310,7 @@ describe('a stop of the server is part of the change that causes it', () => {
     const realtime = app.get(RealtimeService)
     const toUser = vi.spyOn(realtime, 'toUser').mockImplementation(() => undefined)
     const toProject = vi
-      .spyOn(realtime, 'toProject')
+      .spyOn(realtime, 'publishToProject')
       .mockImplementation(() => undefined)
 
     vi.spyOn(realtime, 'publishToWorkspace').mockImplementation(() => undefined)
@@ -331,6 +331,7 @@ describe('a stop of the server is part of the change that causes it', () => {
       project.id,
       SOCKET_EVENT.TIME_ENTRY_CREATED,
       expect.objectContaining({ projectId: project.id, taskId: task.id }),
+      null,
     )
   })
 
@@ -411,7 +412,7 @@ describe('a stop of the server is part of the change that causes it', () => {
 
     const realtime = app.get(RealtimeService)
     const toProject = vi
-      .spyOn(realtime, 'toProject')
+      .spyOn(realtime, 'publishToProject')
       .mockImplementation(() => undefined)
 
     vi.spyOn(realtime, 'toUser').mockImplementation(() => undefined)
@@ -427,12 +428,8 @@ describe('a stop of the server is part of the change that causes it', () => {
     expect(toProject).toHaveBeenCalledWith(
       project.id,
       SOCKET_EVENT.TIME_ENTRY_CREATED,
-      {
-        originId: null,
-        projectId: project.id,
-        taskId: task.id,
-        entry: expect.anything(),
-      },
+      { projectId: project.id, taskId: task.id, entry: expect.anything() },
+      null,
     )
   })
 })
