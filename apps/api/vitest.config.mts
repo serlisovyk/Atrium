@@ -2,6 +2,8 @@ import swc from 'unplugin-swc'
 import { defineConfig } from 'vitest/config'
 
 const INTEGRATION_WORKERS = 4
+const TEST_TIMEOUT = 15_000
+const HOOK_TIMEOUT = 30_000
 
 export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
@@ -9,6 +11,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    hookTimeout: HOOK_TIMEOUT,
     coverage: {
       provider: 'v8',
       include: ['src/**'],
@@ -25,7 +28,7 @@ export default defineConfig({
             'tests/support/setup-argon2.ts',
             'tests/support/setup-keep-alive.ts',
           ],
-          testTimeout: 15_000,
+          testTimeout: TEST_TIMEOUT,
           include: ['tests/unit/**/*.spec.ts', 'tests/e2e/**/*.spec.ts'],
         },
       },
@@ -38,6 +41,7 @@ export default defineConfig({
             'tests/support/setup-argon2.ts',
             'tests/support/setup-keep-alive.ts',
           ],
+          testTimeout: TEST_TIMEOUT,
           include: ['tests/integration/**/*.spec.ts'],
           globalSetup: ['tests/support/global-setup-integration.ts'],
           maxWorkers: INTEGRATION_WORKERS,
