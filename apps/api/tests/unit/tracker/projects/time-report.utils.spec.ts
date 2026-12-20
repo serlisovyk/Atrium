@@ -8,6 +8,7 @@ import {
   toSprintRows,
   toSprintSums,
   toSprintTimeline,
+  toSprintTimelines,
   toTimeReport,
   toTimeReportPeople,
   toTimeReportTasks,
@@ -128,6 +129,24 @@ describe('toSprintOn', () => {
     ])
 
     expect(toSprintOn(timeline, '2026-12-18')).toBe(SPRINT_ID)
+  })
+})
+
+describe('toSprintTimelines', () => {
+  test('gives each task the timeline of its own events and an empty one to a task with none', () => {
+    const moved = task({ id: 'moved', sprintId: NEXT_SPRINT_ID })
+
+    const stays = task({ id: 'stays', sprintId: SPRINT_ID })
+
+    const ownMove = move('moved', '2026-12-16', SPRINT_ID, NEXT_SPRINT_ID)
+
+    const otherMove = move('other', '2026-12-16', null, SPRINT_ID)
+
+    const timelines = toSprintTimelines([moved, stays], [ownMove, otherMove])
+
+    expect([...timelines.keys()]).toEqual(['moved', 'stays'])
+    expect(timelines.get('moved')).toEqual(toSprintTimeline(moved, [ownMove]))
+    expect(timelines.get('stays')).toEqual({ initial: SPRINT_ID, steps: [] })
   })
 })
 

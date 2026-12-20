@@ -43,6 +43,23 @@ export function toSprintTimeline(
   return { initial, steps }
 }
 
+export function toSprintTimelines(
+  tasks: readonly Pick<TaskReportRow, 'id' | 'sprintId'>[],
+  events: readonly ChartEvent[],
+): Map<string, SprintTimeline> {
+  const eventsOfTask = Map.groupBy(events, ({ taskId }) => taskId)
+
+  const timelines = new Map<string, SprintTimeline>()
+
+  for (const task of tasks) {
+    const taskEvents = eventsOfTask.get(task.id) ?? []
+
+    timelines.set(task.id, toSprintTimeline(task, taskEvents))
+  }
+
+  return timelines
+}
+
 export function toSprintOn(timeline: SprintTimeline, day: string): string | null {
   let sprintId = timeline.initial
 

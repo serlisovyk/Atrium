@@ -33,7 +33,7 @@ import {
   toSprintRows,
   toSprintSums,
   toParentMap,
-  toSprintTimeline,
+  toSprintTimelines,
   toTimeReport,
 } from './time-report.utils'
 import type { ReportViewer, SprintTimeline } from './time-report.types'
@@ -196,15 +196,7 @@ export class TimeReportService {
       toCompletionMatcher(sprint, toCutoff(sprint, now)),
     )
 
-    return new Map(
-      tasks.map((task) => [
-        task.id,
-        toSprintTimeline(
-          task,
-          events.filter(({ taskId }) => taskId === task.id),
-        ),
-      ]),
-    )
+    return toSprintTimelines(tasks, events)
   }
 
   private async findNames(
