@@ -21,11 +21,14 @@ import type {
   TaskWeekCompletion,
 } from '@modules/tracker/tasks/history'
 import type { TimeEntryPersonSum } from '@modules/tracker/time-entries'
-import { DAY_FORMAT_LOCALE, DAYS_PER_WEEK } from '@shared/constants'
+import {
+  DAY_FORMAT_LOCALE,
+  DAYS_PER_WEEK,
+  MONDAY_OFFSET_OF_SUNDAY,
+} from '@shared/constants'
 import { addDays, toDayOf } from '@shared/utils'
 import {
   EMPTY_WORKLOAD_COUNTS,
-  MONDAY_OFFSET,
   SECONDS_PER_MINUTE,
 } from './project-analytics.constants'
 import type {
@@ -38,7 +41,7 @@ import type {
 export function toWeekStart(day: string): string {
   const weekday = new Date(Date.parse(day)).getUTCDay()
 
-  const sinceMonday = (weekday + MONDAY_OFFSET) % DAYS_PER_WEEK
+  const sinceMonday = (weekday + MONDAY_OFFSET_OF_SUNDAY) % DAYS_PER_WEEK
 
   return addDays(day, -sinceMonday)
 }

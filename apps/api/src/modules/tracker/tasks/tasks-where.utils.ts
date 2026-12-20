@@ -12,16 +12,14 @@ import {
   type TasksQuery,
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
-import { MS_PER_DAY } from '@shared/constants'
-import { escapeLikeText } from '@shared/utils'
 import {
-  DAYS_IN_WEEK,
+  DAYS_PER_WEEK,
   MONDAY_OFFSET_OF_SUNDAY,
-  NUMBER_PATTERN,
+  MS_PER_DAY,
   SUNDAY,
-  TASK_ORDER,
-  TASK_TIE_BREAK,
-} from './tasks.constants'
+} from '@shared/constants'
+import { escapeLikeText } from '@shared/utils'
+import { NUMBER_PATTERN, TASK_ORDER, TASK_TIE_BREAK } from './tasks.constants'
 import type {
   FeedCursor,
   OlderThanWhere,
@@ -39,7 +37,7 @@ export function weekOf(today: string): WeekRange {
 
   const start = new Date(day.getTime() - daysSinceMonday * MS_PER_DAY)
 
-  const end = new Date(start.getTime() + (DAYS_IN_WEEK - 1) * MS_PER_DAY)
+  const end = new Date(start.getTime() + (DAYS_PER_WEEK - 1) * MS_PER_DAY)
 
   return { start, end }
 }
