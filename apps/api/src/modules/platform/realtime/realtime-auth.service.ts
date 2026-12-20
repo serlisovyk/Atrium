@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import { verifyAccessToken } from '@modules/identity/auth'
+import { readAccessToken } from '@modules/identity/auth'
 import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
-import { readTokenExpiry } from './realtime.utils'
 import type { AuthenticatedUser } from './realtime.types'
 
 @Injectable()
@@ -17,9 +16,11 @@ export class RealtimeAuthService {
   async authenticate(token: unknown): Promise<AuthenticatedUser | null> {
     if (typeof token !== 'string' || token === '') return null
 
-    const user = await verifyAccessToken(this.jwtService, token).catch(() => null)
+    const claims = await readAccessToken(this.jwtService, token).catch(() => null)
 
-    if (!user) return null
+    if (!claims) return null
+
+    const { user, expiresAt } = claims
 
     const [isSessionOpen, account] = await Promise.all([
       this.sessionsService.isOpen(user.id, user.sessionId),
@@ -28,10 +29,6 @@ export class RealtimeAuthService {
 
     if (!isSessionOpen || !account) return null
 
-    return {
-      user,
-      name: account.name,
-      expiresAt: readTokenExpiry(this.jwtService, token),
-    }
+    return { user, name: account.name, expiresAt }
   }
 }

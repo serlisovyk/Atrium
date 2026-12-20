@@ -1,17 +1,11 @@
-import type { JwtService } from '@nestjs/jwt'
 import type { PresenceUser } from '@atrium/shared'
-import { MS_PER_SECOND } from '@shared/constants'
 import {
   PROJECT_ROOM_PREFIX,
   ROOM_SEPARATOR,
   USER_ROOM_PREFIX,
   WORKSPACE_ROOM_PREFIX,
 } from './realtime.constants'
-import type {
-  SocketError,
-  SocketErrorCode,
-  TokenExpiryPayload,
-} from './realtime.types'
+import type { SocketError, SocketErrorCode } from './realtime.types'
 
 export function toUserRoom(userId: string): string {
   return `${USER_ROOM_PREFIX}${ROOM_SEPARATOR}${userId}`
@@ -52,12 +46,6 @@ export function toPresenceUsers(
 
 export function toSocketError(code: SocketErrorCode): SocketError {
   return Object.assign(new Error(code), { data: { code } })
-}
-
-export function readTokenExpiry(jwtService: JwtService, token: string): number {
-  const payload = jwtService.decode<TokenExpiryPayload | null>(token)
-
-  return (payload?.exp ?? 0) * MS_PER_SECOND
 }
 
 export function readHandshakeToken(auth: unknown): unknown {

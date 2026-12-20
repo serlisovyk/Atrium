@@ -1,4 +1,5 @@
 import { Logger, type INestApplication } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { io, type Socket } from 'socket.io-client'
 import request from 'supertest'
@@ -15,6 +16,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
+import { getEnv } from '@common/config'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
@@ -47,7 +49,7 @@ const { registerUser, createTeam, addMember, deleteTestData } =
     EMAIL_DOMAIN,
   )
 
-async function connectWith(auth: object, target = app): Promise<Socket> {
+async function openSocket(auth: object, target = app): Promise<Socket> {
   const socket = io(await target.getUrl(), {
     path: SOCKET_PATH,
     auth,
@@ -57,6 +59,12 @@ async function connectWith(auth: object, target = app): Promise<Socket> {
   })
 
   sockets.push(socket)
+
+  return socket
+}
+
+async function connectWith(auth: object, target = app): Promise<Socket> {
+  const socket = await openSocket(auth, target)
 
   return new Promise((resolve, reject) => {
     socket.once('connect', () => resolve(socket))
@@ -385,6 +393,24 @@ describe('the expiry of the access token', () => {
   test('says why and closes the socket when its token expires', async () => {
     const user = await registerUser()
     const socket = await connect(signFor(user, 1))
+
+    const ended = next(socket, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
+    const closed = whenClosed(socket)
+
+    expect(await ended).toEqual({ reason: SOCKET_DISCONNECT_REASON.TOKEN_EXPIRED })
+    expect(await closed).toBe('io server disconnect')
+  })
+
+  test('ends at once the socket of a token without an expiry', async () => {
+    const user = await registerUser()
+    const secret = getEnv(app.get(ConfigService), 'auth.jwtAccessSecret')
+
+    const token = new JwtService({ secret }).sign({
+      sub: user.id,
+      sid: sessionIdOf(user.token),
+    })
+
+    const socket = await openSocket({ token })
 
     const ended = next(socket, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
     const closed = whenClosed(socket)

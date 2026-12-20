@@ -100,7 +100,3 @@ export interface ProjectEventData {
   [SOCKET_EVENT.TIME_ENTRY_UPDATED]: EventData<TimeEntryEvent>
   [SOCKET_EVENT.TIME_ENTRY_DELETED]: EventData<TimeEntryDeletedEvent>
 }
-
-export interface TokenExpiryPayload {
-  exp?: number
-}
