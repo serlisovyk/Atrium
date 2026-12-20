@@ -8,8 +8,12 @@ import {
   toPurgedTasksResult,
   toStoppedTimersResult,
 } from './maintenance.utils'
-import { MAINTENANCE_JOB, MAINTENANCE_QUEUE } from './maintenance.constants'
-import type { JobName } from './maintenance.types'
+import {
+  MAINTENANCE_JOB,
+  MAINTENANCE_QUEUE,
+  UNKNOWN_MAINTENANCE_JOB_MESSAGE,
+} from './maintenance.constants'
+import type { MaintenanceJob } from './maintenance.types'
 
 @Processor(MAINTENANCE_QUEUE)
 export class MaintenanceProcessor extends WorkerHost {
@@ -19,18 +23,18 @@ export class MaintenanceProcessor extends WorkerHost {
     super()
   }
 
-  process(job: JobName): Promise<JobResult> {
+  process(job: MaintenanceJob): Promise<JobResult> {
     switch (job.name) {
       case MAINTENANCE_JOB.CLEANUP_EXPIRED:
-        return this.maintenanceService.cleanupExpired().then(toCleanupResult)
+        return this.runCleanup()
       case MAINTENANCE_JOB.STOP_FORGOTTEN_TIMERS:
-        return this.maintenanceService
-          .stopForgottenTimers()
-          .then(toStoppedTimersResult)
+        return this.runForgottenTimersStop()
       case MAINTENANCE_JOB.TRASH_PURGE:
-        return this.maintenanceService.purgeTrash().then(toPurgedTasksResult)
+        return this.runTrashPurge()
       default:
-        return Promise.reject(new Error(`Unknown maintenance job: ${job.name}`))
+        return Promise.reject(
+          new Error(`${UNKNOWN_MAINTENANCE_JOB_MESSAGE}: ${job.name}`),
+        )
     }
   }
 
@@ -42,5 +46,23 @@ export class MaintenanceProcessor extends WorkerHost {
   @OnWorkerEvent('error')
   onError(error: Error): void {
     logWorkerError(this.logger, error)
+  }
+
+  private async runCleanup(): Promise<JobResult> {
+    const report = await this.maintenanceService.cleanupExpired()
+
+    return toCleanupResult(report)
+  }
+
+  private async runForgottenTimersStop(): Promise<JobResult> {
+    const count = await this.maintenanceService.stopForgottenTimers()
+
+    return toStoppedTimersResult(count)
+  }
+
+  private async runTrashPurge(): Promise<JobResult> {
+    const count = await this.maintenanceService.purgeTrash()
+
+    return toPurgedTasksResult(count)
   }
 }

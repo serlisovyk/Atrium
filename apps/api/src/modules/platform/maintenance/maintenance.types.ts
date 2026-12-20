@@ -1,6 +1,6 @@
 import type { Job } from 'bullmq'
 
-export type JobName = Pick<Job, 'name'>
+export type MaintenanceJob = Pick<Job, 'name'>
 
 export interface CleanupReport {
   refreshTokens: number
