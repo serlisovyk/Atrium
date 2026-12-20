@@ -10,32 +10,35 @@ function toEmptyLoad(assigneeId: string | null): TaskAssigneeLoad {
   }
 }
 
+function loadOf(
+  loads: Map<string | null, TaskAssigneeLoad>,
+  assigneeId: string | null,
+): TaskAssigneeLoad {
+  const load = loads.get(assigneeId) ?? toEmptyLoad(assigneeId)
+
+  loads.set(assigneeId, load)
+
+  return load
+}
+
 export function toAssigneeLoads(groups: AssigneeGroups): TaskAssigneeLoad[] {
   const { open, overdue, closed } = groups
 
   const loads = new Map<string | null, TaskAssigneeLoad>()
 
-  function loadOf(assigneeId: string | null): TaskAssigneeLoad {
-    const load = loads.get(assigneeId) ?? toEmptyLoad(assigneeId)
-
-    loads.set(assigneeId, load)
-
-    return load
-  }
-
   for (const { assigneeId, count, estimateMinutes } of open) {
-    const load = loadOf(assigneeId)
+    const load = loadOf(loads, assigneeId)
 
     load.openTasks = count
     load.openEstimateMinutes = estimateMinutes
   }
 
   for (const { assigneeId, count } of overdue) {
-    loadOf(assigneeId).overdueTasks = count
+    loadOf(loads, assigneeId).overdueTasks = count
   }
 
   for (const { assigneeId, count } of closed) {
-    loadOf(assigneeId).closedTasks = count
+    loadOf(loads, assigneeId).closedTasks = count
   }
 
   return [...loads.values()]
