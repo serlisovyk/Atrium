@@ -20,6 +20,7 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { ProjectsRepository } from './projects.repository'
@@ -134,7 +135,7 @@ export class ProjectsService {
 
       const event: ProjectChangedPayload = { workspaceId: workspace.id, project }
 
-      await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.CREATED, event)
+      await emitBusEvent(this.eventEmitter, PROJECT_BUS_EVENT.CREATED, event)
 
       return { project: { ...project, isSaved: false } }
     } catch (error) {
@@ -189,7 +190,7 @@ export class ProjectsService {
       project: updated,
     }
 
-    await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.UPDATED, event)
+    await emitBusEvent(this.eventEmitter, PROJECT_BUS_EVENT.UPDATED, event)
 
     const markedProject = await this.markSaved(userId, row)
 
@@ -239,7 +240,7 @@ export class ProjectsService {
       userIds,
     }
 
-    await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, PROJECT_BUS_EVENT.DELETED, event)
   }
 
   async markSaved(userId: string, row: ProjectRow): Promise<ProjectWithSaved> {

@@ -22,6 +22,7 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import {
   PROJECT_GUEST_BUS_EVENT,
@@ -113,7 +114,7 @@ export class ProjectGuestsService {
         addedAt: row.createdAt.toISOString(),
       }
 
-      await this.eventEmitter.emitAsync(PROJECT_GUEST_BUS_EVENT.ADDED, event)
+      await emitBusEvent(this.eventEmitter, PROJECT_GUEST_BUS_EVENT.ADDED, event)
 
       return { guest: toProjectGuest(row) }
     } catch (error) {
@@ -171,7 +172,7 @@ export class ProjectGuestsService {
       resyncProjectIds: removed.resyncIds,
     }
 
-    await this.eventEmitter.emitAsync(PROJECT_GUEST_BUS_EVENT.REMOVED, event)
+    await emitBusEvent(this.eventEmitter, PROJECT_GUEST_BUS_EVENT.REMOVED, event)
 
     await this.taskTimersService.announceStops(removed.closed)
   }

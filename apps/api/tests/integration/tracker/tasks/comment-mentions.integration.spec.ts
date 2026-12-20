@@ -218,21 +218,16 @@ describe('the people a comment mentions, on PostgreSQL', () => {
     expect(mentioned()).toEqual([])
   })
 
-  test('a mentioned person watches the task, and the author of the comment does too', async () => {
+  test('a mentioned person watches the task, and the author of the comment does too, as soon as the response arrives', async () => {
     const { team, task, bob, guest } = await createScene()
 
     await post(team, task.number, team.owner, `${mention(bob)} ${mention(guest)}`)
 
-    await expect
-      .poll(() => watchRowOf(prisma, task.id, bob))
-      .toMatchObject({
+    for (const user of [team.owner, bob, guest]) {
+      expect(await watchRowOf(prisma, task.id, user)).toMatchObject({
         unwatchedAt: null,
       })
-    await expect
-      .poll(() => watchRowOf(prisma, task.id, guest))
-      .toMatchObject({
-        unwatchedAt: null,
-      })
+    }
   })
 
   test('a person who unwatched is mentioned and stays unwatched', async () => {

@@ -10,6 +10,7 @@ import {
 import { ProjectsService } from '@modules/tracker/projects'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { SPRINT_BUS_EVENT } from '@shared/constants'
 import { SprintsService } from './sprints.service'
@@ -76,7 +77,7 @@ export class SprintsLifecycleService {
 
     const event: SprintUpdatedPayload = { projectId, sprint, movedCount: 0 }
 
-    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.UPDATED, event)
+    await emitBusEvent(this.eventEmitter, SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -124,7 +125,7 @@ export class SprintsLifecycleService {
 
     const event: SprintUpdatedPayload = { projectId, sprint, movedCount }
 
-    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.UPDATED, event)
+    await emitBusEvent(this.eventEmitter, SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }

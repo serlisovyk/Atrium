@@ -16,6 +16,7 @@ import { UsersService } from '@modules/identity/users'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT, TASK_NOT_FOUND_MESSAGE } from '@shared/constants'
 import { toDistinctIds } from '@shared/utils'
@@ -145,7 +146,7 @@ export class TaskTrashService {
       parentIds: toDistinctIds([task.parentId]),
     }
 
-    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, TASK_BUS_EVENT.DELETED, event)
   }
 
   async restore(
@@ -222,7 +223,7 @@ export class TaskTrashService {
       parentIds: toDistinctIds([restored.row.parentId]),
     }
 
-    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.RESTORED, event)
+    await emitBusEvent(this.eventEmitter, TASK_BUS_EVENT.RESTORED, event)
 
     const markedTask = await this.tasksReadService.markForCaller(
       userId,
@@ -280,6 +281,6 @@ export class TaskTrashService {
   private async announcePurge(projectId: string): Promise<void> {
     const event: TaskPurgedPayload = { projectId }
 
-    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.PURGED, event)
+    await emitBusEvent(this.eventEmitter, TASK_BUS_EVENT.PURGED, event)
   }
 }

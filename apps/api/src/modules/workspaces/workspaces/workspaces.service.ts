@@ -32,6 +32,7 @@ import {
   type WorkspaceRow,
 } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
+import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { WORKSPACE_BUS_EVENT } from '@shared/constants'
 import { WorkspacesRepository } from './workspaces.repository'
@@ -173,7 +174,7 @@ export class WorkspacesService {
       projectIds: audience.projectIds,
     }
 
-    await this.eventEmitter.emitAsync(WORKSPACE_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, WORKSPACE_BUS_EVENT.DELETED, event)
   }
 
   async transfer(

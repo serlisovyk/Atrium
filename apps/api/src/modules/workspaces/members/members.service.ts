@@ -25,6 +25,7 @@ import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { MEMBER_BUS_EVENT } from '@shared/constants'
 import { MembersRepository } from './members.repository'
@@ -166,7 +167,7 @@ export class MembersService {
       projectIds,
     }
 
-    await this.eventEmitter.emitAsync(MEMBER_BUS_EVENT.ROLE_CHANGED, event)
+    await emitBusEvent(this.eventEmitter, MEMBER_BUS_EVENT.ROLE_CHANGED, event)
 
     await this.taskTimersService.announceStops(effects.closedTimers)
 
@@ -267,7 +268,7 @@ export class MembersService {
       projectIds,
     }
 
-    await this.eventEmitter.emitAsync(MEMBER_BUS_EVENT.REMOVED, event)
+    await emitBusEvent(this.eventEmitter, MEMBER_BUS_EVENT.REMOVED, event)
 
     await this.taskTimersService.announceStops(effects.closedTimers)
   }

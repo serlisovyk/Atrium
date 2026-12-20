@@ -8,6 +8,7 @@ import {
 import { AuditService } from '@modules/platform/audit'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { INVITE_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
@@ -78,7 +79,7 @@ export class InviteLinkService {
         role,
       }
 
-      await this.eventEmitter.emitAsync(INVITE_BUS_EVENT.ACCEPTED, event)
+      await emitBusEvent(this.eventEmitter, INVITE_BUS_EVENT.ACCEPTED, event)
     }
 
     return { workspaceSlug: workspace.slug }

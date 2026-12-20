@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { EventEmitter2 } from '@nestjs/event-emitter'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { generateToken, hashToken } from '@shared/utils'
@@ -95,7 +96,7 @@ export class SessionsService {
   async announceEnded(userId: string): Promise<void> {
     const event: SessionEndedPayload = { userId }
 
-    await this.eventEmitter.emitAsync(SESSION_BUS_EVENT.ENDED, event)
+    await emitBusEvent(this.eventEmitter, SESSION_BUS_EVENT.ENDED, event)
   }
 
   private async issue(userId: string, sessionId: string): Promise<SessionToken> {

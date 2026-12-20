@@ -20,6 +20,7 @@ import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { SPRINT_BUS_EVENT } from '@shared/constants'
 import { SprintsRepository } from './sprints.repository'
@@ -130,7 +131,7 @@ export class SprintsService {
 
     const event: SprintCreatedPayload = { projectId, sprint }
 
-    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.CREATED, event)
+    await emitBusEvent(this.eventEmitter, SPRINT_BUS_EVENT.CREATED, event)
 
     return { sprint }
   }
@@ -174,7 +175,7 @@ export class SprintsService {
 
     const event: SprintUpdatedPayload = { projectId, sprint, movedCount: 0 }
 
-    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.UPDATED, event)
+    await emitBusEvent(this.eventEmitter, SPRINT_BUS_EVENT.UPDATED, event)
 
     return { sprint }
   }
@@ -199,7 +200,7 @@ export class SprintsService {
 
     const event: SprintDeletedPayload = { projectId, sprintId: id, movedCount }
 
-    await this.eventEmitter.emitAsync(SPRINT_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, SPRINT_BUS_EVENT.DELETED, event)
   }
 
   async assertAssignable(project: SprintsProject, sprintId: string): Promise<void> {

@@ -8,6 +8,7 @@ import { ERROR_CODE, type MoveTaskRequest, type TaskResponse } from '@atrium/sha
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { toDistinctIds } from '@shared/utils'
@@ -105,7 +106,7 @@ export class TasksMoveService {
       priorAssigneeId: prior.assigneeId,
     }
 
-    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.MOVED, event)
+    await emitBusEvent(this.eventEmitter, TASK_BUS_EVENT.MOVED, event)
 
     const markedTask = await this.tasksReadService.markForCaller(userId, movedTask)
 

@@ -65,11 +65,11 @@ const NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY = {
     'Query Prisma in a `*.repository.ts`: a service calls its repository, not `this.prisma.db`.',
 }
 
-const NO_SYNC_EVENT_EMIT = {
+const NO_DIRECT_EVENT_EMIT = {
   selector:
-    "CallExpression[callee.property.name='emit'][callee.object.property.name='eventEmitter']",
+    "CallExpression[callee.property.name=/^emit(Async)?$/][callee.object.property.name='eventEmitter']",
   message:
-    'Send an internal event with `await this.eventEmitter.emitAsync(…)`: the response waits for its listeners.',
+    'Send an internal event with `await emitBusEvent(this.eventEmitter, NAME, payload)`: the payload is checked against the event, the response waits for its listeners.',
 }
 
 const DATA_PREFIXES =
@@ -148,7 +148,7 @@ const SCHEMA_FILES = '**/*.schema.ts'
 const CONSTANT_HOLDER_FILES = '**/*.{constants,swagger,sql,config,content}.ts'
 
 const apiBase = [NO_INTERSECTION_WITH_LITERAL]
-const apiSource = [...apiBase, NO_SYNC_EVENT_EMIT]
+const apiSource = [...apiBase, NO_DIRECT_EVENT_EMIT]
 const apiShaped = [...apiSource, NO_INLINE_TYPE_LITERAL]
 const apiDeclared = [...apiShaped, NO_TYPE_DECLARATION_OUTSIDE_TYPES]
 const apiSchema = [...apiDeclared, NO_UPPER_CASE_CONSTANT_OUTSIDE_CONSTANTS]

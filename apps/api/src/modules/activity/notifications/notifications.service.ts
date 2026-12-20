@@ -7,6 +7,7 @@ import {
   type NotificationsResponse,
   type UnreadCountResponse,
 } from '@atrium/shared'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 import { NotificationsRepository } from './notifications.repository'
@@ -41,7 +42,7 @@ export class NotificationsService {
     const refs = await this.prisma.runTransaction(() => this.write(inputs))
 
     for (const ref of refs) {
-      await this.eventEmitter.emitAsync(NOTIFICATION_BUS_EVENT.CREATED, ref)
+      await emitBusEvent(this.eventEmitter, NOTIFICATION_BUS_EVENT.CREATED, ref)
     }
   }
 

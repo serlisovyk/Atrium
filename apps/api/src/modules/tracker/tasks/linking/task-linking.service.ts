@@ -12,6 +12,7 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
@@ -88,7 +89,7 @@ export class TaskLinkingService {
       },
     }
 
-    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.LINKED, event)
+    await emitBusEvent(this.eventEmitter, TASK_BUS_EVENT.LINKED, event)
 
     const links = await this.taskLinksService.findOfTask(context, userId, source.id)
 
@@ -144,7 +145,7 @@ export class TaskLinkingService {
       },
     }
 
-    await this.eventEmitter.emitAsync(TASK_BUS_EVENT.UNLINKED, event)
+    await emitBusEvent(this.eventEmitter, TASK_BUS_EVENT.UNLINKED, event)
   }
 
   private assertMayLink(

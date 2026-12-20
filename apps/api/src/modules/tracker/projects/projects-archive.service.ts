@@ -8,6 +8,7 @@ import {
 import { AuditService } from '@modules/platform/audit'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { ProjectsService } from './projects.service'
@@ -103,7 +104,7 @@ export class ProjectsArchiveService {
   }
 
   private async announce(
-    busEvent: string,
+    busEvent: typeof PROJECT_BUS_EVENT.ARCHIVED | typeof PROJECT_BUS_EVENT.RESTORED,
     context: WorkspaceContext,
     row: ProjectRow,
   ): Promise<void> {
@@ -112,6 +113,6 @@ export class ProjectsArchiveService {
       project: toProject(row),
     }
 
-    await this.eventEmitter.emitAsync(busEvent, event)
+    await emitBusEvent(this.eventEmitter, busEvent, event)
   }
 }

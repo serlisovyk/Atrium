@@ -19,6 +19,7 @@ import {
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import {
   isNotFoundError,
   isUniqueConstraintError,
@@ -116,7 +117,7 @@ export class TaskTemplatesService {
 
       const event: TaskTemplateChangedPayload = { projectId, template }
 
-      await this.eventEmitter.emitAsync(TASK_TEMPLATE_BUS_EVENT.CREATED, event)
+      await emitBusEvent(this.eventEmitter, TASK_TEMPLATE_BUS_EVENT.CREATED, event)
 
       return { template }
     } catch (error) {
@@ -169,7 +170,7 @@ export class TaskTemplatesService {
 
       const event: TaskTemplateChangedPayload = { projectId, template }
 
-      await this.eventEmitter.emitAsync(TASK_TEMPLATE_BUS_EVENT.UPDATED, event)
+      await emitBusEvent(this.eventEmitter, TASK_TEMPLATE_BUS_EVENT.UPDATED, event)
 
       return { template }
     } catch (error) {
@@ -198,7 +199,7 @@ export class TaskTemplatesService {
 
     const event: TaskTemplateDeletedPayload = { projectId, templateId: id }
 
-    await this.eventEmitter.emitAsync(TASK_TEMPLATE_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, TASK_TEMPLATE_BUS_EVENT.DELETED, event)
   }
 
   async createTask(

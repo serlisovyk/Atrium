@@ -12,6 +12,7 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { isNotFoundError } from '@common/prisma'
 import { TASK_COMMENT_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
@@ -98,7 +99,7 @@ export class TaskCommentsService {
 
     const event: TaskCommentChangedPayload = { projectId, taskId, comment }
 
-    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.CREATED, event)
+    await emitBusEvent(this.eventEmitter, TASK_COMMENT_BUS_EVENT.CREATED, event)
 
     await this.announceMentions(projectId, comment, mentionedIds)
 
@@ -143,7 +144,7 @@ export class TaskCommentsService {
 
     const event: TaskCommentChangedPayload = { projectId, taskId, comment }
 
-    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.UPDATED, event)
+    await emitBusEvent(this.eventEmitter, TASK_COMMENT_BUS_EVENT.UPDATED, event)
 
     await this.announceMentions(projectId, comment, mentionedIds)
 
@@ -180,7 +181,7 @@ export class TaskCommentsService {
 
     const event: TaskCommentDeletedPayload = { projectId, taskId, commentId }
 
-    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, TASK_COMMENT_BUS_EVENT.DELETED, event)
   }
 
   private async findMentionRecipients(
@@ -219,7 +220,7 @@ export class TaskCommentsService {
       userIds,
     }
 
-    await this.eventEmitter.emitAsync(TASK_COMMENT_BUS_EVENT.MENTIONED, event)
+    await emitBusEvent(this.eventEmitter, TASK_COMMENT_BUS_EVENT.MENTIONED, event)
   }
 
   private async saveBody(

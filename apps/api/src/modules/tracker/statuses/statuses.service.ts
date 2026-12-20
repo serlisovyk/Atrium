@@ -23,6 +23,7 @@ import {
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { STATUS_BUS_EVENT } from '@shared/constants'
 import { withInitialRanks } from '@shared/utils'
@@ -129,7 +130,7 @@ export class StatusesService {
 
     const event: StatusCreatedPayload = { projectId, status }
 
-    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.CREATED, event)
+    await emitBusEvent(this.eventEmitter, STATUS_BUS_EVENT.CREATED, event)
 
     return { status }
   }
@@ -177,7 +178,7 @@ export class StatusesService {
 
     const event: StatusUpdatedPayload = { projectId, status, isCategoryChanged }
 
-    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.UPDATED, event)
+    await emitBusEvent(this.eventEmitter, STATUS_BUS_EVENT.UPDATED, event)
 
     return { status }
   }
@@ -214,7 +215,7 @@ export class StatusesService {
 
     const event: StatusMovedPayload = { projectId, status, afterId }
 
-    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.MOVED, event)
+    await emitBusEvent(this.eventEmitter, STATUS_BUS_EVENT.MOVED, event)
 
     return { status }
   }

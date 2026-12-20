@@ -8,6 +8,7 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
+import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { toDateOnly } from '@shared/utils'
@@ -161,7 +162,7 @@ export class TaskTimersService {
     for (const { userId, taskId } of timers) {
       const event: TaskTimerDiscardedPayload = { userId, taskId }
 
-      await this.eventEmitter.emitAsync(TASK_TIMER_BUS_EVENT.DISCARDED, event)
+      await emitBusEvent(this.eventEmitter, TASK_TIMER_BUS_EVENT.DISCARDED, event)
     }
   }
 
@@ -185,7 +186,7 @@ export class TaskTimersService {
 
     const event: TaskTimerStartedPayload = { userId, timer }
 
-    await this.eventEmitter.emitAsync(TASK_TIMER_BUS_EVENT.STARTED, event)
+    await emitBusEvent(this.eventEmitter, TASK_TIMER_BUS_EVENT.STARTED, event)
 
     return { timer, entry }
   }
@@ -303,6 +304,6 @@ export class TaskTimersService {
   ): Promise<void> {
     const event = toStoppedPayload(timer, entry, source)
 
-    await this.eventEmitter.emitAsync(TASK_TIMER_BUS_EVENT.STOPPED, event)
+    await emitBusEvent(this.eventEmitter, TASK_TIMER_BUS_EVENT.STOPPED, event)
   }
 }

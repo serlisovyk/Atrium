@@ -4,6 +4,7 @@ import { FIELD_ERROR_CODE } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { STATUS_BUS_EVENT } from '@shared/constants'
 import { StatusesService } from './statuses.service'
@@ -72,7 +73,7 @@ export class StatusesRemovalService {
       movedCount,
     }
 
-    await this.eventEmitter.emitAsync(STATUS_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, STATUS_BUS_EVENT.DELETED, event)
   }
 
   private async moveTasks(

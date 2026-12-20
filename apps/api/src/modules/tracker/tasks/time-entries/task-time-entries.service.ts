@@ -10,6 +10,7 @@ import {
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TimeEntriesService, type TimeEntryRow } from '@modules/tracker/time-entries'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import { TASK_TIME_ENTRY_BUS_EVENT } from '@shared/constants'
 import { TasksReadService } from '../tasks-read.service'
 import { canMoveTask } from '../tasks-access.utils'
@@ -78,7 +79,7 @@ export class TaskTimeEntriesService {
 
     const event: TaskTimeEntryChangedPayload = { projectId, taskId, entry }
 
-    await this.eventEmitter.emitAsync(TASK_TIME_ENTRY_BUS_EVENT.CREATED, event)
+    await emitBusEvent(this.eventEmitter, TASK_TIME_ENTRY_BUS_EVENT.CREATED, event)
 
     return { entry }
   }
@@ -114,7 +115,7 @@ export class TaskTimeEntriesService {
 
     const event: TaskTimeEntryChangedPayload = { projectId, taskId, entry }
 
-    await this.eventEmitter.emitAsync(TASK_TIME_ENTRY_BUS_EVENT.UPDATED, event)
+    await emitBusEvent(this.eventEmitter, TASK_TIME_ENTRY_BUS_EVENT.UPDATED, event)
 
     return { entry }
   }
@@ -141,7 +142,7 @@ export class TaskTimeEntriesService {
 
     const event: TaskTimeEntryDeletedPayload = { projectId, taskId, entryId }
 
-    await this.eventEmitter.emitAsync(TASK_TIME_ENTRY_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, TASK_TIME_ENTRY_BUS_EVENT.DELETED, event)
   }
 
   private async findTargetForWrite(

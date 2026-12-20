@@ -11,6 +11,7 @@ import {
 } from '@atrium/shared'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
+import { emitBusEvent } from '@common/events'
 import {
   isNotFoundError,
   isUniqueConstraintError,
@@ -107,7 +108,7 @@ export class LabelsService {
 
       const event: LabelChangedPayload = { projectId, label }
 
-      await this.eventEmitter.emitAsync(LABEL_BUS_EVENT.CREATED, event)
+      await emitBusEvent(this.eventEmitter, LABEL_BUS_EVENT.CREATED, event)
 
       return { label }
     } catch (error) {
@@ -139,7 +140,7 @@ export class LabelsService {
 
       const event: LabelChangedPayload = { projectId, label }
 
-      await this.eventEmitter.emitAsync(LABEL_BUS_EVENT.UPDATED, event)
+      await emitBusEvent(this.eventEmitter, LABEL_BUS_EVENT.UPDATED, event)
 
       return { label }
     } catch (error) {
@@ -177,7 +178,7 @@ export class LabelsService {
 
     const event: LabelDeletedPayload = { projectId, labelId: id, taskCount }
 
-    await this.eventEmitter.emitAsync(LABEL_BUS_EVENT.DELETED, event)
+    await emitBusEvent(this.eventEmitter, LABEL_BUS_EVENT.DELETED, event)
   }
 
   private async assertUnderLimit(projectId: string): Promise<void> {
