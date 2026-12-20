@@ -6,6 +6,7 @@ import { WorkspaceAccessService } from '@modules/workspaces/access'
 import type { Prisma } from '@common/prisma'
 import { NotificationsService } from '../notifications.service'
 import { toCandidateIds } from '../notifications.utils'
+import { NO_NOTIFICATION_DATA } from '../notifications.constants'
 import type {
   CommentMentionJobData,
   InviteAcceptedJobData,
@@ -27,8 +28,11 @@ export class NotificationsDispatchService {
   ) {}
 
   notifyTaskAssigned(job: TaskAssignedJobData): Promise<void> {
-    return this.notifyAboutTask(NOTIFICATION_TYPE.TASK_ASSIGNED, job, {}, () =>
-      Promise.resolve([job.assigneeId]),
+    return this.notifyAboutTask(
+      NOTIFICATION_TYPE.TASK_ASSIGNED,
+      job,
+      NO_NOTIFICATION_DATA,
+      () => Promise.resolve([job.assigneeId]),
     )
   }
 

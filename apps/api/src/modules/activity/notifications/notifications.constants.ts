@@ -45,3 +45,5 @@ export const UNREAD_NOTIFICATION_SELECT = {
 export const TARGET_KEY_SEPARATOR = '|'
 
 export const NEW_NOTIFICATION_COUNT = 1
+
+export const NO_NOTIFICATION_DATA = {}

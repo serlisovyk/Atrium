@@ -22,6 +22,7 @@ import {
 } from '@common/queue'
 import { toAdminJob } from './jobs.utils'
 import {
+  EMPTY_JOB_DATA,
   JOB_ALREADY_RUNNING_MESSAGE,
   JOB_NOT_FOUND_MESSAGE,
   JOB_QUEUES_TOKEN,
@@ -53,7 +54,10 @@ export class JobsService implements OnModuleInit {
 
     const jobId = randomUUID()
 
-    const job = await queue.add(name, {}, { jobId, deduplication: { id: name } })
+    const job = await queue.add(name, EMPTY_JOB_DATA, {
+      jobId,
+      deduplication: { id: name },
+    })
 
     if (job.id !== jobId) {
       throw new ConflictException(JOB_ALREADY_RUNNING_MESSAGE)
