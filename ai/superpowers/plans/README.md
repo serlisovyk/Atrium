@@ -282,3 +282,4 @@ only the plan of the feature you change.
 - [Process: ESLint and Prettier over Biome](2026-12-20-my-803-eslint-prettier-over-biome.md): MY-803, the rejection of Biome recorded after a measurement, what was measured, when to look again, the steps.
 - [API tests: flakes under load](2026-12-20-my-802-api-flaky-tests-under-load.md): MY-802, the members test builds its crowd with createMany, the unreproduced ECONNRESET, the evidence under load.
 - [API: socket token expiry from the verification](2026-12-20-my-746-api-socket-token-expiry.md): MY-746, one verification gives the user and `exp`, `readTokenExpiry` goes, the steps.
+- [API: narrow RealtimeService](2026-12-20-my-744-api-narrow-realtime-service.md): MY-744, `toProject` and `toWorkspace` private, the timer's server stop through `publishToProject` with an `originId` override, the steps.
