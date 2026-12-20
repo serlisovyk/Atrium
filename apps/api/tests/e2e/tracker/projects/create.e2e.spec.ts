@@ -15,6 +15,7 @@ import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
 import { addProject } from '@tests/support/seed/projects'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import {
   addWorkspace,
@@ -100,7 +101,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
     const response = await create(team[actor].id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.projects).toHaveLength(0)
   })
 

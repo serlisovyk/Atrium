@@ -13,7 +13,6 @@ import {
   vi,
 } from 'vitest'
 import {
-  errorResponseSchema,
   SOCKET_EVENT,
   startTimerResponseSchema,
   WORKSPACE_ROLE,
@@ -24,6 +23,7 @@ import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { createError } from '@tests/support/fake-prisma/query'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { taskTimerPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
@@ -108,7 +108,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const response = await start(users[GUEST].id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.taskTimers).toHaveLength(0)
   })
 
@@ -248,7 +248,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const response = await start(users[MEMBER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('CONFLICT')
+    expect(errorCodeOf(response)).toBe('CONFLICT')
     expect(db.taskTimers).toHaveLength(0)
   })
 
@@ -264,9 +264,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const response = await start(users[MEMBER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.taskTimers).toHaveLength(0)
     expect(task.id).toBeDefined()
   })
@@ -303,9 +301,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const response = await start(users[MEMBER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.taskTimers).toHaveLength(0)
   })
 
@@ -320,9 +316,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const response = await start(users[MEMBER].id, body)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(db.taskTimers).toHaveLength(0)
   })
 

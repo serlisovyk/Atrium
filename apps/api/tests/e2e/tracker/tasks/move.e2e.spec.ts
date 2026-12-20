@@ -6,7 +6,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
   ERROR_CODE,
-  errorResponseSchema,
   taskResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
@@ -14,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
@@ -41,10 +41,6 @@ function move(userId: string, number: number, body: object, key = PROJECT_KEY) {
     tasksPath(key, TEAM_SLUG, `/${number}/move`),
     body,
   )
-}
-
-function codeOf(response: request.Response) {
-  return errorResponseSchema.parse(response.body).error.code
 }
 
 function columnOf(statusId: string) {
@@ -303,7 +299,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
       const missing = await move(users[OWNER].id, 99, { statusId: started })
 
       expect([found.status, missing.status]).toEqual([409, 409])
-      expect(codeOf(found)).toBe(ERROR_CODE.PROJECT_ARCHIVED)
+      expect(errorCodeOf(found)).toBe(ERROR_CODE.PROJECT_ARCHIVED)
       expect(columnOf(started)).toEqual([1, 5])
     })
   })
@@ -329,7 +325,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
       })
 
       expect([above.status, below.status]).toEqual([422, 422])
-      expect(codeOf(above)).toBe(ERROR_CODE.INVALID_NEIGHBOUR)
+      expect(errorCodeOf(above)).toBe(ERROR_CODE.INVALID_NEIGHBOUR)
       expect(columnOf(started)).toEqual([1, 5])
     })
 
@@ -361,7 +357,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
       })
 
       expect(response.status).toBe(422)
-      expect(codeOf(response)).toBe(ERROR_CODE.INVALID_NEIGHBOUR)
+      expect(errorCodeOf(response)).toBe(ERROR_CODE.INVALID_NEIGHBOUR)
     })
 
     test('answers 422 for a neighbour in another column', async () => {

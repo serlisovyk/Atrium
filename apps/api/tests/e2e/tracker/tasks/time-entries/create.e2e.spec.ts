@@ -13,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { tasksPath, timeEntriesPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addSprint } from '@tests/support/seed/sprints'
@@ -95,7 +96,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
     const response = await log(users[GUEST].id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.timeEntries).toHaveLength(0)
   })
 
@@ -255,9 +256,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
     const response = await log(users[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.timeEntries).toHaveLength(0)
   })
 })

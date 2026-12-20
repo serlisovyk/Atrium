@@ -5,7 +5,6 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   burndownResponseSchema,
-  errorResponseSchema,
   SPRINT_BURNDOWN_DAYS_MAX,
   WORKSPACE_ROLE,
   type StatusCategory,
@@ -14,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { sprintsPath } from '@tests/support/paths/sprints'
 import {
   addProject,
@@ -223,7 +223,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
     const response = await burndown(users[OWNER].id, sprint.id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('SPRINT_STATE')
+    expect(errorCodeOf(response)).toBe('SPRINT_STATE')
   })
 
   test('answers 404 for an unknown sprint and for one of another project', async () => {

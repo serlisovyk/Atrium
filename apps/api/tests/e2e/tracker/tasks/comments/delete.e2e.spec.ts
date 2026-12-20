@@ -3,11 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { commentsPath, trashPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addComment, addTask, seedCommentedTask } from '@tests/support/seed/tasks'
@@ -88,7 +89,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:
     const response = await remove(users[MEMBER].id, comment.id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.taskComments).toHaveLength(1)
   })
 
@@ -151,9 +152,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:
     const response = await remove(users[OWNER].id, comment.id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.taskComments).toHaveLength(1)
   })
 

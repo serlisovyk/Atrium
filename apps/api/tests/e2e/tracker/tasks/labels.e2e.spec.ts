@@ -13,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { labelsPath } from '@tests/support/paths/labels'
 import { tasksPath, trashPath } from '@tests/support/paths/tasks'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -350,9 +351,7 @@ describe('the labels of a task', () => {
     const response = await update(users[OWNER].id, body)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 
   test('answers 409 PROJECT_ARCHIVED for an archived project, and changes nothing', async () => {
@@ -515,9 +514,7 @@ describe('the labels of a new task', () => {
     })
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 })
 

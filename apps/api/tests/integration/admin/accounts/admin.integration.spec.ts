@@ -7,6 +7,7 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import { REFRESH_COOKIE_NAME } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import { LOGIN_PATH, REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
@@ -165,7 +166,7 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
     const response = await getUsers(user.accessToken)
 
     expect(response.status).toBe(404)
-    expect(response.body.error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('shows accounts only: no workspace data and no path to it', async () => {
@@ -292,7 +293,7 @@ describe('ban and unban on PostgreSQL', () => {
     const refreshes = await Promise.all(victim.cookies.map(refreshWith))
 
     expect(login.status).toBe(401)
-    expect(login.body.error.code).toBe('INVALID_CREDENTIALS')
+    expect(errorCodeOf(login)).toBe('INVALID_CREDENTIALS')
     expect(refreshes.map(({ status }) => status)).toEqual([401, 401])
   })
 
@@ -340,7 +341,7 @@ describe('ban and unban on PostgreSQL', () => {
     })
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('CANNOT_BAN_SELF')
+    expect(errorCodeOf(response)).toBe('CANNOT_BAN_SELF')
     expect(stored.bannedAt).toBeNull()
     expect(sessions).toBe(1)
   })

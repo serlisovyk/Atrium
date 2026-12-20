@@ -15,7 +15,6 @@ import {
 } from 'vitest'
 import {
   acceptInviteResponseSchema,
-  errorResponseSchema,
   INVITE_TOKEN_MAX_LENGTH,
   invitePreviewResponseSchema,
   WORKSPACE_MEMBERS_MAX,
@@ -31,6 +30,7 @@ import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { bearerOf } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
@@ -151,7 +151,7 @@ describe('GET /api/v1/invites/:token', () => {
     const response = await preview(TOKEN)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(response.text).not.toContain('Team of Ada')
   })
 
@@ -174,9 +174,7 @@ describe('GET /api/v1/invites/:token', () => {
     const response = await preview('a'.repeat(INVITE_TOKEN_MAX_LENGTH + 1))
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 
   test('answers 429 over the limit of one address', async () => {
@@ -394,7 +392,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
     const response = await accept(randomUUID(), TOKEN)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(db.memberships).toHaveLength(0)
   })
 

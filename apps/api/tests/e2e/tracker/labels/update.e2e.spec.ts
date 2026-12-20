@@ -12,6 +12,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { labelsPath } from '@tests/support/paths/labels'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -199,9 +200,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
     )
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.labels.find(({ id }) => id === label.id)?.name).toBe('old')
   })
 
@@ -216,9 +215,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
     const response = await update(users[OWNER].id, labelsPath(`/${label.id}`), body)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(db.labels[0]).toMatchObject({ name: 'bug', color: 'red' })
   })
 

@@ -3,7 +3,6 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
-  errorResponseSchema,
   NOTIFICATION_TYPE,
   NOTIFICATIONS_PAGE_SIZE,
   projectResponseSchema,
@@ -23,6 +22,7 @@ import {
   UNREAD_COUNT_PATH,
 } from '@tests/support/domain/notifications'
 import { callAs } from '@tests/support/http/call-as'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
@@ -297,9 +297,7 @@ describe('notifications on PostgreSQL', () => {
         NOTIFICATIONS_PATH + query,
       )
 
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'VALIDATION_FAILED',
-      )
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
       expect(response.status).toBe(400)
     },
   )
@@ -351,7 +349,7 @@ describe('notifications on PostgreSQL', () => {
     const row = await prisma.db.notification.findUnique({ where: { id } })
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(row?.readAt).toBeNull()
   })
 

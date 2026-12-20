@@ -2,11 +2,12 @@ import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import {
   join,
@@ -93,7 +94,7 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
       )
 
       expect(response.status).toBe(403)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+      expect(errorCodeOf(response)).toBe('FORBIDDEN')
     }
 
     expect(roleOf(team[OWNER].id)).toBe(OWNER)
@@ -157,7 +158,7 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(roleOf(team[GUEST].id)).toBeUndefined()
   })
 
@@ -207,9 +208,7 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     )
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'OWNER_CANNOT_LEAVE',
-    )
+    expect(errorCodeOf(response)).toBe('OWNER_CANNOT_LEAVE')
     expect(roleOf(team[OWNER].id)).toBe(OWNER)
   })
 

@@ -18,6 +18,7 @@ import {
 } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { REGISTRATION } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { REGISTER_PATH } from '@tests/support/paths/auth'
 import { userByEmail } from '@tests/support/seed/users'
 
@@ -119,7 +120,7 @@ describe('POST /api/v1/auth/register', () => {
     const response = await request(server).post(REGISTER_PATH).send(REGISTRATION)
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
     expect(response.text).not.toContain('connection lost')
   })
 
@@ -148,7 +149,7 @@ describe('POST /api/v1/auth/register', () => {
       .send({ ...REGISTRATION, password: 'x'.repeat(7) })
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(response.body.error.details).toEqual({ password: 'TOO_SHORT' })
     expect(db.users.length).toBe(0)
   })
@@ -157,7 +158,7 @@ describe('POST /api/v1/auth/register', () => {
     const response = await request(server).post(REGISTER_PATH).send({})
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(response.body.error.details).toEqual({
       email: 'REQUIRED',
       name: 'REQUIRED',
@@ -178,7 +179,7 @@ describe('POST /api/v1/auth/register', () => {
     const response = await request(server).post(REGISTER_PATH)
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 
   test('ignores an id sent by the client', async () => {

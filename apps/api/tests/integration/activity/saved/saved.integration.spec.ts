@@ -3,7 +3,6 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
-  errorResponseSchema,
   projectResponseSchema,
   SAVED_KIND,
   savedResponseSchema,
@@ -20,6 +19,7 @@ import {
   savedTaskPath,
 } from '@tests/support/domain/saved'
 import { callAs } from '@tests/support/http/call-as'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -164,7 +164,7 @@ describe('saving a task, on PostgreSQL', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('answers 404 for a task of a workspace the caller is not in', async () => {

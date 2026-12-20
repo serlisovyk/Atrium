@@ -23,6 +23,7 @@ import {
 } from '@tests/support/fake-prisma'
 import { serveAuditLog } from '@tests/support/fakes/audit-log'
 import { REGISTRATION, registerUser } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 
 const AUDIT_PATH = '/api/v1/admin/audit'
@@ -238,7 +239,7 @@ describe('GET /api/v1/admin/audit', () => {
     const response = await getAudit(ADA_ID)
 
     expect(response.status).toBe(404)
-    expect(response.body.error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(response.text).not.toContain('password_changed')
   })
 

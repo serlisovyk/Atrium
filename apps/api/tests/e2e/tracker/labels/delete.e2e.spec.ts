@@ -3,11 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { labelsPath } from '@tests/support/paths/labels'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -149,9 +150,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
     const response = await remove(users[OWNER].id, labelsPath(`/${label.id}`, 'OLD'))
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.labels).toHaveLength(2)
   })
 

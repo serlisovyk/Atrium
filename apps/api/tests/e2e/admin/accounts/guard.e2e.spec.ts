@@ -3,10 +3,11 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { errorResponseSchema } from '@atrium/shared'
+import {} from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { SESSION_ID, USER_NAME } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 
 const USERS_PATH = '/api/v1/admin/users'
@@ -125,7 +126,7 @@ describe('the server admin guard', () => {
     const response = await getUsers(ADA_ID)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(fakePrisma.user.findMany).not.toHaveBeenCalled()
   })
 

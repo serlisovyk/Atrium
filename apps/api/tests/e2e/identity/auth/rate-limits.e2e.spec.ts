@@ -31,6 +31,7 @@ import {
   registerUser,
   RETRY_AFTER_PATTERN,
 } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { LOGIN_PATH, ME_PATH } from '@tests/support/paths/auth'
 import { refreshTokenOf } from '@tests/support/seed/users'
 
@@ -276,9 +277,7 @@ describe('the login limit per email', () => {
     const response = await logInAs(email, REGISTRATION.password)
 
     expect(response.status).toBe(429)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'TOO_MANY_REQUESTS',
-    )
+    expect(errorCodeOf(response)).toBe('TOO_MANY_REQUESTS')
     expect(response.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
     expect(response.get('Set-Cookie')).toBeUndefined()
     expect(verify).not.toHaveBeenCalled()

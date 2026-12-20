@@ -13,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addStatuses } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import {
@@ -254,7 +255,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     expect(known.status).toBe(409)
     expect(unknown.status).toBe(409)
-    expect(errorResponseSchema.parse(known.body).error.code).toBe('PROJECT_ARCHIVED')
+    expect(errorCodeOf(known)).toBe('PROJECT_ARCHIVED')
     expect(status?.name).not.toBe('Renamed')
   })
 

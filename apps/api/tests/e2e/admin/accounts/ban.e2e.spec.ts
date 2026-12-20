@@ -3,12 +3,13 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { adminUserResponseSchema, errorResponseSchema } from '@atrium/shared'
+import { adminUserResponseSchema } from '@atrium/shared'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { SESSION_ID, USER_NAME } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 
 const USERS_PATH = '/api/v1/admin/users'
@@ -144,7 +145,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     const response = await banAs(ADMIN_ID, ADA_ID)
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
     expect(response.text).not.toContain('connection lost')
   })
 
@@ -152,9 +153,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     const response = await banAs(ADMIN_ID, ADMIN_ID)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'CANNOT_BAN_SELF',
-    )
+    expect(errorCodeOf(response)).toBe('CANNOT_BAN_SELF')
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
     expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
   })
@@ -166,9 +165,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     const response = await banAs(ADMIN_ID, ADA_ID)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'CANNOT_BAN_SERVER_ADMIN',
-    )
+    expect(errorCodeOf(response)).toBe('CANNOT_BAN_SERVER_ADMIN')
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
     expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
     expect(fakePrisma.auditEvent.create).not.toHaveBeenCalled()
@@ -178,7 +175,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     const response = await banAs(ADMIN_ID, '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33')
 
     expect(response.status).toBe(404)
-    expect(response.body.error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
   })
 
@@ -186,7 +183,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     const response = await banAs(ADMIN_ID, 'ada')
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
   })
 
@@ -229,7 +226,7 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
     const response = await unbanAs(ADMIN_ID, ADA_ID)
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
     expect(response.text).not.toContain('connection lost')
   })
 
@@ -267,7 +264,7 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
     const response = await unbanAs(ADMIN_ID, '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33')
 
     expect(response.status).toBe(404)
-    expect(response.body.error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('answers 404 to an account that is not the admin', async () => {

@@ -4,7 +4,7 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import {
   CurrentWorkspace,
   WorkspaceMember,
@@ -14,6 +14,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { bearerOf } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
@@ -98,7 +99,7 @@ describe('WorkspaceMember', () => {
     const response = await getAs(STRANGER_ID, `${PROBE_PATH}/team`)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('answers a stranger and a missing workspace with the same body', async () => {
@@ -165,7 +166,7 @@ describe('WorkspaceMember', () => {
       const response = await getAs(ADA_ID, `${PROBE_PATH}/team/admin`)
 
       expect(response.status).toBe(403)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+      expect(errorCodeOf(response)).toBe('FORBIDDEN')
     },
   )
 

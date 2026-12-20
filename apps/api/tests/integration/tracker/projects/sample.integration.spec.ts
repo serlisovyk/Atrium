@@ -4,7 +4,6 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   ERROR_CODE,
-  errorResponseSchema,
   projectResponseSchema,
   STATUS_CATEGORY,
   WORKSPACE_ROLE,
@@ -15,6 +14,7 @@ import type { PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -227,9 +227,7 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
     const response = await createSample(team.owner, team)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      ERROR_CODE.SAMPLE_KEYS_EXHAUSTED,
-    )
+    expect(errorCodeOf(response)).toBe(ERROR_CODE.SAMPLE_KEYS_EXHAUSTED)
     expect(await prisma.db.project.count({ where: { workspaceId: team.id } })).toBe(
       SAMPLE_KEYS.length,
     )

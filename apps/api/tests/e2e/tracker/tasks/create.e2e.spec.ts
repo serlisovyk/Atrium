@@ -13,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
@@ -251,9 +252,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
       })
 
       expect(response.status).toBe(422)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'INVALID_ASSIGNEE',
-      )
+      expect(errorCodeOf(response)).toBe('INVALID_ASSIGNEE')
       expect(db.tasks).toHaveLength(0)
       expect(project.taskCounter).toBe(0)
     },
@@ -294,9 +293,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     })
 
     expect(response.status).toBe(422)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'INVALID_PARENT',
-    )
+    expect(errorCodeOf(response)).toBe('INVALID_PARENT')
     expect(db.tasks).toHaveLength(2)
   })
 
@@ -323,9 +320,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     const response = await create(users[OWNER].id, { ...TITLE, parentId })
 
     expect(response.status).toBe(422)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'INVALID_PARENT',
-    )
+    expect(errorCodeOf(response)).toBe('INVALID_PARENT')
     expect(db.tasks).toHaveLength(1)
   })
 
@@ -344,9 +339,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     const response = await create(users[OWNER].id, { ...TITLE, ...change })
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(db.tasks).toHaveLength(0)
   })
 
@@ -405,9 +398,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     const response = await create(users[OWNER].id, TITLE, tasksPath('OLD'))
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.tasks).toHaveLength(0)
     expect(archived.taskCounter).toBe(0)
   })

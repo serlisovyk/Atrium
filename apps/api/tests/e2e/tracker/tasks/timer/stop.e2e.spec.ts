@@ -13,7 +13,6 @@ import {
   vi,
 } from 'vitest'
 import {
-  errorResponseSchema,
   SOCKET_EVENT,
   stopTimerResponseSchema,
   WORKSPACE_ROLE,
@@ -22,6 +21,7 @@ import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
 
@@ -113,7 +113,7 @@ describe('POST /api/v1/timer/stop', () => {
     const response = await stop(users[MEMBER].id)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(db.taskTimers).toHaveLength(1)
   })
 

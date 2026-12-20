@@ -18,6 +18,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { bearerOf } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
@@ -202,7 +203,7 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
       const response = await patchAs(ADA_ID, TEAM_SLUG, body)
 
       expect(response.status).toBe(500)
-      expect(response.body.error.code).toBe('INTERNAL')
+      expect(errorCodeOf(response)).toBe('INTERNAL')
       expect(response.text).not.toContain('connection lost')
     }
 
@@ -253,7 +254,7 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
       })
 
       expect(response.status).toBe(403)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+      expect(errorCodeOf(response)).toBe('FORBIDDEN')
       expect(workspaceOf(team.id)).toMatchObject({
         name: 'Team',
         slug: TEAM_SLUG,

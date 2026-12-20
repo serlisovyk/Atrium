@@ -25,6 +25,7 @@ import {
   REGISTRATION,
   registerUser,
 } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 
 const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
 
@@ -119,7 +120,7 @@ describe('POST /api/v1/account/logout-all', () => {
     const response = await logOutAll(token)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
     expect(response.get('Set-Cookie')).toBeUndefined()
     expect(sessionIdsOf(user.id)).toHaveLength(1)
   })

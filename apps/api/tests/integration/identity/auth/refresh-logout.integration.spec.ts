@@ -12,6 +12,7 @@ import {
   readRefreshToken,
   REFRESH_COOKIE_NAME,
 } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import { LOGIN_PATH, REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
@@ -162,7 +163,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
     const withOtherDevice = await refreshWith(readRefreshToken(otherDevice))
 
     expect(replay.status).toBe(401)
-    expect(replay.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(replay)).toBe('UNAUTHORIZED')
     expect(await rowsOf(userId)).toHaveLength(0)
     expect(withSuccessor.status).toBe(401)
     expect(withOtherDevice.status).toBe(401)
@@ -205,7 +206,7 @@ describe('POST /api/v1/auth/refresh on PostgreSQL', () => {
     const response = await refreshWith(token)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 to the token of a deleted user', async () => {
@@ -274,7 +275,7 @@ describe('POST /api/v1/auth/logout on PostgreSQL', () => {
     const response = await refreshWith(token)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test.each([
@@ -309,7 +310,7 @@ describe('a banned account on PostgreSQL', () => {
 
     expect(response.status).toBe(401)
     expect(response.body).toEqual(wrongPassword.body)
-    expect(response.body.error.code).toBe('INVALID_CREDENTIALS')
+    expect(errorCodeOf(response)).toBe('INVALID_CREDENTIALS')
   })
 
   test('refreshes no session and clears the cookie', async () => {

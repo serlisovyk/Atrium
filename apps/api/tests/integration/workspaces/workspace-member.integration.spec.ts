@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import type { Session } from '@tests/support/integration/types'
@@ -222,7 +223,7 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
       const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
 
       expect(response.status).toBe(403)
-      expect(response.body.error.code).toBe('FORBIDDEN')
+      expect(errorCodeOf(response)).toBe('FORBIDDEN')
       expect(stored?.name).toBe('Team')
     },
   )

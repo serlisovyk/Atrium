@@ -7,12 +7,12 @@ import {
   adminJobRunResponseSchema,
   adminJobsResponseSchema,
   AUDIT_EVENT_TYPE,
-  errorResponseSchema,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { getFakeQueue, type FakeQueue } from '@tests/support/app/queues'
 import { SESSION_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 
 const JOBS_PATH = '/api/v1/admin/jobs'
@@ -131,7 +131,7 @@ describe('GET /admin/jobs', () => {
     const response = await listAs(ADA_ID)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(queue.getJobSchedulers).not.toHaveBeenCalled()
   })
 
@@ -192,7 +192,7 @@ describe('POST /admin/jobs/:name/run', () => {
     const response = await runAs(ADMIN_ID, 'cleanup-expired')
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('CONFLICT')
+    expect(errorCodeOf(response)).toBe('CONFLICT')
     expect(db.auditEvents).toEqual([])
   })
 

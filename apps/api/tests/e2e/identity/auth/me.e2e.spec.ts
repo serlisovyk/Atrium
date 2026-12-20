@@ -24,6 +24,7 @@ import {
 import { SESSION_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { REGISTRATION } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { LOGIN_PATH, ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 import { banUser } from '@tests/support/seed/users'
 
@@ -171,7 +172,7 @@ describe('GET /api/v1/auth/me', () => {
     const response = await getMe(authorization)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 with an expired token', async () => {
@@ -182,7 +183,7 @@ describe('GET /api/v1/auth/me', () => {
     )
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 with a token signed with another secret', async () => {
@@ -225,7 +226,7 @@ describe('GET /api/v1/auth/me', () => {
     const response = await getMe(await signToken({ sub: user.id, sid }))
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('does not tell a missing token from a bad one', async () => {
@@ -242,7 +243,7 @@ describe('GET /api/v1/auth/me', () => {
     const response = await getMe(`Bearer ${accessToken}`)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 for a valid token of a banned account', async () => {
@@ -252,7 +253,7 @@ describe('GET /api/v1/auth/me', () => {
     const response = await getMe(`Bearer ${accessToken}`)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('keeps the public routes open without a token', async () => {
@@ -267,6 +268,6 @@ describe('GET /api/v1/auth/me', () => {
     expect(hello.status).toBe(200)
     expect(register.status).toBe(201)
     expect(login.status).toBe(401)
-    expect(login.body.error.code).toBe('INVALID_CREDENTIALS')
+    expect(errorCodeOf(login)).toBe('INVALID_CREDENTIALS')
   })
 })

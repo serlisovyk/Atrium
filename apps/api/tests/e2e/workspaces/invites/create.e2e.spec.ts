@@ -14,6 +14,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
@@ -83,7 +84,7 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
     })
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.invites).toHaveLength(0)
   })
 

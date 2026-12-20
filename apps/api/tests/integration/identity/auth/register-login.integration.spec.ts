@@ -8,6 +8,7 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import { readRefreshToken } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
@@ -103,7 +104,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
     const response = await register(email.toUpperCase())
 
     expect(response.status).toBe(409)
-    expect(response.body.error.code).toBe('CONFLICT')
+    expect(errorCodeOf(response)).toBe('CONFLICT')
     expect(response.body.error.details).toEqual({ email: 'EMAIL_TAKEN' })
   })
 
@@ -152,7 +153,7 @@ describe('GET /api/v1/auth/me on PostgreSQL', () => {
       .set('Authorization', `Bearer ${body.accessToken}`)
 
     expect(me.status).toBe(401)
-    expect(me.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(me)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 without a token', async () => {

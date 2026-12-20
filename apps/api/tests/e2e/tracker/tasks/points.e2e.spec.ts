@@ -1,10 +1,8 @@
 import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
-import type request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
-  errorResponseSchema,
   taskResponseSchema,
   tasksResponseSchema,
   WORKSPACE_ROLE,
@@ -13,6 +11,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { tasksPath } from '@tests/support/paths/tasks'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/tasks'
@@ -50,10 +49,6 @@ function update(userId: string, body: object, number = 1) {
 
 function create(userId: string, body: object) {
   return sendAs(server, jwtService, 'post', userId, tasksPath(), body)
-}
-
-function codeOf(response: request.Response) {
-  return errorResponseSchema.parse(response.body).error.code
 }
 
 beforeAll(async () => {
@@ -104,7 +99,7 @@ describe('the points of a task', () => {
 
     expect(created.status).toBe(400)
     expect(changed.status).toBe(400)
-    expect(codeOf(changed)).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(changed)).toBe('VALIDATION_FAILED')
   })
 
   test.each([OWNER, ADMIN, MEMBER])(
@@ -198,7 +193,7 @@ describe('the points of a subtask', () => {
     })
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('NOT_FOR_SUBTASK')
+    expect(errorCodeOf(response)).toBe('NOT_FOR_SUBTASK')
   })
 
   test('creates a subtask without points or with null', async () => {
@@ -220,7 +215,7 @@ describe('the points of a subtask', () => {
     const response = await update(users[OWNER].id, { points: 2 }, subtask.number)
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('NOT_FOR_SUBTASK')
+    expect(errorCodeOf(response)).toBe('NOT_FOR_SUBTASK')
     expect(db.tasks.find(({ id }) => id === subtask.id)?.points).toBeNull()
   })
 
@@ -244,7 +239,7 @@ describe('the points of a subtask', () => {
     )
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('NOT_FOR_SUBTASK')
+    expect(errorCodeOf(response)).toBe('NOT_FOR_SUBTASK')
   })
 
   test('takes the points off a task that becomes a subtask and records it', async () => {

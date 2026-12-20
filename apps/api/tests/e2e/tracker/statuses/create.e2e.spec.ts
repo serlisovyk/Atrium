@@ -14,6 +14,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addStatuses, listStatuses } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import {
@@ -144,7 +145,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     const response = await create(users[actor].id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.statuses).toHaveLength(3)
   })
 
@@ -208,9 +209,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     )
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.statuses).toHaveLength(3)
   })
 
@@ -271,9 +270,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses over the limit', 
     const response = await create(users[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'STATUSES_LIMIT',
-    )
+    expect(errorCodeOf(response)).toBe('STATUSES_LIMIT')
     expect(db.statuses).toHaveLength(STATUSES_PER_PROJECT_MAX)
   })
 

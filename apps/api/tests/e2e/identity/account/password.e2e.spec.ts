@@ -27,6 +27,7 @@ import {
   registerUser,
   RETRY_AFTER_PATTERN,
 } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { LOGIN_PATH } from '@tests/support/paths/auth'
 
 const PASSWORD_PATH = '/api/v1/account/password'
@@ -279,7 +280,7 @@ describe('POST /api/v1/account/password', () => {
     const response = await changePassword(token, validChange())
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
     expect(userOf(user.id)?.passwordHash).toBe(hashBefore)
   })
 
@@ -290,7 +291,7 @@ describe('POST /api/v1/account/password', () => {
     const response = await changePassword(accessToken, validChange())
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('refuses the sixth request from one address with 429 and Retry-After', async () => {
@@ -310,7 +311,7 @@ describe('POST /api/v1/account/password', () => {
 
     expect(statuses).toEqual([400, 400, 400, 400, 400, 429])
     expect(refused.status).toBe(429)
-    expect(refused.body.error.code).toBe('TOO_MANY_REQUESTS')
+    expect(errorCodeOf(refused)).toBe('TOO_MANY_REQUESTS')
     expect(refused.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
   })
 

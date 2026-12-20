@@ -3,15 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  errorResponseSchema,
-  taskResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { taskResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
@@ -90,7 +87,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       const response = await remove(users[MEMBER].id)
 
       expect(response.status).toBe(403)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+      expect(errorCodeOf(response)).toBe('FORBIDDEN')
       expect(trashedIds()).toEqual([])
     },
   )
@@ -256,9 +253,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await remove(users[OWNER].id, tasksPath('OLD', TEAM_SLUG, '/1'))
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(trashedIds()).toEqual([])
   })
 

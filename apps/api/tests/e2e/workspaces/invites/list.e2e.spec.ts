@@ -4,17 +4,14 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  errorResponseSchema,
-  invitesResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { invitesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
@@ -194,9 +191,7 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
       const response = await send('get', team[OWNER].id, INVITES_PATH + query)
 
       expect(response.status).toBe(400)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'VALIDATION_FAILED',
-      )
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     },
   )
 
@@ -225,7 +220,7 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     const response = await send('get', team[actor].id, INVITES_PATH)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
   })
 
   test('answers 404 to a stranger, as to a missing workspace', async () => {

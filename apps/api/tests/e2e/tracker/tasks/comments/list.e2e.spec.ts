@@ -3,14 +3,11 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  errorResponseSchema,
-  taskCommentsResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { taskCommentsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { commentsPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addComment, addTask, seedCommentedTask } from '@tests/support/seed/tasks'
@@ -190,9 +187,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments', ()
       const response = await list(users[OWNER].id, query)
 
       expect(response.status).toBe(400)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'VALIDATION_FAILED',
-      )
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     },
   )
 

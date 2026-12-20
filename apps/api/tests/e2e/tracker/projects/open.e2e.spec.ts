@@ -3,15 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  errorResponseSchema,
-  projectResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { projectResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import {
@@ -94,7 +91,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
     const response = await open(team[GUEST].id)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('opens to a guest the projects they were added to, an archived one too, and no other', async () => {
@@ -192,9 +189,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
       )
 
       expect(response.status).toBe(400)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'VALIDATION_FAILED',
-      )
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     },
   )
 

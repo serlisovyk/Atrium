@@ -4,7 +4,6 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
-  errorResponseSchema,
   projectResponseSchema,
   projectsResponseSchema,
   WORKSPACE_ROLE,
@@ -12,6 +11,7 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -141,9 +141,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     })
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(storedProject?.name).toBe('Website')
   })
 

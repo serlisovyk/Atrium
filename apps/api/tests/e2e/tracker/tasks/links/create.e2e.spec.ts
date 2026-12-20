@@ -14,6 +14,7 @@ import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { linksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
@@ -161,9 +162,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
     })
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'TASK_LINKS_LIMIT',
-    )
+    expect(errorCodeOf(response)).toBe('TASK_LINKS_LIMIT')
     expect(db.taskLinks).toHaveLength(TASK_LINKS_MAX)
   })
 
@@ -178,9 +177,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
     })
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'TASK_LINKS_LIMIT',
-    )
+    expect(errorCodeOf(response)).toBe('TASK_LINKS_LIMIT')
     expect(db.taskLinks).toHaveLength(TASK_LINKS_MAX)
   })
 
@@ -499,9 +496,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
       })
 
       expect(response.status).toBe(409)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'PROJECT_ARCHIVED',
-      )
+      expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     })
 
     test('answers 409 when the target project is archived', async () => {

@@ -13,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { taskTemplatesPath } from '@tests/support/paths/task-templates'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addTaskTemplate } from '@tests/support/seed/task-templates'
@@ -191,7 +192,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
     const response = await create(users[role].id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.taskTemplates).toHaveLength(0)
   })
 
@@ -247,9 +248,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
     const response = await create(users[OWNER].id, BUG, taskTemplatesPath('', 'OLD'))
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.taskTemplates).toHaveLength(0)
   })
 
@@ -308,9 +307,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates over the li
     const response = await create(users[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'TASK_TEMPLATES_LIMIT',
-    )
+    expect(errorCodeOf(response)).toBe('TASK_TEMPLATES_LIMIT')
     expect(db.taskTemplates).toHaveLength(TASK_TEMPLATES_PER_PROJECT_MAX)
   })
 

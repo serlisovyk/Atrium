@@ -23,6 +23,7 @@ import {
 import { USER_NAME } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { logInUser, REGISTRATION, registerUser } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 
 const ACCOUNT_PATH = '/api/v1/account'
 
@@ -122,7 +123,7 @@ describe('GET /api/v1/account', () => {
     const response = await getAccount(token)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 when the user of the token no longer exists', async () => {
@@ -283,7 +284,7 @@ describe('PATCH /api/v1/account', () => {
     const response = await patchAccount(accessToken, { [field]: value })
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(response.body.error.details).toEqual({ [field]: code })
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
     expect(userOf(user.id)).toEqual(before)
@@ -312,7 +313,7 @@ describe('PATCH /api/v1/account', () => {
     const response = await patchAccount(accessToken, body)
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(response.body.error.details).toBeUndefined()
     expect(userOf(user.id)).toEqual(before)
   })
@@ -367,7 +368,7 @@ describe('PATCH /api/v1/account', () => {
     const response = await patchAccount(token, { name: 'Ada King' })
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
     expect(userOf(user.id)?.name).toBe(REGISTRATION.name)
   })
 
@@ -378,7 +379,7 @@ describe('PATCH /api/v1/account', () => {
     const response = await patchAccount(accessToken, { name: 'Ada King' })
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 500 without the cause when the database fails', async () => {
@@ -388,7 +389,7 @@ describe('PATCH /api/v1/account', () => {
     const response = await patchAccount(accessToken, { name: 'Ada King' })
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
     expect(response.text).not.toContain('connection lost')
     expect(userOf(user.id)?.name).toBe(REGISTRATION.name)
   })

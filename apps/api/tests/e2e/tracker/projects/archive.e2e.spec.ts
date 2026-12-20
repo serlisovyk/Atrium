@@ -5,7 +5,6 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
-  errorResponseSchema,
   projectResponseSchema,
   projectsResponseSchema,
   WORKSPACE_ROLE,
@@ -14,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import {
@@ -179,7 +179,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
     const response = await act(action, team[actor].id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.projects[0]?.archivedAt).toEqual(before)
   })
 

@@ -12,6 +12,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { commentsPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addComment, addTask, seedCommentedTask } from '@tests/support/seed/tasks'
@@ -109,7 +110,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:c
       const response = await edit(users[role].id, comment.id)
 
       expect(response.status).toBe(403)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+      expect(errorCodeOf(response)).toBe('FORBIDDEN')
       expect(db.taskComments[0]).toMatchObject({ body: 'Original', editedAt: null })
     },
   )
@@ -173,9 +174,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:c
     const response = await edit(users[MEMBER].id, comment.id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.taskComments[0]?.body).toBe('Original')
   })
 

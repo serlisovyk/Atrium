@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { membersResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -228,7 +229,7 @@ describe('members on PostgreSQL', () => {
     expect(left.status).toBe(204)
     expect(await roleOf(team, member)).toBeUndefined()
     expect(ownerLeft.status).toBe(409)
-    expect(ownerLeft.body.error.code).toBe('OWNER_CANNOT_LEAVE')
+    expect(errorCodeOf(ownerLeft)).toBe('OWNER_CANNOT_LEAVE')
     expect(ownerById.status).toBe(409)
     expect(await roleOf(team, team.owner)).toBe(OWNER)
   })

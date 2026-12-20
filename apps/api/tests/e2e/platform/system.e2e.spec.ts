@@ -20,6 +20,7 @@ import { errorResponseSchema, healthResponseSchema } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { RedisService } from '@common/redis'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { errorCodeOf } from '@tests/support/http/error-code'
 
 const OVERSIZED_BODY_LENGTH = 200_000
 
@@ -135,7 +136,7 @@ describe('GET /api/v1/health', () => {
     const response = await request(server).get('/api/v1/health')
 
     expect(response.status).toBe(503)
-    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE')
+    expect(errorCodeOf(response)).toBe('SERVICE_UNAVAILABLE')
   })
 
   test('answers 500 without a stack trace on an unexpected error', async () => {
@@ -174,7 +175,7 @@ describe('GET /api/v1/health', () => {
     const response = await request(server).get('/api/v1/health')
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
     expect(response.text).not.toContain('s3cret-host')
   })
 
@@ -199,7 +200,7 @@ describe('GET /api/v1/health', () => {
     const response = await request(server).get('/api/v1/health')
 
     expect(response.status).toBe(503)
-    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE')
+    expect(errorCodeOf(response)).toBe('SERVICE_UNAVAILABLE')
   })
 
   test('keeps a server error with a code of its own as INTERNAL', async () => {
@@ -211,7 +212,7 @@ describe('GET /api/v1/health', () => {
     const response = await request(server).get('/api/v1/health')
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
   })
 
   test('answers a thrown value that is not an error as INTERNAL', async () => {
@@ -221,7 +222,7 @@ describe('GET /api/v1/health', () => {
     const response = await request(server).get('/api/v1/health')
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
   })
 })
 
@@ -242,7 +243,7 @@ describe('the error envelope', () => {
       .send('{"broken"')
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
   })
 
@@ -253,7 +254,7 @@ describe('the error envelope', () => {
       .send(JSON.stringify({ text: 'x'.repeat(OVERSIZED_BODY_LENGTH) }))
 
     expect(response.status).toBe(413)
-    expect(response.body.error.code).toBe('BAD_REQUEST')
+    expect(errorCodeOf(response)).toBe('BAD_REQUEST')
   })
 })
 

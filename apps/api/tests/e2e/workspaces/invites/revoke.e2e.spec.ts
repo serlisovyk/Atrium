@@ -4,11 +4,7 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  errorResponseSchema,
-  invitesResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { invitesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
@@ -20,6 +16,7 @@ import {
   type StoredInvite,
 } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
 
@@ -133,7 +130,7 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     )
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(invite.revokedAt).toBeNull()
   })
 
@@ -237,7 +234,7 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     )
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('answers 404 to a stranger of the workspace and revokes nothing', async () => {

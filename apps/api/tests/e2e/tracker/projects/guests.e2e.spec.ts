@@ -14,7 +14,6 @@ import {
 } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
-  errorResponseSchema,
   projectGuestResponseSchema,
   projectGuestsResponseSchema,
   PROJECT_GUESTS_MAX,
@@ -26,6 +25,7 @@ import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import {
@@ -167,7 +167,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
       })
 
       expect(response.status).toBe(422)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_A_GUEST')
+      expect(errorCodeOf(response)).toBe('NOT_A_GUEST')
       expect(guestRows()).toBe(0)
       expect(db.auditEvents).toHaveLength(0)
     },
@@ -209,7 +209,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
     })
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('CONFLICT')
+    expect(errorCodeOf(response)).toBe('CONFLICT')
     expect(guestRows()).toBe(1)
     expect(db.auditEvents).toHaveLength(0)
   })
@@ -220,9 +220,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
     const response = await send('post', users[OWNER].id, GUESTS_PATH, body)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 
   test('answers 404 for a project that does not exist and 400 for a malformed key', async () => {
@@ -484,9 +482,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', ()
     })
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_GUESTS_LIMIT',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_GUESTS_LIMIT')
     expect(guestRows()).toBe(PROJECT_GUESTS_MAX)
     expect(db.auditEvents).toHaveLength(0)
     expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toEqual([])

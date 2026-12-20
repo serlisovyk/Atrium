@@ -12,6 +12,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
@@ -49,10 +50,6 @@ function seedTask(changes = {}) {
   )
 
   return { ...seeded, task }
-}
-
-function codeOf(response: request.Response) {
-  return errorResponseSchema.parse(response.body).error.code
 }
 
 beforeAll(async () => {
@@ -223,7 +220,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(users[OWNER].id, { assigneeId: assigneeIds[kind] })
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('INVALID_ASSIGNEE')
+    expect(errorCodeOf(response)).toBe('INVALID_ASSIGNEE')
     expect(db.tasks[0]?.assigneeId).toBeNull()
   })
 
@@ -310,7 +307,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     )
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('INVALID_PARENT')
+    expect(errorCodeOf(response)).toBe('INVALID_PARENT')
     expect(db.tasks.find(({ id }) => id === plain.id)?.parentId).toBeNull()
   })
 
@@ -324,7 +321,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(users[OWNER].id, { parentId: other.id })
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('INVALID_PARENT')
+    expect(errorCodeOf(response)).toBe('INVALID_PARENT')
     expect(db.tasks[0]?.parentId).toBeNull()
   })
 
@@ -334,7 +331,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(users[OWNER].id, { parentId: task.id })
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('INVALID_PARENT')
+    expect(errorCodeOf(response)).toBe('INVALID_PARENT')
   })
 
   test.each([
@@ -360,7 +357,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(users[OWNER].id, { parentId })
 
     expect(response.status).toBe(422)
-    expect(codeOf(response)).toBe('INVALID_PARENT')
+    expect(errorCodeOf(response)).toBe('INVALID_PARENT')
   })
 
   test.each([
@@ -376,7 +373,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(users[OWNER].id, body)
 
     expect(response.status).toBe(400)
-    expect(codeOf(response)).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 
   test('ignores the fields a client may not send', async () => {
@@ -430,7 +427,7 @@ describe('PATCH a task as a guest', () => {
     const response = await update(users[GUEST].id, body)
 
     expect(response.status).toBe(403)
-    expect(codeOf(response)).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(task).toMatchObject({ title: 'Task 1', priority: 'none' })
     expect(task.assigneeId).toBe(users[GUEST].id)
   })
@@ -536,7 +533,7 @@ describe('PATCH a task, access and isolation', () => {
     )
 
     expect(response.status).toBe(409)
-    expect(codeOf(response)).toBe('PROJECT_ARCHIVED')
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
   })
 
   test('answers 400 for a number that is not a positive integer', async () => {

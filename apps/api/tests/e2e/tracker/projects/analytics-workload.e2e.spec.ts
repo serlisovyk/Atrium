@@ -12,15 +12,12 @@ import {
   test,
   vi,
 } from 'vitest'
-import {
-  errorResponseSchema,
-  projectWorkloadResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { projectWorkloadResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 import { addTimeEntry } from '@tests/support/seed/time'
@@ -259,7 +256,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics/workload', () => 
 
       expect(summary.status).toBe(200)
       expect(response.status).toBe(404)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+      expect(errorCodeOf(response)).toBe('NOT_FOUND')
     },
   )
 
@@ -276,9 +273,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics/workload', () => 
     const response = await workload(users[OWNER].id, query)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 
   test('answers 400 for a malformed key', async () => {

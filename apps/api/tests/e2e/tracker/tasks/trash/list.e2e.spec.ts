@@ -3,15 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  errorResponseSchema,
-  trashResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { trashResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { trashPath } from '@tests/support/paths/tasks'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { seedTrash } from '@tests/support/seed/tasks'
@@ -131,9 +128,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
       const response = await read(users[OWNER].id, trashPath() + query)
 
       expect(response.status).toBe(400)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'VALIDATION_FAILED',
-      )
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     },
   )
 

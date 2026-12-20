@@ -26,6 +26,7 @@ import {
   readRefreshToken,
   REGISTRATION,
 } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 import { banUser, refreshTokenOf, userByEmail } from '@tests/support/seed/users'
 
@@ -238,14 +239,14 @@ describe('POST /api/v1/auth/login', () => {
       .send({ email: REGISTRATION.email, password: 'x' })
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('INVALID_CREDENTIALS')
+    expect(errorCodeOf(response)).toBe('INVALID_CREDENTIALS')
   })
 
   test('answers 400 with every missing field', async () => {
     const response = await request(server).post(LOGIN_PATH).send({})
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(response.body.error.details).toEqual({
       email: 'REQUIRED',
       password: 'REQUIRED',

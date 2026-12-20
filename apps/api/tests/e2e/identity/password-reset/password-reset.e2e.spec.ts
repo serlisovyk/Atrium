@@ -5,7 +5,6 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
-  errorResponseSchema,
   PASSWORD_RESET_TOKEN_MAX_LENGTH,
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
@@ -25,6 +24,7 @@ import {
 } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
 import { RETRY_AFTER_PATTERN } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { LOGIN_PATH } from '@tests/support/paths/auth'
 import { addUser } from '@tests/support/seed/users'
 
@@ -183,9 +183,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     const response = await makeLink(ADMIN_ID, ADMIN_ID)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'CANNOT_RESET_ADMIN_LINK',
-    )
+    expect(errorCodeOf(response)).toBe('CANNOT_RESET_ADMIN_LINK')
     expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
     expect(fakePrisma.auditEvent.create).not.toHaveBeenCalled()
   })
@@ -197,9 +195,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     const response = await makeLink(ADMIN_ID, ADA_ID)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'CANNOT_RESET_ADMIN_LINK',
-    )
+    expect(errorCodeOf(response)).toBe('CANNOT_RESET_ADMIN_LINK')
     expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 
@@ -207,7 +203,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     const response = await makeLink(ADMIN_ID, UNKNOWN_ID)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 
@@ -215,7 +211,7 @@ describe('POST /api/v1/admin/users/:id/reset-link', () => {
     const response = await makeLink(ADMIN_ID, 'ada')
 
     expect(response.status).toBe(400)
-    expect(response.body.error.code).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(fakePrisma.passwordResetLink.create).not.toHaveBeenCalled()
   })
 
@@ -278,16 +274,14 @@ describe('GET /api/v1/password-reset/:token', () => {
     expect([unknown.status, expired.status, used.status]).toEqual([404, 404, 404])
     expect(expired.body).toEqual(unknown.body)
     expect(used.body).toEqual(unknown.body)
-    expect(errorResponseSchema.parse(unknown.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(unknown)).toBe('NOT_FOUND')
   })
 
   test('answers 400 to a token that is too long without asking the database', async () => {
     const response = await checkLink(TOO_LONG_TOKEN)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(fakePrisma.passwordResetLink.findFirst).not.toHaveBeenCalled()
   })
 
@@ -314,7 +308,7 @@ describe('GET /api/v1/password-reset/:token', () => {
 
     expect(statuses).toEqual(Array<number>(RESET_LIMIT).fill(404))
     expect(refused.status).toBe(429)
-    expect(refused.body.error.code).toBe('TOO_MANY_REQUESTS')
+    expect(errorCodeOf(refused)).toBe('TOO_MANY_REQUESTS')
     expect(refused.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
   })
 })
@@ -360,9 +354,7 @@ describe('POST /api/v1/password-reset/:token', () => {
     const response = await resetWith(TOO_LONG_TOKEN)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(fakePrisma.runTransaction).not.toHaveBeenCalled()
   })
 
@@ -454,7 +446,7 @@ describe('POST /api/v1/password-reset/:token', () => {
       const response = await resetWith(token, body)
 
       expect(response.status).toBe(400)
-      expect(response.body.error.code).toBe('VALIDATION_FAILED')
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
       expect(response.body.error.details).toHaveProperty('password')
       expect(fakePrisma.passwordResetLink.updateMany).not.toHaveBeenCalled()
       expect((await checkLink(token)).status).toBe(200)
@@ -471,7 +463,7 @@ describe('POST /api/v1/password-reset/:token', () => {
     const refused = await resetWith(token)
 
     expect(refused.status).toBe(429)
-    expect(refused.body.error.code).toBe('TOO_MANY_REQUESTS')
+    expect(errorCodeOf(refused)).toBe('TOO_MANY_REQUESTS')
     expect(refused.get('Retry-After')).toMatch(RETRY_AFTER_PATTERN)
     expect(userOf(ADA_ID)?.passwordHash).toBe('old-hash')
   })

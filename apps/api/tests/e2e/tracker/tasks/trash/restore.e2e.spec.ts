@@ -5,7 +5,6 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
-  errorResponseSchema,
   taskDetailResponseSchema,
   taskResponseSchema,
   WORKSPACE_ROLE,
@@ -14,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
@@ -203,9 +203,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     const response = await restore(users[OWNER].id, child.number)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PARENT_IN_TRASH',
-    )
+    expect(errorCodeOf(response)).toBe('PARENT_IN_TRASH')
     expect(child.deletedAt).toEqual(TRASHED_AT)
   })
 
@@ -237,7 +235,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
 
     expect(byMember.status).toBe(403)
     expect(byGuest.status).toBe(403)
-    expect(errorResponseSchema.parse(byMember.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(byMember)).toBe('FORBIDDEN')
     expect(task.deletedAt).toEqual(TRASHED_AT)
   })
 
@@ -324,9 +322,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     )
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.tasks.every(({ deletedAt }) => deletedAt !== null)).toBe(true)
   })
 

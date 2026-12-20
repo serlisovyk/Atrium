@@ -13,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { labelsPath } from '@tests/support/paths/labels'
 import { taskTemplatesPath } from '@tests/support/paths/task-templates'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -226,9 +227,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
     })
 
     expect(response.status).toBe(422)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'NOT_FOR_SUBTASK',
-    )
+    expect(errorCodeOf(response)).toBe('NOT_FOR_SUBTASK')
     expect(db.tasks).toHaveLength(1)
   })
 
@@ -345,7 +344,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
     const response = await createTask(users[GUEST].id, template.id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.tasks).toHaveLength(0)
   })
 
@@ -413,9 +412,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
     const response = await createTask(users[OWNER].id, template.id, TITLE, 'OLD')
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.tasks).toHaveLength(0)
   })
 
@@ -431,9 +428,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
     const response = await createTask(users[OWNER].id, template.id, body)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(db.tasks).toHaveLength(0)
   })
 

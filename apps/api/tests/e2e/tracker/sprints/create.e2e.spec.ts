@@ -13,6 +13,7 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { sprintsPath } from '@tests/support/paths/sprints'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addSprint, seedSprintProject } from '@tests/support/seed/sprints'
@@ -27,10 +28,6 @@ let server: App
 
 function create(userId: string, body: object = {}, path = sprintsPath()) {
   return sendAs(server, jwtService, 'post', userId, path, body)
-}
-
-function codeOf(response: request.Response) {
-  return errorResponseSchema.parse(response.body).error.code
 }
 
 beforeAll(async () => {
@@ -134,7 +131,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints', () => {
     const response = await create(users[OWNER].id, body)
 
     expect(response.status).toBe(400)
-    expect(codeOf(response)).toBe('VALIDATION_FAILED')
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(db.sprints).toHaveLength(0)
   })
 
@@ -169,7 +166,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints', () => {
     const response = await create(users[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(codeOf(response)).toBe('SPRINTS_DISABLED')
+    expect(errorCodeOf(response)).toBe('SPRINTS_DISABLED')
     expect(db.sprints).toHaveLength(0)
   })
 
@@ -181,7 +178,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints', () => {
     const response = await create(users[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(codeOf(response)).toBe('PROJECT_ARCHIVED')
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
   })
 
   test('answers 401 without a token', async () => {
@@ -234,7 +231,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints over the limit', (
     const response = await create(users[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(codeOf(response)).toBe('SPRINTS_LIMIT')
+    expect(errorCodeOf(response)).toBe('SPRINTS_LIMIT')
     expect(db.sprints).toHaveLength(SPRINTS_PER_PROJECT_MAX)
   })
 

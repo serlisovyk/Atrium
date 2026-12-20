@@ -3,7 +3,6 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
-  errorResponseSchema,
   sprintResponseSchema,
   sprintsResponseSchema,
   taskFeedResponseSchema,
@@ -12,6 +11,7 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -206,9 +206,7 @@ describe('the sprints of a project on PostgreSQL', () => {
     )
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'SPRINTS_DISABLED',
-    )
+    expect(errorCodeOf(response)).toBe('SPRINTS_DISABLED')
   })
 
   test('answers 404 to a user of another workspace', async () => {
@@ -273,9 +271,7 @@ describe('starting and completing sprints on PostgreSQL', () => {
     )
 
     expect(refused.status).toBe(409)
-    expect(errorResponseSchema.parse(refused.body).error.code).toBe(
-      'SPRINT_ALREADY_ACTIVE',
-    )
+    expect(errorCodeOf(refused)).toBe('SPRINT_ALREADY_ACTIVE')
 
     const completed = await send(
       'post',

@@ -15,6 +15,7 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
 import { WORKSPACES_PATH } from '@tests/support/paths/auth'
@@ -117,9 +118,7 @@ describe('guests of a project on PostgreSQL', () => {
     expect(await keysSeenBy(team, guest)).toEqual([PROJECT_KEY])
     expect(opened.status).toBe(200)
     expect(hidden.status).toBe(404)
-    expect(errorResponseSchema.parse(hidden.body).error.code).toBe(
-      errorResponseSchema.parse(missing.body).error.code,
-    )
+    expect(errorCodeOf(hidden)).toBe(errorCodeOf(missing))
   })
 
   test('keeps the other guests of a project apart', async () => {

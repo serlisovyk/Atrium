@@ -3,11 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { sprintsPath } from '@tests/support/paths/sprints'
 import {
   addProject,
@@ -27,10 +28,6 @@ let server: App
 
 function remove(userId: string, id: string) {
   return sendAs(server, jwtService, 'delete', userId, sprintsPath(`/${id}`))
-}
-
-function codeOf(response: request.Response) {
-  return errorResponseSchema.parse(response.body).error.code
 }
 
 function seed() {
@@ -116,7 +113,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
       const response = await remove(users[OWNER].id, sprint.id)
 
       expect(response.status).toBe(409)
-      expect(codeOf(response)).toBe('SPRINT_STATE')
+      expect(errorCodeOf(response)).toBe('SPRINT_STATE')
       expect(db.sprints).toHaveLength(1)
     },
   )
@@ -143,7 +140,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const response = await remove(users[OWNER].id, sprint.id)
 
-    expect(codeOf(response)).toBe('SPRINTS_DISABLED')
+    expect(errorCodeOf(response)).toBe('SPRINTS_DISABLED')
   })
 
   test('answers 409 PROJECT_ARCHIVED in an archived project', async () => {
@@ -155,7 +152,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const response = await remove(users[OWNER].id, sprint.id)
 
-    expect(codeOf(response)).toBe('PROJECT_ARCHIVED')
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
   })
 
   test('answers 401 without a token', async () => {

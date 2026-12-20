@@ -14,6 +14,7 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
@@ -361,9 +362,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
     )
 
     expect(lastOpen.status).toBe(409)
-    expect(errorResponseSchema.parse(lastOpen.body).error.code).toBe(
-      'STATUS_REQUIRED',
-    )
+    expect(errorCodeOf(lastOpen)).toBe('STATUS_REQUIRED')
     expect(lastDone.status).toBe(409)
     expect(reclassified.status).toBe(409)
     expect(await namesOf(team.owner, statusesPath(team))).toEqual([REVIEW, DONE])

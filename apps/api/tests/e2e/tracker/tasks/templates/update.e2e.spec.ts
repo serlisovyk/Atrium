@@ -12,6 +12,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { taskTemplatesPath } from '@tests/support/paths/task-templates'
 import { addLabel, addProject } from '@tests/support/seed/projects'
 import {
@@ -252,9 +253,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/task-templates/:id', () =
     )
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
   })
 
   test.each([
@@ -267,9 +266,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/task-templates/:id', () =
     const response = await update(users[OWNER].id, template.id, body)
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(db.taskTemplates[0]?.name).toBe('Bug')
   })
 

@@ -13,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { labelsPath } from '@tests/support/paths/labels'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -174,7 +175,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
     const response = await create(users[GUEST].id)
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.labels).toHaveLength(0)
   })
 
@@ -226,9 +227,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
     const response = await create(users[OWNER].id, BUG, labelsPath('', 'OLD'))
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'PROJECT_ARCHIVED',
-    )
+    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.labels).toHaveLength(0)
   })
 
@@ -277,7 +276,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels over the limit', ()
     const response = await create(users[OWNER].id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('LABELS_LIMIT')
+    expect(errorCodeOf(response)).toBe('LABELS_LIMIT')
     expect(db.labels).toHaveLength(LABELS_PER_PROJECT_MAX)
   })
 

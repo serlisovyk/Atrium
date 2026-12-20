@@ -28,6 +28,7 @@ import {
   REGISTRATION,
   registerUser,
 } from '@tests/support/http/auth'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 import { banUser, refreshTokenOf, setRotatedAgo } from '@tests/support/seed/users'
 
@@ -195,7 +196,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const withSuccessor = await refreshWith(server, readRefreshToken(first))
 
     expect(replay.status).toBe(401)
-    expect(replay.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(replay)).toBe('UNAUTHORIZED')
     expect(allTokens()).toHaveLength(0)
     expect(withSuccessor.status).toBe(401)
   })
@@ -233,7 +234,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const response = await refreshWith(server, token)
 
     expect(response.status).toBe(500)
-    expect(response.body.error.code).toBe('INTERNAL')
+    expect(errorCodeOf(response)).toBe('INTERNAL')
     expect(response.text).not.toContain('connection lost')
     expect(findRefreshCookie(response)).toBeUndefined()
     expect(refreshTokenOf(token)?.rotatedAt).toBeNull()
@@ -290,7 +291,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const response = await refreshWith(server, token)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 and clears the cookie for a banned account with a live session', async () => {
@@ -300,7 +301,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const response = await refreshWith(server, token)
 
     expect(response.status).toBe(401)
-    expect(response.body.error.code).toBe('UNAUTHORIZED')
+    expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
     expect(findRefreshCookie(response)).toMatch(CLEARED_COOKIE_PATTERN)
   })
 

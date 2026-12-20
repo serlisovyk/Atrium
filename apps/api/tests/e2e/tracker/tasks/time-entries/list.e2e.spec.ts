@@ -3,15 +3,12 @@ import type { JwtService } from '@nestjs/jwt'
 import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  errorResponseSchema,
-  timeEntriesResponseSchema,
-  WORKSPACE_ROLE,
-} from '@atrium/shared'
+import { timeEntriesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { timeEntriesPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
@@ -132,9 +129,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
       const response = await list(users[OWNER].id, timeEntriesPath(), query)
 
       expect(response.status).toBe(400)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'VALIDATION_FAILED',
-      )
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     },
   )
 
@@ -226,7 +221,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
     const response = await list(addUser('Eve').id)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('answers 404 for a task that does not exist and for another workspace', async () => {

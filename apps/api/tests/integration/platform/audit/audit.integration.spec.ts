@@ -11,6 +11,7 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import { REGISTER_PATH } from '@tests/support/paths/auth'
@@ -259,6 +260,6 @@ describe('the audit log on PostgreSQL', () => {
     const response = await getAudit(ada.token)
 
     expect(response.status).toBe(404)
-    expect(response.body.error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 })

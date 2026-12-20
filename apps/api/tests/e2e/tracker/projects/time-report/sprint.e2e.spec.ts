@@ -12,11 +12,12 @@ import {
   test,
   vi,
 } from 'vitest'
-import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { readTimeReport } from '@tests/support/http/time-report'
 import { sprintReportPath } from '@tests/support/paths/time-report'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
@@ -254,7 +255,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
     const response = await report(users[OWNER].id, sprint.id)
 
     expect(response.status).toBe(409)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('SPRINT_STATE')
+    expect(errorCodeOf(response)).toBe('SPRINT_STATE')
   })
 
   test('answers 404 for an unknown sprint and one of another project', async () => {
@@ -293,9 +294,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
       const response = await report(users[OWNER].id, sprint.id, query)
 
       expect(response.status).toBe(400)
-      expect(errorResponseSchema.parse(response.body).error.code).toBe(
-        'VALIDATION_FAILED',
-      )
+      expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     },
   )
 

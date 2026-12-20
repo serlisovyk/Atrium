@@ -14,6 +14,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { ROLE_ORDER, TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import { join, seedTeam as seedTeamOf } from '@tests/support/seed/workspaces'
@@ -86,7 +87,7 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
     })
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(fakePrisma.workspace.delete).not.toHaveBeenCalled()
   })
 
@@ -184,7 +185,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     })
 
     expect(response.status).toBe(403)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('FORBIDDEN')
+    expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(rolesOf()[team[OWNER].id]).toBe(OWNER)
   })
 
@@ -197,7 +198,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     })
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
     expect(rolesOf()[team[OWNER].id]).toBe(OWNER)
     expect(countOwners()).toBe(1)
   })
@@ -252,9 +253,7 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     )
 
     expect(response.status).toBe(400)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'VALIDATION_FAILED',
-    )
+    expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
     expect(countOwners()).toBe(1)
     expect(rolesOf()[team[OWNER].id]).toBe(OWNER)
   })

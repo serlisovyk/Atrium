@@ -4,7 +4,6 @@ import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
-  errorResponseSchema,
   myTasksResponseSchema,
   projectAnalyticsResponseSchema,
   taskDetailResponseSchema,
@@ -16,6 +15,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { sendAs } from '@tests/support/http/bearer'
+import { errorCodeOf } from '@tests/support/http/error-code'
 import { readTimeReport } from '@tests/support/http/time-report'
 import {
   commentsPath,
@@ -83,7 +83,7 @@ describe('a task in the trash', () => {
     const response = await call(ownerId, method, path, body)
 
     expect(response.status).toBe(404)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe('NOT_FOUND')
+    expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('is not found when moved', async () => {
@@ -196,9 +196,7 @@ describe('a task in the trash', () => {
     })
 
     expect(response.status).toBe(422)
-    expect(errorResponseSchema.parse(response.body).error.code).toBe(
-      'INVALID_PARENT',
-    )
+    expect(errorCodeOf(response)).toBe('INVALID_PARENT')
   })
 
   test('is not counted in the analytics of the project', async () => {
