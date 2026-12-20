@@ -32,7 +32,8 @@ the commits, not the commit messages. This list holds only what the rules do not
 8. **API style.** The import order of the API (decision `api-import-order-utils-after-swagger`) and
    the owner services: a module reads another module's data through its service, not its tables. Then
    one line per rule:
-   - the files and the repository of a module, inline or `*_SELECT`
+   - the files and the repository of a module, a `select` or an `orderBy` inline that is not unfolded into a
+     scalar, a row type typed by hand over a `select` instead of `GetPayload`
      (`ai/rules/architecture/api-modules.md`); a raw statement outside `*.sql.ts`;
    - the group order of a `*.constants.ts`, a file over ~300 lines (a service or a repository splits by scenario, utils by meaning), a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);

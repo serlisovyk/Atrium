@@ -18,7 +18,7 @@
   never built inline or in a utils or service: a call of `z.*` lives in a `*.schema.ts` (or `packages/shared`), which holds no constant (its messages and limits are in the `*.constants.ts`); no top-level function in a
   `*.service.ts`, `*.repository.ts`, `*.controller.ts` or `*.guard.ts`: it goes to the `*.utils.ts`.
 - **`*.constants.ts` goes in groups, in this order:** `*_MESSAGE`, scalars and limits, option objects, enum objects
-  and roles, `*_SELECT`, `*_ORDER`, queues and DI tokens, `*_BUS_EVENT`.
+  and roles, `*_SELECT`, `*_ORDER`, queues and DI tokens, `*_BUS_EVENT`; a constant that reads another stays below it.
 - **Utils:** the mappers `to*` stay in `<name>.utils.ts`. A utils file over about 300 lines splits by meaning
   (`tasks-move.utils.ts`, `tasks-where.utils.ts`), never by layer.
 - **Swagger:** the parameters and descriptions several modules use are in

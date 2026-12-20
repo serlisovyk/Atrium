@@ -29,9 +29,11 @@
   do not share a name. ESLint checks both (`no-restricted-syntax` on the methods of every `*.repository.ts` and
   `*.service.ts` in `apps/api/src`, private ones included; the constructor is exempt).
 
-## The `select`
+## The `select` and the `orderBy`
 
 - A `select` is written inline only when the repository at once unfolds the result into a scalar or an array of
   scalars (`select: { id: true }`, then `.map(({ id }) => id)`).
 - Any other is a `*_SELECT` constant of `<module>.constants.ts`, and the row type is
   `Prisma.<Model>GetPayload<SelectQuery<typeof X_SELECT>>` (`ai/rules/style/typescript.md`), never typed by hand.
+- An `orderBy` that is not built from the arguments (`[{ number: 'desc' }]`) is a `*_ORDER` constant, used as
+  `orderBy: [...X_ORDER]`; a `where` that depends on the arguments stays in the method.
