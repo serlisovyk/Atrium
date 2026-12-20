@@ -35,8 +35,10 @@
 - A change that ends sessions (a ban, log out everywhere, a password change or reset) awaits `session.ended`
   (`emitAsync`) after it is saved, and its listener calls `disconnectUser` of `RealtimeService`, so a closed session leaves no open socket; a socket also ends when its access
   token expires.
-- A listener sends only through `RealtimeService`, after the change is saved, and puts nothing in an event that
-  the readers of that room cannot read from the API.
+- A listener sends only through the typed senders of `RealtimeService` (`toUser`, `publishToWorkspace`,
+  `publishToProject`), after the change is saved, and puts nothing in an event that the readers of that room
+  cannot read from the API. An event that no tab caused, as a stop by the server, passes `null` as its
+  `originId`.
 
 ## Workspace routes
 
