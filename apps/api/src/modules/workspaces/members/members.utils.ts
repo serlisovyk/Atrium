@@ -1,5 +1,5 @@
 import { WORKSPACE_ROLE, type Member, type ProjectMember } from '@atrium/shared'
-import type { Prisma } from '@common/prisma'
+import { Prisma } from '@common/prisma'
 import { escapeLikeText } from '@shared/utils'
 import type { MemberRow } from './members.types'
 
@@ -14,7 +14,10 @@ function toNameFilter(
 ): Prisma.MembershipWhereInput | undefined {
   if (!searchTerm) return
 
-  const name = { contains: escapeLikeText(searchTerm), mode: 'insensitive' } as const
+  const name = {
+    contains: escapeLikeText(searchTerm),
+    mode: Prisma.QueryMode.insensitive,
+  }
 
   return { user: { name } }
 }

@@ -19,8 +19,10 @@ export class ProjectMembersService {
     context: WorkspaceContext,
     userId: string,
     key: string,
-    { query, cursor, pageSize }: ProjectMembersQuery,
+    request: ProjectMembersQuery,
   ): Promise<ProjectMembersResponse> {
+    const { query, cursor, pageSize } = request
+
     const { id: projectId } = await this.projectAccessService.findVisible(
       context,
       userId,
@@ -39,8 +41,12 @@ export class ProjectMembersService {
 
     const last = page.at(-1)
 
-    const nextCursor = rows.length > pageSize && last ? last.user.id : null
+    const hasMore = rows.length > pageSize
 
-    return { members: page.map(toProjectMember), nextCursor }
+    const nextCursor = hasMore && last ? last.user.id : null
+
+    const members = page.map(toProjectMember)
+
+    return { members, nextCursor }
   }
 }

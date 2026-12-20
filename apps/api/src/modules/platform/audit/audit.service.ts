@@ -41,7 +41,9 @@ export class AuditService {
 
     const rowsById = new Map(rows.map((row) => [row.id, row]))
 
-    return ids.map((id) => rowsById.get(id)).filter((row) => row !== undefined)
+    const orderedRows = ids.map((id) => rowsById.get(id))
+
+    return orderedRows.filter((row) => row !== undefined)
   }
 
   private async list(
