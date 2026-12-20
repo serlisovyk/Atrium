@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { toResetLinkExpiresAt } from '@modules/identity/password-reset/password-reset.utils'
+import {
+  toResetLinkExpiresAt,
+  toResetUrl,
+} from '@modules/identity/password-reset/password-reset.utils'
 
 describe('toResetLinkExpiresAt', () => {
   test('is 24 hours after the creation time', () => {
@@ -14,5 +17,13 @@ describe('toResetLinkExpiresAt', () => {
     toResetLinkExpiresAt(now)
 
     expect(now.toISOString()).toBe('2026-12-05T10:00:00.000Z')
+  })
+})
+
+describe('toResetUrl', () => {
+  test('puts the token on the reset page of the web address', () => {
+    expect(toResetUrl('https://atrium.example.com', 'abc')).toBe(
+      'https://atrium.example.com/reset/abc',
+    )
   })
 })

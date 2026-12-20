@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { createAdminResetUrl } from '@modules/admin'
+import { AdminAccountsService } from '@modules/admin'
 import { db, resetFakePrisma } from '../../../support/fake-prisma'
 import { addUser } from '../../../support/seed'
 import { createTestApp, resetRateLimits } from '../../../support/test-app'
@@ -27,6 +27,10 @@ function createApp(adminEmails: string[]) {
   })
 }
 
+function createUrl(context: INestApplication, email: string | undefined) {
+  return context.get(AdminAccountsService).createConsoleResetUrl(email)
+}
+
 function tokenOf(url: string) {
   return RESET_URL_PATTERN.exec(url)?.groups?.token ?? ''
 }
@@ -39,12 +43,12 @@ beforeEach(() => {
 
 afterEach(() => app.close())
 
-describe('createAdminResetUrl', () => {
+describe('createConsoleResetUrl', () => {
   test('makes a link of the web address that the reset page accepts', async () => {
     const testApp = await createApp([ADMIN_EMAIL])
     app = testApp.app
 
-    const url = await createAdminResetUrl(app, ADMIN_EMAIL)
+    const url = await createUrl(app, ADMIN_EMAIL)
 
     const check = await request(testApp.server).get(
       `/api/v1/password-reset/${tokenOf(url)}`,
@@ -57,7 +61,7 @@ describe('createAdminResetUrl', () => {
   test('writes a reset_link_created event with the admin as actor and target', async () => {
     app = (await createApp([ADMIN_EMAIL])).app
 
-    await createAdminResetUrl(app, ADMIN_EMAIL)
+    await createUrl(app, ADMIN_EMAIL)
 
     expect(db.auditEvents).toEqual([
       expect.objectContaining({
@@ -74,7 +78,7 @@ describe('createAdminResetUrl', () => {
     const testApp = await createApp([ADMIN_EMAIL, GRACE_EMAIL])
     app = testApp.app
 
-    const url = await createAdminResetUrl(app, ' Grace@Example.com ')
+    const url = await createUrl(app, ' Grace@Example.com ')
 
     expect(url).toMatch(RESET_URL_PATTERN)
     expect(db.auditEvents).toEqual([
@@ -90,7 +94,7 @@ describe('createAdminResetUrl', () => {
   test('fails without an email', async () => {
     app = (await createApp([ADMIN_EMAIL])).app
 
-    await expect(createAdminResetUrl(app, undefined)).rejects.toThrow(
+    await expect(createUrl(app, undefined)).rejects.toThrow(
       /admin:reset-link <email>/,
     )
     expect(db.passwordResetLinks).toHaveLength(0)
@@ -99,7 +103,7 @@ describe('createAdminResetUrl', () => {
   test('fails for an email that is not in ADMIN_EMAILS', async () => {
     app = (await createApp([ADMIN_EMAIL])).app
 
-    await expect(createAdminResetUrl(app, 'ada@example.com')).rejects.toThrow(
+    await expect(createUrl(app, 'ada@example.com')).rejects.toThrow(
       /not in ADMIN_EMAILS/,
     )
     expect(db.passwordResetLinks).toHaveLength(0)
@@ -108,9 +112,7 @@ describe('createAdminResetUrl', () => {
   test('fails when ADMIN_EMAILS is empty', async () => {
     app = (await createApp([])).app
 
-    await expect(createAdminResetUrl(app, ADMIN_EMAIL)).rejects.toThrow(
-      /not in ADMIN_EMAILS/,
-    )
+    await expect(createUrl(app, ADMIN_EMAIL)).rejects.toThrow(/not in ADMIN_EMAILS/)
     expect(db.passwordResetLinks).toHaveLength(0)
   })
 
@@ -118,7 +120,7 @@ describe('createAdminResetUrl', () => {
     db.users.splice(0, db.users.length)
     app = (await createApp([ADMIN_EMAIL])).app
 
-    await expect(createAdminResetUrl(app, ADMIN_EMAIL)).rejects.toThrow(/no account/)
+    await expect(createUrl(app, ADMIN_EMAIL)).rejects.toThrow(/no account/)
     expect(db.passwordResetLinks).toHaveLength(0)
   })
 })

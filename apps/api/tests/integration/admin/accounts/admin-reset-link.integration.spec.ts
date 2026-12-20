@@ -3,7 +3,7 @@ import request from 'supertest'
 import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
-import { createAdminResetUrl } from '@modules/admin'
+import { AdminAccountsService } from '@modules/admin'
 import type { PrismaService } from '@common/prisma'
 import {
   createIntegrationApp,
@@ -46,6 +46,10 @@ function logInAdmin(password: string) {
   return request(server).post(LOGIN_PATH).send({ email: ADMIN_EMAIL, password })
 }
 
+function createUrl(context: INestApplication, email: string) {
+  return context.get(AdminAccountsService).createConsoleResetUrl(email)
+}
+
 beforeAll(async () => {
   ;({ app, prisma, server } = await createIntegrationApp())
 })
@@ -62,13 +66,13 @@ afterAll(async () => {
 
 describe('the console reset link of the admin', () => {
   test('fails with a clear message while the admin has no account', async () => {
-    await expect(createAdminResetUrl(app, ADMIN_EMAIL)).rejects.toThrow(/no account/)
+    await expect(createUrl(app, ADMIN_EMAIL)).rejects.toThrow(/no account/)
   })
 
   test('makes a link that changes the admin password and logs the event', async () => {
     const admin = await registerAdmin()
 
-    const url = await createAdminResetUrl(app, ADMIN_EMAIL)
+    const url = await createUrl(app, ADMIN_EMAIL)
 
     const token = RESET_PATH_PATTERN.exec(url)?.groups?.token ?? ''
 
@@ -98,7 +102,7 @@ describe('the console reset link of the admin', () => {
   test('makes a link that works once', async () => {
     await registerAdmin()
 
-    const url = await createAdminResetUrl(app, ADMIN_EMAIL)
+    const url = await createUrl(app, ADMIN_EMAIL)
 
     const token = RESET_PATH_PATTERN.exec(url)?.groups?.token ?? ''
 

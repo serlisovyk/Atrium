@@ -1,2 +1,2 @@
-export { createAdminResetUrl } from './reset-url.utils'
+export { AdminAccountsService } from './accounts.service'
 export { AdminAccountsModule } from './accounts.module'

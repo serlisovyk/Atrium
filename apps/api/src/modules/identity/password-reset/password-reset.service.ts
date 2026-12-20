@@ -2,7 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 import { hash } from 'argon2'
 import {
   AUDIT_EVENT_TYPE,
-  type AuditDetails,
   type PasswordResetLinkResponse,
   type PasswordResetStatusResponse,
 } from '@atrium/shared'
@@ -15,7 +14,11 @@ import { PrismaService } from '@common/prisma'
 import { generateToken, hashToken } from '@shared/utils'
 import { PasswordResetRepository } from './password-reset.repository'
 import { toResetLinkExpiresAt } from './password-reset.utils'
-import { RESET_LINK_NOT_FOUND_MESSAGE } from './password-reset.constants'
+import {
+  CONSOLE_AUDIT_DETAILS,
+  RESET_LINK_NOT_FOUND_MESSAGE,
+} from './password-reset.constants'
+import type { ResetLinkRequest } from './password-reset.types'
 
 @Injectable()
 export class PasswordResetService {
@@ -32,39 +35,19 @@ export class PasswordResetService {
     return this.passwordResetRepository.deleteExpiredOrUsed(new Date())
   }
 
-  async createLink(
+  createLink(
     adminId: string,
     userId: string,
-    details?: AuditDetails,
   ): Promise<PasswordResetLinkResponse | null> {
-    const token = generateToken()
+    return this.create({ actorId: adminId, userId })
+  }
 
-    const link = await this.prisma.runTransaction(async () => {
-      const isKnown = await this.usersService.isKnown(userId)
-
-      if (!isKnown) return null
-
-      await this.passwordResetRepository.deleteUnusedOfUser(userId)
-
-      const created = await this.passwordResetRepository.insert({
-        userId,
-        tokenHash: hashToken(token),
-        expiresAt: toResetLinkExpiresAt(new Date()),
-      })
-
-      await this.auditService.record({
-        type: AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
-        actorId: adminId,
-        targetId: userId,
-        details,
-      })
-
-      return created
+  createOwnLink(userId: string): Promise<PasswordResetLinkResponse | null> {
+    return this.create({
+      actorId: userId,
+      userId,
+      details: CONSOLE_AUDIT_DETAILS,
     })
-
-    if (!link) return null
-
-    return { token, expiresAt: link.expiresAt.toISOString() }
   }
 
   async getStatus(token: string): Promise<PasswordResetStatusResponse> {
@@ -116,5 +99,40 @@ export class PasswordResetService {
     await this.failureLimiter.clear(toLoginEmailKey(email))
 
     await this.sessionsService.announceEnded(userId)
+  }
+
+  private async create(
+    request: ResetLinkRequest,
+  ): Promise<PasswordResetLinkResponse | null> {
+    const { actorId, userId, details } = request
+
+    const token = generateToken()
+
+    const link = await this.prisma.runTransaction(async () => {
+      const isKnown = await this.usersService.isKnown(userId)
+
+      if (!isKnown) return null
+
+      await this.passwordResetRepository.deleteUnusedOfUser(userId)
+
+      const insertedLink = await this.passwordResetRepository.insert({
+        userId,
+        tokenHash: hashToken(token),
+        expiresAt: toResetLinkExpiresAt(new Date()),
+      })
+
+      await this.auditService.record({
+        type: AUDIT_EVENT_TYPE.RESET_LINK_CREATED,
+        actorId,
+        targetId: userId,
+        details,
+      })
+
+      return insertedLink
+    })
+
+    if (!link) return null
+
+    return { token, expiresAt: link.expiresAt.toISOString() }
   }
 }

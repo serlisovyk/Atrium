@@ -16,5 +16,3 @@ export const ADMIN_EMAIL_NOT_LISTED_MESSAGE = 'The email is not in ADMIN_EMAILS'
 
 export const ADMIN_ACCOUNT_MISSING_MESSAGE =
   'There is no account with this email: register it first'
-
-export const CONSOLE_AUDIT_DETAILS = { source: 'cli' }

@@ -1,9 +1,13 @@
 import { AppModule } from '@app/module'
-import { createAdminResetUrl } from '@modules/admin'
+import { AdminAccountsService } from '@modules/admin'
 import { runConsoleScript } from '@shared/utils'
 
 void runConsoleScript(AppModule, ['error'], (context) => {
   const [, , email] = process.argv
 
-  return createAdminResetUrl(context, email)
+  const adminAccountsService = context.get(AdminAccountsService, {
+    strict: false,
+  })
+
+  return adminAccountsService.createConsoleResetUrl(email)
 })
