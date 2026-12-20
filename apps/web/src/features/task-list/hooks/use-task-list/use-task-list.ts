@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TASKS_PAGE_SIZE_DEFAULT } from '@atrium/shared'
+import { LIST_PAGE_SIZE_DEFAULT } from '@atrium/shared'
 import { useLastPageRedirect } from '@shared/hooks'
 import { useLabelsQuery } from '@features/labels'
 import { useMembersQuery } from '@features/members'
@@ -34,7 +34,7 @@ export function useTaskList(projectKey: string, hasSprints: boolean) {
   const { page } = request
 
   const total = listQuery.total ?? 0
-  const pageCount = Math.ceil(total / TASKS_PAGE_SIZE_DEFAULT)
+  const pageCount = Math.ceil(total / LIST_PAGE_SIZE_DEFAULT)
 
   const isFailed = listQuery.isError && tasks === undefined
   const isPending = !isFailed && tasks === undefined

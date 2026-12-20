@@ -1,4 +1,9 @@
 import { z } from 'zod'
+import {
+  LIST_PAGE_MAX,
+  LIST_PAGE_SIZE_DEFAULT,
+  LIST_PAGE_SIZE_MAX,
+} from '@/pagination/constants'
 import { statusCategorySchema } from '@/statuses/schemas'
 import {
   SORT_DIRECTION,
@@ -8,9 +13,6 @@ import {
   TASK_SORT,
   TASK_SPRINT_FILTER,
   TASKS_FILTER_VALUES_MAX,
-  TASKS_PAGE_MAX,
-  TASKS_PAGE_SIZE_DEFAULT,
-  TASKS_PAGE_SIZE_MAX,
   TASKS_SEARCH_MAX_LENGTH,
   VALUE_SEPARATOR,
 } from '../constants'
@@ -55,13 +57,13 @@ export const tasksQuerySchema = z
     search: z.string().trim().min(1).max(TASKS_SEARCH_MAX_LENGTH).optional(),
     sort: taskSortSchema.optional(),
     direction: sortDirectionSchema.optional(),
-    page: z.coerce.number().int().min(1).max(TASKS_PAGE_MAX).optional(),
+    page: z.coerce.number().int().min(1).max(LIST_PAGE_MAX).optional(),
     pageSize: z.coerce
       .number()
       .int()
       .min(1)
-      .max(TASKS_PAGE_SIZE_MAX)
-      .default(TASKS_PAGE_SIZE_DEFAULT),
+      .max(LIST_PAGE_SIZE_MAX)
+      .default(LIST_PAGE_SIZE_DEFAULT),
   })
   .superRefine(({ deadline, today }, context) => {
     const needsToday = deadline?.some((value) =>

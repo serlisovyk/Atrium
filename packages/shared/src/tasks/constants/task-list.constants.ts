@@ -41,9 +41,3 @@ export const VALUE_SEPARATOR = ','
 export const TASKS_FILTER_VALUES_MAX = 50
 
 export const TASKS_SEARCH_MAX_LENGTH = 100
-
-export const TASKS_PAGE_MAX = 10_000
-
-export const TASKS_PAGE_SIZE_DEFAULT = 50
-
-export const TASKS_PAGE_SIZE_MAX = 100
