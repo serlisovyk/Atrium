@@ -7,8 +7,10 @@
   record. It holds for tests and `tests/support` too: no `//`, no `/** */`.
 - Early `return` instead of nested `if` / `else`; no nested ternaries. An `else` is written only with braces
   (`} else { … }`), never `} else x()` on one line (ESLint `curly: consistent`).
-- **Loops:** `for…of` over a collection; a batch or a poll is a `while` with an early `return`. No `do…while`
-  and no `for (let i …)`.
+- **Loops:** `for…of` over a collection; a batch or a poll is a `while` over a named flag (`hasMore`;
+  ESLint rejects `while (true)`). No `do…while` and no `for (let i …)`.
+- **No `(await a) ?? (await b)`:** the first lookup is a guard (`if (found) return found`), then the second.
+  Two lookups of one shape are one private method called twice.
 - A fallback or default that is an object literal (`?? { … }`, a default return) is a named constant,
   never an inline literal.
 - A function that may return nothing returns early with a bare `return` guard; never

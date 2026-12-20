@@ -48,6 +48,7 @@ messages. This list holds only what the rules do not catch by themselves.
      sign: `createOwnLink(userId)` next to `createLink(adminId, userId)`, not `createLink(id, id)`); a Prisma `where` across
      a module border (`ai/rules/architecture/api.md`);
    - the field order of a model (`ai/rules/database.md`);
+   - a `filter` / `find` inside a `map` over another collection (group it first: `Map.groupBy`), a `(await a) ?? (await b)`;
    - a `do…while`, a `for (let i …)`, a library options object with a lambda that holds logic instead of
      forwarding to a named function (`ai/rules/style/general.md`).
 
