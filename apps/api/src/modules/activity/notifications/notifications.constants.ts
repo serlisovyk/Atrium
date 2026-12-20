@@ -24,6 +24,8 @@ export const NOTIFICATION_NOT_FOUND_MESSAGE = 'Notification not found'
 
 export const NOTIFY_QUEUE = 'notify'
 
+export const UNKNOWN_NOTIFY_JOB_MESSAGE = 'Unknown notify job'
+
 export const JOB_ID_SEPARATOR = '_'
 
 export const NOTIFICATION_REF_SELECT = {

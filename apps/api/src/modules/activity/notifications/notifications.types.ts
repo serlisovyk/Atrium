@@ -1,5 +1,9 @@
 import type { Job } from 'bullmq'
-import type { NotificationType, WorkspaceRole } from '@atrium/shared'
+import type {
+  NOTIFICATION_TYPE,
+  NotificationType,
+  WorkspaceRole,
+} from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   NOTIFICATION_REF_SELECT,
@@ -97,19 +101,19 @@ export interface InviteAcceptedJobData {
 }
 
 export interface NotifyJobData {
-  task_assigned: TaskAssignedJobData
-  task_status_changed: TaskStatusChangedJobData
-  task_commented: TaskCommentedJobData
-  comment_mention: CommentMentionJobData
-  project_guest_added: ProjectGuestAddedJobData
-  invite_accepted: InviteAcceptedJobData
+  [NOTIFICATION_TYPE.TASK_ASSIGNED]: TaskAssignedJobData
+  [NOTIFICATION_TYPE.TASK_STATUS_CHANGED]: TaskStatusChangedJobData
+  [NOTIFICATION_TYPE.TASK_COMMENTED]: TaskCommentedJobData
+  [NOTIFICATION_TYPE.COMMENT_MENTION]: CommentMentionJobData
+  [NOTIFICATION_TYPE.PROJECT_GUEST_ADDED]: ProjectGuestAddedJobData
+  [NOTIFICATION_TYPE.INVITE_ACCEPTED]: InviteAcceptedJobData
 }
 
 export type NotifyJobName = keyof NotifyJobData
 
-export type NotifyJob = {
-  [Name in NotifyJobName]: Job<NotifyJobData[Name], void, Name>
-}[NotifyJobName]
+type NotifyJobOf<Name extends NotifyJobName> = Job<NotifyJobData[Name], void, Name>
+
+export type NotifyJob = { [Name in NotifyJobName]: NotifyJobOf<Name> }[NotifyJobName]
 
 interface NewNotificationBase {
   userId: string

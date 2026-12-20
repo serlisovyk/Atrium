@@ -2,7 +2,7 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq'
 import { Logger } from '@nestjs/common'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
 import { logFailedJob, logWorkerError, type JobAttempt } from '@common/queue'
-import { NOTIFY_QUEUE } from '../notifications.constants'
+import { NOTIFY_QUEUE, UNKNOWN_NOTIFY_JOB_MESSAGE } from '../notifications.constants'
 import type { NotifyJob } from '../notifications.types'
 import { NotificationsDispatchService } from './notifications-dispatch.service'
 
@@ -31,7 +31,9 @@ export class NotificationsProcessor extends WorkerHost {
       case NOTIFICATION_TYPE.INVITE_ACCEPTED:
         return this.dispatchService.notifyInviteAccepted(data)
       default:
-        return Promise.reject(new Error(`Unknown notify job: ${String(name)}`))
+        return Promise.reject(
+          new Error(`${UNKNOWN_NOTIFY_JOB_MESSAGE}: ${String(name)}`),
+        )
     }
   }
 
