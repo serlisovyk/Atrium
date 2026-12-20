@@ -11,6 +11,7 @@
 - A type has its own `<name>.types.ts` in the `types/` folder: it does not share a file with the schema
   or the constant it is inferred from. A local alias (`type Role = Workspace['role']`) is no exception:
   a type both apps need is exported from `packages/shared` (`WorkspaceRole`).
+  In `apps/api/src/shared` each role has its folder: `constants/`, `types/`, `utils/`; a type never sits in `utils/`.
   A `*.repository.ts` holds only its class: its selects and row types are in the module's `constants` and `types` files.
 - **ESLint enforces in `apps/api/src`:** an `interface` or a `type` only in `*.types.ts`; a top-level `UPPER_CASE`
   constant only in `*.constants.ts`, `*.swagger.ts`, `*.sql.ts`, `*.config.ts`, `*.content.ts`; a zod schema is

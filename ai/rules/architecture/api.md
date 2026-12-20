@@ -25,6 +25,9 @@ Each part has one job:
   middleware and an `AsyncLocalStorage`, no module). A constant or a util that one feature (or one group's base
   module, `sessions` of `identity`) uses lives there, not in `shared/`. `shared/` never imports `common/`, except
   `shared/setup`, which wires the app: `setupApp` registers the global filter.
+- A role constant names its set, not its job: `WORKSPACE_EDITOR_ROLES` (owner, admin) and `NON_GUEST_ROLES`
+  (owner, admin, member) of `workspaces/access`. "Editor" means owner and admin only; a module never declares
+  its own array of roles, it uses these.
 - A module of `common/` that wraps a library's module takes its name and imports the library's under
   a `Nest` prefix: `ConfigModule` of `common/config` holds `NestConfigModule.forRoot(...)`, so
   `AppModule` lists modules and no options; `JwtModule` of `common/jwt` wraps `NestJwtModule` alike.

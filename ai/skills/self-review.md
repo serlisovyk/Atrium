@@ -37,6 +37,8 @@ the commits, not the commit messages. This list holds only what the rules do not
    - the group order of a `*.constants.ts`, a file over ~300 lines (a service or a repository splits by scenario, utils by meaning), a swagger constant a second module
      uses (`ai/rules/style/files-and-names.md`);
    - a new constant, util or file in `apps/api/src/shared` that has one owner (several areas must use it);
+   - a `*.types.ts` or a constant in `shared/utils/` (each role has its folder: `constants/`, `types/`, `utils/`);
+   - a new util or constant written without a search for a twin in `shared/utils` and the owning module;
    - a sub-feature with a route prefix or a provider of its own lying among the files of its parent, or a controller of one
      endpoint beside another of the same tag and module (`ai/rules/architecture/api.md`, one folder per feature);
    - an export of an `index.ts` that nothing outside its folder imports (grep the name in `src` and `tests`);
@@ -66,6 +68,11 @@ the commits, not the commit messages. This list holds only what the rules do not
     `feat:`, `fix:` or `refactor:` commit.
 12. **Comments and casts.** No comment and no `as` cast (except `as const`) in the diff, tests and
     `tests/support` included.
+13. **Imports.** The import order in every package, not only the API
+    (`ai/rules/style/imports-and-exports.md`).
+14. **Width.** A line in `ai/` is no wider than its neighbours, at most 100 characters.
+15. **One fact, one home.** A fact lives in one doc; a skill points to the rule
+    (`ai/rules/docs.md`).
 
 ## Gaps of the check
 

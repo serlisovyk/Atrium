@@ -18,7 +18,7 @@
 | `src/common/queue/`                 | `QueueModule`: BullMQ connection, defaults, worker logging               |
 | `src/shared/request-context/`       | `X-Tab-Id` and `X-Request-Id` of a request                               |
 | `src/common/logger/`                | `LoggerModule.forRoot(paths)`; hidden paths in `app.constants.ts`        |
-| `src/shared/`                       | `setup/` (app, proxy, headers, Swagger, sockets), `constants/`, `utils/` |
+| `src/shared/`                       | `setup/` (app, Swagger, sockets), `constants/`, `types/`, `utils/`       |
 | `src/shared/sql/`                   | SQL fragments two modules share (`toRankValues`)                         |
 | `src/modules/platform/`             | `system/` (`GET /api/v1`, health), `audit/`, `realtime/`, `maintenance/` |
 | `src/modules/admin/`                | `accounts/` (`/admin/users`, `/admin/audit`), `jobs/`; `@ServerAdmin()`  |
