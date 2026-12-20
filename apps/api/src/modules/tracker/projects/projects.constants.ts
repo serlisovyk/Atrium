@@ -1,3 +1,5 @@
+import { ACTIVE_TASK } from '@modules/tracker/tasks/active'
+
 export const PROJECT_NOT_FOUND_MESSAGE = 'Project not found'
 
 export const STATUS_SOURCE_NOT_FOUND_MESSAGE =
@@ -23,7 +25,7 @@ export const PROJECT_SELECT = {
 
 export const PROJECT_LIST_SELECT = {
   ...PROJECT_SELECT,
-  _count: { select: { tasks: { where: { deletedAt: null } } } },
+  _count: { select: { tasks: { where: ACTIVE_TASK } } },
 } as const
 
 export const PROJECT_REF_SELECT = { id: true, name: true, key: true } as const

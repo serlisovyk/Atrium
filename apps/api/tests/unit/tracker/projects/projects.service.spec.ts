@@ -70,8 +70,10 @@ describe('ProjectsService', () => {
 
       expect(fakePrisma.$queryRaw).toHaveBeenCalledTimes(1)
       expect(fakePrisma.$queryRaw).toHaveBeenCalledWith(
-        expect.arrayContaining([expect.stringContaining('FOR UPDATE')]),
-        project.id,
+        expect.objectContaining({
+          sql: expect.stringContaining('FOR UPDATE'),
+          values: [project.id],
+        }),
       )
     })
   })

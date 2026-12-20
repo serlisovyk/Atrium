@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import type { UpdateProjectRequest } from '@atrium/shared'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { lockProject } from './projects.sql'
 import {
   PROJECT_LIST_SELECT,
   PROJECT_ORDER,
@@ -57,8 +58,7 @@ export class ProjectsRepository {
   }
 
   async lock(projectId: string): Promise<void> {
-    await this.prisma.db
-      .$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${projectId}::uuid FOR UPDATE`
+    await this.prisma.db.$queryRaw(lockProject(projectId))
   }
 
   async selectIdsOfWorkspace(workspaceId: string): Promise<string[]> {
