@@ -6,7 +6,7 @@ description: Merge an approved task branch into main locally, or a Dependabot pu
 # Merge into `main`
 
 Locally, no pull request (`ai/rules/git.md`). Only after the author's explicit approval of that
-branch; one branch at a time.
+branch; one branch at a time, the checks of `main` once per approval round (below).
 
 ## A task branch
 
@@ -28,6 +28,14 @@ git branch -d my-<n>-<slug>
 - `pnpm verify:full` runs once, on `main` after the fast-forward (the whole lint and every package's
   tests, which the branch's `pnpm verify` ran only for its change), always, even when the rebase
   brought no new commits: the branch's `pnpm verify` did not run all of it.
+- **Several branches approved at once:** rebase and `--ff-only` them one by one, in the order the
+  author gave, and run `pnpm verify:full` and the integration suite once on the resulting `main`,
+  before the push, not after each. On a failure find the branch by the packages the failing test
+  belongs to, or by checking out the intermediate commit and rerunning there; fix it in that branch
+  (folded into its commit), and redo the rebase and the check. A single approved branch is merged as
+  above.
+- A flaky test that is green on a rerun: rerun only the tests of the failed package, and name the test
+  in the tracker comment.
 - `prisma generate` comes before the checks: the merged branches may have changed the schema.
 - A change to the API also runs the full integration suite on a throwaway database before the push
   (`pnpm --filter @atrium/api test:integration`), not the affected one of the branch.

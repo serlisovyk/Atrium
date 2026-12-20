@@ -84,7 +84,8 @@ area.
 
 Follow `ai/skills/merge.md` for each approved branch, **one at a time**, locally with `--ff-only`;
 no pull requests. `ai/workflow.md` step 11 says what counts as an approval («продолжай» is not
-one):
+one). Several approved at once: fast-forward them one by one, and the checks and the push of step 2
+run once, after the last one (`ai/skills/merge.md`):
 
 1. Rebase the branch onto the latest `main`; the checks are not repeated on the branch. Resolve the
    trivial conflicts yourself (usually in `ai/map.md`, `ai/map/`, `ai/decisions/README.md` or a
