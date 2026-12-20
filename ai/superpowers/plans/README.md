@@ -271,3 +271,4 @@ only the plan of the feature you change.
 - [Parallel integration specs](2026-12-19-my-797-api-parallel-integration.md): MY-797, a Postgres database and a Redis database per vitest worker, the per-worker adapter channel, the steps.
 - [UI: closed combobox list](2026-12-19-my-792-ui-combobox-closed-list.md): MY-792, `display` of a popover list only in its open state, a CSS-text spec, the steps.
 - [Sub-features of the API in their own folders](2026-12-19-my-761-api-subfeature-folders.md): MY-761, a folder per sub-feature with its own route or provider, the audit route in its controller, the steps.
+- [Simpler queue processors](2026-12-20-my-767-api-queue-processors.md): MY-767, worker logging as functions in `common/queue`, await in the maintenance processor, notify job types, the steps.
