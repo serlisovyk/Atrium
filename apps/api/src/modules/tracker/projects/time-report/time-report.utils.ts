@@ -7,9 +7,9 @@ import {
 } from '@atrium/shared'
 import type { SprintRow } from '@modules/tracker/sprints'
 import type { ChartEvent } from '@modules/tracker/sprints/charts'
-import type { TaskReportRow } from '@modules/tracker/tasks'
+import { toTaskKey, type TaskReportRow } from '@modules/tracker/tasks'
 import type { TimeEntryAuthorSum } from '@modules/tracker/time-entries'
-import { toDateOnly, toDayOf } from '@shared/utils'
+import { toDateOnly, toDayOf, toValueOn } from '@shared/utils'
 import { SUM_KEY_SEPARATOR } from './time-report.constants'
 import type {
   ParentLink,
@@ -60,14 +60,8 @@ export function toSprintTimelines(
   return timelines
 }
 
-export function toSprintOn(timeline: SprintTimeline, day: string): string | null {
-  let sprintId = timeline.initial
-
-  for (const step of timeline.steps) {
-    if (step.day <= day) sprintId = step.sprintId
-  }
-
-  return sprintId
+function toSprintIdOn(timeline: SprintTimeline, day: string): string | null {
+  return toValueOn(timeline.initial, timeline.steps, day, ({ sprintId }) => sprintId)
 }
 
 export function toSprintPeriod(
@@ -140,7 +134,7 @@ export function toSprintSums(input: SprintSumsInput): TimeEntryAuthorSum[] {
 
     if (!timeline) return false
 
-    return toSprintOn(timeline, toDateOnly(date)) === sprintId
+    return toSprintIdOn(timeline, toDateOnly(date)) === sprintId
   })
 
   return toRolledSums(counted, parentOf)
@@ -156,7 +150,7 @@ export function toSprintRows(input: SprintRowsInput): TaskReportRow[] {
 
     const timeline = timelines.get(id)
 
-    return timeline !== undefined && toSprintOn(timeline, lastDay) === sprintId
+    return timeline !== undefined && toSprintIdOn(timeline, lastDay) === sprintId
   })
 }
 
@@ -180,7 +174,7 @@ export function toTimeReportTasks(
         estimateMinutes === null ? null : spentMinutes - estimateMinutes
 
       return {
-        key: `${projectKey}-${number}`,
+        key: toTaskKey(projectKey, number),
         number,
         title,
         estimateMinutes,

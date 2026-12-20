@@ -9,22 +9,9 @@ import {
   toPriorityCounts,
   toRange,
   toThroughput,
-  toWeekStart,
   toWorkload,
 } from '@modules/tracker/projects/analytics/project-analytics.utils'
 import { toDayOf } from '@shared/utils'
-
-describe('toWeekStart', () => {
-  test.each([
-    ['2026-12-07', '2026-12-07'],
-    ['2026-12-09', '2026-12-07'],
-    ['2026-12-13', '2026-12-07'],
-    ['2026-12-14', '2026-12-14'],
-    ['2027-01-01', '2026-12-28'],
-  ])('puts %s in the week of %s', (day, monday) => {
-    expect(toWeekStart(day)).toBe(monday)
-  })
-})
 
 describe('toRange', () => {
   const sundayNight = new Date('2026-12-13T22:30:00.000Z')

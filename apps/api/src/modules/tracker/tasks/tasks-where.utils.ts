@@ -11,14 +11,9 @@ import {
   type TaskSort,
   type TasksQuery,
 } from '@atrium/shared'
-import type { Prisma } from '@common/prisma'
-import {
-  DAYS_PER_WEEK,
-  MONDAY_OFFSET_OF_SUNDAY,
-  MS_PER_DAY,
-  SUNDAY,
-} from '@shared/constants'
-import { escapeLikeText } from '@shared/utils'
+import { Prisma } from '@common/prisma'
+import { DAYS_PER_WEEK } from '@shared/constants'
+import { addDays, escapeLikeText, toWeekStart } from '@shared/utils'
 import {
   NO_OLDER_THAN,
   NO_PAGINATION,
@@ -36,14 +31,11 @@ import type {
 import { ACTIVE_TASK } from './active'
 
 export function weekOf(today: string): WeekRange {
-  const day = new Date(today)
+  const monday = toWeekStart(today)
 
-  const daysSinceMonday =
-    day.getUTCDay() === SUNDAY ? MONDAY_OFFSET_OF_SUNDAY : day.getUTCDay() - 1
+  const start = new Date(monday)
 
-  const start = new Date(day.getTime() - daysSinceMonday * MS_PER_DAY)
-
-  const end = new Date(start.getTime() + (DAYS_PER_WEEK - 1) * MS_PER_DAY)
+  const end = new Date(addDays(monday, DAYS_PER_WEEK - 1))
 
   return { start, end }
 }
@@ -165,7 +157,7 @@ function toSearchWhere(search: string, key: string): Prisma.TaskWhereInput {
   const byTitle: Prisma.TaskWhereInput = {
     title: {
       contains: escapeLikeText(search),
-      mode: 'insensitive',
+      mode: Prisma.QueryMode.insensitive,
     },
   }
 

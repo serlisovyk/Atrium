@@ -12,6 +12,4 @@ export const DATE_ONLY_LENGTH = 10
 
 export const DAY_FORMAT_LOCALE = 'en-CA'
 
-export const SUNDAY = 0
-
 export const MONDAY_OFFSET_OF_SUNDAY = 6

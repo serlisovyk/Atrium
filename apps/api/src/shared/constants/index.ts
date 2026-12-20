@@ -46,5 +46,4 @@ export {
   MS_PER_HOUR,
   MS_PER_MINUTE,
   MS_PER_SECOND,
-  SUNDAY,
 } from './time.constants'

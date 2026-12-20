@@ -4,10 +4,9 @@ import {
   type CreateTaskRequest,
   type Language,
 } from '@atrium/shared'
-import { MS_PER_DAY } from '@shared/constants'
+import { addDays, toDateOnly } from '@shared/utils'
 import {
   CLOSED_SAMPLE_STATUSES,
-  DATE_ONLY_LENGTH,
   SAMPLE_KEYS,
   SAMPLE_OPEN_STATUS,
   SAMPLE_STATUS_INDEX,
@@ -39,9 +38,7 @@ export function toSampleDueDate(
 ): string | undefined {
   if (day === undefined) return
 
-  return new Date(now.getTime() + day * MS_PER_DAY)
-    .toISOString()
-    .slice(0, DATE_ONLY_LENGTH)
+  return addDays(toDateOnly(now), day)
 }
 
 export function isClosedSampleStatus(status: SampleStatus): boolean {

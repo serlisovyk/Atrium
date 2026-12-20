@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addDays, toDateOnly, toDayOf } from '@shared/utils'
+import { addDays, toDateOnly, toDayOf, toWeekStart } from '@shared/utils'
 
 describe('toDateOnly', () => {
   test('cuts the day of a date in UTC', () => {
@@ -29,5 +29,17 @@ describe('addDays', () => {
     ['2026-12-11', 0, '2026-12-11'],
   ])('moves %s by %i days to %s', (day, count, expected) => {
     expect(addDays(day, count)).toBe(expected)
+  })
+})
+
+describe('toWeekStart', () => {
+  test.each([
+    ['2026-12-07', '2026-12-07'],
+    ['2026-12-09', '2026-12-07'],
+    ['2026-12-13', '2026-12-07'],
+    ['2026-12-14', '2026-12-14'],
+    ['2027-01-01', '2026-12-28'],
+  ])('puts %s in the week of %s', (day, monday) => {
+    expect(toWeekStart(day)).toBe(monday)
   })
 })

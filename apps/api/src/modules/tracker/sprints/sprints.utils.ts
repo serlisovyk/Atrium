@@ -1,5 +1,4 @@
 import type { Sprint } from '@atrium/shared'
-import { DATE_ONLY_LENGTH } from '@shared/constants'
 import { toDateOnly } from '@shared/utils'
 import { SPRINT_DEFAULT_NAME_PREFIX } from './sprints.constants'
 import type { SprintRow } from './sprints.types'
@@ -32,7 +31,7 @@ export function toChangedSprintDate(
 }
 
 export function toToday(now: Date): Date {
-  return new Date(now.toISOString().slice(0, DATE_ONLY_LENGTH))
+  return new Date(toDateOnly(now))
 }
 
 export function toDefaultSprintName(number: number): string {

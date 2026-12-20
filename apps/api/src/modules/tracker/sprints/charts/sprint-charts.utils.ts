@@ -12,7 +12,7 @@ import {
 import type { TaskChartRow } from '@modules/tracker/tasks'
 import type { TaskChartEventRow } from '@modules/tracker/tasks/history'
 import { MS_PER_DAY } from '@shared/constants'
-import { addDays, toDateOnly, toDayOf } from '@shared/utils'
+import { addDays, toDateOnly, toDayOf, toValueOn } from '@shared/utils'
 import type { SprintRow } from '../sprints.types'
 import {
   IDEAL_DECIMALS_FACTOR,
@@ -141,18 +141,6 @@ export function toTimeline(
   return { initial: state, steps: ordered }
 }
 
-export function toStateAt(timeline: TaskTimeline, day: string): TaskState {
-  let state = timeline.initial
-
-  for (const step of timeline.steps) {
-    const isCounted = step.day <= day && !step.isCompletionMove
-
-    if (isCounted) state = step.state
-  }
-
-  return state
-}
-
 export function toTotals(
   timelines: readonly TaskTimeline[],
   sprintId: string,
@@ -162,7 +150,16 @@ export function toTotals(
   let remaining = 0
 
   for (const timeline of timelines) {
-    const state = toStateAt(timeline, day)
+    const countedSteps = timeline.steps.filter(
+      ({ isCompletionMove }) => !isCompletionMove,
+    )
+
+    const state = toValueOn(
+      timeline.initial,
+      countedSteps,
+      day,
+      (step) => step.state,
+    )
 
     const isInSprint = state.exists && state.sprintId === sprintId
 

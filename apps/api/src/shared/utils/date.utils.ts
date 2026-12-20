@@ -1,4 +1,10 @@
-import { DATE_ONLY_LENGTH, DAY_FORMAT_LOCALE, MS_PER_DAY } from '@shared/constants'
+import {
+  DATE_ONLY_LENGTH,
+  DAY_FORMAT_LOCALE,
+  DAYS_PER_WEEK,
+  MONDAY_OFFSET_OF_SUNDAY,
+  MS_PER_DAY,
+} from '@shared/constants'
 
 export function toDateOnly(date: Date): string
 export function toDateOnly(date: Date | null): string | null
@@ -23,4 +29,12 @@ export function addDays(day: string, count: number): string {
   const shifted = new Date(Date.parse(day) + count * MS_PER_DAY)
 
   return toDateOnly(shifted)
+}
+
+export function toWeekStart(day: string): string {
+  const weekday = new Date(Date.parse(day)).getUTCDay()
+
+  const sinceMonday = (weekday + MONDAY_OFFSET_OF_SUNDAY) % DAYS_PER_WEEK
+
+  return addDays(day, -sinceMonday)
 }

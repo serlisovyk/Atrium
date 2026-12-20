@@ -3,7 +3,6 @@ import { TASK_EVENT_TYPE } from '@atrium/shared'
 import {
   toParentMap,
   toRolledSums,
-  toSprintOn,
   toSprintPeriod,
   toSprintRows,
   toSprintSums,
@@ -84,51 +83,13 @@ function sprint(changes: Partial<SprintRow> = {}): SprintRow {
   }
 }
 
-describe('toSprintOn', () => {
-  test('is the sprint of the task now when it never moved', () => {
-    const timeline = toSprintTimeline(task({ id: 'a', sprintId: SPRINT_ID }), [])
-
-    expect(toSprintOn(timeline, '2026-12-01')).toBe(SPRINT_ID)
-    expect(toSprintOn(timeline, '2026-12-31')).toBe(SPRINT_ID)
-  })
-
-  test('keeps the old sprint before the day of the move and takes the new one on it', () => {
-    const timeline = toSprintTimeline(task({ id: 'a', sprintId: NEXT_SPRINT_ID }), [
-      move('a', '2026-12-16', SPRINT_ID, NEXT_SPRINT_ID),
-    ])
-
-    expect(toSprintOn(timeline, '2026-12-15')).toBe(SPRINT_ID)
-    expect(toSprintOn(timeline, '2026-12-16')).toBe(NEXT_SPRINT_ID)
-    expect(toSprintOn(timeline, '2026-12-17')).toBe(NEXT_SPRINT_ID)
-  })
-
-  test('is no sprint before the task was put into one', () => {
-    const timeline = toSprintTimeline(task({ id: 'a', sprintId: SPRINT_ID }), [
-      move('a', '2026-12-15', null, SPRINT_ID),
-    ])
-
-    expect(toSprintOn(timeline, '2026-12-14')).toBeNull()
-    expect(toSprintOn(timeline, '2026-12-15')).toBe(SPRINT_ID)
-  })
-
-  test('follows a task that left the sprint and came back', () => {
-    const timeline = toSprintTimeline(task({ id: 'a', sprintId: SPRINT_ID }), [
-      move('a', '2026-12-15', SPRINT_ID, null),
-      move('a', '2026-12-17', null, SPRINT_ID),
-    ])
-
-    expect(toSprintOn(timeline, '2026-12-14')).toBe(SPRINT_ID)
-    expect(toSprintOn(timeline, '2026-12-15')).toBeNull()
-    expect(toSprintOn(timeline, '2026-12-16')).toBeNull()
-    expect(toSprintOn(timeline, '2026-12-17')).toBe(SPRINT_ID)
-  })
-
+describe('toSprintTimeline', () => {
   test('does not let the move of a completion take the last days away', () => {
     const timeline = toSprintTimeline(task({ id: 'a', sprintId: NEXT_SPRINT_ID }), [
       move('a', '2026-12-18', SPRINT_ID, NEXT_SPRINT_ID, true),
     ])
 
-    expect(toSprintOn(timeline, '2026-12-18')).toBe(SPRINT_ID)
+    expect(timeline).toEqual({ initial: SPRINT_ID, steps: [] })
   })
 })
 

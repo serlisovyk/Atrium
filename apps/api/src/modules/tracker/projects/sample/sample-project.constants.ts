@@ -29,5 +29,3 @@ export const SAMPLE_STATUS_INDEX = {
 export const SAMPLE_OPEN_STATUS: SampleStatus = 'todo'
 
 export const CLOSED_SAMPLE_STATUSES: readonly SampleStatus[] = ['done', 'canceled']
-
-export const DATE_ONLY_LENGTH = 10
