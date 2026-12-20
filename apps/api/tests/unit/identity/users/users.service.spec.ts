@@ -125,4 +125,36 @@ describe('UsersService', () => {
       expect(await service.findLanguage('missing')).toBe(DEFAULT_LANGUAGE)
     })
   })
+
+  describe('findSummaryMap', () => {
+    test('answers the summary of each known user by id', async () => {
+      const owen = addUser('Owen')
+      addUser('Nina')
+
+      const summaries = await service.findSummaryMap([owen.id, 'missing'])
+
+      expect([...summaries.keys()]).toEqual([owen.id])
+      expect(summaries.get(owen.id)).toEqual({
+        id: owen.id,
+        email: owen.email,
+        name: 'Owen',
+      })
+    })
+  })
+
+  describe('findNameMap', () => {
+    test('answers the name of each known user by id', async () => {
+      const owen = addUser('Owen')
+      const nina = addUser('Nina')
+
+      const names = await service.findNameMap([owen.id, nina.id, 'missing'])
+
+      expect(names).toEqual(
+        new Map([
+          [owen.id, 'Owen'],
+          [nina.id, 'Nina'],
+        ]),
+      )
+    })
+  })
 })

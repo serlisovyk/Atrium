@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type {
   CreateTimeEntryRequest,
-  TaskFeedUser,
   TimeEntry,
   UpdateTimeEntryRequest,
 } from '@atrium/shared'
@@ -164,28 +163,22 @@ export class TimeEntriesService {
   }
 
   async present(row: TimeEntryRow): Promise<TimeEntry> {
-    const authors = await this.findAuthors([row])
+    const names = await this.findAuthorNames([row])
 
-    return toTimeEntry(row, authors.get(row.authorId) ?? null)
+    return toTimeEntry(row, names.get(row.authorId))
   }
 
   async presentMany(rows: readonly TimeEntryRow[]): Promise<TimeEntry[]> {
-    const authors = await this.findAuthors(rows)
+    const names = await this.findAuthorNames(rows)
 
-    const entries = rows.map((row) =>
-      toTimeEntry(row, authors.get(row.authorId) ?? null),
-    )
+    const entries = rows.map((row) => toTimeEntry(row, names.get(row.authorId)))
 
     return entries
   }
 
-  private async findAuthors(
+  private findAuthorNames(
     rows: readonly TimeEntryRow[],
-  ): Promise<ReadonlyMap<string, TaskFeedUser>> {
-    const authorIds = [...new Set(rows.map(({ authorId }) => authorId))]
-
-    const users = await this.usersService.findSummariesByIds(authorIds)
-
-    return new Map(users.map(({ id, name }) => [id, { id, name }]))
+  ): Promise<ReadonlyMap<string, string>> {
+    return this.usersService.findNameMap(rows.map(({ authorId }) => authorId))
   }
 }

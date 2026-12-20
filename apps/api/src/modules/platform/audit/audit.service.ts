@@ -64,11 +64,7 @@ export class AuditService {
 
     const accountIds = rows.flatMap(({ actorId, targetId }) => [actorId, targetId])
 
-    const summaries = await this.usersService.findSummariesByIds([
-      ...new Set(accountIds.filter((id) => id !== null)),
-    ])
-
-    const accounts = new Map(summaries.map((account) => [account.id, account]))
+    const accounts = await this.usersService.findSummaryMap(accountIds)
 
     const events = rows.map((row) => toAuditEvent(row, accounts))
 

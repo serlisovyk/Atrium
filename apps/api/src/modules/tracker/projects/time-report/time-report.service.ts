@@ -202,10 +202,6 @@ export class TimeReportService {
   private async findNames(
     sums: readonly TimeEntryAuthorSum[],
   ): Promise<ReadonlyMap<string, string>> {
-    const authorIds = [...new Set(sums.map(({ authorId }) => authorId))]
-
-    const users = await this.usersService.findSummariesByIds(authorIds)
-
-    return new Map(users.map(({ id, name }) => [id, name]))
+    return this.usersService.findNameMap(sums.map(({ authorId }) => authorId))
   }
 }

@@ -6,6 +6,7 @@ import {
   type User,
 } from '@atrium/shared'
 import { isNotFoundError, isUniqueConstraintError } from '@common/prisma'
+import { toDistinctIds } from '@shared/utils'
 import { UsersRepository } from './users.repository'
 import { toUserCredentials } from './users.utils'
 import { EMAIL_TAKEN_MESSAGE } from './users.constants'
@@ -98,6 +99,20 @@ export class UsersService {
 
   findSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {
     return this.usersRepository.selectSummariesByIds(ids)
+  }
+
+  async findSummaryMap(
+    ids: readonly (string | null)[],
+  ): Promise<Map<string, UserSummaryRow>> {
+    const summaries = await this.findSummariesByIds(toDistinctIds(ids))
+
+    return new Map(summaries.map((summary) => [summary.id, summary]))
+  }
+
+  async findNameMap(ids: readonly (string | null)[]): Promise<Map<string, string>> {
+    const summaries = await this.findSummariesByIds(toDistinctIds(ids))
+
+    return new Map(summaries.map(({ id, name }) => [id, name]))
   }
 
   ban(id: string, reason: string): Promise<AdminUserRow | null> {

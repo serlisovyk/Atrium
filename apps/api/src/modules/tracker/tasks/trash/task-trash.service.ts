@@ -67,19 +67,12 @@ export class TaskTrashService {
       this.taskTrashRepository.countTrashed(projectId),
     ])
 
-    const personIds = new Set(rows.flatMap(({ deletedById }) => deletedById ?? []))
-
     const [people, subtaskCounts] = await Promise.all([
-      this.usersService.findSummariesByIds([...personIds]),
+      this.usersService.findSummaryMap(rows.map(({ deletedById }) => deletedById)),
       this.taskTrashRepository.selectTrashedSubtaskCounts(rows.map(({ id }) => id)),
     ])
 
-    const tasks = toTrashedTasks(
-      rows,
-      key,
-      new Map(people.map((person) => [person.id, person])),
-      subtaskCounts,
-    )
+    const tasks = toTrashedTasks(rows, key, people, subtaskCounts)
 
     return { tasks, total, page, pageSize }
   }
