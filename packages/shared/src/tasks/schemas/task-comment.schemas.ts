@@ -1,11 +1,6 @@
 import { z } from 'zod'
-import {
-  TASK_COMMENT_MAX_LENGTH,
-  TASK_COMMENT_MIN_LENGTH,
-  TASK_COMMENTS_PAGE_MAX,
-  TASK_COMMENTS_PAGE_SIZE_DEFAULT,
-  TASK_COMMENTS_PAGE_SIZE_MAX,
-} from '../constants'
+import { pageMetaSchema, pageQuerySchema } from '@/pagination/schemas'
+import { TASK_COMMENT_MAX_LENGTH, TASK_COMMENT_MIN_LENGTH } from '../constants'
 import { taskParamsSchema } from './task.schemas'
 
 export const taskCommentSchema = z.object({
@@ -25,21 +20,10 @@ export const taskCommentRequestSchema = z.object({
   body: z.string().trim().min(TASK_COMMENT_MIN_LENGTH).max(TASK_COMMENT_MAX_LENGTH),
 })
 
-export const taskCommentsQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(TASK_COMMENTS_PAGE_MAX).default(1),
-  pageSize: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(TASK_COMMENTS_PAGE_SIZE_MAX)
-    .default(TASK_COMMENTS_PAGE_SIZE_DEFAULT),
-})
+export const taskCommentsQuerySchema = pageQuerySchema
 
 export const taskCommentResponseSchema = z.object({ comment: taskCommentSchema })
 
-export const taskCommentsResponseSchema = z.object({
+export const taskCommentsResponseSchema = pageMetaSchema.extend({
   comments: z.array(taskCommentSchema),
-  total: z.number().int().min(0),
-  page: z.number().int(),
-  pageSize: z.number().int(),
 })
