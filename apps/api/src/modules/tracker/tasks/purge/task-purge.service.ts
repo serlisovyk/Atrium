@@ -11,16 +11,18 @@ export class TaskPurgeService {
 
     let total = 0
 
-    let deleted: number
+    let hasMore = true
 
-    do {
-      deleted = await this.taskPurgeRepository.deleteTrashedBefore(
+    while (hasMore) {
+      const deleted = await this.taskPurgeRepository.deleteTrashedBefore(
         cutoff,
         TRASH_PURGE_BATCH_SIZE,
       )
 
       total += deleted
-    } while (deleted === TRASH_PURGE_BATCH_SIZE)
+
+      hasMore = deleted === TRASH_PURGE_BATCH_SIZE
+    }
 
     return total
   }
