@@ -231,7 +231,12 @@ export class TaskTrashService {
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.RESTORED, event)
 
-    return { task: await this.tasksReadService.markForCaller(userId, restoredTask) }
+    const markedTask = await this.tasksReadService.markForCaller(
+      userId,
+      restoredTask,
+    )
+
+    return { task: markedTask }
   }
 
   async removeOne(

@@ -147,7 +147,9 @@ export class TasksService {
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.CREATED, event)
 
-    return { task: await this.tasksReadService.markNew(userId, task) }
+    const markedTask = await this.tasksReadService.markNew(userId, task)
+
+    return { task: markedTask }
   }
 
   async change(
@@ -249,7 +251,9 @@ export class TasksService {
 
     await this.eventEmitter.emitAsync(TASK_BUS_EVENT.UPDATED, event)
 
-    return { task: await this.tasksReadService.markForCaller(userId, changedTask) }
+    const markedTask = await this.tasksReadService.markForCaller(userId, changedTask)
+
+    return { task: markedTask }
   }
 
   private findAffectedParentIds(

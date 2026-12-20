@@ -92,7 +92,9 @@ export class ProjectsService {
   ): Promise<ProjectResponse> {
     const row = await this.projectAccessService.findVisible(context, userId, key)
 
-    return { project: await this.markSaved(userId, row) }
+    const markedProject = await this.markSaved(userId, row)
+
+    return { project: markedProject }
   }
 
   async create(
@@ -189,7 +191,9 @@ export class ProjectsService {
 
     await this.eventEmitter.emitAsync(PROJECT_BUS_EVENT.UPDATED, event)
 
-    return { project: await this.markSaved(userId, row) }
+    const markedProject = await this.markSaved(userId, row)
+
+    return { project: markedProject }
   }
 
   archive(
@@ -263,7 +267,9 @@ export class ProjectsService {
     const project = await this.projectAccessService.findVisible(context, userId, key)
 
     if (Boolean(project.archivedAt) === isArchived) {
-      return { project: await this.markSaved(userId, project) }
+      const markedProject = await this.markSaved(userId, project)
+
+      return { project: markedProject }
     }
 
     const { row, closed } = await this.prisma.runTransaction(async () => {
@@ -300,7 +306,9 @@ export class ProjectsService {
 
     await this.taskTimersService.announceStops(closed)
 
-    return { project: await this.markSaved(userId, row) }
+    const markedProject = await this.markSaved(userId, row)
+
+    return { project: markedProject }
   }
 
   private async markSaved(
