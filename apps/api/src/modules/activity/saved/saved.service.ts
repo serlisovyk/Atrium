@@ -23,8 +23,10 @@ export class SavedService {
       this.savedRepository.countOfUser(userId, kind),
     ])
 
+    const items = rows.flatMap((row) => toSavedItem(row) ?? [])
+
     return {
-      items: rows.flatMap((row) => toSavedItem(row) ?? []),
+      items,
       total,
       page,
       pageSize,

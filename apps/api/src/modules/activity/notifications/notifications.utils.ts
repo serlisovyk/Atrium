@@ -36,10 +36,12 @@ export function toCandidateIds(
   return [...new Set(ids)]
 }
 
-export function readCount(data: unknown): number {
+function readCount(data: unknown): number {
   const parsed = countSchema.safeParse(data)
 
-  return parsed.success ? parsed.data.count : NEW_NOTIFICATION_COUNT
+  if (!parsed.success) return NEW_NOTIFICATION_COUNT
+
+  return parsed.data.count
 }
 
 export function toNewData(input: NewNotification): Prisma.InputJsonObject {
@@ -110,6 +112,14 @@ export function decodeNotificationCursor(
   const [createdAt = '', id = ''] = cursor.split(NOTIFICATION_CURSOR_SEPARATOR)
 
   return { createdAt: new Date(createdAt), id }
+}
+
+export function toBeforePosition(
+  cursor: NotificationCursor | undefined,
+): NotificationPosition | undefined {
+  if (!cursor) return
+
+  return decodeNotificationCursor(cursor)
 }
 
 function toBeforeFilter(

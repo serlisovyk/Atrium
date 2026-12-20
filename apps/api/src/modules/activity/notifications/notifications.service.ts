@@ -11,10 +11,10 @@ import { PrismaService } from '@common/prisma'
 import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 import { NotificationsRepository } from './notifications.repository'
 import {
-  decodeNotificationCursor,
   encodeNotificationCursor,
   groupByTarget,
   toCollapsedData,
+  toBeforePosition,
   toNewData,
   toNotification,
   toRecipientKey,
@@ -35,10 +35,6 @@ export class NotificationsService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  create(notification: NewNotification): Promise<string> {
-    return this.notificationsRepository.insert(notification)
-  }
-
   async publish(inputs: readonly NewNotification[]): Promise<void> {
     if (inputs.length === 0) return
 
@@ -55,7 +51,7 @@ export class NotificationsService {
   ): Promise<NotificationsResponse> {
     const { cursor, unread } = query
 
-    const before = cursor ? decodeNotificationCursor(cursor) : undefined
+    const before = toBeforePosition(cursor)
 
     const isUnreadOnly = unread === NOTIFICATION_UNREAD_FILTER
 
@@ -74,7 +70,9 @@ export class NotificationsService {
 
     const nextCursor = lastRow && hasMore ? encodeNotificationCursor(lastRow) : null
 
-    return { items: page.map(toNotification), nextCursor }
+    const items = page.map(toNotification)
+
+    return { items, nextCursor }
   }
 
   async getUnreadCount(userId: string): Promise<UnreadCountResponse> {
@@ -93,6 +91,18 @@ export class NotificationsService {
 
   markAllRead(userId: string): Promise<void> {
     return this.notificationsRepository.updateReadAtOfUser(userId, new Date())
+  }
+
+  removeOfMember(userId: string, workspaceId: string): Promise<void> {
+    return this.notificationsRepository.deleteOfMember(userId, workspaceId)
+  }
+
+  removeOfProjects(userId: string, projectIds: string[]): Promise<void> {
+    return this.notificationsRepository.deleteOfProjects(userId, projectIds)
+  }
+
+  removeOfGuest(userId: string, projectId: string): Promise<void> {
+    return this.notificationsRepository.deleteOfGuest(userId, projectId)
   }
 
   private async write(
@@ -157,23 +167,13 @@ export class NotificationsService {
 
       if (row && collapsedIds.has(row.id)) {
         collapsed.push({ id: row.id, userId: input.userId, type: input.type })
-      } else {
-        remaining.push(input)
+
+        continue
       }
+
+      remaining.push(input)
     }
 
     return { collapsed, remaining }
-  }
-
-  removeOfMember(userId: string, workspaceId: string): Promise<void> {
-    return this.notificationsRepository.deleteOfMember(userId, workspaceId)
-  }
-
-  removeOfProjects(userId: string, projectIds: string[]): Promise<void> {
-    return this.notificationsRepository.deleteOfProjects(userId, projectIds)
-  }
-
-  removeOfGuest(userId: string, projectId: string): Promise<void> {
-    return this.notificationsRepository.deleteOfGuest(userId, projectId)
   }
 }

@@ -2,10 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { NOTIFICATION_TYPE, type NotificationType } from '@atrium/shared'
 import type { NewNotification } from '@modules/activity/notifications'
 import {
+  encodeNotificationCursor,
   groupByTarget,
-  readCount,
   toCandidateIds,
   toCollapsedData,
+  toBeforePosition,
   toNewData,
   toNotifyJobId,
 } from '@modules/activity/notifications/notifications.utils'
@@ -20,17 +21,15 @@ function onTask(
   return { userId, type, ...SCOPE, taskId }
 }
 
-describe('readCount', () => {
-  test.each([
-    [{ count: 3 }, 3],
-    [{ count: 3, commentId: 'a' }, 3],
-    [{}, 1],
-    [{ count: 0 }, 1],
-    [{ count: 'x' }, 1],
-    [null, 1],
-    ['count', 1],
-  ])('reads %j as %i', (data, expected) => {
-    expect(readCount(data)).toBe(expected)
+describe('toBeforePosition', () => {
+  test('decodes a cursor into the position it stands for', () => {
+    const position = { createdAt: new Date('2026-12-01T10:00:00.000Z'), id: 'n-1' }
+
+    expect(toBeforePosition(encodeNotificationCursor(position))).toEqual(position)
+  })
+
+  test('gives nothing for no cursor', () => {
+    expect(toBeforePosition(undefined)).toBeUndefined()
   })
 })
 
@@ -66,8 +65,15 @@ describe('toCollapsedData', () => {
     ).toEqual({ count: 3, commentId: 'new' })
   })
 
-  test('counts a row that had no count as one before', () => {
-    expect(toCollapsedData(onTask('a', 't'), {})).toEqual({ count: 2 })
+  test.each([
+    [{}, 2],
+    [{ count: 0 }, 2],
+    [{ count: 'x' }, 2],
+    [null, 2],
+    ['count', 2],
+    [{ count: 3, commentId: 'a' }, 4],
+  ])('counts a row with the data %j as %i', (previous, expected) => {
+    expect(toCollapsedData(onTask('a', 't'), previous)).toEqual({ count: expected })
   })
 })
 

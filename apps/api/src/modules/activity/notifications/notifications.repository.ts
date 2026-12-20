@@ -23,15 +23,6 @@ import type {
 export class NotificationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async insert(notification: NewNotification): Promise<string> {
-    const { id } = await this.prisma.db.notification.create({
-      data: notification,
-      select: { id: true },
-    })
-
-    return id
-  }
-
   insertManyAndReturn(notifications: NewNotification[]): Promise<NotificationRef[]> {
     return this.prisma.db.notification.createManyAndReturn({
       data: notifications,

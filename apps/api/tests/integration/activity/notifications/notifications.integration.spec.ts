@@ -106,27 +106,32 @@ describe('notifications on PostgreSQL', () => {
     expect(response.status).toBe(401)
   })
 
-  test('shows a notification made through the service with the names, and the counter falls after reading it', async () => {
+  test('shows a published notification with the names, and the counter falls after reading it', async () => {
     const { team, project, task } = await createScene()
 
     const recipient = await registerUser()
 
     const notificationsService = app.get(NotificationsService)
 
-    const id = await notificationsService.create({
-      userId: recipient.id,
-      type: NOTIFICATION_TYPE.TASK_ASSIGNED,
-      actorId: team.owner.id,
-      workspaceId: team.id,
-      projectId: project.id,
-      taskId: task.id,
-      data: { commentId: MISSING_ID },
-    })
+    await notificationsService.publish([
+      {
+        userId: recipient.id,
+        type: NOTIFICATION_TYPE.TASK_ASSIGNED,
+        actorId: team.owner.id,
+        workspaceId: team.id,
+        projectId: project.id,
+        taskId: task.id,
+        data: { commentId: MISSING_ID },
+      },
+    ])
 
     const page = await listAs(server, recipient)
 
     expect(page.nextCursor).toBeNull()
     expect(page.items).toHaveLength(1)
+
+    const id = page.items[0]?.id ?? ''
+
     expect(page.items[0]).toMatchObject({
       id,
       type: NOTIFICATION_TYPE.TASK_ASSIGNED,
