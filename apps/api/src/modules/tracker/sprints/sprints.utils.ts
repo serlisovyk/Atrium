@@ -22,6 +22,15 @@ export function toSprintDate(value: string | null | undefined) {
   return new Date(value)
 }
 
+export function toChangedSprintDate(
+  changedDate: Date | null | undefined,
+  storedDate: Date | null,
+): Date | null {
+  if (changedDate === undefined) return storedDate
+
+  return changedDate
+}
+
 export function toToday(now: Date): Date {
   return new Date(now.toISOString().slice(0, DATE_ONLY_LENGTH))
 }

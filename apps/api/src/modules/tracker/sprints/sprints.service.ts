@@ -26,6 +26,7 @@ import { SPRINT_BUS_EVENT } from '@shared/constants'
 import { SprintsRepository } from './sprints.repository'
 import {
   areSprintDatesInOrder,
+  toChangedSprintDate,
   toDefaultSprintName,
   toSprint,
   toSprintDate,
@@ -33,6 +34,7 @@ import {
 } from './sprints.utils'
 import {
   SPRINT_ALREADY_ACTIVE_MESSAGE,
+  SPRINT_DATES_ORDER_MESSAGE,
   SPRINT_MOVE_TO_MESSAGE,
   SPRINT_NOT_FOUND_MESSAGE,
   SPRINT_NOT_OPEN_MESSAGE,
@@ -154,13 +156,13 @@ export class SprintsService {
     const nextEnd = toSprintDate(endDate)
 
     const isInOrder = areSprintDatesInOrder(
-      nextStart === undefined ? stored.startDate : nextStart,
-      nextEnd === undefined ? stored.endDate : nextEnd,
+      toChangedSprintDate(nextStart, stored.startDate),
+      toChangedSprintDate(nextEnd, stored.endDate),
     )
 
     if (!isInOrder) {
       throw new BadRequestException({
-        message: 'The end of the sprint is before its start',
+        message: SPRINT_DATES_ORDER_MESSAGE,
         details: { endDate: FIELD_ERROR_CODE.MISMATCH },
       })
     }

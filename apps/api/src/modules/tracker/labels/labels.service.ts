@@ -18,7 +18,7 @@ import {
 } from '@common/prisma'
 import { LABEL_BUS_EVENT } from '@shared/constants'
 import { LabelsRepository } from './labels.repository'
-import { toNameKey } from './labels.utils'
+import { toNameKey, toOptionalNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
@@ -132,7 +132,7 @@ export class LabelsService {
     try {
       const label = await this.labelsRepository.update(id, projectId, {
         name,
-        nameKey: name === undefined ? undefined : toNameKey(name),
+        nameKey: toOptionalNameKey(name),
         color,
       })
 

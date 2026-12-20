@@ -13,6 +13,8 @@ export const SPRINT_MOVE_TO_MESSAGE =
 
 export const SPRINTS_DISABLED_MESSAGE = 'Sprints are switched off in this project'
 
+export const SPRINT_DATES_ORDER_MESSAGE = 'The end of the sprint is before its start'
+
 export const SPRINT_STATE_MESSAGE = 'The state of the sprint does not allow this'
 
 export const SPRINTS_LIMIT_MESSAGE = 'The project has the most sprints it can have'
