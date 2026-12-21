@@ -82,7 +82,7 @@ beforeEach(async () => {
   service = moduleRef.get(TaskCommentsService)
 })
 
-describe('TaskCommentsService mentions', () => {
+describe('TaskCommentsService, mentions', () => {
   test('create announces the mentioned project viewers after the write', async () => {
     const body = `${mention(BOB)} ${mention(CAROL)}`
     repository.insert.mockResolvedValue(row(body))

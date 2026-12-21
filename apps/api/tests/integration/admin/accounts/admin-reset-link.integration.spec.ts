@@ -64,7 +64,7 @@ afterAll(async () => {
   await app.close()
 })
 
-describe('the console reset link of the admin', () => {
+describe('the console reset link of the admin on PostgreSQL', () => {
   test('fails with a clear message while the admin has no account', async () => {
     await expect(createUrl(app, ADMIN_EMAIL)).rejects.toThrow(/no account/)
   })

@@ -115,7 +115,7 @@ afterAll(async () => {
   await deleteQueueKeys()
 })
 
-describe('the notify job and the notification preferences', () => {
+describe('the notify job and the notification preferences, through the queue and the worker', () => {
   test(
     'a status change makes nothing for who turned it off, a mention still comes, and turning it on again brings it back',
     async () => {

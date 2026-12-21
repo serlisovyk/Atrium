@@ -12,7 +12,7 @@ import {
 
 const ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
 
-describe('the room names', () => {
+describe('toUserRoom, toWorkspaceRoom and toProjectRoom', () => {
   test('name the kind of the room and its id', () => {
     expect(toUserRoom(ID)).toBe(`user:${ID}`)
     expect(toWorkspaceRoom(ID)).toBe(`workspace:${ID}`)

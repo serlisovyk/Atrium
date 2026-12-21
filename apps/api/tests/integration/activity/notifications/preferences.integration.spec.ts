@@ -46,7 +46,7 @@ afterAll(async () => {
   await app.close()
 })
 
-describe('GET /account/notification-preferences', () => {
+describe('GET /api/v1/account/notification-preferences on PostgreSQL', () => {
   test('lists every type, all enabled, for a user who changed nothing', async () => {
     const user = await registerUser()
 
@@ -65,7 +65,7 @@ describe('GET /account/notification-preferences', () => {
   })
 })
 
-describe('PUT /account/notification-preferences', () => {
+describe('PUT /api/v1/account/notification-preferences on PostgreSQL', () => {
   test('stores the disabled types and answers the whole list as GET does', async () => {
     const user = await registerUser()
 

@@ -98,7 +98,7 @@ afterAll(async () => {
   await app.close()
 })
 
-describe('making a reset link', () => {
+describe('making a reset link on PostgreSQL', () => {
   test('stores the hash of the token and not the token, for 24 hours', async () => {
     const { admin, device } = await accountAndAdmin()
 
@@ -172,7 +172,7 @@ describe('making a reset link', () => {
   })
 })
 
-describe('resetting a password', () => {
+describe('resetting a password on PostgreSQL', () => {
   test('changes the password once and the old one stops working', async () => {
     const { admin, email, device } = await accountAndAdmin()
     const token = await makeToken(admin, device.userId)

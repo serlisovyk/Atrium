@@ -84,7 +84,7 @@ describe('toAuditConditions', () => {
   })
 })
 
-describe('the queries of the audit log', () => {
+describe('auditEventIdsQuery and auditEventCountQuery', () => {
   const conditions = toAuditConditions({ workspaceId: WORKSPACE_ID }, QUERY, [])
 
   test('selects a page of ids, newest first, ties by id', () => {

@@ -102,7 +102,7 @@ describe('readRequestProps', () => {
   })
 })
 
-describe('the parse of a request', () => {
+describe('readRequestPath', () => {
   afterEach(() => vi.restoreAllMocks())
 
   test('runs once for the url of a request', () => {

@@ -96,7 +96,7 @@ afterAll(async () => {
   await deleteQueueKeys()
 })
 
-describe('the admin jobs', () => {
+describe('the admin jobs on PostgreSQL', () => {
   test('lists every scheduled job with its next run and no run yet', async () => {
     const jobs = await listJobs()
 

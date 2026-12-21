@@ -96,7 +96,7 @@ afterAll(async () => {
   await app.close()
 })
 
-describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/members on PostgreSQL', () => {
   test('lists the people of the workspace and the guests of this project, by name', async () => {
     const { team, bob } = await createScene()
 

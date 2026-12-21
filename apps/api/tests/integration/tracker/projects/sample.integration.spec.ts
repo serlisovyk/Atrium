@@ -56,7 +56,7 @@ afterAll(async () => {
   await app.close()
 })
 
-describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
+describe('POST /api/v1/workspaces/:slug/projects/sample on PostgreSQL', () => {
   test('lets the owner create a project with a filled board', async () => {
     const team = await createTeam()
 

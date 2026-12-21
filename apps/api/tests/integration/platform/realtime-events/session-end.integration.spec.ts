@@ -66,7 +66,7 @@ async function openSockets() {
   }
 }
 
-describe('a ban', () => {
+describe('sockets after a ban', () => {
   test('closes the sockets of the banned user on every instance and tells them why', async () => {
     const { user, first, sockets, bystanderSocket } = await openSockets()
     const ended = next(first, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
@@ -104,7 +104,7 @@ describe('a ban', () => {
   })
 })
 
-describe('logging out everywhere', () => {
+describe('sockets after logging out everywhere', () => {
   test('closes every socket of the user and no other', async () => {
     const { user, sockets, bystanderSocket } = await openSockets()
     const closeReasons = Promise.all(sockets.map(whenClosed))
@@ -126,7 +126,7 @@ describe('logging out everywhere', () => {
   })
 })
 
-describe('a password change', () => {
+describe('sockets after a password change', () => {
   function change(token: string, currentPassword: string) {
     return harness.api.withToken(token).post(API_ROUTES.account.password, {
       currentPassword,
@@ -156,7 +156,7 @@ describe('a password change', () => {
   })
 })
 
-describe('a password reset by link', () => {
+describe('sockets after a password reset by link', () => {
   async function makeToken(userId: string) {
     const response = await harness.api
       .as(admin)

@@ -160,7 +160,7 @@ describe('what takes the guest rows away on PostgreSQL', () => {
   })
 })
 
-describe('the schema of the guest rows', () => {
+describe('the schema of the guest rows on PostgreSQL', () => {
   test('refuses the same guest twice in one project', async () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)

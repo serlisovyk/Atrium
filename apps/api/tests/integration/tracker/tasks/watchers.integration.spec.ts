@@ -46,7 +46,7 @@ afterAll(async () => {
   await app.close()
 })
 
-describe('PUT and DELETE .../watch, on PostgreSQL', () => {
+describe('PUT and DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/watch on PostgreSQL', () => {
   test('watches a task, answers 204 again for a repeat and keeps one row', async () => {
     const { team, task } = await createScene()
 

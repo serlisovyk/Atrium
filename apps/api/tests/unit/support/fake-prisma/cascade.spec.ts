@@ -95,7 +95,7 @@ async function seedWorld() {
   }
 }
 
-describe('fake Prisma deletes', () => {
+describe('fakePrisma, deletes', () => {
   beforeEach(() => {
     resetFakePrisma()
   })
@@ -244,7 +244,7 @@ describe('fake Prisma deletes', () => {
   })
 })
 
-describe('fake Prisma cascade table', () => {
+describe('CASCADE', () => {
   const modelNames = Object.keys(MODELS)
 
   test('every relation of the schema states its onDelete', () => {
