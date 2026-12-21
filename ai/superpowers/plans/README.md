@@ -304,3 +304,6 @@ only the plan of the feature you change.
 - [API tests: split specs over 400 lines](2026-12-21-my-781-api-split-big-specs.md): MY-781, 19 specs split by scenario, the lone specs into their module folder, a `max-lines` ceiling of 400 for `apps/api/tests`, the steps.
 - [API: split the services over 300 lines](2026-12-21-my-806-api-split-big-services.md): MY-806, four services split by scenario with their public API kept, `max-lines` of 300 for `apps/api/src` services and utils, the steps.
 - [Web: access tokens page](2026-12-21-my-543-web-access-tokens.md): MY-543, the page `/account/access-tokens`, `CheckboxGrid` and two generic form additions, the list with paging, the secret shown once, the steps.
+- [API tests: names, waits, casts](2026-12-21-my-782-api-tests-names-waits-casts.md):
+  MY-782, one-letter and participle names, one `describe` label per kind, fixed pauses replaced by
+  waits on state, no casts, the ESLint rules that keep them out, the steps.
