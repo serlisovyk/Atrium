@@ -21,6 +21,11 @@ const REALTIME_FILES = 'apps/api/src/modules/platform/realtime/**'
 const EVENTS_FILES = 'apps/api/src/common/events/**'
 const PLATFORM_MODULE_FILE = 'apps/api/src/modules/platform/platform.module.ts'
 const API_TEST_MAX_LINES = 400
+const API_SRC_MAX_LINES = 300
+const API_SRC_MAX_LINES_FILES = [
+  'apps/api/src/**/*.service.ts',
+  'apps/api/src/**/*.utils.ts',
+]
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 
 const NO_INTERSECTION_WITH_LITERAL = {
@@ -389,6 +394,10 @@ export default defineConfig([
   {
     files: ['apps/api/tests/**/*.ts'],
     rules: { 'max-lines': ['error', API_TEST_MAX_LINES] },
+  },
+  {
+    files: API_SRC_MAX_LINES_FILES,
+    rules: { 'max-lines': ['error', API_SRC_MAX_LINES] },
   },
   prettier,
   {
