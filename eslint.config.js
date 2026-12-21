@@ -20,6 +20,7 @@ const DEEP_RELATIVE_IMPORT = {
 const REALTIME_FILES = 'apps/api/src/modules/platform/realtime/**'
 const EVENTS_FILES = 'apps/api/src/common/events/**'
 const PLATFORM_MODULE_FILE = 'apps/api/src/modules/platform/platform.module.ts'
+const API_TEST_MAX_LINES = 400
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 
 const NO_INTERSECTION_WITH_LITERAL = {
@@ -384,6 +385,10 @@ export default defineConfig([
     files: ['apps/api/tests/**/*.ts'],
     ignores: ['apps/api/tests/support/http/api-routes.ts'],
     rules: syntaxRules([...apiBase, NO_TYPED_API_PATH, NO_TYPED_API_PATH_TEMPLATE]),
+  },
+  {
+    files: ['apps/api/tests/**/*.ts'],
+    rules: { 'max-lines': ['error', API_TEST_MAX_LINES] },
   },
   prettier,
   {
