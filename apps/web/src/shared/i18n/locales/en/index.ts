@@ -1,5 +1,6 @@
 import type { LocaleShape } from '../../types'
 import type { uk } from '../uk'
+import { accessTokens } from './access-tokens'
 import { account } from './account'
 import { admin } from './admin'
 import { analytics } from './analytics'
@@ -47,6 +48,7 @@ export const en = {
   search,
   commands,
   preferences,
+  accessTokens,
   account,
   auth,
   passwordReset,

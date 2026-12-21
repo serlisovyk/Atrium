@@ -1,2 +1,7 @@
 export type { AccessTokenFormValues } from './access-token-form-values.types'
+export type { AccessTokenRowProps } from './access-token-row.types'
+export type { AccessTokenScopesProps } from './access-token-scopes.types'
+export type { AccessTokenSecretProps } from './access-token-secret.types'
 export type { AccessTokenStatus } from './access-token-status.types'
+export type { CreateAccessTokenDialogContentProps } from './create-access-token-dialog-content.types'
+export type { RevokeAccessTokenControlProps } from './revoke-access-token-control.types'

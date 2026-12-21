@@ -1,3 +1,4 @@
+import { accessTokens } from './access-tokens'
 import { account } from './account'
 import { admin } from './admin'
 import { analytics } from './analytics'
@@ -45,6 +46,7 @@ export const uk = {
   search,
   commands,
   preferences,
+  accessTokens,
   account,
   auth,
   passwordReset,
