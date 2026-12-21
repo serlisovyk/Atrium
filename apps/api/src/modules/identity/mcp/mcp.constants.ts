@@ -1,0 +1,7 @@
+import { MS_PER_HOUR } from '@shared/constants'
+
+export const MCP_PATH = 'mcp'
+
+export const MCP_USER_ID_KEY = 'userId'
+
+export const MCP_AUTH_INFO_TTL_MS = MS_PER_HOUR
