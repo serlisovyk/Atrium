@@ -147,6 +147,7 @@ const API_ROLES = [
   ['filter', 'middleware', 'exception'],
   ['schema'],
   ['swagger'],
+  ['tools'],
   ['utils'],
   ['config'],
   ['constants'],
@@ -192,7 +193,7 @@ const TYPES_FILES = '**/*.{types,d}.ts'
 const CLASS_FILES = '**/*.{service,controller,guard}.ts'
 const SERVICE_FILES = '**/*.service.ts'
 const SCHEMA_FILES = '**/*.schema.ts'
-const CONSTANT_HOLDER_FILES = '**/*.{constants,swagger,sql,config,content}.ts'
+const CONSTANT_HOLDER_FILES = '**/*.{constants,swagger,tools,sql,config,content}.ts'
 
 const apiBase = [NO_INTERSECTION_WITH_LITERAL]
 const apiSource = [...apiBase, NO_DIRECT_EVENT_EMIT]
