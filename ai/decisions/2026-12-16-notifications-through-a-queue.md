@@ -20,6 +20,8 @@ delay those requests or fail them.
   the table has no unique column. Finished jobs are kept only up to the default limit: this guards a retry, not a late replay.
 - A task notification collapses in the API: an **unread** one of the same type and task is updated (time, last actor, `data.count`), a
   row is added only when none is unread. The counter does not grow with a series; there is no `groupKey` column.
+- A recipient who turned the type off (`notification_preferences`: one row per disabled type, so «all on» is no rows) is dropped
+  after the access check; rows that exist stay.
 - After the write, the bus event `notification.created` becomes the socket event `notification:created` with `{ id, type }` in the user
   room; the web only invalidates its queries.
 

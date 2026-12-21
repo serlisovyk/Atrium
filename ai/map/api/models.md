@@ -13,6 +13,7 @@ Each model has one owner, each module one repository; other modules go through i
 | `passwordResetLink`                 | `identity/password-reset`         |                                                                      |
 | `auditEvent`                        | `audit`                           |                                                                      |
 | `notification`                      | `notifications`                   |                                                                      |
+| `notificationPreference`            | `notifications/preferences`       | `notifications/queue` (through its service)                          |
 | `savedItem`                         | `saved`                           |                                                                      |
 | `workspace`                         | `workspaces/workspaces`           |                                                                      |
 | `membership`                        | `workspaces/members`              | `workspaces/access` (own repository, reads only)                     |

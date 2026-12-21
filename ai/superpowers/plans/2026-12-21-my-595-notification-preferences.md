@@ -12,7 +12,7 @@
 | Writing the whole list | delete + `createMany` in one transaction                                   | one `update`                                                           |
 | A new or renamed type  | an enum value in `notification_type` (already shared with `notifications`) | an enum array column: the same, but values removed by a recreated type |
 | Cascade on user delete | `ON DELETE CASCADE`                                                        | the row itself                                                         |
-| Cost                   | one model, one migration, an entry in the fake Prisma                      | a column on a table that every request reads                           |
+| Cost                   | one model, one migration                                                   | a column on a table that every request reads                           |
 
 The author chose the table: `User` stays the identity row, and the rows are only the disabled types, so «all on»
 costs nothing and needs no backfill.
@@ -27,7 +27,7 @@ costs nothing and needs no backfill.
   `NotificationPreferencesModule`: controller at `account/notification-preferences` (the path of the task; the
   module owns the model, not `identity/account`), swagger, service, repository, types and constants. The service:
   `list(userId)` → every type with `enabled`; `replace(userId, items)` → delete the rows of the user and create the
-  disabled ones in `runTransaction`, answers `list`; `findDisabledUserIds(type, userIds)` for the queue.
+  disabled ones in `runTransaction`, answers `list`; `findEnabledUserIds(type, userIds)` for the queue.
   `NotificationsModule` imports it.
 - **Contract** in `packages/shared/src/notifications`: `notificationPreferenceSchema` (`type`, `enabled`),
   `notificationPreferencesResponseSchema`, `updateNotificationPreferencesRequestSchema` (the same `items`; unknown
@@ -35,8 +35,8 @@ costs nothing and needs no backfill.
 - **Queue**: `NotificationsDispatchService` filters the recipients of every type after the access check
   (`notifyAboutTask`, `notifyProjectGuestAdded`, `notifyInviteAccepted`) through one private method, so the
   author drop and the access check stay as they are and an empty list publishes nothing.
-- **Fake Prisma**: `notificationPreference` model (key `[userId, type]`), cascade on the user's removal if the
-  fake removes users anywhere.
+- **Tests**: the routes and the queue are integration specs on PostgreSQL, like every notification spec: no e2e, so
+  no fake Prisma entry (nothing in the fake app reaches the table).
 
 ## Forks found
 
@@ -50,7 +50,7 @@ costs nothing and needs no backfill.
 ## Steps (test first, each with its code)
 
 1. `feat:` shared schemas and types, their spec; `pnpm --filter @atrium/shared build`.
-2. `feat:` the model, the migration, the fake Prisma entry, the e2e spec of the two routes (`200` default all on,
+2. `feat:` the model, the migration, the integration spec of the two routes (`200` default all on,
    `PUT` then `GET`, replace semantics, `400` unknown / repeated / not boolean, `401`, two users apart) with the
    module, controller, swagger, service and repository.
 3. `feat:` the dispatch filter: a unit spec of the dispatch service (disabled `task_status_changed` creates nothing,
@@ -67,3 +67,6 @@ costs nothing and needs no backfill.
 - `pnpm --filter @atrium/api test:integration:affected`.
 
 ## As built
+
+The plan held. The routes and the queue are integration specs (no e2e, no fake Prisma entry); the filter is
+`NotificationPreferencesService.findEnabledUserIds`, called by the dispatch service for every type.

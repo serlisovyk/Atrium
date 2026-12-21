@@ -171,3 +171,4 @@ error of each job in the web app and can run one on demand.
 
 The `notify` queue turns assignments, status changes, comments, mentions in comments, added guests
 and accepted invites into notifications, pushed to the open tab as `notification:created`.
+A user can turn a type off (`/account/notification-preferences`): the job then skips them for that type.
