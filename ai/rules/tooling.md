@@ -14,3 +14,5 @@
   `node_modules/.cache/prettier` (not in git; CI starts without it). The cache does not see links
   between files: a type change in file A does not recheck an unchanged file B, CI without a cache
   catches it. To clear it by hand, delete those two folders; nothing resets it automatically.
+- Generated files (`route-tree.gen.ts`) are committed as the generator writes them, never run
+  through Prettier or edited by hand; `pnpm verify` fails when a build changes one against `HEAD`.
