@@ -12,6 +12,7 @@ export const shell = {
     saved: 'Збережене',
     security: 'Безпека',
     shortcuts: 'Гарячі клавіші',
+    notifications: 'Сповіщення',
     adminUsers: 'Користувачі',
     adminAudit: 'Журнал акаунтів',
     adminJobs: 'Фонові задачі',

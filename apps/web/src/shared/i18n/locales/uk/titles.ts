@@ -19,6 +19,7 @@ export const titles = {
   account: 'Акаунт',
   security: 'Безпека',
   shortcuts: 'Гарячі клавіші',
+  notificationSettings: 'Сповіщення',
   saved: 'Збережене',
   administration: 'Адміністрування',
   adminJobs: 'Фонові задачі',

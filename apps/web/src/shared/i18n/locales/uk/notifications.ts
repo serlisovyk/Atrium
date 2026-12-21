@@ -42,4 +42,41 @@ export const notifications = {
     comment_mention_many: 'Вас згадали в {{task}} ({{count}} разів)',
     comment_mention_other: 'Вас згадали в {{task}} ({{count}} рази)',
   },
+  settings: {
+    loading: 'Завантаження налаштувань сповіщень',
+    loadError: 'Не вдалося завантажити налаштування сповіщень',
+    saveError: 'Не вдалося зберегти налаштування',
+    groups: {
+      tasks: 'Задачі',
+      mentions: 'Згадки',
+      access: 'Доступ',
+      admin: 'Для адміністраторів',
+    },
+    types: {
+      task_assigned: {
+        label: 'Призначення',
+        hint: 'Коли вас призначають виконавцем задачі',
+      },
+      task_status_changed: {
+        label: 'Зміна статусу',
+        hint: 'Коли змінюється статус задачі, яку ви відстежуєте',
+      },
+      task_commented: {
+        label: 'Новий коментар',
+        hint: 'Коли відстежувану вами задачу коментують',
+      },
+      comment_mention: {
+        label: 'Згадка в коментарі',
+        hint: 'Коли вас згадують у коментарі через @',
+      },
+      project_guest_added: {
+        label: 'Додавання гостем до проєкту',
+        hint: 'Коли вас додають гостем до проєкту',
+      },
+      invite_accepted: {
+        label: 'Прийняте запрошення',
+        hint: 'Коли хтось приймає запрошення до вашого простору',
+      },
+    },
+  },
 } as const

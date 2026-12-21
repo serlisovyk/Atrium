@@ -22,6 +22,7 @@ export const titles = {
   account: 'Account',
   security: 'Security',
   shortcuts: 'Keyboard shortcuts',
+  notificationSettings: 'Notifications',
   saved: 'Saved',
   administration: 'Administration',
   adminJobs: 'Background jobs',

@@ -45,4 +45,41 @@ export const notifications = {
     comment_mention_many: 'You were mentioned in {{task}} ({{count}} times)',
     comment_mention_other: 'You were mentioned in {{task}} ({{count}} times)',
   },
+  settings: {
+    loading: 'Loading the notification settings',
+    loadError: 'Could not load the notification settings',
+    saveError: 'Could not save the setting',
+    groups: {
+      tasks: 'Tasks',
+      mentions: 'Mentions',
+      access: 'Access',
+      admin: 'For administrators',
+    },
+    types: {
+      task_assigned: {
+        label: 'Assignment',
+        hint: 'When you are assigned to a task',
+      },
+      task_status_changed: {
+        label: 'Status change',
+        hint: 'When the status of a task you watch changes',
+      },
+      task_commented: {
+        label: 'New comment',
+        hint: 'When a task you watch gets a comment',
+      },
+      comment_mention: {
+        label: 'Mention in a comment',
+        hint: 'When you are mentioned in a comment with @',
+      },
+      project_guest_added: {
+        label: 'Added as a project guest',
+        hint: 'When you are added to a project as a guest',
+      },
+      invite_accepted: {
+        label: 'Accepted invite',
+        hint: 'When someone accepts an invite to your workspace',
+      },
+    },
+  },
 } as const satisfies LocaleShape<typeof ukNotifications>

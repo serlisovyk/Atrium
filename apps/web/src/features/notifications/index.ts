@@ -1,1 +1,1 @@
-export { NotificationBell } from './components'
+export { NotificationBell, NotificationSettings } from './components'

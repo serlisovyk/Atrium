@@ -1,10 +1,12 @@
 import {
   notificationCreatedEventSchema,
+  NOTIFICATION_TYPE,
   SOCKET_EVENT,
   type NotificationCreatedEvent,
   type NotificationCursor,
 } from '@atrium/shared'
 import type { SocketSubscription } from '@shared/realtime'
+import type { NotificationSettingsGroupDefinition } from '../types'
 
 export const NOTIFICATION_COUNT_LIMIT = 99
 
@@ -37,5 +39,35 @@ export const NOTIFICATION_SUBSCRIPTIONS: readonly SocketSubscription<Notificatio
     {
       name: SOCKET_EVENT.NOTIFICATION_CREATED,
       schema: notificationCreatedEventSchema,
+    },
+  ]
+
+export const NOTIFICATION_SETTINGS_SKELETON_ROWS = 4
+
+export const NOTIFICATION_SETTINGS_GROUPS: readonly NotificationSettingsGroupDefinition[] =
+  [
+    {
+      id: 'tasks',
+      types: [
+        NOTIFICATION_TYPE.TASK_ASSIGNED,
+        NOTIFICATION_TYPE.TASK_STATUS_CHANGED,
+        NOTIFICATION_TYPE.TASK_COMMENTED,
+      ],
+      isAdminOnly: false,
+    },
+    {
+      id: 'mentions',
+      types: [NOTIFICATION_TYPE.COMMENT_MENTION],
+      isAdminOnly: false,
+    },
+    {
+      id: 'access',
+      types: [NOTIFICATION_TYPE.PROJECT_GUEST_ADDED],
+      isAdminOnly: false,
+    },
+    {
+      id: 'admin',
+      types: [NOTIFICATION_TYPE.INVITE_ACCEPTED],
+      isAdminOnly: true,
     },
   ]
