@@ -120,7 +120,7 @@ describe('POST /api/v1/account/logout-all', () => {
   })
 })
 
-describe('session events on the bus after a logout everywhere', () => {
+describe('POST /api/v1/account/logout-all, session events on the bus', () => {
   afterEach(() => vi.restoreAllMocks())
 
   test('announces the end of the sessions and waits for the listeners', async () => {

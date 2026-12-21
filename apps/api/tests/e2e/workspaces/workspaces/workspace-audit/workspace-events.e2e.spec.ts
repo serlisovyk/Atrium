@@ -28,7 +28,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the audit event of creating a workspace', () => {
+describe('POST /api/v1/workspaces, the audit event', () => {
   test('is written with the creator as actor and the name and slug as details', async () => {
     const ada = addUser('Ada')
 
@@ -104,7 +104,7 @@ describe('the audit event of creating a workspace', () => {
   })
 })
 
-describe('the audit events of changing a workspace', () => {
+describe('PATCH /api/v1/workspaces/:slug, the audit events', () => {
   test('writes workspace_renamed with the old and the new name', async () => {
     const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
@@ -211,7 +211,7 @@ describe('the audit events of changing a workspace', () => {
   })
 })
 
-describe('the audit event of deleting a workspace', () => {
+describe('DELETE /api/v1/workspaces/:slug, the audit event', () => {
   test('is written with the name and the slug and keeps the earlier events', async () => {
     const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
@@ -274,7 +274,7 @@ describe('the audit event of deleting a workspace', () => {
   })
 })
 
-describe('the audit event of transferring ownership', () => {
+describe('POST /api/v1/workspaces/:slug/transfer, the audit event', () => {
   test('is written with the old owner as actor and the new owner as target', async () => {
     const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 

@@ -282,7 +282,7 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
   })
 })
 
-describe('session events on the bus after a ban', () => {
+describe('POST /api/v1/admin/users/:id/ban, session events on the bus', () => {
   beforeEach(async () => {
     ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],

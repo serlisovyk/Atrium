@@ -41,7 +41,7 @@ beforeEach(() => {
   resetFakeRateLimits()
 })
 
-describe('the audit event of a password change', () => {
+describe('POST /api/v1/account/password, the audit event', () => {
   test('is written with the user as actor and target, no workspace and no reason', async () => {
     const { accessToken, user } = await startSession()
 
@@ -148,7 +148,7 @@ describe('the audit event of a password change', () => {
   })
 })
 
-describe('the audit event of logging out everywhere', () => {
+describe('POST /api/v1/account/logout-all, the audit event', () => {
   test('is written with the user as actor and target', async () => {
     const { accessToken, user } = await startSession()
 

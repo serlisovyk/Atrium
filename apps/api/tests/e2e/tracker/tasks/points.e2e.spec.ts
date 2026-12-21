@@ -49,7 +49,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the points of a task', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the points of a task', () => {
   test('a task has no points until they are set, in every answer', async () => {
     const { users } = seed()
 
@@ -151,7 +151,7 @@ describe('the points of a task', () => {
   })
 })
 
-describe('the points of a subtask', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the points of a subtask', () => {
   function seedWithSubtask(subtaskChanges = {}) {
     const taskProject = seed()
 
@@ -245,7 +245,7 @@ describe('the points of a subtask', () => {
   })
 })
 
-describe('isolation', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, isolation', () => {
   test('answers 404 to a user of another workspace', async () => {
     const { project } = seed()
 

@@ -23,7 +23,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the task templates of a new project', () => {
+describe('POST /api/v1/workspaces/:slug/projects, the task templates of a new project', () => {
   test('are not copied with the statuses and the labels of another project', async () => {
     const { teamId, users } = seedTeam()
 

@@ -21,7 +21,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the audit event of changing a role', () => {
+describe('PATCH /api/v1/workspaces/:slug/members/:userId, the audit event', () => {
   test('is written with the actor, the member and the old and new role', async () => {
     const { teamId, users: team } = seedTeam()
 
@@ -91,7 +91,7 @@ describe('the audit event of changing a role', () => {
   })
 })
 
-describe('the audit event of removing a member', () => {
+describe('DELETE /api/v1/workspaces/:slug/members/:userId, the audit event', () => {
   test('is written with the actor and the removed member', async () => {
     const { teamId, users: team } = seedTeam()
 
@@ -145,7 +145,7 @@ describe('the audit event of removing a member', () => {
   })
 })
 
-describe('the audit event of leaving', () => {
+describe('DELETE /api/v1/workspaces/:slug/members/me, the audit event', () => {
   test('is written with the member as actor and target', async () => {
     const { teamId, users: team } = seedTeam()
 

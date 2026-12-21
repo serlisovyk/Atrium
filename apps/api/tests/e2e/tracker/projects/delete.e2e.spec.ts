@@ -195,7 +195,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
   })
 })
 
-describe('the audit event of deleting a project', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key, the audit event', () => {
   test('is written in the transaction of the delete and outlives the project', async () => {
     const { teamId, users: team } = seedTeam()
 

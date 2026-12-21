@@ -52,7 +52,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('GET .../tasks filters', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks filters', () => {
   test('answers every task and the total without a parameter', async () => {
     const { users, add, backlog, done } = seed()
 

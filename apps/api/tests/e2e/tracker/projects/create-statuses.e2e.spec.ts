@@ -54,7 +54,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the statuses of a new project', () => {
+describe('POST /api/v1/workspaces/:slug/projects, the statuses of a new project', () => {
   test('are the Ukrainian set for an author with the uk language', async () => {
     const { users } = seedTeam()
 

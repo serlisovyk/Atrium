@@ -39,7 +39,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the labels of a new project', () => {
+describe('POST /api/v1/workspaces/:slug/projects, the labels of a new project', () => {
   test('are none without copyStatusesFrom', async () => {
     const { teamId, users } = seedTeam()
 

@@ -44,7 +44,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the audit event of creating an invite', () => {
+describe('POST /api/v1/workspaces/:slug/invites, the audit event', () => {
   test('is written with the creator, the id and the role of the invite', async () => {
     const { teamId, users: team } = seedTeam()
 
@@ -108,7 +108,7 @@ describe('the audit event of creating an invite', () => {
   })
 })
 
-describe('the audit event of revoking an invite', () => {
+describe('DELETE /api/v1/workspaces/:slug/invites/:id, the audit event', () => {
   test('is written with the revoker, the id and the role of the invite', async () => {
     const { teamId, users: team } = seedTeam()
 
@@ -174,7 +174,7 @@ describe('the audit event of revoking an invite', () => {
   })
 })
 
-describe('the audit event of using an invite', () => {
+describe('POST /api/v1/invites/:token/accept, the audit event', () => {
   test('is written with the new member as actor and the id and role of the invite', async () => {
     const { teamId, users: team } = seedTeam()
 

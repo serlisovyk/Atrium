@@ -48,7 +48,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('a member removed from the workspace', () => {
+describe('DELETE /api/v1/workspaces/:slug/members/:userId, the tasks of the member', () => {
   test('is cleared as the assignee of the tasks of every project of the workspace', async () => {
     const { users, project, otherProject, statusId, otherStatusId } = seed()
 
@@ -132,7 +132,7 @@ describe('a member removed from the workspace', () => {
   })
 })
 
-describe('a member whose role changes', () => {
+describe('PATCH /api/v1/workspaces/:slug/members/:userId, the tasks of the member', () => {
   test('is cleared as the assignee everywhere when they become a guest', async () => {
     const { users, project, otherProject, statusId, otherStatusId } = seed()
 
@@ -184,7 +184,7 @@ describe('a member whose role changes', () => {
   })
 })
 
-describe('a guest removed from a project', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId, the tasks of the guest', () => {
   test('is cleared as the assignee of the tasks of that project only', async () => {
     const { users, project, otherProject, statusId, otherStatusId } = seed()
 

@@ -48,7 +48,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the links in the feed of a task', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/feed, the links', () => {
   test('are resolved to the key and the title of the other task as it is now', async () => {
     const { users, project, statuses, task } = seedCommentedTask()
 

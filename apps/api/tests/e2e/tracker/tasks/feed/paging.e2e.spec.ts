@@ -79,7 +79,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the pages of the feed of a task', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/feed, the pages', () => {
   test('cuts the newest items first and points to the rest', async () => {
     const { users } = seedMixedFeed(5)
 

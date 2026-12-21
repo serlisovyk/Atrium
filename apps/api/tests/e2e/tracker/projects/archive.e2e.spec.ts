@@ -133,87 +133,90 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
   })
 })
 
-describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
-  test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
-    const { teamId, users: team } = seedTeam()
+describe.each(ACTIONS)(
+  'POST /api/v1/workspaces/:slug/projects/:key/%s access',
+  (action) => {
+    test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
+      const { teamId, users: team } = seedTeam()
 
-    addProject(teamId, PROJECT_KEY, {
-      archivedAt: action === 'restore' ? new Date() : null,
+      addProject(teamId, PROJECT_KEY, {
+        archivedAt: action === 'restore' ? new Date() : null,
+      })
+
+      const before = db.projects[0]?.archivedAt
+
+      const response = await act(action, team[actor].id)
+
+      expect(response.status).toBe(403)
+      expect(errorCodeOf(response)).toBe('FORBIDDEN')
+      expect(db.projects[0]?.archivedAt).toEqual(before)
     })
 
-    const before = db.projects[0]?.archivedAt
+    test('answers 404 to someone outside the workspace', async () => {
+      const { teamId } = seedTeam()
+      addProject(teamId, PROJECT_KEY)
 
-    const response = await act(action, team[actor].id)
+      const stranger = addUser('Stan')
 
-    expect(response.status).toBe(403)
-    expect(errorCodeOf(response)).toBe('FORBIDDEN')
-    expect(db.projects[0]?.archivedAt).toEqual(before)
-  })
+      const response = await act(action, stranger.id)
 
-  test('answers 404 to someone outside the workspace', async () => {
-    const { teamId } = seedTeam()
-    addProject(teamId, PROJECT_KEY)
+      expect(response.status).toBe(404)
+      expect(db.projects[0]?.archivedAt).toBeNull()
+    })
 
-    const stranger = addUser('Stan')
+    test('answers 404 for a key the workspace does not have', async () => {
+      const { users: team } = seedTeam()
 
-    const response = await act(action, stranger.id)
+      const response = await act(
+        action,
+        team[OWNER].id,
+        `${API_ROUTES.workspace().projects}/NOPE/${action}`,
+      )
 
-    expect(response.status).toBe(404)
-    expect(db.projects[0]?.archivedAt).toBeNull()
-  })
+      expect(response.status).toBe(404)
+    })
 
-  test('answers 404 for a key the workspace does not have', async () => {
-    const { users: team } = seedTeam()
+    test('answers 404 for the project of another workspace', async () => {
+      const { users: team } = seedTeam()
+      const { id: otherId } = addWorkspace('other')
 
-    const response = await act(
-      action,
-      team[OWNER].id,
-      `${API_ROUTES.workspace().projects}/NOPE/${action}`,
-    )
+      join(team[OWNER].id, otherId, OWNER)
+      addProject(otherId, 'OTH')
 
-    expect(response.status).toBe(404)
-  })
+      const response = await act(
+        action,
+        team[OWNER].id,
+        `${API_ROUTES.workspace().projects}/OTH/${action}`,
+      )
 
-  test('answers 404 for the project of another workspace', async () => {
-    const { users: team } = seedTeam()
-    const { id: otherId } = addWorkspace('other')
+      expect(response.status).toBe(404)
+      expect(db.projects[0]?.archivedAt).toBeNull()
+    })
 
-    join(team[OWNER].id, otherId, OWNER)
-    addProject(otherId, 'OTH')
+    test('answers 400 for a malformed key', async () => {
+      const { users: team } = seedTeam()
 
-    const response = await act(
-      action,
-      team[OWNER].id,
-      `${API_ROUTES.workspace().projects}/OTH/${action}`,
-    )
+      const response = await act(
+        action,
+        team[OWNER].id,
+        `${API_ROUTES.workspace().projects}/web/${action}`,
+      )
 
-    expect(response.status).toBe(404)
-    expect(db.projects[0]?.archivedAt).toBeNull()
-  })
+      expect(response.status).toBe(400)
+    })
 
-  test('answers 400 for a malformed key', async () => {
-    const { users: team } = seedTeam()
+    test('answers 401 without a token', async () => {
+      const { teamId } = seedTeam()
+      addProject(teamId, PROJECT_KEY)
 
-    const response = await act(
-      action,
-      team[OWNER].id,
-      `${API_ROUTES.workspace().projects}/web/${action}`,
-    )
+      const response = await api.anonymous.post(
+        `${API_ROUTES.workspace().projects}/WEB/${action}`,
+      )
 
-    expect(response.status).toBe(400)
-  })
-
-  test('answers 401 without a token', async () => {
-    const { teamId } = seedTeam()
-    addProject(teamId, PROJECT_KEY)
-
-    const response = await api.anonymous.post(
-      `${API_ROUTES.workspace().projects}/WEB/${action}`,
-    )
-
-    expect(response.status).toBe(401)
-  })
-})
+      expect(response.status).toBe(401)
+    })
+  },
+)
 
 describe('the audit events of archiving and restoring', () => {
   test('are written with the actor and the project, each in its own transaction', async () => {

@@ -41,7 +41,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the history of a changed task', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the task history', () => {
   test('holds the status with its category before and after', async () => {
     const { users, statuses, task } = seed()
 

@@ -27,7 +27,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the history of a created task', () => {
+describe('POST /api/v1/workspaces/:slug/projects/:key/tasks, the task history', () => {
   test('holds one event of the kind created, made by the caller', async () => {
     const { users } = seedTaskProject()
 

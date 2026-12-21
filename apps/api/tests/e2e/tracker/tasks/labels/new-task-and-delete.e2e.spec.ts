@@ -32,7 +32,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the labels of a new task', () => {
+describe('POST /api/v1/workspaces/:slug/projects/:key/tasks, the labels of a new task', () => {
   test('POST creates the task with the labels it names and answers with them', async () => {
     const { users, bug, design } = seedLabelledTask()
 
@@ -165,7 +165,7 @@ describe('the labels of a new task', () => {
   })
 })
 
-describe('deleting a label', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id, the tasks that held it', () => {
   test('takes it off the tasks that had it, and writes no history', async () => {
     const { users, project, statuses, task, bug, design } = seedLabelledTask()
 

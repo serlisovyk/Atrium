@@ -46,7 +46,7 @@ beforeEach(async () => {
 
 afterEach(() => app.close())
 
-describe('GET /admin/jobs', () => {
+describe('GET /api/v1/admin/jobs', () => {
   test('lists the jobs with their next run and their last run', async () => {
     queue.getCompleted.mockResolvedValue([
       {
@@ -115,7 +115,7 @@ describe('GET /admin/jobs', () => {
   })
 })
 
-describe('POST /admin/jobs/:name/run', () => {
+describe('POST /api/v1/admin/jobs/:name/run', () => {
   test('queues the job and writes the audit event', async () => {
     const response = await api
       .as(ADMIN_ID)

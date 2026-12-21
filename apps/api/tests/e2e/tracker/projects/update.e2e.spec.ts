@@ -217,7 +217,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
   })
 })
 
-describe('the audit event of renaming a project', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key, the audit event', () => {
   test('is written with the old and the new name in the transaction of the update', async () => {
     const { teamId, users: team } = seedTeam()
 

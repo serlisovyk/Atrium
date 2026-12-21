@@ -39,7 +39,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the labels in the feed of a task', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/feed, the labels', () => {
   test('are resolved to the label objects as they are now', async () => {
     const { users, project, task } = seedCommentedTask()
 

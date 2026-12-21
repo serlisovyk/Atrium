@@ -51,7 +51,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the history of a member removed from the workspace', () => {
+describe('DELETE /api/v1/workspaces/:slug/members/:userId, the task history', () => {
   test('holds the cleared assignee of every task of theirs, made by the remover', async () => {
     const { users, project, otherProject, statusId, otherStatusId } = seed()
 
@@ -108,7 +108,7 @@ describe('the history of a member removed from the workspace', () => {
   })
 })
 
-describe('the history of a member who becomes a guest', () => {
+describe('PATCH /api/v1/workspaces/:slug/members/:userId, the task history', () => {
   test('holds the cleared assignee of their tasks', async () => {
     const { users, project, statusId } = seed()
 
@@ -139,7 +139,7 @@ describe('the history of a member who becomes a guest', () => {
   })
 })
 
-describe('the history of a guest removed from a project', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId, the task history', () => {
   test('holds the cleared assignee of their tasks of that project only', async () => {
     const { users, project, otherProject, statusId, otherStatusId } = seed()
 

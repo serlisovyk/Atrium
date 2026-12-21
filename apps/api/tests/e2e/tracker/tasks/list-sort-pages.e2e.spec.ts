@@ -52,7 +52,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('GET .../tasks sorting', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks sorting', () => {
   test('orders by priority by weight, then by number', async () => {
     const { userId, add, ids } = seed()
 
@@ -141,7 +141,7 @@ describe('GET .../tasks sorting', () => {
   })
 })
 
-describe('GET .../tasks pages', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks pages', () => {
   test('cuts a page and counts the tasks of all of them', async () => {
     const { userId, add, ids } = seed()
 
@@ -219,7 +219,7 @@ describe('GET .../tasks pages', () => {
   })
 })
 
-describe('GET .../tasks errors', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks errors', () => {
   test.each([
     ['priority=huge', 'priority.0'],
     ['category=open', 'category.0'],

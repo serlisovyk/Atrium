@@ -50,7 +50,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the sprint of a task', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the sprint', () => {
   test('a task is in no sprint until it is put in one', async () => {
     const { users } = seed()
 

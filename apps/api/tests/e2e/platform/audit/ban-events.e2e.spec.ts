@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 afterEach(() => app.close())
 
-describe('the audit event of a ban', () => {
+describe('POST /api/v1/admin/users/:id/ban, the audit event', () => {
   test('is written with the admin as actor, the account as target and the reason', async () => {
     const response = await api
       .as(ADMIN_ID)
@@ -126,7 +126,7 @@ describe('the audit event of a ban', () => {
   })
 })
 
-describe('the audit event of an unban', () => {
+describe('POST /api/v1/admin/users/:id/unban, the audit event', () => {
   test('is written with the admin as actor and the account as target', async () => {
     await api.as(ADMIN_ID).post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 

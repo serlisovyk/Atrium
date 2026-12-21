@@ -38,7 +38,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the sprints switch of a project', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key, the sprints switch', () => {
   test('is off for a new project, in the list and when opened', async () => {
     const { users } = seed()
 

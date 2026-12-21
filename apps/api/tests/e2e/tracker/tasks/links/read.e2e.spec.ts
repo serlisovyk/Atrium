@@ -43,7 +43,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the links of a task', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number, the links of a task', () => {
   test('are in the answer of both tasks, each with its side', async () => {
     const { users } = seedBlocked()
 

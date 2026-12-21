@@ -72,7 +72,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the sprint filter of the task list', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks, the sprint filter', () => {
   test('without it, every task is listed', async () => {
     const { users } = seed()
 
@@ -115,7 +115,7 @@ describe('the sprint filter of the task list', () => {
   })
 })
 
-describe('the sprint filter of the board', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/board, the sprint filter', () => {
   test('shows the active sprint by default while sprints are switched on', async () => {
     const { users } = seed()
 

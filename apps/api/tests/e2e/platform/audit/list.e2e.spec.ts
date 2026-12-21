@@ -228,7 +228,7 @@ describe('GET /api/v1/admin/audit without an admin', () => {
   })
 })
 
-describe('the audit log of the actions that write events', () => {
+describe('GET /api/v1/admin/audit, the actions that write events', () => {
   test('shows the admin every account event with no secret in it', async () => {
     const registration = await registerUser(api, {
       ...REGISTRATION,

@@ -38,7 +38,7 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-describe('session events on the bus after a password change', () => {
+describe('POST /api/v1/account/password, session events on the bus', () => {
   afterEach(() => vi.restoreAllMocks())
 
   test('announces the end of the sessions and waits for the listeners', async () => {

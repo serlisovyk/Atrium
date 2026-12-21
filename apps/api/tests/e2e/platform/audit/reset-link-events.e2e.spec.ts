@@ -39,7 +39,7 @@ beforeEach(async () => {
 
 afterEach(() => app.close())
 
-describe('the audit event of a reset link', () => {
+describe('POST /api/v1/admin/users/:id/reset-link, the audit event', () => {
   test('is written with the admin as actor and the owner as target', async () => {
     const response = await api.as(ADMIN_ID).post(API_ROUTES.admin.resetLink(ADA_ID))
 
@@ -104,7 +104,7 @@ describe('the audit event of a reset link', () => {
   })
 })
 
-describe('the audit event of a password reset by a link', () => {
+describe('POST /api/v1/password-reset/:token, the audit event', () => {
   test('is written with the owner of the link as actor and target', async () => {
     const token = await makeToken()
 

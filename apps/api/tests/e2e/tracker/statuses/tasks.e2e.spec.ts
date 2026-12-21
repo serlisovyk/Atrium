@@ -32,7 +32,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('DELETE a status that holds tasks', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id, a status that holds tasks', () => {
   test('answers 400 when moveTo is missing, and deletes nothing', async () => {
     const { users, project, unstarted } = seed()
 
@@ -187,7 +187,7 @@ describe('DELETE a status that holds tasks', () => {
   })
 })
 
-describe('PATCH the category of a status that holds tasks', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id, the category of a status that holds tasks', () => {
   test('sets the closing time of its tasks when it becomes done', async () => {
     const { users, project, started } = seed()
 

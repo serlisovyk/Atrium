@@ -28,7 +28,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the history of the tasks of a deleted status', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id, the task history', () => {
   test('holds a status change for every task that moved, made by the caller', async () => {
     const { users, project, unstarted, done } = seed()
 

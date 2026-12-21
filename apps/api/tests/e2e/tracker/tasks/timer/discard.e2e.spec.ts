@@ -34,7 +34,7 @@ beforeEach(resetFakePrisma)
 
 afterEach(() => vi.restoreAllMocks())
 
-describe('a timer that is discarded', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer, a discarded timer', () => {
   test('stops with its deleted task and with its subtasks, saving the time, and its owners are told', async () => {
     const { users, project, statuses, task } = seedCommentedTask()
 

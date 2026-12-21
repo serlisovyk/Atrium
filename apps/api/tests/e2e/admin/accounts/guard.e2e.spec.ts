@@ -54,7 +54,7 @@ beforeEach(() => {
 
 afterEach(() => app.close())
 
-describe('the server admin guard', () => {
+describe('GET /api/v1/admin/users, the server admin guard', () => {
   test('lets the account of ADMIN_EMAIL in', async () => {
     ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],

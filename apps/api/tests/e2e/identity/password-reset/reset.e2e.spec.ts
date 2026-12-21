@@ -244,7 +244,7 @@ describe('POST /api/v1/password-reset/:token', () => {
   })
 })
 
-describe('session events on the bus after a password reset', () => {
+describe('POST /api/v1/password-reset/:token, session events on the bus', () => {
   test('announces the end of the sessions and waits for the listeners', async () => {
     const token = await makeToken(api)
 

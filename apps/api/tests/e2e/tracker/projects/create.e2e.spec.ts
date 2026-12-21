@@ -211,7 +211,7 @@ describe('POST /api/v1/workspaces/:slug/projects', () => {
   })
 })
 
-describe('the audit event of creating a project', () => {
+describe('POST /api/v1/workspaces/:slug/projects, the audit event', () => {
   test('is written with the actor and the project in its details', async () => {
     const { teamId, users: team } = seedTeam()
 

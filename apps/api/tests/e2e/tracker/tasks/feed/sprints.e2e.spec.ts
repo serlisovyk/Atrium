@@ -31,7 +31,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the sprints in the feed of a task', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/feed, the sprints', () => {
   test('are resolved to the id and the name of the sprint as it is now', async () => {
     const { users, project, task } = seedCommentedTask()
 

@@ -29,7 +29,7 @@ afterAll(() => app.close())
 beforeEach(resetFakePrisma)
 import { seedTask, updateTask } from '@tests/support/domain/update-task'
 
-describe('PATCH a task as a guest', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number as a guest', () => {
   test('lets a guest change the status of a task assigned to them', async () => {
     const { users, project, statuses, task } = seedTask()
 
@@ -117,7 +117,7 @@ describe('PATCH a task as a guest', () => {
   })
 })
 
-describe('PATCH a task, access and isolation', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, access and isolation', () => {
   test('answers 404 to someone outside the workspace', async () => {
     seedTask()
 

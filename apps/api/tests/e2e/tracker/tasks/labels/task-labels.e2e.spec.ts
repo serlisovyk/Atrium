@@ -36,7 +36,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the labels of a task', () => {
+describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the labels of a task', () => {
   test('a task without labels has an empty labelIds in every answer', async () => {
     const { users } = seedLabelledTask()
 

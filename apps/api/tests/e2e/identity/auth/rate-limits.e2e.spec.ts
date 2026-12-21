@@ -229,7 +229,7 @@ describe('the rate limits', () => {
   })
 })
 
-describe('the limits while Redis is down', () => {
+describe('POST /api/v1/auth/login while Redis is down', () => {
   test('lets every request through and logs the error', async () => {
     const error = vi.spyOn(Logger.prototype, 'error').mockReturnValue()
     fakeRedis.failWith(new Error('Redis is down'))
@@ -252,7 +252,7 @@ describe('the limits while Redis is down', () => {
   })
 })
 
-describe('the login limit per email', () => {
+describe('POST /api/v1/auth/login, the limit per email', () => {
   function logInAs(email: string, password: string) {
     return api.anonymous.post(API_ROUTES.auth.login, { email, password })
   }

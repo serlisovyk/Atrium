@@ -46,7 +46,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the history of the labels of a task', () => {
+describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id, the task history', () => {
   test('holds the whole set before and after, in one event', async () => {
     const { users, task, bug, design } = seed()
 

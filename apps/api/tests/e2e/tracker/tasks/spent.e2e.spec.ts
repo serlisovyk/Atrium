@@ -51,7 +51,7 @@ afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
 
-describe('the spent time of a task', () => {
+describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number, the spent time', () => {
   test('is zero for a task without entries', async () => {
     const { users, lonely } = seedParentWithSubtask()
 
