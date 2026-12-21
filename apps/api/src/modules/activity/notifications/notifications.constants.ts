@@ -1,3 +1,5 @@
+import { NOTIFICATION_TYPE, type NotificationType } from '@atrium/shared'
+
 export const NOTIFICATION_NOT_FOUND_MESSAGE = 'Notification not found'
 
 export const UNKNOWN_NOTIFY_JOB_MESSAGE = 'Unknown notify job'
@@ -47,3 +49,8 @@ export const UNREAD_NOTIFICATION_SELECT = {
 export const NOTIFICATION_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const
 
 export const NOTIFY_QUEUE = 'notify'
+
+export const UNCOLLAPSED_NOTIFICATION_TYPES: readonly NotificationType[] = [
+  NOTIFICATION_TYPE.TASK_DUE_SOON,
+  NOTIFICATION_TYPE.TASK_OVERDUE,
+]

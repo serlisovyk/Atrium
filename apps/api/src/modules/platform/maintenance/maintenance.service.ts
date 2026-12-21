@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common'
+import { NotificationRemindersService } from '@modules/activity/notifications/reminders'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
 import { TaskTimersService } from '@modules/tracker/task-timers'
@@ -6,10 +7,15 @@ import { TaskPurgeService } from '@modules/tracker/tasks/purge'
 import { InvitesService } from '@modules/workspaces/invites'
 import {
   formatCleanupReport,
+  formatDeadlineReminders,
   formatPurgedTasks,
   formatStoppedTimers,
 } from './maintenance.utils'
-import type { CleanupReport, MaintenanceReport } from './maintenance.types'
+import type {
+  CleanupReport,
+  DeadlineReminderReport,
+  MaintenanceReport,
+} from './maintenance.types'
 
 @Injectable()
 export class MaintenanceService {
@@ -21,6 +27,7 @@ export class MaintenanceService {
     private readonly passwordResetService: PasswordResetService,
     private readonly taskTimersService: TaskTimersService,
     private readonly taskPurgeService: TaskPurgeService,
+    private readonly notificationRemindersService: NotificationRemindersService,
   ) {}
 
   async cleanupExpired(): Promise<CleanupReport> {
@@ -53,6 +60,20 @@ export class MaintenanceService {
     return count
   }
 
+  async remindDeadlines(): Promise<DeadlineReminderReport> {
+    const now = new Date()
+
+    const dueSoon = await this.notificationRemindersService.remindDueSoon(now)
+
+    const overdue = await this.notificationRemindersService.remindOverdue(now)
+
+    const report = { dueSoon, overdue }
+
+    this.logger.log(formatDeadlineReminders(report))
+
+    return report
+  }
+
   async runAll(): Promise<MaintenanceReport> {
     const cleanup = await this.cleanupExpired()
 
@@ -60,6 +81,8 @@ export class MaintenanceService {
 
     const purgedTasks = await this.purgeTrash()
 
-    return { cleanup, stoppedTimers, purgedTasks }
+    const deadlineReminders = await this.remindDeadlines()
+
+    return { cleanup, stoppedTimers, purgedTasks, deadlineReminders }
   }
 }

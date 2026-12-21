@@ -5,6 +5,7 @@ import { logFailedJob, logWorkerError, type JobAttempt } from '@common/queue'
 import { MaintenanceService } from './maintenance.service'
 import {
   toCleanupResult,
+  toDeadlineRemindersResult,
   toPurgedTasksResult,
   toStoppedTimersResult,
 } from './maintenance.utils'
@@ -31,6 +32,8 @@ export class MaintenanceProcessor extends WorkerHost {
         return this.runForgottenTimersStop()
       case MAINTENANCE_JOB.TRASH_PURGE:
         return this.runTrashPurge()
+      case MAINTENANCE_JOB.DEADLINE_REMINDERS:
+        return this.runDeadlineReminders()
       default:
         return Promise.reject(
           new Error(`${UNKNOWN_MAINTENANCE_JOB_MESSAGE}: ${job.name}`),
@@ -64,5 +67,11 @@ export class MaintenanceProcessor extends WorkerHost {
     const count = await this.maintenanceService.purgeTrash()
 
     return toPurgedTasksResult(count)
+  }
+
+  private async runDeadlineReminders(): Promise<JobResult> {
+    const report = await this.maintenanceService.remindDeadlines()
+
+    return toDeadlineRemindersResult(report)
   }
 }

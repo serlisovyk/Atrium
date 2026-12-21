@@ -1,0 +1,1 @@
+export const REMINDER_BATCH_SIZE = 500

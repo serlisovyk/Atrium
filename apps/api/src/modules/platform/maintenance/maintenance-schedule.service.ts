@@ -9,8 +9,8 @@ import type { Queue } from 'bullmq'
 import { warnOnQueueError } from '@common/queue'
 import {
   MAINTENANCE_JOB,
+  MAINTENANCE_PATTERN,
   MAINTENANCE_QUEUE,
-  NIGHTLY_PATTERN,
   SCHEDULE_TIMEZONE,
 } from './maintenance.constants'
 
@@ -35,7 +35,7 @@ export class MaintenanceScheduleService
       for (const name of Object.values(MAINTENANCE_JOB)) {
         await this.queue.upsertJobScheduler(
           name,
-          { pattern: NIGHTLY_PATTERN, tz: SCHEDULE_TIMEZONE },
+          { pattern: MAINTENANCE_PATTERN[name], tz: SCHEDULE_TIMEZONE },
           { name },
         )
       }

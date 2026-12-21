@@ -1,5 +1,9 @@
 import type { JobResult } from '@atrium/shared'
-import type { CleanupReport, MaintenanceReport } from './maintenance.types'
+import type {
+  CleanupReport,
+  DeadlineReminderReport,
+  MaintenanceReport,
+} from './maintenance.types'
 
 export function formatCleanupReport(report: CleanupReport): string {
   const { refreshTokens, invites, passwordResetLinks } = report
@@ -15,13 +19,18 @@ export function formatPurgedTasks(count: number): string {
   return `Purged trashed tasks: ${count}`
 }
 
+export function formatDeadlineReminders(report: DeadlineReminderReport): string {
+  return `Sent deadline reminders: due_soon=${report.dueSoon}, overdue=${report.overdue}`
+}
+
 export function formatMaintenanceReport(report: MaintenanceReport): string {
-  const { cleanup, stoppedTimers, purgedTasks } = report
+  const { cleanup, stoppedTimers, purgedTasks, deadlineReminders } = report
 
   return [
     formatCleanupReport(cleanup),
     formatStoppedTimers(stoppedTimers),
     formatPurgedTasks(purgedTasks),
+    formatDeadlineReminders(deadlineReminders),
   ].join('\n')
 }
 
@@ -35,4 +44,10 @@ export function toStoppedTimersResult(count: number): JobResult {
 
 export function toPurgedTasksResult(count: number): JobResult {
   return { summary: formatPurgedTasks(count), counts: { tasks: count } }
+}
+
+export function toDeadlineRemindersResult(
+  report: DeadlineReminderReport,
+): JobResult {
+  return { summary: formatDeadlineReminders(report), counts: { ...report } }
 }

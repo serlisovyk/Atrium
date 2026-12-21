@@ -6,6 +6,8 @@ export const WORKSPACE_NOT_FOUND_MESSAGE = 'Workspace not found'
 
 export const WORKSPACE_FORBIDDEN_MESSAGE = 'Your role does not allow this'
 
+export const MEMBERSHIP_KEY_SEPARATOR = '|'
+
 export const WORKSPACE_ROLES_KEY = 'workspaceRoles'
 
 export const WORKSPACE_EDITOR_ROLES = [
@@ -24,6 +26,13 @@ export const WORKSPACE_SELECT = {
   name: true,
   slug: true,
   createdAt: true,
+} as const
+
+export const VIEWING_MEMBERSHIP_SELECT = {
+  userId: true,
+  workspaceId: true,
+  role: true,
+  projects: { select: { projectId: true } },
 } as const
 
 export const MEMBERSHIP_SELECT = { id: true, role: true } as const

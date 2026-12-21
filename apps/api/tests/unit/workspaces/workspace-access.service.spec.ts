@@ -231,4 +231,30 @@ describe('WorkspaceAccessService', () => {
       )
     })
   })
+
+  describe('canViewProjects', () => {
+    test('answers for each request: full members of the workspace, the guests of the project, nobody else', async () => {
+      const { teamId, users } = seedTeam()
+      const web = addProject(teamId, PROJECT_KEY)
+      const app = addProject(teamId, 'APP')
+      addProjectGuest(web, users.guest.id)
+      const other = addWorkspace('other')
+      const stranger = addUser('Sam')
+      join(stranger.id, other.id, WORKSPACE_ROLE.OWNER)
+
+      const answers = await service.canViewProjects([
+        { userId: users.member.id, workspaceId: teamId, projectId: app.id },
+        { userId: users.guest.id, workspaceId: teamId, projectId: web.id },
+        { userId: users.guest.id, workspaceId: teamId, projectId: app.id },
+        { userId: stranger.id, workspaceId: teamId, projectId: web.id },
+      ])
+
+      expect(answers).toEqual([true, true, false, false])
+    })
+
+    test('asks nothing of the database for no requests', async () => {
+      expect(await service.canViewProjects([])).toEqual([])
+      expect(fakePrisma.membership.findMany).not.toHaveBeenCalled()
+    })
+  })
 })

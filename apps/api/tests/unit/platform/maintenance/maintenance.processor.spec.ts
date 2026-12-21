@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { NotificationRemindersService } from '@modules/activity/notifications/reminders'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
 import { MaintenanceService } from '@modules/platform/maintenance'
@@ -20,6 +21,8 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
+const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
+
 let processor: MaintenanceProcessor
 
 beforeAll(async () => {
@@ -32,6 +35,7 @@ beforeAll(async () => {
       { provide: PasswordResetService, useValue: passwordReset },
       { provide: TaskTimersService, useValue: timers },
       { provide: TaskPurgeService, useValue: trash },
+      { provide: NotificationRemindersService, useValue: reminders },
     ],
   }).compile()
 
@@ -44,6 +48,8 @@ beforeEach(() => {
   passwordReset.removeExpired.mockResolvedValue(0)
   timers.stopForgotten.mockResolvedValue(0)
   trash.purgeExpired.mockResolvedValue(0)
+  reminders.remindDueSoon.mockResolvedValue(0)
+  reminders.remindOverdue.mockResolvedValue(0)
   vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
 })
 
@@ -119,6 +125,19 @@ describe('MaintenanceProcessor', () => {
     await expect(processor.process(toJob('unknown'))).rejects.toThrow(
       'Unknown maintenance job: unknown',
     )
+  })
+
+  test('sends the reminders for the deadline-reminders job and returns both counts', async () => {
+    reminders.remindDueSoon.mockResolvedValue(2)
+    reminders.remindOverdue.mockResolvedValue(1)
+
+    const result = await processor.process(toJob(MAINTENANCE_JOB.DEADLINE_REMINDERS))
+
+    expect(result).toEqual({
+      summary: 'Sent deadline reminders: due_soon=2, overdue=1',
+      counts: { dueSoon: 2, overdue: 1 },
+    })
+    expect(sessions.removeExpired).not.toHaveBeenCalled()
   })
 
   test('logs a failed job with its name, the attempt and the error', () => {

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { NotificationRemindersModule } from '@modules/activity/notifications/reminders'
 import { PasswordResetModule } from '@modules/identity/password-reset'
 import { SessionsModule } from '@modules/identity/sessions'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
@@ -13,6 +14,7 @@ import { MaintenanceService } from './maintenance.service'
     PasswordResetModule,
     TaskTimersModule,
     TaskPurgeModule,
+    NotificationRemindersModule,
   ],
   providers: [MaintenanceService],
   exports: [MaintenanceService],

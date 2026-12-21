@@ -13,6 +13,7 @@ import { MaintenanceScheduleService } from '@modules/platform/maintenance/mainte
 import {
   MAINTENANCE_JOB,
   MAINTENANCE_QUEUE,
+  DEADLINE_REMINDERS_PATTERN,
   NIGHTLY_PATTERN,
 } from '@modules/platform/maintenance/maintenance.constants'
 import type { PrismaService } from '@common/prisma'
@@ -24,6 +25,8 @@ import type { ApiClient } from '@tests/support/http/api-client'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 
 const EMAIL_DOMAIN = '@maintenance-integration.test'
+
+const REMINDER_HOUR_UTC = 6
 
 const SCHEDULER_COUNT = Object.keys(MAINTENANCE_JOB).length
 
@@ -100,15 +103,19 @@ describe('the maintenance queue', () => {
     expect(schedulers).toHaveLength(SCHEDULER_COUNT)
   })
 
-  test('runs every night at 03:00 UTC', async () => {
+  test('runs every night at 03:00 UTC, the deadline reminders at 06:00 UTC', async () => {
     await schedule.register()
 
     const schedulers = await queue.getJobSchedulers()
 
-    for (const { pattern, tz, next } of schedulers) {
-      expect(pattern).toBe(NIGHTLY_PATTERN)
+    for (const { name, pattern, tz, next } of schedulers) {
+      const isReminder = name === MAINTENANCE_JOB.DEADLINE_REMINDERS
+
+      expect(pattern).toBe(isReminder ? DEADLINE_REMINDERS_PATTERN : NIGHTLY_PATTERN)
       expect(tz).toBe('UTC')
-      expect(new Date(next ?? 0).getUTCHours()).toBe(NIGHT_HOUR_UTC)
+      expect(new Date(next ?? 0).getUTCHours()).toBe(
+        isReminder ? REMINDER_HOUR_UTC : NIGHT_HOUR_UTC,
+      )
     }
   })
 

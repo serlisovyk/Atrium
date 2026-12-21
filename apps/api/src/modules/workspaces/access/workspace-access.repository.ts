@@ -3,10 +3,15 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import {
   MEMBERSHIP_SELECT,
+  VIEWING_MEMBERSHIP_SELECT,
   WORKSPACE_CONTEXT_SELECT,
   WORKSPACE_EDITOR_ROLES,
 } from './workspace-access.constants'
-import type { WorkspaceContext, WorkspaceMembership } from './workspace-access.types'
+import type {
+  ViewingMembership,
+  WorkspaceContext,
+  WorkspaceMembership,
+} from './workspace-access.types'
 
 @Injectable()
 export class WorkspaceAccessRepository {
@@ -65,5 +70,18 @@ export class WorkspaceAccessRepository {
     })
 
     return viewers.map(({ userId }) => userId)
+  }
+
+  selectViewingMemberships(
+    userIds: readonly string[],
+    workspaceIds: readonly string[],
+  ): Promise<ViewingMembership[]> {
+    return this.prisma.db.membership.findMany({
+      where: {
+        userId: { in: [...userIds] },
+        workspaceId: { in: [...workspaceIds] },
+      },
+      select: VIEWING_MEMBERSHIP_SELECT,
+    })
   }
 }

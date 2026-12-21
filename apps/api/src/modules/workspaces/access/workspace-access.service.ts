@@ -1,11 +1,16 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import type { WorkspaceRole } from '@atrium/shared'
 import { WorkspaceAccessRepository } from './workspace-access.repository'
+import { canViewProject, toMembershipsByKey } from './workspace-access.utils'
 import {
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,
 } from './workspace-access.constants'
-import type { WorkspaceContext, WorkspaceMembership } from './workspace-access.types'
+import type {
+  ProjectViewRequest,
+  WorkspaceContext,
+  WorkspaceMembership,
+} from './workspace-access.types'
 
 @Injectable()
 export class WorkspaceAccessService {
@@ -53,5 +58,21 @@ export class WorkspaceAccessService {
       workspaceId,
       projectId,
     )
+  }
+
+  async canViewProjects(
+    requests: readonly ProjectViewRequest[],
+  ): Promise<boolean[]> {
+    if (requests.length === 0) return []
+
+    const memberships =
+      await this.workspaceAccessRepository.selectViewingMemberships(
+        requests.map(({ userId }) => userId),
+        requests.map(({ workspaceId }) => workspaceId),
+      )
+
+    const byKey = toMembershipsByKey(memberships)
+
+    return requests.map((request) => canViewProject(request, byKey))
   }
 }

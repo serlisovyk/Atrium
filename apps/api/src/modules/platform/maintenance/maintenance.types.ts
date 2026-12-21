@@ -8,8 +8,14 @@ export interface CleanupReport {
   passwordResetLinks: number
 }
 
+export interface DeadlineReminderReport {
+  dueSoon: number
+  overdue: number
+}
+
 export interface MaintenanceReport {
   cleanup: CleanupReport
   stoppedTimers: number
   purgedTasks: number
+  deadlineReminders: DeadlineReminderReport
 }

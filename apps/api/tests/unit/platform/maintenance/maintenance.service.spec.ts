@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { NotificationRemindersService } from '@modules/activity/notifications/reminders'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
 import { MaintenanceService } from '@modules/platform/maintenance'
@@ -18,6 +19,8 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
+const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
+
 let service: MaintenanceService
 
 beforeAll(async () => {
@@ -29,6 +32,7 @@ beforeAll(async () => {
       { provide: PasswordResetService, useValue: passwordReset },
       { provide: TaskTimersService, useValue: timers },
       { provide: TaskPurgeService, useValue: trash },
+      { provide: NotificationRemindersService, useValue: reminders },
     ],
   }).compile()
 
@@ -41,6 +45,8 @@ beforeEach(() => {
   passwordReset.removeExpired.mockResolvedValue(1)
   timers.stopForgotten.mockResolvedValue(4)
   trash.purgeExpired.mockResolvedValue(6)
+  reminders.remindDueSoon.mockResolvedValue(7)
+  reminders.remindOverdue.mockResolvedValue(8)
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -98,8 +104,26 @@ describe('MaintenanceService', () => {
     })
   })
 
+  describe('remindDeadlines', () => {
+    test('sends both kinds of reminders for the current moment and logs one line with the counts', async () => {
+      const log = vi
+        .spyOn(Logger.prototype, 'log')
+        .mockImplementation(() => undefined)
+
+      const report = await service.remindDeadlines()
+
+      expect(report).toEqual({ dueSoon: 7, overdue: 8 })
+      expect(reminders.remindDueSoon).toHaveBeenCalledWith(expect.any(Date))
+      expect(reminders.remindOverdue).toHaveBeenCalledWith(expect.any(Date))
+      expect(log).toHaveBeenCalledTimes(1)
+      expect(log).toHaveBeenCalledWith(
+        'Sent deadline reminders: due_soon=7, overdue=8',
+      )
+    })
+  })
+
   describe('runAll', () => {
-    test('runs the cleanup, the stop of the forgotten timers and the purge of the trash', async () => {
+    test('runs the cleanup, the stop of the forgotten timers, the purge of the trash and the deadline reminders', async () => {
       vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
 
       const report = await service.runAll()
@@ -108,6 +132,7 @@ describe('MaintenanceService', () => {
         cleanup: { refreshTokens: 3, invites: 2, passwordResetLinks: 1 },
         stoppedTimers: 4,
         purgedTasks: 6,
+        deadlineReminders: { dueSoon: 7, overdue: 8 },
       })
     })
   })

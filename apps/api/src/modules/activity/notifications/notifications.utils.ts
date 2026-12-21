@@ -10,6 +10,7 @@ import {
   JOB_ID_SEPARATOR,
   NEW_NOTIFICATION_COUNT,
   TARGET_KEY_SEPARATOR,
+  UNCOLLAPSED_NOTIFICATION_TYPES,
 } from './notifications.constants'
 import type {
   NewNotification,
@@ -70,6 +71,8 @@ export function toUnreadTargets(
     const [first] = group
 
     if (!first?.taskId) return []
+
+    if (UNCOLLAPSED_NOTIFICATION_TYPES.includes(first.type)) return []
 
     return [
       {
