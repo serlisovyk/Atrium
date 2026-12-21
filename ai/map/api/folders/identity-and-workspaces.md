@@ -10,7 +10,7 @@
 | `src/modules/identity/{users,sessions}/`          | `UsersService`, `ServerAdminsService`, `SessionsService`; no routes |
 | `src/modules/admin/accounts/`                     | `/admin`: users, ban, unban, audit (`@ServerAdmin()`)               |
 | `src/modules/platform/audit/`                     | `AuditService`, `AuditRepository`, raw filters                      |
-| `src/modules/workspaces/access/`                  | `WorkspaceAccessService` (leaf), `@WorkspaceMember`                 |
+| `src/modules/workspaces/access/`                  | `WorkspaceAccessService.resolveMember` (leaf), `@WorkspaceMember`   |
 | `src/modules/workspaces/workspaces/`              | workspace CRUD, transfer, its audit (`GET :slug/audit`)             |
 | `src/modules/workspaces/members/`                 | members: list, change a role, remove, leave                         |
 | `src/modules/workspaces/members/project-members/` | who a mention in a project can name                                 |
