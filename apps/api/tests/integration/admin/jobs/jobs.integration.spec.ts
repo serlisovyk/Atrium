@@ -136,8 +136,8 @@ describe('the admin jobs on PostgreSQL', () => {
       )
 
       expect(purge?.lastRun?.result).toEqual({
-        summary: expect.stringContaining('Purged trashed tasks') as string,
-        counts: { tasks: expect.any(Number) as number },
+        summary: expect.stringContaining('Purged trashed tasks'),
+        counts: { tasks: expect.any(Number) },
       })
       expect(purge?.lastError).toBeNull()
       expect(cleanup?.lastRun).toBeNull()

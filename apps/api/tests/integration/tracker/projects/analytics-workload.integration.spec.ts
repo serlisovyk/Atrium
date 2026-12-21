@@ -3,6 +3,7 @@ import type request from 'supertest'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectWorkloadResponseSchema,
+  statusesResponseSchema,
   taskResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
@@ -43,9 +44,7 @@ async function createProjectWithDoneStatus(team: Team) {
     .as(team.owner)
     .get(API_ROUTES.workspace(team.slug).project().statuses())
 
-  const statuses = (
-    response.body as { statuses: { id: string; category: string }[] }
-  ).statuses
+  const { statuses } = statusesResponseSchema.parse(response.body)
 
   const doneId = statuses.find(({ category }) => category === 'done')?.id
 

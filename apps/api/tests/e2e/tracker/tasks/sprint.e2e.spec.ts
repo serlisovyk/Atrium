@@ -120,7 +120,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the sprint
     ])
   })
 
-  test.each(['completed', 'missing', 'foreign'])(
+  test.each(['completed', 'missing', 'foreign'] as const)(
     'refuses a %s sprint, 400 with the field',
     async (kind) => {
       const { users, project } = seed()
@@ -134,7 +134,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the sprint
       }
 
       const response = await update(users[OWNER].id, {
-        sprintId: sprints[kind as keyof typeof sprints],
+        sprintId: sprints[kind],
       })
 
       expect(response.status).toBe(400)

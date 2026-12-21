@@ -236,7 +236,7 @@ describe('the labels of a project on PostgreSQL', () => {
     expect(events).toHaveLength(1)
     expect(events[0]).toMatchObject({
       before: { labels: [] },
-      after: { labels: expect.arrayContaining([bug, design]) as unknown },
+      after: { labels: expect.arrayContaining([bug, design]) },
     })
 
     await api

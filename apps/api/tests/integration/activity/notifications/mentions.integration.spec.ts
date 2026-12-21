@@ -323,7 +323,7 @@ describe('mentions in comments, through the queue and the worker', () => {
       await waitForCount(carol, 1)
 
       expect(await watchRowOf(prisma, task.id, bob)).toMatchObject({
-        unwatchedAt: expect.any(Date) as Date,
+        unwatchedAt: expect.any(Date),
       })
 
       await post(team, task.number, team.owner, 'A plain comment')

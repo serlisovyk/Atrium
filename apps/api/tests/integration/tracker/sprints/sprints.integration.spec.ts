@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   sprintResponseSchema,
   sprintsResponseSchema,
+  statusesResponseSchema,
   taskFeedResponseSchema,
   taskResponseSchema,
 } from '@atrium/shared'
@@ -210,9 +211,9 @@ describe('starting and completing sprints on PostgreSQL', () => {
     const statuses = await api
       .as(team.owner)
       .get(API_ROUTES.workspace(team.slug).project().statuses())
-    const done = (statuses.body.statuses as { id: string; category: string }[]).find(
-      ({ category }) => category === 'done',
-    )
+    const done = statusesResponseSchema
+      .parse(statuses.body)
+      .statuses.find(({ category }) => category === 'done')
 
     const first = await addSprint(team)
     const second = await addSprint(team)

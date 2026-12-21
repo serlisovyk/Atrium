@@ -283,7 +283,6 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
         user: db.users.find(({ id }) => id === target.userId),
       }
 
-      // The target is promoted between the read and the write.
       target.role = ADMIN
 
       return Promise.resolve(row)

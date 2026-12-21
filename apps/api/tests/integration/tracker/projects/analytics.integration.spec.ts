@@ -2,6 +2,8 @@ import type { INestApplication } from '@nestjs/common'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectAnalyticsResponseSchema,
+  statusesResponseSchema,
+  statusResponseSchema,
   taskResponseSchema,
   type StatusCategory,
 } from '@atrium/shared'
@@ -47,10 +49,8 @@ async function createProjectWithStatuses(team: Team) {
 
   const ids: Record<string, string> = {}
 
-  for (const { id, category } of statuses.body.statuses as {
-    id: string
-    category: string
-  }[]) {
+  for (const { id, category } of statusesResponseSchema.parse(statuses.body)
+    .statuses) {
     ids[category] ??= id
   }
 
@@ -61,7 +61,7 @@ async function createProjectWithStatuses(team: Team) {
       category: 'done',
     })
 
-  ids.done2 = (second.body as { status: { id: string } }).status.id
+  ids.done2 = statusResponseSchema.parse(second.body).status.id
 
   return ids
 }
@@ -259,7 +259,7 @@ describe('the analytics of a project on PostgreSQL', () => {
         category: 'started',
       })
 
-    ids.review = (review.body as { status: { id: string } }).status.id
+    ids.review = statusResponseSchema.parse(review.body).status.id
 
     await seedTask(team, ids, {
       status: 'review',

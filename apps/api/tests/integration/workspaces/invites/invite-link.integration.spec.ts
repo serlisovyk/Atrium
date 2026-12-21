@@ -22,7 +22,6 @@ const EMAIL_DOMAIN = '@invite-link-integration.test'
 
 const CONCURRENT_ACCEPTS = 6
 
-// Hashing the passwords of the registered people takes a second each on a busy machine.
 const MANY_PEOPLE_TIMEOUT_MS = 30_000
 
 interface StoredLink {

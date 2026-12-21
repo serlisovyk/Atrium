@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   burndownResponseSchema,
   sprintResponseSchema,
+  statusesResponseSchema,
   taskResponseSchema,
   velocityResponseSchema,
 } from '@atrium/shared'
@@ -58,9 +59,9 @@ async function statusIdOf(team: Team, category: string) {
     .as(team.owner)
     .get(API_ROUTES.workspace(team.slug).project().statuses())
 
-  const matchingStatus = (
-    statuses.body.statuses as { id: string; category: string }[]
-  ).find((status) => status.category === category)
+  const matchingStatus = statusesResponseSchema
+    .parse(statuses.body)
+    .statuses.find((status) => status.category === category)
 
   return matchingStatus?.id ?? ''
 }

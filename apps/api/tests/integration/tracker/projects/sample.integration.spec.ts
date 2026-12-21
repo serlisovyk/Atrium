@@ -144,7 +144,7 @@ describe('POST /api/v1/workspaces/:slug/projects/sample on PostgreSQL', () => {
           id: project.id,
           key: project.key,
           name: project.name,
-        }) as unknown,
+        }),
       },
     ])
   })

@@ -22,9 +22,8 @@ let api: ApiClient
 function seed() {
   const taskProject = seedTaskProject()
 
-  const [backlog, unstarted, started, done, canceled] = taskProject.statuses.map(
-    ({ id }) => id,
-  ) as [string, string, string, string, string]
+  const [backlog = '', unstarted = '', started = '', done = '', canceled = ''] =
+    taskProject.statuses.map(({ id }) => id)
 
   const add = (statusId: string, changes: Parameters<typeof addTask>[3] = {}) =>
     addTask(taskProject.project, statusId, taskProject.users[OWNER].id, changes)

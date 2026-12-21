@@ -5,7 +5,6 @@ import {
   errorResponseSchema,
   WORKSPACE_ROLE,
   workspaceResponseSchema,
-  type WorkspaceRole,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { ROLE_ORDER, TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
@@ -222,7 +221,11 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
 
       const target = db.memberships.find(({ userId }) => userId === team[MEMBER].id)
 
-      if (target) target.role = data?.role as WorkspaceRole
+      const role = Object.values(WORKSPACE_ROLE).find(
+        (candidate) => candidate === data?.role,
+      )
+
+      if (target && role) target.role = role
 
       return Promise.resolve({ count: 1 })
     })

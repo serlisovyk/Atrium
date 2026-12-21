@@ -14,6 +14,7 @@ import { projectAnalyticsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { isRawStatement } from '@tests/support/fake-prisma/raw'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
@@ -43,9 +44,7 @@ function read(response: request.Response) {
 
 function answerWith(weeks: object[], cycle: object[]) {
   fakePrisma.$queryRaw.mockImplementation((query) => {
-    const { strings } = query as { strings: string[] }
-
-    const isCycle = strings.join('').includes('percentile_cont')
+    const isCycle = isRawStatement(query) && query.sql.includes('percentile_cont')
 
     return Promise.resolve(isCycle ? cycle : weeks)
   })

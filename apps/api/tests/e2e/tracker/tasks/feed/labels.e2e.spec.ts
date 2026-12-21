@@ -173,7 +173,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/feed, the lab
         labels: expect.arrayContaining([
           { id: bug.id, name: 'bug', color: 'red' },
           { id: design.id, name: 'design', color: 'purple' },
-        ]) as unknown,
+        ]),
       },
     })
 

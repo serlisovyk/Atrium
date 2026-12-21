@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   DEFAULT_LANGUAGE,
   DEFAULT_STATUSES,
+  projectResponseSchema,
   tasksResponseSchema,
   type TaskPriority,
 } from '@atrium/shared'
@@ -55,7 +56,7 @@ async function createProjectId(session: Session, team: Pick<Team, 'slug'>) {
       key: PROJECT_KEY,
     })
 
-  return (response.body as { project: { id: string } }).project.id
+  return projectResponseSchema.parse(response.body).project.id
 }
 
 async function seedProject(creator: Session, team: Team, tasks: Seed[]) {

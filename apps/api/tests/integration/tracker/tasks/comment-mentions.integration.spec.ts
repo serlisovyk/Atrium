@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { z } from 'zod'
 import {
   formatMention,
   taskCommentResponseSchema,
@@ -94,8 +95,10 @@ function edit(
     )
 }
 
-function mentioned(): { userIds: string[] }[] {
-  return bus.sent(TASK_COMMENT_BUS_EVENT.MENTIONED) as { userIds: string[] }[]
+function mentioned() {
+  return z
+    .array(z.object({ userIds: z.array(z.string()) }))
+    .parse(bus.sent(TASK_COMMENT_BUS_EVENT.MENTIONED))
 }
 
 beforeAll(async () => {
@@ -235,7 +238,7 @@ describe('the people a comment mentions, on PostgreSQL', () => {
     await expect.poll(() => watchRowOf(prisma, task.id, carol)).not.toBeNull()
 
     expect(await watchRowOf(prisma, task.id, bob)).toMatchObject({
-      unwatchedAt: expect.any(Date) as Date,
+      unwatchedAt: expect.any(Date),
     })
   })
 

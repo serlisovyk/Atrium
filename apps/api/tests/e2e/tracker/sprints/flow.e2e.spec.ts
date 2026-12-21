@@ -300,7 +300,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
     })
   })
 
-  test.each(['active-self', 'completed', 'missing', 'foreign'])(
+  test.each(['active-self', 'completed', 'missing', 'foreign'] as const)(
     'refuses %s as moveTo, 400 and nothing changes',
     async (kind) => {
       const { users, project, sprint, open } = seedActive()
@@ -317,7 +317,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
       const response = await api
         .as(users[OWNER].id)
         .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {
-          moveTo: targets[kind as keyof typeof targets],
+          moveTo: targets[kind],
         })
 
       expect(response.status).toBe(400)

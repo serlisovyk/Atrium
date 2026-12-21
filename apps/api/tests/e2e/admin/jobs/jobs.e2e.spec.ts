@@ -130,7 +130,7 @@ describe('POST /api/v1/admin/jobs/:name/run', () => {
       'cleanup-expired',
       {},
       {
-        jobId: expect.any(String) as string,
+        jobId: expect.any(String),
         deduplication: { id: 'cleanup-expired' },
       },
     )

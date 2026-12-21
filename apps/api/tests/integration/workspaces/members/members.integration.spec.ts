@@ -61,7 +61,7 @@ describe('members on PostgreSQL', () => {
       MEMBER,
       GUEST,
     ])
-    expect(Object.keys(response.body.members[0] as object).sort()).toEqual([
+    expect(Object.keys(response.body.members[0]).sort()).toEqual([
       'email',
       'joinedAt',
       'name',
