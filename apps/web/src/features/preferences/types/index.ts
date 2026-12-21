@@ -2,7 +2,6 @@ export type {
   AccessibilityDialogProps,
   AccessibilitySettings,
   AccessibilityState,
-  AccessibilitySwitchProps,
   AccountPreferences,
   TextSizeCardProps,
 } from './accessibility.types'
