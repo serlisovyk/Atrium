@@ -59,7 +59,7 @@ Components, by role:
 - Actions and display: `button`, `badge`, `card`, `avatar`, `avatar-stack`, `label-chip`, `highlight`.
 - Feedback: `spinner`, `skeleton`, `skeleton-list`, `empty-state`, `load-error`, `toast`, `tooltip`.
 - Layout and overlays: `dialog`, `confirm-dialog`, `menu`, `popover-chip`, `scroll-table`,
-  `segmented-switch`, `visually-hidden`.
+  `segmented-switch`, `switch`, `visually-hidden`.
 - Fields: `text-field`, `textarea-field`, `password-field`, `select-field`, `multi-select-field`,
   `combobox-field`, `date-field`, `file-drop-zone`.
 - Charts: `bar-chart`, `line-chart`; `chart-axes`, `chart-columns`, `chart-data-table` and
