@@ -23,6 +23,7 @@ import { SegmentedSwitchSection } from '../components/segmented-switch-section'
 import { SelectFieldSection } from '../components/select-field-section'
 import { SkeletonSection } from '../components/skeleton-section'
 import { SpinnerSection } from '../components/spinner-section'
+import { SwitchSection } from '../components/switch-section'
 import { TextareaFieldSection } from '../components/textarea-field-section'
 import { TextFieldSection } from '../components/text-field-section'
 import { ToastSection } from '../components/toast-section'
@@ -65,6 +66,7 @@ export const SHOWCASE_SECTIONS: readonly ShowcaseSectionDefinition[] = [
     components: ['SegmentedSwitch'],
     Section: SegmentedSwitchSection,
   },
+  { id: 'switch', components: ['Switch'], Section: SwitchSection },
   { id: 'dialog', components: ['Dialog'], Section: DialogSection },
   {
     id: 'confirm-dialog',

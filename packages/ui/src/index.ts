@@ -31,6 +31,7 @@ export {
   Skeleton,
   SkeletonList,
   Spinner,
+  Switch,
   TextField,
   TextareaField,
   Toast,

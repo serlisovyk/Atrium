@@ -61,6 +61,7 @@ export type { SelectFieldOption, SelectFieldProps } from './select-field.types'
 export type { SkeletonListDirection, SkeletonListProps } from './skeleton-list.types'
 export type { SkeletonProps, SkeletonShape } from './skeleton.types'
 export type { SpinnerProps } from './spinner.types'
+export type { SwitchProps } from './switch.types'
 export type {
   FileDropZoneControls,
   UseFileDropZoneOptions,

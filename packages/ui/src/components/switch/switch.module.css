@@ -1,0 +1,94 @@
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-raised);
+  cursor: pointer;
+
+  &:has(.input:disabled) {
+    cursor: not-allowed;
+    opacity: var(--opacity-disabled);
+  }
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-medium);
+}
+
+.description {
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.input {
+  --switch-width: 2.75rem;
+  --switch-knob: 1rem;
+  --switch-gap: 0.25rem;
+
+  position: relative;
+  flex: none;
+  width: var(--switch-width);
+  height: var(--control-compact-height);
+  margin: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-sunken);
+  appearance: none;
+  cursor: inherit;
+  transition:
+    background-color var(--duration-state) var(--ease-standard),
+    border-color var(--duration-state) var(--ease-standard);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--switch-gap);
+    width: var(--switch-knob);
+    height: var(--switch-knob);
+    border-radius: var(--radius-full);
+    background-color: var(--color-text-muted);
+    translate: 0 -50%;
+    transition:
+      translate var(--duration-state) var(--ease-standard),
+      background-color var(--duration-state) var(--ease-standard);
+  }
+
+  &:checked {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+
+    &::before {
+      background-color: var(--color-on-primary);
+      translate: calc(
+          var(--switch-width) - var(--switch-knob) - 2 * var(--switch-gap) - 2 *
+            var(--border-width)
+        ) -50%;
+    }
+  }
+
+  @media (forced-colors: active) {
+    outline: var(--border-width) solid transparent;
+
+    &:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+
+      &::before {
+        background-color: HighlightText;
+      }
+    }
+  }
+}
