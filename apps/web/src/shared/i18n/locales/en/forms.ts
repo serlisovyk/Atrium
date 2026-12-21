@@ -21,6 +21,10 @@ export const forms = {
     previousMonth: 'Previous month',
     nextMonth: 'Next month',
   },
+  grid: {
+    selectAll: 'Select all',
+    clearAll: 'Clear all',
+  },
   multiSelect: {
     empty: 'Nothing found',
     remove: 'Remove {{name}}',

@@ -5,6 +5,7 @@ export type { FormFieldWatchedHintProps } from './form-field-watched-hint.types'
 export type { FormFieldProps } from './form-field-props.types'
 export type {
   FormFieldBaseConfig,
+  FormFieldColumn,
   FormFieldConfig,
   FormFieldHint,
   FormFieldHintComponentProps,
@@ -15,7 +16,9 @@ export type {
   FormFieldTextOption,
   FormFieldType,
   FormFieldVariant,
+  FormFieldVisibleWhen,
 } from './form-field.types'
+export type { FormFieldVisibilityProps } from './form-field-visibility.types'
 export type { FormProps } from './form.types'
 export type { MarkdownFieldProps } from './markdown-field.types'
 export type { MarkdownMode } from './markdown-mode.types'

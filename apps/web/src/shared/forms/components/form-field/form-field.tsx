@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PasswordField, SelectField, TextField } from '@atrium/ui'
 import { useTranslateFieldError } from '../../hooks'
 import { ComboboxFormField } from '../combobox-form-field'
+import { CheckboxGridFormField } from '../checkbox-grid-form-field'
 import { DateFormField } from '../date-form-field'
 import { FormFieldWatchedHint } from '../form-field-watched-hint'
 import { MarkdownField } from '../markdown-field'
@@ -88,6 +89,8 @@ export function FormField<Values extends FieldValues>(
       return <DateFormField field={field} control={control} error={error} />
     case 'multiselect':
       return <MultiSelectFormField field={field} control={control} error={error} />
+    case 'checkboxGrid':
+      return <CheckboxGridFormField {...props} />
     case 'password':
       return (
         <PasswordField

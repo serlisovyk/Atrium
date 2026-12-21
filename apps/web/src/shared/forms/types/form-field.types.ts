@@ -12,6 +12,7 @@ export type FormFieldType =
   | 'date'
   | 'markdown'
   | 'multiselect'
+  | 'checkboxGrid'
 
 export type FormFieldVariant = 'title' | 'chip'
 
@@ -44,6 +45,16 @@ export interface FormFieldHint {
   values: FormFieldHintValues
 }
 
+export interface FormFieldColumn {
+  value: string
+  label: FormFieldOptionKey
+}
+
+export interface FormFieldVisibleWhen<Values extends FieldValues> {
+  name: Path<Values>
+  value: string
+}
+
 export interface FormFieldHintComponentProps {
   value: string
 }
@@ -68,6 +79,8 @@ export interface FormFieldBaseConfig<Values extends FieldValues> {
   autoComplete?: string
   isDisabled?: boolean
   options?: readonly FormFieldSelectOption[]
+  columns?: readonly FormFieldColumn[]
+  visibleWhen?: FormFieldVisibleWhen<Values>
   max?: number
   autoFocus?: boolean
   describedBy?: string

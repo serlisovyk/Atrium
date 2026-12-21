@@ -5,6 +5,7 @@ import { parseApiError } from '@shared/api'
 import { FormError } from '../form-error'
 import { FormField } from '../form-field'
 import { FormFieldChip } from '../form-field-chip'
+import { FormFieldVisibility } from '../form-field-visibility'
 import { useFormController, useTranslateFieldError } from '../../hooks'
 import { SubmitButton } from '../submit-button'
 import type { FormProps } from '../../types'
@@ -52,15 +53,29 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
 
   const plainFields = fields.filter(({ variant }) => variant !== 'chip')
 
-  const renderField = (field: (typeof fields)[number]) => (
-    <FormField
-      key={field.name}
-      field={field}
-      registration={register(field.name)}
-      control={control}
-      error={getFieldError(field.name)}
-    />
-  )
+  const renderField = (field: (typeof fields)[number]) => {
+    const element = (
+      <FormField
+        key={field.name}
+        field={field}
+        registration={register(field.name)}
+        control={control}
+        error={getFieldError(field.name)}
+      />
+    )
+
+    if (!field.visibleWhen) return element
+
+    return (
+      <FormFieldVisibility
+        key={field.name}
+        condition={field.visibleWhen}
+        control={control}
+      >
+        {element}
+      </FormFieldVisibility>
+    )
+  }
 
   const isReadOnly =
     fields.length > 0 && fields.every(({ isDisabled }) => isDisabled)

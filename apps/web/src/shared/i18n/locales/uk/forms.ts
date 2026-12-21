@@ -18,6 +18,10 @@ export const forms = {
     previousMonth: 'Попередній місяць',
     nextMonth: 'Наступний місяць',
   },
+  grid: {
+    selectAll: 'Вибрати все',
+    clearAll: 'Зняти все',
+  },
   multiSelect: {
     empty: 'Нічого не знайдено',
     remove: 'Прибрати {{name}}',
