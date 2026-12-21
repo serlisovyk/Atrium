@@ -4,9 +4,11 @@
 
 - Strict mode stays on, with `noUncheckedIndexedAccess`: handle the `undefined`, do not assert it
   away.
-- No `any`, no `as` cast to silence the compiler, no `@ts-ignore` or `@ts-expect-error`. An unknown
-  value is `unknown` and narrowed. `as const` is not a cast and is fine. It holds for
-  tests and `tests/support` too: type the helper or narrow with a guard.
+- No `any`, no `as` cast to silence the compiler, no `@ts-ignore` or `@ts-expect-error` (ESLint
+  checks both everywhere). An unknown value is `unknown` and narrowed. `as const` is not a cast and
+  is fine. It holds for tests and `tests/support` too: type the helper, narrow with a guard, parse
+  with a zod schema, or build a stub with `createStub` (`tests/support/fakes/create-stub.ts`); a
+  type test is `expectTypeOf(...).not.toExtend`.
 - Type-only imports use `import type` (ESLint enforces it, `verbatimModuleSyntax` needs it). A class
   that NestJS injects is the exception: it is imported as a value, because decorator metadata needs
   it at runtime. No rule is switched off for it: the tsconfig of `apps/api` turns the decorator flags

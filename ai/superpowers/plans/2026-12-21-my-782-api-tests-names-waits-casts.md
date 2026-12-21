@@ -79,11 +79,10 @@ the plan.
     never absent from a list.
   - `revoke` (`SILENCE_MS`): wait until the rooms of both sockets are empty on the server
     (`roomsOf`), not for time.
-  - `trash` (5 ms between two deletes, to order `deletedAt`): the second delete is made after the
-    first one's `deletedAt` is read, with a clock that moves (`vi.useFakeTimers` with only `Date`
-    faked) instead of a pause.
-  - `redis-io.adapter` (`OBSERVATION_MS`): wait on the event the adapter's Redis client emits for
-    the unreachable server (the state), then close; no timer.
+  - `trash` (5 ms between two deletes, to order `deletedAt`): the second delete is made once
+    `vi.waitFor` sees the clock pass the first one's `deletedAt`, instead of a pause.
+  - `redis-io.adapter` (`OBSERVATION_MS`): wait (`vi.waitFor`) until the adapter has logged the
+    failures it observes (`Logger.warn` calls), then close; no timer.
   - `request-context` (`setTimeout(…, 0)` that carries the async context over a macrotask):
     `setImmediate`, the same hop of the event loop and not a pause; the ban is on `setTimeout` and
     `sleep`.
@@ -121,9 +120,10 @@ the plan.
   - `@typescript-eslint/consistent-type-assertions` `{ assertionStyle: 'never' }` and
     `ban-ts-comment` with `ts-expect-error`, `ts-ignore`, `ts-nocheck` all `true`, for `apps/api`,
     `apps/web`, `packages` (generated Prisma files stay ignored as now).
-  - For `apps/api/tests`: `id-length` `{ min: 2, exceptions: ['_'] }`; `id-denylist` `as`, `h`,
-    `stored`, `found`; `no-restricted-syntax` selectors on
-    `CallExpression[callee.name=/^(setTimeout|sleep)$/]` and on
+  - For `apps/api/tests`: `id-length` `{ min: 2, exceptions: ['_'] }`; `id-denylist` `h`, `stored`,
+    `found` (`as` is a `no-restricted-syntax` selector instead, because the `ApiClient` method
+    `api.as` is a kept name and `id-denylist` would flag the property too);
+    `no-restricted-syntax` selectors on `CallExpression[callee.name=/^(setTimeout|sleep)$/]` and on
     `import … from 'node:timers/promises'` for `*.spec.ts` only, added to the existing list of
     that block, not a second block that would replace it.
 - **Docs** (the `docs:` commit): `ai/rules/style/typescript.md` (the cast line says ESLint checks

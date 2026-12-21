@@ -4,8 +4,12 @@
 
 - A test imports what it uses from `'vitest'` (`describe`, `test`, `expect`, `vi`, ...): there are no
   globals.
-- A `describe` label names the unit (`validateEnv`, `HealthStatus`); a `test` label says the behavior
-  (`names every invalid variable`).
+- A `describe` label names the unit (`validateEnv`, `HealthStatus`); a `test` label says the
+  behavior (`names every invalid variable`). In `apps/api/tests` the label is by kind: an e2e spec
+  names the route (`POST /api/v1/workspaces`), an integration spec the route or the scenario plus
+  `on PostgreSQL`, a unit spec the class or the function. A spec never waits on a pause
+  (`setTimeout`, `sleep`: ESLint): it waits on state with `vi.waitFor`. A service stub for a
+  constructor is `createStub(Class, { method })`, never a cast.
 - A package's Vitest setup file is `vitest.setup.ts` in the package root, next to `vitest.config.ts`;
   test helpers stay in `testing/`.
 - A spec of the API imports its helpers from `apps/api/tests/support/` as `@tests/support/<name>`, never

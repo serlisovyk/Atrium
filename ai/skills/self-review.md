@@ -72,8 +72,8 @@ the commits, not the commit messages. This list holds only what the rules do not
     playbooks, relative links, the size limits. They sit in their own `docs:` commit after the code
     commits (`ai/rules/git.md`): check `git log --stat main..HEAD`, no `README.md` or `ai/` file in a
     `feat:`, `fix:` or `refactor:` commit.
-12. **Comments and casts.** No comment and no `as` cast (except `as const`) in the diff, tests and
-    `tests/support` included.
+12. **Comments.** No comment in the diff, tests and `tests/support` included. Casts and
+    `@ts-expect-error` are checked by ESLint.
 13. **Imports.** The import order in every package, not only the API
     (`ai/rules/style/imports-and-exports.md`).
 14. **Width.** A line in `ai/` is no wider than its neighbours, at most 100 characters.

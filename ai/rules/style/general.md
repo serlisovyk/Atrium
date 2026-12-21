@@ -2,6 +2,9 @@
 
 ## General
 
+- **Names are whole words**: no one-letter name (ESLint `id-length` in `apps/api/tests`, `_` aside)
+  and no `h`, `stored`, `found` or `as` for a harness, a stored row, a found row or an actor:
+  `harness`, `storedLink`, `actor`. A response of a verb is `<verb>Response`.
 - **No comments in code**: TypeScript, TSX, CSS and the root configs. Names and small functions say
   what the code does; a durable "why" goes to a rule, a map (`ai/map.md`, `ai/map/`) or a decision
   record. It holds for tests and `tests/support` too: no `//`, no `/** */`.
