@@ -23,6 +23,9 @@ approval.
   response or a log.
 - Every query on user or workspace data is filtered by the auth context; another user's record
   answers `404`.
+- A module that adds or changes endpoints adds or changes its MCP tools
+  (`<module>.mcp.ts`, its decorators in `<module>.tools.ts`) in the same change; what never goes
+  through MCP is in decision `mcp-endpoint`.
 - A schema change comes with its Prisma migration, committed in the same change; the migration runs
   on an empty database and on one with data.
 - The migrations and the queries of the change follow `ai/rules/database.md`: no query in a loop,

@@ -33,6 +33,9 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   route (`SystemHealthDocs()`), built with `applyDecorators` from `ApiOperation` and `ZodResponse`.
   An error status the route answers on purpose is documented too, with `ErrorResponseDto` from
   `@common/errors` (`ApiServiceUnavailableResponse({ type: ErrorResponseDto })`).
+- The MCP tool decorators of a module live in its `<name>.tools.ts` as one function per tool
+  (`AccountGetTool()`, built with `Tool` of `@nestjs/mcp`: name, description for the model,
+  `scopes`, input schema); `<name>.mcp.ts` holds only the class, its methods and the service calls.
 - Decorators a route always needs together are one decorator built with `applyDecorators`: a guard
   and the metadata it reads (`@RateLimit(options)`, `@WorkspaceMember(...roles)`). A controller never
   stacks `@UseGuards` with that metadata itself.

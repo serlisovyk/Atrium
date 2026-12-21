@@ -99,6 +99,41 @@ Set `NODE_ENV=production` (the refresh cookie becomes `Secure`, so the domain mu
 https) and `TRUST_PROXY=1` for one proxy, so the rate limits see the client address from
 `X-Forwarded-For`. `$connection_upgrade` is the usual nginx `map` of `$http_upgrade`.
 
+## 🤖 MCP
+
+The API is an MCP server at `/api/v1/mcp` (Streamable HTTP). Create a personal token with the scopes
+you want on the `/account/access-tokens` page, then give it to the client; the token is shown once.
+
+```sh
+claude mcp add --transport http atrium http://localhost:3000/api/v1/mcp \
+  --header "Authorization: Bearer atr_..."
+```
+
+Cursor takes the same `url` and `headers` in its `mcp.json`. Claude Desktop reaches a server with a
+static header through `mcp-remote`:
+
+```json
+{
+  "mcpServers": {
+    "atrium": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://localhost:3000/api/v1/mcp",
+        "--header",
+        "Authorization:${AUTH}"
+      ],
+      "env": { "AUTH": "Bearer atr_..." }
+    }
+  }
+}
+```
+
+A call without a token, with a revoked or an expired one answers `401`; a tool the token has no
+scope for answers `403`. Behind the proxy also route `/.well-known/oauth-protected-resource/api/`
+to the API.
+
 ## 🔔 Real-time
 
 A Socket.IO server on the same port, at the path `/api/socket.io` (the dev server proxies it with the

@@ -115,6 +115,7 @@ The records in force, by theme.
 - [The design of the auth tokens](2026-12-05-auth-tokens.md)
 - [The access token carries the session id](2026-12-05-access-token-session-id.md)
 - [Personal access tokens for AI clients](2026-12-21-personal-access-tokens.md)
+- [The API is an MCP server on `@nestjs/mcp`, tools beside the controllers](2026-12-21-mcp-endpoint.md)
 - [Rate limit counters live in Redis, fail open, behind an optional proxy count](2026-12-15-rate-limits-in-redis-fail-open.md)
 - [One origin in production, behind a reverse proxy](2026-12-15-one-origin-behind-a-proxy.md)
 - [Workspace slugs: transliterated, unique, suffixed](2026-12-05-workspace-slugs.md)

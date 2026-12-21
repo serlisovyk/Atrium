@@ -5,7 +5,8 @@
 | Folder / file                                     | Holds                                                               |
 | ------------------------------------------------- | ------------------------------------------------------------------- |
 | `src/modules/identity/auth/`                      | register, login, refresh, logout, `me`; `AuthGuard`                 |
-| `src/modules/identity/account/`                   | the account: update, password, log out everywhere                   |
+| `src/modules/identity/account/`                   | the account: update, password, log out everywhere, MCP tools        |
+| `src/modules/identity/mcp/`                       | `McpModule`: the MCP endpoint, its token check, `getMcpUserId`      |
 | `src/modules/identity/password-reset/`            | reset links: the public check and reset                             |
 | `src/modules/identity/access-tokens/`             | personal access tokens: create, list, revoke, `findActive` for MCP  |
 | `src/modules/identity/{users,sessions}/`          | `UsersService`, `ServerAdminsService`, `SessionsService`; no routes |

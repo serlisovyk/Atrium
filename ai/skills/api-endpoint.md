@@ -76,10 +76,15 @@ spec, a new list is paged through `pagination` of `packages/shared` (`ai/rules/a
 10. **The audit or the task history**, when the change needs one: an account, role, project or
     workspace change is an audit event (`ai/rules/security/invites-admin-roles.md`), a task field a
     history event (decision `task-history-apart-from-audit`), both in the transaction of the change.
-11. **Docs**, in the `docs:` commit: the line of the module in `ai/map/api/folders/`, the owner of
+11. **The MCP tools** of the module, when a user does the thing by hand: `<module>.mcp.ts`, a
+    provider beside the controller that calls the same service, the user from `getMcpUserId`, and
+    `<module>.tools.ts` with one `Tool(...)` decorator per tool (the `scopes` of the module);
+    `account.mcp.ts` is the model, its test is in `tests/e2e/identity/mcp/`. Never what decision
+    `mcp-endpoint` forbids.
+12. **Docs**, in the `docs:` commit: the line of the module in `ai/map/api/folders/`, the owner of
     a new model in `ai/map/api/models.md`, the README only for what a user sees
     (`ai/rules/docs.md`). Endpoints are not listed: OpenAPI has them.
-12. **Check.** The checks of `AGENTS.md`; the manual API check
+13. **Check.** The checks of `AGENTS.md`; the manual API check
     (`ai/rules/testing/manual-api-check.md`): each route with curl, the happy path and every error
     status of its swagger, and `/openapi.json` shows them; the integration suite
     (`pnpm --filter @atrium/api test:integration`) on the same throwaway database after
