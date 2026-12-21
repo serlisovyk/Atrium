@@ -33,6 +33,8 @@ enum NOTIFICATION_TYPE {
   project_guest_added
   invite_accepted
   comment_mention
+  task_due_soon
+  task_overdue
 
   @@map("notification_type")
 }

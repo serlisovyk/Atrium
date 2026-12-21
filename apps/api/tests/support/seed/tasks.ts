@@ -44,6 +44,8 @@ export function addTask(
     assigneeId: null,
     creatorId,
     dueDate: null,
+    dueSoonRemindedFor: null,
+    overdueRemindedFor: null,
     estimateMinutes: null,
     priority: 'none',
     points: null,

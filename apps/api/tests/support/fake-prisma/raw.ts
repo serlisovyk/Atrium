@@ -47,6 +47,31 @@ function applyRankUpdate({ sql, values }: RawStatement): number {
   return count
 }
 
+function applyReminderMark({ sql, values }: RawStatement): number {
+  const [ids, day] = values
+
+  const isDueSoon = sql.includes('due_soon_reminded_for')
+
+  const mark = isDueSoon ? 'dueSoonRemindedFor' : 'overdueRemindedFor'
+
+  let count = 0
+
+  for (const task of db.tasks) {
+    const { dueDate } = task
+
+    if (!Array.isArray(ids) || !ids.includes(task.id) || !dueDate) continue
+
+    const isDue = isDueSoon ? +dueDate === Number(day) : +dueDate < Number(day)
+
+    if (!isDue) continue
+
+    task[mark] = dueDate
+    count += 1
+  }
+
+  return count
+}
+
 function applyTimerDelete({ values }: RawStatement): { id: string }[] {
   const [ids] = values
 
@@ -75,6 +100,12 @@ export const queryRaw = vi.fn<(query?: unknown) => Promise<unknown[]>>((query) =
   Promise.resolve(applyRawQuery(query)),
 )
 
+function applyStatement(statement: RawStatement): number {
+  if (statement.sql.includes('reminded_for')) return applyReminderMark(statement)
+
+  return applyRankUpdate(statement)
+}
+
 export const executeRaw = vi.fn((statement: RawStatement) =>
-  Promise.resolve(applyRankUpdate(statement)),
+  Promise.resolve(applyStatement(statement)),
 )

@@ -4,11 +4,14 @@ export const taskModels = defineModels({
   task: {
     table: 'tasks',
     unique: [['projectId', 'number']],
+    fields: ['dueDate'],
     generate: ['id', 'createdAt', 'updatedAt'],
     defaults: () => ({
       description: '',
       assigneeId: null,
       dueDate: null,
+      dueSoonRemindedFor: null,
+      overdueRemindedFor: null,
       estimateMinutes: null,
       priority: 'none',
       points: null,

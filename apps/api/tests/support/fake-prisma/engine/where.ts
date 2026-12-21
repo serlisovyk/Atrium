@@ -62,7 +62,7 @@ function matchesOperator(
     case 'equals':
       return normalize(actual) === normalize(expected)
     case 'not':
-      return (actual ?? null) !== (expected ?? null)
+      return normalize(actual ?? null) !== normalize(expected ?? null)
     case 'in':
       return Array.isArray(expected) && expected.includes(actual)
     case 'gt':

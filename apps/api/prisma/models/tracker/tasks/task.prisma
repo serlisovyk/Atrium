@@ -1,18 +1,20 @@
 model Task {
-  id                String                   @id @default(uuid(7)) @db.Uuid
-  projectId         String                   @map("project_id") @db.Uuid
-  statusId          String                   @map("status_id") @db.Uuid
-  creatorId         String                   @map("creator_id") @db.Uuid
-  number            Int
-  title             String
-  description       String                   @default("")
-  priority          TASK_PRIORITY            @default(none)
-  rank              String
-  dueDate           DateTime?                @map("due_date") @db.Date
-  estimateMinutes   Int?                     @map("estimate_minutes")
-  points            Int?
-  deletedWithParent Boolean                  @default(false) @map("deleted_with_parent")
-  search            Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('simple'::regconfig, title), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, description), 'B'::\"char\"))"))
+  id                 String                   @id @default(uuid(7)) @db.Uuid
+  projectId          String                   @map("project_id") @db.Uuid
+  statusId           String                   @map("status_id") @db.Uuid
+  creatorId          String                   @map("creator_id") @db.Uuid
+  number             Int
+  title              String
+  description        String                   @default("")
+  priority           TASK_PRIORITY            @default(none)
+  rank               String
+  dueDate            DateTime?                @map("due_date") @db.Date
+  dueSoonRemindedFor DateTime?                @map("due_soon_reminded_for") @db.Date
+  overdueRemindedFor DateTime?                @map("overdue_reminded_for") @db.Date
+  estimateMinutes    Int?                     @map("estimate_minutes")
+  points             Int?
+  deletedWithParent  Boolean                  @default(false) @map("deleted_with_parent")
+  search             Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('simple'::regconfig, title), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, description), 'B'::\"char\"))"))
 
   assigneeId  String? @map("assignee_id") @db.Uuid
   assignee    User?   @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
@@ -51,6 +53,7 @@ model Task {
   @@index([creatorId])
   @@index([parentId])
   @@index([sprintId])
+  @@index([dueDate])
   @@index([deletedById])
   @@index([search], type: Gin)
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "tasks_title_trgm_idx")
