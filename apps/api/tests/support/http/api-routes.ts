@@ -88,6 +88,7 @@ export const API_ROUTES = {
     root: `${ROOT}/account`,
     password: `${ROOT}/account/password`,
     logoutAll: `${ROOT}/account/logout-all`,
+    notificationPreferences: `${ROOT}/account/notification-preferences`,
   },
   passwordReset: (token: string) => `${ROOT}/password-reset/${token}`,
   admin: {

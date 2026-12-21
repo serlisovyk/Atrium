@@ -19,18 +19,19 @@ model User {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  refreshTokens      RefreshToken[]
-  memberships        Membership[]
-  invites            Invite[]
-  passwordResetLinks PasswordResetLink[]
-  assignedTasks      Task[]              @relation("TaskAssignee")
-  createdTasks       Task[]              @relation("TaskCreator")
-  deletedTasks       Task[]              @relation("TaskDeletedBy")
-  timer              TaskTimer?
-  notifications      Notification[]      @relation("NotificationRecipient")
-  actedNotifications Notification[]      @relation("NotificationActor")
-  savedItems         SavedItem[]
-  watchedTasks       TaskWatcher[]
+  refreshTokens           RefreshToken[]
+  memberships             Membership[]
+  invites                 Invite[]
+  passwordResetLinks      PasswordResetLink[]
+  assignedTasks           Task[]                   @relation("TaskAssignee")
+  createdTasks            Task[]                   @relation("TaskCreator")
+  deletedTasks            Task[]                   @relation("TaskDeletedBy")
+  timer                   TaskTimer?
+  notifications           Notification[]           @relation("NotificationRecipient")
+  notificationPreferences NotificationPreference[]
+  actedNotifications      Notification[]           @relation("NotificationActor")
+  savedItems              SavedItem[]
+  watchedTasks            TaskWatcher[]
 
   @@index([lastWorkspaceId])
   @@map("users")

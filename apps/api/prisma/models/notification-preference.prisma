@@ -1,0 +1,11 @@
+model NotificationPreference {
+  userId String            @map("user_id") @db.Uuid
+  type   NOTIFICATION_TYPE
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, type])
+  @@map("notification_preferences")
+}

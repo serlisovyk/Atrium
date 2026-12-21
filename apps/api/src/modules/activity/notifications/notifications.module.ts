@@ -11,6 +11,7 @@ import { MemberNotificationsListener } from './listeners/member.listener'
 import { ProjectGuestNotificationsListener } from './listeners/project-guest.listener'
 import { TaskCommentNotificationsListener } from './listeners/task-comment.listener'
 import { TaskNotificationsListener } from './listeners/task.listener'
+import { NotificationPreferencesModule } from './preferences'
 import {
   NotificationsDispatchService,
   NotificationsProcessor,
@@ -22,6 +23,7 @@ import {
     BullModule.registerQueue({ name: NOTIFY_QUEUE }),
     TasksModule,
     TaskWatchersModule,
+    NotificationPreferencesModule,
   ],
   controllers: [NotificationsController],
   providers: [
