@@ -1,0 +1,72 @@
+export const sprints = {
+  create: {
+    label: 'Створити спринт',
+    title: 'Новий спринт',
+    submit: 'Створити',
+  },
+  update: {
+    title: 'Змінити спринт',
+    submit: 'Зберегти',
+  },
+  start: {
+    label: 'Почати спринт',
+    title: 'Почати спринт',
+    submit: 'Почати',
+    blocked: 'Спершу завершіть активний спринт',
+  },
+  complete: {
+    label: 'Завершити спринт',
+    title: 'Завершити спринт',
+    submit: 'Завершити',
+    open: 'Задач, що не завершені: {{value}}',
+    allDone: 'Усі задачі завершено',
+  },
+  fields: {
+    name: 'Назва',
+    goal: 'Мета',
+    startDate: 'Початок',
+    endDate: 'Кінець',
+    moveTo: 'Куди перенести',
+  },
+  delete: {
+    title: 'Видалити спринт?',
+    description:
+      'Спринт «{{name}}» буде видалено, а його задачі повернуться до беклогу.',
+    confirm: 'Видалити',
+  },
+  options: {
+    backlog: 'Беклог',
+  },
+  actions: {
+    start: 'Почати спринт {{name}}',
+    complete: 'Завершити спринт {{name}}',
+    edit: 'Змінити спринт {{name}}',
+    remove: 'Видалити спринт {{name}}',
+  },
+  velocity: {
+    title: 'Velocity',
+    loading: 'Завантаження velocity',
+    loadError: 'Не вдалося завантажити velocity',
+    empty: 'Завершених спринтів ще немає',
+    label: 'Velocity за спринтами',
+    xAxis: 'Спринт',
+    yAxis: 'Поінти',
+    atStart: 'На старті',
+    completed: 'Завершено',
+    average: 'Середнє за останні {{count}}',
+  },
+  burndown: {
+    title: 'Burndown',
+    titleOf: 'Burndown: {{name}}',
+    loading: 'Завантаження burndown',
+    loadError: 'Не вдалося завантажити burndown',
+    empty: 'У спринту ще немає днів',
+    label: 'Burndown спринту {{name}}',
+    xAxis: 'День',
+    yAxis: 'Поінти',
+    remaining: 'Залишилось',
+    scope: 'Обсяг',
+    ideal: 'Ідеальна лінія',
+    today: 'Сьогодні',
+  },
+} as const

@@ -1,0 +1,26 @@
+export const search = {
+  title: 'Пошук',
+  label: 'Що знайти',
+  placeholder: 'Назва, ключ задачі або слово з опису',
+  results: 'Результати пошуку',
+  open: 'Пошук',
+  groups: {
+    recent: 'Нещодавні',
+    tasks: 'Задачі',
+    projects: 'Проєкти',
+    comments: 'Коментарі',
+    commands: 'Команди',
+    workspaces: 'Простори',
+  },
+  step: {
+    project: 'Оберіть проєкт',
+    workspace: 'Оберіть простір',
+  },
+  short: 'Введіть щонайменше 2 символи',
+  none: 'Тут ще нічого немає',
+  loading: 'Шукаємо…',
+  empty: 'Нічого не знайдено за «{{searchTerm}}»',
+  error: 'Не вдалося виконати пошук',
+  retry: 'Спробувати ще раз',
+  archived: 'Архів',
+} as const

@@ -1,0 +1,39 @@
+import type { LocaleShape } from '../../types'
+import type { errors as ukErrors } from '../uk/errors'
+
+export const errors = {
+  field: {
+    REQUIRED: 'This field is required',
+    TOO_SHORT: 'The value is too short',
+    TOO_LONG: 'The value is too long',
+    INVALID_EMAIL: 'Enter a valid email address',
+    INVALID: 'The value is not valid',
+    EMAIL_TAKEN: 'This email is already registered',
+    SLUG_TAKEN: 'This address is already taken',
+    KEY_TAKEN: 'This key is already taken',
+    NAME_TAKEN: 'This name is already taken',
+    WRONG_PASSWORD: 'The current password is wrong',
+    MISMATCH: 'The passwords do not match',
+    ESTIMATE_STEP: 'The step is 15 minutes',
+    SAME_TASK: 'A task cannot be linked to itself',
+    ALREADY_LINKED: 'These tasks are already linked this way',
+    LINK_CYCLE: 'This link would make the tasks block each other in a circle',
+  },
+  form: {
+    INVALID_CREDENTIALS: 'Wrong email or password',
+    TOO_MANY_REQUESTS: 'Too many attempts. Try again later',
+    PROJECT_ARCHIVED: 'The project is archived: restore it to change it',
+    NOT_A_GUEST: 'This member is no longer a guest',
+    STATUS_REQUIRED:
+      'The project needs at least one open status and at least one "Done" status',
+    TASK_LINKS_LIMIT: 'The task has the most links it can have',
+    LABELS_LIMIT: 'The project has the most labels it can have',
+    STATUSES_LIMIT: 'The project has the most statuses it can have',
+    SPRINTS_LIMIT: 'The project has the most sprints it can have',
+    TASK_TEMPLATES_LIMIT: 'The project has the most task templates it can have',
+    PROJECT_GUESTS_LIMIT: 'The project has the most guests it can have',
+    PROJECTS_LIMIT: 'The workspace has the most projects it can have',
+    WORKSPACE_MEMBERS_LIMIT: 'The workspace has the most members it can have',
+    GENERAL: 'Something went wrong. Try again',
+  },
+} as const satisfies LocaleShape<typeof ukErrors>
