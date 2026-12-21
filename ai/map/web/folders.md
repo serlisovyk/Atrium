@@ -26,7 +26,7 @@
 | `src/shared/hooks/`               | hooks used by several features                                   |
 | `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage`, `safeStorage`                  |
 | `src/shared/types/`               | shared types                                                     |
-| `src/shared/i18n/`                | i18next in `uk` and `en`, the locales                            |
+| `src/shared/i18n/`                | i18next in `uk` and `en`, `locales/{uk,en}/<group>.ts`           |
 | `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                  |
 | `public/`, `index.html`           | favicons, manifest, `robots.txt`; the meta tags                  |
 | `vite.config.ts`                  | plugins, module side effects, dev proxy; `vitest.config.ts`      |

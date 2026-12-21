@@ -43,9 +43,9 @@ included, is `ai/skills/api-endpoint.md` and comes first. Skip a step the featur
    components"). The route tree regenerates on `dev` or `build`.
 9. **The screen.** A component of the feature renders pending, error, empty and filled on the
    components of `@atrium/ui` (`SavedScreen`, `SavedItemSkeleton`; `server-state.md`), and its spec
-   renders each state. Every string goes through `t`, `uk` first (`ai/rules/i18n.md`); styles in its
-   own module on tokens (`ai/rules/css.md`). A missing building block goes into `@atrium/ui` with
-   its showcase section (`components.md`).
+   renders each state. Every string goes through `t`, `uk` first, in the locale file of its feature
+   (`ai/rules/i18n.md`); styles in its own module on tokens (`ai/rules/css.md`). A missing building
+   block goes into `@atrium/ui` with its showcase section (`components.md`).
 10. **A form** is a field array in `constants/` and one `<Form>` (`forms-and-ui-state.md`;
     `LABEL_FORM_FIELDS` and `CreateLabelForm` of `features/labels`).
 11. **An action with a key** is an entry in `SHORTCUTS` of `features/shortcuts` and in
