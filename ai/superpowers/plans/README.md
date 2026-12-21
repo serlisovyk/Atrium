@@ -299,3 +299,4 @@ only the plan of the feature you change.
 - [Web: notification settings screen](2026-12-21-my-598-notification-settings-screen.md): MY-598, the page `/account/notifications`, `Switch` in `@atrium/ui`, saving at once with the full list, the admin group, the steps.
 - [API: `resolveMember` in `WorkspaceAccessService`](2026-12-21-my-541-resolve-member.md): MY-541, the member lookup and the role check of the guard move into the leaf access service so a provider outside a route (the MCP tools) gets the same `WorkspaceContext` and the same `404` / `403`, the steps.
 - [Web: accessibility switches on `Switch`](2026-12-21-my-805-accessibility-switch.md): MY-805, optional `icon` in `Switch`, `AccessibilitySwitch` removed, the steps.
+- [API: personal access tokens](2026-12-21-my-542-api-access-tokens.md): MY-542, the `AccessToken` table, three routes under `/account/access-tokens`, `findActive` for the MCP endpoint, REST rejects `atr_`, the steps.
