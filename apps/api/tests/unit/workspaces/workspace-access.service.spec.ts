@@ -1,7 +1,12 @@
+import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import { WorkspaceAccessService } from '@modules/workspaces/access'
+import {
+  WORKSPACE_FORBIDDEN_MESSAGE,
+  WORKSPACE_NOT_FOUND_MESSAGE,
+  WorkspaceAccessService,
+} from '@modules/workspaces/access'
 import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
 import { PrismaService } from '@common/prisma'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
@@ -101,6 +106,75 @@ describe('WorkspaceAccessService', () => {
       addWorkspace('other')
 
       expect(await service.findContext(users.owner.id, 'other')).toBeNull()
+    })
+  })
+
+  describe('resolveMember', () => {
+    test('returns the context of a member when no role is required', async () => {
+      const { teamId, users } = seedTeam(TEAM_SLUG, 'Team')
+
+      const context = await service.resolveMember(users.member.id, TEAM_SLUG)
+
+      expect(context).toEqual({
+        role: WORKSPACE_ROLE.MEMBER,
+        workspace: {
+          id: teamId,
+          name: 'Team',
+          slug: TEAM_SLUG,
+          createdAt: expect.any(Date),
+        },
+      })
+    })
+
+    test('returns the context of a member whose role is allowed', async () => {
+      const { users } = seedTeam()
+
+      const context = await service.resolveMember(users.admin.id, TEAM_SLUG, [
+        WORKSPACE_ROLE.OWNER,
+        WORKSPACE_ROLE.ADMIN,
+      ])
+
+      expect(context.role).toBe(WORKSPACE_ROLE.ADMIN)
+    })
+
+    test('lets a guest in when the list of roles is empty', async () => {
+      const { users } = seedTeam()
+
+      const context = await service.resolveMember(users.guest.id, TEAM_SLUG, [])
+
+      expect(context.role).toBe(WORKSPACE_ROLE.GUEST)
+    })
+
+    test('throws 404 for a user who is not a member', async () => {
+      seedTeam()
+      const stranger = addUser('Sam')
+
+      await expect(service.resolveMember(stranger.id, TEAM_SLUG)).rejects.toThrow(
+        new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE),
+      )
+    })
+
+    test('throws 404 for the workspace of another team and for an unknown slug', async () => {
+      const { users } = seedTeam()
+      addWorkspace('other')
+
+      await expect(service.resolveMember(users.owner.id, 'other')).rejects.toThrow(
+        new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE),
+      )
+      await expect(service.resolveMember(users.owner.id, 'missing')).rejects.toThrow(
+        new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE),
+      )
+    })
+
+    test('throws 403 for a member whose role is not allowed', async () => {
+      const { users } = seedTeam()
+
+      await expect(
+        service.resolveMember(users.member.id, TEAM_SLUG, [
+          WORKSPACE_ROLE.OWNER,
+          WORKSPACE_ROLE.ADMIN,
+        ]),
+      ).rejects.toThrow(new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE))
     })
   })
 
