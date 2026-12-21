@@ -102,6 +102,27 @@ export function buildLintStep({ full, files, limit = COMMAND_LIMIT }) {
   })
 }
 
+export function buildGeneratedStep(files) {
+  const name = 'generated'
+
+  if (files.length === 0) return { name, detail: 'no generated file', commands: [] }
+
+  const hint = [
+    `verify: ${files.join(', ')} differs from what the build generates.`,
+    'Generated files are committed as the generator writes them:',
+    'run `pnpm build`, then commit the generator output as it is (no Prettier on it).',
+  ].join('\n')
+
+  return {
+    name,
+    detail: `${files.length} file(s)`,
+    commands: [
+      `git diff --exit-code HEAD -- ${files.map(quotePath).join(PATH_SEPARATOR)}`,
+    ],
+    hint,
+  }
+}
+
 export function readPackage(packageJson, directory) {
   const { name, dependencies = {}, devDependencies = {} } = JSON.parse(packageJson)
   const own = [...Object.keys(dependencies), ...Object.keys(devDependencies)]

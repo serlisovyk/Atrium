@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildFormatStep,
+  buildGeneratedStep,
   buildLintStep,
   buildTestStep,
   formatDuration,
@@ -431,6 +432,33 @@ describe('buildTestStep', () => {
       detail: 'no affected package',
       commands: [],
     })
+  })
+})
+
+describe('buildGeneratedStep', () => {
+  const files = ['apps/web/src/app/route-tree.gen.ts', 'apps/api/src/other.gen.ts']
+
+  it('compares the generated files with the commit', () => {
+    expect(buildGeneratedStep(files)).toMatchObject({
+      name: 'generated',
+      detail: '2 file(s)',
+      commands: [
+        'git diff --exit-code HEAD -- "apps/web/src/app/route-tree.gen.ts" "apps/api/src/other.gen.ts"',
+      ],
+    })
+  })
+
+  it('names every file in the hint and says to commit the output as it is', () => {
+    const { hint } = buildGeneratedStep(files)
+
+    expect(hint).toContain('apps/web/src/app/route-tree.gen.ts')
+    expect(hint).toContain('apps/api/src/other.gen.ts')
+    expect(hint).toContain('commit the generator output as it is')
+    expect(hint).toContain('no Prettier')
+  })
+
+  it('has no command when no file is generated', () => {
+    expect(buildGeneratedStep([]).commands).toEqual([])
   })
 })
 

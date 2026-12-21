@@ -2,6 +2,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import {
   buildFormatStep,
+  buildGeneratedStep,
   buildLintStep,
   buildTestStep,
   needsFullFormat,
@@ -15,10 +16,12 @@ import {
 } from './verify.utils.js'
 import {
   BASE_BRANCH,
-  BUILD_STEPS,
+  BUILD_STEP,
   FULL_FLAG,
+  GENERATED_FILES,
   GIT_MAX_BUFFER,
   STATIC_STEPS,
+  TYPECHECK_STEP,
   WORKSPACE_FOLDERS,
 } from './verify.constants.js'
 import { runChecks } from './verify.runner.js'
@@ -87,7 +90,7 @@ function runCommand(command) {
   })
 }
 
-async function execute({ commands }) {
+async function execute({ commands, hint = '' }) {
   const started = Date.now()
   let output = ''
 
@@ -96,7 +99,11 @@ async function execute({ commands }) {
 
     output += result.output
 
-    if (!result.ok) return { ok: false, output, ms: Date.now() - started }
+    if (!result.ok) {
+      const text = hint ? `${output}${hint}\n` : output
+
+      return { ok: false, output: text, ms: Date.now() - started }
+    }
   }
 
   return { ok: true, output, ms: Date.now() - started }
@@ -143,7 +150,12 @@ async function run() {
     const { text, exitCode } = summarize(
       await runChecks({
         staticSteps: [formatStep, lintStep, ...STATIC_STEPS],
-        sequentialSteps: [...BUILD_STEPS, testStep],
+        sequentialSteps: [
+          BUILD_STEP,
+          buildGeneratedStep(GENERATED_FILES),
+          TYPECHECK_STEP,
+          testStep,
+        ],
         execute,
       }),
     )

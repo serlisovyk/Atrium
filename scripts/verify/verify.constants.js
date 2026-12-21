@@ -19,10 +19,11 @@ export const STATIC_STEPS = [
   { name: 'docs:check', commands: ['pnpm docs:check'] },
 ]
 
-export const BUILD_STEPS = [
-  { name: 'build', commands: ['pnpm build'] },
-  { name: 'typecheck', commands: ['pnpm typecheck'] },
-]
+export const GENERATED_FILES = ['apps/web/src/app/route-tree.gen.ts']
+
+export const BUILD_STEP = { name: 'build', commands: ['pnpm build'] }
+
+export const TYPECHECK_STEP = { name: 'typecheck', commands: ['pnpm typecheck'] }
 
 export const LINT_FILE_PATTERN = /\.(js|cjs|mjs|ts|tsx|mts)$/
 
