@@ -53,8 +53,14 @@
   fake Redis resets `resetFakeRateLimits`, the real one `resetRedisRateLimits`). A spec takes
   `generateToken` / `hashToken` from `@shared/utils`. A helper only one spec uses stays in that spec, under a
   name that says what it does, not the name of a support helper.
-- A spec longer than about 400 lines splits by endpoint into a folder of the feature
-  (`e2e/auth/login.e2e.spec.ts`); a file in `apps/api/tests` stays within that size.
+- A file in `apps/api/tests` is at most 400 lines, blank lines and comments counted
+  (`max-lines` in `pnpm lint`, no exception). A longer spec splits by endpoint or scenario into a
+  folder of the feature (`e2e/tracker/tasks/update/fields.e2e.spec.ts`): each part keeps its own app
+  lifecycle, and a helper two parts use goes to `support/domain/` with `api` as its first argument,
+  never copied.
+- A spec of a module sits in the folder named after the module of `src/modules`
+  (`integration/tracker/labels/`, `unit/identity/sessions/`): `test:integration:affected` finds
+  it there.
 - Playwright covers only the flows unit tests cannot: login, joining by an invite link in a second
   browser, moving a card on the board, auto-scheduling, collaborative editing in two tabs. Another
   scenario needs the author's explicit yes; anything a unit or component test can prove stays out of
