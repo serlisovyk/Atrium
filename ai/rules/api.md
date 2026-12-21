@@ -42,8 +42,8 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   needs is down.
 - **An event after saving.** A service that changes data emits the event of the change as the statement after
   the `await` of the write or its `runTransaction`, never inside the callback and never before the commit, and a
-  listener in `realtime/listeners/` sends it through `RealtimeService` (`ai/rules/architecture/api.md`, Internal
-  events). It carries the entity it already built for the response, nothing when nothing changed and nothing for a
+  listener in `realtime/listeners/` sends it through `RealtimeService` (`ai/rules/architecture/api-events.md`).
+  It carries the entity it already built for the response, nothing when nothing changed and nothing for a
   failed request; a failed send is logged and never fails the request. The payload carries `originId`,
   the `X-Tab-Id` of the request (decision `realtime-events-after-saving`); a change that touches many rows
   sends `project:resync`. A new module sends its own events the same way, with their schemas in `@atrium/shared`.
@@ -73,7 +73,7 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   `toFieldErrorCode`; a service that blames a field throws with the code in `details`:
   `ConflictException` for a taken email, `BadRequestException` for a wrong current password.
 - The codes are the `ERROR_CODE` constant of `@atrium/shared`: `VALIDATION_FAILED`, `BAD_REQUEST`,
-  `UNAUTHORIZED`, `FORBIDDEN`, `OWNER_CANNOT_LEAVE`, `NOT_A_GUEST`, `INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `CANNOT_BAN_SERVER_ADMIN`, `PROJECT_ARCHIVED`, `STATUS_REQUIRED`, `INVALID_PARENT`, `PARENT_IN_TRASH`, `INVALID_ASSIGNEE`, `NOT_FOR_SUBTASK`, `SPRINTS_DISABLED`, `SPRINT_STATE`, `SPRINT_ALREADY_ACTIVE`, `SAMPLE_KEYS_EXHAUSTED`, `TASK_LINKS_LIMIT`, `LABELS_LIMIT`, `STATUSES_LIMIT`, `SPRINTS_LIMIT`, `TASK_TEMPLATES_LIMIT`, `PROJECT_GUESTS_LIMIT`, `PROJECTS_LIMIT`, `WORKSPACE_MEMBERS_LIMIT`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
+  `UNAUTHORIZED`, `FORBIDDEN`, `OWNER_CANNOT_LEAVE`, `NOT_A_GUEST`, `INVALID_CREDENTIALS`, `CANNOT_BAN_SELF`, `CANNOT_BAN_SERVER_ADMIN`, `PROJECT_ARCHIVED`, `STATUS_REQUIRED`, `INVALID_PARENT`, `PARENT_IN_TRASH`, `INVALID_ASSIGNEE`, `NOT_FOR_SUBTASK`, `SPRINTS_DISABLED`, `SPRINT_STATE`, `SPRINT_ALREADY_ACTIVE`, `SAMPLE_KEYS_EXHAUSTED`, `TASK_LINKS_LIMIT`, `TASK_EDIT_CONFLICT`, `LABELS_LIMIT`, `STATUSES_LIMIT`, `SPRINTS_LIMIT`, `TASK_TEMPLATES_LIMIT`, `PROJECT_GUESTS_LIMIT`, `PROJECTS_LIMIT`, `WORKSPACE_MEMBERS_LIMIT`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`.
   A new code is added there first. A status has one default code in `STATUS_TO_ERROR_CODE`
   (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
   `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.

@@ -162,3 +162,4 @@ The records in force, by theme.
 - [A markdown-first editor](2026-12-04-markdown-first-editor.md) (not implemented)
 - [A hand-written planner algorithm](2026-12-04-hand-written-planner-algorithm.md) (not implemented)
 - [Chat and calls stay ideas; team availability is part of the planner phase](2026-12-16-chat-and-calls-are-ideas-availability-in-the-planner.md)
+- [A task edit conflict is checked by `updatedAt`](2026-12-21-task-edit-conflict-by-updated-at.md): optional `expectedUpdatedAt`, one conditional write, `409 TASK_EDIT_CONFLICT` with the current task.
