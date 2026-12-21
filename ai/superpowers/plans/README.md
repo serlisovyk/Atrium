@@ -300,3 +300,4 @@ only the plan of the feature you change.
 - [API: `resolveMember` in `WorkspaceAccessService`](2026-12-21-my-541-resolve-member.md): MY-541, the member lookup and the role check of the guard move into the leaf access service so a provider outside a route (the MCP tools) gets the same `WorkspaceContext` and the same `404` / `403`, the steps.
 - [Web: accessibility switches on `Switch`](2026-12-21-my-805-accessibility-switch.md): MY-805, optional `icon` in `Switch`, `AccessibilitySwitch` removed, the steps.
 - [API: personal access tokens](2026-12-21-my-542-api-access-tokens.md): MY-542, the `AccessToken` table, three routes under `/account/access-tokens`, `findActive` for the MCP endpoint, REST rejects `atr_`, the steps.
+- [API: deadline reminders](2026-12-21-my-633-api-deadline-reminders.md): MY-633, the `deadline-reminders` job at 06:00 UTC, two task fields mark the reminded due date, the two types join the preferences, the steps.

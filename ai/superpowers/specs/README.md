@@ -169,3 +169,4 @@ of the feature you change.
 - [Notification preferences](2026-12-21-my-595-notification-preferences.md): MY-595, `GET` and `PUT` of `/account/notification-preferences`, the whole list replaced, `400` for an unknown type, the queue skips a disabled type.
 - [Notification settings screen](2026-12-21-my-598-notification-settings-screen.md): MY-598, the page `/account/notifications`, the groups, saving on a toggle with rollback and a toast, the states.
 - [Personal access tokens](2026-12-21-my-542-api-access-tokens.md): MY-542, `POST`/`GET`/`DELETE` of `/account/access-tokens`, the secret shown once, scopes, `findActive`, audit events.
+- [Deadline reminders](2026-12-21-my-633-api-deadline-reminders.md): MY-633, `task_due_soon` and `task_overdue` for the assignee once per due date, daily at 06:00 UTC, the preferences apply.
