@@ -7,6 +7,7 @@ import { AuditService } from '@modules/platform/audit'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { ProjectsSetupService } from '@modules/tracker/projects/projects-setup.service'
 import { ProjectsRepository } from '@modules/tracker/projects/projects.repository'
 import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService } from '@modules/tracker/task-timers'
@@ -24,6 +25,7 @@ beforeAll(async () => {
     providers: [
       ProjectsService,
       ProjectsRepository,
+      ProjectsSetupService,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: AuditService, useValue: {} },
       { provide: EventEmitter2, useValue: {} },

@@ -2,9 +2,7 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
-  ERROR_CODE,
   FIELD_ERROR_CODE,
-  PROJECTS_PER_WORKSPACE_MAX,
   type CreateProjectRequest,
   type DeleteProjectRequest,
   type ProjectResponse,
@@ -13,10 +11,7 @@ import {
   type UpdateProjectRequest,
 } from '@atrium/shared'
 import { SavedService } from '@modules/activity/saved'
-import { UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
-import { LabelsService } from '@modules/tracker/labels'
-import { StatusesService } from '@modules/tracker/statuses'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import {
   WorkspaceAccessService,
@@ -25,13 +20,12 @@ import {
 import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
+import { ProjectsSetupService } from './projects-setup.service'
 import { ProjectsRepository } from './projects.repository'
 import { toProject, toProjectListItem, toProjectWithSaved } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
-  PROJECTS_LIMIT_MESSAGE,
   PROJECT_KEY_MISMATCH_MESSAGE,
-  STATUS_SOURCE_NOT_FOUND_MESSAGE,
 } from './projects.constants'
 import type {
   ProjectChangedPayload,
@@ -49,9 +43,7 @@ export class ProjectsService {
     private readonly eventEmitter: EventEmitter2,
     private readonly projectAccessService: ProjectAccessService,
     private readonly workspaceAccessService: WorkspaceAccessService,
-    private readonly statusesService: StatusesService,
-    private readonly labelsService: LabelsService,
-    private readonly usersService: UsersService,
+    private readonly projectsSetupService: ProjectsSetupService,
     private readonly taskTimersService: TaskTimersService,
     private readonly savedService: SavedService,
   ) {}
@@ -110,9 +102,9 @@ export class ProjectsService {
 
     try {
       const row = await this.prisma.runTransaction(async () => {
-        await this.assertUnderLimit(workspace.id)
+        await this.projectsSetupService.assertUnderLimit(workspace.id)
 
-        const sourceProjectId = await this.findSourceProjectId(
+        const sourceProjectId = await this.projectsSetupService.findSourceProjectId(
           workspace.id,
           copyStatusesFrom,
         )
@@ -124,7 +116,7 @@ export class ProjectsService {
           description,
         })
 
-        await this.seed(created.id, sourceProjectId, userId)
+        await this.projectsSetupService.seed(created.id, sourceProjectId, userId)
 
         await this.auditService.record({
           type: AUDIT_EVENT_TYPE.PROJECT_CREATED,
@@ -252,53 +244,5 @@ export class ProjectsService {
     const savedIds = await this.savedService.findSavedProjectIds(userId, [row.id])
 
     return toProjectWithSaved(row, savedIds.has(row.id))
-  }
-
-  private async assertUnderLimit(workspaceId: string): Promise<void> {
-    const count = await this.projectsRepository.countOfWorkspace(workspaceId)
-
-    if (count < PROJECTS_PER_WORKSPACE_MAX) return
-
-    throw new ConflictException({
-      message: PROJECTS_LIMIT_MESSAGE,
-      code: ERROR_CODE.PROJECTS_LIMIT,
-    })
-  }
-
-  private async findSourceProjectId(
-    workspaceId: string,
-    copyStatusesFrom: string | undefined,
-  ): Promise<string | null> {
-    if (!copyStatusesFrom) return null
-
-    const source = await this.projectsRepository.selectRefByKey(
-      workspaceId,
-      copyStatusesFrom,
-    )
-
-    if (source) return source.id
-
-    throw new BadRequestException({
-      message: STATUS_SOURCE_NOT_FOUND_MESSAGE,
-      details: { copyStatusesFrom: FIELD_ERROR_CODE.INVALID },
-    })
-  }
-
-  private async seed(
-    projectId: string,
-    sourceProjectId: string | null,
-    authorId: string,
-  ): Promise<void> {
-    if (!sourceProjectId) {
-      const language = await this.usersService.findLanguage(authorId)
-
-      await this.statusesService.createDefaults(projectId, language)
-
-      return
-    }
-
-    await this.statusesService.copy(sourceProjectId, projectId)
-
-    await this.labelsService.copy(sourceProjectId, projectId)
   }
 }
