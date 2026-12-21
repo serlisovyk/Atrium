@@ -27,9 +27,6 @@ export function toIdRows(ids: string[]) {
   return ids.map((id) => ({ id }))
 }
 
-// The audit log reads its ids with raw SQL, which the fake cannot run: this answers
-// the stored events of the scope in the query, newest first, cut to its page, and
-// ignores every filter (the filters are checked on PostgreSQL, the integration suite).
 export function serveAuditLog(): void {
   fakePrisma.$queryRaw.mockImplementation((sql) => {
     if (!(sql instanceof Prisma.Sql)) return Promise.resolve([])

@@ -63,7 +63,9 @@ export function createRealtimeHarness(
       (reason: unknown) => reason,
     )
 
-    return error as ConnectError
+    if (!(error instanceof Error)) throw new TypeError('The connection did not fail')
+
+    return error
   }
 
   function receive(socket: Socket, event = EVENT): Promise<unknown> {

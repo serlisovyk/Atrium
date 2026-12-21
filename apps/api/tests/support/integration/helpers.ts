@@ -1,4 +1,8 @@
-import { authResponseSchema, type WorkspaceRole } from '@atrium/shared'
+import {
+  authResponseSchema,
+  workspaceResponseSchema,
+  type WorkspaceRole,
+} from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
 import type { ApiClient } from '@tests/support/http/api-client'
@@ -36,7 +40,7 @@ export function createIntegrationHelpers(
       .as(owner)
       .post(API_ROUTES.workspaces, { name, slug })
 
-    const { workspace } = response.body as { workspace: { id: string } }
+    const { workspace } = workspaceResponseSchema.parse(response.body)
 
     return { id: workspace.id, slug }
   }

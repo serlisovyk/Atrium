@@ -1,9 +1,9 @@
+import type { Server } from 'node:http'
 import type { Writable } from 'node:stream'
 import type { INestApplication, Type } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
-import type { App } from 'supertest/types'
 import { AppModule } from '@app/module'
 import { FAILURE_KEY_PREFIX } from '@common/failure-limiter'
 import { LOG_STREAM } from '@common/logger'
@@ -11,6 +11,7 @@ import { PrismaService } from '@common/prisma'
 import { COUNTER_KEY_PREFIX, RedisService } from '@common/redis'
 import { THROTTLER_KEY_PREFIX } from '@common/throttler'
 import { setupApp } from '@shared/setup'
+import { readHttpServer } from '@tests/support/app/read-http-server'
 import { fakePrisma } from '@tests/support/fake-prisma'
 import { fakeRedis } from '@tests/support/fakes/fake-redis'
 import { createApiClient, type ApiClient } from '@tests/support/http/api-client'
@@ -28,7 +29,7 @@ interface TestAppOptions {
 
 export interface TestApp {
   app: INestApplication
-  server: App
+  server: Server
   jwtService: JwtService
   api: ApiClient
 }
@@ -75,7 +76,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   setupApp(app)
   await app.listen(0, '127.0.0.1')
 
-  const server = app.getHttpServer() as App
+  const server = readHttpServer(app)
   const jwtService = app.get(JwtService, { strict: false })
 
   return { app, server, jwtService, api: createApiClient(server, jwtService) }

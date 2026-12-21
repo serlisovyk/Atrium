@@ -6,7 +6,7 @@ interface RawStatement {
   values: unknown[]
 }
 
-function isRawStatement(query: unknown): query is RawStatement {
+export function isRawStatement(query: unknown): query is RawStatement {
   return (
     typeof query === 'object' &&
     query !== null &&

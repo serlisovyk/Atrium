@@ -1,17 +1,19 @@
 import { Writable } from 'node:stream'
+import { z } from 'zod'
 
-export interface LogLine {
-  level: number
-  msg?: string
-  requestId?: string
-  userId?: string
-  workspaceId?: string
-  responseTime?: number
-  req?: { method: string; path: string }
-  res?: { statusCode: number }
-  err?: { message: string; stack: string }
-  [key: string]: unknown
-}
+const logLineSchema = z.looseObject({
+  level: z.number(),
+  msg: z.string().optional(),
+  requestId: z.string().optional(),
+  userId: z.string().optional(),
+  workspaceId: z.string().optional(),
+  responseTime: z.number().optional(),
+  req: z.object({ method: z.string(), path: z.string() }).optional(),
+  res: z.object({ statusCode: z.number() }).optional(),
+  err: z.object({ message: z.string(), stack: z.string() }).optional(),
+})
+
+export type LogLine = z.infer<typeof logLineSchema>
 
 export interface LogCapture {
   stream: Writable
@@ -37,7 +39,7 @@ export function createLogCapture(): LogCapture {
       text
         .split('\n')
         .filter(Boolean)
-        .map((line) => JSON.parse(line) as LogLine),
+        .map((line) => logLineSchema.parse(JSON.parse(line))),
     clear: () => {
       text = ''
     },
