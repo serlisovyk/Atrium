@@ -6,6 +6,7 @@ import { UsersRepository } from '@modules/identity/users/users.repository'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { ProjectAccessRepository } from '@modules/tracker/projects/access/project-access.repository'
 import { TaskTimersService, TIMER_STOP_SOURCE } from '@modules/tracker/task-timers'
+import { TaskTimersCloseService } from '@modules/tracker/task-timers/task-timers-close.service'
 import { TaskTimersRepository } from '@modules/tracker/task-timers/task-timers.repository'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entries.repository'
@@ -30,6 +31,7 @@ beforeAll(async () => {
     providers: [
       TaskTimersService,
       TaskTimersRepository,
+      TaskTimersCloseService,
       TimeEntriesService,
       TimeEntriesRepository,
       ProjectAccessService,

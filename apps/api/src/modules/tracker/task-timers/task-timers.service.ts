@@ -11,15 +11,9 @@ import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
-import { toDateOnly } from '@shared/utils'
+import { TaskTimersCloseService } from './task-timers-close.service'
 import { TaskTimersRepository } from './task-timers.repository'
-import {
-  findPresented,
-  toStoppedPayload,
-  toTimeEntryInputs,
-  toTimer,
-  toWholeMinutes,
-} from './task-timers.utils'
+import { findPresented, toStoppedPayload, toTimer } from './task-timers.utils'
 import {
   FORGOTTEN_TIMER_MS,
   TIMER_CONFLICT_MESSAGE,
@@ -46,6 +40,7 @@ export class TaskTimersService {
     private readonly eventEmitter: EventEmitter2,
     private readonly timeEntriesService: TimeEntriesService,
     private readonly projectAccessService: ProjectAccessService,
+    private readonly taskTimersCloseService: TaskTimersCloseService,
   ) {}
 
   async findCurrent(userId: string): Promise<Timer | null> {
@@ -75,7 +70,9 @@ export class TaskTimersService {
 
     const now = new Date()
 
-    const closed = await this.prisma.runTransaction(() => this.close(running, now))
+    const closed = await this.prisma.runTransaction(() =>
+      this.taskTimersCloseService.close(running, now),
+    )
 
     if (!closed) return null
 
@@ -87,7 +84,7 @@ export class TaskTimersService {
   async closeInProject(projectId: string): Promise<ClosedTimer[]> {
     const rows = await this.taskTimersRepository.selectRowsInProject(projectId)
 
-    return this.closeRows(rows)
+    return this.taskTimersCloseService.closeRows(rows)
   }
 
   async closeOnTasks(taskIds: readonly string[]): Promise<ClosedTimer[]> {
@@ -95,7 +92,7 @@ export class TaskTimersService {
 
     const rows = await this.taskTimersRepository.selectRowsOnTasks(taskIds)
 
-    return this.closeRows(rows)
+    return this.taskTimersCloseService.closeRows(rows)
   }
 
   async closeOfUserInWorkspace(
@@ -107,7 +104,7 @@ export class TaskTimersService {
       workspaceId,
     )
 
-    return this.closeRows(rows)
+    return this.taskTimersCloseService.closeRows(rows)
   }
 
   async closeOfUserInProject(
@@ -119,7 +116,7 @@ export class TaskTimersService {
       projectId,
     )
 
-    return this.closeRows(rows)
+    return this.taskTimersCloseService.closeRows(rows)
   }
 
   async stopForgotten(): Promise<number> {
@@ -134,7 +131,7 @@ export class TaskTimersService {
         const stoppedAt = new Date(row.startedAt.getTime() + FORGOTTEN_TIMER_MS)
 
         const timer = await this.prisma.runTransaction(() =>
-          this.close(row, stoppedAt),
+          this.taskTimersCloseService.close(row, stoppedAt),
         )
 
         if (timer) closed.push(timer)
@@ -202,7 +199,7 @@ export class TaskTimersService {
       return await this.prisma.runTransaction(async () => {
         await this.projectAccessService.assertActive(projectId)
 
-        const closed = await this.closeRunning(running, now)
+        const closed = await this.taskTimersCloseService.closeRunning(running, now)
 
         const row = await this.taskTimersRepository.insert({
           userId,
@@ -218,60 +215,6 @@ export class TaskTimersService {
 
       throw error
     }
-  }
-
-  private async closeRows(rows: readonly TaskTimerRow[]): Promise<ClosedTimer[]> {
-    if (rows.length === 0) return []
-
-    const now = new Date()
-
-    const deletedIds = await this.taskTimersRepository.deleteByIds(
-      rows.map(({ id }) => id),
-    )
-
-    const deleted = rows.filter(({ id }) => deletedIds.has(id))
-
-    const inputs = toTimeEntryInputs(deleted, now)
-
-    const entries = await this.timeEntriesService.createMany(inputs)
-
-    const entryByAuthor = new Map(entries.map((entry) => [entry.authorId, entry]))
-
-    return deleted.map((timer) => ({
-      timer,
-      entry: entryByAuthor.get(timer.userId) ?? null,
-    }))
-  }
-
-  private async closeRunning(
-    running: TaskTimerRow | null,
-    now: Date,
-  ): Promise<ClosedTimer[]> {
-    if (!running) return []
-
-    const closed = await this.close(running, now)
-
-    if (!closed) return []
-
-    return [closed]
-  }
-
-  private async close(timer: TaskTimerRow, now: Date): Promise<ClosedTimer | null> {
-    const isDeleted = await this.taskTimersRepository.deleteById(timer.id)
-
-    if (!isDeleted) return null
-
-    const minutes = toWholeMinutes(timer.startedAt, now)
-
-    if (minutes < 1) return { timer, entry: null }
-
-    const entry = await this.timeEntriesService.create(timer.taskId, timer.userId, {
-      date: toDateOnly(timer.date),
-      minutes,
-      note: '',
-    })
-
-    return { timer, entry }
   }
 
   private async announce(
