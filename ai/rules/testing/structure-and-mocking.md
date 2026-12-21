@@ -20,6 +20,12 @@
   `@features/<name>/testing`. A `testing/` folder is test-only: a spec of any layer may import any
   feature's `testing/`, production code never does, and a feature's production `index.ts` never
   re-exports it. `shared/testing/` holds generic helpers only.
+- An API spec takes a path from `API_ROUTES` and sends a request through `api` (`api.as(userIdOrSession)`,
+  `api.anonymous`, `api.withRefreshCookie`, both from `createTestApp` / `createIntegrationApp`): it has no `*_PATH`
+  of its own and no wrapper over supertest, and ESLint rejects a string that starts with `/api/v1`. A new route
+  is one line in `tests/support/http/api-routes.ts`: a segment that names one thing is a string, a
+  collection that takes an id is a function with an optional id (`members()`, `members(userId)`). The client
+  signs a user id into a token; `withToken` and `withAuthorization` are for tokens and headers a test made up.
 - Query the page as a user does: `getByRole` with a name, then `getByLabelText`, then `getByText`;
   a test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
   timeout. The cold start of a web spec (the import of the route, the first render) is covered by

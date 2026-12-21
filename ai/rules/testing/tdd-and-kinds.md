@@ -44,8 +44,8 @@
 - **API test helpers live in `apps/api/tests/support/`**, never in a spec, in folders: `setup/` (Vitest
   setup files, `TEST_ENV`), `app/` (`createTestApp({ adminEmails })` over the one in-memory fake Prisma, the
   integration app, `overrideConfig`, `withoutQueues`), `fakes/`, `fake-prisma/` (rows are `db`,
-  `resetFakePrisma` empties them), `seed/` (per domain; `seedTeam()` returns `{ teamId, users }`), `paths/`,
-  `http/` (`callAs`, `sendAs`, `errorCodeOf`), `integration/` (`createIntegrationHelpers`: users, teams,
+  `resetFakePrisma` empties them), `seed/` (per domain; `seedTeam()` returns `{ teamId, users }`),
+  `http/` (`API_ROUTES`, the `api` client, `errorCodeOf`), `integration/` (`createIntegrationHelpers`: users, teams,
   `uniqueEmail`, `logIn`, `roleOf`; `createProject`, `createTask`; `query-count.ts` proves a query count
   does not grow with the rows), `realtime/`, `domain/` (reads of one domain) and `constants.ts`
   (`TEAM_SLUG`, `PROJECT_KEY`, `UNKNOWN_ID`, `PASSWORD`, `USER_NAME`, `ROLE_ORDER`): a repeated literal is
