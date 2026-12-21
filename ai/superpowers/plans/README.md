@@ -307,3 +307,4 @@ only the plan of the feature you change.
 - [API tests: names, waits, casts](2026-12-21-my-782-api-tests-names-waits-casts.md):
   MY-782, one-letter and participle names, one `describe` label per kind, fixed pauses replaced by
   waits on state, no casts, the ESLint rules that keep them out, the steps.
+- [Verify: generated route tree](2026-12-21-my-807-verify-generated-route-tree.md): MY-807, a `generated` step after `build` fails when a generated file differs from `HEAD`, the hint says to commit the generator's output as it is, the steps.
