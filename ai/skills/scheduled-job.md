@@ -12,7 +12,8 @@ Why and the conventions: decision `bullmq-job-schedulers-over-nest-schedule`. Th
    service of the model's owner module (a `deleteExpired` repository method behind it, `new Date()`
    passed in), returning the number of rows. Test it first over the fake Prisma: only what is due
    goes; live rows and other users' rows stay.
-2. **Name the job** in `<area>.constants.ts` (`MAINTENANCE_JOB`), a verb phrase in kebab-case, and its cron pattern in UTC.
+2. **Name the job** in `<area>.constants.ts` (`MAINTENANCE_JOB`), a verb phrase in kebab-case, and its
+   cron pattern in UTC in `MAINTENANCE_PATTERN` (the nightly jobs share `NIGHTLY_PATTERN`).
    A job of the same kind goes to the existing queue; a new area gets a queue of its own.
 3. **The area service** (`MaintenanceService`) calls the owner services and writes one log line with the counts. The
    processor only switches on `job.name` and returns one private method per job (`return this.runCleanup()`); the
@@ -21,8 +22,8 @@ Why and the conventions: decision `bullmq-job-schedulers-over-nest-schedule`. Th
    The two `@OnWorkerEvent` handlers (`failed`, `error`) only forward to `logFailedJob` and `logWorkerError` of
    `common/queue`: the logging is written once.
 4. **Register the schedule** with `upsertJobScheduler(name, { pattern, tz: 'UTC' }, { name })` in the schedule service on
-   bootstrap, in the background (`void this.register()`), so a dead Redis does not stop the start. Add the job to the
-   list the service loops over: nothing else changes. A job of a queue in `JOB_QUEUE_NAMES` (`modules/jobs`) shows in
+   bootstrap, in the background (`void this.register()`), so a dead Redis does not stop the start. The service loops over the
+   jobs and reads each pattern: nothing else changes. A job of a queue in `JOB_QUEUE_NAMES` (`modules/jobs`) shows in
    the admin list by itself; a new queue is one line there.
 5. **Wire the module in two parts**: the service and the owner modules it imports (`MaintenanceTasksModule`), and the
    queue part (`registerQueue`, processor, schedule service) which imports the first. A console script builds its

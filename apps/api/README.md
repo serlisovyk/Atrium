@@ -155,19 +155,20 @@ are never logged. In development a line is readable, in production every line is
 
 ## 🌙 Background jobs
 
-The API process runs a BullMQ worker for the queue `maintenance`. Three jobs are scheduled in Redis,
-so each runs once a night at 03:00 UTC however many API instances are up (the schedule is registered
+The API process runs a BullMQ worker for the queue `maintenance`. Four jobs are scheduled in Redis,
+so each runs once a day however many API instances are up, at 03:00 UTC or, for the reminders, at 06:00 UTC (the schedule is registered
 on every start and never duplicated); a failed job is retried 3 times with a growing delay, and is
 logged with its error. If Redis is down when the API starts, the API still starts and the worker
 connects when Redis is back. BullMQ keeps its keys under the prefix `atrium` (`atrium-test` in
 tests) on the same `REDIS_URL`. The server admin sees the schedule, the last result and the last
 error of each job in the web app and can run one on demand.
 
-| Job                     | What it does                                                                                                                                                                                                                     |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cleanup-expired`       | Deletes the expired refresh tokens; the invites 30 days after they expired or were revoked; the password reset links that expired or were used at once (the audit log keeps the history). One log line gives the count per table |
-| `stop-forgotten-timers` | Stops a time-tracking timer that has run for more than 12 hours; its time entry is exactly 12 hours from the start                                                                                                               |
-| `trash-purge`           | Deletes for good the tasks that have been in the trash for more than 30 days, with their subtasks, in batches of 500; one log line gives the total                                                                               |
+| Job                     | What it does                                                                                                                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cleanup-expired`       | Deletes the expired refresh tokens; the invites 30 days after they expired or were revoked; the password reset links that expired or were used at once (the audit log keeps the history). One log line gives the count per table    |
+| `stop-forgotten-timers` | Stops a time-tracking timer that has run for more than 12 hours; its time entry is exactly 12 hours from the start                                                                                                                  |
+| `deadline-reminders`    | At 06:00 UTC tells the assignee `task_due_soon` (due date tomorrow, by the UTC date) and `task_overdue` (due date passed); once per due date, never for a closed task, the trash, an archived project or a task without an assignee |
+| `trash-purge`           | Deletes for good the tasks that have been in the trash for more than 30 days, with their subtasks, in batches of 500; one log line gives the total                                                                                  |
 
 The `notify` queue turns assignments, status changes, comments, mentions in comments, added guests
 and accepted invites into notifications, pushed to the open tab as `notification:created`.

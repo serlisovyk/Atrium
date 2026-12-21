@@ -18,6 +18,7 @@
 | `src/modules/tracker/tasks/trash/`          | the trash: put in, list, restore, purge; own repository (leaf)   |
 | `src/modules/tracker/tasks/reports/`        | `TaskReportsService`, own read-only repository (leaf)            |
 | `src/modules/tracker/tasks/purge/`          | `TaskPurgeService`: deletes expired trash (leaf)                 |
+| `src/modules/tracker/tasks/reminders/`      | `TaskRemindersService`: tasks due soon or overdue (leaf)         |
 | `src/modules/tracker/tasks/active/`         | `ACTIVE_TASK`, `TRASHED_TASK`: soft-delete filters (leaf)        |
 | `src/modules/tracker/tasks/templates/`      | task templates, a task made from one                             |
 | `src/modules/tracker/tasks/{board,my}/`     | the board of a project, my tasks of a workspace                  |
