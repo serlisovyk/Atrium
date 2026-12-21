@@ -50,6 +50,7 @@ The records in force, by theme.
 - [pnpm workspaces, no task runner](2026-12-04-pnpm-workspaces-without-task-runner.md)
 - [LF line endings in the whole repo, on every OS](2026-12-18-lf-line-endings.md)
 - [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
+- [Coverage thresholds per package, enforced by `verify:full`](2026-12-21-coverage-thresholds-per-package.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
 - [The full chain once per hand-over, one line-by-line review](2026-12-19-full-chain-once-one-review.md) (partly superseded)
 - [A branch checks the format of its changed files only](2026-12-19-verify-formats-changed-files.md)

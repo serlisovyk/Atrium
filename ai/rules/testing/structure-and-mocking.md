@@ -41,8 +41,14 @@
 - `pnpm test:coverage` runs the suite of every package with v8 coverage of `src` (no specs, test
   helpers, entry files or generated code); the API covers its `unit` project. A missed line or branch
   is read in `coverage/index.html`.
-- No coverage threshold: a gap is a question of behavior, not of a number. The memo cache branches
-  React Compiler adds to components are not behavior and stay uncovered.
+- Every package has a threshold for statements, branches, functions and lines in the
+  `coverage.thresholds` of its `vitest.config`, one point below the coverage when it was set.
+  `pnpm verify:full` and CI run `pnpm test:coverage` and fail under it; `pnpm verify` does not
+  measure coverage. The API integration tests are not counted.
+- A threshold rises when the coverage of its package has grown, in the change that grew it; it never
+  drops without a reason written in the plan of the task. A gap is still a question of behavior, not
+  of a number: the memo cache branches React Compiler adds to components are not behavior and stay
+  uncovered, the threshold sits under them.
 
 ## Mocking
 

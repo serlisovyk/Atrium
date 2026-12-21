@@ -105,9 +105,9 @@ are in its README.
 | `pnpm lint:css`                    | Stylelint on every CSS file                                                         |
 | `pnpm docs:check`                  | size limits and relative links of the agent docs; limits: `ai/rules/docs.md`        |
 | `pnpm format`, `pnpm format:check` | applies Prettier; checks only; cached                                               |
-| `pnpm verify`, `pnpm verify:full`  | every check in one run: lint, format and tests of the change only / of all; `main`  |
+| `pnpm verify`, `pnpm verify:full`  | lint, format, tests of the change / of all with coverage; `main`                    |
 | `pnpm test`                        | unit and e2e tests of every package and of the root scripts, without a database     |
-| `pnpm test:coverage`               | the same tests, one package after another, with a report in `coverage/`             |
+| `pnpm test:coverage`               | the same tests, one package after another; fails under the coverage thresholds      |
 | `pnpm test:e2e`                    | Playwright, outside `pnpm test`: [`apps/web`](apps/web/README.md)                   |
 | `pnpm size`                        | gzip size of the built web bundle against `.size-limit.json`; build first           |
 | `pnpm audit:deps`                  | `high` and `critical` vulnerabilities in production dependencies; needs the network |
@@ -117,12 +117,12 @@ Integration tests of the API need a database: [`apps/api`](apps/api/README.md).
 
 ## 🔄 CI
 
-GitHub Actions runs four parallel jobs on every push: `check` (lint, Stylelint, the docs check, the format
-check, the build, the bundle size, the typecheck and the tests), `integration` (the API integration tests
-against PostgreSQL 16 and Redis 7 services), `e2e` (the Playwright scenarios in Chromium on the same
-services; the report and the traces of a failure are kept for 7 days) and `audit` (`pnpm audit:deps`).
-The pre-commit hook runs ESLint, Stylelint and Prettier on the staged files via Husky and
-lint-staged.
+GitHub Actions runs four parallel jobs on every push: `check` (lint, Stylelint, the docs check, the
+format check, the build, the bundle size, the typecheck and the tests with coverage thresholds),
+`integration` (the API integration tests against PostgreSQL 16 and Redis 7 services), `e2e` (the
+Playwright scenarios in Chromium on the same services; the report and the traces of a failure are
+kept for 7 days) and `audit` (`pnpm audit:deps`). The pre-commit hook runs ESLint, Stylelint and
+Prettier on the staged files via Husky and lint-staged.
 
 Dependabot opens a weekly pull request per group of minor and patch updates of the npm packages and
 the GitHub Actions, and one per major update (`.github/dependabot.yml`); it does not merge anything.
