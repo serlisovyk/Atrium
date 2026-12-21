@@ -75,6 +75,24 @@ const NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY = {
 const API_PATH_MESSAGE =
   'A path comes from `API_ROUTES`, a request goes through `api`.'
 
+const NO_PAUSE_MESSAGE = 'A spec waits on state (vi.waitFor), never on a pause.'
+
+const NO_TIMER_IN_SPEC = {
+  selector: 'CallExpression[callee.name=/^(setTimeout|sleep)$/]',
+  message: NO_PAUSE_MESSAGE,
+}
+
+const NO_TIMER_PROMISES_IN_SPEC = {
+  selector: "ImportDeclaration[source.value='node:timers/promises']",
+  message: NO_PAUSE_MESSAGE,
+}
+
+const NO_BARE_AS = {
+  selector:
+    "Identifier[name='as']:not(Property > Identifier.key, MemberExpression > Identifier.property, TSMethodSignature > Identifier.key, ImportSpecifier > Identifier, ExportSpecifier > Identifier)",
+  message: 'Name the actor: actor, not as.',
+}
+
 const NO_TYPED_API_PATH = {
   selector:
     "Literal[value=/^\\/api\\/v1/]:not(CallExpression[callee.name='describe'] > Literal:first-child)",
@@ -190,6 +208,13 @@ const apiClass = [...apiNoConstants, NO_TOP_LEVEL_FUNCTION]
 const apiRepository = [...apiClass, REPOSITORY_METHOD_NAME]
 const apiService = [...apiClass, SERVICE_METHOD_NAME]
 
+const API_TEST_SYNTAX = [
+  ...apiBase,
+  NO_TYPED_API_PATH,
+  NO_TYPED_API_PATH_TEMPLATE,
+  NO_BARE_AS,
+]
+
 const syntaxRules = (selectors) => ({
   'no-restricted-syntax': ['error', ...selectors],
 })
@@ -265,6 +290,19 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'never' },
+      ],
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-expect-error': true,
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-check': false,
+        },
+      ],
       'no-restricted-syntax': ['error', NO_INTERSECTION_WITH_LITERAL],
       '@typescript-eslint/no-confusing-void-expression': [
         'error',
@@ -389,7 +427,20 @@ export default defineConfig([
   {
     files: ['apps/api/tests/**/*.ts'],
     ignores: ['apps/api/tests/support/http/api-routes.ts'],
-    rules: syntaxRules([...apiBase, NO_TYPED_API_PATH, NO_TYPED_API_PATH_TEMPLATE]),
+    rules: {
+      ...syntaxRules(API_TEST_SYNTAX),
+      'id-length': ['error', { min: 2, exceptions: ['_'] }],
+      'id-denylist': ['error', 'h', 'stored', 'found'],
+    },
+  },
+  {
+    files: ['apps/api/tests/**/*.spec.ts'],
+    ignores: ['apps/api/tests/support/http/api-routes.ts'],
+    rules: syntaxRules([
+      ...API_TEST_SYNTAX,
+      NO_TIMER_IN_SPEC,
+      NO_TIMER_PROMISES_IN_SPEC,
+    ]),
   },
   {
     files: ['apps/api/tests/**/*.ts'],
