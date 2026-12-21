@@ -66,6 +66,21 @@ const NO_PRISMA_CLIENT_OUTSIDE_REPOSITORY = {
     'Query Prisma in a `*.repository.ts`: a service calls its repository, not `this.prisma.db`.',
 }
 
+const API_PATH_MESSAGE =
+  'A path comes from `API_ROUTES`, a request goes through `api`.'
+
+const NO_TYPED_API_PATH = {
+  selector:
+    "Literal[value=/^\\/api\\/v1/]:not(CallExpression[callee.name='describe'] > Literal:first-child)",
+  message: API_PATH_MESSAGE,
+}
+
+const NO_TYPED_API_PATH_TEMPLATE = {
+  selector:
+    "TemplateLiteral[quasis.0.value.raw=/^\\/api\\/v1/]:not(CallExpression[callee.name='describe'] > TemplateLiteral:first-child)",
+  message: API_PATH_MESSAGE,
+}
+
 const NO_DIRECT_EVENT_EMIT = {
   selector:
     "CallExpression[callee.property.name=/^emit(Async)?$/][callee.object.property.name='eventEmitter']",
@@ -364,6 +379,11 @@ export default defineConfig([
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
     },
+  },
+  {
+    files: ['apps/api/tests/**/*.ts'],
+    ignores: ['apps/api/tests/support/http/api-routes.ts'],
+    rules: syntaxRules([...apiBase, NO_TYPED_API_PATH, NO_TYPED_API_PATH_TEMPLATE]),
   },
   prettier,
   {
