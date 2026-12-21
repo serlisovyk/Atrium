@@ -27,6 +27,7 @@ export const errors = {
     STATUS_REQUIRED:
       'The project needs at least one open status and at least one "Done" status',
     TASK_LINKS_LIMIT: 'The task has the most links it can have',
+    TASK_EDIT_CONFLICT: 'Someone else changed this task while you were editing it',
     LABELS_LIMIT: 'The project has the most labels it can have',
     STATUSES_LIMIT: 'The project has the most statuses it can have',
     SPRINTS_LIMIT: 'The project has the most sprints it can have',

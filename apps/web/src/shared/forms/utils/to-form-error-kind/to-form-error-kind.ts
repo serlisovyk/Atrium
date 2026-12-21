@@ -16,6 +16,8 @@ export function toFormErrorKind(code: string | undefined): FormErrorKind {
       return FORM_ERROR_KIND.STATUS_REQUIRED
     case ERROR_CODE.TASK_LINKS_LIMIT:
       return FORM_ERROR_KIND.TASK_LINKS_LIMIT
+    case ERROR_CODE.TASK_EDIT_CONFLICT:
+      return FORM_ERROR_KIND.TASK_EDIT_CONFLICT
     case ERROR_CODE.LABELS_LIMIT:
       return FORM_ERROR_KIND.LABELS_LIMIT
     case ERROR_CODE.STATUSES_LIMIT:

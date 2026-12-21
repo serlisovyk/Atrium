@@ -104,8 +104,9 @@ export const updateTaskRequestSchema = z
     sprintId: z.uuid().nullable().optional(),
     parentId: z.uuid().nullable().optional(),
     labelIds: z.array(z.uuid()).max(TASK_LABELS_MAX).optional(),
+    expectedUpdatedAt: z.iso.datetime().optional(),
   })
-  .refine((body) => Object.keys(body).length > 0)
+  .refine((body) => Object.keys(body).some((field) => field !== 'expectedUpdatedAt'))
 
 export const moveTaskRequestSchema = z.object({
   statusId: z.uuid(),

@@ -26,6 +26,10 @@ describe('toFormErrorKind', () => {
     expect(toFormErrorKind('TASK_LINKS_LIMIT')).toBe('TASK_LINKS_LIMIT')
   })
 
+  test('gives a task changed by someone else its own kind', () => {
+    expect(toFormErrorKind('TASK_EDIT_CONFLICT')).toBe('TASK_EDIT_CONFLICT')
+  })
+
   test('gives a project over the label limit its own kind', () => {
     expect(toFormErrorKind('LABELS_LIMIT')).toBe('LABELS_LIMIT')
   })

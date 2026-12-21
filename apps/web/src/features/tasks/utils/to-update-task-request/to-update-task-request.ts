@@ -21,7 +21,9 @@ export function toUpdateTaskRequest(
 ): UpdateTaskRequest {
   const parsedEstimate = parseEstimate(values.estimate)
 
-  const next: Required<Omit<UpdateTaskRequest, 'parentId' | 'labelIds'>> = {
+  const next: Required<
+    Omit<UpdateTaskRequest, 'parentId' | 'labelIds' | 'expectedUpdatedAt'>
+  > = {
     title: values.title,
     description: values.description,
     statusId: values.statusId,

@@ -306,12 +306,19 @@ describe('updateTaskRequestSchema', () => {
     { labelIds: [OTHER_ID, TASK_ID] },
     { labelIds: [] },
     { title: 'New title', statusId: OTHER_ID, priority: 'none' },
+    { title: 'New title', expectedUpdatedAt: '2026-12-21T10:00:00.123Z' },
   ])('accepts %j', (body) => {
     expect(updateTaskRequestSchema.parse(body)).toEqual(body)
   })
 
   test.each([
     ['an empty body', {}],
+    ['a version alone', { expectedUpdatedAt: '2026-12-21T10:00:00.123Z' }],
+    [
+      'a version that is not a date-time',
+      { title: 'New title', expectedUpdatedAt: 'yesterday' },
+    ],
+    ['a null version', { title: 'New title', expectedUpdatedAt: null }],
     ['a blank title', { title: ' ' }],
     ['a status that is not a uuid', { statusId: 'one' }],
     ['a null status', { statusId: null }],
