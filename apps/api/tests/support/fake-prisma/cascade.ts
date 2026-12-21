@@ -13,6 +13,7 @@ function link(
 export const CASCADE: Cascade[] = [
   link('user', 'refreshToken', 'userId'),
   link('user', 'passwordResetLink', 'userId'),
+  link('user', 'accessToken', 'userId'),
   link('user', 'membership', 'userId'),
   link('user', 'invite', 'createdById'),
   link('user', 'taskTimer', 'userId'),

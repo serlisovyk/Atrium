@@ -10,6 +10,9 @@ function many(target: ModelName, key: string): Relation {
 }
 
 const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
+  accessToken: {
+    user: one('user', 'userId'),
+  },
   workspace: {
     memberships: many('membership', 'workspaceId'),
   },

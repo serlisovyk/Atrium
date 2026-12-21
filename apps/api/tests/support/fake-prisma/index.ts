@@ -10,6 +10,7 @@ const models = {
   user: createModel('user'),
   refreshToken: createModel('refreshToken'),
   passwordResetLink: createModel('passwordResetLink'),
+  accessToken: createModel('accessToken'),
   workspace: createModel('workspace'),
   membership: createModel('membership'),
   invite: createModel('invite'),

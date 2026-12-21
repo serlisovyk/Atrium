@@ -24,6 +24,12 @@ export const identityModels = defineModels({
     generate: ['id', 'createdAt'],
     defaults: () => ({ rotatedAt: null }),
   },
+  accessToken: {
+    table: 'accessTokens',
+    unique: [['tokenHash']],
+    generate: ['id', 'createdAt'],
+    defaults: () => ({ expiresAt: null, lastUsedAt: null, revokedAt: null }),
+  },
   passwordResetLink: {
     table: 'passwordResetLinks',
     unique: [['tokenHash']],

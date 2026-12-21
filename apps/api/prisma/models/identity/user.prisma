@@ -23,6 +23,7 @@ model User {
   memberships             Membership[]
   invites                 Invite[]
   passwordResetLinks      PasswordResetLink[]
+  accessTokens            AccessToken[]
   assignedTasks           Task[]                   @relation("TaskAssignee")
   createdTasks            Task[]                   @relation("TaskCreator")
   deletedTasks            Task[]                   @relation("TaskDeletedBy")

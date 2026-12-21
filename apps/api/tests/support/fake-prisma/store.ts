@@ -1,4 +1,5 @@
 import type {
+  AccessToken,
   AuditEvent,
   Invite,
   Label,
@@ -32,6 +33,7 @@ function table<Row extends object>(): Row[] {
 export const db = {
   users: table<User>(),
   refreshTokens: table<RefreshToken>(),
+  accessTokens: table<AccessToken>(),
   workspaces: table<Workspace>(),
   memberships: table<Membership>(),
   invites: table<Invite>(),
