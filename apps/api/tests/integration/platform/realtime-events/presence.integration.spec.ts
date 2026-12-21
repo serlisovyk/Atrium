@@ -1,5 +1,5 @@
 import type { Socket } from 'socket.io-client'
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectPresenceEventSchema,
   SOCKET_EVENT,
@@ -37,33 +37,27 @@ function untilPresent(
   expectedIds: readonly string[],
   waitMs = WAIT_MS,
 ): Promise<void> {
-  const wanted = [...expectedIds].sort()
-  const seen: string[][] = []
+  const wanted = [...expectedIds].sort().join()
+  const seen: string[] = []
 
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      socket.off(PROJECT_PRESENCE, listener)
-      reject(new Error(`no list ${wanted.join()}, saw ${JSON.stringify(seen)}`))
-    }, waitMs)
+  function listener(payload: unknown) {
+    const event = projectPresenceEventSchema.parse(payload)
 
-    function listener(payload: unknown) {
-      const event = projectPresenceEventSchema.parse(payload)
+    if (event.projectId !== projectId) return
 
-      if (event.projectId !== projectId) return
+    seen.push(
+      event.users
+        .map(({ id }) => id)
+        .sort()
+        .join(),
+    )
+  }
 
-      const ids = event.users.map(({ id }) => id).sort()
+  socket.on(PROJECT_PRESENCE, listener)
 
-      seen.push(ids)
-
-      if (ids.join() !== wanted.join()) return
-
-      clearTimeout(timer)
-      socket.off(PROJECT_PRESENCE, listener)
-      resolve()
-    }
-
-    socket.on(PROJECT_PRESENCE, listener)
-  })
+  return vi
+    .waitFor(() => expect(seen).toContain(wanted), { timeout: waitMs })
+    .finally(() => socket.off(PROJECT_PRESENCE, listener))
 }
 
 function leaveProject(socket: Socket, projectId: string) {
@@ -149,7 +143,7 @@ describe('project presence', () => {
 
     leaveProject(first, scene.projectId)
 
-    await expect(quiet).rejects.toThrow('saw [[')
+    await expect(quiet).rejects.toThrow('to include')
   })
 
   test('the last tab that leaves takes the person out', async () => {
@@ -208,10 +202,23 @@ describe('project presence', () => {
       lists.push(users.map(({ id }) => id))
     })
 
+    const leaver = await addMember(scene.team, WORKSPACE_ROLE.MEMBER)
+    const leaverSocket = await connect(leaver)
+
+    await joinProject(leaverSocket, scene.projectId)
+
+    await vi.waitFor(() => expect(lists.at(-1)).toContain(leaver.id), {
+      timeout: WAIT_MS,
+    })
+
     before.disconnect()
     await joinProject(await connect(member, harness.secondApp), scene.projectId)
 
-    await new Promise((resolve) => setTimeout(resolve, DISCONNECT_DELAY_MS + 500))
+    leaverSocket.disconnect()
+
+    await vi.waitFor(() => expect(lists.at(-1)).not.toContain(leaver.id), {
+      timeout: DISCONNECT_DELAY_MS + WAIT_MS,
+    })
 
     expect(lists.length).toBeGreaterThan(0)
     expect(lists.every((ids) => ids.includes(member.id))).toBe(true)

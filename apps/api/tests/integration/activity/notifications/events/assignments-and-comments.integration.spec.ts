@@ -33,6 +33,7 @@ const sockets: Socket[] = []
 
 const { deleteTestData, createScene, comment, ofType, waitForCount, stayAt } =
   createNotificationEventsHarness(
+    () => app,
     () => api,
     () => prisma,
     EMAIL_DOMAIN,

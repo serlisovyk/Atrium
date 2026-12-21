@@ -149,7 +149,7 @@ describe('the maintenance queue', () => {
       const userId = team.owner.id
       const now = Date.now()
 
-      const [expiredToken, liveToken] = await Promise.all(
+      const [, liveToken] = await Promise.all(
         [-MS_PER_HOUR, MS_PER_HOUR].map((offset) =>
           prisma.db.refreshToken.create({
             data: {
@@ -192,29 +192,25 @@ describe('the maintenance queue', () => {
 
       await vi.waitFor(
         async () => {
-          const expired = await prisma.db.refreshToken.findUnique({
-            where: { id: expiredToken?.id },
+          const tokens = await prisma.db.refreshToken.findMany({ where: { userId } })
+
+          const invites = await prisma.db.invite.findMany({
+            where: { workspaceId: team.id },
           })
 
-          expect(expired).toBeNull()
+          const links = await prisma.db.passwordResetLink.findMany({
+            where: { userId },
+          })
+
+          expect(tokens.map(({ id }) => id)).toContain(liveToken?.id)
+          expect(tokens).toHaveLength(2)
+          expect(invites.map(({ id }) => id).toSorted()).toEqual(
+            [recentInvite?.id, liveInvite?.id].toSorted(),
+          )
+          expect(links.map(({ id }) => id)).toEqual([liveLink?.id])
         },
         { timeout: WORKER_TIMEOUT_MS },
       )
-
-      const tokens = await prisma.db.refreshToken.findMany({ where: { userId } })
-
-      const invites = await prisma.db.invite.findMany({
-        where: { workspaceId: team.id },
-      })
-
-      const links = await prisma.db.passwordResetLink.findMany({ where: { userId } })
-
-      expect(tokens.map(({ id }) => id)).toContain(liveToken?.id)
-      expect(tokens).toHaveLength(2)
-      expect(invites.map(({ id }) => id).toSorted()).toEqual(
-        [recentInvite?.id, liveInvite?.id].toSorted(),
-      )
-      expect(links.map(({ id }) => id)).toEqual([liveLink?.id])
     },
     WORKER_TIMEOUT_MS * 2,
   )

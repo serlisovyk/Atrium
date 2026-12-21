@@ -33,14 +33,12 @@ function runDuring(headers: IncomingHttpHeaders): Promise<Outcome> {
     }
 
     const next: NextFunction = () => {
-      setTimeout(
-        () =>
-          resolve({
-            tabId: getTabId(),
-            requestId: getRequestId(),
-            headers: sent,
-          }),
-        0,
+      setImmediate(() =>
+        resolve({
+          tabId: getTabId(),
+          requestId: getRequestId(),
+          headers: sent,
+        }),
       )
     }
 

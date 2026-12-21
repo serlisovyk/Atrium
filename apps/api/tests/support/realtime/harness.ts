@@ -12,6 +12,10 @@ import {
   taskResponseSchema,
 } from '@atrium/shared'
 import { RealtimeGateway } from '@modules/platform/realtime/realtime.gateway'
+import {
+  toProjectRoom,
+  toWorkspaceRoom,
+} from '@modules/platform/realtime/realtime.utils'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import type { ApiClient } from '@tests/support/http/api-client'
@@ -99,10 +103,26 @@ async function roomsOf(target: INestApplication, socket: Socket) {
   return remote?.rooms ?? new Set<string>()
 }
 
-/**
- * A join has no reply, so a test reads the rooms of the socket on the server: the
- * join is in when a room appears, refused when none does within `SILENCE_MS`.
- */
+export async function waitUntilOutOfSharedRooms(
+  target: INestApplication,
+  socket: Socket,
+) {
+  const sharedPrefixes = [toWorkspaceRoom(''), toProjectRoom('')]
+
+  await vi.waitFor(
+    async () => {
+      const rooms = [...(await roomsOf(target, socket))]
+
+      const shared = rooms.filter((room) =>
+        sharedPrefixes.some((prefix) => room.startsWith(prefix)),
+      )
+
+      expect(shared).toEqual([])
+    },
+    { timeout: WAIT_MS },
+  )
+}
+
 export async function joinRoom(
   target: INestApplication,
   socket: Socket,

@@ -37,6 +37,7 @@ const {
   waitForCount,
   stayAt,
 } = createNotificationEventsHarness(
+  () => app,
   () => api,
   () => prisma,
   EMAIL_DOMAIN,

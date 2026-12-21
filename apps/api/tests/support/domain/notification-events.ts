@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import { getQueueToken } from '@nestjs/bullmq'
+import type { INestApplication } from '@nestjs/common'
+import type { Queue } from 'bullmq'
 import { expect, vi } from 'vitest'
 import { WORKSPACE_ROLE, type NotificationType } from '@atrium/shared'
+import { NOTIFY_QUEUE } from '@modules/activity/notifications/notifications.constants'
 import type { PrismaService } from '@common/prisma'
 import { createRedisService } from '@tests/support/app/create-redis-service'
 import { PROJECT_KEY } from '@tests/support/constants'
@@ -14,8 +18,6 @@ import type { Session, Team } from '@tests/support/integration/types'
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 export const WORKER_TIMEOUT_MS = 15_000
-
-const SETTLE_MS = 700
 
 export const OTHER_KEY = 'OPS'
 
@@ -42,7 +44,21 @@ export async function deleteQueueKeys(): Promise<void> {
   }
 }
 
+export async function waitForNotifyQueueIdle(app: INestApplication) {
+  const queue = app.get<Queue>(getQueueToken(NOTIFY_QUEUE))
+
+  await vi.waitFor(
+    async () => {
+      const pending = await queue.getJobCountByTypes('waiting', 'active', 'delayed')
+
+      expect(pending).toBe(0)
+    },
+    { timeout: WORKER_TIMEOUT_MS },
+  )
+}
+
 export function createNotificationEventsHarness(
+  getApp: () => INestApplication,
   getApi: () => ApiClient,
   getPrisma: () => PrismaService,
   emailDomain: string,
@@ -96,7 +112,7 @@ export function createNotificationEventsHarness(
   }
 
   async function stayAt(session: Session, count: number) {
-    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
+    await waitForNotifyQueueIdle(getApp())
 
     expect(await countFor(getApi(), session)).toBe(count)
   }

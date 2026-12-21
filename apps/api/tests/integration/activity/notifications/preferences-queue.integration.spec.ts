@@ -12,6 +12,7 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { waitForNotifyQueueIdle } from '@tests/support/domain/notification-events'
 import {
   putPreferences,
   turnOff,
@@ -28,8 +29,6 @@ const { TASK_STATUS_CHANGED, COMMENT_MENTION } = NOTIFICATION_TYPE
 const EMAIL_DOMAIN = '@notification-preferences-queue-integration.test'
 
 const WORKER_TIMEOUT_MS = 15_000
-
-const SETTLE_MS = 700
 
 const prefix = `atrium-test-${randomUUID()}`
 
@@ -87,7 +86,7 @@ async function otherStatusId(team: Team, currentId: string) {
 }
 
 async function settle() {
-  await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
+  await waitForNotifyQueueIdle(app)
 }
 
 async function deleteQueueKeys(): Promise<void> {

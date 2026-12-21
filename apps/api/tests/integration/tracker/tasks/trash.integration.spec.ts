@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   boardResponseSchema,
   projectAnalyticsResponseSchema,
@@ -110,7 +110,14 @@ describe('the task trash on PostgreSQL', () => {
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().task(earlier.number).root)
 
-    await new Promise((resolve) => setTimeout(resolve, 5))
+    const { deletedAt: earlierDeletedAt } = await prisma.db.task.findUniqueOrThrow({
+      where: { id: earlier.id },
+      select: { deletedAt: true },
+    })
+
+    await vi.waitFor(() =>
+      expect(Date.now()).toBeGreaterThan(earlierDeletedAt?.getTime() ?? 0),
+    )
 
     await api
       .as(team.owner)

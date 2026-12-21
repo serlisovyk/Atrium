@@ -11,6 +11,7 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
+import { waitForNotifyQueueIdle } from '@tests/support/domain/notification-events'
 import { countFor, listAs } from '@tests/support/domain/notifications'
 import { watchRowOf } from '@tests/support/domain/watchers'
 import type { ApiClient } from '@tests/support/http/api-client'
@@ -28,8 +29,6 @@ const { MEMBER, GUEST } = WORKSPACE_ROLE
 const EMAIL_DOMAIN = '@notifications-mentions-integration.test'
 
 const WORKER_TIMEOUT_MS = 15_000
-
-const SETTLE_MS = 700
 
 const OTHER_KEY = 'OPS'
 
@@ -114,7 +113,7 @@ async function waitForCount(session: Session, count: number) {
 }
 
 async function stayAt(session: Session, count: number) {
-  await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
+  await waitForNotifyQueueIdle(app)
 
   expect(await countFor(api, session)).toBe(count)
 }

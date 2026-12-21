@@ -13,8 +13,8 @@ import {
   createRealtimeHarness,
   next,
   receivesNothing,
-  SILENCE_MS,
   type Scene,
+  waitUntilOutOfSharedRooms,
 } from '@tests/support/realtime/harness'
 
 const harness = createRealtimeHarness('@realtime-revoke-integration.test')
@@ -72,7 +72,8 @@ describe('access revoked', () => {
     expect(response.status).toBe(204)
     expect(await revoked).toEqual({ workspaceId: scene.team.id, projectId: null })
 
-    await new Promise((resolve) => setTimeout(resolve, SILENCE_MS))
+    await waitUntilOutOfSharedRooms(harness.app, workspaceSocket)
+    await waitUntilOutOfSharedRooms(harness.app, projectSocket)
 
     const quiet = Promise.all([
       receivesNothing(workspaceSocket, ...ALL_EVENTS),

@@ -185,10 +185,10 @@ describe('the expiry of the access token', () => {
 
   test('leaves a socket with a token that is still valid', async () => {
     const user = await registerUser()
-    const socket = await connect(signFor(user, 60))
+    const validSocket = await connect(signFor(user, 60))
+    const expiringSocket = await connect(signFor(user, 1))
 
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-
-    expect(socket.connected).toBe(true)
+    expect(await whenClosed(expiringSocket)).toBe('io server disconnect')
+    expect(validSocket.connected).toBe(true)
   })
 })
