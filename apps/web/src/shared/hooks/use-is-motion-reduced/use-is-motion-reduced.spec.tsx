@@ -1,16 +1,10 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
+import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { useIsMotionReduced } from './use-is-motion-reduced'
 
 function stubSystemMotion(isReduced: boolean) {
-  const query = Object.assign(new EventTarget(), { matches: isReduced })
-
-  window.matchMedia = () => query as unknown as MediaQueryList
-
-  return (matches: boolean) => {
-    query.matches = matches
-    query.dispatchEvent(new Event('change'))
-  }
+  return stubMatchMedia(isReduced).emitChange
 }
 
 describe('useIsMotionReduced', () => {

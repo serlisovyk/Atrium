@@ -635,7 +635,10 @@ describe('router', () => {
       )
 
       vi.stubGlobal('CSS', { supports: () => supportsTypes })
-      document.startViewTransition = startViewTransition as never
+      Object.defineProperty(document, 'startViewTransition', {
+        value: startViewTransition,
+        configurable: true,
+      })
 
       return startViewTransition
     }

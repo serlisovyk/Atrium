@@ -37,8 +37,13 @@ export function stubMatchMedia(
 ) {
   const queries: StubMediaQueryList[] = []
 
+  let isCurrentlyMatching = isMatching
+
   window.matchMedia = (media) => {
-    const query = new StubMediaQueryList(media, overrides[media] ?? isMatching)
+    const query = new StubMediaQueryList(
+      media,
+      overrides[media] ?? isCurrentlyMatching,
+    )
 
     queries.push(query)
 
@@ -46,6 +51,8 @@ export function stubMatchMedia(
   }
 
   const emitChange = (matches: boolean) => {
+    isCurrentlyMatching = matches
+
     for (const query of queries) {
       query.matches = matches
       query.dispatchEvent(Object.assign(new Event('change'), { matches }))

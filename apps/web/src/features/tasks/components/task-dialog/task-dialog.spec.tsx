@@ -196,9 +196,9 @@ describe('TaskDialog', () => {
 
     fireEvent.click(await screen.findByRole('link', { name: /Draw the footer/ }))
 
-    const dialog = await screen.findByRole('dialog', TASK_DIALOG)
+    const dialog = await screen.findByRole<HTMLDialogElement>('dialog', TASK_DIALOG)
 
-    act(() => (dialog as HTMLDialogElement).close())
+    act(() => dialog.close())
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(router.state.location.pathname).toBe(PROJECT_URL)

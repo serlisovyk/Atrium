@@ -1170,7 +1170,7 @@ describe('Form chip and title fields', () => {
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
-          dueDate: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) as unknown,
+          dueDate: expect.stringMatching(/^\d{4}-\d\d-\d\d$/),
         }),
       ),
     )

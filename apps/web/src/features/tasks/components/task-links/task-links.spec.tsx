@@ -117,7 +117,7 @@ async function requestsTo(
 
       if (method === 'DELETE') return { pathname }
 
-      return { pathname, body: (await sent.clone().json()) as unknown }
+      return { pathname, body: await sent.clone().json() }
     }),
   )
 }

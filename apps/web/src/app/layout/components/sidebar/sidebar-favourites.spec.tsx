@@ -144,7 +144,11 @@ describe('Sidebar favourite projects', () => {
   test('stays when the projects are folded and is outside the first seven', async () => {
     const projects = makeProjects(10)
 
-    const saved = createSavedApi([savedProject(projects[9] as Project)])
+    const lastProject = projects[9]
+
+    if (!lastProject) throw new Error('The ten projects are made')
+
+    const saved = createSavedApi([savedProject(lastProject)])
 
     await renderSidebar(saved, projects)
 

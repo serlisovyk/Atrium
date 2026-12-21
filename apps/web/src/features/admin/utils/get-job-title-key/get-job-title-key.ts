@@ -1,7 +1,9 @@
 import { JOB_TITLE_KEYS } from '../../constants'
 
-export function getJobTitleKey(name: string) {
+function isJobName(name: string): name is keyof typeof JOB_TITLE_KEYS {
   return Object.hasOwn(JOB_TITLE_KEYS, name)
-    ? JOB_TITLE_KEYS[name as keyof typeof JOB_TITLE_KEYS]
-    : undefined
+}
+
+export function getJobTitleKey(name: string) {
+  return isJobName(name) ? JOB_TITLE_KEYS[name] : undefined
 }

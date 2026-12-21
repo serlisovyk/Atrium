@@ -94,7 +94,11 @@ describe('A time entry', () => {
     expect(own.getByRole('button', EDIT)).toBeVisible()
     expect(own.getByRole('button', DELETE)).toBeVisible()
 
-    const other = within(section.getByText('Grace').closest('li') as HTMLElement)
+    const otherRow = section.getByText('Grace').closest<HTMLElement>('li')
+
+    if (!otherRow) throw new Error('The row of Grace is on the page')
+
+    const other = within(otherRow)
 
     expect(other.queryByRole('button', EDIT)).not.toBeInTheDocument()
     expect(other.queryByRole('button', DELETE)).not.toBeInTheDocument()

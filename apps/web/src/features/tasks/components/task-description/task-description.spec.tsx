@@ -11,6 +11,9 @@ import {
   patchesOf,
   stubTasksApi,
 } from '../../testing'
+import { z } from 'zod'
+
+const draftSchema = z.object({ text: z.string() })
 
 const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 
@@ -209,7 +212,7 @@ describe('TaskDescription', () => {
 
       if (stored === null) return null
 
-      return (JSON.parse(stored) as { text: string }).text
+      return draftSchema.parse(JSON.parse(stored)).text
     }
 
     function seedDraft(text: string) {

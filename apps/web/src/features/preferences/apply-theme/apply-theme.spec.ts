@@ -6,10 +6,13 @@ function stubViewTransition() {
   const startViewTransition = vi.fn((update: () => void) => {
     update()
 
-    return {} as ViewTransition
+    return {}
   })
 
-  document.startViewTransition = startViewTransition
+  Object.defineProperty(document, 'startViewTransition', {
+    value: startViewTransition,
+    configurable: true,
+  })
 
   return startViewTransition
 }
