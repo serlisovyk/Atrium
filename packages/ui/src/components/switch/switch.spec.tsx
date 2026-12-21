@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { Bell } from 'lucide-react'
 import { describe, expect, test, vi } from 'vitest'
 import type { SwitchProps } from '../../types'
 import { Switch } from './switch'
@@ -52,5 +53,18 @@ describe('Switch', () => {
     renderSwitch({ isDisabled: true })
 
     expect(screen.getByRole('switch', { name: 'Status' })).toBeDisabled()
+  })
+
+  test('draws no icon by default', () => {
+    renderSwitch()
+
+    expect(document.querySelector('svg')).toBeNull()
+  })
+
+  test('draws the icon hidden from assistive technology and keeps the name', () => {
+    renderSwitch({ icon: Bell })
+
+    expect(document.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('switch', { name: 'Status' })).toBeInTheDocument()
   })
 })

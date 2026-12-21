@@ -1,4 +1,7 @@
+import type { LucideIcon } from 'lucide-react'
+
 export interface SwitchProps {
+  icon?: LucideIcon
   label: string
   description?: string
   isChecked: boolean

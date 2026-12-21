@@ -1,15 +1,30 @@
 import { useId } from 'react'
+import { ICON_STROKE_WIDTH } from '../../constants'
 import type { SwitchProps } from '../../types'
 import styles from './switch.module.css'
 
 export function Switch(props: SwitchProps) {
-  const { label, description, isChecked, onChange, isDisabled = false } = props
+  const {
+    icon: Icon,
+    label,
+    description,
+    isChecked,
+    onChange,
+    isDisabled = false,
+  } = props
 
   const labelId = useId()
   const descriptionId = useId()
 
   return (
     <label className={styles.row}>
+      {Icon && (
+        <Icon
+          className={styles.icon}
+          strokeWidth={ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
+      )}
       <span className={styles.text}>
         <span id={labelId} className={styles.label}>
           {label}

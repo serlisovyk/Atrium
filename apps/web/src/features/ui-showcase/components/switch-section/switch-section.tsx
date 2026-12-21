@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Bell } from 'lucide-react'
 import { Switch } from '@atrium/ui'
 import { useShowcaseSamples } from '../../hooks'
 import { ShowcaseExample } from '../showcase-example'
@@ -22,6 +23,15 @@ export function SwitchSection() {
           label={samples.title}
           description={samples.description}
           isChecked
+          onChange={() => undefined}
+        />
+      </ShowcaseExample>
+      <ShowcaseExample title="With an icon and a description">
+        <Switch
+          icon={Bell}
+          label={samples.title}
+          description={samples.description}
+          isChecked={false}
           onChange={() => undefined}
         />
       </ShowcaseExample>
