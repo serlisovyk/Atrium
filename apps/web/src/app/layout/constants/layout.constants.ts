@@ -2,6 +2,7 @@ import {
   Bell,
   CalendarClock,
   Keyboard,
+  KeyRound,
   ScrollText,
   ShieldCheck,
   Star,
@@ -30,6 +31,11 @@ export const ACCOUNT_LINKS = [
   { to: ROUTES.ACCOUNT, labelKey: 'shell.nav.general', icon: UserRound },
   { to: ROUTES.SAVED, labelKey: 'shell.nav.saved', icon: Star },
   { to: ROUTES.ACCOUNT_SECURITY, labelKey: 'shell.nav.security', icon: ShieldCheck },
+  {
+    to: ROUTES.ACCOUNT_ACCESS_TOKENS,
+    labelKey: 'shell.nav.accessTokens',
+    icon: KeyRound,
+  },
   { to: ROUTES.ACCOUNT_SHORTCUTS, labelKey: 'shell.nav.shortcuts', icon: Keyboard },
   {
     to: ROUTES.ACCOUNT_NOTIFICATIONS,

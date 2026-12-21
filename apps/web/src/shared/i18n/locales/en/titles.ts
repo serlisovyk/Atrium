@@ -21,6 +21,7 @@ export const titles = {
   trash: 'Trash',
   account: 'Account',
   security: 'Security',
+  accessTokens: 'Access tokens',
   shortcuts: 'Keyboard shortcuts',
   notificationSettings: 'Notifications',
   saved: 'Saved',

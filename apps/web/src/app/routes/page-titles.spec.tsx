@@ -60,6 +60,7 @@ describe('page titles', () => {
     [`${PROJECT_PATH}/tasks/99`, 'WEB-99 · Atrium'],
     ['/account', 'Акаунт · Atrium'],
     ['/account/security', 'Безпека · Акаунт · Atrium'],
+    ['/account/access-tokens', 'Токени доступу · Акаунт · Atrium'],
     ['/account/shortcuts', 'Гарячі клавіші · Акаунт · Atrium'],
     ['/account/notifications', 'Сповіщення · Акаунт · Atrium'],
     ['/saved', 'Збережене · Atrium'],

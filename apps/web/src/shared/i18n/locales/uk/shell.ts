@@ -11,6 +11,7 @@ export const shell = {
     general: 'Загальне',
     saved: 'Збережене',
     security: 'Безпека',
+    accessTokens: 'Токени доступу',
     shortcuts: 'Гарячі клавіші',
     notifications: 'Сповіщення',
     adminUsers: 'Користувачі',

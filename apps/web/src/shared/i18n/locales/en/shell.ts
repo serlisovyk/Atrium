@@ -14,6 +14,7 @@ export const shell = {
     general: 'General',
     saved: 'Saved',
     security: 'Security',
+    accessTokens: 'Access tokens',
     shortcuts: 'Keyboard shortcuts',
     notifications: 'Notifications',
     adminUsers: 'Users',

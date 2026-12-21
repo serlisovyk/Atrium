@@ -24,6 +24,7 @@ export interface SidebarLinkProps extends SidebarSoonItemProps {
     | '/workspaces/$slug/log'
     | '/account'
     | '/account/security'
+    | '/account/access-tokens'
     | '/account/shortcuts'
     | '/account/notifications'
     | '/saved'

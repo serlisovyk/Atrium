@@ -26,6 +26,7 @@ import { Route as HelpIndexRouteImport } from './routes/help/index'
 import { Route as HelpSectionRouteImport } from './routes/help/$section'
 import { Route as PrivacyIndexRouteImport } from './routes/privacy/index'
 import { Route as AccountAccountIndexRouteImport } from './routes/_account/account/index'
+import { Route as AccountAccountAccessTokensRouteImport } from './routes/_account/account/access-tokens'
 import { Route as AccountAccountNotificationsRouteImport } from './routes/_account/account/notifications'
 import { Route as AccountAccountSecurityRouteImport } from './routes/_account/account/security'
 import { Route as AccountAccountShortcutsRouteImport } from './routes/_account/account/shortcuts'
@@ -132,6 +133,12 @@ const AccountAccountIndexRoute = AccountAccountIndexRouteImport.update({
   path: '/account/',
   getParentRoute: () => AccountRoute,
 } as any)
+const AccountAccountAccessTokensRoute =
+  AccountAccountAccessTokensRouteImport.update({
+    id: '/account/access-tokens',
+    path: '/account/access-tokens',
+    getParentRoute: () => AccountRoute,
+  } as any)
 const AccountAccountNotificationsRoute =
   AccountAccountNotificationsRouteImport.update({
     id: '/account/notifications',
@@ -281,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/help/$section': typeof HelpSectionRoute
   '/help/': typeof HelpIndexRoute
   '/privacy/': typeof PrivacyIndexRoute
+  '/account/access-tokens': typeof AccountAccountAccessTokensRoute
   '/account/notifications': typeof AccountAccountNotificationsRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
@@ -317,6 +325,7 @@ export interface FileRoutesByTo {
   '/help/$section': typeof HelpSectionRoute
   '/help': typeof HelpIndexRoute
   '/privacy': typeof PrivacyIndexRoute
+  '/account/access-tokens': typeof AccountAccountAccessTokensRoute
   '/account/notifications': typeof AccountAccountNotificationsRoute
   '/account/security': typeof AccountAccountSecurityRoute
   '/account/shortcuts': typeof AccountAccountShortcutsRoute
@@ -358,6 +367,7 @@ export interface FileRoutesById {
   '/_shell/': typeof ShellIndexRoute
   '/help/': typeof HelpIndexRoute
   '/privacy/': typeof PrivacyIndexRoute
+  '/_account/account/access-tokens': typeof AccountAccountAccessTokensRoute
   '/_account/account/notifications': typeof AccountAccountNotificationsRoute
   '/_account/account/security': typeof AccountAccountSecurityRoute
   '/_account/account/shortcuts': typeof AccountAccountShortcutsRoute
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/help/$section'
     | '/help/'
     | '/privacy/'
+    | '/account/access-tokens'
     | '/account/notifications'
     | '/account/security'
     | '/account/shortcuts'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/help/$section'
     | '/help'
     | '/privacy'
+    | '/account/access-tokens'
     | '/account/notifications'
     | '/account/security'
     | '/account/shortcuts'
@@ -475,6 +487,7 @@ export interface FileRouteTypes {
     | '/_shell/'
     | '/help/'
     | '/privacy/'
+    | '/_account/account/access-tokens'
     | '/_account/account/notifications'
     | '/_account/account/security'
     | '/_account/account/shortcuts'
@@ -631,6 +644,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account/'
       preLoaderRoute: typeof AccountAccountIndexRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/_account/account/access-tokens': {
+      id: '/_account/account/access-tokens'
+      path: '/account/access-tokens'
+      fullPath: '/account/access-tokens'
+      preLoaderRoute: typeof AccountAccountAccessTokensRouteImport
       parentRoute: typeof AccountRoute
     }
     '/_account/account/notifications': {
@@ -823,6 +843,7 @@ const AccountAdminRouteWithChildren = AccountAdminRoute._addFileChildren(
 interface AccountRouteChildren {
   AccountAdminRoute: typeof AccountAdminRouteWithChildren
   AccountSavedRoute: typeof AccountSavedRoute
+  AccountAccountAccessTokensRoute: typeof AccountAccountAccessTokensRoute
   AccountAccountNotificationsRoute: typeof AccountAccountNotificationsRoute
   AccountAccountSecurityRoute: typeof AccountAccountSecurityRoute
   AccountAccountShortcutsRoute: typeof AccountAccountShortcutsRoute
@@ -832,6 +853,7 @@ interface AccountRouteChildren {
 const AccountRouteChildren: AccountRouteChildren = {
   AccountAdminRoute: AccountAdminRouteWithChildren,
   AccountSavedRoute: AccountSavedRoute,
+  AccountAccountAccessTokensRoute: AccountAccountAccessTokensRoute,
   AccountAccountNotificationsRoute: AccountAccountNotificationsRoute,
   AccountAccountSecurityRoute: AccountAccountSecurityRoute,
   AccountAccountShortcutsRoute: AccountAccountShortcutsRoute,

@@ -46,6 +46,7 @@ describe('AccountLayout', () => {
       ['Загальне', '/account'],
       ['Збережене', '/saved'],
       ['Безпека', '/account/security'],
+      ['Токени доступу', '/account/access-tokens'],
       ['Гарячі клавіші', '/account/shortcuts'],
       ['Сповіщення', '/account/notifications'],
     ])
@@ -62,6 +63,7 @@ describe('AccountLayout', () => {
   test.each([
     ['/account', 'Загальне'],
     ['/account/security', 'Безпека'],
+    ['/account/access-tokens', 'Токени доступу'],
     ['/account/shortcuts', 'Гарячі клавіші'],
     ['/account/notifications', 'Сповіщення'],
   ])(
@@ -116,6 +118,7 @@ describe('AccountLayout', () => {
         'Загальне',
         'Збережене',
         'Безпека',
+        'Токени доступу',
         'Гарячі клавіші',
         'Сповіщення',
         ...ADMIN_LINKS,

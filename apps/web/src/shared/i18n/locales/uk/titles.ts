@@ -18,6 +18,7 @@ export const titles = {
   trash: 'Кошик',
   account: 'Акаунт',
   security: 'Безпека',
+  accessTokens: 'Токени доступу',
   shortcuts: 'Гарячі клавіші',
   notificationSettings: 'Сповіщення',
   saved: 'Збережене',
