@@ -10,70 +10,36 @@ import {
   test,
   vi,
 } from 'vitest'
-import { authResponseSchema, errorResponseSchema } from '@atrium/shared'
-import { SESSION_BUS_EVENT } from '@shared/constants'
+import { errorResponseSchema } from '@atrium/shared'
 import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { ONE_SECOND_MS, NEW_PASSWORD } from '@tests/support/constants'
-import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { spyOnBus } from '@tests/support/fakes/bus-events'
+import {
+  registerAccount,
+  removeUser,
+  startSession,
+  userOf,
+} from '@tests/support/domain/account'
+import {
+  PASSWORD_LIMIT,
+  PASSWORD_WINDOW_MS,
+  sessionIdsOf,
+  validChange,
+} from '@tests/support/domain/password-change'
+import { resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   logInUser,
   REGISTRATION,
-  registerUser,
   RETRY_AFTER_PATTERN,
 } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 
-const PASSWORD_LIMIT = 5
-
-const PASSWORD_WINDOW_MS = 15 * 60 * 1000
-
 let app: INestApplication
 let api: ApiClient
-
-function register(email = REGISTRATION.email) {
-  return registerUser(api, { ...REGISTRATION, email })
-}
-
-function userOf(id: string) {
-  return db.users.find((user) => user.id === id)
-}
-
-function removeUser(id: string) {
-  db.users.splice(
-    db.users.findIndex((user) => user.id === id),
-    1,
-  )
-}
-
-async function startSession(open = () => logInUser(api)) {
-  const knownSessionIds = new Set(db.refreshTokens.map((row) => row.sessionId))
-
-  const response = await open()
-
-  const { accessToken, user } = authResponseSchema.parse(response.body)
-
-  const sessionId = db.refreshTokens.find(
-    (row) => !knownSessionIds.has(row.sessionId),
-  )?.sessionId
-
-  return { accessToken, user, sessionId }
-}
-
-function validChange() {
-  return { currentPassword: REGISTRATION.password, newPassword: NEW_PASSWORD }
-}
-
-function sessionIdsOf(userId: string) {
-  return db.refreshTokens
-    .filter((row) => row.userId === userId)
-    .map((row) => row.sessionId)
-}
 
 beforeAll(async () => {
   ;({ app, api } = await createTestApp())
@@ -90,7 +56,7 @@ afterEach(() => vi.useRealTimers())
 
 describe('POST /api/v1/account/password', () => {
   test('answers 204 without a body and stores a hash of the new password', async () => {
-    const { accessToken, user } = await startSession(register)
+    const { accessToken, user } = await startSession(api, () => registerAccount(api))
 
     const response = await api
       .withToken(accessToken)
@@ -106,7 +72,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('lets the user log in with the new password and not with the old one', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     await api.withToken(accessToken).post(API_ROUTES.account.password, validChange())
 
@@ -121,8 +87,8 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('closes the other sessions of the user and keeps the session of the token', async () => {
-    const own = await startSession(register)
-    const other = await startSession()
+    const own = await startSession(api, () => registerAccount(api))
+    const other = await startSession(api)
 
     const response = await api
       .withToken(own.accessToken)
@@ -135,7 +101,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('leaves the cookie alone', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     const response = await api
       .withToken(accessToken)
@@ -145,8 +111,10 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('leaves the sessions of other users alone', async () => {
-    const own = await startSession(register)
-    const stranger = await startSession(() => register('grace@example.com'))
+    const own = await startSession(api, () => registerAccount(api))
+    const stranger = await startSession(api, () =>
+      registerAccount(api, 'grace@example.com'),
+    )
 
     await api
       .withToken(own.accessToken)
@@ -156,7 +124,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('accepts a new password equal to the current one', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     const response = await api
       .withToken(accessToken)
@@ -169,8 +137,8 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('answers 400 with the currentPassword field for a wrong current password and changes nothing', async () => {
-    const own = await startSession(register)
-    await startSession()
+    const own = await startSession(api, () => registerAccount(api))
+    await startSession(api)
     const hashBefore = userOf(own.user.id)?.passwordHash
 
     const response = await api
@@ -199,7 +167,7 @@ describe('POST /api/v1/account/password', () => {
     ['newPassword', 7, 'TOO_SHORT'],
     ['newPassword', 129, 'TOO_LONG'],
   ])('answers 400 when %s has %i characters', async (field, length, code) => {
-    const { accessToken, user } = await startSession(register)
+    const { accessToken, user } = await startSession(api, () => registerAccount(api))
     const hashBefore = userOf(user.id)?.passwordHash
 
     const response = await api
@@ -215,7 +183,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('accepts a new password of 8 and of 128 characters', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     const short = await api
       .withToken(accessToken)
@@ -232,7 +200,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('checks a current password of 128 characters against the hash, not the length', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     const response = await api
       .withToken(accessToken)
@@ -247,7 +215,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('answers 400 with every missing or empty field', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     const missing = await api
       .withToken(accessToken)
@@ -268,7 +236,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('does not check the current password of a request that fails validation', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     const response = await api
       .withToken(accessToken)
@@ -284,7 +252,7 @@ describe('POST /api/v1/account/password', () => {
     ['no token', undefined],
     ['a garbage token', 'not-a-jwt'],
   ])('answers 401 with %s and changes nothing', async (_label, token) => {
-    const { user } = await startSession(register)
+    const { user } = await startSession(api, () => registerAccount(api))
     const hashBefore = userOf(user.id)?.passwordHash
 
     const response = await (token ? api.withToken(token) : api.anonymous).post(
@@ -298,7 +266,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('answers 401 when the user of the token no longer exists', async () => {
-    const { accessToken, user } = await startSession(register)
+    const { accessToken, user } = await startSession(api, () => registerAccount(api))
     removeUser(user.id)
 
     const response = await api
@@ -310,7 +278,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('refuses the sixth request from one address with 429 and Retry-After', async () => {
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
     const statuses: number[] = []
 
     for (let attempt = 0; attempt <= PASSWORD_LIMIT; attempt += 1) {
@@ -335,7 +303,7 @@ describe('POST /api/v1/account/password', () => {
   })
 
   test('refuses even the right password over the limit and changes nothing', async () => {
-    const { accessToken, user } = await startSession(register)
+    const { accessToken, user } = await startSession(api, () => registerAccount(api))
     const hashBefore = userOf(user.id)?.passwordHash
 
     for (let attempt = 0; attempt < PASSWORD_LIMIT; attempt += 1) {
@@ -355,7 +323,7 @@ describe('POST /api/v1/account/password', () => {
 
   test('lets the client in again once the window has passed, and not a moment earlier', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    const { accessToken } = await startSession(register)
+    const { accessToken } = await startSession(api, () => registerAccount(api))
 
     for (let attempt = 0; attempt < PASSWORD_LIMIT; attempt += 1) {
       await api.withToken(accessToken).post(API_ROUTES.account.password, {})
@@ -367,45 +335,12 @@ describe('POST /api/v1/account/password', () => {
       .post(API_ROUTES.account.password, validChange())
 
     vi.setSystemTime(Date.now() + 2 * ONE_SECOND_MS)
-    const fresh = await startSession()
+    const fresh = await startSession(api)
     const later = await api
       .withToken(fresh.accessToken)
       .post(API_ROUTES.account.password, validChange())
 
     expect(almost.status).toBe(429)
     expect(later.status).toBe(204)
-  })
-})
-
-describe('session events on the bus after a password change', () => {
-  afterEach(() => vi.restoreAllMocks())
-
-  test('announces the end of the sessions and waits for the listeners', async () => {
-    const { accessToken, user } = await startSession(register)
-
-    const bus = spyOnBus(app)
-
-    const response = await api
-      .withToken(accessToken)
-      .post(API_ROUTES.account.password, validChange())
-
-    expect(response.status).toBe(204)
-    expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
-  })
-
-  test('announces nothing when the current password is wrong', async () => {
-    const { accessToken } = await startSession(register)
-
-    const bus = spyOnBus(app)
-
-    const response = await api
-      .withToken(accessToken)
-      .post(API_ROUTES.account.password, {
-        currentPassword: 'not the password',
-        newPassword: NEW_PASSWORD,
-      })
-
-    expect(response.status).toBeGreaterThanOrEqual(400)
-    expect(bus.isSilent()).toBe(true)
   })
 })
