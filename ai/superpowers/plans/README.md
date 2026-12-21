@@ -302,3 +302,4 @@ only the plan of the feature you change.
 - [API: personal access tokens](2026-12-21-my-542-api-access-tokens.md): MY-542, the `AccessToken` table, three routes under `/account/access-tokens`, `findActive` for the MCP endpoint, REST rejects `atr_`, the steps.
 - [API: deadline reminders](2026-12-21-my-633-api-deadline-reminders.md): MY-633, the `deadline-reminders` job at 06:00 UTC, two task fields mark the reminded due date, the two types join the preferences, the steps.
 - [API tests: split specs over 400 lines](2026-12-21-my-781-api-split-big-specs.md): MY-781, 19 specs split by scenario, the lone specs into their module folder, a `max-lines` ceiling of 400 for `apps/api/tests`, the steps.
+- [API: split the services over 300 lines](2026-12-21-my-806-api-split-big-services.md): MY-806, four services split by scenario with their public API kept, `max-lines` of 300 for `apps/api/src` services and utils, the steps.
