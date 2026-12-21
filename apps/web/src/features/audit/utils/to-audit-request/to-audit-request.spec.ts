@@ -33,7 +33,7 @@ describe('toAuditRequest', () => {
     expect(
       toAuditRequest({ group: 'bans,passwords' }, ACCOUNT_AUDIT_GROUPS).type,
     ).toBe(
-      'account_banned,account_unbanned,password_changed,logged_out_everywhere,reset_link_created,password_reset',
+      'account_banned,account_unbanned,password_changed,logged_out_everywhere,reset_link_created,password_reset,access_token_created,access_token_revoked',
     )
   })
 

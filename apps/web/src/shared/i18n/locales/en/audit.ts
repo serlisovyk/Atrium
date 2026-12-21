@@ -57,5 +57,7 @@ export const audit = {
     account_banned: 'Banned the account {{target}}. Reason: {{reason}}',
     account_unbanned: 'Unbanned the account {{target}}',
     job_run_requested: 'Started the background job {{name}}',
+    access_token_created: 'Created the access token {{name}}',
+    access_token_revoked: 'Revoked the access token {{name}}',
   },
 } as const satisfies LocaleShape<typeof ukAudit>

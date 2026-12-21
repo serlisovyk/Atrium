@@ -11,6 +11,7 @@ import {
   FolderX,
   KeyRound,
   Link,
+  Key,
   Link2,
   LockKeyhole,
   LogOut,
@@ -20,6 +21,7 @@ import {
   Pencil,
   Play,
   ShieldCheck,
+  ShieldOff,
   Trash2,
   UserRoundCog,
   UserRoundMinus,
@@ -61,6 +63,14 @@ export const AUDIT_EVENT_ICONS: Record<AuditEventType, AuditEventIcon> = {
   },
   [AUDIT_EVENT_TYPE.JOB_RUN_REQUESTED]: {
     icon: Play,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.ACCESS_TOKEN_CREATED]: {
+    icon: Key,
+    category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.ACCESS_TOKEN_REVOKED]: {
+    icon: ShieldOff,
     category: AUDIT_EVENT_CATEGORY.SETTINGS,
   },
   [AUDIT_EVENT_TYPE.WORKSPACE_CREATED]: {

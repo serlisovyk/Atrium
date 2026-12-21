@@ -55,5 +55,7 @@ export const audit = {
     account_banned: 'Заблоковано акаунт {{target}}. Причина: {{reason}}',
     account_unbanned: 'Розблоковано акаунт {{target}}',
     job_run_requested: 'Запущено фонову задачу {{name}}',
+    access_token_created: 'Створено токен доступу {{name}}',
+    access_token_revoked: 'Відкликано токен доступу {{name}}',
   },
 } as const
