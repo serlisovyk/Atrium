@@ -14,6 +14,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { MembersRoleService } from './members-role.service'
 import { MembersService } from './members.service'
 import { MemberParamsDto, UpdateMemberRequestDto } from './members.dto'
 import {
@@ -27,7 +28,10 @@ import {
 @MembersTagDocs()
 @Controller('workspaces/:slug/members')
 export class MembersController {
-  constructor(private readonly membersService: MembersService) {}
+  constructor(
+    private readonly membersService: MembersService,
+    private readonly membersRoleService: MembersRoleService,
+  ) {}
 
   @MembersListDocs()
   @WorkspaceMember()
@@ -56,7 +60,7 @@ export class MembersController {
     @Param() { userId }: MemberParamsDto,
     @Body() body: UpdateMemberRequestDto,
   ) {
-    return this.membersService.changeRole(context, user.id, userId, body)
+    return this.membersRoleService.changeRole(context, user.id, userId, body)
   }
 
   @MembersRemoveDocs()
