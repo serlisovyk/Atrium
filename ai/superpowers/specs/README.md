@@ -167,3 +167,4 @@ of the feature you change.
 - [List pagination](2026-12-19-my-739-list-pagination.md): MY-739, `page`/`pageSize`/`total` on five lists, a cursor on the members autocomplete, «Показати ще» in the web.
 - [Write limits of projects and members](2026-12-20-my-790-api-list-write-limits.md): MY-790, `409` `PROJECTS_LIMIT` and `WORKSPACE_MEMBERS_LIMIT`, the texts of the create-project form and the invite page.
 - [Notification preferences](2026-12-21-my-595-notification-preferences.md): MY-595, `GET` and `PUT` of `/account/notification-preferences`, the whole list replaced, `400` for an unknown type, the queue skips a disabled type.
+- [Notification settings screen](2026-12-21-my-598-notification-settings-screen.md): MY-598, the page `/account/notifications`, the groups, saving on a toggle with rollback and a toast, the states.
