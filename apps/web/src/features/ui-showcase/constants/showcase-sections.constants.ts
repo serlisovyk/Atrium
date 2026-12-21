@@ -4,6 +4,7 @@ import { BadgeSection } from '../components/badge-section'
 import { BarChartSection } from '../components/bar-chart-section'
 import { ButtonSection } from '../components/button-section'
 import { CardSection } from '../components/card-section'
+import { CheckboxGridSection } from '../components/checkbox-grid-section'
 import { ComboboxFieldSection } from '../components/combobox-field-section'
 import { ConfirmDialogSection } from '../components/confirm-dialog-section'
 import { DateFieldSection } from '../components/date-field-section'
@@ -67,6 +68,11 @@ export const SHOWCASE_SECTIONS: readonly ShowcaseSectionDefinition[] = [
     Section: SegmentedSwitchSection,
   },
   { id: 'switch', components: ['Switch'], Section: SwitchSection },
+  {
+    id: 'checkbox-grid',
+    components: ['CheckboxGrid'],
+    Section: CheckboxGridSection,
+  },
   { id: 'dialog', components: ['Dialog'], Section: DialogSection },
   {
     id: 'confirm-dialog',
