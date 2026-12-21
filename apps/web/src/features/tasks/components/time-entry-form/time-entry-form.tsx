@@ -1,9 +1,9 @@
 import { Form } from '@shared/forms'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { TIME_ENTRY_FIELDS } from '../../constants'
 import { useCreateTimeEntry } from '../../hooks'
 import { timeEntryFormSchema } from '../../schemas'
 import type { TimeEntryFormProps } from '../../types'
-import { getLocalDate } from '../../utils'
 
 export function TimeEntryForm(props: TimeEntryFormProps) {
   const { create } = useCreateTimeEntry(props)

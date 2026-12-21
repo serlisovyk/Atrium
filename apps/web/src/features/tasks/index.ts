@@ -29,7 +29,6 @@ export {
   buildLabelsField,
   buildPointsField,
   formatEstimate,
-  getLocalDate,
   getTaskAccess,
   getTaskTitle,
   isOverdue,

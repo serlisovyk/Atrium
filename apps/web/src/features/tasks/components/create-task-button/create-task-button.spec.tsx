@@ -13,13 +13,13 @@ import { getField } from '@shared/testing/get-field'
 import { pickDate } from '@shared/testing/pick-date'
 import { refocusWindow } from '@shared/testing/refocus-window'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { BUG_LABEL, DESIGN_LABEL, LABELS } from '@features/labels/testing'
 import { REGULAR_MEMBER } from '@features/members/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { SPRINTS, stubSprintsApi } from '@features/sprints/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { useCreateTaskStore } from '../../create-task-store'
-import { getLocalDate } from '../../utils'
 import {
   BUG_TEMPLATE,
   FOOTER_TASK,

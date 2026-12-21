@@ -1,13 +1,9 @@
 import { useState } from 'react'
 import type { Task } from '@atrium/shared'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { useSessionQuery } from '@features/auth'
 import { useSprintsQuery } from '@features/sprints'
-import {
-  getLocalDate,
-  getTaskAccess,
-  useStatusesQuery,
-  useTasksQuery,
-} from '@features/tasks'
+import { getTaskAccess, useStatusesQuery, useTasksQuery } from '@features/tasks'
 import { EDITOR_ROLES, useWorkspace } from '@features/workspaces'
 import { groupBacklog } from '../../utils'
 import { useMoveTask } from '../use-move-task'

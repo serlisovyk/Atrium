@@ -1,4 +1,4 @@
-import { getLocalDate } from '@features/tasks'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import type { TaskListRequest, TaskListSearch } from '../../types'
 
 export function toTaskListRequest(

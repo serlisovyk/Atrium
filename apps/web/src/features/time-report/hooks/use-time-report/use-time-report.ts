@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSprintsQuery } from '@features/sprints'
-import { getLocalDate } from '@features/tasks'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { useWorkspace } from '@features/workspaces'
 import { SPRINT_NONE } from '../../constants'
 import { useSprintTimeReportQuery, useTimeReportQuery } from '../../queries'

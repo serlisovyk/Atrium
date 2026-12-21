@@ -1,4 +1,4 @@
-import { getLocalDate } from '../get-local-date'
+import { getLocalDate } from '@shared/utils/get-local-date'
 
 export function isOverdue(
   dueDate: string | null,

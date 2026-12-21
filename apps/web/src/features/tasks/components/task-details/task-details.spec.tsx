@@ -12,6 +12,7 @@ import {
   OWNER_MEMBER,
   REGULAR_MEMBER,
 } from '@features/members/testing'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import {
   SPRINTS,
@@ -31,7 +32,6 @@ import {
   patchesOf,
   stubTasksApi,
 } from '../../testing'
-import { getLocalDate } from '../../utils'
 
 const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 

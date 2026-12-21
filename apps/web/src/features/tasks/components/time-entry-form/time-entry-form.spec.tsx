@@ -5,11 +5,11 @@ import { renderRoute } from '@app/testing/render-route'
 import { countRequests } from '@shared/testing/count-requests'
 import { fillField } from '@shared/testing/fill-field'
 import { stubMatchMedia } from '@shared/testing/stub-match-media'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { AUTH_RESPONSE } from '@features/auth/testing'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { FOOTER_TASK, TASKS, stubTasksApi } from '../../testing'
-import { getLocalDate } from '../../utils'
 
 const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 

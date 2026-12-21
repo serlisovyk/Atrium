@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useShowToast } from '@shared/toast'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { useWorkspace } from '@features/workspaces'
 import { useStartTimerMutation, useTimerQuery } from '../../queries'
 import type { TimerStartButtonProps } from '../../types'
-import { getLocalDate } from '../../utils'
 import { useShowTimerToast } from '../use-show-timer-toast'
 
 export function useStartTimer(props: TimerStartButtonProps) {

@@ -8,7 +8,7 @@ import { stubMatchMedia } from '@shared/testing/stub-match-media'
 import { PROJECT } from '@features/projects/testing'
 import { ACTIVE_SPRINT, COMPLETED_SPRINT } from '@features/sprints/testing'
 import { TASKS } from '@features/tasks/testing'
-import { getLocalDate } from '@features/tasks'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { WORKSPACE } from '@features/workspaces/testing'
 import {
   EMPTY_TIME_REPORT,

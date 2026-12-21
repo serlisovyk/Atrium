@@ -31,7 +31,7 @@ import {
   MENU_TASK,
   SUBTASK,
 } from '@features/tasks/testing'
-import { getLocalDate } from '@features/tasks'
+import { getLocalDate } from '@shared/utils/get-local-date'
 import { WORKSPACE } from '@features/workspaces/testing'
 
 const BACKLOG_URL = '/workspaces/ada-lab/projects/WEB?view=backlog'
