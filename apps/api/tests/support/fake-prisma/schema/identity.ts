@@ -1,0 +1,33 @@
+import { DEFAULT_LANGUAGE, DEFAULT_TEXT_SIZE, DEFAULT_THEME } from '@atrium/shared'
+import { defineModels } from './define-models'
+
+export const identityModels = defineModels({
+  user: {
+    table: 'users',
+    unique: [['email']],
+    generate: ['id', 'createdAt', 'updatedAt'],
+    defaults: () => ({
+      language: DEFAULT_LANGUAGE,
+      theme: DEFAULT_THEME,
+      textSize: DEFAULT_TEXT_SIZE,
+      highContrast: false,
+      underlineLinks: false,
+      reduceMotion: false,
+      bannedAt: null,
+      banReason: null,
+      lastWorkspaceId: null,
+    }),
+  },
+  refreshToken: {
+    table: 'refreshTokens',
+    unique: [['tokenHash']],
+    generate: ['id', 'createdAt'],
+    defaults: () => ({ rotatedAt: null }),
+  },
+  passwordResetLink: {
+    table: 'passwordResetLinks',
+    unique: [['tokenHash']],
+    generate: ['id', 'createdAt'],
+    defaults: () => ({ usedAt: null }),
+  },
+})

@@ -1,0 +1,56 @@
+import type { Cascade, OnDelete } from './engine/types'
+import type { ModelName } from './schema'
+
+function link(
+  parent: ModelName,
+  child: ModelName,
+  foreignKey: string,
+  onDelete: OnDelete = 'Cascade',
+): Cascade {
+  return { parent, child, foreignKey, onDelete }
+}
+
+export const CASCADE: Cascade[] = [
+  link('user', 'refreshToken', 'userId'),
+  link('user', 'passwordResetLink', 'userId'),
+  link('user', 'membership', 'userId'),
+  link('user', 'invite', 'createdById'),
+  link('user', 'taskTimer', 'userId'),
+  link('user', 'taskWatcher', 'userId'),
+  link('user', 'savedItem', 'userId'),
+  link('user', 'notification', 'userId'),
+  link('user', 'notification', 'actorId', 'SetNull'),
+  link('user', 'task', 'assigneeId', 'SetNull'),
+  link('user', 'task', 'deletedById', 'SetNull'),
+  link('user', 'task', 'creatorId', 'Restrict'),
+  link('workspace', 'user', 'lastWorkspaceId', 'SetNull'),
+  link('workspace', 'membership', 'workspaceId'),
+  link('workspace', 'invite', 'workspaceId'),
+  link('workspace', 'project', 'workspaceId'),
+  link('workspace', 'notification', 'workspaceId'),
+  link('membership', 'projectGuest', 'membershipId'),
+  link('project', 'projectGuest', 'projectId'),
+  link('project', 'status', 'projectId'),
+  link('project', 'label', 'projectId'),
+  link('project', 'sprint', 'projectId'),
+  link('project', 'task', 'projectId'),
+  link('project', 'taskTemplate', 'projectId'),
+  link('project', 'notification', 'projectId'),
+  link('project', 'savedItem', 'projectId'),
+  link('status', 'task', 'statusId', 'NoAction'),
+  link('sprint', 'task', 'sprintId', 'SetNull'),
+  link('label', 'taskLabel', 'labelId'),
+  link('label', 'taskTemplateLabel', 'labelId'),
+  link('taskTemplate', 'taskTemplateLabel', 'templateId'),
+  link('task', 'task', 'parentId'),
+  link('task', 'taskLabel', 'taskId'),
+  link('task', 'taskEvent', 'taskId'),
+  link('task', 'taskComment', 'taskId'),
+  link('task', 'timeEntry', 'taskId'),
+  link('task', 'taskTimer', 'taskId'),
+  link('task', 'taskLink', 'fromTaskId'),
+  link('task', 'taskLink', 'toTaskId'),
+  link('task', 'taskWatcher', 'taskId'),
+  link('task', 'notification', 'taskId'),
+  link('task', 'savedItem', 'taskId'),
+]
