@@ -1,7 +1,9 @@
 import {
+  notificationPreferencesResponseSchema,
   notificationsResponseSchema,
   unreadCountResponseSchema,
   type NotificationCursor,
+  type UpdateNotificationPreferencesRequest,
 } from '@atrium/shared'
 import { BaseService, emptyResponseSchema } from '@shared/api'
 import { API_ROUTES } from '@shared/config'
@@ -26,6 +28,21 @@ class NotificationsService extends BaseService {
 
   markAllRead() {
     return this.post(API_ROUTES.NOTIFICATIONS_READ_ALL, emptyResponseSchema)
+  }
+
+  preferences() {
+    return this.get(
+      API_ROUTES.NOTIFICATION_PREFERENCES,
+      notificationPreferencesResponseSchema,
+    )
+  }
+
+  savePreferences(request: UpdateNotificationPreferencesRequest) {
+    return this.put(
+      API_ROUTES.NOTIFICATION_PREFERENCES,
+      notificationPreferencesResponseSchema,
+      request,
+    )
   }
 }
 

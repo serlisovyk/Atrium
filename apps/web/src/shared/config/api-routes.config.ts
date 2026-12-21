@@ -40,6 +40,8 @@ class ApiRoutes {
     return `/password-reset/${encodeURIComponent(token)}`
   }
 
+  readonly NOTIFICATION_PREFERENCES = `${this.ACCOUNT}/notification-preferences`
+
   readonly NOTIFICATIONS = '/notifications'
   readonly NOTIFICATIONS_UNREAD_COUNT = `${this.NOTIFICATIONS}/unread-count`
   readonly NOTIFICATIONS_READ_ALL = `${this.NOTIFICATIONS}/read-all`

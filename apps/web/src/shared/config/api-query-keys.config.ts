@@ -14,6 +14,8 @@ class ApiQueryKeys {
   readonly NOTIFICATIONS_UNREAD_COUNT = [...this.NOTIFICATIONS, 'unread-count']
   readonly NOTIFICATIONS_LIST = [...this.NOTIFICATIONS, 'list']
 
+  readonly NOTIFICATION_PREFERENCES = ['notification-preferences']
+
   readonly SAVED = ['saved']
   readonly SAVED_LIST = [...this.SAVED, 'list']
   readonly SAVED_PROJECTS = [...this.SAVED, 'projects']

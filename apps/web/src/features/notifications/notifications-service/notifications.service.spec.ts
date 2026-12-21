@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { buildNotification } from '../testing'
+import { buildNotification, buildNotificationPreferences } from '../testing'
 import { notificationsService } from './notifications.service'
 
 const CURSOR = '2026-12-16T11:00:00.000Z_0195d6c0-0000-7000-8000-000000000009'
@@ -85,5 +85,42 @@ describe('notificationsService', () => {
       method: 'POST',
       pathname: '/api/v1/notifications/read-all',
     })
+  })
+
+  test('preferences gets the list of every type with its flag', async () => {
+    const answer = { items: buildNotificationPreferences(['task_assigned']) }
+    const fetchMock = stubFetchHandler(() => Response.json(answer))
+
+    await expect(notificationsService.preferences()).resolves.toEqual(answer)
+
+    expect(readRequest(fetchMock)).toMatchObject({
+      method: 'GET',
+      pathname: '/api/v1/account/notification-preferences',
+    })
+  })
+
+  test('preferences rejects a type the web does not know', async () => {
+    stubFetchHandler(() =>
+      Response.json({ items: [{ type: 'unknown', enabled: true }] }),
+    )
+
+    await expect(notificationsService.preferences()).rejects.toThrow()
+  })
+
+  test('savePreferences puts the whole list and returns the saved one', async () => {
+    const items = buildNotificationPreferences(['task_status_changed'])
+    const fetchMock = stubFetchHandler(() => Response.json({ items }))
+
+    await expect(notificationsService.savePreferences({ items })).resolves.toEqual({
+      items,
+    })
+
+    const [request] = fetchMock.mock.calls[0] ?? []
+
+    expect(readRequest(fetchMock)).toMatchObject({
+      method: 'PUT',
+      pathname: '/api/v1/account/notification-preferences',
+    })
+    await expect(request?.json()).resolves.toEqual({ items })
   })
 })

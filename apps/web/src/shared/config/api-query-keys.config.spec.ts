@@ -245,6 +245,12 @@ describe('API_QUERY_KEYS', () => {
     expect(API_QUERY_KEYS.NOTIFICATIONS_LIST).toEqual(['notifications', 'list'])
   })
 
+  test('keeps the notification preferences apart from the notifications', () => {
+    expect(API_QUERY_KEYS.NOTIFICATION_PREFERENCES).toEqual([
+      'notification-preferences',
+    ])
+  })
+
   test('holds one key for everything saved', () => {
     expect(API_QUERY_KEYS.SAVED).toEqual(['saved'])
     expect(API_QUERY_KEYS.SAVED_LIST).toEqual(['saved', 'list'])
