@@ -1,24 +1,23 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import type { Session } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@workspace-member-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createWorkspace, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -37,25 +36,8 @@ function join(session: Session, workspaceId: string, role: WorkspaceRole) {
   })
 }
 
-function getAs({ token }: Session, slug: string) {
-  return request(server)
-    .get(`${WORKSPACES_PATH}/${slug}`)
-    .set('Authorization', `Bearer ${token}`)
-}
-
-function patchAs({ token }: Session, slug: string, body: object) {
-  return request(server)
-    .patch(`${WORKSPACES_PATH}/${slug}`)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function listAs({ token }: Session) {
-  return request(server).get(WORKSPACES_PATH).set('Authorization', `Bearer ${token}`)
-}
-
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(() => resetRedisRateLimits())
@@ -71,8 +53,10 @@ describe('workspace isolation on PostgreSQL', () => {
     const grace = await registerUser()
     const team = await createWorkspace(ada, 'Team')
 
-    const foreign = await getAs(grace, team.slug)
-    const missing = await getAs(grace, `missing-${uniqueSuffix()}`)
+    const foreign = await api.as(grace).get(API_ROUTES.workspace(team.slug).root)
+    const missing = await api
+      .as(grace)
+      .get(API_ROUTES.workspace(`missing-${uniqueSuffix()}`).root)
 
     expect(foreign.status).toBe(404)
     expect(foreign.body).toEqual(missing.body)
@@ -84,10 +68,12 @@ describe('workspace isolation on PostgreSQL', () => {
     const grace = await registerUser()
     const team = await createWorkspace(ada, 'Team')
 
-    const response = await patchAs(grace, team.slug, {
-      name: 'Hijacked',
-      slug: `hijacked-${uniqueSuffix()}`,
-    })
+    const response = await api
+      .as(grace)
+      .patch(API_ROUTES.workspace(team.slug).root, {
+        name: 'Hijacked',
+        slug: `hijacked-${uniqueSuffix()}`,
+      })
 
     const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
 
@@ -100,7 +86,7 @@ describe('workspace isolation on PostgreSQL', () => {
     const grace = await registerUser()
     const team = await createWorkspace(ada, 'Team')
 
-    await getAs(grace, team.slug)
+    await api.as(grace).get(API_ROUTES.workspace(team.slug).root)
 
     const user = await prisma.db.user.findUnique({ where: { id: grace.id } })
 
@@ -112,12 +98,12 @@ describe('workspace isolation on PostgreSQL', () => {
     const grace = await registerUser()
     const team = await createWorkspace(ada, 'Team')
     await join(grace, team.id, WORKSPACE_ROLE.MEMBER)
-    const before = await getAs(grace, team.slug)
+    const before = await api.as(grace).get(API_ROUTES.workspace(team.slug).root)
 
     await prisma.db.membership.deleteMany({
       where: { userId: grace.id, workspaceId: team.id },
     })
-    const after = await getAs(grace, team.slug)
+    const after = await api.as(grace).get(API_ROUTES.workspace(team.slug).root)
 
     expect(before.status).toBe(200)
     expect(after.status).toBe(404)
@@ -131,8 +117,8 @@ describe('GET /api/v1/workspaces/:slug on PostgreSQL', () => {
     const team = await createWorkspace(ada, 'Team')
     await join(grace, team.id, WORKSPACE_ROLE.GUEST)
 
-    const owner = await getAs(ada, team.slug)
-    const guest = await getAs(grace, team.slug)
+    const owner = await api.as(ada).get(API_ROUTES.workspace(team.slug).root)
+    const guest = await api.as(grace).get(API_ROUTES.workspace(team.slug).root)
 
     expect(owner.body.workspace).toMatchObject({ id: team.id, role: 'owner' })
     expect(guest.body.workspace).toMatchObject({ id: team.id, role: 'guest' })
@@ -142,12 +128,12 @@ describe('GET /api/v1/workspaces/:slug on PostgreSQL', () => {
     const ada = await registerUser()
     const first = await createWorkspace(ada, 'First')
     const second = await createWorkspace(ada, 'Second')
-    const untouched = await listAs(ada)
+    const untouched = await api.as(ada).get(API_ROUTES.workspaces)
 
-    await getAs(ada, first.slug)
-    await getAs(ada, second.slug)
+    await api.as(ada).get(API_ROUTES.workspace(first.slug).root)
+    await api.as(ada).get(API_ROUTES.workspace(second.slug).root)
     const user = await prisma.db.user.findUnique({ where: { id: ada.id } })
-    const listed = await listAs(ada)
+    const listed = await api.as(ada).get(API_ROUTES.workspaces)
 
     expect(untouched.body.lastWorkspaceSlug).toBeNull()
     expect(user?.lastWorkspaceId).toBe(second.id)
@@ -159,12 +145,12 @@ describe('GET /api/v1/workspaces/:slug on PostgreSQL', () => {
     const grace = await registerUser()
     const team = await createWorkspace(ada, 'Team')
     await join(grace, team.id, WORKSPACE_ROLE.MEMBER)
-    await getAs(grace, team.slug)
+    await api.as(grace).get(API_ROUTES.workspace(team.slug).root)
 
     await prisma.db.membership.deleteMany({
       where: { userId: grace.id, workspaceId: team.id },
     })
-    const listed = await listAs(grace)
+    const listed = await api.as(grace).get(API_ROUTES.workspaces)
 
     expect(listed.body).toEqual({ workspaces: [], lastWorkspaceSlug: null })
   })
@@ -172,12 +158,12 @@ describe('GET /api/v1/workspaces/:slug on PostgreSQL', () => {
   test('clears the last opened workspace when it is deleted and keeps the user', async () => {
     const ada = await registerUser()
     const team = await createWorkspace(ada, 'Team')
-    await getAs(ada, team.slug)
+    await api.as(ada).get(API_ROUTES.workspace(team.slug).root)
 
     await prisma.db.workspace.delete({ where: { id: team.id } })
 
     const user = await prisma.db.user.findUnique({ where: { id: ada.id } })
-    const listed = await listAs(ada)
+    const listed = await api.as(ada).get(API_ROUTES.workspaces)
 
     expect(user).not.toBeNull()
     expect(user?.lastWorkspaceId).toBeNull()
@@ -196,11 +182,13 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
       await join(grace, team.id, role)
       const slug = `renamed-${uniqueSuffix()}`
 
-      const response = await patchAs(grace, team.slug, { name: 'Crew', slug })
+      const response = await api
+        .as(grace)
+        .patch(API_ROUTES.workspace(team.slug).root, { name: 'Crew', slug })
 
       const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
-      const oldSlug = await getAs(ada, team.slug)
-      const newSlug = await getAs(ada, slug)
+      const oldSlug = await api.as(ada).get(API_ROUTES.workspace(team.slug).root)
+      const newSlug = await api.as(ada).get(API_ROUTES.workspace(slug).root)
 
       expect(response.status).toBe(200)
       expect(response.body.workspace).toMatchObject({ name: 'Crew', slug, role })
@@ -218,7 +206,9 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
       const team = await createWorkspace(ada, 'Team')
       await join(grace, team.id, role)
 
-      const response = await patchAs(grace, team.slug, { name: 'Hijacked' })
+      const response = await api
+        .as(grace)
+        .patch(API_ROUTES.workspace(team.slug).root, { name: 'Hijacked' })
 
       const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
 
@@ -234,7 +224,7 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
     const team = await createWorkspace(ada, 'Team')
     const other = await createWorkspace(grace, 'Other')
 
-    const response = await patchAs(ada, team.slug, {
+    const response = await api.as(ada).patch(API_ROUTES.workspace(team.slug).root, {
       name: 'Renamed',
       slug: other.slug,
     })
@@ -250,7 +240,9 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
     const ada = await registerUser()
     const team = await createWorkspace(ada, 'Team')
 
-    const response = await patchAs(ada, team.slug, { slug: team.slug })
+    const response = await api
+      .as(ada)
+      .patch(API_ROUTES.workspace(team.slug).root, { slug: team.slug })
 
     expect(response.status).toBe(200)
     expect(response.body.workspace.slug).toBe(team.slug)
@@ -263,8 +255,8 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
     const slug = `race-${uniqueSuffix()}`
 
     const responses = await Promise.all([
-      patchAs(ada, first.slug, { slug }),
-      patchAs(ada, second.slug, { slug }),
+      api.as(ada).patch(API_ROUTES.workspace(first.slug).root, { slug }),
+      api.as(ada).patch(API_ROUTES.workspace(second.slug).root, { slug }),
     ])
 
     const count = await prisma.db.workspace.count({ where: { slug } })

@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -11,10 +9,10 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { ADMIN, MEMBER } = WORKSPACE_ROLE
 
@@ -24,43 +22,17 @@ const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
 
-function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
-}
-
-function createAs({ token }: Session, team: Pick<Team, 'slug'>, body: object) {
-  return request(server)
-    .post(projectsPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function getAs({ token }: Session, path: string) {
-  return request(server).get(path).set('Authorization', `Bearer ${token}`)
-}
-
-function patchAs({ token }: Session, path: string, body: object) {
-  return request(server)
-    .patch(path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function postAs({ token }: Session, path: string) {
-  return request(server).post(path).set('Authorization', `Bearer ${token}`)
-}
-
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -73,11 +45,13 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, ADMIN)
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const response = await patchAs(admin, projectsPath(team, '/WEB'), {
-      name: 'Web app',
-    })
+    const response = await api
+      .as(admin)
+      .patch(API_ROUTES.workspace(team.slug).project().root, {
+        name: 'Web app',
+      })
 
     const events = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_RENAMED },
@@ -96,17 +70,23 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, ADMIN)
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const archived = await postAs(admin, projectsPath(team, '/WEB/archive'))
+    const archived = await api
+      .as(admin)
+      .post(API_ROUTES.workspace(team.slug).project().archive)
 
-    const listed = await getAs(team.owner, projectsPath(team))
+    const listed = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).projects)
 
     const storedProject = await prisma.db.project.findFirst({
       where: { workspaceId: team.id, key: PROJECT_KEY },
     })
 
-    const restored = await postAs(team.owner, projectsPath(team, '/WEB/restore'))
+    const restored = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().restore)
 
     const types = (
       await prisma.db.auditEvent.findMany({ where: { workspaceId: team.id } })
@@ -129,12 +109,14 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
   test('answers 409 PROJECT_ARCHIVED to a rename of an archived project and keeps the name', async () => {
     const team = await createTeam()
 
-    await createAs(team.owner, team, WEBSITE)
-    await postAs(team.owner, projectsPath(team, '/WEB/archive'))
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).project().archive)
 
-    const response = await patchAs(team.owner, projectsPath(team, '/WEB'), {
-      name: 'Renamed',
-    })
+    const response = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().root, {
+        name: 'Renamed',
+      })
 
     const storedProject = await prisma.db.project.findFirst({
       where: { workspaceId: team.id, key: PROJECT_KEY },
@@ -151,16 +133,18 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const stranger = await registerUser()
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
     const body = { name: 'Hacked' }
 
     const statuses = await Promise.all([
-      patchAs(member, projectsPath(team, '/WEB'), body),
-      patchAs(stranger, projectsPath(team, '/WEB'), body),
-      patchAs(other.owner, projectsPath(team, '/WEB'), body),
-      postAs(member, projectsPath(team, '/WEB/archive')),
-      postAs(other.owner, projectsPath(team, '/WEB/archive')),
+      api.as(member).patch(API_ROUTES.workspace(team.slug).project().root, body),
+      api.as(stranger).patch(API_ROUTES.workspace(team.slug).project().root, body),
+      api
+        .as(other.owner)
+        .patch(API_ROUTES.workspace(team.slug).project().root, body),
+      api.as(member).post(API_ROUTES.workspace(team.slug).project().archive),
+      api.as(other.owner).post(API_ROUTES.workspace(team.slug).project().archive),
     ]).then((responses) => responses.map(({ status }) => status))
 
     const storedProject = await prisma.db.project.findFirst({
@@ -173,27 +157,26 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
 })
 
 describe('deleting a project on PostgreSQL', () => {
-  function deleteAs({ token }: Session, path: string, body: object) {
-    return request(server)
-      .delete(path)
-      .set('Authorization', `Bearer ${token}`)
-      .send(body)
-  }
-
   test('lets the owner delete an archived project, frees its key and keeps the events', async () => {
     const team = await createTeam()
 
-    const created = await createAs(team.owner, team, WEBSITE)
+    const created = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
     const { project } = projectResponseSchema.parse(created.body)
 
-    await postAs(team.owner, projectsPath(team, '/WEB/archive'))
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).project().archive)
 
-    const response = await deleteAs(team.owner, projectsPath(team, '/WEB'), {
-      key: PROJECT_KEY,
-    })
+    const response = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().root, {
+        key: PROJECT_KEY,
+      })
 
-    const recreated = await createAs(team.owner, team, WEBSITE)
+    const recreated = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
     const events = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_DELETED },
@@ -221,14 +204,14 @@ describe('deleting a project on PostgreSQL', () => {
     const admin = await addMember(team, ADMIN)
     const stranger = await registerUser()
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const path = projectsPath(team, '/WEB')
+    const path = API_ROUTES.workspace(team.slug).project().root
 
     const statuses = await Promise.all([
-      deleteAs(admin, path, { key: PROJECT_KEY }),
-      deleteAs(team.owner, path, { key: 'API' }),
-      deleteAs(stranger, path, { key: PROJECT_KEY }),
+      api.as(admin).delete(path, { key: PROJECT_KEY }),
+      api.as(team.owner).delete(path, { key: 'API' }),
+      api.as(stranger).delete(path, { key: PROJECT_KEY }),
     ]).then((responses) => responses.map(({ status }) => status))
 
     expect(statuses).toEqual([403, 400, 404])
@@ -241,12 +224,18 @@ describe('deleting a project on PostgreSQL', () => {
     const first = await createTeam()
     const second = await createTeam()
 
-    await createAs(first.owner, first, WEBSITE)
-    await createAs(second.owner, second, WEBSITE)
+    await api
+      .as(first.owner)
+      .post(API_ROUTES.workspace(first.slug).projects, WEBSITE)
+    await api
+      .as(second.owner)
+      .post(API_ROUTES.workspace(second.slug).projects, WEBSITE)
 
-    const response = await deleteAs(first.owner, projectsPath(first, '/WEB'), {
-      key: PROJECT_KEY,
-    })
+    const response = await api
+      .as(first.owner)
+      .delete(API_ROUTES.workspace(first.slug).project().root, {
+        key: PROJECT_KEY,
+      })
 
     expect(response.status).toBe(204)
     expect(

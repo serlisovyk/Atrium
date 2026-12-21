@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   SOCKET_EVENT,
@@ -7,15 +6,14 @@ import {
   timerStartedEventSchema,
   timerStoppedEventSchema,
 } from '@atrium/shared'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
-  as,
-  basePath,
   createRealtimeHarness,
   next,
   receivesNothing,
   TAB_ID,
-  tasksUrl,
   type Scene,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const h = createRealtimeHarness('@realtime-timer-events-integration.test')
@@ -30,14 +28,11 @@ afterEach(h.disconnectAll)
 
 afterAll(h.stop)
 
-function timerUrl(scene: Scene, number: number) {
-  return tasksUrl(scene, `/${number}/timer`)
-}
-
 function startOn(scene: Scene, number: number) {
-  return as(scene.team.owner, request(h.server).post(timerUrl(scene, number)))
+  return h.api
+    .as(scene.team.owner)
+    .post(routesOf(scene).task(number).timer, { date: '2026-12-11' })
     .set(TAB_ID_HEADER, TAB_ID)
-    .send({ date: '2026-12-11' })
 }
 
 describe('timer events', () => {
@@ -83,10 +78,10 @@ describe('timer events', () => {
       timeEntryEventSchema,
     )
 
-    await as(scene.team.owner, request(h.server).post('/api/v1/timer/stop')).set(
-      TAB_ID_HEADER,
-      TAB_ID,
-    )
+    await h.api
+      .as(scene.team.owner)
+      .post(API_ROUTES.timer.stop)
+      .set(TAB_ID_HEADER, TAB_ID)
 
     expect((await stopped).taskId).toBe(task.id)
     expect((await created).originId).toBe(TAB_ID)
@@ -108,7 +103,7 @@ describe('timer events', () => {
       SOCKET_EVENT.TIME_ENTRY_CREATED,
     )
 
-    await as(scene.team.owner, request(h.server).post('/api/v1/timer/stop'))
+    await h.api.as(scene.team.owner).post(API_ROUTES.timer.stop)
 
     expect(await stopped).toEqual({ taskId: task.id, entry: null })
     expect(await silent).toBe(true)
@@ -126,10 +121,7 @@ describe('timer events', () => {
       timerStoppedEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(tasksUrl(scene, `/${task.number}`)),
-    )
+    await h.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
 
     expect(await stopped).toEqual({ taskId: task.id, entry: null })
   })
@@ -146,10 +138,11 @@ describe('timer events', () => {
       timerStoppedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(`${basePath(scene.team)}/projects/${scene.key}`),
-    ).send({ key: scene.key })
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(API_ROUTES.workspace(scene.team.slug).project(scene.key).root, {
+        key: scene.key,
+      })
 
     expect(response.status).toBe(204)
     expect(await stopped).toEqual({ taskId: task.id, entry: null })

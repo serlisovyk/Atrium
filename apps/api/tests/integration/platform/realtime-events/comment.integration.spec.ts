@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   SOCKET_EVENT,
@@ -10,13 +9,12 @@ import {
 } from '@atrium/shared'
 import {
   ALL_EVENTS,
-  as,
   createRealtimeHarness,
   next,
   receivesNothing,
   TAB_ID,
-  tasksUrl,
   type Scene,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const { MEMBER } = WORKSPACE_ROLE
@@ -31,10 +29,6 @@ afterEach(h.disconnectAll)
 
 afterAll(h.stop)
 
-function commentsUrl(scene: Scene, number: number, suffix = '') {
-  return tasksUrl(scene, `/${number}/comments${suffix}`)
-}
-
 async function createSceneWithTask() {
   const scene = await createScene()
 
@@ -42,10 +36,9 @@ async function createSceneWithTask() {
 }
 
 async function addComment(scene: Scene, number: number, body = 'Hello') {
-  const response = await as(
-    scene.team.owner,
-    request(h.server).post(commentsUrl(scene, number)),
-  ).send({ body })
+  const response = await h.api
+    .as(scene.team.owner)
+    .post(routesOf(scene).task(number).comments(), { body })
 
   return taskCommentResponseSchema.parse(response.body).comment
 }
@@ -60,12 +53,10 @@ describe('comment events', () => {
       taskCommentEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).post(commentsUrl(scene, task.number)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).task(task.number).comments(), { body: 'Hello' })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ body: 'Hello' })
 
     const event = await received
 
@@ -89,12 +80,12 @@ describe('comment events', () => {
       taskCommentEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).patch(commentsUrl(scene, task.number, `/${comment.id}`)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).task(task.number).comments(comment.id), {
+        body: 'Hello again',
+      })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ body: 'Hello again' })
 
     const event = await received
 
@@ -115,10 +106,10 @@ describe('comment events', () => {
       taskCommentDeletedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(commentsUrl(scene, task.number, `/${comment.id}`)),
-    ).set(TAB_ID_HEADER, TAB_ID)
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).task(task.number).comments(comment.id))
+      .set(TAB_ID_HEADER, TAB_ID)
 
     const event = await received
 
@@ -153,31 +144,25 @@ describe('comment events', () => {
     const comment = await addComment(scene, task.number, 'Same')
     const member = await addMember(scene.team, MEMBER)
 
-    const url = commentsUrl(scene, task.number)
+    const comments = routesOf(scene).task(task.number).comments
 
-    const same = await as(
-      scene.team.owner,
-      request(h.server).patch(`${url}/${comment.id}`),
-    ).send({ body: 'Same' })
+    const same = await h.api
+      .as(scene.team.owner)
+      .patch(comments(comment.id), { body: 'Same' })
 
-    const foreignEdit = await as(
-      member,
-      request(h.server).patch(`${url}/${comment.id}`),
-    ).send({ body: 'Mine now' })
+    const foreignEdit = await h.api
+      .as(member)
+      .patch(comments(comment.id), { body: 'Mine now' })
 
-    const foreignDelete = await as(
-      member,
-      request(h.server).delete(`${url}/${comment.id}`),
-    )
+    const foreignDelete = await h.api.as(member).delete(comments(comment.id))
 
-    const empty = await as(scene.team.owner, request(h.server).post(url)).send({
+    const empty = await h.api.as(scene.team.owner).post(comments(), {
       body: '  ',
     })
 
-    const missing = await as(
-      scene.team.owner,
-      request(h.server).delete(`${url}/${crypto.randomUUID()}`),
-    )
+    const missing = await h.api
+      .as(scene.team.owner)
+      .delete(comments(crypto.randomUUID()))
 
     expect(
       [same, foreignEdit, foreignDelete, empty, missing].map((r) => r.status),

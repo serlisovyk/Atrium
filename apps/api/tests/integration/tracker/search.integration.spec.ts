@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   searchResponseSchema,
@@ -11,52 +9,38 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY, USER_NAME } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  workspacePath,
-} from '@tests/support/integration/tracker'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@search-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function sendAs(
-  method: 'get' | 'post' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
-
-  return body ? call.send(body) : call
-}
-
 async function seedTask(team: Team, key: string, title: string, description = '') {
-  return createTask(server, team, team.owner, { title, description }, key)
+  return createTask(api, team, team.owner, { title, description }, key)
 }
 
 async function createComment(team: Team, key: string, number: number, body: string) {
-  await sendAs(
-    'post',
-    team.owner,
-    workspacePath(team, `/projects/${key}/tasks/${number}/comments`),
-    { body },
-  )
+  await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project(key).task(number).comments(), {
+      body,
+    })
 }
 
 function search(team: Pick<Team, 'slug'>, session: Session, query: string) {
-  return sendAs('get', session, workspacePath(team, `/search?${query}`))
+  return api.as(session).get(`${API_ROUTES.workspace(team.slug).search}?${query}`)
 }
 
 async function find(team: Pick<Team, 'slug'>, session: Session, text: string) {
@@ -96,10 +80,10 @@ function commentMatchesOf({ fragment }: SearchComment) {
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
-  await createProject(server, team, 'API', { name: 'Backend' })
-  await createProject(server, team, 'OLD', { name: 'Legacy' })
-  await createProject(server, team, 'HID', { name: 'Hidden' })
+  await createProject(api, team, PROJECT_KEY, { name: 'Website' })
+  await createProject(api, team, 'API', { name: 'Backend' })
+  await createProject(api, team, 'OLD', { name: 'Legacy' })
+  await createProject(api, team, 'HID', { name: 'Hidden' })
 
   await seedTask(
     team,
@@ -150,12 +134,12 @@ async function createScene() {
     'OAuth of a task in the trash',
   )
 
-  await sendAs(
-    'delete',
-    team.owner,
-    workspacePath(team, `/projects/WEB/tasks/${trashed.number}`),
-  )
-  await sendAs('post', team.owner, workspacePath(team, '/projects/OLD/archive'))
+  await api
+    .as(team.owner)
+    .delete(API_ROUTES.workspace(team.slug).project().tasks(trashed.number))
+  await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project('OLD').archive)
 
   return team
 }
@@ -163,7 +147,7 @@ async function createScene() {
 let team: Team
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 
   team = await createScene()
 })
@@ -302,9 +286,11 @@ describe('the search on PostgreSQL', () => {
 
     const before = await find(team, guest, 'login')
 
-    await sendAs('post', team.owner, workspacePath(team, '/projects/API/guests'), {
-      userId: guest.id,
-    })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('API').guests(), {
+        userId: guest.id,
+      })
 
     const after = await find(team, guest, 'login')
 
@@ -329,7 +315,7 @@ describe('the search on PostgreSQL', () => {
   test('answers 404 for another workspace and for one the caller is not in', async () => {
     const other = await createTeam('Other')
 
-    await createProject(server, other, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, other, PROJECT_KEY, { name: 'Website' })
     await seedTask(other, PROJECT_KEY, 'Login of the other team')
 
     const foreign = await search(team, other.owner, 'searchTerm=login')
@@ -372,8 +358,8 @@ describe('the search on PostgreSQL', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).get(
-      workspacePath(team, '/search?q=login'),
+    const response = await api.anonymous.get(
+      `${API_ROUTES.workspace(team.slug).search}?q=login`,
     )
 
     expect(response.status).toBe(401)
@@ -382,9 +368,9 @@ describe('the search on PostgreSQL', () => {
   test('applies the limit to each group and defaults it to 10', async () => {
     const crowded = await createTeam('Crowded')
 
-    await createProject(server, crowded, 'BUL', { name: 'Bulk one' })
-    await createProject(server, crowded, 'BLK', { name: 'Bulk two' })
-    await createProject(server, crowded, 'BLC', { name: 'Bulk three' })
+    await createProject(api, crowded, 'BUL', { name: 'Bulk one' })
+    await createProject(api, crowded, 'BLK', { name: 'Bulk two' })
+    await createProject(api, crowded, 'BLC', { name: 'Bulk three' })
 
     for (let index = 1; index <= 12; index += 1) {
       await seedTask(crowded, 'BUL', `Bulk item ${index}`)
@@ -493,9 +479,11 @@ describe('the search on PostgreSQL', () => {
 
       const before = await find(team, guest, 'oauth')
 
-      await sendAs('post', team.owner, workspacePath(team, '/projects/API/guests'), {
-        userId: guest.id,
-      })
+      await api
+        .as(team.owner)
+        .post(API_ROUTES.workspace(team.slug).project('API').guests(), {
+          userId: guest.id,
+        })
 
       const after = await find(team, guest, 'oauth')
 
@@ -516,7 +504,7 @@ describe('the search on PostgreSQL', () => {
     test('does not find the comments of another workspace', async () => {
       const other = await createTeam('Elsewhere')
 
-      await createProject(server, other, PROJECT_KEY, { name: 'Website' })
+      await createProject(api, other, PROJECT_KEY, { name: 'Website' })
 
       const task = await seedTask(other, PROJECT_KEY, 'Another task')
 
@@ -538,7 +526,7 @@ describe('the search on PostgreSQL', () => {
     test('answers a comment without an author when the account of the author is gone', async () => {
       const lonely = await createTeam('Lonely')
 
-      await createProject(server, lonely, PROJECT_KEY, { name: 'Website' })
+      await createProject(api, lonely, PROJECT_KEY, { name: 'Website' })
 
       const task = await seedTask(lonely, PROJECT_KEY, 'Orphan comment')
 
@@ -559,7 +547,7 @@ describe('the search on PostgreSQL', () => {
     test('applies the limit to the comments and orders the newer first', async () => {
       const crowded = await createTeam('Chatty')
 
-      await createProject(server, crowded, 'CHT', { name: 'Chat' })
+      await createProject(api, crowded, 'CHT', { name: 'Chat' })
 
       const task = await seedTask(crowded, 'CHT', 'Many words')
 

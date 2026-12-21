@@ -1,33 +1,26 @@
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { authResponseSchema, type WorkspaceRole } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
-import {
-  LOGIN_PATH,
-  REGISTER_PATH,
-  WORKSPACES_PATH,
-} from '@tests/support/paths/auth'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { resetRedisRateLimits } from './rate-limits'
 import type { Session, Team } from './types'
 
 const UNIQUE_SLUG_LENGTH = 8
 
 export function createIntegrationHelpers(
-  getServer: () => App,
+  getApi: () => ApiClient,
   getPrisma: () => PrismaService,
   emailDomain: string,
 ) {
   async function registerUser(name = USER_NAME): Promise<Session> {
     await resetRedisRateLimits()
 
-    const response = await request(getServer())
-      .post(REGISTER_PATH)
-      .send({
-        email: `${crypto.randomUUID()}${emailDomain}`,
-        name,
-        password: PASSWORD,
-      })
+    const response = await getApi().anonymous.post(API_ROUTES.auth.register, {
+      email: `${crypto.randomUUID()}${emailDomain}`,
+      name,
+      password: PASSWORD,
+    })
 
     const { accessToken, user } = authResponseSchema.parse(response.body)
 
@@ -35,14 +28,13 @@ export function createIntegrationHelpers(
   }
 
   async function createWorkspace(
-    { token }: Session,
+    owner: Session,
     name: string,
     slug = `${name.toLowerCase()}-${crypto.randomUUID().slice(0, UNIQUE_SLUG_LENGTH)}`,
   ) {
-    const response = await request(getServer())
-      .post(WORKSPACES_PATH)
-      .set('Authorization', `Bearer ${token}`)
-      .send({ name, slug })
+    const response = await getApi()
+      .as(owner)
+      .post(API_ROUTES.workspaces, { name, slug })
 
     const { workspace } = response.body as { workspace: { id: string } }
 
@@ -74,7 +66,7 @@ export function createIntegrationHelpers(
   }
 
   function logIn(email: string, password = PASSWORD) {
-    return request(getServer()).post(LOGIN_PATH).send({ email, password })
+    return getApi().anonymous.post(API_ROUTES.auth.login, { email, password })
   }
 
   async function roleOf(

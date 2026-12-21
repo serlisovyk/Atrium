@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   formatMention,
@@ -14,13 +13,13 @@ import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
 import { countFor, listAs } from '@tests/support/domain/notifications'
 import { watchRowOf } from '@tests/support/domain/watchers'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   addGuest,
   createProject,
   createTask,
-  taskPath,
 } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
@@ -38,11 +37,11 @@ const prefix = `atrium-test-${randomUUID()}`
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
@@ -54,8 +53,8 @@ function mention({ id }: Session) {
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(server, team)
-  await createProject(server, team, OTHER_KEY)
+  await createProject(api, team)
+  await createProject(api, team, OTHER_KEY)
 
   const scene = {
     team,
@@ -67,21 +66,20 @@ async function createScene() {
     stranger: await registerUser(),
   }
 
-  await addGuest(server, team, scene.guest)
-  await addGuest(server, team, scene.otherGuest, OTHER_KEY)
+  await addGuest(api, team, scene.guest)
+  await addGuest(api, team, scene.otherGuest, OTHER_KEY)
 
-  const task = await createTask(server, team, team.owner)
+  const task = await createTask(api, team, team.owner)
 
   return { ...scene, task }
 }
 
 async function post(team: Team, number: number, as: Session, body: string) {
-  const response = await callAs(
-    server,
-    'post',
-    as,
-    taskPath(team, number, '/comments'),
-  ).send({ body })
+  const response = await api
+    .as(as)
+    .post(API_ROUTES.workspace(team.slug).project().task(number).comments(), {
+      body,
+    })
 
   return taskCommentResponseSchema.parse(response.body).comment
 }
@@ -93,24 +91,24 @@ function edit(
   commentId: string,
   body: string,
 ) {
-  return callAs(
-    server,
-    'patch',
-    as,
-    taskPath(team, number, `/comments/${commentId}`),
-  ).send({
-    body,
-  })
+  return api
+    .as(as)
+    .patch(
+      API_ROUTES.workspace(team.slug).project().task(number).comments(commentId),
+      {
+        body,
+      },
+    )
 }
 
 async function ofType(session: Session, type: NotificationType) {
-  const { items } = await listAs(server, session)
+  const { items } = await listAs(api, session)
 
   return items.filter((item) => item.type === type)
 }
 
 async function waitForCount(session: Session, count: number) {
-  await vi.waitFor(async () => expect(await countFor(server, session)).toBe(count), {
+  await vi.waitFor(async () => expect(await countFor(api, session)).toBe(count), {
     timeout: WORKER_TIMEOUT_MS,
   })
 }
@@ -118,7 +116,7 @@ async function waitForCount(session: Session, count: number) {
 async function stayAt(session: Session, count: number) {
   await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
 
-  expect(await countFor(server, session)).toBe(count)
+  expect(await countFor(api, session)).toBe(count)
 }
 
 async function deleteQueueKeys(): Promise<void> {
@@ -134,7 +132,7 @@ async function deleteQueueKeys(): Promise<void> {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp(
+  ;({ app, prisma, api } = await createIntegrationApp(
     { 'queue.prefix': prefix },
     { hasQueues: true },
   ))
@@ -154,7 +152,9 @@ describe('mentions in comments, through the queue and the worker', () => {
 
       const { team, task, bob, carol } = scene
 
-      await callAs(server, 'put', carol, taskPath(team, task.number, '/watch'))
+      await api
+        .as(carol)
+        .put(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
 
       const comment = await post(
         team,
@@ -187,7 +187,9 @@ describe('mentions in comments, through the queue and the worker', () => {
     async () => {
       const { team, task, bob } = await createScene()
 
-      await callAs(server, 'put', bob, taskPath(team, task.number, '/watch'))
+      await api
+        .as(bob)
+        .put(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
 
       await post(team, task.number, team.owner, mention(bob))
 
@@ -209,12 +211,12 @@ describe('mentions in comments, through the queue and the worker', () => {
         .map(mention)
         .join(' ')
 
-      const comment = await callAs(
-        server,
-        'post',
-        team.owner,
-        taskPath(team, task.number, '/comments'),
-      ).send({ body })
+      const comment = await api
+        .as(team.owner)
+        .post(
+          API_ROUTES.workspace(team.slug).project().task(task.number).comments(),
+          { body },
+        )
 
       expect(comment.status).toBe(201)
 
@@ -302,7 +304,7 @@ describe('mentions in comments, through the queue and the worker', () => {
         { timeout: WORKER_TIMEOUT_MS },
       )
 
-      expect(await countFor(server, bob)).toBe(1)
+      expect(await countFor(api, bob)).toBe(1)
     },
     WORKER_TIMEOUT_MS * 2,
   )
@@ -312,7 +314,9 @@ describe('mentions in comments, through the queue and the worker', () => {
     async () => {
       const { team, task, bob, carol } = await createScene()
 
-      await callAs(server, 'delete', bob, taskPath(team, task.number, '/watch'))
+      await api
+        .as(bob)
+        .delete(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
 
       await post(team, task.number, team.owner, `${mention(bob)} ${mention(carol)}`)
 

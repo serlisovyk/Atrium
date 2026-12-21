@@ -1,18 +1,17 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
   type QueryCounter,
 } from '@tests/support/integration/query-count'
 import { createProject, createTask } from '@tests/support/integration/tracker'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@move-integration.test'
 
@@ -20,31 +19,20 @@ const SHARED_RANK = 'V'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 let queries: QueryCounter
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
-
-function postAs({ token }: Session, path: string, body: object) {
-  return request(server)
-    .post(path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects/WEB${suffix}`
-}
 
 async function createTasks(team: Team, titles: string[]) {
   const ids: string[] = []
 
   for (const title of titles) {
-    const task = await createTask(server, team, team.owner, { title })
+    const task = await createTask(api, team, team.owner, { title })
 
     ids.push(task.id)
   }
@@ -63,7 +51,7 @@ async function columnOf(projectId: string) {
 }
 
 async function createProjectId(team: Team) {
-  const project = await createProject(server, team, PROJECT_KEY, {
+  const project = await createProject(api, team, PROJECT_KEY, {
     name: 'Website',
   })
 
@@ -71,7 +59,7 @@ async function createProjectId(team: Team) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   queries = await startQueryCounter()
 })
 
@@ -87,11 +75,13 @@ async function moveBelow(team: Team, taskId: string, beforeId: string | undefine
     select: { number: true, statusId: true },
   })
 
-  return postAs(team.owner, projectPath(team, `/tasks/${number}/move`), {
-    statusId,
-    beforeId,
-    afterId: null,
-  })
+  return api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().task(number).move, {
+      statusId,
+      beforeId,
+      afterId: null,
+    })
 }
 
 async function shareOneRank(projectId: string) {

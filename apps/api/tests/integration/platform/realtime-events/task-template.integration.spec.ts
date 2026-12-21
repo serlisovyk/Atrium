@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   SOCKET_EVENT,
@@ -9,12 +8,11 @@ import {
 } from '@atrium/shared'
 import {
   ALL_EVENTS,
-  as,
   createRealtimeHarness,
   next,
   receivesNothing,
   TAB_ID,
-  taskTemplatesUrl,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const h = createRealtimeHarness('@realtime-task-template-events-integration.test')
@@ -34,12 +32,10 @@ describe('task template events', () => {
       taskTemplateEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).post(taskTemplatesUrl(scene)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).taskTemplates(), { name: 'Bug', titlePrefix: 'Bug:' })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ name: 'Bug', titlePrefix: 'Bug:' })
 
     const createdEvent = await created
     const { template } = taskTemplateResponseSchema.parse(response.body)
@@ -57,10 +53,9 @@ describe('task template events', () => {
       taskTemplateEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).patch(taskTemplatesUrl(scene, `/${template.id}`)),
-    ).send({ name: 'Defect' })
+    await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).taskTemplates(template.id), { name: 'Defect' })
 
     expect(await updated).toMatchObject({
       originId: null,
@@ -74,10 +69,10 @@ describe('task template events', () => {
       taskTemplateDeletedEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(taskTemplatesUrl(scene, `/${template.id}`)),
-    ).set(TAB_ID_HEADER, TAB_ID)
+    await h.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).taskTemplates(template.id))
+      .set(TAB_ID_HEADER, TAB_ID)
 
     expect(await deleted).toMatchObject({
       originId: TAB_ID,
@@ -101,9 +96,9 @@ describe('task template events', () => {
       taskTemplateEventSchema,
     )
 
-    await as(scene.team.owner, request(h.server).post(taskTemplatesUrl(scene))).send(
-      { name: 'Bug' },
-    )
+    await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).taskTemplates(), { name: 'Bug' })
 
     await created
 
@@ -113,25 +108,19 @@ describe('task template events', () => {
   test('a refused template sends nothing', async () => {
     const scene = await h.createScene()
 
-    await as(scene.team.owner, request(h.server).post(taskTemplatesUrl(scene))).send(
-      {
-        name: 'Bug',
-      },
-    )
+    await h.api.as(scene.team.owner).post(routesOf(scene).taskTemplates(), {
+      name: 'Bug',
+    })
 
     const silent = receivesNothing(scene.projectSocket, ...ALL_EVENTS)
 
-    const duplicate = await as(
-      scene.team.owner,
-      request(h.server).post(taskTemplatesUrl(scene)),
-    ).send({ name: 'BUG' })
+    const duplicate = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).taskTemplates(), { name: 'BUG' })
 
-    const missing = await as(
-      scene.team.owner,
-      request(h.server).delete(
-        taskTemplatesUrl(scene, '/0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'),
-      ),
-    )
+    const missing = await h.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).taskTemplates('0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'))
 
     expect(duplicate.status).toBe(409)
     expect(missing.status).toBe(404)

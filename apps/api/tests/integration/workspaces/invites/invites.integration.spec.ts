@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   createInviteResponseSchema,
@@ -11,9 +9,10 @@ import type { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -21,46 +20,25 @@ const EMAIL_DOMAIN = '@invites-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
 
-function invitesPath(team: Team, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/invites${suffix}`
-}
-
-function createAs({ token }: Session, team: Team, body: object) {
-  return request(server)
-    .post(invitesPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function listAs({ token }: Session, team: Team) {
-  return request(server)
-    .get(invitesPath(team))
-    .set('Authorization', `Bearer ${token}`)
-}
-
-function revokeAs({ token }: Session, team: Team, id: string) {
-  return request(server)
-    .delete(invitesPath(team, `/${id}`))
-    .set('Authorization', `Bearer ${token}`)
-}
-
 async function listedIds(session: Session, team: Team) {
-  const response = await listAs(session, team)
+  const response = await api
+    .as(session)
+    .get(API_ROUTES.workspace(team.slug).invites())
 
   return invitesResponseSchema.parse(response.body).invites.map(({ id }) => id)
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -72,7 +50,9 @@ describe('invites on PostgreSQL', () => {
   test('stores the hash of the token and never the token', async () => {
     const team = await createTeam()
 
-    const response = await createAs(team.owner, team, { role: MEMBER })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).invites(), { role: MEMBER })
 
     const { invite, token } = createInviteResponseSchema.parse(response.body)
     const stored = await prisma.db.invite.findUniqueOrThrow({
@@ -95,11 +75,13 @@ describe('invites on PostgreSQL', () => {
   test('stores the expiry of the chosen days and unlimited uses as null', async () => {
     const team = await createTeam()
 
-    const response = await createAs(team.owner, team, {
-      role: GUEST,
-      expiresInDays: 30,
-      maxUses: null,
-    })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).invites(), {
+        role: GUEST,
+        expiresInDays: 30,
+        maxUses: null,
+      })
 
     const { invite } = createInviteResponseSchema.parse(response.body)
     const stored = await prisma.db.invite.findUniqueOrThrow({
@@ -117,10 +99,18 @@ describe('invites on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, ADMIN)
 
-    const asMember = await createAs(admin, team, { role: MEMBER })
-    const asGuest = await createAs(admin, team, { role: GUEST })
-    const asAdmin = await createAs(admin, team, { role: ADMIN })
-    const asOwner = await createAs(admin, team, { role: OWNER })
+    const asMember = await api
+      .as(admin)
+      .post(API_ROUTES.workspace(team.slug).invites(), { role: MEMBER })
+    const asGuest = await api
+      .as(admin)
+      .post(API_ROUTES.workspace(team.slug).invites(), { role: GUEST })
+    const asAdmin = await api
+      .as(admin)
+      .post(API_ROUTES.workspace(team.slug).invites(), { role: ADMIN })
+    const asOwner = await api
+      .as(admin)
+      .post(API_ROUTES.workspace(team.slug).invites(), { role: OWNER })
 
     expect([
       asMember.status,
@@ -134,15 +124,25 @@ describe('invites on PostgreSQL', () => {
   test('lets a member and a guest do nothing', async () => {
     const team = await createTeam()
     const created = createInviteResponseSchema.parse(
-      (await createAs(team.owner, team, { role: GUEST })).body,
+      (
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).invites(), { role: GUEST })
+      ).body,
     )
 
     for (const role of [MEMBER, GUEST]) {
       const session = await addMember(team, role)
 
-      const create = await createAs(session, team, { role: GUEST })
-      const list = await listAs(session, team)
-      const revoke = await revokeAs(session, team, created.invite.id)
+      const create = await api
+        .as(session)
+        .post(API_ROUTES.workspace(team.slug).invites(), { role: GUEST })
+      const list = await api
+        .as(session)
+        .get(API_ROUTES.workspace(team.slug).invites())
+      const revoke = await api
+        .as(session)
+        .delete(API_ROUTES.workspace(team.slug).invites(created.invite.id))
 
       expect([create.status, list.status, revoke.status]).toEqual([403, 403, 403])
     }
@@ -189,13 +189,24 @@ describe('invites on PostgreSQL', () => {
     const admin = await addMember(team, ADMIN)
 
     const first = createInviteResponseSchema.parse(
-      (await createAs(team.owner, team, { role: ADMIN })).body,
+      (
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).invites(), { role: ADMIN })
+      ).body,
     )
     const second = createInviteResponseSchema.parse(
-      (await createAs(admin, team, { role: GUEST, maxUses: null })).body,
+      (
+        await api.as(admin).post(API_ROUTES.workspace(team.slug).invites(), {
+          role: GUEST,
+          maxUses: null,
+        })
+      ).body,
     )
 
-    const response = await listAs(admin, team)
+    const response = await api
+      .as(admin)
+      .get(API_ROUTES.workspace(team.slug).invites())
 
     const { invites } = invitesResponseSchema.parse(response.body)
 
@@ -210,14 +221,26 @@ describe('invites on PostgreSQL', () => {
   test('removes a revoked invite from the list but keeps the row', async () => {
     const team = await createTeam()
     const kept = createInviteResponseSchema.parse(
-      (await createAs(team.owner, team, { role: MEMBER })).body,
+      (
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).invites(), { role: MEMBER })
+      ).body,
     )
     const revoked = createInviteResponseSchema.parse(
-      (await createAs(team.owner, team, { role: MEMBER })).body,
+      (
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).invites(), { role: MEMBER })
+      ).body,
     )
 
-    const response = await revokeAs(team.owner, team, revoked.invite.id)
-    const again = await revokeAs(team.owner, team, revoked.invite.id)
+    const response = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).invites(revoked.invite.id))
+    const again = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).invites(revoked.invite.id))
     const stored = await prisma.db.invite.findUniqueOrThrow({
       where: { id: revoked.invite.id },
     })
@@ -232,10 +255,16 @@ describe('invites on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, ADMIN)
     const invite = createInviteResponseSchema.parse(
-      (await createAs(team.owner, team, { role: ADMIN })).body,
+      (
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).invites(), { role: ADMIN })
+      ).body,
     )
 
-    const response = await revokeAs(admin, team, invite.invite.id)
+    const response = await api
+      .as(admin)
+      .delete(API_ROUTES.workspace(team.slug).invites(invite.invite.id))
 
     expect(response.status).toBe(403)
     expect(await listedIds(team.owner, team)).toEqual([invite.invite.id])
@@ -244,13 +273,23 @@ describe('invites on PostgreSQL', () => {
   test('answers a user outside the workspace 404 on every route', async () => {
     const team = await createTeam()
     const invite = createInviteResponseSchema.parse(
-      (await createAs(team.owner, team, { role: MEMBER })).body,
+      (
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).invites(), { role: MEMBER })
+      ).body,
     )
     const stranger = await registerUser()
 
-    const create = await createAs(stranger, team, { role: GUEST })
-    const list = await listAs(stranger, team)
-    const revoke = await revokeAs(stranger, team, invite.invite.id)
+    const create = await api
+      .as(stranger)
+      .post(API_ROUTES.workspace(team.slug).invites(), { role: GUEST })
+    const list = await api
+      .as(stranger)
+      .get(API_ROUTES.workspace(team.slug).invites())
+    const revoke = await api
+      .as(stranger)
+      .delete(API_ROUTES.workspace(team.slug).invites(invite.invite.id))
 
     expect([create.status, list.status, revoke.status]).toEqual([404, 404, 404])
     expect(list.text).not.toContain(invite.invite.id)
@@ -262,10 +301,16 @@ describe('invites on PostgreSQL', () => {
     const team = await createTeam()
     const other = await createTeam()
     const foreign = createInviteResponseSchema.parse(
-      (await createAs(other.owner, other, { role: MEMBER })).body,
+      (
+        await api
+          .as(other.owner)
+          .post(API_ROUTES.workspace(other.slug).invites(), { role: MEMBER })
+      ).body,
     )
 
-    const response = await revokeAs(team.owner, team, foreign.invite.id)
+    const response = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).invites(foreign.invite.id))
 
     expect(response.status).toBe(404)
     expect(await listedIds(team.owner, team)).toEqual([])
@@ -296,15 +341,21 @@ describe('invites on PostgreSQL', () => {
       },
     })
 
-    const first = await revokeAs(team.owner, team, expired.id)
-    const second = await revokeAs(team.owner, team, usedUp.id)
+    const first = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).invites(expired.id))
+    const second = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).invites(usedUp.id))
 
     expect([first.status, second.status]).toEqual([404, 404])
   })
 
   test('deletes the invites with the workspace', async () => {
     const team = await createTeam()
-    await createAs(team.owner, team, { role: MEMBER })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).invites(), { role: MEMBER })
 
     await prisma.db.workspace.delete({ where: { id: team.id } })
 

@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -11,13 +10,10 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  addGuest,
-  createProject,
-  workspacePath,
-} from '@tests/support/integration/tracker'
+import { addGuest, createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
@@ -28,25 +24,23 @@ const OTHER_KEY = 'OPS'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, uniqueEmail, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
-
-function membersPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY, query = '') {
-  return workspacePath(team, `/projects/${key}/members${query}`)
-}
 
 function nameOf({ id }: Session, name: string) {
   return prisma.db.user.update({ where: { id }, data: { name } })
 }
 
 async function namesOf(team: Team, as: Session, query = '', key = PROJECT_KEY) {
-  const response = await callAs(server, 'get', as, membersPath(team, key, query))
+  const response = await api
+    .as(as)
+    .get(`${API_ROUTES.workspace(team.slug).project(key).members}${query}`)
 
   return projectMembersResponseSchema
     .parse(response.body)
@@ -74,8 +68,8 @@ async function addCrowd(team: Team, count: number) {
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(server, team)
-  await createProject(server, team, OTHER_KEY)
+  await createProject(api, team)
+  await createProject(api, team, OTHER_KEY)
 
   const scene = {
     team,
@@ -85,8 +79,8 @@ async function createScene() {
     otherGuest: await addMember(team, GUEST, 'Ivan Guest'),
   }
 
-  await addGuest(server, team, scene.guest)
-  await addGuest(server, team, scene.otherGuest, OTHER_KEY)
+  await addGuest(api, team, scene.guest)
+  await addGuest(api, team, scene.otherGuest, OTHER_KEY)
 
   await nameOf(team.owner, 'Olena')
 
@@ -94,7 +88,7 @@ async function createScene() {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -117,12 +111,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
   test('answers with the id, the name, the email and the role, nothing else', async () => {
     const { team, bob } = await createScene()
 
-    const response = await callAs(
-      server,
-      'get',
-      bob,
-      membersPath(team, PROJECT_KEY, '?query=bohdan'),
-    )
+    const response = await api
+      .as(bob)
+      .get(`${API_ROUTES.workspace(team.slug).project().members}?query=bohdan`)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({
@@ -200,12 +191,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
     const { team, bob } = await createScene()
 
     const read = async (query: string) => {
-      const response = await callAs(
-        server,
-        'get',
-        bob,
-        membersPath(team, PROJECT_KEY, query),
-      )
+      const response = await api
+        .as(bob)
+        .get(`${API_ROUTES.workspace(team.slug).project().members}${query}`)
 
       return projectMembersResponseSchema.parse(response.body)
     }
@@ -228,12 +216,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
   test('answers no cursor when the last page is full', async () => {
     const { team, bob } = await createScene()
 
-    const response = await callAs(
-      server,
-      'get',
-      bob,
-      membersPath(team, PROJECT_KEY, '?pageSize=4'),
-    )
+    const response = await api
+      .as(bob)
+      .get(`${API_ROUTES.workspace(team.slug).project().members}?pageSize=4`)
 
     expect(projectMembersResponseSchema.parse(response.body).nextCursor).toBeNull()
   })
@@ -241,12 +226,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
   test('keeps the query while it pages', async () => {
     const { team, bob } = await createScene()
 
-    const response = await callAs(
-      server,
-      'get',
-      bob,
-      membersPath(team, PROJECT_KEY, '?query=o&pageSize=1'),
-    )
+    const response = await api
+      .as(bob)
+      .get(`${API_ROUTES.workspace(team.slug).project().members}?query=o&pageSize=1`)
 
     const page = projectMembersResponseSchema.parse(response.body)
 
@@ -257,12 +239,11 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
   test('answers an empty page for a cursor that names nobody of the project', async () => {
     const { team, bob } = await createScene()
 
-    const response = await callAs(
-      server,
-      'get',
-      bob,
-      membersPath(team, PROJECT_KEY, `?cursor=${randomUUID()}`),
-    )
+    const response = await api
+      .as(bob)
+      .get(
+        `${API_ROUTES.workspace(team.slug).project().members}?cursor=${randomUUID()}`,
+      )
 
     expect(response.status).toBe(200)
     expect(projectMembersResponseSchema.parse(response.body)).toEqual({
@@ -274,12 +255,7 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
   test('works for an archived project: it only reads', async () => {
     const { team, bob } = await createScene()
 
-    await callAs(
-      server,
-      'post',
-      team.owner,
-      workspacePath(team, '/projects/WEB/archive'),
-    )
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).project().archive)
 
     expect(await namesOf(team, bob)).toContain('Bohdan')
   })
@@ -288,12 +264,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
     test('answers 401 without a token', async () => {
       const { team } = await createScene()
 
-      const response = await callAs(
-        server,
-        'get',
-        { id: '', token: 'x' },
-        membersPath(team),
-      )
+      const response = await api
+        .withToken('x')
+        .get(API_ROUTES.workspace(team.slug).project().members)
 
       expect(response.status).toBe(401)
     })
@@ -301,12 +274,11 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
     test('answers 400 for a query longer than 100 characters', async () => {
       const { team, bob } = await createScene()
 
-      const response = await callAs(
-        server,
-        'get',
-        bob,
-        membersPath(team, PROJECT_KEY, `?query=${'a'.repeat(101)}`),
-      )
+      const response = await api
+        .as(bob)
+        .get(
+          `${API_ROUTES.workspace(team.slug).project().members}?query=${'a'.repeat(101)}`,
+        )
 
       expect(response.status).toBe(400)
     })
@@ -316,12 +288,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
       async (query) => {
         const { team, bob } = await createScene()
 
-        const response = await callAs(
-          server,
-          'get',
-          bob,
-          membersPath(team, PROJECT_KEY, query),
-        )
+        const response = await api
+          .as(bob)
+          .get(`${API_ROUTES.workspace(team.slug).project().members}${query}`)
 
         expect(response.status).toBe(400)
       },
@@ -330,7 +299,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
     test('answers 400 for a malformed key', async () => {
       const { team, bob } = await createScene()
 
-      const response = await callAs(server, 'get', bob, membersPath(team, 'web1'))
+      const response = await api
+        .as(bob)
+        .get(API_ROUTES.workspace(team.slug).project('web1').members)
 
       expect(response.status).toBe(400)
     })
@@ -338,7 +309,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
     test('answers 404 for a project that does not exist', async () => {
       const { team, bob } = await createScene()
 
-      const response = await callAs(server, 'get', bob, membersPath(team, 'NOPE'))
+      const response = await api
+        .as(bob)
+        .get(API_ROUTES.workspace(team.slug).project('NOPE').members)
 
       expect(response.status).toBe(404)
       expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
@@ -347,7 +320,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
     test('answers 404 to a guest of another project, as for a missing one', async () => {
       const { team, otherGuest } = await createScene()
 
-      const response = await callAs(server, 'get', otherGuest, membersPath(team))
+      const response = await api
+        .as(otherGuest)
+        .get(API_ROUTES.workspace(team.slug).project().members)
 
       expect(response.status).toBe(404)
     })
@@ -357,7 +332,9 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
 
       const stranger = await registerUser()
 
-      const response = await callAs(server, 'get', stranger, membersPath(team))
+      const response = await api
+        .as(stranger)
+        .get(API_ROUTES.workspace(team.slug).project().members)
 
       expect(response.status).toBe(404)
     })
@@ -367,9 +344,11 @@ describe('GET /workspaces/:slug/projects/:key/members, on PostgreSQL', () => {
 
       const other = await createTeam('Other')
 
-      await createProject(server, other, 'ZZZ')
+      await createProject(api, other, 'ZZZ')
 
-      const response = await callAs(server, 'get', bob, membersPath(team, 'ZZZ'))
+      const response = await api
+        .as(bob)
+        .get(API_ROUTES.workspace(team.slug).project('ZZZ').members)
 
       expect(response.status).toBe(404)
     })

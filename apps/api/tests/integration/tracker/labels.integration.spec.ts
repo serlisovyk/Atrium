@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -13,64 +11,42 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  workspacePath,
-} from '@tests/support/integration/tracker'
-import type { Session, Team } from '@tests/support/integration/types'
+import { createProject, createTask } from '@tests/support/integration/tracker'
+import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@labels-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return workspacePath(team, `/projects${suffix}`)
-}
-
-function labelsPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY, suffix = '') {
-  return projectsPath(team, `/${key}/labels${suffix}`)
-}
-
-function send(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  return request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function tasksPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return projectsPath(team, `/WEB/tasks${suffix}`)
-}
-
 async function addLabel(team: Team, name: string) {
-  const response = await send('post', team.owner, labelsPath(team), { name })
+  const response = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().labels(), { name })
 
   return labelResponseSchema.parse(response.body).label
 }
 
 async function namesOf(team: Team, key = PROJECT_KEY) {
-  const response = await send('get', team.owner, labelsPath(team, key))
+  const response = await api
+    .as(team.owner)
+    .get(API_ROUTES.workspace(team.slug).project(key).labels())
 
   return labelsResponseSchema.parse(response.body).labels.map(({ name }) => name)
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -82,35 +58,39 @@ describe('the labels of a project on PostgreSQL', () => {
   test('creates, lists by name, renames and deletes a label', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
-    const bug = await send('post', team.owner, labelsPath(team), {
-      name: 'bug',
-      color: 'red',
-    })
-    await send('post', team.owner, labelsPath(team), { name: 'Design' })
-    await send('post', team.owner, labelsPath(team), { name: 'api' })
+    const bug = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), {
+        name: 'bug',
+        color: 'red',
+      })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), { name: 'Design' })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), { name: 'api' })
 
     expect(bug.status).toBe(201)
     expect(await namesOf(team)).toEqual(['api', 'bug', 'Design'])
 
     const { label } = labelResponseSchema.parse(bug.body)
 
-    const renamed = await send(
-      'patch',
-      team.owner,
-      labelsPath(team, PROJECT_KEY, `/${label.id}`),
-      { name: 'Defect', color: 'orange' },
-    )
+    const renamed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().labels(label.id), {
+        name: 'Defect',
+        color: 'orange',
+      })
 
     expect(renamed.status).toBe(200)
     expect(await namesOf(team)).toEqual(['api', 'Defect', 'Design'])
 
-    const removed = await send(
-      'delete',
-      team.owner,
-      labelsPath(team, PROJECT_KEY, `/${label.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().labels(label.id))
 
     expect(removed.status).toBe(204)
     expect(await namesOf(team)).toEqual(['api', 'Design'])
@@ -119,12 +99,16 @@ describe('the labels of a project on PostgreSQL', () => {
   test('the unique index refuses a name that differs by case, 409 NAME_TAKEN', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await send('post', team.owner, labelsPath(team), { name: 'Bug' })
+    await createProject(api, team, PROJECT_KEY)
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), { name: 'Bug' })
 
-    const response = await send('post', team.owner, labelsPath(team), {
-      name: 'bUG',
-    })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), {
+        name: 'bUG',
+      })
 
     expect(response.status).toBe(409)
     expect(errorResponseSchema.parse(response.body).error.details).toEqual({
@@ -136,27 +120,32 @@ describe('the labels of a project on PostgreSQL', () => {
   test('refuses a rename to the name of another label, and keeps another project free to use it', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await createProject(server, team, 'OTH')
+    await createProject(api, team, PROJECT_KEY)
+    await createProject(api, team, 'OTH')
 
-    await send('post', team.owner, labelsPath(team), { name: 'bug' })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), { name: 'bug' })
 
-    const design = await send('post', team.owner, labelsPath(team), {
-      name: 'design',
-    })
+    const design = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), {
+        name: 'design',
+      })
 
     const { label } = labelResponseSchema.parse(design.body)
 
-    const clash = await send(
-      'patch',
-      team.owner,
-      labelsPath(team, PROJECT_KEY, `/${label.id}`),
-      { name: 'BUG' },
-    )
+    const clash = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().labels(label.id), {
+        name: 'BUG',
+      })
 
-    const other = await send('post', team.owner, labelsPath(team, 'OTH'), {
-      name: 'bug',
-    })
+    const other = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('OTH').labels(), {
+        name: 'bug',
+      })
 
     expect(clash.status).toBe(409)
     expect(other.status).toBe(201)
@@ -166,17 +155,26 @@ describe('the labels of a project on PostgreSQL', () => {
   test('a project created from another gets its labels, and the source keeps its own', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await send('post', team.owner, labelsPath(team), { name: 'bug', color: 'red' })
-    await send('post', team.owner, labelsPath(team), {
-      name: 'Design',
-      color: 'purple',
-    })
+    await createProject(api, team, PROJECT_KEY)
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), {
+        name: 'bug',
+        color: 'red',
+      })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), {
+        name: 'Design',
+        color: 'purple',
+      })
 
-    await createProject(server, team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
-    await createProject(server, team, 'BLK')
+    await createProject(api, team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
+    await createProject(api, team, 'BLK')
 
-    const copied = await send('get', team.owner, labelsPath(team, 'NEW'))
+    const copied = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project('NEW').labels())
 
     expect(labelsResponseSchema.parse(copied.body).labels).toMatchObject([
       { name: 'bug', color: 'red' },
@@ -189,18 +187,22 @@ describe('the labels of a project on PostgreSQL', () => {
   test('sets, replaces and clears the labels of a task', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
-    const task = await createTask(server, team, team.owner, { title: 'Task' })
+    const task = await createTask(api, team, team.owner, { title: 'Task' })
 
     const patch = (body: object) =>
-      send('patch', team.owner, tasksPath(team, `/${task.number}`), body)
+      api
+        .as(team.owner)
+        .patch(API_ROUTES.workspace(team.slug).project().tasks(task.number), body)
 
     const both = await patch({ labelIds: [design.id, bug.id, bug.id] })
     const one = await patch({ labelIds: [design.id] })
-    const open = await send('get', team.owner, tasksPath(team, `/${task.number}`))
+    const open = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(task.number))
     const none = await patch({ labelIds: [] })
 
     expect(taskResponseSchema.parse(both.body).task.labelIds).toEqual(
@@ -214,24 +216,26 @@ describe('the labels of a project on PostgreSQL', () => {
   test('refuses a label of another project with 400 and keeps the old set', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await createProject(server, team, 'OTH')
+    await createProject(api, team, PROJECT_KEY)
+    await createProject(api, team, 'OTH')
 
     const bug = await addLabel(team, 'bug')
-    const foreign = await send('post', team.owner, labelsPath(team, 'OTH'), {
-      name: 'foreign',
-    })
-    const task = await createTask(server, team, team.owner, { title: 'Task' })
+    const foreign = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('OTH').labels(), {
+        name: 'foreign',
+      })
+    const task = await createTask(api, team, team.owner, { title: 'Task' })
 
-    const path = tasksPath(team, `/${task.number}`)
+    const path = API_ROUTES.workspace(team.slug).project().tasks(task.number)
 
-    await send('patch', team.owner, path, { labelIds: [bug.id] })
+    await api.as(team.owner).patch(path, { labelIds: [bug.id] })
 
-    const response = await send('patch', team.owner, path, {
+    const response = await api.as(team.owner).patch(path, {
       labelIds: [labelResponseSchema.parse(foreign.body).label.id],
     })
 
-    const open = await send('get', team.owner, path)
+    const open = await api.as(team.owner).get(path)
 
     expect(response.status).toBe(400)
     expect(errorResponseSchema.parse(response.body).error.details).toEqual({
@@ -243,24 +247,26 @@ describe('the labels of a project on PostgreSQL', () => {
   test('creates a task with its labels in one request, the feed holds only its creation', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
 
-    const created = await send('post', team.owner, tasksPath(team), {
-      title: 'Fresh',
-      labelIds: [design.id, bug.id, bug.id],
-    })
+    const created = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+        title: 'Fresh',
+        labelIds: [design.id, bug.id, bug.id],
+      })
 
     const { task } = taskResponseSchema.parse(created.body)
 
-    const open = await send('get', team.owner, tasksPath(team, `/${task.number}`))
-    const feed = await send(
-      'get',
-      team.owner,
-      tasksPath(team, `/${task.number}/feed`),
-    )
+    const open = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(task.number))
+    const feed = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().task(task.number).feed)
 
     const expected = [bug.id, design.id].toSorted()
 
@@ -277,19 +283,25 @@ describe('the labels of a project on PostgreSQL', () => {
   test('refuses a label of another project on create with 400 and creates no task', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await createProject(server, team, 'OTH')
+    await createProject(api, team, PROJECT_KEY)
+    await createProject(api, team, 'OTH')
 
-    const foreign = await send('post', team.owner, labelsPath(team, 'OTH'), {
-      name: 'foreign',
-    })
+    const foreign = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('OTH').labels(), {
+        name: 'foreign',
+      })
 
-    const response = await send('post', team.owner, tasksPath(team), {
-      title: 'Fresh',
-      labelIds: [labelResponseSchema.parse(foreign.body).label.id],
-    })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+        title: 'Fresh',
+        labelIds: [labelResponseSchema.parse(foreign.body).label.id],
+      })
 
-    const list = await send('get', team.owner, tasksPath(team))
+    const list = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks())
 
     expect(response.status).toBe(400)
     expect(errorResponseSchema.parse(response.body).error.details).toEqual({
@@ -301,30 +313,34 @@ describe('the labels of a project on PostgreSQL', () => {
   test('deleting a label takes it off the tasks, and deleting a task keeps the label', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
-    const first = await createTask(server, team, team.owner, { title: 'First' })
-    const second = await createTask(server, team, team.owner, { title: 'Second' })
+    const first = await createTask(api, team, team.owner, { title: 'First' })
+    const second = await createTask(api, team, team.owner, { title: 'Second' })
 
     for (const task of [first, second]) {
-      await send('patch', team.owner, tasksPath(team, `/${task.number}`), {
-        labelIds: [bug.id, design.id],
-      })
+      await api
+        .as(team.owner)
+        .patch(API_ROUTES.workspace(team.slug).project().tasks(task.number), {
+          labelIds: [bug.id, design.id],
+        })
     }
 
-    await send('delete', team.owner, tasksPath(team, `/${second.number}`))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().tasks(second.number))
 
     expect(await namesOf(team)).toEqual(['bug', 'design'])
 
-    const removed = await send(
-      'delete',
-      team.owner,
-      labelsPath(team, PROJECT_KEY, `/${bug.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().labels(bug.id))
 
-    const open = await send('get', team.owner, tasksPath(team, `/${first.number}`))
+    const open = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(first.number))
 
     expect(removed.status).toBe(204)
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([design.id])
@@ -334,24 +350,28 @@ describe('the labels of a project on PostgreSQL', () => {
   test('writes one labels_changed event and the feed resolves it, a deleted label dropped', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const design = await addLabel(team, 'design')
-    const task = await createTask(server, team, team.owner, { title: 'Task' })
+    const task = await createTask(api, team, team.owner, { title: 'Task' })
 
     const same = [bug.id, design.id]
 
-    await send('patch', team.owner, tasksPath(team, `/${task.number}`), {
-      labelIds: same,
-    })
-    await send('patch', team.owner, tasksPath(team, `/${task.number}`), {
-      labelIds: same.toReversed(),
-    })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(task.number), {
+        labelIds: same,
+      })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(task.number), {
+        labelIds: same.toReversed(),
+      })
 
-    const feedPath = tasksPath(team, `/${task.number}/feed`)
+    const feedPath = API_ROUTES.workspace(team.slug).project().task(task.number).feed
 
-    const first = await send('get', team.owner, feedPath)
+    const first = await api.as(team.owner).get(feedPath)
 
     const events = taskFeedResponseSchema
       .parse(first.body)
@@ -365,9 +385,11 @@ describe('the labels of a project on PostgreSQL', () => {
       after: { labels: expect.arrayContaining([bug, design]) as unknown },
     })
 
-    await send('delete', team.owner, labelsPath(team, PROJECT_KEY, `/${bug.id}`))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().labels(bug.id))
 
-    const second = await send('get', team.owner, feedPath)
+    const second = await api.as(team.owner).get(feedPath)
 
     expect(
       taskFeedResponseSchema
@@ -381,17 +403,21 @@ describe('the labels of a project on PostgreSQL', () => {
   test('the labels go with a deleted project', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await send('post', team.owner, labelsPath(team), { name: 'bug' })
+    await createProject(api, team, PROJECT_KEY)
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().labels(), { name: 'bug' })
 
     const project = await prisma.db.project.findFirstOrThrow({
       where: { workspaceId: team.id, key: PROJECT_KEY },
       select: { id: true },
     })
 
-    const removed = await send('delete', team.owner, projectsPath(team, '/WEB'), {
-      key: PROJECT_KEY,
-    })
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().root, {
+        key: PROJECT_KEY,
+      })
 
     expect(removed.status).toBe(204)
     expect(await prisma.db.label.count({ where: { projectId: project.id } })).toBe(0)

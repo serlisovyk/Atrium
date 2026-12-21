@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   NOTIFICATION_TYPE,
@@ -15,16 +13,12 @@ import { PROJECT_KEY, USER_NAME, UNKNOWN_ID } from '@tests/support/constants'
 import {
   countFor,
   listAs,
-  NOTIFICATIONS_PATH,
-  READ_ALL_PATH,
-  readPath,
   seedNotification,
-  UNREAD_COUNT_PATH,
 } from '@tests/support/domain/notifications'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@notifications-integration.test'
 
@@ -34,10 +28,10 @@ const MISSING_ID = UNKNOWN_ID
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -61,19 +55,18 @@ async function seedMany(userId: string, count: number, createdAt?: Date) {
 async function createScene() {
   const team = await createTeam('Team')
 
-  const projectResponse = await callAs(
-    server,
-    'post',
-    team.owner,
-    `${WORKSPACES_PATH}/${team.slug}/projects`,
-  ).send({ name: 'Website', key: PROJECT_KEY })
+  const projectResponse = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).projects, {
+      name: 'Website',
+      key: PROJECT_KEY,
+    })
 
-  const taskResponse = await callAs(
-    server,
-    'post',
-    team.owner,
-    `${WORKSPACES_PATH}/${team.slug}/projects/${PROJECT_KEY}/tasks`,
-  ).send({ title: 'Fix the login' })
+  const taskResponse = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).tasks(), {
+      title: 'Fix the login',
+    })
 
   return {
     team,
@@ -83,7 +76,7 @@ async function createScene() {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -93,12 +86,12 @@ afterAll(async () => {
 
 describe('notifications on PostgreSQL', () => {
   test.each([
-    ['get', NOTIFICATIONS_PATH],
-    ['get', UNREAD_COUNT_PATH],
-    ['post', readPath(MISSING_ID)],
-    ['post', READ_ALL_PATH],
+    ['get', API_ROUTES.notifications.root],
+    ['get', API_ROUTES.notifications.unreadCount],
+    ['post', API_ROUTES.notifications.read(MISSING_ID)],
+    ['post', API_ROUTES.notifications.readAll],
   ] as const)('answers 401 to %s %s without a token', async (method, path) => {
-    const response = await request(server)[method](path)
+    const response = await api.anonymous[method](path)
 
     expect(response.status).toBe(401)
   })
@@ -122,7 +115,7 @@ describe('notifications on PostgreSQL', () => {
       },
     ])
 
-    const page = await listAs(server, recipient)
+    const page = await listAs(api, recipient)
 
     expect(page.nextCursor).toBeNull()
     expect(page.items).toHaveLength(1)
@@ -139,12 +132,12 @@ describe('notifications on PostgreSQL', () => {
       task: { id: task.id, number: task.number, title: 'Fix the login' },
       data: { commentId: MISSING_ID },
     })
-    expect(await countFor(server, recipient)).toBe(1)
+    expect(await countFor(api, recipient)).toBe(1)
 
-    const read = await callAs(server, 'post', recipient, readPath(id))
+    const read = await api.as(recipient).post(API_ROUTES.notifications.read(id))
 
     expect(read.status).toBe(204)
-    expect(await countFor(server, recipient)).toBe(0)
+    expect(await countFor(api, recipient)).toBe(0)
   })
 
   test('shows the new title of a renamed task and none for a task in the trash', async () => {
@@ -163,14 +156,14 @@ describe('notifications on PostgreSQL', () => {
       data: { title: 'Renamed' },
     })
 
-    const renamed = await listAs(server, recipient)
+    const renamed = await listAs(api, recipient)
 
     await prisma.db.task.update({
       where: { id: task.id },
       data: { deletedAt: new Date() },
     })
 
-    const trashed = await listAs(server, recipient)
+    const trashed = await listAs(api, recipient)
 
     expect(renamed.items[0]?.task?.title).toBe('Renamed')
     expect(trashed.items[0]?.task).toBeNull()
@@ -190,7 +183,7 @@ describe('notifications on PostgreSQL', () => {
     })
     await prisma.db.user.delete({ where: { id: actor.id } })
 
-    const { items } = await listAs(server, recipient)
+    const { items } = await listAs(api, recipient)
 
     expect(items).toHaveLength(2)
 
@@ -208,7 +201,7 @@ describe('notifications on PostgreSQL', () => {
   test('lists the newest first and an empty list as an empty page', async () => {
     const recipient = await registerUser()
 
-    const empty = await listAs(server, recipient)
+    const empty = await listAs(api, recipient)
 
     const old = await seedNotification(prisma, {
       userId: recipient.id,
@@ -220,7 +213,7 @@ describe('notifications on PostgreSQL', () => {
       createdAt: minutesAgo(10),
     })
 
-    const { items } = await listAs(server, recipient)
+    const { items } = await listAs(api, recipient)
 
     expect(empty).toEqual({ items: [], nextCursor: null })
     expect(items.map(({ id }) => id)).toEqual([fresh.id, old.id])
@@ -231,10 +224,10 @@ describe('notifications on PostgreSQL', () => {
 
     const rows = await seedMany(recipient.id, NOTIFICATIONS_PAGE_SIZE + 5)
 
-    const first = await listAs(server, recipient)
+    const first = await listAs(api, recipient)
 
     const second = await listAs(
-      server,
+      api,
       recipient,
       `?cursor=${encodeURIComponent(first.nextCursor ?? '')}`,
     )
@@ -255,10 +248,10 @@ describe('notifications on PostgreSQL', () => {
 
     const rows = await seedMany(recipient.id, NOTIFICATIONS_PAGE_SIZE + 1, moment)
 
-    const first = await listAs(server, recipient)
+    const first = await listAs(api, recipient)
 
     const second = await listAs(
-      server,
+      api,
       recipient,
       `?cursor=${encodeURIComponent(first.nextCursor ?? '')}`,
     )
@@ -280,7 +273,7 @@ describe('notifications on PostgreSQL', () => {
       createdAt: minutesAgo(5),
     })
 
-    const { items } = await listAs(server, recipient, '?unread=true')
+    const { items } = await listAs(api, recipient, '?unread=true')
 
     expect(items.map(({ id }) => id)).toEqual([unread.id])
   })
@@ -290,12 +283,9 @@ describe('notifications on PostgreSQL', () => {
     async (query) => {
       const recipient = await registerUser()
 
-      const response = await callAs(
-        server,
-        'get',
-        recipient,
-        NOTIFICATIONS_PATH + query,
-      )
+      const response = await api
+        .as(recipient)
+        .get(API_ROUTES.notifications.root + query)
 
       expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
       expect(response.status).toBe(400)
@@ -312,8 +302,8 @@ describe('notifications on PostgreSQL', () => {
     await seedNotification(prisma, { userId: recipient.id, readAt: new Date() })
     await seedNotification(prisma, { userId: other.id })
 
-    expect(await countFor(server, recipient)).toBe(2)
-    expect(await countFor(server, await registerUser())).toBe(0)
+    expect(await countFor(api, recipient)).toBe(2)
+    expect(await countFor(api, await registerUser())).toBe(0)
   })
 
   test('reads one notification, keeps the first reading time and answers 204 again', async () => {
@@ -321,12 +311,12 @@ describe('notifications on PostgreSQL', () => {
 
     const { id } = await seedNotification(prisma, { userId: recipient.id })
 
-    const first = await callAs(server, 'post', recipient, readPath(id))
+    const first = await api.as(recipient).post(API_ROUTES.notifications.read(id))
 
     const firstReadAt = (await prisma.db.notification.findUnique({ where: { id } }))
       ?.readAt
 
-    const second = await callAs(server, 'post', recipient, readPath(id))
+    const second = await api.as(recipient).post(API_ROUTES.notifications.read(id))
 
     const secondReadAt = (await prisma.db.notification.findUnique({ where: { id } }))
       ?.readAt
@@ -344,7 +334,7 @@ describe('notifications on PostgreSQL', () => {
 
     const { id } = await seedNotification(prisma, { userId: owner.id })
 
-    const response = await callAs(server, 'post', other, readPath(id))
+    const response = await api.as(other).post(API_ROUTES.notifications.read(id))
 
     const row = await prisma.db.notification.findUnique({ where: { id } })
 
@@ -356,9 +346,13 @@ describe('notifications on PostgreSQL', () => {
   test('answers 404 to a missing id and 400 to one that is not a uuid', async () => {
     const recipient = await registerUser()
 
-    const missing = await callAs(server, 'post', recipient, readPath(MISSING_ID))
+    const missing = await api
+      .as(recipient)
+      .post(API_ROUTES.notifications.read(MISSING_ID))
 
-    const malformed = await callAs(server, 'post', recipient, readPath('x'))
+    const malformed = await api
+      .as(recipient)
+      .post(API_ROUTES.notifications.read('x'))
 
     expect(missing.status).toBe(404)
     expect(malformed.status).toBe(400)
@@ -371,7 +365,7 @@ describe('notifications on PostgreSQL', () => {
 
     await seedNotification(prisma, { userId: owner.id })
 
-    expect(await listAs(server, other)).toEqual({ items: [], nextCursor: null })
+    expect(await listAs(api, other)).toEqual({ items: [], nextCursor: null })
   })
 
   test('reads all the notifications of the caller and no one else', async () => {
@@ -382,14 +376,14 @@ describe('notifications on PostgreSQL', () => {
     await seedMany(recipient.id, 3)
     await seedNotification(prisma, { userId: other.id })
 
-    const response = await callAs(server, 'post', recipient, READ_ALL_PATH)
+    const response = await api.as(recipient).post(API_ROUTES.notifications.readAll)
 
-    const again = await callAs(server, 'post', recipient, READ_ALL_PATH)
+    const again = await api.as(recipient).post(API_ROUTES.notifications.readAll)
 
     expect(response.status).toBe(204)
     expect(again.status).toBe(204)
-    expect(await countFor(server, recipient)).toBe(0)
-    expect(await countFor(server, other)).toBe(1)
-    expect((await listAs(server, recipient)).items).toHaveLength(3)
+    expect(await countFor(api, recipient)).toBe(0)
+    expect(await countFor(api, other)).toBe(1)
+    expect((await listAs(api, recipient)).items).toHaveLength(3)
   })
 })

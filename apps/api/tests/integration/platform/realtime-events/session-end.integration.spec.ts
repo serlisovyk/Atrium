@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   authResponseSchema,
@@ -8,8 +7,8 @@ import {
   SOCKET_EVENT,
 } from '@atrium/shared'
 import { PASSWORD, NEW_PASSWORD } from '@tests/support/constants'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { REGISTER_PATH } from '@tests/support/paths/auth'
 import {
   createRealtimeHarness,
   next,
@@ -43,13 +42,11 @@ afterAll(h.stop)
 async function registerAdmin() {
   await resetRedisRateLimits()
 
-  const response = await request(h.server)
-    .post(REGISTER_PATH)
-    .send({
-      email: `admin${EMAIL_DOMAIN}`,
-      name: 'Server Admin',
-      password: PASSWORD,
-    })
+  const response = await h.api.anonymous.post(API_ROUTES.auth.register, {
+    email: `admin${EMAIL_DOMAIN}`,
+    name: 'Server Admin',
+    password: PASSWORD,
+  })
 
   const { accessToken, user } = authResponseSchema.parse(response.body)
 
@@ -75,10 +72,9 @@ describe('a ban', () => {
     const ended = next(first, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
     const closed = Promise.all(sockets.map(whenClosed))
 
-    const response = await request(h.server)
-      .post(`/api/v1/admin/users/${user.id}/ban`)
-      .set('Authorization', `Bearer ${admin.token}`)
-      .send({ reason: 'Spam' })
+    const response = await h.api
+      .as(admin)
+      .post(API_ROUTES.admin.banUser(user.id), { reason: 'Spam' })
 
     expect(response.status).toBe(200)
     expect(await ended).toEqual({ reason: SOCKET_DISCONNECT_REASON.SESSION_REVOKED })
@@ -90,20 +86,17 @@ describe('a ban', () => {
     const { user, sockets } = await openSockets()
     const adminSocket = await connect(admin)
 
-    const missing = await request(h.server)
-      .post(`/api/v1/admin/users/${crypto.randomUUID()}/ban`)
-      .set('Authorization', `Bearer ${admin.token}`)
-      .send({ reason: 'Spam' })
+    const missing = await h.api
+      .as(admin)
+      .post(API_ROUTES.admin.banUser(crypto.randomUUID()), { reason: 'Spam' })
 
-    const itself = await request(h.server)
-      .post(`/api/v1/admin/users/${admin.id}/ban`)
-      .set('Authorization', `Bearer ${admin.token}`)
-      .send({ reason: 'Spam' })
+    const itself = await h.api
+      .as(admin)
+      .post(API_ROUTES.admin.banUser(admin.id), { reason: 'Spam' })
 
-    const notAdmin = await request(h.server)
-      .post(`/api/v1/admin/users/${user.id}/ban`)
-      .set('Authorization', `Bearer ${user.token}`)
-      .send({ reason: 'Spam' })
+    const notAdmin = await h.api
+      .as(user)
+      .post(API_ROUTES.admin.banUser(user.id), { reason: 'Spam' })
 
     expect([missing.status, itself.status, notAdmin.status]).toEqual([404, 400, 404])
     expect(await receivesNothing(adminSocket, 'disconnect')).toBe(true)
@@ -116,9 +109,7 @@ describe('logging out everywhere', () => {
     const { user, sockets, bystanderSocket } = await openSockets()
     const closed = Promise.all(sockets.map(whenClosed))
 
-    const response = await request(h.server)
-      .post('/api/v1/account/logout-all')
-      .set('Authorization', `Bearer ${user.token}`)
+    const response = await h.api.as(user).post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(204)
     expect(await closed).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
@@ -128,7 +119,7 @@ describe('logging out everywhere', () => {
   test('closes nothing without a token', async () => {
     const { sockets } = await openSockets()
 
-    const response = await request(h.server).post('/api/v1/account/logout-all')
+    const response = await h.api.anonymous.post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(401)
     expect(sockets.every((socket) => socket.connected)).toBe(true)
@@ -137,10 +128,10 @@ describe('logging out everywhere', () => {
 
 describe('a password change', () => {
   function change(token: string, currentPassword: string) {
-    return request(h.server)
-      .post('/api/v1/account/password')
-      .set('Authorization', `Bearer ${token}`)
-      .send({ currentPassword, newPassword: NEW_PASSWORD })
+    return h.api.withToken(token).post(API_ROUTES.account.password, {
+      currentPassword,
+      newPassword: NEW_PASSWORD,
+    })
   }
 
   test('closes the sockets of the user, the caller included: it reconnects after a refresh', async () => {
@@ -167,17 +158,15 @@ describe('a password change', () => {
 
 describe('a password reset by link', () => {
   async function makeToken(userId: string) {
-    const response = await request(h.server)
-      .post(`/api/v1/admin/users/${userId}/reset-link`)
-      .set('Authorization', `Bearer ${admin.token}`)
+    const response = await h.api.as(admin).post(API_ROUTES.admin.resetLink(userId))
 
     return passwordResetLinkResponseSchema.parse(response.body).token
   }
 
   function reset(token: string) {
-    return request(h.server)
-      .post(`/api/v1/password-reset/${token}`)
-      .send({ password: NEW_PASSWORD })
+    return h.api.anonymous.post(API_ROUTES.passwordReset(token), {
+      password: NEW_PASSWORD,
+    })
   }
 
   test('closes every socket of the user and no other', async () => {

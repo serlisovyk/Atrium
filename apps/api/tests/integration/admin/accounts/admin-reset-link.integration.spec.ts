@@ -1,15 +1,14 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { authResponseSchema } from '@atrium/shared'
 import { AdminAccountsService } from '@modules/admin'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@admin-reset-link-integration.test'
 
@@ -25,24 +24,26 @@ const RESET_PATH_PATTERN = /\/reset\/(?<token>[A-Za-z0-9_-]+)$/
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 async function registerAdmin() {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({ email: ADMIN_EMAIL, name: 'Server Admin', password: PASSWORD })
+  const response = await api.anonymous.post(API_ROUTES.auth.register, {
+    email: ADMIN_EMAIL,
+    name: 'Server Admin',
+    password: PASSWORD,
+  })
 
   return authResponseSchema.parse(response.body).user
 }
 
 function logInAdmin(password: string) {
-  return request(server).post(LOGIN_PATH).send({ email: ADMIN_EMAIL, password })
+  return api.anonymous.post(API_ROUTES.auth.login, { email: ADMIN_EMAIL, password })
 }
 
 function createUrl(context: INestApplication, email: string) {
@@ -50,7 +51,7 @@ function createUrl(context: INestApplication, email: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
@@ -75,9 +76,9 @@ describe('the console reset link of the admin', () => {
 
     const token = RESET_PATH_PATTERN.exec(url)?.groups?.token ?? ''
 
-    const reset = await request(server)
-      .post(`/api/v1/password-reset/${token}`)
-      .send({ password: NEW_PASSWORD })
+    const reset = await api.anonymous.post(API_ROUTES.passwordReset(token), {
+      password: NEW_PASSWORD,
+    })
 
     const oldLogin = await logInAdmin(PASSWORD)
     const newLogin = await logInAdmin(NEW_PASSWORD)
@@ -105,12 +106,12 @@ describe('the console reset link of the admin', () => {
 
     const token = RESET_PATH_PATTERN.exec(url)?.groups?.token ?? ''
 
-    const first = await request(server)
-      .post(`/api/v1/password-reset/${token}`)
-      .send({ password: NEW_PASSWORD })
-    const second = await request(server)
-      .post(`/api/v1/password-reset/${token}`)
-      .send({ password: NEW_PASSWORD })
+    const first = await api.anonymous.post(API_ROUTES.passwordReset(token), {
+      password: NEW_PASSWORD,
+    })
+    const second = await api.anonymous.post(API_ROUTES.passwordReset(token), {
+      password: NEW_PASSWORD,
+    })
 
     expect([first.status, second.status]).toEqual([204, 404])
   })

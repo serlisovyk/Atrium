@@ -1,22 +1,12 @@
-import type { App } from 'supertest/types'
 import {
   notificationsResponseSchema,
   NOTIFICATION_TYPE,
   unreadCountResponseSchema,
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import type { Session } from '@tests/support/integration/types'
-
-export const NOTIFICATIONS_PATH = '/api/v1/notifications'
-
-export const UNREAD_COUNT_PATH = `${NOTIFICATIONS_PATH}/unread-count`
-
-export const READ_ALL_PATH = `${NOTIFICATIONS_PATH}/read-all`
-
-export function readPath(id: string) {
-  return `${NOTIFICATIONS_PATH}/${id}/read`
-}
 
 export interface NotificationSeed {
   userId: string
@@ -34,14 +24,14 @@ export function seedNotification(prisma: PrismaService, seed: NotificationSeed) 
   })
 }
 
-export async function listAs(server: App, session: Session, query = '') {
-  const response = await callAs(server, 'get', session, NOTIFICATIONS_PATH + query)
+export async function listAs(api: ApiClient, session: Session, query = '') {
+  const response = await api.as(session).get(API_ROUTES.notifications.root + query)
 
   return notificationsResponseSchema.parse(response.body)
 }
 
-export async function countFor(server: App, session: Session) {
-  const response = await callAs(server, 'get', session, UNREAD_COUNT_PATH)
+export async function countFor(api: ApiClient, session: Session) {
+  const response = await api.as(session).get(API_ROUTES.notifications.unreadCount)
 
   return unreadCountResponseSchema.parse(response.body).count
 }

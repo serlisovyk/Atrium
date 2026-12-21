@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -12,64 +10,44 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { createProject } from '@tests/support/integration/tracker'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@task-templates-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function projectPath(team: Pick<Team, 'slug'>, key: string, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}/projects/${key}${suffix}`
-}
-
-function send(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  return request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
 async function addLabel(team: Team, name: string) {
-  const response = await send(
-    'post',
-    team.owner,
-    projectPath(team, PROJECT_KEY, '/labels'),
-    {
+  const response = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().labels(), {
       name,
-    },
-  )
+    })
 
   return labelResponseSchema.parse(response.body).label
 }
 
 async function listTemplates(team: Team, key = PROJECT_KEY) {
-  const response = await send(
-    'get',
-    team.owner,
-    projectPath(team, key, '/task-templates'),
-  )
+  const response = await api
+    .as(team.owner)
+    .get(API_ROUTES.workspace(team.slug).project(key).taskTemplates())
 
   return taskTemplatesResponseSchema.parse(response.body).templates
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -81,34 +59,32 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('creates, lists, changes and deletes a template with its labels', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const ui = await addLabel(team, 'ui')
 
-    const created = await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/task-templates'),
-      {
+    const created = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
         titlePrefix: 'Bug:',
         priority: 'high',
         labelIds: [ui.id, bug.id],
-      },
-    )
+      })
 
     const { template } = taskTemplateResponseSchema.parse(created.body)
 
     expect(created.status).toBe(201)
     expect(template.labelIds).toEqual([bug.id, ui.id].toSorted())
 
-    const changed = await send(
-      'patch',
-      team.owner,
-      projectPath(team, PROJECT_KEY, `/task-templates/${template.id}`),
-      { name: 'Defect', labelIds: [ui.id], points: 5 },
-    )
+    const changed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().taskTemplates(template.id), {
+        name: 'Defect',
+        labelIds: [ui.id],
+        points: 5,
+      })
 
     expect(taskTemplateResponseSchema.parse(changed.body).template).toMatchObject({
       name: 'Defect',
@@ -117,11 +93,9 @@ describe('the task templates of a project on PostgreSQL', () => {
       priority: 'high',
     })
 
-    const removed = await send(
-      'delete',
-      team.owner,
-      projectPath(team, PROJECT_KEY, `/task-templates/${template.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().taskTemplates(template.id))
 
     expect(removed.status).toBe(204)
     expect(await listTemplates(team)).toEqual([])
@@ -133,22 +107,18 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('the unique index refuses a name that differs by case, 409 NAME_TAKEN', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/task-templates'),
-      {
+    await createProject(api, team, PROJECT_KEY)
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
-      },
-    )
+      })
 
-    const response = await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/task-templates'),
-      { name: 'bUG' },
-    )
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
+        name: 'bUG',
+      })
 
     expect(response.status).toBe(409)
     expect(errorResponseSchema.parse(response.body).error.details).toEqual({
@@ -160,26 +130,21 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('a deleted label disappears from the template, and the template stays', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
     const ui = await addLabel(team, 'ui')
 
-    await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/task-templates'),
-      {
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
         labelIds: [bug.id, ui.id],
-      },
-    )
+      })
 
-    const removed = await send(
-      'delete',
-      team.owner,
-      projectPath(team, PROJECT_KEY, `/labels/${bug.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().labels(bug.id))
 
     expect(removed.status).toBe(204)
     expect((await listTemplates(team))[0]?.labelIds).toEqual([ui.id])
@@ -188,28 +153,22 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('deleting a project deletes its templates and their label rows', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
 
-    await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/task-templates'),
-      {
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
         labelIds: [bug.id],
-      },
-    )
+      })
 
-    const removed = await send(
-      'delete',
-      team.owner,
-      projectPath(team, PROJECT_KEY, ''),
-      {
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().root, {
         key: PROJECT_KEY,
-      },
-    )
+      })
 
     expect(removed.status).toBe(204)
     expect(
@@ -225,31 +184,28 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('makes a task from a template in one request', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const bug = await addLabel(team, 'bug')
 
-    const created = await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/task-templates'),
-      {
+    const created = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
         titlePrefix: 'Bug:',
         priority: 'high',
         description: 'Steps',
         labelIds: [bug.id],
-      },
-    )
+      })
 
     const { template } = taskTemplateResponseSchema.parse(created.body)
 
-    const made = await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, `/task-templates/${template.id}/tasks`),
-      { title: 'Login fails' },
-    )
+    const made = await api
+      .as(team.owner)
+      .post(
+        API_ROUTES.workspace(team.slug).project().taskFromTemplate(template.id),
+        { title: 'Login fails' },
+      )
 
     const { task } = taskResponseSchema.parse(made.body)
 
@@ -262,11 +218,9 @@ describe('the task templates of a project on PostgreSQL', () => {
       labelIds: [bug.id],
     })
 
-    const opened = await send(
-      'get',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/tasks/1'),
-    )
+    const opened = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(1))
 
     expect(taskResponseSchema.parse(opened.body).task.labelIds).toEqual([bug.id])
   })
@@ -274,16 +228,13 @@ describe('the task templates of a project on PostgreSQL', () => {
   test('a template is not copied with the settings of another project', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY)
-    await send(
-      'post',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/task-templates'),
-      {
+    await createProject(api, team, PROJECT_KEY)
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
-      },
-    )
-    await createProject(server, team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
+      })
+    await createProject(api, team, 'NEW', { copyStatusesFrom: PROJECT_KEY })
 
     expect(await listTemplates(team, 'NEW')).toEqual([])
     expect(await listTemplates(team, PROJECT_KEY)).toHaveLength(1)

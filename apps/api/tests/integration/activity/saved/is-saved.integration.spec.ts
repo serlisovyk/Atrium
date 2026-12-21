@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectResponseSchema,
@@ -12,14 +11,10 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
-import { savedProjectPath, savedTaskPath } from '@tests/support/domain/saved'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  workspacePath,
-} from '@tests/support/integration/tracker'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@saved-flag-integration.test'
@@ -28,22 +23,22 @@ const TASK_COUNT = 5
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 async function seedProject(team: Team, key: string) {
-  const { id } = await createProject(server, team, key)
+  const { id } = await createProject(api, team, key)
 
   const tasks: { id: string; number: number }[] = []
 
   for (let index = 0; index < TASK_COUNT; index += 1) {
     const created = await createTask(
-      server,
+      api,
       team,
       team.owner,
       { title: `Task ${index}` },
@@ -57,7 +52,7 @@ async function seedProject(team: Team, key: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -75,15 +70,12 @@ describe('isSaved in the task responses, on PostgreSQL', () => {
 
     const colleague = await addMember(team, WORKSPACE_ROLE.MEMBER)
 
-    await callAs(server, 'put', team.owner, savedTaskPath(saved?.id ?? ''))
+    await api.as(team.owner).put(API_ROUTES.saved.task(saved?.id ?? ''))
 
     const open = async (session: Team['owner'], number: number) => {
-      const response = await callAs(
-        server,
-        'get',
-        session,
-        workspacePath(team, `/projects/${key}/tasks/${number}`),
-      )
+      const response = await api
+        .as(session)
+        .get(API_ROUTES.workspace(team.slug).project(key).tasks(number))
 
       return taskDetailResponseSchema.parse(response.body).task.isSaved
     }
@@ -101,17 +93,14 @@ describe('isSaved in the task responses, on PostgreSQL', () => {
     const [first, , third] = tasks
 
     for (const task of [first, third]) {
-      await callAs(server, 'put', team.owner, savedTaskPath(task?.id ?? ''))
+      await api.as(team.owner).put(API_ROUTES.saved.task(task?.id ?? ''))
     }
 
     const lookup = vi.spyOn(prisma.db.savedItem, 'findMany')
 
-    const response = await callAs(
-      server,
-      'get',
-      team.owner,
-      workspacePath(team, `/projects/${key}/tasks`),
-    )
+    const response = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project(key).tasks())
 
     const calls = lookup.mock.calls.length
 
@@ -134,14 +123,13 @@ describe('isSaved in the task responses, on PostgreSQL', () => {
 
     const [task] = tasks
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task?.id ?? ''))
-    await callAs(server, 'delete', team.owner, savedTaskPath(task?.id ?? ''))
+    await api.as(team.owner).put(API_ROUTES.saved.task(task?.id ?? ''))
+    await api.as(team.owner).delete(API_ROUTES.saved.task(task?.id ?? ''))
 
-    const response = await callAs(
-      server,
-      'get',
-      team.owner,
-      workspacePath(team, `/projects/${key}/tasks/${task?.number ?? 0}`),
+    const response = await api.as(team.owner).get(
+      API_ROUTES.workspace(team.slug)
+        .project(key)
+        .tasks(task?.number ?? 0),
     )
 
     expect(taskDetailResponseSchema.parse(response.body).task.isSaved).toBe(false)
@@ -158,26 +146,20 @@ describe('isSaved in the project responses, on PostgreSQL', () => {
 
     const colleague = await addMember(team, WORKSPACE_ROLE.MEMBER)
 
-    await callAs(server, 'put', team.owner, savedProjectPath(saved.id))
+    await api.as(team.owner).put(API_ROUTES.saved.project(saved.id))
 
     const open = async (session: Team['owner']) => {
-      const response = await callAs(
-        server,
-        'get',
-        session,
-        workspacePath(team, `/projects/${saved.key}`),
-      )
+      const response = await api
+        .as(session)
+        .get(API_ROUTES.workspace(team.slug).project(saved.key).root)
 
       return projectResponseSchema.parse(response.body).project.isSaved
     }
 
     const list = async (session: Team['owner']) => {
-      const response = await callAs(
-        server,
-        'get',
-        session,
-        workspacePath(team, '/projects'),
-      )
+      const response = await api
+        .as(session)
+        .get(API_ROUTES.workspace(team.slug).projects)
 
       return projectsResponseSchema
         .parse(response.body)
@@ -204,7 +186,7 @@ describe('isSaved in the project responses, on PostgreSQL', () => {
 
     const lookup = vi.spyOn(prisma.db.savedItem, 'findMany')
 
-    await callAs(server, 'get', team.owner, workspacePath(team, '/projects'))
+    await api.as(team.owner).get(API_ROUTES.workspace(team.slug).projects)
 
     const calls = lookup.mock.calls.length
 
@@ -222,43 +204,36 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
 
     const [saved] = tasks
 
-    const taskPath = workspacePath(team, `/projects/${key}/tasks`)
+    const route = API_ROUTES.workspace(team.slug).project(key)
 
     const flagOf = (response: { body: unknown }) =>
       taskResponseSchema.parse(response.body).task.isSaved
 
-    const created = await callAs(server, 'post', team.owner, taskPath).send({
+    const created = await api.as(team.owner).post(route.tasks(), {
       title: 'New',
     })
 
-    await callAs(server, 'put', team.owner, savedTaskPath(saved?.id ?? ''))
+    await api.as(team.owner).put(API_ROUTES.saved.task(saved?.id ?? ''))
 
-    const updated = await callAs(
-      server,
-      'patch',
-      team.owner,
-      `${taskPath}/${saved?.number ?? 0}`,
-    ).send({ title: 'Renamed' })
+    const updated = await api
+      .as(team.owner)
+      .patch(route.tasks(saved?.number ?? 0), { title: 'Renamed' })
 
     const statuses = await prisma.db.status.findMany({
       where: { project: { key, workspaceId: team.id } },
     })
 
-    const moved = await callAs(
-      server,
-      'post',
-      team.owner,
-      `${taskPath}/${saved?.number ?? 0}/move`,
-    ).send({ statusId: statuses.at(-1)?.id })
+    const moved = await api
+      .as(team.owner)
+      .post(route.task(saved?.number ?? 0).move, {
+        statusId: statuses.at(-1)?.id,
+      })
 
-    await callAs(server, 'delete', team.owner, `${taskPath}/${saved?.number ?? 0}`)
+    await api.as(team.owner).delete(route.tasks(saved?.number ?? 0))
 
-    const restored = await callAs(
-      server,
-      'post',
-      team.owner,
-      `${taskPath}/${saved?.number ?? 0}/restore`,
-    )
+    const restored = await api
+      .as(team.owner)
+      .post(route.restoreTask(saved?.number ?? 0))
 
     expect(flagOf(created)).toBe(false)
     expect(flagOf(updated)).toBe(true)
@@ -271,45 +246,27 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
 
     const { id, key } = await seedProject(team, 'AAA')
 
-    const projectPath = workspacePath(team, '/projects')
+    const workspace = API_ROUTES.workspace(team.slug)
 
     const flagOf = (response: { body: unknown }) =>
       projectResponseSchema.parse(response.body).project.isSaved
 
-    const created = await callAs(server, 'post', team.owner, projectPath).send({
+    const created = await api.as(team.owner).post(workspace.projects, {
       name: 'Other',
       key: 'BBB',
     })
 
-    await callAs(server, 'put', team.owner, savedProjectPath(id))
+    await api.as(team.owner).put(API_ROUTES.saved.project(id))
 
-    const updated = await callAs(
-      server,
-      'patch',
-      team.owner,
-      `${projectPath}/${key}`,
-    ).send({ name: 'Renamed' })
+    const updated = await api
+      .as(team.owner)
+      .patch(workspace.project(key).root, { name: 'Renamed' })
 
-    const archived = await callAs(
-      server,
-      'post',
-      team.owner,
-      `${projectPath}/${key}/archive`,
-    )
+    const archived = await api.as(team.owner).post(workspace.project(key).archive)
 
-    const again = await callAs(
-      server,
-      'post',
-      team.owner,
-      `${projectPath}/${key}/archive`,
-    )
+    const again = await api.as(team.owner).post(workspace.project(key).archive)
 
-    const restored = await callAs(
-      server,
-      'post',
-      team.owner,
-      `${projectPath}/${key}/restore`,
-    )
+    const restored = await api.as(team.owner).post(workspace.project(key).restore)
 
     expect(flagOf(created)).toBe(false)
     expect([updated, archived, again, restored].map(flagOf)).toEqual([
@@ -323,12 +280,9 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
   test('is false on the sample project', async () => {
     const team = await createTeam('Team')
 
-    const response = await callAs(
-      server,
-      'post',
-      team.owner,
-      workspacePath(team, '/projects/sample'),
-    )
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject)
 
     expect(projectResponseSchema.parse(response.body).project.isSaved).toBe(false)
   })

@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -12,14 +10,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  taskPath,
-} from '@tests/support/integration/tracker'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import { createProject, createTask } from '@tests/support/integration/tracker'
+import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@task-trash-integration.test'
 
@@ -27,61 +22,46 @@ const MINUTE_MS = 60_000
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
-}
-
-function call(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  session: Session,
-  path: string,
-  body?: object,
-) {
-  const pending = request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${session.token}`)
-
-  if (!body) return pending
-
-  return pending.send(body)
-}
-
 async function createScene() {
   const team = await createTeam('Team')
 
-  const { id: projectId } = await createProject(server, team, PROJECT_KEY, {
+  const { id: projectId } = await createProject(api, team, PROJECT_KEY, {
     name: 'Website',
   })
 
-  const first = await createTask(server, team, team.owner, { title: 'First' })
-  const second = await createTask(server, team, team.owner, { title: 'Second' })
-  const third = await createTask(server, team, team.owner, { title: 'Third' })
+  const first = await createTask(api, team, team.owner, { title: 'First' })
+  const second = await createTask(api, team, team.owner, { title: 'Second' })
+  const third = await createTask(api, team, team.owner, { title: 'Third' })
 
   return { team, projectId, first, second, third }
 }
 
 async function boardOrder(team: Team) {
-  const response = await call('get', team.owner, projectPath(team, '/WEB/board'))
+  const response = await api
+    .as(team.owner)
+    .get(API_ROUTES.workspace(team.slug).project().board)
 
   return boardResponseSchema.parse(response.body).tasks.map(({ key }) => key)
 }
 
 async function trashOf(team: Team) {
-  const response = await call('get', team.owner, projectPath(team, '/WEB/trash'))
+  const response = await api
+    .as(team.owner)
+    .get(API_ROUTES.workspace(team.slug).project().trash())
 
   return trashResponseSchema.parse(response.body).tasks
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -93,17 +73,17 @@ describe('the task trash on PostgreSQL', () => {
   test('a deleted task leaves the board, is in the trash, and comes back to the same place', async () => {
     const { team, second } = await createScene()
 
-    const deleted = await call('delete', team.owner, taskPath(team, second.number))
+    const deleted = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(second.number).root)
 
     const hidden = await boardOrder(team)
 
     const trash = await trashOf(team)
 
-    const restored = await call(
-      'post',
-      team.owner,
-      taskPath(team, second.number, '/restore'),
-    )
+    const restored = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().restoreTask(second.number))
 
     expect(deleted.status).toBe(204)
     expect(hidden).toEqual(['WEB-1', 'WEB-3'])
@@ -116,31 +96,35 @@ describe('the task trash on PostgreSQL', () => {
   test('a parent takes its subtasks along and brings them back, but not the one deleted before', async () => {
     const { team, first } = await createScene()
 
-    const child = await createTask(server, team, team.owner, {
+    const child = await createTask(api, team, team.owner, {
       title: 'Child',
       parentId: first.id,
     })
 
-    const earlier = await createTask(server, team, team.owner, {
+    const earlier = await createTask(api, team, team.owner, {
       title: 'Earlier',
       parentId: first.id,
     })
 
-    await call('delete', team.owner, taskPath(team, earlier.number))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(earlier.number).root)
 
     await new Promise((resolve) => setTimeout(resolve, 5))
 
-    await call('delete', team.owner, taskPath(team, first.number))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(first.number).root)
 
-    const refused = await call(
-      'post',
-      team.owner,
-      taskPath(team, earlier.number, '/restore'),
-    )
+    const refused = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().restoreTask(earlier.number))
 
     const trash = await trashOf(team)
 
-    await call('post', team.owner, taskPath(team, first.number, '/restore'))
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().restoreTask(first.number))
 
     const rows = await prisma.db.task.findMany({
       where: { id: { in: [first.id, child.id, earlier.id] } },
@@ -170,18 +154,18 @@ describe('the task trash on PostgreSQL', () => {
   test('deleting for good removes the task, its subtasks and its history from the database', async () => {
     const { team, first } = await createScene()
 
-    const child = await createTask(server, team, team.owner, {
+    const child = await createTask(api, team, team.owner, {
       title: 'Child',
       parentId: first.id,
     })
 
-    await call('delete', team.owner, taskPath(team, first.number))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(first.number).root)
 
-    const forgone = await call(
-      'delete',
-      team.owner,
-      projectPath(team, `/WEB/trash/${first.number}`),
-    )
+    const forgone = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().trash(first.number))
 
     const left = await prisma.db.task.count({
       where: { id: { in: [first.id, child.id] } },
@@ -199,10 +183,16 @@ describe('the task trash on PostgreSQL', () => {
   test('emptying the trash removes only the deleted tasks', async () => {
     const { team, first, second } = await createScene()
 
-    await call('delete', team.owner, taskPath(team, first.number))
-    await call('delete', team.owner, taskPath(team, second.number))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(first.number).root)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(second.number).root)
 
-    const emptied = await call('delete', team.owner, projectPath(team, '/WEB/trash'))
+    const emptied = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().trash())
 
     expect(emptied.status).toBe(204)
     expect(await trashOf(team)).toEqual([])
@@ -213,27 +203,33 @@ describe('the task trash on PostgreSQL', () => {
     const { team, projectId, first } = await createScene()
 
     const statuses = statusesResponseSchema.parse(
-      (await call('get', team.owner, projectPath(team, '/WEB/statuses'))).body,
+      (
+        await api
+          .as(team.owner)
+          .get(API_ROUTES.workspace(team.slug).project().statuses())
+      ).body,
     ).statuses
 
     const [target, source] = statuses.filter(({ category }) => category !== 'done')
 
-    await call('patch', team.owner, taskPath(team, first.number), {
-      statusId: source?.id,
-    })
-    await call('delete', team.owner, taskPath(team, first.number))
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().task(first.number).root, {
+        statusId: source?.id,
+      })
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(first.number).root)
 
-    const refused = await call(
-      'delete',
-      team.owner,
-      projectPath(team, `/WEB/statuses/${source?.id}`),
-    )
+    const refused = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().statuses(source?.id))
 
-    const removed = await call(
-      'delete',
-      team.owner,
-      projectPath(team, `/WEB/statuses/${source?.id}?moveTo=${target?.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(
+        `${API_ROUTES.workspace(team.slug).project().statuses(source?.id)}?moveTo=${target?.id}`,
+      )
 
     const row = await prisma.db.task.findFirst({
       where: { id: first.id, projectId },
@@ -249,16 +245,20 @@ describe('the task trash on PostgreSQL', () => {
   test('a running timer stops into an entry when its task is deleted', async () => {
     const { team, first } = await createScene()
 
-    await call('post', team.owner, taskPath(team, first.number, '/timer'), {
-      date: '2026-12-15',
-    })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().task(first.number).timer, {
+        date: '2026-12-15',
+      })
 
     await prisma.db.taskTimer.update({
       where: { userId: team.owner.id },
       data: { startedAt: new Date(Date.now() - 5 * MINUTE_MS - 5000) },
     })
 
-    await call('delete', team.owner, taskPath(team, first.number))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(first.number).root)
 
     const timers = await prisma.db.taskTimer.count({ where: { taskId: first.id } })
 
@@ -275,23 +275,27 @@ describe('the task trash on PostgreSQL', () => {
     const { team, first, second } = await createScene()
 
     const statuses = statusesResponseSchema.parse(
-      (await call('get', team.owner, projectPath(team, '/WEB/statuses'))).body,
+      (
+        await api
+          .as(team.owner)
+          .get(API_ROUTES.workspace(team.slug).project().statuses())
+      ).body,
     ).statuses
 
     const done = statuses.find(({ category }) => category === STATUS_CATEGORY.DONE)
 
     for (const task of [first, second]) {
-      await call('patch', team.owner, taskPath(team, task.number), {
-        statusId: done?.id,
-      })
+      await api
+        .as(team.owner)
+        .patch(API_ROUTES.workspace(team.slug).project().task(task.number).root, {
+          statusId: done?.id,
+        })
     }
 
     async function read() {
-      const response = await call(
-        'get',
-        team.owner,
-        projectPath(team, '/WEB/analytics?weeks=2'),
-      )
+      const response = await api
+        .as(team.owner)
+        .get(`${API_ROUTES.workspace(team.slug).project().analytics}?weeks=2`)
 
       const { analytics } = projectAnalyticsResponseSchema.parse(response.body)
 
@@ -305,11 +309,15 @@ describe('the task trash on PostgreSQL', () => {
 
     const before = await read()
 
-    await call('delete', team.owner, taskPath(team, first.number))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(first.number).root)
 
     const during = await read()
 
-    await call('post', team.owner, taskPath(team, first.number, '/restore'))
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().restoreTask(first.number))
 
     const after = await read()
 

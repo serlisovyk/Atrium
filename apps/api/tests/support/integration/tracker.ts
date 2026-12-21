@@ -1,66 +1,52 @@
-import type { App } from 'supertest/types'
 import { projectResponseSchema, taskResponseSchema } from '@atrium/shared'
 import { PROJECT_KEY } from '@tests/support/constants'
-import { callAs } from '@tests/support/http/call-as'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import type { Session, Team } from './types'
 
-export function workspacePath(team: Pick<Team, 'slug'>, suffix: string) {
-  return `${WORKSPACES_PATH}/${team.slug}${suffix}`
-}
-
-export function taskPath(
-  team: Pick<Team, 'slug'>,
-  number: number,
-  suffix = '',
-  key = PROJECT_KEY,
-) {
-  return workspacePath(team, `/projects/${key}/tasks/${number}${suffix}`)
-}
-
 export async function createProject(
-  server: App,
+  api: ApiClient,
   team: Team,
   key = PROJECT_KEY,
   body: object = {},
 ) {
-  const response = await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, '/projects'),
-  ).send({ name: `Project ${key}`, key, ...body })
+  const response = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).projects, {
+      name: `Project ${key}`,
+      key,
+      ...body,
+    })
 
   return projectResponseSchema.parse(response.body).project
 }
 
 export async function createTask(
-  server: App,
+  api: ApiClient,
   team: Team,
   as: Session,
   body: object = {},
   key = PROJECT_KEY,
 ) {
-  const response = await callAs(
-    server,
-    'post',
-    as,
-    workspacePath(team, `/projects/${key}/tasks`),
-  ).send({ title: 'Fix the login', ...body })
+  const response = await api
+    .as(as)
+    .post(API_ROUTES.workspace(team.slug).project(key).tasks(), {
+      title: 'Fix the login',
+      ...body,
+    })
 
   return taskResponseSchema.parse(response.body).task
 }
 
 export async function addGuest(
-  server: App,
+  api: ApiClient,
   team: Team,
   guest: Session,
   key = PROJECT_KEY,
 ) {
-  await callAs(
-    server,
-    'post',
-    team.owner,
-    workspacePath(team, `/projects/${key}/guests`),
-  ).send({ userId: guest.id })
+  await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project(key).guests(), {
+      userId: guest.id,
+    })
 }

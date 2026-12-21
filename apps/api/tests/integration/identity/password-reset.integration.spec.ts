@@ -1,16 +1,16 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { authResponseSchema, passwordResetLinkResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { hashToken } from '@shared/utils'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { readRefreshToken, refreshWith } from '@tests/support/http/auth'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@reset-integration.test'
 
@@ -24,10 +24,10 @@ const PARALLEL_REQUESTS = 5
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -45,17 +45,19 @@ function openDevice(response: request.Response): Device {
 }
 
 async function register(email: string) {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({ email, name: USER_NAME, password: PASSWORD })
+  const response = await api.anonymous.post(API_ROUTES.auth.register, {
+    email,
+    name: USER_NAME,
+    password: PASSWORD,
+  })
 
   return openDevice(response)
 }
 
 async function makeLink(admin: Device, userId: string) {
-  const response = await request(server)
-    .post(`/api/v1/admin/users/${userId}/reset-link`)
-    .set('Authorization', `Bearer ${admin.accessToken}`)
+  const response = await api
+    .withToken(admin.accessToken)
+    .post(API_ROUTES.admin.resetLink(userId))
 
   return { response, body: response.body }
 }
@@ -67,11 +69,11 @@ async function makeToken(admin: Device, userId: string) {
 }
 
 function resetWith(token: string, password = NEW_PASSWORD) {
-  return request(server).post(`/api/v1/password-reset/${token}`).send({ password })
+  return api.anonymous.post(API_ROUTES.passwordReset(token), { password })
 }
 
 function checkLink(token: string) {
-  return request(server).get(`/api/v1/password-reset/${token}`)
+  return api.anonymous.get(API_ROUTES.passwordReset(token))
 }
 
 async function accountAndAdmin() {
@@ -83,7 +85,7 @@ async function accountAndAdmin() {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
@@ -194,9 +196,9 @@ describe('resetting a password', () => {
 
     await resetWith(token)
 
-    expect((await refreshWith(server, device.refreshToken)).status).toBe(401)
-    expect((await refreshWith(server, otherDevice.refreshToken)).status).toBe(401)
-    expect((await refreshWith(server, admin.refreshToken)).status).toBe(200)
+    expect((await refreshWith(api, device.refreshToken)).status).toBe(401)
+    expect((await refreshWith(api, otherDevice.refreshToken)).status).toBe(401)
+    expect((await refreshWith(api, admin.refreshToken)).status).toBe(200)
   })
 
   test('answers a second use like an expired link and keeps the new password', async () => {
@@ -266,10 +268,9 @@ describe('resetting a password', () => {
 
   test('resets a banned account without lifting the ban', async () => {
     const { admin, email, device } = await accountAndAdmin()
-    await request(server)
-      .post(`/api/v1/admin/users/${device.userId}/ban`)
-      .set('Authorization', `Bearer ${admin.accessToken}`)
-      .send({ reason: 'Spam' })
+    await api
+      .withToken(admin.accessToken)
+      .post(API_ROUTES.admin.banUser(device.userId), { reason: 'Spam' })
     const token = await makeToken(admin, device.userId)
 
     const reset = await resetWith(token)

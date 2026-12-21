@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   DEFAULT_LANGUAGE,
@@ -14,6 +12,8 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
@@ -21,7 +21,6 @@ import {
   type QueryCounter,
 } from '@tests/support/integration/query-count'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -44,69 +43,38 @@ const DEFAULT_NAMES = [BACKLOG, TODO, IN_PROGRESS, REVIEW, DONE, CANCELED]
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 let queries: QueryCounter
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
 
-function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
-}
-
-function statusesPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY) {
-  return projectsPath(team, `/${key}/statuses`)
-}
-
 function postProject(
-  { token }: Session,
+  session: Session,
   team: Pick<Team, 'slug'>,
   body: object = WEBSITE,
 ) {
-  return request(server)
-    .post(projectsPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function getAs({ token }: Session, path: string) {
-  return request(server).get(path).set('Authorization', `Bearer ${token}`)
+  return api.as(session).post(API_ROUTES.workspace(team.slug).projects, body)
 }
 
 async function namesOf(session: Session, path: string) {
-  const response = await getAs(session, path)
+  const response = await api.as(session).get(path)
 
   return statusesResponseSchema.parse(response.body).statuses.map(({ name }) => name)
 }
 
-function writeAs(
-  method: 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  return request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function statusPath(team: Pick<Team, 'slug'>, id: string | undefined) {
-  return `${statusesPath(team)}/${id}`
-}
-
 async function statusesOf(session: Session, path: string) {
-  const response = await getAs(session, path)
+  const response = await api.as(session).get(path)
 
   return statusesResponseSchema.parse(response.body).statuses
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   queries = await startQueryCounter()
 })
 
@@ -122,7 +90,9 @@ describe('the statuses of a project on PostgreSQL', () => {
 
     await postProject(team.owner, team)
 
-    const response = await getAs(team.owner, statusesPath(team))
+    const response = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().statuses())
 
     const { statuses } = statusesResponseSchema.parse(response.body)
 
@@ -157,12 +127,12 @@ describe('the statuses of a project on PostgreSQL', () => {
       })),
     })
 
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
-      'rank 5',
-      'rank B',
-      'rank V',
-      'rank a',
-    ])
+    expect(
+      await namesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      ),
+    ).toEqual(['rank 5', 'rank B', 'rank V', 'rank a'])
   })
 
   test('two equal ranks are ordered by the id', async () => {
@@ -187,10 +157,12 @@ describe('the statuses of a project on PostgreSQL', () => {
       })),
     })
 
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
-      'first',
-      'second',
-    ])
+    expect(
+      await namesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      ),
+    ).toEqual(['first', 'second'])
   })
 
   test('copies the statuses of an archived project, in order', async () => {
@@ -225,14 +197,12 @@ describe('the statuses of a project on PostgreSQL', () => {
     })
 
     expect(copied.status).toBe(201)
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
-      BACKLOG,
-      TODO,
-      IN_PROGRESS,
-      'QA',
-      DONE,
-      CANCELED,
-    ])
+    expect(
+      await namesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      ),
+    ).toEqual([BACKLOG, TODO, IN_PROGRESS, 'QA', DONE, CANCELED])
   })
 
   test('answers 400 and stores no project for the key of a project of another workspace', async () => {
@@ -285,15 +255,24 @@ describe('the statuses of a project on PostgreSQL', () => {
 
     await postProject(team.owner, team)
 
-    await request(server)
-      .post(projectsPath(team, '/WEB/guests'))
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ userId: guest.id })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().guests(), { userId: guest.id })
 
-    const memberNames = await namesOf(member, statusesPath(team))
-    const guestNames = await namesOf(guest, statusesPath(team))
-    const otherGuestResponse = await getAs(otherGuest, statusesPath(team))
-    const strangerResponse = await getAs(stranger, statusesPath(team))
+    const memberNames = await namesOf(
+      member,
+      API_ROUTES.workspace(team.slug).project().statuses(),
+    )
+    const guestNames = await namesOf(
+      guest,
+      API_ROUTES.workspace(team.slug).project().statuses(),
+    )
+    const otherGuestResponse = await api
+      .as(otherGuest)
+      .get(API_ROUTES.workspace(team.slug).project().statuses())
+    const strangerResponse = await api
+      .as(stranger)
+      .get(API_ROUTES.workspace(team.slug).project().statuses())
 
     expect(memberNames).toEqual(DEFAULT_NAMES)
     expect(guestNames).toEqual(DEFAULT_NAMES)
@@ -308,26 +287,44 @@ describe('changing the statuses of a project on PostgreSQL', () => {
 
     await postProject(team.owner, team)
 
-    const created = await writeAs('post', team.owner, statusesPath(team), {
-      name: 'QA',
-      category: 'started',
-      color: 'pink',
-    })
+    const created = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().statuses(), {
+        name: 'QA',
+        category: 'started',
+        color: 'pink',
+      })
 
     const { status } = statusResponseSchema.parse(created.body)
 
-    const renamed = await writeAs('patch', team.owner, statusPath(team, status.id), {
-      name: 'Testing',
-    })
+    const renamed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().statuses(status.id), {
+        name: 'Testing',
+      })
 
     expect(created.status).toBe(201)
     expect(renamed.status).toBe(200)
-    expect((await namesOf(team.owner, statusesPath(team))).at(-1)).toBe('Testing')
+    expect(
+      (
+        await namesOf(
+          team.owner,
+          API_ROUTES.workspace(team.slug).project().statuses(),
+        )
+      ).at(-1),
+    ).toBe('Testing')
 
-    const deleted = await writeAs('delete', team.owner, statusPath(team, status.id))
+    const deleted = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().statuses(status.id))
 
     expect(deleted.status).toBe(204)
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual(DEFAULT_NAMES)
+    expect(
+      await namesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      ),
+    ).toEqual(DEFAULT_NAMES)
   })
 
   test('refuses to delete or reclassify the last done status and the last open one', async () => {
@@ -335,37 +332,47 @@ describe('changing the statuses of a project on PostgreSQL', () => {
 
     await postProject(team.owner, team)
 
-    const statuses = await statusesOf(team.owner, statusesPath(team))
+    const statuses = await statusesOf(
+      team.owner,
+      API_ROUTES.workspace(team.slug).project().statuses(),
+    )
 
     const removable = [BACKLOG, TODO, IN_PROGRESS, CANCELED]
 
     for (const { id } of statuses.filter(({ name }) => removable.includes(name))) {
-      await writeAs('delete', team.owner, statusPath(team, id))
+      await api
+        .as(team.owner)
+        .delete(API_ROUTES.workspace(team.slug).project().statuses(id))
     }
 
-    const [review, done] = await statusesOf(team.owner, statusesPath(team))
-
-    const lastOpen = await writeAs(
-      'delete',
+    const [review, done] = await statusesOf(
       team.owner,
-      statusPath(team, review?.id),
+      API_ROUTES.workspace(team.slug).project().statuses(),
     )
-    const lastDone = await writeAs('delete', team.owner, statusPath(team, done?.id))
 
-    const reclassified = await writeAs(
-      'patch',
-      team.owner,
-      statusPath(team, done?.id),
-      {
+    const lastOpen = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().statuses(review?.id))
+    const lastDone = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().statuses(done?.id))
+
+    const reclassified = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().statuses(done?.id), {
         category: 'canceled',
-      },
-    )
+      })
 
     expect(lastOpen.status).toBe(409)
     expect(errorCodeOf(lastOpen)).toBe('STATUS_REQUIRED')
     expect(lastDone.status).toBe(409)
     expect(reclassified.status).toBe(409)
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual([REVIEW, DONE])
+    expect(
+      await namesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      ),
+    ).toEqual([REVIEW, DONE])
   })
 
   test('answers 409 PROJECT_ARCHIVED to every write on an archived project', async () => {
@@ -375,7 +382,10 @@ describe('changing the statuses of a project on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(created.body)
 
-    const [first] = await statusesOf(team.owner, statusesPath(team))
+    const [first] = await statusesOf(
+      team.owner,
+      API_ROUTES.workspace(team.slug).project().statuses(),
+    )
 
     await prisma.db.project.update({
       where: { id: project.id },
@@ -383,16 +393,27 @@ describe('changing the statuses of a project on PostgreSQL', () => {
     })
 
     const responses = await Promise.all([
-      writeAs('post', team.owner, statusesPath(team), {
+      api.as(team.owner).post(API_ROUTES.workspace(team.slug).project().statuses(), {
         name: 'QA',
         category: 'started',
       }),
-      writeAs('patch', team.owner, statusPath(team, first?.id), { name: 'X' }),
-      writeAs('delete', team.owner, statusPath(team, first?.id)),
+      api
+        .as(team.owner)
+        .patch(API_ROUTES.workspace(team.slug).project().statuses(first?.id), {
+          name: 'X',
+        }),
+      api
+        .as(team.owner)
+        .delete(API_ROUTES.workspace(team.slug).project().statuses(first?.id)),
     ])
 
     expect(responses.map(({ status }) => status)).toEqual([409, 409, 409])
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual(DEFAULT_NAMES)
+    expect(
+      await namesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      ),
+    ).toEqual(DEFAULT_NAMES)
   })
 
   test('answers 404 for a status of another workspace and 403 to a member', async () => {
@@ -403,26 +424,33 @@ describe('changing the statuses of a project on PostgreSQL', () => {
     await postProject(team.owner, team)
     await postProject(otherTeam.owner, otherTeam)
 
-    const [foreign] = await statusesOf(otherTeam.owner, statusesPath(otherTeam))
-
-    const crossed = await writeAs(
-      'patch',
-      team.owner,
-      statusPath(team, foreign?.id),
-      {
-        name: 'Taken',
-      },
+    const [foreign] = await statusesOf(
+      otherTeam.owner,
+      API_ROUTES.workspace(otherTeam.slug).project().statuses(),
     )
 
-    const forbidden = await writeAs('post', member, statusesPath(team), {
-      name: 'QA',
-      category: 'started',
-    })
+    const crossed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().statuses(foreign?.id), {
+        name: 'Taken',
+      })
+
+    const forbidden = await api
+      .as(member)
+      .post(API_ROUTES.workspace(team.slug).project().statuses(), {
+        name: 'QA',
+        category: 'started',
+      })
 
     expect(crossed.status).toBe(404)
     expect(forbidden.status).toBe(403)
     expect(
-      (await statusesOf(otherTeam.owner, statusesPath(otherTeam)))[0]?.name,
+      (
+        await statusesOf(
+          otherTeam.owner,
+          API_ROUTES.workspace(otherTeam.slug).project().statuses(),
+        )
+      )[0]?.name,
     ).toBe(BACKLOG)
   })
 })
@@ -434,9 +462,11 @@ describe('moving a status on PostgreSQL', () => {
     id: string | undefined,
     afterId: string | null | undefined,
   ) {
-    return writeAs('patch', session, `${statusPath(team, id)}/position`, {
-      afterId: afterId ?? null,
-    })
+    return api
+      .as(session)
+      .patch(API_ROUTES.workspace(team.slug).project().statusPosition(String(id)), {
+        afterId: afterId ?? null,
+      })
   }
 
   test('moves a status first, in the middle and last, in byte order of the ranks', async () => {
@@ -446,21 +476,19 @@ describe('moving a status on PostgreSQL', () => {
 
     const [backlog, todo, progress, , done, canceled] = await statusesOf(
       team.owner,
-      statusesPath(team),
+      API_ROUTES.workspace(team.slug).project().statuses(),
     )
 
     await moveAs(team.owner, team, canceled?.id, null)
     await moveAs(team.owner, team, backlog?.id, progress?.id)
     await moveAs(team.owner, team, todo?.id, done?.id)
 
-    expect(await namesOf(team.owner, statusesPath(team))).toEqual([
-      CANCELED,
-      IN_PROGRESS,
-      BACKLOG,
-      REVIEW,
-      DONE,
-      TODO,
-    ])
+    expect(
+      await namesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      ),
+    ).toEqual([CANCELED, IN_PROGRESS, BACKLOG, REVIEW, DONE, TODO])
   })
 
   test(
@@ -472,7 +500,7 @@ describe('moving a status on PostgreSQL', () => {
 
       const [backlog, todo, progress] = await statusesOf(
         team.owner,
-        statusesPath(team),
+        API_ROUTES.workspace(team.slug).project().statuses(),
       )
 
       for (let turn = 0; turn < 40; turn++) {
@@ -480,11 +508,14 @@ describe('moving a status on PostgreSQL', () => {
         await moveAs(team.owner, team, todo?.id, backlog?.id)
       }
 
-      expect((await namesOf(team.owner, statusesPath(team))).slice(0, 3)).toEqual([
-        BACKLOG,
-        TODO,
-        IN_PROGRESS,
-      ])
+      expect(
+        (
+          await namesOf(
+            team.owner,
+            API_ROUTES.workspace(team.slug).project().statuses(),
+          )
+        ).slice(0, 3),
+      ).toEqual([BACKLOG, TODO, IN_PROGRESS])
     },
     MANY_MOVES_TIMEOUT_MS,
   )
@@ -501,7 +532,10 @@ describe('moving a status on PostgreSQL', () => {
       data: { rank: 'V' },
     })
 
-    const before = await statusesOf(team.owner, statusesPath(team))
+    const before = await statusesOf(
+      team.owner,
+      API_ROUTES.workspace(team.slug).project().statuses(),
+    )
 
     const response = await moveAs(team.owner, team, before[5]?.id, before[0]?.id)
 
@@ -513,7 +547,12 @@ describe('moving a status on PostgreSQL', () => {
     expect(response.status).toBe(200)
     expect(new Set(ranks.map(({ rank }) => rank)).size).toBe(6)
     expect(
-      (await statusesOf(team.owner, statusesPath(team))).map(({ id }) => id),
+      (
+        await statusesOf(
+          team.owner,
+          API_ROUTES.workspace(team.slug).project().statuses(),
+        )
+      ).map(({ id }) => id),
     ).toEqual([
       before[0]?.id,
       before[5]?.id,
@@ -534,7 +573,10 @@ describe('moving a status on PostgreSQL', () => {
         data: { rank: 'V' },
       })
 
-      const statuses = await statusesOf(team.owner, statusesPath(team))
+      const statuses = await statusesOf(
+        team.owner,
+        API_ROUTES.workspace(team.slug).project().statuses(),
+      )
 
       queries.reset()
 
@@ -574,9 +616,18 @@ describe('moving a status on PostgreSQL', () => {
 
     await postProject(team.owner, team, { name: 'Other', key: 'OTH' })
 
-    const [mine] = await statusesOf(team.owner, statusesPath(team))
-    const [foreign] = await statusesOf(otherTeam.owner, statusesPath(otherTeam))
-    const [sibling] = await statusesOf(team.owner, statusesPath(team, 'OTH'))
+    const [mine] = await statusesOf(
+      team.owner,
+      API_ROUTES.workspace(team.slug).project().statuses(),
+    )
+    const [foreign] = await statusesOf(
+      otherTeam.owner,
+      API_ROUTES.workspace(otherTeam.slug).project().statuses(),
+    )
+    const [sibling] = await statusesOf(
+      team.owner,
+      API_ROUTES.workspace(team.slug).project('OTH').statuses(),
+    )
 
     const crossedAfter = await moveAs(
       team.owner,

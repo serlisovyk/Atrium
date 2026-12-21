@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   formatMention,
@@ -12,13 +11,13 @@ import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { watchRowOf } from '@tests/support/domain/watchers'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   addGuest,
   createProject,
   createTask,
-  taskPath,
 } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
@@ -30,12 +29,12 @@ const OTHER_KEY = 'OPS'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
@@ -47,9 +46,9 @@ function mention({ id }: Session) {
 async function createScene() {
   const team = await createTeam('Team')
 
-  const project = await createProject(server, team)
+  const project = await createProject(api, team)
 
-  await createProject(server, team, OTHER_KEY)
+  await createProject(api, team, OTHER_KEY)
 
   const scene = {
     team,
@@ -60,21 +59,20 @@ async function createScene() {
     stranger: await registerUser(),
   }
 
-  await addGuest(server, team, scene.guest)
-  await addGuest(server, team, scene.otherGuest, OTHER_KEY)
+  await addGuest(api, team, scene.guest)
+  await addGuest(api, team, scene.otherGuest, OTHER_KEY)
 
-  const task = await createTask(server, team, team.owner)
+  const task = await createTask(api, team, team.owner)
 
   return { ...scene, task, projectId: project.id }
 }
 
 async function post(team: Team, number: number, as: Session, body: string) {
-  const response = await callAs(
-    server,
-    'post',
-    as,
-    taskPath(team, number, '/comments'),
-  ).send({ body })
+  const response = await api
+    .as(as)
+    .post(API_ROUTES.workspace(team.slug).project().task(number).comments(), {
+      body,
+    })
 
   return taskCommentResponseSchema.parse(response.body).comment
 }
@@ -86,14 +84,14 @@ function edit(
   commentId: string,
   body: string,
 ) {
-  return callAs(
-    server,
-    'patch',
-    as,
-    taskPath(team, number, `/comments/${commentId}`),
-  ).send({
-    body,
-  })
+  return api
+    .as(as)
+    .patch(
+      API_ROUTES.workspace(team.slug).project().task(number).comments(commentId),
+      {
+        body,
+      },
+    )
 }
 
 function mentioned(): { userIds: string[] }[] {
@@ -101,7 +99,7 @@ function mentioned(): { userIds: string[] }[] {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   bus = spyOnBus(app)
 })
 
@@ -143,12 +141,11 @@ describe('the people a comment mentions, on PostgreSQL', () => {
       .concat(formatMention(UNKNOWN_ID, 'Nobody'))
       .join(' ')
 
-    const response = await callAs(
-      server,
-      'post',
-      team.owner,
-      taskPath(team, task.number, '/comments'),
-    ).send({ body })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().task(task.number).comments(), {
+        body,
+      })
 
     expect(response.status).toBe(201)
     expect(mentioned().map(({ userIds }) => userIds)).toEqual([[guest.id, bob.id]])
@@ -229,7 +226,9 @@ describe('the people a comment mentions, on PostgreSQL', () => {
   test('a person who unwatched is mentioned and stays unwatched', async () => {
     const { team, task, bob, carol } = await createScene()
 
-    await callAs(server, 'delete', bob, taskPath(team, task.number, '/watch'))
+    await api
+      .as(bob)
+      .delete(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
 
     await post(team, task.number, team.owner, `${mention(bob)} ${mention(carol)}`)
 

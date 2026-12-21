@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   SOCKET_EVENT,
@@ -10,13 +9,12 @@ import {
 } from '@atrium/shared'
 import {
   ALL_EVENTS,
-  as,
   createRealtimeHarness,
   next,
   receivesNothing,
   TAB_ID,
-  tasksUrl,
   type Scene,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const { MEMBER } = WORKSPACE_ROLE
@@ -31,10 +29,6 @@ afterEach(h.disconnectAll)
 
 afterAll(h.stop)
 
-function entriesUrl(scene: Scene, number: number, suffix = '') {
-  return tasksUrl(scene, `/${number}/time-entries${suffix}`)
-}
-
 async function createSceneWithTask() {
   const scene = await createScene()
 
@@ -42,10 +36,12 @@ async function createSceneWithTask() {
 }
 
 async function addEntry(scene: Scene, number: number) {
-  const response = await as(
-    scene.team.owner,
-    request(h.server).post(entriesUrl(scene, number)),
-  ).send({ date: '2026-12-11', minutes: 30 })
+  const response = await h.api
+    .as(scene.team.owner)
+    .post(routesOf(scene).task(number).timeEntries(), {
+      date: '2026-12-11',
+      minutes: 30,
+    })
 
   return timeEntryResponseSchema.parse(response.body).entry
 }
@@ -60,12 +56,13 @@ describe('time entry events', () => {
       timeEntryEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).post(entriesUrl(scene, task.number)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).task(task.number).timeEntries(), {
+        date: '2026-12-11',
+        minutes: 90,
+      })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ date: '2026-12-11', minutes: 90 })
 
     const event = await received
 
@@ -87,12 +84,12 @@ describe('time entry events', () => {
       timeEntryEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).patch(entriesUrl(scene, task.number, `/${entry.id}`)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).task(task.number).timeEntries(entry.id), {
+        minutes: 45,
+      })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ minutes: 45 })
 
     const event = await received
 
@@ -112,10 +109,10 @@ describe('time entry events', () => {
       timeEntryDeletedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(entriesUrl(scene, task.number, `/${entry.id}`)),
-    ).set(TAB_ID_HEADER, TAB_ID)
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).task(task.number).timeEntries(entry.id))
+      .set(TAB_ID_HEADER, TAB_ID)
 
     const event = await received
 
@@ -150,32 +147,26 @@ describe('time entry events', () => {
     const entry = await addEntry(scene, task.number)
     const member = await addMember(scene.team, MEMBER)
 
-    const url = entriesUrl(scene, task.number)
+    const entries = routesOf(scene).task(task.number).timeEntries
 
-    const same = await as(
-      scene.team.owner,
-      request(h.server).patch(`${url}/${entry.id}`),
-    ).send({ minutes: 30, date: '2026-12-11' })
+    const same = await h.api
+      .as(scene.team.owner)
+      .patch(entries(entry.id), { minutes: 30, date: '2026-12-11' })
 
-    const foreignEdit = await as(
-      member,
-      request(h.server).patch(`${url}/${entry.id}`),
-    ).send({ minutes: 1 })
+    const foreignEdit = await h.api
+      .as(member)
+      .patch(entries(entry.id), { minutes: 1 })
 
-    const foreignDelete = await as(
-      member,
-      request(h.server).delete(`${url}/${entry.id}`),
-    )
+    const foreignDelete = await h.api.as(member).delete(entries(entry.id))
 
-    const empty = await as(scene.team.owner, request(h.server).post(url)).send({
+    const empty = await h.api.as(scene.team.owner).post(entries(), {
       date: '2026-12-11',
       minutes: 0,
     })
 
-    const missing = await as(
-      scene.team.owner,
-      request(h.server).delete(`${url}/${crypto.randomUUID()}`),
-    )
+    const missing = await h.api
+      .as(scene.team.owner)
+      .delete(entries(crypto.randomUUID()))
 
     expect(
       [same, foreignEdit, foreignDelete, empty, missing].map((r) => r.status),

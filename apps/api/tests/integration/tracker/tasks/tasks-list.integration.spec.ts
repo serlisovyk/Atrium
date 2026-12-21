@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   DEFAULT_LANGUAGE,
@@ -11,9 +9,10 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@tasks-list-integration.test'
 
@@ -28,10 +27,10 @@ const DONE: string = DEFAULT_SET[4].name
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -48,11 +47,13 @@ interface Seed {
   parentNumber?: number
 }
 
-async function createProjectId({ token }: Session, team: Pick<Team, 'slug'>) {
-  const response = await request(server)
-    .post(`${WORKSPACES_PATH}/${team.slug}/projects`)
-    .set('Authorization', `Bearer ${token}`)
-    .send({ name: 'Website', key: PROJECT_KEY })
+async function createProjectId(session: Session, team: Pick<Team, 'slug'>) {
+  const response = await api
+    .as(session)
+    .post(API_ROUTES.workspace(team.slug).projects, {
+      name: 'Website',
+      key: PROJECT_KEY,
+    })
 
   return (response.body as { project: { id: string } }).project.id
 }
@@ -102,10 +103,10 @@ async function seedProject(creator: Session, team: Team, tasks: Seed[]) {
   return { projectId, labelId: label.id }
 }
 
-async function list({ token }: Session, team: Pick<Team, 'slug'>, query: string) {
-  const response = await request(server)
-    .get(`${WORKSPACES_PATH}/${team.slug}/projects/WEB/tasks?${query}`)
-    .set('Authorization', `Bearer ${token}`)
+async function list(session: Session, team: Pick<Team, 'slug'>, query: string) {
+  const response = await api
+    .as(session)
+    .get(`${API_ROUTES.workspace(team.slug).project().tasks()}?${query}`)
 
   expect(response.status).toBe(200)
 
@@ -119,7 +120,7 @@ async function list({ token }: Session, team: Pick<Team, 'slug'>, query: string)
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -306,9 +307,9 @@ describe('the task list on PostgreSQL', () => {
 
     await seedProject(team.owner, team, [{ priority: 'high' }])
 
-    const response = await request(server)
-      .get(`${WORKSPACES_PATH}/${team.slug}/projects/WEB/tasks?priority=high`)
-      .set('Authorization', `Bearer ${stranger.owner.token}`)
+    const response = await api
+      .as(stranger.owner)
+      .get(`${API_ROUTES.workspace(team.slug).project().tasks()}?priority=high`)
 
     expect(response.status).toBe(404)
   })

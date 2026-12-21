@@ -1,16 +1,15 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { adminUsersResponseSchema, authResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
-import { REFRESH_COOKIE_NAME } from '@tests/support/http/auth'
+import { REFRESH_COOKIE_NAME, type ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { REFRESH_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@admin-integration.test'
 
@@ -18,22 +17,22 @@ const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 
 vi.hoisted(() => vi.stubEnv('ADMIN_EMAILS', 'Admin@Admin-Integration.test'))
 
-const USERS_PATH = '/api/v1/admin/users'
-
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 async function register(email: string, name = USER_NAME) {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({ email, name, password: PASSWORD })
+  const response = await api.anonymous.post(API_ROUTES.auth.register, {
+    email,
+    name,
+    password: PASSWORD,
+  })
 
   return authResponseSchema.parse(response.body)
 }
@@ -45,13 +44,13 @@ async function createUser(prefix: string, name = USER_NAME) {
 }
 
 function getUsers(accessToken: string, query = '') {
-  return request(server)
-    .get(`${USERS_PATH}?searchTerm=${EMAIL_DOMAIN}${query}`)
-    .set('Authorization', `Bearer ${accessToken}`)
+  return api
+    .withToken(accessToken)
+    .get(`${API_ROUTES.admin.users}?searchTerm=${EMAIL_DOMAIN}${query}`)
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
@@ -110,9 +109,9 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
     await createUser('other', 'Alan Turing')
     const byEmail = await createUser('Zorblax', 'Someone Else')
 
-    const response = await request(server)
-      .get(`${USERS_PATH}?searchTerm=%20ZORBLAX%20`)
-      .set('Authorization', `Bearer ${admin.accessToken}`)
+    const response = await api
+      .withToken(admin.accessToken)
+      .get(`${API_ROUTES.admin.users}?searchTerm=%20ZORBLAX%20`)
 
     const { users, total } = adminUsersResponseSchema.parse(response.body)
 
@@ -125,12 +124,12 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
     await createUser('a_b')
     await createUser('axb')
 
-    const underscore = await request(server)
-      .get(`${USERS_PATH}?searchTerm=a_b-`)
-      .set('Authorization', `Bearer ${admin.accessToken}`)
-    const percent = await request(server)
-      .get(`${USERS_PATH}?searchTerm=%25`)
-      .set('Authorization', `Bearer ${admin.accessToken}`)
+    const underscore = await api
+      .withToken(admin.accessToken)
+      .get(`${API_ROUTES.admin.users}?searchTerm=a_b-`)
+    const percent = await api
+      .withToken(admin.accessToken)
+      .get(`${API_ROUTES.admin.users}?searchTerm=%25`)
 
     expect(adminUsersResponseSchema.parse(underscore.body).total).toBe(1)
     expect(adminUsersResponseSchema.parse(percent.body).total).toBe(0)
@@ -169,17 +168,16 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
     const admin = await registerAdmin()
     const owner = await register(uniqueEmail('owner'))
 
-    const created = await request(server)
-      .post('/api/v1/workspaces')
-      .set('Authorization', `Bearer ${owner.accessToken}`)
-      .send({
+    const created = await api
+      .withToken(owner.accessToken)
+      .post(API_ROUTES.workspaces, {
         name: 'Private team',
         slug: `private-${crypto.randomUUID().slice(0, 8)}`,
       })
 
-    const workspace = await request(server)
-      .get(`/api/v1/workspaces/${created.body.workspace.slug}`)
-      .set('Authorization', `Bearer ${admin.accessToken}`)
+    const workspace = await api
+      .withToken(admin.accessToken)
+      .get(API_ROUTES.workspace(created.body.workspace.slug).root)
     const list = await getUsers(admin.accessToken)
 
     expect(workspace.status).toBe(404)
@@ -205,28 +203,25 @@ describe('ban and unban on PostgreSQL', () => {
   }
 
   function banUser(accessToken: string, id: string, reason = 'Spam') {
-    return request(server)
-      .post(`${USERS_PATH}/${id}/ban`)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send({ reason })
+    return api.withToken(accessToken).post(API_ROUTES.admin.banUser(id), { reason })
   }
 
   function unbanUser(accessToken: string, id: string) {
-    return request(server)
-      .post(`${USERS_PATH}/${id}/unban`)
-      .set('Authorization', `Bearer ${accessToken}`)
+    return api.withToken(accessToken).post(API_ROUTES.admin.unbanUser(id))
   }
 
   function refreshWith(cookie: string) {
-    return request(server).post(REFRESH_PATH).set('Cookie', cookie)
+    return api.anonymous.post(API_ROUTES.auth.refresh).set('Cookie', cookie)
   }
 
   async function registerWithTwoSessions() {
     const email = uniqueEmail('victim')
 
-    const registration = await request(server)
-      .post(REGISTER_PATH)
-      .send({ email, name: 'Victim', password: PASSWORD })
+    const registration = await api.anonymous.post(API_ROUTES.auth.register, {
+      email,
+      name: 'Victim',
+      password: PASSWORD,
+    })
     const second = await logIn(email)
 
     return {

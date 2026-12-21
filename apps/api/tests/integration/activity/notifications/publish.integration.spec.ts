@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   NOTIFICATION_TYPE,
@@ -10,26 +9,26 @@ import { NotificationsService } from '@modules/activity/notifications'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
-import { countFor, listAs, READ_ALL_PATH } from '@tests/support/domain/notifications'
-import { callAs } from '@tests/support/http/call-as'
+import { countFor, listAs } from '@tests/support/domain/notifications'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
   type QueryCounter,
 } from '@tests/support/integration/query-count'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@notifications-publish-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 let notificationsService: NotificationsService
 let queries: QueryCounter
 
 const { registerUser, createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -37,22 +36,21 @@ const { registerUser, createTeam, deleteTestData } = createIntegrationHelpers(
 async function createScene() {
   const team = await createTeam('Team')
 
-  const projectResponse = await callAs(
-    server,
-    'post',
-    team.owner,
-    `${WORKSPACES_PATH}/${team.slug}/projects`,
-  ).send({ name: 'Website', key: PROJECT_KEY })
+  const projectResponse = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).projects, {
+      name: 'Website',
+      key: PROJECT_KEY,
+    })
 
   const tasks = []
 
   for (const title of ['Fix the login', 'Fix the logout']) {
-    const response = await callAs(
-      server,
-      'post',
-      team.owner,
-      `${WORKSPACES_PATH}/${team.slug}/projects/${PROJECT_KEY}/tasks`,
-    ).send({ title })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).tasks(), {
+        title,
+      })
 
     tasks.push(taskResponseSchema.parse(response.body).task)
   }
@@ -102,7 +100,7 @@ async function publishComments(
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   notificationsService = app.get(NotificationsService)
   queries = await startQueryCounter()
 })
@@ -122,7 +120,7 @@ describe('NotificationsService.publish on PostgreSQL', () => {
     await publishComments(scene, 0, [first, second], scene.team.owner, 'c1')
 
     for (const recipient of [first, second]) {
-      const { items } = await listAs(server, recipient)
+      const { items } = await listAs(api, recipient)
 
       expect(items).toHaveLength(1)
       expect(items[0]).toMatchObject({
@@ -131,7 +129,7 @@ describe('NotificationsService.publish on PostgreSQL', () => {
         actor: { id: scene.team.owner.id },
         data: { count: 1, commentId: 'c1' },
       })
-      expect(await countFor(server, recipient)).toBe(1)
+      expect(await countFor(api, recipient)).toBe(1)
     }
   })
 
@@ -144,12 +142,12 @@ describe('NotificationsService.publish on PostgreSQL', () => {
 
     await publishComments(scene, 0, [recipient], scene.team.owner, 'c1')
 
-    const [before] = (await listAs(server, recipient)).items
+    const [before] = (await listAs(api, recipient)).items
 
     await publishComments(scene, 0, [recipient], other, 'c2')
     await publishComments(scene, 0, [recipient], other, 'c3')
 
-    const { items } = await listAs(server, recipient)
+    const { items } = await listAs(api, recipient)
 
     expect(items).toHaveLength(1)
     expect(items[0]).toMatchObject({
@@ -160,7 +158,7 @@ describe('NotificationsService.publish on PostgreSQL', () => {
     expect(Date.parse(items[0]?.createdAt ?? '')).toBeGreaterThan(
       Date.parse(before?.createdAt ?? ''),
     )
-    expect(await countFor(server, recipient)).toBe(1)
+    expect(await countFor(api, recipient)).toBe(1)
   })
 
   test('collapses for the recipients who have an unread row and adds a row for the others, in one publish', async () => {
@@ -171,9 +169,9 @@ describe('NotificationsService.publish on PostgreSQL', () => {
     await publishComments(scene, 0, [old], scene.team.owner, 'c1')
     await publishComments(scene, 0, [old, fresh], scene.team.owner, 'c2')
 
-    expect((await listAs(server, old)).items).toHaveLength(1)
-    expect((await listAs(server, old)).items[0]?.data).toMatchObject({ count: 2 })
-    expect((await listAs(server, fresh)).items[0]?.data).toMatchObject({ count: 1 })
+    expect((await listAs(api, old)).items).toHaveLength(1)
+    expect((await listAs(api, old)).items[0]?.data).toMatchObject({ count: 2 })
+    expect((await listAs(api, fresh)).items[0]?.data).toMatchObject({ count: 1 })
   })
 
   test('never reuses a read notification: the next event adds a row', async () => {
@@ -182,10 +180,10 @@ describe('NotificationsService.publish on PostgreSQL', () => {
     const recipient = await registerUser()
 
     await publishComments(scene, 0, [recipient], scene.team.owner, 'c1')
-    await callAs(server, 'post', recipient, READ_ALL_PATH)
+    await api.as(recipient).post(API_ROUTES.notifications.readAll)
     await publishComments(scene, 0, [recipient], scene.team.owner, 'c2')
 
-    const { items } = await listAs(server, recipient)
+    const { items } = await listAs(api, recipient)
 
     expect(items).toHaveLength(2)
     expect(items[0]).toMatchObject({
@@ -193,7 +191,7 @@ describe('NotificationsService.publish on PostgreSQL', () => {
       data: { count: 1, commentId: 'c2' },
     })
     expect(items[1]?.readAt).not.toBeNull()
-    expect(await countFor(server, recipient)).toBe(1)
+    expect(await countFor(api, recipient)).toBe(1)
   })
 
   test('keeps the notifications of another task and of another type apart', async () => {
@@ -216,8 +214,8 @@ describe('NotificationsService.publish on PostgreSQL', () => {
       },
     ])
 
-    expect((await listAs(server, recipient)).items).toHaveLength(3)
-    expect(await countFor(server, recipient)).toBe(3)
+    expect((await listAs(api, recipient)).items).toHaveLength(3)
+    expect(await countFor(api, recipient)).toBe(3)
   })
 
   test('collapses any number of groups in the same number of queries', async () => {
@@ -254,7 +252,7 @@ describe('NotificationsService.publish on PostgreSQL', () => {
 
     const forThreeGroups = queries.count()
 
-    const { items } = await listAs(server, recipient)
+    const { items } = await listAs(api, recipient)
 
     expect(items).toHaveLength(3)
     expect(items.map(({ data }) => data)).toEqual(
@@ -283,7 +281,7 @@ describe('NotificationsService.publish on PostgreSQL', () => {
     await notificationsService.publish([joined])
     await notificationsService.publish([joined])
 
-    const { items } = await listAs(server, recipient)
+    const { items } = await listAs(api, recipient)
 
     expect(items).toHaveLength(2)
     expect(items[0]?.data).toEqual({ role: 'member' })

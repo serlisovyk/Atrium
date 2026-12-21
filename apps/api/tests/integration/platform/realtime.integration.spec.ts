@@ -2,8 +2,6 @@ import { Logger, type INestApplication } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { io, type Socket } from 'socket.io-client'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   sessionEndedEventSchema,
@@ -17,6 +15,8 @@ import { RealtimeService } from '@modules/platform/realtime'
 import { getEnv } from '@common/config'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { addGuest, createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
@@ -40,13 +40,13 @@ const SILENCE_MS = 300
 let app: INestApplication
 let secondApp: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const sockets: Socket[] = []
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
@@ -145,7 +145,7 @@ function sessionIdOf(token: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   ;({ app: secondApp } = await createIntegrationApp())
 })
 
@@ -308,7 +308,7 @@ describe('joining a workspace room', () => {
 describe('joining a project room', () => {
   test('lets the owner into their project and delivers its events', async () => {
     const team = await createTeam()
-    const project = await createProject(server, team, 'ONE')
+    const project = await createProject(api, team, 'ONE')
     const socket = await connect(team.owner.token)
 
     await joinProject(socket, project.id)
@@ -324,7 +324,7 @@ describe('joining a project room', () => {
 
   test('lets a member into any project of their workspace', async () => {
     const team = await createTeam()
-    const project = await createProject(server, team, 'TWO')
+    const project = await createProject(api, team, 'TWO')
     const member = await addMember(team, WORKSPACE_ROLE.MEMBER)
     const socket = await connect(member.token)
 
@@ -333,7 +333,7 @@ describe('joining a project room', () => {
 
   test('refuses a project of another workspace', async () => {
     const team = await createTeam()
-    const project = await createProject(server, team, 'TRE')
+    const project = await createProject(api, team, 'TRE')
     const otherTeam = await createTeam()
     const socket = await connect(otherTeam.owner.token)
 
@@ -346,10 +346,10 @@ describe('joining a project room', () => {
 
   test('lets a guest into their project only', async () => {
     const team = await createTeam()
-    const own = await createProject(server, team, 'OWN')
-    const other = await createProject(server, team, 'OTH')
+    const own = await createProject(api, team, 'OWN')
+    const other = await createProject(api, team, 'OTH')
     const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
-    await addGuest(server, team, guest, 'OWN')
+    await addGuest(api, team, guest, 'OWN')
     const socket = await connect(guest.token)
 
     expect(await isProjectRefused(socket, other.id)).toBe(true)
@@ -371,7 +371,7 @@ describe('joining a project room', () => {
 describe('several API instances on one Redis', () => {
   test('delivers a send of one instance to a client of the other', async () => {
     const team = await createTeam()
-    const project = await createProject(server, team, 'RED')
+    const project = await createProject(api, team, 'RED')
     const socket = await connect(team.owner.token)
     await joinProject(socket, project.id)
 
@@ -465,7 +465,7 @@ describe('disconnectUser', () => {
 
 describe('GET /api/v1/health', () => {
   test('answers ok while the database and Redis are up', async () => {
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(200)
   })

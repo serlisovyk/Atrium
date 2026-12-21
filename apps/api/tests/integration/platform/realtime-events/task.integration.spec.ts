@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   SOCKET_EVENT,
@@ -10,12 +9,11 @@ import {
 } from '@atrium/shared'
 import {
   ALL_EVENTS,
-  as,
   createRealtimeHarness,
   next,
   receivesNothing,
   TAB_ID,
-  tasksUrl,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const h = createRealtimeHarness('@realtime-task-events-integration.test')
@@ -38,12 +36,10 @@ describe('task events', () => {
       taskChangedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).patch(tasksUrl(scene, `/${task.number}`)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).tasks(task.number), { title: 'Renamed' })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ title: 'Renamed' })
 
     const event = await received
 
@@ -63,10 +59,9 @@ describe('task events', () => {
         SOCKET_EVENT.TASK_UPDATED,
         taskChangedEventSchema,
       )
-      const call = as(
-        scene.team.owner,
-        request(h.server).patch(tasksUrl(scene, `/${task.number}`)),
-      )
+      const call = h.api
+        .as(scene.team.owner)
+        .patch(routesOf(scene).tasks(task.number))
 
       if (header) void call.set(TAB_ID_HEADER, header)
 
@@ -84,10 +79,9 @@ describe('task events', () => {
     const foreign = await createScene()
     const task = await createTask(scene)
 
-    await as(
-      scene.team.owner,
-      request(h.server).patch(tasksUrl(scene, `/${task.number}`)),
-    ).send({ title: 'Quiet' })
+    await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).tasks(task.number), { title: 'Quiet' })
 
     expect(await receivesNothing(sameWorkspace, ...ALL_EVENTS)).toBe(true)
     expect(await receivesNothing(foreign.projectSocket, ...ALL_EVENTS)).toBe(true)
@@ -126,12 +120,14 @@ describe('task events', () => {
       taskMovedEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).post(tasksUrl(scene, `/${second.number}/move`)),
-    )
+    await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).task(second.number).move, {
+        statusId: first.statusId,
+        beforeId: null,
+        afterId: first.id,
+      })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ statusId: first.statusId, beforeId: null, afterId: first.id })
 
     const event = await received
 
@@ -151,10 +147,9 @@ describe('task events', () => {
       taskDeletedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(tasksUrl(scene, `/${parent.number}`)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).tasks(parent.number))
 
     const event = await received
 
@@ -167,10 +162,7 @@ describe('task events', () => {
     const scene = await createScene()
     const task = await createTask(scene)
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(tasksUrl(scene, `/${task.number}`)),
-    )
+    await h.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
 
     const received = next(
       scene.projectSocket,
@@ -178,10 +170,10 @@ describe('task events', () => {
       taskChangedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).post(tasksUrl(scene, `/${task.number}/restore`)),
-    ).set(TAB_ID_HEADER, TAB_ID)
+    const response = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).restoreTask(task.number))
+      .set(TAB_ID_HEADER, TAB_ID)
 
     const event = await received
 
@@ -194,13 +186,9 @@ describe('task events', () => {
     const scene = await createScene()
     const first = await createTask(scene)
     const second = await createTask(scene)
-    const trashUrl = `${tasksUrl(scene).replace(/\/tasks$/, '')}/trash`
 
     for (const task of [first, second]) {
-      await as(
-        scene.team.owner,
-        request(h.server).delete(tasksUrl(scene, `/${task.number}`)),
-      )
+      await h.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
     }
 
     const afterOne = next(
@@ -209,10 +197,7 @@ describe('task events', () => {
       trashChangedEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(`${trashUrl}/${first.number}`),
-    )
+    await h.api.as(scene.team.owner).delete(routesOf(scene).trash(first.number))
 
     const afterAll = next(
       scene.projectSocket,
@@ -220,7 +205,7 @@ describe('task events', () => {
       trashChangedEventSchema,
     )
 
-    await as(scene.team.owner, request(h.server).delete(trashUrl))
+    await h.api.as(scene.team.owner).delete(routesOf(scene).trash())
 
     expect((await afterOne).projectId).toBe(scene.projectId)
     expect((await afterAll).projectId).toBe(scene.projectId)
@@ -246,10 +231,9 @@ describe('task events', () => {
   test('a failed request sends nothing', async () => {
     const scene = await createScene()
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).patch(tasksUrl(scene, '/999')),
-    ).send({ title: 'Nope' })
+    const response = await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).tasks(999), { title: 'Nope' })
 
     expect(response.status).toBe(404)
     expect(await receivesNothing(scene.projectSocket, ...ALL_EVENTS)).toBe(true)

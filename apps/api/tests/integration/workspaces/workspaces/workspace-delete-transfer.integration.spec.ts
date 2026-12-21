@@ -1,13 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE, workspaceResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Team } from '@tests/support/integration/types'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -17,49 +16,21 @@ const NAME = 'Team'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, roleOf, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
-
-function teamPath({ slug }: Team) {
-  return `${WORKSPACES_PATH}/${slug}`
-}
-
-function deleteAs({ token }: Session, team: Team, name: string) {
-  return request(server)
-    .delete(teamPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send({ name })
-}
-
-function transferAs({ token }: Session, team: Team, userId: string) {
-  return request(server)
-    .post(`${teamPath(team)}/transfer`)
-    .set('Authorization', `Bearer ${token}`)
-    .send({ userId })
-}
-
-function leaveAs({ token }: Session, team: Team) {
-  return request(server)
-    .delete(`${teamPath(team)}/members/me`)
-    .set('Authorization', `Bearer ${token}`)
-}
 
 function countOwners(team: Team) {
   return prisma.db.membership.count({ where: { workspaceId: team.id, role: OWNER } })
 }
 
-function openAs({ token }: Session, team: Team) {
-  return request(server).get(teamPath(team)).set('Authorization', `Bearer ${token}`)
-}
-
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -72,7 +43,9 @@ describe('delete a workspace on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    const response = await deleteAs(team.owner, team, NAME)
+    const response = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).root, { name: NAME })
 
     const workspace = await prisma.db.workspace.findUnique({
       where: { id: team.id },
@@ -94,14 +67,17 @@ describe('delete a workspace on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, ADMIN)
 
-    await deleteAs(team.owner, team, NAME)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).root, { name: NAME })
 
-    const ownerOpen = await openAs(team.owner, team)
-    const adminOpen = await openAs(admin, team)
-    const created = await request(server)
-      .post(WORKSPACES_PATH)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ name: NAME, slug: team.slug })
+    const ownerOpen = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).root)
+    const adminOpen = await api.as(admin).get(API_ROUTES.workspace(team.slug).root)
+    const created = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspaces, { name: NAME, slug: team.slug })
 
     expect([ownerOpen.status, adminOpen.status]).toEqual([404, 404])
     expect(created.status).toBe(201)
@@ -110,8 +86,10 @@ describe('delete a workspace on PostgreSQL', () => {
   test('forgets the last opened workspace of a member', async () => {
     const team = await createTeam()
 
-    await openAs(team.owner, team)
-    await deleteAs(team.owner, team, NAME)
+    await api.as(team.owner).get(API_ROUTES.workspace(team.slug).root)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).root, { name: NAME })
 
     const user = await prisma.db.user.findUnique({ where: { id: team.owner.id } })
 
@@ -122,8 +100,12 @@ describe('delete a workspace on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, ADMIN)
 
-    const wrongName = await deleteAs(team.owner, team, 'Other')
-    const asAdmin = await deleteAs(admin, team, NAME)
+    const wrongName = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).root, { name: 'Other' })
+    const asAdmin = await api
+      .as(admin)
+      .delete(API_ROUTES.workspace(team.slug).root, { name: NAME })
 
     const workspace = await prisma.db.workspace.findUnique({
       where: { id: team.id },
@@ -137,7 +119,9 @@ describe('delete a workspace on PostgreSQL', () => {
     const team = await createTeam()
     const stranger = await registerUser()
 
-    const response = await deleteAs(stranger, team, NAME)
+    const response = await api
+      .as(stranger)
+      .delete(API_ROUTES.workspace(team.slug).root, { name: NAME })
 
     const workspace = await prisma.db.workspace.findUnique({
       where: { id: team.id },
@@ -154,7 +138,9 @@ describe('transfer a workspace on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    const response = await transferAs(team.owner, team, member.id)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: member.id })
 
     const { workspace } = workspaceResponseSchema.parse(response.body)
 
@@ -169,11 +155,17 @@ describe('transfer a workspace on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await transferAs(team.owner, team, guest.id)
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: guest.id })
 
-    const again = await transferAs(team.owner, team, team.owner.id)
-    const left = await leaveAs(team.owner, team)
-    const ownerOpen = await openAs(guest, team)
+    const again = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: team.owner.id })
+    const left = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
+    const ownerOpen = await api.as(guest).get(API_ROUTES.workspace(team.slug).root)
 
     expect(again.status).toBe(403)
     expect(left.status).toBe(204)
@@ -186,8 +178,12 @@ describe('transfer a workspace on PostgreSQL', () => {
     const stranger = await registerUser()
     const otherTeam = await createTeam()
 
-    const nobody = await transferAs(team.owner, team, stranger.id)
-    const foreign = await transferAs(team.owner, team, otherTeam.owner.id)
+    const nobody = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: stranger.id })
+    const foreign = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: otherTeam.owner.id })
 
     expect([nobody.status, foreign.status]).toEqual([404, 404])
     expect(await roleOf(team, team.owner)).toBe(OWNER)
@@ -199,8 +195,12 @@ describe('transfer a workspace on PostgreSQL', () => {
     const team = await createTeam()
     const admin = await addMember(team, ADMIN)
 
-    const toSelf = await transferAs(team.owner, team, team.owner.id)
-    const asAdmin = await transferAs(admin, team, admin.id)
+    const toSelf = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: team.owner.id })
+    const asAdmin = await api
+      .as(admin)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: admin.id })
 
     expect([toSelf.status, asAdmin.status]).toEqual([400, 403])
     expect(await countOwners(team)).toBe(1)
@@ -212,7 +212,9 @@ describe('transfer a workspace on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const stranger = await registerUser()
 
-    const response = await transferAs(stranger, team, member.id)
+    const response = await api
+      .as(stranger)
+      .post(API_ROUTES.workspace(team.slug).transfer, { userId: member.id })
 
     expect(response.status).toBe(404)
     expect(await roleOf(team, member)).toBe(MEMBER)
@@ -225,8 +227,12 @@ describe('transfer a workspace on PostgreSQL', () => {
     const second = await addMember(team, MEMBER)
 
     const responses = await Promise.all([
-      transferAs(team.owner, team, first.id),
-      transferAs(team.owner, team, second.id),
+      api
+        .as(team.owner)
+        .post(API_ROUTES.workspace(team.slug).transfer, { userId: first.id }),
+      api
+        .as(team.owner)
+        .post(API_ROUTES.workspace(team.slug).transfer, { userId: second.id }),
     ])
 
     expect(responses.map(({ status }) => status).sort()).toEqual([200, 403])

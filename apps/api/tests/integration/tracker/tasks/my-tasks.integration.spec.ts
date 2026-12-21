@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   myTasksResponseSchema,
@@ -10,6 +8,8 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
@@ -17,7 +17,6 @@ import {
 } from '@tests/support/integration/query-count'
 import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -27,31 +26,14 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 let queries: QueryCounter
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
-
-function sendAs(
-  method: 'get' | 'post',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
-
-  if (body) return call.send(body)
-
-  return call
-}
-
-function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
-}
 
 async function createAssignedTask(
   team: Team,
@@ -59,15 +41,12 @@ async function createAssignedTask(
   title: string,
   assignee: Session,
 ) {
-  const response = await sendAs(
-    'post',
-    team.owner,
-    projectsPath(team, `/${key}/tasks`),
-    {
+  const response = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project(key).tasks(), {
       title,
       assigneeId: assignee.id,
-    },
-  )
+    })
 
   expect(response.status).toBe(201)
 
@@ -95,11 +74,7 @@ async function closeTask(taskId: string, daysAgo: number) {
 }
 
 async function readMyTasks(team: Team, session: Session) {
-  const response = await sendAs(
-    'get',
-    session,
-    `${WORKSPACES_PATH}/${team.slug}/my-tasks`,
-  )
+  const response = await api.as(session).get(API_ROUTES.workspace(team.slug).myTasks)
 
   expect(response.status).toBe(200)
 
@@ -107,7 +82,7 @@ async function readMyTasks(team: Team, session: Session) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   queries = await startQueryCounter()
 })
 
@@ -125,9 +100,9 @@ describe('my tasks on PostgreSQL', () => {
 
     const bob = await addMember(team, MEMBER)
 
-    await createProject(server, team, PROJECT_KEY)
-    await createProject(server, team, 'DIP')
-    await createProject(server, team, 'OLD')
+    await createProject(api, team, PROJECT_KEY)
+    await createProject(api, team, 'DIP')
+    await createProject(api, team, 'OLD')
 
     const site = await createAssignedTask(team, PROJECT_KEY, 'Site', anna)
 
@@ -136,7 +111,9 @@ describe('my tasks on PostgreSQL', () => {
     await createAssignedTask(team, PROJECT_KEY, 'Bob only', bob)
     await createAssignedTask(team, 'OLD', 'Archived', anna)
 
-    await sendAs('post', team.owner, projectsPath(team, '/OLD/archive'))
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('OLD').archive)
 
     const tasks = await readMyTasks(team, anna)
 
@@ -155,7 +132,7 @@ describe('my tasks on PostgreSQL', () => {
 
     const anna = await addMember(team, MEMBER)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const recent = await createAssignedTask(team, PROJECT_KEY, 'Recent', anna)
 
@@ -174,12 +151,14 @@ describe('my tasks on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
-    await createProject(server, team, 'DIP')
+    await createProject(api, team, PROJECT_KEY)
+    await createProject(api, team, 'DIP')
 
-    await sendAs('post', team.owner, projectsPath(team, '/WEB/guests'), {
-      userId: guest.id,
-    })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().guests(), {
+        userId: guest.id,
+      })
 
     const visible = await createAssignedTask(team, PROJECT_KEY, 'Visible', guest)
 
@@ -193,7 +172,7 @@ describe('my tasks on PostgreSQL', () => {
 
     const anna = await addMember(team, MEMBER)
 
-    await createProject(server, team, 'ONE')
+    await createProject(api, team, 'ONE')
     await createAssignedTask(team, 'ONE', 'First', anna)
 
     queries.reset()
@@ -201,8 +180,8 @@ describe('my tasks on PostgreSQL', () => {
 
     const forOneProject = queries.count()
 
-    await createProject(server, team, 'TWO')
-    await createProject(server, team, 'THR')
+    await createProject(api, team, 'TWO')
+    await createProject(api, team, 'THR')
     await createAssignedTask(team, 'TWO', 'Second', anna)
     await createAssignedTask(team, 'THR', 'Third', anna)
 
@@ -219,11 +198,9 @@ describe('my tasks on PostgreSQL', () => {
 
     const other = await createTeam()
 
-    const response = await sendAs(
-      'get',
-      other.owner,
-      `${WORKSPACES_PATH}/${team.slug}/my-tasks`,
-    )
+    const response = await api
+      .as(other.owner)
+      .get(API_ROUTES.workspace(team.slug).myTasks)
 
     expect(response.status).toBe(404)
   })

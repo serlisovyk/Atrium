@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   taskResponseSchema,
@@ -11,14 +9,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY, USER_NAME } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  taskPath,
-} from '@tests/support/integration/tracker'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -28,40 +23,25 @@ const DAY = '2026-12-11'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function sendAs(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
-
-  return body ? call.send(body) : call
-}
-
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
-}
-
 async function createScene() {
   const team = await createTeam('Team')
 
-  const project = await createProject(server, team, PROJECT_KEY, {
+  const project = await createProject(api, team, PROJECT_KEY, {
     name: 'Website',
   })
 
   return {
     team,
     project,
-    task: await createTask(server, team, team.owner, { title: 'Task' }),
+    task: await createTask(api, team, team.owner, { title: 'Task' }),
   }
 }
 
@@ -72,16 +52,13 @@ async function log(
   minutes: number,
   extra: object = {},
 ) {
-  const response = await sendAs(
-    'post',
-    session,
-    taskPath(team, number, '/time-entries'),
-    {
+  const response = await api
+    .as(session)
+    .post(API_ROUTES.workspace(team.slug).project().task(number).timeEntries(), {
       date: DAY,
       minutes,
       ...extra,
-    },
-  )
+    })
 
   expect(response.status).toBe(201)
 
@@ -89,13 +66,15 @@ async function log(
 }
 
 async function readTask(team: Team, session: Session, number: number) {
-  const response = await sendAs('get', session, taskPath(team, number))
+  const response = await api
+    .as(session)
+    .get(API_ROUTES.workspace(team.slug).project().task(number).root)
 
   return taskResponseSchema.parse(response.body).task
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -109,7 +88,7 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const member = await addMember(team, MEMBER)
 
-    const subtask = await createTask(server, team, team.owner, {
+    const subtask = await createTask(api, team, team.owner, {
       title: 'Sub',
       parentId: task.id,
     })
@@ -143,11 +122,9 @@ describe('the time entries of a task on PostgreSQL', () => {
     await log(team, member, task.number, 20)
     await log(team, team.owner, task.number, 25)
 
-    const list = await sendAs(
-      'get',
-      member,
-      projectPath(team, `/${PROJECT_KEY}/tasks`),
-    )
+    const list = await api
+      .as(member)
+      .get(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).tasks())
 
     expect(list.body).toMatchObject({
       tasks: [{ id: task.id, spentMinutes: 45, spentWithSubtasksMinutes: 45 }],
@@ -162,11 +139,14 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const entry = await log(team, member, task.number, 30)
 
-    const path = taskPath(team, task.number, `/time-entries/${entry.id}`)
+    const path = API_ROUTES.workspace(team.slug)
+      .project()
+      .task(task.number)
+      .timeEntries(entry.id)
 
-    const byAdmin = await sendAs('patch', admin, path, { minutes: 5 })
-    const deletedByAdmin = await sendAs('delete', admin, path)
-    const byAuthor = await sendAs('patch', member, path, {
+    const byAdmin = await api.as(admin).patch(path, { minutes: 5 })
+    const deletedByAdmin = await api.as(admin).delete(path)
+    const byAuthor = await api.as(member).patch(path, {
       minutes: 45,
       date: '2026-12-10',
     })
@@ -179,7 +159,7 @@ describe('the time entries of a task on PostgreSQL', () => {
       date: '2026-12-10',
     })
 
-    const removed = await sendAs('delete', member, path)
+    const removed = await api.as(member).delete(path)
 
     expect(removed.status).toBe(204)
     expect(await prisma.db.timeEntry.count({ where: { id: entry.id } })).toBe(0)
@@ -190,21 +170,23 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/guests`), {
-      userId: guest.id,
-    })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).guests(), {
+        userId: guest.id,
+      })
 
-    const own = await createTask(server, team, team.owner, {
+    const own = await createTask(api, team, team.owner, {
       title: 'Mine',
       assigneeId: guest.id,
     })
 
-    const denied = await sendAs(
-      'post',
-      guest,
-      taskPath(team, task.number, '/time-entries'),
-      { date: DAY, minutes: 10 },
-    )
+    const denied = await api
+      .as(guest)
+      .post(
+        API_ROUTES.workspace(team.slug).project().task(task.number).timeEntries(),
+        { date: DAY, minutes: 10 },
+      )
 
     const entry = await log(team, guest, own.number, 10)
 
@@ -223,11 +205,9 @@ describe('the time entries of a task on PostgreSQL', () => {
       where: { userId: member.id, workspaceId: team.id },
     })
 
-    const response = await sendAs(
-      'get',
-      team.owner,
-      taskPath(team, task.number, '/time-entries'),
-    )
+    const response = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().task(task.number).timeEntries())
 
     expect(timeEntriesResponseSchema.parse(response.body).entries).toMatchObject([
       { author: { id: member.id, name: USER_NAME } },
@@ -237,7 +217,7 @@ describe('the time entries of a task on PostgreSQL', () => {
   test('deletes the entries with their task deleted for good, and a parent takes its subtasks with them', async () => {
     const { team, task } = await createScene()
 
-    const subtask = await createTask(server, team, team.owner, {
+    const subtask = await createTask(api, team, team.owner, {
       title: 'Sub',
       parentId: task.id,
     })
@@ -245,17 +225,17 @@ describe('the time entries of a task on PostgreSQL', () => {
     const own = await log(team, team.owner, task.number, 10)
     const inSubtask = await log(team, team.owner, subtask.number, 10)
 
-    const removed = await sendAs('delete', team.owner, taskPath(team, task.number))
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(task.number).root)
 
     const kept = await prisma.db.timeEntry.count({
       where: { id: { in: [own.id, inSubtask.id] } },
     })
 
-    const purged = await sendAs(
-      'delete',
-      team.owner,
-      taskPath(team, task.number).replace(/\/tasks\/\d+$/, `/trash/${task.number}`),
-    )
+    const purged = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().trash(task.number))
 
     expect(removed.status).toBe(204)
     expect(kept).toBe(2)
@@ -274,13 +254,13 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const other = await createTeam('Other')
 
-    const path = taskPath(team, task.number, '/time-entries')
+    const route = API_ROUTES.workspace(team.slug).project().task(task.number)
 
     const responses = await Promise.all([
-      sendAs('get', other.owner, path),
-      sendAs('post', other.owner, path, { date: DAY, minutes: 5 }),
-      sendAs('patch', other.owner, `${path}/${entry.id}`, { minutes: 5 }),
-      sendAs('delete', other.owner, `${path}/${entry.id}`),
+      api.as(other.owner).get(route.timeEntries()),
+      api.as(other.owner).post(route.timeEntries(), { date: DAY, minutes: 5 }),
+      api.as(other.owner).patch(route.timeEntries(entry.id), { minutes: 5 }),
+      api.as(other.owner).delete(route.timeEntries(entry.id)),
     ])
 
     expect(responses.map(({ status }) => status)).toEqual([404, 404, 404, 404])
@@ -292,15 +272,19 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const entry = await log(team, team.owner, task.number, 30)
 
-    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).archive)
 
-    const path = taskPath(team, task.number, '/time-entries')
+    const route = API_ROUTES.workspace(team.slug).project().task(task.number)
 
-    const created = await sendAs('post', team.owner, path, { date: DAY, minutes: 5 })
-    const changed = await sendAs('patch', team.owner, `${path}/${entry.id}`, {
-      minutes: 5,
-    })
-    const listed = await sendAs('get', team.owner, path)
+    const created = await api
+      .as(team.owner)
+      .post(route.timeEntries(), { date: DAY, minutes: 5 })
+    const changed = await api
+      .as(team.owner)
+      .patch(route.timeEntries(entry.id), { minutes: 5 })
+    const listed = await api.as(team.owner).get(route.timeEntries())
 
     expect([created.status, changed.status, listed.status]).toEqual([409, 409, 200])
   })

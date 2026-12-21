@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -10,10 +8,11 @@ import {
 } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -21,33 +20,17 @@ const EMAIL_DOMAIN = '@workspace-audit-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
 
-function auditPath(team: Pick<Team, 'slug'>, query = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/audit${query}`
-}
-
-function sendAs(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  return request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
 async function listTypes(session: Session, team: Pick<Team, 'slug'>) {
-  const response = await sendAs('get', session, auditPath(team))
+  const response = await api.as(session).get(API_ROUTES.workspace(team.slug).audit)
 
   const { events } = auditEventsResponseSchema.parse(response.body)
 
@@ -55,7 +38,7 @@ async function listTypes(session: Session, team: Pick<Team, 'slug'>) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
@@ -80,27 +63,29 @@ describe('the workspace audit log on PostgreSQL', () => {
 
     const renamed = { slug: `${team.slug}-2` }
 
-    const path = `${WORKSPACES_PATH}/${renamed.slug}`
+    const workspace = API_ROUTES.workspace(renamed.slug)
 
-    await sendAs('patch', team.owner, `${WORKSPACES_PATH}/${team.slug}`, {
+    await api.as(team.owner).patch(API_ROUTES.workspace(team.slug).root, {
       name: 'Renamed',
       slug: renamed.slug,
     })
 
-    const link = await sendAs('post', team.owner, `${path}/invites`, {
+    const link = await api.as(team.owner).post(workspace.invites(), {
       role: MEMBER,
       maxUses: 1,
     })
 
     const { invite, token } = createInviteResponseSchema.parse(link.body)
 
-    await sendAs('post', sam, `/api/v1/invites/${token}/accept`)
-    await sendAs('patch', admin, `${path}/members/${member.id}`, { role: GUEST })
-    await sendAs('delete', admin, `${path}/members/${member.id}`)
-    await sendAs('delete', sam, `${path}/members/me`)
-    await sendAs('post', team.owner, `${path}/transfer`, { userId: admin.id })
+    await api.as(sam).post(API_ROUTES.invites.accept(token))
+    await api.as(admin).patch(workspace.members(member.id), { role: GUEST })
+    await api.as(admin).delete(workspace.members(member.id))
+    await api.as(sam).delete(workspace.members('me'))
+    await api.as(team.owner).post(workspace.transfer, { userId: admin.id })
 
-    const response = await sendAs('get', admin, auditPath(renamed, '?pageSize=100'))
+    const response = await api
+      .as(admin)
+      .get(`${API_ROUTES.workspace(renamed.slug).audit}?pageSize=100`)
 
     const { events, total } = auditEventsResponseSchema.parse(response.body)
 
@@ -130,9 +115,11 @@ describe('the workspace audit log on PostgreSQL', () => {
 
     const stranger = await registerUser()
 
-    const asMember = await sendAs('get', member, auditPath(team))
+    const asMember = await api.as(member).get(API_ROUTES.workspace(team.slug).audit)
 
-    const asStranger = await sendAs('get', stranger, auditPath(team))
+    const asStranger = await api
+      .as(stranger)
+      .get(API_ROUTES.workspace(team.slug).audit)
 
     expect(asMember.status).toBe(404)
     expect(asStranger.status).toBe(404)
@@ -150,21 +137,22 @@ describe('the workspace audit log on PostgreSQL', () => {
     expect(await listTypes(second.owner, second)).toEqual([
       AUDIT_EVENT_TYPE.WORKSPACE_CREATED,
     ])
-    expect((await sendAs('get', first.owner, auditPath(second))).status).toBe(404)
+    expect(
+      (await api.as(first.owner).get(API_ROUTES.workspace(second.slug).audit))
+        .status,
+    ).toBe(404)
   })
 
   test('pages the events and counts all of them', async () => {
     const team = await createTeam('Paged')
 
-    await sendAs('patch', team.owner, `${WORKSPACES_PATH}/${team.slug}`, {
+    await api.as(team.owner).patch(API_ROUTES.workspace(team.slug).root, {
       name: 'Paged again',
     })
 
-    const response = await sendAs(
-      'get',
-      team.owner,
-      auditPath(team, '?page=2&pageSize=1'),
-    )
+    const response = await api
+      .as(team.owner)
+      .get(`${API_ROUTES.workspace(team.slug).audit}?page=2&pageSize=1`)
 
     const { events, total } = auditEventsResponseSchema.parse(response.body)
 
@@ -177,7 +165,7 @@ describe('the workspace audit log on PostgreSQL', () => {
   test('keeps the events of a deleted workspace and shows them nowhere', async () => {
     const team = await createTeam('Gone')
 
-    await sendAs('delete', team.owner, `${WORKSPACES_PATH}/${team.slug}`, {
+    await api.as(team.owner).delete(API_ROUTES.workspace(team.slug).root, {
       name: 'Gone',
     })
 
@@ -186,7 +174,7 @@ describe('the workspace audit log on PostgreSQL', () => {
       orderBy: { id: 'asc' },
     })
 
-    const read = await sendAs('get', team.owner, auditPath(team))
+    const read = await api.as(team.owner).get(API_ROUTES.workspace(team.slug).audit)
 
     expect(stored.map(({ type }) => type)).toEqual([
       AUDIT_EVENT_TYPE.WORKSPACE_CREATED,

@@ -1,17 +1,16 @@
 import { createHash } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { DEFAULT_LANGUAGE, DEFAULT_TEXT_SIZE, DEFAULT_THEME } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { readRefreshToken } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@register-login-integration.test'
 
@@ -23,18 +22,20 @@ const CLOCK_TOLERANCE_MS = 60_000
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 function register(email: string) {
-  return request(server)
-    .post(REGISTER_PATH)
-    .send({ email, name: USER_NAME, password: PASSWORD })
+  return api.anonymous.post(API_ROUTES.auth.register, {
+    email,
+    name: USER_NAME,
+    password: PASSWORD,
+  })
 }
 
 function hashToken(token: string) {
@@ -42,7 +43,7 @@ function hashToken(token: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(() => resetRedisRateLimits())
@@ -122,9 +123,7 @@ describe('GET /api/v1/auth/me on PostgreSQL', () => {
     await register(email)
     const login = await logIn(email)
 
-    const me = await request(server)
-      .get(ME_PATH)
-      .set('Authorization', `Bearer ${login.body.accessToken}`)
+    const me = await api.withToken(login.body.accessToken).get(API_ROUTES.auth.me)
 
     expect(me.status).toBe(200)
     expect(me.body.user).toEqual(login.body.user)
@@ -138,16 +137,14 @@ describe('GET /api/v1/auth/me on PostgreSQL', () => {
 
     await prisma.db.user.delete({ where: { email } })
 
-    const me = await request(server)
-      .get(ME_PATH)
-      .set('Authorization', `Bearer ${body.accessToken}`)
+    const me = await api.withToken(body.accessToken).get(API_ROUTES.auth.me)
 
     expect(me.status).toBe(401)
     expect(errorCodeOf(me)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 without a token', async () => {
-    const me = await request(server).get(ME_PATH)
+    const me = await api.anonymous.get(API_ROUTES.auth.me)
 
     expect(me.status).toBe(401)
   })

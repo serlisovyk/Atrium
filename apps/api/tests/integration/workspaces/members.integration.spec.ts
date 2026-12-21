@@ -1,14 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { membersResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -16,46 +14,17 @@ const EMAIL_DOMAIN = '@members-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, roleOf, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
 
-function membersPath(team: Team, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/members${suffix}`
-}
-
-function listAs({ token }: Session, team: Team) {
-  return request(server)
-    .get(membersPath(team))
-    .set('Authorization', `Bearer ${token}`)
-}
-
-function changeAs({ token }: Session, team: Team, userId: string, role: string) {
-  return request(server)
-    .patch(membersPath(team, `/${userId}`))
-    .set('Authorization', `Bearer ${token}`)
-    .send({ role })
-}
-
-function removeAs({ token }: Session, team: Team, userId: string) {
-  return request(server)
-    .delete(membersPath(team, `/${userId}`))
-    .set('Authorization', `Bearer ${token}`)
-}
-
-function leaveAs({ token }: Session, team: Team) {
-  return request(server)
-    .delete(membersPath(team, '/me'))
-    .set('Authorization', `Bearer ${token}`)
-}
-
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -71,7 +40,9 @@ describe('members on PostgreSQL', () => {
     const admin = await addMember(team, ADMIN)
     const secondMember = await addMember(team, MEMBER)
 
-    const response = await listAs(firstGuest, team)
+    const response = await api
+      .as(firstGuest)
+      .get(API_ROUTES.workspace(team.slug).members())
 
     const { members } = membersResponseSchema.parse(response.body)
 
@@ -105,10 +76,18 @@ describe('members on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const stranger = await registerUser()
 
-    const list = await listAs(stranger, team)
-    const change = await changeAs(stranger, team, member.id, GUEST)
-    const remove = await removeAs(stranger, team, member.id)
-    const leave = await leaveAs(stranger, team)
+    const list = await api
+      .as(stranger)
+      .get(API_ROUTES.workspace(team.slug).members())
+    const change = await api
+      .as(stranger)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: GUEST })
+    const remove = await api
+      .as(stranger)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
+    const leave = await api
+      .as(stranger)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
 
     expect([list.status, change.status, remove.status, leave.status]).toEqual([
       404, 404, 404, 404,
@@ -122,8 +101,12 @@ describe('members on PostgreSQL', () => {
     const other = await createTeam()
     const foreign = await addMember(other, MEMBER)
 
-    const change = await changeAs(team.owner, team, foreign.id, GUEST)
-    const remove = await removeAs(team.owner, team, foreign.id)
+    const change = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(foreign.id), { role: GUEST })
+    const remove = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(foreign.id))
 
     expect(change.status).toBe(404)
     expect(remove.status).toBe(404)
@@ -134,8 +117,10 @@ describe('members on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    const removed = await removeAs(team.owner, team, member.id)
-    const after = await listAs(member, team)
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
+    const after = await api.as(member).get(API_ROUTES.workspace(team.slug).members())
     const account = await prisma.db.user.findUnique({ where: { id: member.id } })
 
     expect(removed.status).toBe(204)
@@ -147,9 +132,15 @@ describe('members on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    const promoted = await changeAs(team.owner, team, member.id, ADMIN)
-    const demoted = await changeAs(team.owner, team, member.id, GUEST)
-    const owner = await changeAs(team.owner, team, member.id, OWNER)
+    const promoted = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: ADMIN })
+    const demoted = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: GUEST })
+    const owner = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: OWNER })
     const owners = await prisma.db.membership.count({
       where: { workspaceId: team.id, role: OWNER },
     })
@@ -166,10 +157,22 @@ describe('members on PostgreSQL', () => {
     const admin = await addMember(team, ADMIN)
     const otherAdmin = await addMember(team, ADMIN)
 
-    const owner = await changeAs(admin, team, team.owner.id, MEMBER)
-    const peer = await changeAs(admin, team, otherAdmin.id, MEMBER)
-    const removePeer = await removeAs(admin, team, otherAdmin.id)
-    const removeOwner = await removeAs(admin, team, team.owner.id)
+    const owner = await api
+      .as(admin)
+      .patch(API_ROUTES.workspace(team.slug).members(team.owner.id), {
+        role: MEMBER,
+      })
+    const peer = await api
+      .as(admin)
+      .patch(API_ROUTES.workspace(team.slug).members(otherAdmin.id), {
+        role: MEMBER,
+      })
+    const removePeer = await api
+      .as(admin)
+      .delete(API_ROUTES.workspace(team.slug).members(otherAdmin.id))
+    const removeOwner = await api
+      .as(admin)
+      .delete(API_ROUTES.workspace(team.slug).members(team.owner.id))
 
     expect([
       owner.status,
@@ -187,8 +190,12 @@ describe('members on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const guest = await addMember(team, GUEST)
 
-    const change = await changeAs(admin, team, member.id, GUEST)
-    const remove = await removeAs(admin, team, guest.id)
+    const change = await api
+      .as(admin)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: GUEST })
+    const remove = await api
+      .as(admin)
+      .delete(API_ROUTES.workspace(team.slug).members(guest.id))
 
     expect(change.status).toBe(200)
     expect(remove.status).toBe(204)
@@ -201,9 +208,15 @@ describe('members on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const guest = await addMember(team, GUEST)
 
-    const change = await changeAs(member, team, guest.id, MEMBER)
-    const remove = await removeAs(member, team, guest.id)
-    const self = await changeAs(member, team, member.id, ADMIN)
+    const change = await api
+      .as(member)
+      .patch(API_ROUTES.workspace(team.slug).members(guest.id), { role: MEMBER })
+    const remove = await api
+      .as(member)
+      .delete(API_ROUTES.workspace(team.slug).members(guest.id))
+    const self = await api
+      .as(member)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: ADMIN })
 
     expect([change.status, remove.status, self.status]).toEqual([403, 403, 403])
     expect(await roleOf(team, guest)).toBe(GUEST)
@@ -214,9 +227,15 @@ describe('members on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    const left = await leaveAs(member, team)
-    const ownerLeft = await leaveAs(team.owner, team)
-    const ownerById = await removeAs(team.owner, team, team.owner.id)
+    const left = await api
+      .as(member)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
+    const ownerLeft = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
+    const ownerById = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(team.owner.id))
 
     expect(left.status).toBe(204)
     expect(await roleOf(team, member)).toBeUndefined()
@@ -230,11 +249,9 @@ describe('members on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    await leaveAs(member, team)
+    await api.as(member).delete(API_ROUTES.workspace(team.slug).members('me'))
 
-    const listed = await request(server)
-      .get(WORKSPACES_PATH)
-      .set('Authorization', `Bearer ${member.token}`)
+    const listed = await api.as(member).get(API_ROUTES.workspaces)
 
     expect(listed.body.workspaces).toEqual([])
   })

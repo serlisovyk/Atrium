@@ -1,25 +1,15 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { SAVED_KIND, savedResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
-import {
-  listSavedAs,
-  SAVED_PATH,
-  savedProjectPath,
-  savedTaskPath,
-} from '@tests/support/domain/saved'
-import { callAs } from '@tests/support/http/call-as'
+import { listSavedAs } from '@tests/support/domain/saved'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  workspacePath,
-} from '@tests/support/integration/tracker'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -29,10 +19,10 @@ const MISSING_ID = UNKNOWN_ID
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -40,15 +30,15 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
 async function seedWorkspace(key = PROJECT_KEY) {
   const team = await createTeam('Team')
 
-  const project = await createProject(server, team, key)
+  const project = await createProject(api, team, key)
 
-  const task = await createTask(server, team, team.owner, {}, key)
+  const task = await createTask(api, team, team.owner, {}, key)
 
   return { team, project, task }
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -60,21 +50,21 @@ describe('saving a task, on PostgreSQL', () => {
   test('saves it, answers the repeat the same way and lists it once', async () => {
     const { team, task } = await seedWorkspace()
 
-    const first = await callAs(server, 'put', team.owner, savedTaskPath(task.id))
+    const first = await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
 
-    const repeat = await callAs(server, 'put', team.owner, savedTaskPath(task.id))
+    const repeat = await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
 
     expect(first.status).toBe(204)
     expect(repeat.status).toBe(204)
-    expect(await listSavedAs(server, team.owner)).toHaveLength(1)
+    expect(await listSavedAs(api, team.owner)).toHaveLength(1)
   })
 
   test('lists it with its title, its key, its number, its project and its workspace', async () => {
     const { team, project, task } = await seedWorkspace()
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
 
-    const [item] = await listSavedAs(server, team.owner)
+    const [item] = await listSavedAs(api, team.owner)
 
     expect(item).toMatchObject({
       kind: SAVED_KIND.TASK,
@@ -92,15 +82,14 @@ describe('saving a task, on PostgreSQL', () => {
   test('shows a renamed task under its new title', async () => {
     const { team, task } = await seedWorkspace()
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
-    await callAs(
-      server,
-      'patch',
-      team.owner,
-      workspacePath(team, `/projects/WEB/tasks/${task.number}`),
-    ).send({ title: 'Fix the logout' })
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project('WEB').tasks(task.number), {
+        title: 'Fix the logout',
+      })
 
-    const [item] = await listSavedAs(server, team.owner)
+    const [item] = await listSavedAs(api, team.owner)
 
     expect(item?.kind === SAVED_KIND.TASK && item.task.title).toBe('Fix the logout')
   })
@@ -108,31 +97,21 @@ describe('saving a task, on PostgreSQL', () => {
   test('removes it, and removing what is not saved is the same answer', async () => {
     const { team, task } = await seedWorkspace()
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      savedTaskPath(task.id),
-    )
+    const removed = await api.as(team.owner).delete(API_ROUTES.saved.task(task.id))
 
-    const again = await callAs(server, 'delete', team.owner, savedTaskPath(task.id))
+    const again = await api.as(team.owner).delete(API_ROUTES.saved.task(task.id))
 
     expect(removed.status).toBe(204)
     expect(again.status).toBe(204)
-    expect(await listSavedAs(server, team.owner)).toEqual([])
+    expect(await listSavedAs(api, team.owner)).toEqual([])
   })
 
   test('answers 404 for a task that does not exist', async () => {
     const { team } = await seedWorkspace()
 
-    const response = await callAs(
-      server,
-      'put',
-      team.owner,
-      savedTaskPath(MISSING_ID),
-    )
+    const response = await api.as(team.owner).put(API_ROUTES.saved.task(MISSING_ID))
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -143,32 +122,26 @@ describe('saving a task, on PostgreSQL', () => {
 
     const stranger = await createTeam('Stranger')
 
-    const response = await callAs(
-      server,
-      'put',
-      stranger.owner,
-      savedTaskPath(task.id),
-    )
+    const response = await api.as(stranger.owner).put(API_ROUTES.saved.task(task.id))
 
     expect(response.status).toBe(404)
-    expect(await listSavedAs(server, stranger.owner)).toEqual([])
+    expect(await listSavedAs(api, stranger.owner)).toEqual([])
   })
 
   test('answers 404 for a task of a project where the caller is a guest of another one', async () => {
     const { team, task } = await seedWorkspace('AAA')
 
-    const other = await createProject(server, team, 'BBB')
+    const other = await createProject(api, team, 'BBB')
 
     const guest = await addMember(team, GUEST)
 
-    await callAs(
-      server,
-      'post',
-      team.owner,
-      workspacePath(team, `/projects/${other.key}/guests`),
-    ).send({ userId: guest.id })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project(other.key).guests(), {
+        userId: guest.id,
+      })
 
-    const response = await callAs(server, 'put', guest, savedTaskPath(task.id))
+    const response = await api.as(guest).put(API_ROUTES.saved.task(task.id))
 
     expect(response.status).toBe(404)
   })
@@ -178,14 +151,13 @@ describe('saving a task, on PostgreSQL', () => {
 
     const guest = await addMember(team, GUEST)
 
-    await callAs(
-      server,
-      'post',
-      team.owner,
-      workspacePath(team, '/projects/WEB/guests'),
-    ).send({ userId: guest.id })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('WEB').guests(), {
+        userId: guest.id,
+      })
 
-    const response = await callAs(server, 'put', guest, savedTaskPath(task.id))
+    const response = await api.as(guest).put(API_ROUTES.saved.task(task.id))
 
     expect(response.status).toBe(204)
   })
@@ -194,59 +166,45 @@ describe('saving a task, on PostgreSQL', () => {
     const { team, task } = await seedWorkspace()
 
     const trashed = await createTask(
-      server,
+      api,
       team,
       team.owner,
       { title: 'Old' },
       PROJECT_KEY,
     )
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
-    await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/projects/WEB/tasks/${trashed.number}`),
-    )
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project('WEB').tasks(trashed.number))
 
-    const refused = await callAs(
-      server,
-      'put',
-      team.owner,
-      savedTaskPath(trashed.id),
-    )
+    const refused = await api.as(team.owner).put(API_ROUTES.saved.task(trashed.id))
 
-    await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/projects/WEB/tasks/${task.number}`),
-    )
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project('WEB').tasks(task.number))
 
-    const hidden = await listSavedAs(server, team.owner)
+    const hidden = await listSavedAs(api, team.owner)
 
-    await callAs(
-      server,
-      'post',
-      team.owner,
-      workspacePath(team, `/projects/WEB/tasks/${task.number}/restore`),
-    )
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('WEB').restoreTask(task.number))
 
     expect(refused.status).toBe(404)
     expect(hidden).toEqual([])
-    expect(await listSavedAs(server, team.owner)).toHaveLength(1)
+    expect(await listSavedAs(api, team.owner)).toHaveLength(1)
   })
 
   test('deletes its row when the task is deleted for good', async () => {
     const { team, task } = await seedWorkspace()
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
     await prisma.db.task.delete({ where: { id: task.id } })
 
     const rows = await prisma.db.savedItem.count({ where: { taskId: task.id } })
 
     expect(rows).toBe(0)
-    expect(await listSavedAs(server, team.owner)).toEqual([])
+    expect(await listSavedAs(api, team.owner)).toEqual([])
   })
 })
 
@@ -254,21 +212,11 @@ describe('saving a project, on PostgreSQL', () => {
   test('saves it, answers the repeat the same way and lists it with its workspace', async () => {
     const { team, project } = await seedWorkspace()
 
-    const first = await callAs(
-      server,
-      'put',
-      team.owner,
-      savedProjectPath(project.id),
-    )
+    const first = await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
 
-    const repeat = await callAs(
-      server,
-      'put',
-      team.owner,
-      savedProjectPath(project.id),
-    )
+    const repeat = await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
 
-    const items = await listSavedAs(server, team.owner)
+    const items = await listSavedAs(api, team.owner)
 
     expect(first.status).toBe(204)
     expect(repeat.status).toBe(204)
@@ -283,58 +231,45 @@ describe('saving a project, on PostgreSQL', () => {
   test('removes it, and removing what is not saved is the same answer', async () => {
     const { team, project } = await seedWorkspace()
 
-    await callAs(server, 'put', team.owner, savedProjectPath(project.id))
+    await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      savedProjectPath(project.id),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.saved.project(project.id))
 
-    const again = await callAs(
-      server,
-      'delete',
-      team.owner,
-      savedProjectPath(project.id),
-    )
+    const again = await api
+      .as(team.owner)
+      .delete(API_ROUTES.saved.project(project.id))
 
     expect(removed.status).toBe(204)
     expect(again.status).toBe(204)
-    expect(await listSavedAs(server, team.owner)).toEqual([])
+    expect(await listSavedAs(api, team.owner)).toEqual([])
   })
 
   test('answers 404 for a project that does not exist, of another workspace or of a guest of other projects', async () => {
     const { team, project } = await seedWorkspace('AAA')
 
-    const other = await createProject(server, team, 'BBB')
+    const other = await createProject(api, team, 'BBB')
 
     const guest = await addMember(team, GUEST)
 
-    await callAs(
-      server,
-      'post',
-      team.owner,
-      workspacePath(team, `/projects/${other.key}/guests`),
-    ).send({ userId: guest.id })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project(other.key).guests(), {
+        userId: guest.id,
+      })
 
     const stranger = await createTeam('Stranger')
 
-    const missing = await callAs(
-      server,
-      'put',
-      team.owner,
-      savedProjectPath(MISSING_ID),
-    )
+    const missing = await api
+      .as(team.owner)
+      .put(API_ROUTES.saved.project(MISSING_ID))
 
-    const foreign = await callAs(
-      server,
-      'put',
-      stranger.owner,
-      savedProjectPath(project.id),
-    )
+    const foreign = await api
+      .as(stranger.owner)
+      .put(API_ROUTES.saved.project(project.id))
 
-    const hidden = await callAs(server, 'put', guest, savedProjectPath(project.id))
+    const hidden = await api.as(guest).put(API_ROUTES.saved.project(project.id))
 
     expect([missing.status, foreign.status, hidden.status]).toEqual([404, 404, 404])
   })
@@ -342,10 +277,10 @@ describe('saving a project, on PostgreSQL', () => {
   test('deletes its row when the project is deleted', async () => {
     const { team, project } = await seedWorkspace()
 
-    await callAs(server, 'put', team.owner, savedProjectPath(project.id))
+    await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
     await prisma.db.project.delete({ where: { id: project.id } })
 
-    expect(await listSavedAs(server, team.owner)).toEqual([])
+    expect(await listSavedAs(api, team.owner)).toEqual([])
   })
 })
 
@@ -354,22 +289,22 @@ describe('the list of the saved items, on PostgreSQL', () => {
     const { team, project, task } = await seedWorkspace()
 
     const second = await createTask(
-      server,
+      api,
       team,
       team.owner,
       { title: 'Second' },
       PROJECT_KEY,
     )
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
-    await callAs(server, 'put', team.owner, savedProjectPath(project.id))
-    await callAs(server, 'put', team.owner, savedTaskPath(second.id))
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
+    await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
+    await api.as(team.owner).put(API_ROUTES.saved.task(second.id))
 
-    const all = await listSavedAs(server, team.owner)
+    const all = await listSavedAs(api, team.owner)
 
-    const tasks = await listSavedAs(server, team.owner, SAVED_KIND.TASK)
+    const tasks = await listSavedAs(api, team.owner, SAVED_KIND.TASK)
 
-    const projects = await listSavedAs(server, team.owner, SAVED_KIND.PROJECT)
+    const projects = await listSavedAs(api, team.owner, SAVED_KIND.PROJECT)
 
     expect(all.map(({ kind }) => kind)).toEqual(['task', 'project', 'task'])
     expect(tasks).toHaveLength(2)
@@ -389,7 +324,7 @@ describe('the list of the saved items, on PostgreSQL', () => {
 
     for (let index = 0; index < total; index += 1) {
       const task = await createTask(
-        server,
+        api,
         team,
         team.owner,
         { title: `Task ${index}` },
@@ -398,15 +333,12 @@ describe('the list of the saved items, on PostgreSQL', () => {
 
       taskIds.push(task.id)
 
-      await callAs(server, 'put', team.owner, savedTaskPath(task.id))
+      await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
     }
 
-    const second = await callAs(
-      server,
-      'get',
-      team.owner,
-      `${SAVED_PATH}?page=2&pageSize=2`,
-    )
+    const second = await api
+      .as(team.owner)
+      .get(`${API_ROUTES.saved.root}?page=2&pageSize=2`)
 
     const page = savedResponseSchema.parse(second.body)
 
@@ -421,17 +353,14 @@ describe('the list of the saved items, on PostgreSQL', () => {
   test('answers an empty page past the end, and the page size narrows with kind', async () => {
     const { team, project, task } = await seedWorkspace()
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
-    await callAs(server, 'put', team.owner, savedProjectPath(project.id))
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
+    await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
 
-    const past = await callAs(server, 'get', team.owner, `${SAVED_PATH}?page=9`)
+    const past = await api.as(team.owner).get(`${API_ROUTES.saved.root}?page=9`)
 
-    const projects = await callAs(
-      server,
-      'get',
-      team.owner,
-      `${SAVED_PATH}?kind=project&pageSize=1`,
-    )
+    const projects = await api
+      .as(team.owner)
+      .get(`${API_ROUTES.saved.root}?kind=project&pageSize=1`)
 
     expect(savedResponseSchema.parse(past.body)).toMatchObject({
       items: [],
@@ -449,22 +378,22 @@ describe('the list of the saved items, on PostgreSQL', () => {
 
     const colleague = await addMember(team, MEMBER)
 
-    await callAs(server, 'put', team.owner, savedTaskPath(task.id))
-    await callAs(server, 'put', team.owner, savedProjectPath(project.id))
+    await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
+    await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
 
-    expect(await listSavedAs(server, colleague)).toEqual([])
+    expect(await listSavedAs(api, colleague)).toEqual([])
 
-    await callAs(server, 'put', colleague, savedTaskPath(task.id))
-    await callAs(server, 'delete', colleague, savedProjectPath(project.id))
+    await api.as(colleague).put(API_ROUTES.saved.task(task.id))
+    await api.as(colleague).delete(API_ROUTES.saved.project(project.id))
 
-    expect(await listSavedAs(server, team.owner)).toHaveLength(2)
-    expect(await listSavedAs(server, colleague)).toHaveLength(1)
+    expect(await listSavedAs(api, team.owner)).toHaveLength(2)
+    expect(await listSavedAs(api, colleague)).toHaveLength(1)
   })
 
   test('is empty for a person who saved nothing', async () => {
     const { team } = await seedWorkspace()
 
-    const response = await callAs(server, 'get', team.owner, SAVED_PATH)
+    const response = await api.as(team.owner).get(API_ROUTES.saved.root)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ items: [], total: 0, page: 1, pageSize: 50 })
@@ -486,19 +415,19 @@ describe('the validation and the token, on PostgreSQL', () => {
   ] as const)('answers 400 to %s %s', async (method, suffix) => {
     const { team } = await seedWorkspace()
 
-    const response = await callAs(server, method, team.owner, SAVED_PATH + suffix)
+    const response = await api.as(team.owner)[method](API_ROUTES.saved.root + suffix)
 
     expect(response.status).toBe(400)
   })
 
   test.each([
-    ['get', SAVED_PATH],
-    ['put', savedTaskPath(MISSING_ID)],
-    ['delete', savedTaskPath(MISSING_ID)],
-    ['put', savedProjectPath(MISSING_ID)],
-    ['delete', savedProjectPath(MISSING_ID)],
+    ['get', API_ROUTES.saved.root],
+    ['put', API_ROUTES.saved.task(MISSING_ID)],
+    ['delete', API_ROUTES.saved.task(MISSING_ID)],
+    ['put', API_ROUTES.saved.project(MISSING_ID)],
+    ['delete', API_ROUTES.saved.project(MISSING_ID)],
   ] as const)('answers 401 to %s %s without a token', async (method, path) => {
-    const response = await request(server)[method](path)
+    const response = await api.anonymous[method](path)
 
     expect(response.status).toBe(401)
   })

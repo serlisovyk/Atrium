@@ -1,8 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import { io, type Socket } from 'socket.io-client'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   createInviteResponseSchema,
@@ -20,14 +18,10 @@ import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { countFor, listAs } from '@tests/support/domain/notifications'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  taskPath,
-  workspacePath,
-} from '@tests/support/integration/tracker'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
@@ -44,13 +38,13 @@ const prefix = `atrium-test-${randomUUID()}`
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const sockets: Socket[] = []
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
@@ -67,9 +61,9 @@ interface Scene {
 async function createScene(): Promise<Scene> {
   const team = await createTeam('Team')
 
-  const project = await createProject(server, team, PROJECT_KEY)
+  const project = await createProject(api, team, PROJECT_KEY)
 
-  await createProject(server, team, OTHER_KEY)
+  await createProject(api, team, OTHER_KEY)
 
   return {
     team,
@@ -82,19 +76,21 @@ async function createScene(): Promise<Scene> {
 }
 
 function comment(scene: Scene, as: Session, number: number, body = 'Looks good') {
-  return callAs(server, 'post', as, taskPath(scene.team, number, '/comments')).send({
-    body,
-  })
+  return api
+    .as(as)
+    .post(API_ROUTES.workspace(scene.team.slug).project().task(number).comments(), {
+      body,
+    })
 }
 
 async function ofType(session: Session, type: NotificationType) {
-  const { items } = await listAs(server, session)
+  const { items } = await listAs(api, session)
 
   return items.filter((item) => item.type === type)
 }
 
 async function waitForCount(session: Session, count: number) {
-  await vi.waitFor(async () => expect(await countFor(server, session)).toBe(count), {
+  await vi.waitFor(async () => expect(await countFor(api, session)).toBe(count), {
     timeout: WORKER_TIMEOUT_MS,
   })
 }
@@ -102,7 +98,7 @@ async function waitForCount(session: Session, count: number) {
 async function stayAt(session: Session, count: number) {
   await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
 
-  expect(await countFor(server, session)).toBe(count)
+  expect(await countFor(api, session)).toBe(count)
 }
 
 async function connect(session: Session) {
@@ -147,7 +143,7 @@ async function deleteQueueKeys(): Promise<void> {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp(
+  ;({ app, prisma, api } = await createIntegrationApp(
     { 'queue.prefix': prefix },
     { hasQueues: true },
   ))
@@ -169,7 +165,7 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner)
+      const task = await createTask(api, scene.team, scene.team.owner)
 
       const bobSocket = await connect(scene.bob)
 
@@ -179,14 +175,14 @@ describe('notifications made from the events, through the queue and the worker',
 
       const ownerEvents = listenTo(ownerSocket)
 
-      await callAs(
-        server,
-        'patch',
-        scene.team.owner,
-        taskPath(scene.team, task.number),
-      ).send({
-        assigneeId: scene.bob.id,
-      })
+      await api
+        .as(scene.team.owner)
+        .patch(
+          API_ROUTES.workspace(scene.team.slug).project().task(task.number).root,
+          {
+            assigneeId: scene.bob.id,
+          },
+        )
 
       await waitForCount(scene.bob, 1)
 
@@ -215,10 +211,10 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      await createTask(server, scene.team, scene.team.owner, {
+      await createTask(api, scene.team, scene.team.owner, {
         assigneeId: scene.bob.id,
       })
-      await createTask(server, scene.team, scene.carol, {
+      await createTask(api, scene.team, scene.carol, {
         assigneeId: scene.carol.id,
       })
 
@@ -233,16 +229,16 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner)
+      const task = await createTask(api, scene.team, scene.team.owner)
 
-      await callAs(
-        server,
-        'patch',
-        scene.team.owner,
-        taskPath(scene.team, task.number),
-      ).send({
-        assigneeId: scene.bob.id,
-      })
+      await api
+        .as(scene.team.owner)
+        .patch(
+          API_ROUTES.workspace(scene.team.slug).project().task(task.number).root,
+          {
+            assigneeId: scene.bob.id,
+          },
+        )
       await waitForCount(scene.bob, 1)
 
       await comment(scene, scene.carol, task.number, 'First')
@@ -268,8 +264,8 @@ describe('notifications made from the events, through the queue and the worker',
 
       expect(commented).toHaveLength(1)
       expect(commented[0]?.actor).toMatchObject({ id: scene.carol.id })
-      expect(await countFor(server, scene.bob)).toBe(2)
-      expect(await countFor(server, scene.team.owner)).toBe(1)
+      expect(await countFor(api, scene.bob)).toBe(2)
+      expect(await countFor(api, scene.team.owner)).toBe(1)
       await stayAt(scene.carol, 0)
     },
     WORKER_TIMEOUT_MS * 3,
@@ -280,31 +276,28 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner, {
+      const task = await createTask(api, scene.team, scene.team.owner, {
         assigneeId: scene.bob.id,
       })
 
       await waitForCount(scene.bob, 1)
 
-      const response = await callAs(
-        server,
-        'get',
-        scene.team.owner,
-        workspacePath(scene.team, `/projects/${PROJECT_KEY}/statuses`),
-      )
+      const response = await api
+        .as(scene.team.owner)
+        .get(API_ROUTES.workspace(scene.team.slug).project(PROJECT_KEY).statuses())
 
       const statuses = statusesResponseSchema.parse(response.body).statuses
 
       const target = statuses.find(({ id }) => id !== task.statusId)
 
-      await callAs(
-        server,
-        'post',
-        scene.team.owner,
-        taskPath(scene.team, task.number, '/move'),
-      ).send({
-        statusId: target?.id,
-      })
+      await api
+        .as(scene.team.owner)
+        .post(
+          API_ROUTES.workspace(scene.team.slug).project().task(task.number).move,
+          {
+            statusId: target?.id,
+          },
+        )
 
       await waitForCount(scene.bob, 2)
 
@@ -326,7 +319,7 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner)
+      const task = await createTask(api, scene.team, scene.team.owner)
 
       await prisma.db.task.update({
         where: { id: task.id },
@@ -346,7 +339,7 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner, {
+      const task = await createTask(api, scene.team, scene.team.owner, {
         assigneeId: scene.bob.id,
       })
 
@@ -378,7 +371,7 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner, {
+      const task = await createTask(api, scene.team, scene.team.owner, {
         assigneeId: scene.bob.id,
       })
 
@@ -412,12 +405,11 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      await callAs(
-        server,
-        'post',
-        scene.team.owner,
-        workspacePath(scene.team, `/projects/${OTHER_KEY}/guests`),
-      ).send({ userId: scene.guest.id })
+      await api
+        .as(scene.team.owner)
+        .post(API_ROUTES.workspace(scene.team.slug).project(OTHER_KEY).guests(), {
+          userId: scene.guest.id,
+        })
 
       await waitForCount(scene.guest, 1)
 
@@ -441,20 +433,15 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const invite = await callAs(
-        server,
-        'post',
-        scene.team.owner,
-        workspacePath(scene.team, '/invites'),
-      ).send({ role: MEMBER })
+      const invite = await api
+        .as(scene.team.owner)
+        .post(API_ROUTES.workspace(scene.team.slug).invites(), { role: MEMBER })
 
       const { token } = createInviteResponseSchema.parse(invite.body)
 
       const joiner = await registerUser()
 
-      await request(server)
-        .post(`/api/v1/invites/${token}/accept`)
-        .set('Authorization', `Bearer ${joiner.token}`)
+      await api.as(joiner).post(API_ROUTES.invites.accept(token))
 
       await waitForCount(scene.team.owner, 1)
       await waitForCount(scene.admin, 1)
@@ -477,25 +464,21 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner)
+      const task = await createTask(api, scene.team, scene.team.owner)
 
-      await callAs(
-        server,
-        'put',
-        scene.carol,
-        taskPath(scene.team, task.number, '/watch'),
-      )
+      await api
+        .as(scene.carol)
+        .put(API_ROUTES.workspace(scene.team.slug).project().task(task.number).watch)
       await comment(scene, scene.bob, task.number, 'First')
 
       await waitForCount(scene.carol, 1)
       await waitForCount(scene.team.owner, 1)
 
-      await callAs(
-        server,
-        'delete',
-        scene.carol,
-        taskPath(scene.team, task.number, '/watch'),
-      )
+      await api
+        .as(scene.carol)
+        .delete(
+          API_ROUTES.workspace(scene.team.slug).project().task(task.number).watch,
+        )
       await comment(scene, scene.bob, task.number, 'Second')
 
       await vi.waitFor(
@@ -522,20 +505,19 @@ describe('notifications made from the events, through the queue and the worker',
     async () => {
       const scene = await createScene()
 
-      const task = await createTask(server, scene.team, scene.team.owner)
+      const task = await createTask(api, scene.team, scene.team.owner)
 
-      await callAs(
-        server,
-        'delete',
-        scene.bob,
-        taskPath(scene.team, task.number, '/watch'),
-      )
-      await callAs(
-        server,
-        'patch',
-        scene.team.owner,
-        taskPath(scene.team, task.number),
-      ).send({ assigneeId: scene.bob.id })
+      await api
+        .as(scene.bob)
+        .delete(
+          API_ROUTES.workspace(scene.team.slug).project().task(task.number).watch,
+        )
+      await api
+        .as(scene.team.owner)
+        .patch(
+          API_ROUTES.workspace(scene.team.slug).project().task(task.number).root,
+          { assigneeId: scene.bob.id },
+        )
 
       await waitForCount(scene.bob, 1)
       await comment(scene, scene.carol, task.number)

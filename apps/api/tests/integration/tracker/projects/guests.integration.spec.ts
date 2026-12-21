@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -15,9 +13,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import { createProject, workspacePath } from '@tests/support/integration/tracker'
+import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
 const { ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
@@ -26,44 +26,37 @@ const EMAIL_DOMAIN = '@project-guests-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
 
-function guestsPath(team: Pick<Team, 'slug'>, key: string, suffix = '') {
-  return workspacePath(team, `/projects/${key}/guests${suffix}`)
-}
-
-function sendAs(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
-
-  return body ? call.send(body) : call
-}
-
 async function postGuest(team: Team, key: string, guest: Session) {
-  return sendAs('post', team.owner, guestsPath(team, key), { userId: guest.id })
+  return api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project(key).guests(), {
+      userId: guest.id,
+    })
 }
 
 async function keysSeenBy(team: Team, session: Session) {
-  const response = await sendAs('get', session, workspacePath(team, '/projects'))
+  const response = await api
+    .as(session)
+    .get(API_ROUTES.workspace(team.slug).projects)
 
   return projectsResponseSchema.parse(response.body).projects.map(({ key }) => key)
 }
 
 function changeRole(team: Team, target: Session, role: WorkspaceRole) {
-  return sendAs('patch', team.owner, workspacePath(team, `/members/${target.id}`), {
-    role,
-  })
+  return api
+    .as(team.owner)
+    .patch(API_ROUTES.workspace(team.slug).members(target.id), {
+      role,
+    })
 }
 
 function countGuestRows(userId: string) {
@@ -71,7 +64,7 @@ function countGuestRows(userId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -84,14 +77,20 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Site' })
-    await createProject(server, team, 'DIP', { name: 'Diploma' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Site' })
+    await createProject(api, team, 'DIP', { name: 'Diploma' })
 
     const response = await postGuest(team, PROJECT_KEY, guest)
 
-    const opened = await sendAs('get', guest, workspacePath(team, '/projects/WEB'))
-    const hidden = await sendAs('get', guest, workspacePath(team, '/projects/DIP'))
-    const missing = await sendAs('get', guest, workspacePath(team, '/projects/NOPE'))
+    const opened = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).project().root)
+    const hidden = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).project('DIP').root)
+    const missing = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).project('NOPE').root)
 
     expect(response.status).toBe(201)
     expect(projectGuestResponseSchema.parse(response.body).guest.userId).toBe(
@@ -108,7 +107,7 @@ describe('guests of a project on PostgreSQL', () => {
     const first = await addMember(team, GUEST)
     const second = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
     await postGuest(team, PROJECT_KEY, first)
 
     expect(await keysSeenBy(team, first)).toEqual([PROJECT_KEY])
@@ -119,20 +118,18 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
     await postGuest(team, PROJECT_KEY, guest)
 
-    const removed = await sendAs(
-      'delete',
-      team.owner,
-      guestsPath(team, PROJECT_KEY, `/${guest.id}`),
-    )
-    const opened = await sendAs('get', guest, workspacePath(team, '/projects/WEB'))
-    const again = await sendAs(
-      'delete',
-      team.owner,
-      guestsPath(team, PROJECT_KEY, `/${guest.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
+    const opened = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).project().root)
+    const again = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
 
     expect(removed.status).toBe(204)
     expect(opened.status).toBe(404)
@@ -145,13 +142,17 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(server, team, PROJECT_KEY, { name: 'Site' })
+    const project = await createProject(api, team, PROJECT_KEY, { name: 'Site' })
 
     await postGuest(team, PROJECT_KEY, guest)
 
-    const listed = await sendAs('get', team.owner, guestsPath(team, PROJECT_KEY))
+    const listed = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().guests())
 
-    await sendAs('delete', team.owner, guestsPath(team, PROJECT_KEY, `/${guest.id}`))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
 
     const events = await prisma.db.auditEvent.findMany({
       where: {
@@ -190,7 +191,7 @@ describe('guests of a project on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
     const responses = await Promise.all(
       [team.owner, admin, member].map((session) =>
@@ -218,7 +219,7 @@ describe('guests of a project on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(server, team, PROJECT_KEY)
+    const project = await createProject(api, team, PROJECT_KEY)
 
     await prisma.db.project.update({
       where: { id: project.id },
@@ -226,7 +227,9 @@ describe('guests of a project on PostgreSQL', () => {
     })
 
     const added = await postGuest(team, PROJECT_KEY, guest)
-    const opened = await sendAs('get', guest, workspacePath(team, '/projects/WEB'))
+    const opened = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).project().root)
 
     expect(added.status).toBe(201)
     expect(
@@ -239,16 +242,14 @@ describe('guests of a project on PostgreSQL', () => {
     const other = await createTeam()
     const foreignGuest = await addMember(other, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
-    await createProject(server, other, 'OTH')
+    await createProject(api, team, PROJECT_KEY)
+    await createProject(api, other, 'OTH')
 
     const outsider = await postGuest(team, PROJECT_KEY, foreignGuest)
     const foreignProject = await postGuest(team, 'OTH', foreignGuest)
-    const stranger = await sendAs(
-      'get',
-      await registerUser(),
-      guestsPath(team, PROJECT_KEY),
-    )
+    const stranger = await api
+      .as(await registerUser())
+      .get(API_ROUTES.workspace(team.slug).project().guests())
 
     expect(outsider.status).toBe(404)
     expect(foreignProject.status).toBe(404)
@@ -262,26 +263,32 @@ describe('guests of a project on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
 
-    const byAdmin = await sendAs('post', admin, guestsPath(team, PROJECT_KEY), {
-      userId: guest.id,
-    })
+    const byAdmin = await api
+      .as(admin)
+      .post(API_ROUTES.workspace(team.slug).project().guests(), {
+        userId: guest.id,
+      })
 
     const statuses = await Promise.all(
       [member, guest].map(async (session) => [
-        (await sendAs('get', session, guestsPath(team, PROJECT_KEY))).status,
         (
-          await sendAs('post', session, guestsPath(team, PROJECT_KEY), {
-            userId: guest.id,
-          })
+          await api
+            .as(session)
+            .get(API_ROUTES.workspace(team.slug).project().guests())
         ).status,
         (
-          await sendAs(
-            'delete',
-            session,
-            guestsPath(team, PROJECT_KEY, `/${guest.id}`),
-          )
+          await api
+            .as(session)
+            .post(API_ROUTES.workspace(team.slug).project().guests(), {
+              userId: guest.id,
+            })
+        ).status,
+        (
+          await api
+            .as(session)
+            .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
         ).status,
       ]),
     )
@@ -300,15 +307,18 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
     await postGuest(team, PROJECT_KEY, guest)
 
-    const left = await sendAs('delete', guest, workspacePath(team, '/members/me'))
+    const left = await api
+      .as(guest)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
 
     expect(left.status).toBe(204)
     expect(await countGuestRows(guest.id)).toBe(0)
     expect(
-      (await sendAs('get', guest, workspacePath(team, '/projects/WEB'))).status,
+      (await api.as(guest).get(API_ROUTES.workspace(team.slug).project().root))
+        .status,
     ).toBe(404)
   })
 
@@ -316,19 +326,18 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
     await postGuest(team, PROJECT_KEY, guest)
 
-    const removed = await sendAs(
-      'delete',
-      team.owner,
-      workspacePath(team, `/members/${guest.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(guest.id))
 
     expect(removed.status).toBe(204)
     expect(await countGuestRows(guest.id)).toBe(0)
     expect(
-      (await sendAs('get', guest, workspacePath(team, '/projects/WEB'))).status,
+      (await api.as(guest).get(API_ROUTES.workspace(team.slug).project().root))
+        .status,
     ).toBe(404)
   })
 
@@ -336,14 +345,14 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(server, team, PROJECT_KEY)
+    const project = await createProject(api, team, PROJECT_KEY)
 
     await postGuest(team, PROJECT_KEY, guest)
     await prisma.db.project.delete({ where: { id: project.id } })
 
     expect(await countGuestRows(guest.id)).toBe(0)
 
-    const second = await createProject(server, team, 'API')
+    const second = await createProject(api, team, 'API')
 
     await postGuest(team, 'API', guest)
     await prisma.db.workspace.delete({ where: { id: team.id } })
@@ -360,7 +369,7 @@ describe('what takes the guest rows away on PostgreSQL', () => {
       const guest = await addMember(team, GUEST)
       const other = await addMember(team, GUEST)
 
-      await createProject(server, team, PROJECT_KEY)
+      await createProject(api, team, PROJECT_KEY)
       await postGuest(team, PROJECT_KEY, guest)
       await postGuest(team, PROJECT_KEY, other)
 
@@ -376,7 +385,7 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
     await postGuest(team, PROJECT_KEY, guest)
     await changeRole(team, guest, MEMBER)
 
@@ -392,17 +401,14 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    await createProject(server, team, PROJECT_KEY)
+    await createProject(api, team, PROJECT_KEY)
     await postGuest(team, PROJECT_KEY, guest)
 
-    const transferred = await sendAs(
-      'post',
-      team.owner,
-      workspacePath(team, '/transfer'),
-      {
+    const transferred = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).transfer, {
         userId: guest.id,
-      },
-    )
+      })
 
     expect(transferred.status).toBe(200)
     expect(await countGuestRows(guest.id)).toBe(0)
@@ -415,7 +421,7 @@ describe('the schema of the guest rows', () => {
     const team = await createTeam()
     const guest = await addMember(team, GUEST)
 
-    const project = await createProject(server, team, PROJECT_KEY)
+    const project = await createProject(api, team, PROJECT_KEY)
     const membership = await prisma.db.membership.findFirstOrThrow({
       where: { userId: guest.id },
     })

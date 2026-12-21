@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   sprintResponseSchema,
@@ -11,66 +9,47 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@sprints-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects/WEB${suffix}`
-}
-
-function send(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  return request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
 async function createSprintProject(team: Team) {
-  const created = await send(
-    'post',
-    team.owner,
-    `${WORKSPACES_PATH}/${team.slug}/projects`,
-    {
+  const created = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).projects, {
       name: 'Website',
       key: PROJECT_KEY,
-    },
-  )
+    })
 
   expect(created.status).toBe(201)
 
-  const enabled = await send('patch', team.owner, projectPath(team), {
-    sprintsEnabled: true,
-  })
+  const enabled = await api
+    .as(team.owner)
+    .patch(API_ROUTES.workspace(team.slug).project().root, {
+      sprintsEnabled: true,
+    })
 
   expect(enabled.status).toBe(200)
 }
 
 async function addSprint(team: Team, body: object = {}) {
-  const response = await send(
-    'post',
-    team.owner,
-    projectPath(team, '/sprints'),
-    body,
-  )
+  const response = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().sprints(), body)
 
   expect(response.status).toBe(201)
 
@@ -78,15 +57,17 @@ async function addSprint(team: Team, body: object = {}) {
 }
 
 async function addTask(team: Team, title: string) {
-  const response = await send('post', team.owner, projectPath(team, '/tasks'), {
-    title,
-  })
+  const response = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+      title,
+    })
 
   return taskResponseSchema.parse(response.body).task
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -103,11 +84,15 @@ describe('the sprints of a project on PostgreSQL', () => {
     const first = await addSprint(team)
     const second = await addSprint(team, { name: 'Launch', goal: 'Ship it' })
 
-    await send('delete', team.owner, projectPath(team, `/sprints/${second.id}`))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().sprints(second.id))
 
     const third = await addSprint(team, { startDate: '2026-12-14' })
 
-    const list = await send('get', team.owner, projectPath(team, '/sprints'))
+    const list = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().sprints())
 
     const { sprints } = sprintsResponseSchema.parse(list.body)
 
@@ -126,15 +111,12 @@ describe('the sprints of a project on PostgreSQL', () => {
 
     const sprint = await addSprint(team, { startDate: '2026-12-14' })
 
-    const changed = await send(
-      'patch',
-      team.owner,
-      projectPath(team, `/sprints/${sprint.id}`),
-      {
+    const changed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().sprints(sprint.id), {
         name: 'Renamed',
         endDate: '2026-12-28',
-      },
-    )
+      })
 
     expect(sprintResponseSchema.parse(changed.body).sprint).toMatchObject({
       name: 'Renamed',
@@ -142,14 +124,11 @@ describe('the sprints of a project on PostgreSQL', () => {
       endDate: '2026-12-28',
     })
 
-    const refused = await send(
-      'patch',
-      team.owner,
-      projectPath(team, `/sprints/${sprint.id}`),
-      {
+    const refused = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().sprints(sprint.id), {
         endDate: '2026-12-01',
-      },
-    )
+      })
 
     expect(refused.status).toBe(400)
   })
@@ -167,11 +146,9 @@ describe('the sprints of a project on PostgreSQL', () => {
       data: { sprintId: sprint.id },
     })
 
-    const removed = await send(
-      'delete',
-      team.owner,
-      projectPath(team, `/sprints/${sprint.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().sprints(sprint.id))
 
     expect(removed.status).toBe(204)
 
@@ -179,11 +156,9 @@ describe('the sprints of a project on PostgreSQL', () => {
 
     expect(stored.sprintId).toBeNull()
 
-    const feed = await send(
-      'get',
-      team.owner,
-      projectPath(team, `/tasks/${task.number}/feed`),
-    )
+    const feed = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().task(task.number).feed)
 
     expect(taskFeedResponseSchema.parse(feed.body).items[0]).toMatchObject({
       type: 'sprint_changed',
@@ -196,14 +171,13 @@ describe('the sprints of a project on PostgreSQL', () => {
     const team = await createTeam()
 
     await createSprintProject(team)
-    await send('patch', team.owner, projectPath(team), { sprintsEnabled: false })
+    await api.as(team.owner).patch(API_ROUTES.workspace(team.slug).project().root, {
+      sprintsEnabled: false,
+    })
 
-    const response = await send(
-      'post',
-      team.owner,
-      projectPath(team, '/sprints'),
-      {},
-    )
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().sprints(), {})
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('SPRINTS_DISABLED')
@@ -217,11 +191,9 @@ describe('the sprints of a project on PostgreSQL', () => {
 
     const sprint = await addSprint(team)
 
-    const response = await send(
-      'delete',
-      stranger.owner,
-      projectPath(team, `/sprints/${sprint.id}`),
-    )
+    const response = await api
+      .as(stranger.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().sprints(sprint.id))
 
     expect(response.status).toBe(404)
   })
@@ -233,7 +205,9 @@ describe('starting and completing sprints on PostgreSQL', () => {
 
     await createSprintProject(team)
 
-    const statuses = await send('get', team.owner, projectPath(team, '/statuses'))
+    const statuses = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().statuses())
     const done = (statuses.body.statuses as { id: string; category: string }[]).find(
       ({ category }) => category === 'done',
     )
@@ -253,32 +227,27 @@ describe('starting and completing sprints on PostgreSQL', () => {
       data: { sprintId: first.id, points: 8 },
     })
 
-    const started = await send(
-      'post',
-      team.owner,
-      projectPath(team, `/sprints/${first.id}/start`),
-    )
+    const started = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().sprintStart(first.id))
 
     expect(sprintResponseSchema.parse(started.body).sprint).toMatchObject({
       state: 'active',
       startPoints: 13,
     })
 
-    const refused = await send(
-      'post',
-      team.owner,
-      projectPath(team, `/sprints/${second.id}/start`),
-    )
+    const refused = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().sprintStart(second.id))
 
     expect(refused.status).toBe(409)
     expect(errorCodeOf(refused)).toBe('SPRINT_ALREADY_ACTIVE')
 
-    const completed = await send(
-      'post',
-      team.owner,
-      projectPath(team, `/sprints/${first.id}/complete`),
-      { moveTo: second.id },
-    )
+    const completed = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().sprintComplete(first.id), {
+        moveTo: second.id,
+      })
 
     expect(sprintResponseSchema.parse(completed.body).sprint).toMatchObject({
       state: 'completed',
@@ -293,11 +262,9 @@ describe('starting and completing sprints on PostgreSQL', () => {
 
     expect(stored.map(({ sprintId }) => sprintId)).toEqual([first.id, second.id])
 
-    const next = await send(
-      'post',
-      team.owner,
-      projectPath(team, `/sprints/${second.id}/start`),
-    )
+    const next = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().sprintStart(second.id))
 
     expect(next.status).toBe(200)
   })

@@ -2,8 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { getQueueToken } from '@nestjs/bullmq'
 import type { INestApplication } from '@nestjs/common'
 import type { Queue } from 'bullmq'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   adminJobsResponseSchema,
@@ -19,17 +17,16 @@ import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
 import { PASSWORD } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@jobs-integration.test'
 
 const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 
 vi.hoisted(() => vi.stubEnv('ADMIN_EMAILS', 'admin@jobs-integration.test'))
-
-const JOBS_PATH = '/api/v1/admin/jobs'
 
 const WORKER_TIMEOUT_MS = 15_000
 
@@ -39,10 +36,10 @@ let app: INestApplication
 
 let prisma: PrismaService
 
-let server: App
+let api: ApiClient
 
 const { deleteTestData, createTeam } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -52,9 +49,11 @@ let adminToken: string
 let adminId: string
 
 async function registerAdmin(): Promise<void> {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({ email: ADMIN_EMAIL, name: 'Server Admin', password: PASSWORD })
+  const response = await api.anonymous.post(API_ROUTES.auth.register, {
+    email: ADMIN_EMAIL,
+    name: 'Server Admin',
+    password: PASSWORD,
+  })
 
   const { accessToken, user } = authResponseSchema.parse(response.body)
 
@@ -75,15 +74,13 @@ async function deleteQueueKeys(): Promise<void> {
 }
 
 async function listJobs() {
-  const response = await request(server)
-    .get(JOBS_PATH)
-    .set('Authorization', `Bearer ${adminToken}`)
+  const response = await api.withToken(adminToken).get(API_ROUTES.admin.jobs)
 
   return adminJobsResponseSchema.parse(response.body).jobs
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp(
+  ;({ app, prisma, api } = await createIntegrationApp(
     { 'queue.prefix': prefix },
     { hasQueues: true },
   ))
@@ -113,10 +110,9 @@ describe('the admin jobs', () => {
   test(
     'runs a job on demand: the worker finishes it, the list shows its result and the audit log the request',
     async () => {
-      const response = await request(server)
-        .post(`${JOBS_PATH}/${MAINTENANCE_JOB.TRASH_PURGE}/run`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({})
+      const response = await api
+        .withToken(adminToken)
+        .post(API_ROUTES.admin.runJob(MAINTENANCE_JOB.TRASH_PURGE), {})
 
       expect(response.status).toBe(202)
 
@@ -161,10 +157,9 @@ describe('the admin jobs', () => {
   )
 
   test('answers 404 for a job no scheduler has', async () => {
-    const response = await request(server)
-      .post(`${JOBS_PATH}/unknown/run`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({})
+    const response = await api
+      .withToken(adminToken)
+      .post(API_ROUTES.admin.runJob('unknown'), {})
 
     expect(response.status).toBe(404)
   })
@@ -172,14 +167,11 @@ describe('the admin jobs', () => {
   test('answers an account that is not the admin 404 on both routes', async () => {
     const team = await createTeam('Jobs')
 
-    const list = await request(server)
-      .get(JOBS_PATH)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    const list = await api.as(team.owner).get(API_ROUTES.admin.jobs)
 
-    const run = await request(server)
-      .post(`${JOBS_PATH}/${MAINTENANCE_JOB.TRASH_PURGE}/run`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({})
+    const run = await api
+      .as(team.owner)
+      .post(API_ROUTES.admin.runJob(MAINTENANCE_JOB.TRASH_PURGE), {})
 
     expect(list.status).toBe(404)
     expect(run.status).toBe(404)
@@ -195,10 +187,9 @@ describe('the admin jobs', () => {
       try {
         const responses = await Promise.all(
           Array.from({ length: 6 }, () =>
-            request(server)
-              .post(`${JOBS_PATH}/${MAINTENANCE_JOB.CLEANUP_EXPIRED}/run`)
-              .set('Authorization', `Bearer ${adminToken}`)
-              .send({}),
+            api
+              .withToken(adminToken)
+              .post(API_ROUTES.admin.runJob(MAINTENANCE_JOB.CLEANUP_EXPIRED), {}),
           ),
         )
 

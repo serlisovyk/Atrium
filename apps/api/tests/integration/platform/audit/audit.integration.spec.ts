@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -11,10 +9,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@audit-integration.test'
 
@@ -24,35 +23,28 @@ vi.hoisted(() => {
   vi.stubEnv('ADMIN_EMAILS', 'admin@audit-integration.test')
 })
 
-const AUDIT_PATH = '/api/v1/admin/audit'
-
 const MAX_PAGE_SIZE = 100
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createWorkspace, uniqueEmail, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 async function register(email: string) {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({ email, name: USER_NAME, password: PASSWORD })
+  const response = await api.anonymous.post(API_ROUTES.auth.register, {
+    email,
+    name: USER_NAME,
+    password: PASSWORD,
+  })
 
   const { accessToken, user } = authResponseSchema.parse(response.body)
 
   return { token: accessToken, id: user.id }
-}
-
-function postAs(token: string, path: string, body?: object) {
-  return request(server)
-    .post(path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
 }
 
 function countListedEvents() {
@@ -60,13 +52,13 @@ function countListedEvents() {
 }
 
 function getAudit(token: string, query = '') {
-  return request(server)
-    .get(`${AUDIT_PATH}?pageSize=${MAX_PAGE_SIZE}${query}`)
-    .set('Authorization', `Bearer ${token}`)
+  return api
+    .withToken(token)
+    .get(`${API_ROUTES.admin.audit}?pageSize=${MAX_PAGE_SIZE}${query}`)
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
@@ -84,16 +76,16 @@ describe('the audit log on PostgreSQL', () => {
     const admin = await register(ADMIN_EMAIL)
     const ada = await register(uniqueEmail('ada'))
 
-    await postAs(ada.token, '/api/v1/account/password', {
+    await api.as(ada).post(API_ROUTES.account.password, {
       currentPassword: PASSWORD,
       newPassword: NEW_PASSWORD,
     })
-    await postAs(ada.token, '/api/v1/account/logout-all')
+    await api.as(ada).post(API_ROUTES.account.logoutAll)
 
-    await postAs(admin.token, `/api/v1/admin/users/${ada.id}/ban`, {
+    await api.as(admin).post(API_ROUTES.admin.banUser(ada.id), {
       reason: 'Spam',
     })
-    await postAs(admin.token, `/api/v1/admin/users/${ada.id}/unban`)
+    await api.as(admin).post(API_ROUTES.admin.unbanUser(ada.id))
 
     const response = await getAudit(admin.token)
 
@@ -117,16 +109,13 @@ describe('the audit log on PostgreSQL', () => {
     const admin = await register(ADMIN_EMAIL)
     const ada = await register(uniqueEmail('ada'))
 
-    const link = await postAs(
-      admin.token,
-      `/api/v1/admin/users/${ada.id}/reset-link`,
-    )
+    const link = await api.as(admin).post(API_ROUTES.admin.resetLink(ada.id))
 
     const { token } = passwordResetLinkResponseSchema.parse(link.body)
 
-    await request(server)
-      .post(`/api/v1/password-reset/${token}`)
-      .send({ password: NEW_PASSWORD })
+    await api.anonymous.post(API_ROUTES.passwordReset(token), {
+      password: NEW_PASSWORD,
+    })
 
     const response = await getAudit(admin.token)
 
@@ -145,11 +134,11 @@ describe('the audit log on PostgreSQL', () => {
     const admin = await register(ADMIN_EMAIL)
     const ada = await register(uniqueEmail('ada'))
 
-    await postAs(ada.token, '/api/v1/account/password', {
+    await api.as(ada).post(API_ROUTES.account.password, {
       currentPassword: PASSWORD,
       newPassword: NEW_PASSWORD,
     })
-    await postAs(admin.token, `/api/v1/admin/users/${ada.id}/ban`, {
+    await api.as(admin).post(API_ROUTES.admin.banUser(ada.id), {
       reason: 'Spam',
     })
 
@@ -170,8 +159,8 @@ describe('the audit log on PostgreSQL', () => {
     const admin = await register(ADMIN_EMAIL)
     const ada = await register(uniqueEmail('ada'))
 
-    await postAs(ada.token, '/api/v1/account/logout-all')
-    await postAs(admin.token, `/api/v1/admin/users/${ada.id}/unban`)
+    await api.as(ada).post(API_ROUTES.account.logoutAll)
+    await api.as(admin).post(API_ROUTES.admin.unbanUser(ada.id))
 
     const countBefore = await countListedEvents()
 
@@ -185,9 +174,9 @@ describe('the audit log on PostgreSQL', () => {
       },
     })
 
-    const second = await request(server)
-      .get(`${AUDIT_PATH}?pageSize=1&page=2`)
-      .set('Authorization', `Bearer ${admin.token}`)
+    const second = await api
+      .as(admin)
+      .get(`${API_ROUTES.admin.audit}?pageSize=1&page=2`)
 
     const countAfter = await countListedEvents()
 
@@ -236,7 +225,7 @@ describe('the audit log on PostgreSQL', () => {
     const admin = await register(ADMIN_EMAIL)
     const ada = await register(uniqueEmail('ada'))
 
-    await postAs(ada.token, '/api/v1/account/logout-all')
+    await api.as(ada).post(API_ROUTES.account.logoutAll)
 
     const event = await prisma.db.auditEvent.findFirstOrThrow({
       where: { actorId: ada.id, type: AUDIT_EVENT_TYPE.LOGGED_OUT_EVERYWHERE },

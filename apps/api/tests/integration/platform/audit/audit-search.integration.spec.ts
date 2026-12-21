@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -11,10 +9,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import type { Session, Team } from '@tests/support/integration/types'
-import { REGISTER_PATH, WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Session } from '@tests/support/integration/types'
 
 vi.hoisted(() => {
   vi.stubEnv('ADMIN_EMAILS', 'admin@audit-search-integration.test')
@@ -24,48 +23,38 @@ const EMAIL_DOMAIN = '@audit-search-integration.test'
 
 const ADMIN_EMAIL = `admin${EMAIL_DOMAIN}`
 
-const ADMIN_AUDIT_PATH = '/api/v1/admin/audit'
-
 const { PROJECT_DELETED, PROJECT_CREATED, PASSWORD_CHANGED } = AUDIT_EVENT_TYPE
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 async function registerAdmin(): Promise<Session> {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({ email: ADMIN_EMAIL, name: 'Admin', password: PASSWORD })
+  const response = await api.anonymous.post(API_ROUTES.auth.register, {
+    email: ADMIN_EMAIL,
+    name: 'Admin',
+    password: PASSWORD,
+  })
 
   const { accessToken, user } = authResponseSchema.parse(response.body)
 
   return { id: user.id, token: accessToken }
 }
 
-function getLog(session: Session, path: string, query: string) {
-  return request(server)
-    .get(`${path}${query}`)
-    .set('Authorization', `Bearer ${session.token}`)
-}
-
 async function findDetails(session: Session, path: string, query: string) {
-  const response = await getLog(session, path, query)
+  const response = await api.as(session).get(`${path}${query}`)
 
   const { events, total } = auditEventsResponseSchema.parse(response.body)
 
   const marks = events.map(({ details }) => details?.mark)
 
   return { marks, total, status: response.status }
-}
-
-function workspaceLog(team: Pick<Team, 'slug'>) {
-  return `${WORKSPACES_PATH}/${team.slug}/audit`
 }
 
 interface EventChanges {
@@ -95,7 +84,7 @@ function addEvent(
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(async () => {
@@ -119,7 +108,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const found = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=QUARTERLY-${needle}`,
     )
 
@@ -143,7 +132,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const byName = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=marta ${needle}`,
     )
 
@@ -153,7 +142,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const byEmail = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=${encodeURIComponent(email.toUpperCase())}`,
     )
 
@@ -174,7 +163,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const result = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=${encodeURIComponent(text)}`,
     )
 
@@ -190,11 +179,15 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const found = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=${text}`,
     )
 
-    const all = await findDetails(team.owner, workspaceLog(team), '')
+    const all = await findDetails(
+      team.owner,
+      API_ROUTES.workspace(team.slug).audit,
+      '',
+    )
 
     expect(found).toEqual({ marks: [], total: 0, status: 200 })
     expect(all.marks).toContain('one')
@@ -214,21 +207,19 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const byDetails = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=${needle}`,
     )
 
     const byActor = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=Ada&actorId=${team.owner.id}`,
     )
 
-    const foreign = await getLog(
-      team.owner,
-      workspaceLog(other),
-      `?searchTerm=${needle}`,
-    )
+    const foreign = await api
+      .as(team.owner)
+      .get(`${API_ROUTES.workspace(other.slug).audit}?searchTerm=${needle}`)
 
     expect(byDetails.marks).toEqual([`mine-${needle}`])
     expect(byActor.marks).not.toContain(`foreign-actor-${needle}`)
@@ -273,11 +264,15 @@ describe('the filters of the workspace log on PostgreSQL', () => {
 
     const query = `?type=project_deleted&actorId=${member.id}&from=2026-11-01&to=2026-11-30`
 
-    const all = await findDetails(team.owner, workspaceLog(team), query)
+    const all = await findDetails(
+      team.owner,
+      API_ROUTES.workspace(team.slug).audit,
+      query,
+    )
 
     const second = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       `${query}&pageSize=2&page=2`,
     )
 
@@ -314,11 +309,15 @@ describe('the filters of the workspace log on PostgreSQL', () => {
       at: '2026-11-16T09:00:00.000Z',
     })
 
-    const all = await findDetails(team.owner, workspaceLog(team), '?searchTerm=tie-')
+    const all = await findDetails(
+      team.owner,
+      API_ROUTES.workspace(team.slug).audit,
+      '?searchTerm=tie-',
+    )
 
     const past = await findDetails(
       team.owner,
-      workspaceLog(team),
+      API_ROUTES.workspace(team.slug).audit,
       '?searchTerm=tie-&page=9',
     )
 
@@ -344,13 +343,13 @@ describe('the search and the filters of the admin log on PostgreSQL', () => {
 
     const byDetails = await findDetails(
       admin,
-      ADMIN_AUDIT_PATH,
+      API_ROUTES.admin.audit,
       `?searchTerm=${needle}`,
     )
 
     const byType = await findDetails(
       admin,
-      ADMIN_AUDIT_PATH,
+      API_ROUTES.admin.audit,
       `?type=password_changed&actorId=${team.owner.id}&searchTerm=${needle}`,
     )
 
@@ -367,13 +366,13 @@ describe('the search and the filters of the admin log on PostgreSQL', () => {
 
     const team = await createTeam('Plain')
 
-    const asOwner = await getLog(team.owner, ADMIN_AUDIT_PATH, '?searchTerm=a')
+    const asOwner = await api
+      .as(team.owner)
+      .get(`${API_ROUTES.admin.audit}?searchTerm=a`)
 
-    const wrong = await getLog(
-      admin,
-      ADMIN_AUDIT_PATH,
-      '?from=2026-11-02&to=2026-11-01',
-    )
+    const wrong = await api
+      .as(admin)
+      .get(`${API_ROUTES.admin.audit}?from=2026-11-02&to=2026-11-01`)
 
     expect(asOwner.status).toBe(404)
     expect(wrong.status).toBe(400)

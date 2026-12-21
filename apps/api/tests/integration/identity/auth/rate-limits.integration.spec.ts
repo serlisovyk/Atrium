@@ -1,13 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@rate-limits-integration.test'
 
@@ -23,26 +22,29 @@ const OTHER_ADDRESS = '203.0.113.8'
 
 let app: INestApplication | undefined
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { uniqueEmail } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 async function startApp(trustedProxies = 0) {
-  ;({ app, prisma, server } = await createIntegrationApp({
+  ;({ app, prisma, api } = await createIntegrationApp({
     'app.trustedProxies': trustedProxies,
   }))
 }
 
 function logInFrom(email: string, address?: string) {
-  const call = request(server).post(LOGIN_PATH)
+  const call = api.anonymous.post(API_ROUTES.auth.login, {
+    email,
+    password: PASSWORD,
+  })
 
   if (address) call.set(FORWARDED_FOR_HEADER, address)
 
-  return call.send({ email, password: PASSWORD })
+  return call
 }
 
 async function failLogins(email: string, count: number, address?: string) {
@@ -67,10 +69,9 @@ async function failFromAddresses(email: string, count: number) {
   const statuses: number[] = []
 
   for (let attempt = 0; attempt < count; attempt += 1) {
-    const response = await request(server)
-      .post(LOGIN_PATH)
+    const response = await api.anonymous
+      .post(API_ROUTES.auth.login, { email, password: 'wrong password' })
       .set(FORWARDED_FOR_HEADER, nextAddress())
-      .send({ email, password: 'wrong password' })
 
     statuses.push(response.status)
   }
@@ -135,9 +136,11 @@ describe('the login limit on Redis', () => {
   test('clears the failed attempts of an email after a successful login', async () => {
     await startApp(1)
     const email = uniqueEmail()
-    await request(server)
-      .post(REGISTER_PATH)
-      .send({ email, name: USER_NAME, password: PASSWORD })
+    await api.anonymous.post(API_ROUTES.auth.register, {
+      email,
+      name: USER_NAME,
+      password: PASSWORD,
+    })
 
     await failFromAddresses(email, EMAIL_FAILURE_LIMIT - 1)
     const success = await logInFrom(email, nextAddress())

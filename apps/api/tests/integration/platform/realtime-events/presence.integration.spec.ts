@@ -1,5 +1,4 @@
 import type { Socket } from 'socket.io-client'
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   projectPresenceEventSchema,
@@ -7,12 +6,12 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { USER_NAME } from '@tests/support/constants'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
-  as,
-  basePath,
   createRealtimeHarness,
   receivesNothing,
   WAIT_MS,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const { PROJECT_PRESENCE, LEAVE_PROJECT } = SOCKET_EVENT
@@ -253,10 +252,11 @@ describe('project presence', () => {
     const scene = await createScene()
     const guest = await addMember(scene.team, WORKSPACE_ROLE.GUEST)
 
-    await as(
-      scene.team.owner,
-      request(h.server).post(`${basePath(scene.team)}/projects/${scene.key}/guests`),
-    ).send({ userId: guest.id })
+    await h.api
+      .as(scene.team.owner)
+      .post(API_ROUTES.workspace(scene.team.slug).project(scene.key).guests(), {
+        userId: guest.id,
+      })
 
     const socket = await connect(guest)
 
@@ -319,10 +319,9 @@ describe('project presence', () => {
       IMMEDIATE_MS,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(`${basePath(scene.team)}/members/${member.id}`),
-    )
+    await h.api
+      .as(scene.team.owner)
+      .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 
     await updated
   })
@@ -330,9 +329,9 @@ describe('project presence', () => {
   test('a guest who is taken out of the project leaves its list', async () => {
     const scene = await createScene()
     const guest = await addMember(scene.team, WORKSPACE_ROLE.GUEST)
-    const guestsUrl = `${basePath(scene.team)}/projects/${scene.key}/guests`
+    const guests = routesOf(scene).guests
 
-    await as(scene.team.owner, request(h.server).post(guestsUrl)).send({
+    await h.api.as(scene.team.owner).post(guests(), {
       userId: guest.id,
     })
 
@@ -347,7 +346,7 @@ describe('project presence', () => {
       IMMEDIATE_MS,
     )
 
-    await as(scene.team.owner, request(h.server).delete(`${guestsUrl}/${guest.id}`))
+    await h.api.as(scene.team.owner).delete(guests(guest.id))
 
     await updated
   })

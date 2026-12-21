@@ -1,17 +1,15 @@
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   addGuest,
   createProject,
   createTask,
-  taskPath,
-  workspacePath,
 } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
@@ -21,10 +19,10 @@ const EMAIL_DOMAIN = '@task-watchers-access-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -36,9 +34,9 @@ interface Seeded {
 }
 
 async function seedProject(team: Team, key: string): Promise<Seeded> {
-  await createProject(server, team, key)
+  await createProject(api, team, key)
 
-  const task = await createTask(server, team, team.owner, {}, key)
+  const task = await createTask(api, team, team.owner, {}, key)
 
   return { key, number: task.number, taskId: task.id }
 }
@@ -50,18 +48,19 @@ async function joinWorkspace(team: Team, { id }: Session) {
 }
 
 async function watchTask(team: Team, as: Session, seeded: Seeded) {
-  const url = taskPath(team, seeded.number, '/watch', seeded.key)
+  const url = API_ROUTES.workspace(team.slug)
+    .project(seeded.key)
+    .task(seeded.number).watch
 
-  await callAs(server, 'put', as, url)
+  await api.as(as).put(url)
 }
 
 async function unwatch(team: Team, as: Session, seeded: Seeded) {
-  await callAs(
-    server,
-    'delete',
-    as,
-    taskPath(team, seeded.number, '/watch', seeded.key),
-  )
+  await api
+    .as(as)
+    .delete(
+      API_ROUTES.workspace(team.slug).project(seeded.key).task(seeded.number).watch,
+    )
 }
 
 function rowsOf({ id }: Session) {
@@ -69,7 +68,7 @@ function rowsOf({ id }: Session) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -99,12 +98,9 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     await watchTask(otherTeam, member, other)
     await watchTask(team, colleague, watched)
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
     expect(removed.status).toBe(204)
     expect(await rowsOf(member)).toBe(1)
@@ -126,12 +122,9 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     await watchTask(team, member, seeded)
     await watchTask(otherTeam, member, other)
 
-    const left = await callAs(
-      server,
-      'delete',
-      member,
-      workspacePath(team, '/members/me'),
-    )
+    const left = await api
+      .as(member)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
 
     expect(left.status).toBe(204)
     expect(await rowsOf(member)).toBe(1)
@@ -149,20 +142,17 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     const otherGuest = await addMember(team, GUEST)
 
     for (const { key } of [first, second]) {
-      await addGuest(server, team, guest, key)
-      await addGuest(server, team, otherGuest, key)
+      await addGuest(api, team, guest, key)
+      await addGuest(api, team, otherGuest, key)
     }
 
     await watchTask(team, guest, first)
     await watchTask(team, guest, second)
     await watchTask(team, otherGuest, first)
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/projects/${first.key}/guests/${guest.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project(first.key).guests(guest.id))
 
     expect(removed.status).toBe(204)
     expect(await rowsOf(guest)).toBe(1)
@@ -190,12 +180,9 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     await watchTask(otherTeam, member, other)
     await watchTask(team, colleague, first)
 
-    const changed = await callAs(
-      server,
-      'patch',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    ).send({ role: GUEST })
+    const changed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: GUEST })
 
     expect(changed.status).toBe(200)
     expect(await rowsOf(member)).toBe(1)
@@ -210,12 +197,9 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
 
     await watchTask(team, member, seeded)
-    await callAs(
-      server,
-      'patch',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    ).send({ role: 'admin' })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: 'admin' })
 
     expect(await rowsOf(member)).toBe(1)
   })
@@ -228,12 +212,9 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
 
     await unwatch(team, member, seeded)
-    await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    )
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
     await joinWorkspace(team, member)
 
     expect(await rowsOf(member)).toBe(0)

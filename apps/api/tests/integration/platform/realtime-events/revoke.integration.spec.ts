@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   accessRevokedEventSchema,
@@ -8,10 +7,9 @@ import {
   taskChangedEventSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   ALL_EVENTS,
-  as,
-  basePath,
   createRealtimeHarness,
   next,
   receivesNothing,
@@ -67,10 +65,9 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(`${basePath(scene.team)}/members/${member.id}`),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 
     expect(response.status).toBe(204)
     expect(await revoked).toEqual({ workspaceId: scene.team.id, projectId: null })
@@ -97,7 +94,9 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    await as(member, request(h.server).delete(`${basePath(scene.team)}/members/me`))
+    await h.api
+      .as(member)
+      .delete(API_ROUTES.workspace(scene.team.slug).members('me'))
 
     expect((await revoked).projectId).toBeNull()
   })
@@ -114,10 +113,11 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).patch(`${basePath(scene.team)}/members/${member.id}`),
-    ).send({ role: WORKSPACE_ROLE.GUEST })
+    const response = await h.api
+      .as(scene.team.owner)
+      .patch(API_ROUTES.workspace(scene.team.slug).members(member.id), {
+        role: WORKSPACE_ROLE.GUEST,
+      })
 
     expect(response.status).toBe(200)
     expect((await revoked).projectId).toBeNull()
@@ -140,10 +140,11 @@ describe('access revoked', () => {
       receivesNothing(workspaceSocket, SOCKET_EVENT.ACCESS_REVOKED),
     ])
 
-    await as(
-      scene.team.owner,
-      request(h.server).patch(`${basePath(scene.team)}/members/${member.id}`),
-    ).send({ role: WORKSPACE_ROLE.ADMIN })
+    await h.api
+      .as(scene.team.owner)
+      .patch(API_ROUTES.workspace(scene.team.slug).members(member.id), {
+        role: WORKSPACE_ROLE.ADMIN,
+      })
 
     expect(await quiet).toEqual([true, true])
 
@@ -164,10 +165,11 @@ describe('access revoked', () => {
     const guest = await addMember(scene.team, WORKSPACE_ROLE.GUEST)
 
     for (const key of [scene.key, 'OTH']) {
-      await as(
-        scene.team.owner,
-        request(h.server).post(`${basePath(scene.team)}/projects/${key}/guests`),
-      ).send({ userId: guest.id })
+      await h.api
+        .as(scene.team.owner)
+        .post(API_ROUTES.workspace(scene.team.slug).project(key).guests(), {
+          userId: guest.id,
+        })
     }
 
     const personal = await connect(guest)
@@ -183,12 +185,11 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(
-        `${basePath(scene.team)}/projects/${scene.key}/guests/${guest.id}`,
-      ),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(
+        API_ROUTES.workspace(scene.team.slug).project(scene.key).guests(guest.id),
+      )
 
     expect(response.status).toBe(204)
     expect(await revoked).toEqual({
@@ -204,10 +205,11 @@ describe('access revoked', () => {
     )
 
     await createTask(scene)
-    await as(
-      scene.team.owner,
-      request(h.server).post(`${basePath(scene.team)}/projects/OTH/tasks`),
-    ).send({ title: 'Other' })
+    await h.api
+      .as(scene.team.owner)
+      .post(API_ROUTES.workspace(scene.team.slug).project('OTH').tasks(), {
+        title: 'Other',
+      })
 
     expect(await quiet).toBe(true)
     expect((await stillIn).projectId).toBe(other.id)
@@ -223,10 +225,9 @@ describe('access revoked', () => {
       projectResyncEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(`${basePath(scene.team)}/members/${member.id}`),
-    )
+    await h.api
+      .as(scene.team.owner)
+      .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 
     expect((await resync).projectId).toBe(scene.projectId)
   })
@@ -240,10 +241,11 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(`${basePath(scene.team)}/projects/${scene.key}`),
-    ).send({ key: scene.key })
+    await h.api
+      .as(scene.team.owner)
+      .delete(API_ROUTES.workspace(scene.team.slug).project(scene.key).root, {
+        key: scene.key,
+      })
 
     expect(await revoked).toEqual({
       workspaceId: scene.team.id,
@@ -266,10 +268,9 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(basePath(scene.team)),
-    ).send({ name: 'Team' })
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(API_ROUTES.workspace(scene.team.slug).root, { name: 'Team' })
 
     expect(response.status).toBe(204)
     expect(await revoked).toEqual({ workspaceId: scene.team.id, projectId: null })
@@ -286,10 +287,9 @@ describe('access revoked', () => {
       SOCKET_EVENT.ACCESS_REVOKED,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(`${basePath(scene.team)}/members/${member.id}`),
-    )
+    await h.api
+      .as(scene.team.owner)
+      .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 
     expect(await quiet).toBe(true)
   })

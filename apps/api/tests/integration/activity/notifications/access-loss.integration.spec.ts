@@ -1,13 +1,13 @@
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { listAs, seedNotification } from '@tests/support/domain/notifications'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import { createProject, workspacePath } from '@tests/support/integration/tracker'
+import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
@@ -16,10 +16,10 @@ const EMAIL_DOMAIN = '@notifications-access-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -31,13 +31,13 @@ async function joinWorkspace(team: Team, { id }: Session) {
 }
 
 async function idsOf(session: Session) {
-  const { items } = await listAs(server, session)
+  const { items } = await listAs(api, session)
 
   return items.map(({ id }) => id).toSorted()
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -69,12 +69,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
       workspaceId: team.id,
     })
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
     expect(removed.status).toBe(204)
     expect(await idsOf(member)).toEqual([kept.id])
@@ -97,12 +94,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
       workspaceId: otherTeam.id,
     })
 
-    const left = await callAs(
-      server,
-      'delete',
-      member,
-      workspacePath(team, '/members/me'),
-    )
+    const left = await api
+      .as(member)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
 
     expect(left.status).toBe(204)
     expect(await idsOf(member)).toEqual([kept.id])
@@ -111,21 +105,20 @@ describe('notifications when access is lost, on PostgreSQL', () => {
   test('deletes the notifications of a guest taken off a project, of that project only', async () => {
     const team = await createTeam('Team')
 
-    const first = await createProject(server, team, 'AAA')
+    const first = await createProject(api, team, 'AAA')
 
-    const second = await createProject(server, team, 'BBB')
+    const second = await createProject(api, team, 'BBB')
 
     const guest = await addMember(team, GUEST)
 
     const otherGuest = await addMember(team, GUEST)
 
     for (const { key } of [first, second]) {
-      await callAs(
-        server,
-        'post',
-        team.owner,
-        workspacePath(team, `/projects/${key}/guests`),
-      ).send({ userId: guest.id })
+      await api
+        .as(team.owner)
+        .post(API_ROUTES.workspace(team.slug).project(key).guests(), {
+          userId: guest.id,
+        })
     }
 
     await seedNotification(prisma, {
@@ -146,12 +139,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
       projectId: first.id,
     })
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/projects/${first.key}/guests/${guest.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project(first.key).guests(guest.id))
 
     expect(removed.status).toBe(204)
     expect(await idsOf(guest)).toEqual([kept.id])
@@ -163,9 +153,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
 
     const otherTeam = await createTeam('Other')
 
-    const first = await createProject(server, team, 'AAA')
+    const first = await createProject(api, team, 'AAA')
 
-    const second = await createProject(server, team, 'BBB')
+    const second = await createProject(api, team, 'BBB')
 
     const member = await addMember(team, MEMBER)
 
@@ -197,12 +187,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
       projectId: first.id,
     })
 
-    const changed = await callAs(
-      server,
-      'patch',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    ).send({ role: GUEST })
+    const changed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: GUEST })
 
     expect(changed.status).toBe(200)
     expect(await idsOf(member)).toEqual([kept.id, otherWorkspace.id].toSorted())
@@ -212,7 +199,7 @@ describe('notifications when access is lost, on PostgreSQL', () => {
   test('keeps the notifications of a member whose role changes without losing projects', async () => {
     const team = await createTeam('Team')
 
-    const project = await createProject(server, team, 'AAA')
+    const project = await createProject(api, team, 'AAA')
 
     const member = await addMember(team, MEMBER)
 
@@ -222,12 +209,9 @@ describe('notifications when access is lost, on PostgreSQL', () => {
       projectId: project.id,
     })
 
-    await callAs(
-      server,
-      'patch',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    ).send({ role: 'admin' })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: 'admin' })
 
     expect(await idsOf(member)).toEqual([row.id])
   })
@@ -235,7 +219,7 @@ describe('notifications when access is lost, on PostgreSQL', () => {
   test('deletes the notifications of a project and of a workspace deleted for good', async () => {
     const team = await createTeam('Team')
 
-    const project = await createProject(server, team, 'AAA')
+    const project = await createProject(api, team, 'AAA')
 
     const { owner } = team
 

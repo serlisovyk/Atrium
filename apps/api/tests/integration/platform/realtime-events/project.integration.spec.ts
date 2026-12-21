@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   projectDeletedEventSchema,
@@ -6,10 +5,9 @@ import {
   SOCKET_EVENT,
   TAB_ID_HEADER,
 } from '@atrium/shared'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   ALL_EVENTS,
-  as,
-  basePath,
   createRealtimeHarness,
   next,
   receivesNothing,
@@ -42,21 +40,18 @@ describe('project events', () => {
 
     expect((await created).project.key).toBe('NEW')
 
+    const routes = API_ROUTES.workspace(team.slug).project('NEW')
+
     const steps = [
-      [SOCKET_EVENT.PROJECT_UPDATED, 'patch', '', { name: 'Renamed' }],
-      [SOCKET_EVENT.PROJECT_ARCHIVED, 'post', '/archive', undefined],
-      [SOCKET_EVENT.PROJECT_RESTORED, 'post', '/restore', undefined],
+      [SOCKET_EVENT.PROJECT_UPDATED, 'patch', routes.root, { name: 'Renamed' }],
+      [SOCKET_EVENT.PROJECT_ARCHIVED, 'post', routes.archive, undefined],
+      [SOCKET_EVENT.PROJECT_RESTORED, 'post', routes.restore, undefined],
     ] as const
 
-    for (const [event, method, suffix, body] of steps) {
+    for (const [event, method, path, body] of steps) {
       const received = next(scene.workspaceSocket, event, projectEventSchema)
 
-      await as(
-        team.owner,
-        request(h.server)[method](`${basePath(team)}/projects/NEW${suffix}`),
-      )
-        .set(TAB_ID_HEADER, TAB_ID)
-        .send(body)
+      await h.api.as(team.owner)[method](path, body).set(TAB_ID_HEADER, TAB_ID)
 
       const payload = await received
 
@@ -70,12 +65,11 @@ describe('project events', () => {
       projectDeletedEventSchema,
     )
 
-    await as(
-      team.owner,
-      request(h.server).delete(`${basePath(team)}/projects/NEW`),
-    ).send({
-      key: 'NEW',
-    })
+    await h.api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project('NEW').root, {
+        key: 'NEW',
+      })
 
     expect((await deleted).projectId).toBe(project.id)
     expect(await receivesNothing(outsider, ...ALL_EVENTS)).toBe(true)
@@ -83,11 +77,11 @@ describe('project events', () => {
 
   test('archiving an archived project sends nothing', async () => {
     const scene = await createScene()
-    const url = `${basePath(scene.team)}/projects/${scene.key}/archive`
-    await as(scene.team.owner, request(h.server).post(url))
+    const url = API_ROUTES.workspace(scene.team.slug).project(scene.key).archive
+    await h.api.as(scene.team.owner).post(url)
     const quiet = receivesNothing(scene.workspaceSocket, ...ALL_EVENTS)
 
-    await as(scene.team.owner, request(h.server).post(url))
+    await h.api.as(scene.team.owner).post(url)
 
     expect(await quiet).toBe(true)
   })

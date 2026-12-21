@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   projectResyncEventSchema,
@@ -10,12 +9,11 @@ import {
 } from '@atrium/shared'
 import {
   ALL_EVENTS,
-  as,
   createRealtimeHarness,
   next,
   receivesNothing,
-  statusesUrl,
   TAB_ID,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const h = createRealtimeHarness('@realtime-status-events-integration.test')
@@ -37,12 +35,10 @@ describe('status events', () => {
       statusEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).post(statusesUrl(scene)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).statuses(), { name: 'Review', category: 'started' })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ name: 'Review', category: 'started' })
 
     const { status } = await created
 
@@ -55,10 +51,9 @@ describe('status events', () => {
       statusEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).patch(statusesUrl(scene, `/${status.id}`)),
-    ).send({ name: 'QA' })
+    await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).statuses(status.id), { name: 'QA' })
 
     expect((await updated).status.name).toBe('QA')
 
@@ -69,10 +64,9 @@ describe('status events', () => {
       statusMovedEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).patch(statusesUrl(scene, `/${status.id}/position`)),
-    ).send({ afterId: first?.id })
+    await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).statusPosition(status.id), { afterId: first?.id })
 
     const event = await moved
 
@@ -90,10 +84,9 @@ describe('status events', () => {
       projectResyncEventSchema,
     )
 
-    await as(
-      scene.team.owner,
-      request(h.server).patch(statusesUrl(scene, `/${first?.id}`)),
-    ).send({ category: 'started' })
+    await h.api
+      .as(scene.team.owner)
+      .patch(routesOf(scene).statuses(first?.id), { category: 'started' })
 
     expect((await resync).projectId).toBe(scene.projectId)
   })
@@ -114,12 +107,9 @@ describe('status events', () => {
       projectResyncEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).delete(
-        `${statusesUrl(scene, `/${from?.id}`)}?moveTo=${to?.id}`,
-      ),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .delete(`${routesOf(scene).statuses(from?.id)}?moveTo=${to?.id}`)
 
     const event = await deleted
 

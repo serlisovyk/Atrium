@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   projectResponseSchema,
@@ -13,19 +11,15 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   startQueryCounter,
   type QueryCounter,
 } from '@tests/support/integration/query-count'
-import {
-  createProject,
-  createTask,
-  taskPath,
-} from '@tests/support/integration/tracker'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
-import { TIMER_PATH } from '@tests/support/paths/tasks'
 
 const { MEMBER } = WORKSPACE_ROLE
 
@@ -37,44 +31,33 @@ const MINUTE_MS = 60_000
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 let queries: QueryCounter
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function sendAs(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
-
-  return body ? call.send(body) : call
-}
-
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
-}
-
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+  await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
   return {
     team,
-    first: await createTask(server, team, team.owner, { title: 'First' }),
-    second: await createTask(server, team, team.owner, { title: 'Second' }),
+    first: await createTask(api, team, team.owner, { title: 'First' }),
+    second: await createTask(api, team, team.owner, { title: 'Second' }),
   }
 }
 
 function startOn(team: Team, session: Session, number: number) {
-  return sendAs('post', session, taskPath(team, number, '/timer'), { date: DAY })
+  return api
+    .as(session)
+    .post(API_ROUTES.workspace(team.slug).project().task(number).timer, {
+      date: DAY,
+    })
 }
 
 async function backdate(session: Session, minutes: number) {
@@ -85,7 +68,7 @@ async function backdate(session: Session, minutes: number) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   queries = await startQueryCounter()
 })
 
@@ -124,19 +107,23 @@ describe('the timer of a task on PostgreSQL', () => {
       author: { id: member.id },
     })
 
-    const current = await sendAs('get', member, TIMER_PATH)
+    const current = await api.as(member).get(API_ROUTES.timer.current)
 
     expect(timerResponseSchema.parse(current.body).timer?.id).toBe(timer.id)
 
-    const entries = await sendAs(
-      'get',
-      member,
-      taskPath(team, first.number, '/time-entries'),
-    )
+    const entries = await api
+      .as(member)
+      .get(
+        API_ROUTES.workspace(team.slug).project().task(first.number).timeEntries(),
+      )
 
     expect(timeEntriesResponseSchema.parse(entries.body).entries).toHaveLength(1)
     expect(
-      (await sendAs('get', member, taskPath(team, first.number))).body,
+      (
+        await api
+          .as(member)
+          .get(API_ROUTES.workspace(team.slug).project().task(first.number).root)
+      ).body,
     ).toMatchObject({ task: { spentMinutes: 5 } })
   })
 
@@ -146,14 +133,14 @@ describe('the timer of a task on PostgreSQL', () => {
     await startOn(team, team.owner, first.number)
     await backdate(team.owner, 90)
 
-    const stopped = await sendAs('post', team.owner, `${TIMER_PATH}/stop`)
+    const stopped = await api.as(team.owner).post(API_ROUTES.timer.stop)
 
     expect(stopTimerResponseSchema.parse(stopped.body).entry).toMatchObject({
       taskId: first.id,
       minutes: 90,
     })
-    expect((await sendAs('post', team.owner, `${TIMER_PATH}/stop`)).status).toBe(404)
-    expect((await sendAs('get', team.owner, TIMER_PATH)).body).toEqual({
+    expect((await api.as(team.owner).post(API_ROUTES.timer.stop)).status).toBe(404)
+    expect((await api.as(team.owner).get(API_ROUTES.timer.current)).body).toEqual({
       timer: null,
     })
   })
@@ -196,7 +183,7 @@ describe('the timer of a task on PostgreSQL', () => {
     const other = await createTeam('Other')
 
     const foreign = await startOn(team, other.owner, first.number)
-    const read = await sendAs('get', other.owner, TIMER_PATH)
+    const read = await api.as(other.owner).get(API_ROUTES.timer.current)
 
     expect(foreign.status).toBe(404)
     expect(read.body).toEqual({ timer: null })
@@ -211,11 +198,9 @@ describe('the timer of a task on PostgreSQL', () => {
     await startOn(team, member, first.number)
     await backdate(member, 12)
 
-    const response = await sendAs(
-      'post',
-      team.owner,
-      projectPath(team, `/${PROJECT_KEY}/archive`),
-    )
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).archive)
 
     expect(response.status).toBe(200)
     expect(await prisma.db.taskTimer.count({ where: { taskId: first.id } })).toBe(0)
@@ -237,11 +222,9 @@ describe('the timer of a task on PostgreSQL', () => {
 
       queries.reset()
 
-      const response = await sendAs(
-        'post',
-        team.owner,
-        projectPath(team, `/${PROJECT_KEY}/archive`),
-      )
+      const response = await api
+        .as(team.owner)
+        .post(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).archive)
 
       expect(response.status).toBe(200)
 
@@ -272,11 +255,9 @@ describe('the timer of a task on PostgreSQL', () => {
     await startOn(team, member, first.number)
     await backdate(member, 3)
 
-    const response = await sendAs(
-      'delete',
-      team.owner,
-      `${WORKSPACES_PATH}/${team.slug}/members/${member.id}`,
-    )
+    const response = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
     expect(response.status).toBe(204)
     expect(await prisma.db.taskTimer.count({ where: { userId: member.id } })).toBe(0)
@@ -288,14 +269,20 @@ describe('the timer of a task on PostgreSQL', () => {
   test('answers 409 for an archived project and keeps the project readable', async () => {
     const { team, first } = await createScene()
 
-    await sendAs('post', team.owner, projectPath(team, `/${PROJECT_KEY}/archive`))
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).archive)
 
     const response = await startOn(team, team.owner, first.number)
 
     expect(response.status).toBe(409)
     expect(
       projectResponseSchema.parse(
-        (await sendAs('get', team.owner, projectPath(team, `/${PROJECT_KEY}`))).body,
+        (
+          await api
+            .as(team.owner)
+            .get(API_ROUTES.workspace(team.slug).project(PROJECT_KEY).root)
+        ).body,
       ).project.archivedAt,
     ).not.toBeNull()
   })

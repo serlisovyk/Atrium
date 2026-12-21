@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   taskDetailResponseSchema,
@@ -10,14 +9,10 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
-import { callAs } from '@tests/support/http/call-as'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import {
-  createProject,
-  createTask,
-  taskPath,
-  workspacePath,
-} from '@tests/support/integration/tracker'
+import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
 const { MEMBER } = WORKSPACE_ROLE
@@ -28,10 +23,10 @@ const TASK_COUNT = 5
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -39,7 +34,7 @@ const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(server, team)
+  await createProject(api, team)
 
   return {
     team,
@@ -49,7 +44,9 @@ async function createScene() {
 }
 
 async function open(team: Team, number: number, as: Session) {
-  const response = await callAs(server, 'get', as, taskPath(team, number))
+  const response = await api
+    .as(as)
+    .get(API_ROUTES.workspace(team.slug).project().task(number).root)
 
   const { isWatching, watcherCount } = taskDetailResponseSchema.parse(
     response.body,
@@ -59,7 +56,7 @@ async function open(team: Team, number: number, as: Session) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -71,9 +68,11 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
   test('tell the caller whether they watch the task and how many people do', async () => {
     const { team, bob, carol } = await createScene()
 
-    const task = await createTask(server, team, team.owner)
+    const task = await createTask(api, team, team.owner)
 
-    await callAs(server, 'put', bob, taskPath(team, task.number, '/watch'))
+    await api
+      .as(bob)
+      .put(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
 
     expect(await open(team, task.number, team.owner)).toEqual({
       isWatching: true,
@@ -92,10 +91,14 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
   test('do not count a person who stopped watching', async () => {
     const { team, bob } = await createScene()
 
-    const task = await createTask(server, team, team.owner)
+    const task = await createTask(api, team, team.owner)
 
-    await callAs(server, 'put', bob, taskPath(team, task.number, '/watch'))
-    await callAs(server, 'delete', bob, taskPath(team, task.number, '/watch'))
+    await api
+      .as(bob)
+      .put(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
+    await api
+      .as(bob)
+      .delete(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
 
     expect(await open(team, task.number, bob)).toEqual({
       isWatching: false,
@@ -106,12 +109,12 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
   test('show a new task as watched by its creator and its assignee', async () => {
     const { team, bob } = await createScene()
 
-    const response = await callAs(
-      server,
-      'post',
-      team.owner,
-      workspacePath(team, `/projects/${PROJECT_KEY}/tasks`),
-    ).send({ title: 'New', assigneeId: bob.id })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+        title: 'New',
+        assigneeId: bob.id,
+      })
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -121,9 +124,11 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
   test('are on the task that is changed, moved or restored', async () => {
     const { team, bob } = await createScene()
 
-    const task = await createTask(server, team, team.owner)
+    const task = await createTask(api, team, team.owner)
 
-    await callAs(server, 'put', bob, taskPath(team, task.number, '/watch'))
+    await api
+      .as(bob)
+      .put(API_ROUTES.workspace(team.slug).project().task(task.number).watch)
 
     const flagsOf = (response: { body: unknown }) => {
       const { isWatching, watcherCount } = taskResponseSchema.parse(
@@ -133,32 +138,29 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
       return { isWatching, watcherCount }
     }
 
-    const updated = await callAs(
-      server,
-      'patch',
-      bob,
-      taskPath(team, task.number),
-    ).send({ title: 'Renamed' })
+    const updated = await api
+      .as(bob)
+      .patch(API_ROUTES.workspace(team.slug).project().task(task.number).root, {
+        title: 'Renamed',
+      })
 
     const statuses = await prisma.db.status.findMany({
       where: { project: { key: PROJECT_KEY, workspaceId: team.id } },
     })
 
-    const moved = await callAs(
-      server,
-      'post',
-      team.owner,
-      taskPath(team, task.number, '/move'),
-    ).send({ statusId: statuses.at(-1)?.id })
+    const moved = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().task(task.number).move, {
+        statusId: statuses.at(-1)?.id,
+      })
 
-    await callAs(server, 'delete', team.owner, taskPath(team, task.number))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(task.number).root)
 
-    const restored = await callAs(
-      server,
-      'post',
-      team.owner,
-      taskPath(team, task.number, '/restore'),
-    )
+    const restored = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().restoreTask(task.number))
 
     expect(flagsOf(updated)).toEqual({ isWatching: true, watcherCount: 2 })
     expect(flagsOf(moved)).toEqual({ isWatching: true, watcherCount: 2 })
@@ -171,7 +173,7 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
     const numbers: number[] = []
 
     for (let index = 0; index < TASK_COUNT; index += 1) {
-      const task = await createTask(server, team, team.owner, {
+      const task = await createTask(api, team, team.owner, {
         title: `Task ${index}`,
       })
 
@@ -181,19 +183,20 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
     const [first, , third] = numbers
 
     for (const number of [first, third]) {
-      await callAs(server, 'put', bob, taskPath(team, number ?? 0, '/watch'))
+      await api.as(bob).put(
+        API_ROUTES.workspace(team.slug)
+          .project()
+          .task(number ?? 0).watch,
+      )
     }
 
     const counts = vi.spyOn(prisma.db.taskWatcher, 'groupBy')
 
     const own = vi.spyOn(prisma.db.taskWatcher, 'findMany')
 
-    const response = await callAs(
-      server,
-      'get',
-      bob,
-      workspacePath(team, `/projects/${PROJECT_KEY}/tasks`),
-    )
+    const response = await api
+      .as(bob)
+      .get(API_ROUTES.workspace(team.slug).project().tasks())
 
     const queries = [counts.mock.calls.length, own.mock.calls.length]
 

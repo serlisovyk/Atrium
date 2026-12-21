@@ -1,4 +1,3 @@
-import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import {
   SOCKET_EVENT,
@@ -7,13 +6,12 @@ import {
   taskLinksResponseSchema,
   taskResponseSchema,
 } from '@atrium/shared'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
-  as,
-  basePath,
   createRealtimeHarness,
   next,
   TAB_ID,
-  tasksUrl,
+  routesOf,
 } from '@tests/support/realtime/harness'
 
 const h = createRealtimeHarness('@realtime-task-link-events-integration.test')
@@ -27,10 +25,11 @@ afterEach(h.disconnectAll)
 afterAll(h.stop)
 
 async function createTaskIn(scene: Parameters<typeof createTask>[0], key: string) {
-  const response = await as(
-    scene.team.owner,
-    request(h.server).post(`${basePath(scene.team)}/projects/${key}/tasks`),
-  ).send({ title: 'Blocked' })
+  const response = await h.api
+    .as(scene.team.owner)
+    .post(API_ROUTES.workspace(scene.team.slug).project(key).tasks(), {
+      title: 'Blocked',
+    })
 
   return taskResponseSchema.parse(response.body).task
 }
@@ -58,12 +57,13 @@ describe('task link events', () => {
       taskChangedEventSchema,
     )
 
-    const response = await as(
-      scene.team.owner,
-      request(h.server).post(tasksUrl(scene, `/${blocker.number}/links`)),
-    )
+    const response = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).task(blocker.number).links(), {
+        type: 'blocks',
+        taskKey: blocked.key,
+      })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ type: 'blocks', taskKey: blocked.key })
 
     const own = await ownEvent
 
@@ -86,10 +86,12 @@ describe('task link events', () => {
     const blocker = await createTask(scene)
     const blocked = await createTask(scene)
 
-    const created = await as(
-      scene.team.owner,
-      request(h.server).post(tasksUrl(scene, `/${blocker.number}/links`)),
-    ).send({ type: 'blocks', taskKey: blocked.key })
+    const created = await h.api
+      .as(scene.team.owner)
+      .post(routesOf(scene).task(blocker.number).links(), {
+        type: 'blocks',
+        taskKey: blocked.key,
+      })
 
     const linkId = taskLinksResponseSchema.parse(created.body).links.blocks[0]?.id
 
@@ -103,12 +105,9 @@ describe('task link events', () => {
       })
     })
 
-    await as(
-      scene.team.owner,
-      request(h.server).delete(
-        tasksUrl(scene, `/${blocker.number}/links/${linkId}`),
-      ),
-    )
+    await h.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).task(blocker.number).links(linkId))
 
     expect(await received).toBe(0)
   })

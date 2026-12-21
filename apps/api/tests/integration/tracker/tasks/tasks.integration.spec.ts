@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -11,10 +9,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@tasks-integration.test'
 
@@ -29,31 +28,22 @@ const DONE: string = DEFAULT_SET[4].name
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function projectsPath(team: Pick<Team, 'slug'>) {
-  return `${WORKSPACES_PATH}/${team.slug}/projects`
-}
-
-function tasksPath(team: Pick<Team, 'slug'>, key = PROJECT_KEY) {
-  return `${projectsPath(team)}/${key}/tasks`
-}
-
-function postTask({ token }: Session, team: Pick<Team, 'slug'>, title: string) {
-  return request(server)
-    .post(tasksPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send({ title })
+function postTask(session: Session, team: Pick<Team, 'slug'>, title: string) {
+  return api
+    .as(session)
+    .post(API_ROUTES.workspace(team.slug).project().tasks(), { title })
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -65,7 +55,7 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('two tasks created at the same moment never get the same number', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -98,13 +88,13 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a deleted number is never handed out again', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
     await postTask(team.owner, team, 'First')
     await postTask(team.owner, team, 'Second')
 
-    const deleted = await request(server)
-      .delete(`${tasksPath(team)}/2`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    const deleted = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().tasks(2))
 
     const response = await postTask(team.owner, team, 'Third')
 
@@ -115,17 +105,21 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a due date is a calendar date and an estimate comes back as sent', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
-    const response = await request(server)
-      .post(tasksPath(team))
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ title: 'Plan', dueDate: '2026-12-31', estimateMinutes: 2400 })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+        title: 'Plan',
+        dueDate: '2026-12-31',
+        estimateMinutes: 2400,
+      })
 
-    const patched = await request(server)
-      .patch(`${tasksPath(team)}/1`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ dueDate: '2027-02-28' })
+    const patched = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        dueDate: '2027-02-28',
+      })
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
       dueDate: '2026-12-31',
@@ -137,7 +131,7 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('deleting a parent for good deletes its subtasks, and a project goes with its tasks', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -145,30 +139,31 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     const { id: parentId } = taskResponseSchema.parse(parent.body).task
 
-    await request(server)
-      .post(tasksPath(team))
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ title: 'Child', parentId })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+        title: 'Child',
+        parentId,
+      })
 
     await postTask(team.owner, team, 'Lone')
 
-    await request(server)
-      .delete(`${tasksPath(team)}/1`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().tasks(1))
 
-    await request(server)
-      .delete(`${tasksPath(team).replace(/\/tasks$/, '')}/trash/1`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().trash(1))
 
     const remaining = await prisma.db.task.findMany({
       where: { projectId: project.id },
       select: { title: true },
     })
 
-    const deletedProject = await request(server)
-      .delete(`${projectsPath(team)}/WEB`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ key: PROJECT_KEY })
+    const deletedProject = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().root, { key: PROJECT_KEY })
 
     const left = await prisma.db.task.count({ where: { projectId: project.id } })
 
@@ -180,7 +175,7 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a status that holds tasks is deleted through moveTo, and the tasks follow', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -195,15 +190,15 @@ describe('the tasks of a project on PostgreSQL', () => {
     const statusIdOf = (name: string) =>
       statuses.find((status) => status.name === name)?.id ?? ''
 
-    const path = `${projectsPath(team)}/WEB/statuses/${statusIdOf(BACKLOG)}`
+    const path = API_ROUTES.workspace(team.slug)
+      .project()
+      .statuses(statusIdOf(BACKLOG))
 
-    const refused = await request(server)
-      .delete(path)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    const refused = await api.as(team.owner).delete(path)
 
-    const moved = await request(server)
+    const moved = await api
+      .as(team.owner)
       .delete(`${path}?moveTo=${statusIdOf(DONE)}`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
 
     const task = await prisma.db.task.findFirstOrThrow({
       where: { projectId: project.id },
@@ -221,18 +216,20 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     const member = await addMember(team, 'member')
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
-    await request(server)
-      .post(tasksPath(team))
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ title: 'Assigned', assigneeId: member.id })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+        title: 'Assigned',
+        assigneeId: member.id,
+      })
 
-    const removed = await request(server)
-      .delete(`${WORKSPACES_PATH}/${team.slug}/members/${member.id}`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
     const task = await prisma.db.task.findFirstOrThrow({
       where: { projectId: project.id },
@@ -246,19 +243,19 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('the numbers of two projects are counted apart', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
-    await request(server)
-      .post(projectsPath(team))
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ name: 'Mobile', key: 'MOB' })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, { name: 'Mobile', key: 'MOB' })
 
     await postTask(team.owner, team, 'First')
 
-    const response = await request(server)
-      .post(tasksPath(team, 'MOB'))
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ title: 'In another project' })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project('MOB').tasks(), {
+        title: 'In another project',
+      })
 
     expect(taskResponseSchema.parse(response.body).task.key).toBe('MOB-1')
   })
@@ -266,7 +263,7 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('cards moved into the same place at the same moment get different ranks', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -289,10 +286,12 @@ describe('the tasks of a project on PostgreSQL', () => {
     const slot = { statusId: first.id, beforeId: above?.id, afterId: below?.id }
 
     const moves = Array.from({ length: PARALLEL_MOVES }, (_, index) =>
-      request(server)
-        .post(`${tasksPath(team)}/${index + 3}/move`)
-        .set('Authorization', `Bearer ${team.owner.token}`)
-        .send(slot),
+      api.as(team.owner).post(
+        API_ROUTES.workspace(team.slug)
+          .project()
+          .task(index + 3).move,
+        slot,
+      ),
     )
 
     const responses = await Promise.all(moves)
@@ -314,7 +313,7 @@ describe('the tasks of a project on PostgreSQL', () => {
   test('a move writes a status change, sets closedAt and the board and the list agree', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -325,14 +324,15 @@ describe('the tasks of a project on PostgreSQL', () => {
       select: { id: true },
     })
 
-    const moved = await request(server)
-      .post(`${tasksPath(team)}/1/move`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ statusId: done.id })
+    const moved = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().task(1).move, {
+        statusId: done.id,
+      })
 
-    const board = await request(server)
-      .get(`${projectsPath(team)}/WEB/board`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    const board = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().board)
 
     const events = await prisma.db.taskEvent.findMany({
       where: { task: { projectId: project.id } },

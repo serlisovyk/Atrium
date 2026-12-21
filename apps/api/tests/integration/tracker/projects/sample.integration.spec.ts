@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   ERROR_CODE,
@@ -14,10 +12,11 @@ import type { PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Session } from '@tests/support/integration/types'
 
 const { ADMIN, MEMBER } = WORKSPACE_ROLE
 
@@ -25,26 +24,15 @@ const EMAIL_DOMAIN = '@sample-project-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
 const { createTeam, addMember, registerUser, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
-
-function samplePath({ slug }: Pick<Team, 'slug'>) {
-  return `${WORKSPACES_PATH}/${slug}/projects/sample`
-}
-
-function createSample({ token }: Session, team: Pick<Team, 'slug'>) {
-  return request(server)
-    .post(samplePath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send({})
-}
 
 async function setLanguage({ id }: Session, language: Language) {
   await prisma.db.user.update({ where: { id }, data: { language } })
@@ -59,7 +47,7 @@ async function findTasks(key: string, workspaceId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
   bus = spyOnBus(app)
 })
 
@@ -72,7 +60,9 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
   test('lets the owner create a project with a filled board', async () => {
     const team = await createTeam()
 
-    const response = await createSample(team.owner, team)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -109,7 +99,7 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
 
     const member = await addMember(team, MEMBER)
 
-    await createSample(admin, team)
+    await api.as(admin).post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     const tasks = await findTasks('DEMO', team.id)
 
@@ -123,7 +113,9 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
 
     await setLanguage(team.owner, 'en')
 
-    const response = await createSample(team.owner, team)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     expect(projectResponseSchema.parse(response.body).project.name).toBe('Sample')
 
@@ -139,7 +131,9 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
 
     bus.emitAsync.mockClear()
 
-    const response = await createSample(team.owner, team)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -158,11 +152,17 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
   test('takes the next key for every new sample', async () => {
     const team = await createTeam()
 
-    const first = await createSample(team.owner, team)
+    const first = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
-    const second = await createSample(team.owner, team)
+    const second = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
-    const third = await createSample(team.owner, team)
+    const third = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     expect(
       [first, second, third].map(
@@ -181,7 +181,9 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
       ],
     })
 
-    const response = await createSample(team.owner, team)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     expect(projectResponseSchema.parse(response.body).project.key).toBe('DEMOB')
   })
@@ -191,9 +193,13 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
 
     const second = await createTeam()
 
-    await createSample(first.owner, first)
+    await api
+      .as(first.owner)
+      .post(API_ROUTES.workspace(first.slug).sampleProject, {})
 
-    const response = await createSample(second.owner, second)
+    const response = await api
+      .as(second.owner)
+      .post(API_ROUTES.workspace(second.slug).sampleProject, {})
 
     expect(projectResponseSchema.parse(response.body).project.key).toBe('DEMO')
   })
@@ -201,14 +207,15 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
   test('takes a freed key again after the project is deleted', async () => {
     const team = await createTeam()
 
-    await createSample(team.owner, team)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
-    await request(server)
-      .delete(`${WORKSPACES_PATH}/${team.slug}/projects/DEMO`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ key: 'DEMO' })
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project('DEMO').root, { key: 'DEMO' })
 
-    const response = await createSample(team.owner, team)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     expect(projectResponseSchema.parse(response.body).project.key).toBe('DEMO')
   })
@@ -224,7 +231,9 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
       })),
     })
 
-    const response = await createSample(team.owner, team)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe(ERROR_CODE.SAMPLE_KEYS_EXHAUSTED)
@@ -238,7 +247,9 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
 
     const member = await addMember(team, MEMBER)
 
-    const response = await createSample(member, team)
+    const response = await api
+      .as(member)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     expect(response.status).toBe(403)
     expect(await prisma.db.project.count({ where: { workspaceId: team.id } })).toBe(
@@ -251,7 +262,9 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
 
     const stranger = await registerUser()
 
-    const response = await createSample(stranger, team)
+    const response = await api
+      .as(stranger)
+      .post(API_ROUTES.workspace(team.slug).sampleProject, {})
 
     expect(response.status).toBe(404)
     expect(await prisma.db.project.count({ where: { workspaceId: team.id } })).toBe(
@@ -262,7 +275,10 @@ describe('POST /api/v1/workspaces/:slug/projects/sample', () => {
   test('answers 401 without a token', async () => {
     const team = await createTeam()
 
-    const response = await request(server).post(samplePath(team)).send({})
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace(team.slug).sampleProject,
+      {},
+    )
 
     expect(response.status).toBe(401)
   })

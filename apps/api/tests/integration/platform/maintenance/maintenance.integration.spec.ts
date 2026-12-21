@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { getQueueToken } from '@nestjs/bullmq'
 import type { INestApplication } from '@nestjs/common'
 import type { Queue } from 'bullmq'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   STATUS_CATEGORY,
@@ -21,6 +20,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from '@shared/constants'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { createRedisService } from '@tests/support/app/create-redis-service'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 
 const EMAIL_DOMAIN = '@maintenance-integration.test'
@@ -37,14 +37,14 @@ const apps: INestApplication[] = []
 
 let prisma: PrismaService
 
-let server: App
+let api: ApiClient
 
 let queue: Queue
 
 let schedule: MaintenanceScheduleService
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -76,7 +76,7 @@ beforeAll(async () => {
   const started = await startApp()
 
   prisma = started.prisma
-  server = started.server
+  api = started.api
   queue = started.app.get<Queue>(getQueueToken(MAINTENANCE_QUEUE))
   schedule = started.app.get(MaintenanceScheduleService)
 })

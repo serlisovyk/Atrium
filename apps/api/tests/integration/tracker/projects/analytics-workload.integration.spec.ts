@@ -1,6 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectWorkloadResponseSchema,
@@ -10,8 +9,10 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import { createProject, workspacePath } from '@tests/support/integration/tracker'
+import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@workload-integration.test'
@@ -27,34 +28,20 @@ interface SeededTask {
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return workspacePath(team, `/projects/WEB${suffix}`)
-}
-
-function send(
-  method: 'get' | 'post',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  return request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
 async function createProjectWithDoneStatus(team: Team) {
-  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+  await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
-  const response = await send('get', team.owner, projectPath(team, '/statuses'))
+  const response = await api
+    .as(team.owner)
+    .get(API_ROUTES.workspace(team.slug).project().statuses())
 
   const statuses = (
     response.body as { statuses: { id: string; category: string }[] }
@@ -66,9 +53,11 @@ async function createProjectWithDoneStatus(team: Team) {
 }
 
 async function seedTask(team: Team, task: SeededTask, statusId?: string) {
-  const created = await send('post', team.owner, projectPath(team, '/tasks'), {
-    title: 'Task',
-  })
+  const created = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+      title: 'Task',
+    })
 
   const { id } = taskResponseSchema.parse(created.body).task
 
@@ -90,11 +79,9 @@ async function workload(session: Session, team: Team, query = '') {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
 
-  const response = await send(
-    'get',
-    session,
-    projectPath(team, `/analytics/workload${query}`),
-  )
+  const response = await api
+    .as(session)
+    .get(`${API_ROUTES.workspace(team.slug).project().workload}${query}`)
 
   vi.useRealTimers()
 
@@ -108,7 +95,7 @@ function readWorkload(response: request.Response) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {

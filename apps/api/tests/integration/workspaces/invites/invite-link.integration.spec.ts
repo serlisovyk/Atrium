@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   acceptInviteResponseSchema,
@@ -13,13 +11,12 @@ import type { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
-
-const INVITES_PATH = '/api/v1/invites'
 
 const EMAIL_DOMAIN = '@invite-link-integration.test'
 
@@ -35,10 +32,10 @@ interface StoredLink {
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -55,30 +52,13 @@ async function createLink(
   team: Team,
   body: { role: WorkspaceRole; maxUses?: 1 | null },
 ): Promise<StoredLink> {
-  const response = await request(server)
-    .post(`${WORKSPACES_PATH}/${team.slug}/invites`)
-    .set('Authorization', `Bearer ${team.owner.token}`)
-    .send(body)
+  const response = await api
+    .as(team.owner)
+    .post(`${API_ROUTES.workspaces}/${team.slug}/invites`, body)
 
   const { invite, token } = createInviteResponseSchema.parse(response.body)
 
   return { id: invite.id, token }
-}
-
-function acceptAs({ token: accessToken }: Session, link: StoredLink) {
-  return request(server)
-    .post(`${INVITES_PATH}/${link.token}/accept`)
-    .set('Authorization', `Bearer ${accessToken}`)
-}
-
-function preview(link: StoredLink) {
-  return request(server).get(`${INVITES_PATH}/${link.token}`)
-}
-
-function previewAs({ token: accessToken }: Session, link: StoredLink) {
-  return request(server)
-    .get(`${INVITES_PATH}/${link.token}`)
-    .set('Authorization', `Bearer ${accessToken}`)
 }
 
 async function usedCount({ id }: StoredLink) {
@@ -98,7 +78,7 @@ function memberships(team: Team) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -115,7 +95,9 @@ describe('invite links on PostgreSQL', () => {
       const people = await registerUsers(CONCURRENT_ACCEPTS)
 
       const responses = await Promise.all(
-        people.map((person) => acceptAs(person, link)),
+        people.map((person) =>
+          api.as(person).post(API_ROUTES.invites.accept(link.token)),
+        ),
       )
 
       const statuses = responses.map(({ status }) => status).toSorted()
@@ -140,7 +122,9 @@ describe('invite links on PostgreSQL', () => {
       const people = await registerUsers(5)
 
       const responses = await Promise.all(
-        people.map((person) => acceptAs(person, link)),
+        people.map((person) =>
+          api.as(person).post(API_ROUTES.invites.accept(link.token)),
+        ),
       )
 
       const joined = responses.filter(({ status }) => status === 200)
@@ -160,8 +144,8 @@ describe('invite links on PostgreSQL', () => {
     const person = await registerUser()
 
     const responses = await Promise.all([
-      acceptAs(person, link),
-      acceptAs(person, link),
+      api.as(person).post(API_ROUTES.invites.accept(link.token)),
+      api.as(person).post(API_ROUTES.invites.accept(link.token)),
     ])
 
     expect(responses.map(({ status }) => status)).toEqual([200, 200])
@@ -176,7 +160,7 @@ describe('invite links on PostgreSQL', () => {
     const link = await createLink(team, { role: GUEST })
     const person = await registerUser()
 
-    const response = await acceptAs(person, link)
+    const response = await api.as(person).post(API_ROUTES.invites.accept(link.token))
 
     expect(response.status).toBe(200)
     expect(acceptInviteResponseSchema.parse(response.body).workspaceSlug).toBe(
@@ -192,7 +176,9 @@ describe('invite links on PostgreSQL', () => {
     const team = await createTeam()
     const link = await createLink(team, { role: GUEST })
 
-    const response = await acceptAs(team.owner, link)
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.invites.accept(link.token))
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ workspaceSlug: team.slug })
@@ -205,8 +191,8 @@ describe('invite links on PostgreSQL', () => {
     const link = await createLink(team, { role: MEMBER })
     const person = await registerUser()
 
-    await acceptAs(person, link)
-    const again = await acceptAs(person, link)
+    await api.as(person).post(API_ROUTES.invites.accept(link.token))
+    const again = await api.as(person).post(API_ROUTES.invites.accept(link.token))
 
     expect(again.status).toBe(200)
     expect(again.body).toEqual({ workspaceSlug: team.slug })
@@ -218,11 +204,11 @@ describe('invite links on PostgreSQL', () => {
     const link = await createLink(team, { role: GUEST })
     const person = await registerUser()
 
-    const shown = await preview(link)
+    const shown = await api.anonymous.get(API_ROUTES.invites.link(link.token))
 
-    await acceptAs(person, link)
+    await api.as(person).post(API_ROUTES.invites.accept(link.token))
 
-    const afterwards = await preview(link)
+    const afterwards = await api.anonymous.get(API_ROUTES.invites.link(link.token))
 
     expect(shown.status).toBe(200)
     expect(invitePreviewResponseSchema.parse(shown.body)).toEqual({
@@ -238,12 +224,14 @@ describe('invite links on PostgreSQL', () => {
     const joined = await registerUser()
     const outsider = await registerUser()
 
-    await acceptAs(joined, link)
+    await api.as(joined).post(API_ROUTES.invites.accept(link.token))
 
-    const asMember = await previewAs(joined, link)
-    const asOwner = await previewAs(team.owner, link)
-    const asOutsider = await previewAs(outsider, link)
-    const asGuest = await preview(link)
+    const asMember = await api.as(joined).get(API_ROUTES.invites.link(link.token))
+    const asOwner = await api.as(team.owner).get(API_ROUTES.invites.link(link.token))
+    const asOutsider = await api
+      .as(outsider)
+      .get(API_ROUTES.invites.link(link.token))
+    const asGuest = await api.anonymous.get(API_ROUTES.invites.link(link.token))
 
     expect(invitePreviewResponseSchema.parse(asMember.body)).toEqual({
       workspaceName: 'Team',
@@ -279,8 +267,8 @@ describe('invite links on PostgreSQL', () => {
 
     const answers = await Promise.all(
       [unknown, revoked, expired, usedUp].flatMap((link) => [
-        preview(link),
-        acceptAs(stranger, link),
+        api.anonymous.get(API_ROUTES.invites.link(link.token)),
+        api.as(stranger).post(API_ROUTES.invites.accept(link.token)),
       ]),
     )
 

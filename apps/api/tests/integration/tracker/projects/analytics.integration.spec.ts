@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import {
   projectAnalyticsResponseSchema,
@@ -10,9 +8,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import { createProject, workspacePath } from '@tests/support/integration/tracker'
-import type { Session, Team } from '@tests/support/integration/types'
+import { createProject } from '@tests/support/integration/tracker'
+import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@analytics-integration.test'
 
@@ -28,36 +28,22 @@ interface Step {
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 afterEach(() => vi.useRealTimers())
 
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return workspacePath(team, `/projects/WEB${suffix}`)
-}
-
-function send(
-  method: 'get' | 'post',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  return request(server)
-    [method](path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
 async function createProjectWithStatuses(team: Team) {
-  await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+  await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
-  const statuses = await send('get', team.owner, projectPath(team, '/statuses'))
+  const statuses = await api
+    .as(team.owner)
+    .get(API_ROUTES.workspace(team.slug).project().statuses())
 
   const ids: Record<string, string> = {}
 
@@ -68,10 +54,12 @@ async function createProjectWithStatuses(team: Team) {
     ids[category] ??= id
   }
 
-  const second = await send('post', team.owner, projectPath(team, '/statuses'), {
-    name: 'Released',
-    category: 'done',
-  })
+  const second = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().statuses(), {
+      name: 'Released',
+      category: 'done',
+    })
 
   ids.done2 = (second.body as { status: { id: string } }).status.id
 
@@ -89,9 +77,11 @@ async function seedTask(
     steps: Step[]
   },
 ) {
-  const created = await send('post', team.owner, projectPath(team, '/tasks'), {
-    title: `Task ${task.createdAt}`,
-  })
+  const created = await api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+      title: `Task ${task.createdAt}`,
+    })
 
   const { id } = taskResponseSchema.parse(created.body).task
 
@@ -197,11 +187,9 @@ async function analytics(team: Team, query: string) {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
 
-  const response = await send(
-    'get',
-    team.owner,
-    projectPath(team, `/analytics${query}`),
-  )
+  const response = await api
+    .as(team.owner)
+    .get(`${API_ROUTES.workspace(team.slug).project().analytics}${query}`)
 
   vi.useRealTimers()
 
@@ -211,7 +199,7 @@ async function analytics(team: Team, query: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -264,10 +252,12 @@ describe('the analytics of a project on PostgreSQL', () => {
 
     const ids = await createProjectWithStatuses(team)
 
-    const review = await send('post', team.owner, projectPath(team, '/statuses'), {
-      name: 'Review',
-      category: 'started',
-    })
+    const review = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().statuses(), {
+        name: 'Review',
+        category: 'started',
+      })
 
     ids.review = (review.body as { status: { id: string } }).status.id
 
@@ -344,11 +334,9 @@ describe('the analytics of a project on PostgreSQL', () => {
 
     await createProjectWithStatuses(team)
 
-    const response = await send(
-      'get',
-      stranger.owner,
-      projectPath(team, '/analytics'),
-    )
+    const response = await api
+      .as(stranger.owner)
+      .get(API_ROUTES.workspace(team.slug).project().analytics)
 
     expect(response.status).toBe(404)
   })

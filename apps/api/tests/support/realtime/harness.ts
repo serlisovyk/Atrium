@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
 import { io, type Socket } from 'socket.io-client'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { expect, vi } from 'vitest'
 import type { z } from 'zod'
 import {
@@ -16,9 +14,10 @@ import {
 import { RealtimeGateway } from '@modules/platform/realtime/realtime.gateway'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 export const WAIT_MS = 2000
 
@@ -44,36 +43,8 @@ export interface Scene {
   projectSocket: Socket
 }
 
-export function basePath(team: Team) {
-  return `${WORKSPACES_PATH}/${team.slug}`
-}
-
-export function as(session: Session, call: request.Test) {
-  return call.set('Authorization', `Bearer ${session.token}`)
-}
-
-export function tasksUrl(scene: Scene, suffix = '') {
-  const { team, key } = scene
-
-  return `${basePath(team)}/projects/${key}/tasks${suffix}`
-}
-
-export function statusesUrl(scene: Scene, suffix = '') {
-  const { team, key } = scene
-
-  return `${basePath(team)}/projects/${key}/statuses${suffix}`
-}
-
-export function labelsUrl(scene: Scene, suffix = '') {
-  const { team, key } = scene
-
-  return `${basePath(team)}/projects/${key}/labels${suffix}`
-}
-
-export function taskTemplatesUrl(scene: Scene, suffix = '') {
-  const { team, key } = scene
-
-  return `${basePath(team)}/projects/${key}/task-templates${suffix}`
+export function routesOf({ team, key }: Scene) {
+  return API_ROUTES.workspace(team.slug).project(key)
 }
 
 export function next<T extends z.ZodType>(
@@ -169,13 +140,13 @@ export function createRealtimeHarness(emailDomain: string) {
   let app: INestApplication
   let secondApp: INestApplication
   let prisma: PrismaService
-  let server: App
+  let api: ApiClient
 
   const sockets: Socket[] = []
 
   const { registerUser, createTeam, addMember, deleteTestData } =
     createIntegrationHelpers(
-      () => server,
+      () => api,
       () => prisma,
       emailDomain,
     )
@@ -210,10 +181,12 @@ export function createRealtimeHarness(emailDomain: string) {
   }
 
   async function createProject(team: Team, key: string) {
-    const response = await as(
-      team.owner,
-      request(server).post(`${basePath(team)}/projects`),
-    ).send({ name: `Project ${key}`, key })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, {
+        name: `Project ${key}`,
+        key,
+      })
 
     return projectResponseSchema.parse(response.body).project
   }
@@ -239,27 +212,22 @@ export function createRealtimeHarness(emailDomain: string) {
   }
 
   async function createTask(scene: Scene, body: object = {}) {
-    const response = await as(
-      scene.team.owner,
-      request(server).post(tasksUrl(scene)),
-    )
+    const response = await api
+      .as(scene.team.owner)
+      .post(routesOf(scene).tasks(), { title: 'Task', ...body })
       .set(TAB_ID_HEADER, TAB_ID)
-      .send({ title: 'Task', ...body })
 
     return taskResponseSchema.parse(response.body).task
   }
 
   async function listStatuses(scene: Scene) {
-    const response = await as(
-      scene.team.owner,
-      request(server).get(statusesUrl(scene)),
-    )
+    const response = await api.as(scene.team.owner).get(routesOf(scene).statuses())
 
     return statusesResponseSchema.parse(response.body).statuses
   }
 
   async function start() {
-    ;({ app, prisma, server } = await createIntegrationApp())
+    ;({ app, prisma, api } = await createIntegrationApp())
     ;({ app: secondApp } = await createIntegrationApp())
   }
 
@@ -274,8 +242,8 @@ export function createRealtimeHarness(emailDomain: string) {
   }
 
   return {
-    get server() {
-      return server
+    get api() {
+      return api
     },
     get app() {
       return app

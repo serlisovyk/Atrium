@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -12,10 +10,11 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Session } from '@tests/support/integration/types'
 
 const { MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -25,32 +24,17 @@ const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, createTeam, addMember, deleteTestData } =
   createIntegrationHelpers(
-    () => server,
+    () => api,
     () => prisma,
     EMAIL_DOMAIN,
   )
 
-function projectsPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${suffix}`
-}
-
-function createAs({ token }: Session, team: Pick<Team, 'slug'>, body: object) {
-  return request(server)
-    .post(projectsPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function getAs({ token }: Session, path: string) {
-  return request(server).get(path).set('Authorization', `Bearer ${token}`)
-}
-
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -62,10 +46,12 @@ describe('creating a project on PostgreSQL', () => {
   test('stores the project in the workspace and writes the audit event with it', async () => {
     const team = await createTeam()
 
-    const response = await createAs(team.owner, team, {
-      ...WEBSITE,
-      description: 'The public site',
-    })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, {
+        ...WEBSITE,
+        description: 'The public site',
+      })
 
     const { project } = projectResponseSchema.parse(response.body)
 
@@ -94,12 +80,14 @@ describe('creating a project on PostgreSQL', () => {
   test('answers 409 KEY_TAKEN for a repeated key and keeps one project and one event', async () => {
     const team = await createTeam()
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const response = await createAs(team.owner, team, {
-      name: 'Another site',
-      key: PROJECT_KEY,
-    })
+    const response = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, {
+        name: 'Another site',
+        key: PROJECT_KEY,
+      })
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -120,8 +108,12 @@ describe('creating a project on PostgreSQL', () => {
     const first = await createTeam()
     const second = await createTeam()
 
-    const firstResponse = await createAs(first.owner, first, WEBSITE)
-    const secondResponse = await createAs(second.owner, second, WEBSITE)
+    const firstResponse = await api
+      .as(first.owner)
+      .post(API_ROUTES.workspace(first.slug).projects, WEBSITE)
+    const secondResponse = await api
+      .as(second.owner)
+      .post(API_ROUTES.workspace(second.slug).projects, WEBSITE)
 
     expect(firstResponse.status).toBe(201)
     expect(secondResponse.status).toBe(201)
@@ -135,7 +127,12 @@ describe('creating a project on PostgreSQL', () => {
 
     const statuses = await Promise.all(
       [member, guest, stranger].map(
-        async (session) => (await createAs(session, team, WEBSITE)).status,
+        async (session) =>
+          (
+            await api
+              .as(session)
+              .post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
+          ).status,
       ),
     )
 
@@ -148,7 +145,7 @@ describe('creating a project on PostgreSQL', () => {
   test('deletes the projects with their workspace', async () => {
     const team = await createTeam()
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
     await prisma.db.workspace.delete({ where: { id: team.id } })
 
@@ -163,12 +160,12 @@ describe('reading projects on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
     const [ownerList, memberList, opened] = await Promise.all([
-      getAs(team.owner, projectsPath(team)),
-      getAs(member, projectsPath(team)),
-      getAs(member, projectsPath(team, '/WEB')),
+      api.as(team.owner).get(API_ROUTES.workspace(team.slug).projects),
+      api.as(member).get(API_ROUTES.workspace(team.slug).projects),
+      api.as(member).get(API_ROUTES.workspace(team.slug).project().root),
     ])
 
     expect(projectsResponseSchema.parse(ownerList.body).projects).toHaveLength(1)
@@ -180,7 +177,9 @@ describe('reading projects on PostgreSQL', () => {
   test('lists archived projects too', async () => {
     const team = await createTeam()
 
-    const created = await createAs(team.owner, team, WEBSITE)
+    const created = await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
     const { project } = projectResponseSchema.parse(created.body)
 
@@ -189,7 +188,9 @@ describe('reading projects on PostgreSQL', () => {
       data: { archivedAt: new Date() },
     })
 
-    const response = await getAs(team.owner, projectsPath(team))
+    const response = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).projects)
 
     const [listed] = projectsResponseSchema.parse(response.body).projects
 
@@ -201,13 +202,23 @@ describe('reading projects on PostgreSQL', () => {
     const guest = await addMember(team, GUEST)
     const stranger = await registerUser()
 
-    await createAs(team.owner, team, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const guestList = await getAs(guest, projectsPath(team))
-    const guestOpen = await getAs(guest, projectsPath(team, '/WEB'))
-    const strangerList = await getAs(stranger, projectsPath(team))
-    const strangerOpen = await getAs(stranger, projectsPath(team, '/WEB'))
-    const missing = await getAs(team.owner, projectsPath(team, '/NOPE'))
+    const guestList = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).projects)
+    const guestOpen = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).project().root)
+    const strangerList = await api
+      .as(stranger)
+      .get(API_ROUTES.workspace(team.slug).projects)
+    const strangerOpen = await api
+      .as(stranger)
+      .get(API_ROUTES.workspace(team.slug).project().root)
+    const missing = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project('NOPE').root)
 
     expect(guestList.body).toEqual({ projects: [] })
     expect(guestOpen.status).toBe(404)
@@ -221,11 +232,20 @@ describe('reading projects on PostgreSQL', () => {
     const first = await createTeam()
     const second = await createTeam()
 
-    await createAs(first.owner, first, WEBSITE)
-    await createAs(second.owner, second, { name: 'Other', key: 'OTH' })
+    await api
+      .as(first.owner)
+      .post(API_ROUTES.workspace(first.slug).projects, WEBSITE)
+    await api.as(second.owner).post(API_ROUTES.workspace(second.slug).projects, {
+      name: 'Other',
+      key: 'OTH',
+    })
 
-    const response = await getAs(first.owner, projectsPath(first))
-    const crossed = await getAs(first.owner, projectsPath(first, '/OTH'))
+    const response = await api
+      .as(first.owner)
+      .get(API_ROUTES.workspace(first.slug).projects)
+    const crossed = await api
+      .as(first.owner)
+      .get(API_ROUTES.workspace(first.slug).project('OTH').root)
 
     const keys = projectsResponseSchema
       .parse(response.body)
@@ -239,10 +259,14 @@ describe('reading projects on PostgreSQL', () => {
     const team = await createTeam()
 
     for (const key of ['BBB', 'AAA', 'CCC']) {
-      await createAs(team.owner, team, { name: key, key })
+      await api
+        .as(team.owner)
+        .post(API_ROUTES.workspace(team.slug).projects, { name: key, key })
     }
 
-    const response = await getAs(team.owner, projectsPath(team))
+    const response = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).projects)
 
     const keys = projectsResponseSchema
       .parse(response.body)
@@ -255,27 +279,32 @@ describe('reading projects on PostgreSQL', () => {
     const team = await createTeam()
     const other = await createTeam()
 
-    function addTaskAs({ token }: Session, slug: string, key: string) {
-      return request(server)
-        .post(`${projectsPath({ slug })}/${key}/tasks`)
-        .set('Authorization', `Bearer ${token}`)
-        .send({ title: 'A task' })
+    function addTaskAs(session: Session, slug: string, key: string) {
+      return api
+        .as(session)
+        .post(API_ROUTES.workspace(slug).project(key).tasks(), { title: 'A task' })
     }
 
-    await createAs(team.owner, team, WEBSITE)
-    await createAs(team.owner, team, { name: 'Empty', key: 'EMP' })
-    await createAs(other.owner, other, WEBSITE)
+    await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).projects, { name: 'Empty', key: 'EMP' })
+    await api
+      .as(other.owner)
+      .post(API_ROUTES.workspace(other.slug).projects, WEBSITE)
 
     await addTaskAs(team.owner, team.slug, PROJECT_KEY)
     await addTaskAs(team.owner, team.slug, PROJECT_KEY)
     await addTaskAs(team.owner, team.slug, PROJECT_KEY)
     await addTaskAs(other.owner, other.slug, PROJECT_KEY)
 
-    await request(server)
-      .delete(`${projectsPath(team)}/WEB/tasks/3`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().tasks(3))
 
-    const response = await getAs(team.owner, projectsPath(team))
+    const response = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).projects)
 
     const counts = projectsResponseSchema
       .parse(response.body)

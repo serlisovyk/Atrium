@@ -1,6 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   authResponseSchema,
@@ -11,6 +10,8 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PASSWORD, USER_NAME, NEW_PASSWORD } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   CLEARED_COOKIE_PATTERN,
   readRefreshToken,
@@ -18,20 +19,15 @@ import {
 } from '@tests/support/http/auth'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
-
-const PASSWORD_PATH = '/api/v1/account/password'
-
-const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
 
 const EMAIL_DOMAIN = '@account-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { uniqueEmail, logIn, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -53,18 +49,17 @@ async function logInDevice(email: string, password = PASSWORD) {
 }
 
 async function registerDevice(email: string) {
-  const response = await request(server)
-    .post(REGISTER_PATH)
-    .send({ email, name: USER_NAME, password: PASSWORD })
+  const response = await api.anonymous.post(API_ROUTES.auth.register, {
+    email,
+    name: USER_NAME,
+    password: PASSWORD,
+  })
 
   return openDevice(response)
 }
 
 function changePassword({ accessToken }: Device, body: object) {
-  return request(server)
-    .post(PASSWORD_PATH)
-    .set('Authorization', `Bearer ${accessToken}`)
-    .send(body)
+  return api.withToken(accessToken).post(API_ROUTES.account.password, body)
 }
 
 function countSessions(userId: string) {
@@ -83,7 +78,7 @@ async function twoDevices() {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(() => resetRedisRateLimits())
@@ -102,8 +97,8 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
       newPassword: NEW_PASSWORD,
     })
 
-    const ownRefresh = await refreshWith(server, own.refreshToken)
-    const otherRefresh = await refreshWith(server, other.refreshToken)
+    const ownRefresh = await refreshWith(api, own.refreshToken)
+    const otherRefresh = await refreshWith(api, other.refreshToken)
 
     expect(response.status).toBe(204)
     expect(ownRefresh.status).toBe(200)
@@ -120,12 +115,14 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
     })
 
     const stored = await prisma.db.user.findUnique({ where: { email } })
-    const withNew = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email, password: NEW_PASSWORD })
-    const withOld = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email, password: PASSWORD })
+    const withNew = await api.anonymous.post(API_ROUTES.auth.login, {
+      email,
+      password: NEW_PASSWORD,
+    })
+    const withOld = await api.anonymous.post(API_ROUTES.auth.login, {
+      email,
+      password: PASSWORD,
+    })
 
     expect(stored?.passwordHash).toMatch(/^\$argon2id\$/)
     expect(stored?.passwordHash).not.toContain(NEW_PASSWORD)
@@ -143,7 +140,7 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
     })
 
     const after = await prisma.db.user.findUnique({ where: { email } })
-    const otherRefresh = await refreshWith(server, other.refreshToken)
+    const otherRefresh = await refreshWith(api, other.refreshToken)
 
     expect(response.status).toBe(400)
     expect(response.body.error.details).toEqual({
@@ -155,15 +152,15 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
 
   test('survives a rotation of the own session: the new access token still names it', async () => {
     const { own, other } = await twoDevices()
-    const refreshed = openDevice(await refreshWith(server, own.refreshToken))
+    const refreshed = openDevice(await refreshWith(api, own.refreshToken))
 
     const response = await changePassword(refreshed, {
       currentPassword: PASSWORD,
       newPassword: NEW_PASSWORD,
     })
 
-    const ownRefresh = await refreshWith(server, refreshed.refreshToken)
-    const otherRefresh = await refreshWith(server, other.refreshToken)
+    const ownRefresh = await refreshWith(api, refreshed.refreshToken)
+    const otherRefresh = await refreshWith(api, other.refreshToken)
 
     expect(response.status).toBe(204)
     expect(ownRefresh.status).toBe(200)
@@ -179,7 +176,7 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
       newPassword: NEW_PASSWORD,
     })
 
-    const strangerRefresh = await refreshWith(server, stranger.refreshToken)
+    const strangerRefresh = await refreshWith(api, stranger.refreshToken)
 
     expect(strangerRefresh.status).toBe(200)
   })
@@ -189,12 +186,12 @@ describe('POST /api/v1/account/logout-all on PostgreSQL', () => {
   test('closes every session, the own one included, and clears the cookie', async () => {
     const { own, other } = await twoDevices()
 
-    const response = await request(server)
-      .post(LOGOUT_ALL_PATH)
-      .set('Authorization', `Bearer ${own.accessToken}`)
+    const response = await api
+      .withToken(own.accessToken)
+      .post(API_ROUTES.account.logoutAll)
 
-    const ownRefresh = await refreshWith(server, own.refreshToken)
-    const otherRefresh = await refreshWith(server, other.refreshToken)
+    const ownRefresh = await refreshWith(api, own.refreshToken)
+    const otherRefresh = await refreshWith(api, other.refreshToken)
 
     expect(response.status).toBe(204)
     expect(response.get('Set-Cookie')?.[0]).toMatch(CLEARED_COOKIE_PATTERN)
@@ -207,32 +204,23 @@ describe('POST /api/v1/account/logout-all on PostgreSQL', () => {
     const { own } = await twoDevices()
     const stranger = await registerDevice(uniqueEmail())
 
-    await request(server)
-      .post(LOGOUT_ALL_PATH)
-      .set('Authorization', `Bearer ${own.accessToken}`)
+    await api.withToken(own.accessToken).post(API_ROUTES.account.logoutAll)
 
-    const strangerRefresh = await refreshWith(server, stranger.refreshToken)
+    const strangerRefresh = await refreshWith(api, stranger.refreshToken)
 
     expect(strangerRefresh.status).toBe(200)
   })
 })
 
 describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
-  const ACCOUNT_PATH = '/api/v1/account'
-
   function patchAccount({ accessToken }: Device, body: object) {
-    return request(server)
-      .patch(ACCOUNT_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send(body)
+    return api.withToken(accessToken).patch(API_ROUTES.account.root, body)
   }
 
   test('reads the name, the language and the theme of the caller, with the defaults for a new account', async () => {
     const { accessToken, userId } = await registerDevice(uniqueEmail())
 
-    const response = await request(server)
-      .get(ACCOUNT_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const response = await api.withToken(accessToken).get(API_ROUTES.account.root)
 
     expect(response.status).toBe(200)
     expect(response.body.user).toMatchObject({
@@ -263,11 +251,12 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
 
     const stored = await prisma.db.user.findUnique({ where: { id: device.userId } })
 
-    const login = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email, password: PASSWORD })
+    const login = await api.anonymous.post(API_ROUTES.auth.login, {
+      email,
+      password: PASSWORD,
+    })
 
-    const refresh = await refreshWith(server, device.refreshToken)
+    const refresh = await refreshWith(api, device.refreshToken)
 
     const expected = {
       name: 'Ada King',
@@ -330,9 +319,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
     await prisma.db.user.delete({ where: { id: device.userId } })
 
     const response = await patchAccount(device, { name: 'Ada King' })
-    const read = await request(server)
-      .get(ACCOUNT_PATH)
-      .set('Authorization', `Bearer ${device.accessToken}`)
+    const read = await api.withToken(device.accessToken).get(API_ROUTES.account.root)
 
     expect(response.status).toBe(401)
     expect(read.status).toBe(401)

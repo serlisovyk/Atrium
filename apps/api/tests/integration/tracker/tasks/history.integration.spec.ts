@@ -1,42 +1,32 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { taskResponseSchema } from '@atrium/shared'
 import { TaskHistoryService } from '@modules/tracker/tasks/history'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { createProject } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@task-history-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function projectsPath(team: Pick<Team, 'slug'>) {
-  return `${WORKSPACES_PATH}/${team.slug}/projects`
-}
-
-function tasksPath(team: Pick<Team, 'slug'>) {
-  return `${projectsPath(team)}/WEB/tasks`
-}
-
-function postTask({ token }: Session, team: Pick<Team, 'slug'>, title: string) {
-  return request(server)
-    .post(tasksPath(team))
-    .set('Authorization', `Bearer ${token}`)
-    .send({ title })
+function postTask(session: Session, team: Pick<Team, 'slug'>, title: string) {
+  return api
+    .as(session)
+    .post(API_ROUTES.workspace(team.slug).project().tasks(), { title })
 }
 
 function eventsOf(taskId: string) {
@@ -48,7 +38,7 @@ function eventsOf(taskId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterEach(() => {
@@ -64,7 +54,7 @@ describe('the task history on PostgreSQL', () => {
   test('a created task has one created event, with the JSON columns empty', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
     const response = await postTask(team.owner, team, 'Plan')
 
@@ -80,7 +70,7 @@ describe('the task history on PostgreSQL', () => {
   test('a task whose event cannot be written is not created, nor is its number spent', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -108,17 +98,16 @@ describe('the task history on PostgreSQL', () => {
   test('a change writes one event for each changed field and none when nothing changed', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
     const { task } = taskResponseSchema.parse(
       (await postTask(team.owner, team, 'Plan')).body,
     )
 
     const patch = (body: object) =>
-      request(server)
-        .patch(`${tasksPath(team)}/1`)
-        .set('Authorization', `Bearer ${team.owner.token}`)
-        .send(body)
+      api
+        .as(team.owner)
+        .patch(API_ROUTES.workspace(team.slug).project().tasks(1), body)
 
     const changed = await patch({
       title: 'Renamed',
@@ -153,7 +142,7 @@ describe('the task history on PostgreSQL', () => {
   test('a status change keeps the category of both statuses in the event', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -166,10 +155,11 @@ describe('the task history on PostgreSQL', () => {
       select: { id: true },
     })
 
-    await request(server)
-      .patch(`${tasksPath(team)}/1`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ statusId: done.id })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        statusId: done.id,
+      })
 
     const events = await eventsOf(task.id)
 
@@ -184,7 +174,7 @@ describe('the task history on PostgreSQL', () => {
   test('a change whose event cannot be written is not kept', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
     const { task } = taskResponseSchema.parse(
       (await postTask(team.owner, team, 'Plan')).body,
@@ -194,10 +184,11 @@ describe('the task history on PostgreSQL', () => {
       new Error('the history is down'),
     )
 
-    const failed = await request(server)
-      .patch(`${tasksPath(team)}/1`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ title: 'Renamed' })
+    const failed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        title: 'Renamed',
+      })
 
     const stored = await prisma.db.task.findUniqueOrThrow({
       where: { id: task.id },
@@ -212,7 +203,7 @@ describe('the task history on PostgreSQL', () => {
   test('a status deleted with moveTo writes a status event for every task that moved', async () => {
     const team = await createTeam()
 
-    const project = await createProject(server, team, PROJECT_KEY, {
+    const project = await createProject(api, team, PROJECT_KEY, {
       name: 'Website',
     })
 
@@ -229,11 +220,11 @@ describe('the task history on PostgreSQL', () => {
       select: { id: true },
     })
 
-    const moved = await request(server)
+    const moved = await api
+      .as(team.owner)
       .delete(
-        `${projectsPath(team)}/WEB/statuses/${first.statusId}?moveTo=${done.id}`,
+        `${API_ROUTES.workspace(team.slug).project().statuses(first.statusId)}?moveTo=${done.id}`,
       )
-      .set('Authorization', `Bearer ${team.owner.token}`)
 
     const expected = {
       type: 'status_changed',
@@ -258,25 +249,26 @@ describe('the task history on PostgreSQL', () => {
 
     const guest = await addMember(team, 'guest')
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
-    await request(server)
-      .post(`${projectsPath(team)}/WEB/guests`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
-      .send({ userId: guest.id })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().guests(), { userId: guest.id })
 
     const { task } = taskResponseSchema.parse(
       (
-        await request(server)
-          .post(tasksPath(team))
-          .set('Authorization', `Bearer ${team.owner.token}`)
-          .send({ title: 'Review', assigneeId: guest.id })
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+            title: 'Review',
+            assigneeId: guest.id,
+          })
       ).body,
     )
 
-    const removed = await request(server)
-      .delete(`${projectsPath(team)}/WEB/guests/${guest.id}`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
 
     expect(removed.status).toBe(204)
     expect(await eventsOf(task.id)).toEqual([
@@ -295,20 +287,22 @@ describe('the task history on PostgreSQL', () => {
 
     const member = await addMember(team, 'member')
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
     const { task } = taskResponseSchema.parse(
       (
-        await request(server)
-          .post(tasksPath(team))
-          .set('Authorization', `Bearer ${team.owner.token}`)
-          .send({ title: 'Review', assigneeId: member.id })
+        await api
+          .as(team.owner)
+          .post(API_ROUTES.workspace(team.slug).project().tasks(), {
+            title: 'Review',
+            assigneeId: member.id,
+          })
       ).body,
     )
 
-    const left = await request(server)
-      .delete(`${WORKSPACES_PATH}/${team.slug}/members/me`)
-      .set('Authorization', `Bearer ${member.token}`)
+    const left = await api
+      .as(member)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
 
     expect(left.status).toBe(204)
     expect(await eventsOf(task.id)).toEqual([
@@ -325,21 +319,21 @@ describe('the task history on PostgreSQL', () => {
   test('deleting a task for good deletes its events', async () => {
     const team = await createTeam()
 
-    await createProject(server, team, PROJECT_KEY, { name: 'Website' })
+    await createProject(api, team, PROJECT_KEY, { name: 'Website' })
 
     const response = await postTask(team.owner, team, 'Plan')
 
     const { task } = taskResponseSchema.parse(response.body)
 
-    await request(server)
-      .delete(`${tasksPath(team)}/1`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().tasks(1))
 
     const kept = await eventsOf(task.id)
 
-    await request(server)
-      .delete(`${tasksPath(team).replace(/\/tasks$/, '')}/trash/1`)
-      .set('Authorization', `Bearer ${team.owner.token}`)
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().trash(1))
 
     expect(kept.map(({ type }) => type)).toEqual(['created', 'deleted'])
     expect(await eventsOf(task.id)).toEqual([])

@@ -1,15 +1,14 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { taskFeedResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { createProject, createTask } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const { MEMBER } = WORKSPACE_ROLE
 
@@ -19,35 +18,18 @@ const FIRST_MS = Date.UTC(2026, 11, 9, 10)
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function sendAs(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
-
-  return body ? call.send(body) : call
-}
-
-function projectPath(team: Pick<Team, 'slug'>, suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects/${PROJECT_KEY}${suffix}`
-}
-
 async function readFeed(team: Team, session: Session, query = '') {
-  const response = await sendAs(
-    'get',
-    session,
-    projectPath(team, `/tasks/1/feed${query}`),
-  )
+  const response = await api
+    .as(session)
+    .get(`${API_ROUTES.workspace(team.slug).project().task(1).feed}${query}`)
 
   expect(response.status).toBe(200)
 
@@ -57,17 +39,17 @@ async function readFeed(team: Team, session: Session, query = '') {
 async function createScene() {
   const team = await createTeam('Team')
 
-  const project = await createProject(server, team, PROJECT_KEY, {
+  const project = await createProject(api, team, PROJECT_KEY, {
     name: 'Website',
   })
 
-  const task = await createTask(server, team, team.owner, { title: 'Task' })
+  const task = await createTask(api, team, team.owner, { title: 'Task' })
 
   return { team, project, task }
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -85,15 +67,21 @@ describe('the feed of a task on PostgreSQL', () => {
       where: { projectId: project.id, category: 'done' },
     })
 
-    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
-      statusId: done.id,
-    })
-    await sendAs('post', member, projectPath(team, '/tasks/1/comments'), {
-      body: 'Finished',
-    })
-    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
-      assigneeId: member.id,
-    })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        statusId: done.id,
+      })
+    await api
+      .as(member)
+      .post(API_ROUTES.workspace(team.slug).project().task(1).comments(), {
+        body: 'Finished',
+      })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        assigneeId: member.id,
+      })
 
     const { items, nextCursor } = await readFeed(team, team.owner)
 
@@ -176,15 +164,21 @@ describe('the feed of a task on PostgreSQL', () => {
       where: { projectId: project.id, category: 'done' },
     })
 
-    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
-      assigneeId: member.id,
-    })
-    await sendAs('patch', team.owner, projectPath(team, '/tasks/1'), {
-      statusId: done.id,
-    })
-    await sendAs('post', member, projectPath(team, '/tasks/1/comments'), {
-      body: 'Bye',
-    })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        assigneeId: member.id,
+      })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        statusId: done.id,
+      })
+    await api
+      .as(member)
+      .post(API_ROUTES.workspace(team.slug).project().task(1).comments(), {
+        body: 'Bye',
+      })
 
     await prisma.db.membership.deleteMany({
       where: { userId: member.id, workspaceId: team.id },
@@ -194,11 +188,9 @@ describe('the feed of a task on PostgreSQL', () => {
       data: { statusId: done.id },
     })
 
-    const dropped = await sendAs(
-      'delete',
-      team.owner,
-      projectPath(team, `/statuses/${task.statusId}`),
-    )
+    const dropped = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().statuses(task.statusId))
 
     expect(dropped.status).toBe(204)
 
@@ -217,11 +209,9 @@ describe('the feed of a task on PostgreSQL', () => {
 
     const outsider = await createTeam('Other')
 
-    const response = await sendAs(
-      'get',
-      outsider.owner,
-      projectPath(team, '/tasks/1/feed'),
-    )
+    const response = await api
+      .as(outsider.owner)
+      .get(API_ROUTES.workspace(team.slug).project().task(1).feed)
 
     expect(response.status).toBe(404)
   })

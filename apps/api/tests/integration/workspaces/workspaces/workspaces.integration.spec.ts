@@ -1,14 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { workspaceResponseSchema } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
-import type { Session } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 
 const EMAIL_DOMAIN = '@workspaces-integration.test'
 
@@ -18,10 +16,10 @@ const UKRAINIAN_NAME = 'Мій простір'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { registerUser, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
@@ -30,19 +28,8 @@ function uniqueSuffix() {
   return crypto.randomUUID().slice(0, 8)
 }
 
-function createAs({ token }: Session, body: object) {
-  return request(server)
-    .post(WORKSPACES_PATH)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function listAs({ token }: Session) {
-  return request(server).get(WORKSPACES_PATH).set('Authorization', `Bearer ${token}`)
-}
-
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 beforeEach(() => resetRedisRateLimits())
@@ -57,7 +44,7 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     const ada = await registerUser()
     const name = `${UKRAINIAN_NAME} ${uniqueSuffix()}`
 
-    const response = await createAs(ada, { name })
+    const response = await api.as(ada).post(API_ROUTES.workspaces, { name })
 
     const { workspace } = workspaceResponseSchema.parse(response.body)
     const stored = await prisma.db.workspace.findUnique({
@@ -80,9 +67,9 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     const ada = await registerUser()
     const name = `${UKRAINIAN_NAME} ${uniqueSuffix()}`
 
-    const first = await createAs(ada, { name })
-    const second = await createAs(ada, { name })
-    const third = await createAs(ada, { name })
+    const first = await api.as(ada).post(API_ROUTES.workspaces, { name })
+    const second = await api.as(ada).post(API_ROUTES.workspaces, { name })
+    const third = await api.as(ada).post(API_ROUTES.workspaces, { name })
 
     expect(second.body.workspace.slug).toBe(`${first.body.workspace.slug}-2`)
     expect(third.body.workspace.slug).toBe(`${first.body.workspace.slug}-3`)
@@ -92,9 +79,11 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     const ada = await registerUser()
     const grace = await registerUser()
     const slug = `team-${uniqueSuffix()}`
-    await createAs(grace, { name: 'Team', slug })
+    await api.as(grace).post(API_ROUTES.workspaces, { name: 'Team', slug })
 
-    const response = await createAs(ada, { name: 'Other', slug })
+    const response = await api
+      .as(ada)
+      .post(API_ROUTES.workspaces, { name: 'Other', slug })
 
     const count = await prisma.db.workspace.count({ where: { slug } })
 
@@ -109,7 +98,7 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
 
     const responses = await Promise.all(
       Array.from({ length: CONCURRENT_REQUESTS }, () =>
-        createAs(ada, { name: 'Race', slug }),
+        api.as(ada).post(API_ROUTES.workspaces, { name: 'Race', slug }),
       ),
     )
 
@@ -132,7 +121,9 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     const name = `Parallel ${uniqueSuffix()}`
 
     const responses = await Promise.all(
-      Array.from({ length: CONCURRENT_REQUESTS }, () => createAs(ada, { name })),
+      Array.from({ length: CONCURRENT_REQUESTS }, () =>
+        api.as(ada).post(API_ROUTES.workspaces, { name }),
+      ),
     )
 
     const slugs = responses.map(
@@ -149,7 +140,7 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     const ada = await registerUser()
     const slug = `whole-${uniqueSuffix()}`
 
-    await createAs(ada, { name: 'Whole', slug })
+    await api.as(ada).post(API_ROUTES.workspaces, { name: 'Whole', slug })
 
     const orphans = await prisma.db.workspace.count({
       where: { slug, memberships: { none: {} } },
@@ -162,7 +153,7 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
 describe('memberships on PostgreSQL', () => {
   test('allows one membership per user and workspace', async () => {
     const ada = await registerUser()
-    const { body } = await createAs(ada, {
+    const { body } = await api.as(ada).post(API_ROUTES.workspaces, {
       name: 'Once',
       slug: `once-${uniqueSuffix()}`,
     })
@@ -176,7 +167,7 @@ describe('memberships on PostgreSQL', () => {
 
   test('deleting a user deletes the memberships and keeps the workspace', async () => {
     const ada = await registerUser()
-    const { body } = await createAs(ada, {
+    const { body } = await api.as(ada).post(API_ROUTES.workspaces, {
       name: 'Kept',
       slug: `kept-${uniqueSuffix()}`,
     })
@@ -196,7 +187,7 @@ describe('memberships on PostgreSQL', () => {
 
   test('deleting a workspace deletes its memberships', async () => {
     const ada = await registerUser()
-    const { body } = await createAs(ada, {
+    const { body } = await api.as(ada).post(API_ROUTES.workspaces, {
       name: 'Gone',
       slug: `gone-${uniqueSuffix()}`,
     })
@@ -217,11 +208,11 @@ describe('GET /api/v1/workspaces on PostgreSQL', () => {
     const grace = await registerUser()
     const adaName = `Ada ${uniqueSuffix()}`
     const graceName = `Grace ${uniqueSuffix()}`
-    await createAs(ada, { name: adaName })
-    await createAs(grace, { name: graceName })
+    await api.as(ada).post(API_ROUTES.workspaces, { name: adaName })
+    await api.as(grace).post(API_ROUTES.workspaces, { name: graceName })
 
-    const adaList = await listAs(ada)
-    const graceList = await listAs(grace)
+    const adaList = await api.as(ada).get(API_ROUTES.workspaces)
+    const graceList = await api.as(grace).get(API_ROUTES.workspaces)
 
     expect(adaList.status).toBe(200)
     expect(adaList.body.workspaces).toHaveLength(1)
@@ -236,7 +227,7 @@ describe('GET /api/v1/workspaces on PostgreSQL', () => {
   test('lists a workspace the caller joined with the role of the membership', async () => {
     const ada = await registerUser()
     const grace = await registerUser()
-    const { body } = await createAs(grace, {
+    const { body } = await api.as(grace).post(API_ROUTES.workspaces, {
       name: 'Shared',
       slug: `shared-${uniqueSuffix()}`,
     })
@@ -244,7 +235,7 @@ describe('GET /api/v1/workspaces on PostgreSQL', () => {
       data: { userId: ada.id, workspaceId: body.workspace.id, role: 'guest' },
     })
 
-    const response = await listAs(ada)
+    const response = await api.as(ada).get(API_ROUTES.workspaces)
 
     expect(response.body.workspaces).toHaveLength(1)
     expect(response.body.workspaces[0]).toMatchObject({
@@ -255,13 +246,15 @@ describe('GET /api/v1/workspaces on PostgreSQL', () => {
 
   test('lists the oldest workspace first', async () => {
     const ada = await registerUser()
-    const first = await createAs(ada, { name: 'First', slug: `a-${uniqueSuffix()}` })
-    const second = await createAs(ada, {
+    const first = await api
+      .as(ada)
+      .post(API_ROUTES.workspaces, { name: 'First', slug: `a-${uniqueSuffix()}` })
+    const second = await api.as(ada).post(API_ROUTES.workspaces, {
       name: 'Second',
       slug: `b-${uniqueSuffix()}`,
     })
 
-    const response = await listAs(ada)
+    const response = await api.as(ada).get(API_ROUTES.workspaces)
 
     expect(response.body.workspaces.map(({ id }: { id: string }) => id)).toEqual([
       first.body.workspace.id,
@@ -272,7 +265,7 @@ describe('GET /api/v1/workspaces on PostgreSQL', () => {
   test('answers an empty list for a user without workspaces', async () => {
     const ada = await registerUser()
 
-    const response = await listAs(ada)
+    const response = await api.as(ada).get(API_ROUTES.workspaces)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ workspaces: [], lastWorkspaceSlug: null })

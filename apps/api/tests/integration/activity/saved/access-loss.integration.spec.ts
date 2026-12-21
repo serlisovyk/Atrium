@@ -1,21 +1,16 @@
 import type { INestApplication } from '@nestjs/common'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import {
-  listSavedAs,
-  savedProjectPath,
-  savedTaskPath,
-} from '@tests/support/domain/saved'
-import { callAs } from '@tests/support/http/call-as'
+import { listSavedAs } from '@tests/support/domain/saved'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import {
   addGuest,
   createProject,
   createTask,
-  workspacePath,
 } from '@tests/support/integration/tracker'
 import type { Session, Team } from '@tests/support/integration/types'
 
@@ -25,19 +20,19 @@ const EMAIL_DOMAIN = '@saved-access-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
 async function createProjectWithTask(team: Team, key: string) {
-  const { id } = await createProject(server, team, key)
+  const { id } = await createProject(api, team, key)
 
   const task = await createTask(
-    server,
+    api,
     team,
     team.owner,
     { title: `Task of ${key}` },
@@ -54,18 +49,18 @@ async function joinWorkspace(team: Team, { id }: Session) {
 }
 
 async function saveBoth(session: Session, project: { id: string; taskId: string }) {
-  await callAs(server, 'put', session, savedProjectPath(project.id))
-  await callAs(server, 'put', session, savedTaskPath(project.taskId))
+  await api.as(session).put(API_ROUTES.saved.project(project.id))
+  await api.as(session).put(API_ROUTES.saved.task(project.taskId))
 }
 
 async function countOf(session: Session) {
-  const items = await listSavedAs(server, session)
+  const items = await listSavedAs(api, session)
 
   return items.length
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -92,18 +87,15 @@ describe('saved items when access is lost, on PostgreSQL', () => {
     await saveBoth(member, otherProject)
     await saveBoth(colleague, project)
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
     expect(removed.status).toBe(204)
     expect(await countOf(member)).toBe(2)
     expect(await countOf(colleague)).toBe(2)
     expect(
-      (await listSavedAs(server, member)).map(({ workspace }) => workspace.id),
+      (await listSavedAs(api, member)).map(({ workspace }) => workspace.id),
     ).toEqual([otherTeam.id, otherTeam.id])
   })
 
@@ -122,12 +114,9 @@ describe('saved items when access is lost, on PostgreSQL', () => {
     await saveBoth(member, project)
     await saveBoth(member, otherProject)
 
-    const left = await callAs(
-      server,
-      'delete',
-      member,
-      workspacePath(team, '/members/me'),
-    )
+    const left = await api
+      .as(member)
+      .delete(API_ROUTES.workspace(team.slug).members('me'))
 
     expect(left.status).toBe(204)
     expect(await countOf(member)).toBe(2)
@@ -145,22 +134,19 @@ describe('saved items when access is lost, on PostgreSQL', () => {
     const otherGuest = await addMember(team, GUEST)
 
     for (const { key } of [first, second]) {
-      await addGuest(server, team, guest, key)
-      await addGuest(server, team, otherGuest, key)
+      await addGuest(api, team, guest, key)
+      await addGuest(api, team, otherGuest, key)
     }
 
     await saveBoth(guest, first)
     await saveBoth(guest, second)
     await saveBoth(otherGuest, first)
 
-    const removed = await callAs(
-      server,
-      'delete',
-      team.owner,
-      workspacePath(team, `/projects/${first.key}/guests/${guest.id}`),
-    )
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project(first.key).guests(guest.id))
 
-    const kept = await listSavedAs(server, guest)
+    const kept = await listSavedAs(api, guest)
 
     expect(removed.status).toBe(204)
     expect(kept).toHaveLength(2)
@@ -193,12 +179,9 @@ describe('saved items when access is lost, on PostgreSQL', () => {
     await saveBoth(member, otherProject)
     await saveBoth(colleague, first)
 
-    const changed = await callAs(
-      server,
-      'patch',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    ).send({ role: GUEST })
+    const changed = await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: GUEST })
 
     expect(changed.status).toBe(200)
     expect(await countOf(member)).toBe(2)
@@ -213,12 +196,9 @@ describe('saved items when access is lost, on PostgreSQL', () => {
     const member = await addMember(team, MEMBER)
 
     await saveBoth(member, project)
-    await callAs(
-      server,
-      'patch',
-      team.owner,
-      workspacePath(team, `/members/${member.id}`),
-    ).send({ role: 'admin' })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: 'admin' })
 
     expect(await countOf(member)).toBe(2)
   })

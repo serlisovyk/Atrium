@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -14,66 +12,51 @@ import {
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
 import { PROJECT_KEY } from '@tests/support/constants'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { createProject, createTask } from '@tests/support/integration/tracker'
-import type { Session, Team } from '@tests/support/integration/types'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
+import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@task-links-integration.test'
 
 let app: INestApplication
 let prisma: PrismaService
-let server: App
+let api: ApiClient
 
 const { createTeam, addMember, deleteTestData } = createIntegrationHelpers(
-  () => server,
+  () => api,
   () => prisma,
   EMAIL_DOMAIN,
 )
 
-function sendAs(
-  method: 'get' | 'post' | 'patch' | 'delete',
-  { token }: Session,
-  path: string,
-  body?: object,
-) {
-  const call = request(server)[method](path).set('Authorization', `Bearer ${token}`)
-
-  return body ? call.send(body) : call
-}
-
-function projectPath(team: Pick<Team, 'slug'>, key = '', suffix = '') {
-  return `${WORKSPACES_PATH}/${team.slug}/projects${key && `/${key}`}${suffix}`
-}
-
 async function createScene() {
   const team = await createTeam('Team')
 
-  await createProject(server, team, PROJECT_KEY)
+  await createProject(api, team, PROJECT_KEY)
 
   const tasks = []
 
   for (const title of ['One', 'Two', 'Three']) {
-    tasks.push(await createTask(server, team, team.owner, { title }, PROJECT_KEY))
+    tasks.push(await createTask(api, team, team.owner, { title }, PROJECT_KEY))
   }
 
   return { team, tasks }
 }
 
-function linkPath(team: Team, number: number, suffix = '', key = PROJECT_KEY) {
-  return projectPath(team, key, `/tasks/${number}/links${suffix}`)
-}
-
 function link(team: Team, number: number, type: string, taskKey: string) {
-  return sendAs('post', team.owner, linkPath(team, number), { type, taskKey })
+  return api
+    .as(team.owner)
+    .post(API_ROUTES.workspace(team.slug).project().task(number).links(), {
+      type,
+      taskKey,
+    })
 }
 
 async function doneStatusId(team: Team, key = PROJECT_KEY) {
-  const response = await sendAs(
-    'get',
-    team.owner,
-    projectPath(team, key, '/statuses'),
-  )
+  const response = await api
+    .as(team.owner)
+    .get(API_ROUTES.workspace(team.slug).project(key).statuses())
 
   const { statuses } = statusesResponseSchema.parse(response.body)
 
@@ -81,7 +64,7 @@ async function doneStatusId(team: Team, key = PROJECT_KEY) {
 }
 
 beforeAll(async () => {
-  ;({ app, prisma, server } = await createIntegrationApp())
+  ;({ app, prisma, api } = await createIntegrationApp())
 })
 
 afterAll(async () => {
@@ -100,11 +83,9 @@ describe('the links between tasks on PostgreSQL', () => {
       { key: 'WEB-2', title: 'Two', statusCategory: 'backlog' },
     ])
 
-    const blocked = await sendAs(
-      'get',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/tasks/2'),
-    )
+    const blocked = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(2))
 
     expect(
       taskDetailResponseSchema.parse(blocked.body).links.blockedBy,
@@ -117,11 +98,9 @@ describe('the links between tasks on PostgreSQL', () => {
     await link(team, 1, 'blocks', 'WEB-2')
 
     const flags = async () => {
-      const board = await sendAs(
-        'get',
-        team.owner,
-        projectPath(team, PROJECT_KEY, '/board'),
-      )
+      const board = await api
+        .as(team.owner)
+        .get(API_ROUTES.workspace(team.slug).project().board)
 
       return boardResponseSchema
         .parse(board.body)
@@ -134,9 +113,11 @@ describe('the links between tasks on PostgreSQL', () => {
       ['WEB-3', false],
     ])
 
-    await sendAs('patch', team.owner, projectPath(team, PROJECT_KEY, '/tasks/1'), {
-      statusId: await doneStatusId(team),
-    })
+    await api
+      .as(team.owner)
+      .patch(API_ROUTES.workspace(team.slug).project().tasks(1), {
+        statusId: await doneStatusId(team),
+      })
 
     expect(await flags()).toEqual([
       ['WEB-1', false],
@@ -165,11 +146,9 @@ describe('the links between tasks on PostgreSQL', () => {
 
     expect(rows[0]).toMatchObject({ fromTaskId: low, toTaskId: high })
 
-    const other = await sendAs(
-      'get',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/tasks/2'),
-    )
+    const other = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(2))
 
     expect(taskDetailResponseSchema.parse(other.body).links.relates).toHaveLength(1)
   })
@@ -199,7 +178,7 @@ describe('the links between tasks on PostgreSQL', () => {
 
     for (let index = 4; index <= taskCount; index++) {
       await createTask(
-        server,
+        api,
         team,
         team.owner,
         { title: `Task ${index}` },
@@ -219,16 +198,16 @@ describe('the links between tasks on PostgreSQL', () => {
   test('a link with a task of another project, and a task of another workspace is 404', async () => {
     const { team } = await createScene()
 
-    await createProject(server, team, 'API')
-    await createTask(server, team, team.owner, { title: 'Backend' }, 'API')
+    await createProject(api, team, 'API')
+    await createTask(api, team, team.owner, { title: 'Backend' }, 'API')
 
     const other = await createScene()
 
     expect((await link(team, 1, 'blocks', 'API-1')).status).toBe(201)
 
-    await createProject(server, other.team, 'OPS')
+    await createProject(api, other.team, 'OPS')
 
-    await createTask(server, other.team, other.team.owner, { title: 'Ops' }, 'OPS')
+    await createTask(api, other.team, other.team.owner, { title: 'Ops' }, 'OPS')
 
     expect((await link(team, 1, 'blocks', 'OPS-1')).status).toBe(404)
   })
@@ -259,15 +238,15 @@ describe('the links between tasks on PostgreSQL', () => {
 
     const { id } = taskLinksResponseSchema.parse(created.body).links.blocks[0] ?? {}
 
-    const removed = await sendAs('delete', team.owner, linkPath(team, 1, `/${id}`))
+    const removed = await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().task(1).links(id))
 
     expect(removed.status).toBe(204)
 
-    const feed = await sendAs(
-      'get',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/tasks/2/feed'),
-    )
+    const feed = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().task(2).feed)
 
     const types = taskFeedResponseSchema
       .parse(feed.body)
@@ -275,9 +254,13 @@ describe('the links between tasks on PostgreSQL', () => {
 
     expect(types).toEqual(['link_removed', 'link_added', 'link_added', 'created'])
 
-    await sendAs('delete', team.owner, projectPath(team, PROJECT_KEY, '/tasks/3'))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().tasks(3))
 
-    await sendAs('delete', team.owner, projectPath(team, PROJECT_KEY, '/trash/3'))
+    await api
+      .as(team.owner)
+      .delete(API_ROUTES.workspace(team.slug).project().trash(3))
 
     expect(
       await prisma.db.taskLink.count({
@@ -289,33 +272,33 @@ describe('the links between tasks on PostgreSQL', () => {
   test('a guest of one project does not see a link to a task of another project', async () => {
     const { team } = await createScene()
 
-    await createProject(server, team, 'API')
-    await createTask(server, team, team.owner, { title: 'Backend' }, 'API')
+    await createProject(api, team, 'API')
+    await createTask(api, team, team.owner, { title: 'Backend' }, 'API')
     await link(team, 1, 'relates', 'API-1')
 
     const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
 
-    await sendAs('post', team.owner, projectPath(team, PROJECT_KEY, '/guests'), {
-      userId: guest.id,
-    })
+    await api
+      .as(team.owner)
+      .post(API_ROUTES.workspace(team.slug).project().guests(), {
+        userId: guest.id,
+      })
 
-    const opened = await sendAs(
-      'get',
-      guest,
-      projectPath(team, PROJECT_KEY, '/tasks/1'),
-    )
+    const opened = await api
+      .as(guest)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(1))
 
-    const owned = await sendAs(
-      'get',
-      team.owner,
-      projectPath(team, PROJECT_KEY, '/tasks/1'),
-    )
+    const owned = await api
+      .as(team.owner)
+      .get(API_ROUTES.workspace(team.slug).project().tasks(1))
 
     expect(taskDetailResponseSchema.parse(opened.body).links.relates).toEqual([])
 
     const linkId = taskDetailResponseSchema.parse(owned.body).links.relates[0]?.id
 
-    const refused = await sendAs('delete', guest, linkPath(team, 1, `/${linkId}`))
+    const refused = await api
+      .as(guest)
+      .delete(API_ROUTES.workspace(team.slug).project().task(1).links(linkId))
 
     expect(refused.status).toBe(404)
   })
@@ -325,10 +308,12 @@ describe('the links between tasks on PostgreSQL', () => {
 
     const outsider = (await createScene()).team.owner
 
-    const response = await sendAs('post', outsider, linkPath(team, 1), {
-      type: 'blocks',
-      taskKey: 'WEB-2',
-    })
+    const response = await api
+      .as(outsider)
+      .post(API_ROUTES.workspace(team.slug).project().task(1).links(), {
+        type: 'blocks',
+        taskKey: 'WEB-2',
+      })
 
     expect(response.status).toBe(404)
   })
