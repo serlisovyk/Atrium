@@ -1,6 +1,8 @@
 import {
+  AlarmClockOff,
   AtSign,
   Bell,
+  CalendarClock,
   MessageSquare,
   RefreshCw,
   UserRoundCheck,
@@ -15,6 +17,8 @@ export const NOTIFICATION_ICONS: Record<NotificationTextType, LucideIcon> = {
   task_status_changed: RefreshCw,
   task_commented: MessageSquare,
   comment_mention: AtSign,
+  task_due_soon: CalendarClock,
+  task_overdue: AlarmClockOff,
   project_guest_added: UserRoundSearch,
   invite_accepted: UserRoundPlus,
 }

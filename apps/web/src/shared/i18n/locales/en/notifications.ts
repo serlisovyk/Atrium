@@ -23,6 +23,8 @@ export const notifications = {
     task_status_changed: 'The status of {{task}} changed',
     task_commented: 'New comment on {{task}}',
     comment_mention: 'You were mentioned in {{task}}',
+    task_due_soon: 'The due date of {{task}} is tomorrow',
+    task_overdue: 'The due date of {{task}} has passed',
     project_guest_added: 'You were added as a guest to the project {{project}}',
     invite_accepted: 'An invite to the workspace {{workspace}} was accepted',
     unknown: 'New notification',
@@ -71,6 +73,14 @@ export const notifications = {
       comment_mention: {
         label: 'Mention in a comment',
         hint: 'When you are mentioned in a comment with @',
+      },
+      task_due_soon: {
+        label: 'Due tomorrow',
+        hint: 'When the due date of your task is tomorrow',
+      },
+      task_overdue: {
+        label: 'Overdue',
+        hint: 'When the due date of your task has passed and it is not finished',
       },
       project_guest_added: {
         label: 'Added as a project guest',

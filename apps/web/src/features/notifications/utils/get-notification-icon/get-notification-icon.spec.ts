@@ -10,6 +10,12 @@ describe('getNotificationIcon', () => {
     expect(getNotificationIcon('invite_accepted').icon).toBe(
       NOTIFICATION_ICONS.invite_accepted,
     )
+    expect(getNotificationIcon('task_due_soon').icon).toBe(
+      NOTIFICATION_ICONS.task_due_soon,
+    )
+    expect(getNotificationIcon('task_overdue').icon).toBe(
+      NOTIFICATION_ICONS.task_overdue,
+    )
     expect(getNotificationIcon('comment_mention').icon).toBe(
       NOTIFICATION_ICONS.comment_mention,
     )

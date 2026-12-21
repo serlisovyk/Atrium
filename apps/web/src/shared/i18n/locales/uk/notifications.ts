@@ -20,6 +20,8 @@ export const notifications = {
     task_status_changed: 'Змінено статус задачі {{task}}',
     task_commented: 'Новий коментар у {{task}}',
     comment_mention: 'Вас згадали в {{task}}',
+    task_due_soon: 'Завтра термін {{task}}',
+    task_overdue: 'Термін {{task}} минув',
     project_guest_added: 'Вас додано гостем до проєкту {{project}}',
     invite_accepted: 'Прийнято запрошення до простору {{workspace}}',
     unknown: 'Нове сповіщення',
@@ -68,6 +70,14 @@ export const notifications = {
       comment_mention: {
         label: 'Згадка в коментарі',
         hint: 'Коли вас згадують у коментарі через @',
+      },
+      task_due_soon: {
+        label: 'Термін завтра',
+        hint: 'Коли термін вашої задачі настає завтра',
+      },
+      task_overdue: {
+        label: 'Прострочений термін',
+        hint: 'Коли термін вашої задачі минув, а вона не завершена',
       },
       project_guest_added: {
         label: 'Додавання гостем до проєкту',

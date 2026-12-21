@@ -19,6 +19,8 @@ describe('useNotificationText', () => {
     ['task_status_changed', 'Змінено статус задачі WEB-12 Fix the login'],
     ['task_commented', 'Новий коментар у WEB-12 Fix the login'],
     ['comment_mention', 'Вас згадали в WEB-12 Fix the login'],
+    ['task_due_soon', 'Завтра термін WEB-12 Fix the login'],
+    ['task_overdue', 'Термін WEB-12 Fix the login минув'],
     ['project_guest_added', 'Вас додано гостем до проєкту Website'],
     ['invite_accepted', 'Прийнято запрошення до простору Ada Lab'],
   ])('writes %s in Ukrainian', (type, text) => {
@@ -80,6 +82,13 @@ describe('useNotificationText', () => {
     )
     expect(readText({ data: { count: 3 } }, 'comment_mention')).toBe(
       'You were mentioned in WEB-12 Fix the login (3 times)',
+    )
+
+    expect(readText({}, 'task_due_soon')).toBe(
+      'The due date of WEB-12 Fix the login is tomorrow',
+    )
+    expect(readText({}, 'task_overdue')).toBe(
+      'The due date of WEB-12 Fix the login has passed',
     )
 
     expect(readText({ data: { count: 3 } }, 'task_commented')).toBe(

@@ -84,12 +84,19 @@ describe('NotificationSettings', () => {
     ).toEqual(['Задачі', 'Згадки', 'Доступ', 'Для адміністраторів'])
     expect(
       within(screen.getByRole('region', { name: 'Задачі' })).getAllByRole('switch'),
-    ).toHaveLength(3)
+    ).toHaveLength(5)
     expect(
       screen.getByRole('switch', { name: 'Зміна статусу' }),
     ).toHaveAccessibleDescription(
       'Коли змінюється статус задачі, яку ви відстежуєте',
     )
+  })
+
+  test('has a switch for each deadline reminder, on by default and off when turned off', async () => {
+    renderSettings(['task_overdue'])
+
+    expect(await getSwitch('Термін завтра')).toBeChecked()
+    expect(await getSwitch('Прострочений термін')).not.toBeChecked()
   })
 
   test('shows the admin group to an admin of any workspace', async () => {

@@ -23,6 +23,8 @@ export const NOTIFICATION_TEXT_TYPES = [
   'task_status_changed',
   'task_commented',
   'comment_mention',
+  'task_due_soon',
+  'task_overdue',
   'project_guest_added',
   'invite_accepted',
 ] as const
@@ -52,6 +54,8 @@ export const NOTIFICATION_SETTINGS_GROUPS: readonly NotificationSettingsGroupDef
         NOTIFICATION_TYPE.TASK_ASSIGNED,
         NOTIFICATION_TYPE.TASK_STATUS_CHANGED,
         NOTIFICATION_TYPE.TASK_COMMENTED,
+        NOTIFICATION_TYPE.TASK_DUE_SOON,
+        NOTIFICATION_TYPE.TASK_OVERDUE,
       ],
       isAdminOnly: false,
     },
