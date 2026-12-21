@@ -9,8 +9,8 @@ import { AuditService } from '@modules/platform/audit'
 import { FailureLimiter } from '@common/failure-limiter'
 import { PrismaService } from '@common/prisma'
 import { MS_PER_HOUR } from '@shared/constants'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addUser } from '@tests/support/seed/users'
-import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 
 const NOW = new Date('2026-12-15T03:00:00.000Z')
 

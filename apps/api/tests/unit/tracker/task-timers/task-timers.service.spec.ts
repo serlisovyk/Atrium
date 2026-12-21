@@ -12,12 +12,12 @@ import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entrie
 import { PrismaService } from '@common/prisma'
 import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
-import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
 
 const bus = { emitAsync: vi.fn() }
 
