@@ -1,18 +1,20 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Task, TaskComment } from '@atrium/shared'
-import type { TaskWatchersService } from '@modules/tracker/tasks/watchers'
+import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
 import { TaskWatchersCommentListener } from '@modules/tracker/tasks/watchers/listeners/task-comment.listener'
 import { TaskWatchersTaskListener } from '@modules/tracker/tasks/watchers/listeners/task.listener'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { buildTask } from '@tests/support/fakes/build-task'
+import { buildTaskComment } from '@tests/support/fakes/build-task-comment'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const autoWatch = vi.fn()
 
-const service = { autoWatch } as unknown as TaskWatchersService
+const service = createStub(TaskWatchersService, { autoWatch })
 
 const PRIOR = { actorId: 'actor', priorStatusId: 'status', priorAssigneeId: 'bob' }
 
 function taskOf(assigneeId: string | null) {
-  return { id: 'task', creatorId: 'creator', assigneeId } as Task
+  return buildTask({ creatorId: 'creator', assigneeId })
 }
 
 function changeOf(
@@ -82,7 +84,7 @@ describe('TaskWatchersCommentListener', () => {
     await new TaskWatchersCommentListener(service).onCreated({
       projectId: 'project',
       taskId: 'task',
-      comment: { id: 'comment', authorId: 'author' } as TaskComment,
+      comment: buildTaskComment(),
     })
 
     expect(autoWatch).toHaveBeenCalledExactlyOnceWith('task', ['author'])

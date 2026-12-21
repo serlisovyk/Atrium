@@ -1,4 +1,4 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import { IncomingMessage, ServerResponse } from 'node:http'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { loggedRequestUrlSchema } from '@common/logger/logger.schema'
 import {
@@ -9,6 +9,7 @@ import {
   toRequestLogLevel,
   toRequestMessage,
 } from '@common/logger/logger.utils'
+import { createStub } from '@tests/support/fakes/create-stub'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 
 const TOKEN = 'Zm9vYmFyLXRva2Vu'
@@ -20,12 +21,18 @@ const RULES = createPathRules({
   quietPaths: [API_ROUTES.health],
 })
 
-function requestOf(fields: object): IncomingMessage {
-  return fields as IncomingMessage
+interface RequestFields extends Partial<IncomingMessage> {
+  originalUrl?: string
+  user?: { id: string }
+  workspace?: { workspace: { id: string } }
+}
+
+function requestOf(fields: RequestFields) {
+  return Object.assign(createStub(IncomingMessage), fields)
 }
 
 function responseOf(statusCode: number): ServerResponse {
-  return { statusCode } as unknown as ServerResponse
+  return createStub(ServerResponse, { statusCode })
 }
 
 describe('toLoggedPath', () => {

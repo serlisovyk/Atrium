@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, type Task } from '@atrium/shared'
 import { TaskNotificationsListener } from '@modules/activity/notifications/listeners/task.listener'
-import type { NotificationsQueueService } from '@modules/activity/notifications/queue'
+import { NotificationsQueueService } from '@modules/activity/notifications/queue'
 import type { TaskPriorPayload } from '@modules/tracker/tasks'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { buildTask } from '@tests/support/fakes/build-task'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const enqueue = vi.fn()
 
@@ -18,14 +20,7 @@ const PRIOR: TaskPriorPayload = {
 }
 
 function task(change: Partial<Task> = {}) {
-  return {
-    id: 'task',
-    creatorId: 'creator',
-    assigneeId: null,
-    statusId: 'todo',
-    updatedAt: UPDATED_AT,
-    ...change,
-  } as Task
+  return buildTask({ updatedAt: UPDATED_AT, statusId: 'todo', ...change })
 }
 
 function event(change: Partial<Task> = {}, prior: Partial<TaskPriorPayload> = {}) {
@@ -43,9 +38,11 @@ function event(change: Partial<Task> = {}, prior: Partial<TaskPriorPayload> = {}
 }
 
 function createListener() {
-  return new TaskNotificationsListener({
-    enqueue,
-  } as unknown as NotificationsQueueService)
+  return new TaskNotificationsListener(
+    createStub(NotificationsQueueService, {
+      enqueue,
+    }),
+  )
 }
 
 beforeEach(() => vi.clearAllMocks())

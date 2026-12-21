@@ -1,18 +1,30 @@
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type TaskTemplate } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { TaskTemplateListener } from '@modules/platform/realtime/listeners/task-template.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = 'project-1'
 
-const TEMPLATE = { id: 'template-1' } as TaskTemplate
+const TEMPLATE: TaskTemplate = {
+  id: 'template-1',
+  name: 'Bug report',
+  titlePrefix: '',
+  description: '',
+  labelIds: [],
+  priority: 'medium',
+  estimateMinutes: null,
+  points: null,
+}
 
 function createListener() {
   const publishToProject = vi.fn()
 
-  const listener = new TaskTemplateListener({
-    publishToProject,
-  } as unknown as RealtimeService)
+  const listener = new TaskTemplateListener(
+    createStub(RealtimeService, {
+      publishToProject,
+    }),
+  )
 
   return { listener, publishToProject }
 }

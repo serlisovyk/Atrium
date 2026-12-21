@@ -1,21 +1,28 @@
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type Label } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { LabelListener } from '@modules/platform/realtime/listeners/label.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = 'project-1'
 
-const LABEL = { id: 'label-1' } as Label
+const LABEL: Label = {
+  id: '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b',
+  name: 'Bug',
+  color: 'red',
+}
 
 function createListener() {
   const publishToProject = vi.fn()
 
   const publishResync = vi.fn()
 
-  const listener = new LabelListener({
-    publishToProject,
-    publishResync,
-  } as unknown as RealtimeService)
+  const listener = new LabelListener(
+    createStub(RealtimeService, {
+      publishToProject,
+      publishResync,
+    }),
+  )
 
   return { listener, publishToProject, publishResync }
 }

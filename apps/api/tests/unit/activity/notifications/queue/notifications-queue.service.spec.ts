@@ -1,18 +1,21 @@
 import { Logger } from '@nestjs/common'
-import type { Queue } from 'bullmq'
+import { Queue } from 'bullmq'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
 import { NotificationsQueueService } from '@modules/activity/notifications/queue'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const add = vi.fn()
 
 const warn = vi.fn()
 
 function createService() {
-  return new NotificationsQueueService({
-    add,
-    on: vi.fn(),
-  } as unknown as Queue)
+  return new NotificationsQueueService(
+    createStub<Queue>(Queue, {
+      add,
+      on: vi.fn(),
+    }),
+  )
 }
 
 const DATA = {

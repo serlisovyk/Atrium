@@ -1,8 +1,9 @@
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type TimeEntry, type Timer } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { TaskTimerListener } from '@modules/platform/realtime/listeners/task-timer.listener'
 import { TIMER_STOP_SOURCE } from '@modules/tracker/task-timers'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const USER_ID = 'user-1'
 
@@ -10,17 +11,28 @@ const PROJECT_ID = 'project-1'
 
 const TASK_ID = 'task-1'
 
-const ENTRY = { id: 'entry-1' } as TimeEntry
+const ENTRY: TimeEntry = {
+  id: 'entry-1',
+  taskId: 'task-1',
+  author: null,
+  date: '2026-12-21',
+  minutes: 30,
+  note: '',
+  createdAt: '2026-12-21T10:00:00.000Z',
+  updatedAt: '2026-12-21T10:00:00.000Z',
+}
 
 function createListener() {
   const toUser = vi.fn()
 
   const publishToProject = vi.fn()
 
-  const listener = new TaskTimerListener({
-    toUser,
-    publishToProject,
-  } as unknown as RealtimeService)
+  const listener = new TaskTimerListener(
+    createStub(RealtimeService, {
+      toUser,
+      publishToProject,
+    }),
+  )
 
   return { listener, toUser, publishToProject }
 }
@@ -29,7 +41,19 @@ describe('TaskTimerListener', () => {
   test('tells the person that the timer started', () => {
     const { listener, toUser } = createListener()
 
-    const timer = { id: 'timer-1' } as Timer
+    const timer: Timer = {
+      id: 'timer-1',
+      startedAt: '2026-12-21T10:00:00.000Z',
+      date: '2026-12-21',
+      task: {
+        id: TASK_ID,
+        number: 1,
+        title: 'Task',
+        projectId: PROJECT_ID,
+        projectKey: 'WEB',
+        workspaceSlug: 'team',
+      },
+    }
 
     listener.onStarted({ userId: USER_ID, timer })
 

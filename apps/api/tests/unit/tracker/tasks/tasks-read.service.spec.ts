@@ -1,7 +1,6 @@
 import { NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Task } from '@atrium/shared'
 import { SavedService } from '@modules/activity/saved'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import { TasksReadService } from '@modules/tracker/tasks'
@@ -12,6 +11,7 @@ import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { PrismaService } from '@common/prisma'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { buildTask } from '@tests/support/fakes/build-task'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -115,9 +115,9 @@ describe('TasksReadService', () => {
       const project = addProject(workspace.id, PROJECT_KEY)
       const user = addUser('Owen')
       const task = addTask(project, addStatus(project.id, 'a').id, user.id)
-      const presentTask = vi
-        .spyOn(service, 'presentTask')
-        .mockResolvedValue({ id: task.id } as Task)
+      const shown = buildTask({ id: task.id })
+
+      const presentTask = vi.spyOn(service, 'presentTask').mockResolvedValue(shown)
 
       const presented = await service.presentInProject(
         PROJECT_KEY,
@@ -125,7 +125,7 @@ describe('TasksReadService', () => {
         task.id,
       )
 
-      expect(presented).toEqual({ id: task.id })
+      expect(presented).toBe(shown)
       expect(presentTask).toHaveBeenCalledWith(
         PROJECT_KEY,
         expect.objectContaining({ id: task.id }),

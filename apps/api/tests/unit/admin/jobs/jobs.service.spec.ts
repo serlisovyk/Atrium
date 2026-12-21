@@ -74,7 +74,7 @@ describe('JobsService.run', () => {
       'trash-purge',
       {},
       {
-        jobId: expect.any(String) as string,
+        jobId: expect.any(String),
         deduplication: { id: 'trash-purge' },
       },
     )

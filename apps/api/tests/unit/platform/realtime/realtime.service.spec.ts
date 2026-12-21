@@ -1,9 +1,12 @@
-import { describe, expect, test, vi } from 'vitest'
+import { Server } from 'socket.io'
+import { describe, expect, expectTypeOf, test, vi } from 'vitest'
 import { SOCKET_EVENT } from '@atrium/shared'
-import type { RealtimeGateway } from '@modules/platform/realtime/realtime.gateway'
+import { RealtimeGateway } from '@modules/platform/realtime/realtime.gateway'
 import { RealtimeService } from '@modules/platform/realtime/realtime.service'
+import type { AuthServer } from '@modules/platform/realtime/realtime.types'
 import { toProjectRoom } from '@modules/platform/realtime/realtime.utils'
 import { requestContextStorage } from '@shared/request-context/request-context.storage'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = 'project-1'
 
@@ -14,9 +17,11 @@ function createService() {
 
   const to = vi.fn().mockReturnValue({ emit })
 
-  const service = new RealtimeService({
-    server: { to },
-  } as unknown as RealtimeGateway)
+  const service = new RealtimeService(
+    createStub(RealtimeGateway, {
+      server: createStub<AuthServer>(Server, { to }),
+    }),
+  )
 
   return { service, to, emit }
 }
@@ -72,14 +77,7 @@ describe('RealtimeService, the project room', () => {
   })
 
   test('has no untyped send to a project or a workspace room', () => {
-    const { service, to } = createService()
-
-    // @ts-expect-error the low-level send to a project room is private
-    service.toProject(PROJECT_ID, SOCKET_EVENT.PROJECT_RESYNC, {})
-
-    // @ts-expect-error the low-level send to a workspace room is private
-    service.toWorkspace(PROJECT_ID, SOCKET_EVENT.PROJECT_RESYNC, {})
-
-    expect(to).toHaveBeenCalledTimes(2)
+    expectTypeOf<RealtimeService>().not.toHaveProperty('toProject')
+    expectTypeOf<RealtimeService>().not.toHaveProperty('toWorkspace')
   })
 })

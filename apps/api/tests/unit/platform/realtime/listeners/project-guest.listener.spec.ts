@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { ProjectGuestListener } from '@modules/platform/realtime/listeners/project-guest.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 describe('ProjectGuestListener', () => {
   test('resyncs the projects the guest was cleared from, then revokes the project', () => {
@@ -12,10 +13,12 @@ describe('ProjectGuestListener', () => {
 
     const revokeProjectAccess = vi.fn(() => calls.push('revoke'))
 
-    const listener = new ProjectGuestListener({
-      publishResync,
-      revokeProjectAccess,
-    } as unknown as RealtimeService)
+    const listener = new ProjectGuestListener(
+      createStub(RealtimeService, {
+        publishResync,
+        revokeProjectAccess,
+      }),
+    )
 
     listener.onRemoved({
       workspaceId: 'workspace-1',

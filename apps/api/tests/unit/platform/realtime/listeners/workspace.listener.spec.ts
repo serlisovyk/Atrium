@@ -1,14 +1,17 @@
 import { describe, expect, test, vi } from 'vitest'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { WorkspaceListener } from '@modules/platform/realtime/listeners/workspace.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 describe('WorkspaceListener', () => {
   test('revokes the workspace and its projects for everyone who had them', () => {
     const revokeWorkspaceAccess = vi.fn()
 
-    const listener = new WorkspaceListener({
-      revokeWorkspaceAccess,
-    } as unknown as RealtimeService)
+    const listener = new WorkspaceListener(
+      createStub(RealtimeService, {
+        revokeWorkspaceAccess,
+      }),
+    )
 
     listener.onDeleted({
       workspaceId: 'workspace-1',

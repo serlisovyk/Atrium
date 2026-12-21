@@ -1,7 +1,8 @@
-import { Logger, Module, type INestApplicationContext } from '@nestjs/common'
-import { NestFactory } from '@nestjs/core'
+import { Logger, Module } from '@nestjs/common'
+import { NestApplicationContext, NestFactory } from '@nestjs/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { runConsoleScript } from '@shared/utils'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 @Module({})
 class ScriptModule {}
@@ -10,7 +11,7 @@ const OUTPUT = 'https://atrium.test/reset/token'
 
 const close = vi.fn<() => Promise<void>>()
 
-const context = { close } as unknown as INestApplicationContext
+const context = createStub(NestApplicationContext, { close })
 
 const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
 

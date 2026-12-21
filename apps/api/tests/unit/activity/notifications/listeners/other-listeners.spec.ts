@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { NOTIFICATION_TYPE, WORKSPACE_ROLE, type TaskComment } from '@atrium/shared'
-import type { NotificationsService } from '@modules/activity/notifications'
+import { NOTIFICATION_TYPE, WORKSPACE_ROLE } from '@atrium/shared'
+import { NotificationsService } from '@modules/activity/notifications'
 import { InviteNotificationsListener } from '@modules/activity/notifications/listeners/invite.listener'
 import { ProjectGuestNotificationsListener } from '@modules/activity/notifications/listeners/project-guest.listener'
 import { TaskCommentNotificationsListener } from '@modules/activity/notifications/listeners/task-comment.listener'
-import type { NotificationsQueueService } from '@modules/activity/notifications/queue'
+import { NotificationsQueueService } from '@modules/activity/notifications/queue'
+import { buildTaskComment } from '@tests/support/fakes/build-task-comment'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const enqueue = vi.fn()
 
-const queue = { enqueue } as unknown as NotificationsQueueService
+const queue = createStub(NotificationsQueueService, { enqueue })
 
 const BOB = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
 
@@ -21,7 +23,7 @@ describe('TaskCommentNotificationsListener', () => {
     new TaskCommentNotificationsListener(queue).onCreated({
       projectId: 'project',
       taskId: 'task',
-      comment: { id: 'comment', authorId: 'author', body: 'Done' } as TaskComment,
+      comment: buildTaskComment({ body: 'Done' }),
     })
 
     expect(enqueue).toHaveBeenCalledExactlyOnceWith(
@@ -35,11 +37,9 @@ describe('TaskCommentNotificationsListener', () => {
     new TaskCommentNotificationsListener(queue).onCreated({
       projectId: 'project',
       taskId: 'task',
-      comment: {
-        id: 'comment',
-        authorId: 'author',
+      comment: buildTaskComment({
         body: `@[Bob](user:${BOB}) and \`@[Eve](user:${EVE})\``,
-      } as TaskComment,
+      }),
     })
 
     expect(enqueue).toHaveBeenCalledExactlyOnceWith(
@@ -87,7 +87,7 @@ describe('TaskCommentNotificationsListener', () => {
 describe('ProjectGuestNotificationsListener', () => {
   function createListener() {
     return new ProjectGuestNotificationsListener(
-      {} as unknown as NotificationsService,
+      createStub(NotificationsService, {}),
       queue,
     )
   }

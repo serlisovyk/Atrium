@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, WORKSPACE_ROLE } from '@atrium/shared'
 import {
   NotificationsProcessor,
-  type NotificationsDispatchService,
+  NotificationsDispatchService,
 } from '@modules/activity/notifications/queue'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const dispatch = {
   notifyTaskAssigned: vi.fn(),
@@ -15,9 +16,19 @@ const dispatch = {
   notifyInviteAccepted: vi.fn(),
 }
 
+interface LooseProcessor {
+  process(job: { name: string; data: object }): Promise<void>
+}
+
+function processLoosely(job: { name: string; data: object }) {
+  const processor: LooseProcessor = createProcessor()
+
+  return processor.process(job)
+}
+
 function createProcessor() {
   return new NotificationsProcessor(
-    dispatch as unknown as NotificationsDispatchService,
+    createStub(NotificationsDispatchService, dispatch),
   )
 }
 
@@ -50,7 +61,7 @@ describe('NotificationsProcessor', () => {
   ] as const)(
     'runs a %s job through %s with its data',
     async (name, method, data) => {
-      await createProcessor().process({ name, data } as never)
+      await processLoosely({ name, data })
 
       expect(dispatch[method]).toHaveBeenCalledExactlyOnceWith(data)
       expect(
@@ -63,9 +74,9 @@ describe('NotificationsProcessor', () => {
   )
 
   test('rejects a job it does not know, so it is tried again and then kept as failed', async () => {
-    await expect(
-      createProcessor().process({ name: 'mention', data: {} } as never),
-    ).rejects.toThrow('Unknown notify job: mention')
+    await expect(processLoosely({ name: 'mention', data: {} })).rejects.toThrow(
+      'Unknown notify job: mention',
+    )
   })
 
   test('logs a failed attempt with the job, the attempt and the reason', () => {

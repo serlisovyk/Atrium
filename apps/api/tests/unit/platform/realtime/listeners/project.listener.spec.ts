@@ -1,23 +1,35 @@
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type Project } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { ProjectListener } from '@modules/platform/realtime/listeners/project.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const WORKSPACE_ID = 'workspace-1'
 
 const PROJECT_ID = 'project-1'
 
-const PROJECT = { id: PROJECT_ID } as Project
+const PROJECT: Project = {
+  id: PROJECT_ID,
+  name: 'Website',
+  key: 'WEB',
+  description: '',
+  archivedAt: null,
+  sprintsEnabled: false,
+  createdAt: '2026-12-21T10:00:00.000Z',
+  updatedAt: '2026-12-21T10:00:00.000Z',
+}
 
 function createListener() {
   const publishToWorkspace = vi.fn()
 
   const revokeProjectAccess = vi.fn()
 
-  const listener = new ProjectListener({
-    publishToWorkspace,
-    revokeProjectAccess,
-  } as unknown as RealtimeService)
+  const listener = new ProjectListener(
+    createStub(RealtimeService, {
+      publishToWorkspace,
+      revokeProjectAccess,
+    }),
+  )
 
   return { listener, publishToWorkspace, revokeProjectAccess }
 }

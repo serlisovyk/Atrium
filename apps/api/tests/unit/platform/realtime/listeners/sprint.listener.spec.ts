@@ -1,21 +1,36 @@
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type Sprint } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { SprintListener } from '@modules/platform/realtime/listeners/sprint.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = 'project-1'
 
-const SPRINT = { id: 'sprint-1' } as Sprint
+const SPRINT: Sprint = {
+  id: 'sprint-1',
+  number: 1,
+  name: 'Sprint 1',
+  goal: '',
+  startDate: null,
+  endDate: null,
+  state: 'planned',
+  startPoints: null,
+  completedPoints: null,
+  createdAt: '2026-12-21T10:00:00.000Z',
+  updatedAt: '2026-12-21T10:00:00.000Z',
+}
 
 function createListener() {
   const publishToProject = vi.fn()
 
   const publishResync = vi.fn()
 
-  const listener = new SprintListener({
-    publishToProject,
-    publishResync,
-  } as unknown as RealtimeService)
+  const listener = new SprintListener(
+    createStub(RealtimeService, {
+      publishToProject,
+      publishResync,
+    }),
+  )
 
   return { listener, publishToProject, publishResync }
 }

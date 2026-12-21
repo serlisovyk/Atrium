@@ -1,10 +1,13 @@
+import { Server, Socket } from 'socket.io'
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_ERROR_CODE } from '@atrium/shared'
-import type { RealtimeAuthService } from '@modules/platform/realtime/realtime-auth.service'
+import { RealtimeAuthService } from '@modules/platform/realtime/realtime-auth.service'
 import { RealtimeGateway } from '@modules/platform/realtime/realtime.gateway'
 import type { AuthSocket } from '@modules/platform/realtime/realtime.types'
 import { toProjectRoom } from '@modules/platform/realtime/realtime.utils'
-import type { ProjectAccessService } from '@modules/tracker/projects/access'
+import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = '0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'
 
@@ -12,9 +15,9 @@ function createGateway() {
   const canSee = vi.fn().mockResolvedValue(true)
 
   const gateway = new RealtimeGateway(
-    {} as never,
-    {} as never,
-    { canSee } as unknown as ProjectAccessService,
+    createStub(RealtimeAuthService),
+    createStub(WorkspaceAccessService),
+    createStub(ProjectAccessService, { canSee }),
   )
 
   vi.spyOn(gateway, 'broadcastPresence').mockResolvedValue()
@@ -23,12 +26,12 @@ function createGateway() {
 }
 
 function createSocket(leave: () => Promise<void>, join = vi.fn()) {
-  return {
-    data: { user: { id: 'user-1' } },
+  return createStub<AuthSocket>(Socket, {
+    data: { user: { id: 'user-1', sessionId: 'session-1' } },
     rooms: new Set([toProjectRoom(PROJECT_ID)]),
     join,
     leave,
-  } as unknown as AuthSocket
+  })
 }
 
 describe('RealtimeGateway, the tasks of one socket', () => {
@@ -74,18 +77,18 @@ describe('RealtimeGateway, authentication', () => {
     const authenticate = vi.fn().mockResolvedValue(null)
 
     const gateway = new RealtimeGateway(
-      { authenticate } as unknown as RealtimeAuthService,
-      {} as never,
-      {} as never,
+      createStub(RealtimeAuthService, { authenticate }),
+      createStub(WorkspaceAccessService),
+      createStub(ProjectAccessService),
     )
 
     const use = vi.fn()
 
-    gateway.afterInit({ use } as never)
+    gateway.afterInit(createStub(Server, { use }))
 
     const next = vi.fn()
 
-    const handler = use.mock.calls[0]?.[0] as (s: unknown, n: unknown) => void
+    const [handler] = use.mock.calls[0] ?? []
 
     handler({ handshake: { auth: {} }, data: {} }, next)
 

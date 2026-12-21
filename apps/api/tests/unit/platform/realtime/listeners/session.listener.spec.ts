@@ -1,14 +1,17 @@
 import { describe, expect, test, vi } from 'vitest'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { SessionListener } from '@modules/platform/realtime/listeners/session.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 describe('SessionListener', () => {
   test('cuts the sockets of the user whose sessions ended', () => {
     const disconnectUser = vi.fn()
 
-    const listener = new SessionListener({
-      disconnectUser,
-    } as unknown as RealtimeService)
+    const listener = new SessionListener(
+      createStub(RealtimeService, {
+        disconnectUser,
+      }),
+    )
 
     listener.onEnded({ userId: 'user-1' })
 

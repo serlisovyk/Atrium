@@ -1,13 +1,19 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { SOCKET_EVENT, type Task } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { SOCKET_EVENT } from '@atrium/shared'
+import { RealtimeService } from '@modules/platform/realtime'
 import { TaskListener } from '@modules/platform/realtime/listeners/task.listener'
-import type { TasksReadService } from '@modules/tracker/tasks'
+import { TasksReadService } from '@modules/tracker/tasks'
 import { PROJECT_KEY } from '@tests/support/constants'
+import { buildTask } from '@tests/support/fakes/build-task'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = 'project-1'
 
 const PRIOR = { actorId: 'actor', priorStatusId: 'status', priorAssigneeId: null }
+
+function task(id: string, key = PROJECT_KEY) {
+  return buildTask({ id, key })
+}
 
 const calls: unknown[][] = []
 
@@ -17,18 +23,14 @@ const publishToProject = vi.fn((...args: unknown[]) =>
 
 const publishResync = vi.fn((...args: unknown[]) => calls.push(['resync', ...args]))
 
-const presentInProject = vi.fn((key: string, projectId: string, taskId: string) =>
-  Promise.resolve(taskId === 'gone' ? null : { id: taskId, key, projectId }),
+const presentInProject = vi.fn((key: string, _projectId: string, taskId: string) =>
+  Promise.resolve(taskId === 'gone' ? null : task(taskId, key)),
 )
-
-function task(id: string) {
-  return { id } as Task
-}
 
 function createListener() {
   return new TaskListener(
-    { publishToProject, publishResync } as unknown as RealtimeService,
-    { presentInProject } as unknown as TasksReadService,
+    createStub(RealtimeService, { publishToProject, publishResync }),
+    createStub(TasksReadService, { presentInProject }),
   )
 }
 
@@ -59,7 +61,7 @@ describe('TaskListener', () => {
         SOCKET_EVENT.TASK_UPDATED,
         {
           projectId: PROJECT_ID,
-          task: { id: 'p1', key: PROJECT_KEY, projectId: PROJECT_ID },
+          task: task('p1', PROJECT_KEY),
         },
       ],
       [
@@ -68,7 +70,7 @@ describe('TaskListener', () => {
         SOCKET_EVENT.TASK_UPDATED,
         {
           projectId: PROJECT_ID,
-          task: { id: 'p2', key: PROJECT_KEY, projectId: PROJECT_ID },
+          task: task('p2', PROJECT_KEY),
         },
       ],
     ])
@@ -144,7 +146,7 @@ describe('TaskListener', () => {
         SOCKET_EVENT.TASK_UPDATED,
         {
           projectId: PROJECT_ID,
-          task: { id: 'p1', key: PROJECT_KEY, projectId: PROJECT_ID },
+          task: task('p1', PROJECT_KEY),
         },
       ],
     ])
@@ -165,14 +167,14 @@ describe('TaskListener', () => {
           SOCKET_EVENT.TASK_UPDATED,
           {
             projectId: 'p-1',
-            task: { id: 'a', key: PROJECT_KEY, projectId: 'p-1' },
+            task: task('a', PROJECT_KEY),
           },
         ],
         [
           'project',
           'p-2',
           SOCKET_EVENT.TASK_UPDATED,
-          { projectId: 'p-2', task: { id: 'b', key: 'API', projectId: 'p-2' } },
+          { projectId: 'p-2', task: task('b', 'API') },
         ],
       ])
     },

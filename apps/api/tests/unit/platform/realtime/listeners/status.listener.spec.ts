@@ -1,21 +1,29 @@
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type Status } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { StatusListener } from '@modules/platform/realtime/listeners/status.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = 'project-1'
 
-const STATUS = { id: 'status-1' } as Status
+const STATUS: Status = {
+  id: 'status-1',
+  name: 'Todo',
+  color: 'gray',
+  category: 'unstarted',
+}
 
 function createListener() {
   const publishToProject = vi.fn()
 
   const publishResync = vi.fn()
 
-  const listener = new StatusListener({
-    publishToProject,
-    publishResync,
-  } as unknown as RealtimeService)
+  const listener = new StatusListener(
+    createStub(RealtimeService, {
+      publishToProject,
+      publishResync,
+    }),
+  )
 
   return { listener, publishToProject, publishResync }
 }

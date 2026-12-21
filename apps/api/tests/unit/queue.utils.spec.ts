@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common'
-import type { Queue } from 'bullmq'
+import { Queue } from 'bullmq'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   logFailedJob,
@@ -7,6 +7,7 @@ import {
   toQueueConnection,
   warnOnQueueError,
 } from '@common/queue/queue.utils'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -45,14 +46,11 @@ describe('warnOnQueueError', () => {
     const subscribe = vi.fn()
 
     warnOnQueueError(
-      { on: subscribe } as unknown as Queue,
-      { warn } as unknown as Logger,
+      createStub<Queue>(Queue, { on: subscribe }),
+      createStub(Logger, { warn }),
     )
 
-    const [event, listener] = subscribe.mock.calls[0] as [
-      string,
-      (error: Error) => void,
-    ]
+    const [event, listener] = subscribe.mock.calls[0] ?? []
 
     return { event, listener, warn }
   }

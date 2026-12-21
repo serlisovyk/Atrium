@@ -25,10 +25,15 @@ const TASK_ID = 'task-id'
 
 const COMMENT_ID = 'comment-id'
 
-const context = {
-  workspace: { id: 'workspace-id' },
+const context: WorkspaceContext = {
+  workspace: {
+    id: 'workspace-id',
+    name: 'Team',
+    slug: 'team',
+    createdAt: new Date('2026-01-01'),
+  },
   role: WORKSPACE_ROLE.MEMBER,
-} as WorkspaceContext
+}
 
 function mention(userId: string) {
   return `@[Name](user:${userId})`

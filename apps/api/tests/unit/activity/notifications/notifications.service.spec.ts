@@ -1,13 +1,14 @@
-import type { EventEmitter2 } from '@nestjs/event-emitter'
+import { EventEmitter2 } from '@nestjs/event-emitter'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, type NotificationType } from '@atrium/shared'
 import {
   NotificationsService,
   type NewNotification,
 } from '@modules/activity/notifications'
-import type { NotificationsRepository } from '@modules/activity/notifications/notifications.repository'
-import type { PrismaService } from '@common/prisma'
+import { NotificationsRepository } from '@modules/activity/notifications/notifications.repository'
+import { PrismaService } from '@common/prisma'
 import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const calls: string[] = []
 
@@ -17,19 +18,25 @@ const repository = {
   updateUnreadCollapsed: vi.fn(),
 }
 
-const emitAsync = vi.fn((name: string) => calls.push(`emit ${name}`))
+const emitAsync = vi.fn((name: string) => {
+  calls.push(`emit ${name}`)
 
-const prisma = {
-  runTransaction: vi.fn(async (work: () => Promise<unknown>) => {
-    calls.push('begin')
+  return Promise.resolve([])
+})
 
-    const result = await work()
+async function runTransaction<Result>(work: () => Promise<Result>) {
+  calls.push('begin')
 
-    calls.push('commit')
+  const result = await work()
 
-    return result
-  }),
+  calls.push('commit')
+
+  return result
 }
+
+const prisma = createStub(PrismaService, { runTransaction })
+
+const runTransactionSpy = vi.spyOn(prisma, 'runTransaction')
 
 const SCOPE = { workspaceId: 'workspace', projectId: 'project' }
 
@@ -54,9 +61,9 @@ function created(
 
 function createService() {
   return new NotificationsService(
-    repository as unknown as NotificationsRepository,
-    prisma as unknown as PrismaService,
-    { emitAsync } as unknown as EventEmitter2,
+    createStub(NotificationsRepository, repository),
+    prisma,
+    createStub(EventEmitter2, { emitAsync }),
   )
 }
 
@@ -78,7 +85,7 @@ describe('NotificationsService.publish', () => {
   test('does nothing for no recipients', async () => {
     await createService().publish([])
 
-    expect(prisma.runTransaction).not.toHaveBeenCalled()
+    expect(runTransactionSpy).not.toHaveBeenCalled()
     expect(emitAsync).not.toHaveBeenCalled()
   })
 

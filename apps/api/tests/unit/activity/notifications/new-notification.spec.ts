@@ -1,11 +1,11 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, expectTypeOf, test } from 'vitest'
 import { NOTIFICATION_TYPE } from '@atrium/shared'
 import type { NewNotification } from '@modules/activity/notifications'
 
 const BASE = {
   userId: 'user',
   type: NOTIFICATION_TYPE.TASK_ASSIGNED,
-}
+} as const
 
 describe('NewNotification', () => {
   test('accepts a notification of a workspace, of a project and of a task', () => {
@@ -25,15 +25,14 @@ describe('NewNotification', () => {
   })
 
   test('does not compile a task without its project and workspace, or a project without its workspace', () => {
-    const wrong: NewNotification[] = [
-      // @ts-expect-error a project needs its workspace
-      { ...BASE, projectId: 'project' },
-      // @ts-expect-error a task needs its project and its workspace
-      { ...BASE, taskId: 'task' },
-      // @ts-expect-error a task needs its project
-      { ...BASE, workspaceId: 'workspace', taskId: 'task' },
-    ]
+    const projectWithoutWorkspace = { ...BASE, projectId: 'project' }
 
-    expect(wrong).toHaveLength(3)
+    const taskWithoutAnything = { ...BASE, taskId: 'task' }
+
+    const taskWithoutProject = { ...BASE, workspaceId: 'workspace', taskId: 'task' }
+
+    expectTypeOf(projectWithoutWorkspace).not.toExtend<NewNotification>()
+    expectTypeOf(taskWithoutAnything).not.toExtend<NewNotification>()
+    expectTypeOf(taskWithoutProject).not.toExtend<NewNotification>()
   })
 })

@@ -77,6 +77,8 @@ describe('TaskHistoryService', () => {
   })
 
   describe('recordChanges', () => {
+    const NO_LABELS: { labelId: string }[] = []
+
     const SOURCE = {
       title: 'Plan',
       description: '',
@@ -88,7 +90,7 @@ describe('TaskHistoryService', () => {
       points: null,
       sprintId: null,
       parentId: null,
-      labels: [] as { labelId: string }[],
+      labels: NO_LABELS,
     } as const
 
     test('records an event for every field that differs, for the task and the actor', async () => {
@@ -154,9 +156,14 @@ describe('TaskHistoryService', () => {
       const [query] = fakePrisma.$queryRaw.mock.calls[0] ?? []
 
       expect(weeks).toEqual(rows)
-      expect((query as { values: unknown[] }).values).toEqual(
-        expect.arrayContaining([PROJECT_ID, DONE_IDS, '2026-10-19', 'Europe/Kyiv']),
-      )
+      expect(query).toMatchObject({
+        values: expect.arrayContaining([
+          PROJECT_ID,
+          DONE_IDS,
+          '2026-10-19',
+          'Europe/Kyiv',
+        ]),
+      })
     })
   })
 

@@ -9,13 +9,25 @@ import { MS_PER_MINUTE } from '@shared/constants'
 
 const STARTED_AT = new Date('2026-12-01T10:00:00.000Z')
 
-function timerOf(taskId: string, userId: string): TaskTimerRow {
+function timerOf(
+  taskId: string,
+  userId: string,
+  projectId = 'project-1',
+): TaskTimerRow {
   return {
+    id: 'timer-1',
     taskId,
     userId,
     startedAt: STARTED_AT,
     date: new Date('2026-12-01T00:00:00.000Z'),
-  } as TaskTimerRow
+    task: {
+      id: taskId,
+      number: 1,
+      title: 'Task',
+      projectId,
+      project: { key: 'WEB', workspace: { slug: 'team' } },
+    },
+  }
 }
 
 describe('toTimeEntryInputs', () => {
@@ -42,13 +54,12 @@ describe('toTimeEntryInputs', () => {
 
 describe('toStoppedPayload', () => {
   test('names the person, the task, its project, the entry and the source', () => {
-    const timer = {
-      ...timerOf('task-1', 'user-1'),
-      task: { projectId: 'project-1' },
-    }
-
     expect(
-      toStoppedPayload(timer as TaskTimerRow, null, TIMER_STOP_SOURCE.SERVER),
+      toStoppedPayload(
+        timerOf('task-1', 'user-1', 'project-1'),
+        null,
+        TIMER_STOP_SOURCE.SERVER,
+      ),
     ).toEqual({
       userId: 'user-1',
       taskId: 'task-1',

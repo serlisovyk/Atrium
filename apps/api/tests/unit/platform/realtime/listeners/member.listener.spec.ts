@@ -1,7 +1,8 @@
 import { describe, expect, test, vi } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { MemberListener } from '@modules/platform/realtime/listeners/member.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 function createListener() {
   const calls: string[] = []
@@ -12,10 +13,12 @@ function createListener() {
 
   const revokeWorkspaceAccess = vi.fn(() => calls.push('revoke'))
 
-  const listener = new MemberListener({
-    publishResync,
-    revokeWorkspaceAccess,
-  } as unknown as RealtimeService)
+  const listener = new MemberListener(
+    createStub(RealtimeService, {
+      publishResync,
+      revokeWorkspaceAccess,
+    }),
+  )
 
   return { listener, calls, revokeWorkspaceAccess }
 }

@@ -1,20 +1,30 @@
 import { describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, type TaskComment } from '@atrium/shared'
-import type { RealtimeService } from '@modules/platform/realtime'
+import { RealtimeService } from '@modules/platform/realtime'
 import { TaskCommentListener } from '@modules/platform/realtime/listeners/task-comment.listener'
+import { createStub } from '@tests/support/fakes/create-stub'
 
 const PROJECT_ID = 'project-1'
 
 const TASK_ID = 'task-1'
 
-const COMMENT = { id: 'comment-1' } as TaskComment
+const COMMENT: TaskComment = {
+  id: 'comment-1',
+  taskId: 'task-1',
+  authorId: 'user-1',
+  body: 'Done',
+  createdAt: '2026-12-21T10:00:00.000Z',
+  editedAt: null,
+}
 
 function createListener() {
   const publishToProject = vi.fn()
 
-  const listener = new TaskCommentListener({
-    publishToProject,
-  } as unknown as RealtimeService)
+  const listener = new TaskCommentListener(
+    createStub(RealtimeService, {
+      publishToProject,
+    }),
+  )
 
   return { listener, publishToProject }
 }

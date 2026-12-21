@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { NOTIFICATION_TYPE, WORKSPACE_ROLE } from '@atrium/shared'
-import type { NotificationsService } from '@modules/activity/notifications'
-import type { NotificationPreferencesService } from '@modules/activity/notifications/preferences'
+import { NotificationsService } from '@modules/activity/notifications'
+import { NotificationPreferencesService } from '@modules/activity/notifications/preferences'
 import { NotificationsDispatchService } from '@modules/activity/notifications/queue'
-import type { TasksReadService } from '@modules/tracker/tasks'
-import type { TaskWatchersService } from '@modules/tracker/tasks/watchers'
-import type { WorkspaceAccessService } from '@modules/workspaces/access'
+import { TasksReadService } from '@modules/tracker/tasks'
+import { TaskWatchersService } from '@modules/tracker/tasks/watchers'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { createStub } from '@tests/support/fakes/create-stub'
 
-const publish = vi.fn()
+const publish = vi.fn<NotificationsService['publish']>()
 
 const findNotificationTarget = vi.fn()
 
@@ -29,16 +30,16 @@ const SCOPE = { workspaceId: 'workspace', projectId: 'project', taskId: 'task' }
 
 function createService() {
   return new NotificationsDispatchService(
-    { publish } as unknown as NotificationsService,
-    { findNotificationTarget } as unknown as TasksReadService,
-    { findProjectViewerIds, findEditorIds } as unknown as WorkspaceAccessService,
-    { findWatcherIds } as unknown as TaskWatchersService,
-    { findEnabledUserIds } as unknown as NotificationPreferencesService,
+    createStub(NotificationsService, { publish }),
+    createStub(TasksReadService, { findNotificationTarget }),
+    createStub(WorkspaceAccessService, { findProjectViewerIds, findEditorIds }),
+    createStub(TaskWatchersService, { findWatcherIds }),
+    createStub(NotificationPreferencesService, { findEnabledUserIds }),
   )
 }
 
 function published() {
-  return publish.mock.calls.flatMap(([inputs]) => inputs as { userId: string }[])
+  return publish.mock.calls.flatMap(([inputs]) => inputs)
 }
 
 beforeEach(() => {
