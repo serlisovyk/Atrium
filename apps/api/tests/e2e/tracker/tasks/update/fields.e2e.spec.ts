@@ -6,7 +6,7 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
@@ -16,9 +16,9 @@ import {
   addProjectGuest,
   addStatuses,
 } from '@tests/support/seed/projects'
-import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
+import { addTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
-import { addWorkspace, join } from '@tests/support/seed/workspaces'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
@@ -27,27 +27,6 @@ const CLOSED_AT = new Date('2026-12-09T09:00:00.000Z')
 let app: INestApplication
 let api: ApiClient
 
-function update(
-  userId: string,
-  body: object,
-  path = API_ROUTES.workspace().project().tasks(1),
-) {
-  return api.as(userId).patch(path, body)
-}
-
-function seedTask(changes = {}) {
-  const seeded = seedTaskProject()
-
-  const task = addTask(
-    seeded.project,
-    seeded.statuses[0]?.id ?? '',
-    seeded.users[OWNER].id,
-    changes,
-  )
-
-  return { ...seeded, task }
-}
-
 beforeAll(async () => {
   ;({ app, api } = await createTestApp())
 })
@@ -55,12 +34,13 @@ beforeAll(async () => {
 afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
+import { seedTask, updateTask } from '@tests/support/domain/update-task'
 
 describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test.each([OWNER, ADMIN, MEMBER])('lets a %s change every field', async (role) => {
     const { users, statuses, task } = seedTask()
 
-    const response = await update(users[role].id, {
+    const response = await updateTask(api, users[role].id, {
       title: '  New title  ',
       description: 'New text',
       statusId: statuses[2]?.id,
@@ -95,7 +75,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       estimateMinutes: 30,
     })
 
-    const response = await update(users[MEMBER].id, { description: 'Text' })
+    const response = await updateTask(api, users[MEMBER].id, { description: 'Text' })
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
       title: 'Keep',
@@ -112,7 +92,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       estimateMinutes: 60,
     })
 
-    const response = await update(users[OWNER].id, {
+    const response = await updateTask(api, users[OWNER].id, {
       assigneeId: null,
       dueDate: null,
       estimateMinutes: null,
@@ -131,7 +111,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     addTask(project, statuses[3]?.id ?? '', users[OWNER].id, { parentId: task.id })
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id, { parentId: task.id })
 
-    const response = await update(users[OWNER].id, { title: 'Renamed' })
+    const response = await updateTask(api, users[OWNER].id, { title: 'Renamed' })
 
     expect(taskResponseSchema.parse(response.body).task.subtaskProgress).toEqual({
       done: 1,
@@ -145,7 +125,9 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   ])('sets the closing time when the task goes into %s', async (_label, index) => {
     const { users, statuses } = seedTask()
 
-    const response = await update(users[OWNER].id, { statusId: statuses[index]?.id })
+    const response = await updateTask(api, users[OWNER].id, {
+      statusId: statuses[index]?.id,
+    })
 
     const { closedAt } = taskResponseSchema.parse(response.body).task
 
@@ -156,7 +138,9 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('keeps the closing time when a closed task goes from done to canceled', async () => {
     const { users, statuses } = seedTask({ closedAt: CLOSED_AT })
 
-    const response = await update(users[OWNER].id, { statusId: statuses[4]?.id })
+    const response = await updateTask(api, users[OWNER].id, {
+      statusId: statuses[4]?.id,
+    })
 
     expect(taskResponseSchema.parse(response.body).task.closedAt).toBe(
       CLOSED_AT.toISOString(),
@@ -166,7 +150,9 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('clears the closing time when a closed task goes back to an open status', async () => {
     const { users, statuses } = seedTask({ closedAt: CLOSED_AT })
 
-    const response = await update(users[OWNER].id, { statusId: statuses[2]?.id })
+    const response = await updateTask(api, users[OWNER].id, {
+      statusId: statuses[2]?.id,
+    })
 
     expect(taskResponseSchema.parse(response.body).task.closedAt).toBeNull()
   })
@@ -174,7 +160,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('does not touch the closing time when the status is not in the body', async () => {
     const { users } = seedTask({ closedAt: CLOSED_AT })
 
-    const response = await update(users[OWNER].id, { title: 'Renamed' })
+    const response = await updateTask(api, users[OWNER].id, { title: 'Renamed' })
 
     expect(taskResponseSchema.parse(response.body).task.closedAt).toBe(
       CLOSED_AT.toISOString(),
@@ -191,7 +177,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const statusId = where === 'unknown' ? UNKNOWN_ID : foreign?.id
 
-    const response = await update(users[OWNER].id, { statusId })
+    const response = await updateTask(api, users[OWNER].id, { statusId })
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -213,7 +199,9 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       unknown: UNKNOWN_ID,
     }
 
-    const response = await update(users[OWNER].id, { assigneeId: assigneeIds[kind] })
+    const response = await updateTask(api, users[OWNER].id, {
+      assigneeId: assigneeIds[kind],
+    })
 
     expect(response.status).toBe(422)
     expect(errorCodeOf(response)).toBe('INVALID_ASSIGNEE')
@@ -225,7 +213,9 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await update(users[OWNER].id, { assigneeId: users[GUEST].id })
+    const response = await updateTask(api, users[OWNER].id, {
+      assigneeId: users[GUEST].id,
+    })
 
     expect(response.status).toBe(200)
   })
@@ -235,7 +225,8 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const subtask = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await update(
+    const response = await updateTask(
+      api,
       users[MEMBER].id,
       { parentId: task.id },
       API_ROUTES.workspace().project().tasks(subtask.number),
@@ -255,7 +246,8 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       parentId: task.id,
     })
 
-    const response = await update(
+    const response = await updateTask(
+      api,
       users[OWNER].id,
       { parentId: null },
       API_ROUTES.workspace().project().tasks(subtask.number),
@@ -276,7 +268,8 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       parentId: task.id,
     })
 
-    const response = await update(
+    const response = await updateTask(
+      api,
       users[OWNER].id,
       { parentId: otherParent.id },
       API_ROUTES.workspace().project().tasks(subtask.number),
@@ -296,7 +289,8 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const plain = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await update(
+    const response = await updateTask(
+      api,
       users[OWNER].id,
       { parentId: subtask.id },
       API_ROUTES.workspace().project().tasks(plain.number),
@@ -314,7 +308,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const other = addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await update(users[OWNER].id, { parentId: other.id })
+    const response = await updateTask(api, users[OWNER].id, { parentId: other.id })
 
     expect(response.status).toBe(422)
     expect(errorCodeOf(response)).toBe('INVALID_PARENT')
@@ -324,7 +318,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('answers 422 INVALID_PARENT for a task that is its own parent', async () => {
     const { users, task } = seedTask()
 
-    const response = await update(users[OWNER].id, { parentId: task.id })
+    const response = await updateTask(api, users[OWNER].id, { parentId: task.id })
 
     expect(response.status).toBe(422)
     expect(errorCodeOf(response)).toBe('INVALID_PARENT')
@@ -350,7 +344,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const parentId = where === 'unknown' ? UNKNOWN_ID : foreign.id
 
-    const response = await update(users[OWNER].id, { parentId })
+    const response = await updateTask(api, users[OWNER].id, { parentId })
 
     expect(response.status).toBe(422)
     expect(errorCodeOf(response)).toBe('INVALID_PARENT')
@@ -366,7 +360,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   ])('answers 400 for %s', async (_label, body) => {
     const { users } = seedTask()
 
-    const response = await update(users[OWNER].id, body)
+    const response = await updateTask(api, users[OWNER].id, body)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -375,7 +369,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('ignores the fields a client may not send', async () => {
     const { users, task } = seedTask()
 
-    await update(users[OWNER].id, {
+    await updateTask(api, users[OWNER].id, {
       title: 'Renamed',
       number: 9,
       creatorId: users[MEMBER].id,
@@ -389,169 +383,5 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       rank: task.rank,
       closedAt: null,
     })
-  })
-})
-
-describe('PATCH a task as a guest', () => {
-  test('lets a guest change the status of a task assigned to them', async () => {
-    const { users, project, statuses, task } = seedTask()
-
-    addProjectGuest(project, users[GUEST].id)
-
-    task.assigneeId = users[GUEST].id
-
-    const response = await update(users[GUEST].id, { statusId: statuses[3]?.id })
-
-    const { task: updated } = taskResponseSchema.parse(response.body)
-
-    expect(response.status).toBe(200)
-    expect(updated.statusId).toBe(statuses[3]?.id)
-    expect(updated.closedAt).not.toBeNull()
-  })
-
-  test.each([
-    ['the title', { title: 'Renamed' }],
-    ['the assignee', { assigneeId: null }],
-    ['the priority', { priority: 'low' }],
-  ])('answers 403 to a guest who changes %s of their task', async (_label, body) => {
-    const { users, project, task } = seedTask()
-
-    addProjectGuest(project, users[GUEST].id)
-
-    task.assigneeId = users[GUEST].id
-
-    const response = await update(users[GUEST].id, body)
-
-    expect(response.status).toBe(403)
-    expect(errorCodeOf(response)).toBe('FORBIDDEN')
-    expect(task).toMatchObject({ title: 'Task 1', priority: 'none' })
-    expect(task.assigneeId).toBe(users[GUEST].id)
-  })
-
-  test('answers 403 to a guest who sends the status with another field', async () => {
-    const { users, project, statuses, task } = seedTask()
-
-    addProjectGuest(project, users[GUEST].id)
-
-    task.assigneeId = users[GUEST].id
-
-    const response = await update(users[GUEST].id, {
-      statusId: statuses[3]?.id,
-      title: 'Renamed',
-    })
-
-    expect(response.status).toBe(403)
-    expect(task).toMatchObject({ title: 'Task 1', statusId: statuses[0]?.id })
-  })
-
-  test.each([
-    ['nobody', 'nobody'],
-    ['someone else', 'member'],
-  ] as const)(
-    'answers 403 to a guest who moves a task assigned to %s',
-    async (_label, assignee) => {
-      const { users, project, statuses, task } = seedTask()
-
-      addProjectGuest(project, users[GUEST].id)
-
-      task.assigneeId = assignee === 'member' ? users[MEMBER].id : null
-
-      const response = await update(users[GUEST].id, { statusId: statuses[3]?.id })
-
-      expect(response.status).toBe(403)
-      expect(task.statusId).toBe(statuses[0]?.id)
-    },
-  )
-
-  test('answers 404 to a guest who was not added to the project', async () => {
-    const { users, statuses, task } = seedTask()
-
-    task.assigneeId = users[GUEST].id
-
-    const response = await update(users[GUEST].id, { statusId: statuses[3]?.id })
-
-    expect(response.status).toBe(404)
-  })
-})
-
-describe('PATCH a task, access and isolation', () => {
-  test('answers 404 to someone outside the workspace', async () => {
-    seedTask()
-
-    const response = await update(addUser('Stan').id, { title: 'Renamed' })
-
-    expect(response.status).toBe(404)
-    expect(db.tasks[0]?.title).toBe('Task 1')
-  })
-
-  test('answers 404 for a number the project does not have', async () => {
-    const { users } = seedTask()
-
-    const response = await update(
-      users[OWNER].id,
-      { title: 'Renamed' },
-      API_ROUTES.workspace().project().tasks(2),
-    )
-
-    expect(response.status).toBe(404)
-  })
-
-  test('answers 404 for a task of a project in another workspace, even for its owner', async () => {
-    const { users } = seedTask()
-
-    const { id: otherId } = addWorkspace('other')
-
-    join(users[OWNER].id, otherId, OWNER)
-
-    addProject(otherId, PROJECT_KEY)
-
-    const response = await update(
-      users[OWNER].id,
-      { title: 'Renamed' },
-      API_ROUTES.workspace('other').project().tasks(1),
-    )
-
-    expect(response.status).toBe(404)
-    expect(db.tasks[0]?.title).toBe('Task 1')
-  })
-
-  test('answers 409 PROJECT_ARCHIVED, even for a number the project does not have', async () => {
-    const { teamId, users } = seedTask()
-
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
-
-    addStatuses(archived.id, ['backlog', 'done'])
-
-    const response = await update(
-      users[OWNER].id,
-      { title: 'Renamed' },
-      API_ROUTES.workspace().project('OLD').tasks(7),
-    )
-
-    expect(response.status).toBe(409)
-    expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
-  })
-
-  test('answers 400 for a number that is not a positive integer', async () => {
-    const { users } = seedTask()
-
-    const response = await update(
-      users[OWNER].id,
-      { title: 'Renamed' },
-      `${API_ROUTES.workspace().project().tasks()}/one`,
-    )
-
-    expect(response.status).toBe(400)
-  })
-
-  test('answers 401 without a token', async () => {
-    seedTask()
-
-    const response = await api.anonymous.patch(
-      API_ROUTES.workspace().project().tasks(1),
-      { title: 'Renamed' },
-    )
-
-    expect(response.status).toBe(401)
   })
 })
