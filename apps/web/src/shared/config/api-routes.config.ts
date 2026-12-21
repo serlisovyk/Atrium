@@ -35,6 +35,11 @@ class ApiRoutes {
 
   readonly PASSWORD = `${this.ACCOUNT}/password`
   readonly LOGOUT_ALL = `${this.ACCOUNT}/logout-all`
+  readonly ACCESS_TOKENS = `${this.ACCOUNT}/access-tokens`
+
+  accessToken(tokenId: string) {
+    return `${this.ACCESS_TOKENS}/${encodeURIComponent(tokenId)}`
+  }
 
   passwordReset(token: string) {
     return `/password-reset/${encodeURIComponent(token)}`

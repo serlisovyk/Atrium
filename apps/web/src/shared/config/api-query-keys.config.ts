@@ -3,6 +3,7 @@ class ApiQueryKeys {
   readonly ME = ['me']
   readonly ACCOUNT = ['account']
   readonly TIMER = ['timer']
+  readonly ACCESS_TOKENS = ['access-tokens']
 
   readonly ADMIN_USERS = ['admin-users']
   readonly ADMIN_JOBS = ['admin-jobs']

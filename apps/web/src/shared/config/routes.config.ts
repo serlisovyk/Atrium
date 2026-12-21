@@ -6,6 +6,7 @@ class Routes {
 
   readonly ACCOUNT = '/account'
   readonly ACCOUNT_SECURITY = '/account/security'
+  readonly ACCOUNT_ACCESS_TOKENS = '/account/access-tokens'
   readonly ACCOUNT_SHORTCUTS = '/account/shortcuts'
   readonly ACCOUNT_NOTIFICATIONS = '/account/notifications'
 

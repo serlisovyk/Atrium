@@ -4,8 +4,10 @@ import { createTabId } from '../utils'
 
 export const TAB_ID = createTabId()
 
+export const API_BASE_URL = '/api/v1'
+
 export const API_CONFIG: CreateAxiosDefaults = {
-  baseURL: '/api/v1',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   adapter: 'fetch',
   headers: { [TAB_ID_HEADER]: TAB_ID },

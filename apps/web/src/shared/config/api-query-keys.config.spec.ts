@@ -6,6 +6,7 @@ describe('API_QUERY_KEYS', () => {
     expect(API_QUERY_KEYS.SESSION).toEqual(['session'])
     expect(API_QUERY_KEYS.ACCOUNT).toEqual(['account'])
     expect(API_QUERY_KEYS.WORKSPACES).toEqual(['workspaces'])
+    expect(API_QUERY_KEYS.ACCESS_TOKENS).toEqual(['access-tokens'])
   })
 
   test('builds the keys of a workspace from its slug', () => {
