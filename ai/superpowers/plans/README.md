@@ -292,3 +292,4 @@ only the plan of the feature you change.
 - [API: typed event bus](2026-12-20-my-751-api-typed-event-bus.md): MY-751 with MY-753, the map event name → payload in `shared/types`, `emitBusEvent` and `@OnBusEvent` in `common/events` with an explicit `suppressErrors`, ESLint for both, the steps.
 - [API: write limits of projects and members](2026-12-20-my-790-api-list-write-limits.md): MY-790, 100 projects and 200 members per workspace like MY-738, the board without a page, the steps.
 - [API: tests support layout](2026-12-20-my-778-api-tests-support-layout.md): MY-778, `tests/support` in folders, one home per shared helper, constants for the repeated values, the steps.
+- [Web: translations by area](2026-12-21-my-699-web-locales-by-area.md): MY-699, `locales/{uk,en}/<area>.ts` instead of two files of 1500 lines, one top-level key per file, the small shared ones in `common.ts`, the steps.
