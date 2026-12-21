@@ -11,6 +11,7 @@ Each model has one owner, each module one repository; other modules go through i
 | `user`                              | `identity/users`                  |                                                                      |
 | `refreshToken`                      | `identity/sessions`               |                                                                      |
 | `passwordResetLink`                 | `identity/password-reset`         |                                                                      |
+| `accessToken`                       | `identity/access-tokens`          |                                                                      |
 | `auditEvent`                        | `audit`                           |                                                                      |
 | `notification`                      | `notifications`                   |                                                                      |
 | `notificationPreference`            | `notifications/preferences`       | `notifications/queue` (through its service)                          |

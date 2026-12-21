@@ -7,6 +7,7 @@
 | `src/modules/identity/auth/`                      | register, login, refresh, logout, `me`; `AuthGuard`                 |
 | `src/modules/identity/account/`                   | the account: update, password, log out everywhere                   |
 | `src/modules/identity/password-reset/`            | reset links: the public check and reset                             |
+| `src/modules/identity/access-tokens/`             | personal access tokens: create, list, revoke, `findActive` for MCP  |
 | `src/modules/identity/{users,sessions}/`          | `UsersService`, `ServerAdminsService`, `SessionsService`; no routes |
 | `src/modules/admin/accounts/`                     | `/admin`: users, ban, unban, audit (`@ServerAdmin()`)               |
 | `src/modules/platform/audit/`                     | `AuditService`, `AuditRepository`, raw filters                      |

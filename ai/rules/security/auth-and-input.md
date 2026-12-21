@@ -14,6 +14,10 @@
   is returned once, when the admin makes the link, and never logged or put in an error.
 - A password change checks the current password and closes every other session; the access token
   names its session (`sid`, decision `access-token-session-id`).
+- A personal access token `atr_…` (decision `personal-access-tokens`) is random, stored only as a
+  hash and shown once; REST never accepts it. A password change, a reset and `logout-all` do not
+  revoke it: only the user's own revoke or its expiry does. Scopes narrow the role of its user,
+  never widen it.
 - Registration, login, refresh, the password change and the invite preview and join are rate limited per client
   address, so a password or an invite token cannot be guessed and accounts cannot be mass-created without limit (decision `rate-limits-in-redis-fail-open`,
   `ai/rules/api.md`).
