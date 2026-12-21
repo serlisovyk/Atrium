@@ -26,9 +26,10 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
 3. **The test, then the model.** The integration spec of the feature that needs the new shape comes
    first and fails (`ai/rules/testing/`). Then edit `prisma/models/<group>/<model>.prisma`, or add a file
    for a new model with its relation on both sides. An enum that `packages/shared` mirrors
-   (`NOTIFICATION_TYPE`) changes there too, with its schema spec. A model that the e2e tests reach
-   gets its entry in the fake Prisma (`tests/support/fake-prisma/`): rows, unique keys, defaults and
-   the cascades of its `onDelete`.
+   (`NOTIFICATION_TYPE`) changes there too, with its schema spec. A new model or relation
+   updates the fake Prisma (`tests/support/fake-prisma/`): the config in `schema/`, the row in `store.ts`,
+   a delegate in `index.ts`, one row per relation in `cascade.ts` with its `onDelete`; a model it should not
+   hold goes into the list of `cascade.spec.ts`, which fails until one of the two is done.
 4. **Create the migration, do not apply it.** `prisma migrate dev --create-only --name <name>`, the
    name by the rule. A migration whose SQL is written by hand starts the same way, so its folder
    carries the real time; a folder is never made by hand. Read the whole `migration.sql`:

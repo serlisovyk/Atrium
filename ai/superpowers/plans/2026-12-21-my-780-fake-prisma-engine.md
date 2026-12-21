@@ -96,3 +96,11 @@ cases do not throw). The table half is red until `cascade.ts` exists.
 - No file of `tests/support/fake-prisma` over ~300 lines (`wc -l`); no `as` and no comment in the diff.
 - The review grep (comments, `as`, `eslint-disable`) over the diff, then `pnpm verify` once. No container is
   needed: the fake belongs to the unit and e2e project only.
+
+## As built
+
+- Counts after: unit and e2e 255 files / 3185 tests (3173 before and the 12 of `cascade.spec.ts`: 8 deletes, 4 table checks).
+- No e2e leaned on a wrong cascade, so no spec changed for it; the specs only changed their imports of the row types.
+- Files of the fake: `index.ts` 52, `relations.ts` 87, `engine/model.ts` 181, `engine/where.ts` 156, the rest under 90.
+- `Restrict` and `NoAction` both answer `P2003` when a row that references the deleted one survives the cascade of the
+  same delete; a project delete removes its statuses together with its tasks without an error.

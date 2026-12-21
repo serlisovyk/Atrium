@@ -48,6 +48,13 @@
 - An API test that calls a rate-limited route runs on the in-memory `FakeRedis` that `createTestApp`
   puts in place of `RedisService` and empties it before each test (`resetFakeRateLimits`,
   `resetFakeFailureLimits`); the window is crossed by faking only `Date`, never by waiting.
+- The fake Prisma (`tests/support/fake-prisma/`) is an engine plus declarations: a new model is a table in
+  `store.ts`, a config in `schema/` (unique keys, defaults, generated fields), a delegate line in `index.ts` and one row per
+  relation in `cascade.ts` (its `onDelete`); a relation a query reads in a `select`, a `where` or an `orderBy` is
+  declared in `relations.ts`, and the fake throws and names it when it is missing. Its rows are typed by the
+  generated Prisma models, never by a type of its own. `cascade.spec.ts` compares `cascade.ts` with the `.prisma`
+  files, and a model that the fake does not hold is listed in that spec. A delete runs `Cascade` and `SetNull` and
+  answers `P2003` on `Restrict` and `NoAction`: a test that leaned on another cascade is fixed by the schema.
 - API tests hash with the cheapest argon2 parameters (`setup-argon2.ts` wraps `hash` in both projects;
   a spec that mocks `argon2` itself wraps the real module with `withCheapArgon2`): the production
   defaults starve the CPU when several test runs share a machine. The services keep the library
