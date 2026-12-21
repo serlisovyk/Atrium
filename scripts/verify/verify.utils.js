@@ -180,7 +180,15 @@ export function selectTestScope({ changed, packages }) {
 export function buildTestStep({ full, scope }) {
   const name = 'test'
 
-  if (full || scope.everything) {
+  if (full) {
+    return {
+      name,
+      detail: 'all packages and scripts, with coverage thresholds',
+      commands: ['pnpm test:coverage'],
+    }
+  }
+
+  if (scope.everything) {
     return { name, detail: 'all packages and scripts', commands: ['pnpm test'] }
   }
 

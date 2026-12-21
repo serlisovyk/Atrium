@@ -16,10 +16,17 @@ export default defineConfig({
       exclude: [
         'src/**/*.spec.{ts,tsx}',
         'src/**/testing/**',
+        'src/**/*.d.ts',
         'src/main.tsx',
         'src/app/route-tree.gen.ts',
       ],
       reporter: ['text-summary', 'html'],
+      thresholds: {
+        statements: 97,
+        branches: 95,
+        functions: 97,
+        lines: 98,
+      },
     },
     environment: 'jsdom',
     include: ['src/**/*.spec.{ts,tsx}'],

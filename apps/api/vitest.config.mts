@@ -17,6 +17,12 @@ export default defineConfig({
       include: ['src/**'],
       exclude: ['src/main.ts', 'src/common/prisma/generated/**'],
       reporter: ['text-summary', 'html'],
+      thresholds: {
+        statements: 91,
+        branches: 87,
+        functions: 91,
+        lines: 92,
+      },
     },
     projects: [
       {

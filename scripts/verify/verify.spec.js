@@ -384,11 +384,11 @@ describe('buildTestStep', () => {
     scripts,
   })
 
-  it('runs the whole test for a full run', () => {
+  it('runs the whole test with the coverage thresholds for a full run', () => {
     expect(buildTestStep({ full: true, scope: scope([]) })).toEqual({
       name: 'test',
-      detail: 'all packages and scripts',
-      commands: ['pnpm test'],
+      detail: 'all packages and scripts, with coverage thresholds',
+      commands: ['pnpm test:coverage'],
     })
   })
 

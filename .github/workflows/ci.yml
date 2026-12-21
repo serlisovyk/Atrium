@@ -31,7 +31,7 @@ jobs:
       - run: pnpm build
       - run: pnpm size
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm test:coverage
 
   audit:
     name: Dependency audit
