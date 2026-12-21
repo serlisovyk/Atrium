@@ -171,3 +171,4 @@ of the feature you change.
 - [Personal access tokens](2026-12-21-my-542-api-access-tokens.md): MY-542, `POST`/`GET`/`DELETE` of `/account/access-tokens`, the secret shown once, scopes, `findActive`, audit events.
 - [Deadline reminders](2026-12-21-my-633-api-deadline-reminders.md): MY-633, `task_due_soon` and `task_overdue` for the assignee once per due date, daily at 06:00 UTC, the preferences apply.
 - [Access tokens page](2026-12-21-my-543-web-access-tokens.md): MY-543, the page `/account/access-tokens`, the list and its states, the create dialog and the secret shown once, revoking, the connection guide.
+- [Task edit conflict](2026-12-21-my-698-api-task-edit-conflict.md): MY-698, `expectedUpdatedAt` on the task update, `409 TASK_EDIT_CONFLICT` with the current task in `details.task`, no write on a conflict.

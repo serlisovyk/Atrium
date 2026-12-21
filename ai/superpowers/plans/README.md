@@ -308,3 +308,4 @@ only the plan of the feature you change.
   MY-782, one-letter and participle names, one `describe` label per kind, fixed pauses replaced by
   waits on state, no casts, the ESLint rules that keep them out, the steps.
 - [Verify: generated route tree](2026-12-21-my-807-verify-generated-route-tree.md): MY-807, a `generated` step after `build` fails when a generated file differs from `HEAD`, the hint says to commit the generator's output as it is, the steps.
+- [API: task edit conflict](2026-12-21-my-698-api-task-edit-conflict.md): MY-698, optional `expectedUpdatedAt` on the task update, one conditional write on `updatedAt`, `409 TASK_EDIT_CONFLICT` with the current task, the steps.
