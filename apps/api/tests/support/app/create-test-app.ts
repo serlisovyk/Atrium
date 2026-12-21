@@ -13,6 +13,7 @@ import { THROTTLER_KEY_PREFIX } from '@common/throttler'
 import { setupApp } from '@shared/setup'
 import { fakePrisma } from '@tests/support/fake-prisma'
 import { fakeRedis } from '@tests/support/fakes/fake-redis'
+import { createApiClient, type ApiClient } from '@tests/support/http/api-client'
 import { createDiscardStream } from './log-capture'
 import { overrideConfig } from './override-config'
 import { withoutQueues } from './queues'
@@ -29,6 +30,7 @@ export interface TestApp {
   app: INestApplication
   server: App
   jwtService: JwtService
+  api: ApiClient
 }
 
 export function resetFakeRateLimits(): void {
@@ -73,9 +75,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   setupApp(app)
   await app.listen(0, '127.0.0.1')
 
-  return {
-    app,
-    server: app.getHttpServer() as App,
-    jwtService: app.get(JwtService, { strict: false }),
-  }
+  const server = app.getHttpServer() as App
+  const jwtService = app.get(JwtService, { strict: false })
+
+  return { app, server, jwtService, api: createApiClient(server, jwtService) }
 }

@@ -1,3 +1,4 @@
+import { JwtService } from '@nestjs/jwt'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
 import type { App } from 'supertest/types'
@@ -5,6 +6,7 @@ import { AppModule } from '@app/module'
 import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
 import { setupApp, setupSocketAdapter } from '@shared/setup'
+import { createApiClient } from '@tests/support/http/api-client'
 import { createDiscardStream } from './log-capture'
 import { overrideConfig } from './override-config'
 import { withoutQueues } from './queues'
@@ -39,5 +41,12 @@ export async function createIntegrationApp(
   setupSocketAdapter(app)
   await app.listen(0, '127.0.0.1')
 
-  return { app, prisma: app.get(PrismaService), server: app.getHttpServer() as App }
+  const server = app.getHttpServer() as App
+
+  return {
+    app,
+    prisma: app.get(PrismaService),
+    server,
+    api: createApiClient(server, app.get(JwtService, { strict: false })),
+  }
 }
