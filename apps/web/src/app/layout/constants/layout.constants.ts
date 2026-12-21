@@ -1,4 +1,5 @@
 import {
+  Bell,
   CalendarClock,
   Keyboard,
   ScrollText,
@@ -30,6 +31,11 @@ export const ACCOUNT_LINKS = [
   { to: ROUTES.SAVED, labelKey: 'shell.nav.saved', icon: Star },
   { to: ROUTES.ACCOUNT_SECURITY, labelKey: 'shell.nav.security', icon: ShieldCheck },
   { to: ROUTES.ACCOUNT_SHORTCUTS, labelKey: 'shell.nav.shortcuts', icon: Keyboard },
+  {
+    to: ROUTES.ACCOUNT_NOTIFICATIONS,
+    labelKey: 'shell.nav.notifications',
+    icon: Bell,
+  },
 ] as const
 
 export const ADMIN_LINKS = [

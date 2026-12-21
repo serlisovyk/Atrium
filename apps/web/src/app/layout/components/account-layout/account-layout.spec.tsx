@@ -33,7 +33,7 @@ afterEach(() => {
 })
 
 describe('AccountLayout', () => {
-  test('lists the general, saved, security and shortcuts pages in the sidebar', async () => {
+  test('lists the general, saved, security, shortcuts and notifications pages in the sidebar', async () => {
     await renderRoute('/account')
 
     const navigation = screen.getByRole('navigation', { hidden: true })
@@ -47,6 +47,7 @@ describe('AccountLayout', () => {
       ['Збережене', '/saved'],
       ['Безпека', '/account/security'],
       ['Гарячі клавіші', '/account/shortcuts'],
+      ['Сповіщення', '/account/notifications'],
     ])
   })
 
@@ -62,6 +63,7 @@ describe('AccountLayout', () => {
     ['/account', 'Загальне'],
     ['/account/security', 'Безпека'],
     ['/account/shortcuts', 'Гарячі клавіші'],
+    ['/account/notifications', 'Сповіщення'],
   ])(
     'opens %s with its name as the one heading and as the current item',
     async (path, name) => {
@@ -115,6 +117,7 @@ describe('AccountLayout', () => {
         'Збережене',
         'Безпека',
         'Гарячі клавіші',
+        'Сповіщення',
         ...ADMIN_LINKS,
       ])
     })
