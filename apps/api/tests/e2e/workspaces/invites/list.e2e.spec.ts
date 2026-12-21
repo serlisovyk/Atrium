@@ -1,27 +1,21 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { invitesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let invitesStored = 0
 
 interface InviteChange extends Partial<StoredInvite> {
@@ -49,17 +43,8 @@ function storeInvite(workspaceId: string, change: InviteChange) {
   return invite
 }
 
-function send(
-  method: 'get' | 'post' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -80,7 +65,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
       usedCount: 4,
     })
 
-    const response = await send('get', team[actor].id, INVITES_PATH)
+    const response = await api
+      .as(team[actor].id)
+      .get(API_ROUTES.workspace().invites())
 
     const { invites: listed } = invitesResponseSchema.parse(response.body)
 
@@ -96,7 +83,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
   test('answers an empty list when there is none', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('get', team[OWNER].id, INVITES_PATH)
+    const response = await api
+      .as(team[OWNER].id)
+      .get(API_ROUTES.workspace().invites())
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ invites: [], total: 0, page: 1, pageSize: 50 })
@@ -117,7 +106,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
       usedCount: 50,
     })
 
-    const response = await send('get', team[OWNER].id, INVITES_PATH)
+    const response = await api
+      .as(team[OWNER].id)
+      .get(API_ROUTES.workspace().invites())
 
     const ids = invitesResponseSchema
       .parse(response.body)
@@ -131,7 +122,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     const foreign = addWorkspace('other')
     storeInvite(teamId, { createdById: team[OWNER].id, workspaceId: foreign.id })
 
-    const response = await send('get', team[OWNER].id, INVITES_PATH)
+    const response = await api
+      .as(team[OWNER].id)
+      .get(API_ROUTES.workspace().invites())
 
     expect(invitesResponseSchema.parse(response.body)).toMatchObject({
       invites: [],
@@ -145,11 +138,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
       storeInvite(teamId, { createdById: team[OWNER].id }),
     )
 
-    const response = await send(
-      'get',
-      team[OWNER].id,
-      `${INVITES_PATH}?page=2&pageSize=2`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .get(`${API_ROUTES.workspace().invites()}?page=2&pageSize=2`)
 
     const page = invitesResponseSchema.parse(response.body)
 
@@ -165,7 +156,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     const { teamId, users: team } = seedTeam()
     storeInvite(teamId, { createdById: team[OWNER].id })
 
-    const response = await send('get', team[OWNER].id, `${INVITES_PATH}?page=9`)
+    const response = await api
+      .as(team[OWNER].id)
+      .get(`${API_ROUTES.workspace().invites()}?page=9`)
 
     expect(invitesResponseSchema.parse(response.body)).toMatchObject({
       invites: [],
@@ -179,7 +172,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     async (query) => {
       const { users: team } = seedTeam()
 
-      const response = await send('get', team[OWNER].id, INVITES_PATH + query)
+      const response = await api
+        .as(team[OWNER].id)
+        .get(`${API_ROUTES.workspace().invites()}${query}`)
 
       expect(response.status).toBe(400)
       expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -190,7 +185,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     const { teamId, users: team } = seedTeam()
     const stored = storeInvite(teamId, { createdById: team[OWNER].id })
 
-    const response = await send('get', team[OWNER].id, INVITES_PATH)
+    const response = await api
+      .as(team[OWNER].id)
+      .get(API_ROUTES.workspace().invites())
 
     expect(Object.keys(response.body.invites[0]).sort()).toEqual([
       'createdAt',
@@ -208,7 +205,9 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     const { teamId, users: team } = seedTeam()
     storeInvite(teamId, { createdById: team[OWNER].id })
 
-    const response = await send('get', team[actor].id, INVITES_PATH)
+    const response = await api
+      .as(team[actor].id)
+      .get(API_ROUTES.workspace().invites())
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -219,19 +218,17 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
     storeInvite(teamId, { createdById: team[OWNER].id })
     const stranger = addUser('Stranger')
 
-    const foreign = await send('get', stranger.id, INVITES_PATH)
-    const missing = await send(
-      'get',
-      stranger.id,
-      '/api/v1/workspaces/nothing/invites',
-    )
+    const foreign = await api.as(stranger.id).get(API_ROUTES.workspace().invites())
+    const missing = await api
+      .as(stranger.id)
+      .get(API_ROUTES.workspace('nothing').invites())
 
     expect(foreign.status).toBe(404)
     expect(foreign.body).toEqual(missing.body)
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).get(INVITES_PATH)
+    const response = await api.anonymous.get(API_ROUTES.workspace().invites())
 
     expect(response.status).toBe(401)
   })

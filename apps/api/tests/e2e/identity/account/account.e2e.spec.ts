@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -22,16 +20,20 @@ import {
 } from '@tests/support/app/create-test-app'
 import { USER_NAME } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { logInUser, REGISTRATION, registerUser } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 
-const ACCOUNT_PATH = '/api/v1/account'
-
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 function register(email = REGISTRATION.email) {
-  return registerUser(server, { ...REGISTRATION, email })
+  return registerUser(api, { ...REGISTRATION, email })
+}
+
+function callerOf(token?: string) {
+  return token ? api.withToken(token) : api.anonymous
 }
 
 function userOf(id: string) {
@@ -45,7 +47,7 @@ function removeUser(id: string) {
   )
 }
 
-async function startSession(open = () => logInUser(server)) {
+async function startSession(open = () => logInUser(api)) {
   const knownSessionIds = new Set(db.refreshTokens.map((row) => row.sessionId))
 
   const response = await open()
@@ -60,7 +62,7 @@ async function startSession(open = () => logInUser(server)) {
 }
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -72,23 +74,11 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-function authorized(call: request.Test, accessToken?: string) {
-  return accessToken ? call.set('Authorization', `Bearer ${accessToken}`) : call
-}
-
-function getAccount(accessToken?: string) {
-  return authorized(request(server).get(ACCOUNT_PATH), accessToken)
-}
-
-function patchAccount(accessToken?: string, body: object = {}) {
-  return authorized(request(server).patch(ACCOUNT_PATH), accessToken).send(body)
-}
-
 describe('GET /api/v1/account', () => {
   test('answers 200 with the public user of the token, language and theme included', async () => {
     const { accessToken, user } = await startSession(register)
 
-    const response = await getAccount(accessToken)
+    const response = await api.withToken(accessToken).get(API_ROUTES.account.root)
 
     expect(response.status).toBe(200)
     expect(accountResponseSchema.parse(response.body)).toEqual({ user })
@@ -107,7 +97,9 @@ describe('GET /api/v1/account', () => {
     await startSession(register)
     const grace = await startSession(() => register('grace@example.com'))
 
-    const response = await getAccount(grace.accessToken)
+    const response = await api
+      .withToken(grace.accessToken)
+      .get(API_ROUTES.account.root)
 
     expect(response.body.user.email).toBe('grace@example.com')
   })
@@ -116,7 +108,7 @@ describe('GET /api/v1/account', () => {
     ['no token', undefined],
     ['a garbage token', 'not-a-jwt'],
   ])('answers 401 with %s', async (_label, token) => {
-    const response = await getAccount(token)
+    const response = await callerOf(token).get(API_ROUTES.account.root)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
@@ -126,7 +118,7 @@ describe('GET /api/v1/account', () => {
     const { accessToken, user } = await startSession(register)
     removeUser(user.id)
 
-    const response = await getAccount(accessToken)
+    const response = await api.withToken(accessToken).get(API_ROUTES.account.root)
 
     expect(response.status).toBe(401)
   })
@@ -136,11 +128,13 @@ describe('PATCH /api/v1/account', () => {
   test('changes the name, the language and the theme together and answers them', async () => {
     const { accessToken, user } = await startSession(register)
 
-    const response = await patchAccount(accessToken, {
-      name: 'Ada King',
-      language: 'en',
-      theme: 'dark',
-    })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, {
+        name: 'Ada King',
+        language: 'en',
+        theme: 'dark',
+      })
 
     expect(response.status).toBe(200)
     expect(accountResponseSchema.parse(response.body)).toEqual({
@@ -156,12 +150,14 @@ describe('PATCH /api/v1/account', () => {
   test('changes the accessibility settings and answers them', async () => {
     const { accessToken, user } = await startSession(register)
 
-    const response = await patchAccount(accessToken, {
-      textSize: 'large',
-      highContrast: true,
-      underlineLinks: true,
-      reduceMotion: true,
-    })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, {
+        textSize: 'large',
+        highContrast: true,
+        underlineLinks: true,
+        reduceMotion: true,
+      })
 
     expect(response.status).toBe(200)
     expect(accountResponseSchema.parse(response.body)).toEqual({
@@ -184,12 +180,16 @@ describe('PATCH /api/v1/account', () => {
   test('puts the accessibility settings back and keeps the rest', async () => {
     const { accessToken } = await startSession(register)
 
-    await patchAccount(accessToken, { textSize: 'xlarge', highContrast: true })
+    await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { textSize: 'xlarge', highContrast: true })
 
-    const response = await patchAccount(accessToken, {
-      textSize: 'standard',
-      highContrast: false,
-    })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, {
+        textSize: 'standard',
+        highContrast: false,
+      })
 
     expect(response.body.user).toMatchObject({
       name: REGISTRATION.name,
@@ -203,7 +203,9 @@ describe('PATCH /api/v1/account', () => {
     async (textSize) => {
       const { accessToken } = await startSession(register)
 
-      const response = await patchAccount(accessToken, { textSize })
+      const response = await api
+        .withToken(accessToken)
+        .patch(API_ROUTES.account.root, { textSize })
 
       expect(response.body.user.textSize).toBe(textSize)
     },
@@ -216,7 +218,9 @@ describe('PATCH /api/v1/account', () => {
   ])('leaves the other fields as they were for %o', async (body, expected) => {
     const { accessToken } = await startSession(register)
 
-    const response = await patchAccount(accessToken, body)
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, body)
 
     expect(response.status).toBe(200)
     expect(response.body.user).toMatchObject(expected)
@@ -225,7 +229,9 @@ describe('PATCH /api/v1/account', () => {
   test('sends only the given fields to the database', async () => {
     const { accessToken } = await startSession(register)
 
-    await patchAccount(accessToken, { theme: 'dark' })
+    await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { theme: 'dark' })
 
     expect(fakePrisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: { theme: 'dark' } }),
@@ -235,9 +241,15 @@ describe('PATCH /api/v1/account', () => {
   test('trims the name and accepts one of 1 and of 100 characters', async () => {
     const { accessToken } = await startSession(register)
 
-    const trimmed = await patchAccount(accessToken, { name: '  Ada  ' })
-    const short = await patchAccount(accessToken, { name: 'x' })
-    const long = await patchAccount(accessToken, { name: 'y'.repeat(100) })
+    const trimmed = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { name: '  Ada  ' })
+    const short = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { name: 'x' })
+    const long = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { name: 'y'.repeat(100) })
 
     expect(trimmed.body.user.name).toBe('Ada')
     expect([short.status, long.status]).toEqual([200, 200])
@@ -246,7 +258,9 @@ describe('PATCH /api/v1/account', () => {
   test.each(['uk', 'en'])('accepts the language "%s"', async (language) => {
     const { accessToken } = await startSession(register)
 
-    const response = await patchAccount(accessToken, { language })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { language })
 
     expect(response.body.user.language).toBe(language)
   })
@@ -254,7 +268,9 @@ describe('PATCH /api/v1/account', () => {
   test.each(['system', 'light', 'dark'])('accepts the theme "%s"', async (theme) => {
     const { accessToken } = await startSession(register)
 
-    const response = await patchAccount(accessToken, { theme })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { theme })
 
     expect(response.body.user.theme).toBe(theme)
   })
@@ -277,7 +293,9 @@ describe('PATCH /api/v1/account', () => {
     const { accessToken, user } = await startSession(register)
     const before = { ...userOf(user.id) }
 
-    const response = await patchAccount(accessToken, { [field]: value })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { [field]: value })
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -289,10 +307,12 @@ describe('PATCH /api/v1/account', () => {
   test('changes nothing when one of several fields is invalid', async () => {
     const { accessToken, user } = await startSession(register)
 
-    const response = await patchAccount(accessToken, {
-      name: 'Ada King',
-      theme: 'blue',
-    })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, {
+        name: 'Ada King',
+        theme: 'blue',
+      })
 
     expect(response.status).toBe(400)
     expect(response.body.error.details).toEqual({ theme: 'INVALID' })
@@ -306,7 +326,9 @@ describe('PATCH /api/v1/account', () => {
     const { accessToken, user } = await startSession(register)
     const before = { ...userOf(user.id) }
 
-    const response = await patchAccount(accessToken, body)
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, body)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -317,9 +339,7 @@ describe('PATCH /api/v1/account', () => {
   test('answers 400 without a body', async () => {
     const { accessToken } = await startSession(register)
 
-    const response = await request(server)
-      .patch(ACCOUNT_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const response = await api.withToken(accessToken).patch(API_ROUTES.account.root)
 
     expect(response.status).toBe(400)
   })
@@ -328,12 +348,14 @@ describe('PATCH /api/v1/account', () => {
     const { accessToken, user } = await startSession(register)
     const hashBefore = userOf(user.id)?.passwordHash
 
-    const response = await patchAccount(accessToken, {
-      name: 'Ada King',
-      email: 'grace@example.com',
-      id: crypto.randomUUID(),
-      passwordHash: 'x',
-    })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, {
+        name: 'Ada King',
+        email: 'grace@example.com',
+        id: crypto.randomUUID(),
+        passwordHash: 'x',
+      })
 
     expect(response.status).toBe(200)
     expect(response.body.user).toMatchObject({ id: user.id, email: user.email })
@@ -344,7 +366,9 @@ describe('PATCH /api/v1/account', () => {
     const own = await startSession(register)
     const stranger = await startSession(() => register('grace@example.com'))
 
-    await patchAccount(own.accessToken, { name: 'Ada King', theme: 'dark' })
+    await api
+      .withToken(own.accessToken)
+      .patch(API_ROUTES.account.root, { name: 'Ada King', theme: 'dark' })
 
     expect(userOf(stranger.user.id)).toMatchObject({
       name: REGISTRATION.name,
@@ -361,7 +385,9 @@ describe('PATCH /api/v1/account', () => {
   ])('answers 401 with %s and changes nothing', async (_label, token) => {
     const { user } = await startSession(register)
 
-    const response = await patchAccount(token, { name: 'Ada King' })
+    const response = await callerOf(token).patch(API_ROUTES.account.root, {
+      name: 'Ada King',
+    })
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
@@ -372,7 +398,9 @@ describe('PATCH /api/v1/account', () => {
     const { accessToken, user } = await startSession(register)
     removeUser(user.id)
 
-    const response = await patchAccount(accessToken, { name: 'Ada King' })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { name: 'Ada King' })
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
@@ -382,7 +410,9 @@ describe('PATCH /api/v1/account', () => {
     const { accessToken, user } = await startSession(register)
     fakePrisma.user.update.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await patchAccount(accessToken, { name: 'Ada King' })
+    const response = await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { name: 'Ada King' })
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -392,9 +422,11 @@ describe('PATCH /api/v1/account', () => {
 
   test('shows the new values in the next login', async () => {
     const { accessToken } = await startSession(register)
-    await patchAccount(accessToken, { language: 'en', theme: 'dark' })
+    await api
+      .withToken(accessToken)
+      .patch(API_ROUTES.account.root, { language: 'en', theme: 'dark' })
 
-    const login = await logInUser(server)
+    const login = await logInUser(api)
 
     expect(login.body.user).toMatchObject({ language: 'en', theme: 'dark' })
   })

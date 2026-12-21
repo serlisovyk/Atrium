@@ -1,14 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { labelsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { labelsPath } from '@tests/support/paths/labels'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
@@ -16,8 +13,7 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject() {
   const { teamId, users } = seedTeam()
@@ -27,12 +23,8 @@ function seedProject() {
   return { teamId, users, project }
 }
 
-function list(userId: string, path = labelsPath()) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -47,7 +39,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
     const bug = addLabel(project.id, 'Bug', { color: 'red' })
     const alpha = addLabel(project.id, 'alpha')
 
-    const response = await list(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().labels())
 
     expect(response.status).toBe(200)
     expect(labelsResponseSchema.parse(response.body).labels).toEqual([
@@ -60,7 +54,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('answers an empty list for a project without labels', async () => {
     const { users } = seedProject()
 
-    const response = await list(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().labels())
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ labels: [] })
@@ -74,7 +70,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
     addLabel(project.id, 'bug')
     addLabel(other.id, 'other')
 
-    const response = await list(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().labels())
 
     expect(
       labelsResponseSchema.parse(response.body).labels.map(({ name }) => name),
@@ -86,7 +84,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addLabel(project.id, 'bug')
 
-    const response = await list(users[role].id)
+    const response = await api
+      .as(users[role].id)
+      .get(API_ROUTES.workspace().project().labels())
 
     expect(response.status).toBe(200)
     expect(labelsResponseSchema.parse(response.body).labels).toHaveLength(1)
@@ -98,7 +98,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
     addLabel(project.id, 'bug')
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await list(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().labels())
 
     expect(response.status).toBe(200)
     expect(labelsResponseSchema.parse(response.body).labels).toHaveLength(1)
@@ -109,7 +111,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addLabel(project.id, 'bug')
 
-    const response = await list(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().labels())
 
     expect(response.status).toBe(404)
   })
@@ -121,7 +125,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addLabel(archived.id, 'bug')
 
-    const response = await list(users[OWNER].id, labelsPath('', 'OLD'))
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('OLD').labels())
 
     expect(response.status).toBe(200)
     expect(labelsResponseSchema.parse(response.body).labels).toHaveLength(1)
@@ -132,7 +138,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addLabel(project.id, 'bug')
 
-    const response = await list(addUser('Stan').id)
+    const response = await api
+      .as(addUser('Stan').id)
+      .get(API_ROUTES.workspace().project().labels())
 
     expect(response.status).toBe(404)
     expect(JSON.stringify(response.body)).not.toContain('bug')
@@ -141,7 +149,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('answers 404 for a project that does not exist', async () => {
     const { users } = seedProject()
 
-    const response = await list(users[OWNER].id, labelsPath('', 'NOPE'))
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('NOPE').labels())
 
     expect(response.status).toBe(404)
   })
@@ -157,7 +167,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addLabel(foreign.id, 'secret')
 
-    const response = await list(users[OWNER].id, labelsPath('', 'FOR'))
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('FOR').labels())
 
     expect(response.status).toBe(404)
     expect(JSON.stringify(response.body)).not.toContain('secret')
@@ -166,7 +178,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('answers 400 for a malformed project key', async () => {
     const { users } = seedProject()
 
-    const response = await list(users[OWNER].id, labelsPath('', 'web'))
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('web').labels())
 
     expect(response.status).toBe(400)
   })
@@ -174,7 +188,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('answers 401 without a token', async () => {
     seedProject()
 
-    const response = await request(server).get(labelsPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().labels(),
+    )
 
     expect(response.status).toBe(401)
   })

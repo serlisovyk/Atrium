@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { timeEntryResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { timeEntriesPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTimeEntry } from '@tests/support/seed/time'
@@ -18,16 +15,15 @@ import { addUser } from '@tests/support/seed/users'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function change(
   userId: string,
   entryId: string,
   body: object = { minutes: 45 },
-  path = timeEntriesPath(1, `/${entryId}`),
+  path = API_ROUTES.workspace().project().task(1).timeEntries(entryId),
 ) {
-  return sendAs(server, jwtService, 'patch', userId, path, body)
+  return api.as(userId).patch(path, body)
 }
 
 function seedEntry(author: typeof OWNER | typeof ADMIN | typeof MEMBER) {
@@ -42,7 +38,7 @@ function seedEntry(author: typeof OWNER | typeof ADMIN | typeof MEMBER) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -180,7 +176,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entrie
       users[MEMBER].id,
       entry.id,
       undefined,
-      timeEntriesPath(1, `/${entry.id}`, PROJECT_KEY, 'other'),
+      API_ROUTES.workspace('other').project().task(1).timeEntries(entry.id),
     )
 
     expect([stranger.status, guest.status, foreign.status]).toEqual([404, 404, 404])
@@ -190,9 +186,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entrie
   test('answers 401 without a token', async () => {
     const { entry } = seedEntry(MEMBER)
 
-    const response = await request(server)
-      .patch(timeEntriesPath(1, `/${entry.id}`))
-      .send({ minutes: 45 })
+    const response = await api.anonymous.patch(
+      API_ROUTES.workspace().project().task(1).timeEntries(entry.id),
+      { minutes: 45 },
+    )
 
     expect(response.status).toBe(401)
   })

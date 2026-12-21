@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -10,9 +7,10 @@ import {
   type StatusCategory,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addStatuses } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -21,8 +19,7 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject(categories: StatusCategory[]) {
   const { teamId, users } = seedTeam()
@@ -32,16 +29,8 @@ function seedProject(categories: StatusCategory[]) {
   return { teamId, projectId, users, statuses: addStatuses(projectId, categories) }
 }
 
-function statusPath(statusId: string, slug = TEAM_SLUG, key = PROJECT_KEY) {
-  return `/api/v1/workspaces/${slug}/projects/${key}/statuses/${statusId}`
-}
-
-function update(userId: string, path: string, body: object) {
-  return sendAs(server, jwtService, 'patch', userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -56,10 +45,15 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
       const [, target] = statuses
 
-      const response = await update(users[actor].id, statusPath(target?.id ?? ''), {
-        name: '  Testing  ',
-        color: 'orange',
-      })
+      const response = await api.as(users[actor].id).patch(
+        API_ROUTES.workspace()
+          .project()
+          .statuses(target?.id ?? ''),
+        {
+          name: '  Testing  ',
+          color: 'orange',
+        },
+      )
 
       const { status } = statusResponseSchema.parse(response.body)
 
@@ -83,9 +77,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [first] = statuses
 
-    const response = await update(users[OWNER].id, statusPath(first?.id ?? ''), {
-      color: 'red',
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(first?.id ?? ''),
+      {
+        color: 'red',
+      },
+    )
 
     expect(statusResponseSchema.parse(response.body).status).toMatchObject({
       name: first?.name,
@@ -99,9 +98,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [, target] = statuses
 
-    const response = await update(users[OWNER].id, statusPath(target?.id ?? ''), {
-      category: 'canceled',
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(target?.id ?? ''),
+      {
+        category: 'canceled',
+      },
+    )
 
     expect(response.status).toBe(200)
     expect(db.statuses.find(({ id }) => id === target?.id)?.category).toBe(
@@ -114,10 +118,15 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [, onlyDone] = statuses
 
-    const response = await update(users[OWNER].id, statusPath(onlyDone?.id ?? ''), {
-      name: 'Shipped',
-      category: 'done',
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(onlyDone?.id ?? ''),
+      {
+        name: 'Shipped',
+        category: 'done',
+      },
+    )
 
     expect(response.status).toBe(200)
   })
@@ -132,9 +141,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const target = statuses[index]
 
-    const response = await update(users[OWNER].id, statusPath(target?.id ?? ''), {
-      category,
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(target?.id ?? ''),
+      {
+        category,
+      },
+    )
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -150,9 +164,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [canceled] = statuses
 
-    const response = await update(users[OWNER].id, statusPath(canceled?.id ?? ''), {
-      category: 'unstarted',
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(canceled?.id ?? ''),
+      {
+        category: 'unstarted',
+      },
+    )
 
     expect(response.status).toBe(200)
   })
@@ -160,9 +179,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
     const { users, statuses } = seedProject(['backlog', 'done'])
 
-    const response = await update(
-      users[actor].id,
-      statusPath(statuses[0]?.id ?? ''),
+    const response = await api.as(users[actor].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
       { name: 'Hacked' },
     )
 
@@ -173,9 +193,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 404 to someone outside the workspace', async () => {
     const { statuses } = seedProject(['backlog', 'done'])
 
-    const response = await update(
-      addUser('Stan').id,
-      statusPath(statuses[0]?.id ?? ''),
+    const response = await api.as(addUser('Stan').id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
       { name: 'Hacked' },
     )
 
@@ -186,9 +207,11 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 404 for a status that does not exist', async () => {
     const { users } = seedProject(['backlog', 'done'])
 
-    const response = await update(users[OWNER].id, statusPath(UNKNOWN_ID), {
-      name: 'Ghost',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(UNKNOWN_ID), {
+        name: 'Ghost',
+      })
 
     expect(response.status).toBe(404)
   })
@@ -198,9 +221,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done'])
 
-    const response = await update(users[OWNER].id, statusPath(foreign?.id ?? ''), {
-      name: 'Taken',
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(foreign?.id ?? ''),
+      {
+        name: 'Taken',
+      },
+    )
 
     expect(response.status).toBe(404)
     expect(foreign?.name).not.toBe('Taken')
@@ -215,9 +243,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     addProject(otherId, PROJECT_KEY)
 
-    const response = await update(
-      users[OWNER].id,
-      statusPath(statuses[0]?.id ?? '', 'other'),
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace('other')
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
       { name: 'Taken' },
     )
 
@@ -232,19 +261,18 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [status] = addStatuses(archived.id, ['backlog', 'done'])
 
-    const known = await update(
-      users[OWNER].id,
-      statusPath(status?.id ?? '', TEAM_SLUG, 'OLD'),
+    const known = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project('OLD')
+        .statuses(status?.id ?? ''),
       { name: 'Renamed' },
     )
 
-    const unknown = await update(
-      users[OWNER].id,
-      statusPath(UNKNOWN_ID, TEAM_SLUG, 'OLD'),
-      {
+    const unknown = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project('OLD').statuses(UNKNOWN_ID), {
         name: 'Renamed',
-      },
-    )
+      })
 
     expect(known.status).toBe(409)
     expect(unknown.status).toBe(409)
@@ -255,9 +283,12 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 401 without a token', async () => {
     const { statuses } = seedProject(['backlog', 'done'])
 
-    const response = await request(server)
-      .patch(statusPath(statuses[0]?.id ?? ''))
-      .send({ name: 'Anon' })
+    const response = await api.anonymous.patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
+      { name: 'Anon' },
+    )
 
     expect(response.status).toBe(401)
   })
@@ -271,9 +302,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   ])('answers 400 for %s', async (_label, body, details) => {
     const { users, statuses } = seedProject(['backlog', 'done'])
 
-    const response = await update(
-      users[OWNER].id,
-      statusPath(statuses[0]?.id ?? ''),
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
       body,
     )
 
@@ -287,9 +319,11 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 400 for an id that is not a uuid', async () => {
     const { users } = seedProject(['backlog', 'done'])
 
-    const response = await update(users[OWNER].id, statusPath('one'), {
-      name: 'Ghost',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses('one'), {
+        name: 'Ghost',
+      })
 
     expect(response.status).toBe(400)
   })

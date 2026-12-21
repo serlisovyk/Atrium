@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -17,7 +15,8 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject } from '@tests/support/seed/projects'
 import { seedTeam } from '@tests/support/seed/workspaces'
 
@@ -25,19 +24,12 @@ const { OWNER, ADMIN } = WORKSPACE_ROLE
 
 const NAME = 'Our Team'
 
-const WORKSPACE_PATH = '/api/v1/workspaces/team'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
-function remove(userId: string, body: object) {
-  return sendAs(server, jwtService, 'delete', userId, WORKSPACE_PATH, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -55,7 +47,9 @@ describe('workspace events on the bus', () => {
 
     const project = addProject(teamId, PROJECT_KEY)
 
-    const response = await remove(users[OWNER].id, { name: NAME })
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().root, { name: NAME })
 
     expect(response.status).toBe(204)
 
@@ -71,7 +65,9 @@ describe('workspace events on the bus', () => {
   test('announces nothing when the name does not match', async () => {
     const { users } = seedTeam(TEAM_SLUG, NAME)
 
-    const response = await remove(users[OWNER].id, { name: 'Other' })
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().root, { name: 'Other' })
 
     expect(response.status).toBe(400)
     expect(bus.isSilent()).toBe(true)
@@ -80,7 +76,9 @@ describe('workspace events on the bus', () => {
   test('announces nothing when the caller is not the owner', async () => {
     const { users } = seedTeam(TEAM_SLUG, NAME)
 
-    const response = await remove(users[ADMIN].id, { name: NAME })
+    const response = await api
+      .as(users[ADMIN].id)
+      .delete(API_ROUTES.workspace().root, { name: NAME })
 
     expect(response.status).toBeGreaterThanOrEqual(400)
     expect(bus.isSilent()).toBe(true)

@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { commentsPath, trashPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addComment, addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -17,15 +14,14 @@ import { addUser } from '@tests/support/seed/users'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function remove(
   userId: string,
   commentId: string,
-  path = commentsPath(1, `/${commentId}`),
+  path = API_ROUTES.workspace().project().task().comments(commentId),
 ) {
-  return sendAs(server, jwtService, 'delete', userId, path)
+  return api.as(userId).delete(path)
 }
 
 function seedComment(
@@ -39,7 +35,7 @@ function seedComment(
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -167,7 +163,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:
   test('answers 401 without a token', async () => {
     const { comment } = seedComment(MEMBER)
 
-    const response = await request(server).delete(commentsPath(1, `/${comment.id}`))
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().project().task().comments(comment.id),
+    )
 
     expect(response.status).toBe(401)
     expect(db.taskComments).toHaveLength(1)
@@ -178,13 +176,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:
 
     task.deletedAt = new Date()
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      trashPath('/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().trash(1))
 
     expect(response.status).toBe(204)
     expect(db.taskComments).toHaveLength(0)

@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -22,9 +19,9 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { createError } from '@tests/support/fake-prisma/query'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { taskTimerPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
@@ -35,15 +32,18 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const BODY = { date: '2026-12-11' }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function start(userId: string, body: object = BODY, path = taskTimerPath()) {
-  return sendAs(server, jwtService, 'post', userId, path, body)
+function start(
+  userId: string,
+  body: object = BODY,
+  path = API_ROUTES.workspace().project().task().timer,
+) {
+  return api.as(userId).post(path, body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -124,7 +124,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const response = await start(
       users[MEMBER].id,
       { date: '2026-12-11' },
-      taskTimerPath(other.number),
+      API_ROUTES.workspace().project().task(other.number).timer,
     )
 
     const { timer, entry } = startTimerResponseSchema.parse(response.body)
@@ -152,7 +152,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
       startedAt: new Date('2026-12-11T10:00:00.000Z'),
     })
 
-    const response = await start(users[MEMBER].id, BODY, taskTimerPath(other.number))
+    const response = await start(
+      users[MEMBER].id,
+      BODY,
+      API_ROUTES.workspace().project().task(other.number).timer,
+    )
 
     const { timer, entry } = startTimerResponseSchema.parse(response.body)
 
@@ -190,7 +194,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
       startedAt: new Date('2026-12-11T10:29:30.000Z'),
     })
 
-    const response = await start(users[MEMBER].id, BODY, taskTimerPath(other.number))
+    const response = await start(
+      users[MEMBER].id,
+      BODY,
+      API_ROUTES.workspace().project().task(other.number).timer,
+    )
 
     expect(startTimerResponseSchema.parse(response.body).entry).toBeNull()
     expect(db.taskTimers).toMatchObject([{ taskId: other.id }])
@@ -326,7 +334,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
     const response = await start(
       users[MEMBER].id,
       BODY,
-      taskTimerPath(1).replace('/1/', '/abc/'),
+      API_ROUTES.workspace().project().task(1).timer.replace('/1/', '/abc/'),
     )
 
     expect(response.status).toBe(400)
@@ -345,11 +353,15 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
   test('answers 404 for a task that does not exist and for another workspace', async () => {
     const { users } = seedCommentedTask()
 
-    const missing = await start(users[OWNER].id, BODY, taskTimerPath(99))
+    const missing = await start(
+      users[OWNER].id,
+      BODY,
+      API_ROUTES.workspace().project().task(99).timer,
+    )
     const foreign = await start(
       users[OWNER].id,
       BODY,
-      taskTimerPath(1, PROJECT_KEY, 'other'),
+      API_ROUTES.workspace('other').project().task(1).timer,
     )
 
     expect([missing.status, foreign.status]).toEqual([404, 404])
@@ -358,7 +370,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
   test('answers 404 for a task of another project', async () => {
     const { users } = seedCommentedTask()
 
-    const response = await start(users[OWNER].id, BODY, taskTimerPath(1, 'APP'))
+    const response = await start(
+      users[OWNER].id,
+      BODY,
+      API_ROUTES.workspace().project('APP').task(1).timer,
+    )
 
     expect(response.status).toBe(404)
   })
@@ -366,7 +382,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/timer', () =
   test('answers 401 without a token', async () => {
     seedCommentedTask()
 
-    const response = await request(server).post(taskTimerPath()).send(BODY)
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().task().timer,
+      BODY,
+    )
 
     expect(response.status).toBe(401)
   })

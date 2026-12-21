@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -10,12 +8,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { labelsPath } from '@tests/support/paths/labels'
-import { tasksPath, trashPath } from '@tests/support/paths/tasks'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import {
   addTask,
@@ -29,8 +26,7 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed() {
   const seeded = seedTaskProject()
@@ -49,18 +45,11 @@ function seed() {
 }
 
 function update(userId: string, body: object, number = 1) {
-  return sendAs(
-    server,
-    jwtService,
-    'patch',
-    userId,
-    tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
-    body,
-  )
+  return api.as(userId).patch(API_ROUTES.workspace().project().tasks(number), body)
 }
 
 function create(userId: string, body: object) {
-  return sendAs(server, jwtService, 'post', userId, tasksPath(), body)
+  return api.as(userId).post(API_ROUTES.workspace().project().tasks(), body)
 }
 
 function storedLabelIds(taskId: string) {
@@ -71,7 +60,7 @@ function storedLabelIds(taskId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -82,27 +71,15 @@ describe('the labels of a task', () => {
   test('a task without labels has an empty labelIds in every answer', async () => {
     const { users } = seed()
 
-    const open = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
-    const list = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(),
-    )
-    const board = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      '/api/v1/workspaces/team/projects/WEB/board',
-    )
+    const open = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
+    const list = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks())
+    const board = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([])
     expect(tasksResponseSchema.parse(list.body).tasks[0]?.labelIds).toEqual([])
@@ -112,14 +89,9 @@ describe('the labels of a task', () => {
   test('a new task has no labels', async () => {
     const { users } = seed()
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'post',
-      users[OWNER].id,
-      tasksPath(),
-      { title: 'Fresh' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().tasks(), { title: 'Fresh' })
 
     expect(response.status).toBe(201)
     expect(taskResponseSchema.parse(response.body).task.labelIds).toEqual([])
@@ -135,21 +107,9 @@ describe('the labels of a task', () => {
 
     const owner = users[OWNER].id
 
-    const open = await sendAs(
-      server,
-      jwtService,
-      'get',
-      owner,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
-    const list = await sendAs(server, jwtService, 'get', owner, tasksPath())
-    const board = await sendAs(
-      server,
-      jwtService,
-      'get',
-      owner,
-      '/api/v1/workspaces/team/projects/WEB/board',
-    )
+    const open = await api.as(owner).get(API_ROUTES.workspace().project().tasks(1))
+    const list = await api.as(owner).get(API_ROUTES.workspace().project().tasks())
+    const board = await api.as(owner).get(API_ROUTES.workspace().project().board)
 
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual(expected)
     expect(tasksResponseSchema.parse(list.body).tasks[0]?.labelIds).toEqual(expected)
@@ -361,14 +321,9 @@ describe('the labels of a task', () => {
 
     addTask(archived, db.statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      tasksPath('OLD', TEAM_SLUG, '/1'),
-      { labelIds: [bug.id] },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project('OLD').tasks(1), { labelIds: [bug.id] })
 
     expect(response.status).toBe(409)
     expect(db.taskLabels).toHaveLength(0)
@@ -432,13 +387,9 @@ describe('the labels of a new task', () => {
 
     await create(users[OWNER].id, { title: 'Fresh', labelIds: [bug.id] })
 
-    const open = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
-    )
+    const open = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(2))
 
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([bug.id])
   })
@@ -528,13 +479,9 @@ describe('deleting a label', () => {
     addTaskLabel(task.id, design.id)
     addTaskLabel(other.id, bug.id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[MEMBER].id,
-      labelsPath(`/${bug.id}`),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().project().labels(bug.id))
 
     expect(response.status).toBe(204)
     expect(storedLabelIds(task.id)).toEqual([design.id])
@@ -548,13 +495,9 @@ describe('deleting a label', () => {
 
     addTaskLabel(task.id, bug.id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      labelsPath(`/${bug.id}`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(bug.id))
 
     expect(response.status).toBe(204)
     expect(db.labels.map(({ id }) => id)).not.toContain(bug.id)
@@ -567,13 +510,9 @@ describe('deleting a label', () => {
 
     task.deletedAt = new Date()
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      trashPath('/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().trash(1))
 
     expect(response.status).toBe(204)
     expect(db.taskLabels).toHaveLength(0)

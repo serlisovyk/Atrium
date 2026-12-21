@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { trashResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { trashPath } from '@tests/support/paths/tasks'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { seedTrash } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -18,15 +15,14 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function read(userId: string, path = trashPath()) {
-  return sendAs(server, jwtService, 'get', userId, path)
+function read(userId: string, path = API_ROUTES.workspace().project().trash()) {
+  return api.as(userId).get(path)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -98,7 +94,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
       deletedWithParent: true,
     })
 
-    const response = await read(users[OWNER].id, `${trashPath()}?page=2&pageSize=2`)
+    const response = await read(
+      users[OWNER].id,
+      `${API_ROUTES.workspace().project().trash()}?page=2&pageSize=2`,
+    )
 
     const page = trashResponseSchema.parse(response.body)
 
@@ -111,7 +110,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     trash()
 
-    const response = await read(users[OWNER].id, `${trashPath()}?page=9`)
+    const response = await read(
+      users[OWNER].id,
+      `${API_ROUTES.workspace().project().trash()}?page=9`,
+    )
 
     expect(trashResponseSchema.parse(response.body)).toMatchObject({
       tasks: [],
@@ -125,7 +127,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
     async (query) => {
       const { users } = seedTrash()
 
-      const response = await read(users[OWNER].id, trashPath() + query)
+      const response = await read(
+        users[OWNER].id,
+        API_ROUTES.workspace().project().trash() + query,
+      )
 
       expect(response.status).toBe(400)
       expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -223,7 +228,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     const own = await read(users[GUEST].id)
 
-    const foreign = await read(users[GUEST].id, trashPath('', other.key))
+    const foreign = await read(
+      users[GUEST].id,
+      API_ROUTES.workspace().project(other.key).trash(),
+    )
 
     expect(own.status).toBe(200)
     expect(trashResponseSchema.parse(own.body).tasks).toHaveLength(1)
@@ -261,7 +269,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     addProject(otherId, PROJECT_KEY)
 
-    const response = await read(users[OWNER].id, trashPath('', PROJECT_KEY, 'other'))
+    const response = await read(
+      users[OWNER].id,
+      API_ROUTES.workspace('other').project().trash(),
+    )
 
     expect(response.status).toBe(200)
     expect(trashResponseSchema.parse(response.body)).toMatchObject({
@@ -273,7 +284,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
   test('answers 404 for a project that does not exist', async () => {
     const { users } = seedTrash()
 
-    const response = await read(users[OWNER].id, trashPath('', 'NOPE'))
+    const response = await read(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('NOPE').trash(),
+    )
 
     expect(response.status).toBe(404)
   })
@@ -281,7 +295,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
   test('answers 401 without a token', async () => {
     seedTrash()
 
-    const response = await request(server).get(trashPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().trash(),
+    )
 
     expect(response.status).toBe(401)
   })

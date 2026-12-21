@@ -4,8 +4,6 @@ import {
   ServiceUnavailableException,
   type INestApplication,
 } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -20,6 +18,8 @@ import { errorResponseSchema, healthResponseSchema } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { RedisService } from '@common/redis'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 
 const OVERSIZED_BODY_LENGTH = 200_000
@@ -27,7 +27,7 @@ const OVERSIZED_BODY_LENGTH = 200_000
 const UNLIMITED_CALLS = 200
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 function mockDatabase(isUp: boolean) {
   vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockResolvedValue(isUp)
@@ -38,7 +38,7 @@ function mockRedis(isUp: boolean) {
 }
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp({ hasFakeDatabase: false }))
+  ;({ app, api } = await createTestApp({ hasFakeDatabase: false }))
 })
 
 afterAll(() => app.close())
@@ -49,7 +49,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('GET /api/v1', () => {
   test('welcomes the caller', async () => {
-    const response = await request(server).get('/api/v1')
+    const response = await api.anonymous.get(API_ROUTES.root)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ message: 'Welcome to the Atrium API' })
@@ -61,7 +61,7 @@ describe('GET /api/v1/health', () => {
     mockDatabase(true)
     const before = Date.now()
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
     const health = healthResponseSchema.parse(response.body)
     const answeredAt = Date.parse(health.timestamp)
 
@@ -76,7 +76,7 @@ describe('GET /api/v1/health', () => {
     const statuses: number[] = []
 
     for (let attempt = 0; attempt < UNLIMITED_CALLS; attempt += 1) {
-      const response = await request(server).get('/api/v1/health')
+      const response = await api.anonymous.get(API_ROUTES.health)
 
       statuses.push(response.status)
     }
@@ -87,7 +87,7 @@ describe('GET /api/v1/health', () => {
   test('answers 503 when the database is down', async () => {
     mockDatabase(false)
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(503)
     expect(response.body).toEqual({
@@ -99,7 +99,7 @@ describe('GET /api/v1/health', () => {
     mockDatabase(true)
     mockRedis(false)
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(503)
     expect(response.body).toEqual({
@@ -111,7 +111,7 @@ describe('GET /api/v1/health', () => {
     mockDatabase(false)
     mockRedis(false)
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(503)
     expect(response.body.error.message).toBe('Database is unavailable')
@@ -122,7 +122,7 @@ describe('GET /api/v1/health', () => {
       .spyOn(app.get(PrismaService).db, '$queryRaw')
       .mockResolvedValue([])
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(200)
     expect(query).toHaveBeenCalledOnce()
@@ -133,7 +133,7 @@ describe('GET /api/v1/health', () => {
       new Error('connection refused'),
     )
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(503)
     expect(errorCodeOf(response)).toBe('SERVICE_UNAVAILABLE')
@@ -144,7 +144,7 @@ describe('GET /api/v1/health', () => {
       new Error('pool exploded at s3cret-host'),
     )
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(500)
     expect(response.body).toEqual({
@@ -158,11 +158,11 @@ describe('GET /api/v1/health', () => {
     const exception = new Error('pool exploded')
     vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue(exception)
 
-    await request(server).get('/api/v1/health')
+    await api.anonymous.get(API_ROUTES.health)
     expect(logError).toHaveBeenCalledWith(exception)
 
     logError.mockClear()
-    await request(server).get('/api/v1/missing')
+    await api.anonymous.get(API_ROUTES.missing)
     expect(logError).not.toHaveBeenCalled()
   })
 
@@ -172,7 +172,7 @@ describe('GET /api/v1/health', () => {
       new BadGatewayException('upstream at s3cret-host'),
     )
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -184,7 +184,7 @@ describe('GET /api/v1/health', () => {
       new ServiceUnavailableException({ message: 'Try later', code: 'NOT_FOUND' }),
     )
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(503)
     expect(response.body).toEqual({
@@ -197,7 +197,7 @@ describe('GET /api/v1/health', () => {
       new ServiceUnavailableException({ message: 'Try later', code: 'MADE_UP' }),
     )
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(503)
     expect(errorCodeOf(response)).toBe('SERVICE_UNAVAILABLE')
@@ -209,7 +209,7 @@ describe('GET /api/v1/health', () => {
       new BadGatewayException({ message: 'x', code: 'CONFLICT' }),
     )
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -219,7 +219,7 @@ describe('GET /api/v1/health', () => {
     vi.spyOn(Logger.prototype, 'error').mockReturnValue()
     vi.spyOn(app.get(PrismaService), 'isDatabaseUp').mockRejectedValue('boom')
 
-    const response = await request(server).get('/api/v1/health')
+    const response = await api.anonymous.get(API_ROUTES.health)
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -228,7 +228,7 @@ describe('GET /api/v1/health', () => {
 
 describe('the error envelope', () => {
   test('answers an unknown route with 404', async () => {
-    const response = await request(server).get('/api/v1/missing')
+    const response = await api.anonymous.get(API_ROUTES.missing)
 
     expect(response.status).toBe(404)
     expect(response.body).toEqual({
@@ -237,8 +237,8 @@ describe('the error envelope', () => {
   })
 
   test('answers a malformed JSON body with 400', async () => {
-    const response = await request(server)
-      .post('/api/v1/health')
+    const response = await api.anonymous
+      .post(API_ROUTES.health)
       .set('Content-Type', 'application/json')
       .send('{"broken"')
 
@@ -248,8 +248,8 @@ describe('the error envelope', () => {
   })
 
   test('answers a body over the size limit with 413', async () => {
-    const response = await request(server)
-      .post('/api/v1/health')
+    const response = await api.anonymous
+      .post(API_ROUTES.health)
       .set('Content-Type', 'application/json')
       .send(JSON.stringify({ text: 'x'.repeat(OVERSIZED_BODY_LENGTH) }))
 
@@ -260,7 +260,7 @@ describe('the error envelope', () => {
 
 describe('security headers', () => {
   test('marks an answer nosniff and not framable, without X-Powered-By', async () => {
-    const response = await request(server).get('/api/v1')
+    const response = await api.anonymous.get(API_ROUTES.root)
 
     expect(response.headers['x-content-type-options']).toBe('nosniff')
     expect(response.headers['x-frame-options']).toBe('SAMEORIGIN')
@@ -268,9 +268,9 @@ describe('security headers', () => {
   })
 
   test('marks an error answer the same way', async () => {
-    const notFound = await request(server).get('/api/v1/missing')
-    const malformed = await request(server)
-      .post('/api/v1/health')
+    const notFound = await api.anonymous.get(API_ROUTES.missing)
+    const malformed = await api.anonymous
+      .post(API_ROUTES.health)
       .set('Content-Type', 'application/json')
       .send('{"broken"')
 
@@ -281,7 +281,7 @@ describe('security headers', () => {
   })
 
   test('sends a content security policy with Swagger UI', async () => {
-    const response = await request(server).get('/docs')
+    const response = await api.anonymous.get('/docs')
 
     expect(response.status).toBe(200)
     expect(response.headers['content-security-policy']).toContain(
@@ -290,18 +290,18 @@ describe('security headers', () => {
   })
 
   test('does not send Strict-Transport-Security outside production', async () => {
-    const response = await request(server).get('/api/v1')
+    const response = await api.anonymous.get(API_ROUTES.root)
 
     expect(response.headers['strict-transport-security']).toBeUndefined()
   })
 
   test('sends Strict-Transport-Security in production', async () => {
-    const { app: productionApp, server: productionServer } = await createTestApp({
+    const { app: productionApp, api: productionApi } = await createTestApp({
       config: { 'app.isProduction': true },
       hasFakeDatabase: false,
     })
 
-    const response = await request(productionServer).get('/api/v1')
+    const response = await productionApi.anonymous.get(API_ROUTES.root)
 
     await productionApp.close()
 
@@ -311,9 +311,9 @@ describe('security headers', () => {
 
 describe('the OpenAPI document', () => {
   test('describes the answers of the system endpoints', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
     const { paths, components } = response.body
-    const healthResponses = paths['/api/v1/health'].get.responses
+    const healthResponses = paths[API_ROUTES.health].get.responses
     const schemaOf = (status: string) => {
       const ref: string =
         healthResponses[status].content['application/json'].schema.$ref
@@ -324,14 +324,14 @@ describe('the OpenAPI document', () => {
 
     expect(response.status).toBe(200)
     expect(Object.keys(paths)).toEqual(
-      expect.arrayContaining(['/api/v1', '/api/v1/health']),
+      expect.arrayContaining([API_ROUTES.root, API_ROUTES.health]),
     )
     expect(Object.keys(schemaOf('200').properties)).toEqual(['status', 'timestamp'])
     expect(Object.keys(schemaOf('503').properties)).toEqual(['error'])
   })
 
   test('is shown by Swagger UI at /docs', async () => {
-    const response = await request(server).get('/docs')
+    const response = await api.anonymous.get('/docs')
 
     expect(response.status).toBe(200)
     expect(response.type).toBe('text/html')

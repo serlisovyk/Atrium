@@ -1,14 +1,10 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { boardResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   addProject,
   addProjectGuest,
@@ -23,23 +19,14 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const DAY_MS = 24 * 60 * 60 * 1000
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function boardPath(key = PROJECT_KEY, slug = TEAM_SLUG) {
-  return tasksPath(key, slug).replace(/\/tasks$/, '/board')
-}
-
-function readBoard(userId: string, path = boardPath()) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
+let api: ApiClient
 
 function daysAgo(days: number) {
   return new Date(Date.now() - days * DAY_MS)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -54,7 +41,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
 
     const first = addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
-    const response = await readBoard(users[role].id)
+    const response = await api
+      .as(users[role].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const board = boardResponseSchema.parse(response.body)
 
@@ -85,7 +74,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
     addTask(project, statusId, users[OWNER].id, { rank: 'H' })
     addTask(project, statusId, users[OWNER].id, { rank: 'M' })
 
-    const response = await readBoard(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
@@ -97,7 +88,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
 
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await readBoard(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     expect(response.body).not.toHaveProperty('tasks.0.rank')
     expect(response.body).not.toHaveProperty('statuses.0.rank')
@@ -106,7 +99,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
   test('answers empty columns for a project without tasks', async () => {
     const { users, statuses } = seedTaskProject()
 
-    const response = await readBoard(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const board = boardResponseSchema.parse(response.body)
 
@@ -132,7 +127,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
     addTask(project, done?.id ?? '', users[OWNER].id, { closedAt: daysAgo(15) })
     addTask(project, canceled?.id ?? '', users[OWNER].id, { closedAt: daysAgo(40) })
 
-    const response = await readBoard(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
@@ -150,15 +147,13 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
       closedAt: daysAgo(30),
     })
 
-    const board = await readBoard(users[OWNER].id)
+    const board = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
-    const list = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(),
-    )
+    const list = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks())
 
     expect(board.body).toMatchObject({ tasks: [] })
     expect(list.body).toMatchObject({ tasks: [expect.anything()] })
@@ -172,7 +167,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
     addTask(project, statuses[3]?.id ?? '', users[OWNER].id, { parentId: parent.id })
     addTask(project, statuses[1]?.id ?? '', users[OWNER].id, { parentId: parent.id })
 
-    const response = await readBoard(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
@@ -187,7 +184,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
 
     project.archivedAt = new Date()
 
-    const response = await readBoard(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     expect(response.status).toBe(200)
   })
@@ -198,7 +197,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
     addProjectGuest(project, users[GUEST].id)
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await readBoard(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().board)
 
     expect(response.status).toBe(200)
     expect(boardResponseSchema.parse(response.body).tasks).toHaveLength(1)
@@ -207,7 +208,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
   test('answers 404 to a guest who was not added to the project', async () => {
     const { users } = seedTaskProject()
 
-    const response = await readBoard(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().board)
 
     expect(response.status).toBe(404)
   })
@@ -227,9 +230,15 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
 
     addStatuses(project.id, ['unstarted', 'done'])
 
-    const foreign = await readBoard(users[OWNER].id, boardPath('OTH', 'other'))
-    const unknownKey = await readBoard(users[OWNER].id, boardPath('NOPE'))
-    const stranger = await readBoard(outsider.id)
+    const foreign = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace('other').project('OTH').board)
+    const unknownKey = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('NOPE').board)
+    const stranger = await api
+      .as(outsider.id)
+      .get(API_ROUTES.workspace().project().board)
 
     expect([foreign.status, unknownKey.status, stranger.status]).toEqual([
       404, 404, 404,
@@ -239,7 +248,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
   test('answers 400 to a key that is not a project key', async () => {
     const { users } = seedTaskProject()
 
-    const response = await readBoard(users[OWNER].id, boardPath('web1'))
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('web1').board)
 
     expect(response.status).toBe(400)
   })
@@ -247,7 +258,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/board', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(boardPath())
+    const response = await api.anonymous.get(API_ROUTES.workspace().project().board)
 
     expect(response.status).toBe(401)
   })

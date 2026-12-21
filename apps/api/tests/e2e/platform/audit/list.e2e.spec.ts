@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -15,18 +12,18 @@ import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
-import { SESSION_ID, UNKNOWN_ID, NEW_PASSWORD } from '@tests/support/constants'
+import { UNKNOWN_ID, NEW_PASSWORD } from '@tests/support/constants'
 import {
   db,
   resetFakePrisma,
   type StoredAuditEvent,
 } from '@tests/support/fake-prisma'
 import { serveAuditLog } from '@tests/support/fakes/audit-log'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { REGISTRATION, registerUser } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-
-const AUDIT_PATH = '/api/v1/admin/audit'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -48,27 +45,7 @@ const ACCOUNT_EVENT_TYPES: AuditEventType[] = [
 const RESET_PASSWORD = 'another long password'
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-async function bearer(userId: string) {
-  return `Bearer ${await jwtService.signAsync({ sub: userId, sid: SESSION_ID })}`
-}
-
-async function getAudit(userId: string | null = ADMIN_ID, query = '') {
-  const call = request(server).get(`${AUDIT_PATH}${query}`)
-
-  if (!userId) return call
-
-  return call.set('Authorization', await bearer(userId))
-}
-
-async function postAs(userId: string, path: string, body?: object) {
-  return request(server)
-    .post(path)
-    .set('Authorization', await bearer(userId))
-    .send(body)
-}
+let api: ApiClient
 
 function addEvent(changes: Partial<StoredAuditEvent> = {}) {
   db.auditEvents.push({
@@ -90,7 +67,7 @@ beforeEach(async () => {
   resetFakeRateLimits()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  ;({ app, server, jwtService } = await createTestApp({
+  ;({ app, api } = await createTestApp({
     adminEmails: [ADMIN_EMAIL],
   }))
 })
@@ -105,7 +82,7 @@ describe('GET /api/v1/admin/audit', () => {
       reason: 'Spam',
     })
 
-    const response = await getAudit()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.audit)
 
     expect(response.status).toBe(200)
     expect(auditEventsResponseSchema.parse(response.body)).toEqual({
@@ -138,7 +115,7 @@ describe('GET /api/v1/admin/audit', () => {
       addEvent({ id, createdAt: new Date(`2026-12-06T${time}:00.000Z`) })
     }
 
-    const response = await getAudit()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.audit)
 
     const { events: listed } = auditEventsResponseSchema.parse(response.body)
 
@@ -155,7 +132,9 @@ describe('GET /api/v1/admin/audit', () => {
       addEvent({ createdAt: new Date(Date.UTC(2026, 11, 6, 9, minute)) })
     }
 
-    const response = await getAudit(ADMIN_ID, '?page=2&pageSize=2')
+    const response = await api
+      .as(ADMIN_ID)
+      .get(`${API_ROUTES.admin.audit}?page=2&pageSize=2`)
 
     const { events, total, page, pageSize } = auditEventsResponseSchema.parse(
       response.body,
@@ -171,14 +150,14 @@ describe('GET /api/v1/admin/audit', () => {
   test('answers an empty list with the real total for a page past the end', async () => {
     addEvent()
 
-    const response = await getAudit(ADMIN_ID, '?page=9')
+    const response = await api.as(ADMIN_ID).get(`${API_ROUTES.admin.audit}?page=9`)
 
     expect(response.status).toBe(200)
     expect(response.body).toMatchObject({ events: [], total: 1, page: 9 })
   })
 
   test('answers an empty list when there is no event', async () => {
-    const response = await getAudit()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.audit)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ events: [], total: 0, page: 1, pageSize: 20 })
@@ -191,7 +170,7 @@ describe('GET /api/v1/admin/audit', () => {
       details: { from: 'member', to: 'admin' },
     })
 
-    const response = await getAudit()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.audit)
 
     expect(response.body.events[0]).toMatchObject({
       type: 'member_role_changed',
@@ -203,7 +182,7 @@ describe('GET /api/v1/admin/audit', () => {
   test('answers null for an actor or a target that is not an account any more', async () => {
     addEvent({ actorId: MISSING_ID, targetId: MISSING_ID })
 
-    const response = await getAudit()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.audit)
 
     expect(response.body.events[0]).toMatchObject({ actor: null, target: null })
   })
@@ -215,7 +194,7 @@ describe('GET /api/v1/admin/audit', () => {
     ['pageSize=0', 'pageSize'],
     ['pageSize=101', 'pageSize'],
   ])('answers 400 for %s and names the field', async (query, field) => {
-    const response = await getAudit(ADMIN_ID, `?${query}`)
+    const response = await api.as(ADMIN_ID).get(`${API_ROUTES.admin.audit}?${query}`)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -227,7 +206,7 @@ describe('GET /api/v1/admin/audit', () => {
   test('answers 404 to an account that is not the admin', async () => {
     addEvent()
 
-    const response = await getAudit(ADA_ID)
+    const response = await api.as(ADA_ID).get(API_ROUTES.admin.audit)
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -235,7 +214,7 @@ describe('GET /api/v1/admin/audit', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await getAudit(null)
+    const response = await api.anonymous.get(API_ROUTES.admin.audit)
 
     expect(response.status).toBe(401)
   })
@@ -244,9 +223,9 @@ describe('GET /api/v1/admin/audit', () => {
 describe('GET /api/v1/admin/audit without an admin', () => {
   test('answers 404 to everyone', async () => {
     await app.close()
-    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
+    ;({ app, api } = await createTestApp({ adminEmails: [] }))
 
-    const response = await getAudit(ADMIN_ID)
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.audit)
 
     expect(response.status).toBe(404)
   })
@@ -254,32 +233,32 @@ describe('GET /api/v1/admin/audit without an admin', () => {
 
 describe('the audit log of the actions that write events', () => {
   test('shows the admin every account event with no secret in it', async () => {
-    const registration = await registerUser(server, {
+    const registration = await registerUser(api, {
       ...REGISTRATION,
       email: 'grace@example.com',
     })
 
     const { accessToken, user } = authResponseSchema.parse(registration.body)
 
-    await request(server)
-      .post('/api/v1/account/password')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send({ currentPassword: REGISTRATION.password, newPassword: NEW_PASSWORD })
-    await request(server)
-      .post('/api/v1/account/logout-all')
-      .set('Authorization', `Bearer ${accessToken}`)
+    await api.withToken(accessToken).post(API_ROUTES.account.password, {
+      currentPassword: REGISTRATION.password,
+      newPassword: NEW_PASSWORD,
+    })
+    await api.withToken(accessToken).post(API_ROUTES.account.logoutAll)
 
-    const link = await postAs(ADMIN_ID, `/api/v1/admin/users/${user.id}/reset-link`)
+    const link = await api.as(ADMIN_ID).post(API_ROUTES.admin.resetLink(user.id))
 
     const { token } = passwordResetLinkResponseSchema.parse(link.body)
 
-    await request(server)
-      .post(`/api/v1/password-reset/${token}`)
-      .send({ password: RESET_PASSWORD })
-    await postAs(ADMIN_ID, `/api/v1/admin/users/${user.id}/ban`, { reason: 'Spam' })
-    await postAs(ADMIN_ID, `/api/v1/admin/users/${user.id}/unban`)
+    await api.anonymous.post(API_ROUTES.passwordReset(token), {
+      password: RESET_PASSWORD,
+    })
+    await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(user.id), { reason: 'Spam' })
+    await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(user.id))
 
-    const response = await getAudit()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.audit)
 
     const { events } = auditEventsResponseSchema.parse(response.body)
 
@@ -305,9 +284,10 @@ describe('the audit log of the actions that write events', () => {
 
 describe('the OpenAPI document of the audit log', () => {
   test('describes the route with its bearer scheme and answers', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
 
-    const { responses, security, tags } = response.body.paths[AUDIT_PATH].get
+    const { responses, security, tags } =
+      response.body.paths[API_ROUTES.admin.audit].get
 
     expect(Object.keys(responses)).toEqual(['200', '400', '401', '404'])
     expect(security).toEqual([{ bearer: [] }])

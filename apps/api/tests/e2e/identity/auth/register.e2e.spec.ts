@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -17,16 +15,17 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { REGISTRATION } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { REGISTER_PATH } from '@tests/support/paths/auth'
 import { userByEmail } from '@tests/support/seed/users'
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -40,7 +39,7 @@ afterEach(() => vi.useRealTimers())
 
 describe('POST /api/v1/auth/register', () => {
   test('creates the user and answers 201 with an access token and its public fields', async () => {
-    const response = await request(server).post(REGISTER_PATH).send(REGISTRATION)
+    const response = await api.anonymous.post(API_ROUTES.auth.register, REGISTRATION)
 
     const { accessToken, user } = authResponseSchema.parse(response.body)
 
@@ -66,7 +65,7 @@ describe('POST /api/v1/auth/register', () => {
   })
 
   test('answers the default language, theme and accessibility settings of a new account', async () => {
-    const response = await request(server).post(REGISTER_PATH).send(REGISTRATION)
+    const response = await api.anonymous.post(API_ROUTES.auth.register, REGISTRATION)
 
     expect(response.body.user).toMatchObject({
       language: 'uk',
@@ -79,9 +78,11 @@ describe('POST /api/v1/auth/register', () => {
   })
 
   test('stores a trimmed lowercase email and the hash of the password', async () => {
-    const response = await request(server)
-      .post(REGISTER_PATH)
-      .send({ ...REGISTRATION, email: '  Ada@Example.COM ', name: '  Ada  ' })
+    const response = await api.anonymous.post(API_ROUTES.auth.register, {
+      ...REGISTRATION,
+      email: '  Ada@Example.COM ',
+      name: '  Ada  ',
+    })
 
     const stored = userByEmail(REGISTRATION.email)
 
@@ -95,7 +96,7 @@ describe('POST /api/v1/auth/register', () => {
   })
 
   test('asks the database for the public fields of the user only', async () => {
-    await request(server).post(REGISTER_PATH).send(REGISTRATION)
+    await api.anonymous.post(API_ROUTES.auth.register, REGISTRATION)
 
     expect(fakePrisma.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -117,7 +118,7 @@ describe('POST /api/v1/auth/register', () => {
   test('answers 500 without the cause when the database fails', async () => {
     fakePrisma.user.create.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await request(server).post(REGISTER_PATH).send(REGISTRATION)
+    const response = await api.anonymous.post(API_ROUTES.auth.register, REGISTRATION)
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -125,11 +126,12 @@ describe('POST /api/v1/auth/register', () => {
   })
 
   test('answers 409 with the email field when the email is taken in another case', async () => {
-    await request(server).post(REGISTER_PATH).send(REGISTRATION)
+    await api.anonymous.post(API_ROUTES.auth.register, REGISTRATION)
 
-    const response = await request(server)
-      .post(REGISTER_PATH)
-      .send({ ...REGISTRATION, email: 'ADA@example.com' })
+    const response = await api.anonymous.post(API_ROUTES.auth.register, {
+      ...REGISTRATION,
+      email: 'ADA@example.com',
+    })
 
     expect(response.status).toBe(409)
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true)
@@ -144,9 +146,10 @@ describe('POST /api/v1/auth/register', () => {
   })
 
   test('answers 400 with the password field for a password of 7 characters', async () => {
-    const response = await request(server)
-      .post(REGISTER_PATH)
-      .send({ ...REGISTRATION, password: 'x'.repeat(7) })
+    const response = await api.anonymous.post(API_ROUTES.auth.register, {
+      ...REGISTRATION,
+      password: 'x'.repeat(7),
+    })
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -155,7 +158,7 @@ describe('POST /api/v1/auth/register', () => {
   })
 
   test('answers 400 with every missing field', async () => {
-    const response = await request(server).post(REGISTER_PATH).send({})
+    const response = await api.anonymous.post(API_ROUTES.auth.register, {})
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -167,28 +170,27 @@ describe('POST /api/v1/auth/register', () => {
   })
 
   test('answers 400 for an email that is not an email', async () => {
-    const response = await request(server)
-      .post(REGISTER_PATH)
-      .send({ ...REGISTRATION, email: 'ada' })
+    const response = await api.anonymous.post(API_ROUTES.auth.register, {
+      ...REGISTRATION,
+      email: 'ada',
+    })
 
     expect(response.status).toBe(400)
     expect(response.body.error.details).toEqual({ email: 'INVALID_EMAIL' })
   })
 
   test('answers 400 without a body', async () => {
-    const response = await request(server).post(REGISTER_PATH)
+    const response = await api.anonymous.post(API_ROUTES.auth.register)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
   })
 
   test('ignores an id sent by the client', async () => {
-    const response = await request(server)
-      .post(REGISTER_PATH)
-      .send({
-        ...REGISTRATION,
-        id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
-      })
+    const response = await api.anonymous.post(API_ROUTES.auth.register, {
+      ...REGISTRATION,
+      id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
+    })
 
     expect(response.status).toBe(201)
     expect(response.body.user.id).not.toBe('f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11')

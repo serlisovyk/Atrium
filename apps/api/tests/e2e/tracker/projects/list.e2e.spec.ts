@@ -1,13 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { projectsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -15,14 +13,11 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function list(userId: string, path = PROJECTS_PATH) {
-  return sendAs(server, jwtService, 'get', userId, path)
+function list(userId: string, path = API_ROUTES.workspace().projects) {
+  return api.as(userId).get(path)
 }
 
 function keysOf(body: unknown) {
@@ -30,7 +25,7 @@ function keysOf(body: unknown) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -180,7 +175,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
 
     const response = await list(
       team[OWNER].id,
-      '/api/v1/workspaces/nowhere/projects',
+      API_ROUTES.workspace('nowhere').projects,
     )
 
     expect(response.status).toBe(404)
@@ -189,7 +184,7 @@ describe('GET /api/v1/workspaces/:slug/projects', () => {
   test('answers 401 without a token', async () => {
     seedTeam()
 
-    const response = await request(server).get(PROJECTS_PATH)
+    const response = await api.anonymous.get(API_ROUTES.workspace().projects)
 
     expect(response.status).toBe(401)
   })

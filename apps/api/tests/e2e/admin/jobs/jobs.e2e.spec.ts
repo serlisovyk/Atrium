@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   adminJobRunResponseSchema,
@@ -10,12 +7,11 @@ import {
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { getFakeQueue, type FakeQueue } from '@tests/support/app/queues'
-import { SESSION_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-
-const JOBS_PATH = '/api/v1/admin/jobs'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -28,38 +24,14 @@ const NEXT = Date.parse('2026-12-17T03:00:00.000Z')
 const FINISHED = Date.parse('2026-12-16T03:00:02.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
 let queue: FakeQueue
-let server: App
-
-async function call(
-  method: 'get' | 'post',
-  userId: string | null,
-  path: string,
-  body?: object,
-) {
-  const pending = request(server)[method](path).send(body)
-
-  if (!userId) return pending
-
-  const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
-
-  return pending.set('Authorization', `Bearer ${token}`)
-}
-
-function listAs(userId: string | null) {
-  return call('get', userId, JOBS_PATH)
-}
-
-function runAs(userId: string | null, name: string) {
-  return call('post', userId, `${JOBS_PATH}/${name}/run`, {})
-}
+let api: ApiClient
 
 beforeEach(async () => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  ;({ app, server, jwtService } = await createTestApp({
+  ;({ app, api } = await createTestApp({
     adminEmails: [ADMIN_EMAIL],
   }))
   queue = getFakeQueue(app)
@@ -85,7 +57,7 @@ describe('GET /admin/jobs', () => {
       },
     ])
 
-    const response = await listAs(ADMIN_ID)
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.jobs)
 
     expect(response.status).toBe(200)
 
@@ -110,7 +82,7 @@ describe('GET /admin/jobs', () => {
       { name: 'trash-purge', finishedOn: FINISHED, failedReason: 'connection lost' },
     ])
 
-    const response = await listAs(ADMIN_ID)
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.jobs)
 
     expect(adminJobsResponseSchema.parse(response.body).jobs[1]?.lastError).toEqual({
       failedAt: '2026-12-16T03:00:02.000Z',
@@ -119,7 +91,7 @@ describe('GET /admin/jobs', () => {
   })
 
   test('answers another account 404 NOT_FOUND', async () => {
-    const response = await listAs(ADA_ID)
+    const response = await api.as(ADA_ID).get(API_ROUTES.admin.jobs)
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -127,17 +99,17 @@ describe('GET /admin/jobs', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await listAs(null)
+    const response = await api.anonymous.get(API_ROUTES.admin.jobs)
 
     expect(response.status).toBe(401)
   })
 
   test('answers every account 404 when no admin is configured', async () => {
     await app.close()
-    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
+    ;({ app, api } = await createTestApp({ adminEmails: [] }))
     queue = getFakeQueue(app)
 
-    const response = await listAs(ADMIN_ID)
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.jobs)
 
     expect(response.status).toBe(404)
   })
@@ -145,7 +117,9 @@ describe('GET /admin/jobs', () => {
 
 describe('POST /admin/jobs/:name/run', () => {
   test('queues the job and writes the audit event', async () => {
-    const response = await runAs(ADMIN_ID, 'cleanup-expired')
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.runJob('cleanup-expired'), {})
 
     expect(response.status).toBe(202)
     expect(adminJobRunResponseSchema.parse(response.body)).toEqual({
@@ -171,7 +145,9 @@ describe('POST /admin/jobs/:name/run', () => {
   })
 
   test('answers 404 for an unknown job and queues nothing', async () => {
-    const response = await runAs(ADMIN_ID, 'unknown')
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.runJob('unknown'), {})
 
     expect(response.status).toBe(404)
     expect(queue.add).not.toHaveBeenCalled()
@@ -181,7 +157,9 @@ describe('POST /admin/jobs/:name/run', () => {
   test('answers 409 CONFLICT while a manual run of the same job is waiting or running', async () => {
     queue.add.mockResolvedValue({ id: 'earlier-run' })
 
-    const response = await runAs(ADMIN_ID, 'cleanup-expired')
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.runJob('cleanup-expired'), {})
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('CONFLICT')
@@ -189,7 +167,9 @@ describe('POST /admin/jobs/:name/run', () => {
   })
 
   test('answers another account 404 and queues nothing', async () => {
-    const response = await runAs(ADA_ID, 'cleanup-expired')
+    const response = await api
+      .as(ADA_ID)
+      .post(API_ROUTES.admin.runJob('cleanup-expired'), {})
 
     expect(response.status).toBe(404)
     expect(queue.add).not.toHaveBeenCalled()
@@ -197,13 +177,18 @@ describe('POST /admin/jobs/:name/run', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await runAs(null, 'cleanup-expired')
+    const response = await api.anonymous.post(
+      API_ROUTES.admin.runJob('cleanup-expired'),
+      {},
+    )
 
     expect(response.status).toBe(401)
   })
 
   test('answers 400 for a name that is too long', async () => {
-    const response = await runAs(ADMIN_ID, 'a'.repeat(101))
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.runJob('a'.repeat(101)), {})
 
     expect(response.status).toBe(400)
   })

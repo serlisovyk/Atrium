@@ -1,13 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { myTasksResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   addProject,
   addProjectGuest,
@@ -22,16 +20,7 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const DAY_MS = 24 * 60 * 60 * 1000
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function myTasksPath(slug = TEAM_SLUG) {
-  return `/api/v1/workspaces/${slug}/my-tasks`
-}
-
-function readMyTasks(userId: string, path = myTasksPath()) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
+let api: ApiClient
 
 function daysAgo(days: number) {
   const time = Date.now() - days * DAY_MS
@@ -54,7 +43,7 @@ function seedDiploma(teamId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -80,7 +69,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
         { assigneeId: users[role].id, estimateMinutes: 90, priority: 'high' },
       )
 
-      const response = await readMyTasks(users[role].id)
+      const response = await api
+        .as(users[role].id)
+        .get(API_ROUTES.workspace().myTasks)
 
       const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -108,7 +99,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
     addTask(project, statusId, users[OWNER].id, { assigneeId: users[OWNER].id })
     addTask(project, statusId, users[MEMBER].id)
 
-    const response = await readMyTasks(users[MEMBER].id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -127,7 +120,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
       assigneeId: users[MEMBER].id,
     })
 
-    const response = await readMyTasks(users[MEMBER].id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -153,7 +148,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
 
     project.archivedAt = new Date()
 
-    const response = await readMyTasks(users[MEMBER].id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -175,7 +172,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
       assigneeId: users[GUEST].id,
     })
 
-    const response = await readMyTasks(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -212,7 +211,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
       closedAt: daysAgo(40),
     })
 
-    const response = await readMyTasks(users[MEMBER].id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -247,7 +248,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
     const planned = add(unstarted, {})
     const parked = add(backlog, {})
 
-    const response = await readMyTasks(users[MEMBER].id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -265,7 +268,9 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
   test('answers an empty list to a member with no tasks', async () => {
     const { users } = seedTaskProject()
 
-    const response = await readMyTasks(users[MEMBER].id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ tasks: [] })
@@ -293,8 +298,10 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
       assigneeId: users[MEMBER].id,
     })
 
-    const here = await readMyTasks(users[MEMBER].id)
-    const there = await readMyTasks(users[MEMBER].id, myTasksPath('other'))
+    const here = await api.as(users[MEMBER].id).get(API_ROUTES.workspace().myTasks)
+    const there = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace('other').myTasks)
 
     expect(
       myTasksResponseSchema.parse(here.body).tasks.map(({ task }) => task.id),
@@ -315,8 +322,10 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
 
     const outsider = addUser('Olga')
 
-    const foreign = await readMyTasks(outsider.id)
-    const unknown = await readMyTasks(users[MEMBER].id, myTasksPath('nope'))
+    const foreign = await api.as(outsider.id).get(API_ROUTES.workspace().myTasks)
+    const unknown = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace('nope').myTasks)
 
     expect([foreign.status, unknown.status]).toEqual([404, 404])
   })
@@ -324,7 +333,7 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(myTasksPath())
+    const response = await api.anonymous.get(API_ROUTES.workspace().myTasks)
 
     expect(response.status).toBe(401)
   })

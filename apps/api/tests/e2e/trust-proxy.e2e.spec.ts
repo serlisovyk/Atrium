@@ -1,28 +1,29 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   createTestApp,
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
-import { LOGIN_PATH } from '@tests/support/paths/auth'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 
 const LOGIN_LIMIT = 5
 
 const FORWARDED_FOR_HEADER = 'X-Forwarded-For'
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 async function startApp(trustedProxies: number) {
-  ;({ app, server } = await createTestApp({
+  ;({ app, api } = await createTestApp({
     config: { 'app.trustedProxies': trustedProxies },
   }))
 }
 
 function loginFrom(address: string) {
-  return request(server).post(LOGIN_PATH).set(FORWARDED_FOR_HEADER, address).send({})
+  return api.anonymous
+    .post(API_ROUTES.auth.login, {})
+    .set(FORWARDED_FOR_HEADER, address)
 }
 
 async function statusesFrom(address: string, count: number) {

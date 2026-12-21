@@ -1,36 +1,34 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { createTestApp } from '@tests/support/app/create-test-app'
-
-const HEALTH_PATH = '/api/v1/health'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 
 const FOREIGN_ORIGIN = 'https://evil.example'
 
 const ALLOW_ORIGIN_HEADER = 'access-control-allow-origin'
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
 
 describe('CORS', () => {
   test('sends no Access-Control-Allow-Origin to a foreign origin', async () => {
-    const response = await request(server)
-      .get(HEALTH_PATH)
+    const response = await api.anonymous
+      .get(API_ROUTES.health)
       .set('Origin', FOREIGN_ORIGIN)
 
     expect(response.headers[ALLOW_ORIGIN_HEADER]).toBeUndefined()
   })
 
   test('grants no preflight to a foreign origin', async () => {
-    const response = await request(server)
-      .options(HEALTH_PATH)
+    const response = await api.anonymous
+      .options(API_ROUTES.health)
       .set('Origin', FOREIGN_ORIGIN)
       .set('Access-Control-Request-Method', 'GET')
 

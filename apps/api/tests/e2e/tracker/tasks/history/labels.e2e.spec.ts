@@ -1,13 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addLabel } from '@tests/support/seed/projects'
 import {
   addTask,
@@ -19,8 +17,7 @@ import {
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed() {
   const seeded = seedTaskProject()
@@ -38,18 +35,11 @@ function seed() {
 }
 
 function update(userId: string, body: object) {
-  return sendAs(
-    server,
-    jwtService,
-    'patch',
-    userId,
-    tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    body,
-  )
+  return api.as(userId).patch(API_ROUTES.workspace().project().tasks(1), body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -162,13 +152,9 @@ describe('the history of the labels of a task', () => {
 
     await update(users[OWNER].id, { labelIds: [bug.id] })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `/api/v1/workspaces/team/projects/WEB/labels/${bug.id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(bug.id))
 
     expect(response.status).toBe(204)
     expect(taskEventsOf(task.id).map(({ type }) => type)).toEqual(['labels_changed'])

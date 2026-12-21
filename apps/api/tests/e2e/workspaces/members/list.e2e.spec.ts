@@ -1,35 +1,21 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { membersResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { ROLE_ORDER, TEAM_SLUG } from '@tests/support/constants'
+import { ROLE_ORDER } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addUser } from '@tests/support/seed/users'
 import { join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(
-  method: 'get' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -40,7 +26,9 @@ describe('GET /api/v1/workspaces/:slug/members', () => {
   test.each(ROLE_ORDER)('lists the members for a %s', async (role) => {
     const { users: team } = seedTeam()
 
-    const response = await send('get', team[role].id, MEMBERS_PATH)
+    const response = await api
+      .as(team[role].id)
+      .get(API_ROUTES.workspace().members())
 
     const { members } = membersResponseSchema.parse(response.body)
 
@@ -51,7 +39,9 @@ describe('GET /api/v1/workspaces/:slug/members', () => {
   test('answers the public fields of every member and nothing else', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('get', team[GUEST].id, MEMBERS_PATH)
+    const response = await api
+      .as(team[GUEST].id)
+      .get(API_ROUTES.workspace().members())
 
     expect(response.body.members[0]).toEqual({
       userId: team[OWNER].id,
@@ -69,7 +59,9 @@ describe('GET /api/v1/workspaces/:slug/members', () => {
     join(late.id, teamId, MEMBER)
     join(early.id, teamId, MEMBER)
 
-    const response = await send('get', team[OWNER].id, MEMBERS_PATH)
+    const response = await api
+      .as(team[OWNER].id)
+      .get(API_ROUTES.workspace().members())
 
     const names = membersResponseSchema
       .parse(response.body)
@@ -82,19 +74,17 @@ describe('GET /api/v1/workspaces/:slug/members', () => {
     seedTeam()
     const stranger = addUser('Stranger')
 
-    const foreign = await send('get', stranger.id, MEMBERS_PATH)
-    const missing = await send(
-      'get',
-      stranger.id,
-      '/api/v1/workspaces/nothing/members',
-    )
+    const foreign = await api.as(stranger.id).get(API_ROUTES.workspace().members())
+    const missing = await api
+      .as(stranger.id)
+      .get(API_ROUTES.workspace('nothing').members())
 
     expect(foreign.status).toBe(404)
     expect(foreign.body).toEqual(missing.body)
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).get(MEMBERS_PATH)
+    const response = await api.anonymous.get(API_ROUTES.workspace().members())
 
     expect(response.status).toBe(401)
   })

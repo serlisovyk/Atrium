@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -14,26 +12,21 @@ import {
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath, trashPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { seedTrash } from '@tests/support/seed/tasks'
 
 const { OWNER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
-function as(userId: string, method: 'post' | 'delete', path: string) {
-  return sendAs(server, jwtService, method, userId, path)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -55,11 +48,9 @@ describe('trash events on the bus', () => {
 
     trash({ parentId: task.id })
 
-    const response = await as(
-      users[OWNER].id,
-      'post',
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}/restore`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().restoreTask(task.number))
 
     expect(response.status).toBe(200)
     expect(bus.sent(TASK_BUS_EVENT.RESTORED)).toEqual([
@@ -78,11 +69,9 @@ describe('trash events on the bus', () => {
 
     const task = live()
 
-    const response = await as(
-      users[OWNER].id,
-      'post',
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}/restore`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().restoreTask(task.number))
 
     expect(response.status).toBe(404)
     expect(bus.isSilent()).toBe(true)
@@ -95,8 +84,10 @@ describe('trash events on the bus', () => {
 
     trash()
 
-    await as(users[OWNER].id, 'delete', trashPath(`/${task.number}`))
-    await as(users[OWNER].id, 'delete', trashPath())
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().trash(task.number))
+    await api.as(users[OWNER].id).delete(API_ROUTES.workspace().project().trash())
 
     expect(bus.sent(TASK_BUS_EVENT.PURGED)).toEqual([
       { projectId: project.id },
@@ -107,7 +98,9 @@ describe('trash events on the bus', () => {
   test('announces nothing when the trash is already empty', async () => {
     const { users } = seedTrash()
 
-    const response = await as(users[OWNER].id, 'delete', trashPath())
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().trash())
 
     expect(response.status).toBe(204)
     expect(bus.isSilent()).toBe(true)

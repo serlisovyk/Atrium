@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -12,9 +9,9 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { taskTemplatesPath } from '@tests/support/paths/task-templates'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addTaskTemplate } from '@tests/support/seed/task-templates'
 import { addUser } from '@tests/support/seed/users'
@@ -25,8 +22,7 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const BUG = { name: 'Bug', titlePrefix: 'Bug:', priority: 'high' }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject() {
   const { teamId, users } = seedTeam()
@@ -36,12 +32,16 @@ function seedProject() {
   return { teamId, users, project }
 }
 
-function create(userId: string, body: object = BUG, path = taskTemplatesPath()) {
-  return sendAs(server, jwtService, 'post', userId, path, body)
+function create(
+  userId: string,
+  body: object = BUG,
+  path = API_ROUTES.workspace().project().taskTemplates(),
+) {
+  return api.as(userId).post(path, body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -211,7 +211,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
     const response = await create(
       users[OWNER].id,
       BUG,
-      taskTemplatesPath('', 'NOPE'),
+      API_ROUTES.workspace().project('NOPE').taskTemplates(),
     )
 
     expect(response.status).toBe(404)
@@ -226,7 +226,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
 
     addProject(otherId, 'FOR')
 
-    const response = await create(users[OWNER].id, BUG, taskTemplatesPath('', 'FOR'))
+    const response = await create(
+      users[OWNER].id,
+      BUG,
+      API_ROUTES.workspace().project('FOR').taskTemplates(),
+    )
 
     expect(response.status).toBe(404)
     expect(db.taskTemplates).toHaveLength(0)
@@ -235,7 +239,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
   test('answers 401 without a token', async () => {
     seedProject()
 
-    const response = await request(server).post(taskTemplatesPath()).send(BUG)
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().taskTemplates(),
+      BUG,
+    )
 
     expect(response.status).toBe(401)
   })
@@ -245,7 +252,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
 
     addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const response = await create(users[OWNER].id, BUG, taskTemplatesPath('', 'OLD'))
+    const response = await create(
+      users[OWNER].id,
+      BUG,
+      API_ROUTES.workspace().project('OLD').taskTemplates(),
+    )
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')

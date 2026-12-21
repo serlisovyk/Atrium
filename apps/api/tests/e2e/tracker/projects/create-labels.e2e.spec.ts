@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -8,24 +6,22 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addLabel, addProject, addStatus } from '@tests/support/seed/projects'
 import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER } = WORKSPACE_ROLE
 
-const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
-
 const WEBSITE = { name: 'Website', key: PROJECT_KEY }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function create(userId: string, body: object = WEBSITE) {
-  return sendAs(server, jwtService, 'post', userId, PROJECTS_PATH, body)
+  return api.as(userId).post(API_ROUTES.workspace().projects, body)
 }
 
 function labelsOf(projectId: string) {
@@ -36,7 +32,7 @@ function labelsOf(projectId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())

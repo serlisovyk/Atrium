@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -10,9 +7,10 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -20,18 +18,19 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function update(userId: string, body: object, path = `${PROJECTS_PATH}/WEB`) {
-  return sendAs(server, jwtService, 'patch', userId, path, body)
+function update(
+  userId: string,
+  body: object,
+  path = API_ROUTES.workspace().project().root,
+) {
+  return api.as(userId).patch(path, body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -126,7 +125,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
     const response = await update(
       team[OWNER].id,
       { name: 'Ghost' },
-      `${PROJECTS_PATH}/NOPE`,
+      API_ROUTES.workspace().project('NOPE').root,
     )
 
     expect(response.status).toBe(404)
@@ -142,7 +141,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
     const response = await update(
       team[OWNER].id,
       { name: 'Taken' },
-      `${PROJECTS_PATH}/OTH`,
+      API_ROUTES.workspace().project('OTH').root,
     )
 
     expect(response.status).toBe(404)
@@ -153,9 +152,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
     const { teamId } = seedTeam()
     addProject(teamId, PROJECT_KEY)
 
-    const response = await request(server)
-      .patch(`${PROJECTS_PATH}/WEB`)
-      .send({ name: 'Anon' })
+    const response = await api.anonymous.patch(
+      API_ROUTES.workspace().project().root,
+      { name: 'Anon' },
+    )
 
     expect(response.status).toBe(401)
   })
@@ -184,7 +184,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key', () => {
     const response = await update(
       team[OWNER].id,
       { name: 'X' },
-      `${PROJECTS_PATH}/web`,
+      API_ROUTES.workspace().project('web').root,
     )
 
     expect(response.status).toBe(400)

@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -9,47 +7,37 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addUser } from '@tests/support/seed/users'
 import { roleOf, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
-
 const UNKNOWN_TOKEN = 'a'.repeat(43)
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(
-  method: 'post' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 async function createInvite(
   userId: string,
   role: WorkspaceRole = MEMBER,
   maxUses: number | null = 1,
 ) {
-  const response = await send('post', userId, INVITES_PATH, { role, maxUses })
+  const response = await api
+    .as(userId)
+    .post(API_ROUTES.workspace().invites(), { role, maxUses })
 
   return createInviteResponseSchema.parse(response.body)
 }
 
 function acceptAs(userId: string, token: string) {
-  return send('post', userId, `/api/v1/invites/${token}/accept`)
+  return api.as(userId).post(API_ROUTES.invites.accept(token))
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -90,11 +78,15 @@ describe('the audit event of creating an invite', () => {
   test('is not written for a role the caller cannot give or a member caller', async () => {
     const { users: team } = seedTeam()
 
-    const tooHigh = await send('post', team[ADMIN].id, INVITES_PATH, { role: ADMIN })
+    const tooHigh = await api
+      .as(team[ADMIN].id)
+      .post(API_ROUTES.workspace().invites(), { role: ADMIN })
 
-    const forbidden = await send('post', team[MEMBER].id, INVITES_PATH, {
-      role: GUEST,
-    })
+    const forbidden = await api
+      .as(team[MEMBER].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: GUEST,
+      })
 
     expect([tooHigh.status, forbidden.status]).toEqual([403, 403])
     expect(db.auditEvents).toEqual([])
@@ -105,9 +97,11 @@ describe('the audit event of creating an invite', () => {
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await send('post', team[OWNER].id, INVITES_PATH, {
-      role: MEMBER,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: MEMBER,
+      })
 
     expect(response.status).toBe(500)
     expect(db.invites).toEqual([])
@@ -120,11 +114,9 @@ describe('the audit event of revoking an invite', () => {
 
     const { invite } = await createInvite(team[OWNER].id, GUEST)
 
-    const response = await send(
-      'delete',
-      team[ADMIN].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(204)
     expect(db.auditEvents.at(-1)).toEqual({
@@ -146,23 +138,21 @@ describe('the audit event of revoking an invite', () => {
 
     const { invite: spent } = await createInvite(team[OWNER].id)
 
-    await send('delete', team[OWNER].id, `${INVITES_PATH}/${spent.id}`)
+    await api.as(team[OWNER].id).delete(API_ROUTES.workspace().invites(spent.id))
 
     const events = db.auditEvents.length
 
-    const forbidden = await send(
-      'delete',
-      team[ADMIN].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const forbidden = await api
+      .as(team[ADMIN].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
-    const again = await send('delete', team[OWNER].id, `${INVITES_PATH}/${spent.id}`)
+    const again = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites(spent.id))
 
-    const unknown = await send(
-      'delete',
-      team[OWNER].id,
-      `${INVITES_PATH}/${crypto.randomUUID()}`,
-    )
+    const unknown = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites(crypto.randomUUID()))
 
     expect([forbidden.status, again.status, unknown.status]).toEqual([403, 404, 404])
     expect(db.auditEvents).toHaveLength(events)
@@ -175,11 +165,9 @@ describe('the audit event of revoking an invite', () => {
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(500)
     expect(db.invites[0]?.revokedAt).toBeNull()

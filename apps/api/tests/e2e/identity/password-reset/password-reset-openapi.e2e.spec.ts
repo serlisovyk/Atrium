@@ -1,29 +1,25 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { createTestApp } from '@tests/support/app/create-test-app'
-
-const RESET_LINK_PATH = '/api/v1/admin/users/{id}/reset-link'
-
-const RESET_PATH = '/api/v1/password-reset/{token}'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
 
 describe('the OpenAPI document of the password reset', () => {
   test('describes the three routes with their answers', async () => {
-    const { body } = await request(server).get('/openapi.json')
+    const { body } = await api.anonymous.get('/openapi.json')
 
-    const makeDocs = body.paths[RESET_LINK_PATH].post
-    const checkDocs = body.paths[RESET_PATH].get
-    const resetDocs = body.paths[RESET_PATH].post
+    const makeDocs = body.paths[API_ROUTES.admin.resetLink('{id}')].post
+    const checkDocs = body.paths[API_ROUTES.passwordReset('{token}')].get
+    const resetDocs = body.paths[API_ROUTES.passwordReset('{token}')].post
 
     expect(Object.keys(makeDocs.responses)).toEqual([
       '201',

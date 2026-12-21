@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -12,18 +10,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { readTimeReport } from '@tests/support/http/time-report'
-import {
-  commentsPath,
-  linksPath,
-  tasksPath,
-  timeEntriesPath,
-} from '@tests/support/paths/tasks'
-import { periodReportPath } from '@tests/support/paths/time-report'
 import { addTask, addTaskLink, seedTaskProject } from '@tests/support/seed/tasks'
 import { addTimeEntry } from '@tests/support/seed/time'
 
@@ -32,17 +23,7 @@ const { OWNER } = WORKSPACE_ROLE
 const TRASHED = { deletedAt: new Date('2026-12-15T10:00:00.000Z') }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function call(
-  userId: string,
-  method: 'get' | 'post' | 'patch' | 'delete',
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 function seedTrashed() {
   const seeded = seedTaskProject()
@@ -59,7 +40,7 @@ function seedTrashed() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -78,9 +59,9 @@ describe('a task in the trash', () => {
   ] as const)('is not found when %s', async (_name, method, suffix, body) => {
     const { ownerId, trashed } = seedTrashed()
 
-    const path = tasksPath(PROJECT_KEY, TEAM_SLUG, `/${trashed.number}${suffix}`)
+    const path = `${API_ROUTES.workspace().project().tasks()}/${trashed.number}${suffix}`
 
-    const response = await call(ownerId, method, path, body)
+    const response = await api.as(ownerId)[method](path, body)
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -89,9 +70,9 @@ describe('a task in the trash', () => {
   test('is not found when moved', async () => {
     const { ownerId, trashed, backlog } = seedTrashed()
 
-    const path = tasksPath(PROJECT_KEY, TEAM_SLUG, `/${trashed.number}/move`)
+    const path = API_ROUTES.workspace().project().task(trashed.number).move
 
-    const response = await call(ownerId, 'post', path, { statusId: backlog })
+    const response = await api.as(ownerId).post(path, { statusId: backlog })
 
     expect(response.status).toBe(404)
   })
@@ -99,14 +80,18 @@ describe('a task in the trash', () => {
   test('is not found when a comment or a time entry is added', async () => {
     const { ownerId, trashed } = seedTrashed()
 
-    const comment = await call(ownerId, 'post', commentsPath(trashed.number), {
-      body: 'A comment',
-    })
+    const comment = await api
+      .as(ownerId)
+      .post(API_ROUTES.workspace().project().task(trashed.number).comments(), {
+        body: 'A comment',
+      })
 
-    const entry = await call(ownerId, 'post', timeEntriesPath(trashed.number), {
-      date: '2026-12-15',
-      minutes: 5,
-    })
+    const entry = await api
+      .as(ownerId)
+      .post(API_ROUTES.workspace().project().task(trashed.number).timeEntries(), {
+        date: '2026-12-15',
+        minutes: 5,
+      })
 
     expect(comment.status).toBe(404)
     expect(entry.status).toBe(404)
@@ -115,7 +100,9 @@ describe('a task in the trash', () => {
   test('is not in the list, and the total does not count it', async () => {
     const { ownerId, live } = seedTrashed()
 
-    const response = await call(ownerId, 'get', tasksPath())
+    const response = await api
+      .as(ownerId)
+      .get(API_ROUTES.workspace().project().tasks())
 
     const { tasks, total } = tasksResponseSchema.parse(response.body)
 
@@ -126,11 +113,9 @@ describe('a task in the trash', () => {
   test('is not found by the search of its title either', async () => {
     const { ownerId, trashed } = seedTrashed()
 
-    const response = await call(
-      ownerId,
-      'get',
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '?search=Task'),
-    )
+    const response = await api
+      .as(ownerId)
+      .get(`${API_ROUTES.workspace().project().tasks()}?search=Task`)
 
     const { tasks } = tasksResponseSchema.parse(response.body)
 
@@ -140,11 +125,9 @@ describe('a task in the trash', () => {
   test('is not on the board', async () => {
     const { ownerId, live } = seedTrashed()
 
-    const response = await call(
-      ownerId,
-      'get',
-      '/api/v1/workspaces/team/projects/WEB/board',
-    )
+    const response = await api
+      .as(ownerId)
+      .get(API_ROUTES.workspace().project().board)
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
@@ -157,7 +140,7 @@ describe('a task in the trash', () => {
     live.assigneeId = ownerId
     trashed.assigneeId = ownerId
 
-    const response = await call(ownerId, 'get', '/api/v1/workspaces/team/my-tasks')
+    const response = await api.as(ownerId).get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -175,11 +158,9 @@ describe('a task in the trash', () => {
     addTimeEntry(doneSubtask.id, ownerId, { minutes: 20 })
     addTimeEntry(trashed.id, ownerId, { minutes: 40 })
 
-    const response = await call(
-      ownerId,
-      'get',
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${live.number}`),
-    )
+    const response = await api
+      .as(ownerId)
+      .get(API_ROUTES.workspace().project().tasks(live.number))
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -190,10 +171,12 @@ describe('a task in the trash', () => {
   test('cannot be a parent', async () => {
     const { ownerId, trashed } = seedTrashed()
 
-    const response = await call(ownerId, 'post', tasksPath(), {
-      title: 'A subtask',
-      parentId: trashed.id,
-    })
+    const response = await api
+      .as(ownerId)
+      .post(API_ROUTES.workspace().project().tasks(), {
+        title: 'A subtask',
+        parentId: trashed.id,
+      })
 
     expect(response.status).toBe(422)
     expect(errorCodeOf(response)).toBe('INVALID_PARENT')
@@ -202,11 +185,9 @@ describe('a task in the trash', () => {
   test('is not counted in the analytics of the project', async () => {
     const { ownerId } = seedTrashed()
 
-    const response = await call(
-      ownerId,
-      'get',
-      '/api/v1/workspaces/team/projects/WEB/analytics',
-    )
+    const response = await api
+      .as(ownerId)
+      .get(API_ROUTES.workspace().project().analytics)
 
     const { analytics } = projectAnalyticsResponseSchema.parse(response.body)
 
@@ -219,11 +200,11 @@ describe('a task in the trash', () => {
     addTimeEntry(live.id, ownerId, { minutes: 15, date: new Date('2026-12-10') })
     addTimeEntry(trashed.id, ownerId, { minutes: 45, date: new Date('2026-12-10') })
 
-    const response = await call(
-      ownerId,
-      'get',
-      periodReportPath('?from=2026-12-01&to=2026-12-31'),
-    )
+    const response = await api
+      .as(ownerId)
+      .get(
+        `${API_ROUTES.workspace().project().timeReport}?from=2026-12-01&to=2026-12-31`,
+      )
 
     const report = readTimeReport(response)
 
@@ -236,11 +217,9 @@ describe('a task in the trash', () => {
 
     addTaskLink(trashed.id, live.id, 'blocks', ownerId)
 
-    const response = await call(
-      ownerId,
-      'get',
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${live.number}`),
-    )
+    const response = await api
+      .as(ownerId)
+      .get(API_ROUTES.workspace().project().tasks(live.number))
 
     const { task, links } = taskDetailResponseSchema.parse(response.body)
 
@@ -251,10 +230,12 @@ describe('a task in the trash', () => {
   test('cannot be the target of a new link', async () => {
     const { ownerId, live, trashed } = seedTrashed()
 
-    const response = await call(ownerId, 'post', linksPath(live.number), {
-      type: 'relates',
-      taskKey: `WEB-${trashed.number}`,
-    })
+    const response = await api
+      .as(ownerId)
+      .post(API_ROUTES.workspace().project().task(live.number).links(), {
+        type: 'relates',
+        taskKey: `WEB-${trashed.number}`,
+      })
 
     expect(response.status).toBe(404)
   })

@@ -1,14 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskCommentsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { commentsPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addComment, addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -20,11 +17,14 @@ const FIRST_MS = Date.UTC(2026, 11, 9, 10)
 const MINUTE_MS = 60_000
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function list(userId: string, suffix = '', path = commentsPath()) {
-  return sendAs(server, jwtService, 'get', userId, `${path}${suffix}`)
+function list(
+  userId: string,
+  suffix = '',
+  path = API_ROUTES.workspace().project().task().comments(),
+) {
+  return api.as(userId).get(`${path}${suffix}`)
 }
 
 function seedComments(count: number) {
@@ -41,7 +41,7 @@ function seedComments(count: number) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -174,7 +174,11 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments', ()
   test('answers 404 for a task that does not exist', async () => {
     const { users } = seedComments(1)
 
-    const response = await list(users[OWNER].id, '', commentsPath(99))
+    const response = await list(
+      users[OWNER].id,
+      '',
+      API_ROUTES.workspace().project().task(99).comments(),
+    )
 
     expect(response.status).toBe(404)
   })
@@ -194,7 +198,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments', ()
   test('answers 401 without a token', async () => {
     seedComments(1)
 
-    const response = await request(server).get(commentsPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().task().comments(),
+    )
 
     expect(response.status).toBe(401)
   })

@@ -1,29 +1,25 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { timerResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { TIMER_PATH } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
 
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function read(userId: string) {
-  return sendAs(server, jwtService, 'get', userId, TIMER_PATH)
+  return api.as(userId).get(API_ROUTES.timer.current)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -66,7 +62,7 @@ describe('GET /api/v1/timer', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).get(TIMER_PATH)
+    const response = await api.anonymous.get(API_ROUTES.timer.current)
 
     expect(response.status).toBe(401)
   })

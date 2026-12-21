@@ -1,14 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskTemplatesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { taskTemplatesPath } from '@tests/support/paths/task-templates'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import {
   addTaskTemplate,
@@ -24,8 +21,7 @@ const FIRST_ID = UNKNOWN_ID
 const SECOND_ID = '0195d6c0-0000-7000-8000-000000000002'
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject() {
   const { teamId, users } = seedTeam()
@@ -35,8 +31,11 @@ function seedProject() {
   return { teamId, users, project }
 }
 
-function list(userId: string, path = taskTemplatesPath()) {
-  return sendAs(server, jwtService, 'get', userId, path)
+function list(
+  userId: string,
+  path = API_ROUTES.workspace().project().taskTemplates(),
+) {
+  return api.as(userId).get(path)
 }
 
 function namesOf(body: unknown) {
@@ -44,7 +43,7 @@ function namesOf(body: unknown) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -153,7 +152,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
 
     addTaskTemplate(old.id, 'Bug')
 
-    const response = await list(users[OWNER].id, taskTemplatesPath('', 'OLD'))
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('OLD').taskTemplates(),
+    )
 
     expect(response.status).toBe(200)
     expect(namesOf(response.body)).toEqual(['Bug'])
@@ -188,7 +190,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
 
     addTaskTemplate(foreign.id, 'Bug')
 
-    const response = await list(users[OWNER].id, taskTemplatesPath('', 'FOR'))
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('FOR').taskTemplates(),
+    )
 
     expect(response.status).toBe(404)
   })
@@ -196,7 +201,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
   test('answers 400 for a key that is not valid', async () => {
     const { users } = seedProject()
 
-    const response = await list(users[OWNER].id, taskTemplatesPath('', 'web'))
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('web').taskTemplates(),
+    )
 
     expect(response.status).toBe(400)
   })
@@ -204,7 +212,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/task-templates', () => {
   test('answers 401 without a token', async () => {
     seedProject()
 
-    const response = await request(server).get(taskTemplatesPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().taskTemplates(),
+    )
 
     expect(response.status).toBe(401)
   })

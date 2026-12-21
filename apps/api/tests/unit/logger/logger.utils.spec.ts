@@ -9,12 +9,15 @@ import {
   toRequestLogLevel,
   toRequestMessage,
 } from '@common/logger/logger.utils'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 
 const TOKEN = 'Zm9vYmFyLXRva2Vu'
 
+const TASKS_ROUTE = API_ROUTES.workspace().project().tasks()
+
 const RULES = createPathRules({
   secretSegments: ['invites', 'password-reset'],
-  quietPaths: ['/api/v1/health'],
+  quietPaths: [API_ROUTES.health],
 })
 
 function requestOf(fields: object): IncomingMessage {
@@ -27,23 +30,23 @@ function responseOf(statusCode: number): ServerResponse {
 
 describe('toLoggedPath', () => {
   test('drops the query string', () => {
-    expect(toLoggedPath('/api/v1/workspaces?searchTerm=secret&page=2', RULES)).toBe(
-      '/api/v1/workspaces',
-    )
+    expect(
+      toLoggedPath(`${API_ROUTES.workspaces}?searchTerm=secret&page=2`, RULES),
+    ).toBe(API_ROUTES.workspaces)
   })
 
   test.each([
-    [`/api/v1/invites/${TOKEN}`, '/api/v1/invites/[redacted]'],
-    [`/api/v1/invites/${TOKEN}?x=1`, '/api/v1/invites/[redacted]'],
-    [`/api/v1/invites/${TOKEN}/join`, '/api/v1/invites/[redacted]/join'],
-    [`/api/v1/password-reset/${TOKEN}`, '/api/v1/password-reset/[redacted]'],
+    [API_ROUTES.invites.link(TOKEN), API_ROUTES.invites.link('[redacted]')],
+    [`${API_ROUTES.invites.link(TOKEN)}?x=1`, API_ROUTES.invites.link('[redacted]')],
+    [API_ROUTES.invites.accept(TOKEN), API_ROUTES.invites.accept('[redacted]')],
+    [API_ROUTES.passwordReset(TOKEN), API_ROUTES.passwordReset('[redacted]')],
   ])('hides the token of %s', (path, expected) => {
     expect(toLoggedPath(path, RULES)).toBe(expected)
   })
 
   test('keeps the path of a workspace invite list', () => {
-    expect(toLoggedPath('/api/v1/workspaces/team/invites', RULES)).toBe(
-      '/api/v1/workspaces/team/invites',
+    expect(toLoggedPath(API_ROUTES.workspace().invites(), RULES)).toBe(
+      API_ROUTES.workspace().invites(),
     )
   })
 
@@ -54,13 +57,13 @@ describe('toLoggedPath', () => {
 
 describe('toRequestLogLevel', () => {
   test.each([
-    [200, '/api/v1/tasks', 'info'],
-    [302, '/api/v1/tasks', 'info'],
-    [404, '/api/v1/tasks', 'warn'],
-    [429, '/api/v1/auth/login', 'warn'],
-    [500, '/api/v1/tasks', 'error'],
-    [200, '/api/v1/health', 'debug'],
-    [503, '/api/v1/health', 'error'],
+    [200, TASKS_ROUTE, 'info'],
+    [302, TASKS_ROUTE, 'info'],
+    [404, TASKS_ROUTE, 'warn'],
+    [429, API_ROUTES.auth.login, 'warn'],
+    [500, TASKS_ROUTE, 'error'],
+    [200, API_ROUTES.health, 'debug'],
+    [503, API_ROUTES.health, 'error'],
   ])('answers %s on %s with %s', (statusCode, url, level) => {
     expect(
       toRequestLogLevel(requestOf({ url }), responseOf(statusCode), RULES),
@@ -72,11 +75,11 @@ describe('toRequestMessage', () => {
   test('names the method, the hidden path and the status', () => {
     const request = requestOf({
       method: 'GET',
-      originalUrl: `/api/v1/invites/${TOKEN}?x=1`,
+      originalUrl: `${API_ROUTES.invites.link(TOKEN)}?x=1`,
     })
 
     expect(toRequestMessage(request, responseOf(404), RULES)).toBe(
-      'GET /api/v1/invites/[redacted] 404',
+      `GET ${API_ROUTES.invites.link('[redacted]')} 404`,
     )
   })
 })
@@ -104,7 +107,7 @@ describe('the parse of a request', () => {
 
   test('runs once for the url of a request', () => {
     const parse = vi.spyOn(loggedRequestUrlSchema, 'safeParse')
-    const request = requestOf({ url: '/api/v1/tasks', user: { id: 'u1' } })
+    const request = requestOf({ url: TASKS_ROUTE, user: { id: 'u1' } })
 
     readRequestPath(request, RULES)
     readRequestPath(request, RULES)

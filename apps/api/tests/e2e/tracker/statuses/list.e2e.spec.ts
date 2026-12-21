@@ -1,13 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { statusesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -15,11 +13,8 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const STATUSES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/statuses`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject() {
   const { teamId, users } = seedTeam()
@@ -29,12 +24,8 @@ function seedProject() {
   return { teamId, projectId: project.id, project, users }
 }
 
-function list(userId: string, path = STATUSES_PATH) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -47,7 +38,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     addStatus(projectId, 'a', { name: 'Backlog', category: 'backlog' })
 
-    const response = await list(users[role].id)
+    const response = await api
+      .as(users[role].id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     const { statuses } = statusesResponseSchema.parse(response.body)
 
@@ -64,7 +57,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
       category: 'started',
     })
 
-    const response = await list(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     expect(response.body).toEqual({
       statuses: [
@@ -81,7 +76,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     addStatus(projectId, 'B', { name: 'upper case' })
     addStatus(projectId, '5', { name: 'digit' })
 
-    const response = await list(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     const names = statusesResponseSchema
       .parse(response.body)
@@ -101,7 +98,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
       id: '0195d6c0-0000-7000-8000-000000000001',
     })
 
-    const response = await list(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     const ids = statusesResponseSchema
       .parse(response.body)
@@ -117,10 +116,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     addStatus(archived.id, 'a', { name: 'Old column' })
 
-    const response = await list(
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/OLD/statuses`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('OLD').statuses())
 
     expect(response.status).toBe(200)
     expect(statusesResponseSchema.parse(response.body).statuses).toHaveLength(1)
@@ -132,7 +130,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
     addStatus(projectId, 'a', { name: 'Mine' })
     addStatus(addProject(teamId, 'OTH').id, 'a', { name: 'Other' })
 
-    const response = await list(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     const names = statusesResponseSchema
       .parse(response.body)
@@ -146,7 +146,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     addStatus(projectId, 'a')
 
-    const response = await list(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -159,7 +161,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     addStatus(projectId, 'a', { name: 'Backlog' })
 
-    const response = await list(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     expect(response.status).toBe(200)
     expect(
@@ -172,7 +176,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     const stranger = addUser('Stan')
 
-    const response = await list(stranger.id)
+    const response = await api
+      .as(stranger.id)
+      .get(API_ROUTES.workspace().project().statuses())
 
     expect(response.status).toBe(404)
   })
@@ -180,10 +186,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   test('is a 404 for a project key that does not exist', async () => {
     const { users } = seedProject()
 
-    const response = await list(
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/NOPE/statuses`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('NOPE').statuses())
 
     expect(response.status).toBe(404)
   })
@@ -197,10 +202,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     addProject(otherId, 'FOR')
 
-    const response = await list(
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/FOR/statuses`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('FOR').statuses())
 
     expect(response.status).toBe(404)
   })
@@ -208,10 +212,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   test('is a 400 for a malformed key', async () => {
     const { users } = seedProject()
 
-    const response = await list(
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/web/statuses`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('web').statuses())
 
     expect(response.status).toBe(400)
   })
@@ -219,7 +222,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   test('is a 401 without a token', async () => {
     seedProject()
 
-    const response = await request(server).get(STATUSES_PATH)
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().statuses(),
+    )
 
     expect(response.status).toBe(401)
   })

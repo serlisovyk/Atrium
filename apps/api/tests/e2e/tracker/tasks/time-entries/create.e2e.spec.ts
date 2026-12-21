@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -10,11 +7,10 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { tasksPath, timeEntriesPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addSprint } from '@tests/support/seed/sprints'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
@@ -25,15 +21,18 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const BODY = { date: '2026-12-11', minutes: 90, note: 'Review' }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function log(userId: string, body: object = BODY, path = timeEntriesPath()) {
-  return sendAs(server, jwtService, 'post', userId, path, body)
+function log(
+  userId: string,
+  body: object = BODY,
+  path = API_ROUTES.workspace().project().task().timeEntries(),
+) {
+  return api.as(userId).post(path, body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -137,7 +136,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
     const inSubtask = await log(
       users[MEMBER].id,
       BODY,
-      timeEntriesPath(subtask.number),
+      API_ROUTES.workspace().project().task(subtask.number).timeEntries(),
     )
 
     expect([inSprint.status, inSubtask.status]).toEqual([201, 201])
@@ -154,16 +153,12 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
     await log(
       users[MEMBER].id,
       { date: '2026-12-11', minutes: 30 },
-      timeEntriesPath(subtask.number),
+      API_ROUTES.workspace().project().task(subtask.number).timeEntries(),
     )
 
-    const opened = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}`),
-    )
+    const opened = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks(task.number))
 
     expect(taskResponseSchema.parse(opened.body).task).toMatchObject({
       spentMinutes: 90,
@@ -220,7 +215,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
   test('answers 401 without a token', async () => {
     seedCommentedTask()
 
-    const response = await request(server).post(timeEntriesPath()).send(BODY)
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().task().timeEntries(),
+      BODY,
+    )
 
     expect(response.status).toBe(401)
   })
@@ -228,8 +226,16 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
   test('answers 404 for a task that does not exist and for a malformed number', async () => {
     const { users } = seedCommentedTask()
 
-    const missing = await log(users[OWNER].id, BODY, timeEntriesPath(99))
-    const malformed = await log(users[OWNER].id, BODY, timeEntriesPath(0))
+    const missing = await log(
+      users[OWNER].id,
+      BODY,
+      API_ROUTES.workspace().project().task(99).timeEntries(),
+    )
+    const malformed = await log(
+      users[OWNER].id,
+      BODY,
+      API_ROUTES.workspace().project().task(0).timeEntries(),
+    )
 
     expect(missing.status).toBe(404)
     expect(malformed.status).toBe(400)
@@ -241,7 +247,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
     const response = await log(
       users[OWNER].id,
       BODY,
-      timeEntriesPath(1, '', PROJECT_KEY, 'other'),
+      API_ROUTES.workspace('other').project().task(1).timeEntries(),
     )
 
     expect(response.status).toBe(404)

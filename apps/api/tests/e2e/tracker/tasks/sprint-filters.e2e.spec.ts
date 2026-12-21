@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -9,16 +7,15 @@ import {
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addSprint } from '@tests/support/seed/sprints'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 
 const { OWNER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed() {
   const seeded = seedTaskProject()
@@ -48,13 +45,9 @@ function seed() {
 }
 
 async function listNumbers(userId: string, query: string) {
-  const response = await sendAs(
-    server,
-    jwtService,
-    'get',
-    userId,
-    `${tasksPath()}?${query}`,
-  )
+  const response = await api
+    .as(userId)
+    .get(`${API_ROUTES.workspace().project().tasks()}?${query}`)
 
   expect(response.status).toBe(200)
 
@@ -62,9 +55,9 @@ async function listNumbers(userId: string, query: string) {
 }
 
 async function boardNumbers(userId: string, query = '') {
-  const path = `${tasksPath().replace(/\/tasks$/, '/board')}${query}`
+  const path = `${API_ROUTES.workspace().project().board}${query}`
 
-  const response = await sendAs(server, jwtService, 'get', userId, path)
+  const response = await api.as(userId).get(path)
 
   expect(response.status).toBe(200)
 
@@ -72,7 +65,7 @@ async function boardNumbers(userId: string, query = '') {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -114,13 +107,9 @@ describe('the sprint filter of the task list', () => {
   test('refuses a value that is not an id or a keyword, 400', async () => {
     const { users } = seed()
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      `${tasksPath()}?sprint=current`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().project().tasks()}?sprint=current`)
 
     expect(response.status).toBe(400)
   })

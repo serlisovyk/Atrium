@@ -1,18 +1,16 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/tasks'
 
 const { OWNER, ADMIN } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed() {
   const { users, project, statuses } = seedTaskProject()
@@ -22,12 +20,8 @@ function seed() {
   return { users, project, backlog, unstarted, started, done }
 }
 
-function statusPath(statusId: string | undefined) {
-  return `/api/v1/workspaces/team/projects/WEB/statuses/${statusId}`
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -44,13 +38,11 @@ describe('the history of the tasks of a deleted status', () => {
       parentId: parent.id,
     })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[ADMIN].id,
-      `${statusPath(unstarted?.id)}?moveTo=${done?.id}`,
-    )
+    const response = await api
+      .as(users[ADMIN].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(unstarted?.id)}?moveTo=${done?.id}`,
+      )
 
     const moved = {
       type: 'status_changed',
@@ -72,13 +64,11 @@ describe('the history of the tasks of a deleted status', () => {
 
     addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
-    await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${statusPath(unstarted?.id)}?moveTo=${started?.id}`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(unstarted?.id)}?moveTo=${started?.id}`,
+      )
 
     expect(taskEventsOf(untouched.id)).toEqual([])
     expect(db.taskEvents).toHaveLength(1)
@@ -87,13 +77,9 @@ describe('the history of the tasks of a deleted status', () => {
   test('is empty when the status held no tasks', async () => {
     const { users, unstarted } = seed()
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      statusPath(unstarted?.id),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(unstarted?.id))
 
     expect(response.status).toBe(204)
     expect(db.taskEvents).toEqual([])
@@ -104,13 +90,9 @@ describe('the history of the tasks of a deleted status', () => {
 
     addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      statusPath(unstarted?.id),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(unstarted?.id))
 
     expect(response.status).toBe(400)
     expect(db.taskEvents).toEqual([])
@@ -121,14 +103,11 @@ describe('the history of the tasks of a deleted status', () => {
 
     addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      statusPath(unstarted?.id),
-      { category: 'done' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(unstarted?.id), {
+        category: 'done',
+      })
 
     expect(response.status).toBe(200)
     expect(db.taskEvents).toEqual([])

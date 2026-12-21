@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -16,19 +14,14 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import {
-  LOGIN_PATH,
-  LOGOUT_PATH,
-  ME_PATH,
-  REFRESH_PATH,
-  REGISTER_PATH,
-} from '@tests/support/paths/auth'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -42,10 +35,10 @@ afterEach(() => vi.useRealTimers())
 
 describe('the OpenAPI document', () => {
   test('describes the logout as an answer without a body', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
 
     const { responses, requestBody, security } =
-      response.body.paths[LOGOUT_PATH].post
+      response.body.paths[API_ROUTES.auth.logout].post
 
     expect(Object.keys(responses)).toEqual(['204'])
     expect(requestBody).toBeUndefined()
@@ -53,10 +46,10 @@ describe('the OpenAPI document', () => {
   })
 
   test('describes the answers of the refresh, which needs no body and no bearer token', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
 
     const { responses, requestBody, security } =
-      response.body.paths[REFRESH_PATH].post
+      response.body.paths[API_ROUTES.auth.refresh].post
 
     expect(Object.keys(responses)).toEqual(['200', '401', '429'])
     expect(requestBody).toBeUndefined()
@@ -64,10 +57,10 @@ describe('the OpenAPI document', () => {
   })
 
   test('describes the answers of the current user and its bearer scheme', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
 
     const { paths, components } = response.body
-    const { responses, security } = paths[ME_PATH].get
+    const { responses, security } = paths[API_ROUTES.auth.me].get
 
     expect(Object.keys(responses)).toEqual(['200', '401'])
     expect(security).toEqual([{ bearer: [] }])
@@ -78,18 +71,20 @@ describe('the OpenAPI document', () => {
   })
 
   test('describes the answers of the login', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
 
-    const { responses, requestBody } = response.body.paths[LOGIN_PATH].post
+    const { responses, requestBody } =
+      response.body.paths[API_ROUTES.auth.login].post
 
     expect(Object.keys(responses)).toEqual(['200', '400', '401', '429'])
     expect(Object.keys(requestBody.content)).toEqual(['application/json'])
   })
 
   test('describes the answers of the registration', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
 
-    const { responses, requestBody } = response.body.paths[REGISTER_PATH].post
+    const { responses, requestBody } =
+      response.body.paths[API_ROUTES.auth.register].post
 
     expect(Object.keys(responses)).toEqual(['201', '400', '409', '429'])
     expect(Object.keys(requestBody.content)).toEqual(['application/json'])

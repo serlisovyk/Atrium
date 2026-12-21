@@ -1,15 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { timeEntriesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { timeEntriesPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTimeEntry } from '@tests/support/seed/time'
@@ -20,15 +16,18 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const MINUTE_MS = 60_000
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function list(userId: string, path = timeEntriesPath(), suffix = '') {
-  return sendAs(server, jwtService, 'get', userId, path + suffix)
+function list(
+  userId: string,
+  path = API_ROUTES.workspace().project().task().timeEntries(),
+  suffix = '',
+) {
+  return api.as(userId).get(path + suffix)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -94,7 +93,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
 
     const response = await list(
       users[OWNER].id,
-      timeEntriesPath(),
+      API_ROUTES.workspace().project().task().timeEntries(),
       '?page=2&pageSize=2',
     )
 
@@ -112,7 +111,11 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
 
     addTimeEntry(task.id, users[MEMBER].id)
 
-    const response = await list(users[OWNER].id, timeEntriesPath(), '?page=9')
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project().task().timeEntries(),
+      '?page=9',
+    )
 
     expect(timeEntriesResponseSchema.parse(response.body)).toMatchObject({
       entries: [],
@@ -126,7 +129,11 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
     async (query) => {
       const { users } = seedCommentedTask()
 
-      const response = await list(users[OWNER].id, timeEntriesPath(), query)
+      const response = await list(
+        users[OWNER].id,
+        API_ROUTES.workspace().project().task().timeEntries(),
+        query,
+      )
 
       expect(response.status).toBe(400)
       expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -227,10 +234,13 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
   test('answers 404 for a task that does not exist and for another workspace', async () => {
     const { users } = seedCommentedTask()
 
-    const missing = await list(users[OWNER].id, timeEntriesPath(99))
+    const missing = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project().task(99).timeEntries(),
+    )
     const foreign = await list(
       users[OWNER].id,
-      timeEntriesPath(1, '', PROJECT_KEY, 'other'),
+      API_ROUTES.workspace('other').project().task(1).timeEntries(),
     )
 
     expect([missing.status, foreign.status]).toEqual([404, 404])
@@ -239,7 +249,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
   test('answers 401 without a token', async () => {
     seedCommentedTask()
 
-    const response = await request(server).get(timeEntriesPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().task().timeEntries(),
+    )
 
     expect(response.status).toBe(401)
   })

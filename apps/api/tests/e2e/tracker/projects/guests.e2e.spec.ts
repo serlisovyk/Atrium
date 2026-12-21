@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -21,10 +18,11 @@ import {
 } from '@atrium/shared'
 import { PROJECT_GUEST_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -32,11 +30,8 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const GUESTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/guests`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
 function seedProject() {
@@ -47,21 +42,12 @@ function seedProject() {
   return { teamId, users, project }
 }
 
-function send(
-  method: 'get' | 'post' | 'delete',
-  userId: string,
-  path = GUESTS_PATH,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 function guestRows() {
   return db.projectGuests.length
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -77,9 +63,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([OWNER, ADMIN])('lets a %s add a guest', async (role) => {
     const { users } = seedProject()
 
-    const response = await send('post', users[role].id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const response = await api
+      .as(users[role].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
     const { guest } = projectGuestResponseSchema.parse(response.body)
 
@@ -95,7 +83,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('writes project_guest_added to the audit log with the guest as target', async () => {
     const { teamId, users, project } = seedProject()
 
-    await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
+    await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), { userId: users[GUEST].id })
 
     expect(db.auditEvents).toHaveLength(1)
     expect(db.auditEvents[0]).toMatchObject({
@@ -110,7 +100,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('announces the added guest once, with who added them and when the row was made', async () => {
     const { teamId, users, project } = seedProject()
 
-    await send('post', users[ADMIN].id, GUESTS_PATH, { userId: users[GUEST].id })
+    await api
+      .as(users[ADMIN].id)
+      .post(API_ROUTES.workspace().project().guests(), { userId: users[GUEST].id })
 
     expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toEqual([
       {
@@ -126,7 +118,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('announces nothing when the guest is refused', async () => {
     const { users } = seedProject()
 
-    await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[MEMBER].id })
+    await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), { userId: users[MEMBER].id })
 
     expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toEqual([])
   })
@@ -134,8 +128,12 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('announces nothing for a guest who is already in the project', async () => {
     const { users } = seedProject()
 
-    await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
-    await send('post', users[OWNER].id, GUESTS_PATH, { userId: users[GUEST].id })
+    await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), { userId: users[GUEST].id })
+    await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), { userId: users[GUEST].id })
 
     expect(bus.sent(PROJECT_GUEST_BUS_EVENT.ADDED)).toHaveLength(1)
   })
@@ -145,9 +143,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
 
     project.archivedAt = new Date()
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
     expect(response.status).toBe(201)
   })
@@ -157,9 +157,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
     async (role) => {
       const { users } = seedProject()
 
-      const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-        userId: users[role].id,
-      })
+      const response = await api
+        .as(users[OWNER].id)
+        .post(API_ROUTES.workspace().project().guests(), {
+          userId: users[role].id,
+        })
 
       expect(response.status).toBe(422)
       expect(errorCodeOf(response)).toBe('NOT_A_GUEST')
@@ -171,9 +173,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('answers 404 for a user who is not a member of the workspace', async () => {
     const { users } = seedProject()
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-      userId: addUser('Stan').id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: addUser('Stan').id,
+      })
 
     expect(response.status).toBe(404)
     expect(guestRows()).toBe(0)
@@ -186,9 +190,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
 
     join(stranger.id, otherId, GUEST)
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-      userId: stranger.id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: stranger.id,
+      })
 
     expect(response.status).toBe(404)
     expect(guestRows()).toBe(0)
@@ -199,9 +205,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('CONFLICT')
@@ -212,7 +220,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([{}, { userId: 'one' }])('answers 400 for the body %j', async (body) => {
     const { users } = seedProject()
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, body)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), body)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -222,19 +232,13 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
     const { users } = seedProject()
     const body = { userId: users[GUEST].id }
 
-    const missing = await send(
-      'post',
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/NOPE/guests`,
-      body,
-    )
+    const missing = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project('NOPE').guests(), body)
 
-    const malformed = await send(
-      'post',
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/web/guests`,
-      body,
-    )
+    const malformed = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project('web').guests(), body)
 
     expect(missing.status).toBe(404)
     expect(malformed.status).toBe(400)
@@ -246,12 +250,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
 
     addProject(otherId, 'OTH')
 
-    const response = await send(
-      'post',
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/OTH/guests`,
-      { userId: users[GUEST].id },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project('OTH').guests(), {
+        userId: users[GUEST].id,
+      })
 
     expect(response.status).toBe(404)
     expect(guestRows()).toBe(0)
@@ -260,9 +263,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([MEMBER, GUEST])('answers 403 to a %s', async (role) => {
     const { users } = seedProject()
 
-    const response = await send('post', users[role].id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const response = await api
+      .as(users[role].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
     expect(response.status).toBe(403)
     expect(guestRows()).toBe(0)
@@ -271,13 +276,16 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('answers 404 to someone outside the workspace and 401 without a token', async () => {
     const { users } = seedProject()
 
-    const stranger = await send('post', addUser('Stan').id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const stranger = await api
+      .as(addUser('Stan').id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
-    const anonymous = await request(server)
-      .post(GUESTS_PATH)
-      .send({ userId: users[GUEST].id })
+    const anonymous = await api.anonymous.post(
+      API_ROUTES.workspace().project().guests(),
+      { userId: users[GUEST].id },
+    )
 
     expect(stranger.status).toBe(404)
     expect(anonymous.status).toBe(401)
@@ -296,7 +304,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
       addProjectGuest(project, second.id)
       addProjectGuest(project, users[GUEST].id)
 
-      const response = await send('get', users[role].id)
+      const response = await api
+        .as(users[role].id)
+        .get(API_ROUTES.workspace().project().guests())
 
       const { guests } = projectGuestsResponseSchema.parse(response.body)
 
@@ -311,7 +321,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
 
     addProjectGuest(other, users[GUEST].id)
 
-    const response = await send('get', users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().guests())
 
     expect(response.body).toEqual({ guests: [] })
   })
@@ -319,7 +331,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test.each([MEMBER, GUEST])('answers 403 to a %s', async (role) => {
     const { users } = seedProject()
 
-    const response = await send('get', users[role].id)
+    const response = await api
+      .as(users[role].id)
+      .get(API_ROUTES.workspace().project().guests())
 
     expect(response.status).toBe(403)
   })
@@ -327,13 +341,13 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('answers 404 for a missing project and for someone outside the workspace', async () => {
     const { users } = seedProject()
 
-    const missing = await send(
-      'get',
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/NOPE/guests`,
-    )
+    const missing = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('NOPE').guests())
 
-    const stranger = await send('get', addUser('Stan').id)
+    const stranger = await api
+      .as(addUser('Stan').id)
+      .get(API_ROUTES.workspace().project().guests())
 
     expect(missing.status).toBe(404)
     expect(stranger.status).toBe(404)
@@ -342,7 +356,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/guests', () => {
   test('answers 401 without a token', async () => {
     seedProject()
 
-    const response = await request(server).get(GUESTS_PATH)
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().guests(),
+    )
 
     expect(response.status).toBe(401)
   })
@@ -354,11 +370,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await send(
-      'delete',
-      users[role].id,
-      `${GUESTS_PATH}/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[role].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(204)
     expect(guestRows()).toBe(0)
@@ -369,7 +383,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    await send('delete', users[OWNER].id, `${GUESTS_PATH}/${users[GUEST].id}`)
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(db.auditEvents[0]).toMatchObject({
       type: AUDIT_EVENT_TYPE.PROJECT_GUEST_REMOVED,
@@ -388,11 +404,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
 
     addProjectGuest(other, users[GUEST].id)
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${GUESTS_PATH}/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(404)
     expect(guestRows()).toBe(1)
@@ -402,7 +416,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
   test('answers 400 for an id that is not a uuid', async () => {
     const { users } = seedProject()
 
-    const response = await send('delete', users[OWNER].id, `${GUESTS_PATH}/one`)
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests('one'))
 
     expect(response.status).toBe(400)
   })
@@ -412,11 +428,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await send(
-      'delete',
-      users[role].id,
-      `${GUESTS_PATH}/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[role].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(403)
     expect(guestRows()).toBe(1)
@@ -427,14 +441,12 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const stranger = await send(
-      'delete',
-      addUser('Stan').id,
-      `${GUESTS_PATH}/${users[GUEST].id}`,
-    )
+    const stranger = await api
+      .as(addUser('Stan').id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
-    const anonymous = await request(server).delete(
-      `${GUESTS_PATH}/${users[GUEST].id}`,
+    const anonymous = await api.anonymous.delete(
+      API_ROUTES.workspace().project().guests(users[GUEST].id),
     )
 
     expect(stranger.status).toBe(404)
@@ -463,9 +475,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', ()
 
     fill(teamId, project, PROJECT_GUESTS_MAX - 1)
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
     expect(response.status).toBe(201)
     expect(guestRows()).toBe(PROJECT_GUESTS_MAX)
@@ -476,9 +490,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', ()
 
     fill(teamId, project, PROJECT_GUESTS_MAX)
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_GUESTS_LIMIT')
@@ -492,9 +508,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/guests over the limit', ()
 
     fill(teamId, addProject(teamId, 'OTH'), PROJECT_GUESTS_MAX)
 
-    const response = await send('post', users[OWNER].id, GUESTS_PATH, {
-      userId: users[GUEST].id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().guests(), {
+        userId: users[GUEST].id,
+      })
 
     expect(response.status).toBe(201)
   })

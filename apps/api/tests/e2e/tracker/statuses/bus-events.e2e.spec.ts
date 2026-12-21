@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -17,29 +15,18 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 
 const { OWNER } = WORKSPACE_ROLE
 
-const STATUSES_PATH = '/api/v1/workspaces/team/projects/WEB/statuses'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
-function as(
-  userId: string,
-  method: 'post' | 'patch' | 'delete',
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -55,10 +42,12 @@ describe('status events on the bus', () => {
   test('a created status is announced with its project', async () => {
     const { users, project } = seedTaskProject()
 
-    const response = await as(users[OWNER].id, 'post', STATUSES_PATH, {
-      name: 'Review',
-      category: 'started',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().statuses(), {
+        name: 'Review',
+        category: 'started',
+      })
 
     expect(response.status).toBe(201)
     expect(bus.sent(STATUS_BUS_EVENT.CREATED)).toEqual([
@@ -69,7 +58,9 @@ describe('status events on the bus', () => {
   test('announces nothing for an invalid status', async () => {
     const { users } = seedTaskProject()
 
-    const response = await as(users[OWNER].id, 'post', STATUSES_PATH, { name: '' })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().statuses(), { name: '' })
 
     expect(response.status).toBe(400)
     expect(bus.isSilent()).toBe(true)
@@ -78,12 +69,11 @@ describe('status events on the bus', () => {
   test('a rename is announced without a category change', async () => {
     const { users, project, statuses } = seedTaskProject()
 
-    const response = await as(
-      users[OWNER].id,
-      'patch',
-      `${STATUSES_PATH}/${statuses[1]?.id}`,
-      { name: 'QA' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(statuses[1]?.id), {
+        name: 'QA',
+      })
 
     expect(response.status).toBe(200)
     expect(bus.sent(STATUS_BUS_EVENT.UPDATED)).toEqual([
@@ -98,9 +88,11 @@ describe('status events on the bus', () => {
   test('a change of category is announced as such', async () => {
     const { users, statuses } = seedTaskProject()
 
-    await as(users[OWNER].id, 'patch', `${STATUSES_PATH}/${statuses[2]?.id}`, {
-      category: 'unstarted',
-    })
+    await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(statuses[2]?.id), {
+        category: 'unstarted',
+      })
 
     expect(bus.sent(STATUS_BUS_EVENT.UPDATED)).toEqual([
       expect.objectContaining({ isCategoryChanged: true }),
@@ -110,12 +102,9 @@ describe('status events on the bus', () => {
   test('announces nothing when the status does not exist', async () => {
     const { users } = seedTaskProject()
 
-    const response = await as(
-      users[OWNER].id,
-      'patch',
-      `${STATUSES_PATH}/${UNKNOWN_ID}`,
-      { name: 'QA' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(UNKNOWN_ID), { name: 'QA' })
 
     expect(response.status).toBe(404)
     expect(bus.isSilent()).toBe(true)
@@ -124,11 +113,13 @@ describe('status events on the bus', () => {
   test('a move is announced with the status it follows', async () => {
     const { users, project, statuses } = seedTaskProject()
 
-    const response = await as(
-      users[OWNER].id,
-      'patch',
-      `${STATUSES_PATH}/${statuses[3]?.id}/position`,
-      { afterId: statuses[0]?.id },
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[3]?.id ?? ''),
+      {
+        afterId: statuses[0]?.id,
+      },
     )
 
     expect(response.status).toBe(200)
@@ -144,11 +135,13 @@ describe('status events on the bus', () => {
   test('announces nothing when a move names an unknown neighbour', async () => {
     const { users, statuses } = seedTaskProject()
 
-    const response = await as(
-      users[OWNER].id,
-      'patch',
-      `${STATUSES_PATH}/${statuses[3]?.id}/position`,
-      { afterId: UNKNOWN_ID },
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[3]?.id ?? ''),
+      {
+        afterId: UNKNOWN_ID,
+      },
     )
 
     expect(response.status).toBe(400)
@@ -160,11 +153,11 @@ describe('status events on the bus', () => {
 
     addTask(project, statuses[1]?.id ?? '', users[OWNER].id)
 
-    const response = await as(
-      users[OWNER].id,
-      'delete',
-      `${STATUSES_PATH}/${statuses[1]?.id}?moveTo=${statuses[0]?.id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(statuses[1]?.id)}?moveTo=${statuses[0]?.id}`,
+      )
 
     expect(response.status).toBe(204)
     expect(bus.sent(STATUS_BUS_EVENT.DELETED)).toEqual([
@@ -180,7 +173,9 @@ describe('status events on the bus', () => {
   test('a deletion of an empty status moves nothing', async () => {
     const { users, statuses } = seedTaskProject()
 
-    await as(users[OWNER].id, 'delete', `${STATUSES_PATH}/${statuses[1]?.id}`)
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(statuses[1]?.id))
 
     expect(bus.sent(STATUS_BUS_EVENT.DELETED)).toEqual([
       expect.objectContaining({ moveTo: null, movedCount: 0 }),
@@ -192,11 +187,9 @@ describe('status events on the bus', () => {
 
     addTask(project, statuses[1]?.id ?? '', users[OWNER].id)
 
-    const response = await as(
-      users[OWNER].id,
-      'delete',
-      `${STATUSES_PATH}/${statuses[1]?.id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(statuses[1]?.id))
 
     expect(response.status).toBe(400)
     expect(bus.isSilent()).toBe(true)

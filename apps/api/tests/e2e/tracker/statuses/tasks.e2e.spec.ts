@@ -1,12 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addStatus } from '@tests/support/seed/projects'
 import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/tasks'
 
@@ -15,12 +14,7 @@ const { OWNER } = WORKSPACE_ROLE
 const CLOSED_AT = new Date('2026-12-09T09:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function statusPath(statusId: string | undefined) {
-  return `/api/v1/workspaces/team/projects/WEB/statuses/${statusId}`
-}
+let api: ApiClient
 
 function seed() {
   const { users, project, statuses } = seedTaskProject()
@@ -31,7 +25,7 @@ function seed() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -44,13 +38,9 @@ describe('DELETE a status that holds tasks', () => {
 
     addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      statusPath(unstarted?.id),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(unstarted?.id))
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -69,13 +59,11 @@ describe('DELETE a status that holds tasks', () => {
     addTask(project, unstarted?.id ?? '', users[OWNER].id, { parentId: parent.id })
     const untouched = addTask(project, backlog?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${statusPath(unstarted?.id)}?moveTo=${started?.id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(unstarted?.id)}?moveTo=${started?.id}`,
+      )
 
     expect(response.status).toBe(204)
     expect(db.statuses.some(({ id }) => id === unstarted?.id)).toBe(false)
@@ -91,13 +79,11 @@ describe('DELETE a status that holds tasks', () => {
 
     addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
-    await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${statusPath(unstarted?.id)}?moveTo=${done?.id}`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(unstarted?.id)}?moveTo=${done?.id}`,
+      )
 
     expect(db.tasks[0]?.closedAt).toBeInstanceOf(Date)
   })
@@ -107,13 +93,11 @@ describe('DELETE a status that holds tasks', () => {
 
     addTask(project, canceled?.id ?? '', users[OWNER].id, { closedAt: CLOSED_AT })
 
-    await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${statusPath(canceled?.id)}?moveTo=${done?.id}`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(canceled?.id)}?moveTo=${done?.id}`,
+      )
 
     expect(db.tasks[0]?.closedAt).toEqual(CLOSED_AT)
   })
@@ -123,13 +107,11 @@ describe('DELETE a status that holds tasks', () => {
 
     addTask(project, canceled?.id ?? '', users[OWNER].id, { closedAt: CLOSED_AT })
 
-    await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${statusPath(canceled?.id)}?moveTo=${started?.id}`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(canceled?.id)}?moveTo=${started?.id}`,
+      )
 
     expect(db.tasks[0]?.closedAt).toBeNull()
   })
@@ -143,13 +125,11 @@ describe('DELETE a status that holds tasks', () => {
       deletedAt: new Date('2026-12-15T10:00:00.000Z'),
     })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${statusPath(unstarted?.id)}?moveTo=${started?.id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(unstarted?.id)}?moveTo=${started?.id}`,
+      )
 
     expect(response.status).toBe(204)
     expect(db.tasks.map(({ statusId }) => statusId)).toEqual([
@@ -167,13 +147,9 @@ describe('DELETE a status that holds tasks', () => {
       deletedAt: new Date('2026-12-15T10:00:00.000Z'),
     })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      statusPath(unstarted?.id),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(unstarted?.id))
 
     expect(response.status).toBe(400)
     expect(errorResponseSchema.parse(response.body).error.details).toEqual({
@@ -187,13 +163,9 @@ describe('DELETE a status that holds tasks', () => {
 
     addTask(project, backlog?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      statusPath(unstarted?.id),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(unstarted?.id))
 
     expect(response.status).toBe(204)
   })
@@ -203,13 +175,11 @@ describe('DELETE a status that holds tasks', () => {
 
     addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${statusPath(unstarted?.id)}?moveTo=${UNKNOWN_ID}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(
+        `${API_ROUTES.workspace().project().statuses(unstarted?.id)}?moveTo=${UNKNOWN_ID}`,
+      )
 
     expect(response.status).toBe(400)
     expect(db.tasks[0]?.statusId).toBe(unstarted?.id)
@@ -223,14 +193,11 @@ describe('PATCH the category of a status that holds tasks', () => {
 
     addTask(project, started?.id ?? '', users[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      statusPath(started?.id),
-      { category: 'done' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(started?.id), {
+        category: 'done',
+      })
 
     expect(response.status).toBe(200)
     expect(db.tasks[0]?.closedAt).toBeInstanceOf(Date)
@@ -242,14 +209,11 @@ describe('PATCH the category of a status that holds tasks', () => {
     addStatus(project.id, 'zz', { category: 'done' })
     addTask(project, done?.id ?? '', users[OWNER].id, { closedAt: CLOSED_AT })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      statusPath(done?.id),
-      { category: 'started' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(done?.id), {
+        category: 'started',
+      })
 
     expect(response.status).toBe(200)
     expect(db.tasks[0]?.closedAt).toBeNull()
@@ -261,16 +225,11 @@ describe('PATCH the category of a status that holds tasks', () => {
     addStatus(project.id, 'zz', { category: 'done' })
     addTask(project, done?.id ?? '', users[OWNER].id, { closedAt: CLOSED_AT })
 
-    await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      statusPath(done?.id),
-      {
+    await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(done?.id), {
         category: 'canceled',
-      },
-    )
+      })
 
     expect(db.tasks[0]?.closedAt).toEqual(CLOSED_AT)
   })
@@ -280,16 +239,11 @@ describe('PATCH the category of a status that holds tasks', () => {
 
     addTask(project, done?.id ?? '', users[OWNER].id, { closedAt: CLOSED_AT })
 
-    await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      statusPath(done?.id),
-      {
+    await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(done?.id), {
         name: 'Shipped',
-      },
-    )
+      })
 
     expect(db.tasks[0]?.closedAt).toEqual(CLOSED_AT)
   })
@@ -299,14 +253,11 @@ describe('PATCH the category of a status that holds tasks', () => {
 
     addTask(project, done?.id ?? '', users[OWNER].id, { closedAt: CLOSED_AT })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      statusPath(done?.id),
-      { category: 'started' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statuses(done?.id), {
+        category: 'started',
+      })
 
     expect(response.status).toBe(409)
     expect(db.tasks[0]?.closedAt).toEqual(CLOSED_AT)

@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -8,9 +6,10 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { ROLE_ORDER, TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { ROLE_ORDER, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -18,25 +17,11 @@ import { addWorkspace, join, roleOf, seedTeam } from '@tests/support/seed/worksp
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
-
-const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(
-  method: 'get' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -48,12 +33,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     const { teamId, users: team } = seedTeam()
 
     for (const role of [ADMIN, GUEST, MEMBER]) {
-      const response = await send(
-        'patch',
-        team[OWNER].id,
-        `${MEMBERS_PATH}/${team[MEMBER].id}`,
-        { role },
-      )
+      const response = await api
+        .as(team[OWNER].id)
+        .patch(API_ROUTES.workspace().members(team[MEMBER].id), { role })
 
       const { member } = memberResponseSchema.parse(response.body)
 
@@ -76,12 +58,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
       addProjectGuest(project, team[GUEST].id)
       addProjectGuest(project, other.id)
 
-      const response = await send(
-        'patch',
-        team[OWNER].id,
-        `${MEMBERS_PATH}/${team[GUEST].id}`,
-        { role },
-      )
+      const response = await api
+        .as(team[OWNER].id)
+        .patch(API_ROUTES.workspace().members(team[GUEST].id), { role })
 
       expect(response.status).toBe(200)
       expect(db.projectGuests).toHaveLength(1)
@@ -96,11 +75,15 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
 
     addProject(teamId, PROJECT_KEY)
 
-    await send('patch', team[OWNER].id, `${MEMBERS_PATH}/${team[MEMBER].id}`, {
-      role: GUEST,
-    })
+    await api
+      .as(team[OWNER].id)
+      .patch(API_ROUTES.workspace().members(team[MEMBER].id), {
+        role: GUEST,
+      })
 
-    const response = await send('get', team[MEMBER].id, PROJECTS_PATH)
+    const response = await api
+      .as(team[MEMBER].id)
+      .get(API_ROUTES.workspace().projects)
 
     expect(db.projectGuests).toHaveLength(0)
     expect(response.body).toEqual({ projects: [] })
@@ -111,9 +94,11 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
 
     addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
 
-    await send('patch', team[ADMIN].id, `${MEMBERS_PATH}/${team[GUEST].id}`, {
-      role: GUEST,
-    })
+    await api
+      .as(team[ADMIN].id)
+      .patch(API_ROUTES.workspace().members(team[GUEST].id), {
+        role: GUEST,
+      })
 
     expect(db.projectGuests).toHaveLength(1)
   })
@@ -121,12 +106,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test('lets the owner change an admin', async () => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send(
-      'patch',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${team[ADMIN].id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .patch(API_ROUTES.workspace().members(team[ADMIN].id), { role: GUEST })
 
     expect(response.status).toBe(200)
     expect(roleOf(team[ADMIN].id, teamId)).toBe(GUEST)
@@ -135,12 +117,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test.each([MEMBER, GUEST])('lets an admin make a %s a guest', async (target) => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send(
-      'patch',
-      team[ADMIN].id,
-      `${MEMBERS_PATH}/${team[target].id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .patch(API_ROUTES.workspace().members(team[target].id), { role: GUEST })
 
     expect(response.status).toBe(200)
     expect(roleOf(team[target].id, teamId)).toBe(GUEST)
@@ -149,12 +128,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test('answers 403 FORBIDDEN to an admin who changes the owner', async () => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send(
-      'patch',
-      team[ADMIN].id,
-      `${MEMBERS_PATH}/${team[OWNER].id}`,
-      { role: MEMBER },
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .patch(API_ROUTES.workspace().members(team[OWNER].id), { role: MEMBER })
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -166,12 +142,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     const other = addUser('Other')
     join(other.id, teamId, ADMIN)
 
-    const response = await send(
-      'patch',
-      team[ADMIN].id,
-      `${MEMBERS_PATH}/${other.id}`,
-      { role: MEMBER },
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .patch(API_ROUTES.workspace().members(other.id), { role: MEMBER })
 
     expect(response.status).toBe(403)
     expect(roleOf(other.id, teamId)).toBe(ADMIN)
@@ -180,12 +153,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test('answers 403 FORBIDDEN to an admin who makes a member an admin', async () => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send(
-      'patch',
-      team[ADMIN].id,
-      `${MEMBERS_PATH}/${team[MEMBER].id}`,
-      { role: ADMIN },
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .patch(API_ROUTES.workspace().members(team[MEMBER].id), { role: ADMIN })
 
     expect(response.status).toBe(403)
     expect(roleOf(team[MEMBER].id, teamId)).toBe(MEMBER)
@@ -196,12 +166,11 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     async (role) => {
       const { teamId, users: team } = seedTeam()
 
-      const response = await send(
-        'patch',
-        team[role].id,
-        `${MEMBERS_PATH}/${team[role].id}`,
-        { role: role === GUEST ? MEMBER : GUEST },
-      )
+      const response = await api
+        .as(team[role].id)
+        .patch(API_ROUTES.workspace().members(team[role].id), {
+          role: role === GUEST ? MEMBER : GUEST,
+        })
 
       expect(response.status).toBe(403)
       expect(roleOf(team[role].id, teamId)).toBe(role)
@@ -213,12 +182,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     const other = addUser('Other')
     join(other.id, teamId, GUEST)
 
-    const response = await send(
-      'patch',
-      team[role].id,
-      `${MEMBERS_PATH}/${other.id}`,
-      { role: MEMBER },
-    )
+    const response = await api
+      .as(team[role].id)
+      .patch(API_ROUTES.workspace().members(other.id), { role: MEMBER })
 
     expect(response.status).toBe(403)
     expect(roleOf(other.id, teamId)).toBe(GUEST)
@@ -229,12 +195,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     async (actor) => {
       const { teamId, users: team } = seedTeam()
 
-      const response = await send(
-        'patch',
-        team[actor].id,
-        `${MEMBERS_PATH}/${team[MEMBER].id}`,
-        { role: OWNER },
-      )
+      const response = await api
+        .as(team[actor].id)
+        .patch(API_ROUTES.workspace().members(team[MEMBER].id), { role: OWNER })
 
       const { error } = errorResponseSchema.parse(response.body)
 
@@ -251,12 +214,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   ])('answers 400 to %s', async (_label, body) => {
     const { users: team } = seedTeam()
 
-    const response = await send(
-      'patch',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${team[MEMBER].id}`,
-      body,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .patch(API_ROUTES.workspace().members(team[MEMBER].id), body)
 
     expect(response.status).toBe(400)
   })
@@ -264,12 +224,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
   test('answers 400 to a user id that is not a uuid', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send(
-      'patch',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/not-a-uuid`,
-      { role: MEMBER },
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .patch(API_ROUTES.workspace().members('not-a-uuid'), { role: MEMBER })
 
     expect(response.status).toBe(400)
   })
@@ -279,12 +236,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     const outsider = addUser('Outsider')
 
     for (const role of ROLE_ORDER) {
-      const response = await send(
-        'patch',
-        team[role].id,
-        `${MEMBERS_PATH}/${outsider.id}`,
-        { role: MEMBER },
-      )
+      const response = await api
+        .as(team[role].id)
+        .patch(API_ROUTES.workspace().members(outsider.id), { role: MEMBER })
 
       expect(response.status).toBe(404)
     }
@@ -296,12 +250,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     const foreign = addWorkspace('other')
     join(foreignMember.id, foreign.id, MEMBER)
 
-    const response = await send(
-      'patch',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${foreignMember.id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .patch(API_ROUTES.workspace().members(foreignMember.id), { role: GUEST })
 
     expect(response.status).toBe(404)
     expect(roleOf(foreignMember.id, foreign.id)).toBe(MEMBER)
@@ -311,12 +262,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
     const { teamId, users: team } = seedTeam()
     const stranger = addUser('Stranger')
 
-    const response = await send(
-      'patch',
-      stranger.id,
-      `${MEMBERS_PATH}/${team[MEMBER].id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(stranger.id)
+      .patch(API_ROUTES.workspace().members(team[MEMBER].id), { role: GUEST })
 
     expect(response.status).toBe(404)
     expect(roleOf(team[MEMBER].id, teamId)).toBe(MEMBER)
@@ -341,12 +289,9 @@ describe('PATCH /api/v1/workspaces/:slug/members/:userId', () => {
       return Promise.resolve(row)
     })
 
-    const response = await send(
-      'patch',
-      team[ADMIN].id,
-      `${MEMBERS_PATH}/${team[MEMBER].id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .patch(API_ROUTES.workspace().members(team[MEMBER].id), { role: GUEST })
 
     expect(response.status).toBe(404)
     expect(roleOf(team[MEMBER].id, teamId)).toBe(ADMIN)

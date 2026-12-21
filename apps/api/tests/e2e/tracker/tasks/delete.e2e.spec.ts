@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
@@ -27,11 +24,10 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function remove(userId: string, path = tasksPath(PROJECT_KEY, TEAM_SLUG, '/1')) {
-  return sendAs(server, jwtService, 'delete', userId, path)
+function remove(userId: string, path = API_ROUTES.workspace().project().tasks(1)) {
+  return api.as(userId).delete(path)
 }
 
 function seedTask(creator: typeof OWNER | typeof ADMIN | typeof MEMBER = OWNER) {
@@ -47,7 +43,7 @@ function seedTask(creator: typeof OWNER | typeof ADMIN | typeof MEMBER = OWNER) 
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -158,16 +154,12 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     await remove(
       users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
+      API_ROUTES.workspace().project().tasks(subtask.number),
     )
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(taskResponseSchema.parse(response.body).task.subtaskProgress).toEqual({
       done: 0,
@@ -179,13 +171,13 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const { users } = seedTaskProject()
 
     const create = () =>
-      sendAs(server, jwtService, 'post', users[OWNER].id, tasksPath(), {
+      api.as(users[OWNER].id).post(API_ROUTES.workspace().project().tasks(), {
         title: 'A task',
       })
 
     await create()
     await create()
-    await remove(users[OWNER].id, tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'))
+    await remove(users[OWNER].id, API_ROUTES.workspace().project().tasks(2))
     const response = await create()
 
     expect(taskResponseSchema.parse(response.body).task.key).toBe('WEB-3')
@@ -205,7 +197,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const response = await remove(
       users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
+      API_ROUTES.workspace().project().tasks(2),
     )
 
     expect(response.status).toBe(404)
@@ -217,7 +209,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addProject(teamId, 'OTH')
 
-    const response = await remove(users[OWNER].id, tasksPath('OTH', TEAM_SLUG, '/1'))
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('OTH').tasks(1),
+    )
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(1)
@@ -234,7 +229,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const response = await remove(
       users[OWNER].id,
-      tasksPath(PROJECT_KEY, 'other', '/1'),
+      API_ROUTES.workspace('other').project().tasks(1),
     )
 
     expect(response.status).toBe(404)
@@ -250,7 +245,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addTask(archived, status?.id ?? '', users[OWNER].id)
 
-    const response = await remove(users[OWNER].id, tasksPath('OLD', TEAM_SLUG, '/1'))
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('OLD').tasks(1),
+    )
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
@@ -262,7 +260,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     const response = await remove(
       users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/0'),
+      API_ROUTES.workspace().project().tasks(0),
     )
 
     expect(response.status).toBe(400)
@@ -271,8 +269,8 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('answers 401 without a token', async () => {
     seedTask()
 
-    const response = await request(server).delete(
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().project().tasks(1),
     )
 
     expect(response.status).toBe(401)

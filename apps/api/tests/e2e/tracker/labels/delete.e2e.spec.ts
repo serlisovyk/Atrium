@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { labelsPath } from '@tests/support/paths/labels'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
@@ -17,8 +14,7 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedLabel() {
   const { teamId, users } = seedTeam()
@@ -30,12 +26,8 @@ function seedLabel() {
   return { teamId, users, project, label }
 }
 
-function remove(userId: string, path: string) {
-  return sendAs(server, jwtService, 'delete', userId, path)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -46,7 +38,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
   test.each([OWNER, ADMIN, MEMBER])('lets the %s delete a label', async (role) => {
     const { users, label } = seedLabel()
 
-    const response = await remove(users[role].id, labelsPath(`/${label.id}`))
+    const response = await api
+      .as(users[role].id)
+      .delete(API_ROUTES.workspace().project().labels(label.id))
 
     expect(response.status).toBe(204)
     expect(response.body).toEqual({})
@@ -58,7 +52,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
 
     const kept = addLabel(project.id, 'design')
 
-    await remove(users[OWNER].id, labelsPath(`/${label.id}`))
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(label.id))
 
     expect(db.labels.map(({ id }) => id)).toEqual([kept.id])
   })
@@ -66,9 +62,13 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
   test('answers 404 when the label is already gone', async () => {
     const { users, label } = seedLabel()
 
-    await remove(users[OWNER].id, labelsPath(`/${label.id}`))
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(label.id))
 
-    const response = await remove(users[OWNER].id, labelsPath(`/${label.id}`))
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(label.id))
 
     expect(response.status).toBe(404)
   })
@@ -78,7 +78,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await remove(users[GUEST].id, labelsPath(`/${label.id}`))
+    const response = await api
+      .as(users[GUEST].id)
+      .delete(API_ROUTES.workspace().project().labels(label.id))
 
     expect(response.status).toBe(403)
     expect(db.labels).toHaveLength(1)
@@ -87,7 +89,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
   test('answers 404 for a label that does not exist', async () => {
     const { users } = seedLabel()
 
-    const response = await remove(users[OWNER].id, labelsPath(`/${UNKNOWN_ID}`))
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(UNKNOWN_ID))
 
     expect(response.status).toBe(404)
     expect(db.labels).toHaveLength(1)
@@ -99,7 +103,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
     const other = addProject(teamId, 'OTH')
     const foreign = addLabel(other.id, 'secret')
 
-    const response = await remove(users[OWNER].id, labelsPath(`/${foreign.id}`))
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(foreign.id))
 
     expect(response.status).toBe(404)
     expect(db.labels).toHaveLength(2)
@@ -115,10 +121,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
     const foreignProject = addProject(otherId, 'FOR')
     const foreign = addLabel(foreignProject.id, 'secret')
 
-    const response = await remove(
-      users[OWNER].id,
-      labelsPath(`/${foreign.id}`, 'FOR'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project('FOR').labels(foreign.id))
 
     expect(response.status).toBe(404)
     expect(db.labels).toHaveLength(2)
@@ -127,7 +132,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
   test('answers 404 to someone outside the workspace', async () => {
     const { label } = seedLabel()
 
-    const response = await remove(addUser('Stan').id, labelsPath(`/${label.id}`))
+    const response = await api
+      .as(addUser('Stan').id)
+      .delete(API_ROUTES.workspace().project().labels(label.id))
 
     expect(response.status).toBe(404)
     expect(db.labels).toHaveLength(1)
@@ -136,7 +143,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
   test('answers 401 without a token', async () => {
     const { label } = seedLabel()
 
-    const response = await request(server).delete(labelsPath(`/${label.id}`))
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().project().labels(label.id),
+    )
 
     expect(response.status).toBe(401)
   })
@@ -147,7 +156,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
     const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
     const label = addLabel(archived.id, 'old')
 
-    const response = await remove(users[OWNER].id, labelsPath(`/${label.id}`, 'OLD'))
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project('OLD').labels(label.id))
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
@@ -157,7 +168,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
   test('answers 400 for an id that is not a uuid', async () => {
     const { users } = seedLabel()
 
-    const response = await remove(users[OWNER].id, labelsPath('/one'))
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels('one'))
 
     expect(response.status).toBe(400)
   })

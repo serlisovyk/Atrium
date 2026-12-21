@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -19,6 +17,8 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   CLEARED_COOKIE_PATTERN,
   findRefreshCookie,
@@ -29,7 +29,6 @@ import {
   registerUser,
 } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 import { banUser, refreshTokenOf, setRotatedAgo } from '@tests/support/seed/users'
 
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
@@ -44,10 +43,10 @@ const SECOND_USER_EMAIL = 'grace@example.com'
 
 let app: INestApplication
 let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, jwtService, server } = await createTestApp())
+  ;({ app, jwtService, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -61,7 +60,7 @@ afterEach(() => vi.useRealTimers())
 
 describe('POST /api/v1/auth/refresh', () => {
   async function startSession() {
-    const response = await registerUser(server)
+    const response = await registerUser(api)
 
     return readRefreshToken(response)
   }
@@ -77,13 +76,11 @@ describe('POST /api/v1/auth/refresh', () => {
   test('answers 200 with a new access token, the user and a new cookie', async () => {
     const token = await startSession()
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     const { accessToken, user } = authResponseSchema.parse(response.body)
     const cookie = findRefreshCookie(response)
-    const me = await request(server)
-      .get(ME_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const me = await api.withToken(accessToken).get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(200)
     expect(user).toMatchObject({
@@ -103,7 +100,7 @@ describe('POST /api/v1/auth/refresh', () => {
   test('signs the id of the same session into the new access token', async () => {
     const token = await startSession()
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     const payload = await jwtService.verifyAsync<{ sid: string }>(
       response.body.accessToken,
@@ -115,7 +112,7 @@ describe('POST /api/v1/auth/refresh', () => {
   test('rotates the token: marks it and issues a successor in the same session', async () => {
     const token = await startSession()
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     const successorToken = readRefreshToken(response)
     const previous = refreshTokenOf(token)
@@ -135,8 +132,8 @@ describe('POST /api/v1/auth/refresh', () => {
   test('keeps rotating along the chain', async () => {
     const token = await startSession()
 
-    const second = await refreshWith(server, token)
-    const third = await refreshWith(server, readRefreshToken(second))
+    const second = await refreshWith(api, token)
+    const third = await refreshWith(api, readRefreshToken(second))
 
     expect(third.status).toBe(200)
     expect(allTokens()).toHaveLength(3)
@@ -145,12 +142,12 @@ describe('POST /api/v1/auth/refresh', () => {
 
   test('issues another successor for a replay within 10 seconds and keeps the session', async () => {
     const token = await startSession()
-    const first = await refreshWith(server, token)
+    const first = await refreshWith(api, token)
     setRotatedAgo(token, WITHIN_REUSE_WINDOW_MS)
 
-    const replay = await refreshWith(server, token)
+    const replay = await refreshWith(api, token)
 
-    const afterReplay = await refreshWith(server, readRefreshToken(first))
+    const afterReplay = await refreshWith(api, readRefreshToken(first))
 
     expect(replay.status).toBe(200)
     expect(authResponseSchema.safeParse(replay.body).success).toBe(true)
@@ -164,7 +161,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const token = await startSession()
     fakePrisma.refreshToken.updateMany.mockResolvedValueOnce({ count: 0 })
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     expect(response.status).toBe(200)
     expect(authResponseSchema.safeParse(response.body).success).toBe(true)
@@ -175,11 +172,11 @@ describe('POST /api/v1/auth/refresh', () => {
 
   test('keeps both successors of a replay valid', async () => {
     const token = await startSession()
-    const first = await refreshWith(server, token)
-    const replay = await refreshWith(server, token)
+    const first = await refreshWith(api, token)
+    const replay = await refreshWith(api, token)
 
-    const withFirst = await refreshWith(server, readRefreshToken(first))
-    const withReplay = await refreshWith(server, readRefreshToken(replay))
+    const withFirst = await refreshWith(api, readRefreshToken(first))
+    const withReplay = await refreshWith(api, readRefreshToken(replay))
 
     expect(withFirst.status).toBe(200)
     expect(withReplay.status).toBe(200)
@@ -187,13 +184,13 @@ describe('POST /api/v1/auth/refresh', () => {
 
   test('answers 401 for a replay after 10 seconds and deletes every session of the user', async () => {
     const token = await startSession()
-    await logInUser(server)
-    const first = await refreshWith(server, token)
+    await logInUser(api)
+    const first = await refreshWith(api, token)
     setRotatedAgo(token, BEYOND_REUSE_WINDOW_MS)
 
-    const replay = await refreshWith(server, token)
+    const replay = await refreshWith(api, token)
 
-    const withSuccessor = await refreshWith(server, readRefreshToken(first))
+    const withSuccessor = await refreshWith(api, readRefreshToken(first))
 
     expect(replay.status).toBe(401)
     expect(errorCodeOf(replay)).toBe('UNAUTHORIZED')
@@ -203,13 +200,14 @@ describe('POST /api/v1/auth/refresh', () => {
 
   test('leaves the sessions of other users alone when a token is replayed', async () => {
     const token = await startSession()
-    const other = await request(server)
-      .post(REGISTER_PATH)
-      .send({ ...REGISTRATION, email: SECOND_USER_EMAIL })
-    await refreshWith(server, token)
+    const other = await api.anonymous.post(API_ROUTES.auth.register, {
+      ...REGISTRATION,
+      email: SECOND_USER_EMAIL,
+    })
+    await refreshWith(api, token)
     setRotatedAgo(token, BEYOND_REUSE_WINDOW_MS)
 
-    await refreshWith(server, token)
+    await refreshWith(api, token)
 
     const rows = allTokens()
 
@@ -218,7 +216,7 @@ describe('POST /api/v1/auth/refresh', () => {
   })
 
   test('clears the cookie when it answers 401', async () => {
-    const response = await refreshWith(server, 'garbage')
+    const response = await refreshWith(api, 'garbage')
 
     const cookie = findRefreshCookie(response)
 
@@ -231,7 +229,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const token = await startSession()
     fakePrisma.runTransaction.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -245,7 +243,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const row = refreshTokenOf(token)
     if (row) row.expiresAt = new Date(Date.now() - 1000)
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     expect(response.status).toBe(401)
     expect(findRefreshCookie(response)).toMatch(CLEARED_COOKIE_PATTERN)
@@ -254,15 +252,15 @@ describe('POST /api/v1/auth/refresh', () => {
 
   test('answers the same 401 for no cookie, a bad token, an unknown token and a replay', async () => {
     const token = await startSession()
-    await refreshWith(server, token)
+    await refreshWith(api, token)
     setRotatedAgo(token, BEYOND_REUSE_WINDOW_MS)
 
     const answers = [
-      await refreshWith(server),
-      await refreshWith(server, 'garbage'),
-      await refreshWith(server, 'x'.repeat(1000)),
-      await refreshWith(server, generateToken()),
-      await refreshWith(server, token),
+      await refreshWith(api),
+      await refreshWith(api, 'garbage'),
+      await refreshWith(api, 'x'.repeat(1000)),
+      await refreshWith(api, generateToken()),
+      await refreshWith(api, token),
     ]
 
     for (const response of answers) {
@@ -278,7 +276,7 @@ describe('POST /api/v1/auth/refresh', () => {
   test('signs no access token for a refresh that fails', async () => {
     const signAsync = vi.spyOn(jwtService, 'signAsync')
 
-    await refreshWith(server, 'garbage')
+    await refreshWith(api, 'garbage')
 
     expect(signAsync).not.toHaveBeenCalled()
     signAsync.mockRestore()
@@ -288,7 +286,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const token = await startSession()
     db.users.length = 0
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
@@ -298,7 +296,7 @@ describe('POST /api/v1/auth/refresh', () => {
     const token = await startSession()
     banUser(REGISTRATION.email)
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
@@ -309,15 +307,15 @@ describe('POST /api/v1/auth/refresh', () => {
     const token = await startSession()
     banUser(REGISTRATION.email)
 
-    await refreshWith(server, token)
+    await refreshWith(api, token)
 
     expect(allTokens()).toHaveLength(0)
   })
 
   test('does not take an access token for a refresh token', async () => {
-    const { body } = await registerUser(server)
+    const { body } = await registerUser(api)
 
-    const response = await refreshWith(server, body.accessToken)
+    const response = await refreshWith(api, body.accessToken)
 
     expect(response.status).toBe(401)
   })

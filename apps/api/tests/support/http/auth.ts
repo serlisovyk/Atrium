@@ -1,14 +1,7 @@
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import { PASSWORD, USER_NAME } from '@tests/support/constants'
-import {
-  REGISTER_PATH,
-  LOGIN_PATH,
-  REFRESH_PATH,
-  LOGOUT_PATH,
-} from '@tests/support/paths/auth'
-
-export const REFRESH_COOKIE_NAME = 'atrium_refresh'
+import { REFRESH_COOKIE_NAME, type ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 
 export const CLEARED_COOKIE_PATTERN = /^atrium_refresh=;/
 
@@ -20,30 +13,27 @@ export const REGISTRATION = {
   password: PASSWORD,
 }
 
-export function registerUser(server: App, body: object = REGISTRATION) {
-  return request(server).post(REGISTER_PATH).send(body)
+export function registerUser(api: ApiClient, body: object = REGISTRATION) {
+  return api.anonymous.post(API_ROUTES.auth.register, body)
 }
 
-export function logInUser(server: App) {
-  return request(server)
-    .post(LOGIN_PATH)
-    .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+export function logInUser(api: ApiClient) {
+  return api.anonymous.post(API_ROUTES.auth.login, {
+    email: REGISTRATION.email,
+    password: REGISTRATION.password,
+  })
 }
 
-export function refreshWith(server: App, token?: string) {
-  const call = request(server).post(REFRESH_PATH)
+export function refreshWith(api: ApiClient, token?: string) {
+  const caller = token ? api.withRefreshCookie(token) : api.anonymous
 
-  if (!token) return call
-
-  return call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`)
+  return caller.post(API_ROUTES.auth.refresh)
 }
 
-export function logOutWith(server: App, token?: string) {
-  const call = request(server).post(LOGOUT_PATH)
+export function logOutWith(api: ApiClient, token?: string) {
+  const caller = token ? api.withRefreshCookie(token) : api.anonymous
 
-  if (!token) return call
-
-  return call.set('Cookie', `${REFRESH_COOKIE_NAME}=${token}`)
+  return caller.post(API_ROUTES.auth.logout)
 }
 
 export function findRefreshCookie(response: request.Response) {

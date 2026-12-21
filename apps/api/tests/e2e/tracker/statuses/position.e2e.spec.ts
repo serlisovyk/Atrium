@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -9,9 +6,10 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import {
   addProject,
@@ -27,8 +25,7 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const FIVE = ['backlog', 'unstarted', 'started', 'done', 'canceled'] as const
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject() {
   const { teamId, users } = seedTeam()
@@ -38,20 +35,12 @@ function seedProject() {
   return { teamId, projectId, users, statuses: addStatuses(projectId, [...FIVE]) }
 }
 
-function positionPath(statusId: string, slug = TEAM_SLUG, key = PROJECT_KEY) {
-  return `/api/v1/workspaces/${slug}/projects/${key}/statuses/${statusId}/position`
-}
-
-function move(userId: string, path: string, body: object) {
-  return sendAs(server, jwtService, 'patch', userId, path, body)
-}
-
 function orderOf(id: string) {
   return listStatuses(id).map(({ name }) => name)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -72,9 +61,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
     const moved = statuses[from]
     const after = afterIndex === null ? null : statuses[afterIndex]
 
-    const response = await move(users[OWNER].id, positionPath(moved?.id ?? ''), {
-      afterId: after?.id ?? null,
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(moved?.id ?? ''),
+      {
+        afterId: after?.id ?? null,
+      },
+    )
 
     const { status } = statusResponseSchema.parse(response.body)
 
@@ -95,9 +89,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const before = statuses.map(({ rank }) => rank)
 
-    await move(users[ADMIN].id, positionPath(statuses[0]?.id ?? ''), {
-      afterId: statuses[2]?.id,
-    })
+    await api.as(users[ADMIN].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[0]?.id ?? ''),
+      {
+        afterId: statuses[2]?.id,
+      },
+    )
 
     const after = statuses.map(
       ({ id }) => db.statuses.find((row) => row.id === id)?.rank,
@@ -113,12 +112,22 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
     const [first, second, third] = statuses
 
     for (let turn = 0; turn < 20; turn++) {
-      await move(users[OWNER].id, positionPath(third?.id ?? ''), {
-        afterId: first?.id,
-      })
-      await move(users[OWNER].id, positionPath(second?.id ?? ''), {
-        afterId: first?.id,
-      })
+      await api.as(users[OWNER].id).patch(
+        API_ROUTES.workspace()
+          .project()
+          .statusPosition(third?.id ?? ''),
+        {
+          afterId: first?.id,
+        },
+      )
+      await api.as(users[OWNER].id).patch(
+        API_ROUTES.workspace()
+          .project()
+          .statusPosition(second?.id ?? ''),
+        {
+          afterId: first?.id,
+        },
+      )
     }
 
     expect(orderOf(projectId).slice(0, 3)).toEqual([
@@ -148,9 +157,11 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
       name: 'third',
     })
 
-    const response = await move(users[OWNER].id, positionPath(third.id), {
-      afterId: first.id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statusPosition(third.id), {
+        afterId: first.id,
+      })
 
     const ranks = listStatuses(projectId).map(({ rank }) => rank)
 
@@ -167,9 +178,11 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const only = addStatus(projectId, 'a')
 
-    const response = await move(users[OWNER].id, positionPath(only.id), {
-      afterId: null,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statusPosition(only.id), {
+        afterId: null,
+      })
 
     expect(response.status).toBe(200)
   })
@@ -179,9 +192,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done'])
 
-    await move(users[OWNER].id, positionPath(statuses[0]?.id ?? ''), {
-      afterId: null,
-    })
+    await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[0]?.id ?? ''),
+      {
+        afterId: null,
+      },
+    )
 
     expect(db.statuses.find(({ id }) => id === foreign?.id)).toEqual(foreign)
   })
@@ -196,9 +214,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
       const before = orderOf(projectId)
 
-      const response = await move(
-        users[OWNER].id,
-        positionPath(statuses[0]?.id ?? ''),
+      const response = await api.as(users[OWNER].id).patch(
+        API_ROUTES.workspace()
+          .project()
+          .statusPosition(statuses[0]?.id ?? ''),
         {
           afterId: statuses[index]?.id ?? UNKNOWN_ID,
         },
@@ -218,9 +237,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done'])
 
-    const response = await move(
-      users[OWNER].id,
-      positionPath(statuses[0]?.id ?? ''),
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[0]?.id ?? ''),
       {
         afterId: foreign?.id,
       },
@@ -235,9 +255,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   ])('answers 400 for %s', async (_label, body) => {
     const { users, statuses } = seedProject()
 
-    const response = await move(
-      users[OWNER].id,
-      positionPath(statuses[0]?.id ?? ''),
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[0]?.id ?? ''),
       body,
     )
 
@@ -249,9 +270,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const before = orderOf(projectId)
 
-    const response = await move(
-      users[actor].id,
-      positionPath(statuses[0]?.id ?? ''),
+    const response = await api.as(users[actor].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[0]?.id ?? ''),
       {
         afterId: null,
       },
@@ -264,9 +286,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   test('answers 404 to someone outside the workspace', async () => {
     const { statuses } = seedProject()
 
-    const response = await move(
-      addUser('Stan').id,
-      positionPath(statuses[1]?.id ?? ''),
+    const response = await api.as(addUser('Stan').id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[1]?.id ?? ''),
       {
         afterId: null,
       },
@@ -278,9 +301,11 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   test('answers 404 for a status that does not exist', async () => {
     const { users } = seedProject()
 
-    const response = await move(users[OWNER].id, positionPath(UNKNOWN_ID), {
-      afterId: null,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().statusPosition(UNKNOWN_ID), {
+        afterId: null,
+      })
 
     expect(response.status).toBe(404)
   })
@@ -290,9 +315,14 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done', 'backlog'])
 
-    const response = await move(users[OWNER].id, positionPath(foreign?.id ?? ''), {
-      afterId: null,
-    })
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(foreign?.id ?? ''),
+      {
+        afterId: null,
+      },
+    )
 
     expect(response.status).toBe(404)
   })
@@ -308,9 +338,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     const before = orderOf(projectId)
 
-    const response = await move(
-      users[OWNER].id,
-      positionPath(statuses[2]?.id ?? '', 'other'),
+    const response = await api.as(users[OWNER].id).patch(
+      API_ROUTES.workspace('other')
+        .project()
+        .statusPosition(statuses[2]?.id ?? ''),
       { afterId: null },
     )
 
@@ -323,11 +354,11 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const response = await move(
-      users[OWNER].id,
-      positionPath(UNKNOWN_ID, TEAM_SLUG, 'OLD'),
-      { afterId: null },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project('OLD').statusPosition(UNKNOWN_ID), {
+        afterId: null,
+      })
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
@@ -336,9 +367,12 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   test('answers 401 without a token', async () => {
     const { statuses } = seedProject()
 
-    const response = await request(server)
-      .patch(positionPath(statuses[0]?.id ?? ''))
-      .send({ afterId: null })
+    const response = await api.anonymous.patch(
+      API_ROUTES.workspace()
+        .project()
+        .statusPosition(statuses[0]?.id ?? ''),
+      { afterId: null },
+    )
 
     expect(response.status).toBe(401)
   })

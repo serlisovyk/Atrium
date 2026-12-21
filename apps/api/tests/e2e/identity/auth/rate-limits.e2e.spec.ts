@@ -1,8 +1,7 @@
 import { Logger, type INestApplication } from '@nestjs/common'
 import { verify } from 'argon2'
 import type * as argon2 from 'argon2'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import {
   afterAll,
   afterEach,
@@ -22,6 +21,8 @@ import {
 import { ONE_SECOND_MS } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { fakeRedis } from '@tests/support/fakes/fake-redis'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   logInUser,
   logOutWith,
@@ -32,7 +33,6 @@ import {
   RETRY_AFTER_PATTERN,
 } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { LOGIN_PATH, ME_PATH } from '@tests/support/paths/auth'
 import { refreshTokenOf } from '@tests/support/seed/users'
 
 vi.mock('argon2', async (importOriginal) => {
@@ -57,10 +57,10 @@ const REFRESH_LIMIT = 20
 const UNLIMITED_ROUTE_CALLS = 30
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -90,9 +90,10 @@ async function collectStatuses(count: number, call: () => request.Test) {
 
 describe('the rate limits', () => {
   function logInWithWrongPassword() {
-    return request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: 'wrong password' })
+    return api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: 'wrong password',
+    })
   }
 
   async function exhaustLogins() {
@@ -102,10 +103,10 @@ describe('the rate limits', () => {
   }
 
   test('answers the login over the limit with 429 in the error envelope and Retry-After', async () => {
-    await registerUser(server)
+    await registerUser(api)
 
-    const statuses = await collectStatuses(LOGIN_LIMIT, () => logInUser(server))
-    const response = await logInUser(server)
+    const statuses = await collectStatuses(LOGIN_LIMIT, () => logInUser(api))
+    const response = await logInUser(api)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -123,11 +124,11 @@ describe('the rate limits', () => {
   })
 
   test('counts a failed login as well and refuses even the right password over the limit', async () => {
-    await registerUser(server)
+    await registerUser(api)
     await exhaustLogins()
     vi.mocked(verify).mockClear()
 
-    const response = await logInUser(server)
+    const response = await logInUser(api)
 
     expect(response.status).toBe(429)
     expect(response.get('Set-Cookie')).toBeUndefined()
@@ -136,24 +137,24 @@ describe('the rate limits', () => {
 
   test('counts a request that fails validation', async () => {
     const statuses = await collectStatuses(LOGIN_LIMIT + 1, () =>
-      request(server).post(LOGIN_PATH).send({}),
+      api.anonymous.post(API_ROUTES.auth.login, {}),
     )
 
     expect(statuses).toEqual([400, 400, 400, 400, 400, 429])
   })
 
   test('lets the client in again once the window has passed, and not a moment earlier', async () => {
-    await registerUser(server)
+    await registerUser(api)
     vi.useFakeTimers({ toFake: ['Date'] })
     await exhaustLogins()
 
-    const refused = await collectStatuses(3, () => logInUser(server))
+    const refused = await collectStatuses(3, () => logInUser(api))
 
     vi.setSystemTime(Date.now() + LOGIN_WINDOW_MS - ONE_SECOND_MS)
-    const almost = await logInUser(server)
+    const almost = await logInUser(api)
 
     vi.setSystemTime(Date.now() + 2 * ONE_SECOND_MS)
-    const later = await logInUser(server)
+    const later = await logInUser(api)
 
     expect(refused).toEqual([429, 429, 429])
     expect(almost.status).toBe(429)
@@ -163,26 +164,24 @@ describe('the rate limits', () => {
 
   test('answers the registration over the limit with 429', async () => {
     const statuses = await collectStatuses(REGISTER_LIMIT + 1, () =>
-      registerUser(server),
+      registerUser(api),
     )
 
     expect(statuses).toEqual([201, 409, 409, 429])
   })
 
   test('answers the refresh over the limit with 429, whatever the earlier answers were', async () => {
-    const statuses = await collectStatuses(REFRESH_LIMIT + 1, () =>
-      refreshWith(server),
-    )
+    const statuses = await collectStatuses(REFRESH_LIMIT + 1, () => refreshWith(api))
 
     expect(statuses).toEqual([...Array<number>(REFRESH_LIMIT).fill(401), 429])
   })
 
   test('keeps the cookie and the token when it refuses a refresh', async () => {
-    const registered = await registerUser(server)
+    const registered = await registerUser(api)
     const token = readRefreshToken(registered)
-    await collectStatuses(REFRESH_LIMIT, () => refreshWith(server))
+    await collectStatuses(REFRESH_LIMIT, () => refreshWith(api))
 
-    const response = await refreshWith(server, token)
+    const response = await refreshWith(api, token)
 
     expect(response.status).toBe(429)
     expect(response.get('Set-Cookie')).toBeUndefined()
@@ -193,8 +192,8 @@ describe('the rate limits', () => {
     await exhaustLogins()
 
     const login = await logInWithWrongPassword()
-    const register = await registerUser(server)
-    const refresh = await refreshWith(server)
+    const register = await registerUser(api)
+    const refresh = await refreshWith(api)
 
     expect(login.status).toBe(429)
     expect(register.status).toBe(201)
@@ -202,14 +201,14 @@ describe('the rate limits', () => {
   })
 
   test('leaves the logout and the current user unlimited', async () => {
-    const registered = await registerUser(server)
+    const registered = await registerUser(api)
     const { accessToken } = authResponseSchema.parse(registered.body)
 
     const logouts = await collectStatuses(UNLIMITED_ROUTE_CALLS, () =>
-      logOutWith(server),
+      logOutWith(api),
     )
     const users = await collectStatuses(UNLIMITED_ROUTE_CALLS, () =>
-      request(server).get(ME_PATH).set('Authorization', `Bearer ${accessToken}`),
+      api.withToken(accessToken).get(API_ROUTES.auth.me),
     )
 
     expect(logouts).toEqual(Array<number>(UNLIMITED_ROUTE_CALLS).fill(204))
@@ -217,15 +216,13 @@ describe('the rate limits', () => {
   })
 
   test('leaves the logout and the current user open when the limited routes are exhausted', async () => {
-    const registered = await registerUser(server)
+    const registered = await registerUser(api)
     const { accessToken } = authResponseSchema.parse(registered.body)
     await exhaustLogins()
-    await collectStatuses(REFRESH_LIMIT, () => refreshWith(server))
+    await collectStatuses(REFRESH_LIMIT, () => refreshWith(api))
 
-    const logout = await logOutWith(server)
-    const me = await request(server)
-      .get(ME_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const logout = await logOutWith(api)
+    const me = await api.withToken(accessToken).get(API_ROUTES.auth.me)
 
     expect(logout.status).toBe(204)
     expect(me.status).toBe(200)
@@ -241,9 +238,10 @@ describe('the limits while Redis is down', () => {
       const attempts = EMAIL_FAILURE_LIMIT + 2
 
       const statuses = await collectStatuses(attempts, () =>
-        request(server)
-          .post(LOGIN_PATH)
-          .send({ email: REGISTRATION.email, password: 'wrong password' }),
+        api.anonymous.post(API_ROUTES.auth.login, {
+          email: REGISTRATION.email,
+          password: 'wrong password',
+        }),
       )
 
       expect(statuses).toEqual(Array<number>(attempts).fill(401))
@@ -256,7 +254,7 @@ describe('the limits while Redis is down', () => {
 
 describe('the login limit per email', () => {
   function logInAs(email: string, password: string) {
-    return request(server).post(LOGIN_PATH).send({ email, password })
+    return api.anonymous.post(API_ROUTES.auth.login, { email, password })
   }
 
   async function failFromOtherAddresses(email: string, count: number) {
@@ -270,7 +268,7 @@ describe('the login limit per email', () => {
 
   test('refuses the eleventh failed login on one email from another address, even with the right password', async () => {
     const email = 'limited-known@example.com'
-    await registerUser(server, { ...REGISTRATION, email })
+    await registerUser(api, { ...REGISTRATION, email })
     await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT)
     vi.mocked(verify).mockClear()
 
@@ -294,7 +292,7 @@ describe('the login limit per email', () => {
 
   test('answers the tenth failed login with 401 and leaves other emails alone', async () => {
     const email = 'limited-tenth@example.com'
-    await registerUser(server, { ...REGISTRATION, email: 'other@example.com' })
+    await registerUser(api, { ...REGISTRATION, email: 'other@example.com' })
     await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
 
     const tenth = await logInAs(email, 'wrong password')
@@ -307,7 +305,7 @@ describe('the login limit per email', () => {
 
   test('does not count successful logins', async () => {
     const email = 'limited-success@example.com'
-    await registerUser(server, { ...REGISTRATION, email })
+    await registerUser(api, { ...REGISTRATION, email })
 
     for (let attempt = 0; attempt < EMAIL_FAILURE_LIMIT + 2; attempt += 1) {
       resetFakeRateLimits()
@@ -319,7 +317,7 @@ describe('the login limit per email', () => {
 
   test('clears the failed attempts of the email after a successful login', async () => {
     const email = 'limited-cleared@example.com'
-    await registerUser(server, { ...REGISTRATION, email })
+    await registerUser(api, { ...REGISTRATION, email })
     await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT - 1)
 
     const success = await logInAs(email, REGISTRATION.password)
@@ -344,7 +342,7 @@ describe('the login limit per email', () => {
 
   test('lets the email in again once the hour has passed, and not a moment earlier', async () => {
     const email = 'limited-window@example.com'
-    await registerUser(server, { ...REGISTRATION, email })
+    await registerUser(api, { ...REGISTRATION, email })
     vi.useFakeTimers({ toFake: ['Date'] })
     await failFromOtherAddresses(email, EMAIL_FAILURE_LIMIT)
 

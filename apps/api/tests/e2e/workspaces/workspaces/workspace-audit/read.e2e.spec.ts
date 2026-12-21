@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -17,24 +14,15 @@ import {
   type StoredAuditEvent,
 } from '@tests/support/fake-prisma'
 import { serveAuditLog } from '@tests/support/fakes/audit-log'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addUser } from '@tests/support/seed/users'
 import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const AUDIT_PATH = `/api/v1/workspaces/${TEAM_SLUG}/audit`
-
-const MISSING_AUDIT_PATH = '/api/v1/workspaces/missing/audit'
-
-const AUDIT_ROUTE = '/api/v1/workspaces/{slug}/audit'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-function getAudit(userId: string, query = '', path = AUDIT_PATH) {
-  return sendAs(server, jwtService, 'get', userId, `${path}${query}`)
-}
+let api: ApiClient
 
 function addEvent(workspaceId: string, changes: Partial<StoredAuditEvent> = {}) {
   db.auditEvents.push({
@@ -51,7 +39,7 @@ function addEvent(workspaceId: string, changes: Partial<StoredAuditEvent> = {}) 
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -72,7 +60,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
       details: { from: MEMBER, to: ADMIN },
     })
 
-    const response = await getAudit(users[role].id)
+    const response = await api.as(users[role].id).get(API_ROUTES.workspace().audit)
 
     expect(response.status).toBe(200)
     expect(auditEventsResponseSchema.parse(response.body)).toEqual({
@@ -98,7 +86,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
 
     addEvent(teamId, { details: { name: 'Team', slug: TEAM_SLUG } })
 
-    const response = await getAudit(users[role].id)
+    const response = await api.as(users[role].id).get(API_ROUTES.workspace().audit)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -114,9 +102,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
 
     addEvent(teamId)
 
-    const member = await getAudit(users[MEMBER].id)
+    const member = await api.as(users[MEMBER].id).get(API_ROUTES.workspace().audit)
 
-    const outsider = await getAudit(stranger.id)
+    const outsider = await api.as(stranger.id).get(API_ROUTES.workspace().audit)
 
     expect(outsider.status).toBe(404)
     expect(outsider.body).toEqual(member.body)
@@ -125,7 +113,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   test('answers 404 for a workspace that does not exist', async () => {
     const { users } = seedTeam()
 
-    const response = await getAudit(users[OWNER].id, '', MISSING_AUDIT_PATH)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace('missing').audit)
 
     expect(response.status).toBe(404)
   })
@@ -133,7 +123,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   test('answers 401 without a token', async () => {
     seedTeam()
 
-    const response = await request(server).get(AUDIT_PATH)
+    const response = await api.anonymous.get(API_ROUTES.workspace().audit)
 
     expect(response.status).toBe(401)
   })
@@ -145,7 +135,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
 
     addEvent(teamId)
 
-    const response = await getAudit(other.users[OWNER].id)
+    const response = await api
+      .as(other.users[OWNER].id)
+      .get(API_ROUTES.workspace().audit)
 
     expect(response.status).toBe(404)
   })
@@ -164,7 +156,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
       addEvent(teamId, { id, createdAt: new Date(`2026-12-06T${time}:00.000Z`) })
     }
 
-    const response = await getAudit(users[OWNER].id)
+    const response = await api.as(users[OWNER].id).get(API_ROUTES.workspace().audit)
 
     const { events: listed } = auditEventsResponseSchema.parse(response.body)
 
@@ -183,7 +175,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
       addEvent(teamId, { createdAt: new Date(Date.UTC(2026, 11, 6, 9, minute)) })
     }
 
-    const response = await getAudit(users[ADMIN].id, '?page=2&pageSize=2')
+    const response = await api
+      .as(users[ADMIN].id)
+      .get(`${API_ROUTES.workspace().audit}?page=2&pageSize=2`)
 
     const { events, total, page, pageSize } = auditEventsResponseSchema.parse(
       response.body,
@@ -201,7 +195,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
 
     addEvent(teamId)
 
-    const response = await getAudit(users[OWNER].id, '?page=9')
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().audit}?page=9`)
 
     expect(response.status).toBe(200)
     expect(response.body).toMatchObject({ events: [], total: 1, page: 9 })
@@ -210,7 +206,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   test('answers an empty list when there is no event', async () => {
     const { users } = seedTeam()
 
-    const response = await getAudit(users[OWNER].id)
+    const response = await api.as(users[OWNER].id).get(API_ROUTES.workspace().audit)
 
     expect(response.body).toEqual({ events: [], total: 0, page: 1, pageSize: 20 })
   })
@@ -220,7 +216,7 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
 
     addEvent(teamId)
 
-    const response = await getAudit(users[OWNER].id)
+    const response = await api.as(users[OWNER].id).get(API_ROUTES.workspace().audit)
 
     expect(response.body.events[0]).toMatchObject({ actor: null, target: null })
   })
@@ -234,7 +230,9 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
   ])('answers 400 for %s and names the field', async (query, field) => {
     const { users } = seedTeam()
 
-    const response = await getAudit(users[OWNER].id, `?${query}`)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().audit}?${query}`)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -246,9 +244,10 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
 
 describe('the OpenAPI document of the workspace audit log', () => {
   test('describes the route with its bearer scheme and answers', async () => {
-    const response = await request(server).get('/openapi.json')
+    const response = await api.anonymous.get('/openapi.json')
 
-    const { responses, security, tags } = response.body.paths[AUDIT_ROUTE].get
+    const { responses, security, tags } =
+      response.body.paths[API_ROUTES.workspace('{slug}').audit].get
 
     expect(Object.keys(responses)).toEqual(['200', '400', '401', '404'])
     expect(security).toEqual([{ bearer: [] }])

@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -16,8 +14,8 @@ import { TASK_TIME_ENTRY_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
-import { timeEntriesPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTimeEntry } from '@tests/support/seed/time'
 
@@ -26,21 +24,11 @@ const { MEMBER } = WORKSPACE_ROLE
 const BODY = { date: '2026-12-11', minutes: 90, note: 'Review' }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
-function as(
-  userId: string,
-  method: 'post' | 'patch' | 'delete',
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -56,7 +44,9 @@ describe('time entry events on the bus', () => {
   test('a logged entry is announced with its project and task', async () => {
     const { users, project, task } = seedCommentedTask()
 
-    const response = await as(users[MEMBER].id, 'post', timeEntriesPath(), BODY)
+    const response = await api
+      .as(users[MEMBER].id)
+      .post(API_ROUTES.workspace().project().task().timeEntries(), BODY)
 
     expect(response.status).toBe(201)
     expect(bus.sent(TASK_TIME_ENTRY_BUS_EVENT.CREATED)).toEqual([
@@ -73,13 +63,13 @@ describe('time entry events on the bus', () => {
 
     const entry = addTimeEntry(task.id, users[MEMBER].id, { minutes: 30 })
 
-    const path = timeEntriesPath(1, `/${entry.id}`)
+    const path = API_ROUTES.workspace().project().task(1).timeEntries(entry.id)
 
-    await as(users[MEMBER].id, 'patch', path, { minutes: 30 })
+    await api.as(users[MEMBER].id).patch(path, { minutes: 30 })
 
     expect(bus.isSilent()).toBe(true)
 
-    await as(users[MEMBER].id, 'patch', path, { minutes: 45 })
+    await api.as(users[MEMBER].id).patch(path, { minutes: 45 })
 
     expect(bus.sent(TASK_TIME_ENTRY_BUS_EVENT.UPDATED)).toEqual([
       {
@@ -95,11 +85,9 @@ describe('time entry events on the bus', () => {
 
     const entry = addTimeEntry(task.id, users[MEMBER].id)
 
-    const response = await as(
-      users[MEMBER].id,
-      'delete',
-      timeEntriesPath(1, `/${entry.id}`),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().project().task(1).timeEntries(entry.id))
 
     expect(response.status).toBe(204)
     expect(bus.sent(TASK_TIME_ENTRY_BUS_EVENT.DELETED)).toEqual([
@@ -112,11 +100,9 @@ describe('time entry events on the bus', () => {
 
     const entry = addTimeEntry(task.id, users[WORKSPACE_ROLE.OWNER].id)
 
-    const response = await as(
-      users[MEMBER].id,
-      'delete',
-      timeEntriesPath(1, `/${entry.id}`),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().project().task(1).timeEntries(entry.id))
 
     expect(response.status).toBe(403)
     expect(bus.isSilent()).toBe(true)

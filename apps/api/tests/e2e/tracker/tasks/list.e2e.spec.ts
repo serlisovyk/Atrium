@@ -1,14 +1,10 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { tasksResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   addProject,
   addProjectGuest,
@@ -21,15 +17,14 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function list(userId: string, path = tasksPath()) {
-  return sendAs(server, jwtService, 'get', userId, path)
+function list(userId: string, path = API_ROUTES.workspace().project().tasks()) {
+  return api.as(userId).get(path)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -206,7 +201,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
 
     addTask(project, statusId, users[OWNER].id, { parentId: parent.id })
 
-    const response = await list(users[OWNER].id, `${tasksPath()}?page=2&pageSize=1`)
+    const response = await list(
+      users[OWNER].id,
+      `${API_ROUTES.workspace().project().tasks()}?page=2&pageSize=1`,
+    )
 
     const { tasks } = tasksResponseSchema.parse(response.body)
 
@@ -245,7 +243,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
 
     addTask(archived, status?.id ?? '', users[OWNER].id)
 
-    const response = await list(users[OWNER].id, tasksPath('OLD'))
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('OLD').tasks(),
+    )
 
     expect(response.status).toBe(200)
     expect(tasksResponseSchema.parse(response.body).tasks).toHaveLength(1)
@@ -286,7 +287,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
   test('answers 404 for a project that does not exist', async () => {
     const { users } = seedTaskProject()
 
-    const response = await list(users[OWNER].id, tasksPath('NOPE'))
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('NOPE').tasks(),
+    )
 
     expect(response.status).toBe(404)
   })
@@ -300,7 +304,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
 
     join(users[OWNER].id, otherId, OWNER)
 
-    const response = await list(users[OWNER].id, tasksPath(PROJECT_KEY, 'other'))
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace('other').project().tasks(),
+    )
 
     expect(response.status).toBe(404)
   })
@@ -308,7 +315,10 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
   test('answers 400 for a key that is not 2 to 5 capital letters', async () => {
     const { users } = seedTaskProject()
 
-    const response = await list(users[OWNER].id, tasksPath('web'))
+    const response = await list(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('web').tasks(),
+    )
 
     expect(response.status).toBe(400)
   })
@@ -316,7 +326,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(tasksPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().tasks(),
+    )
 
     expect(response.status).toBe(401)
   })

@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AdminAccountsService } from '@modules/admin'
 import {
@@ -7,6 +6,7 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addUser } from '@tests/support/seed/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
@@ -52,8 +52,8 @@ describe('createConsoleResetUrl', () => {
 
     const url = await createUrl(app, ADMIN_EMAIL)
 
-    const check = await request(testApp.server).get(
-      `/api/v1/password-reset/${tokenOf(url)}`,
+    const check = await testApp.api.anonymous.get(
+      API_ROUTES.passwordReset(tokenOf(url)),
     )
 
     expect(url).toMatch(RESET_URL_PATTERN)

@@ -1,6 +1,4 @@
 import { Logger, type INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -18,30 +16,19 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject } from '@tests/support/seed/projects'
 import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const MEMBERS_PATH = '/api/v1/workspaces/team/members'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
-function send(
-  method: 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -57,12 +44,9 @@ describe('member events on the bus', () => {
   test('a role change keeps the rooms and waits for the listeners', async () => {
     const { teamId, users } = seedTeam()
 
-    const response = await send(
-      'patch',
-      users[OWNER].id,
-      `${MEMBERS_PATH}/${users[MEMBER].id}`,
-      { role: ADMIN },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().members(users[MEMBER].id), { role: ADMIN })
 
     expect(response.status).toBe(200)
     expect(bus.sent(MEMBER_BUS_EVENT.ROLE_CHANGED)).toEqual([
@@ -81,9 +65,11 @@ describe('member events on the bus', () => {
 
     const project = addProject(teamId, PROJECT_KEY)
 
-    await send('patch', users[OWNER].id, `${MEMBERS_PATH}/${users[MEMBER].id}`, {
-      role: GUEST,
-    })
+    await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().members(users[MEMBER].id), {
+        role: GUEST,
+      })
 
     expect(bus.sent(MEMBER_BUS_EVENT.ROLE_CHANGED)).toEqual([
       expect.objectContaining({
@@ -97,12 +83,9 @@ describe('member events on the bus', () => {
   test('announces nothing when the role change is forbidden', async () => {
     const { users } = seedTeam()
 
-    const response = await send(
-      'patch',
-      users[MEMBER].id,
-      `${MEMBERS_PATH}/${users[ADMIN].id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .patch(API_ROUTES.workspace().members(users[ADMIN].id), { role: GUEST })
 
     expect(response.status).toBe(403)
     expect(bus.isSilent()).toBe(true)
@@ -113,11 +96,9 @@ describe('member events on the bus', () => {
 
     const project = addProject(teamId, PROJECT_KEY)
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${MEMBERS_PATH}/${users[MEMBER].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(response.status).toBe(204)
     expect(bus.sent(MEMBER_BUS_EVENT.REMOVED)).toEqual([
@@ -144,11 +125,9 @@ describe('member events on the bus', () => {
       },
     )
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${MEMBERS_PATH}/${users[MEMBER].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(response.status).toBe(204)
     expect(error).toHaveBeenCalledWith('socket down', expect.any(String))
@@ -157,7 +136,9 @@ describe('member events on the bus', () => {
   test('leaving is a removal by the person themselves', async () => {
     const { users } = seedTeam()
 
-    const response = await send('delete', users[MEMBER].id, `${MEMBERS_PATH}/me`)
+    const response = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().members('me'))
 
     expect(response.status).toBe(204)
     expect(bus.sent(MEMBER_BUS_EVENT.REMOVED)).toEqual([
@@ -171,7 +152,9 @@ describe('member events on the bus', () => {
   test('announces nothing when the owner tries to leave', async () => {
     const { users } = seedTeam()
 
-    const response = await send('delete', users[OWNER].id, `${MEMBERS_PATH}/me`)
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members('me'))
 
     expect(response.status).toBe(409)
     expect(bus.isSilent()).toBe(true)
@@ -180,11 +163,9 @@ describe('member events on the bus', () => {
   test('announces nothing when a removal is forbidden', async () => {
     const { users } = seedTeam()
 
-    const response = await send(
-      'delete',
-      users[MEMBER].id,
-      `${MEMBERS_PATH}/${users[ADMIN].id}`,
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().members(users[ADMIN].id))
 
     expect(response.status).toBe(403)
     expect(bus.isSilent()).toBe(true)

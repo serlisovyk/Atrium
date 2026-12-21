@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -17,7 +15,8 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
@@ -25,24 +24,12 @@ import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const PROJECTS_PATH = '/api/v1/workspaces/team/projects'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
-function send(
-  method: 'post' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -58,10 +45,12 @@ describe('project events on the bus', () => {
   test('a created project is announced with its workspace', async () => {
     const { teamId, users } = seedTeam()
 
-    const response = await send('post', users[OWNER].id, PROJECTS_PATH, {
-      name: 'Website',
-      key: PROJECT_KEY,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().projects, {
+        name: 'Website',
+        key: PROJECT_KEY,
+      })
 
     expect(response.status).toBe(201)
     expect(bus.sent(PROJECT_BUS_EVENT.CREATED)).toEqual([
@@ -77,10 +66,12 @@ describe('project events on the bus', () => {
 
     addProject(teamId, PROJECT_KEY)
 
-    const response = await send('post', users[OWNER].id, PROJECTS_PATH, {
-      name: 'Website',
-      key: PROJECT_KEY,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().projects, {
+        name: 'Website',
+        key: PROJECT_KEY,
+      })
 
     expect(response.status).toBe(409)
     expect(bus.isSilent()).toBe(true)
@@ -91,9 +82,11 @@ describe('project events on the bus', () => {
 
     addProject(teamId, PROJECT_KEY)
 
-    const response = await send('patch', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
-      name: 'Site',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().root, {
+        name: 'Site',
+      })
 
     expect(response.status).toBe(200)
     expect(bus.sent(PROJECT_BUS_EVENT.UPDATED)).toEqual([
@@ -109,9 +102,11 @@ describe('project events on the bus', () => {
 
     addProject(teamId, PROJECT_KEY)
 
-    const response = await send('patch', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
-      name: '',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().root, {
+        name: '',
+      })
 
     expect(response.status).toBe(400)
     expect(bus.isSilent()).toBe(true)
@@ -122,9 +117,9 @@ describe('project events on the bus', () => {
 
     addProject(teamId, PROJECT_KEY)
 
-    await send('post', users[OWNER].id, `${PROJECTS_PATH}/WEB/archive`)
+    await api.as(users[OWNER].id).post(API_ROUTES.workspace().project().archive)
 
-    await send('post', users[OWNER].id, `${PROJECTS_PATH}/WEB/restore`)
+    await api.as(users[OWNER].id).post(API_ROUTES.workspace().project().restore)
 
     expect(bus.sent(PROJECT_BUS_EVENT.ARCHIVED)).toEqual([
       {
@@ -145,7 +140,7 @@ describe('project events on the bus', () => {
 
     addProject(teamId, PROJECT_KEY, { archivedAt: new Date() })
 
-    await send('post', users[OWNER].id, `${PROJECTS_PATH}/WEB/archive`)
+    await api.as(users[OWNER].id).post(API_ROUTES.workspace().project().archive)
 
     expect(bus.isSilent()).toBe(true)
   })
@@ -157,9 +152,11 @@ describe('project events on the bus', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await send('delete', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
-      key: PROJECT_KEY,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().root, {
+        key: PROJECT_KEY,
+      })
 
     expect(response.status).toBe(204)
 
@@ -177,9 +174,11 @@ describe('project events on the bus', () => {
 
     addProject(teamId, PROJECT_KEY)
 
-    const response = await send('delete', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
-      key: 'API',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().root, {
+        key: 'API',
+      })
 
     expect(response.status).toBe(400)
     expect(bus.isSilent()).toBe(true)
@@ -196,7 +195,7 @@ describe('project events on the bus', () => {
 
     addTaskTimer(task.id, users[MEMBER].id)
 
-    await send('delete', users[OWNER].id, `${PROJECTS_PATH}/WEB`, {
+    await api.as(users[OWNER].id).delete(API_ROUTES.workspace().project().root, {
       key: PROJECT_KEY,
     })
 
@@ -215,11 +214,9 @@ describe('project guest events on the bus', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${PROJECTS_PATH}/WEB/guests/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(204)
     expect(bus.sent(PROJECT_GUEST_BUS_EVENT.REMOVED)).toEqual([
@@ -237,11 +234,9 @@ describe('project guest events on the bus', () => {
 
     addProject(teamId, PROJECT_KEY)
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${PROJECTS_PATH}/WEB/guests/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(404)
     expect(bus.isSilent()).toBe(true)

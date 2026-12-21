@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   errorResponseSchema,
@@ -13,9 +10,9 @@ import {
 import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { linksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
@@ -33,8 +30,7 @@ import { addWorkspace } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function fillLinks(
   seeded: ReturnType<typeof seedLinkedTasks>,
@@ -50,12 +46,16 @@ function fillLinks(
   }
 }
 
-function link(userId: string, body: object, path = linksPath()) {
-  return sendAs(server, jwtService, 'post', userId, path, body)
+function link(
+  userId: string,
+  body: object,
+  path = API_ROUTES.workspace().project().task().links(),
+) {
+  return api.as(userId).post(path, body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -97,7 +97,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
         type: 'blocks',
         taskKey: 'WEB-1',
       },
-      linksPath(2),
+      API_ROUTES.workspace().project().task(2).links(),
     )
 
     expect(
@@ -118,7 +118,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
     const response = await link(
       users[OWNER].id,
       { type: 'relates', taskKey: highKey },
-      linksPath(lowNumber),
+      API_ROUTES.workspace().project().task(lowNumber).links(),
     )
 
     expect(response.status).toBe(201)
@@ -127,7 +127,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
     const reversed = await link(
       users[OWNER].id,
       { type: 'relates', taskKey: `WEB-${lowNumber}` },
-      linksPath(highKey === 'WEB-1' ? 1 : 2),
+      API_ROUTES.workspace()
+        .project()
+        .task(highKey === 'WEB-1' ? 1 : 2)
+        .links(),
     )
 
     expect(reversed.status).toBe(409)
@@ -326,7 +329,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
     const response = await link(
       users[OWNER].id,
       { type: 'blocks', taskKey: 'WEB-2' },
-      linksPath(9),
+      API_ROUTES.workspace().project().task(9).links(),
     )
 
     expect(response.status).toBe(404)
@@ -335,9 +338,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
   test('answers 401 without a token', async () => {
     seedLinkedTasks()
 
-    const response = await request(server)
-      .post(linksPath())
-      .send({ type: 'blocks', taskKey: 'WEB-2' })
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().task().links(),
+      { type: 'blocks', taskKey: 'WEB-2' },
+    )
 
     expect(response.status).toBe(401)
   })

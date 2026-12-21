@@ -1,12 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { projectResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject } from '@tests/support/seed/projects'
 import { addTaskTemplate } from '@tests/support/seed/task-templates'
 import { seedTeam } from '@tests/support/seed/workspaces'
@@ -14,11 +13,10 @@ import { seedTeam } from '@tests/support/seed/workspaces'
 const { OWNER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -33,14 +31,13 @@ describe('the task templates of a new project', () => {
 
     addTaskTemplate(source.id, 'Bug')
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'post',
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects`,
-      { name: 'Website', key: PROJECT_KEY, copyStatusesFrom: 'OLD' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().projects, {
+        name: 'Website',
+        key: PROJECT_KEY,
+        copyStatusesFrom: 'OLD',
+      })
 
     const { project } = projectResponseSchema.parse(response.body)
 

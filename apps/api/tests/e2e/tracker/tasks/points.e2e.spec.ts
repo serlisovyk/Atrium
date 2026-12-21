@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   taskResponseSchema,
@@ -8,11 +6,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { tasksPath } from '@tests/support/paths/tasks'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -21,8 +19,7 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed() {
   const seeded = seedTaskProject()
@@ -37,22 +34,15 @@ function seed() {
 }
 
 function update(userId: string, body: object, number = 1) {
-  return sendAs(
-    server,
-    jwtService,
-    'patch',
-    userId,
-    tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
-    body,
-  )
+  return api.as(userId).patch(API_ROUTES.workspace().project().tasks(number), body)
 }
 
 function create(userId: string, body: object) {
-  return sendAs(server, jwtService, 'post', userId, tasksPath(), body)
+  return api.as(userId).post(API_ROUTES.workspace().project().tasks(), body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -63,20 +53,12 @@ describe('the points of a task', () => {
   test('a task has no points until they are set, in every answer', async () => {
     const { users } = seed()
 
-    const open = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
-    const list = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(),
-    )
+    const open = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
+    const list = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks())
 
     expect(taskResponseSchema.parse(open.body).task.points).toBeNull()
     expect(tasksResponseSchema.parse(list.body).tasks[0]?.points).toBeNull()
@@ -272,14 +254,9 @@ describe('isolation', () => {
     addProject(other.id, PROJECT_KEY)
     join(stranger.id, other.id, OWNER)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      stranger.id,
-      tasksPath(project.key, TEAM_SLUG, '/1'),
-      { points: 3 },
-    )
+    const response = await api
+      .as(stranger.id)
+      .patch(API_ROUTES.workspace().project(project.key).tasks(1), { points: 3 })
 
     expect(response.status).toBe(404)
   })

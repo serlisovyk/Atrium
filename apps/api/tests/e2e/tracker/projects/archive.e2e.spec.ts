@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -10,9 +7,10 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -20,26 +18,23 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const PROJECTS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/projects`
-
 const ACTIONS = ['archive', 'restore'] as const
 
 type Action = (typeof ACTIONS)[number]
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function act(
   action: Action,
   userId: string,
-  path = `${PROJECTS_PATH}/WEB/${action}`,
+  path = `${API_ROUTES.workspace().projects}/WEB/${action}`,
 ) {
-  return sendAs(server, jwtService, 'post', userId, path)
+  return api.as(userId).post(path)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -68,21 +63,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/archive', () => {
 
     await act('archive', team[OWNER].id)
 
-    const list = await sendAs(
-      server,
-      jwtService,
-      'get',
-      team[MEMBER].id,
-      PROJECTS_PATH,
-    )
+    const list = await api.as(team[MEMBER].id).get(API_ROUTES.workspace().projects)
 
-    const opened = await sendAs(
-      server,
-      jwtService,
-      'get',
-      team[MEMBER].id,
-      `${PROJECTS_PATH}/WEB`,
-    )
+    const opened = await api
+      .as(team[MEMBER].id)
+      .get(API_ROUTES.workspace().project().root)
 
     const [listed] = projectsResponseSchema.parse(list.body).projects
 
@@ -140,14 +125,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/restore', () => {
 
     await act('restore', team[OWNER].id)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      team[OWNER].id,
-      `${PROJECTS_PATH}/WEB`,
-      { name: 'Renamed' },
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .patch(API_ROUTES.workspace().project().root, { name: 'Renamed' })
 
     expect(response.status).toBe(200)
   })
@@ -188,7 +168,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
     const response = await act(
       action,
       team[OWNER].id,
-      `${PROJECTS_PATH}/NOPE/${action}`,
+      `${API_ROUTES.workspace().projects}/NOPE/${action}`,
     )
 
     expect(response.status).toBe(404)
@@ -204,7 +184,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
     const response = await act(
       action,
       team[OWNER].id,
-      `${PROJECTS_PATH}/OTH/${action}`,
+      `${API_ROUTES.workspace().projects}/OTH/${action}`,
     )
 
     expect(response.status).toBe(404)
@@ -217,7 +197,7 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
     const response = await act(
       action,
       team[OWNER].id,
-      `${PROJECTS_PATH}/web/${action}`,
+      `${API_ROUTES.workspace().projects}/web/${action}`,
     )
 
     expect(response.status).toBe(400)
@@ -227,7 +207,9 @@ describe.each(ACTIONS)('POST .../projects/:key/%s access', (action) => {
     const { teamId } = seedTeam()
     addProject(teamId, PROJECT_KEY)
 
-    const response = await request(server).post(`${PROJECTS_PATH}/WEB/${action}`)
+    const response = await api.anonymous.post(
+      `${API_ROUTES.workspace().projects}/WEB/${action}`,
+    )
 
     expect(response.status).toBe(401)
   })

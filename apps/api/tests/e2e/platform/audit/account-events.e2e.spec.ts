@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { authResponseSchema, AUDIT_EVENT_TYPE } from '@atrium/shared'
 import {
@@ -9,36 +7,23 @@ import {
 } from '@tests/support/app/create-test-app'
 import { NEW_PASSWORD } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   readRefreshToken,
   REGISTRATION,
   registerUser,
 } from '@tests/support/http/auth'
 
-const PASSWORD_PATH = '/api/v1/account/password'
-
-const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
-
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 async function startSession() {
-  const response = await registerUser(server)
+  const response = await registerUser(api)
 
   const { accessToken, user } = authResponseSchema.parse(response.body)
 
   return { accessToken, refreshToken: readRefreshToken(response), user }
-}
-
-function post(accessToken: string, path: string, body: object = {}) {
-  return request(server)
-    .post(path)
-    .set('Authorization', `Bearer ${accessToken}`)
-    .send(body)
-}
-
-function changePassword(accessToken: string, body: object) {
-  return post(accessToken, PASSWORD_PATH, body)
 }
 
 function validChange() {
@@ -46,7 +31,7 @@ function validChange() {
 }
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -60,7 +45,9 @@ describe('the audit event of a password change', () => {
   test('is written with the user as actor and target, no workspace and no reason', async () => {
     const { accessToken, user } = await startSession()
 
-    const response = await changePassword(accessToken, validChange())
+    const response = await api
+      .withToken(accessToken)
+      .post(API_ROUTES.account.password, validChange())
 
     expect(response.status).toBe(204)
     expect(db.auditEvents).toEqual([
@@ -82,7 +69,7 @@ describe('the audit event of a password change', () => {
 
     fakePrisma.runTransaction.mockClear()
 
-    await changePassword(accessToken, validChange())
+    await api.withToken(accessToken).post(API_ROUTES.account.password, validChange())
 
     expect(fakePrisma.runTransaction).toHaveBeenCalledTimes(1)
     expect(fakePrisma.auditEvent.create).toHaveBeenCalledTimes(1)
@@ -91,10 +78,12 @@ describe('the audit event of a password change', () => {
   test('is not written for a wrong current password', async () => {
     const { accessToken } = await startSession()
 
-    const response = await changePassword(accessToken, {
-      ...validChange(),
-      currentPassword: 'not the password',
-    })
+    const response = await api
+      .withToken(accessToken)
+      .post(API_ROUTES.account.password, {
+        ...validChange(),
+        currentPassword: 'not the password',
+      })
 
     expect(response.status).toBe(400)
     expect(db.auditEvents).toEqual([])
@@ -103,14 +92,19 @@ describe('the audit event of a password change', () => {
   test('is not written for a body that fails its schema', async () => {
     const { accessToken } = await startSession()
 
-    const response = await changePassword(accessToken, { newPassword: 'short' })
+    const response = await api
+      .withToken(accessToken)
+      .post(API_ROUTES.account.password, { newPassword: 'short' })
 
     expect(response.status).toBe(400)
     expect(db.auditEvents).toEqual([])
   })
 
   test('is not written without a token', async () => {
-    const response = await request(server).post(PASSWORD_PATH).send(validChange())
+    const response = await api.anonymous.post(
+      API_ROUTES.account.password,
+      validChange(),
+    )
 
     expect(response.status).toBe(401)
     expect(db.auditEvents).toEqual([])
@@ -123,7 +117,9 @@ describe('the audit event of a password change', () => {
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await changePassword(accessToken, validChange())
+    const response = await api
+      .withToken(accessToken)
+      .post(API_ROUTES.account.password, validChange())
 
     expect(response.status).toBe(500)
     expect(response.text).not.toContain('connection lost')
@@ -136,7 +132,7 @@ describe('the audit event of a password change', () => {
   test('holds no password, hash or token', async () => {
     const { accessToken, refreshToken, user } = await startSession()
 
-    await changePassword(accessToken, validChange())
+    await api.withToken(accessToken).post(API_ROUTES.account.password, validChange())
 
     const stored = JSON.stringify(db.auditEvents)
 
@@ -156,7 +152,9 @@ describe('the audit event of logging out everywhere', () => {
   test('is written with the user as actor and target', async () => {
     const { accessToken, user } = await startSession()
 
-    const response = await post(accessToken, LOGOUT_ALL_PATH)
+    const response = await api
+      .withToken(accessToken)
+      .post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(204)
     expect(db.auditEvents).toEqual([
@@ -171,7 +169,7 @@ describe('the audit event of logging out everywhere', () => {
   })
 
   test('is not written without a token', async () => {
-    const response = await request(server).post(LOGOUT_ALL_PATH)
+    const response = await api.anonymous.post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(401)
     expect(db.auditEvents).toEqual([])
@@ -182,7 +180,9 @@ describe('the audit event of logging out everywhere', () => {
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await post(accessToken, LOGOUT_ALL_PATH)
+    const response = await api
+      .withToken(accessToken)
+      .post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(500)
     expect(db.refreshTokens.filter(({ userId }) => userId === user.id)).toHaveLength(
@@ -194,7 +194,7 @@ describe('the audit event of logging out everywhere', () => {
   test('holds no token', async () => {
     const { accessToken, refreshToken } = await startSession()
 
-    await post(accessToken, LOGOUT_ALL_PATH)
+    await api.withToken(accessToken).post(API_ROUTES.account.logoutAll)
 
     const stored = JSON.stringify(db.auditEvents)
 

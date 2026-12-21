@@ -1,8 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -13,7 +10,8 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { ROLE_ORDER, TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -23,13 +21,8 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 const NAME = 'Our Team'
 
-const WORKSPACE_PATH = `/api/v1/workspaces/${TEAM_SLUG}`
-
-const TRANSFER_PATH = `${WORKSPACE_PATH}/transfer`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function rolesOf() {
   return Object.fromEntries(db.memberships.map(({ userId, role }) => [userId, role]))
@@ -39,17 +32,8 @@ function countOwners() {
   return db.memberships.filter(({ role }) => role === OWNER).length
 }
 
-function send(
-  method: 'delete' | 'post',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -60,9 +44,11 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
   test('deletes the workspace for the owner who confirms its name', async () => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    const response = await send('delete', team[OWNER].id, WORKSPACE_PATH, {
-      name: NAME,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().root, {
+        name: NAME,
+      })
 
     expect(response.status).toBe(204)
     expect(response.body).toEqual({})
@@ -73,9 +59,11 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
   test.each([ADMIN, MEMBER, GUEST])('answers 403 to a %s', async (role) => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    const response = await send('delete', team[role].id, WORKSPACE_PATH, {
-      name: NAME,
-    })
+    const response = await api
+      .as(team[role].id)
+      .delete(API_ROUTES.workspace().root, {
+        name: NAME,
+      })
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -90,7 +78,9 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
   ])('answers 400 to %s and deletes nothing', async (_label, body, code) => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    const response = await send('delete', team[OWNER].id, WORKSPACE_PATH, body)
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().root, body)
 
     expect(response.status).toBe(400)
     expect(errorResponseSchema.parse(response.body).error).toMatchObject({
@@ -105,10 +95,14 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
     seedTeam(TEAM_SLUG, NAME)
     const stranger = addUser('Other')
 
-    const foreign = await send('delete', stranger.id, WORKSPACE_PATH, { name: NAME })
-    const missing = await send('delete', stranger.id, '/api/v1/workspaces/nothing', {
-      name: NAME,
-    })
+    const foreign = await api
+      .as(stranger.id)
+      .delete(API_ROUTES.workspace().root, { name: NAME })
+    const missing = await api
+      .as(stranger.id)
+      .delete(API_ROUTES.workspace('nothing').root, {
+        name: NAME,
+      })
 
     expect(foreign.status).toBe(404)
     expect(foreign.body).toEqual(missing.body)
@@ -118,21 +112,23 @@ describe('DELETE /api/v1/workspaces/:slug', () => {
   test('answers 404 to every former member afterwards', async () => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    await send('delete', team[OWNER].id, WORKSPACE_PATH, { name: NAME })
+    await api.as(team[OWNER].id).delete(API_ROUTES.workspace().root, { name: NAME })
 
     for (const role of ROLE_ORDER) {
-      const response = await send('delete', team[role].id, WORKSPACE_PATH, {
-        name: NAME,
-      })
+      const response = await api
+        .as(team[role].id)
+        .delete(API_ROUTES.workspace().root, {
+          name: NAME,
+        })
 
       expect(response.status).toBe(404)
     }
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server)
-      .delete(WORKSPACE_PATH)
-      .send({ name: NAME })
+    const response = await api.anonymous.delete(API_ROUTES.workspace().root, {
+      name: NAME,
+    })
 
     expect(response.status).toBe(401)
   })
@@ -144,9 +140,11 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     async (role) => {
       const { teamId, users: team } = seedTeam(TEAM_SLUG, NAME)
 
-      const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
-        userId: team[role].id,
-      })
+      const response = await api
+        .as(team[OWNER].id)
+        .post(API_ROUTES.workspace().transfer, {
+          userId: team[role].id,
+        })
 
       const { workspace } = workspaceResponseSchema.parse(response.body)
 
@@ -163,7 +161,9 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
 
     addProjectGuest(addProject(teamId, PROJECT_KEY), team[GUEST].id)
 
-    await send('post', team[OWNER].id, TRANSFER_PATH, { userId: team[GUEST].id })
+    await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().transfer, { userId: team[GUEST].id })
 
     expect(db.projectGuests).toHaveLength(0)
   })
@@ -171,9 +171,11 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   test.each([ADMIN, MEMBER, GUEST])('answers 403 to a %s', async (role) => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    const response = await send('post', team[role].id, TRANSFER_PATH, {
-      userId: team[role].id === team[MEMBER].id ? team[GUEST].id : team[MEMBER].id,
-    })
+    const response = await api
+      .as(team[role].id)
+      .post(API_ROUTES.workspace().transfer, {
+        userId: team[role].id === team[MEMBER].id ? team[GUEST].id : team[MEMBER].id,
+      })
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -184,9 +186,11 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
     const stranger = addUser('Other')
 
-    const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
-      userId: stranger.id,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().transfer, {
+        userId: stranger.id,
+      })
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -199,9 +203,11 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     const other = addUser('Other')
     join(other.id, randomUUID(), MEMBER)
 
-    const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
-      userId: other.id,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().transfer, {
+        userId: other.id,
+      })
 
     expect(response.status).toBe(404)
     expect(rolesOf()[other.id]).toBe(MEMBER)
@@ -221,9 +227,11 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
       return Promise.resolve({ count: 1 })
     })
 
-    const response = await send('post', team[OWNER].id, TRANSFER_PATH, {
-      userId: team[MEMBER].id,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().transfer, {
+        userId: team[MEMBER].id,
+      })
 
     expect(response.status).toBe(403)
     expect(rolesOf()[team[MEMBER].id]).toBe(MEMBER)
@@ -236,12 +244,9 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   ])('answers 400 to %s and changes nothing', async (_label, toBody) => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    const response = await send(
-      'post',
-      team[OWNER].id,
-      TRANSFER_PATH,
-      toBody(team[OWNER].id),
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().transfer, toBody(team[OWNER].id))
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -253,17 +258,14 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
     const stranger = addUser('Other')
 
-    const foreign = await send('post', stranger.id, TRANSFER_PATH, {
+    const foreign = await api.as(stranger.id).post(API_ROUTES.workspace().transfer, {
       userId: team[MEMBER].id,
     })
-    const missing = await send(
-      'post',
-      stranger.id,
-      '/api/v1/workspaces/nothing/transfer',
-      {
+    const missing = await api
+      .as(stranger.id)
+      .post(API_ROUTES.workspace('nothing').transfer, {
         userId: team[MEMBER].id,
-      },
-    )
+      })
 
     expect(foreign.status).toBe(404)
     expect(foreign.body).toEqual(missing.body)
@@ -273,22 +275,28 @@ describe('POST /api/v1/workspaces/:slug/transfer', () => {
   test('lets the former owner do nothing more than an admin', async () => {
     const { users: team } = seedTeam(TEAM_SLUG, NAME)
 
-    await send('post', team[OWNER].id, TRANSFER_PATH, { userId: team[MEMBER].id })
+    await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().transfer, { userId: team[MEMBER].id })
 
-    const again = await send('post', team[OWNER].id, TRANSFER_PATH, {
-      userId: team[OWNER].id,
-    })
-    const deletion = await send('delete', team[OWNER].id, WORKSPACE_PATH, {
-      name: NAME,
-    })
+    const again = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().transfer, {
+        userId: team[OWNER].id,
+      })
+    const deletion = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().root, {
+        name: NAME,
+      })
 
     expect([again.status, deletion.status]).toEqual([403, 403])
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server)
-      .post(TRANSFER_PATH)
-      .send({ userId: randomUUID() })
+    const response = await api.anonymous.post(API_ROUTES.workspace().transfer, {
+      userId: randomUUID(),
+    })
 
     expect(response.status).toBe(401)
   })

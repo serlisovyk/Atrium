@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -10,11 +7,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
@@ -29,18 +26,12 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const DAY_MS = 24 * 60 * 60 * 1000
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function move(userId: string, number: number, body: object, key = PROJECT_KEY) {
-  return sendAs(
-    server,
-    jwtService,
-    'post',
-    userId,
-    tasksPath(key, TEAM_SLUG, `/${number}/move`),
-    body,
-  )
+  return api
+    .as(userId)
+    .post(`${API_ROUTES.workspace().project(key).tasks()}/${number}/move`, body)
 }
 
 function columnOf(statusId: string) {
@@ -82,7 +73,7 @@ function seedColumns() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -116,13 +107,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
       afterId: web5.id,
     })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG).replace(/\/tasks$/, '/board'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
@@ -520,14 +507,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
     test('answers 400 for a number that is not a positive integer', async () => {
       const { users, started } = seedColumns()
 
-      const response = await sendAs(
-        server,
-        jwtService,
-        'post',
-        users[OWNER].id,
-        tasksPath(PROJECT_KEY, TEAM_SLUG, '/zero/move'),
-        { statusId: started },
-      )
+      const response = await api
+        .as(users[OWNER].id)
+        .post(`${API_ROUTES.workspace().project().tasks()}/zero/move`, {
+          statusId: started,
+        })
 
       expect(response.status).toBe(400)
     })
@@ -535,9 +519,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
     test('answers 401 without a token', async () => {
       const { started } = seedColumns()
 
-      const response = await request(server)
-        .post(tasksPath(PROJECT_KEY, TEAM_SLUG, '/3/move'))
-        .send({ statusId: started })
+      const response = await api.anonymous.post(
+        API_ROUTES.workspace().project().task(3).move,
+        { statusId: started },
+      )
 
       expect(response.status).toBe(401)
     })

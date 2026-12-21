@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -12,10 +9,9 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { labelsPath } from '@tests/support/paths/labels'
-import { taskTemplatesPath } from '@tests/support/paths/task-templates'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import {
   addTaskTemplate,
@@ -30,8 +26,7 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const TITLE = { title: 'Login fails' }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedBugTemplate() {
   const seeded = seedTaskProject()
@@ -57,13 +52,13 @@ function createFromTemplate(
   body: object = TITLE,
   key = PROJECT_KEY,
 ) {
-  const path = taskTemplatesPath(`/${templateId}/tasks`, key)
+  const path = API_ROUTES.workspace().project(key).taskFromTemplate(templateId)
 
-  return sendAs(server, jwtService, 'post', userId, path, body)
+  return api.as(userId).post(path, body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -294,13 +289,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('leaves a label that was deleted off the task', async () => {
     const { users, label, template } = seedBugTemplate()
 
-    const deleted = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      labelsPath(`/${label.id}`),
-    )
+    const deleted = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().labels(label.id))
 
     const response = await createFromTemplate(users[OWNER].id, template.id)
 
@@ -319,13 +310,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
       labelIds: [],
     })
 
-    const listed = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      taskTemplatesPath(),
-    )
+    const listed = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().taskTemplates())
 
     expect(
       taskTemplatesResponseSchema.parse(listed.body).templates[0],
@@ -395,9 +382,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('answers 401 without a token', async () => {
     const { template } = seedBugTemplate()
 
-    const response = await request(server)
-      .post(taskTemplatesPath(`/${template.id}/tasks`))
-      .send(TITLE)
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().taskFromTemplate(template.id),
+      TITLE,
+    )
 
     expect(response.status).toBe(401)
   })

@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   burndownResponseSchema,
@@ -10,11 +8,11 @@ import {
   type StatusCategory,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { sprintsPath } from '@tests/support/paths/sprints'
 import {
   addProject,
   addProjectGuest,
@@ -30,18 +28,7 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const COMPLETED_AT = new Date('2026-12-04T17:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function burndown(userId: string, id: string, query = '', key = PROJECT_KEY) {
-  return sendAs(
-    server,
-    jwtService,
-    'get',
-    userId,
-    sprintsPath(`/${id}/burndown${query}`, key),
-  )
-}
+let api: ApiClient
 
 function lineOf(response: request.Response) {
   return burndownResponseSchema
@@ -121,7 +108,7 @@ function seedCompletedSprint() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -132,7 +119,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
   test('answers the burndown of a completed sprint that matches its history', async () => {
     const { users, sprint } = seedCompletedSprint()
 
-    const response = await burndown(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(sprint.id))
 
     expect(response.status).toBe(200)
     expect(burndownResponseSchema.parse(response.body)).toEqual({
@@ -152,9 +141,17 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
   test('ends on the completion day of the time zone of the client', async () => {
     const { users, sprint } = seedCompletedSprint()
 
-    const utc = await burndown(users[OWNER].id, sprint.id, '?timeZone=UTC')
+    const utc = await api
+      .as(users[OWNER].id)
+      .get(
+        `${API_ROUTES.workspace().project().sprintBurndown(sprint.id)}?timeZone=UTC`,
+      )
 
-    const apia = await burndown(users[OWNER].id, sprint.id, '?timeZone=Pacific/Apia')
+    const apia = await api
+      .as(users[OWNER].id)
+      .get(
+        `${API_ROUTES.workspace().project().sprintBurndown(sprint.id)}?timeZone=Pacific/Apia`,
+      )
 
     expect(lineOf(utc)).toEqual([13, 8, 5, 5])
     expect(lineOf(apia)).toEqual([13, 8, 5, 5, 5])
@@ -174,11 +171,17 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
 
     addTask(project, todoId, users[OWNER].id, { sprintId: sprint.id, points: 3 })
 
-    const response = await burndown(users[GUEST].id, sprint.id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(sprint.id))
 
     expect(response.status).toBe(404)
 
-    const owner = await burndown(users[OWNER].id, sprint.id, '?timeZone=UTC')
+    const owner = await api
+      .as(users[OWNER].id)
+      .get(
+        `${API_ROUTES.workspace().project().sprintBurndown(sprint.id)}?timeZone=UTC`,
+      )
 
     expect(lineOf(owner)).toEqual([3, null, null, null])
   })
@@ -190,7 +193,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
 
       addProjectGuest(project, users[GUEST].id)
 
-      const response = await burndown(users[role].id, sprint.id)
+      const response = await api
+        .as(users[role].id)
+        .get(API_ROUTES.workspace().project().sprintBurndown(sprint.id))
 
       expect(response.status).toBe(200)
     },
@@ -208,7 +213,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
       updatedAt: COMPLETED_AT,
     })
 
-    const response = await burndown(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(sprint.id))
 
     const { days } = burndownResponseSchema.parse(response.body).burndown
 
@@ -220,7 +227,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
 
     const sprint = addSprint(project)
 
-    const response = await burndown(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(sprint.id))
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('SPRINT_STATE')
@@ -233,8 +242,12 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
 
     const foreign = addSprint(other, { state: 'completed' })
 
-    const unknown = await burndown(users[OWNER].id, UNKNOWN_ID)
-    const elsewhere = await burndown(users[OWNER].id, foreign.id)
+    const unknown = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(UNKNOWN_ID))
+    const elsewhere = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(foreign.id))
 
     expect(unknown.status).toBe(404)
     expect(elsewhere.status).toBe(404)
@@ -247,8 +260,12 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
     const other = addWorkspace('other')
     join(stranger.id, other.id, OWNER)
 
-    const foreign = await burndown(stranger.id, sprint.id)
-    const guest = await burndown(users[GUEST].id, sprint.id)
+    const foreign = await api
+      .as(stranger.id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(sprint.id))
+    const guest = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown(sprint.id))
 
     expect(foreign.status).toBe(404)
     expect(guest.status).toBe(404)
@@ -257,10 +274,22 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
   test('answers 400 for an unknown time zone, a malformed id and a malformed key', async () => {
     const { users, sprint } = seedCompletedSprint()
 
-    const zone = await burndown(users[OWNER].id, sprint.id, '?timeZone=Mars/Base')
-    const offset = await burndown(users[OWNER].id, sprint.id, '?timeZone=%2B02:00')
-    const id = await burndown(users[OWNER].id, 'nope')
-    const key = await burndown(users[OWNER].id, sprint.id, '', 'web')
+    const zone = await api
+      .as(users[OWNER].id)
+      .get(
+        `${API_ROUTES.workspace().project().sprintBurndown(sprint.id)}?timeZone=Mars/Base`,
+      )
+    const offset = await api
+      .as(users[OWNER].id)
+      .get(
+        `${API_ROUTES.workspace().project().sprintBurndown(sprint.id)}?timeZone=%2B02:00`,
+      )
+    const id = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintBurndown('nope'))
+    const key = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('web').sprintBurndown(sprint.id))
 
     expect(zone.status).toBe(400)
     expect(offset.status).toBe(400)
@@ -271,7 +300,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/burndown', () =
   test('answers 401 without a token', async () => {
     const { sprint } = seedCompletedSprint()
 
-    const response = await request(server).get(sprintsPath(`/${sprint.id}/burndown`))
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().sprintBurndown(sprint.id),
+    )
 
     expect(response.status).toBe(401)
   })

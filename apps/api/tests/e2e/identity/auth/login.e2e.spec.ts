@@ -2,8 +2,6 @@ import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
 import { verify } from 'argon2'
 import type * as argon2 from 'argon2'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -20,6 +18,8 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   findRefreshCookie,
   logInUser,
@@ -27,7 +27,6 @@ import {
   REGISTRATION,
 } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { LOGIN_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 import { banUser, refreshTokenOf, userByEmail } from '@tests/support/seed/users'
 
 vi.mock('argon2', async (importOriginal) => {
@@ -41,10 +40,10 @@ const ACCESS_TOKEN_LIFETIME_SECONDS = 900
 
 let app: INestApplication
 let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, jwtService, server } = await createTestApp())
+  ;({ app, jwtService, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -58,14 +57,15 @@ afterEach(() => vi.useRealTimers())
 
 describe('POST /api/v1/auth/login', () => {
   beforeEach(async () => {
-    await request(server).post(REGISTER_PATH).send(REGISTRATION)
+    await api.anonymous.post(API_ROUTES.auth.register, REGISTRATION)
     vi.mocked(verify).mockClear()
   })
 
   test('answers 200 with an access token and the public fields of the user', async () => {
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: REGISTRATION.password,
+    })
 
     const { accessToken, user } = authResponseSchema.parse(response.body)
 
@@ -101,9 +101,10 @@ describe('POST /api/v1/auth/login', () => {
       })
     }
 
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: REGISTRATION.password,
+    })
 
     expect(response.body.user).toMatchObject({
       language: 'en',
@@ -115,9 +116,10 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('signs a token of the user id that lives 15 minutes', async () => {
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: REGISTRATION.password,
+    })
 
     const payload = await jwtService.verifyAsync<{
       sub: string
@@ -130,9 +132,10 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('signs the id of the session of the new refresh token into the token', async () => {
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: REGISTRATION.password })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: REGISTRATION.password,
+    })
 
     const payload = await jwtService.verifyAsync<{ sid: string }>(
       response.body.accessToken,
@@ -144,20 +147,23 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('accepts the email in another case and with spaces', async () => {
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: '  ADA@Example.com ', password: REGISTRATION.password })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: '  ADA@Example.com ',
+      password: REGISTRATION.password,
+    })
 
     expect(response.status).toBe(200)
   })
 
   test('answers an unknown email and a wrong password with the same 401', async () => {
-    const wrongPassword = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: 'wrong password' })
-    const unknownEmail = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: 'nobody@example.com', password: REGISTRATION.password })
+    const wrongPassword = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: 'wrong password',
+    })
+    const unknownEmail = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: 'nobody@example.com',
+      password: REGISTRATION.password,
+    })
 
     expect(wrongPassword.status).toBe(401)
     expect(unknownEmail.status).toBe(401)
@@ -169,12 +175,13 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('answers a banned account the same 401 as a wrong password, with no cookie', async () => {
-    const wrongPassword = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: 'wrong password' })
+    const wrongPassword = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: 'wrong password',
+    })
     banUser(REGISTRATION.email)
 
-    const response = await logInUser(server)
+    const response = await logInUser(api)
 
     expect(response.status).toBe(401)
     expect(response.body).toEqual(wrongPassword.body)
@@ -185,7 +192,7 @@ describe('POST /api/v1/auth/login', () => {
     banUser(REGISTRATION.email)
     vi.mocked(verify).mockClear()
 
-    await logInUser(server)
+    await logInUser(api)
 
     expect(verify).toHaveBeenCalledTimes(1)
     expect(verify).toHaveBeenCalledWith(
@@ -198,7 +205,7 @@ describe('POST /api/v1/auth/login', () => {
     banUser(REGISTRATION.email)
     const signAsync = vi.spyOn(jwtService, 'signAsync')
 
-    const response = await logInUser(server)
+    const response = await logInUser(api)
 
     expect(signAsync).not.toHaveBeenCalled()
     expect(response.body).not.toHaveProperty('accessToken')
@@ -206,9 +213,10 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('verifies a dummy argon2 hash for an unknown email', async () => {
-    await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: 'nobody@example.com', password: REGISTRATION.password })
+    await api.anonymous.post(API_ROUTES.auth.login, {
+      email: 'nobody@example.com',
+      password: REGISTRATION.password,
+    })
 
     expect(verify).toHaveBeenCalledTimes(1)
     expect(verify).toHaveBeenCalledWith(
@@ -224,9 +232,10 @@ describe('POST /api/v1/auth/login', () => {
   test('signs no token when the credentials are wrong', async () => {
     const signAsync = vi.spyOn(jwtService, 'signAsync')
 
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: 'wrong password' })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: 'wrong password',
+    })
 
     expect(signAsync).not.toHaveBeenCalled()
     expect(response.body).not.toHaveProperty('accessToken')
@@ -234,16 +243,17 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('does not apply the registration minimum to the password', async () => {
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: 'x' })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: 'x',
+    })
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('INVALID_CREDENTIALS')
   })
 
   test('answers 400 with every missing field', async () => {
-    const response = await request(server).post(LOGIN_PATH).send({})
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {})
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -254,9 +264,10 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('answers 400 for an empty password and an email that is not an email', async () => {
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: 'ada', password: '' })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: 'ada',
+      password: '',
+    })
 
     expect(response.status).toBe(400)
     expect(response.body.error.details).toEqual({

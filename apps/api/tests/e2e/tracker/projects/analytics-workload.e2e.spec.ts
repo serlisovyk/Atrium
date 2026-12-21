@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import {
   afterAll,
   afterEach,
@@ -16,7 +14,8 @@ import { projectWorkloadResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
@@ -29,19 +28,12 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const NOW = new Date('2026-12-11T10:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function workloadPath(query = '', key = PROJECT_KEY, slug = TEAM_SLUG) {
-  return `/api/v1/workspaces/${slug}/projects/${key}/analytics/workload${query}`
-}
-
-function summaryPath() {
-  return `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/analytics`
-}
+let api: ApiClient
 
 function workload(userId: string, query = '', key = PROJECT_KEY, slug = TEAM_SLUG) {
-  return sendAs(server, jwtService, 'get', userId, workloadPath(query, key, slug))
+  return api
+    .as(userId)
+    .get(`${API_ROUTES.workspace(slug).project(key).workload}${query}`)
 }
 
 function read(response: request.Response) {
@@ -49,7 +41,7 @@ function read(response: request.Response) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -244,13 +236,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics/workload', () => 
 
       addProjectGuest(project, users[GUEST].id)
 
-      const summary = await sendAs(
-        server,
-        jwtService,
-        'get',
-        users[role].id,
-        summaryPath(),
-      )
+      const summary = await api
+        .as(users[role].id)
+        .get(API_ROUTES.workspace().project().analytics)
 
       const response = await workload(users[role].id)
 
@@ -287,7 +275,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics/workload', () => 
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(workloadPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().workload,
+    )
 
     expect(response.status).toBe(401)
   })

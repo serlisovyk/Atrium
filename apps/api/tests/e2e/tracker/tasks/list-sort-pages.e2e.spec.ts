@@ -1,14 +1,10 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { tasksResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject, addStatuses } from '@tests/support/seed/projects'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -17,8 +13,7 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed() {
   const seeded = seedTaskProject()
@@ -31,8 +26,12 @@ function seed() {
   return { ...seeded, ids, add, userId: seeded.users[OWNER].id }
 }
 
-function get(userId: string, query: string, path = tasksPath()) {
-  return sendAs(server, jwtService, 'get', userId, `${path}?${query}`)
+function get(
+  userId: string,
+  query: string,
+  path = API_ROUTES.workspace().project().tasks(),
+) {
+  return api.as(userId).get(`${path}?${query}`)
 }
 
 async function numbers(userId: string, query: string) {
@@ -46,7 +45,7 @@ async function numbers(userId: string, query: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -265,7 +264,9 @@ describe('GET .../tasks errors', () => {
   test('answers 401 without a token', async () => {
     seed()
 
-    const response = await request(server).get(`${tasksPath()}?priority=high`)
+    const response = await api.anonymous.get(
+      `${API_ROUTES.workspace().project().tasks()}?priority=high`,
+    )
 
     expect(response.status).toBe(401)
   })
@@ -292,7 +293,7 @@ describe('GET .../tasks errors', () => {
     const response = await get(
       userId,
       'search=Task',
-      tasksPath(PROJECT_KEY, 'other'),
+      API_ROUTES.workspace('other').project().tasks(),
     )
 
     expect(response.status).toBe(404)

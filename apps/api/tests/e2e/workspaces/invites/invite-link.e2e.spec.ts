@@ -1,8 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -29,7 +27,8 @@ import {
 import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { bearerOf } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
@@ -43,7 +42,7 @@ const ACCEPT_LIMIT = 10
 
 let app: INestApplication
 let jwtService: JwtService
-let server: App
+let api: ApiClient
 let teamId: string
 let bus: BusSpy
 
@@ -71,28 +70,6 @@ function storeInvite(change: Partial<StoredInvite> = {}) {
   return invite
 }
 
-function preview(token: string) {
-  return request(server).get(`/api/v1/invites/${token}`)
-}
-
-async function previewAs(userId: string, token: string) {
-  return request(server)
-    .get(`/api/v1/invites/${token}`)
-    .set('Authorization', await bearerOf(jwtService, userId))
-}
-
-function previewWith(authorization: string) {
-  return request(server)
-    .get(`/api/v1/invites/${TOKEN}`)
-    .set('Authorization', authorization)
-}
-
-async function accept(userId: string, token: string) {
-  return request(server)
-    .post(`/api/v1/invites/${token}/accept`)
-    .set('Authorization', await bearerOf(jwtService, userId))
-}
-
 const INVALID_LINKS: [string, () => void][] = [
   ['an unknown token', () => undefined],
   ['a revoked link', () => void storeInvite({ revokedAt: new Date() })],
@@ -104,7 +81,7 @@ const INVALID_LINKS: [string, () => void][] = [
 ]
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api, jwtService } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -122,7 +99,7 @@ describe('GET /api/v1/invites/:token', () => {
   test('shows the workspace name and the role without a token', async () => {
     storeInvite({ role: GUEST })
 
-    const response = await preview(TOKEN)
+    const response = await api.anonymous.get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(200)
     expect(invitePreviewResponseSchema.parse(response.body)).toEqual({
@@ -136,19 +113,23 @@ describe('GET /api/v1/invites/:token', () => {
   test('shows a link that is used but not up yet', async () => {
     storeInvite({ maxUses: 2, usedCount: 1 })
 
-    expect((await preview(TOKEN)).status).toBe(200)
+    expect((await api.anonymous.get(API_ROUTES.invites.link(TOKEN))).status).toBe(
+      200,
+    )
   })
 
   test('shows an unlimited link however often it was used', async () => {
     storeInvite({ maxUses: null, usedCount: 500 })
 
-    expect((await preview(TOKEN)).status).toBe(200)
+    expect((await api.anonymous.get(API_ROUTES.invites.link(TOKEN))).status).toBe(
+      200,
+    )
   })
 
   test.each(INVALID_LINKS)('answers 404 NOT_FOUND to %s', async (_label, store) => {
     store()
 
-    const response = await preview(TOKEN)
+    const response = await api.anonymous.get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -162,7 +143,7 @@ describe('GET /api/v1/invites/:token', () => {
       db.invites.length = 0
       store()
 
-      const response = await preview(TOKEN)
+      const response = await api.anonymous.get(API_ROUTES.invites.link(TOKEN))
 
       answers.add(`${response.status} ${response.text}`)
     }
@@ -171,7 +152,9 @@ describe('GET /api/v1/invites/:token', () => {
   })
 
   test('answers 400 to a token that is too long', async () => {
-    const response = await preview('a'.repeat(INVITE_TOKEN_MAX_LENGTH + 1))
+    const response = await api.anonymous.get(
+      API_ROUTES.invites.link('a'.repeat(INVITE_TOKEN_MAX_LENGTH + 1)),
+    )
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -180,9 +163,11 @@ describe('GET /api/v1/invites/:token', () => {
   test('answers 429 over the limit of one address', async () => {
     storeInvite()
 
-    for (let call = 0; call < PREVIEW_LIMIT; call += 1) await preview(TOKEN)
+    for (let call = 0; call < PREVIEW_LIMIT; call += 1) {
+      await api.anonymous.get(API_ROUTES.invites.link(TOKEN))
+    }
 
-    const response = await preview(TOKEN)
+    const response = await api.anonymous.get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(429)
     expect(response.headers['retry-after']).toBeDefined()
@@ -196,7 +181,7 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
 
     join(userId, teamId, OWNER)
 
-    const response = await previewAs(userId, TOKEN)
+    const response = await api.as(userId).get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(200)
     expect(invitePreviewResponseSchema.parse(response.body)).toEqual({
@@ -214,7 +199,7 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
 
       join(userId, teamId, MEMBER)
 
-      const response = await previewAs(userId, TOKEN)
+      const response = await api.as(userId).get(API_ROUTES.invites.link(TOKEN))
 
       expect(response.status).toBe(200)
       expect(response.body).toMatchObject({ workspaceSlug: TEAM_SLUG })
@@ -226,13 +211,15 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
 
     join(userId, teamId, MEMBER)
 
-    expect((await previewAs(userId, TOKEN)).status).toBe(404)
+    expect((await api.as(userId).get(API_ROUTES.invites.link(TOKEN))).status).toBe(
+      404,
+    )
   })
 
   test('gives no slug to a person who is not a member of a live link', async () => {
     storeInvite()
 
-    const response = await previewAs(randomUUID(), TOKEN)
+    const response = await api.as(randomUUID()).get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ workspaceName: 'Team of Ada', role: MEMBER })
@@ -246,7 +233,7 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
 
     join(userId, otherId, OWNER)
 
-    const response = await previewAs(userId, TOKEN)
+    const response = await api.as(userId).get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ workspaceName: 'Team of Ada', role: MEMBER })
@@ -258,7 +245,7 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
       store()
       join(randomUUID(), teamId, OWNER)
 
-      const response = await previewAs(randomUUID(), TOKEN)
+      const response = await api.as(randomUUID()).get(API_ROUTES.invites.link(TOKEN))
 
       expect(response.status).toBe(404)
       expect(response.text).not.toContain('team"')
@@ -279,7 +266,9 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
     storeInvite()
     join(randomUUID(), teamId, OWNER)
 
-    const response = await previewWith(await authorize())
+    const response = await api
+      .withAuthorization(await authorize())
+      .get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ workspaceName: 'Team of Ada', role: MEMBER })
@@ -288,7 +277,9 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
   test('treats a broken token as a guest on a dead link: 404, never 401', async () => {
     storeInvite({ revokedAt: new Date() })
 
-    const response = await previewWith('Bearer not-a-jwt')
+    const response = await api
+      .withAuthorization('Bearer not-a-jwt')
+      .get(API_ROUTES.invites.link(TOKEN))
 
     expect(response.status).toBe(404)
   })
@@ -304,7 +295,13 @@ describe('GET /api/v1/invites/:token as a signed-in person', () => {
       { expiresIn: -10 },
     )
 
-    expect((await previewWith(`Bearer ${token}`)).status).toBe(404)
+    expect(
+      (
+        await api
+          .withAuthorization(`Bearer ${token}`)
+          .get(API_ROUTES.invites.link(TOKEN))
+      ).status,
+    ).toBe(404)
   })
 })
 
@@ -312,7 +309,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
   test('answers 401 without an access token', async () => {
     const invite = storeInvite()
 
-    const response = await request(server).post(`/api/v1/invites/${TOKEN}/accept`)
+    const response = await api.anonymous.post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(401)
     expect(invite.usedCount).toBe(0)
@@ -323,7 +320,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
     const invite = storeInvite({ role: GUEST, maxUses: 3 })
     const userId = randomUUID()
 
-    const response = await accept(userId, TOKEN)
+    const response = await api.as(userId).post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(200)
     expect(acceptInviteResponseSchema.parse(response.body)).toEqual({
@@ -339,7 +336,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
     const invite = storeInvite({ role: GUEST, maxUses: 3 })
     const userId = randomUUID()
 
-    await accept(userId, TOKEN)
+    await api.as(userId).post(API_ROUTES.invites.accept(TOKEN))
 
     expect(bus.sent(INVITE_BUS_EVENT.ACCEPTED)).toEqual([
       { inviteId: invite.id, workspaceId: teamId, userId, role: GUEST },
@@ -352,8 +349,8 @@ describe('POST /api/v1/invites/:token/accept', () => {
 
     join(userId, teamId, MEMBER)
 
-    await accept(userId, TOKEN)
-    await accept(randomUUID(), 'unknown-token')
+    await api.as(userId).post(API_ROUTES.invites.accept(TOKEN))
+    await api.as(randomUUID()).post(API_ROUTES.invites.accept('unknown-token'))
 
     expect(bus.sent(INVITE_BUS_EVENT.ACCEPTED)).toEqual([])
   })
@@ -364,7 +361,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
 
     join(userId, teamId, OWNER)
 
-    const response = await accept(userId, TOKEN)
+    const response = await api.as(userId).post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ workspaceSlug: TEAM_SLUG })
@@ -380,7 +377,7 @@ describe('POST /api/v1/invites/:token/accept', () => {
 
     join(userId, teamId, MEMBER)
 
-    const response = await accept(userId, TOKEN)
+    const response = await api.as(userId).post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(200)
     expect(invite.usedCount).toBe(1)
@@ -389,7 +386,9 @@ describe('POST /api/v1/invites/:token/accept', () => {
   test.each(INVALID_LINKS)('answers 404 NOT_FOUND to %s', async (_label, store) => {
     store()
 
-    const response = await accept(randomUUID(), TOKEN)
+    const response = await api
+      .as(randomUUID())
+      .post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -399,18 +398,17 @@ describe('POST /api/v1/invites/:token/accept', () => {
   test('gives the same answer as the preview for an invalid link', async () => {
     storeInvite({ revokedAt: new Date() })
 
-    const shown = await preview(TOKEN)
-    const joined = await accept(randomUUID(), TOKEN)
+    const shown = await api.anonymous.get(API_ROUTES.invites.link(TOKEN))
+    const joined = await api.as(randomUUID()).post(API_ROUTES.invites.accept(TOKEN))
 
     expect(joined.status).toBe(shown.status)
     expect(joined.body).toEqual(shown.body)
   })
 
   test('answers 400 to a token that is too long', async () => {
-    const response = await accept(
-      randomUUID(),
-      'a'.repeat(INVITE_TOKEN_MAX_LENGTH + 1),
-    )
+    const response = await api
+      .as(randomUUID())
+      .post(API_ROUTES.invites.accept('a'.repeat(INVITE_TOKEN_MAX_LENGTH + 1)))
 
     expect(response.status).toBe(400)
   })
@@ -419,10 +417,12 @@ describe('POST /api/v1/invites/:token/accept', () => {
     storeInvite({ maxUses: null })
 
     for (let call = 0; call < ACCEPT_LIMIT; call += 1) {
-      await accept(randomUUID(), TOKEN)
+      await api.as(randomUUID()).post(API_ROUTES.invites.accept(TOKEN))
     }
 
-    const response = await accept(randomUUID(), TOKEN)
+    const response = await api
+      .as(randomUUID())
+      .post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(429)
     expect(response.headers['retry-after']).toBeDefined()
@@ -439,7 +439,9 @@ describe('POST /api/v1/invites/:token/accept over the member limit', () => {
 
     fill(teamId, WORKSPACE_MEMBERS_MAX - 1)
 
-    const response = await accept(randomUUID(), TOKEN)
+    const response = await api
+      .as(randomUUID())
+      .post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(200)
     expect(db.memberships).toHaveLength(WORKSPACE_MEMBERS_MAX)
@@ -451,7 +453,9 @@ describe('POST /api/v1/invites/:token/accept over the member limit', () => {
 
     fill(teamId, WORKSPACE_MEMBERS_MAX)
 
-    const response = await accept(randomUUID(), TOKEN)
+    const response = await api
+      .as(randomUUID())
+      .post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('WORKSPACE_MEMBERS_LIMIT')
@@ -467,7 +471,7 @@ describe('POST /api/v1/invites/:token/accept over the member limit', () => {
     fill(teamId, WORKSPACE_MEMBERS_MAX - 1)
     join(userId, teamId, MEMBER)
 
-    const response = await accept(userId, TOKEN)
+    const response = await api.as(userId).post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(200)
     expect(db.memberships).toHaveLength(WORKSPACE_MEMBERS_MAX)
@@ -481,7 +485,9 @@ describe('POST /api/v1/invites/:token/accept over the member limit', () => {
 
     fill(otherId, WORKSPACE_MEMBERS_MAX)
 
-    const response = await accept(randomUUID(), TOKEN)
+    const response = await api
+      .as(randomUUID())
+      .post(API_ROUTES.invites.accept(TOKEN))
 
     expect(response.status).toBe(200)
   })

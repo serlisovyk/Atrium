@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -14,27 +12,20 @@ import {
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
 
 const { OWNER, ADMIN, MEMBER } = WORKSPACE_ROLE
 
-const WORKSPACE_PATH = '/api/v1/workspaces/team'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(method: 'delete', userId: string, path: string, body?: object) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -60,11 +51,9 @@ describe('a timer that is discarded', () => {
     addTaskTimer(subtask.id, users[ADMIN].id)
     addTaskTimer(kept.id, users[OWNER].id)
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().tasks(task.number))
 
     expect(response.status).toBe(204)
     expect(db.taskTimers.map(({ taskId }) => taskId)).toEqual([kept.id])
@@ -95,12 +84,9 @@ describe('a timer that is discarded', () => {
 
     addTaskTimer(task.id, users[MEMBER].id)
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/projects/WEB`,
-      { key: PROJECT_KEY },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().root, { key: PROJECT_KEY })
 
     expect(response.status).toBe(204)
     expect(db.taskTimers).toHaveLength(0)
@@ -124,11 +110,9 @@ describe('a timer that is discarded', () => {
 
     addTaskTimer(task.id, users[MEMBER].id)
 
-    const response = await send(
-      'delete',
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${task.number}`),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().project().tasks(task.number))
 
     expect(response.status).toBe(403)
     expect(toUser).not.toHaveBeenCalled()

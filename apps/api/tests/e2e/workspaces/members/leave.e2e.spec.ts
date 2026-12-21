@@ -1,35 +1,20 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { errorResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addUser } from '@tests/support/seed/users'
 import { roleOf, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(
-  method: 'get' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -40,7 +25,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/me', () => {
   test.each([ADMIN, MEMBER, GUEST])('lets a %s leave', async (role) => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send('delete', team[role].id, `${MEMBERS_PATH}/me`)
+    const response = await api
+      .as(team[role].id)
+      .delete(API_ROUTES.workspace().members('me'))
 
     expect(response.status).toBe(204)
     expect(roleOf(team[role].id, teamId)).toBeUndefined()
@@ -50,7 +37,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/me', () => {
   test('answers 409 OWNER_CANNOT_LEAVE to the owner, who stays the owner', async () => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send('delete', team[OWNER].id, `${MEMBERS_PATH}/me`)
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().members('me'))
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -63,7 +52,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/me', () => {
   test('is matched before :userId, not rejected as a malformed id', async () => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send('delete', team[GUEST].id, `${MEMBERS_PATH}/me`)
+    const response = await api
+      .as(team[GUEST].id)
+      .delete(API_ROUTES.workspace().members('me'))
 
     expect(response.status).toBe(204)
     expect(fakePrisma.membership.deleteMany).toHaveBeenCalledWith({
@@ -75,8 +66,12 @@ describe('DELETE /api/v1/workspaces/:slug/members/me', () => {
     seedTeam()
     const stranger = addUser('Stranger')
 
-    const foreign = await send('delete', stranger.id, `${MEMBERS_PATH}/me`)
-    const anonymous = await request(server).delete(`${MEMBERS_PATH}/me`)
+    const foreign = await api
+      .as(stranger.id)
+      .delete(API_ROUTES.workspace().members('me'))
+    const anonymous = await api.anonymous.delete(
+      API_ROUTES.workspace().members('me'),
+    )
 
     expect(foreign.status).toBe(404)
     expect(anonymous.status).toBe(401)

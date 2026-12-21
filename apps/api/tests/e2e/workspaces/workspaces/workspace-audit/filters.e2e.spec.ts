@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   AUDIT_EVENT_TYPE,
@@ -17,19 +14,14 @@ import {
   type StoredAuditEvent,
 } from '@tests/support/fake-prisma'
 import { isCountQuery, sentSqls, toIdRows } from '@tests/support/fakes/audit-log'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 
-const AUDIT_PATH = '/api/v1/workspaces/team/audit'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-function getAudit(userId: string, query: string) {
-  return sendAs(server, jwtService, 'get', userId, `${AUDIT_PATH}${query}`)
-}
+let api: ApiClient
 
 function addEvent(workspaceId: string | null) {
   const event: StoredAuditEvent = {
@@ -57,7 +49,7 @@ function answerWith(ids: string[], total: number) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -70,7 +62,9 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
 
     const query = `?type=project_deleted,project_archived&actorId=${users[MEMBER].id}&searchTerm=MIA&from=2026-11-01&to=2026-11-30&page=2&pageSize=5`
 
-    const response = await getAudit(users[OWNER].id, query)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().audit}${query}`)
 
     const [ids, count] = sentSqls()
 
@@ -98,10 +92,9 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
     addEvent(teamId)
     answerWith([found.id], 7)
 
-    const response = await getAudit(
-      users[OWNER].id,
-      '?searchTerm=text&page=3&pageSize=1',
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().audit}?searchTerm=text&page=3&pageSize=1`)
 
     const { events, total, page, pageSize } = auditEventsResponseSchema.parse(
       response.body,
@@ -122,7 +115,9 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
 
     answerWith([foreign.id, account.id], 2)
 
-    const response = await getAudit(users[OWNER].id, '?searchTerm=text')
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().audit}?searchTerm=text`)
 
     expect(response.body.events).toEqual([])
   })
@@ -130,7 +125,9 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   test('answers an empty list with a zero total when nothing is found', async () => {
     const { users } = seedTeam()
 
-    const response = await getAudit(users[OWNER].id, '?searchTerm=zzz')
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().audit}?searchTerm=zzz`)
 
     expect(response.body).toEqual({ events: [], total: 0, page: 1, pageSize: 20 })
   })
@@ -149,7 +146,9 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   ])('answers 400 for %s and names the field', async (query, field) => {
     const { users } = seedTeam()
 
-    const response = await getAudit(users[OWNER].id, `?${query}`)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().audit}?${query}`)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -162,9 +161,13 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   test('answers 404 to a member who adds filters, and 401 without a token', async () => {
     const { users } = seedTeam()
 
-    const member = await getAudit(users[MEMBER].id, '?type=project_created')
+    const member = await api
+      .as(users[MEMBER].id)
+      .get(`${API_ROUTES.workspace().audit}?type=project_created`)
 
-    const anonymous = await request(server).get(`${AUDIT_PATH}?searchTerm=a`)
+    const anonymous = await api.anonymous.get(
+      `${API_ROUTES.workspace().audit}?searchTerm=a`,
+    )
 
     expect(member.status).toBe(404)
     expect(anonymous.status).toBe(401)

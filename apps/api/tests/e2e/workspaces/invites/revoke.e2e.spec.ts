@@ -1,32 +1,26 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { invitesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import {
   db,
   fakePrisma,
   resetFakePrisma,
   type StoredInvite,
 } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let invitesStored = 0
 
 interface InviteChange extends Partial<StoredInvite> {
@@ -54,17 +48,8 @@ function storeInvite(workspaceId: string, change: InviteChange) {
   return invite
 }
 
-function send(
-  method: 'get' | 'post' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -81,11 +66,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
       const { teamId, users: team } = seedTeam()
       const invite = storeInvite(teamId, { createdById: team[ADMIN].id, role })
 
-      const response = await send(
-        'delete',
-        team[OWNER].id,
-        `${INVITES_PATH}/${invite.id}`,
-      )
+      const response = await api
+        .as(team[OWNER].id)
+        .delete(API_ROUTES.workspace().invites(invite.id))
 
       expect(response.status).toBe(204)
       expect(response.text).toBe('')
@@ -99,11 +82,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
       const { teamId, users: team } = seedTeam()
       const invite = storeInvite(teamId, { createdById: team[OWNER].id, role })
 
-      const response = await send(
-        'delete',
-        team[ADMIN].id,
-        `${INVITES_PATH}/${invite.id}`,
-      )
+      const response = await api
+        .as(team[ADMIN].id)
+        .delete(API_ROUTES.workspace().invites(invite.id))
 
       expect(response.status).toBe(204)
       expect(invite.revokedAt).toBeInstanceOf(Date)
@@ -114,11 +95,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     const { teamId, users: team } = seedTeam()
     const invite = storeInvite(teamId, { createdById: team[OWNER].id, role: ADMIN })
 
-    const response = await send(
-      'delete',
-      team[ADMIN].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -130,8 +109,10 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     const kept = storeInvite(teamId, { createdById: team[OWNER].id })
     const revoked = storeInvite(teamId, { createdById: team[OWNER].id })
 
-    await send('delete', team[OWNER].id, `${INVITES_PATH}/${revoked.id}`)
-    const response = await send('get', team[OWNER].id, INVITES_PATH)
+    await api.as(team[OWNER].id).delete(API_ROUTES.workspace().invites(revoked.id))
+    const response = await api
+      .as(team[OWNER].id)
+      .get(API_ROUTES.workspace().invites())
 
     const ids = invitesResponseSchema
       .parse(response.body)
@@ -144,11 +125,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     const { teamId, users: team } = seedTeam()
     const invite = storeInvite(teamId, { createdById: team[OWNER].id })
 
-    const response = await send(
-      'delete',
-      team[actor].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(team[actor].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(403)
     expect(invite.revokedAt).toBeNull()
@@ -157,7 +136,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   test('answers 400 to an id that is not a uuid', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('delete', team[OWNER].id, `${INVITES_PATH}/nope`)
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites('nope'))
 
     expect(response.status).toBe(400)
   })
@@ -165,11 +146,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
   test('answers 404 for an id that does not exist', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${INVITES_PATH}/${randomUUID()}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites(randomUUID()))
 
     expect(response.status).toBe(404)
   })
@@ -182,11 +161,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
       workspaceId: foreign.id,
     })
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(404)
     expect(invite.revokedAt).toBeNull()
@@ -200,11 +177,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     const { teamId, users: team } = seedTeam()
     const invite = storeInvite(teamId, { createdById: team[OWNER].id, ...change })
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(404)
   })
@@ -218,11 +193,9 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
       return Promise.resolve({ count: 0 })
     })
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -233,18 +206,18 @@ describe('DELETE /api/v1/workspaces/:slug/invites/:id', () => {
     const invite = storeInvite(teamId, { createdById: team[OWNER].id })
     const stranger = addUser('Stranger')
 
-    const response = await send(
-      'delete',
-      stranger.id,
-      `${INVITES_PATH}/${invite.id}`,
-    )
+    const response = await api
+      .as(stranger.id)
+      .delete(API_ROUTES.workspace().invites(invite.id))
 
     expect(response.status).toBe(404)
     expect(invite.revokedAt).toBeNull()
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).delete(`${INVITES_PATH}/${randomUUID()}`)
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().invites(randomUUID()),
+    )
 
     expect(response.status).toBe(401)
   })

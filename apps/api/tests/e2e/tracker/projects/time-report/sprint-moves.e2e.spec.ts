@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -14,9 +12,9 @@ import {
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { readTimeReport } from '@tests/support/http/time-report'
-import { sprintReportPath } from '@tests/support/paths/time-report'
 import { addSprint } from '@tests/support/seed/sprints'
 import { addTaskEvent } from '@tests/support/seed/tasks'
 import { addTimeEntry, seedReportProject } from '@tests/support/seed/time'
@@ -26,15 +24,16 @@ const { OWNER } = WORKSPACE_ROLE
 const NOW = new Date('2026-12-17T10:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function report(userId: string, id: string, query = '') {
-  return sendAs(server, jwtService, 'get', userId, sprintReportPath(id, query))
+  return api
+    .as(userId)
+    .get(`${API_ROUTES.workspace().project().sprintTimeReport(id)}${query}`)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())

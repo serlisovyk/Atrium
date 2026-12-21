@@ -1,15 +1,13 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { searchResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { Prisma } from '@common/prisma'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
+import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sentSqls } from '@tests/support/fakes/audit-log'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { seedTaskProject } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -48,16 +46,7 @@ const COMMENT_ROW = {
 }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function searchPath(query: string, slug = TEAM_SLUG) {
-  return `/api/v1/workspaces/${slug}/search${query}`
-}
-
-function searchAs(userId: string, query: string, slug = TEAM_SLUG) {
-  return sendAs(server, jwtService, 'get', userId, searchPath(query, slug))
-}
+let api: ApiClient
 
 function serveRows() {
   fakePrisma.$queryRaw.mockImplementation((query) => {
@@ -74,7 +63,7 @@ function serveRows() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -87,7 +76,9 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
     serveRows()
 
-    const response = await searchAs(users[OWNER].id, '?searchTerm=login')
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().search}?searchTerm=login`)
 
     expect(response.status).toBe(200)
     expect(searchResponseSchema.parse(response.body)).toEqual({
@@ -141,7 +132,9 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
       return Promise.resolve([])
     })
 
-    const response = await searchAs(users[OWNER].id, '?searchTerm=oauth')
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().search}?searchTerm=oauth`)
 
     expect(searchResponseSchema.parse(response.body).comments[0]?.author).toBeNull()
   })
@@ -151,10 +144,11 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
     const hostile = "x'; DROP TABLE tasks; --"
 
-    await searchAs(
-      users[OWNER].id,
-      `?searchTerm=${encodeURIComponent(hostile)}&limit=7`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .get(
+        `${API_ROUTES.workspace().search}?searchTerm=${encodeURIComponent(hostile)}&limit=7`,
+      )
 
     const sqls = sentSqls()
 
@@ -178,8 +172,12 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
   test('scopes the statements of a guest to their own projects and leaves the others unscoped', async () => {
     const { users } = seedTaskProject()
 
-    await searchAs(users[GUEST].id, '?searchTerm=login')
-    await searchAs(users[OWNER].id, '?searchTerm=login')
+    await api
+      .as(users[GUEST].id)
+      .get(`${API_ROUTES.workspace().search}?searchTerm=login`)
+    await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().search}?searchTerm=login`)
 
     const [
       guestTasks,
@@ -203,7 +201,9 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
   test('does not ask the database for a text without a word', async () => {
     const { users } = seedTaskProject()
 
-    const response = await searchAs(users[OWNER].id, '?searchTerm=--')
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().search}?searchTerm=--`)
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ tasks: [], projects: [], comments: [] })
@@ -223,7 +223,9 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
   ])('answers 400 for %s', async (_label, query) => {
     const { users } = seedTaskProject()
 
-    const response = await searchAs(users[OWNER].id, query)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(`${API_ROUTES.workspace().search}${query}`)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -233,7 +235,9 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(searchPath('?searchTerm=login'))
+    const response = await api.anonymous.get(
+      `${API_ROUTES.workspace().search}?searchTerm=login`,
+    )
 
     expect(response.status).toBe(401)
   })
@@ -243,13 +247,13 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
 
     const stranger = addUser('Sam')
 
-    const ofStranger = await searchAs(stranger.id, '?searchTerm=login')
+    const ofStranger = await api
+      .as(stranger.id)
+      .get(`${API_ROUTES.workspace().search}?searchTerm=login`)
 
-    const ofUnknown = await searchAs(
-      stranger.id,
-      '?searchTerm=login',
-      'no-such-team',
-    )
+    const ofUnknown = await api
+      .as(stranger.id)
+      .get(`${API_ROUTES.workspace('no-such-team').search}?searchTerm=login`)
 
     expect(ofStranger.status).toBe(404)
     expect(ofStranger.body).toEqual(ofUnknown.body)

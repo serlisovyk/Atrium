@@ -1,18 +1,15 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { adminUserResponseSchema } from '@atrium/shared'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { SESSION_ID, USER_NAME } from '@tests/support/constants'
+import { USER_NAME } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-
-const USERS_PATH = '/api/v1/admin/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -49,30 +46,9 @@ const listedRows = [
 ]
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-async function post(userId: string | null, path: string, body?: object) {
-  const call = request(server).post(path).send(body)
-
-  if (!userId) return call
-
-  const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
-
-  return call.set('Authorization', `Bearer ${token}`)
-}
-
-function banAs(
-  userId: string | null,
-  id: string,
-  body: object = { reason: 'Spam' },
-) {
-  return post(userId, `${USERS_PATH}/${id}/ban`, body)
-}
-
-function unbanAs(userId: string | null, id: string) {
-  return post(userId, `${USERS_PATH}/${id}/unban`)
-}
+const BAN_BODY = { reason: 'Spam' }
 
 beforeEach(() => {
   resetFakePrisma()
@@ -86,13 +62,15 @@ afterEach(() => app.close())
 
 describe('POST /api/v1/admin/users/:id/ban', () => {
   beforeEach(async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
   })
 
   test('answers 200 with the banned account, its time and its reason', async () => {
-    const response = await banAs(ADMIN_ID, ADA_ID, { reason: '  Spam  ' })
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), { reason: '  Spam  ' })
 
     const { user } = adminUserResponseSchema.parse(response.body)
 
@@ -103,7 +81,9 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   })
 
   test('stores the time and the trimmed reason and asks for the listed fields only', async () => {
-    await banAs(ADMIN_ID, ADA_ID, { reason: '  Spam  ' })
+    await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), { reason: '  Spam  ' })
 
     expect(fakePrisma.user.update).toHaveBeenCalledWith({
       where: { id: ADA_ID },
@@ -113,7 +93,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   })
 
   test('closes every session of the account in the same transaction', async () => {
-    await banAs(ADMIN_ID, ADA_ID)
+    await api.as(ADMIN_ID).post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 
     expect(fakePrisma.runTransaction).toHaveBeenCalled()
     expect(fakePrisma.refreshToken.deleteMany).toHaveBeenCalledWith({
@@ -122,8 +102,12 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   })
 
   test('answers 200 again for an account that is banned already', async () => {
-    const first = await banAs(ADMIN_ID, ADA_ID)
-    const second = await banAs(ADMIN_ID, ADA_ID, { reason: 'Another reason' })
+    const first = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
+    const second = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), { reason: 'Another reason' })
 
     expect(first.status).toBe(200)
     expect(second.status).toBe(200)
@@ -133,7 +117,9 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   test('answers 500 without the cause when the database fails', async () => {
     fakePrisma.user.update.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await banAs(ADMIN_ID, ADA_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -141,7 +127,9 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   })
 
   test('answers 400 CANNOT_BAN_SELF for the admin and changes nothing', async () => {
-    const response = await banAs(ADMIN_ID, ADMIN_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADMIN_ID), BAN_BODY)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('CANNOT_BAN_SELF')
@@ -151,11 +139,13 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
 
   test('answers 403 CANNOT_BAN_SERVER_ADMIN for another admin of the list and changes nothing', async () => {
     await app.close()
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL, 'ada@example.com'],
     }))
 
-    const response = await banAs(ADMIN_ID, ADA_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('CANNOT_BAN_SERVER_ADMIN')
@@ -165,7 +155,12 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   })
 
   test('answers 404 for an unknown account and closes no session', async () => {
-    const response = await banAs(ADMIN_ID, '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33')
+    const response = await api
+      .as(ADMIN_ID)
+      .post(
+        API_ROUTES.admin.banUser('6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'),
+        BAN_BODY,
+      )
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -173,7 +168,9 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   })
 
   test('answers 400 for an id that is not an id', async () => {
-    const response = await banAs(ADMIN_ID, 'ada')
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser('ada'), BAN_BODY)
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('VALIDATION_FAILED')
@@ -186,7 +183,9 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
     ['a blank reason', { reason: '   ' }],
     ['a reason over 500 characters', { reason: 'r'.repeat(501) }],
   ])('answers 400 with the reason field for %s', async (_label, body) => {
-    const response = await banAs(ADMIN_ID, ADA_ID, body)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), body)
 
     expect(response.status).toBe(400)
     expect(response.body.error.details).toHaveProperty('reason')
@@ -194,14 +193,19 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
   })
 
   test('answers 404 to an account that is not the admin and bans no one', async () => {
-    const response = await banAs(ADA_ID, ADMIN_ID)
+    const response = await api
+      .as(ADA_ID)
+      .post(API_ROUTES.admin.banUser(ADMIN_ID), BAN_BODY)
 
     expect(response.status).toBe(404)
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
   })
 
   test('answers 401 without a token', async () => {
-    const response = await banAs(null, ADA_ID)
+    const response = await api.anonymous.post(
+      API_ROUTES.admin.banUser(ADA_ID),
+      BAN_BODY,
+    )
 
     expect(response.status).toBe(401)
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
@@ -210,7 +214,7 @@ describe('POST /api/v1/admin/users/:id/ban', () => {
 
 describe('POST /api/v1/admin/users/:id/unban', () => {
   beforeEach(async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
   })
@@ -218,7 +222,7 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
   test('answers 500 without the cause when the database fails', async () => {
     fakePrisma.user.update.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await unbanAs(ADMIN_ID, ADA_ID)
+    const response = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(500)
     expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -226,7 +230,7 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
   })
 
   test('answers 200 and clears the time and the reason', async () => {
-    const response = await unbanAs(ADMIN_ID, ADA_ID)
+    const response = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(200)
     expect(adminUserResponseSchema.parse(response.body).user).toMatchObject({
@@ -242,35 +246,37 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
   })
 
   test('answers 200 again for an account that is not banned', async () => {
-    const first = await unbanAs(ADMIN_ID, ADA_ID)
-    const second = await unbanAs(ADMIN_ID, ADA_ID)
+    const first = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
+    const second = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(first.status).toBe(200)
     expect(second.status).toBe(200)
   })
 
   test('does not open a session', async () => {
-    await unbanAs(ADMIN_ID, ADA_ID)
+    await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(fakePrisma.refreshToken.deleteMany).not.toHaveBeenCalled()
   })
 
   test('answers 404 for an unknown account', async () => {
-    const response = await unbanAs(ADMIN_ID, '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33')
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.unbanUser('6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33'))
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
   })
 
   test('answers 404 to an account that is not the admin', async () => {
-    const response = await unbanAs(ADA_ID, ADA_ID)
+    const response = await api.as(ADA_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(404)
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
   })
 
   test('answers 401 without a token', async () => {
-    const response = await unbanAs(null, ADA_ID)
+    const response = await api.anonymous.post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(401)
   })
@@ -278,7 +284,7 @@ describe('POST /api/v1/admin/users/:id/unban', () => {
 
 describe('session events on the bus after a ban', () => {
   beforeEach(async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
   })
@@ -286,7 +292,9 @@ describe('session events on the bus after a ban', () => {
   test('announces the end of the sessions of the banned account and waits for the listeners', async () => {
     const bus = spyOnBus(app)
 
-    const response = await banAs(ADMIN_ID, ADA_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 
     expect(response.status).toBe(200)
     expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: ADA_ID }])
@@ -295,7 +303,9 @@ describe('session events on the bus after a ban', () => {
   test('announces nothing when the admin bans themselves', async () => {
     const bus = spyOnBus(app)
 
-    const response = await banAs(ADMIN_ID, ADMIN_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADMIN_ID), BAN_BODY)
 
     expect(response.status).toBe(400)
     expect(bus.isSilent()).toBe(true)

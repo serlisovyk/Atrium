@@ -1,7 +1,4 @@
 import { Logger, type INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -17,32 +14,21 @@ import { RealtimeService } from '@modules/platform/realtime'
 import { TimeEntriesService } from '@modules/tracker/time-entries'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { bearerOf, sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject, addProjectGuest, addStatus } from '@tests/support/seed/projects'
 import { addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const WORKSPACE_PATH = '/api/v1/workspaces/team'
-
 const STARTED_AT = new Date('2026-12-11T10:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(
-  method: 'post' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -72,11 +58,9 @@ describe('a timer that the server stops', () => {
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
     addTaskTimer(task.id, users[ADMIN].id, { startedAt: STARTED_AT })
 
-    const response = await send(
-      'post',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/projects/WEB/archive`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().archive)
 
     expect(response.status).toBe(200)
     expect(db.taskTimers).toHaveLength(0)
@@ -94,7 +78,7 @@ describe('a timer that the server stops', () => {
     addTaskTimer(task.id, users[MEMBER].id)
     addTaskTimer(otherTask.id, users[ADMIN].id)
 
-    await send('post', users[OWNER].id, `${WORKSPACE_PATH}/projects/WEB/archive`)
+    await api.as(users[OWNER].id).post(API_ROUTES.workspace().project().archive)
 
     expect(db.taskTimers.map(({ taskId }) => taskId)).toEqual([otherTask.id])
   })
@@ -104,11 +88,9 @@ describe('a timer that the server stops', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[MEMBER].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(response.status).toBe(204)
     expectSavedFor(users[MEMBER].id, task.id)
@@ -119,11 +101,9 @@ describe('a timer that the server stops', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    const response = await send(
-      'delete',
-      users[MEMBER].id,
-      `${WORKSPACE_PATH}/members/me`,
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().members('me'))
 
     expect(response.status).toBe(204)
     expectSavedFor(users[MEMBER].id, task.id)
@@ -134,23 +114,17 @@ describe('a timer that the server stops', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    await send(
-      'patch',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[MEMBER].id}`,
-      {
+    await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().members(users[MEMBER].id), {
         role: ADMIN,
-      },
-    )
+      })
 
     expect(db.taskTimers).toHaveLength(1)
 
-    const response = await send(
-      'patch',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[MEMBER].id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().members(users[MEMBER].id), { role: GUEST })
 
     expect(response.status).toBe(200)
     expectSavedFor(users[MEMBER].id, task.id)
@@ -162,11 +136,9 @@ describe('a timer that the server stops', () => {
     addProjectGuest(project, users[GUEST].id)
     addTaskTimer(task.id, users[GUEST].id, { startedAt: STARTED_AT })
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/projects/WEB/guests/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(204)
     expectSavedFor(users[GUEST].id, task.id)
@@ -177,11 +149,9 @@ describe('a timer that the server stops', () => {
 
     addTaskTimer(task.id, users[MEMBER].id)
 
-    await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[ADMIN].id}`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[ADMIN].id))
 
     expect(db.taskTimers).toHaveLength(1)
     expect(db.timeEntries).toHaveLength(0)
@@ -199,11 +169,9 @@ describe('a stop of the server is part of the change that causes it', () => {
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
     fakePrisma.timeEntry.createManyAndReturn.mockRejectedValueOnce(new Error('down'))
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[MEMBER].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(response.status).toBe(500)
     expect(db.memberships.some(({ userId }) => userId === users[MEMBER].id)).toBe(
@@ -230,11 +198,9 @@ describe('a stop of the server is part of the change that causes it', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[MEMBER].id}`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(order).toEqual(['revoke', SOCKET_EVENT.TIMER_STOPPED])
   })
@@ -252,22 +218,15 @@ describe('a stop of the server is part of the change that causes it', () => {
       )
     }
 
-    const left = await send(
-      'delete',
-      users[MEMBER].id,
-      `${WORKSPACE_PATH}/members/me`,
-    )
-    const demoted = await send(
-      'patch',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[MEMBER].id}`,
-      { role: GUEST },
-    )
-    const removed = await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/projects/WEB/guests/${users[GUEST].id}`,
-    )
+    const left = await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().members('me'))
+    const demoted = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().members(users[MEMBER].id), { role: GUEST })
+    const removed = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect([left.status, demoted.status, removed.status]).toEqual([500, 500, 500])
     expect(db.taskTimers).toHaveLength(2)
@@ -287,11 +246,9 @@ describe('a stop of the server is part of the change that causes it', () => {
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
     fakePrisma.timeEntry.createManyAndReturn.mockRejectedValueOnce(new Error('down'))
 
-    const response = await send(
-      'post',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/projects/WEB/archive`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().archive)
 
     expect(response.status).toBe(500)
     expect(db.projects[0]?.archivedAt).toBeNull()
@@ -312,7 +269,7 @@ describe('a stop of the server is part of the change that causes it', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    await send('post', users[OWNER].id, `${WORKSPACE_PATH}/projects/WEB/archive`)
+    await api.as(users[OWNER].id).post(API_ROUTES.workspace().project().archive)
 
     expect(toUser).toHaveBeenCalledWith(
       users[MEMBER].id,
@@ -346,11 +303,9 @@ describe('a stop of the server is part of the change that causes it', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    const response = await send(
-      'post',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/projects/WEB/archive`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().archive)
 
     expect(response.status).toBe(200)
     expect(db.projects[0]?.archivedAt).toBeInstanceOf(Date)
@@ -374,11 +329,9 @@ describe('a stop of the server is part of the change that causes it', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      `${WORKSPACE_PATH}/members/${users[MEMBER].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(response.status).toBe(204)
     expect(revoke).toHaveBeenCalledOnce()
@@ -397,7 +350,7 @@ describe('a stop of the server is part of the change that causes it', () => {
     addTaskTimer(task.id, users[ADMIN].id, { startedAt: STARTED_AT })
     fakePrisma.user.findMany.mockClear()
 
-    await send('post', users[OWNER].id, `${WORKSPACE_PATH}/projects/WEB/archive`)
+    await api.as(users[OWNER].id).post(API_ROUTES.workspace().project().archive)
 
     expect(fakePrisma.user.findMany).toHaveBeenCalledTimes(1)
   })
@@ -415,9 +368,9 @@ describe('a stop of the server is part of the change that causes it', () => {
 
     addTaskTimer(task.id, users[MEMBER].id, { startedAt: STARTED_AT })
 
-    await request(server)
-      .post(`${WORKSPACE_PATH}/projects/WEB/archive`)
-      .set('Authorization', await bearerOf(jwtService, users[OWNER].id))
+    await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().archive)
       .set(TAB_ID_HEADER, crypto.randomUUID())
 
     expect(toProject).toHaveBeenCalledWith(

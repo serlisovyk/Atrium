@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -10,22 +8,16 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 import { addTimeEntry } from '@tests/support/seed/time'
 
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function read(userId: string, path: string) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
+let api: ApiClient
 
 function seedParentWithSubtask() {
   const seeded = seedTaskProject()
@@ -52,7 +44,7 @@ function seedParentWithSubtask() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -63,10 +55,9 @@ describe('the spent time of a task', () => {
   test('is zero for a task without entries', async () => {
     const { users, lonely } = seedParentWithSubtask()
 
-    const response = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${lonely.number}`),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks(lonely.number))
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
       spentMinutes: 0,
@@ -77,20 +68,18 @@ describe('the spent time of a task', () => {
   test('is the own entries, and with the subtasks of the parent, when a task opens', async () => {
     const { users, parent, subtask } = seedParentWithSubtask()
 
-    const opened = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
-    )
+    const opened = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks(parent.number))
 
     expect(taskResponseSchema.parse(opened.body).task).toMatchObject({
       spentMinutes: 90,
       spentWithSubtasksMinutes: 135,
     })
 
-    const openedSubtask = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
-    )
+    const openedSubtask = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks(subtask.number))
 
     expect(taskResponseSchema.parse(openedSubtask.body).task).toMatchObject({
       spentMinutes: 45,
@@ -109,10 +98,9 @@ describe('the spent time of a task', () => {
 
     addTimeEntry(subtask.id, users[OWNER].id, { minutes: 20 })
 
-    const response = await read(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(parent.number))
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
       spentMinutes: 0,
@@ -123,7 +111,9 @@ describe('the spent time of a task', () => {
   test('is in the list', async () => {
     const { users, parent, lonely } = seedParentWithSubtask()
 
-    const response = await read(users[MEMBER].id, tasksPath(PROJECT_KEY, TEAM_SLUG))
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks())
 
     const { tasks } = tasksResponseSchema.parse(response.body)
 
@@ -144,10 +134,9 @@ describe('the spent time of a task', () => {
   test('is on the board', async () => {
     const { users, parent } = seedParentWithSubtask()
 
-    const response = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG).replace(/\/tasks$/, '/board'),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
@@ -160,7 +149,9 @@ describe('the spent time of a task', () => {
   test('is in my tasks', async () => {
     const { users, parent } = seedParentWithSubtask()
 
-    const response = await read(users[MEMBER].id, '/api/v1/workspaces/team/my-tasks')
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
@@ -178,10 +169,9 @@ describe('the spent time of a task', () => {
 
     addTimeEntry(lonely.id, users[OWNER].id, { minutes: 600 })
 
-    const response = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks(parent.number))
 
     expect(
       taskResponseSchema.parse(response.body).task.spentWithSubtasksMinutes,

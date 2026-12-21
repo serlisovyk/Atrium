@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -16,10 +13,10 @@ import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { readTimeReport } from '@tests/support/http/time-report'
-import { sprintReportPath } from '@tests/support/paths/time-report'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addSprint } from '@tests/support/seed/sprints'
 import { addTaskEvent } from '@tests/support/seed/tasks'
@@ -36,11 +33,12 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const NOW = new Date('2026-12-17T10:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function report(userId: string, id: string, query = '', key = PROJECT_KEY) {
-  return sendAs(server, jwtService, 'get', userId, sprintReportPath(id, query, key))
+  return api
+    .as(userId)
+    .get(`${API_ROUTES.workspace().project(key).sprintTimeReport(id)}${query}`)
 }
 
 function seedActiveSprint() {
@@ -56,7 +54,7 @@ function seedActiveSprint() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -309,7 +307,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
   test('answers 401 without a token', async () => {
     const { sprint } = seedActiveSprint()
 
-    const response = await request(server).get(sprintReportPath(sprint.id))
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().sprintTimeReport(sprint.id),
+    )
 
     expect(response.status).toBe(401)
   })

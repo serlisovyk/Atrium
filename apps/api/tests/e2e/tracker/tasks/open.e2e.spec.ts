@@ -1,14 +1,11 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { taskResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   addProject,
   addProjectGuest,
@@ -21,15 +18,10 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function open(userId: string, path: string) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -45,10 +37,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
       closedAt: new Date('2026-12-09T10:00:00.000Z'),
     })
 
-    const response = await open(
-      users[role].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[role].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     const { task: opened } = taskResponseSchema.parse(response.body)
 
@@ -75,10 +66,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     addTask(project, backlog?.id ?? '', users[OWNER].id, { parentId: parent.id })
     addTask(project, backlog?.id ?? '', users[OWNER].id, { parentId: parent.id })
 
-    const response = await open(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -92,10 +82,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id, { parentId: parent.id })
 
-    const response = await open(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(2))
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -113,10 +102,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     addTask(other, otherStatus?.id ?? '', users[OWNER].id, { title: 'Elsewhere' })
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id, { title: 'Here' })
 
-    const response = await open(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(taskResponseSchema.parse(response.body).task.title).toBe('Here')
   })
@@ -130,7 +118,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addTask(archived, status?.id ?? '', users[OWNER].id)
 
-    const response = await open(users[OWNER].id, tasksPath('OLD', TEAM_SLUG, '/1'))
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('OLD').tasks(1))
 
     expect(response.status).toBe(200)
   })
@@ -141,10 +131,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await open(
-      users[GUEST].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(response.status).toBe(200)
   })
@@ -154,10 +143,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await open(
-      users[GUEST].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(response.status).toBe(404)
   })
@@ -167,10 +155,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await open(
-      addUser('Stan').id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(addUser('Stan').id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(response.status).toBe(404)
   })
@@ -186,10 +173,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addProject(otherId, PROJECT_KEY)
 
-    const response = await open(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, 'other', '/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace('other').project().tasks(1))
 
     expect(response.status).toBe(404)
   })
@@ -199,10 +185,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
 
     addTask(project, statuses[0]?.id ?? '', users[OWNER].id)
 
-    const response = await open(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(2))
 
     expect(response.status).toBe(404)
   })
@@ -212,10 +197,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     async (number) => {
       const { users } = seedTaskProject()
 
-      const response = await open(
-        users[OWNER].id,
-        tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
-      )
+      const response = await api
+        .as(users[OWNER].id)
+        .get(`${API_ROUTES.workspace().project().tasks()}/${number}`)
 
       expect(response.status).toBe(400)
     },
@@ -224,8 +208,8 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().tasks(1),
     )
 
     expect(response.status).toBe(401)

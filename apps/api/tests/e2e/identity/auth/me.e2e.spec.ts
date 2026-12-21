@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -23,17 +21,18 @@ import {
 } from '@tests/support/app/create-test-app'
 import { SESSION_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { logInUser, REGISTRATION, registerUser } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { LOGIN_PATH, ME_PATH, REGISTER_PATH } from '@tests/support/paths/auth'
 import { banUser } from '@tests/support/seed/users'
 
 let app: INestApplication
 let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, jwtService, server } = await createTestApp())
+  ;({ app, jwtService, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -46,7 +45,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('GET /api/v1/auth/me', () => {
-  async function logInTo(target: App) {
+  async function logInTo(target: ApiClient) {
     await registerUser(target)
 
     const response = await logInUser(target)
@@ -54,25 +53,17 @@ describe('GET /api/v1/auth/me', () => {
     return authResponseSchema.parse(response.body)
   }
 
-  function getMe(authorization?: string) {
-    const call = request(server).get(ME_PATH)
-
-    return authorization ? call.set('Authorization', authorization) : call
-  }
-
   async function signToken(
     payload: object,
     options?: Parameters<JwtService['signAsync']>[1],
   ) {
-    const token = await jwtService.signAsync(payload, options)
-
-    return `Bearer ${token}`
+    return jwtService.signAsync(payload, options)
   }
 
   test('answers 200 with the user of the access token', async () => {
-    const { accessToken, user } = await logInTo(server)
+    const { accessToken, user } = await logInTo(api)
 
-    const response = await getMe(`Bearer ${accessToken}`)
+    const response = await api.withToken(accessToken).get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(200)
     expect(meResponseSchema.parse(response.body)).toEqual({
@@ -96,11 +87,11 @@ describe('GET /api/v1/auth/me', () => {
     const adminApp = await createTestApp({
       adminEmails: [REGISTRATION.email],
     })
-    const { accessToken } = await logInTo(adminApp.server)
+    const { accessToken } = await logInTo(adminApp.api)
 
-    const response = await request(adminApp.server)
-      .get(ME_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const response = await adminApp.api
+      .withToken(accessToken)
+      .get(API_ROUTES.auth.me)
 
     await adminApp.app.close()
 
@@ -112,11 +103,11 @@ describe('GET /api/v1/auth/me', () => {
     const adminApp = await createTestApp({
       config: { 'auth.adminEmails': ['admin@example.com', REGISTRATION.email] },
     })
-    const { accessToken } = await logInTo(adminApp.server)
+    const { accessToken } = await logInTo(adminApp.api)
 
-    const response = await request(adminApp.server)
-      .get(ME_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const response = await adminApp.api
+      .withToken(accessToken)
+      .get(API_ROUTES.auth.me)
 
     await adminApp.app.close()
 
@@ -127,11 +118,11 @@ describe('GET /api/v1/auth/me', () => {
     const adminApp = await createTestApp({
       config: { 'auth.adminEmails': ['admin@example.com'] },
     })
-    const { accessToken } = await logInTo(adminApp.server)
+    const { accessToken } = await logInTo(adminApp.api)
 
-    const response = await request(adminApp.server)
-      .get(ME_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const response = await adminApp.api
+      .withToken(accessToken)
+      .get(API_ROUTES.auth.me)
 
     await adminApp.app.close()
 
@@ -139,15 +130,17 @@ describe('GET /api/v1/auth/me', () => {
   })
 
   test('takes the Bearer scheme in any letter case', async () => {
-    const { accessToken } = await logInTo(server)
+    const { accessToken } = await logInTo(api)
 
-    const response = await getMe(`bearer ${accessToken}`)
+    const response = await api
+      .withAuthorization(`bearer ${accessToken}`)
+      .get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(200)
   })
 
   test('answers 401 UNAUTHORIZED without a token', async () => {
-    const response = await getMe()
+    const response = await api.anonymous.get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
     expect(response.body).toEqual({
@@ -163,41 +156,47 @@ describe('GET /api/v1/auth/me', () => {
     ['no token', 'Bearer'],
     ['two tokens', 'Bearer a.b.c d.e.f'],
   ])('answers 401 with %s', async (_label, authorization) => {
-    const response = await getMe(authorization)
+    const response = await api
+      .withAuthorization(authorization)
+      .get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 with an expired token', async () => {
-    const { user } = await logInTo(server)
+    const { user } = await logInTo(api)
 
-    const response = await getMe(
-      await signToken({ sub: user.id, sid: SESSION_ID }, { expiresIn: -10 }),
-    )
+    const response = await api
+      .withToken(
+        await signToken({ sub: user.id, sid: SESSION_ID }, { expiresIn: -10 }),
+      )
+      .get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 with a token signed with another secret', async () => {
-    const { user } = await logInTo(server)
+    const { user } = await logInTo(api)
     const forged = new JwtService({
       secret: 'another-secret-of-at-least-32-characters',
     })
     const token = await forged.signAsync({ sub: user.id, sid: SESSION_ID })
 
-    const response = await getMe(`Bearer ${token}`)
+    const response = await api.withToken(token).get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
   })
 
   test('answers 401 with a token signed with another algorithm', async () => {
-    const { user } = await logInTo(server)
+    const { user } = await logInTo(api)
 
-    const response = await getMe(
-      await signToken({ sub: user.id, sid: SESSION_ID }, { algorithm: 'HS512' }),
-    )
+    const response = await api
+      .withToken(
+        await signToken({ sub: user.id, sid: SESSION_ID }, { algorithm: 'HS512' }),
+      )
+      .get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
   })
@@ -206,7 +205,9 @@ describe('GET /api/v1/auth/me', () => {
     ['no subject', { sid: SESSION_ID }],
     ['a subject that is not a user id', { sub: 'admin', sid: SESSION_ID }],
   ])('answers 401 with a token with %s', async (_label, payload) => {
-    const response = await getMe(await signToken(payload))
+    const response = await api
+      .withToken(await signToken(payload))
+      .get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
   })
@@ -215,49 +216,53 @@ describe('GET /api/v1/auth/me', () => {
     ['no session id', undefined],
     ['a session id that is not an id', 'admin'],
   ])('answers 401 for a token of a real user with %s', async (_label, sid) => {
-    const { user } = await logInTo(server)
+    const { user } = await logInTo(api)
 
-    const response = await getMe(await signToken({ sub: user.id, sid }))
+    const response = await api
+      .withToken(await signToken({ sub: user.id, sid }))
+      .get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('does not tell a missing token from a bad one', async () => {
-    const missing = await getMe()
-    const malformed = await getMe('Bearer not-a-jwt')
+    const missing = await api.anonymous.get(API_ROUTES.auth.me)
+    const malformed = await api.withToken('not-a-jwt').get(API_ROUTES.auth.me)
 
     expect(missing.body).toEqual(malformed.body)
   })
 
   test('answers 401 when the user of a valid token was deleted', async () => {
-    const { accessToken } = await logInTo(server)
+    const { accessToken } = await logInTo(api)
     db.users.length = 0
 
-    const response = await getMe(`Bearer ${accessToken}`)
+    const response = await api.withToken(accessToken).get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('answers 401 for a valid token of a banned account', async () => {
-    const { accessToken } = await logInTo(server)
+    const { accessToken } = await logInTo(api)
     banUser(REGISTRATION.email)
 
-    const response = await getMe(`Bearer ${accessToken}`)
+    const response = await api.withToken(accessToken).get(API_ROUTES.auth.me)
 
     expect(response.status).toBe(401)
     expect(errorCodeOf(response)).toBe('UNAUTHORIZED')
   })
 
   test('keeps the public routes open without a token', async () => {
-    const hello = await request(server).get('/api/v1')
-    const register = await request(server)
-      .post(REGISTER_PATH)
-      .send({ ...REGISTRATION, email: 'grace@example.com' })
-    const login = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: 'nobody@example.com', password: 'x' })
+    const hello = await api.anonymous.get(API_ROUTES.root)
+    const register = await api.anonymous.post(API_ROUTES.auth.register, {
+      ...REGISTRATION,
+      email: 'grace@example.com',
+    })
+    const login = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: 'nobody@example.com',
+      password: 'x',
+    })
 
     expect(hello.status).toBe(200)
     expect(register.status).toBe(201)

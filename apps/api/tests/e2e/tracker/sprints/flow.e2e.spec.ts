@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
 import type request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -11,8 +9,8 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { sprintsPath } from '@tests/support/paths/sprints'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProjectGuest, addStatuses } from '@tests/support/seed/projects'
 import { addSprint, seedSprintProject } from '@tests/support/seed/sprints'
 import { addTask, taskEventsOf } from '@tests/support/seed/tasks'
@@ -20,23 +18,7 @@ import { addTask, taskEventsOf } from '@tests/support/seed/tasks'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function start(userId: string, id: string) {
-  return sendAs(server, jwtService, 'post', userId, sprintsPath(`/${id}/start`))
-}
-
-function complete(userId: string, id: string, body: object = {}) {
-  return sendAs(
-    server,
-    jwtService,
-    'post',
-    userId,
-    sprintsPath(`/${id}/complete`),
-    body,
-  )
-}
+let api: ApiClient
 
 function errorOf(response: request.Response) {
   return errorResponseSchema.parse(response.body).error
@@ -60,7 +42,7 @@ function seed(isEnabled = true) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -75,7 +57,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
 
       const sprint = addSprint(project)
 
-      const response = await start(users[role].id, sprint.id)
+      const response = await api
+        .as(users[role].id)
+        .post(API_ROUTES.workspace().project().sprintStart(sprint.id))
 
       expect(response.status).toBe(200)
       expect(sprintResponseSchema.parse(response.body).sprint).toMatchObject({
@@ -103,7 +87,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
     })
     addTask(project, todoId, users[OWNER].id, { points: 13 })
 
-    const response = await start(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintStart(sprint.id))
 
     expect(sprintResponseSchema.parse(response.body).sprint.startPoints).toBe(13)
 
@@ -121,7 +107,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
 
     const sprint = addSprint(project)
 
-    const response = await start(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintStart(sprint.id))
 
     expect(sprintResponseSchema.parse(response.body).sprint.startPoints).toBe(0)
   })
@@ -132,15 +120,21 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
     const dated = addSprint(project, { startDate: new Date('2026-12-20') })
     const undated = addSprint(project)
 
-    const first = await start(users[OWNER].id, dated.id)
+    const first = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintStart(dated.id))
 
     expect(sprintResponseSchema.parse(first.body).sprint.startDate).toBe(
       '2026-12-20',
     )
 
-    await complete(users[OWNER].id, dated.id)
+    await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintComplete(dated.id), {})
 
-    const second = await start(users[OWNER].id, undated.id)
+    const second = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintStart(undated.id))
 
     const today = new Date().toISOString().slice(0, 10)
 
@@ -154,7 +148,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
 
     const planned = addSprint(project)
 
-    const response = await start(users[OWNER].id, planned.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintStart(planned.id))
 
     expect(response.status).toBe(409)
     expect(errorOf(response).code).toBe('SPRINT_ALREADY_ACTIVE')
@@ -168,7 +164,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
 
       const sprint = addSprint(project, { state })
 
-      const response = await start(users[OWNER].id, sprint.id)
+      const response = await api
+        .as(users[OWNER].id)
+        .post(API_ROUTES.workspace().project().sprintStart(sprint.id))
 
       expect(response.status).toBe(409)
       expect(errorOf(response).code).toBe('SPRINT_STATE')
@@ -180,7 +178,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
 
     const sprint = addSprint(project)
 
-    const response = await start(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintStart(sprint.id))
 
     expect(errorOf(response).code).toBe('SPRINTS_DISABLED')
   })
@@ -192,8 +192,20 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
 
     const sprint = addSprint(project)
 
-    expect((await start(users[OWNER].id, UNKNOWN_ID)).status).toBe(404)
-    expect((await start(users[GUEST].id, sprint.id)).status).toBe(403)
+    expect(
+      (
+        await api
+          .as(users[OWNER].id)
+          .post(API_ROUTES.workspace().project().sprintStart(UNKNOWN_ID))
+      ).status,
+    ).toBe(404)
+    expect(
+      (
+        await api
+          .as(users[GUEST].id)
+          .post(API_ROUTES.workspace().project().sprintStart(sprint.id))
+      ).status,
+    ).toBe(403)
   })
 })
 
@@ -224,7 +236,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
   test('fixes the points of the done tasks and completes the sprint', async () => {
     const { users, sprint } = seedActive()
 
-    const response = await complete(users[MEMBER].id, sprint.id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {})
 
     expect(response.status).toBe(200)
     expect(sprintResponseSchema.parse(response.body).sprint).toMatchObject({
@@ -237,7 +251,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
   test('puts the open tasks, subtasks included, back in the backlog, with events', async () => {
     const { users, sprint, finished, open, subtask } = seedActive()
 
-    await complete(users[MEMBER].id, sprint.id)
+    await api
+      .as(users[MEMBER].id)
+      .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {})
 
     const sprintOf = (id: string) =>
       db.tasks.find((task) => task.id === id)?.sprintId
@@ -261,7 +277,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
 
     const next = addSprint(project)
 
-    const response = await complete(users[OWNER].id, sprint.id, { moveTo: next.id })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {
+        moveTo: next.id,
+      })
 
     expect(response.status).toBe(200)
 
@@ -291,9 +311,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
         foreign: addSprint(other.project).id,
       }
 
-      const response = await complete(users[OWNER].id, sprint.id, {
-        moveTo: targets[kind as keyof typeof targets],
-      })
+      const response = await api
+        .as(users[OWNER].id)
+        .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {
+          moveTo: targets[kind as keyof typeof targets],
+        })
 
       expect(response.status).toBe(400)
       expect(errorOf(response).details).toEqual({ moveTo: 'INVALID' })
@@ -309,7 +331,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
 
       const sprint = addSprint(project, { state })
 
-      const response = await complete(users[OWNER].id, sprint.id)
+      const response = await api
+        .as(users[OWNER].id)
+        .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {})
 
       expect(response.status).toBe(409)
       expect(errorOf(response).code).toBe('SPRINT_STATE')
@@ -323,10 +347,28 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
 
     const sprint = addSprint(project, { state: 'active' })
 
-    expect((await complete(users[OWNER].id, UNKNOWN_ID)).status).toBe(404)
-    expect((await complete(users[GUEST].id, sprint.id)).status).toBe(403)
     expect(
-      (await complete(users[OWNER].id, sprint.id, { moveTo: 'x' })).status,
+      (
+        await api
+          .as(users[OWNER].id)
+          .post(API_ROUTES.workspace().project().sprintComplete(UNKNOWN_ID), {})
+      ).status,
+    ).toBe(404)
+    expect(
+      (
+        await api
+          .as(users[GUEST].id)
+          .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {})
+      ).status,
+    ).toBe(403)
+    expect(
+      (
+        await api
+          .as(users[OWNER].id)
+          .post(API_ROUTES.workspace().project().sprintComplete(sprint.id), {
+            moveTo: 'x',
+          })
+      ).status,
     ).toBe(400)
   })
 })

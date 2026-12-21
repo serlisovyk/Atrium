@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -12,9 +9,9 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
@@ -29,11 +26,14 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const TITLE = { title: 'Plan the launch' }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function create(userId: string, body: object = TITLE, path = tasksPath()) {
-  return sendAs(server, jwtService, 'post', userId, path, body)
+function create(
+  userId: string,
+  body: object = TITLE,
+  path = API_ROUTES.workspace().project().tasks(),
+) {
+  return api.as(userId).post(path, body)
 }
 
 function seedWithStatuses(categories: StatusCategory[]) {
@@ -45,7 +45,7 @@ function seedWithStatuses(categories: StatusCategory[]) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -181,7 +181,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     addStatuses(other.id, ['backlog', 'done'])
 
     await create(users[OWNER].id)
-    const response = await create(users[OWNER].id, TITLE, tasksPath('OTH'))
+    const response = await create(
+      users[OWNER].id,
+      TITLE,
+      API_ROUTES.workspace().project('OTH').tasks(),
+    )
 
     expect(taskResponseSchema.parse(response.body).task.key).toBe('OTH-1')
   })
@@ -366,7 +370,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
   test('answers 404 for a project that does not exist', async () => {
     const { users } = seedTaskProject()
 
-    const response = await create(users[OWNER].id, TITLE, tasksPath('NOPE'))
+    const response = await create(
+      users[OWNER].id,
+      TITLE,
+      API_ROUTES.workspace().project('NOPE').tasks(),
+    )
 
     expect(response.status).toBe(404)
   })
@@ -381,7 +389,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     const response = await create(
       users[OWNER].id,
       TITLE,
-      tasksPath(PROJECT_KEY, 'other'),
+      API_ROUTES.workspace('other').project().tasks(),
     )
 
     expect(response.status).toBe(404)
@@ -395,7 +403,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
 
     addStatuses(archived.id, ['backlog', 'done'])
 
-    const response = await create(users[OWNER].id, TITLE, tasksPath('OLD'))
+    const response = await create(
+      users[OWNER].id,
+      TITLE,
+      API_ROUTES.workspace().project('OLD').tasks(),
+    )
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
@@ -406,7 +418,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).post(tasksPath()).send(TITLE)
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().tasks(),
+      TITLE,
+    )
 
     expect(response.status).toBe(401)
   })

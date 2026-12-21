@@ -1,35 +1,21 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { join, roleOf, seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(
-  method: 'get' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -40,11 +26,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   test.each([ADMIN, MEMBER, GUEST])('lets the owner remove a %s', async (target) => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${team[target].id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().members(team[target].id))
 
     expect(response.status).toBe(204)
     expect(response.text).toBe('')
@@ -54,11 +38,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   test.each([MEMBER, GUEST])('lets an admin remove a %s', async (target) => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send(
-      'delete',
-      team[ADMIN].id,
-      `${MEMBERS_PATH}/${team[target].id}`,
-    )
+    const response = await api
+      .as(team[ADMIN].id)
+      .delete(API_ROUTES.workspace().members(team[target].id))
 
     expect(response.status).toBe(204)
     expect(roleOf(team[target].id, teamId)).toBeUndefined()
@@ -70,11 +52,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     join(other.id, teamId, ADMIN)
 
     for (const target of [team[OWNER].id, other.id]) {
-      const response = await send(
-        'delete',
-        team[ADMIN].id,
-        `${MEMBERS_PATH}/${target}`,
-      )
+      const response = await api
+        .as(team[ADMIN].id)
+        .delete(API_ROUTES.workspace().members(target))
 
       expect(response.status).toBe(403)
       expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -91,11 +71,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
       const other = addUser('Other')
       join(other.id, teamId, GUEST)
 
-      const response = await send(
-        'delete',
-        team[role].id,
-        `${MEMBERS_PATH}/${other.id}`,
-      )
+      const response = await api
+        .as(team[role].id)
+        .delete(API_ROUTES.workspace().members(other.id))
 
       expect(response.status).toBe(403)
       expect(roleOf(other.id, teamId)).toBe(GUEST)
@@ -105,7 +83,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   test('answers 400 to a user id that is not a uuid', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('delete', team[OWNER].id, `${MEMBERS_PATH}/nope`)
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().members('nope'))
 
     expect(response.status).toBe(400)
   })
@@ -114,11 +94,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     const { users: team } = seedTeam()
     const outsider = addUser('Outsider')
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${outsider.id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().members(outsider.id))
 
     expect(response.status).toBe(404)
   })
@@ -134,11 +112,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
       return Promise.resolve({ count: 0 })
     })
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${team[GUEST].id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().members(team[GUEST].id))
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -157,11 +133,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
       return Promise.resolve({ count: 0 })
     })
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${team[GUEST].id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().members(team[GUEST].id))
 
     expect(response.status).toBe(404)
     expect(roleOf(team[GUEST].id, teamId)).toBe(ADMIN)
@@ -171,11 +145,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     const { users: team } = seedTeam()
     const stranger = addUser('Stranger')
 
-    const response = await send(
-      'delete',
-      stranger.id,
-      `${MEMBERS_PATH}/${team[GUEST].id}`,
-    )
+    const response = await api
+      .as(stranger.id)
+      .delete(API_ROUTES.workspace().members(team[GUEST].id))
 
     expect(response.status).toBe(404)
     expect(db.memberships).toHaveLength(4)
@@ -184,11 +156,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
   test('answers 409 OWNER_CANNOT_LEAVE to the owner who removes themselves by id', async () => {
     const { teamId, users: team } = seedTeam()
 
-    const response = await send(
-      'delete',
-      team[OWNER].id,
-      `${MEMBERS_PATH}/${team[OWNER].id}`,
-    )
+    const response = await api
+      .as(team[OWNER].id)
+      .delete(API_ROUTES.workspace().members(team[OWNER].id))
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('OWNER_CANNOT_LEAVE')
@@ -200,11 +170,9 @@ describe('DELETE /api/v1/workspaces/:slug/members/:userId', () => {
     async (role) => {
       const { teamId, users: team } = seedTeam()
 
-      const response = await send(
-        'delete',
-        team[role].id,
-        `${MEMBERS_PATH}/${team[role].id}`,
-      )
+      const response = await api
+        .as(team[role].id)
+        .delete(API_ROUTES.workspace().members(team[role].id))
 
       expect(response.status).toBe(204)
       expect(roleOf(team[role].id, teamId)).toBeUndefined()

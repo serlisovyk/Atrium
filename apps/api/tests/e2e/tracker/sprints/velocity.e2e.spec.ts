@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   SPRINT_VELOCITY_MAX,
@@ -10,8 +7,8 @@ import {
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { sprintsPath } from '@tests/support/paths/sprints'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addSprint, seedSprintProject } from '@tests/support/seed/sprints'
 import { addUser } from '@tests/support/seed/users'
@@ -20,15 +17,10 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function velocity(userId: string, path = sprintsPath('/velocity')) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -42,7 +34,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
     addSprint(project)
     addSprint(project, { state: 'active', startPoints: 5 })
 
-    const response = await velocity(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintVelocity)
 
     expect(response.status).toBe(200)
     expect(velocityResponseSchema.parse(response.body)).toEqual({ sprints: [] })
@@ -67,7 +61,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
       completedPoints: 8,
     })
 
-    const response = await velocity(users[MEMBER].id)
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().sprintVelocity)
 
     expect(velocityResponseSchema.parse(response.body).sprints).toEqual([
       {
@@ -99,7 +95,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
       })
     }
 
-    const response = await velocity(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintVelocity)
 
     const { sprints } = velocityResponseSchema.parse(response.body)
 
@@ -116,7 +114,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
     addSprint(project, { state: 'completed', startPoints: 3, completedPoints: 3 })
     addSprint(other, { state: 'completed', startPoints: 8, completedPoints: 8 })
 
-    const response = await velocity(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintVelocity)
 
     expect(velocityResponseSchema.parse(response.body).sprints).toHaveLength(1)
   })
@@ -129,7 +129,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
       addProjectGuest(project, users[GUEST].id)
       addSprint(project, { state: 'completed', startPoints: 3, completedPoints: 3 })
 
-      const response = await velocity(users[role].id)
+      const response = await api
+        .as(users[role].id)
+        .get(API_ROUTES.workspace().project().sprintVelocity)
 
       expect(response.status).toBe(200)
       expect(velocityResponseSchema.parse(response.body).sprints).toHaveLength(1)
@@ -142,7 +144,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
     project.archivedAt = new Date()
     addSprint(project, { state: 'completed', startPoints: 3, completedPoints: 3 })
 
-    const response = await velocity(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().sprintVelocity)
 
     expect(response.status).toBe(200)
   })
@@ -150,7 +154,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
   test('answers 401 without a token', async () => {
     seedSprintProject()
 
-    const response = await request(server).get(sprintsPath('/velocity'))
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().sprintVelocity,
+    )
 
     expect(response.status).toBe(401)
   })
@@ -158,7 +164,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
   test('answers 404 to a guest who was not added to the project', async () => {
     const { users } = seedSprintProject()
 
-    const response = await velocity(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().sprintVelocity)
 
     expect(response.status).toBe(404)
   })
@@ -170,8 +178,12 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
     const other = addWorkspace('other')
     join(stranger.id, other.id, OWNER)
 
-    const foreign = await velocity(stranger.id)
-    const unknown = await velocity(users[OWNER].id, sprintsPath('/velocity', 'NOPE'))
+    const foreign = await api
+      .as(stranger.id)
+      .get(API_ROUTES.workspace().project().sprintVelocity)
+    const unknown = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('NOPE').sprintVelocity)
 
     expect(foreign.status).toBe(404)
     expect(unknown.status).toBe(404)
@@ -180,7 +192,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/velocity', () => {
   test('answers 400 for a malformed key', async () => {
     const { users } = seedSprintProject()
 
-    const response = await velocity(users[OWNER].id, sprintsPath('/velocity', 'web'))
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project('web').sprintVelocity)
 
     expect(response.status).toBe(400)
   })

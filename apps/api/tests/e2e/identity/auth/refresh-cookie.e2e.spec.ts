@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -16,6 +14,8 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   findRefreshCookie,
   logInUser,
@@ -23,7 +23,6 @@ import {
   REGISTRATION,
   registerUser,
 } from '@tests/support/http/auth'
-import { LOGIN_PATH } from '@tests/support/paths/auth'
 import { refreshTokenOf } from '@tests/support/seed/users'
 
 const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
@@ -31,10 +30,10 @@ const REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 const CLOCK_TOLERANCE_MS = 60_000
 
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -48,13 +47,13 @@ afterEach(() => vi.useRealTimers())
 
 describe('the refresh cookie of registration and login', () => {
   const openSession = [
-    ['registration', () => registerUser(server)],
+    ['registration', () => registerUser(api)],
     [
       'login',
       async () => {
-        await registerUser(server)
+        await registerUser(api)
 
-        return logInUser(server)
+        return logInUser(api)
       },
     ],
   ] as const
@@ -104,9 +103,9 @@ describe('the refresh cookie of registration and login', () => {
   )
 
   test('every login opens a session of its own', async () => {
-    await registerUser(server)
-    await logInUser(server)
-    await logInUser(server)
+    await registerUser(api)
+    await logInUser(api)
+    await logInUser(api)
 
     const sessionIds = db.refreshTokens.map(({ sessionId }) => sessionId)
 
@@ -115,11 +114,12 @@ describe('the refresh cookie of registration and login', () => {
   })
 
   test('sets no cookie when the credentials are wrong', async () => {
-    await registerUser(server)
+    await registerUser(api)
 
-    const response = await request(server)
-      .post(LOGIN_PATH)
-      .send({ email: REGISTRATION.email, password: 'wrong password' })
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: REGISTRATION.email,
+      password: 'wrong password',
+    })
 
     expect(findRefreshCookie(response)).toBeUndefined()
     expect(db.refreshTokens.length).toBe(1)
@@ -131,7 +131,7 @@ describe('the refresh cookie of registration and login', () => {
     })
 
     try {
-      const response = await registerUser(production.server)
+      const response = await registerUser(production.api)
 
       expect(findRefreshCookie(response)).toContain('Secure')
     } finally {

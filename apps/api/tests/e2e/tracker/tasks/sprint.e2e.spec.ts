@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
 import type request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -9,10 +7,9 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addSprint } from '@tests/support/seed/sprints'
 import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/tasks'
@@ -20,8 +17,7 @@ import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/task
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed(isEnabled = true) {
   const seeded = seedTaskProject()
@@ -35,18 +31,11 @@ function seed(isEnabled = true) {
 }
 
 function update(userId: string, body: object, number = 1) {
-  return sendAs(
-    server,
-    jwtService,
-    'patch',
-    userId,
-    tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
-    body,
-  )
+  return api.as(userId).patch(API_ROUTES.workspace().project().tasks(number), body)
 }
 
 function create(userId: string, body: object) {
-  return sendAs(server, jwtService, 'post', userId, tasksPath(), body)
+  return api.as(userId).post(API_ROUTES.workspace().project().tasks(), body)
 }
 
 function bodyOf(response: request.Response) {
@@ -54,7 +43,7 @@ function bodyOf(response: request.Response) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -65,13 +54,9 @@ describe('the sprint of a task', () => {
   test('a task is in no sprint until it is put in one', async () => {
     const { users } = seed()
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(taskResponseSchema.parse(response.body).task.sprintId).toBeNull()
   })

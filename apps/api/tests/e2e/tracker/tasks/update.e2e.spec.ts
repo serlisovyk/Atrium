@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -9,11 +6,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
@@ -28,15 +25,14 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const CLOSED_AT = new Date('2026-12-09T09:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function update(
   userId: string,
   body: object,
-  path = tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
+  path = API_ROUTES.workspace().project().tasks(1),
 ) {
-  return sendAs(server, jwtService, 'patch', userId, path, body)
+  return api.as(userId).patch(path, body)
 }
 
 function seedTask(changes = {}) {
@@ -53,7 +49,7 @@ function seedTask(changes = {}) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -242,7 +238,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[MEMBER].id,
       { parentId: task.id },
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
+      API_ROUTES.workspace().project().tasks(subtask.number),
     )
 
     expect(response.status).toBe(200)
@@ -262,7 +258,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[OWNER].id,
       { parentId: null },
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
+      API_ROUTES.workspace().project().tasks(subtask.number),
     )
 
     expect(taskResponseSchema.parse(response.body).task).toMatchObject({
@@ -283,7 +279,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[OWNER].id,
       { parentId: otherParent.id },
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${subtask.number}`),
+      API_ROUTES.workspace().project().tasks(subtask.number),
     )
 
     expect(taskResponseSchema.parse(response.body).task.parentId).toBe(
@@ -303,7 +299,7 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
     const response = await update(
       users[OWNER].id,
       { parentId: subtask.id },
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${plain.number}`),
+      API_ROUTES.workspace().project().tasks(plain.number),
     )
 
     expect(response.status).toBe(422)
@@ -494,7 +490,7 @@ describe('PATCH a task, access and isolation', () => {
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
+      API_ROUTES.workspace().project().tasks(2),
     )
 
     expect(response.status).toBe(404)
@@ -512,7 +508,7 @@ describe('PATCH a task, access and isolation', () => {
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath(PROJECT_KEY, 'other', '/1'),
+      API_ROUTES.workspace('other').project().tasks(1),
     )
 
     expect(response.status).toBe(404)
@@ -529,7 +525,7 @@ describe('PATCH a task, access and isolation', () => {
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath('OLD', TEAM_SLUG, '/7'),
+      API_ROUTES.workspace().project('OLD').tasks(7),
     )
 
     expect(response.status).toBe(409)
@@ -542,7 +538,7 @@ describe('PATCH a task, access and isolation', () => {
     const response = await update(
       users[OWNER].id,
       { title: 'Renamed' },
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/one'),
+      `${API_ROUTES.workspace().project().tasks()}/one`,
     )
 
     expect(response.status).toBe(400)
@@ -551,9 +547,10 @@ describe('PATCH a task, access and isolation', () => {
   test('answers 401 without a token', async () => {
     seedTask()
 
-    const response = await request(server)
-      .patch(tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'))
-      .send({ title: 'Renamed' })
+    const response = await api.anonymous.patch(
+      API_ROUTES.workspace().project().tasks(1),
+      { title: 'Renamed' },
+    )
 
     expect(response.status).toBe(401)
   })

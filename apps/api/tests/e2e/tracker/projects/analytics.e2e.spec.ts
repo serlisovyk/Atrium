@@ -1,7 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
+import type request from 'supertest'
 import {
   afterAll,
   afterEach,
@@ -14,9 +12,10 @@ import {
 } from 'vitest'
 import { projectAnalyticsResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, PROJECT_KEY } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addSprint } from '@tests/support/seed/sprints'
@@ -30,15 +29,12 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const NOW = new Date('2026-12-11T10:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function analyticsPath(query = '', key = PROJECT_KEY) {
-  return `/api/v1/workspaces/${TEAM_SLUG}/projects/${key}/analytics${query}`
-}
+let api: ApiClient
 
 function analytics(userId: string, query = '', key = PROJECT_KEY) {
-  return sendAs(server, jwtService, 'get', userId, analyticsPath(query, key))
+  return api
+    .as(userId)
+    .get(`${API_ROUTES.workspace().project(key).analytics}${query}`)
 }
 
 function read(response: request.Response) {
@@ -56,7 +52,7 @@ function answerWith(weeks: object[], cycle: object[]) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -338,7 +334,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics', () => {
   test('answers 401 without a token', async () => {
     seedTaskProject()
 
-    const response = await request(server).get(analyticsPath())
+    const response = await api.anonymous.get(
+      API_ROUTES.workspace().project().analytics,
+    )
 
     expect(response.status).toBe(401)
   })

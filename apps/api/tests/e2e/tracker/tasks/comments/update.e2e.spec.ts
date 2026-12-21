@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -11,9 +8,9 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { commentsPath } from '@tests/support/paths/tasks'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addComment, addTask, seedCommentedTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -23,16 +20,15 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const CREATED_AT = new Date('2026-12-09T10:00:00.000Z')
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function edit(
   userId: string,
   commentId: string,
   body: object = { body: 'Edited' },
-  path = commentsPath(1, `/${commentId}`),
+  path = API_ROUTES.workspace().project().task().comments(commentId),
 ) {
-  return sendAs(server, jwtService, 'patch', userId, path, body)
+  return api.as(userId).patch(path, body)
 }
 
 function seedComment(
@@ -49,7 +45,7 @@ function seedComment(
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -205,9 +201,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number/comments/:c
   test('answers 401 without a token', async () => {
     const { comment } = seedComment(MEMBER)
 
-    const response = await request(server)
-      .patch(commentsPath(1, `/${comment.id}`))
-      .send({ body: 'Edited' })
+    const response = await api.anonymous.patch(
+      API_ROUTES.workspace().project().task().comments(comment.id),
+      { body: 'Edited' },
+    )
 
     expect(response.status).toBe(401)
   })

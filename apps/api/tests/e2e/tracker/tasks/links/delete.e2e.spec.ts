@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { SOCKET_EVENT, WORKSPACE_ROLE } from '@atrium/shared'
 import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { linksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   addProject,
   addProjectGuest,
@@ -28,17 +25,12 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const UNKNOWN_LINK_ID = UNKNOWN_ID
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function unlink(userId: string, linkId: string, number = 1) {
-  return sendAs(
-    server,
-    jwtService,
-    'delete',
-    userId,
-    linksPath(number, `/${linkId}`),
-  )
+  return api
+    .as(userId)
+    .delete(API_ROUTES.workspace().project().task(number).links(linkId))
 }
 
 function seedLinked() {
@@ -55,7 +47,7 @@ function seedLinked() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -183,7 +175,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/links/:lin
   test('answers 401 without a token', async () => {
     const { stored } = seedLinked()
 
-    const response = await request(server).delete(linksPath(1, `/${stored.id}`))
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().project().task().links(stored.id),
+    )
 
     expect(response.status).toBe(401)
   })

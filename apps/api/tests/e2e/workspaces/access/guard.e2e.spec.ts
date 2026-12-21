@@ -1,8 +1,5 @@
 import { Controller, Get } from '@nestjs/common'
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import {
@@ -13,12 +10,11 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { bearerOf } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
-
-const PROBE_PATH = '/api/v1/probe'
 
 const ADA_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 
@@ -54,17 +50,10 @@ class ProbeController {
 }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-async function getAs(userId: string, path: string) {
-  return request(server)
-    .get(path)
-    .set('Authorization', await bearerOf(jwtService, userId))
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp({
+  ;({ app, api } = await createTestApp({
     controllers: [ProbeController],
   }))
 })
@@ -85,7 +74,7 @@ describe('WorkspaceMember', () => {
       const team = addWorkspace(TEAM_SLUG)
       join(ADA_ID, team.id, role)
 
-      const response = await getAs(ADA_ID, `${PROBE_PATH}/team`)
+      const response = await api.as(ADA_ID).get(`${API_ROUTES.probe}/team`)
 
       expect(response.status).toBe(200)
       expect(response.body).toEqual({ slug: TEAM_SLUG, role })
@@ -96,7 +85,7 @@ describe('WorkspaceMember', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(GRACE_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await getAs(STRANGER_ID, `${PROBE_PATH}/team`)
+    const response = await api.as(STRANGER_ID).get(`${API_ROUTES.probe}/team`)
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -106,22 +95,22 @@ describe('WorkspaceMember', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(GRACE_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const foreign = await getAs(STRANGER_ID, `${PROBE_PATH}/team`)
-    const missing = await getAs(STRANGER_ID, `${PROBE_PATH}/nothing-here`)
+    const foreign = await api.as(STRANGER_ID).get(`${API_ROUTES.probe}/team`)
+    const missing = await api.as(STRANGER_ID).get(`${API_ROUTES.probe}/nothing-here`)
 
     expect(foreign.status).toBe(missing.status)
     expect(foreign.body).toEqual(missing.body)
   })
 
   test('answers 404 to a slug that is not a slug, without a query', async () => {
-    const response = await getAs(ADA_ID, `${PROBE_PATH}/Not%20A%20Slug`)
+    const response = await api.as(ADA_ID).get(`${API_ROUTES.probe}/Not%20A%20Slug`)
 
     expect(response.status).toBe(404)
     expect(fakePrisma.membership.findFirst).not.toHaveBeenCalled()
   })
 
   test('answers 404 on a route without a slug', async () => {
-    const response = await getAs(ADA_ID, PROBE_PATH)
+    const response = await api.as(ADA_ID).get(API_ROUTES.probe)
 
     expect(response.status).toBe(404)
     expect(response.body).not.toHaveProperty('reached')
@@ -129,14 +118,14 @@ describe('WorkspaceMember', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).get(`${PROBE_PATH}/team`)
+    const response = await api.anonymous.get(`${API_ROUTES.probe}/team`)
 
     expect(response.status).toBe(401)
     expect(fakePrisma.membership.findFirst).not.toHaveBeenCalled()
   })
 
   test('looks the membership up by the user of the token and the slug', async () => {
-    await getAs(ADA_ID, `${PROBE_PATH}/team`)
+    await api.as(ADA_ID).get(`${API_ROUTES.probe}/team`)
 
     expect(fakePrisma.membership.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -151,7 +140,7 @@ describe('WorkspaceMember', () => {
       const team = addWorkspace(TEAM_SLUG)
       join(ADA_ID, team.id, role)
 
-      const response = await getAs(ADA_ID, `${PROBE_PATH}/team/admin`)
+      const response = await api.as(ADA_ID).get(`${API_ROUTES.probe}/team/admin`)
 
       expect(response.status).toBe(200)
     },
@@ -163,7 +152,7 @@ describe('WorkspaceMember', () => {
       const team = addWorkspace(TEAM_SLUG)
       join(ADA_ID, team.id, role)
 
-      const response = await getAs(ADA_ID, `${PROBE_PATH}/team/admin`)
+      const response = await api.as(ADA_ID).get(`${API_ROUTES.probe}/team/admin`)
 
       expect(response.status).toBe(403)
       expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -174,7 +163,7 @@ describe('WorkspaceMember', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(GRACE_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await getAs(STRANGER_ID, `${PROBE_PATH}/team/admin`)
+    const response = await api.as(STRANGER_ID).get(`${API_ROUTES.probe}/team/admin`)
 
     expect(response.status).toBe(404)
   })

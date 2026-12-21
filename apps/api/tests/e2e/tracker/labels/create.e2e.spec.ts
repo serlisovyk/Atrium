@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -12,9 +9,9 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { labelsPath } from '@tests/support/paths/labels'
 import { addLabel, addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
@@ -24,8 +21,7 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const BUG = { name: 'bug', color: 'red' }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject() {
   const { teamId, users } = seedTeam()
@@ -35,12 +31,8 @@ function seedProject() {
   return { teamId, users, project }
 }
 
-function create(userId: string, body: object = BUG, path = labelsPath()) {
-  return sendAs(server, jwtService, 'post', userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -51,7 +43,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test.each([OWNER, ADMIN, MEMBER])('lets the %s add a label', async (role) => {
     const { users, project } = seedProject()
 
-    const response = await create(users[role].id)
+    const response = await api
+      .as(users[role].id)
+      .post(API_ROUTES.workspace().project().labels(), BUG)
 
     const { label } = labelResponseSchema.parse(response.body)
 
@@ -68,7 +62,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('defaults the colour to gray and trims the name', async () => {
     const { users } = seedProject()
 
-    const response = await create(users[OWNER].id, { name: '  design  ' })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), { name: '  design  ' })
 
     expect(labelResponseSchema.parse(response.body).label).toMatchObject({
       name: 'design',
@@ -79,7 +75,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('keeps the case of the name and stores it lower-cased for the check', async () => {
     const { users } = seedProject()
 
-    await create(users[OWNER].id, { name: 'Bug' })
+    await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), { name: 'Bug' })
 
     expect(db.labels[0]).toMatchObject({ name: 'Bug', nameKey: 'bug' })
   })
@@ -87,7 +85,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('accepts the longest name', async () => {
     const { users } = seedProject()
 
-    const response = await create(users[OWNER].id, { name: 'n'.repeat(30) })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), { name: 'n'.repeat(30) })
 
     expect(response.status).toBe(201)
   })
@@ -99,7 +99,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
       addLabel(project.id, `label-${index}`)
     }
 
-    const response = await create(users[OWNER].id, { name: 'one more' })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), { name: 'one more' })
 
     expect(response.status).toBe(201)
     expect(db.labels).toHaveLength(61)
@@ -110,7 +112,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addLabel(project.id, 'bug')
 
-    const response = await create(users[OWNER].id, { name: 'bug' })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), { name: 'bug' })
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -127,7 +131,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
       addLabel(project.id, 'bug')
 
-      const response = await create(users[OWNER].id, { name })
+      const response = await api
+        .as(users[OWNER].id)
+        .post(API_ROUTES.workspace().project().labels(), { name })
 
       expect(response.status).toBe(409)
       expect(db.labels).toHaveLength(1)
@@ -141,7 +147,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addLabel(other.id, 'bug')
 
-    const response = await create(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), BUG)
 
     expect(response.status).toBe(201)
     expect(
@@ -154,12 +162,14 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     const other = addProject(teamId, 'OTH')
 
-    const response = await create(users[OWNER].id, {
-      ...BUG,
-      id: '0195d6c0-0000-7000-8000-000000000001',
-      nameKey: 'other',
-      projectId: other.id,
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), {
+        ...BUG,
+        id: '0195d6c0-0000-7000-8000-000000000001',
+        nameKey: 'other',
+        projectId: other.id,
+      })
 
     const { label } = labelResponseSchema.parse(response.body)
 
@@ -172,7 +182,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await create(users[GUEST].id)
+    const response = await api
+      .as(users[GUEST].id)
+      .post(API_ROUTES.workspace().project().labels(), BUG)
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -182,7 +194,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('answers 404 to someone outside the workspace', async () => {
     seedProject()
 
-    const response = await create(addUser('Stan').id)
+    const response = await api
+      .as(addUser('Stan').id)
+      .post(API_ROUTES.workspace().project().labels(), BUG)
 
     expect(response.status).toBe(404)
     expect(db.labels).toHaveLength(0)
@@ -191,7 +205,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('answers 404 for a project that does not exist', async () => {
     const { users } = seedProject()
 
-    const response = await create(users[OWNER].id, BUG, labelsPath('', 'NOPE'))
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project('NOPE').labels(), BUG)
 
     expect(response.status).toBe(404)
   })
@@ -205,7 +221,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addProject(otherId, 'FOR')
 
-    const response = await create(users[OWNER].id, BUG, labelsPath('', 'FOR'))
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project('FOR').labels(), BUG)
 
     expect(response.status).toBe(404)
     expect(db.labels).toHaveLength(0)
@@ -214,7 +232,10 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('answers 401 without a token', async () => {
     seedProject()
 
-    const response = await request(server).post(labelsPath()).send(BUG)
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().labels(),
+      BUG,
+    )
 
     expect(response.status).toBe(401)
   })
@@ -224,7 +245,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
 
     addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const response = await create(users[OWNER].id, BUG, labelsPath('', 'OLD'))
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project('OLD').labels(), BUG)
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
@@ -239,7 +262,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels', () => {
   ])('answers 400 for %s, and stores nothing', async (_label, body, details) => {
     const { users } = seedProject()
 
-    const response = await create(users[OWNER].id, body)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), body)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -262,7 +287,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels over the limit', ()
 
     fill(project.id, LABELS_PER_PROJECT_MAX - 1)
 
-    const response = await create(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), BUG)
 
     expect(response.status).toBe(201)
     expect(db.labels).toHaveLength(LABELS_PER_PROJECT_MAX)
@@ -273,7 +300,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels over the limit', ()
 
     fill(project.id, LABELS_PER_PROJECT_MAX)
 
-    const response = await create(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), BUG)
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('LABELS_LIMIT')
@@ -287,7 +316,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/labels over the limit', ()
 
     fill(other.id, LABELS_PER_PROJECT_MAX)
 
-    const response = await create(users[OWNER].id)
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().labels(), BUG)
 
     expect(response.status).toBe(201)
   })

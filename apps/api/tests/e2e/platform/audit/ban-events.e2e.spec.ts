@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { AUDIT_EVENT_TYPE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { SESSION_ID, UNKNOWN_ID } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addUser } from '@tests/support/seed/users'
-
-const USERS_PATH = '/api/v1/admin/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -18,25 +15,9 @@ const ADMIN_ID = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
 const ADA_ID = '0b9a2a52-6a6f-4a5e-9f4f-8f2b1c7f3e22'
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-async function post(userId: string, path: string, body?: object) {
-  const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
-
-  return request(server)
-    .post(path)
-    .set('Authorization', `Bearer ${token}`)
-    .send(body)
-}
-
-function banAs(userId: string, id: string, body: object = { reason: 'Spam' }) {
-  return post(userId, `${USERS_PATH}/${id}/ban`, body)
-}
-
-function unbanAs(userId: string, id: string) {
-  return post(userId, `${USERS_PATH}/${id}/unban`)
-}
+const BAN_BODY = { reason: 'Spam' }
 
 function adaRow() {
   return db.users.find(({ id }) => id === ADA_ID)
@@ -46,7 +27,7 @@ beforeEach(async () => {
   resetFakePrisma()
   addUser('Admin', { id: ADMIN_ID })
   addUser('Ada', { id: ADA_ID })
-  ;({ app, server, jwtService } = await createTestApp({
+  ;({ app, api } = await createTestApp({
     adminEmails: [ADMIN_EMAIL],
   }))
 })
@@ -55,7 +36,9 @@ afterEach(() => app.close())
 
 describe('the audit event of a ban', () => {
   test('is written with the admin as actor, the account as target and the reason', async () => {
-    const response = await banAs(ADMIN_ID, ADA_ID, { reason: '  Spam  ' })
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), { reason: '  Spam  ' })
 
     expect(response.status).toBe(200)
     expect(db.auditEvents).toEqual([
@@ -73,8 +56,10 @@ describe('the audit event of a ban', () => {
   })
 
   test('is written again with the new reason for a ban of a banned account', async () => {
-    await banAs(ADMIN_ID, ADA_ID)
-    await banAs(ADMIN_ID, ADA_ID, { reason: 'Another reason' })
+    await api.as(ADMIN_ID).post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
+    await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), { reason: 'Another reason' })
 
     expect(db.auditEvents.map(({ reason }) => reason)).toEqual([
       'Spam',
@@ -83,28 +68,36 @@ describe('the audit event of a ban', () => {
   })
 
   test('is not written for the admin banning themself', async () => {
-    const response = await banAs(ADMIN_ID, ADMIN_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADMIN_ID), BAN_BODY)
 
     expect(response.status).toBe(400)
     expect(db.auditEvents).toEqual([])
   })
 
   test('is not written for an unknown account', async () => {
-    const response = await banAs(ADMIN_ID, UNKNOWN_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(UNKNOWN_ID), BAN_BODY)
 
     expect(response.status).toBe(404)
     expect(db.auditEvents).toEqual([])
   })
 
   test('is not written for a blank reason', async () => {
-    const response = await banAs(ADMIN_ID, ADA_ID, { reason: '   ' })
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), { reason: '   ' })
 
     expect(response.status).toBe(400)
     expect(db.auditEvents).toEqual([])
   })
 
   test('is not written for a caller who is not the admin', async () => {
-    const response = await banAs(ADA_ID, ADMIN_ID)
+    const response = await api
+      .as(ADA_ID)
+      .post(API_ROUTES.admin.banUser(ADMIN_ID), BAN_BODY)
 
     expect(response.status).toBe(404)
     expect(db.auditEvents).toEqual([])
@@ -123,7 +116,9 @@ describe('the audit event of a ban', () => {
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await banAs(ADMIN_ID, ADA_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 
     expect(response.status).toBe(500)
     expect(adaRow()?.bannedAt).toBeNull()
@@ -133,9 +128,9 @@ describe('the audit event of a ban', () => {
 
 describe('the audit event of an unban', () => {
   test('is written with the admin as actor and the account as target', async () => {
-    await banAs(ADMIN_ID, ADA_ID)
+    await api.as(ADMIN_ID).post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 
-    const response = await unbanAs(ADMIN_ID, ADA_ID)
+    const response = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(200)
     expect(db.auditEvents.at(-1)).toEqual({
@@ -151,7 +146,7 @@ describe('the audit event of an unban', () => {
   })
 
   test('is written for an account that is not banned', async () => {
-    const response = await unbanAs(ADMIN_ID, ADA_ID)
+    const response = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(200)
     expect(db.auditEvents.map(({ type }) => type)).toEqual([
@@ -160,25 +155,27 @@ describe('the audit event of an unban', () => {
   })
 
   test('is not written for an unknown account', async () => {
-    const response = await unbanAs(ADMIN_ID, UNKNOWN_ID)
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.unbanUser(UNKNOWN_ID))
 
     expect(response.status).toBe(404)
     expect(db.auditEvents).toEqual([])
   })
 
   test('is not written for a caller who is not the admin', async () => {
-    const response = await unbanAs(ADA_ID, ADA_ID)
+    const response = await api.as(ADA_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(404)
     expect(db.auditEvents).toEqual([])
   })
 
   test('keeps the ban when the event cannot be written', async () => {
-    await banAs(ADMIN_ID, ADA_ID)
+    await api.as(ADMIN_ID).post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
 
     fakePrisma.auditEvent.create.mockRejectedValueOnce(new Error('connection lost'))
 
-    const response = await unbanAs(ADMIN_ID, ADA_ID)
+    const response = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(response.status).toBe(500)
     expect(adaRow()?.bannedAt).toBeInstanceOf(Date)

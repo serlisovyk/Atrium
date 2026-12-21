@@ -1,8 +1,5 @@
 import { Controller, Get } from '@nestjs/common'
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -17,9 +14,9 @@ import {
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { bearerOf } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { WORKSPACES_PATH } from '@tests/support/paths/auth'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
@@ -57,21 +54,7 @@ class ProbeController {
 }
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-async function getAs(userId: string, path: string) {
-  return request(server)
-    .get(path)
-    .set('Authorization', await bearerOf(jwtService, userId))
-}
-
-async function patchAs(userId: string, slug: string, body: object) {
-  return request(server)
-    .patch(`${WORKSPACES_PATH}/${slug}`)
-    .set('Authorization', await bearerOf(jwtService, userId))
-    .send(body)
-}
+let api: ApiClient
 
 function workspaceOf(id: string) {
   return db.workspaces.find((workspace) => workspace.id === id)
@@ -82,7 +65,7 @@ function lastOpenedOf(userId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp({
+  ;({ app, api } = await createTestApp({
     controllers: [ProbeController],
   }))
 })
@@ -103,7 +86,7 @@ describe('GET /api/v1/workspaces/:slug', () => {
       const team = addWorkspace(TEAM_SLUG, 'Our team')
       join(ADA_ID, team.id, role)
 
-      const response = await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
+      const response = await api.as(ADA_ID).get(API_ROUTES.workspace().root)
 
       const { workspace } = workspaceResponseSchema.parse(response.body)
 
@@ -121,7 +104,7 @@ describe('GET /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.MEMBER)
 
-    const response = await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
+    const response = await api.as(ADA_ID).get(API_ROUTES.workspace().root)
 
     expect(Object.keys(response.body.workspace).sort()).toEqual([
       'createdAt',
@@ -136,7 +119,7 @@ describe('GET /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.MEMBER)
 
-    await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
+    await api.as(ADA_ID).get(API_ROUTES.workspace().root)
 
     expect(lastOpenedOf(ADA_ID)).toBe(team.id)
     expect(fakePrisma.user.update).toHaveBeenCalledWith(
@@ -151,7 +134,7 @@ describe('GET /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(GRACE_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await getAs(STRANGER_ID, `${WORKSPACES_PATH}/team`)
+    const response = await api.as(STRANGER_ID).get(API_ROUTES.workspace().root)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -162,13 +145,15 @@ describe('GET /api/v1/workspaces/:slug', () => {
   })
 
   test('answers 404 to a slug that does not exist', async () => {
-    const response = await getAs(ADA_ID, `${WORKSPACES_PATH}/nothing-here`)
+    const response = await api
+      .as(ADA_ID)
+      .get(API_ROUTES.workspace('nothing-here').root)
 
     expect(response.status).toBe(404)
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).get(`${WORKSPACES_PATH}/team`)
+    const response = await api.anonymous.get(API_ROUTES.workspace().root)
 
     expect(response.status).toBe(401)
   })
@@ -179,7 +164,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG, 'Team')
     join(ADA_ID, team.id, role)
 
-    const response = await patchAs(ADA_ID, TEAM_SLUG, { name: '  New name  ' })
+    const response = await api
+      .as(ADA_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, { name: '  New name  ' })
 
     const { workspace } = workspaceResponseSchema.parse(response.body)
 
@@ -200,7 +187,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     for (const body of [{ name: 'New name' }, { slug: 'new-team' }]) {
       fakePrisma.workspace.update.mockRejectedValueOnce(new Error('connection lost'))
 
-      const response = await patchAs(ADA_ID, TEAM_SLUG, body)
+      const response = await api
+        .as(ADA_ID)
+        .patch(API_ROUTES.workspace(TEAM_SLUG).root, body)
 
       expect(response.status).toBe(500)
       expect(errorCodeOf(response)).toBe('INTERNAL')
@@ -214,9 +203,11 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, TEAM_SLUG, { slug: 'new-team' })
-    const oldSlug = await getAs(ADA_ID, `${WORKSPACES_PATH}/team`)
-    const newSlug = await getAs(ADA_ID, `${WORKSPACES_PATH}/new-team`)
+    const response = await api
+      .as(ADA_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, { slug: 'new-team' })
+    const oldSlug = await api.as(ADA_ID).get(API_ROUTES.workspace().root)
+    const newSlug = await api.as(ADA_ID).get(API_ROUTES.workspace('new-team').root)
 
     expect(response.status).toBe(200)
     expect(response.body.workspace.slug).toBe('new-team')
@@ -228,7 +219,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG, 'Team')
     join(ADA_ID, team.id, WORKSPACE_ROLE.ADMIN)
 
-    const response = await patchAs(ADA_ID, TEAM_SLUG, { name: 'Crew', slug: 'crew' })
+    const response = await api
+      .as(ADA_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, { name: 'Crew', slug: 'crew' })
 
     expect(response.body.workspace).toMatchObject({ name: 'Crew', slug: 'crew' })
   })
@@ -237,7 +230,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    await patchAs(ADA_ID, TEAM_SLUG, { name: 'Crew' })
+    await api
+      .as(ADA_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, { name: 'Crew' })
 
     expect(fakePrisma.user.update).not.toHaveBeenCalled()
   })
@@ -248,10 +243,12 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
       const team = addWorkspace(TEAM_SLUG, 'Team')
       join(ADA_ID, team.id, role)
 
-      const response = await patchAs(ADA_ID, TEAM_SLUG, {
-        name: 'Hijacked',
-        slug: 'hijacked',
-      })
+      const response = await api
+        .as(ADA_ID)
+        .patch(API_ROUTES.workspace(TEAM_SLUG).root, {
+          name: 'Hijacked',
+          slug: 'hijacked',
+        })
 
       expect(response.status).toBe(403)
       expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -267,7 +264,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG, 'Team')
     join(GRACE_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(STRANGER_ID, TEAM_SLUG, { name: 'Hijacked' })
+    const response = await api
+      .as(STRANGER_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, { name: 'Hijacked' })
 
     expect(response.status).toBe(404)
     expect(workspaceOf(team.id)?.name).toBe('Team')
@@ -279,10 +278,12 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     addWorkspace('crew')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, TEAM_SLUG, {
-      name: 'Renamed',
-      slug: 'crew',
-    })
+    const response = await api
+      .as(ADA_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, {
+        name: 'Renamed',
+        slug: 'crew',
+      })
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -299,7 +300,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG)
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, TEAM_SLUG, { slug: TEAM_SLUG })
+    const response = await api
+      .as(ADA_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, { slug: TEAM_SLUG })
 
     expect(response.status).toBe(200)
     expect(response.body.workspace.slug).toBe(TEAM_SLUG)
@@ -310,7 +313,11 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const other = addWorkspace('other')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    await patchAs(ADA_ID, TEAM_SLUG, { name: 'Crew', id: other.id, role: 'guest' })
+    await api.as(ADA_ID).patch(API_ROUTES.workspace(TEAM_SLUG).root, {
+      name: 'Crew',
+      id: other.id,
+      role: 'guest',
+    })
 
     expect(fakePrisma.workspace.update).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: team.id }, data: { name: 'Crew' } }),
@@ -329,7 +336,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
     const team = addWorkspace(TEAM_SLUG, 'Team')
     join(ADA_ID, team.id, WORKSPACE_ROLE.OWNER)
 
-    const response = await patchAs(ADA_ID, TEAM_SLUG, body)
+    const response = await api
+      .as(ADA_ID)
+      .patch(API_ROUTES.workspace(TEAM_SLUG).root, body)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -340,9 +349,9 @@ describe('PATCH /api/v1/workspaces/:slug', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server)
-      .patch(`${WORKSPACES_PATH}/team`)
-      .send({ name: 'X' })
+    const response = await api.anonymous.patch(API_ROUTES.workspace().root, {
+      name: 'X',
+    })
 
     expect(response.status).toBe(401)
   })

@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   errorResponseSchema,
@@ -9,9 +6,10 @@ import {
   type StatusCategory,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG, UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
+import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addProject, addStatuses } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
@@ -20,8 +18,7 @@ import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seedProject(categories: StatusCategory[]) {
   const { teamId, users } = seedTeam()
@@ -31,16 +28,8 @@ function seedProject(categories: StatusCategory[]) {
   return { teamId, projectId, users, statuses: addStatuses(projectId, categories) }
 }
 
-function statusPath(statusId: string, slug = TEAM_SLUG, key = PROJECT_KEY) {
-  return `/api/v1/workspaces/${slug}/projects/${key}/statuses/${statusId}`
-}
-
-function remove(userId: string, path: string) {
-  return sendAs(server, jwtService, 'delete', userId, path)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -53,7 +42,11 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [, target] = statuses
 
-    const response = await remove(users[actor].id, statusPath(target?.id ?? ''))
+    const response = await api.as(users[actor].id).delete(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(target?.id ?? ''),
+    )
 
     expect(response.status).toBe(204)
     expect(response.body).toEqual({})
@@ -66,9 +59,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('deletes a status and accepts another status of the project as moveTo', async () => {
     const { users, statuses } = seedProject(['backlog', 'started', 'done'])
 
-    const response = await remove(
-      users[OWNER].id,
-      `${statusPath(statuses[1]?.id ?? '')}?moveTo=${statuses[0]?.id}`,
+    const response = await api.as(users[OWNER].id).delete(
+      `${API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[1]?.id ?? '')}?moveTo=${statuses[0]?.id}`,
     )
 
     expect(response.status).toBe(204)
@@ -85,9 +79,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
       const moveTo = statuses[index]?.id ?? UNKNOWN_ID
 
-      const response = await remove(
-        users[OWNER].id,
-        `${statusPath(statuses[1]?.id ?? '')}?moveTo=${moveTo}`,
+      const response = await api.as(users[OWNER].id).delete(
+        `${API_ROUTES.workspace()
+          .project()
+          .statuses(statuses[1]?.id ?? '')}?moveTo=${moveTo}`,
       )
 
       const { error } = errorResponseSchema.parse(response.body)
@@ -104,9 +99,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['done'])
 
-    const response = await remove(
-      users[OWNER].id,
-      `${statusPath(statuses[1]?.id ?? '')}?moveTo=${foreign?.id}`,
+    const response = await api.as(users[OWNER].id).delete(
+      `${API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[1]?.id ?? '')}?moveTo=${foreign?.id}`,
     )
 
     expect(response.status).toBe(400)
@@ -116,9 +112,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 400 for a moveTo that is not a uuid', async () => {
     const { users, statuses } = seedProject(['backlog', 'started', 'done'])
 
-    const response = await remove(
-      users[OWNER].id,
-      `${statusPath(statuses[1]?.id ?? '')}?moveTo=one`,
+    const response = await api.as(users[OWNER].id).delete(
+      `${API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[1]?.id ?? '')}?moveTo=one`,
     )
 
     expect(response.status).toBe(400)
@@ -143,9 +140,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
     async (_label, categories, index) => {
       const { users, statuses } = seedProject([...categories])
 
-      const response = await remove(
-        users[OWNER].id,
-        statusPath(statuses[index]?.id ?? ''),
+      const response = await api.as(users[OWNER].id).delete(
+        API_ROUTES.workspace()
+          .project()
+          .statuses(statuses[index]?.id ?? ''),
       )
 
       const { error } = errorResponseSchema.parse(response.body)
@@ -171,9 +169,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   ] as const)('lets the owner delete %s', async (_label, categories, index) => {
     const { users, statuses } = seedProject([...categories])
 
-    const response = await remove(
-      users[OWNER].id,
-      statusPath(statuses[index]?.id ?? ''),
+    const response = await api.as(users[OWNER].id).delete(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[index]?.id ?? ''),
     )
 
     expect(response.status).toBe(204)
@@ -183,7 +182,11 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
     const { users, statuses } = seedProject(['backlog', 'started', 'done'])
 
-    const response = await remove(users[actor].id, statusPath(statuses[0]?.id ?? ''))
+    const response = await api.as(users[actor].id).delete(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
+    )
 
     expect(response.status).toBe(403)
     expect(db.statuses).toHaveLength(3)
@@ -192,9 +195,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 404 to someone outside the workspace', async () => {
     const { statuses } = seedProject(['backlog', 'started', 'done'])
 
-    const response = await remove(
-      addUser('Stan').id,
-      statusPath(statuses[0]?.id ?? ''),
+    const response = await api.as(addUser('Stan').id).delete(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
     )
 
     expect(response.status).toBe(404)
@@ -204,7 +208,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 404 for a status that does not exist', async () => {
     const { users } = seedProject(['backlog', 'started', 'done'])
 
-    const response = await remove(users[OWNER].id, statusPath(UNKNOWN_ID))
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses(UNKNOWN_ID))
 
     expect(response.status).toBe(404)
   })
@@ -214,7 +220,11 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [foreign] = addStatuses(addProject(teamId, 'OTH').id, ['backlog', 'done'])
 
-    const response = await remove(users[OWNER].id, statusPath(foreign?.id ?? ''))
+    const response = await api.as(users[OWNER].id).delete(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(foreign?.id ?? ''),
+    )
 
     expect(response.status).toBe(404)
     expect(db.statuses).toHaveLength(5)
@@ -229,9 +239,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     addProject(otherId, PROJECT_KEY)
 
-    const response = await remove(
-      users[OWNER].id,
-      statusPath(statuses[0]?.id ?? '', 'other'),
+    const response = await api.as(users[OWNER].id).delete(
+      API_ROUTES.workspace('other')
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
     )
 
     expect(response.status).toBe(404)
@@ -245,9 +256,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
 
     const [status] = addStatuses(archived.id, ['backlog', 'started', 'done'])
 
-    const response = await remove(
-      users[OWNER].id,
-      statusPath(status?.id ?? '', TEAM_SLUG, 'OLD'),
+    const response = await api.as(users[OWNER].id).delete(
+      API_ROUTES.workspace()
+        .project('OLD')
+        .statuses(status?.id ?? ''),
     )
 
     expect(response.status).toBe(409)
@@ -258,7 +270,11 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 401 without a token', async () => {
     const { statuses } = seedProject(['backlog', 'started', 'done'])
 
-    const response = await request(server).delete(statusPath(statuses[0]?.id ?? ''))
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace()
+        .project()
+        .statuses(statuses[0]?.id ?? ''),
+    )
 
     expect(response.status).toBe(401)
     expect(db.statuses).toHaveLength(3)
@@ -267,7 +283,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 400 for an id that is not a uuid', async () => {
     const { users } = seedProject(['backlog', 'started', 'done'])
 
-    const response = await remove(users[OWNER].id, statusPath('one'))
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().statuses('one'))
 
     expect(response.status).toBe(400)
   })

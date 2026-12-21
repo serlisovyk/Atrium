@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -10,11 +7,11 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { tasksPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
@@ -33,21 +30,16 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function restore(userId: string, number = 1, path?: string) {
-  return sendAs(
-    server,
-    jwtService,
-    'post',
-    userId,
-    path ?? tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}/restore`),
-  )
+  return api
+    .as(userId)
+    .post(path ?? API_ROUTES.workspace().project().restoreTask(number))
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -83,13 +75,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
 
     await restore(users[OWNER].id, middle.number)
 
-    const board = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      '/api/v1/workspaces/team/projects/WEB/board',
-    )
+    const board = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     expect(boardResponseSchema.parse(board.body).tasks.map(({ id }) => id)).toEqual([
       first.id,
@@ -154,13 +142,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
 
     await restore(users[OWNER].id, blocker.number)
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${blocked.number}`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(blocked.number))
 
     const { task, links } = taskDetailResponseSchema.parse(response.body)
 
@@ -180,13 +164,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     expect(response.status).toBe(200)
     expect(child.deletedAt).toBeNull()
 
-    const opened = await sendAs(
-      server,
-      jwtService,
-      'get',
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, `/${parent.number}`),
-    )
+    const opened = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(parent.number))
 
     expect(taskDetailResponseSchema.parse(opened.body).task.subtaskProgress).toEqual(
       { done: 0, total: 1 },
@@ -277,7 +257,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     const response = await restore(
       users[OWNER].id,
       1,
-      tasksPath('OTH', TEAM_SLUG, '/1/restore'),
+      API_ROUTES.workspace().project('OTH').restoreTask(1),
     )
 
     expect(response.status).toBe(404)
@@ -297,7 +277,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     const response = await restore(
       users[OWNER].id,
       task.number,
-      tasksPath(PROJECT_KEY, 'other', `/${task.number}/restore`),
+      API_ROUTES.workspace('other').project().restoreTask(task.number),
     )
 
     expect(response.status).toBe(404)
@@ -318,7 +298,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
     const response = await restore(
       users[OWNER].id,
       task.number,
-      tasksPath('OLD', TEAM_SLUG, `/${task.number}/restore`),
+      API_ROUTES.workspace().project('OLD').restoreTask(task.number),
     )
 
     expect(response.status).toBe(409)
@@ -337,8 +317,8 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
   test('answers 401 without a token', async () => {
     seedTrash()
 
-    const response = await request(server).post(
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1/restore'),
+    const response = await api.anonymous.post(
+      API_ROUTES.workspace().project().restoreTask(1),
     )
 
     expect(response.status).toBe(401)

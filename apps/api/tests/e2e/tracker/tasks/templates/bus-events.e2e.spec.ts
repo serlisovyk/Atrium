@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -17,8 +15,8 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
-import { sendAs } from '@tests/support/http/bearer'
-import { taskTemplatesPath } from '@tests/support/paths/task-templates'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProject } from '@tests/support/seed/projects'
 import { addTaskTemplate } from '@tests/support/seed/task-templates'
 import { seedTeam } from '@tests/support/seed/workspaces'
@@ -26,8 +24,7 @@ import { seedTeam } from '@tests/support/seed/workspaces'
 const { OWNER } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 let bus: BusSpy
 
 function seed() {
@@ -36,17 +33,8 @@ function seed() {
   return { users, project: addProject(teamId, PROJECT_KEY) }
 }
 
-function send(
-  method: 'post' | 'patch' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
-
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -62,10 +50,12 @@ describe('task template events on the bus', () => {
   test('a created template is announced with its project', async () => {
     const { users, project } = seed()
 
-    const response = await send('post', users[OWNER].id, taskTemplatesPath(), {
-      name: 'Bug',
-      titlePrefix: 'Bug:',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().taskTemplates(), {
+        name: 'Bug',
+        titlePrefix: 'Bug:',
+      })
 
     expect(response.status).toBe(201)
     expect(bus.sent(TASK_TEMPLATE_BUS_EVENT.CREATED)).toEqual([
@@ -76,9 +66,11 @@ describe('task template events on the bus', () => {
   test('announces nothing for an invalid template', async () => {
     const { users } = seed()
 
-    const response = await send('post', users[OWNER].id, taskTemplatesPath(), {
-      name: '',
-    })
+    const response = await api
+      .as(users[OWNER].id)
+      .post(API_ROUTES.workspace().project().taskTemplates(), {
+        name: '',
+      })
 
     expect(response.status).toBe(400)
     expect(bus.isSilent()).toBe(true)
@@ -89,12 +81,11 @@ describe('task template events on the bus', () => {
 
     const template = addTaskTemplate(project.id, 'Bug')
 
-    const response = await send(
-      'patch',
-      users[OWNER].id,
-      taskTemplatesPath(`/${template.id}`),
-      { name: 'Defect' },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().project().taskTemplates(template.id), {
+        name: 'Defect',
+      })
 
     expect(response.status).toBe(200)
     expect(bus.sent(TASK_TEMPLATE_BUS_EVENT.UPDATED)).toEqual([
@@ -110,11 +101,9 @@ describe('task template events on the bus', () => {
 
     const template = addTaskTemplate(project.id, 'Bug')
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      taskTemplatesPath(`/${template.id}`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().taskTemplates(template.id))
 
     expect(response.status).toBe(204)
     expect(bus.sent(TASK_TEMPLATE_BUS_EVENT.DELETED)).toEqual([
@@ -125,11 +114,9 @@ describe('task template events on the bus', () => {
   test('announces nothing when the template does not exist', async () => {
     const { users } = seed()
 
-    const response = await send(
-      'delete',
-      users[OWNER].id,
-      taskTemplatesPath(`/${UNKNOWN_ID}`),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().taskTemplates(UNKNOWN_ID))
 
     expect(response.status).toBe(404)
     expect(bus.isSilent()).toBe(true)

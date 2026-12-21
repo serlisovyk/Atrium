@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   createInviteResponseSchema,
@@ -11,34 +8,22 @@ import {
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
 import { seedTeam } from '@tests/support/seed/workspaces'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const INVITES_PATH = `/api/v1/workspaces/${TEAM_SLUG}/invites`
-
 const CLOCK_TOLERANCE_MS = 5000
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function send(
-  method: 'get' | 'post' | 'delete',
-  userId: string,
-  path: string,
-  body?: object,
-) {
-  return sendAs(server, jwtService, method, userId, path, body)
-}
+let api: ApiClient
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -49,7 +34,9 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test.each([ADMIN, MEMBER, GUEST])('lets the owner invite as %s', async (role) => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[OWNER].id, INVITES_PATH, { role })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), { role })
 
     const { invite, token } = createInviteResponseSchema.parse(response.body)
 
@@ -66,7 +53,9 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test.each([MEMBER, GUEST])('lets an admin invite as %s', async (role) => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[ADMIN].id, INVITES_PATH, { role })
+    const response = await api
+      .as(team[ADMIN].id)
+      .post(API_ROUTES.workspace().invites(), { role })
 
     expect(response.status).toBe(201)
     expect(db.invites[0]).toMatchObject({ role, createdById: team[ADMIN].id })
@@ -75,9 +64,11 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test('answers 403 FORBIDDEN to an admin who invites as admin, and stores nothing', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[ADMIN].id, INVITES_PATH, {
-      role: ADMIN,
-    })
+    const response = await api
+      .as(team[ADMIN].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: ADMIN,
+      })
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -87,9 +78,11 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[actor].id, INVITES_PATH, {
-      role: GUEST,
-    })
+    const response = await api
+      .as(team[actor].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: GUEST,
+      })
 
     expect(response.status).toBe(403)
     expect(db.invites).toHaveLength(0)
@@ -100,9 +93,11 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
     async (actor) => {
       const { users: team } = seedTeam()
 
-      const response = await send('post', team[actor].id, INVITES_PATH, {
-        role: OWNER,
-      })
+      const response = await api
+        .as(team[actor].id)
+        .post(API_ROUTES.workspace().invites(), {
+          role: OWNER,
+        })
 
       const { error } = errorResponseSchema.parse(response.body)
 
@@ -116,9 +111,11 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test('expires in seven days and allows one use by default', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[OWNER].id, INVITES_PATH, {
-      role: MEMBER,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: MEMBER,
+      })
 
     const { invite } = createInviteResponseSchema.parse(response.body)
     const lifetime = Date.parse(invite.expiresAt) - Date.parse(invite.createdAt)
@@ -130,10 +127,12 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test.each([1, 7, 30])('expires in %i days when asked', async (days) => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[OWNER].id, INVITES_PATH, {
-      role: MEMBER,
-      expiresInDays: days,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: MEMBER,
+        expiresInDays: days,
+      })
 
     const { invite } = createInviteResponseSchema.parse(response.body)
     const lifetime = Date.parse(invite.expiresAt) - Date.now()
@@ -145,10 +144,12 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test('allows unlimited uses', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[OWNER].id, INVITES_PATH, {
-      role: GUEST,
-      maxUses: null,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: GUEST,
+        maxUses: null,
+      })
 
     expect(response.status).toBe(201)
     expect(response.body.invite.maxUses).toBeNull()
@@ -158,9 +159,11 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test('keeps only the hash of the token', async () => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[OWNER].id, INVITES_PATH, {
-      role: MEMBER,
-    })
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: MEMBER,
+      })
 
     const { token } = createInviteResponseSchema.parse(response.body)
 
@@ -173,10 +176,14 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   test('answers another token every time', async () => {
     const { users: team } = seedTeam()
 
-    const first = await send('post', team[OWNER].id, INVITES_PATH, { role: MEMBER })
-    const second = await send('post', team[OWNER].id, INVITES_PATH, {
-      role: MEMBER,
-    })
+    const first = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), { role: MEMBER })
+    const second = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), {
+        role: MEMBER,
+      })
 
     expect(first.body.token).not.toBe(second.body.token)
   })
@@ -190,7 +197,9 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
   ])('answers 400 to %s', async (_label, body, field) => {
     const { users: team } = seedTeam()
 
-    const response = await send('post', team[OWNER].id, INVITES_PATH, body)
+    const response = await api
+      .as(team[OWNER].id)
+      .post(API_ROUTES.workspace().invites(), body)
 
     expect(response.status).toBe(400)
     expect(Object.keys(response.body.error.details)).toEqual([field])
@@ -201,14 +210,18 @@ describe('POST /api/v1/workspaces/:slug/invites', () => {
     seedTeam()
     const stranger = addUser('Stranger')
 
-    const response = await send('post', stranger.id, INVITES_PATH, { role: GUEST })
+    const response = await api
+      .as(stranger.id)
+      .post(API_ROUTES.workspace().invites(), { role: GUEST })
 
     expect(response.status).toBe(404)
     expect(db.invites).toHaveLength(0)
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).post(INVITES_PATH).send({ role: 'guest' })
+    const response = await api.anonymous.post(API_ROUTES.workspace().invites(), {
+      role: 'guest',
+    })
 
     expect(response.status).toBe(401)
   })

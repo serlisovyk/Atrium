@@ -1,16 +1,13 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { readTimeReport } from '@tests/support/http/time-report'
-import { periodReportPath } from '@tests/support/paths/time-report'
 import {
   addProject,
   addProjectGuest,
@@ -27,15 +24,16 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 const DECEMBER = '?from=2026-12-01&to=2026-12-31'
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function report(userId: string, query = DECEMBER, key = PROJECT_KEY) {
-  return sendAs(server, jwtService, 'get', userId, periodReportPath(query, key))
+  return api
+    .as(userId)
+    .get(`${API_ROUTES.workspace().project(key).timeReport}${query}`)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -214,7 +212,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/time-report', () => {
   test('answers 401 without a token', async () => {
     seedReportProject(false)
 
-    const response = await request(server).get(periodReportPath(DECEMBER))
+    const response = await api.anonymous.get(
+      `${API_ROUTES.workspace().project().timeReport}${DECEMBER}`,
+    )
 
     expect(response.status).toBe(401)
   })

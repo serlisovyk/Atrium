@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import {
   boardResponseSchema,
@@ -9,10 +7,9 @@ import {
   WORKSPACE_ROLE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   addProject,
   addProjectGuest,
@@ -23,12 +20,7 @@ import { addTask, addTaskLink, seedLinkedTasks } from '@tests/support/seed/tasks
 const { OWNER, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function read(userId: string, path: string) {
-  return sendAs(server, jwtService, 'get', userId, path)
-}
+let api: ApiClient
 
 function seedBlocked() {
   const seeded = seedLinkedTasks()
@@ -39,7 +31,7 @@ function seedBlocked() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -50,15 +42,13 @@ describe('the links of a task', () => {
   test('are in the answer of both tasks, each with its side', async () => {
     const { users } = seedBlocked()
 
-    const blocker = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const blocker = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
-    const blocked = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
-    )
+    const blocked = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks(2))
 
     expect(taskDetailResponseSchema.parse(blocker.body).links.blocks).toMatchObject([
       { key: 'WEB-2', statusCategory: 'backlog' },
@@ -71,10 +61,9 @@ describe('the links of a task', () => {
   test('are empty for a task without links', async () => {
     const { users } = seedLinkedTasks()
 
-    const response = await read(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(taskDetailResponseSchema.parse(response.body).links).toEqual({
       blocks: [],
@@ -98,20 +87,18 @@ describe('the links of a task', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await read(
-      users[GUEST].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const response = await api
+      .as(users[GUEST].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     const { links } = taskDetailResponseSchema.parse(response.body)
 
     expect(links.relates).toEqual([])
     expect(links.blocks.map(({ key }) => key)).toEqual(['WEB-2'])
 
-    const owner = await read(
-      users[OWNER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-    )
+    const owner = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks(1))
 
     expect(
       taskDetailResponseSchema.parse(owner.body).links.relates.map(({ key }) => key),
@@ -123,10 +110,9 @@ describe('isBlocked', () => {
   test('is true on the blocked task of the board and false on the blocker', async () => {
     const { users } = seedBlocked()
 
-    const response = await read(
-      users[MEMBER].id,
-      tasksPath(PROJECT_KEY, TEAM_SLUG).replace(/\/tasks$/, '/board'),
-    )
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().board)
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
@@ -139,7 +125,9 @@ describe('isBlocked', () => {
   test('is true on the blocked task of the list', async () => {
     const { users } = seedBlocked()
 
-    const response = await read(users[MEMBER].id, tasksPath())
+    const response = await api
+      .as(users[MEMBER].id)
+      .get(API_ROUTES.workspace().project().tasks())
 
     const { tasks } = tasksResponseSchema.parse(response.body)
 
@@ -153,22 +141,14 @@ describe('isBlocked', () => {
     const { users, backlog, done } = seedBlocked()
 
     const patch = (statusId: string) =>
-      sendAs(
-        server,
-        jwtService,
-        'patch',
-        users[OWNER].id,
-        tasksPath(PROJECT_KEY, TEAM_SLUG, '/1'),
-        {
-          statusId,
-        },
-      )
+      api.as(users[OWNER].id).patch(API_ROUTES.workspace().project().tasks(1), {
+        statusId,
+      })
 
     const isBlockedNow = async () => {
-      const response = await read(
-        users[OWNER].id,
-        tasksPath(PROJECT_KEY, TEAM_SLUG, '/2'),
-      )
+      const response = await api
+        .as(users[OWNER].id)
+        .get(API_ROUTES.workspace().project().tasks(2))
 
       return taskDetailResponseSchema.parse(response.body).task.isBlocked
     }
@@ -192,7 +172,9 @@ describe('isBlocked', () => {
     addTaskLink(first.id, second.id, 'relates', users[OWNER].id)
     addTaskLink(second.id, third.id, 'duplicates', users[OWNER].id)
 
-    const response = await read(users[OWNER].id, tasksPath())
+    const response = await api
+      .as(users[OWNER].id)
+      .get(API_ROUTES.workspace().project().tasks())
 
     const { tasks } = tasksResponseSchema.parse(response.body)
 
@@ -202,7 +184,7 @@ describe('isBlocked', () => {
   test('costs one query on the links for a whole page', async () => {
     const { users } = seedBlocked()
 
-    await read(users[MEMBER].id, tasksPath())
+    await api.as(users[MEMBER].id).get(API_ROUTES.workspace().project().tasks())
 
     expect(fakePrisma.taskLink.findMany).toHaveBeenCalledTimes(1)
   })

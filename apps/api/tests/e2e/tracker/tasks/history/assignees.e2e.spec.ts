@@ -1,12 +1,10 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { TEAM_SLUG } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   addProject,
   addProjectGuest,
@@ -16,11 +14,8 @@ import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/task
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
-const MEMBERS_PATH = `/api/v1/workspaces/${TEAM_SLUG}/members`
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed() {
   const seeded = seedTaskProject()
@@ -44,7 +39,7 @@ function cleared(actorId: string, assigneeId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -67,13 +62,9 @@ describe('the history of a member removed from the workspace', () => {
       assigneeId: users[ADMIN].id,
     })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[ADMIN].id,
-      `${MEMBERS_PATH}/${users[MEMBER].id}`,
-    )
+    const response = await api
+      .as(users[ADMIN].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(response.status).toBe(204)
     expect(taskEventsOf(first.id)).toEqual([
@@ -92,13 +83,7 @@ describe('the history of a member removed from the workspace', () => {
       assigneeId: users[MEMBER].id,
     })
 
-    await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[MEMBER].id,
-      `${MEMBERS_PATH}/me`,
-    )
+    await api.as(users[MEMBER].id).delete(API_ROUTES.workspace().members('me'))
 
     expect(taskEventsOf(task.id)).toEqual([
       cleared(users[MEMBER].id, users[MEMBER].id),
@@ -110,13 +95,9 @@ describe('the history of a member removed from the workspace', () => {
 
     addTask(project, statusId, users[OWNER].id, { assigneeId: users[ADMIN].id })
 
-    await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `${MEMBERS_PATH}/${users[MEMBER].id}`,
-    )
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().members(users[MEMBER].id))
 
     expect(db.taskEvents).toEqual([])
   })
@@ -130,14 +111,9 @@ describe('the history of a member who becomes a guest', () => {
       assigneeId: users[MEMBER].id,
     })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      `${MEMBERS_PATH}/${users[MEMBER].id}`,
-      { role: GUEST },
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().members(users[MEMBER].id), { role: GUEST })
 
     expect(response.status).toBe(200)
     expect(taskEventsOf(task.id)).toEqual([
@@ -150,14 +126,9 @@ describe('the history of a member who becomes a guest', () => {
 
     addTask(project, statusId, users[OWNER].id, { assigneeId: users[MEMBER].id })
 
-    await sendAs(
-      server,
-      jwtService,
-      'patch',
-      users[OWNER].id,
-      `${MEMBERS_PATH}/${users[MEMBER].id}`,
-      { role: ADMIN },
-    )
+    await api
+      .as(users[OWNER].id)
+      .patch(API_ROUTES.workspace().members(users[MEMBER].id), { role: ADMIN })
 
     expect(db.taskEvents).toEqual([])
   })
@@ -178,13 +149,9 @@ describe('the history of a guest removed from a project', () => {
       assigneeId: users[GUEST].id,
     })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[ADMIN].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/guests/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[ADMIN].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(204)
     expect(taskEventsOf(removedFrom.id)).toEqual([
@@ -198,13 +165,9 @@ describe('the history of a guest removed from a project', () => {
 
     addTask(project, statusId, users[OWNER].id, { assigneeId: users[MEMBER].id })
 
-    const response = await sendAs(
-      server,
-      jwtService,
-      'delete',
-      users[OWNER].id,
-      `/api/v1/workspaces/${TEAM_SLUG}/projects/WEB/guests/${users[GUEST].id}`,
-    )
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
     expect(response.status).toBe(404)
     expect(db.taskEvents).toEqual([])

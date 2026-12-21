@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { trashPath } from '@tests/support/paths/tasks'
 import {
   addProject,
   addProjectGuest,
@@ -27,15 +24,14 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-function remove(userId: string, path = trashPath('/1')) {
-  return sendAs(server, jwtService, 'delete', userId, path)
+function remove(userId: string, path = API_ROUTES.workspace().project().trash(1)) {
+  return api.as(userId).delete(path)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -56,7 +52,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
 
       addComment(task.id, users[OWNER].id)
 
-      const response = await remove(users[role].id, trashPath(`/${task.number}`))
+      const response = await remove(
+        users[role].id,
+        API_ROUTES.workspace().project().trash(task.number),
+      )
 
       expect(response.status).toBe(204)
       expect(response.body).toEqual({})
@@ -73,7 +72,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await remove(users[role].id, trashPath(`/${task.number}`))
+    const response = await remove(
+      users[role].id,
+      API_ROUTES.workspace().project().trash(task.number),
+    )
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
@@ -85,7 +87,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
 
     const task = live()
 
-    const response = await remove(users[OWNER].id, trashPath(`/${task.number}`))
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project().trash(task.number),
+    )
 
     expect(response.status).toBe(404)
     expect(db.tasks).toHaveLength(1)
@@ -94,7 +99,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
   test('answers 404 for a number the project does not have', async () => {
     const { users } = seedTrash()
 
-    const response = await remove(users[OWNER].id, trashPath('/9'))
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project().trash(9),
+    )
 
     expect(response.status).toBe(404)
   })
@@ -123,7 +131,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
 
     const response = await remove(
       users[OWNER].id,
-      trashPath('/1', PROJECT_KEY, 'other'),
+      API_ROUTES.workspace('other').project().trash(1),
     )
 
     expect(response.status).toBe(404)
@@ -139,7 +147,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
 
     addTask(archived, status?.id ?? '', users[OWNER].id, { deletedAt: TRASHED_AT })
 
-    const response = await remove(users[OWNER].id, trashPath('/1', 'OLD'))
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('OLD').trash(1),
+    )
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
@@ -149,7 +160,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
   test('answers 400 for a number that is not a positive integer', async () => {
     const { users } = seedTrash()
 
-    const response = await remove(users[OWNER].id, trashPath('/0'))
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project().trash(0),
+    )
 
     expect(response.status).toBe(400)
   })
@@ -159,7 +173,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
 
     trash()
 
-    const response = await request(server).delete(trashPath('/1'))
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().project().trash(1),
+    )
 
     expect(response.status).toBe(401)
     expect(db.tasks).toHaveLength(1)
@@ -185,7 +201,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
         deletedAt: TRASHED_AT,
       })
 
-      const response = await remove(users[role].id, trashPath())
+      const response = await remove(
+        users[role].id,
+        API_ROUTES.workspace().project().trash(),
+      )
 
       expect(response.status).toBe(204)
       expect(db.tasks.map(({ id }) => id)).toEqual([kept.id, foreign.id])
@@ -197,7 +216,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     live()
 
-    const response = await remove(users[OWNER].id, trashPath())
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project().trash(),
+    )
 
     expect(response.status).toBe(204)
     expect(db.tasks).toHaveLength(1)
@@ -210,7 +232,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await remove(users[role].id, trashPath())
+    const response = await remove(
+      users[role].id,
+      API_ROUTES.workspace().project().trash(),
+    )
 
     expect(response.status).toBe(403)
     expect(db.tasks).toHaveLength(1)
@@ -221,9 +246,15 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     trash()
 
-    const stranger = await remove(addUser('Stan').id, trashPath())
+    const stranger = await remove(
+      addUser('Stan').id,
+      API_ROUTES.workspace().project().trash(),
+    )
 
-    const unknown = await remove(users[OWNER].id, trashPath('', 'NOPE'))
+    const unknown = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('NOPE').trash(),
+    )
 
     expect(stranger.status).toBe(404)
     expect(unknown.status).toBe(404)
@@ -239,7 +270,10 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     addTask(archived, status?.id ?? '', users[OWNER].id, { deletedAt: TRASHED_AT })
 
-    const response = await remove(users[OWNER].id, trashPath('', 'OLD'))
+    const response = await remove(
+      users[OWNER].id,
+      API_ROUTES.workspace().project('OLD').trash(),
+    )
 
     expect(response.status).toBe(409)
     expect(db.tasks).toHaveLength(1)
@@ -250,7 +284,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
 
     trash()
 
-    const response = await request(server).delete(trashPath())
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().project().trash(),
+    )
 
     expect(response.status).toBe(401)
     expect(db.tasks).toHaveLength(1)

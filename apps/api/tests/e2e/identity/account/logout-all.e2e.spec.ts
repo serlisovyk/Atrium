@@ -1,6 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -19,6 +17,8 @@ import {
 } from '@tests/support/app/create-test-app'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import {
   CLEARED_COOKIE_PATTERN,
   logInUser,
@@ -27,16 +27,14 @@ import {
 } from '@tests/support/http/auth'
 import { errorCodeOf } from '@tests/support/http/error-code'
 
-const LOGOUT_ALL_PATH = '/api/v1/account/logout-all'
-
 let app: INestApplication
-let server: App
+let api: ApiClient
 
 function register(email = REGISTRATION.email) {
-  return registerUser(server, { ...REGISTRATION, email })
+  return registerUser(api, { ...REGISTRATION, email })
 }
 
-async function startSession(open = () => logInUser(server)) {
+async function startSession(open = () => logInUser(api)) {
   const knownSessionIds = new Set(db.refreshTokens.map((row) => row.sessionId))
 
   const response = await open()
@@ -57,7 +55,7 @@ function sessionIdsOf(userId: string) {
 }
 
 beforeAll(async () => {
-  ;({ app, server } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -71,9 +69,9 @@ afterEach(() => vi.useRealTimers())
 
 describe('POST /api/v1/account/logout-all', () => {
   function logOutAll(accessToken?: string) {
-    const call = request(server).post(LOGOUT_ALL_PATH)
+    const caller = accessToken ? api.withToken(accessToken) : api.anonymous
 
-    return accessToken ? call.set('Authorization', `Bearer ${accessToken}`) : call
+    return caller.post(API_ROUTES.account.logoutAll)
   }
 
   test('answers 204 without a body, deletes every session of the user and clears the cookie', async () => {
@@ -130,9 +128,9 @@ describe('session events on the bus after a logout everywhere', () => {
 
     const bus = spyOnBus(app)
 
-    const response = await request(server)
-      .post(LOGOUT_ALL_PATH)
-      .set('Authorization', `Bearer ${accessToken}`)
+    const response = await api
+      .withToken(accessToken)
+      .post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(204)
     expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
@@ -141,7 +139,7 @@ describe('session events on the bus after a logout everywhere', () => {
   test('announces nothing without a token', async () => {
     const bus = spyOnBus(app)
 
-    const response = await request(server).post(LOGOUT_ALL_PATH)
+    const response = await api.anonymous.post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(401)
     expect(bus.isSilent()).toBe(true)

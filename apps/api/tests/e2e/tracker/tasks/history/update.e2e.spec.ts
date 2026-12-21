@@ -1,21 +1,18 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { UNKNOWN_ID, PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
+import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
-import { tasksPath } from '@tests/support/paths/tasks'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { addTask, seedTaskProject, taskEventsOf } from '@tests/support/seed/tasks'
 
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function seed(changes = {}) {
   const seeded = seedTaskProject()
@@ -33,18 +30,11 @@ function seed(changes = {}) {
 }
 
 function update(userId: string, body: object, number = 1) {
-  return sendAs(
-    server,
-    jwtService,
-    'patch',
-    userId,
-    tasksPath(PROJECT_KEY, TEAM_SLUG, `/${number}`),
-    body,
-  )
+  return api.as(userId).patch(API_ROUTES.workspace().project().tasks(number), body)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())

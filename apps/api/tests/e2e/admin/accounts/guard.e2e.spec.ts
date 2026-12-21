@@ -1,16 +1,13 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {} from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { SESSION_ID, USER_NAME } from '@tests/support/constants'
+import { USER_NAME } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { addUser } from '@tests/support/seed/users'
-
-const USERS_PATH = '/api/v1/admin/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -42,40 +39,9 @@ const listedRows = [
 ]
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
-async function post(userId: string | null, path: string, body?: object) {
-  const call = request(server).post(path).send(body)
-
-  if (!userId) return call
-
-  const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
-
-  return call.set('Authorization', `Bearer ${token}`)
-}
-
-function banAs(
-  userId: string | null,
-  id: string,
-  body: object = { reason: 'Spam' },
-) {
-  return post(userId, `${USERS_PATH}/${id}/ban`, body)
-}
-
-function unbanAs(userId: string | null, id: string) {
-  return post(userId, `${USERS_PATH}/${id}/unban`)
-}
-
-async function getUsers(userId: string | null = ADMIN_ID, query = '') {
-  const call = request(server).get(`${USERS_PATH}${query}`)
-
-  if (!userId) return call
-
-  const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
-
-  return call.set('Authorization', `Bearer ${token}`)
-}
+const BAN_BODY = { reason: 'Spam' }
 
 beforeEach(() => {
   resetFakePrisma()
@@ -90,23 +56,23 @@ afterEach(() => app.close())
 
 describe('the server admin guard', () => {
   test('lets the account of ADMIN_EMAIL in', async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
 
-    const response = await getUsers(ADMIN_ID)
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.users)
 
     expect(response.status).toBe(200)
   })
 
   test('lets every account of the list in and answers a third one 404', async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL, ADA_EMAIL],
     }))
 
-    const first = await getUsers(ADMIN_ID)
-    const second = await getUsers(ADA_ID)
-    const third = await getUsers(GRACE_ID)
+    const first = await api.as(ADMIN_ID).get(API_ROUTES.admin.users)
+    const second = await api.as(ADA_ID).get(API_ROUTES.admin.users)
+    const third = await api.as(GRACE_ID).get(API_ROUTES.admin.users)
 
     expect(first.status).toBe(200)
     expect(second.status).toBe(200)
@@ -114,11 +80,11 @@ describe('the server admin guard', () => {
   })
 
   test('answers another account 404 NOT_FOUND and reads no accounts', async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
 
-    const response = await getUsers(ADA_ID)
+    const response = await api.as(ADA_ID).get(API_ROUTES.admin.users)
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
@@ -126,10 +92,10 @@ describe('the server admin guard', () => {
   })
 
   test('answers every account 404 when no admin is configured', async () => {
-    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
+    ;({ app, api } = await createTestApp({ adminEmails: [] }))
 
-    const admin = await getUsers(ADMIN_ID)
-    const ada = await getUsers(ADA_ID)
+    const admin = await api.as(ADMIN_ID).get(API_ROUTES.admin.users)
+    const ada = await api.as(ADA_ID).get(API_ROUTES.admin.users)
 
     expect(admin.status).toBe(404)
     expect(ada.status).toBe(404)
@@ -137,7 +103,7 @@ describe('the server admin guard', () => {
   })
 
   test('answers 404 when the account of a valid token no longer exists', async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
     db.users.splice(
@@ -145,20 +111,18 @@ describe('the server admin guard', () => {
       1,
     )
 
-    const response = await getUsers(ADMIN_ID)
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.users)
 
     expect(response.status).toBe(404)
   })
 
   test('answers 401 without a token and with a bad one', async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
 
-    const missing = await getUsers(null)
-    const bad = await request(server)
-      .get(USERS_PATH)
-      .set('Authorization', 'Bearer not-a-jwt')
+    const missing = await api.anonymous.get(API_ROUTES.admin.users)
+    const bad = await api.withToken('not-a-jwt').get(API_ROUTES.admin.users)
 
     expect(missing.status).toBe(401)
     expect(bad.status).toBe(401)
@@ -167,10 +131,12 @@ describe('the server admin guard', () => {
 
 describe('the admin routes when no admin is configured', () => {
   test('answers 404 to ban and unban, whoever asks', async () => {
-    ;({ app, server, jwtService } = await createTestApp({ adminEmails: [] }))
+    ;({ app, api } = await createTestApp({ adminEmails: [] }))
 
-    const ban = await banAs(ADMIN_ID, ADA_ID)
-    const unban = await unbanAs(ADMIN_ID, ADA_ID)
+    const ban = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.banUser(ADA_ID), BAN_BODY)
+    const unban = await api.as(ADMIN_ID).post(API_ROUTES.admin.unbanUser(ADA_ID))
 
     expect(ban.status).toBe(404)
     expect(unban.status).toBe(404)

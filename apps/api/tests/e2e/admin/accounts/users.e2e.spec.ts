@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { adminUsersResponseSchema, errorResponseSchema } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { SESSION_ID, USER_NAME } from '@tests/support/constants'
+import { USER_NAME } from '@tests/support/constants'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { addUser } from '@tests/support/seed/users'
-
-const USERS_PATH = '/api/v1/admin/users'
 
 const ADMIN_EMAIL = 'admin@example.com'
 
@@ -46,18 +43,7 @@ const listedRows = [
 ]
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-async function getUsers(userId: string | null = ADMIN_ID, query = '') {
-  const call = request(server).get(`${USERS_PATH}${query}`)
-
-  if (!userId) return call
-
-  const token = await jwtService.signAsync({ sub: userId, sid: SESSION_ID })
-
-  return call.set('Authorization', `Bearer ${token}`)
-}
+let api: ApiClient
 
 beforeEach(() => {
   resetFakePrisma()
@@ -71,13 +57,13 @@ afterEach(() => app.close())
 
 describe('GET /api/v1/admin/users', () => {
   beforeEach(async () => {
-    ;({ app, server, jwtService } = await createTestApp({
+    ;({ app, api } = await createTestApp({
       adminEmails: [ADMIN_EMAIL],
     }))
   })
 
   test('answers a page of accounts with the ban fields and the total', async () => {
-    const response = await getUsers()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.users)
 
     expect(response.status).toBe(200)
     expect(adminUsersResponseSchema.parse(response.body)).toEqual({
@@ -106,7 +92,7 @@ describe('GET /api/v1/admin/users', () => {
   })
 
   test('asks for the first 20 accounts, newest first, with the listed fields only', async () => {
-    await getUsers()
+    await api.as(ADMIN_ID).get(API_ROUTES.admin.users)
 
     expect(fakePrisma.user.findMany).toHaveBeenCalledWith({
       where: undefined,
@@ -118,7 +104,9 @@ describe('GET /api/v1/admin/users', () => {
   })
 
   test('skips the earlier pages', async () => {
-    const response = await getUsers(ADMIN_ID, '?page=3&pageSize=10')
+    const response = await api
+      .as(ADMIN_ID)
+      .get(`${API_ROUTES.admin.users}?page=3&pageSize=10`)
 
     expect(response.body).toMatchObject({ page: 3, pageSize: 10 })
     expect(fakePrisma.user.findMany).toHaveBeenCalledWith(
@@ -127,7 +115,7 @@ describe('GET /api/v1/admin/users', () => {
   })
 
   test('searches the email and the name in any letter case, and counts the same match', async () => {
-    await getUsers(ADMIN_ID, '?searchTerm=%20Ada%20')
+    await api.as(ADMIN_ID).get(`${API_ROUTES.admin.users}?searchTerm=%20Ada%20`)
 
     const where = {
       OR: [
@@ -143,7 +131,7 @@ describe('GET /api/v1/admin/users', () => {
   })
 
   test('treats a blank search as no search', async () => {
-    await getUsers(ADMIN_ID, '?searchTerm=%20%20')
+    await api.as(ADMIN_ID).get(`${API_ROUTES.admin.users}?searchTerm=%20%20`)
 
     expect(fakePrisma.user.count).toHaveBeenCalledWith({ where: undefined })
   })
@@ -156,7 +144,7 @@ describe('GET /api/v1/admin/users', () => {
     ['pageSize=101', 'pageSize'],
     [`searchTerm=${'x'.repeat(101)}`, 'searchTerm'],
   ])('answers 400 for %s and names the field', async (query, field) => {
-    const response = await getUsers(ADMIN_ID, `?${query}`)
+    const response = await api.as(ADMIN_ID).get(`${API_ROUTES.admin.users}?${query}`)
 
     const { error } = errorResponseSchema.parse(response.body)
 
@@ -167,7 +155,7 @@ describe('GET /api/v1/admin/users', () => {
   })
 
   test('leaves no password hash in the answer', async () => {
-    const response = await getUsers()
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.users)
 
     expect(JSON.stringify(response.body)).not.toMatch(/password/i)
   })

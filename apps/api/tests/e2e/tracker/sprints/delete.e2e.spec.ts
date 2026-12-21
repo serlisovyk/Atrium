@@ -1,15 +1,12 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
-import { sprintsPath } from '@tests/support/paths/sprints'
 import {
   addProject,
   addProjectGuest,
@@ -23,12 +20,7 @@ import { addWorkspace, join } from '@tests/support/seed/workspaces'
 const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 let app: INestApplication
-let jwtService: JwtService
-let server: App
-
-function remove(userId: string, id: string) {
-  return sendAs(server, jwtService, 'delete', userId, sprintsPath(`/${id}`))
-}
+let api: ApiClient
 
 function seed() {
   const seeded = seedSprintProject()
@@ -39,7 +31,7 @@ function seed() {
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -54,7 +46,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
       const sprint = addSprint(project)
 
-      const response = await remove(users[role].id, sprint.id)
+      const response = await api
+        .as(users[role].id)
+        .delete(API_ROUTES.workspace().project().sprints(sprint.id))
 
       expect(response.status).toBe(204)
       expect(db.sprints).toHaveLength(0)
@@ -75,7 +69,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
     })
     const elsewhere = addTask(project, statusId, users[OWNER].id)
 
-    await remove(users[MEMBER].id, sprint.id)
+    await api
+      .as(users[MEMBER].id)
+      .delete(API_ROUTES.workspace().project().sprints(sprint.id))
 
     expect(db.tasks.map(({ sprintId }) => sprintId)).toEqual([null, null, null])
     expect(taskEventsOf(task.id)).toEqual([
@@ -98,7 +94,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const task = addTask(project, statusId, users[OWNER].id, { sprintId: kept.id })
 
-    await remove(users[OWNER].id, doomed.id)
+    await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().sprints(doomed.id))
 
     expect(db.tasks.find(({ id }) => id === task.id)?.sprintId).toBe(kept.id)
   })
@@ -110,7 +108,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
       const sprint = addSprint(project, { state })
 
-      const response = await remove(users[OWNER].id, sprint.id)
+      const response = await api
+        .as(users[OWNER].id)
+        .delete(API_ROUTES.workspace().project().sprints(sprint.id))
 
       expect(response.status).toBe(409)
       expect(errorCodeOf(response)).toBe('SPRINT_STATE')
@@ -125,7 +125,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const sprint = addSprint(project)
 
-    const response = await remove(users[GUEST].id, sprint.id)
+    const response = await api
+      .as(users[GUEST].id)
+      .delete(API_ROUTES.workspace().project().sprints(sprint.id))
 
     expect(response.status).toBe(403)
     expect(db.sprints).toHaveLength(1)
@@ -138,7 +140,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const sprint = addSprint(project)
 
-    const response = await remove(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().sprints(sprint.id))
 
     expect(errorCodeOf(response)).toBe('SPRINTS_DISABLED')
   })
@@ -150,7 +154,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const sprint = addSprint(project)
 
-    const response = await remove(users[OWNER].id, sprint.id)
+    const response = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().sprints(sprint.id))
 
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
   })
@@ -160,7 +166,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const sprint = addSprint(project)
 
-    const response = await request(server).delete(sprintsPath(`/${sprint.id}`))
+    const response = await api.anonymous.delete(
+      API_ROUTES.workspace().project().sprints(sprint.id),
+    )
 
     expect(response.status).toBe(401)
   })
@@ -172,8 +180,12 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
 
     const foreignSprint = addSprint(other)
 
-    const unknown = await remove(users[OWNER].id, UNKNOWN_ID)
-    const foreign = await remove(users[OWNER].id, foreignSprint.id)
+    const unknown = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().sprints(UNKNOWN_ID))
+    const foreign = await api
+      .as(users[OWNER].id)
+      .delete(API_ROUTES.workspace().project().sprints(foreignSprint.id))
 
     expect(unknown.status).toBe(404)
     expect(foreign.status).toBe(404)
@@ -189,7 +201,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/sprints/:id', () => {
     const other = addWorkspace('other')
     join(stranger.id, other.id, OWNER)
 
-    const response = await remove(stranger.id, sprint.id)
+    const response = await api
+      .as(stranger.id)
+      .delete(API_ROUTES.workspace().project().sprints(sprint.id))
 
     expect(response.status).toBe(404)
     expect(db.sprints).toHaveLength(1)

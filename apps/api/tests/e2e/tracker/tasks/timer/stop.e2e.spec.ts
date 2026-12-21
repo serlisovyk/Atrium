@@ -1,7 +1,4 @@
 import type { INestApplication } from '@nestjs/common'
-import type { JwtService } from '@nestjs/jwt'
-import request from 'supertest'
-import type { App } from 'supertest/types'
 import {
   afterAll,
   afterEach,
@@ -20,25 +17,23 @@ import {
 import { RealtimeService } from '@modules/platform/realtime'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
-import { sendAs } from '@tests/support/http/bearer'
+import type { ApiClient } from '@tests/support/http/api-client'
+import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
 import { seedCommentedTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
 
 const { OWNER, MEMBER } = WORKSPACE_ROLE
 
-const STOP_PATH = '/api/v1/timer/stop'
-
 let app: INestApplication
-let jwtService: JwtService
-let server: App
+let api: ApiClient
 
 function stop(userId: string) {
-  return sendAs(server, jwtService, 'post', userId, STOP_PATH)
+  return api.as(userId).post(API_ROUTES.timer.stop)
 }
 
 beforeAll(async () => {
-  ;({ app, server, jwtService } = await createTestApp())
+  ;({ app, api } = await createTestApp())
 })
 
 afterAll(() => app.close())
@@ -195,7 +190,7 @@ describe('POST /api/v1/timer/stop', () => {
   })
 
   test('answers 401 without a token', async () => {
-    const response = await request(server).post(STOP_PATH)
+    const response = await api.anonymous.post(API_ROUTES.timer.stop)
 
     expect(response.status).toBe(401)
   })
