@@ -4,7 +4,7 @@
 
 | Folder / file                               | Holds                                                            |
 | ------------------------------------------- | ---------------------------------------------------------------- |
-| `src/modules/tracker/projects/`             | projects: CRUD, statuses at creation; `ProjectsArchiveService`   |
+| `src/modules/tracker/projects/`             | projects: CRUD; `ProjectsArchiveService`, `ProjectsSetupService` |
 | `src/modules/tracker/projects/access/`      | `ProjectAccessService`: who sees and writes a project            |
 | `src/modules/tracker/projects/analytics/`   | analytics: summary and workload in one service                   |
 | `src/modules/tracker/projects/time-report/` | time report by sprint and by period; owner services only         |
@@ -31,7 +31,7 @@
 | `src/modules/tracker/tasks/time-entries/`   | time entries of a task                                           |
 | `src/modules/tracker/tasks/timer/`          | the timer routes                                                 |
 | `src/modules/tracker/time-entries/`         | `TimeEntriesService`: entries and sums                           |
-| `src/modules/tracker/task-timers/`          | `TaskTimersService`: the timer and its stop into an entry        |
+| `src/modules/tracker/task-timers/`          | `TaskTimersService`, `TaskTimersCloseService`: timer, its entry  |
 | `src/modules/tracker/search/`               | search over tasks, projects and comments                         |
 
 `time-entries` and `task-timers` stay in `tracker/`: `tasks.module` imports them, so inside `tasks` they would make a runtime cycle.

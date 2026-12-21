@@ -19,8 +19,9 @@
   `*.service.ts`, `*.repository.ts`, `*.controller.ts` or `*.guard.ts`: it goes to the `*.utils.ts`.
 - **`*.constants.ts` goes in groups, in this order:** `*_MESSAGE`, scalars and limits, option objects, enum objects
   and roles, `*_SELECT`, `*_ORDER`, queues and DI tokens, `*_BUS_EVENT`; a constant that reads another stays below it.
-- **Utils:** the mappers `to*` stay in `<name>.utils.ts`. A utils file over about 300 lines splits by meaning
-  (`tasks-move.utils.ts`, `tasks-where.utils.ts`), never by layer.
+- **Utils:** the mappers `to*` stay in `<name>.utils.ts`. A utils file over 300 lines splits by
+  meaning (`tasks-move.utils.ts`, `tasks-where.utils.ts`), never by layer; ESLint checks it
+  (`max-lines`, see `architecture/api.md`).
 - **Swagger:** the parameters and descriptions several modules use are in
   `shared/constants/swagger.constants.ts`; a `*.swagger.ts` holds only the constants of its own routes.
 - A component and a hook have no suffix: `task-card.tsx`, `use-task-form.ts`. A component's styles

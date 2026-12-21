@@ -44,10 +44,11 @@ Each part has one job:
   controller (`GET workspaces/:slug/audit` of `WorkspacesController`) is a method of it, not a controller of its own: one
   entry point per tag while its endpoints are few. A sub-feature whose move would close a runtime cycle stays outside
   (`time-entries` and `task-timers` are imported by `tasks.module`).
-- A service that outgrows about 300 lines splits by scenario (reading, changing, the checks of related
-  things), never by layer: `TasksReadService` and `BoardService` read, `TasksService` creates and changes,
-  `TaskTrashService` puts into the trash and restores, `TasksMoveService` moves, `TasksRelationsService` checks what a task points at. A helper two
-  services need lives once, with its owner (`recordChanges` in `TaskHistoryService`), not in both.
+- A service over 300 lines splits by scenario (reading, changing, the checks of related things),
+  never by layer; ESLint checks it (`max-lines`, `*.service.ts` and `*.utils.ts` in `apps/api/src`):
+  `TasksReadService` and `BoardService` read, `TasksService` creates and changes, `TaskTrashService`
+  trashes and restores, `TasksMoveService` moves, `TasksRelationsService` checks what a task points
+  at. A helper of two services lives once with its owner (`recordChanges` in `TaskHistoryService`).
 - A service takes plain values (the user id, the validated body) and returns plain data. Across a module border only
   values go (ids, plain data), never a Prisma `where` or `select`: the owner builds its query
   (`TaskCascadeService.clearAssigneeInProject(userId, projectId, actorId)`). It signals a
@@ -101,8 +102,7 @@ Each part has one job:
 - Ids are `String @id @default(uuid(7)) @db.Uuid`.
 - Every `DateTime` is `@db.Timestamptz(3)`: a moment in UTC with millisecond precision.
   A calendar day without a time (`Sprint.startDate`, `TaskTimer.date`) is `@db.Date`.
-- Fields are camelCase and mapped with `@map` to snake_case columns; tables are plural snake_case
-  (`@@map("users")`).
+- Fields are camelCase, columns snake_case via `@map`; tables plural snake_case (`@@map("users")`).
 - An enum is named in `UPPER_SNAKE_CASE` like a constant (`WORKSPACE_ROLE`), mapped to a snake_case
   type (`@@map("workspace_role")`), and declared below the model that uses it, in the model's file.
 
