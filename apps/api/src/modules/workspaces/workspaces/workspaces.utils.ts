@@ -1,4 +1,6 @@
+import { ConflictException } from '@nestjs/common'
 import {
+  FIELD_ERROR_CODE,
   SLUG_MAX_LENGTH,
   toSlug,
   truncateSlug,
@@ -10,6 +12,7 @@ import {
   DEFAULT_SLUG,
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,
+  SLUG_TAKEN_MESSAGE,
 } from './workspaces.constants'
 
 export function toSlugBase(name: string): string {
@@ -34,4 +37,11 @@ export function toWorkspace(row: WorkspaceRow, role: WorkspaceRole): Workspace {
   const { createdAt, ...workspace } = row
 
   return { ...workspace, role, createdAt: createdAt.toISOString() }
+}
+
+export function toSlugTakenException(): ConflictException {
+  return new ConflictException({
+    message: SLUG_TAKEN_MESSAGE,
+    details: { slug: FIELD_ERROR_CODE.SLUG_TAKEN },
+  })
 }

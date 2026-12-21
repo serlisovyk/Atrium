@@ -4,12 +4,13 @@ import { AuditModule } from '@modules/platform/audit'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { MembersModule } from '@modules/workspaces/members'
 import { WorkspacesController } from './workspaces.controller'
+import { WorkspacesCreateService } from './workspaces-create.service'
 import { WorkspacesService } from './workspaces.service'
 import { WorkspacesRepository } from './workspaces.repository'
 
 @Module({
   imports: [AuditModule, UsersModule, ProjectsModule, MembersModule],
   controllers: [WorkspacesController],
-  providers: [WorkspacesService, WorkspacesRepository],
+  providers: [WorkspacesService, WorkspacesCreateService, WorkspacesRepository],
 })
 export class WorkspacesModule {}

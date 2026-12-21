@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -12,11 +11,9 @@ import {
   WORKSPACE_ROLE,
   type AuditEventsQuery,
   type AuditEventsResponse,
-  type CreateWorkspaceRequest,
   type DeleteWorkspaceRequest,
   type TransferWorkspaceRequest,
   type UpdateWorkspaceRequest,
-  type Workspace,
   type WorkspaceResponse,
   type WorkspacesResponse,
 } from '@atrium/shared'
@@ -36,10 +33,9 @@ import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { WORKSPACE_BUS_EVENT } from '@shared/constants'
 import { WorkspacesRepository } from './workspaces.repository'
-import { toSlugBase, toSlugCandidates, toWorkspace } from './workspaces.utils'
+import { toSlugTakenException, toWorkspace } from './workspaces.utils'
 import {
   OWNER_TRANSFER_TO_SELF_MESSAGE,
-  SLUG_TAKEN_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
 } from './workspaces.constants'
 import type { WorkspaceDeletedPayload } from './workspaces.types'
@@ -56,15 +52,6 @@ export class WorkspacesService {
     private readonly projectGuestsService: ProjectGuestsService,
     private readonly membersService: MembersService,
   ) {}
-
-  async create(
-    userId: string,
-    request: CreateWorkspaceRequest,
-  ): Promise<WorkspaceResponse> {
-    const workspace = await this.createFromRequest(userId, request)
-
-    return { workspace }
-  }
 
   async list(userId: string): Promise<WorkspacesResponse> {
     const [memberships, lastWorkspaceId] = await Promise.all([
@@ -133,7 +120,7 @@ export class WorkspacesService {
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
-      throw this.createSlugTakenException()
+      throw toSlugTakenException()
     }
   }
 
@@ -220,60 +207,6 @@ export class WorkspacesService {
     return { workspace: transferredWorkspace }
   }
 
-  private async createFromRequest(
-    userId: string,
-    request: CreateWorkspaceRequest,
-  ): Promise<Workspace> {
-    const { name, slug } = request
-
-    if (!slug) return this.createFromName(userId, name)
-
-    const workspace = await this.createWorkspace(userId, name, slug)
-
-    if (!workspace) throw this.createSlugTakenException()
-
-    return workspace
-  }
-
-  private async createFromName(userId: string, name: string): Promise<Workspace> {
-    const baseSlug = toSlugBase(name)
-
-    for (const slug of toSlugCandidates(baseSlug)) {
-      const workspace = await this.createWorkspace(userId, name, slug)
-
-      if (workspace) return workspace
-    }
-
-    throw this.createSlugTakenException()
-  }
-
-  private async createWorkspace(
-    userId: string,
-    name: string,
-    slug: string,
-  ): Promise<Workspace | null> {
-    try {
-      return await this.prisma.runTransaction(async () => {
-        const workspace = await this.workspacesRepository.insert({ name, slug })
-
-        await this.membersService.addOwner(workspace.id, userId)
-
-        await this.auditService.record({
-          type: AUDIT_EVENT_TYPE.WORKSPACE_CREATED,
-          actorId: userId,
-          workspaceId: workspace.id,
-          details: { name: workspace.name, slug: workspace.slug },
-        })
-
-        return toWorkspace(workspace, WORKSPACE_ROLE.OWNER)
-      })
-    } catch (error) {
-      if (!isUniqueConstraintError(error)) throw error
-
-      return null
-    }
-  }
-
   private async recordChanges(
     userId: string,
     before: WorkspaceRow,
@@ -296,12 +229,5 @@ export class WorkspacesService {
         details: { from: before.slug, to: after.slug },
       })
     }
-  }
-
-  private createSlugTakenException() {
-    return new ConflictException({
-      message: SLUG_TAKEN_MESSAGE,
-      details: { slug: FIELD_ERROR_CODE.SLUG_TAKEN },
-    })
   }
 }

@@ -18,6 +18,7 @@ import {
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { WorkspacesCreateService } from './workspaces-create.service'
 import { WorkspacesService } from './workspaces.service'
 import {
   CreateWorkspaceRequestDto,
@@ -39,12 +40,15 @@ import {
 @WorkspacesTagDocs()
 @Controller('workspaces')
 export class WorkspacesController {
-  constructor(private readonly workspacesService: WorkspacesService) {}
+  constructor(
+    private readonly workspacesService: WorkspacesService,
+    private readonly workspacesCreateService: WorkspacesCreateService,
+  ) {}
 
   @WorkspacesCreateDocs()
   @Post()
   create(@CurrentUser() user: AuthUser, @Body() body: CreateWorkspaceRequestDto) {
-    return this.workspacesService.create(user.id, body)
+    return this.workspacesCreateService.create(user.id, body)
   }
 
   @WorkspacesListDocs()
