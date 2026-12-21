@@ -8,7 +8,7 @@
 - The field array is a constant in the feature's `constants/`, typed `FormFieldConfig<Values>`:
   `name` is a key of the schema, `type` is `text`, `email`, `password`, `select`, `combobox` (a list
   of ready values, own text allowed), `date` (`YYYY-MM-DD`, a calendar), `markdown` or
-  `multiselect`, the texts are i18n keys named as `ai/rules/i18n.md` says. `Form` translates them,
+  `multiselect` or `checkboxGrid` (rows are `options`, `columns` the columns, the value a list of `row:column` ids), the texts are i18n keys named as `ai/rules/i18n.md` says. `Form` translates them,
   so a typo is a type error. `FormFieldHint` accepts only a hint key (the `Hint` suffix), so a text
   that takes other variables (`{{name}}`) never meets the hint's `values`.
 - A field of the array may `normalize` what is typed (the key is upper-cased) and `suggestFrom` another
@@ -20,6 +20,8 @@
   renders it through `FormFieldWatchedHint`, which alone watches the field and gives the component its
   `value`, as the hint (a field without one watches nothing), so a hint that follows the choice
   needs no watching in a feature.
+- A field with `visibleWhen: { name, value }` renders only while the named field holds that value; its value stays in the form
+  and the schema still checks it (a `superRefine` makes it required when it shows).
 - A new field type is a new `case` in `FormField` of `shared/forms` and a value of `FormFieldType`: a
   feature never renders its own inputs inside a form. The input itself stays in `@atrium/ui`: it
   knows no form library, schema or i18n, and `FormField` binds it to the form.
